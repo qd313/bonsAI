@@ -6,7 +6,7 @@
  * everywhere in bonsAI: the tab bar, the chat's name, the chat itself, the chips, the question box and
  * every other tab. Steam's own controls, whose size Steam sets, may not follow.
  *
- * Used for: SettingsTab, inside the folded "Text size" section. The row's longer words ride on the row for
+ * Used for: SettingsTab, the first row of its folded "Chat" section. The row's longer words ride on the row for
  * the help strip at the bottom of the panel, not above the buttons.
  *
  * Solves: A person who finds the words too small (or too big) on the Deck's panel gets one plain row to
@@ -17,8 +17,8 @@
  *
  * Focus: one `Focusable` with `flow-children="horizontal"` holding four buttons (SettingsTabChoiceRow).
  * Left and Right are Steam's own and move the ring along the four, and the page does not scroll.
- * The row carries only Up and Down, handed in by the tab (`nav`) to go to its section's line and the next
- * line (see docs/focus-graph.md, "The Text size row").
+ * The row carries only Up, handed in by the tab (`nav`) to go to its section's line. Down is Steam's own, to the
+ * suggestion chips row (see docs/focus-graph.md, "The Text size row").
  */
 import React from "react";
 
@@ -39,7 +39,7 @@ export type ChatTextSizeSetting = {
 
 export type SettingsTabChatTextSizeRowProps = {
   setting: ChatTextSizeSetting;
-  /** Up (to the section's line) and Down (to the next line), on the row's Focusable. */
+  /** Up (to the section's line), on the row's Focusable. */
   nav?: Record<string, unknown>;
 };
 

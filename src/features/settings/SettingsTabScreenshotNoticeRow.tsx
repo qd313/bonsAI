@@ -9,7 +9,7 @@
  * and shows off, with "Parental controls keep screenshot notices off." under it, and A on it does nothing at all;
  * the saved value comes back when the lock ends.
  *
- * Used for: SettingsTab, inside the folded "Screenshot quality" section. The words live in settingsTabFolds.ts.
+ * Used for: SettingsTab, inside the folded "Screenshots" section. The words live in settingsTabFolds.ts.
  *
  * Solves: The notice after a screenshot needs a person's yes before it shows, and that yes needs a place to be
  * given and taken back. The value, the permission and the setter come from screenshotNoticeSignal.ts, so nothing

@@ -89,6 +89,9 @@ describe("the real plugin, Settings tab, under Steam's Kids lock", () => {
 
     const rowOf = () => container.querySelector<HTMLElement>('[data-bonsai-screenshot-notice-row="true"]');
     const switchOf = () => container.querySelector<HTMLElement>(`[aria-label="${SWITCH}"]`)!;
+    const line = () => container.querySelector<HTMLElement>('[data-bonsai-fold-line="screenshot"]');
+    await waitFor(() => expect(line()).not.toBeNull());
+    fireEvent.click(line()!);
     await waitFor(() => expect(rowOf()).not.toBeNull());
     /* Let the saved settings (notice on, permission on) reach the switch before looking at it. */
     await act(async () => {

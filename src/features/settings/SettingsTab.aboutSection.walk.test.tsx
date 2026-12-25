@@ -26,7 +26,7 @@ import { resetAboutLinksMemory } from "../about/AboutLinks";
 import { clearBonsaiSettingRowNavs } from "../search-tab/bonsaiSettingRowNav";
 import { setOpenSections } from "../folded-tabs/foldedTabsStore";
 import { stripHeightFor } from "../folded-tabs/foldedTabs";
-import { SETTINGS_FOLD_TAB, settingsSectionIds } from "./settingsTabFolds";
+import { SETTINGS_FOLD_TAB, SETTINGS_SECTIONS, settingsSectionIds } from "./settingsTabFolds";
 
 const tab = () => (
   <SettingsTab
@@ -80,18 +80,7 @@ const ringName = () => {
   return ring ? nameOf(ring) : "nothing";
 };
 
-const LINES = [
-  "Screenshot quality",
-  "Text size",
-  "Remember what I typed",
-  "Story spoilers (Strategy mode)",
-  "Suggestion chips",
-  "Voice input",
-  "AI voice & personality",
-  "Permissions",
-  "Data",
-  "About",
-];
+const LINES = SETTINGS_SECTIONS.map((s): string => s.title);
 const ABOUT_STOPS = ["Answer language", "GitHub", "Built on Ollama!", "Bugs and requests"];
 
 beforeEach(() => {

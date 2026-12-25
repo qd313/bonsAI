@@ -206,44 +206,47 @@ whatever Down from the utility row already reached (the chip grid, a permission 
 
 ### The Text size row (plan 87, F6)
 
-A Settings row of four buttons, Tiny / Small / Normal / Large (`SettingsTabChatTextSizeRow.tsx`), inside its own folded
-section. It is built like Screenshot quality: one `Focusable` with `flow-children="horizontal"` holding four plain
+A Settings row of four buttons, Tiny / Small / Normal / Large (`SettingsTabChatTextSizeRow.tsx`), the first row of the
+Chat section. It is built like Screenshot quality: one `Focusable` with `flow-children="horizontal"` holding four plain
 buttons.
 
 ```
-[ TEXT SIZE   Normal                          ▸ ]     <- the section's line
-   | Down (opens: onto the first button)          ^ Up
-Text size:   [Tiny]  [Small]  [Normal]  [Large]       Left / Right move along the four (Steam's own)
-   | Down (the row's onMoveDown: the next line)   ^ Up (the row's onMoveUp: this section's line)
-[ REMEMBER WHAT I TYPED   off                 ▸ ]
+[ CHAT   Normal text                          ▸ ]     <- the section's line
+   | Down (opens: onto the first button)          ^ Up (the row's onMoveUp: this section's line)
+Text size:         [Tiny]  [Small]  [Normal]  [Large]       Left / Right move along the four (Steam's own)
+   | Down (Steam's own)                           ^ Up (Steam's own)
+Suggestion chips:  [Two]  [One]  [Off]
+   | Down (Steam's own)                           ^ Up (Steam's own)
+Remember what I typed (switch)
+   | Down (its wrapper's onMoveDown: the next line)
+[ SPOILERS   hidden until you tap             ▸ ]
 ```
 
-- **Stops:** exactly four, the four buttons. The container and the paragraph are not stops. Text size is a single-row
-  section, so it is entered on its first button from either side (`FIRST_BUTTON_BOTH_WAYS` in `useSettingsTabFocus.ts`).
-- **Moves:** the row carries `onMoveUp` and `onMoveDown` only, handed in by the tab. Left and Right are not written by
+- **Stops:** exactly four, the four buttons. The container and the name over the buttons are not stops.
+- **Moves:** the row carries `onMoveUp` only, handed in by the tab. Left and Right are not written by
   hand, so Steam's own walk decides them and no sideways press can be swallowed. *Why:* a hand-written Left or Right is
   one more place for a dead press, and Steam's walk along a horizontal flow already does the job.
 - **A** (`onClick`) saves the choice. The saved one is drawn with the lighter fill and `aria-pressed`. The words
   everywhere change size at once, nothing reloads, and the ring stays on the button that was pressed.
 - **Pinned by** `SettingsTab.textSizeWalk.test.tsx`: every stop once, Down then Up, with the Developer tab off and on,
-  and only Up and Down on the row. jsdom has no spatial walk, so the Deck walk (Down through the whole tab, then Up) is
+  and only Up on the row. jsdom has no spatial walk, so the Deck walk (Down through the whole tab, then Up) is
   the real check, and Left and Right along the row must move the page 0 points.
 
-### The Story spoilers tier row (plan 98, lane B)
+### The spoiler tier row (plan 98, lane B)
 
-A second row in the Settings tab's Story spoilers section: Hide more / Default / Hide less
+A second row in the Settings tab's Spoilers section: Hide more / Default / Hide less
 (`SettingsTabSpoilerTierRow.tsx`, built on `SettingsTabChoiceRow.tsx`), drawn under the "Hide spoilers until I tap"
 switch. It is the Text size shape, except that each button sits in a `Focusable` of its own, so Default can be a place
 Steam's ring is sent to.
 
 ```
-[ STORY SPOILERS (STRATEGY MODE) ... ]   <- the section's line
+[ SPOILERS ... ]                         <- the section's line
    | Down                                   ^ Up (the switch wrapper's onMoveUp)
 Hide spoilers until I tap (switch)
    | Down (the wrapper's onMoveDown: Steam's transfer onto Default)
 How much to hide:  [Hide more]  [Default]  [Hide less]     Left / Right move along the three (Steam's own)
    | Down (the row's onMoveDown)           ^ Up (Steam's own, to the switch)
-[ SUGGESTION CHIPS ... ]                 <- the next section's line
+[ CHARACTERS ... ]                       <- the next section's line
 ```
 
 - **Stops:** the switch, then the three buttons. The wrappers and the row's container are not stops.
@@ -783,8 +786,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Up from the Connection tuning line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
   two-button box, and its Clear sends the ring to Remove (Download when the library is gone). Pinned by
   `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Connection tuning).
-- **The Settings tab** (ten sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
-  Suggestion chips, Voice input, AI voice & personality, Permissions, Data, About). About has an entry of its own (below).
+- **The Settings tab** (eight sections: Chat, Spoilers, Characters, Screenshots, Voice input, Permissions, Reset and
+  developer, About). Chat is three rows: Text size, Suggestion chips, the "Remember what I typed" switch. About has an
+  entry of its own (below).
   **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
   but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
   download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:
@@ -796,20 +800,20 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around
   them. Between two rows of one section nothing is written, and `FoldedColumn` walks them. The Text size row and the
-  Story spoilers tier row are the worked examples in section 2. The Screenshot quality section's second stop is the "Offer to
-  ask about new screenshots" switch, under the buttons: Down from the buttons is Steam's own step, and its Down goes to Text
-  size's line. While "Read game & screenshot context" is off it is greyed but still a stop, and A opens the permissions on
+  spoiler tier row are the worked examples in section 2. The Screenshots section's second stop is the "Offer to
+  ask about new screenshots" switch, under the buttons: Down from the buttons is Steam's own step, and its Down goes to Voice
+  input's line. While "Screenshots and game logs" is off it is greyed but still a stop, and A opens the permissions on
   that row. Install and Reinstall voice engine ask the download notice first, the character picker button remembers itself
   (`character-picker-settings`) before it opens its popup, and Clear cache and Clear all data remember themselves and open
   Steam confirm boxes. In that box the acting button swallows A, OK, Enter and a tap for the first half second
   (`useConfirmGap.ts`). Owner: `SettingsTab.tsx`, `settingsTabFolds.ts`, `useSettingsTabFocus.ts`. Pinned by
   `SettingsTab.foldedWalk.test.tsx` (closed and open, three scroll rules, two panes, the character and microphone cases),
   `SettingsTab.folded.test.tsx`, `SettingsTabScreenshotNoticeRow.test.tsx` and `SettingsTab.voiceJobWalk.test.tsx`.
-- **The suggestion chips row** (Settings, "Suggestion chips": Two, One or Off, one stop for the row of three buttons).
-  The Text size row's shape: `onMoveUp` to the section's line, `onMoveDown` to the next line, Left and Right Steam's own,
-  entered on Two from either side (`FIRST_BUTTON_BOTH_WAYS`), and the Search tab's way onto it is the row's node
-  `suggestion-chips`. Owner: `SettingsTabSuggestionChipsRow.tsx`. Pinned by `SettingsTabSuggestionChipsRow.test.tsx`,
-  `SettingsTab.foldedWalk.test.tsx` (Steam's scroll rules) and `SettingsTab.lostFocus.test.tsx` (the page's focus gone).
+- **The suggestion chips row** (Settings, Chat: Two, One or Off, one stop for the row of three buttons). No move is
+  written on it: Up to Text size, Down to "Remember what I typed", Left and Right are Steam's own, and the Search tab's way
+  onto it is the row's node `suggestion-chips`. Owner: `SettingsTabSuggestionChipsRow.tsx`. Pinned by
+  `SettingsTabSuggestionChipsRow.test.tsx`, `SettingsTab.foldedWalk.test.tsx` (Steam's scroll rules) and
+  `SettingsTab.lostFocus.test.tsx` (the page's focus gone).
 - **The voice install's card** (while the voice engine installs, one job card stands in for "Install voice engine" or
   "Reinstall voice engine", with its Cancel at the top right). The same shape as the library's card: A on Install puts the ring
   on Cancel, when the install ends a ring on Cancel goes back to Install, Down and Up out of it go to the next line and Steam's
@@ -965,8 +969,8 @@ All checked against `src/` on 2026-12-19. Section lines: `.bonsai-fold-line` wit
 floating button's host `.bonsai-fold-all-host` (`[data-bonsai-fold-all="<tab>"]`) and the button `.bonsai-fold-all`. The strip
 `.bonsai-fold-strip` (`[data-bonsai-help-strip="<tab>"]`), its `__label` and `__text`, and the dock `.bonsai-fold-dock`. A tab
 panel `[data-bonsai-tab-panel="developer"]`. A row by its name `[data-bonsai-help-label="<row name>"]`, and its strip words
-`[data-bonsai-help]`, on `.bonsai-dense-row`. Settings sections: `screenshot`, `textsize`, `remember`, `spoilers`, `chips`,
-`voiceinput`, `character`, `permissions`, `data`, `about`. Developer sections: `tune`, `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
+`[data-bonsai-help]`, on `.bonsai-dense-row`. Settings sections: `chat`, `spoilers`, `character`, `screenshot`,
+`voiceinput`, `permissions`, `data` (Reset and developer), `about`. Developer sections: `tune`, `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
 `[data-bonsai-chat-text-size-row="true"]`, the spoiler tier row `[data-bonsai-spoiler-tier-row="true"]` with its entry button
 `[data-bonsai-choice-entry="true"]` and the buttons named "Set spoiler tier to Hide more", "... Default", "... Hide less".
 The suggestion chips row `[data-bonsai-suggestion-chips-row="true"]`, its buttons named "Set suggestion chips to Two",

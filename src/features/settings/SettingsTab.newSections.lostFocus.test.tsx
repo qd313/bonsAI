@@ -1,6 +1,6 @@
 /**
- * Title: Settings' two new sections while the panel's page has lost the browser's focus (plan 117, lane G3)
- * Purpose: With the switch for Permissions and About turned on and the page's focus gone (lostFocusPanel.tsx), the
+ * Title: Settings' Permissions and About sections while the panel's page has lost the browser's focus
+ * Purpose: With the page's focus gone (lostFocusPanel.tsx), the
  *          D-pad must still walk through the Permissions switches, and Up from the floating button
  *          must land on About's last row, not stop on its line (the trap plan 114 fixed for the reset section).
  * Used for: useSettingsTabFocus.ts (About's last-row node), sections/AboutSection.tsx (ABOUT_LAST_STOP).
@@ -74,32 +74,7 @@ function press(key: MoveKey): void {
 }
 function mount() {
   openAllSettingsSections();
-  render(
-    <SettingsTab
-      {...settingsProps()}
-      movedSections={{
-        permissions: {
-          capabilities: {
-            filesystem_write: false,
-            media_library_access: false,
-            steam_logs_read: false,
-            microphone_access: false,
-            internet_downloads: false,
-          },
-          setCapabilities: () => {},
-          kidsLockActive: false,
-        },
-        about: {
-          replyLanguage: "follow_system",
-          onReplyLanguageChange: () => {},
-          effectiveLang: "en",
-          steamClientLanguageLabel: "English",
-          t: (key) => key,
-        },
-      }}
-    />,
-    { container: page.host },
-  );
+  render(<SettingsTab {...settingsProps()} />, { container: page.host });
   page.host.querySelectorAll<HTMLElement>(".bonsai-fold-line").forEach((el) => el.setAttribute("tabindex", "0"));
 }
 
@@ -119,7 +94,7 @@ const PERMISSIONS = ["Screenshots and game logs", "Save files to Desktop", "Micr
 
 describe("the open Permissions section with the page's focus gone", () => {
   it.each([
-    ["onMoveDown", "permissions", [...PERMISSIONS, "Data"]],
+    ["onMoveDown", "permissions", [...PERMISSIONS, "Reset and developer"]],
     ["onMoveUp", "data", [...PERMISSIONS].reverse().concat("Permissions")],
   ] as const)("%s from the %s line meets every switch once, the page's focus with the ring", (key, from, stops) => {
     mount();

@@ -67,7 +67,8 @@ const body = () => page.host.querySelector<HTMLElement>("[data-bonsai-tab-body]"
 const lines = () => Array.from(page.host.querySelectorAll<HTMLElement>(".bonsai-fold-line"));
 /** The tab body's stops, top to bottom, the innermost only: what Steam's own steps walk. */
 function stops(): HTMLElement[] {
-  lines().forEach((el) => el.setAttribute("tabindex", "0"));
+  /* Only where it is missing: a write tells the page's watchers, and one of them reads a box that asks for the stops again. */
+  lines().forEach((el) => el.hasAttribute("tabindex") || el.setAttribute("tabindex", "0"));
   return Array.from(body().querySelectorAll<HTMLElement>(STOPS)).filter((el) => !el.querySelector(STOPS));
 }
 /** What the strip should say for the stop under the highlight, read off its row. */

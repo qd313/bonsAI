@@ -132,19 +132,11 @@ describe("the switch, as board 9 draws it", () => {
     expect(jump).toHaveBeenCalledWith("media_library_access");
   });
 
-  it("the section's line sums it up after the quality, by the plugin's rule: the switch's name, then on or off", () => {
-    publishScreenshotNotice(false, true, () => {});
-    const { container } = render(<SettingsTab {...props({ screenshotAttachmentPreset: "low" })} />);
-    expect(lineOf(container, "screenshot").textContent).toContain(`Save memory · ${SWITCH} off`);
-    act(() => publishScreenshotNotice(true, true, () => {}));
-    expect(lineOf(container, "screenshot").textContent).toContain(`Save memory · ${SWITCH} on`);
-  });
-
-  it("is found by the Search tab under Settings > Screenshot quality", () => {
+  it("is found by the Search tab under Settings > Screenshots", () => {
     const hits = matchBonsaiSettings("notice");
     const entry = hits.find((e) => e.label === SWITCH)!;
     expect(entry).toMatchObject({ tab: "settings", section: "screenshot" });
-    expect(bonsaiSettingCrumb(entry)).toBe("bonsAI Settings > Screenshot quality");
+    expect(bonsaiSettingCrumb(entry)).toBe("bonsAI Settings > Screenshots");
     expect(matchBonsaiSettings("new screenshots").map((e) => e.label)).toContain(SWITCH);
   });
 });
@@ -188,15 +180,6 @@ describe("under Steam's Kids lock (plan 111, board 10 tab 6, card k4-A)", () => 
     expect(jump).not.toHaveBeenCalled();
   });
 
-  it("the section's line says off while the lock is on and the saved switch is on, and on again when the lock ends", () => {
-    publishScreenshotNotice(true, true, vi.fn());
-    const { container } = render(<SettingsTab {...props({ screenshotAttachmentPreset: "max" })} />);
-    expect(lineOf(container, "screenshot").textContent).toContain(`Best detail · ${SWITCH} on`);
-    act(() => publishScreenshotNoticeLock(true));
-    expect(lineOf(container, "screenshot").textContent).toContain(`Best detail · ${SWITCH} off`);
-    act(() => publishScreenshotNoticeLock(false));
-    expect(lineOf(container, "screenshot").textContent).toContain(`Best detail · ${SWITCH} on`);
-  });
 });
 
 describe("the section's two ends, now that it has two rows", () => {
@@ -206,7 +189,7 @@ describe("the section's two ends, now that it has two rows", () => {
     return Object.keys(nav).filter((k) => nav[k]);
   };
 
-  it("the buttons hand Up to the line and nothing else; the switch's wrapper hands Down to Text size's line and nothing else", () => {
+  it("the buttons hand Up to the line and nothing else; the switch's wrapper hands Down to Voice input's line and nothing else", () => {
     const { container } = render(<SettingsTab {...props()} />);
     const buttons = switchOf(container).closest(".bonsai-fold-body")!.querySelector<SteamEl>('[flow-children="horizontal"]')!;
     const moves = switchOf(container).closest<SteamEl>('[data-bonsai-switch-moves="true"]')!;
@@ -219,7 +202,7 @@ describe("the section's two ends, now that it has two rows", () => {
     expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("screenshot");
     act(() => putSteamRingOn(switchOf(container)));
     act(() => void moves.__nav?.onMoveDown?.());
-    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("textsize");
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("voiceinput");
   });
 
   it("hands the Search tab's jump the switch's own node: Steam's transfer onto it puts the ring on the switch", () => {
@@ -256,6 +239,10 @@ function checkLandings(landings: FoldedLanding[], label: string) {
   }
 }
 
+/** The switch in a walk going Down, with the stops around it: the section's line, the quality buttons, the switch, the next line. */
+const aroundSwitch = (got: string[]) => got.slice(got.indexOf(SWITCH) - 2, got.indexOf(SWITCH) + 2);
+const SECTION = [expect.stringMatching(/^Screenshots/), "Set screenshot quality to Save memory", SWITCH, expect.stringMatching(/^Voice input/)];
+
 describe("the D-pad walk through the switch", () => {
   for (const steam of RULES) {
     it(`under the Kids lock, rule "${steam}": the greyed switch is still a stop, visited once each way, and the new line moves nothing`, () => {
@@ -266,12 +253,7 @@ describe("the D-pad walk through the switch", () => {
       const w = walk(steam, { onJumpToPermission: () => {} });
       const down = [w.enter(), ...w.walk("down")];
       const got = names(down);
-      expect(got.slice(0, 4), got.join(" | ")).toEqual([
-        expect.stringMatching(/^Screenshot quality/),
-        "Set screenshot quality to Save memory",
-        SWITCH,
-        expect.stringMatching(/^Text size/),
-      ]);
+      expect(aroundSwitch(got), got.join(" | ")).toEqual(SECTION);
       expect(visits(down)).toBe(1);
       expect(repeats(down), got.join(" | ")).toBe(0);
       checkLandings(down, `${steam} locked down`);
@@ -285,41 +267,31 @@ describe("the D-pad walk through the switch", () => {
 
   for (const permission of [true, false]) {
     for (const steam of RULES) {
-      it(`only Screenshot quality open (the Deck's measured state), permission ${permission ? "on" : "off"}, rule "${steam}": line, quality buttons, the switch, Text size; and back up, the switch once each way`, () => {
+      it(`only Screenshots open, permission ${permission ? "on" : "off"}, rule "${steam}": line, quality buttons, the switch, Voice input; and back up, the switch once each way`, () => {
         closeAllSettingsSections();
         openSection(SETTINGS_FOLD_TAB, settingsSectionIds(), "screenshot");
         publishScreenshotNotice(false, permission, () => {});
         const w = walk(steam, { onJumpToPermission: () => {} });
         const down = [w.enter(), ...w.walk("down")];
         const got = names(down);
-        expect(got.slice(0, 4), got.join(" | ")).toEqual([
-          expect.stringMatching(/^Screenshot quality/),
-          "Set screenshot quality to Save memory",
-          SWITCH,
-          expect.stringMatching(/^Text size/),
-        ]);
+        expect(aroundSwitch(got), got.join(" | ")).toEqual(SECTION);
         expect(visits(down)).toBe(1);
         expect(repeats(down), got.join(" | ")).toBe(0);
         /* With the strip up on the switch, it shows the switch's own words. */
-        expect(down[2]!.stripText).toBe(`${SWITCH}${HELP}`);
+        expect(down[got.indexOf(SWITCH)]!.stripText).toBe(`${SWITCH}${HELP}`);
         checkLandings(down, `${steam} down`);
 
         const up = w.walk("up");
         const upNames = names(up);
         expect(visits(up), upNames.join(" | ")).toBe(1);
         expect(repeats(up), upNames.join(" | ")).toBe(0);
-        expect(upNames.slice(-4)).toEqual([
-          expect.stringMatching(/^Text size/),
-          SWITCH,
-          "Set screenshot quality to Save memory",
-          expect.stringMatching(/^Screenshot quality/),
-        ]);
+        expect(aroundSwitch([...upNames].reverse())).toEqual(SECTION);
         checkLandings(up, `${steam} up`);
         w.unmount();
       });
     }
 
-    it(`every section open, permission ${permission ? "on" : "off"}: Down and Up each visit the switch once, between Save memory and Text size`, () => {
+    it(`every section open, permission ${permission ? "on" : "off"}: Down and Up each visit the switch once, between Save memory and Voice input`, () => {
       openAllSettingsSections();
       publishScreenshotNotice(true, permission, () => {});
       const w = walk("centerIfHidden", { onJumpToPermission: () => {}, microphoneAccessEnabled: true });
@@ -329,7 +301,7 @@ describe("the D-pad walk through the switch", () => {
       expect(repeats(down), got.join(" | ")).toBe(0);
       const at = got.indexOf(SWITCH);
       expect(got[at - 1]).toBe("Set screenshot quality to Save memory");
-      expect(got[at + 1]).toMatch(/^Text size/);
+      expect(got[at + 1]).toMatch(/^Voice input/);
       checkLandings(down, "open down");
       const up = w.walk("up");
       expect(visits(up)).toBe(1);

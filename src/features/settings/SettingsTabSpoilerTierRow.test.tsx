@@ -15,7 +15,7 @@ import { SettingsTab } from "./SettingsTab";
 import { SettingsTabSpoilerTierRow } from "./SettingsTabSpoilerTierRow";
 import { SETTINGS_ROW_HELP } from "./settingsTabFolds";
 import { settingsProps } from "../../test-harness/ringTestProps";
-import { closeAllSettingsSections, openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
+import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
 
 afterEach(() => cleanup());
 
@@ -68,7 +68,7 @@ describe("Settings tab spoiler tier row", () => {
 describe("the spoiler tier row in the Settings tab", () => {
   beforeEach(() => openAllSettingsSections());
 
-  it("sits in the Story spoilers section, right under the Hide spoilers until I tap switch", () => {
+  it("sits in the Spoilers section, right under the Hide spoilers until I tap switch", () => {
     const { container } = render(<SettingsTab {...settingsProps()} />);
     const labels = Array.from(container.querySelectorAll("[data-bonsai-help-label]")).map((e) =>
       e.getAttribute("data-bonsai-help-label"),
@@ -78,7 +78,7 @@ describe("the spoiler tier row in the Settings tab", () => {
     expect(labels.slice(at, at + 3)).toEqual([
       "Hide spoilers until I tap",
       "How much to hide",
-      "Suggestion chips",
+      "AI voice & personality",
     ]);
   });
 
@@ -89,20 +89,5 @@ describe("the spoiler tier row in the Settings tab", () => {
     expect(buttons(row).map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
     fireEvent.click(buttons(row)[2]);
     expect(set).toHaveBeenCalledWith("open");
-  });
-
-  it("shows the pick on the section's closed line: the choice, then the switch", () => {
-    closeAllSettingsSections();
-    const summary = (tier: "strict" | "default" | "open") => {
-      const { container, unmount } = render(
-        <SettingsTab {...settingsProps()} spoilerTierSetting={{ value: tier, set: () => {} }} />,
-      );
-      const text = container.querySelector('[data-bonsai-fold-line="spoilers"] .bonsai-fold-line__summary')?.textContent;
-      unmount();
-      return text;
-    };
-    expect(summary("strict")).toBe("How much to hide: Hide more · Hide spoilers until I tap on");
-    expect(summary("default")).toBe("How much to hide: Default · Hide spoilers until I tap on");
-    expect(summary("open")).toBe("How much to hide: Hide less · Hide spoilers until I tap on");
   });
 });

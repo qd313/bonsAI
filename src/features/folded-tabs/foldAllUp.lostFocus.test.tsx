@@ -41,8 +41,8 @@ const DEVELOPER = { tab: "developer", ids: DEVELOPER_SECTIONS.map((s) => s.id) }
 const CASES: Case[] = [
   { name: "Ollama, the AI on this Deck", ...OLLAMA, row: /Nothing loaded|AI in memory/, draw: () => <OllamaTab {...ollamaProps()} /> },
   { name: "Ollama, the AI on a PC", ...OLLAMA, row: /knob/, draw: () => <OllamaTab {...ollamaProps()} ollamaLocalOnDeck={false} ollamaIp="192.168.1.20" /> },
-  { name: "Settings, Down from Clear cache", ...SETTINGS, row: /^Clear cache/ },
-  { name: "Settings, Down from Clear all data", ...SETTINGS, row: /^Clear cache/, from: /^Clear all data/ },
+  { name: "Settings, Down from Bugs and requests", ...SETTINGS, row: /^Bugs and requests/ },
+  { name: "Settings, Down from the QR code", ...SETTINGS, row: /^Bugs and requests/, from: /^Support my/ },
   { name: "Developer", ...DEVELOPER, row: /^Frozen test chips/, draw: () => <DeveloperTab {...developerProps()} /> },
   { name: "Developer, chips pinned", ...DEVELOPER, row: /^Clear frozen/, draw: () => <DeveloperTab {...developerProps()} devFrozenTestChips={["one"]} /> },
 ];

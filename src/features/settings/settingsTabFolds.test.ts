@@ -1,10 +1,9 @@
 /**
  * Title: The Settings tab's folded sections: names, summaries and strip words
- * Purpose: Pin plan 91 § 3c / plan 92 T1's first piece: the nine Settings sections in order,
- *          each section's one-line summary against the density board's own drawing
- *          (docs/demos/mockup-board-2/src/44-tabs.js, `sectionSummary`, fed the state 42-tabs-data.js draws),
- *          and every row's longer text word for word against that data file; the screenshot notice's switch
- *          (plan 110d) against board 9's card (docs/demos/mockup-board-9/src/76-shot-notice.js).
+ * Purpose: Pin the eight sections in order under board 22's names, and each one's summary line in its words
+ *          (`fNew` in docs/demos/mockup-board-22/src/78-four-tabs.js); every row's longer text word for word against
+ *          the density board's data file (docs/demos/mockup-board-2/src/42-tabs-data.js); the screenshot notice's
+ *          switch against board 9's card (docs/demos/mockup-board-9/src/76-shot-notice.js).
  * Used for: settingsTabFolds.ts.
  * Does not: Draw the tab or walk it (SettingsTab.foldedWalk.test.tsx does).
  */
@@ -23,25 +22,26 @@ import {
   settingsSectionSummaries,
   type SettingsFoldValues,
 } from "./settingsTabFolds";
+import type { BonsaiCapabilities } from "./bonsaiSettingsSchema";
+import { PLUGIN_VERSION } from "../../pluginVersion";
 
 const drawn = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-2", "src", "42-tabs-data.js"), "utf8");
 
-/**
- * The state the drawing's Settings tab is in: Save memory, Normal, remember off, spoilers on, chip off, base.en, character on,
- * Developer on. The drawing is older than the spoiler tier row (plan 98), so the tier is Default here and the Story spoilers
- * summary is the one place this test reads past the drawing.
- */
+const NONE: BonsaiCapabilities = {
+  filesystem_write: false,
+  media_library_access: false,
+  steam_logs_read: false,
+  microphone_access: false,
+  internet_downloads: false,
+};
+/** Board 22's state, but for the permissions, which it draws as 2 of 4. */
 const DRAWN: SettingsFoldValues = {
-  screenshotAttachmentPreset: "low",
-  screenshotNotice: false,
   chatTextSize: "normal",
-  rememberTyped: false,
   spoilerMasking: true,
-  spoilerTier: "default",
-  suggestionChips: "two",
+  aiCharacterEnabled: false,
+  screenshotAttachmentPreset: "low",
   voiceSttModel: "base.en",
-  aiCharacterEnabled: true,
-  showDeveloperTab: true,
+  permissions: { capabilities: NONE, kidsLockActive: false },
 };
 
 describe("the Settings tab's sections", () => {
@@ -49,60 +49,47 @@ describe("the Settings tab's sections", () => {
     expect(SETTINGS_FOLD_TAB).toBe("settings");
   });
 
-  it("have Permissions before the reset section and About last", () => {
-    expect(SETTINGS_SECTIONS.map((s) => s.id)).toEqual([
-      "screenshot",
-      "textsize",
-      "remember",
-      "spoilers",
-      "chips",
-      "voiceinput",
-      "character",
-      "permissions",
-      "data",
-      "about",
-    ]);
+  it("are board 22's sections, in its order, under its names; the ids the links and the Deck's walks know stay", () => {
+    const board = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-22", "src", "78-four-tabs.js"), "utf8");
+    const from = board.indexOf("const fNew");
+    const list = board.slice(from, board.indexOf("const fAi"));
+    const drawnTitles = Array.from(list.matchAll(/^ {2}(?:\{ t: "([^"]+)"|f(Perm|About)\()/gm)).map((m) => m[1] ?? { Perm: "Permissions", About: "About" }[m[2]!]);
+    expect(drawnTitles).toHaveLength(8);
+    expect(SETTINGS_SECTIONS.map((s) => s.title)).toEqual(drawnTitles);
+    expect(SETTINGS_SECTIONS.map((s) => s.id)).toEqual(["chat", "spoilers", "character", "screenshot", "voiceinput", "permissions", "data", "about"]);
   });
 });
 
-describe("the Settings tab's summaries, by the drawing's rule", () => {
-  it("read exactly as the drawing's sectionSummary reads them in the state it draws", () => {
+describe("the Settings tab's summaries", () => {
+  it("read as board 22 draws them", () => {
     expect(settingsSectionSummaries(DRAWN)).toEqual({
-      /* The switch under the quality buttons is newer than this drawing: its words are board 9's (the test below). */
-      screenshot: "Save memory · Offer to ask about new screenshots off",
-      textsize: "Normal",
-      remember: "off",
-      spoilers: "How much to hide: Default · Hide spoilers until I tap on",
-      /* Board 22 turned the old switch into one row, and the line says its pick in one word. */
-      chips: "Two",
-      voiceinput: "STT model: base.en",
-      character: "on",
-      data: "Show Developer tab on",
+      chat: "Normal text",
+      spoilers: "hidden until you tap",
+      character: "off",
+      screenshot: "save memory",
+      voiceinput: "more accurate",
+      permissions: "0 of 4 on",
+      data: "",
+      about: `Version ${PLUGIN_VERSION}`,
     });
   });
 
-  it("follow each setting: a choice shows its pick, a lone switch shows on or off, the section's own name is dropped", () => {
-    const flipped = settingsSectionSummaries({
-      screenshotAttachmentPreset: "max",
-      screenshotNotice: true,
+  it("follow each setting", () => {
+    const { data: _data, about: _about, ...flipped } = settingsSectionSummaries({
       chatTextSize: "large",
-      rememberTyped: true,
       spoilerMasking: false,
-      spoilerTier: "open",
-      suggestionChips: "off",
+      aiCharacterEnabled: true,
+      screenshotAttachmentPreset: "max",
       voiceSttModel: "tiny.en",
-      aiCharacterEnabled: false,
-      showDeveloperTab: false,
+      permissions: { capabilities: { ...NONE, media_library_access: true, steam_logs_read: true, internet_downloads: true }, kidsLockActive: false },
     });
     expect(flipped).toEqual({
-      screenshot: "Best detail · Offer to ask about new screenshots on",
-      textsize: "Large",
-      remember: "on",
-      spoilers: "How much to hide: Hide less · Hide spoilers until I tap off",
-      chips: "Off",
-      voiceinput: "STT model: tiny.en",
-      character: "off",
-      data: "Show Developer tab off",
+      chat: "Large text",
+      spoilers: "shown",
+      character: "on",
+      screenshot: "best detail",
+      voiceinput: "faster",
+      permissions: "2 of 4 on",
     });
   });
 });
@@ -119,10 +106,6 @@ describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d
 
   it("keeps the Kids lock's line word for word (plan 111)", () => {
     expect(SCREENSHOT_NOTICE_LOCKED).toBe("Parental controls keep screenshot notices off.");
-  });
-
-  it("keeps the section's name: the drawing leaves it \"Screenshot quality\"", () => {
-    expect(SETTINGS_SECTIONS[0]).toEqual({ id: "screenshot", title: "Screenshot quality" });
   });
 });
 

@@ -1,10 +1,10 @@
 /**
  * Title: Settings tab -- the suggestion chips row
  *
- * Purpose: The one row of the "Suggestion chips" section: Two, One or Off, drawn as three buttons side by side. It
+ * Purpose: The "Suggestion chips" choice in Settings: Two, One or Off, drawn as three buttons side by side. It
  * says how many suggestion buttons sit above the question box.
  *
- * Used for: SettingsTab, inside the folded "Suggestion chips" section. The words that explain the three ride on the
+ * Used for: SettingsTab, the second row of its folded "Chat" section. The words that explain the three ride on the
  * row for the help strip at the bottom of the panel, not above the buttons.
  *
  * Solves: A person could go down to one suggestion but never to none. One row with three choices does both, in the
@@ -14,9 +14,8 @@
  * button or the screenshot offer, which are not suggestions.
  *
  * Focus: the Text size row's shape (SettingsTabChoiceRow): one `Focusable` with `flow-children="horizontal"` holding
- * three buttons. Left and Right are Steam's own. The row carries only Up and Down, handed in by the tab (`nav`) to go
- * to its section's line and the next line, and it is entered on its first button from either side
- * (useSettingsTabFocus.ts; see docs/focus-graph.md, "The Settings tab").
+ * three buttons. It carries no move of its own: Up to Text size, Down to "Remember what I typed", Left and Right are
+ * all Steam's (see docs/focus-graph.md, "The Settings tab").
  */
 import React from "react";
 
@@ -36,13 +35,10 @@ export type SuggestionChipsSetting = {
 
 export type SettingsTabSuggestionChipsRowProps = {
   setting: SuggestionChipsSetting;
-  /** Up (to the section's line) and Down (to the next line), on the row's Focusable. */
-  nav?: Record<string, unknown>;
 };
 
 export const SettingsTabSuggestionChipsRow: React.FC<SettingsTabSuggestionChipsRowProps> = ({
   setting: { value, set },
-  nav,
 }) => (
   <SettingsTabChoiceRow
     label="Suggestion chips"
@@ -54,7 +50,7 @@ export const SettingsTabSuggestionChipsRow: React.FC<SettingsTabSuggestionChipsR
     }))}
     value={value}
     onPick={set}
-    nav={{ ...nav, navRef: bonsaiSettingRowNav("suggestion-chips") }}
+    nav={{ navRef: bonsaiSettingRowNav("suggestion-chips") }}
     rowProps={{ "data-bonsai-suggestion-chips-row": "true" }}
   />
 );

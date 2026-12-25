@@ -21,9 +21,8 @@
  * these.
  *
  * Gotchas: A control is "the innermost thing Steam navigates": a Focusable wrapped around a button is not
- * a stop of its own, the button inside it is. The single-row choice sections (Text size, Suggestion chips)
- * enter on their first button from either side, so Up from the line below does not land on the far end of the
- * row; the spoiler tier row enters on its Default button.
+ * a stop of its own, the button inside it is. A section that ends in a row of buttons names the one it is entered on
+ * from below, so Up from the line below does not land on the far end of the row.
  */
 import { useCallback, useMemo, useRef } from "react";
 
@@ -38,15 +37,9 @@ import { settingsSectionIds, type SettingsSectionId } from "./settingsTabFolds";
 const STOP_SELECTOR = "[tabindex], button, input";
 
 /**
- * Sections that are one row of buttons: the ring enters on the first button from above and from below. Screenshot
- * quality is not in this set: its last control is the screenshot notice's switch, entered from below.
- */
-const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsize", "chips"]);
-
-/**
  * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,
  * the ring enters on that button (Default, in the spoiler tier row), not on the far end of the row. The value is the
- * entry button's own marker, read inside the section body only. Data is entered from below on Clear cache..., the
+ * entry button's own marker, read inside the section body only. Reset and developer is entered from below on Clear cache..., the
  * button Down leaves from. About is entered from below on its last link button, not on the QR code beside the
  * buttons, which the walk reaches only sideways.
  */
@@ -104,9 +97,9 @@ export function useSettingsTabFocus() {
       settingsSectionIds().map((id) => ({
         id,
         enterFromTop: () => focusStop(hosts.current.get(id), false),
-        enterFromBottom: () => focusStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
+        enterFromBottom: () => focusStop(hosts.current.get(id), true, ENTRY_BUTTON_OF_LAST_ROW[id]),
         firstStop: () => findStop(hosts.current.get(id), false),
-        lastStop: () => findStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
+        lastStop: () => findStop(hosts.current.get(id), true, ENTRY_BUTTON_OF_LAST_ROW[id]),
         /* Only the tab's last section needs its last row's Steam node: Up from the floating button, the page's focus lost. */
         ...(id === "about" ? { lastNav: () => bonsaiSettingRowNav(ABOUT_LAST_STOP) } : null),
       })),

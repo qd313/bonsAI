@@ -1,12 +1,12 @@
 /**
  * Title: Settings tab -- a row of choice buttons, one line
  *
- * Purpose: The row Screenshot quality and Text size share: the
- * choices drawn as buttons side by side, the saved one lighter and marked `aria-pressed`, and nothing
- * else. The row's longer words ride on the row for the help strip at the bottom of
- * the panel (DenseRow), not above the buttons, so the row is one line tall.
+ * Purpose: The setting's name in small words over its choices, drawn as buttons side by side, the saved one lighter
+ * and marked `aria-pressed`. The row's longer words ride on the row for the help strip at the bottom of
+ * the panel (DenseRow).
  *
- * Used for: SettingsTab (Screenshot quality), SettingsTabChatTextSizeRow (Text size).
+ * Used for: SettingsTab (Screenshot quality), SettingsTabChatTextSizeRow, SettingsTabSuggestionChipsRow and
+ * SettingsTabSpoilerTierRow.
  *
  * Solves: Rows built the same way, written once, with the same look and the same D-pad shape: one
  * `Focusable` with `flow-children="horizontal"` holding the buttons, so Steam's own Left and Right walk
@@ -38,7 +38,7 @@ type SettingsChoiceOption<T extends string> = {
 };
 
 export type SettingsTabChoiceRowProps<T extends string> = {
-  /** The setting's name, shown in bold at the start of the strip. */
+  /** The setting's name, over the buttons and in bold at the start of the strip. */
   label: string;
   /** The longer text for the strip. */
   help?: string;
@@ -58,7 +58,7 @@ export type SettingsTabChoiceRowProps<T extends string> = {
 };
 
 /**
- * One line of choice buttons. Without `entry` the buttons sit straight inside the row's one Focusable; with it,
+ * The name and its choice buttons. Without `entry` the buttons sit straight inside the row's one Focusable; with it,
  * each button gets its own Focusable so Steam's ring can be sent to the entry button (see Gotchas above).
  */
 export function SettingsTabChoiceRow<T extends string>({
@@ -76,6 +76,7 @@ export function SettingsTabChoiceRow<T extends string>({
     <PanelSectionRow>
       <DenseRow kind="choice" label={label} help={help} hostRef={hostRef}>
         <div className="bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
+          <div style={{ fontSize: textPx(12), color: "#9fb7d5", margin: "3px 0 4px" }}>{label}</div>
           <Focusable
             flow-children="horizontal"
             style={{ display: "flex", gap: 6, width: "100%", minWidth: 0, maxWidth: "100%", alignItems: "stretch" }}

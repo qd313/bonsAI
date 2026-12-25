@@ -77,8 +77,9 @@ describe("matching a typed word", () => {
     expect(labels("caveman")).toEqual([]);
   });
 
-  it("finds Story spoilers and How much to hide for spoiler", () => {
-    expect(labels("spoiler")).toEqual(["Story spoilers", "How much to hide"]);
+  it("finds Spoilers and How much to hide for spoiler, and Spoilers by its old name", () => {
+    expect(labels("spoiler")).toEqual(["Spoilers", "How much to hide"]);
+    expect(labels("story spoilers")).toEqual(["Spoilers"]);
     expect(labels("how much")).toEqual(["How much to hide"]);
   });
 
@@ -98,6 +99,7 @@ describe("matching a typed word", () => {
     ["about", "About"],
     ["bugs and requests", "About"],
     ["reply language", "Answer language"],
+    ["ai voice & personality", "Characters"],
   ])("%s finds %s, the old names among them", (word, label) => {
     expect(labels(word)).toContain(label);
   });

@@ -133,18 +133,18 @@ describe("the ringed row read at every frame after a landing that changes a sect
 
   it("at the tab's end, a late change that makes the page shorter above the ring: the row never moves, for the hold's whole 1.5 s", async () => {
     /*
-     * Settings, Down onto Clear cache..., the tab's last control: AI voice & personality closes above (a hold) and the
-     * pane sits at the page's end. A block of words above the ring in the Data section goes away when a reply comes in
+     * Settings, Down onto GitHub, About's second control: Reset and developer closes above (a hold) and the
+     * pane sits at the page's end. A block of words above the ring in the About section goes away when a reply comes in
      * (a section redrawing shorter). The browser pulls the pane back to the page's new end at once, which alone keeps the
      * row in place on screen; turning the pane again for the same change would push the row down (the second opinion).
      */
     let block: HTMLElement | null = null;
-    const { w, l, base, endGap, readings } = await landAndRead(SETTINGS_CASE, "down", "Clear cache...", {
+    const { w, l, base, endGap, readings } = await landAndRead(SETTINGS_CASE, "down", "GitHub", {
       readMs: 1500,
       beforePress: (walking) => {
         block = document.createElement("div");
         block.textContent = "A late line of words that goes away once the reply comes in, three lines of the walk's model, about 48 px.";
-        walking.container.querySelector('[data-bonsai-fold-section="data"] .bonsai-fold-body')!.prepend(block);
+        walking.container.querySelector('[data-bonsai-fold-section="about"] .bonsai-fold-body')!.prepend(block);
         setTimeout(() => block?.remove(), REPLY_MS);
       },
     });

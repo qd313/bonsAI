@@ -73,7 +73,7 @@ describe("A on Voice input", () => {
   });
 
   it("opens only that section, whatever else the shell's switch closed", () => {
-    toggleSection("settings", SETTINGS_IDS, "chips");
+    toggleSection("settings", SETTINGS_IDS, "spoilers");
     startBonsaiSettingJump(entry("Voice input"), CTX);
     expect(SETTINGS_IDS.filter((id) => isSectionOpen("settings", SETTINGS_IDS, id))).toEqual(["voiceinput"]);
   });
@@ -95,7 +95,7 @@ describe("A on Voice input", () => {
 
 describe("a row that cannot take the ring", () => {
   it("gets the ring on its section's line, with the section open", () => {
-    startBonsaiSettingJump(entry("Story spoilers"), { word: "spoiler", game: null, matchKey: "bonsai:Story spoilers" });
+    startBonsaiSettingJump(entry("Spoilers"), { word: "spoiler", game: null, matchKey: "bonsai:Spoilers" });
     expect(isSectionOpen("settings", SETTINGS_IDS, "spoilers")).toBe(true);
     const line = nodeWithSpy();
     registerNavFocus("fold-line:settings:spoilers", line.holder);

@@ -1,6 +1,6 @@
 /**
  * Title: The Permissions rows inside Settings, on the real tab
- * Purpose: With the switch for the section on, the four permissions are drawn in board 22's words and wired like
+ * Purpose: The four permissions are drawn in board 22's words and wired like
  *          any other section: A on one saves it, Steam's Kids lock greys all four and saves nothing, the longer line
  *          is in the strip, and the D-pad walks line, four switches, next line and back under Steam's scroll. While
  *          a download's bar shows, Down from the last switch still goes to the next line: the bar is reached from the
@@ -73,7 +73,7 @@ function Tab({ start, kidsLock = false }: { start: BonsaiCapabilities; kidsLock?
       {...settingsProps()}
       movedSections={{
         permissions: { capabilities, setCapabilities, kidsLockActive: kidsLock },
-        about: { replyLanguage: "follow_system", onReplyLanguageChange: () => {}, effectiveLang: "en", steamClientLanguageLabel: "English", t: (k) => k },
+        about: settingsProps().movedSections.about,
       }}
     />
   );
@@ -138,11 +138,11 @@ describe("the D-pad through the section", () => {
       const w = walk(<Tab start={all(false)} kidsLock={kidsLock} />, steam);
       const down = [w.enter(), ...w.walk("down")];
       const at = names(down).indexOf("Permissions");
-      expect(names(down).slice(at, at + 6)).toEqual(["Permissions", ...NAMES, "Data"]);
+      expect(names(down).slice(at, at + 6)).toEqual(["Permissions", ...NAMES, "Reset and developer"]);
       expect(new Set(down.map((l) => l.stop)).size, "no stop twice").toBe(down.length);
       const up = names(w.walk("up"));
       const back = up.indexOf("Internet downloads");
-      expect(up.slice(back - 1, back + 5)).toEqual(["Data", ...[...NAMES].reverse(), "Permissions"]);
+      expect(up.slice(back - 1, back + 5)).toEqual(["Reset and developer", ...[...NAMES].reverse(), "Permissions"]);
       for (const l of down.slice(at + 1, at + 5)) {
         expect(l.stripTop, `${l.name}: its longer line shows`).not.toBeNull();
         expect(l.bottom, `${l.name} is clear of the strip`).toBeLessThanOrEqual(l.stripTop!);
@@ -154,7 +154,7 @@ describe("the D-pad through the section", () => {
     const w = walk(<Tab start={all(false)} />, "centerIfHidden", <JobBar activeTab="settings" />);
     startDownload();
     const down = names([w.enter(), ...w.walk("down")]);
-    expect(down[down.indexOf("Internet downloads") + 1]).toBe("Data");
+    expect(down[down.indexOf("Internet downloads") + 1]).toBe("Reset and developer");
     expect(down[down.length - 1]).toMatch(/^Cancel/);
   });
 });

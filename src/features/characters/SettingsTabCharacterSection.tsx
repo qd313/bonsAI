@@ -1,7 +1,7 @@
 /**
- * Title: Settings tab -- the AI voice & personality section's rows
+ * Title: Settings tab -- the Characters section's rows
  *
- * Purpose: The rows inside the folded "AI voice & personality" section: the
+ * Purpose: The rows inside the folded "Characters" section: the
  * on/off switch, the character picker button (which opens its own popup), and the Accent intensity row
  * with its popover menu. One line each. This file also owns the one piece of local state here, whether the
  * accent menu is open, and keeps it across a rebuild of the tab (leaving Settings and coming back).

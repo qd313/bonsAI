@@ -1,10 +1,9 @@
 /**
- * Title: Settings tab -- the Screenshot quality heading appears once
- * Purpose: Pin the roadmap bug "The Screenshot quality section says "Screenshot quality" twice": the
- *          section's title and a second line right under it both read "Screenshot quality". Keep one.
- * Used for: SettingsTab, the Screenshot quality section (drawn with the Developer tab on and off).
- * Does not: Check the rest of the section or its D-pad walk; the walk test in SettingsTab.textSizeWalk
- *           covers the stops.
+ * Title: Settings tab -- every row of buttons says its name, once
+ * Purpose: Chat holds two rows of buttons, so "Two, One, Off" needs its name over it (board 22). Pin that each row's
+ *          name is drawn over its buttons, and only once: the old Screenshot quality section said its name twice.
+ * Used for: SettingsTabChoiceRow.tsx, SettingsTab.tsx.
+ * Does not: Check the rest of a row or its D-pad walk (SettingsTab.foldedWalk.test.tsx).
  */
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,15 +19,11 @@ import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
 /* The tab folds (plan 91 § 2b): these checks are about the rows, so every section is open. */
 beforeEach(() => openAllSettingsSections());
 
-describe("Screenshot quality section heading", () => {
-  for (const showDeveloperTab of [false, true]) {
-    it(`says Screenshot quality exactly once with the Developer tab ${showDeveloperTab ? "on" : "off"}`, () => {
-      const { container } = render(<SettingsTab {...settingsProps()} showDeveloperTab={showDeveloperTab} />);
-      const exact = Array.from(container.querySelectorAll("*")).filter(
-        (el) => el.children.length === 0 && el.textContent?.trim() === "Screenshot quality",
-      );
-      const titled = Array.from(container.querySelectorAll('[title="Screenshot quality"]'));
-      expect(exact.length + titled.length).toBe(1);
-    });
-  }
+describe("the name over a row of buttons", () => {
+  it.each(["Text size", "Suggestion chips", "How much to hide", "Screenshot quality"])("%s is drawn once, over its buttons", (name) => {
+    const { container } = render(<SettingsTab {...settingsProps()} />);
+    const drawn = Array.from(container.querySelectorAll<HTMLElement>("*")).filter((el) => el.children.length === 0 && el.textContent?.trim() === name);
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]!.nextElementSibling?.getAttribute("flow-children")).toBe("horizontal");
+  });
 });

@@ -1,8 +1,7 @@
 /**
  * Title: Settings tab -- Text size row
  * Purpose: Pin the Text size row: four choices (Tiny, Small, Normal, Large) in that order, the saved one is
- *          marked, a press saves the choice that was pressed, and the row sits where a person looks
- *          (right under Screenshot quality) in the real Settings tab.
+ *          marked, a press saves the choice that was pressed, and the name stands over the buttons.
  * Used for: plan 87 F6, the Text size setting.
  * Does not: Draw the words at a new size (see textSizeEverywhere.test.tsx and textSizeSurfaces.test.tsx)
  *           or walk the D-pad (see SettingsTab.textSizeWalk.test.tsx).

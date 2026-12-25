@@ -7,7 +7,7 @@
  * Default is the long-standing rule, Hide less covers nothing. Naming a boss in the question shows that one in
  * every tier.
  *
- * Used for: SettingsTab, inside the folded "Story spoilers (Strategy mode)" section, under the "Hide spoilers until
+ * Used for: SettingsTab, inside the folded "Spoilers" section, under the "Hide spoilers until
  * I tap" switch. The words that explain the three ride on the row for the help strip at the bottom of the panel.
  *
  * Solves: One spoiler rule did not fit everyone, and a person who wanted

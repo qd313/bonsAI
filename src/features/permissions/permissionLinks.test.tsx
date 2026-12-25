@@ -270,7 +270,7 @@ describe.each([
 
 describe("a link from inside Settings", () => {
   it("leaves the section it was in open, so the page is as it was when B goes back", async () => {
-    await start("settings", null, { noteOff: true });
+    await start("settings", "screenshot", { noteOff: true });
     expect(openNow()).toEqual(["screenshot"]);
     await pressA("Offer to ask about new screenshots");
     await wait(1000);

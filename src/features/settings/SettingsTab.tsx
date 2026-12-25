@@ -1,12 +1,10 @@
 /**
  * Title: Settings tab
  *
- * Purpose: The Settings tab — screenshot quality, text size, whether the Ask bar remembers
- * what you typed, story spoiler masking and how much a Strategy answer hides, how many suggestion chips show,
- * voice input settings, the AI's voice & personality
- * picker, whether the Developer tab is visible, and two buttons for
- * clearing cached data or wiping everything back to a fresh install.
- * Nothing about talking to Ollama lives here — that is the whole Ollama tab.
+ * Purpose: The Settings tab: the chat's own settings (how big the words are, how many suggestions show, whether the
+ * question box remembers), spoilers, characters, screenshots, voice input, the four permissions, the
+ * Developer tab's switch with the two buttons that clear things, and About.
+ * Nothing about the AI itself lives here: that is the AI tab.
  *
  * Folded: each section is one line (FoldedSection) showing a summary
  * of its values; A opens or closes it, several can be open at once. Inside, one line per setting; a row's
@@ -16,47 +14,31 @@
  * Used for: The Settings tab in index.tsx.
  *
  * Solves: One tab for every general plugin setting that is not about
- * Ollama itself, each section wired into the next so the D-pad has a
+ * the AI itself, each section wired into the next so the D-pad has a
  * predictable path all the way down.
  *
- * Does not: Host anything about the Ollama connection, models, or the
- * knowledge base — see OllamaTab for that.
+ * Does not: Host anything about the connection to the AI, its models, or the
+ * game notes — see OllamaTab for that.
  *
  * How it works:
  *
- *     ┌─ Settings tab ─────────────────────────────────────┐
- *     │ Screenshot quality     <- Save memory / Balanced /    │
- *     │                           Best detail, then the       │
- *     │                           screenshot notice's switch, │
- *     │                           its own file, see           │
- *     │                           SettingsTabScreenshotNotice-│
- *     │                           Row                         │
- *     │ Text size              <- Tiny / Small / Normal /     │
- *     │                           Large,                      │
- *     │                           its own file, see           │
- *     │                           SettingsTabChatTextSizeRow  │
- *     │ Remember what I typed  <- one on/off switch           │
- *     │ Story spoilers         <- hide-until-tap toggle, and  │
- *     │                           the Hide more / Default /   │
- *     │                           Hide less row, its own file,│
- *     │                           SettingsTabSpoilerTierRow   │
- *     │ Suggestion chips       <- one chip vs two toggle      │
- *     │ Voice input            <- its own file, see           │
- *     │                           VoiceInputSettingsSection   │
- *     │ AI voice & personality <- its own file, see           │
- *     │                           SettingsTabCharacterSection │
- *     │ Permissions            <- its own file, see           │
- *     │                           sections/PermissionsSection │
- *     │ Data                   <- its own file, see           │
- *     │                           SettingsTabDataSection      │
- *     │ About                  <- its own file, see           │
- *     │                           sections/AboutSection       │
- *     └───────────────────────────────────────────────────────┘
+ *     ┌─ Settings tab ─────────────────────────────────────────┐
+ *     │ Chat                 <- Text size, Suggestion chips,   │
+ *     │                         Remember what I typed          │
+ *     │ Spoilers             <- hide until I tap, how much     │
+ *     │ Characters           <- characters/SettingsTab-        │
+ *     │                         CharacterSection               │
+ *     │ Screenshots          <- quality, the notice's switch   │
+ *     │ Voice input          <- VoiceInputSettingsSection      │
+ *     │ Permissions          <- sections/PermissionsSection    │
+ *     │ Reset and developer  <- SettingsTabDataSection         │
+ *     │ About                <- sections/AboutSection          │
+ *     └────────────────────────────────────────────────────────┘
  *
  * 1. The sections and their words live in settingsTabFolds.ts; the chain the D-pad
  *    follows between them in useSettingsTabFocus.ts. This file wraps each section's rows in a
  *    FoldedSection inside one FoldedColumn and hands each section's first control Up (to its line) and its
- *    last control Down (to the next line).
+ *    last control Down (to the next line). Between two rows of one section Steam steps along the column.
  * 2. Most rows here are a plain switch or a row of buttons built from a fixed option list, each one
  *    reading and writing a setting directly with no local state of its own.
  * 3. Clear cache and Clear all data both open a Steam ConfirmModal before doing anything (see
@@ -77,7 +59,6 @@ import { SettingsTabChatTextSizeRow, type ChatTextSizeSetting } from "./Settings
 import { SettingsTabChoiceRow } from "./SettingsTabChoiceRow";
 import { SettingsTabSuggestionChipsRow, type SuggestionChipsSetting } from "./SettingsTabSuggestionChipsRow";
 import { SettingsTabScreenshotNoticeRow } from "./SettingsTabScreenshotNoticeRow";
-import { useScreenshotNotice } from "./screenshotNoticeSignal";
 import { SettingsTabSpoilerTierRow, type SpoilerTierSetting } from "./SettingsTabSpoilerTierRow";
 import { SettingsTabCharacterSection } from "../characters/SettingsTabCharacterSection";
 import { SettingsTabDataSection } from "./SettingsTabDataSection";
@@ -95,7 +76,6 @@ import {
   SETTINGS_FOLD_TAB,
   SETTINGS_ROW_HELP,
   SETTINGS_SECTIONS,
-  newSectionSummaries,
   settingsSectionSummaries,
   type SettingsSectionId,
 } from "./settingsTabFolds";
@@ -190,24 +170,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   movedSections: { permissions, about },
 }) => {
   const { chain, bodyRef } = useSettingsTabFocus();
-  const [screenshotNotice] = useScreenshotNotice();
-  const older = settingsSectionSummaries({
-    screenshotAttachmentPreset,
-    screenshotNotice: screenshotNotice.on,
+  const summaries = settingsSectionSummaries({
     chatTextSize: chatTextSizeSetting.value,
-    rememberTyped: unifiedInputPersistenceMode === "persist_all",
     spoilerMasking: strategySpoilerMaskingEnabled,
-    spoilerTier: spoilerTierSetting.value,
-    suggestionChips: suggestionChipsSetting.value,
-    voiceSttModel,
     aiCharacterEnabled,
-    showDeveloperTab,
+    screenshotAttachmentPreset,
+    voiceSttModel,
+    permissions,
   });
-  const summaries = { ...older, ...newSectionSummaries(permissions) };
   /** Up from a section's first control goes to its line; Down from its last goes to the next line. */
   const up = (id: SettingsSectionId) => () => takeFoldLine(SETTINGS_FOLD_TAB, id);
   const down = (id: SettingsSectionId) => () => foldLineBelow(SETTINGS_FOLD_TAB, chain, id);
-  const both = (id: SettingsSectionId) => ({ onMoveUp: up(id), onMoveDown: down(id) });
   const fold = (id: SettingsSectionId, children: React.ReactNode) => (
     <FoldedSection
       key={id}
@@ -228,42 +201,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     >
       <FoldedColumn>
         {fold(
-          "screenshot",
+          "chat",
           <PanelSection>
-            <SettingsTabChoiceRow
-              label="Screenshot quality"
-              help={SETTINGS_ROW_HELP.screenshot}
-              options={SCREENSHOT_ATTACHMENT_PRESET_OPTIONS.map((option) => ({
-                id: option,
-                label: SCREENSHOT_PRESET_LABEL[option],
-                ariaLabel: `Set screenshot quality to ${SCREENSHOT_PRESET_LABEL[option]}`,
-              }))}
-              value={screenshotAttachmentPreset}
-              onPick={setScreenshotAttachmentPreset}
-              nav={{ onMoveUp: up("screenshot") }}
-            />
-            {/* The screenshot notice's switch sits right under the buttons. Down from the buttons to it is Steam's own step. */}
-            <SettingsTabScreenshotNoticeRow nav={{ onMoveDown: down("screenshot") }} onJumpToPermission={onJumpToPermission} />
-          </PanelSection>,
-        )}
-
-        {fold(
-          "textsize",
-          <PanelSection>
-            <SettingsTabChatTextSizeRow setting={chatTextSizeSetting} nav={both("textsize")} />
-          </PanelSection>,
-        )}
-
-        {fold(
-          "remember",
-          <PanelSection>
+            <SettingsTabChatTextSizeRow setting={chatTextSizeSetting} nav={{ onMoveUp: up("chat") }} />
+            <SettingsTabSuggestionChipsRow setting={suggestionChipsSetting} />
             <PanelSectionRow>
               <DenseSwitchRow
                 label="Remember what I typed"
                 help={SETTINGS_ROW_HELP.remember}
                 checked={unifiedInputPersistenceMode === "persist_all"}
                 onChange={(checked) => setUnifiedInputPersistenceMode(checked ? "persist_all" : "no_persist")}
-                nav={both("remember")}
+                nav={{ onMoveDown: down("chat") }}
+                navOnWrapper
               />
             </PanelSectionRow>
           </PanelSection>,
@@ -287,25 +236,6 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         )}
 
         {fold(
-          "chips",
-          <PanelSection>
-            <SettingsTabSuggestionChipsRow setting={suggestionChipsSetting} nav={both("chips")} />
-          </PanelSection>,
-        )}
-
-        {fold(
-          "voiceinput",
-          <VoiceInputSettingsSection
-            voiceSttModel={voiceSttModel}
-            setVoiceSttModel={setVoiceSttModel}
-            microphoneAccessEnabled={microphoneAccessEnabled}
-            onJumpToPermission={onJumpToPermission}
-            onMoveUpFromFirst={up("voiceinput")}
-            onMoveDownFromLast={down("voiceinput")}
-          />,
-        )}
-
-        {fold(
           "character",
           <SettingsTabCharacterSection
             aiCharacterEnabled={aiCharacterEnabled}
@@ -318,6 +248,38 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             onOpenCharacterPicker={onOpenCharacterPicker}
             onMoveUpFromFirst={up("character")}
             onMoveDownFromLast={down("character")}
+          />,
+        )}
+
+        {fold(
+          "screenshot",
+          <PanelSection>
+            <SettingsTabChoiceRow
+              label="Screenshot quality"
+              help={SETTINGS_ROW_HELP.screenshot}
+              options={SCREENSHOT_ATTACHMENT_PRESET_OPTIONS.map((option) => ({
+                id: option,
+                label: SCREENSHOT_PRESET_LABEL[option],
+                ariaLabel: `Set screenshot quality to ${SCREENSHOT_PRESET_LABEL[option]}`,
+              }))}
+              value={screenshotAttachmentPreset}
+              onPick={setScreenshotAttachmentPreset}
+              nav={{ onMoveUp: up("screenshot") }}
+            />
+            {/* The screenshot notice's switch sits right under the buttons. Down from the buttons to it is Steam's own step. */}
+            <SettingsTabScreenshotNoticeRow nav={{ onMoveDown: down("screenshot") }} onJumpToPermission={onJumpToPermission} />
+          </PanelSection>,
+        )}
+
+        {fold(
+          "voiceinput",
+          <VoiceInputSettingsSection
+            voiceSttModel={voiceSttModel}
+            setVoiceSttModel={setVoiceSttModel}
+            microphoneAccessEnabled={microphoneAccessEnabled}
+            onJumpToPermission={onJumpToPermission}
+            onMoveUpFromFirst={up("voiceinput")}
+            onMoveDownFromLast={down("voiceinput")}
           />,
         )}
 

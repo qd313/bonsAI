@@ -128,7 +128,7 @@ describe("P97-L14-SECTIONS: Down from the Data line moves the ring with the page
 describe("a bounded walk Down the whole open tab with the page's focus gone", () => {
   it("visits no stop twice, and after every press the ring and the page's focus agree", () => {
     mount();
-    act(() => page.steamMove(line("screenshot")));
+    act(() => page.steamMove(line("chat")));
     page.setFocused(false);
     const seen: HTMLElement[] = [page.ring()!];
     const names: string[] = [nameOf(page.ring())];
@@ -159,36 +159,23 @@ describe("with the page's focus present, the section line's Down is unchanged", 
   });
 });
 
-describe("the suggestion chips row (Two, One, Off), with the page's focus present and gone", () => {
+describe("Chat's three rows, with the page's focus present and gone", () => {
   for (const focused of [true, false]) {
-    it(`focus ${focused ? "present" : "gone"}: Down from its line, Down to Voice input, and back up to its line`, () => {
+    it(`focus ${focused ? "present" : "gone"}: Down from its line meets each row once and leaves to Spoilers, and Up comes back to its line`, () => {
       mount();
-      act(() => page.steamMove(line("chips")));
+      act(() => page.steamMove(line("chat")));
       page.setFocused(focused);
-      const two = firstControlOf("chips");
-      expect(two.getAttribute("aria-label")).toBe("Set suggestion chips to Two");
-
-      const steps: Array<[MoveKey, () => HTMLElement]> = [
-        ["onMoveDown", () => two],
-        ["onMoveDown", () => line("voiceinput")],
-      ];
-      for (const [key, want] of steps) {
-        press(key);
-        expect(nameOf(page.ring()), key).toBe(nameOf(want()));
-        expect(page.ring()).toBe(want());
+      const rowOf = (el: HTMLElement | null) => el?.closest("[data-bonsai-help-label]")?.getAttribute("data-bonsai-help-label") ?? el?.getAttribute("data-bonsai-fold-line");
+      /* Steam's step between two rows, side by side buttons counting as one stop; the harness's own step goes button by button. */
+      const walk = (key: MoveKey) => {
+        const from = rowOf(page.ring());
+        do press(key);
+        while (rowOf(page.ring()) === from);
         expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
-      }
-
-      /* Back up into the row. With the focus gone the line declines and Steam's own step picks the button, as on Text size. */
-      press("onMoveUp");
-      const row = two.closest('[data-bonsai-suggestion-chips-row="true"]')!;
-      if (focused) expect(page.ring()).toBe(two);
-      else expect(row.contains(page.ring()), nameOf(page.ring())).toBe(true);
-      expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
-
-      press("onMoveUp");
-      expect(page.ring()).toBe(line("chips"));
-      expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
+        return rowOf(page.ring());
+      };
+      expect([1, 2, 3, 4].map(() => walk("onMoveDown"))).toEqual(["Text size", "Suggestion chips", "Remember what I typed", "spoilers"]);
+      expect([1, 2, 3, 4].map(() => walk("onMoveUp"))).toEqual(["Remember what I typed", "Suggestion chips", "Text size", "chat"]);
     });
   }
 });

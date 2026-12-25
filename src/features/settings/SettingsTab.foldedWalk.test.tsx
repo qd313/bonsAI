@@ -105,32 +105,29 @@ describe("the folded Settings tab, every section closed", () => {
 
 describe("the folded Settings tab, every section open", () => {
   const expectedOrder = [
-    /^Screenshot quality/,
-    "Set screenshot quality to Save memory",
-    /* The screenshot notice's switch under the quality buttons (plan 110d, board 9 call d2). */
-    "Offer to ask about new screenshots",
-    /^Text size/,
+    /^Chat/,
     "Set text size to Tiny",
-    /^Remember what I typed/,
+    "Set suggestion chips to Two",
     "Remember what I typed",
-    /^Story spoilers/,
+    /^Spoilers/,
     "Hide spoilers until I tap",
     "Set spoiler tier to Default",
-    /^Suggestion chips/,
-    "Set suggestion chips to Two",
-    /^Voice input/,
-    "tiny.en (faster, less accurate)",
-    "Install voice engine",
-    /^AI voice & personality section/,
+    /^Characters/,
     "AI voice & personality",
     "Character",
     "Accent intensity: Default",
+    /^Screenshots/,
+    "Set screenshot quality to Save memory",
+    "Offer to ask about new screenshots",
+    /^Voice input/,
+    "tiny.en (faster, less accurate)",
+    "Install voice engine",
     /^Permissions/,
     "Screenshots and game logs",
     "Save files to Desktop",
     "Microphone",
     "Internet downloads",
-    /^Data/,
+    /^Reset and developer/,
     "Show Developer tab",
     "Clear cache...",
     /^About/,
@@ -161,7 +158,7 @@ describe("the folded Settings tab, every section open", () => {
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1). */
         expect(up[0]!.name).toBe("Bugs and requests");
-        expect(up[up.length - 1]!.name).toMatch(/^Screenshot quality/);
+        expect(up[up.length - 1]!.name).toMatch(/^Chat/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
       });
@@ -194,7 +191,7 @@ describe("the folded Settings tab, every section open", () => {
     const got = names(down);
     expect(repeats(down), got.join(" | ")).toBe(0);
     expect(got.some((n) => /^Character$|^Accent intensity/.test(n))).toBe(false);
-    expect(got[got.indexOf("AI voice & personality") + 1]).toMatch(/^Permissions/);
+    expect(got[got.indexOf("AI voice & personality") + 1]).toMatch(/^Screenshots/);
     w.unmount();
   });
 
@@ -265,8 +262,8 @@ describe("the floating Open all button on the Settings tab", () => {
     const button = host.querySelector("button")!;
     const toButton = () =>
       act(() => {
-        putSteamRingOn(lineOf(w.container, "chips"));
-        lineOf(w.container, "chips").__nav?.onMoveRight?.();
+        putSteamRingOn(lineOf(w.container, "spoilers"));
+        lineOf(w.container, "spoilers").__nav?.onMoveRight?.();
       });
     for (const exit of ["onMoveUp", "onMoveLeft", "onCancelButton"] as const) {
       toButton();
@@ -274,7 +271,7 @@ describe("the floating Open all button on the Settings tab", () => {
       act(() => {
         host.__nav?.[exit]?.({ preventDefault: () => {} });
       });
-      expect(steamRingHolder(), exit).toBe(lineOf(w.container, "chips"));
+      expect(steamRingHolder(), exit).toBe(lineOf(w.container, "spoilers"));
     }
     toButton();
     let claimed: unknown;

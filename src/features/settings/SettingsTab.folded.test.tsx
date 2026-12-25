@@ -73,19 +73,20 @@ describe("the Settings tab with every section closed", () => {
     );
     const summary = (id: string) =>
       container.querySelector(`[data-bonsai-fold-line="${id}"] .bonsai-fold-line__summary`)?.textContent;
-    expect(summary("screenshot")).toBe("Best detail · Offer to ask about new screenshots off");
-    expect(summary("voiceinput")).toBe("STT model: base.en");
-    expect(summary("data")).toBe("Show Developer tab on");
+    expect(summary("chat")).toBe("Normal text");
+    expect(summary("screenshot")).toBe("best detail");
+    expect(summary("voiceinput")).toBe("more accurate");
+    expect(summary("data")).toBe("");
   });
 
   it("opens a section on A and closes it again, the others untouched", () => {
     closeAllSettingsSections();
     const { container } = render(<SettingsTab {...props()} />);
-    const line = container.querySelector<HTMLElement>('[data-bonsai-fold-line="textsize"]')!;
+    const line = container.querySelector<HTMLElement>('[data-bonsai-fold-line="chat"]')!;
     expect(container.querySelector('[data-bonsai-chat-text-size-row="true"]')).toBeNull();
     fireEvent.click(line);
     expect(container.querySelector('[data-bonsai-chat-text-size-row="true"]')).not.toBeNull();
-    expect(lines(container).filter((l) => l.dataset.open === "true").map((l) => l.dataset.bonsaiFoldLine)).toEqual(["textsize"]);
+    expect(lines(container).filter((l) => l.dataset.open === "true").map((l) => l.dataset.bonsaiFoldLine)).toEqual(["chat"]);
     fireEvent.click(line);
     expect(container.querySelector('[data-bonsai-chat-text-size-row="true"]')).toBeNull();
   });
@@ -151,32 +152,26 @@ describe("the Settings tab's moves out of a section", () => {
 
   const nav = (el: Element | null) => (el as SteamEl | null)?.__nav ?? {};
 
-  it("Up from each section's first row goes to its line, Down from its last to the next line (the rows that are one control each)", () => {
-    const { container } = render(<SettingsTab {...props({ showDeveloperTab: true })} />);
-    const ids = settingsSectionIds();
-    const firstControl = (label: string): SteamEl => {
-      const row = rowFor(container, label)!;
-      return (row.querySelector('[data-decky-ui="ToggleField"], [flow-children="horizontal"]') ?? row) as SteamEl;
-    };
-    /* Screenshot quality has two rows since plan 110d: SettingsTabScreenshotNoticeRow.test.tsx pins its ends. */
-    const rows: Array<[string, string]> = [
-      ["Text size", "textsize"],
-      ["Remember what I typed", "remember"],
-      ["Suggestion chips", "chips"],
-    ];
-    for (const [label, id] of rows) {
-      const control = firstControl(label);
-      act(() => putSteamRingOn(control));
-      act(() => void nav(control).onMoveUp?.());
-      expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line"), `${label} Up`).toBe(id);
-      act(() => putSteamRingOn(control));
-      act(() => void nav(control).onMoveDown?.());
-      const next = ids[ids.indexOf(id as (typeof ids)[number]) + 1];
-      expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line"), `${label} Down`).toBe(next);
-    }
+  it("Chat's three rows: Up from Text size goes to its line, Down from Remember what I typed to Spoilers, and nothing else is written", () => {
+    const { container } = render(<SettingsTab {...props()} />);
+    const set = (el: Element | null) => Object.keys(nav(el)).filter((k) => nav(el)[k]);
+    const size = container.querySelector<SteamEl>('[data-bonsai-chat-text-size-row="true"]')!;
+    const chips = container.querySelector<SteamEl>('[data-bonsai-suggestion-chips-row="true"]')!;
+    const remember = rowFor(container, "Remember what I typed")!.querySelector('[data-decky-ui="ToggleField"]') as SteamEl;
+    const moves = remember.closest('[data-bonsai-switch-moves="true"]') as SteamEl;
+    expect(set(size)).toEqual(["onMoveUp"]);
+    expect(set(chips)).toEqual([]);
+    expect(set(remember)).toEqual([]);
+    expect(set(moves)).toEqual(["onMoveDown"]);
+    act(() => putSteamRingOn(size.querySelector("button")));
+    act(() => void nav(size).onMoveUp?.());
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chat");
+    act(() => putSteamRingOn(remember));
+    act(() => void nav(moves).onMoveDown?.());
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("spoilers");
   });
 
-  it("Story spoilers has two rows: the switch hands Up to the line and Down to Default, the tier row hands Down to the next line and nothing else", () => {
+  it("Spoilers has two rows: the switch hands Up to the line and Down to Default, the tier row hands Down to the next line and nothing else", () => {
     const { container } = render(<SettingsTab {...props()} />);
     const toggle = rowFor(container, "Hide spoilers until I tap")!.querySelector('[data-decky-ui="ToggleField"]') as SteamEl;
     // The moves sit on the Focusable around the switch: Steam overrules a ToggleField's own Down handler (Deck 2026-10-25).
@@ -190,13 +185,7 @@ describe("the Settings tab's moves out of a section", () => {
     expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("spoilers");
     act(() => putSteamRingOn(tier.querySelector("button")));
     act(() => void nav(tier).onMoveDown?.());
-    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chips");
-  });
-
-  it("gives the Text size row only Up and Down: no Left or Right handler to swallow a press", () => {
-    const { container } = render(<SettingsTab {...props()} />);
-    const handlers = nav(container.querySelector('[data-bonsai-chat-text-size-row="true"]'));
-    expect(Object.keys(handlers).filter((k) => handlers[k])).toEqual(["onMoveUp", "onMoveDown"]);
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("character");
   });
 
   it("walks Down out of a closed section line to the next line, and into an open one", () => {
@@ -205,10 +194,10 @@ describe("the Settings tab's moves out of a section", () => {
     const line = (id: string) => container.querySelector<SteamEl>(`[data-bonsai-fold-line="${id}"]`)!;
     act(() => putSteamRingOn(line("screenshot")));
     act(() => void line("screenshot").__nav?.onMoveDown?.());
-    expect(steamRingHolder()).toBe(line("textsize"));
-    act(() => toggleSection(SETTINGS_FOLD_TAB, settingsSectionIds(), "textsize"));
-    act(() => putSteamRingOn(line("textsize")));
-    act(() => void line("textsize").__nav?.onMoveDown?.());
+    expect(steamRingHolder()).toBe(line("voiceinput"));
+    act(() => toggleSection(SETTINGS_FOLD_TAB, settingsSectionIds(), "chat"));
+    act(() => putSteamRingOn(line("chat")));
+    act(() => void line("chat").__nav?.onMoveDown?.());
     /* Into an open section the tab hops with its own focus (focusInTabBody), onto the row's first button. */
     expect(document.activeElement?.closest('[data-bonsai-chat-text-size-row="true"]')).not.toBeNull();
     expect(document.activeElement?.textContent).toBe("Tiny");

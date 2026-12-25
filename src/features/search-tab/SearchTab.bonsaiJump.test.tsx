@@ -3,7 +3,7 @@
  * Purpose: Walk the whole jump with the real tabs on the shell's own tab switch (which closes every folded
  *          section): type a word in the real Search tab, press A on the bonsAI row, and see the real Settings tab
  *          drawn with that setting's section open and Steam's ring on the setting: on its row for Text size, Voice
- *          input and Clear cache / Clear all data, on the Default button of the tier row for Story spoilers and
+ *          input and Clear cache / Clear all data, on the Default button of the tier row for Spoilers and
  *          How much to hide, on the switch for a permission; and B bringing the Search
  *          tab back with the word in the box and the ring on the same result row.
  * Used for: SearchTab.tsx, bonsaiSettingJump.ts, useSearchShortcut.ts, SettingsTab.tsx and its section files,
@@ -119,40 +119,40 @@ describe("A on a bonsAI setting, with the real tabs", () => {
     await searchFor("mic");
     pressA("Voice input, bonsAI Settings > Voice input");
     await waitFor(() => expect(lineOpen("voiceinput")).toBe("true"));
-    expect(lineOpen("textsize")).toBe("false");
+    expect(lineOpen("chat")).toBe("false");
     await waitFor(() => expect(ringIn('[data-bonsai-help-label="STT model"]')).not.toBeNull(), { timeout: 3000 });
   });
 
   it("Text size: its section open, the ring on the three-button row", async () => {
     await searchFor("text size");
-    pressA("Text size, bonsAI Settings > Text size");
-    await waitFor(() => expect(lineOpen("textsize")).toBe("true"));
+    pressA("Text size, bonsAI Settings > Chat");
+    await waitFor(() => expect(lineOpen("chat")).toBe("true"));
     await waitFor(() => expect(ringIn("[data-bonsai-chat-text-size-row]")).not.toBeNull(), { timeout: 3000 });
   });
 
-  it("Clear cache: the Data section open, the ring on the pair of Clear buttons", async () => {
+  it("Clear cache: the Reset and developer section open, the ring on the pair of Clear buttons", async () => {
     await searchFor("cache");
-    pressA("Clear cache, bonsAI Settings > Data");
+    pressA("Clear cache, bonsAI Settings > Reset and developer");
     await waitFor(() => expect(lineOpen("data")).toBe("true"));
     await waitFor(() => expect(ringIn(".bonsai-settings-cache-row")).not.toBeNull(), { timeout: 3000 });
     expect(steamRingHolder()?.textContent).toBe("Clear cache...");
   });
 
   /* Plan 111, P111-JUMP-CLEAR-ALL: the Deck put the ring on the neighbour, because both entries shared the pair's one nav node. */
-  it("Clear all data: the Data section open, the ring on the Clear all data button itself, not on Clear cache", async () => {
+  it("Clear all data: the Reset and developer section open, the ring on the Clear all data button itself, not on Clear cache", async () => {
     await searchFor("wipe");
-    pressA("Clear all data, bonsAI Settings > Data");
+    pressA("Clear all data, bonsAI Settings > Reset and developer");
     await waitFor(() => expect(lineOpen("data")).toBe("true"));
     await waitFor(() => expect(ringIn(".bonsai-settings-cache-row")).not.toBeNull(), { timeout: 3000 });
     expect(steamRingHolder()?.textContent).toBe("Clear all data...");
   });
 
   it.each([
-    ["spoiler", "Story spoilers"],
+    ["spoiler", "Spoilers"],
     ["how much", "How much to hide"],
   ])("%s finds %s: its section open, the ring on the Default button of the tier row", async (word, label) => {
     await searchFor(word);
-    pressA(`${label}, bonsAI Settings > Story spoilers (Strategy mode)`);
+    pressA(`${label}, bonsAI Settings > Spoilers`);
     await waitFor(() => expect(lineOpen("spoilers")).toBe("true"));
     await waitFor(() => expect(ringIn("[data-bonsai-spoiler-tier-row]")).not.toBeNull(), { timeout: 3000 });
     expect(steamRingHolder()?.textContent).toBe("Default");
@@ -177,12 +177,12 @@ describe("A on a bonsAI setting, with the real tabs", () => {
 describe("B from there", () => {
   it("comes back to the Search tab with the word in the box and the ring on the result that was pressed", async () => {
     await searchFor("text size");
-    pressA("Text size, bonsAI Settings > Text size");
+    pressA("Text size, bonsAI Settings > Chat");
     await waitFor(() => expect(ringIn("[data-bonsai-chat-text-size-row]")).not.toBeNull(), { timeout: 3000 });
     pressB();
     await screen.findByLabelText("Hollow Knight");
     expect((screen.getByLabelText("Search for a word") as HTMLInputElement).value).toBe("text size");
-    await waitFor(() => expect(ringLabel()).toBe("Text size, bonsAI Settings > Text size"), { timeout: 3000 });
+    await waitFor(() => expect(ringLabel()).toBe("Text size, bonsAI Settings > Chat"), { timeout: 3000 });
   });
 
   it("works from a permission too", async () => {
@@ -198,9 +198,9 @@ describe("B from there", () => {
     const ids = settingsSectionIds();
     const openNow = () => ids.filter((id) => isSectionOpen("settings", ids, id));
     await searchFor("text size");
-    pressA("Text size, bonsAI Settings > Text size");
-    await waitFor(() => expect(lineOpen("textsize")).toBe("true"));
-    expect(openNow()).toEqual(["textsize"]);
+    pressA("Text size, bonsAI Settings > Chat");
+    await waitFor(() => expect(lineOpen("chat")).toBe("true"));
+    expect(openNow()).toEqual(["chat"]);
     pressB();
     await screen.findByLabelText("Hollow Knight");
     expect(openNow()).toEqual([ids[0]]);

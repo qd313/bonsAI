@@ -1,7 +1,7 @@
 /**
- * Title: Settings tab -- the Data section's rows
+ * Title: Settings tab -- the Reset and developer section's rows
  *
- * Purpose: The rows inside the folded "Data" section: the Show Developer tab
+ * Purpose: The rows inside the folded "Reset and developer" section: the Show Developer tab
  * switch, and the two buttons side by side, Clear cache... and Clear all data..., each of which opens a
  * Steam confirm box before doing anything.
  *

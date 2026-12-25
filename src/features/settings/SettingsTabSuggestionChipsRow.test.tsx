@@ -1,9 +1,9 @@
 /**
  * Title: Settings tab -- the suggestion chips row, Two, One or Off
- * Purpose: Pin the one row of the "Suggestion chips" section as board 22 draws it (tab 1, choice A): three buttons
- *          "Two", "One" and "Off" in that order, the saved one pressed, the section's line saying that one word, the
- *          D-pad moves the Text size row has, and the Search tab's way onto the row.
- * Used for: SettingsTabSuggestionChipsRow.tsx, SettingsTab.tsx, useSettingsTabFocus.ts, settingsTabFolds.ts.
+ * Purpose: Pin the suggestion chips row as board 22 draws it (tab 1, choice A): three buttons
+ *          "Two", "One" and "Off" in that order, the saved one pressed, no move of its own written on it, and the
+ *          Search tab's way onto the row.
+ * Used for: SettingsTabSuggestionChipsRow.tsx, SettingsTab.tsx.
  * Does not: Draw the row above the question box (MainTabPresetRow.count.test.tsx), or walk with the panel's focus
  *           lost (SettingsTab.lostFocus.test.tsx) or the whole tab under Steam's scroll
  *           (SettingsTab.foldedWalk.test.tsx).
@@ -20,7 +20,7 @@ vi.mock("@decky/ui", async () =>
 import { SettingsTab, type SettingsTabProps } from "./SettingsTab";
 import { settingsProps } from "../../test-harness/ringTestProps";
 import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
-import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { bonsaiSettingRowNav, clearBonsaiSettingRowNavs } from "../search-tab/bonsaiSettingRowNav";
@@ -42,8 +42,6 @@ function draw(value: SuggestionChips = "two", set: (v: SuggestionChips) => void 
 }
 const row = (container: HTMLElement) => container.querySelector<SteamEl>(ROW)!;
 const buttons = (container: HTMLElement) => Array.from(row(container).querySelectorAll<HTMLElement>("button"));
-const line = (container: HTMLElement, id: string) => container.querySelector<SteamEl>(`[data-bonsai-fold-line="${id}"]`)!;
-const nameOf = (el: Element | null) => el?.getAttribute("aria-label") ?? el?.textContent ?? "nothing";
 
 describe("the suggestion chips row", () => {
   it("is three buttons in the drawing's words and order, and the old switch is gone", () => {
@@ -59,10 +57,9 @@ describe("the suggestion chips row", () => {
     ["two", "Two"],
     ["one", "One"],
     ["off", "Off"],
-  ] as const)("shows %s as pressed, and the section's line says it in one word", (value, word) => {
+  ] as const)("shows %s as pressed", (value, word) => {
     const { container } = draw(value);
     expect(buttons(container).filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent)).toEqual([word]);
-    expect(line(container, "chips").querySelector(".bonsai-fold-line__summary")?.textContent).toBe(word);
   });
 
   it("saves what is pressed", () => {
@@ -73,33 +70,11 @@ describe("the suggestion chips row", () => {
   });
 });
 
-describe("the row's D-pad, as the Text size row has it", () => {
-  it("carries Up and Down only, so no Left or Right press can be swallowed", () => {
+describe("the row's D-pad", () => {
+  it("has no move written on it: Up, Down, Left and Right are Steam's own, so no press can be swallowed", () => {
     const { container } = draw();
     expect(row(container).getAttribute("flow-children")).toBe("horizontal");
-    const set = Object.entries(row(container).__nav ?? {}).filter(([, h]) => h).map(([k]) => k);
-    expect(set).toEqual(["onMoveUp", "onMoveDown"]);
-  });
-
-  it("is entered on Two from the line above and from the line below, and left for those lines, with no stop twice", () => {
-    const { container } = draw("off");
-    const landed: Element[] = [];
-    act(() => putSteamRingOn(line(container, "chips")));
-    act(() => void line(container, "chips").__nav?.onMoveDown?.());
-    expect(nameOf(document.activeElement)).toBe("Set suggestion chips to Two");
-    landed.push(document.activeElement!);
-    act(() => putSteamRingOn(buttons(container)[0]!));
-    act(() => void row(container).__nav?.onMoveDown?.());
-    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("voiceinput");
-    landed.push(steamRingHolder()!);
-
-    act(() => void line(container, "voiceinput").__nav?.onMoveUp?.());
-    expect(nameOf(document.activeElement)).toBe("Set suggestion chips to Two");
-    act(() => putSteamRingOn(buttons(container)[0]!));
-    act(() => void row(container).__nav?.onMoveUp?.());
-    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chips");
-    landed.push(steamRingHolder()!);
-    expect(new Set(landed).size).toBe(landed.length);
+    expect(Object.entries(row(container).__nav ?? {}).filter(([, h]) => h)).toEqual([]);
   });
 });
 

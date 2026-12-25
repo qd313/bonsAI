@@ -1,12 +1,9 @@
 /**
- * Title: Settings' two new sections, Permissions and About, with the switch turned on (plan 117, lane G3)
- * Purpose: Permissions and About are moving inside Settings. Until they are filled they are hidden behind one
- *          switch (sections/permissionsAndAboutSwitch.ts). This file turns it on and pins the Deck check: both
- *          lines stand where board 22 draws them, show its summaries, open and close on A, and the D-pad meets
- *          them going Down and Up, with Steam's scroll, both while they are empty and with rows inside.
+ * Title: Settings' Permissions and About lines: their summaries, and the D-pad through both
+ * Purpose: Pin that the two lines say how many permissions are on and the version, open and close on A, and that the
+ *          D-pad meets them going Down and Up, with Steam's scroll, with real rows and with stand-ins inside.
  * Used for: SettingsTab.tsx, settingsTabFolds.ts, useSettingsTabFocus.ts.
- * Does not: Cover the switch off (the Settings tab's other tests are that) or the panel without the browser's
- *           focus (SettingsTab.newSections.lostFocus.test.tsx).
+ * Does not: Cover the panel without the browser's focus (SettingsTab.newSections.lostFocus.test.tsx).
  */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,35 +64,18 @@ import { PLUGIN_VERSION } from "../../pluginVersion";
 const DECK_PANE = 430;
 const TAIL = 120;
 
-const capabilities = (on: Partial<BonsaiCapabilities> = {}): BonsaiCapabilities => ({
-  filesystem_write: false,
-  media_library_access: false,
-  steam_logs_read: false,
-  microphone_access: false,
-  internet_downloads: false,
-  ...on,
-});
+const capabilities = (on: Partial<BonsaiCapabilities> = {}): BonsaiCapabilities => ({ ...settingsProps().movedSections.permissions.capabilities, ...on });
 
 function props(o: { caps?: BonsaiCapabilities; kidsLock?: boolean } = {}): SettingsTabProps {
+  const base = settingsProps();
   return {
-    ...settingsProps(),
+    ...base,
     showDeveloperTab: true,
     aiCharacterEnabled: true,
     microphoneAccessEnabled: true,
     movedSections: {
-      permissions: {
-        capabilities: o.caps ?? capabilities(),
-        setCapabilities: () => {},
-        kidsLockActive: o.kidsLock ?? false,
-      },
-      about: {
-        replyLanguage: "follow_system",
-        onReplyLanguageChange: () => {},
-        onReplyLanguageMenuOpened: () => {},
-        effectiveLang: "en",
-        steamClientLanguageLabel: "English",
-        t: (key) => key,
-      },
+      ...base.movedSections,
+      permissions: { capabilities: o.caps ?? capabilities(), setCapabilities: () => {}, kidsLockActive: o.kidsLock ?? false },
     },
   };
 }
@@ -123,19 +103,7 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-describe("Settings with the switch on: the two new lines", () => {
-  const ORDER = ["screenshot", "textsize", "remember", "spoilers", "chips", "voiceinput", "character", "permissions", "data", "about"];
-
-  it("stand where board 22 draws them: Permissions before the reset section, About last", () => {
-    closeAllSettingsSections();
-    const { container } = render(<SettingsTab {...props()} />);
-    expect(lines(container).map((l) => l.dataset.bonsaiFoldLine)).toEqual(ORDER);
-    expect(SETTINGS_SECTIONS.map((s) => s.id)).toEqual(ORDER);
-    const nameOfLine = (id: string) => lineOf(container, id).querySelector(".bonsai-fold-line__name")?.textContent;
-    expect(nameOfLine("permissions")).toBe("Permissions");
-    expect(nameOfLine("about")).toBe("About");
-  });
-
+describe("the Permissions and About lines", () => {
   it("show board 22's summaries: how many of the four switches are on, and the version", () => {
     closeAllSettingsSections();
     const two = capabilities({ media_library_access: true, steam_logs_read: true, internet_downloads: true });
@@ -160,7 +128,7 @@ describe("Settings with the switch on: the two new lines", () => {
   });
 });
 
-describe("Settings with the switch on: the D-pad meets both sections", () => {
+describe("the D-pad meets both sections", () => {
   it("closed: Down walks every line once, then the Open all button; Up walks every line back", () => {
     closeAllSettingsSections();
     const w = walk();
@@ -176,7 +144,7 @@ describe("Settings with the switch on: the D-pad meets both sections", () => {
     const w = walk();
     const downLandings = [w.enter(), ...w.walk("down")];
     const down = names(downLandings);
-    expect(down[down.indexOf("Internet downloads") + 1]).toBe("Data");
+    expect(down[down.indexOf("Internet downloads") + 1]).toBe("Reset and developer");
     expect(down.slice(-2)).toEqual(["About", "Close all sections"]);
     const upLandings = w.walk("up");
     const up = names(upLandings);
@@ -192,14 +160,14 @@ describe("Settings with the switch on: the D-pad meets both sections", () => {
     const downLandings = [w.enter(), ...w.walk("down")];
     const down = names(downLandings);
     const at = down.indexOf("Permissions");
-    expect(down.slice(at, at + 4)).toEqual(["Permissions", "Permissions first row", "Permissions last row", "Data"]);
+    expect(down.slice(at, at + 4)).toEqual(["Permissions", "Permissions first row", "Permissions last row", "Reset and developer"]);
     expect(down.slice(-4)).toEqual(["About", "About first row", "About last row", "Close all sections"]);
     expect(stopsSeenTwice(downLandings)).toBe(0);
     const upLandings = w.walk("up");
     const up = names(upLandings);
     expect(up.slice(0, 3)).toEqual(["About last row", "About first row", "About"]);
     const back = up.indexOf("Permissions last row");
-    expect(up.slice(back - 1, back + 3)).toEqual(["Data", "Permissions last row", "Permissions first row", "Permissions"]);
+    expect(up.slice(back - 1, back + 3)).toEqual(["Reset and developer", "Permissions last row", "Permissions first row", "Permissions"]);
     expect(stopsSeenTwice(upLandings)).toBe(0);
     w.unmount();
   });

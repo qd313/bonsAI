@@ -46,7 +46,7 @@ const handlersOf = (el: Element | null) => {
 };
 
 describe("Settings tab walk with the spoiler tier row", () => {
-  it("visits the switch, the three tier buttons and then Suggestion chips, each stop once", () => {
+  it("visits the switch, the three tier buttons and then the Characters switch, each stop once", () => {
     const { container } = render(<SettingsTab {...settingsProps()} />);
     const stops = Array.from(container.querySelectorAll<HTMLElement>(STOP));
     expect(new Set(stops).size).toBe(stops.length);
@@ -57,7 +57,7 @@ describe("Settings tab walk with the spoiler tier row", () => {
       "Set spoiler tier to Hide more",
       "Set spoiler tier to Default",
       "Set spoiler tier to Hide less",
-      "Set suggestion chips to Two",
+      "AI voice & personality",
     ]);
   });
 
@@ -84,7 +84,7 @@ describe("Settings tab walk with the spoiler tier row", () => {
     const row = container.querySelector<SteamEl>('[data-bonsai-spoiler-tier-row="true"]')!;
     act(() => putSteamRingOn(row.querySelector("button")));
     act(() => void row.__nav?.onMoveDown?.());
-    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chips");
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("character");
 
     const toggle = container.querySelector<SteamEl>(SWITCH)!;
     act(() => putSteamRingOn(toggle));
@@ -95,8 +95,8 @@ describe("Settings tab walk with the spoiler tier row", () => {
   it("Up from the next line into the open section lands on Default, as Down from its line lands on the switch", () => {
     const { container } = render(<SettingsTab {...settingsProps()} />);
     const line = (id: string) => container.querySelector<SteamEl>(`[data-bonsai-fold-line="${id}"]`)!;
-    act(() => putSteamRingOn(line("chips")));
-    act(() => void line("chips").__nav?.onMoveUp?.());
+    act(() => putSteamRingOn(line("character")));
+    act(() => void line("character").__nav?.onMoveUp?.());
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Set spoiler tier to Default");
     expect(document.activeElement?.closest('[data-bonsai-spoiler-tier-row="true"]')).not.toBeNull();
 
@@ -131,8 +131,8 @@ describe("Settings tab walk with the spoiler tier row", () => {
     const { container } = render(<SettingsTab {...settingsProps()} />);
     const line = (id: string) => container.querySelector<SteamEl>(`[data-bonsai-fold-line="${id}"]`)!;
     const landed: Element[] = [];
-    act(() => putSteamRingOn(line("chips")));
-    act(() => void line("chips").__nav?.onMoveUp?.());
+    act(() => putSteamRingOn(line("character")));
+    act(() => void line("character").__nav?.onMoveUp?.());
     landed.push(document.activeElement!);
     const row = container.querySelector<SteamEl>('[data-bonsai-spoiler-tier-row="true"]')!;
     const buttons = Array.from(row.querySelectorAll<HTMLElement>("button"));
@@ -141,7 +141,7 @@ describe("Settings tab walk with the spoiler tier row", () => {
     landed.push(buttons[2]!);
     act(() => putSteamRingOn(buttons[2]!));
     act(() => void row.__nav?.onMoveDown?.());
-    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chips");
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("character");
     expect(new Set(landed).size).toBe(landed.length);
   });
 });

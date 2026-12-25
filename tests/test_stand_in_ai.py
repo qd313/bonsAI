@@ -245,7 +245,8 @@ class EveryReadyScriptMakesItsCase(unittest.TestCase):
         self.assertEqual(self._ask("checklist-only")[0]["response"], NO_WORDS["checklist_alone"])
 
     def test_each_broken_mark_leaves_the_words_and_no_mark(self) -> None:
-        covered = {"mark-on-cover-line", "mark-one-line-cover", "mark-arrow-on-cover", "mark-two-then-cover"}
+        covered = {"mark-on-cover-line", "mark-one-line-cover", "mark-arrow-on-cover", "mark-two-then-cover",
+                   "mark-open-then-cut-cover"}
         for name in (n for n in stand_in.READY if n.startswith("mark-")):
             with self.subTest(name):
                 out, _server = self._ask(name)

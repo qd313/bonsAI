@@ -52,10 +52,11 @@ def summing_up_line(seconds: float) -> str:
 
 # A status and its closing mark. A wrong closing mark counts too ("</status>", "</bonsai-stat>"), but only on the
 # status's own line, no further away than a status is long, and with no sign of a cover between the two: a cover
-# must never lose its opening mark to a status.
+# must never lose its opening mark to a status. Neither kind runs over a second opening mark: a status the model
+# never closed would take every sentence, and any cover's opening mark, up to the next status with it.
 _BONSAI_STATUS_RE = re.compile(
     r"<bonsai-status>(?:((?:(?!spoiler)[^<\n`~]){0,240})</(?:status|bons(?:ai(?:-st[a-z-]*)?)?)>"
-    r"|(.*?)</bonsai-status>)",
+    r"|((?:(?!<bons).)*?)</bonsai-status>)",
     re.IGNORECASE | re.DOTALL,
 )
 _BONSAI_STATUS_OPEN = "<bonsai-status>"
@@ -309,19 +310,13 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
     """
     raw = text or ""
     summary: Optional[str] = None
-    stripped = raw
-    while True:
-        match = _BONSAI_STATUS_RE.search(stripped)
-        if not match:
-            # A broken opener the model did close with the real closing tag goes with the words between them.
-            if not _BROKEN_PAIR_RE.search(stripped):
-                break
-            stripped = _BROKEN_PAIR_RE.sub("", stripped, count=1)
-            continue
+    for match in _BONSAI_STATUS_RE.finditer(raw):
         candidate = sanitize_thinking_summary((match.group(1) or match.group(2) or "").replace(PIECE_BREAK, "").strip())
         if candidate:
             summary = candidate[:240]
-        stripped = _BONSAI_STATUS_RE.sub("", stripped, count=1).lstrip()
+    # Taken out in one go: searched again, an opening mark left over would pair with a later, spare closing mark. A
+    # broken opener the model did close with the real closing tag goes with the words between them.
+    stripped = _BROKEN_PAIR_RE.sub("", _BONSAI_STATUS_RE.sub("", raw))
     cases: list[str] = []
     confession = ""
     if final:

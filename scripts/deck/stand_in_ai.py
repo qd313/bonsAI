@@ -136,6 +136,12 @@ READY = {
                                  " is blind\n" + _F + "\n" + PROSE),
     "mark-two-then-cover": _chat("<bonsai-status>Checking <bons asking " + _F + "bonsai-spoiler\n" + _COVERED
                                  + "\n" + _F + "\n" + PROSE),
+    "mark-open-then-closed": _chat(_STATUS + "\n" + PROSE + "\n<bonsai-status>Checking the way out</bonsai-status>\n"
+                                   "Rest at the bench."),
+    "mark-open-then-cut-cover": [
+        _chat(PROSE + "\n" + _STATUS + "\n" + _F + "bonsai-spoiler\nThe boss is your", reason="length"),
+        _chat("<bonsai-status>Checking the ending</bonsai-status>\n" + _COVERED + " and he is blind.\n" + _F
+              + "\nRest at the bench.")],
     "mark-on-choice-line": _chat("<bonsai-status>Checking the ending" + _MENU + '{"question":"Wh'),
     "stop-in-bold": _chat(PROSE + "\n\n- Watch for the slam.\n- Then use the **Mothwing Cl", then="stall"),
     "stop-lone-bold": _chat(PROSE + " **", then="stall"),

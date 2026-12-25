@@ -103,6 +103,30 @@ class AStatusWithTheWrongClosingMark(_Checks, unittest.IsolatedAsyncioTestCase):
             self.assertIsNotNone(wait.first_ms)
 
 
+class AStatusThatIsNeverClosed(_Checks, unittest.IsolatedAsyncioTestCase):
+    async def test_the_next_status_does_not_take_the_sentences_between_them(self) -> None:
+        for second in ("<bonsai-status>Checking two</bonsai-status>", "<bonsai-stat>Checking two</bonsai-status>",
+                       "<bonsai-status>Checking two</bonsai-status></bonsai-status>"):
+            with self.subTest(second):
+                self.frames.clear()
+                words = f"<bonsai-status>Checking one\n{FIRST}\nThen heal.\n{second}\n{AFTER}"
+                state = await self.ask([reply(words)], every_letter=True)
+
+                self.assert_every_frame_is_clean()
+                self.assertEqual(self.shown(state), f"{FIRST}\nThen heal.\n\n{AFTER}")
+
+    async def test_the_next_status_does_not_take_the_opening_mark_of_a_cut_cover(self) -> None:
+        parts = [reply(f"{FIRST}\n<bonsai-status>Checking one\n{F}bonsai-spoiler\nThe boss is your", reason="length"),
+                 reply(f"<bonsai-status>Checking two</bonsai-status>\nThe boss is your father and blind.\n{F}\n{AFTER}")]
+        state = await self.ask(parts, every_letter=True)
+
+        self.assert_every_frame_is_clean()
+        shown = self.shown(state)
+        self.assert_clean(shown)
+        for part in (FIRST, F + "bonsai-spoiler", "father and blind", AFTER):
+            self.assertIn(part, shown)
+
+
 class AMarkThatLeftLettersBehind(_Checks, unittest.IsolatedAsyncioTestCase):
     async def test_a_half_typed_name_before_a_very_long_line_goes_whole(self) -> None:
         long_line = " ".join([FIRST] * 8)
@@ -151,7 +175,7 @@ class AMarkThatLeftLettersBehind(_Checks, unittest.IsolatedAsyncioTestCase):
 
 class TheScriptsOfTheDeckCheck(_Checks, unittest.IsolatedAsyncioTestCase):
     async def test_no_script_ever_shows_a_scrap_or_a_hidden_word(self) -> None:
-        self.assertEqual(len(MARK_SCRIPTS), 14)
+        self.assertEqual(len(MARK_SCRIPTS), 16)
         for name in MARK_SCRIPTS:
             with self.subTest(name):
                 self.frames.clear()

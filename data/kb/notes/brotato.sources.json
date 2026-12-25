@@ -99,7 +99,7 @@
       "main_revision": "8787",
       "lines": [
         {
-          "line": "Summary: A Slasher Egg sits still; leave it alone for 5 seconds and a Slasher hatches from it. A Slasher follows you but backs off when you get close, and hits with a vertical slash from medium range.",
+          "line": "Summary: A Slasher Egg sits still. Do not leave it alone: if it is still alive after 5 seconds, a Slasher hatches from it. A Slasher follows you but backs off when you get close, and hits with a vertical slash from medium range.",
           "drawn_from": [
             {
               "page": "https://brotato.wiki.spellsandguns.com/Enemies",

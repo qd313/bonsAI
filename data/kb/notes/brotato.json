@@ -29,7 +29,7 @@
    "game_id": 36,
    "section_type": "enemy",
    "name": "Slasher Egg and Slasher",
-   "card": "Summary: A Slasher Egg sits still; leave it alone for 5 seconds and a Slasher hatches from it. A Slasher follows you but backs off when you get close, and hits with a vertical slash from medium range.\nWeak points: An egg only hatches if it is still alive when its 5 seconds run out, so killing it first means no Slasher.\nTips: Neither appears on Danger 0: both start on Danger 1, Slashers from wave 4 and eggs from wave 7. A Slasher starts with 50 health and gains 25 each wave, while an egg starts with 5 and gains 3.",
+   "card": "Summary: A Slasher Egg sits still. Do not leave it alone: if it is still alive after 5 seconds, a Slasher hatches from it. A Slasher follows you but backs off when you get close, and hits with a vertical slash from medium range.\nWeak points: An egg only hatches if it is still alive when its 5 seconds run out, so killing it first means no Slasher.\nTips: Neither appears on Danger 0: both start on Danger 1, Slashers from wave 4 and eggs from wave 7. A Slasher starts with 50 health and gains 25 each wave, while an egg starts with 5 and gains 3.",
    "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
    "source_license": "CC-BY-SA-4.0",
    "source_version": "8787",

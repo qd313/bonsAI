@@ -95,7 +95,7 @@
       "game_id": 5,
       "section_type": "enemy",
       "name": "Assaultrons",
-      "card": "Summary: A fast, aggressive robot that usually rushes you in melee, and most models carry a head-mounted laser.\nWeak points: Shoot its head while the laser charges and its plates peel back; a crippled head loses the laser. Destroy a limb without killing it and it explodes like a mini nuke; killing it first avoids that.\nLooks like: A claw-handed robot. Red energy gathers around its head as the laser charges.\nTips: Take cover while the laser charges for 6-7 seconds; it then stands still and fires for 2-3 seconds. The blast can badly hurt even a high-level character who has no cover.",
+      "card": "Summary: A fast, aggressive robot that usually rushes you in melee, and most models carry a head-mounted laser.\nWeak points: Shoot its head while the laser charges and its plates peel back; a crippled head loses the laser. Do not destroy a limb and leave it alive: if you do, it explodes like a mini nuke. Killing it first avoids that.\nLooks like: A claw-handed robot. Red energy gathers around its head as the laser charges.\nTips: Take cover while the laser charges for 6-7 seconds; it then stands still and fires for 2-3 seconds. The blast can badly hurt even a high-level character who has no cover.",
       "source_url": "https://fallout.fandom.com/wiki/Assaultron_(Fallout_4)",
       "source_license": "CC-BY-SA-3.0",
       "source_version": "4664624",

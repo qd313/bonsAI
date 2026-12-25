@@ -331,7 +331,7 @@
       "lines": [
         {
           "label": "Summary",
-          "text": "A common walking bomb whose first stop is Bob-omb Battlefield. Get noticed and it ignites its own fuse and runs at you.",
+          "text": "A common walking bomb whose first stop is Bob-omb Battlefield. If it notices you, it ignites its own fuse and runs at you.",
           "from": [
             {
               "page": "Bob-omb",

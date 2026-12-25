@@ -253,7 +253,7 @@
     "platforms": [
       "deck"
     ],
-    "card": "Desktop Mode file manager can delete shader cache and compatdata when games corrupt.",
+    "card": "Game files corrupt: in Desktop Mode, delete that game's shader cache. Copy its numbered folder in steamapps/compatdata, then delete only that numbered folder. Never delete compatdata itself.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -313,7 +313,7 @@
     "platforms": [
       "linux"
     ],
-    "card": "Wine prefix corruption: delete compatdata folder only after backing up saves.",
+    "card": "Wine prefix corruption: copy the game's numbered folder in steamapps/compatdata, then delete only that numbered folder. Never delete compatdata itself.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },

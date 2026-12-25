@@ -35,14 +35,16 @@ mid-game, ask how to beat a boss or why the game stutters and keep playing.
 **What does reach the internet**, so you can check the claim instead of trusting it:
 
 - **Installing Ollama** (the program that runs the AI) **and its models**: from **ollama.com**, which
-  hands the program itself over from **GitHub**.
+  hands the program itself over from **GitHub** and the model files from **Cloudflare's storage**.
 - **The knowledge library**: from **Hugging Face**, with **GitHub** as backup.
 - **Voice input**: the speech engine from **GitHub**, the tools to build it from **Ubuntu's servers**
   and the speech model from **Hugging Face**.
+- **Achievement pictures**: from **Steam's** own picture servers, when you look at the achievements you
+  are missing.
 
-Nothing downloads until you switch on **Internet downloads**, on the Permissions tab or when bonsAI
-asks, and bonsAI tells you where each download comes from before it starts. Links inside answers open only when you
-tap them.
+Nothing downloads until you switch on **Internet downloads**, in Settings under **Permissions** or when
+bonsAI asks. bonsAI tells you where each download comes from before it starts. Links inside answers open
+only when you tap them.
 
 ## What it does
 
@@ -55,9 +57,13 @@ each cut fades to black; nothing is sped up.
 <summary><b>Ask about your game</b> — <i>it knows which game is running</i></summary>
 <br>
 
-Ask about a boss, a level or a puzzle, by typing or with a suggestion chip. Pick a mode: **Speed**
-for a quick reply, **Strategy** for coaching, **Expert** for the most detail. Switch on **Thinking**
-to watch the steps.
+Ask about a boss, a level or a puzzle, by typing or with a suggestion chip. The button beside the
+microphone sets how it answers: **Auto** picks what fits your question, and **Quick** gives a few
+sentences.
+
+<!-- DEEP -->
+**Deep** thinks first and says more. It is slower, and the thinking is not checked for spoilers.
+<!-- /DEEP -->
 
 <img src="assets/readme/ask-about-your-game.gif" alt="Picking a mode, asking about a boss, the thinking steps and the answer streaming in, then keeping a note and scrolling back to the answer" width="360">
 
@@ -91,15 +97,15 @@ every game. Later answers say **Read 1 of your notes**; press it to see, switch 
 <summary><b>Spoiler covers</b> — <i>spoilers stay hidden until you open them</i></summary>
 <br>
 
-In Strategy mode, anything that looks like a spoiler is covered; press **A** to open it. It's
-best-effort and can miss things.
+When bonsAI coaches you through a game, anything that looks like a spoiler is covered. Press **A** to
+open it. It's best-effort and can miss things.
 
 <img src="assets/readme/spoiler.gif" alt="A spoiler in a Strategy answer, covered until it is opened" width="360">
 
 </details>
 
 <details>
-<summary><b>Checklists</b> — <i>Strategy asks where you're at, then lists the steps</i></summary>
+<summary><b>Checklists</b> — <i>it asks where you're at, then lists the steps</i></summary>
 <br>
 
 Tick off steps as you go. Progress is saved for each game.
@@ -124,7 +130,7 @@ model can.
 <summary><b>Search</b> — <i>chats, notes and Steam settings, no AI needed</i></summary>
 <br>
 
-The Search tab sits left of Main. Type "brightness" and jump straight to that Steam setting.
+The Search tab sits left of the bonsAI tab. Type "brightness" and jump straight to that Steam setting.
 
 <img src="assets/readme/search.gif" alt="Typing brightness on the Search tab, opening a chat it found, then jumping to the Steam brightness setting" width="640">
 
@@ -178,8 +184,16 @@ this chat**.
 
 </dd></dl>
 
-There's more: characters that change the tone of replies and a choice of AI models. The
-**[user guide](docs/guide.md)** covers everything.
+There's more:
+
+- A list of the **achievements you are missing**, behind the game's name. Press one to ask how to get it.
+- After a boss, bonsAI asks **did it work?** once, if the answer used the game notes.
+- Long answers fold to their start, with **Show the rest**.
+- While you wait, one line says what the AI is doing and, where it can, how long is left.
+- A small card asks for a permission at the moment you need it.
+- Characters change the tone of replies, and you choose the AI models.
+
+The **[user guide](docs/guide.md)** covers everything.
 
 ## Before you start
 
@@ -232,14 +246,14 @@ its size and the site it comes from (about 6.9 GB in all), with tick boxes for t
   `192.168.1.20`) and press **Test connection**. The [guide](docs/guide.md#running-the-ai-on-a-pc)
   shows how to let the PC accept the connection.
 
-Pressed **Not now**? The same choices are on the **Ollama** tab.
+Pressed **Not now**? The same choices are on the **AI** tab.
 
 ### 3. Ask something
 
-Open the **Main** tab, pick a suggestion chip or type a question and press **Ask**.
+Open the **bonsAI** tab, pick a suggestion chip or type a question and press **Ask**.
 
-**Then get the game notes.** On its own, the AI on the Deck knows little about any one game. Open
-**Ollama → Knowledge base (offline)** and press **Download knowledge base**; it switches itself on. Answers
+**Then get the game notes.** On its own, the AI on the Deck knows little about any one game. On the
+**AI** tab, open **Game notes** and press the download button. The notes switch themselves on. Answers
 about a game it has notes for then use them, offline.
 
 ## Getting help
@@ -247,7 +261,7 @@ about a game it has notes for then use them, offline.
 - The **[user guide](docs/guide.md)** explains every tab and setting.
 - **[Troubleshooting](docs/troubleshooting.md)** covers network, screenshot and permission problems.
 - Found a bug or have an idea? [Open an issue on GitHub](https://github.com/qd313/bonsAI/issues).
-  Please say which bonsAI version you have (the small number beside the bonsAI title) and where the AI
+  Please say which bonsAI version you have (the **About** line in Settings shows it) and where the AI
   runs.
 
 ## Help build it

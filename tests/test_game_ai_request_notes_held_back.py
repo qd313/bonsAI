@@ -69,7 +69,7 @@ class _Asked:
 
     @property
     def notes_chip(self) -> dict:
-        """The "Local knowledge base" chip Show details draws for the turn."""
+        """The "Game notes" chip Show details draws for the turn."""
         chips = [c for c in self.result["transparency"]["context_chips"] if c.get("id") == "kb"]
         assert len(chips) == 1, chips
         return chips[0]
@@ -137,7 +137,7 @@ class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCas
         self.assertEqual(asked.result["kb_attached_notes"], [])
         self.assertEqual(asked.result["transparency"]["kb_attached_notes"], [])
         self.assertFalse(asked.notes_chip["attached"])
-        self.assertEqual(asked.notes_chip["label"], "Knowledge base (skipped)")
+        self.assertEqual(asked.notes_chip["label"], "Game notes (skipped)")
         self.assertEqual(asked.notes_chip["body"]["paths"], [])
         self.assertEqual(asked.notes_chip["body"].get("attribution", []), [])
         self.assertTrue(any("held back" in b.lower() for b in asked.notes_chip["body"]["bullets"]))

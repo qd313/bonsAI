@@ -77,9 +77,18 @@ class TheNextQuestionsMemory(unittest.TestCase):
                 self.assertIn(f"  It went on: Go left. {HIDDEN_NOTE_PLACEHOLDER}", memory.text)
                 self.assertEqual(memory.hidden_notes_removed, 1)
 
-    def test_a_long_second_part_is_cut_like_a_long_answer(self) -> None:
-        last = build_memory_lines(_chat("word " * 2000), 5000)[0][-1].split("  It went on: ")[1]
-        self.assertLessEqual(len(last), MAX_REMEMBERED_ANSWER_CHARS + 1)
+    def test_both_parts_together_get_the_letters_of_one_answer(self) -> None:
+        said = build_memory_lines(_chat("word " * 2000), 5000)[0][-1]
+        self.assertTrue(said.startswith(f"{ANSWER_LINE}\n  It went on: word word"))
+        letters = len(said) - len("  The answer was: ") - len("\n  It went on: ")
+        self.assertLessEqual(letters, MAX_REMEMBERED_ANSWER_CHARS + 1)  # and the mark where it was cut
+        self.assertGreater(letters, MAX_REMEMBERED_ANSWER_CHARS - 10)
+
+    def test_an_answer_that_uses_them_up_goes_without_its_second_part(self) -> None:
+        chat = _chat(LONG)
+        for letters in (MAX_REMEMBERED_ANSWER_CHARS + 50, MAX_REMEMBERED_ANSWER_CHARS - 10):
+            chat[1]["text"] = ("word " * 100)[:letters]
+            self.assertNotIn("It went on", build_memory_lines(chat, 5000)[0][-1])
 
     def test_with_too_little_room_the_second_part_goes_and_the_answer_stays(self) -> None:
         room = sum(estimate_tokens_from_chars(len(line) + 1) for line in (QUESTION_LINE, ANSWER_LINE))

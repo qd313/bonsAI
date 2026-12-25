@@ -91,6 +91,7 @@ import { Router } from "@decky/ui";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { picturesAskedWith } from "./picturesAskedWith";
+import { wordsAskedWith } from "./wordsAskedWith";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -667,7 +668,10 @@ export function useBonsaiAskOrchestration(
       }
 
       const followUpPending = pendingReplyFollowUpRef.current;
-      const q = (overrideQuestion ?? args.unifiedInput).trim();
+      /* Asked again, a suggested reply's short words stand for a longer question, and that one goes out. */
+      const words = (overrideQuestion ?? args.unifiedInput).trim();
+      const asked = opts?.keepQuestionBox ? wordsAskedWith(words, lastAskContextRef.current, askThreadCollapsed) : null;
+      const q = asked?.question ?? words;
       const ip = args.effectiveOllamaPcIp;
       if (!q) {
         toaster.toast({
@@ -767,7 +771,8 @@ export function useBonsaiAskOrchestration(
       setExpandedTurnKey("live");
       setAskStopped(false);
       stopRequestedRef.current = false;
-      pendingThreadQuestionDisplayRef.current = opts?.threadQuestionDisplay?.trim() || null;
+      const shown = opts?.threadQuestionDisplay?.trim() || null;
+      pendingThreadQuestionDisplayRef.current = asked && (!shown || shown === q) ? asked.shownAs : shown;
       setAskThreadDisplayQuestion(pendingThreadQuestionDisplayRef.current ?? q);
 
       const attachments: AskAttachmentSnapshot[] = ownPictures

@@ -28,6 +28,9 @@ import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 const FIRST = "how do I pass the turret hall";
 const TYPED = "is there a shorter way around the pit";
 const SAVED = turn("saved-1", "where do I find the cube");
+const WARNING = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
+/* A suggested reply as a saved chat keeps it: the whole question, and the short words shown for it. */
+const SAVED_REPLY = { ...turn("saved-2", "[Strategy follow-up] I'm at: The vault."), questionDisplay: "I'm at: The vault" };
 
 type Hook = ReturnType<typeof useBonsaiAskOrchestration>;
 const screen: { hook: Hook; box: string; type: (words: string) => void } = {
@@ -81,8 +84,8 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
   );
 }
 
-/** The next question sent stays unanswered until `finish` is called. */
-function backEnd() {
+/** The next question sent stays unanswered until `finish` is called, and is then answered with `reply`. */
+function backEnd(reply = "Stay behind the cube.") {
   let done = false;
   let id = 0;
   let question = "";
@@ -96,7 +99,7 @@ function backEnd() {
     ...(id === 0
       ? {}
       : done
-        ? { status: "completed", success: true, response: "Stay behind the cube." }
+        ? { status: "completed", success: reply !== WARNING, response: reply }
         : { status: "pending" }),
     question,
     request_id: id || null,
@@ -308,6 +311,62 @@ describe("the arrow of a suggested reply", () => {
     await answered();
 
     await pressArrow();
+    await started(2);
+    expectTheSameQuestionAgain(0);
+  });
+
+  it("sends the whole question again after a Stop before any words", async () => {
+    backEnd();
+    render(<Screen />);
+    await pickTheSuggestedReply(1);
+    await stop();
+
+    await pressArrow();
+    await started(2);
+    expectTheSameQuestionAgain(0);
+  });
+
+  it("sends the saved chat's whole question once the panel no longer remembers asking it", async () => {
+    /* A panel opened again shows the short words from the saved chat and has asked nothing itself. */
+    backEnd();
+    render(<Screen />);
+    act(() => screen.hook.setAskThreadCollapsed([SAVED_REPLY]));
+    await act(async () => {
+      void screen.hook.onAskOllama(SHOWN, { threadQuestionDisplay: SHOWN, keepQuestionBox: true });
+    });
+    await started(1);
+    expect(sent()[0]!.question).toBe(SAVED_REPLY.question);
+    expect(sent()[0]!.display_question).toBe(SHOWN);
+  });
+
+  it("shows the saved chat's short words when only the whole question was handed over", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.hook.setAskThreadCollapsed([SAVED_REPLY]));
+    await act(async () => {
+      void screen.hook.onAskOllama(SAVED_REPLY.question, {
+        threadQuestionDisplay: SAVED_REPLY.question,
+        keepQuestionBox: true,
+      });
+    });
+    await started(1);
+    expect(sent()[0]!.question).toBe(SAVED_REPLY.question);
+    expect(sent()[0]!.display_question).toBe(SHOWN);
+  });
+
+  it("sends the whole question under the low-memory warning's Ask anyway too", async () => {
+    setRpcHandler("arm_ollama_ask_anyway", () => ({ ok: true }));
+    const server = backEnd(WARNING);
+    render(<Screen />);
+    await pickTheSuggestedReply(1);
+    server.finish();
+    await answered();
+
+    const anyway = [...document.querySelectorAll<HTMLElement>("button")].find((b) => b.textContent === "Ask anyway");
+    expect(anyway, "no Ask anyway button").toBeTruthy();
+    await act(async () => {
+      fireEvent.click(anyway!);
+    });
     await started(2);
     expectTheSameQuestionAgain(0);
   });

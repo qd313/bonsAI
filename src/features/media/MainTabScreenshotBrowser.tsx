@@ -257,7 +257,7 @@ export function MainTabScreenshotBrowser({
             !mediaLibraryEnabled && onNavigateToPermissions ? (
               <PermissionDenyAction
                 capability="media_library_access"
-                message="Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots."
+                message="Paste clipboard into Ask, or enable Screenshots and game logs in Settings, under Permissions, to attach screenshots."
                 onJump={onNavigateToPermissions}
                 compact
               />
@@ -265,7 +265,7 @@ export function MainTabScreenshotBrowser({
             <div style={{ color: "#9cb0c6", fontSize: textPx(12), lineHeight: 1.4 }}>
               {mediaLibraryEnabled
                 ? "No recent screenshots found. Open Steam Media and take a screenshot, then refresh — or use Paste clipboard."
-                : "Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots."}
+                : "Paste clipboard into Ask, or enable Screenshots and game logs in Settings, under Permissions, to attach screenshots."}
             </div>
             )
           ) : (

@@ -263,7 +263,7 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
       }
       toaster.toast({
         title: "Permission required",
-        body: "Enable Voice input (microphone) in the Permissions tab first.",
+        body: "Enable Microphone in Settings, under Permissions, first.",
         duration: 4500,
       });
       return;

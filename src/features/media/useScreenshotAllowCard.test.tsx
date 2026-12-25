@@ -33,7 +33,7 @@ import { useScreenshotBrowser } from "./useScreenshotBrowser";
 const TITLE = "May bonsAI see your screenshots and game logs?";
 const WHY = "Then you can add a picture to your question.";
 const NONE = "No pictures. Paste clipboard still works.";
-const LOCKED_LINE = "Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots.";
+const LOCKED_LINE = "Paste clipboard into Ask, or enable Screenshots and game logs in Settings, under Permissions, to attach screenshots.";
 
 const lock = { on: false };
 let page: PanelPage;

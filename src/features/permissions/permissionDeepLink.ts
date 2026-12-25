@@ -45,12 +45,12 @@ const CAPABILITY_TO_FOCUS: Record<BonsaiCapabilityKey, PermissionFocusTargetId> 
 
 /** Standard user-facing deny copy per capability (override per site when context needs it). */
 export const PERMISSION_DENY_MESSAGES: Record<BonsaiCapabilityKey, string> = {
-  filesystem_write: "Enable Save files to Desktop in Permissions to use this action.",
-  media_library_access: "Enable Media library access in Permissions to attach screenshots.",
+  filesystem_write: "Enable Save files to Desktop in Settings, under Permissions, to use this action.",
+  media_library_access: "Enable Screenshots and game logs in Settings, under Permissions, to attach screenshots.",
   steam_logs_read:
-    "Enable Read game & screenshot context in Permissions to auto-attach Proton logs and screenshots.",
-  microphone_access: "Enable Voice input (microphone) in Permissions to use speech-to-text.",
-  internet_downloads: "Enable Internet downloads in Permissions to download.",
+    "Enable Screenshots and game logs in Settings, under Permissions, to auto-attach Proton logs and screenshots.",
+  microphone_access: "Enable Microphone in Settings, under Permissions, to use speech-to-text.",
+  internet_downloads: "Enable Internet downloads in Settings, under Permissions, to download.",
 };
 
 /** Each switch's name as it is drawn (PermissionsSection.tsx). */

@@ -24,7 +24,7 @@ import { useVoiceAskInput } from "./useVoiceAskInput";
 
 const TITLE = "May bonsAI use the microphone?";
 const WHY = "You speak your question. The sound stays on this Deck and is never saved.";
-const LINE = "Enable Voice input (microphone) in Permissions to use speech-to-text.";
+const LINE = "Enable Microphone in Settings, under Permissions, to use speech-to-text.";
 
 const uiT = (key: string) => key;
 const panel = { lock: false, asking: false, show: (_on: boolean) => {} };

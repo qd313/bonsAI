@@ -92,7 +92,7 @@ const contract = JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts
 };
 
 const openOllamaButton = (root: ParentNode) =>
-  Array.from(root.querySelectorAll("button")).find((b) => b.textContent === "Open the Ollama tab") ?? null;
+  Array.from(root.querySelectorAll("button")).find((b) => b.textContent === "Open the AI tab") ?? null;
 
 describe("the Open the Ollama tab row under the AI-is-not-set-up answer", () => {
   it("is drawn under that answer and its button jumps to the Ollama tab", () => {

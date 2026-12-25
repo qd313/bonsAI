@@ -106,7 +106,7 @@ const panel = transcriptPanelEachTest();
     expect(sections[0]!.querySelector("em")?.textContent).toBe(line);
     expect(sections[0]!.querySelector(".bonsai-spoiler-reveal-target, button, a")).toBeNull();
     expect(sections[1]!.querySelectorAll(".bonsai-spoiler-reveal-target")).toHaveLength(1);
-    expect(sections[1]!.textContent).toBe("Spoiler — tap to showHidden until you reveal (Strategy Guide).");
+    expect(sections[1]!.textContent).toBe("Spoiler — tap to showHidden until you reveal.");
     expect(AI_WORDS.filter((w) => host().textContent?.includes(w))).toEqual([]);
     expect(host().querySelector(".bonsai-strategy-branch-picker")).toBeNull();
   }

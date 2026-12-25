@@ -487,7 +487,7 @@ describe("a place must not promise a model that never runs", () => {
 describe("what the old order screens refused, now said inside the box", () => {
   it("with no PC address", async () => {
     const { container } = renderBox({ ...PC, ollamaIp: "" });
-    await waitFor(() => expect(container.textContent).toContain("Enter a PC address on the Ollama tab first"));
+    await waitFor(() => expect(container.textContent).toContain("Enter a PC address on the AI tab first"));
     expect(container.querySelector(".bonsai-pullmodels-place-num")).toBeNull();
   });
 

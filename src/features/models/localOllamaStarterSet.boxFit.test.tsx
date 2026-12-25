@@ -176,7 +176,7 @@ describe.each(BOXES)("the starter-models box, $name", (box) => {
     expect(text).toContain("and sites they hand off to");
     expect(text).toContain("The voice engine downloads even with microphone permission off.");
     if (box.on) expect(text).not.toContain("Internet downloads are off");
-    else expect(text.startsWith("Internet downloads are off. Once on, they start only from a download button. Turn them off in Permissions.")).toBe(true);
+    else expect(text.startsWith("Internet downloads are off. Once on, they start only from a download button. Turn them off in Settings, under Permissions.")).toBe(true);
   });
 
   it("leaves out what the pick left out", async () => {

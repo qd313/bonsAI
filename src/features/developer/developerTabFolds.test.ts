@@ -196,7 +196,7 @@ describe("every Developer row's longer text, word for word against the board's d
 
   it("with Save files to Desktop off, the logging row says what it needs, as the tab did", () => {
     expect(appLogHelp("default", false)).toBe(
-      "Summary events (connection tests, asks, settings changes). Writes bonsai-app-YYYY-MM-DD.log under Desktop/bonsAI_logs/. Enable Save files to Desktop in Permissions to save logs.",
+      "Summary events (connection tests, asks, settings changes). Writes bonsai-app-YYYY-MM-DD.log under Desktop/bonsAI_logs/. Enable Save files to Desktop in Settings, under Permissions, to save logs.",
     );
   });
 

@@ -46,7 +46,7 @@ import { layOutDeckPopup, walkWords } from "../../test-harness/deckPopupFit";
 
 const PER_LINE = 55;
 const OFF_PARAGRAPH =
-  "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Permissions.";
+  "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Settings, under Permissions.";
 const lines = (text: string) => Math.ceil(text.length / PER_LINE);
 
 function downloads(on: boolean) {

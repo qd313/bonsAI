@@ -257,7 +257,7 @@ export function useTryOrderPlaces(a: {
     if (!pcAddress) {
       setPc({
         state: "refused",
-        message: "No Ollama host. Enter a PC address on the Ollama tab first, or turn on Run AI on this Deck.",
+        message: "No Ollama host. Enter a PC address on the AI tab first, or turn on Run the AI on this Deck.",
       });
       return;
     }

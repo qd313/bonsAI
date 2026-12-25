@@ -148,7 +148,7 @@ export function useDesktopNoteSaveModal({
         <div style={{ padding: 16, maxWidth: 420 }}>
           <PermissionDenyAction
             capability="filesystem_write"
-            message="Enable Save files to Desktop in the Permissions tab to save notes to Desktop."
+            message="Enable Save files to Desktop in Settings, under Permissions, to save notes to Desktop."
             onJump={(capability) => {
               jumpToPermission(capability);
               finalizeShowModalAndRestoreActiveTab(() => handle.Close());

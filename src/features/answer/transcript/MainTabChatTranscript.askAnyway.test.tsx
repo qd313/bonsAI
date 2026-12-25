@@ -77,8 +77,8 @@ const panel = transcriptPanelEachTest();
   type Message = { label: string; text: string; button: string; over: Partial<MainTabChatTranscriptProps> };
   const MESSAGES: Message[] = [
     { label: "the low-memory warning", text: WARNING, button: "Ask anyway", over: { onAskOllama: async () => {} } },
-    { label: "\"The AI is not set up\"", text: NO_AI, button: "Open the Ollama tab", over: { onNavigateToOllama: () => {} } },
-    { label: "a passed-over model", text: PASSED_OVER, button: "Open the Ollama tab", over: { onNavigateToOllama: () => {} } },
+    { label: "\"The AI is not set up\"", text: NO_AI, button: "Open the AI tab", over: { onNavigateToOllama: () => {} } },
+    { label: "a passed-over model", text: PASSED_OVER, button: "Open the AI tab", over: { onNavigateToOllama: () => {} } },
   ];
 
   const page = () => panel.page();
@@ -342,7 +342,7 @@ const panel = transcriptPanelEachTest();
   const ASK_ANYWAY = "Ask anyway";
   const NO_AI_ANSWER =
     "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.";
-  const OPEN_OLLAMA = "Open the Ollama tab";
+  const OPEN_OLLAMA = "Open the AI tab";
   const CHIPS = "suggestion chips";
   const BOX = "question box";
   const STAMP = ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-details-divider";

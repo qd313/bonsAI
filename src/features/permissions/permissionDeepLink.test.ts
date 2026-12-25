@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { screenshotMediaErrorCapability } from "../ask/bar/MainTabUnifiedAskBar.types";
 import {
   PERMISSION_DENY_MESSAGES,
   PERMISSION_TOGGLE_LABELS,
@@ -19,6 +20,16 @@ describe("permissionDeepLink", () => {
     expect(keys).toContain("filesystem_write");
     expect(keys).toContain("microphone_access");
     expect(PERMISSION_DENY_MESSAGES.filesystem_write.length).toBeGreaterThan(10);
+  });
+
+  /* The screen finds which switch a screenshot error is about by the switch's name inside the message, so the two
+     must be renamed together. */
+  it("finds the switch named in the game-log message", () => {
+    expect(screenshotMediaErrorCapability(PERMISSION_DENY_MESSAGES.steam_logs_read)).toBe("steam_logs_read");
+  });
+
+  it("says where the switches are, in every message", () => {
+    for (const words of Object.values(PERMISSION_DENY_MESSAGES)) expect(words).toContain("in Settings, under Permissions,");
   });
 
   it("names the switches as they are drawn", () => {

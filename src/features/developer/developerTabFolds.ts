@@ -114,7 +114,7 @@ export const DEVELOPER_ROW_HELP = {
   openSectionsAsYouWalk:
     "With the D-pad, reaching the last setting of a section opens the next one, and the one you left closes once you reach the next one's second setting. Going up works the same way. Off by default.",
   appLogTail: "Writes bonsai-app-YYYY-MM-DD.log under Desktop/bonsAI_logs/.",
-  appLogNeedsPermission: "Enable Save files to Desktop in Permissions to save logs.",
+  appLogNeedsPermission: "Enable Save files to Desktop in Settings, under Permissions, to save logs.",
   autoSave: "Append Q+A to Desktop/bonsAI_logs/bonsai-chat-YYYY-MM-DD.md (UTC). Needs Save files to Desktop.",
   verbose: "Full Ollama trace to bonsai-ask-trace-*.md under Desktop/bonsAI_logs. Can be large/sensitive.",
   forceChips:

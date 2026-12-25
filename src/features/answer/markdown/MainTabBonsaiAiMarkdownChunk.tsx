@@ -547,7 +547,7 @@ function BonsaiSpoilerFence(props: {
             Spoiler — tap to show
           </div>
           <div style={{ fontSize: textPx(11), color: "rgba(190, 205, 220, 0.75)", marginTop: 4 }}>
-            Hidden until you reveal (Strategy Guide).
+            Hidden until you reveal.
           </div>
         </button>
       </Focusable>

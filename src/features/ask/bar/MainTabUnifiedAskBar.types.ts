@@ -19,7 +19,7 @@ import React from "react";
 
 import type { AskAttachment, OllamaContextUi } from "../../../types/bonsaiUi";
 import type { AnswerControl } from "../../settings/bonsaiSettingsSchema";
-import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
+import { PERMISSION_TOGGLE_LABELS, type BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 
 /** The mode button and its menu: what is chosen now, and what a pick does. */
 export type AnswerMenu = {
@@ -72,6 +72,6 @@ export type MainTabUnifiedAskBarProps = {
 };
 
 export function screenshotMediaErrorCapability(message: string): BonsaiCapabilityKey {
-  if (message.includes("Read game & screenshot context")) return "steam_logs_read";
+  if (message.includes(PERMISSION_TOGGLE_LABELS.game_context_read)) return "steam_logs_read";
   return "media_library_access";
 }

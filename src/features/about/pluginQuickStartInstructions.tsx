@@ -44,7 +44,7 @@ export function PluginQuickStartInstructionsBody() {
         <strong style={{ display: "block", marginBottom: 6, color: "#fff" }}>
           First, choose where the AI runs
         </strong>
-        The AI can run in one of two places. Pick one on the <strong>Ollama</strong> tab.
+        The AI can run in one of two places. Pick one on the <strong>AI</strong> tab.
         <br />
         <strong>On this Deck:</strong> switch on <strong>Run the AI on this Deck</strong>, then press{" "}
         <strong>Install Ollama</strong>. It works anywhere, but it is slower while a game is running.
@@ -70,23 +70,23 @@ export function PluginQuickStartInstructionsBody() {
     >
       <li style={itemStyle}>
         <strong>Ask</strong> from the main tab: type in the bar and send. The plugin talks to{" "}
-        <strong>Ollama</strong> using the base URL on the <strong>Ollama</strong> tab.
+        <strong>Ollama</strong> using the base URL on the <strong>AI</strong> tab.
       </li>
       <li style={itemStyle}>
-        <strong>Speed / Strategy / Expert</strong> pick different model fallbacks. <strong>Strategy</strong> is tuned for
-        gameplay coaching (spoilers-aware, checklist, branch choices).
+        <strong>Auto / Quick / Deep</strong>, beside the microphone, set how you are answered. <strong>Auto</strong> picks
+        what fits your question.
       </li>
       <li style={itemStyle}>
-        <strong>Preset chips</strong> above the bar suggest common prompts. Tap one to fill the bar (game context is added when
+        <strong>Suggestion chips</strong> above the bar suggest common prompts. Tap one to fill the bar (game context is added when
         available).
       </li>
       <li style={itemStyle}>
-        <strong>Screenshots:</strong> attach a Steam shot for vision asks. Use <strong>Permissions</strong> if attach is
-        blocked. Pick attachment quality under Settings.
+        <strong>Screenshots:</strong> attach a Steam shot for vision asks. If attaching is blocked, turn on{" "}
+        <strong>Screenshots and game logs</strong>. Set <strong>Picture quality</strong> in Settings.
       </li>
       <li style={{ marginBottom: 0 }}>
-        Other tabs: <strong>Ollama</strong> (connection, models, timing), <strong>Settings</strong> (voice, character),{" "}
-        <strong>Permissions</strong> (gates), <strong>About</strong> (links).
+        Other tabs: <strong>AI</strong> (connection, models, game notes), <strong>Settings</strong> (voice, characters,
+        permissions, about).
       </li>
     </ul>
     </>

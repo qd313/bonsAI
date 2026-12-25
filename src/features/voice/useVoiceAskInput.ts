@@ -274,7 +274,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
       if (kidsLocked()) {
         toaster.toast({
           title: "Permission required",
-          body: "Enable Voice input (microphone) in the Permissions tab to use speech-to-text.",
+          body: "Enable Microphone in Settings, under Permissions, to use speech-to-text.",
           duration: 4500,
         });
       }

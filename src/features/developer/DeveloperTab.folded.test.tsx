@@ -212,7 +212,7 @@ describe("the folded Developer tab, every section open: one line per setting, th
   it("with Save files to Desktop off, the logging row says so and Open Permissions jumps to it", () => {
     const onJump = vi.fn();
     const { container } = render(<DeveloperTab {...props({ filesystemWrite: false, onJumpToPermission: onJump })} />);
-    expect(helpOf(container, DEVELOPER_ROW_LABELS.appLog)).toMatch(/Enable Save files to Desktop in Permissions to save logs\.$/);
+    expect(helpOf(container, DEVELOPER_ROW_LABELS.appLog)).toMatch(/Enable Save files to Desktop in Settings, under Permissions, to save logs\.$/);
     fireEvent.click(screen.getByText("Open Permissions"));
     expect(onJump).toHaveBeenCalledWith("filesystem_write");
   });

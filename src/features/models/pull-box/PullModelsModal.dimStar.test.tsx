@@ -130,7 +130,7 @@ describe("a star with the AI on a PC", () => {
       await settle();
     }
     expect(c.textContent).not.toContain("did not answer");
-    expect(c.textContent).toContain("Enter a PC address on the Ollama tab first"); // the line beside "Try order for"
+    expect(c.textContent).toContain("Enter a PC address on the AI tab first"); // the line beside "Try order for"
     expect(getRpcCallLog().filter((r) => r.method === "test_ollama_connection" && String(r.args[0]).startsWith(PC.ollamaIp))).toHaveLength(0);
     expect(saves()).toHaveLength(0);
     expect(toaster.toast).not.toHaveBeenCalled();

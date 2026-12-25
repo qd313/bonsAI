@@ -83,9 +83,9 @@ const SIZE_NOT_KNOWN = "size not known ahead of time";
 
 /** What a yes to "Turn on internet downloads?" means; the short box says it first. */
 const closingWords =
-  "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Permissions.";
+  "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Settings, under Permissions.";
 /** The same sentence in the short box: fewer words, the same facts. */
-const shortClosingWords = "Internet downloads are off. Once on, they start only from a download button. Turn them off in Permissions.";
+const shortClosingWords = "Internet downloads are off. Once on, they start only from a download button. Turn them off in Settings, under Permissions.";
 const CLOSING_STYLE = { color: "#c5d4e3" } as const;
 
 /** index.tsx keeps this current. Exported for tests. */

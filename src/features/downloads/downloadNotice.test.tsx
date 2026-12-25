@@ -123,7 +123,7 @@ describe("confirmDownload", () => {
     expect(box.text).toContain(line);
     const explanation = box.text.slice(box.text.indexOf(line) + line.length).replace(/Cancel.*$/, "");
     expect(explanation).toContain("Internet downloads are off. Turning them on lets bonsAI download only when you press a download button.");
-    expect(explanation).toContain("You can turn them off in Permissions.");
+    expect(explanation).toContain("You can turn them off in Settings, under Permissions.");
     expect(explanation.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
     box.pressCancel();
     await answer;

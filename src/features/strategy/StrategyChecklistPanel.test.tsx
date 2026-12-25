@@ -156,11 +156,11 @@ describe("the Strategy checklist draws checkboxes (plan 96, F19)", () => {
 });
 
 describe("the note under the checklist title names only real actions (plan 96, F20)", () => {
-  it("lists the four things that clear the ticks, by the names on screen", () => {
+  it("lists what clears the ticks, by the names on screen", () => {
     const { container } = draw();
     const note = container.querySelector(".bonsai-strategy-checklist-note")?.textContent ?? "";
-    expect(note).toContain("new Strategy question");
-    expect(note).toContain("leave Strategy mode");
+    expect(note).toContain("new question about a boss or a place");
+    expect(note).not.toContain("Strategy");
     expect(note).toContain("Clear cache");
     expect(note).toContain("Clear all data");
   });

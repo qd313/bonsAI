@@ -171,7 +171,7 @@ export function useScreenshotBrowser({
     setMediaError("");
     if (!mediaLibraryAccess && !filesystemWrite) {
       const permissionMsg =
-        "Enable Read game & screenshot context in Permissions to save game screenshots.";
+        "Enable Screenshots and game logs in Settings, under Permissions, to save game screenshots.";
       setMediaError(permissionMsg);
       toaster.toast({ title: "Screenshot not saved", body: permissionMsg, duration: 4500 });
       return;
@@ -231,7 +231,7 @@ export function useScreenshotBrowser({
     setIsScreenshotBrowserOpen(true);
     setMediaError("");
     if (!mediaLibraryAccess) {
-      if (kidsLocked()) setMediaError("Enable Media library access in Permissions to attach screenshots.");
+      if (kidsLocked()) setMediaError("Enable Screenshots and game logs in Settings, under Permissions, to attach screenshots.");
       return;
     }
     await loadRecentScreenshots(24);

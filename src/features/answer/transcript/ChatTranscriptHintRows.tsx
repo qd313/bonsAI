@@ -190,7 +190,7 @@ export function AnswerFootButton(props: AnswerFootButtonProps) {
         onClick={() => footPress?.()}
       >
         {asking ? <span className="bonsai-answer-foot__spin" aria-hidden="true" /> : null}
-        {kind === "no-ai" ? "Open the Ollama tab" : asking ? "Asking…" : "Ask anyway"}
+        {kind === "no-ai" ? "Open the AI tab" : asking ? "Asking…" : "Ask anyway"}
       </Button>
     </Focusable>
   );

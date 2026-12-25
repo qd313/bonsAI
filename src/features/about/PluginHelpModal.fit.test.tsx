@@ -181,7 +181,7 @@ describe("the quick-start box on the Deck's own screen", () => {
       // 387.35 - 222 = 165.35 to scroll, 64 a press: three presses, each shorter than the 222 that shows.
       expect(down.places).toEqual([0, 64, 128, natural - box.parts.words]);
       expect(box.readable(box.wordsAt(natural - text.listLine, natural))).toBe(true);
-      expect(box.words.textContent).toMatch(/About \(links\)\.$/);
+      expect(box.words.textContent).toMatch(/permissions, about\)\.$/);
       expect(box.moreSign()).toBe("");
 
       const up = walkWords(box, "onMoveUp");

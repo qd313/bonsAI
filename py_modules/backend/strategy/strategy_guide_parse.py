@@ -634,7 +634,7 @@ def extract_strategy_guide_branches(raw_text: str) -> tuple[str, dict[str, Any] 
     On any parse/validation failure for both shapes, returns (text_with_fence_or_tag_still_present, None)
     for the fence path only; if fence absent, bracket failure returns original text.
     """
-    text = raw_text or ""
+    text = close_broken_box(raw_text or "")
     vis, payload = _extract_fence(text)
     if payload is not None:
         return vis, payload

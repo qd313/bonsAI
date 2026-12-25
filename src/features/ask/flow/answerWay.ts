@@ -16,7 +16,6 @@
  * Does not: Change the person's saved choice, or decide what Auto or Quick means (the back end's answer_plan.py does).
  */
 import type { AnswerWay, AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
-import type { LastAskContext } from "./applyBackgroundStatus";
 
 /** In: an answer's plan as the back end sent or saved it. Out: its way, or undefined for an answer that had none. */
 export function readAnswerWay(plan: unknown): AnswerWay | undefined {
@@ -38,7 +37,7 @@ export function isQuickAnswer(way: AnswerWay | undefined): boolean {
  */
 export function wayAskedWith(
   question: string,
-  lastAsk: LastAskContext,
+  lastAsk: { rawQuestion: string; shownAs: string; control?: AnswerWay["control"] },
   turns: readonly AskThreadCollapsedTurn[],
 ): AnswerWay["control"] | undefined {
   if (lastAsk.rawQuestion && (lastAsk.rawQuestion === question || lastAsk.shownAs === question)) return lastAsk.control;

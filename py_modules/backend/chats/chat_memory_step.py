@@ -65,6 +65,7 @@ async def add_chat_memory_to_prompt(
     character_enabled: bool,
     character_preset_id: Optional[str],
     attached_chars: int,
+    full_answer: bool = False,
 ) -> tuple[str, str, bool]:
     """``run_ask_ollama``'s whole memory step, in the order it has to happen.
 
@@ -76,7 +77,8 @@ async def add_chat_memory_to_prompt(
     3. ``apply_chat_memory_to_prompt``: the summary, then the newest turns word for word, at the
        END of what the AI is told (see that function's own doc comment for why the end). Given the
        library's title lookup, so a question naming a different game from the previous turn's is
-       not handed the earlier answers to copy.
+       not handed the earlier answers to copy. ``full_answer``: this one is planned and is not a Quick
+       one, so a Quick answer to the same question is not handed over either.
 
     Returns ``(system_content, chat_summary_mark, stopped)``. ``stopped`` True means a Stop landed
     mid-summary; the prompt comes back unchanged and the caller must make no answer call.
@@ -116,6 +118,7 @@ async def add_chat_memory_to_prompt(
         summary=previous_summary,
         library_title=await _library_title_lookup(plugin),
         attached_chars=attached_chars,
+        full_answer=full_answer,
         logger=logger,
     )
     return system_content, mark, False

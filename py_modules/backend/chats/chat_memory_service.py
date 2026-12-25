@@ -52,7 +52,8 @@ How it works:
     itself, and so is one that asked the same question in the same words
     (``turns_not_for_this_question``). A small model copies an answer it is shown: 49 words of a
     Doom answer came back in an answer about another game, and an answer about a God of War troll
-    came back as the third answer in a row about Hades. The same goes for an exchange about another
+    came back as the third answer in a row about Hades. A Quick answer that is asked for in full is left
+    out too, with the chat's other Quick ones, or the full answer comes out short. The same goes for an exchange about another
     thing of the same game (new_named_thing.py): "How do I beat Nosk" got the Soul Master answer of
     four questions before, 64 words of 64. With no answer left, the person's earlier
     questions are carried alone. Every other follow-up, however it is worded, keeps its answers. If
@@ -68,6 +69,7 @@ from typing import Any, Callable, Collection, Optional
 from backend.answer.no_words_answers import said_to_the_ai
 from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
+from backend.ask.answer_plan import GLANCE
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
 from backend.chats.new_named_thing import about_something_else, named_words
@@ -258,18 +260,28 @@ _ASKS_FOR_MORE = {"else", "more", "next", "now", "then"}
 _FEWEST_WORDS_OF_A_QUESTION = 3  # "go on", "why?": fewer than this only points at what was said
 
 
+def _is_quick_answer(turn: dict) -> bool:
+    """Whether this turn is an answer that was made short on purpose (its saved plan says so)."""
+    plan = turn.get("answer_plan")
+    return isinstance(plan, dict) and plan.get("length") == GLANCE
+
+
 def turns_not_for_this_question(
     question: str,
     rows: list[dict],
     library_title: Optional[GameNamedIn] = None,
     running_game: str = "",
     asked_now: str = "",
+    full_answer: bool = False,
 ) -> tuple[set[int], bool, str]:
     """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
     ``(positions in rows to leave out, whether the answers of the others are told, why, for the log)``.
 
     1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
-       unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words).
+       unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words). When that answer was a
+       Quick one and this is to be a full one (``full_answer``: "Tell me more", or the choice changed), it goes
+       out whatever the words are. The chat's other Quick answers then go too, as examples of a short answer. Their
+       questions stay, and a question that asks for more keeps them, because it leans on them.
     2. An exchange about another game. The game of this question is the one it names, else ``running_game``
        (the game running for it). An earlier question's is read the same way from its own text and
        ``app_name``, and one with neither carries on with the game of the question before it. Only two games
@@ -286,6 +298,8 @@ def turns_not_for_this_question(
     words_now = question_words(asked_now or question)
     wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
+    quick_answers = {i for i, turn in enumerate(rows) if full_answer and _is_quick_answer(turn)}
+    fuller = False
     other_game: set[int] = set()
     other_thing: set[int] = set()
     answers: set[int] = set()
@@ -294,7 +308,10 @@ def turns_not_for_this_question(
     named = named_words(asking, new_game)
     for i, turn in enumerate(rows):
         if str(turn.get("role") or "").strip().lower() == "user":
-            same_question = not wants_more and words_now in asked_as(turn)
+            same_words = words_now in asked_as(turn)
+            fuller_now = same_words and i + 1 in quick_answers
+            fuller = fuller or fuller_now
+            same_question = same_words and (fuller_now or not wants_more)
             shown = str(turn.get("display_text") or turn.get("text") or "")
             reply = rows[i + 1] if i + 1 < len(rows) else {}
             answer = f"{reply.get('text') or ''} {_second_part_text(reply)}"
@@ -309,6 +326,8 @@ def turns_not_for_this_question(
             other_game.add(i)
         elif something_else:
             other_thing.add(i)
+    if fuller and not wants_more:
+        asked_again |= quick_answers
     reasons = (("asked again", asked_again), ("another game", other_game), ("another thing of this game", other_thing))
     why = ", ".join(reason for reason, positions in reasons if positions)
     not_about_this = other_game | other_thing
@@ -528,6 +547,7 @@ def plan_and_build_chat_memory(
     model_name: str = "",
     summary: Optional[dict] = None,
     library_title: Optional[GameNamedIn] = None,
+    full_answer: bool = False,
 ) -> tuple[BudgetPlan, ChatMemory]:
     """Work out how much of the chat may be carried, then carry that much.
 
@@ -564,7 +584,7 @@ def plan_and_build_chat_memory(
     # the turns no summary speaks for yet are looked at, because no others are told.
     summed_up = len(rows) - len(turns_not_yet_summarized(rows, summary))
     left_out, with_answers, why = turns_not_for_this_question(
-        question, rows[summed_up:], library_title, running_game, asked_now
+        question, rows[summed_up:], library_title, running_game, asked_now, full_answer
     )
     leave_out = {position + summed_up for position in left_out}
     # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
@@ -609,6 +629,7 @@ def apply_chat_memory_to_prompt(
     model_name: str = "",
     summary: Optional[dict] = None,
     library_title: Optional[GameNamedIn] = None,
+    full_answer: bool = False,
 ) -> str:
     """Plan the chat-memory budget, build the memory block, append it, and log the outcome.
 
@@ -640,6 +661,7 @@ def apply_chat_memory_to_prompt(
         model_name=model_name,
         summary=summary,
         library_title=library_title,
+        full_answer=full_answer,
     )
     if memory.text:
         system_content = system_content + "\n\n" + memory.text

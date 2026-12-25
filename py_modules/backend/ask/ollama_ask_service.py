@@ -71,7 +71,7 @@ from backend.ollama.local_ollama_setup_service import (
     recover_loopback_ollama_listening,
 )
 from backend.ollama.model_policy import disclosure_for_model
-from backend.ask.answer_plan import AnswerPlan, length_and_thinking
+from backend.ask.answer_plan import GLANCE, AnswerPlan, length_and_thinking
 from backend.ask.ask_payload import screen_ask_attachments
 from backend.knowledge.knowledge_base_glossary import glossary_for_prompt
 from backend.chats.chat_memory_step import add_chat_memory_to_prompt
@@ -354,6 +354,7 @@ async def run_ask_ollama(
         reply_language=reply_language, active_request_id=active_request_id, app_name=app_name,
         character_enabled=bool(settings.get("ai_character_enabled")),
         character_preset_id=rp_meta.resolved_preset_id, attached_chars=len(proton_log_attachment or ""),
+        full_answer=answer_plan is not None and answer_plan.length != GLANCE,
     )
     if summary_stopped:
         # Same shape a Stop mid-answer returns (see result.get("cancelled") in this function): no answer

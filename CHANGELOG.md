@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
+  - [What you will notice first](#what-you-will-notice-first)
+  - [If you update](#if-you-update)
   - [Added](#added)
   - [Changed](#changed)
   - [Fixed](#fixed)
@@ -66,6 +68,26 @@ All notable changes to this project are documented in this file.
 <!-- /toc -->
 
 ## [Unreleased]
+
+### What you will notice first
+
+- **One choice beside the microphone, Auto or Quick,** takes the place of three settings.
+- **"Tell me more"** under a Quick answer gets you a fuller answer to the same question.
+- **The waiting line** says what bonsAI is doing and about how long is left.
+- **Long answers fold** to their start, and "Show the rest" brings back the rest.
+- **A small card asks for a permission** right when you need it.
+- **What am I missing?** Press the game's name in the question box to list the achievements you still need, then press one to ask how to get it.
+- **"Did it work?"** After a boss, bonsAI asks once whether its advice worked.
+- **Four tabs instead of six,** with plain names: Search, bonsAI, AI and Settings.
+- **The suggestion buttons can be Two, One or Off.**
+- **Caveman is now a character** you can pick.
+
+### If you update
+
+- Speed, Strategy, Expert, Detailed and thinking now read Auto. Terse reads Quick. The Caveman reply style is now the Caveman character, unless you already had a character on.
+- The hidden Developer tab has the finer controls, including thinking. Turn it on in Settings, under Reset and developer. bonsAI first warns you that thinking is not checked for spoilers.
+- Permissions and About are now sections inside Settings.
+- Nothing has to be set up again. For newer game notes, open the AI tab, go to Game notes and press Update.
 
 ### Added
 

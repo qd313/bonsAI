@@ -111,7 +111,12 @@ import {
   type VoiceSttModelId,
 } from "./bonsaiSettingsSchema";
 import { PLAIN_SWITCHES } from "./plainSwitches";
-import { readAnswerControl, readLogQuestionOff, readSuggestionChips } from "./bonsaiSettingsOldChoices";
+import {
+  readAnswerControl,
+  readCavemanCharacter,
+  readLogQuestionOff,
+  readSuggestionChips,
+} from "./bonsaiSettingsOldChoices";
 
 /** Tier ``non_foss`` without explicit unlock collapses to ``open_weight`` so we never persist an illegal pair. */
 function reconcileModelPolicySettings(
@@ -531,6 +536,7 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
     answer_control: readAnswerControl(raw.answer_control, askMode, replyVerbosity, simple.ask_think_effort),
     suggestion_chips: readSuggestionChips(raw.suggestion_chips, raw.preset_single_chip),
     log_question_off: readLogQuestionOff(raw.log_question_off, capabilities),
+    ...readCavemanCharacter(raw.answer_control, replyVerbosity, raw.ai_character_enabled),
     show_developer_tab: showDeveloperTab,
     // Structured or list-valued.
     capabilities,

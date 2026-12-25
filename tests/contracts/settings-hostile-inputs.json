@@ -1045,5 +1045,105 @@
     "expected": {
       "log_question_off": false
     }
+  },
+  {
+    "name": "Caveman style: an old file gets the Caveman character, Random off, and keeps the style value",
+    "input": {
+      "reply_verbosity": "caveman"
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "caveman",
+      "ai_character_custom_text": "",
+      "reply_verbosity": "caveman"
+    }
+  },
+  {
+    "name": "Caveman style: the older word short reads the same",
+    "input": {
+      "reply_verbosity": "short"
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "caveman",
+      "ai_character_custom_text": ""
+    }
+  },
+  {
+    "name": "Caveman style: a description left over from a switched-off character would outvote Caveman, so it goes",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ai_character_enabled": false,
+      "ai_character_custom_text": "a pirate",
+      "ai_character_random": true
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "caveman",
+      "ai_character_custom_text": ""
+    }
+  },
+  {
+    "name": "Caveman style: a character that is on already stays as it is",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "tf2_heavy"
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "tf2_heavy"
+    }
+  },
+  {
+    "name": "Caveman style: Random that is on already stays on",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ai_character_enabled": true
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": true,
+      "ai_character_preset_id": ""
+    }
+  },
+  {
+    "name": "Caveman style: read once only, a file that already holds the new answer choice is left alone",
+    "input": {
+      "reply_verbosity": "caveman",
+      "answer_control": "auto",
+      "ai_character_enabled": false
+    },
+    "expected": {
+      "ai_character_enabled": false,
+      "ai_character_preset_id": ""
+    }
+  },
+  {
+    "name": "Caveman style: the old Terse switch wins over it, so no character is turned on",
+    "input": {
+      "reply_verbosity": "caveman",
+      "terse_mode": true
+    },
+    "expected": {
+      "ai_character_enabled": false,
+      "reply_verbosity": "terse"
+    }
+  },
+  {
+    "name": "another reply style turns no character on",
+    "input": {
+      "reply_verbosity": "detailed"
+    },
+    "expected": {
+      "ai_character_enabled": false,
+      "ai_character_random": true,
+      "ai_character_preset_id": ""
+    }
   }
 ]

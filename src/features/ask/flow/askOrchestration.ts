@@ -61,6 +61,8 @@ export type AskOllamaOpts = {
   keepQuestionBox?: boolean;
   /** With keepQuestionBox: the pictures the question was first asked with. Absent: the Ask code looks them up. */
   attachments?: AskAttachmentSnapshot[];
+  /** Auto, Quick or Deep for this one question, in place of the person's choice, which does not change. */
+  answerControl?: "auto" | "quick" | "deep";
 };
 
 /**

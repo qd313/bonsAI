@@ -16,7 +16,6 @@
  */
 import React from "react";
 import { Button } from "@decky/ui";
-import type { AskModeId } from "../ask/bar/askMode";
 import type { PresetPrompt } from "./presets";
 import { PresetChipLeadingBadges, PresetChipText } from "./presetChipButton";
 import { PRESET_CHIP_HEIGHT_PX } from "./presetRowLayout";
@@ -24,6 +23,7 @@ import type { DecodeTextParts } from "./presetChipDecodeText";
 import type { ChipScrollListener } from "./presetChipStay";
 import type { ChipNeedListener } from "./usePresetChipWiden";
 import { joinPresetWithRunningGame } from "./joinPresetWithRunningGame";
+import { markForAuto } from "./autoForThisOne";
 import { textPx } from "../../styles/textPx";
 
 /**
@@ -49,7 +49,6 @@ export function DecodePresetChipButton(props: {
   scroll: boolean;
   labelRefs: DecodeLabelRefs;
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
-  onPreferAskMode?: (mode: AskModeId) => void;
   buttonRef?: (el: HTMLElement | null) => void;
   navHandlers?: Record<string, unknown>;
   /** The chip row just claimed a Left/Right press without moving anywhere -- ran out of chips. */
@@ -69,7 +68,6 @@ export function DecodePresetChipButton(props: {
     scroll,
     labelRefs,
     setUnifiedInput,
-    onPreferAskMode,
     buttonRef,
     navHandlers,
     blockedEdge,
@@ -90,10 +88,9 @@ export function DecodePresetChipButton(props: {
       onClick={() => {
         // Always the real prompt, never whatever is mid-churn on screen — the text is known from
         // frame 0, so there is no "partial" to accidentally submit.
-        setUnifiedInput(joinPresetWithRunningGame(p.text));
-        if (p.preferAskMode && onPreferAskMode) {
-          onPreferAskMode(p.preferAskMode);
-        }
+        const words = joinPresetWithRunningGame(p.text);
+        setUnifiedInput(words);
+        if (p.wantsAuto) markForAuto(words);
       }}
       style={{
         width: "100%",

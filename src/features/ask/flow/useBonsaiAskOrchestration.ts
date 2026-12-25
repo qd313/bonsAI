@@ -91,6 +91,7 @@ import { Router } from "@decky/ui";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
+import { takeAutoMark } from "../../preset-carousel/autoForThisOne";
 import { picturesAskedWith } from "./picturesAskedWith";
 import { wordsAskedWith } from "./wordsAskedWith";
 import { beginAsk, cancelAskOnItsWay, holdLogQuestion, picturesInTheBox, putHeldLogQuestionBack, shouldAskForLogs } from "./heldLogQuestion";
@@ -694,6 +695,10 @@ export function useBonsaiAskOrchestration(
       const ownPictures = opts?.keepQuestionBox
         ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
         : null;
+      /* A tapped suggestion that wants steps or the full answer is asked on Auto, this once. A question held back
+         below keeps that with it. */
+      const thisOne = opts?.answerControl ?? (overrideQuestion === undefined && takeAutoMark(q) ? "auto" : undefined);
+      const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
        * question is sent from there once a fresh chat exists. It stops here, before the thread is
@@ -702,7 +707,7 @@ export function useBonsaiAskOrchestration(
        * The other two `setIsAsking(true)` calls are not submit paths: the pending poll repainting an
        * answer already running, and the "busy" reply to a send that already happened.
        */
-      if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...opts, attachments: ownPictures } : opts)) return;
+      if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...kept, attachments: ownPictures } : kept)) return;
 
       /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left the box. */
       const waiting = putHeldLogQuestionBack();
@@ -722,7 +727,7 @@ export function useBonsaiAskOrchestration(
         const ask = await shouldAskForLogs(q, gameId);
         if (!stillWanted()) return;
         if (ask) {
-          holdLogQuestion({ question: q, opts, picture: args.selectedAttachment });
+          holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
           emptyTheBox();
           return;
         }
@@ -909,7 +914,7 @@ export function useBonsaiAskOrchestration(
             attachments: attachments as AskAttachment[],
             ask_mode: askModeForRequest,
             spoiler_consent: spoilerConsentForRequest,
-            ...answerControlFields(args, q),
+            ...answerControlFields(args, q, thisOne),
             ...(chatSlotIdForRequest ? { chat_slot_id: chatSlotIdForRequest } : {}),
             /*
              * The friendly caption the user saw, when it differs from the composed prompt (a

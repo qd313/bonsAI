@@ -22,7 +22,6 @@
  * Does not: Ask the back end for the candidate chips in the first place —
  * see the helper that fetches them for that.
  */
-import type { AskModeId } from "../ask/bar/askMode";
 import type { PresetPrompt } from "./presets";
 import { PRESET_VISIBLE_SLOTS } from "./presetRowLayout";
 
@@ -32,7 +31,7 @@ export const SESSION_RAG_CHIP_PROBABILITY = 0.3;
 export type SessionRagChipCandidate = {
   text: string;
   category: string;
-  preferAskMode?: AskModeId;
+  wantsAuto?: boolean;
   domain?: string;
   /**
    * Set by the fetch on the game's chips the back end named as the closest to the last question
@@ -58,7 +57,7 @@ export function toPresetPrompt(candidate: SessionRagChipCandidate): PresetPrompt
   return {
     text: candidate.text,
     category: candidate.category,
-    ...(candidate.preferAskMode ? { preferAskMode: candidate.preferAskMode } : {}),
+    ...(candidate.wantsAuto ? { wantsAuto: true } : {}),
     // V4: badge game chips only. A shared Proton tip is not evidence this game is covered.
     ...(isGameCandidate(candidate) ? { ragTip: true } : { sharedTip: true }),
   };

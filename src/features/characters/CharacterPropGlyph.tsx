@@ -379,6 +379,9 @@ export function CharacterPropGlyph({
       k.push(h("rect", { x: 9, y: 10.6, width: 14, height: 2.6, rx: 1.2, fill: "#b52f2f" }));
       k.push(h("rect", { x: 8.8, y: 13.6, width: 14.4, height: 4.4, rx: 1.6, fill: "#ffd93b" }));
       k.push(h("rect", { x: 15.2, y: 14.8, width: 1.6, height: 2.2, fill: "#241f2b", opacity: .5 }));
+    } else if (P === "club") {
+      // Drawn on a 24x24 box; the canvas here is 32x32.
+      k.push(h("path", { d: "M5 21l6-9C9 8 12 3 16 3c3 0 5 2 5 5 0 4-4 6-8 5l-6 9z", fill: ink, transform: "scale(1.3333)" }));
     } else if (P === "crate") {
       k.push(h("rect", { x: 3.6, y: 6.6, width: 24.8, height: 20.8, rx: 1.6, fill: ink }));
       k.push(h("g", { opacity: .62 }, [13.2, 19.8].map((y, i) =>

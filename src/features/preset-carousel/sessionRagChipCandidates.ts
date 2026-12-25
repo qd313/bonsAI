@@ -51,13 +51,12 @@ function normalizeCandidate(raw: {
   if (!text || !category) {
     return null;
   }
-  const prefer = raw?.prefer_ask_mode;
-  const preferAskMode =
-    prefer === "speed" || prefer === "strategy" || prefer === "expert" ? prefer : undefined;
+  /* A note about a boss or a place asks for Strategy: here that is a question for Auto, which gives the steps. */
+  const wantsAuto = raw?.prefer_ask_mode === "strategy" || raw?.prefer_ask_mode === "expert";
   return {
     text,
     category,
-    ...(preferAskMode ? { preferAskMode } : {}),
+    ...(wantsAuto ? { wantsAuto } : {}),
     ...(typeof raw?.domain === "string" && raw.domain ? { domain: raw.domain } : {}),
   };
 }

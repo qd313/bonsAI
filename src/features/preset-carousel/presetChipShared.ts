@@ -20,7 +20,6 @@
  */
 import type React from "react";
 import { getRandomPresets, type PresetPrompt, type PresetSamplerOptions } from "./presets";
-import type { AskModeId } from "../ask/bar/askMode";
 
 /** Stagger each slot's first appearance so the chips never move in lockstep. */
 const PRESET_SLOT_STAGGER_MS: readonly number[] = [750, 1300, 1700];
@@ -67,8 +66,6 @@ export type MainTabPresetAnimatedChipsProps = {
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
   /** decode (the default) or static; see PresetChipAnimationMode. */
   animationMode?: PresetChipAnimationMode;
-  /** If a preset declares `preferAskMode`, apply it when the chip is chosen. */
-  onPreferAskMode?: (mode: AskModeId) => void;
   /** D-pad Down from any chip hands the ring to the Ask field; returns whether it moved. */
   onCarouselExitDown?: () => boolean | void;
   /** When true, KB-advice static seeds are excluded from timer-driven re-samples. */

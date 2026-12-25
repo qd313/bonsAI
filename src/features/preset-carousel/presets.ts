@@ -9,9 +9,9 @@
  * strategy), and the code that picks which ones show: at random, or leaning
  * toward questions related to whatever topic the last question was about.
  *
- * Used for: the suggested-question row on the Main tab, and picking which
- * Ask mode a chip should switch to when tapped — some, like "How do I get
- * past this part?", switch the Ask bar into Strategy mode on their own.
+ * Used for: the suggested-question row on the Main tab, and saying which
+ * questions are asked on Auto — some, like "How do I get past this part?",
+ * want steps or the full answer whatever the person has chosen.
  *
  * Solves: one list of questions, their topics, and the picking rules, so
  * "which question comes up next" is decided in one place instead of being
@@ -51,14 +51,13 @@
  *     repeatable test.
  */
 import { questionBypassesOllamaPcIpRequirement } from "../ask/flow/localOnlyAskCommands";
-import type { AskModeId } from "../ask/bar/askMode";
 
 export type PresetPrompt = {
   text: string;
   category: string;
   beta?: boolean;
-  /** When set, tapping this chip also switches Ask mode (e.g. Strategy Guide). */
-  preferAskMode?: AskModeId;
+  /** The question this chip fills in wants steps or the full answer: it is asked on Auto, that once. */
+  wantsAuto?: boolean;
   /**
    * This chip names something from the corpus for the running game, so it carries a
    * **Tip** badge. Game RAG chips only — shared Proton/Deck troubleshooting chips do not get one,
@@ -159,7 +158,7 @@ export function nextFrozenPresetAfter(currentText: string): PresetPrompt | null 
 export const TEMP_CAROUSEL_FROZEN_TEXTS: readonly string[] = [
   "What are the best settings for 60fps?",
   "How do I fix stuttering?",
-  "When should I use Expert mode instead of Speed?",
+  "When should I pick Deep instead of Quick?",
 ] as const;
 
 /** Static seed nudging users to turn on the KB; excluded from sampling when the setting is on. */
@@ -229,21 +228,21 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },
-  { text: "When should I use Expert mode instead of Speed?", category: "general", preferAskMode: "expert" },
+  { text: "When should I pick Deep instead of Quick?", category: "general" },
   { text: "How do I set up voice input on the Deck?", category: "general" },
-  { text: "How do I get past this part?", category: "strategy", preferAskMode: "strategy" },
-  { text: "I'm stuck — what should I try next?", category: "strategy", preferAskMode: "strategy" },
-  { text: "Help me beat this boss or encounter", category: "strategy", preferAskMode: "strategy" },
-  { text: "How do I use strategy mode?", category: "strategy", preferAskMode: "strategy" },
-  { text: "What's ahead (without spoilers)?", category: "strategy", preferAskMode: "strategy" },
+  { text: "How do I get past this part?", category: "strategy", wantsAuto: true },
+  { text: "I'm stuck — what should I try next?", category: "strategy", wantsAuto: true },
+  { text: "Help me beat this boss or encounter", category: "strategy", wantsAuto: true },
+  { text: "How do I get steps for a boss?", category: "strategy" },
+  { text: "What's ahead (without spoilers)?", category: "strategy", wantsAuto: true },
   // Chips for later features that had none yet. Ollama LAN discovery, the
   // quick-launch chord and token streaming are covered by earlier entries — see the "ollama"/"controls"
   // entries above and the beta streaming pair below. All plain informational asks about the plugin itself, so none
   // carry ragTip (that badge is a claim the knowledge base covers the running game) or
-  // preferAskMode (none of these need a different Ask mode to answer well).
-  { text: "How do I turn on Thinking mode?", category: "general" },
+  // wantsAuto (none of these need steps or the full answer).
+  { text: "How do I make it think before it answers?", category: "general" },
   { text: "What does Kids master lock do?", category: "general" },
-  { text: "What is Caveman reply style?", category: "general" },
+  { text: "How do I get Caveman to answer me?", category: "general" },
   { text: "Where do your game tips come from?", category: "general" },
   { text: "How do I start a new named chat?", category: "general" },
   { text: "How do I ask about a game that isn't running?", category: "general" },
@@ -400,7 +399,7 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
   ],
   ["controls", ["controller", "layout", "input", "button", "joystick", "trackpad", "steam input", "chord", "quick-launch"]],
   ["troubleshooting", ["crash", "stutter", "fix", "error", "bug", "buggy", "issue", "problem", "lag", "laggy", "lagging", "proton", "launch", "won't"]],
-  ["general", ["compatibility", "verified", "run on deck", "voice input", "expert mode", "token streaming", "stream in"]],
+  ["general", ["compatibility", "verified", "run on deck", "voice input", "quick or deep", "token streaming", "stream in"]],
   [
     "strategy",
     [
@@ -515,8 +514,8 @@ export const NO_TOPIC = "none";
  * The row goes on as usual from there. With notes on, the composer puts theirs in the first places.
  */
 function gameFollowUp(pool: PresetPrompt[]): PresetPrompt[] {
-  // "How do I use strategy mode?" is about the plugin, not the game.
-  const playing = pool.filter((p) => p.category === "strategy" && p.text !== "How do I use strategy mode?");
+  // "How do I get steps for a boss?" is about the plugin, not the game.
+  const playing = pool.filter((p) => p.category === "strategy" && p.text !== "How do I get steps for a boss?");
   const first = playing.splice(Math.floor(Math.random() * playing.length), 1)[0]!;
   const second = playing[Math.floor(Math.random() * playing.length)]!;
   const runs = pool.find((p) => p.text === "How well does this game run on Deck?")!;

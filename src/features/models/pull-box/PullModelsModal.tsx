@@ -663,7 +663,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
               aria-disabled={deleteDisabled}
               aria-label={
                 inUse
-                  ? "Switch Ask mode first to remove this model."
+                  ? "Wait for the answer to finish before removing this one."
                   : "Remove from Deck"
               }
               onClick={(ev) => {
@@ -765,7 +765,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
             aria-disabled={deleteDisabled}
             aria-label={
               deleteDisabled && activeRoutingTag === tag
-                ? "Switch Ask mode first to remove this model."
+                ? "Wait for the answer to finish before removing this one."
                 : "Remove from Deck"
             }
             onClick={(ev) => {

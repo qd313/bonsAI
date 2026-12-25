@@ -19,7 +19,7 @@
  * Used for: MainTab, in the row directly above the Ask bar.
  *
  * Solves: Keeps how the chips arrive (decode, or plain swaps when the system asks
- * for less motion) and which Ask mode is preferred wired up in one place instead of crowding the main screen file,
+ * for less motion) wired up in one place instead of crowding the main screen file,
  * and gives the help chip, or the screenshot offer, the whole row to itself rather
  * than stacking it above the chips — the row stays the same height either way.
  *
@@ -29,7 +29,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Focusable, PanelSectionRow } from "@decky/ui";
 import type { PresetPrompt } from "./presets";
-import type { AskModeId } from "../ask/bar/askMode";
 import { MainTabPresetAnimatedChips } from "./MainTabPresetAnimatedChips";
 import { prefersReducedMotion } from "./presetChipShared";
 import { useChipsHeldUnderRing } from "./useChipsHeldUnderRing";
@@ -124,7 +123,6 @@ export type MainTabPresetRowProps = {
   showPluginHelpChip: boolean;
   onOpenPluginHelp: () => void;
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
-  onPresetPreferAskMode?: (mode: AskModeId) => void;
   presetCarouselInject?: { text: string } | null;
   isAsking: boolean;
   focusUnifiedTextField: () => boolean;
@@ -177,7 +175,6 @@ export function MainTabPresetRow({
   showPluginHelpChip,
   onOpenPluginHelp,
   setUnifiedInput,
-  onPresetPreferAskMode,
   presetCarouselInject = null,
   isAsking,
   focusUnifiedTextField,
@@ -296,7 +293,6 @@ export function MainTabPresetRow({
                   seeds={chips.seeds}
                   setUnifiedInput={setUnifiedInput}
                   animationMode={prefersReducedMotion() ? "static" : "decode"}
-                  onPreferAskMode={onPresetPreferAskMode}
                   onCarouselExitDown={leaveRowDown}
                   useLocalKnowledgeBase={useLocalKnowledgeBase}
                   askRestartToken={chips.token}

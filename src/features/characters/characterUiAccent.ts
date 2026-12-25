@@ -33,6 +33,7 @@ export const CHARACTER_UI_ACCENT_MAIN_BY_PRESET: Record<string, string> = {
   hades_zagreus: "#e74c3c",
   alig_ali_g: "#f1c40f",
   sc_fuu: "#e91e8c",
+  caveman: "#c9a27a",
   bg3_shadowheart: "#6c3483",
   bg3_astarion: "#95a5a6",
   bg3_laezel: "#1abc9c",

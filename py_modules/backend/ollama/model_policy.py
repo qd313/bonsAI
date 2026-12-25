@@ -273,7 +273,7 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
         )
     if not non_foss_unlocked:
         return base + "Turn on “Use models bonsAI does not know” in AI models, under Advanced, to try models outside the list."
-    return base + "Add a matching model on your Ollama host or adjust Ask mode."
+    return base + "Add a matching model on your Ollama host."
 
 
 COMMUNITY_COPY_RATIONALE: Final[str] = "Community copy: bonsAI did not check who made it or its licence."

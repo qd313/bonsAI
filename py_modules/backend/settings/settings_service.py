@@ -75,6 +75,7 @@ import re
 from typing import Any, Callable
 
 from backend.characters.ai_character_service import (
+    CAVEMAN_PRESET_ID,
     sanitize_ai_character_accent_intensity,
     sanitize_ai_character_custom_text,
     sanitize_ai_character_enabled,
@@ -331,6 +332,23 @@ def suggestion_chips_from(raw: dict) -> str:
     return "one" if raw.get("preset_single_chip") is True else "two"
 
 
+def caveman_character_from(raw: dict, reply_verbosity: str) -> dict:
+    """The Caveman reply style is the Caveman character now: a saved one switches him on, once.
+
+    Read only while no ``answer_control`` is saved, which is a file from before the change, so turning the
+    character off later stays off. A character that is on already is kept. A typed description left over
+    from a switched-off character is cleared, because it would outvote Caveman, as picking him does.
+    """
+    if "answer_control" in raw or reply_verbosity != "caveman" or raw.get("ai_character_enabled") is True:
+        return {}
+    return {
+        "ai_character_enabled": True,
+        "ai_character_random": False,
+        "ai_character_preset_id": CAVEMAN_PRESET_ID,
+        "ai_character_custom_text": "",
+    }
+
+
 # These two are the only field-table entries that also have callers outside this module
 # (``ollama_ask_service`` reads both straight off the settings dict), so they keep a named
 # function rather than living only as a row.
@@ -548,6 +566,7 @@ def sanitize_settings(
         raw, out["ask_mode"], out["reply_verbosity"], out["ask_think_effort"]
     )
     out["suggestion_chips"] = suggestion_chips_from(raw)
+    out.update(caveman_character_from(raw, out["reply_verbosity"]))
     # "Not now" on the offer to read the game's log only counts while that permission is off.
     out["log_question_off"] = (
         raw.get("log_question_off") is True and not out["capabilities"]["steam_logs_read"]

@@ -19,7 +19,6 @@
  */
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@decky/ui";
-import type { AskModeId } from "../ask/bar/askMode";
 import type { PresetPrompt } from "./presets";
 import {
   PRESET_CHIP_HEIGHT_PX,
@@ -39,6 +38,7 @@ import type { ChipScrollListener } from "./presetChipStay";
 import type { ChipNeedListener } from "./usePresetChipWiden";
 import { PRESET_DECODE_CHAR_MS, type DecodeTextParts } from "./presetChipDecodeText";
 import { joinPresetWithRunningGame } from "./joinPresetWithRunningGame";
+import { markForAuto } from "./autoForThisOne";
 import { textPx } from "../../styles/textPx";
 
 /**
@@ -420,7 +420,6 @@ function PresetChipLabel({
 export function PresetChipButton(props: {
   preset: PresetPrompt;
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
-  onPreferAskMode?: (mode: AskModeId) => void;
   scroll: boolean;
   buttonRef?: (el: HTMLElement | null) => void;
   navHandlers?: Record<string, unknown>;
@@ -436,7 +435,6 @@ export function PresetChipButton(props: {
   const {
     preset: p,
     setUnifiedInput,
-    onPreferAskMode,
     scroll,
     buttonRef,
     navHandlers,
@@ -452,10 +450,9 @@ export function PresetChipButton(props: {
       {...(navHandlers ?? {})}
       focusable
       onClick={() => {
-        setUnifiedInput(joinPresetWithRunningGame(p.text));
-        if (p.preferAskMode && onPreferAskMode) {
-          onPreferAskMode(p.preferAskMode);
-        }
+        const words = joinPresetWithRunningGame(p.text);
+        setUnifiedInput(words);
+        if (p.wantsAuto) markForAuto(words);
       }}
       style={{
         width: "100%",

@@ -72,7 +72,7 @@ export function usePullModelDeleteConfirm(a: UsePullModelDeleteConfirmArgs): Pul
       if (activeRoutingTag && activeRoutingTag === tag) {
         toaster.toast({
           title: "Model in use",
-          body: "Switch Ask mode or run a different model before removing this one.",
+          body: "Wait for the answer to finish before removing this one.",
           duration: 5000,
         });
         return;
@@ -134,7 +134,7 @@ export function usePullModelDeleteConfirm(a: UsePullModelDeleteConfirmArgs): Pul
                 } else if (res.error === "in_use") {
                   toaster.toast({
                     title: "Model in use",
-                    body: "Switch Ask mode first to remove this model.",
+                    body: "Wait for the answer to finish before removing this one.",
                     duration: 5000,
                   });
                 } else if (res.error === "busy") {

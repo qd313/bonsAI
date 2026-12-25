@@ -1,9 +1,9 @@
 /**
- * Title: "Turn off Open source only?" for one ticked model opens on the safe choice
+ * Title: "Allow this model?" for one ticked model opens on the safe choice
  *
  * Purpose: Pin plan 76 lane 2, bug 4 (roadmap: "Two more boxes may start on their action button,
  * found in the code"). This per-model box, raised by ticking an open-weight model while the licence
- * is on Tier 1, had its action ("Turn off and queue") where Steam puts the ring. It then showed
+ * is on Tier 1, had its action ("Allow and add") where Steam puts the ring. It then showed
  * three buttons (Not now / action / Cancel); it is now the shared two-button box, drawn and read off the
  * page: Cancel first, the action beside it (plan 93); the sister box in usePullModelSubmitSelected.tsx
  * is the same. The action itself is unchanged: the switch off, the model queued.
@@ -55,15 +55,15 @@ beforeEach(() => {
   hoisted.closed = 0;
 });
 
-describe('"Turn off Open source only?" for one model', () => {
+describe('"Allow this model?" for one model', () => {
   it("shows Cancel and the action only, Cancel first where the ring lands", () => {
     const { box } = openBox();
-    expect(box.labels).toEqual(["Turn off and queue", "Cancel"]);
+    expect(box.labels).toEqual(["Allow and add", "Cancel"]);
   });
 
   it("points to where the licence can be changed today: the AI models button and its Licence list, not the removed Manage AI models and Policy", () => {
     const { box } = openBox();
-    expect(box.text).toContain("Change this later in Ollama → AI models.");
+    expect(box.text).toContain("You can turn it on again in AI models.");
     expect(box.text).not.toContain("Manage AI models");
   });
 

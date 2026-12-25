@@ -86,7 +86,7 @@ describe("wording of the install and pull boxes", () => {
     await act(() => hook.onPullSelected());
     expect(hoisted.pullBox).not.toBeNull();
     const { container } = render(<div>{hoisted.pullBox!.body}</div>);
-    expect(container.textContent).toContain("“Open source only” will not use them");
+    expect(container.textContent).toContain("This turns “Open source only” off.");
     expect(container.textContent).not.toMatch(/Tier \d/);
     expect(container.textContent).not.toMatch(/FOSS/);
   });

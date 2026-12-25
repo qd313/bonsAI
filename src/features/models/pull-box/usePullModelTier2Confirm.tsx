@@ -1,5 +1,5 @@
 /**
- * Title: Pull models — the "turn off Open source only" prompt
+ * Title: Pull models — the "Allow this model?" box
  *
  * Purpose: Owns the confirm dialog PullModelsModal shows before letting an open-weight model
  * through while the licence policy is still Tier 1 (open-source only), plus the small helper both
@@ -81,15 +81,14 @@ export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullM
       onBeforeNestedDeckyModal?.();
       const handle = showModal(
         <TwoButtonConfirmModal
-          title="Turn off “Open source only”?"
+          title="Allow this model?"
           body={
             <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45 }}>
               <div style={{ marginBottom: 8 }}>
-                <span style={{ color: "#9ce7ff" }}>{entry.tag}</span> is open-weight, so{" "}
-                <strong>“Open source only”</strong> will not use it for Ask. Turn that off to allow it. Its license may limit
-                use or sharing.
+                <span style={{ color: "#9ce7ff" }}>{entry.tag}</span> is not open source. Its maker sets the terms, and they
+                may limit use or sharing.
               </div>
-              <div style={{ color: "#c5d4e3" }}>Change this later in Ollama → AI models.</div>
+              <div style={{ color: "#c5d4e3" }}>This turns “Open source only” off. You can turn it on again in AI models.</div>
             </div>
           }
           /*
@@ -98,7 +97,7 @@ export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullM
            * button, so it either opens on the action or, with a safe "Not now" put first, has three buttons with Steam's
            * own Cancel. B is Cancel.
            */
-          actionLabel="Turn off and queue"
+          actionLabel="Allow and add"
           onCancel={() => completeNestedModalClose(() => handle.Close())}
           onAction={() => {
             openWeightTierConfirmedRef.current.add(entry.tag);

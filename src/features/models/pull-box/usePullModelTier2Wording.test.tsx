@@ -1,12 +1,10 @@
 /**
- * Title: The two "Turn off Open source only?" boxes talk about the model(s) being pulled, not about a reply
+ * Title: The two "Allow this model?" boxes talk about the model(s) being pulled, in plain words
  *
- * Purpose: Pin plan 76 lane 2, bug 6 (roadmap: 'The "Enable Tier 2 before pulling?" box talks about
- * a reply that does not exist'; evidence plan74-P74-SAFE-FIRST-TIER2.json). Both boxes borrowed the
- * Ask-answer footnote ("This reply used an 'open model'..."), but no reply is involved when a model
- * is only about to be pulled. They now say, in plain words, what the box is for: the model(s) about
- * to be pulled are open-weight, "Open source only" will not use them, and turning it off is what lets them
- * be used. The boxes' buttons and actions are covered elsewhere.
+ * Purpose: Before a model whose maker has its own terms is downloaded while "Open source only" is on, a box asks.
+ * These pin its words as drawn (mock-up board 21, tab 5): what the model is, what its terms may limit, and that
+ * a yes turns "Open source only" off and where to turn it back on. No reply is involved when a model is only about
+ * to be pulled, so none is named. The boxes' buttons and actions are covered elsewhere.
  */
 import { act, render, renderHook } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
@@ -47,7 +45,9 @@ beforeEach(() => {
   hoisted.box = null;
 });
 
-describe('"Turn off Open source only?" before a pull (Pull selected)', () => {
+const AFTER = "This turns “Open source only” off. You can turn it on again in AI models.";
+
+describe('"Allow this model?" before a pull (Pull selected)', () => {
   it("names the model and what turning it off is for, and does not mention a reply", async () => {
     const hook = renderHook(() =>
       usePullModelSubmitSelected({
@@ -63,21 +63,20 @@ describe('"Turn off Open source only?" before a pull (Pull selected)', () => {
     ).result.current;
     await act(() => hook.onPullSelected());
 
-    expect(hoisted.box?.title).toBe("Turn off “Open source only”?");
+    expect(hoisted.box?.title).toBe("Allow this model?");
     const text = textOfBox();
-    expect(text).toContain("gemma3:4b");
-    expect(text).toContain("Turn that off to allow them");
+    expect(text).toBe(`gemma3:4b is not open source. Its maker sets the terms, and they may limit use or sharing.${AFTER}`);
     expect(text).not.toMatch(/Tier \d/);
     expect(text.toLowerCase()).not.toContain("reply");
     expect(text).not.toContain("This reply used");
   });
 
-  it("is at most 40 words and still says why and what the licences may limit (plan 93 lane B9)", async () => {
+  it("says it in the plural for several models, at most 40 words", async () => {
     const hook = renderHook(() =>
       usePullModelSubmitSelected({
-        selectedTags: new Set(["gemma3:4b"]),
+        selectedTags: new Set(["gemma3:4b", "llama3.2:3b"]),
         modelPolicyTier: "open_source_only",
-        mergedCatalog: [ENTRY],
+        mergedCatalog: [ENTRY, { ...ENTRY, tag: "llama3.2:3b" }],
         onApplyTier2Policy: () => {},
         completeNestedModalClose: (close) => close(),
         onPullAccepted: () => {},
@@ -86,15 +85,14 @@ describe('"Turn off Open source only?" before a pull (Pull selected)', () => {
       })
     ).result.current;
     await act(() => hook.onPullSelected());
+    expect(hoisted.box?.title).toBe("Allow these models?");
     const text = textOfBox();
+    expect(text).toBe(`gemma3:4b, llama3.2:3b are not open source. Their makers set the terms, and they may limit use or sharing.${AFTER}`);
     expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
-    expect(text).toContain("will not use them for Ask");
-    expect(text).toContain("may limit use or sharing");
-    expect(text).not.toContain("Apache 2.0");
   });
 });
 
-describe('"Turn off Open source only?" for one model (one model ticked)', () => {
+describe('"Allow this model?" for one model (one model ticked)', () => {
   it("says the same plain thing, and does not mention a reply", () => {
     const hook = renderHook(() =>
       usePullModelTier2Confirm({
@@ -105,13 +103,13 @@ describe('"Turn off Open source only?" for one model (one model ticked)', () => 
     ).result.current;
     hook.confirmOpenWeightTierIfNeeded(ENTRY, () => {});
 
-    expect(hoisted.box?.title).toBe("Turn off “Open source only”?");
+    expect(hoisted.box?.title).toBe("Allow this model?");
     const text = textOfBox();
-    expect(text).toContain("gemma3:4b");
+    expect(text).toBe(`gemma3:4b is not open source. Its maker sets the terms, and they may limit use or sharing.${AFTER}`);
     expect(text.toLowerCase()).not.toContain("reply");
   });
 
-  it("is at most 40 words and still says why and what the licence may limit (plan 93 lane B9)", () => {
+  it("is at most 40 words and names no level", () => {
     const hook = renderHook(() =>
       usePullModelTier2Confirm({
         modelPolicyTier: "open_source_only",
@@ -122,8 +120,6 @@ describe('"Turn off Open source only?" for one model (one model ticked)', () => 
     hook.confirmOpenWeightTierIfNeeded(ENTRY, () => {});
     const text = textOfBox();
     expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
-    expect(text).toContain("will not use it for Ask");
-    expect(text).toContain("may limit use or sharing");
-    expect(text).toContain("Ollama → AI models");
+    expect(text).not.toMatch(/Tier|open-weight/);
   });
 });

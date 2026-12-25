@@ -105,7 +105,7 @@ export function isEmbeddingOnlyTag(tag: string): boolean {
   return /embed/i.test(tag);
 }
 
-/** Daily-driver picks — stretch (Expert large) models may run but are slow on Deck CPU/RAM. */
+/** Daily-driver picks — stretch (Expert large) models may run but are slow on the Deck. */
 export function isDeckDailyPullModel(entry: PullModelEntry): boolean {
   return entry.group !== "stretch";
 }
@@ -135,7 +135,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 6,
     blurb:
-      "FOSS native multimodal — an open-source-tier vision model beside gemma4:e2b-it-qat.",
+      "FOSS native multimodal — an open-source vision model beside gemma4:e2b-it-qat.",
   },
   {
     tag: "gemma4:e2b-it-qat",
@@ -147,7 +147,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "essentials",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 6,
-    blurb: "Tier 1 one-model multimodal — Gemma 4 edge QAT, Apache 2.0 since April 2026.",
+    blurb: "Open-source one-model multimodal — Gemma 4 edge QAT, Apache 2.0 since April 2026.",
   },
   {
     tag: "qwen3:4b",
@@ -195,7 +195,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat", "vision"],
     rating: 4,
-    blurb: "Same as gemma4:e4b on Ollama — heavier than e2b-it-qat. Tier 1, Apache 2.0.",
+    blurb: "Same as gemma4:e4b on Ollama — heavier than e2b-it-qat. Open source, Apache 2.0.",
   },
   {
     tag: "gemma3:4b",
@@ -315,7 +315,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["vision", "ocr"],
     rating: 4,
-    blurb: "Heavy-duty OCR of menus/UI strings. Tight on Deck RAM but one-shot OK.",
+    blurb: "Heavy-duty OCR of menus/UI strings. Tight on Deck memory but one-shot OK.",
   },
   {
     tag: "llama3.2-vision:11b",
@@ -339,7 +339,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 3,
-    blurb: "Sept 2026 bake-off's top large pick — best facts of the five, but the largest download and tightest RAM fit.",
+    blurb: "Sept 2026 bake-off's top large pick — best facts of the five, but the largest download and the tightest fit in memory.",
   },
   {
     tag: "qwen3.5:9b",
@@ -363,7 +363,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "strategy"],
     rating: 4,
-    blurb: "Bake-off third place — no vision, but the safest RAM fit of the stronger large picks.",
+    blurb: "Bake-off third place — no vision, but the safest fit in memory of the stronger large picks.",
   },
   {
     tag: "gemma4:e4b-it-qat",
@@ -375,7 +375,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 4,
-    blurb: "QAT Gemma 4, one size up from today's default — same vision and Strategy support, heavier RAM.",
+    blurb: "QAT Gemma 4, one size up from today's default — same vision and game help, uses more memory.",
   },
   {
     tag: "lfm2.5:8b",

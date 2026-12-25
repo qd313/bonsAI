@@ -113,7 +113,7 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
             body={
               <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45 }}>
                 {entry.tag} is about {formatSizeGb(resolveRowSizeGb(entry, liveSizeGbByTag))} on disk and may run
-                slowly on Deck CPU/RAM. Pull only if you have room and accept longer waits.
+                slowly on the Deck. Pull only if you have room and accept longer waits.
               </div>
             }
             /*

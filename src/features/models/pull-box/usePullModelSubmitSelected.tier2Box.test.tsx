@@ -1,5 +1,5 @@
 /**
- * Title: "Turn off Open source only?" before a pull opens on the safe choice
+ * Title: "Allow this model?" before a pull opens on the safe choice
  *
  * Purpose: Pin plan 74 lane 3, bug 2 (roadmap: "Two older boxes open with the ring on their action
  * button, not the safe choice") and plan 93. Steam puts the ring on the first button of a box, so Cancel
@@ -73,10 +73,10 @@ beforeEach(() => {
   hoisted.tier2Applied = 0;
 });
 
-describe('"Turn off Open source only?" before a pull', () => {
+describe('"Allow this model?" before a pull', () => {
   it("shows Cancel and the action only, Cancel first where the ring lands", async () => {
     const box = await openBox();
-    expect(box.labels).toEqual(["Turn off and pull", "Cancel"]);
+    expect(box.labels).toEqual(["Allow and download", "Cancel"]);
   });
 
   it("Cancel (the ring's first stop) closes the box and changes nothing", async () => {

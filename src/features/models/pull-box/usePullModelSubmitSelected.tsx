@@ -2,7 +2,7 @@
  * Title: Pull models — submitting the queue
  *
  * Purpose: Owns pressing "Pull selected": the registry check that drops any tag the Ollama
- * registry no longer publishes, the batched "turn off Open source only" prompt for a queue that
+ * registry no longer publishes, the batched "Allow these models?" box for a queue that
  * holds an open-weight tag under Tier 1, and the RPC call itself.
  *
  * Used for: PullModelsModal.tsx's footer OK button (and the embedded AI models hub's own footer,
@@ -155,14 +155,16 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
         onBeforeNestedDeckyModal?.();
         const handle = showModal(
           <TwoButtonConfirmModal
-            title="Turn off “Open source only”?"
+            title={openWeightTags.length > 1 ? "Allow these models?" : "Allow this model?"}
             body={
               <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45 }}>
-                <div>
-                  Your queue has open-weight models: <span style={{ color: "#9ce7ff" }}>{tagList}</span>.{" "}
-                  <strong>“Open source only”</strong> will not use them for Ask. Turn that off to allow them. Their
-                  licenses may limit use or sharing.
+                <div style={{ marginBottom: 8 }}>
+                  <span style={{ color: "#9ce7ff" }}>{tagList}</span>{" "}
+                  {openWeightTags.length > 1
+                    ? "are not open source. Their makers set the terms, and they may limit use or sharing."
+                    : "is not open source. Its maker sets the terms, and they may limit use or sharing."}
                 </div>
+                <div style={{ color: "#c5d4e3" }}>This turns “Open source only” off. You can turn it on again in AI models.</div>
               </div>
             }
             /*
@@ -170,7 +172,7 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
              * nothing. Steam's own box starts the ring on its first button, so it either opens on the action or, with a safe
              * "Not now" put first, has three buttons with Steam's own Cancel. B is Cancel.
              */
-            actionLabel="Turn off and pull"
+            actionLabel="Allow and download"
             onCancel={() => completeNestedModalClose(() => handle.Close())}
             onAction={() => {
               for (const tag of openWeightTags) {

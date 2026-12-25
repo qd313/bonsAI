@@ -3,7 +3,7 @@
 Written 2026-12-24 by the planning chat (Opus 5.6), after your "Ready to plan", from your picks on [board 22](https://claude.ai/artifact/Dz5TvYmXQU55TmeWpgwfXT), your seven answers and a fresh read of the code at `11d55a640`. The second opinion (Opus 5.6 max) read it the same afternoon. Its corrections are in.
 Sections 1 to 9 are for you. The rest is for the one running the session.
 
-**Status: RUNNING since 24 December, 20:29.** Much is built and joined, none of it is on the main working branch yet, and nothing is passed on the Deck. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) are part of this session. Where each part stands: [the log](#13-the-log), [the roadmap](../roadmap.md) and [the Deck rows](../testing-plan-117.md).
+**Status: RUNNING since 24 December, 20:29.** Much is built and joined, none of it is on the main working branch yet, and only three checks have passed on the Deck. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) are part of this session. Where each part stands: [the log](#13-the-log), [the roadmap](../roadmap.md) and [the Deck rows](../testing-plan-117.md).
 
 **Its pages:** the helpers' [task texts](assets/117-lane-briefs.md), the [Deck checks](assets/117-deck-journeys.md) with the [first block](assets/117-runbook-block-1.md) written out, [how 0.7.0 goes out](assets/117-release.md), [what was read in the code](assets/117-feature-facts.md), [your answers](assets/117-answers.md).
 
@@ -12,6 +12,8 @@ Sections 1 to 9 are for you. The rest is for the one running the session.
 ## 1. What you get
 
 > **24 December, evening: the short-then-long answer is out, unless you overrule it.** Tab 9 had Auto answer short first and bring the long part by itself. A test missed (section 13), so ordinary answers in Auto stay as long as today and nothing long starts by itself. "Tell me more" sits under a Quick answer and writes a whole new answer on your press.
+>
+> **Two more tests missed the same evening.** Tab 6: no folded headings, every long answer gets "Show the rest". Tab 9: a boss answer still shows the buttons first, and "Give me steps" is dropped.
 
 | Tab | You picked | What you will notice |
 |---|---|---|
@@ -263,6 +265,10 @@ Times are local. Every line stands on its own.
 - **2026-12-24, evening, the Deck's readings.** Beside a light game, a boss answer: first line 12 s with the AI awake, 21 s asleep, end about 31 s. With thinking: first word 59 to 70 s, end 87 to 111 s. The game drew 46 to 48 frames a second before, 28 to 31 while the AI wrote. The AI stays only one minute beside a game. No game: an Auto answer began after 3 s and ended after 8 s (ten questions). A thinking answer began after 22 s and ended after 31 s.
 - **2026-12-24, evening, waiting on you.** (1) Overrule T2? No answer means Auto stays as today. (2) Pack the notes and remove 486 old working copies on this PC? No answer means nothing is removed. (3) Later: the three made-up Steam entries, removing the notes library once, the new library under 0.6.0. (4) The push is one command from you, when ready.
 - **2026-12-24, evening, for your eye.** Two lines on screen that nobody drew: the help text of the suggestion chips row, and the one-sentence safety line under a risky Quick answer.
+- **2026-12-24, evening, T4 closed as missed.** The second opinion said no second try: a fair count needs about 1,100 answers, and answers with titles seemed to hold fewer facts. Every long answer folds as "Show the rest". **For you:** titles came in 55 of 55 answers, but the answers seem thinner. Do you still want them in 0.7.1?
+- **2026-12-24, evening, T6 (do a boss's steps come at once?): missed.** 11 of 20 lists were good, 16 were needed. Some steps said the opposite of the game note, some were made up. The buttons stay, the steps come after a press as today, "Give me steps" is dropped, and T3 is not needed. So T2, T4, T6 and T7 missed. T1 and T5 have no result yet.
+- **2026-12-24, evening, joined since:** the menu with Auto, Quick and Deep, the old controls on the Developer tab, Steam's keyboard closing after Enter, and the list of steps no longer showing as code while it is written. None of these is on a test build.
+- **2026-12-24, evening, first Deck results** (first test build, outside monitor). Passed: every tab draws with no error; hidden words stay hidden after a half-written checklist or choice box, and after a cut one. Unclear: the line break check, because the plugin's own "Not in my notes" line counts as a third part. One oddity: after one round of the tabs nothing held the highlight until one press Down.
 
 ## 14. The report
 

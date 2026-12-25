@@ -43,6 +43,8 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 ## Bugs
 
+- ★ `[KB]` **The AI flips what two Deep Rock notes say (the Dreadnought Twins, the Witch)** — **OPEN, found 2026-12-24 (plan 117).**
+  The notes are worded in a way the small AI reads backwards.
 - ★ `[KB]` **God of War typed with no game running is not known** — **OPEN, found 2026-12-24 (plan 117).**
   One word is missing from the list of other games that can be named.
 - ★ `[KB]` **No note is attached for "make my weapon hit harder" or "get armor back"** — **OPEN, found 2026-12-24 (plan 117).**

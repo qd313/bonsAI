@@ -3,7 +3,7 @@
 Written 2026-12-24 by the bookkeeper for [plan 117](planning/117-nine-features-and-0-7-0.md), from [its Deck checks](planning/assets/117-deck-journeys.md) and the session's log. Every row started as **OWED**.
 A row is **passed** only when the Deck has shown it and the evidence file is named in the row. Passing tests on the PC is not a Deck pass. Screens in the rows are from the outside monitor unless a row says otherwise.
 
-**What is on the Deck:** the first test build (`ea1a44136`, built file starts `8c8a5a37d673`), put on in the evening of 24 December. Deck block 3 is its run. No row of block 3 has a result written down yet. Changes joined after that build are on none yet.
+**What is on the Deck:** the first test build (`ea1a44136`, built file starts `8c8a5a37d673`), put on in the evening of 24 December. Deck block 3 is its run. First results of block 3 (outside monitor): three checks passed (the opening walk and the two cover checks) and one is unclear. Changes joined after that build are on none yet.
 
 ## Block 1: readings for the builders (24 December, plan 114's eleventh test build `35e537e3b6f6`)
 
@@ -27,6 +27,7 @@ Readings, not checks: they had no pass line. All on the outside monitor.
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
+| P117-OPEN | Every tab draws after the deploy, no error in the log, the open chat and the maintainer's eight chats are there | **PASSED on the Deck 2026-12-24** (test build `ea1a44136`, `workshop:test-evidence/plan117-B3-OPEN.json`). One oddity: after the first round of tabs nothing held the highlight on Main until one press Down |
 | P117-ACH-BUTTON | The game's name is a button. Left and Right meet it once each way, Up goes to the text field. While an answer is written it is no stop | OWED |
 | P117-ACH-LIST | The number equals Steam's own achievements page. Every row met going down and up, LB closes the list | OWED |
 | P117-ACH-HIDDEN | No hidden name or word can be read before its press, on the screen and in the page. One press opens one | OWED |
@@ -39,10 +40,13 @@ Readings, not checks: they had no pass line. All on the outside monitor.
 | P116-FO-RETRY-STAYS | With the highlight on the round arrow while a long answer is written, the question's top stays where it was. Film it | OWED |
 | P117-UP-BOTTOM | Five times, page dragged to 2900, Up from Show details: a part on screen, equal room above and below within 2 points, page moves under one screen | OWED |
 | P117-PLACE | LB, RB five times: same part, same top within 2 points. FAIL looks like the page at 5717 with the whole answer highlighted | OWED |
-| P117-PB | The 24 December Portal 2 text has two parts, not three. No new line in the middle of a paragraph. Every word met going Down and Up, also with a game running | OWED |
-| P117-CB-CUT-BOX | A choice box cut by the length limit, then a cover: all the words are there, the cover too, after Stop and after a dropped connection (stand-in AI, `.scratch/p117/cb/cut-box-then-cover.json`) | OWED |
-| P117-CB-BROKEN-CHECKLIST | A half-written checklist, then a cover: no covered word readable while it arrives, the cover shut at the end, and it opens to "The boss is your father." (stand-in AI, `.scratch/p117/cb/broken-box-then-cover.json`, "how do i reach the city" in a new chat) | OWED |
-| P117-CB-BROKEN-CHOICES | The same for a half-written choice box ("where is the bench" in a new chat) | OWED |
+| P117-PB | The 24 December Portal 2 text has two parts, not three. No new line in the middle of a paragraph. Every word met going Down and Up, also with a game running | OWED. **2026-12-24:** unclear on the stand-in half (`workshop:test-evidence/plan117-B3-PB-PARTS.json`): two parts of the AI's words and no new line, but a third stop is the plugin's own "Not in my notes" line |
+| P117-LIST-BRACES | A boss question (Soul Master), press a choice button: while the list is written no braces or code show | OWED. Not on the first test build |
+| P117-KE-ENTER | With the real keyboard and the right trigger: the keyboard is gone after 1 s and one Down is on Stop, 3 of 3, the chat's name unchanged. Also A on the Enter key, B with words typed, and a finger on Ask | OWED. Not on the first test build |
+| P117-RP-RECORD | One recording, a 22-part answer, part 11: LB, RB, LB 0.3 s later, RB, wait 2 s, one Down, three times, the third beside a light game, every frame. Wrong if the highlight is not on part 11 after 2 s, the top is over 4 points off, the page arrives, leaves and comes back, or Down does not reach part 12. Up from the bottom is recorded the same way | OWED. Needs a later test build |
+| P117-CB-CUT-BOX | A choice box cut by the length limit, then a cover: all the words are there, the cover too, after Stop and after a dropped connection (stand-in AI, `.scratch/p117/cb/cut-box-then-cover.json`) | **PASSED on the Deck 2026-12-24** (test build `ea1a44136`, outside monitor, stand-in AI, `workshop:test-evidence/plan117-B3-CB-CUT.json`). The same whole, after Stop, after a drop and after leaving the chat: 0 of 1369 frames showed the hidden sentence |
+| P117-CB-BROKEN-CHECKLIST | A half-written checklist, then a cover: no covered word readable while it arrives, the cover shut at the end, and it opens to "The boss is your father." (stand-in AI, `.scratch/p117/cb/broken-box-then-cover.json`, "how do i reach the city" in a new chat) | **PASSED on the Deck 2026-12-24** (test build `ea1a44136`, outside monitor, stand-in AI, `workshop:test-evidence/plan117-B3-CB-BROKEN.json`). The hidden sentence showed on 0 of 561 frames. A scrap of code could be read for 2.6 s while the answer arrived, gone at the end |
+| P117-CB-BROKEN-CHOICES | The same for a half-written choice box ("where is the bench" in a new chat) | **PASSED on the Deck 2026-12-24** (test build `ea1a44136`, outside monitor, stand-in AI, `workshop:test-evidence/plan117-B3-CB-BROKEN.json`). The hidden sentence showed on 0 of 612 frames, no scrap |
 | P117-COPIED | The copied-answer fault: Hades questions after a God of War one in the same chat (the EC-HADES-3 case again), no sentence of the older answer, and the same question asked twice gets a new answer | OWED |
 | P117-LOGS-ASKED | Switch on, light game: five everyday crash questions, "Show details" says each time that the log was read | OWED |
 
@@ -60,13 +64,13 @@ Readings, not checks: they had no pass line. All on the outside monitor.
 | P117-WAIT-TIME | The first question has no time. From the third on the time is right within a third, with no game and beside a light one, kept apart | OWED |
 | P117-WAIT-LATE | Stand-in AI stalls: "longer than usual" | OWED |
 | P117-WAIT-FRAMES | Beside a light game the counting line costs 2 frames a second at most | OWED |
-| P117-MENU | Opens on the current choice, three rows whole at Tiny and Large, B closes it, the grey words follow. The first Deep shows the notice once | OWED |
-| P117-TUNING | A row changed: the dot shows. Developer tab hidden: all on Auto, no dot | OWED |
+| P117-MENU | Opens on the current choice, three rows whole at Tiny and Large, B closes it, the grey words follow. The first Deep shows the notice once | OWED. Built, not on the first test build |
+| P117-TUNING | A row changed: the dot shows. Developer tab hidden: all on Auto, no dot | OWED. Built, not on the first test build |
 | P117-CAVEMAN | In the list, answers in his voice, numbers and names exact | OWED |
-| P117-FOLD-HEADINGS | A long Deep answer: opening words, then titles. Each opens and shuts. Down and Up meet every stop once, with the focus lost too | OWED. The test behind it missed (see the plan's log), so it may not be built |
+| P117-FOLD-HEADINGS | A long Deep answer: opening words, then titles. Each opens and shuts. Down and Up meet every stop once, with the focus lost too | **STRUCK 2026-12-24**, not to be run: the headings test (T4) missed for good, so every long answer folds as "Show the rest" |
 | P117-FOLD-REST | A long answer without titles: first paragraph and "Show the rest" | OWED |
 | P117-FOLD-READING | Highlight inside while the answer ends: it does not fold. After leaving it does, and the answer's top moves 0 | OWED |
-| P117-FOLD-COVER | A spoiler title stays covered, folded and open | OWED |
+| P117-FOLD-COVER | A spoiler title stays covered, folded and open | OWED. The titles are struck, so read it for a cover under "Show the rest" |
 | P117-FOLD-COPY | Copy and Save hold the whole answer | OWED |
 | P117-CHIPS-OFF | Off: empty chat without the row. After a question 28 points, "Show details" shows while the real line is out of sight, the page moves 0 when it comes in sight. Up from the box and Down from the answer are never dead. Help button and screenshot offer show | OWED |
 | P117-BUGS-2 | Plan 116's fixes for Steam's keyboard, the covers and the status marks, by their own pass lines | OWED. Not on the first test build |
@@ -74,23 +78,23 @@ Readings, not checks: they had no pass line. All on the outside monitor.
 
 ## Block 5: a boss evening, an ordinary question, the other cards
 
-**The second part of an answer is gone.** The test that asks whether the long part goes on, or says it again, missed (3 of 20 repeat, 2 allowed). There is no second part. "Tell me more" is a whole new answer on a press (the same question asked again as Deep), "Give me steps" asks it again as Auto. Nothing starts by itself. The `MORE-*` rows below carry that meaning.
+**The second part of an answer is gone.** The test that asks whether the long part goes on, or says it again, missed (3 of 20 repeat, 2 allowed). There is no second part. "Tell me more" is a whole new answer on a press (the same question asked again as Deep), "Give me steps" asks it again as Auto. Nothing starts by itself. The `MORE-*` rows below carry that meaning. The test of steps in a boss's first answer (T6) also missed: the choice buttons stay, "Give me steps" is dropped, and there is one button only, "Tell me more", under Quick answers.
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| P117-STEPS-FIRST | A named boss in Auto: the first line, then the list to tick in the same answer, no "Where are you at?" buttons. Three bosses. "I'm stuck" without a name: the buttons, as today | OWED |
+| P117-STEPS-FIRST | A named boss in Auto: the first line, then the list to tick in the same answer, no "Where are you at?" buttons. Three bosses. "I'm stuck" without a name: the buttons, as today | **STRUCK 2026-12-24**, not to be run: T6 missed (11 of 20 lists good, 16 needed), so the choice buttons stay and steps come after a press, as today |
 | P117-WORK-ASKS | "I beat ..." and "Still stuck" stand where the suggestions were, also with the suggestions off. The highlight is where it always is | OWED |
-| P117-WORK-STUCK | The card with the saved steps. One press sends one question. The new answer repeats no ticked step, 2 of 2 | OWED |
+| P117-WORK-STUCK | The card with the saved steps. One press sends one question. The new answer repeats no ticked step, 2 of 2 | OWED. The list now comes only after a press. With no saved list, "Still stuck" sends the follow-up with what the person says |
 | P117-WORK-BEAT | Steps closed, green tick, no rating question, no pop-up. Still there after closing and opening, and after a chat change | OWED |
 | P117-WORK-QUIET | Not before five minutes, not in another chat, not twice for one boss, not for a place, and gone after another question | OWED |
-| P117-MORE-SHORT | Five ordinary questions in Auto keep their length of today and nothing follows by itself. A boss still gets the first line and the steps in one go | OWED. New meaning |
+| P117-MORE-SHORT | Five ordinary questions in Auto keep their length of today and nothing follows by itself. A boss still gets the choice buttons, as today | OWED. New meaning |
 | P117-MORE-LONG | "Tell me more" shows under a Quick answer. One press asks the same question again as Deep, and a second question and answer stand in the chat | OWED. New meaning |
 | P117-MORE-CLOSED | Nothing starts by itself, so one pop-up per answer, and the second answer comes only after a press | OWED. New meaning |
 | P117-MORE-YES | On a Deck where nobody said yes to the thinking notice, the pressed answer does not think and "Show details" says so. After Deep was chosen and allowed, it does | OWED. New meaning |
 | P117-MORE-STOP | Stop on the pressed answer stops it as for any answer, and the first answer is untouched | OWED. New meaning |
 | P117-MORE-COST | Seconds to the first line, to the end of the Quick answer and to the end of the answer asked by "Tell me more", with no game and beside a light one, and the game's frames a second in each. A measurement, no pass line | OWED. New meaning |
 | P117-MORE-KEEPS | Chat change, plugin reload: both answers are there. Copy and Save work on each | OWED. New meaning |
-| P117-STEPS | "Soul Master tips" in Quick: "Give me steps", one press, a list to tick | OWED |
+| P117-STEPS | "Soul Master tips" in Quick: "Give me steps", one press, a list to tick | **STRUCK 2026-12-24**, not to be run: "Give me steps" is dropped after T6 missed |
 | P117-ANSWER-AUTO | Five questions of different kinds, as table B of the task texts says | OWED |
 | P117-ANSWER-QUICK | The same for Quick | OWED |
 | P117-ANSWER-DEEP | The same for Deep | OWED |

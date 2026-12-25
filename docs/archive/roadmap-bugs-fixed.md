@@ -4902,3 +4902,14 @@ Moved from roadmap.md on 2026-12-16 (plan 111 sweep K8). Eight Verify entries cl
   Sixty places on the screen (notices, model descriptions, the quick start and the back end's own sentences) now use full stops, or a comma where the halves are too short to stand alone. A test stops a semicolon coming back into a shown sentence. **Deck 2026-12-15 (block S3):** the AI models box's closing lines read right (three lines, full stops, none cut) and the About tab has none (`workshop:test-evidence/plan111-P111-NO-SEMICOLONS-s3.json`). **Still owed:** the quick start (the help chip is hidden on this Deck) and a model description (none shows anywhere). Row **P111-NO-SEMICOLONS** in [testing-plan-111.md](../testing-plan-111.md).
 - ★ `[voice]` `[ollama]` **A speech-model download pressed again right after a Cancel could fail at once** — **VERIFY, fixed 2026-12-16 (plan 111, `09fb860b8`; tests only); found by reading the code, never seen on the Deck.**
   The library download had this fault (fixed 2026-12-15): a Cancel leaves an error behind that the next download on the same thread reads as a failure at once. The voice model's download and the starter set's speech step ran on that kind of thread too. They now run on a thread of their own, as the library download does. A test fails without the change and passes with it. **Still owed:** one ordinary voice download on the Deck. Row **P111-VOICE-DL-AFTER-CANCEL** in [testing-plan-111.md](../testing-plan-111.md).
+
+## Closed 2026-12-24 (plan 117, Deck block 3)
+
+The full entries as they stood under Verify, word for word, links adjusted. All three rows have since passed: `workshop:test-evidence/plan117-B3-CB-CUT.json` and `workshop:test-evidence/plan117-B3-CB-BROKEN.json`.
+
+- ★★ `[reply]` **Words can vanish from an answer after a cut choice box** — **VERIFY, fixed 2026-12-24 (`1bafcd759` "Words no longer vanish from a long answer after a half-written choice box"); on the first test build; was found 2026-12-24 (planning 116).**
+  The same after a Stop or a dropped connection. Owes row **P117-CB-CUT-BOX** in [testing-plan-117.md](../testing-plan-117.md). [Why](../planning/assets/116-bug-facts.md#lane-cb-words-that-vanish-after-a-cut-choice-box-two-stars-worse-than-filed).
+- ★ `[reply]` **Covered words showed as plain text after a checklist the AI never closed** — **VERIFY, fixed 2026-12-24 (plan 117, `1e103ea20`); found and fixed on the way the same day.**
+  On the first test build. Owes row **P117-CB-BROKEN-CHECKLIST** in [testing-plan-117.md](../testing-plan-117.md).
+- ★ `[reply]` **A cover and its words vanished after a choice box the AI never closed** — **VERIFY, fixed 2026-12-24 (plan 117, `ee40cdc07`); found and fixed on the way the same day.**
+  On the first test build. Owes row **P117-CB-BROKEN-CHOICES** in [testing-plan-117.md](../testing-plan-117.md).

@@ -421,4 +421,39 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
       expect(pane.samples.every((s) => s.top === 0 && s.moves === 0)).toBe(true);
     });
   });
+
+  /*
+   * plan117-C5-FOLD-SMALL.json: the power suggestion's block goes out of the answer as it ends, and the answer's foot
+   * (Helpful, Show details) comes in under it. The page stood at 703, then 276, 734, 763 and 276. The answer had been
+   * drawn at half its height for a moment (useBonsaiAskOrchestration.test.ts holds that); drawn whole at once, the page
+   * may move once.
+   */
+  describe("a block taken out of the answer as it ends", () => {
+    const FOOT_PX = 120;
+    const ring = (where: "box" | "answer") => (pane: ReturnType<typeof deckPane>) => {
+      const el = pane.anchor.ownerDocument.createElement("div");
+      el.className = "gpfocus";
+      const at = 700;
+      el.getBoundingClientRect = () => rect(at - pane.anchor.parentElement!.scrollTop, at + 200 - pane.anchor.parentElement!.scrollTop);
+      (where === "box" ? pane.anchor.parentElement!.querySelector(".bonsai-main-tab-dock")! : pane.anchor.firstElementChild!).appendChild(el);
+    };
+
+    it.each([
+      ["box", 60], ["box", 120], ["box", 200],
+      ["answer", 60], ["answer", 120], ["answer", 200],
+    ] as const)("highlight in the %s, a block of %i px: the page moves once at most, never back and forth", (where, block) => {
+      const { pane, hook } = writeAnswer(plainAnswer(12, 280), 280, ring(where));
+      const from = pane.samples.length - 1;
+      pane.frame(() => {
+        pane.setWritten(pane.written - block + FOOT_PX);
+        hook.rerender({ text: "finished", asking: false });
+      });
+      for (let f = 0; f < 90; f += 1) pane.frame();
+
+      const tops = pane.samples.slice(from).map((s) => s.top);
+      const steps = tops.slice(1).map((top, n) => top - tops[n]!).filter((d) => Math.abs(d) > 0.5);
+      expect(steps.length, `the page's moves: ${steps.join(", ")}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(steps[0] ?? 0)).toBeLessThanOrEqual(Math.max(block, FOOT_PX));
+    });
+  });
 });

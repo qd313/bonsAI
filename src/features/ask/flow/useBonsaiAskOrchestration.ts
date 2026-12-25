@@ -417,7 +417,9 @@ export function useBonsaiAskOrchestration(
     targetText: ollamaResponse,
     // While a game runs each status check's text shows as it lands, unsmoothed.
     enabled: streamRevealActive && smoothRevealFor(gameIsRunning(ollamaContext)),
-    done: !isAsking && !isStreamSettling,
+    /* Also while it settles: the finished text can lack a block from its middle, and revealing on from there would
+       draw half the answer for a moment and pull the page up. */
+    done: !isAsking,
   });
 
   /*

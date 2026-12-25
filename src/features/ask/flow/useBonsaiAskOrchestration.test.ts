@@ -1075,6 +1075,67 @@ describe("useBonsaiAskOrchestration", () => {
       vi.useRealTimers();
     });
 
+    /**
+     * The power suggestion's block can stand in the middle of an answer and is taken out at the end. The screen then
+     * drew only the words before it for a moment, and the page jumped back and forth
+     * (workshop:test-evidence/plan117-C5-FOLD-SMALL.json).
+     */
+    it("draws the whole finished answer at once when a block in its middle is taken out at the end", async () => {
+      vi.useFakeTimers();
+      /* No game: beside one the text is not smoothed, and the short draw never happened. */
+      const router = Router as { MainRunningApp: typeof Router.MainRunningApp };
+      const running = router.MainRunningApp;
+      router.MainRunningApp = undefined as unknown as typeof Router.MainRunningApp;
+      const before = "Lower the resolution first. ".repeat(10);
+      const after = "Then restart the Deck. ".repeat(10);
+      const finished = `${before}\n\n${after}`;
+      setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 8 }));
+      let ended = false;
+      setRpcHandler("get_background_game_ai_status", () => ({
+        ...idleBackgroundStatusFixture(),
+        question: "q",
+        request_id: 8,
+        app_id: "",
+        app_name: "",
+        app_context: "none",
+        ...(ended
+          ? { status: "completed", success: true, response: finished }
+          : {
+              status: "pending",
+              streaming: true,
+              partial_response: `${before}\n\n\`\`\`json\n{"tdp_watts": 10, "gpu_clock_mhz": 1200}\n\`\`\`\n\n${after}`,
+            }),
+      }));
+      /* What the transcript is handed on every draw, as index.tsx picks it. */
+      const drawn: string[] = [];
+      const { result } = renderHook(() => {
+        const hook = useBonsaiAskOrchestration(makeArgs());
+        drawn.push(hook.isStreamingPreview || hook.isStreamSettling ? hook.streamDisplayText : hook.ollamaResponse);
+        return hook;
+      });
+      /* One frame per act: React draws at the end of an act, and it is the draws in between that count. */
+      const pass = async (ms: number) => {
+        for (let t = 0; t < ms; t += 16) {
+          await act(async () => {
+            await vi.advanceTimersByTimeAsync(16);
+          });
+        }
+      };
+      act(() => void result.current.onAskOllama("q"));
+      await pass(4000);
+      expect(drawn[drawn.length - 1], "the whole answer is on screen before it ends").toContain(after.trim());
+
+      ended = true;
+      const from = drawn.length;
+      await pass(2000);
+      expect(result.current.isAsking).toBe(false);
+      const short = drawn.slice(from).filter((text) => !text.includes(after.trim())).map((text) => text.length);
+      expect(short, "draws without the words after the block").toEqual([]);
+      expect(drawn[drawn.length - 1]).toBe(finished);
+      vi.useRealTimers();
+      router.MainRunningApp = running;
+    });
+
     it("stops applying poll results after cancelling", async () => {
       vi.useFakeTimers();
       setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 5 }));

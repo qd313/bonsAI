@@ -21,7 +21,8 @@ Reading the model's own status: this keeps only the last *complete* tag seen -- 
 line keeps moving instead of freezing the moment the earliest tag closes -- and a tag still being typed
 out is hidden by `_strip_incomplete_bonsai_status_open()` rather than shown half-written. A misspelled
 opening tag stops hiding the answer once its line has ended
-(`_let_words_after_ruled_out_marks_through()`); in any doubt the words wait.
+(`_let_words_after_ruled_out_marks_through()`), and a wrong closing tag on the status's own line counts as
+the right one; in any doubt the words wait.
 """
 
 from __future__ import annotations
@@ -49,8 +50,12 @@ def summing_up_line(seconds: float) -> str:
     return f"{SUMMING_UP_LINE} · {max(0, int(seconds))} s"[:_PHASE_MAX_LEN]
 
 
+# A status and its closing mark. A wrong closing mark counts too ("</status>", "</bonsai-stat>"), but only on the
+# status's own line, no further away than a status is long, and with no sign of a cover between the two: a cover
+# must never lose its opening mark to a status.
 _BONSAI_STATUS_RE = re.compile(
-    r"<bonsai-status>\s*(.*?)\s*</bonsai-status>",
+    r"<bonsai-status>(?:((?:(?!spoiler)[^<\n`~]){0,240})</(?:status|bons(?:ai(?:-st[a-z-]*)?)?)>"
+    r"|(.*?)</bonsai-status>)",
     re.IGNORECASE | re.DOTALL,
 )
 _BONSAI_STATUS_OPEN = "<bonsai-status>"
@@ -309,7 +314,7 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
                 break
             stripped = _BROKEN_PAIR_RE.sub("", stripped, count=1)
             continue
-        candidate = sanitize_thinking_summary((match.group(1) or "").replace(PIECE_BREAK, "").strip())
+        candidate = sanitize_thinking_summary((match.group(1) or match.group(2) or "").replace(PIECE_BREAK, "").strip())
         if candidate:
             summary = candidate[:240]
         stripped = _BONSAI_STATUS_RE.sub("", stripped, count=1).lstrip()

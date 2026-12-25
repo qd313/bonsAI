@@ -1,0 +1,113 @@
+"""Title: No scrap of a hidden mark stays in an answer, and its words show as soon as they can
+
+Purpose: Ask the stand-in AI real Strategy questions whose answers hold a badly written status mark, one letter
+at a time, and read every text the screen is handed: the words come as soon as the mark is over, no part of a
+mark stays, and no covered word can be read.
+Used for: plan 116 lane MK.
+Solves: A status closed with the wrong mark kept the whole answer back until its end.
+Does not: Try every spelling of a mark (tests/test_words_after_a_broken_mark_show_while_streaming.py does).
+
+How it works: see tests/stand_in_ask_harness.py. The scripts named "mark-..." in scripts/deck/stand_in_ai.py are the
+ones the Deck check runs. They run here too.
+"""
+
+from __future__ import annotations
+
+import re
+import unittest
+
+from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply, stand_in
+
+from backend.ask.ollama_loading_line import AnswerWait, ModelCall
+
+F = "`" * 3
+FIRST = "Go left to the bridge, then cross it."
+AFTER = "Then rest at the bench."
+COVER = f"{F}bonsai-spoiler\nThe boss is your father.\n{F}"
+WRONG_CLOSERS = ("</status>", "</bonsai-stat>", "</bonsai>")
+MARK_SCRIPTS = [name for name in stand_in.READY if name.startswith("mark-")]
+
+
+class _Checks(StandInAsk):
+    def assert_clean(self, shown: str) -> None:
+        """No part of a mark and no words of a status; the hidden words only inside their cover."""
+        self.assertIsNone(re.search(r"</?bo|</?st|ai-st|Checking|asking|\x00", shown), repr(shown))
+        self.assert_covered(shown)
+
+    def assert_covered(self, shown: str) -> None:
+        # The screen gives words on a cover's own line a line below it (expandOneLineSpoilerFences.ts).
+        drawn = re.sub(r"(`{3}bonsai-spoiler)[ \t]+(?=[^\s`])", r"\1\n", shown)
+        drawn = re.sub(r"(?<=[^\s`])(`{3})(?=\n|\Z)", r"\n\1", drawn)
+        for hidden in ("father", "blind"):
+            self.assertFalse(readable_outside_a_cover(drawn, hidden), repr(shown))
+
+    def assert_every_frame_is_clean(self) -> None:
+        self.assertGreater(len(self.frames), 20, "the screen was not handed the answer letter by letter")
+        for frame in self.frames:
+            self.assert_clean(frame)
+
+
+class AStatusWithTheWrongClosingMark(_Checks, unittest.IsolatedAsyncioTestCase):
+    async def test_the_words_come_while_the_answer_is_written_and_the_cover_stays_shut(self) -> None:
+        for closer in WRONG_CLOSERS:
+            with self.subTest(closer):
+                self.frames.clear()
+                words = f"<bonsai-status>Checking the mantis lords{closer}\n{FIRST}\n\n{COVER}\n\n{AFTER}"
+                state = await self.ask([reply(words)], every_letter=True)
+
+                self.assert_every_frame_is_clean()
+                self.assertIn("Go", self.frames, "the first word waited for more of the answer")
+                shown = self.shown(state)
+                self.assert_clean(shown)
+                for part in (FIRST, COVER, AFTER):
+                    self.assertIn(part, shown)
+
+    async def test_a_later_status_does_not_take_the_words_before_it_away(self) -> None:
+        words = f"<bonsai-status>Checking one</status>\n{FIRST}\n<bonsai-status>Checking two</bonsai-status>\n{AFTER}"
+        state = await self.ask([reply(words)], every_letter=True)
+
+        self.assert_every_frame_is_clean()
+        shown = self.shown(state)
+        self.assertIn(FIRST, shown)
+        self.assertIn(AFTER, shown)
+        first_seen = next(i for i, frame in enumerate(self.frames) if FIRST in frame)
+        for frame in self.frames[first_seen:]:
+            self.assertIn(FIRST, frame)
+
+    async def test_a_cover_opened_inside_the_status_is_never_lost_with_it(self) -> None:
+        words = f"{FIRST}\n<bonsai-status>Checking {F}bonsai-spoiler the boss</status> is your father\nand blind\n{F}\n{AFTER}"
+        state = await self.ask([reply(words)], every_letter=True)
+
+        for frame in (*self.frames, self.shown(state)):
+            self.assert_covered(frame)
+
+
+    def test_the_wait_for_the_first_word_ends_with_the_mark(self) -> None:
+        for status in ("Checking", ""):
+            wait = AnswerWait(game=False)
+            call = ModelCall(wait, "http://127.0.0.1:9", "m", None)
+            mark = f"<bonsai-status>{status}</status>"
+            for end in range(1, len(mark)):
+                call.heard(False, [mark[:end]])
+                self.assertIsNone(wait.first_ms, mark[:end])
+            call.heard(False, [mark, "\n"])
+            self.assertEqual(wait.first_ms is None, not status, "a status to show ends the wait, an empty one does not")
+            call.heard(False, [mark, "\nG"])
+            self.assertIsNotNone(wait.first_ms)
+
+
+class TheScriptsOfTheDeckCheck(_Checks, unittest.IsolatedAsyncioTestCase):
+    async def test_no_script_ever_shows_a_scrap_or_a_hidden_word(self) -> None:
+        self.assertEqual(len(MARK_SCRIPTS), 14)
+        for name in MARK_SCRIPTS:
+            with self.subTest(name):
+                self.frames.clear()
+                script = stand_in.load_script(name)["chat"]
+                state = await self.ask([{**r, "pause": 0} for r in script], every_letter=True)
+
+                for frame in (*self.frames, self.shown(state)):
+                    self.assert_clean(frame)
+
+
+if __name__ == "__main__":
+    unittest.main()

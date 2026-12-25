@@ -27,7 +27,7 @@ PROSE = "Hit the weak point on the head twice.\nThen back off < 5 steps and heal
 B, T = "`" * 3, "~" * 3
 _STEP = "backend.answer.bonsai_stream_tags._let_words_after_ruled_out_marks_through"
 
-# (the broken mark's own line, without its line break)
+# (the broken mark's own line, without its line break; the last two end in a wrong closing tag)
 RULED_OUT_LINES = (
     "<bons you're asking about the mantis lords",
     "<bons you're asking about the mantis lords>",
@@ -36,6 +36,8 @@ RULED_OUT_LINES = (
     "<bonsai-st>",
     "<bonsai-statu Checking> the mantis lords",
     "<BONSAI-STATUS Checking the mantis lords",
+    "<bonsai-status>Checking the mantis lords</status>",
+    "<bonsai-status>Checking the mantis lords</bonsai-stat>",
 )
 # What may follow such a line. "father" and "blind" are the hidden words.
 AFTER = (
@@ -50,7 +52,10 @@ RELEASED = [f"{lead}{line}\n{after}" for lead in ("", "Hi there.\n") for line in
 HELD = (
     # A correct opener: its closing tag may still come, lines later, and take the words with it.
     "<bonsai-status>Checking the mantis lords\n" + PROSE,
-    "<bonsai-status>Checking the mantis lords</status>\n" + PROSE,
+    # A wrong closing tag on a later line, or further away than a status is long, or with a cover in between.
+    "<bonsai-status>Checking\nthe mantis lords</status>\n" + PROSE,
+    "<bonsai-status>Checking " + "the mantis lords " * 15 + "</status>\n" + PROSE,
+    f"<bonsai-status>Checking {B}bonsai-spoiler the boss</status> is your father\nand he is blind\n{B}\n{PROSE}",
     "<bonsai-status>Checking\nthe ending where he is your father</bonsai-status>\n" + PROSE,
     # The name breaks off at the end of its line, so the rest of the mark may be on the next one.
     "<bons\nai-status>Checking</bonsai-status>\n" + PROSE,

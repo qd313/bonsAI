@@ -242,6 +242,26 @@
       ]
     }
   ],
+  "cover_left_open_in_a_list": [
+    {
+      "name": "a cover in a list that is never closed, and the rest of the answer",
+      "written": "Go left.\n\n- ```bonsai-spoiler\n  The boss is your father.\n\nThen rest at the bench.",
+      "finished": "Go left.\n\n- ```bonsai-spoiler\n  The boss is your father.\n  ```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "the same with a second cover below it",
+      "written": "Go left.\n\n1. ```bonsai-spoiler\n   The boss is your father.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "finished": "Go left.\n\n1. ```bonsai-spoiler\n   The boss is your father.\n   ```\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    }
+  ],
   "code_inside_a_cover": [
     {
       "name": "code in a line of the hidden words",
@@ -303,6 +323,13 @@
     }
   ],
   "stays_covered": [
+    {
+      "name": "a cover in a list with its closing mark further down",
+      "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\n\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
     {
       "name": "code in a sentence, and a sentence after it",
       "written": "Go left.\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench.",

@@ -1,8 +1,8 @@
 """Title: Where a cover ends when the AI is done writing and its closing mark is broken
 
-Purpose: The AI sometimes writes on beside a cover's closing mark ("``` Then heal."). By the rules that
-leaves the cover open, and the rest of the answer stands inside it. In an answer that is whole, this gives the
-sentence a line of its own.
+Purpose: The AI sometimes writes on beside a cover's closing mark ("``` Then heal."), or forgets the closing mark
+of a cover in a list. By the rules both leave the cover open, and the rest of the answer stands inside it. In an
+answer that is whole, this writes the closing mark where it belongs.
 Used for: ollama_service.post_ollama_chat, on an answer the AI ended by itself, before the answer is saved or shown.
 Solves: The rest of an answer swallowed by a cover.
 Does not: Touch an answer that is still arriving, was stopped, broke off or was cut by the length limit. There the
@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 
 _COVER_RE = re.compile(r"(`{3,}|~{3,})[ \t]*bonsai-spoiler:?([^`\n]*)$", re.IGNORECASE)
+_LIST_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+$")
 # A mark with a sentence beside it: a space, a start that is no small letter (a language's name is), and a full stop.
 _SENTENCE_RE = re.compile(r"^([ \t>]*)(`{3,}|~{3,})([ \t]+[^\sa-z{][^\n]*?[.!?][\"')\]*_]*(?:\s.*)?)$")
 _BARE_RE = re.compile(r"^[ \t>]*(`{3,}|~{3,})[ \t]*$")
@@ -40,8 +41,15 @@ def end_covers_of_a_finished_answer(text: str) -> str:
     lines = text.split("\n")
     out: list[str] = []
     mark = ""  # the open cover's mark, "" for none
+    indent = 0  # how far in its words stand, for a cover in a list
     holds_words = False
     for at, line in enumerate(lines):
+        words = line.strip(" \t>")
+        if mark and indent and words and holds_words and not out[-1].strip():
+            left_the_list = len(line) - len(line.lstrip()) < indent
+            if left_the_list and _had_ended("\n".join(lines[at:]), mark):
+                out.insert(len("\n".join(out).rstrip().split("\n")), " " * indent + mark)
+                mark = ""
         if mark:
             bare = _BARE_RE.match(line)
             beside = _SENTENCE_RE.match(line)
@@ -53,10 +61,12 @@ def end_covers_of_a_finished_answer(text: str) -> str:
                     out.append(lead + closer)
                     line = lead + sentence.strip()
                     mark = ""
-            holds_words = holds_words or bool(line.strip(" \t>"))
+            holds_words = holds_words or bool(words)
         else:
             opener = _COVER_RE.search(line)
             if opener:
+                before = line[: opener.start()]
                 mark, holds_words = opener.group(1), bool(opener.group(2).strip())
+                indent = len(before) if _LIST_RE.match(before) else 0
         out.append(line)
     return "\n".join(out)

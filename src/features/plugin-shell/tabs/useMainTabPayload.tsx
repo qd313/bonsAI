@@ -45,6 +45,7 @@ import {
   resolveMainTabAvatarPresetId,
 } from "../../characters/characterCatalog";
 import type { AiCharacterAccentIntensityId } from "../../characters/aiCharacterAccentIntensity";
+import type { BonsaiSettingsSnapshotInput } from "../../settings/bonsaiSettingsSchema";
 
 const FULL_BLEED_ROW_STYLE: React.CSSProperties = {
   width: "100%",
@@ -60,6 +61,19 @@ const PRESET_BUTTON_SURFACE: React.CSSProperties = {
 };
 
 type MainTabProps = React.ComponentProps<typeof MainTab>;
+
+type ChoiceValues = Pick<
+  BonsaiSettingsSnapshotInput,
+  "suggestionChips" | "answerControl" | "tuneMode" | "tuneLength" | "tuneThinking" | "logQuestionOff"
+>;
+/**
+ * Saved settings that arrive here before anything on the tab reads them, in one bundle, with their
+ * setters. A feature that draws one takes it out of the bundle, hands it to `MainTab` below and adds
+ * that one value to the rebuild list, never the bundle, which is new on every render.
+ */
+type SavedChoices = ChoiceValues & {
+  [K in keyof ChoiceValues as `set${Capitalize<K>}`]: (value: ChoiceValues[K]) => void;
+};
 
 /**
  * Everything the Main tab renders, except the two layout constants
@@ -82,6 +96,7 @@ export type UseMainTabPayloadArgs = Omit<
   aiCharacterAccentIntensity: AiCharacterAccentIntensityId;
   /** Offered to the tab only while the character feature is on. */
   openCharacterPickerModal: () => void;
+  savedChoices: SavedChoices;
 };
 
 /**

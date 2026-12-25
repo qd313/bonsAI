@@ -1,24 +1,23 @@
 /**
- * Title: Where a cover starts and ends when the marks beside it are broken
+ * Title: A cover starts outside every code block
  *
  * Purpose: The AI sometimes opens a code block and never closes it, or writes a stray mark or a long row of
  * backticks, and then a cover. Read by the rules, the cover is more code, and its words can be read. This closes
- * the code block in front of the cover, so the cover is a cover. The AI also writes on beside a cover's closing
- * mark ("``` Then heal."), which closes nothing by the rules; that sentence gets a line of its own.
+ * the code block in front of the cover, so the cover is a cover.
  *
  * Used for: expandOneLineSpoilerFences.ts, once every cover's mark has its own line.
  *
- * Solves: hidden words in plain view inside a code box, and the rest of an answer swallowed by a cover.
+ * Solves: hidden words in plain view inside a code box.
  *
- * Does not: decide what is a spoiler, look inside a cover, or touch a code block with no cover in it. The back end
- * has the same rule in py_modules/backend/spoilers/set_covers_apart.py, and
- * tests/contracts/covers-beside-broken-marks.json holds the two together.
+ * Does not: decide what is a spoiler, look inside a cover, or touch a code block with no cover in it. A sentence
+ * beside a cover's closing mark stays inside the cover here: only the back end knows that an answer is whole, and
+ * gives the sentence its own line then (finished_cover_ends.py). The back end has the same rule for code blocks in
+ * set_covers_apart.py, and tests/contracts/covers-beside-broken-marks.json holds the two together.
  *
  * How it works: the panel's own markdown reader says which code blocks there are, so quotes and lists are read
  * exactly as they are drawn. A cover's opening mark inside a code block gets that block's closing mark in front of
  * it. A code block with nothing in it was no block: its mark goes, and words written beside the mark stay as words.
- * Words beside a cover's closing mark count only when they are a whole sentence and the cover already holds words:
- * anything less may open a code block inside the cover, and stays hidden. A cover on a bullet or in a quote whose
+ * A cover on a bullet or in a quote whose
  * words stand outside it is moved out to the edge, up to its mark.
  * An answer with every block in order is not read at all, since this runs on every new word.
  */
@@ -42,8 +41,6 @@ function everyBlockIsInOrder(text: string): boolean {
   return true;
 }
 
-/** A sentence beside a mark: a space, a start that is no small letter (a language's name is), and a full stop. */
-const MARK_AND_SENTENCE_RE = /^([ \t>]*)(`{3,}|~{3,})([ \t]+[^\sa-z{][^\n]*?[.!?]["')\]*_]*(?:\s.*)?)$/;
 const hasWords = (rows: string[]): boolean => rows.some((row) => /[^\s>]/.test(row));
 
 /** Each fenced block the panel draws: where it is, its lines, its mark, its kind, and whether its own mark closed it. */
@@ -95,18 +92,6 @@ function endBeforeCover(opener: string, mark: string, rows: string[], lead: stri
     : [LANGUAGE_RE.test(beside) ? "" : beside.trim(), ...rows];
 }
 
-/** A cover with a sentence beside its closing mark, ended there; null when there is none. */
-function endBeforeSentence(opener: string, mark: string, rows: string[]): string[] | null {
-  for (const [at, row] of rows.entries()) {
-    const found = MARK_AND_SENTENCE_RE.exec(row);
-    if (!found?.[2]!.startsWith(mark)) continue;
-    const words = [opener.slice(mark.length).trim().slice("bonsai-spoiler".length), ...rows.slice(0, at)];
-    if (!hasWords(words)) continue;
-    return [opener, ...rows.slice(0, at), found[1]! + found[2]!, found[1]! + found[3]!.trim(), ...rows.slice(at + 1)];
-  }
-  return null;
-}
-
 /** The text with its first fault taken away, or null when there is none. */
 function mendOne(text: string): string | null {
   const blocks = blocksIn(text);
@@ -115,7 +100,7 @@ function mendOne(text: string): string | null {
     // A list or a quote ended before the cover's own mark came: the cover leaves it, and ends at its mark.
     if (cover && !closed && start < from && text.slice(to).trim()) return text.slice(0, start) + text.slice(from);
     const lead = text.slice(start, from).replace(/[^\s>]/g, " ");
-    const mended = cover ? endBeforeSentence(opener, mark, rows) : endBeforeCover(opener, mark, rows, lead);
+    const mended = cover ? null : endBeforeCover(opener, mark, rows, lead);
     if (mended) return text.slice(0, from) + mended.join("\n") + text.slice(to);
   }
   // Only now, with every cover out of the code blocks: a mark inside a cover is not to end it.

@@ -29,6 +29,7 @@ install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
 from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
+from stand_in_ask_harness import readable_outside_a_cover  # noqa: E402
 from test_game_ai_request_spoiler_cover import _FakePlugin, _run, _settings  # noqa: E402
 
 from backend.ask import ollama_ask_service  # noqa: E402
@@ -129,6 +130,13 @@ class TheCoverShape(unittest.TestCase):
         out = cover_whole_answer(raw, done=True)
         self.assertEqual(out.count("```"), 2, out)
         self.assertEqual(out, "```bonsai-spoiler\nIt ends.\n\nThe Light wins.\n\nThen the credits roll.\n```")
+
+    def test_code_in_a_sentence_does_not_end_the_cover(self) -> None:
+        raw = "He takes the ```Crown``` (it was cursed). The king dies.\n\nThen the credits roll."
+        for upto in range(3, len(raw) + 1):
+            out = cover_whole_answer(raw[:upto], done=upto == len(raw))
+            self.assertFalse(readable_outside_a_cover(out, "king"), out)
+            self.assertFalse(readable_outside_a_cover(out, "cursed"), out)
 
     def test_an_answer_that_is_already_one_cover_stays_one_cover(self) -> None:
         raw = "```bonsai-spoiler\nThe Light wins.\n```"

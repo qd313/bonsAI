@@ -168,6 +168,7 @@ from backend.ask.ollama_ask_budgets import (
     resolve_ask_token_budgets,
     strip_soft_continue_cue,
 )
+from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 from backend.strategy.strategy_guide_parse import (
     extract_strategy_guide_branches,
     extract_strategy_checklist,
@@ -284,6 +285,7 @@ def post_ollama_chat(
     final_done_reason: Any = None
     thinking_fell_back = False
     thinking_retry_done = False
+    ended_whole = False  # the AI ended the answer itself: no limit, no loop
     # The real token counts, kept as well as logged. Ollama returns the true size of what it read
     # and what it wrote at the end of every reply. Summed across a soft continue, because two
     # requests really do cost two prompt readings and the person waited for both.
@@ -482,6 +484,7 @@ def post_ollama_chat(
             if thinking_now:
                 last_thinking = thinking_now
 
+        ended_whole = looped is None and final_done_reason != "length"
         should_continue = (
             looped is None
             and final_done_reason == "length"
@@ -627,6 +630,8 @@ def post_ollama_chat(
             text = hide_incomplete_strategy_checklist_fence(text)
         if strategy_checklist is not None and not end_cut_answer_cleanly(text).strip():
             text = CHECKLIST_ALONE_TEXT  # the screen draws the checklist and no answer bubble
+    if ended_whole:
+        text = end_covers_of_a_finished_answer(text)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.
     text = end_cut_answer_cleanly(text)
     text = format_ai_response(

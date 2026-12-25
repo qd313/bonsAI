@@ -1,7 +1,7 @@
 /**
  * The hidden words of a cover are never readable when the AI wrote a broken mark beside it: a code block it
  * forgot to close, a mark of three backticks on the cover's own line, or a long row of backticks above it. A
- * sentence beside a cover's closing mark is no part of the cover. The same for a cover on a bullet, with a colon
+ * sentence beside a cover's closing mark leaves the cover only in an answer the back end knows to be whole. The same for a cover on a bullet, with a colon
  * after its name, or under a mark that stands four spaces in.
  *
  * Draws the answers of tests/contracts/covers-beside-broken-marks.json letter by letter, finished and opened,
@@ -19,7 +19,8 @@ import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
 import { repoRoot } from "../../test-harness/repoPaths";
 
-type Case = { name: string; written: string; shown: string[] };
+/** `finished` is the whole answer as the back end hands it over, when that is not what the AI wrote. */
+type Case = { name: string; written: string; finished?: string; shown: string[] };
 const contract = JSON.parse(
   readFileSync(resolve(repoRoot(), "tests", "contracts", "covers-beside-broken-marks.json"), "utf-8")
 ) as Record<string, unknown>;
@@ -58,7 +59,7 @@ describe("a cover beside a broken mark", () => {
     });
 
     it(`stands shut in the finished answer, with every other word there, and opens (${c.name})`, () => {
-      const { container } = draw(c.written, false)!;
+      const { container } = draw(c.finished ?? c.written, false)!;
       expect(container.textContent).not.toContain(HIDDEN_START);
       expect(container.textContent).not.toContain("bonsai-spoiler");
       for (const words of c.shown) expect(container.textContent).toContain(words.replace(/\*\*/g, ""));
@@ -67,7 +68,7 @@ describe("a cover beside a broken mark", () => {
     });
 
     it(`is still hidden in Copy (${c.name})`, () => {
-      expect(buildAnswerCopyText({ body: c.written })).not.toContain(HIDDEN_START);
+      expect(buildAnswerCopyText({ body: c.finished ?? c.written })).not.toContain(HIDDEN_START);
     });
   }
 
@@ -82,9 +83,13 @@ describe("a cover beside a broken mark", () => {
     expect(expandOneLineSpoilerFences(`${F}json\n${cover}`)).toBe(`\n${cover}`);
   });
 
-  it("keeps a sentence hidden beside a second mark when the cover holds no words yet", () => {
-    const text = `${F}bonsai-spoiler\n${F} ${hidden}\n${F}`;
-    expect(expandOneLineSpoilerFences(text)).toBe(text);
+  it("keeps a sentence beside a second mark hidden, since more hidden words may follow", () => {
+    for (const text of [
+      `${F}bonsai-spoiler\n${F} ${hidden}\n${F}`,
+      `${F}bonsai-spoiler\nPress A.\n${F} Then heal. ${hidden}`,
+    ]) {
+      expect(expandOneLineSpoilerFences(text)).toBe(text);
+    }
   });
 
   it("leaves covers written well in a list exactly as they were", () => {

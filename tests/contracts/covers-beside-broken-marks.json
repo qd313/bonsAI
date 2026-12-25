@@ -115,7 +115,8 @@
         "Go left.",
         "Then rest at the bench.",
         "Then heal. Go right."
-      ]
+      ],
+      "finished": "Go left.\n\n```bonsai-spoiler\nThe boss is your father.\n```\nThen heal. Go right.\n\nThen rest at the bench."
     },
     {
       "name": "a sentence on the closing line of a longer cover",
@@ -124,7 +125,8 @@
         "Go left.",
         "Then rest at the bench.",
         "Then heal."
-      ]
+      ],
+      "finished": "Go left.\n\n````bonsai-spoiler\nThe boss is your father.\n````\nThen heal.\n\nThen rest at the bench."
     },
     {
       "name": "a sentence on the closing line, then another cover",
@@ -133,7 +135,8 @@
         "Go left.",
         "Then rest at the bench.",
         "Then heal."
-      ]
+      ],
+      "finished": "Go left.\n\n```bonsai-spoiler\nThe boss is your father.\n```\nThen heal.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench."
     },
     {
       "name": "a sentence in bold on the closing line",
@@ -143,7 +146,8 @@
         "Then rest at the bench.",
         "Then heal.",
         "Go on."
-      ]
+      ],
+      "finished": "```bonsai-spoiler\nThe boss is your father.\n```\n**Then heal.** Go on.\n\nGo left. Then rest at the bench."
     },
     {
       "name": "all the shapes in one answer",
@@ -154,7 +158,8 @@
         "PROTON_LOG=1 %command%",
         "Then heal. Go right.",
         "Look:"
-      ]
+      ],
+      "finished": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n```\nThen heal. Go right.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench."
     }
   ],
   "cover_in_a_list": [
@@ -238,6 +243,27 @@
     }
   ],
   "stays_covered": [
+    {
+      "name": "code in a sentence, and a sentence after it",
+      "written": "Go left.\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
+    {
+      "name": "a sentence beside a second mark, and more hidden words below it",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` Phase two. Watch out.\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
+    {
+      "name": "a sentence beside a second mark, and a code block below it",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` Phase two. Watch out.\nThe boss is your father.\n\n```\nPROTON_LOG=1 %command%\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
     {
       "name": "a named code block inside a cover",
       "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n```json\nThe boss is your father.\n```\n\nThen rest at the bench.",

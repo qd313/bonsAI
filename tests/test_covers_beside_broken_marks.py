@@ -19,6 +19,7 @@ from unittest.mock import patch
 from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
 
 from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments, cover_named_spoilers
+from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 
 CONTRACT = json.loads(
     (Path(__file__).parent / "contracts" / "covers-beside-broken-marks.json").read_text(encoding="utf-8")
@@ -41,7 +42,9 @@ class CoversBesideBrokenMarks(unittest.TestCase):
                 for end in range(1, len(written) + 1):
                     live = cover_named_spoilers(written[:end], NAMES, hold_back_incomplete_trailing=True)
                     self.assertNotIn("The boss", _uncovered(live + "\n"), live)
-                finished = cover_named_spoilers(written, NAMES)
+                whole = end_covers_of_a_finished_answer(written)
+                self.assertEqual(whole, case.get("finished", written))
+                finished = cover_named_spoilers(whole, NAMES)
                 self.assertNotIn(HIDDEN, _uncovered(finished), finished)
                 self.assertIn(HIDDEN, finished)
                 for words in case["shown"]:
@@ -50,7 +53,7 @@ class CoversBesideBrokenMarks(unittest.TestCase):
 
     def test_a_sentence_beside_a_second_mark_stays_hidden_when_the_cover_holds_no_words_yet(self) -> None:
         text = f"```bonsai-spoiler\n``` {HIDDEN}\n```"
-        self.assertEqual(cover_named_spoilers(text, NAMES), text)
+        self.assertEqual(cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES), text)
 
 
 class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
@@ -73,21 +76,22 @@ class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
                 for text in [*self.frames, shown]:
                     self.assertFalse(readable_outside_a_cover(text, "The boss"), repr(text))
                 self.assertIn(HIDDEN, shown)
-
-    async def test_words_beside_a_closing_mark_are_still_there_after_a_stop(self) -> None:
-        case = CONTRACT["words_on_the_closing_line"][0]
-        shown = self.shown(await self.ask([reply(case["written"], then="stall")], stop=True))
-
-        self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
-        self.assertIn(HIDDEN, shown)
-        for words in case["shown"]:
-            self.assertTrue(readable_outside_a_cover(shown, words), repr(shown))
+                for words in case["shown"]:
+                    self.assertTrue(readable_outside_a_cover(shown, words), repr(shown))
 
     async def test_no_hidden_word_is_readable_after_a_stop(self) -> None:
-        state = await self.ask([reply(CASES[0]["written"], then="stall")], stop=True)
+        for case in [CASES[0], *CONTRACT["stays_covered"]]:
+            whole = case["written"]
+            for written in (whole, whole[: whole.index("The boss") + 12]):
+                with self.subTest(case["name"], letters=len(written)):
+                    self.frames.clear()
+                    shown = self.shown(await self.ask([reply(written, then="stall")], stop=True))
+                    self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
 
-        self.assertEqual(state.get("status"), "cancelled", state)
-        shown = self.shown(state)
+    async def test_a_sentence_beside_a_closing_mark_stays_hidden_in_an_answer_cut_at_the_length_limit(self) -> None:
+        # Every part ends at the limit, so the plugin never learns whether a real closing mark was still to come.
+        first = f"```bonsai-spoiler\nPress A.\n``` Phase two. {HIDDEN}"
+        shown = self.shown(await self.ask([reply(first, reason="length"), reply(" Run.", reason="length")]))
         self.assertIn(HIDDEN, shown)
         self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
 

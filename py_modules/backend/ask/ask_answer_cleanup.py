@@ -109,9 +109,14 @@ def check_the_finished_answer(
     app_name: str,
     tdp_grounding_requested: bool,
     logger: Any,
+    *,
+    question: str = "",
+    safety_line_already_shown: bool = False,
 ) -> tuple[str, dict[str, Any]]:
     """``(response_text, verify_result)``: the reply with a safety notice added when it describes
-    deleting saves without a backup step, and what the quiet answer checker found.
+    deleting saves, or ``question`` names a wipe, without a backup step, and what the quiet answer
+    checker found. ``safety_line_already_shown``: an earlier part of this answer carries the line, so
+    this part gets none (the line stands once per question).
 
     Needs a successful reply, as the AI wrote it (``base_response_text``, which both checks read) and
     as the person reads it so far (``response_text``, which the notice is added to). The safety notice
@@ -122,7 +127,7 @@ def check_the_finished_answer(
     # the actual model text (base_response_text) so a prior append can't hide a second
     # flaggable sentence from itself, but the notice lands on response_text -- the copy
     # that reaches the user and transparency.
-    destructive_advice_check = check_destructive_advice(base_response_text)
+    destructive_advice_check = check_destructive_advice(base_response_text, question=question)
     # Logged whether or not it fires. If only the firing case were logged, a reply that reached
     # the user with no notice could not be told apart from a guard that never ran, because the
     # ask trace records the final text, not whether the matcher executed.
@@ -132,7 +137,7 @@ def check_the_finished_answer(
         len(destructive_advice_check.get("signals") or []),
         bool(destructive_advice_check.get("has_backup_mention")),
     )
-    if destructive_advice_check.get("flagged"):
+    if destructive_advice_check.get("flagged") and not safety_line_already_shown:
         logger.warning(
             "run_game_ai_request: destructive advice guard fired (%d signal(s))",
             len(destructive_advice_check.get("signals") or []),

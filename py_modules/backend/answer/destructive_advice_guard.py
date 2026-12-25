@@ -1,14 +1,16 @@
 """Title: Destructive mod/save advice guard
 
-Purpose: Output-side check that flags a finished Ollama reply advising the user to delete
-save data, a Wine/Proton prefix, or compatdata, without a backup step anywhere in the same
-reply.
+Purpose: Output-side check that adds one warning line under a finished reply when saves or files could
+be lost and the reply names no backup step: the reply advises deleting save data, a Wine/Proton
+prefix or compatdata, or the player's own question names wiping something that can hold saves.
 Used for: Post-generation safety pass in run_game_ai_request (game_ai_request.py), run once
 the full reply text is available.
 Solves: There was no output-side check on destructive advice (the case is made in
 workshop:planning/12-deep-mod-ai-hints-feasibility.md, section 5.3). The only other mitigation is a prompt instruction
 in prompts/reply_style_blocks.py ("Auto-clarity: for irreversible or destructive warnings..."), which is
-input-side only: a model that ignores it produces unflagged destructive advice.
+input-side only: a model that ignores it produces unflagged destructive advice. The question is read
+because a short answer often steps round the risky part ("try another Proton version first") and then
+warns of nothing, although the player asked about it.
 Does not: Block, truncate, or rewrite the model's text -- it only appends a visible safety
 notice when the check fires, so a reply that is otherwise useful still reaches the user. Does
 not run per-token against the live stream; token streaming (ollama_ask_service.py's on_delta
@@ -30,6 +32,8 @@ from __future__ import annotations
 
 import re
 from typing import Any
+
+from backend.answer.no_words_answers import is_checklist_alone_answer, said_to_the_ai
 
 # Sentence-scoped on purpose: "remove the mod" or "delete the shortcut" name no destructive
 # target, so they never trip the guard even though "remove"/"delete" alone are common words.
@@ -104,9 +108,63 @@ _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
 _SIGNAL_EXCERPT_CHARS = 160
 
 
-def check_destructive_advice(response_text: str) -> dict[str, Any]:
+# --- the player's own question ----------------------------------------------------------------
+#
+# Only the forms that ask about doing it. "I deleted my save" and "my prefix got wiped" say the loss
+# has happened, so no past form is in these lists.
+_QUESTION_LETTERS = 300
+
+_ASK_UNDO = r"delet(?:e|es|ing)|remov(?:e|es|ing)|wip(?:e|es|ing)|eras(?:e|es|ing)|clear(?:s|ing)?|reset(?:s|ting)?"
+_ASK_FOLDER_RE = re.compile(
+    r"\b(?:compatdata|compat(?:ibility)?\s+(?:files?|data|folders?)|(?:wine|proton)\s+prefix(?:es)?)\b", re.I
+)
+_ASK_FOLDER_VERB_RE = re.compile(
+    rf"\b(?:{_ASK_UNDO}|rebuil(?:d|ds|ding)|start(?:s|ing)?\s+(?:it\s+|them\s+)?(?:over|fresh)|fresh|"
+    r"broken|corrupt(?:ed)?)\b",
+    re.I,
+)
+# A save as a thing, with the verb at most three words before it. "to save space", "save the princess",
+# a save point, room or station are not one.
+_ASK_SAVE_RE = re.compile(
+    rf"\b(?:{_ASK_UNDO}|overwrit(?:e|es|ing))\b(?:\s+[\w'’-]+){{0,3}}?\s+(?<!\bto )(?<!\band )(?<!\bthen )saves?\b"
+    r"(?![\s-]+(?:points?|rooms?|stations?|space|battery|power|money|time|memory|storage)\b)",
+    re.I,
+)
+_ASK_DISK_VERB_RE = re.compile(
+    r"\b(?:(?<!\bboard )(?<!\bteam )(?<!\bparty )wip(?:e|es|ing)|eras(?:e|es|ing)|"
+    r"(?<!\bwhat )(?<!\bwhich )(?<!\bfile )(?<!\bthe )(?:re)?format(?:s|ting)?|re-?imag(?:e|es|ing))\b",
+    re.I,
+)
+_ASK_DISK_RE = re.compile(r"\b(?:(?:micro\s?)?sd\s?card|micro\s?sd|drives?|ssd|deck)\b", re.I)
+# "on my Deck" says where the player is, not what gets wiped ("everything on my Deck" does).
+_ASK_WHERE_DECK_RE = re.compile(
+    r"(?<!everything )(?<!all )\b(?:on|in|for|with|from)\s+(?:(?:the|my|a|this)\s+)?(?:steam\s+)?deck\b", re.I
+)
+# Alone it is enough. "after a factory reset" is one that has already happened.
+_ASK_FACTORY_RESET_RE = re.compile(
+    r"(?<!\bafter )(?<!\bafter a )(?<!\bafter the )(?<!\bafter my )(?<!\bsince the )\bfactory[\s-]*reset", re.I
+)
+
+
+def question_names_a_wipe(question: str) -> bool:
+    """Does the question ask about wiping something that can hold saves? Read in its first 300 letters."""
+    q = (question or "")[:_QUESTION_LETTERS]
+    folder = bool(_ASK_FOLDER_RE.search(q)) or bool(_BARE_PREFIX_RE.search(q) and _PREFIX_TOPIC_RE.search(q))
+    return bool(
+        (folder and _ASK_FOLDER_VERB_RE.search(q))
+        or _ASK_SAVE_RE.search(q)
+        or (_ASK_DISK_VERB_RE.search(q) and _ASK_DISK_RE.search(_ASK_WHERE_DECK_RE.sub(" ", q)))
+        or _ASK_FACTORY_RESET_RE.search(q)
+    )
+
+
+def check_destructive_advice(response_text: str, question: str = "") -> dict[str, Any]:
     """Flag a reply that advises deleting save data / a Proton or Wine prefix / compatdata
     without also mentioning a backup step anywhere in the same reply.
+
+    With ``question`` (the player's own words) the reply is flagged too when the question names a
+    wipe and the reply names no backup. Never for a reply that is one of the plugin's own fixed
+    sentences: there is no advice under it to warn about.
 
     The prompt already
     tells the model to give a backup step first when handing out this kind of advice. This is
@@ -127,7 +185,8 @@ def check_destructive_advice(response_text: str) -> dict[str, Any]:
         )
         if hits_target:
             signals.append(sentence.strip()[:_SIGNAL_EXCERPT_CHARS])
-    if not signals:
+    asked = question_names_a_wipe(question) and bool(said_to_the_ai(text)) and not is_checklist_alone_answer(text)
+    if not signals and not asked:
         return {"flagged": False, "signals": [], "has_backup_mention": False}
     has_backup = bool(_BACKUP_MENTION_RE.search(text))
     return {
@@ -137,10 +196,10 @@ def check_destructive_advice(response_text: str) -> dict[str, Any]:
     }
 
 
+# One sentence for both reasons. no_words_answers.py cuts it before the AI is shown its earlier answer.
 _NOTICE = (
-    "\n\n—\n**bonsAI safety check:** this reply describes deleting save data, a "
-    "Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent unless "
-    "the game uses Steam Cloud for saves -- back up the folder before deleting anything."
+    "\n\n—\n**bonsAI safety check:** Back up your saves and files before you delete or reset anything, "
+    "because you may not get them back."
 )
 
 

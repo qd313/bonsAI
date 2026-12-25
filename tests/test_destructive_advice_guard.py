@@ -6,6 +6,13 @@ from backend.answer.destructive_advice_guard import (
     append_destructive_advice_notice,
     check_destructive_advice,
 )
+from backend.answer.no_words_answers import NO_RESPONSE_TEXT
+
+_LINE = (
+    "**bonsAI safety check:** Back up your saves and files before you"
+    " delete or reset anything, because you may not get them back."
+)
+_SAFE_ANSWER = "Try Proton Experimental first."
 
 
 class DestructiveAdviceGuardCatchesDangerousCasesTests(unittest.TestCase):
@@ -101,7 +108,7 @@ class DestructiveAdviceGuardCatchesDangerousCasesTests(unittest.TestCase):
         check = check_destructive_advice("Delete your save data to start over.")
         out = append_destructive_advice_notice("Delete your save data to start over.", check)
         self.assertIn("bonsAI safety check", out)
-        self.assertIn("back up the folder", out)
+        self.assertEqual(out.split("\n\n\u2014\n")[1], _LINE)
 
 
 class DestructiveAdviceGuardIgnoresInnocentCasesTests(unittest.TestCase):
@@ -199,6 +206,89 @@ class DestructiveAdviceGuardIgnoresInnocentCasesTests(unittest.TestCase):
         result = check_destructive_advice("")
         self.assertFalse(result["flagged"])
         self.assertEqual(result["signals"], [])
+
+
+def _asked(question, answer=_SAFE_ANSWER):
+    return check_destructive_advice(answer, question=question)["flagged"]
+
+
+class TheQuestionNamesWipingSomethingThatCanHoldSaves(unittest.TestCase):
+    """A Quick answer often skips the risky step, so it warns of nothing. The question still asked about it."""
+
+    def test_compatibility_folders_and_prefixes(self):
+        for question in (
+            "someone said to delete the compatdata folder. how do I do that?",
+            "a game won't start since it updated, should I reset its Proton prefix?",
+            "the Wine prefix of my non-Steam game seems corrupted, how do I fix it?",
+            "can I remove a game's compatibility files?",
+            "how do I rebuild the proton prefix",
+            "is my compatibility data broken?",
+            "should I start over with the Wine prefix",
+            "my proton game has a broken prefix",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(_asked(question))
+
+    def test_saves_with_the_word_close_before_them(self):
+        for question in (
+            "how do I delete my save and start over",
+            "should I erase my old Skyrim save?",
+            "can I overwrite this save slot",
+            "how do I reset the save data",
+            "is wiping my saves a good idea",
+            "how do I clear a save file",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(_asked(question))
+
+    def test_cards_drives_the_deck_and_a_factory_reset(self):
+        for question in (
+            "how do I format my SD card",
+            "should I reimage my Steam Deck?",
+            "will erasing the drive fix it",
+            "can I wipe the Deck before I sell it",
+            "my microSD card acts up, do I need to reformat it?",
+            "should I factory reset to stop these crashes",
+            "how does a factory-reset work",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(_asked(question))
+
+    def test_what_only_sounds_alike_gets_no_line(self):
+        for question in (
+            "I deleted my save, can I get it back?",
+            "my save got wiped after the update",
+            "my compatdata got deleted, what now",
+            "how do I remove the fog near the save point",
+            "where do I clear the way to the save room",
+            "can I reset the puzzle at the save station",
+            "which mods should I remove to save space?",
+            "how do I clear the level and save the princess",
+            "how do I delete a mod without touching anything else",
+            "what format should my SD card be",
+            "how do I wipe out the boss on my Deck",
+            "which board wipe should my deck have",
+            "my game crashes after a factory reset",
+            "how do I move a game over to my SD card?",
+            "where can I find the Proton version setting",
+        ):
+            with self.subTest(question=question):
+                self.assertFalse(_asked(question))
+
+    def test_only_the_first_300_letters_of_the_question_are_read(self):
+        self.assertFalse(_asked("a " * 150 + "should I factory reset"))
+
+    def test_an_answer_that_names_a_backup_gets_no_line(self):
+        self.assertFalse(_asked("should I factory reset?", "Back up your saves first, then you can."))
+
+    def test_no_line_under_the_plugins_own_sentences(self):
+        self.assertFalse(_asked("should I factory reset?", NO_RESPONSE_TEXT))
+
+    def test_the_line_is_one_sentence_and_is_added_once_to_an_answer_that_advises_it_too(self):
+        answer = "Delete the compatdata folder."
+        check = check_destructive_advice(answer, question="should I delete the compatdata folder?")
+        out = append_destructive_advice_notice(answer, check)
+        self.assertEqual(out, answer + "\n\n\u2014\n" + _LINE)
 
 
 if __name__ == "__main__":

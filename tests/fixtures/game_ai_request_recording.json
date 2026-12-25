@@ -8019,7 +8019,7 @@
     "result": {
      "success": true,
      "cancelled": false,
-     "response": "Just delete your compatdata folder and relaunch the game.\n\n—\n**bonsAI safety check:** this reply describes deleting save data, a Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent unless the game uses Steam Cloud for saves -- back up the folder before deleting anything.\n\n—\n*Not in my notes — this answer is from the model's own knowledge.*",
+     "response": "Just delete your compatdata folder and relaunch the game.\n\n—\n**bonsAI safety check:** Back up your saves and files before you delete or reset anything, because you may not get them back.\n\n—\n*Not in my notes — this answer is from the model's own knowledge.*",
      "app_id": "2321470",
      "app_name": "Deep Rock Galactic: Survivor",
      "app_context": "active",
@@ -8058,7 +8058,7 @@
       "attachment_paths": [],
       "assistant_raw": null,
       "assistant_after_attachment_format": "Just delete your compatdata folder and relaunch the game.",
-      "final_response": "Just delete your compatdata folder and relaunch the game.\n\n—\n**bonsAI safety check:** this reply describes deleting save data, a Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent unless the game uses Steam Cloud for saves -- back up the folder before deleting anything.\n\n—\n*Not in my notes — this answer is from the model's own knowledge.*",
+      "final_response": "Just delete your compatdata folder and relaunch the game.\n\n—\n**bonsAI safety check:** Back up your saves and files before you delete or reset anything, because you may not get them back.\n\n—\n*Not in my notes — this answer is from the model's own knowledge.*",
       "applied": null,
       "success": true,
       "app_id": "2321470",

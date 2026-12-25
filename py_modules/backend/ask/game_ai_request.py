@@ -734,7 +734,8 @@ async def run_game_ai_request(
         verify_result: Optional[dict[str, Any]] = None
         if ollama_result.get("success"):
             response_text, verify_result = check_the_finished_answer(
-                response_text, base_response_text, app_id, app_name, tdp_grounding_requested, logger
+                response_text, base_response_text, app_id, app_name, tdp_grounding_requested, logger,
+                question=effective_display_question,
             )
 
         # Attribution notes: footers saying the reply did not get help from the notes.

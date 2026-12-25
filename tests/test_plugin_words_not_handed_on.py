@@ -26,12 +26,20 @@ from test_game_ai_request_courtesy_reply import (
     _settings,
 )
 
+from backend.answer.destructive_advice_guard import (  # noqa: E402
+    append_destructive_advice_notice,
+    check_destructive_advice,
+)
 from backend.answer.no_words_answers import said_to_the_ai  # noqa: E402
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.chats.chat_memory_service import build_memory_lines  # noqa: E402
 from backend.chats.chat_summary_plan import SummaryPlan  # noqa: E402
 from backend.chats.chat_summary_service import _summary_request_messages  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
+from backend.knowledge.kb_not_in_notes_notice import (  # noqa: E402
+    append_not_in_notes_notice,
+    put_notes_line_above_cover,
+)
 from backend.knowledge.knowledge_base_service import KbCoverageSummary, KnowledgeRetrievalResult  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from backend.ollama.ollama_routing import ai_not_set_up_message  # noqa: E402
@@ -299,6 +307,51 @@ class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
                 lines = build_memory_lines(turns, 10_000)[0]
                 self.assertEqual(lines[0], f"- You asked: {QUESTION}")
                 self.assertEqual(lines[1:], [kept] if kept else [])
+
+
+class TheLinesThePluginPutsUnderAnAnswer(unittest.TestCase):
+    """The safety line and "Not in my notes" are the plugin's words. The AI is never told them as its own."""
+
+    def _with_lines(self) -> str:
+        said = THE_AIS_OWN
+        said = append_destructive_advice_notice(said, check_destructive_advice(said, question="should I factory reset?"))
+        said = append_not_in_notes_notice(said, True)
+        self.assertIn("bonsAI safety check", said)
+        self.assertIn("Not in my notes", said)
+        return said
+
+    def test_both_are_cut_and_the_answer_stays(self) -> None:
+        self.assertEqual(said_to_the_ai(self._with_lines()), THE_AIS_OWN)
+
+    def test_the_line_an_older_version_saved_is_cut_too(self) -> None:
+        old = (
+            THE_AIS_OWN + "\n\n\u2014\n**bonsAI safety check:** this reply describes deleting save data, a "
+            "Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent unless the game "
+            "uses Steam Cloud for saves -- back up the folder before deleting anything."
+        )
+        self.assertEqual(said_to_the_ai(old), THE_AIS_OWN)
+
+    def test_the_notes_line_standing_above_a_cover_is_cut(self) -> None:
+        covered = put_notes_line_above_cover(
+            "```bonsai-spoiler\nHe wins.\n```", not_in_notes=True, no_close_match=False, no_notes_for_game=False
+        )
+        self.assertIn("Not in my notes", covered)
+        self.assertEqual(said_to_the_ai(covered), "```bonsai-spoiler\nHe wins.\n```")
+
+    def test_the_next_question_in_the_chat_is_not_sent_the_lines(self) -> None:
+        kb_followup_memory.forget()
+        self.addCleanup(kb_followup_memory.forget)
+        turns = _chat(("user", QUESTION, {}), ("assistant", self._with_lines(), {}), ("user", "and the second?", {}))
+        prompt, _ = _what_the_model_is_sent(turns, "speed")
+        self.assertIn(THE_AIS_OWN, prompt)
+        self.assertNotIn("bonsAI safety check", prompt)
+        self.assertNotIn("Not in my notes", prompt)
+
+    def test_a_refine_chip_under_such_an_answer_does_not_send_them(self) -> None:
+        block = build_reply_followup_context_block("too_long", QUESTION, self._with_lines())
+        self.assertIn(THE_AIS_OWN, block)
+        self.assertNotIn("bonsAI safety check", block)
+        self.assertNotIn("Not in my notes", block)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Title: The plugin's own words for an answer the AI wrote no sentences in
 
-Purpose: Now and then the AI writes no sentences: nothing at all, only a set of choices bonsAI could not
+Purpose: The plugin also puts fixed lines under some answers (a safety line, "Not in my notes"), and
+those are cut before the AI is shown what it said. And now and then the AI writes no sentences: nothing at all, only a set of choices bonsAI could not
 read, or only a checklist. The answer then holds one of the plugin's own fixed sentences. This file keeps
 those sentences and says whether a saved answer is one of them.
 Used for: ollama_service.post_ollama_chat (which sentence an answer gets), and every place that shows the
@@ -24,6 +25,17 @@ checked against tests/contracts/no-words-answers.json.
 """
 
 from __future__ import annotations
+
+import re
+
+# The lines the plugin puts under an answer (or above one that sits whole inside a cover): the safety
+# line of destructive_advice_guard, in its old words too, and "Not in my notes". The tests build them
+# with the real functions, so a change of shape or words there is caught.
+_PLUGIN_LINES = re.compile(
+    r"\n\n—\n\*\*bonsAI safety check:\*\*[^\n]*"
+    r"|\n\n—\n\*Not in my notes —[^\n]*\*"
+    r"|\A\*Not in my notes —[^\n]*\*\n\n"
+)
 
 NO_RESPONSE_TEXT = "No response text."
 UNREAD_CHOICES_TEXT = (
@@ -62,9 +74,10 @@ def is_low_memory_warning(answer: str) -> bool:
 
 
 def said_to_the_ai(answer: str) -> str:
-    """``answer`` as the AI may be told it, or "" when its words are the plugin's and not the AI's."""
+    """``answer`` as the AI may be told it: the plugin's own lines cut off, and "" when all its words
+    are the plugin's and not the AI's."""
     if _holds_only(answer, NO_RESPONSE_TEXT) or _holds_only(answer, UNREAD_CHOICES_TEXT) or is_low_memory_warning(answer):
         return ""
     if is_checklist_alone_answer(answer):
         return _CHECKLIST_FOR_THE_AI
-    return answer or ""
+    return _PLUGIN_LINES.sub("", answer or "")

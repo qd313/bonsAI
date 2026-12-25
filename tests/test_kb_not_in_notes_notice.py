@@ -87,10 +87,8 @@ class NotInNotesAppendTests(unittest.TestCase):
         # the caller adds them, not reordered here.
         reply_with_safety_notice = (
             "Try deleting the existing prefix folder and letting Steam rebuild it."
-            "\n\n—\n**bonsAI safety check:** this reply describes deleting save data, a "
-            "Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent "
-            "unless the game uses Steam Cloud for saves -- back up the folder before deleting "
-            "anything."
+            "\n\n—\n**bonsAI safety check:** Back up your saves and files before you delete or "
+            "reset anything, because you may not get them back."
         )
 
         out = append_not_in_notes_notice(reply_with_safety_notice, True)

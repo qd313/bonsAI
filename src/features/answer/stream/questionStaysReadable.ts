@@ -2,7 +2,8 @@
  * Title: The highlighted control stays readable while an answer is written
  *
  * Purpose: With the highlight on something in the chat (the question, its Retry, a part of the answer), the page may
- * follow the growing answer only until that control is about to go under the chat's title.
+ * follow the growing answer only until that control is about to go under the chat's title. Retry sits at the foot of
+ * the question, so there it is the question's own top that counts.
  *
  * Used for: useStreamScrollPin.ts, at every look of the follow while an answer writes.
  *
@@ -16,14 +17,17 @@
  * (ringOnScrollingContent in useStreamScrollPin.ts).
  */
 
+/** The question's row, which holds its text and Retry. */
+const QUESTION_SELECTOR = ".bonsai-chat-turn-row-header";
 /** The pane's top fades over about this much (measured on a Deck screenshot, TabBodyFocusRoot.tsx). */
 const TOP_FADE_PX = 20;
 /** Steam's `scroll-padding-bottom` on the pane, for when its style cannot be read. */
 const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
 
-/** How far the page may still move up before the ringed control goes under the title. Zero or less: not at all. */
+/** How far the page may still move up before the ringed control, or the question it sits in, goes under the title. Zero or less: not at all. */
 export function roomAboveRing(ring: HTMLElement, scroll: HTMLElement): number {
-  return ring.getBoundingClientRect().top - scroll.getBoundingClientRect().top - TOP_FADE_PX;
+  const kept = ring.closest(QUESTION_SELECTOR) ?? ring;
+  return kept.getBoundingClientRect().top - scroll.getBoundingClientRect().top - TOP_FADE_PX;
 }
 
 /**

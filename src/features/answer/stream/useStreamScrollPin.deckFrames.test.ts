@@ -326,8 +326,8 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
   describe("with the highlight on the question's row", () => {
     /** The pane's top is the title's lower edge (0 here); under it the pane fades over about this much. */
     const FADE_PX = 20;
-    /** The highlight on a control `at` px down the chat, in the question's row or in the dock. */
-    const highlight = (where: "question" | "dock", at: number) => (pane: ReturnType<typeof deckPane>) => {
+    /** The highlight on a control `at` px down the chat, in the question's row (whose top is at `rowAt`) or in the dock. */
+    const highlight = (where: "question" | "dock", at: number, rowAt = at) => (pane: ReturnType<typeof deckPane>) => {
       const page = pane.anchor.ownerDocument;
       const row = page.createElement("div");
       if (where === "question") row.className = "bonsai-chat-turn-row-header";
@@ -337,20 +337,26 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
         const top = at - pane.anchor.parentElement!.scrollTop;
         return rect(top, top + 60);
       };
+      row.getBoundingClientRect = () => {
+        const top = rowAt - pane.anchor.parentElement!.scrollTop;
+        return rect(top, top + at - rowAt + 60);
+      };
       row.appendChild(control);
       (where === "dock" ? page.querySelector(".bonsai-main-tab-dock")! : pane.anchor.firstElementChild!).appendChild(row);
     };
 
     it.each([
       ["the question's text", 57],
-      ["Retry, lower in the row", 83],
-    ])("%s stays whole and clear of the title for the whole answer", (_name, at) => {
-      const { pane } = writeAnswer(plainAnswer(10, 250), 250, highlight("question", at));
+      ["Retry, at the foot of a three-line question", 115],
+    ])("%s: the question's first line stays clear of the title for the whole answer", (_name, at) => {
+      const rowAt = 57;
+      const { pane } = writeAnswer(plainAnswer(10, 250), 250, highlight("question", at, rowAt));
 
-      const highest = Math.min(...pane.samples.map((s) => at - s.top));
-      expect(highest, "the control's top, from the title's lower edge").toBeGreaterThanOrEqual(FADE_PX);
+      const highest = Math.min(...pane.samples.map((s) => rowAt - s.top));
+      expect(highest, "the question's top, from the title's lower edge").toBeGreaterThanOrEqual(FADE_PX);
       /* The page did follow, as far as there was room. */
       expect(highest).toBeLessThan(FADE_PX + 3);
+      expectOneMovePerLine(pane, 33);
     });
 
     it("the newest line is still brought up while there is room for it", () => {
@@ -362,6 +368,11 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
     it("a question already higher than that is left where it is", () => {
       const { pane } = writeAnswer(plainAnswer(3, 250), 250, highlight("question", 12));
       expect(pane.samples.every((s) => s.top === 0)).toBe(true);
+    });
+
+    it("on Retry, a question whose first line is already under the title is left where it is", () => {
+      const { pane } = writeAnswer(plainAnswer(3, 250), 250, highlight("question", 150, 5));
+      expect(pane.samples.every((s) => s.top === 0 && s.moves === 0)).toBe(true);
     });
 
     it("with the highlight in the dock the page follows to the answer's end, as before", () => {

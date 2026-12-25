@@ -135,6 +135,7 @@ from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess, stopped_answer_details
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.ask.live_lines_above import publish_lines_above
+from backend.answer.proton_data_advice import proton_data_fact_block, question_is_about_proton_data
 from backend.answer.response_verify import (
     cover_named_spoilers,
     cover_thinking_text,
@@ -609,6 +610,9 @@ async def run_game_ai_request(
         early_context_combined = notes_for_ai.context
         if achievement:  # Steam's words, marked off as words from outside
             early_context_combined = f"{early_context_combined}\n\n{achievement_block(achievement)}".strip()
+        if question_is_about_proton_data(effective_display_question):
+            proton_facts = proton_data_fact_block(effective_display_question)
+            early_context_combined = f"{early_context_combined}\n\n{proton_facts}".strip()
 
         read_tdp, tdp_grounding_requested, pre_cap = await power_facts_of_this_turn(
             plugin, settings, question_for_model, app_name, ask_mode, active_rid, rp_meta, logger

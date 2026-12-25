@@ -43,12 +43,13 @@ class _FakePlugin:
         self.persisted_snapshots.append(payload)
 
 
-def _run(plugin: _FakePlugin, question: str = "How do I fix this crash?"):
+def _run(plugin: _FakePlugin, question: str = "How do I fix this crash?", **game):
     return asyncio.run(
         run_game_ai_request(
             plugin,
             question,
             "127.0.0.1:11434",
+            **game,
         )
     )
 
@@ -112,7 +113,12 @@ class DestructiveAdviceWiringTests(unittest.TestCase):
 
         result = _run(plugin)
 
-        self.assertEqual(result.get("response"), original)
+        # The general warning stays away, the backup step is there. But "delete the compatdata folder"
+        # would take every game's data, so the line about the right folder is put under it.
+        answer = str(result.get("response"))
+        self.assertTrue(answer.startswith(original))
+        self.assertNotIn("Back up your saves and files before", answer)
+        self.assertIn("Never delete all of compatdata", answer)
 
     def test_a_question_about_a_reset_gets_the_line_under_a_safe_answer(self):
         plugin = _FakePlugin(self._base_settings())

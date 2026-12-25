@@ -196,6 +196,35 @@ def question_names_a_wipe(question: str) -> bool:
     )
 
 
+# The player's saves named as such. "to save space" is not one.
+_NAMES_SAVES_RE = re.compile(
+    r"\bsaves\b|\bsave[\s-]*(?:files?|data|games?|folders?)\b|\bsavegames?\b|\b(?:your|the|my|a|old)\s+save\b"
+    r"(?![\s-]+(?:points?|rooms?|stations?))",
+    re.IGNORECASE,
+)
+
+
+def warns_of_more_than_a_proton_folder(response_text: str, check: dict[str, Any], question: str) -> bool:
+    """Is there something to back up besides a game's Proton folder: saves, a drive, a factory reset?
+
+    proton_data_advice.py's line already says to copy a game's folder, so the general line under the answer
+    is only added next to it when this is true.
+    """
+    q = (question or "")[:_QUESTION_LETTERS]
+    # The whole sentences, not the check's shortened excerpts: saves may be named at the end of a long one.
+    names_saves = any(
+        _DESTRUCTIVE_VERB_RE.search(s) and _NAMES_SAVES_RE.search(s) and not _NEGATION_RE.search(s)
+        for s in _SENTENCE_SPLIT_RE.split(response_text or "")
+    )
+    return bool(
+        names_saves
+        or _ASK_SAVE_RE.search(q)
+        or (_ASK_DISK_VERB_RE.search(q) and _ASK_DISK_RE.search(_ASK_WHERE_DECK_RE.sub(" ", q)))
+        or _ASK_FACTORY_RESET_RE.search(q)
+        or any(not (_BARE_PREFIX_RE.search(s) or re.search(r"compatdata|pfx", s, re.I)) for s in check["signals"])
+    )
+
+
 def check_destructive_advice(response_text: str, question: str = "") -> dict[str, Any]:
     """Flag a reply that advises deleting save data / a Proton or Wine prefix / compatdata
     without also mentioning a backup step anywhere in the same reply.

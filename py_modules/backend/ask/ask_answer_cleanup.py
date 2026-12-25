@@ -26,6 +26,13 @@ from typing import Any, Optional
 from backend.answer.destructive_advice_guard import (
     append_destructive_advice_notice,
     check_destructive_advice,
+    warns_of_more_than_a_proton_folder,
+)
+from backend.answer.no_words_answers import is_checklist_alone_answer, said_to_the_ai
+from backend.answer.proton_data_advice import (
+    answer_tells_to_clear_proton_data,
+    append_proton_data_line,
+    question_is_about_proton_data,
 )
 from backend.answer.response_verify import verify_ollama_response
 from backend.power.tdp_intent import parse_tdp_recommendation, strip_tdp_recommendation_block
@@ -119,6 +126,9 @@ def check_the_finished_answer(
     Needs a successful reply, as the AI wrote it (``base_response_text``, which both checks read) and
     as the person reads it so far (``response_text``, which the notice is added to). The safety notice
     comes first, so a reply that also gets a notes footer later shows the warning first.
+
+    When the question or the reply is about a game's Proton folder, the plugin's line about that folder
+    goes under the reply and stands in for the general safety notice.
     """
     # Output-side safety check: run once the full reply is in hand (see
     # destructive_advice_guard.py for why this is finished-reply, not per-token). Runs on
@@ -135,7 +145,18 @@ def check_the_finished_answer(
         len(destructive_advice_check.get("signals") or []),
         bool(destructive_advice_check.get("has_backup_mention")),
     )
-    if destructive_advice_check.get("flagged"):
+    about_folder = answer_tells_to_clear_proton_data(base_response_text) or (
+        question_is_about_proton_data(question)
+        and bool(said_to_the_ai(base_response_text))
+        and not is_checklist_alone_answer(base_response_text)
+    )
+    if about_folder:
+        response_text = append_proton_data_line(response_text)
+        logger.info("run_game_ai_request: Proton folder line added")
+
+    if destructive_advice_check.get("flagged") and not (
+        about_folder and not warns_of_more_than_a_proton_folder(base_response_text, destructive_advice_check, question)
+    ):
         logger.warning(
             "run_game_ai_request: destructive advice guard fired (%d signal(s))",
             len(destructive_advice_check.get("signals") or []),

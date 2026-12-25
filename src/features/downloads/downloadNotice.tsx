@@ -45,7 +45,7 @@
  *
  * Gotcha: opening a box snapshots the whole session, and Decky's remount after it closes restores
  * settings from that snapshot (see useThinkingNoticeGate.tsx). Turning the permission on
- * therefore also patches the pending snapshot, and saves straight to the back end, so the download
+ * therefore also patches the pending snapshot, and saves straight to the back end (savePermission.ts), so the download
  * that starts next is not refused by a back end that has not heard yet. When that save fails, the
  * yes does not go on as if it had worked: the screen goes back to off, nothing
  * downloads, and a message says the setting could not be saved. Swallowing the failure would let the
@@ -58,7 +58,7 @@ import { toaster } from "@decky/api";
 import { CONFIRM_BOX_PINNED_STYLE, TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
 import { DEFAULT_CAPABILITIES, type BonsaiCapabilities } from "../settings/bonsaiSettingsSchema";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
-import { patchPendingSessionSettingsSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
+import { permissionBridge, savePermission, setPermissionBridge, type PermissionBridge } from "../permissions/savePermission";
 import { textPx } from "../../styles/textPx";
 
 /** One site a download connects to. `size` is null when the code does not know it ahead of time. */
@@ -88,23 +88,8 @@ const closingWords =
 const shortClosingWords = "Internet downloads are off. Once on, they start only from a download button. Turn them off in Permissions.";
 const CLOSING_STYLE = { color: "#c5d4e3" } as const;
 
-type PermissionBridge = {
-  /** The permission as it applies now: false while the kids lock is on. */
-  enabled: boolean;
-  kidsLockActive: boolean;
-  /** Stored (not lock-gated) permissions, to save back whole with downloads switched on. */
-  capabilities: BonsaiCapabilities;
-  setCapabilities: (next: BonsaiCapabilities) => void;
-  onBeforeDeckyModal: () => void;
-  onCompleteDeckyModalClose: (close: () => void) => void;
-};
-
-let bridge: PermissionBridge | null = null;
-
 /** index.tsx keeps this current. Exported for tests. */
-export function setDownloadPermissionBridge(next: PermissionBridge | null): void {
-  bridge = next;
-}
+export const setDownloadPermissionBridge = setPermissionBridge;
 
 /** How often downloads have gone from on to off under a drawn plugin root, on whichever tab that was done. */
 let switchedOffTimes = 0;
@@ -153,7 +138,8 @@ export const DOWNLOADS_NOT_SAVED_LINE = "The Internet downloads setting could no
  * on) or the save failed.
  */
 export async function sendDownloadsOnAgain(): Promise<boolean> {
-  if (!bridge || !bridge.enabled) return false;
+  const bridge = permissionBridge();
+  if (!bridge?.enabled) return false;
   try {
     await callDeckyWithTimeout<[{ capabilities: BonsaiCapabilities }], unknown>(
       "save_settings",
@@ -168,12 +154,13 @@ export async function sendDownloadsOnAgain(): Promise<boolean> {
 
 /** True when the permission is off and the box can ask (not under the kids lock, which no box can lift). */
 export function internetDownloadsAreOff(): boolean {
+  const bridge = permissionBridge();
   return bridge != null && !bridge.enabled && !bridge.kidsLockActive;
 }
 
 /** True only when the plugin root says downloads are on; false with no root mounted (tests of one screen). */
 export function internetDownloadsAreOn(): boolean {
-  return bridge != null && bridge.enabled;
+  return permissionBridge()?.enabled === true;
 }
 
 /** The plain sentence for one site. */
@@ -224,43 +211,9 @@ const DOWNLOADS_OFF_NOT_SAVED_TOAST = {
   duration: 6000,
 };
 
-/**
- * Saves the permission now, on or off. True when the back end took the save; the bridge then reads the new value
- * at once, because under a Steam box the plugin's panel is closed and would not refresh it. False: the screen is
- * back to what it was, and nothing was changed on disk.
- */
-async function saveDownloadsPermission(b: PermissionBridge, on: boolean): Promise<boolean> {
-  const before = b.capabilities;
-  const next: BonsaiCapabilities = { ...before, internet_downloads: on };
-  b.setCapabilities(next);
-  patchPendingSessionSettingsSnapshot({ capabilities: next });
-  // Off reads as off at once, while its save is on its way: nothing (the one-time resend in `sendDownloadsOnAgain`
-  // included) may treat the permission as on after the person turned it off. On waits for the save.
-  if (!on && bridge === b) bridge = { ...b, capabilities: next, enabled: false };
-  const turningOffBridge = bridge;
-  try {
-    // The back end tidies the whole permissions block on save, so it is sent whole.
-    await callDeckyWithTimeout<[{ capabilities: BonsaiCapabilities }], unknown>(
-      "save_settings",
-      [{ capabilities: next }],
-      DECKY_RPC_TIMEOUT_MS
-    );
-    if (bridge === b || bridge === turningOffBridge) bridge = { ...b, capabilities: next, enabled: on && !b.kidsLockActive };
-    return true;
-  } catch {
-    if (!on && bridge === turningOffBridge) bridge = b;
-    // Not claiming a setting the file does not have: the screen shows what it showed before, so nothing is sent
-    // later behind the person's back and the next press asks again.
-    b.setCapabilities(before);
-    patchPendingSessionSettingsSnapshot({ capabilities: before });
-    return false;
-  }
-}
-
-const turnOnDownloads = (b: PermissionBridge): Promise<boolean> => saveDownloadsPermission(b, true);
-
 /** What the first-time setup's Internet downloads switch shows: the permission, and whether Steam's lock holds it off. */
 export function internetDownloadsSwitchState(): { on: boolean; kidsLock: boolean } {
+  const bridge = permissionBridge();
   return { on: bridge?.enabled === true, kidsLock: bridge?.kidsLockActive === true };
 }
 
@@ -271,13 +224,13 @@ export function internetDownloadsSwitchState(): { on: boolean; kidsLock: boolean
  * could not be saved, when it did not. Under the parental lock nothing changes and the lock's message shows.
  */
 export async function setInternetDownloadsFromSwitch(on: boolean): Promise<boolean> {
-  const b = bridge;
+  const b = permissionBridge();
   if (!b) return false;
   if (b.kidsLockActive) {
     toaster.toast(KIDS_LOCK_TOAST);
     return false;
   }
-  if (await saveDownloadsPermission(b, on)) return on;
+  if (await savePermission({ internet_downloads: on })) return on;
   toaster.toast(on ? DOWNLOADS_NOT_SAVED_TOAST : DOWNLOADS_OFF_NOT_SAVED_TOAST);
   return !on;
 }
@@ -318,8 +271,9 @@ const NO_ROOT_BRIDGE: PermissionBridge = {
 export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOptions = {}): Promise<boolean> {
   // No plugin root (tests of a single screen): the back end still decides. A button's own box
   // still shows, so it can never turn into a download with no question at all.
-  if (!bridge && !opts.always) return Promise.resolve(true);
-  const b = bridge ?? NO_ROOT_BRIDGE;
+  const root = permissionBridge();
+  if (!root && !opts.always) return Promise.resolve(true);
+  const b = root ?? NO_ROOT_BRIDGE;
   if (b.kidsLockActive) {
     toaster.toast(KIDS_LOCK_TOAST);
     return Promise.resolve(false);
@@ -386,7 +340,7 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
           markSitesSeen(sites);
           b.onCompleteDeckyModalClose(() => handle.Close());
           if (asking) {
-            void turnOnDownloads(b).then((saved) => {
+            void savePermission({ internet_downloads: true }).then((saved) => {
               if (!saved) toaster.toast(DOWNLOADS_NOT_SAVED_TOAST);
               finish(saved);
             });

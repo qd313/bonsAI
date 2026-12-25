@@ -40,6 +40,7 @@ CUTS = {
     "v070-worked-buttons": [("plan117-C5-WORK-ASKS", L, 713, R, 1040)],
     "v070-green-line": [("plan117-C5-WORK-BEAT", L, 518, R, 933)],
     "v070-which-step": [("plan117-C4-STILL-STUCK-2", L, 612, R, 898)],
+    "v070-cover-shut": [("plan117-C5-CV-COVERS-2", L, 172, R, 382)],
 }
 # The drawings they picked, from mock-up board 22 at three times a phone's size (../mockup-board-22/shoot.mjs).
 DRAWN = {

@@ -11,7 +11,7 @@ https://claude.ai/artifact/8hhevjkTdcGhq8gzDHZ419 (slug `3e5ec678-b219-439d-b952
 
 Marks and notes are in the collection `results`, under the ids in `cards.py`: `state` is `pass`, `fail` or empty, `note` is the text.
 
-**Add a picture to a card that waits.** Its name is already in `cards.py` (for example `v070-cover-shut`).
+**Add a picture to a card that waits.** Its name is already in `cards.py`. Since 25 December, evening, no card waits.
 
 1. Add a line with that name to `CUTS` in `pictures.py`. Look at the cut at full size before it goes anywhere.
 2. Save the live page's `index.html`, then run `python pictures.py <evidence> <drawings> <out>` and `python build.py <live index.html> <out>`.

@@ -13,8 +13,9 @@ import { useState } from "react";
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 
+import { DIR_LEFT, DIR_RIGHT, hearPress } from "./steamLeftPress";
 import { steamGlide, steamScrollIntoView, type SteamScrollRule } from "./deckAnswerWalk";
-import { drawDockUnder, type TranscriptWalk, type transcriptPanelEachTest } from "./transcriptPanelWalk";
+import { QUESTION_BOX, drawDockUnder, type TranscriptWalk, type transcriptPanelEachTest } from "./transcriptPanelWalk";
 import { chipRowExitUp } from "../features/preset-carousel/presetRowFocusNav";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../features/answer/transcript/MainTabChatTranscript";
 
@@ -35,6 +36,10 @@ const names = (el: HTMLElement) => {
   if (el.matches(".bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header")) return "question";
   return null;
 };
+
+/** Steam's button numbers for the moves, and one that moves nothing (Y). */
+const BUTTON = { onMoveUp: 9, onMoveDown: 10, onMoveLeft: DIR_LEFT, onMoveRight: DIR_RIGHT } as const;
+const [A, Y] = [1, 4];
 
 const linesPx = (letters: number) => Math.ceil(letters / LINE_LETTERS) * LINE_PX;
 
@@ -117,7 +122,10 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
     set: (v: number) => {
       const next = Math.max(0, Math.min(max(), v));
       if (Math.abs(next - top()) > 1) moves.push(next);
+      if (next === scroll) return;
       scroll = next;
+      /* The browser says so a moment later, whoever moved the page. */
+      setTimeout(() => scroller.dispatchEvent(new (page.doc.defaultView as unknown as { Event: typeof Event }).Event("scroll")), 0);
     },
     configurable: true,
   });
@@ -131,11 +139,14 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
   const dock = scroller.appendChild(page.doc.createElement("div"));
   dock.className = "bonsai-main-tab-dock";
   drawDockUnder(page, walk, chipRowExitUp);
+  for (const name of ["suggestion chips", QUESTION_BOX]) dock.appendChild(walk.byName(name));
   const press = page.press.bind(page);
+  const hear = (button: number) => hearPress(page.ring() ?? scroller, button);
   page.press = (key, step) => {
+    hear(BUTTON[key as keyof typeof BUTTON]);
     const out = press(key, step);
     const ring = page.ring();
-    if (ring && scroller.contains(ring)) steamGlide(ring, scroller, options.rule, { paneTop: PANE_TOP, dockTop: DOCK_TOP });
+    if (ring && scroller.contains(ring) && !dock.contains(ring)) steamGlide(ring, scroller, options.rule, { paneTop: PANE_TOP, dockTop: DOCK_TOP });
     return out;
   };
 
@@ -161,9 +172,12 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
     topOf: (el: Element) => rectOf(el).top,
     /** A on the highlight: a Decky button's own press. */
     async pressA() {
+      hear(A);
       act(() => page.ring()!.click());
       await later(20);
     },
+    /** A button the person presses that moves nothing. */
+    pressY: () => hear(Y),
     async go(key: "onMoveDown" | "onMoveUp") {
       await walk.press(key);
       await later(20);

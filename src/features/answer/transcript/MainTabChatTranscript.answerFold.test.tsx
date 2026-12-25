@@ -174,14 +174,20 @@ describe("a saved answer that is opened", () => {
 });
 
 describe("an answer that has just been written", () => {
-  it("is whole while it is written, and folds once it has been still for a second", async () => {
+  /* Somebody reads along with the highlight in the question box: the page follows, and no press says "I am done". */
+  it("stays whole until the person presses something, then folds after a second", async () => {
     const chat = await writing();
+    chat.walk.put(QUESTION_BOX);
     await chat.later(3000);
     expect(words(chat)).toContain("Last:");
     chat.finish();
-    await chat.later(900);
+    await chat.later(10_000);
     expect(words(chat)).not.toContain(MORE);
     expect(chat.topOf(chat.answer())).toBeLessThan(PANE_TOP);
+    await chat.go("onMoveUp");
+    expect(chat.ring()).toBe("suggestion chips");
+    await chat.later(900);
+    expect(words(chat)).not.toContain(MORE);
     chat.moves.length = 0;
     await chat.later(200);
     expect(folded(chat)).toBe(true);
@@ -191,13 +197,64 @@ describe("an answer that has just been written", () => {
     expect(chat.moves).toHaveLength(1);
   });
 
+  it("stays whole when the panel was closed and opened, and bonsAI has put the highlight on the question box", async () => {
+    const chat = await writing();
+    chat.walk.put("part 2");
+    chat.finish();
+    await chat.later(2000);
+    /* B closes the panel: the last press heard, and the count it began ends with the panel. */
+    chat.pressY();
+    chat.page.doc.dispatchEvent(new Event("visibilitychange"));
+    chat.walk.put(QUESTION_BOX);
+    chat.moves.length = 0;
+    await chat.later(10_000);
+    expect(words(chat)).not.toContain(MORE);
+    expect(chat.moves).toEqual([]);
+    await chat.go("onMoveUp");
+    await chat.later(1100);
+    expect(folded(chat)).toBe(true);
+  });
+
+  it.each([
+    ["the page moved", (chat: Chat) => void (chat.pane.scrollTop -= 6)],
+    ["a finger down", (chat: Chat) => void chat.answer().dispatchEvent(new Event("pointerdown", { bubbles: true }))],
+  ])("starts the second over with %s, and never starts one by it", async (_what, happens) => {
+    const chat = await writing();
+    chat.walk.put(QUESTION_BOX);
+    chat.finish();
+    await chat.later(2000);
+    happens(chat);
+    await chat.later(3000);
+    expect(words(chat)).not.toContain(MORE);
+    chat.pressY();
+    await chat.later(900);
+    happens(chat);
+    await chat.later(900);
+    expect(words(chat)).not.toContain(MORE);
+    await chat.later(200);
+    expect(folded(chat)).toBe(true);
+  });
+
+  it("still folds when the chat's reload comes within the second after the press", async () => {
+    const chat = await writing();
+    chat.walk.put(QUESTION_BOX);
+    chat.finish();
+    chat.pressY();
+    await chat.later(500);
+    chat.show({ askThreadCollapsed: [{ ...turn(id, "how do I beat him"), answer: LONG }], expandedTurnKey: id, askThreadDisplayQuestion: "", ollamaResponse: "" });
+    await chat.later(600);
+    expect(folded(chat)).toBe(true);
+  });
+
   it("does not fold while the highlight is in it", async () => {
     const chat = await writing();
     chat.walk.put("part 1");
     chat.finish();
+    chat.pressY();
     await chat.later(10_000);
     expect(words(chat)).not.toContain(MORE);
     chat.walk.put("Copy reply text");
+    chat.pressY();
     await chat.later(10_000);
     expect(words(chat)).not.toContain(MORE);
   });
@@ -258,22 +315,25 @@ describe("an answer that has just been written", () => {
     rememberAnswerPartLeft({ via: "menu", answerKey: "live", stop: chat.page.ring()!, index: 2, top: 60, returning: false });
     chat.walk.put("suggestion chips");
     chat.pane.scrollTop = 9999;
+    chat.pressY();
     await chat.later(3000);
     expect(words(chat)).not.toContain(MORE);
     forgetAnswerPartLeft();
     chat.pane.scrollTop = 200;
-    chat.walk.put(QUESTION_BOX);
+    chat.pressY();
     await chat.later(3000);
     expect(words(chat)).not.toContain(MORE);
     chat.pane.scrollTop = 0;
-    chat.walk.put("suggestion chips");
+    chat.pressY();
     await chat.later(1100);
     expect(folded(chat)).toBe(true);
   });
 
   it("stays as it was when the chat's reload makes it the saved answer, and the next answer starts whole", async () => {
     const chat = await writing();
+    chat.walk.put(QUESTION_BOX);
     chat.finish();
+    chat.pressY();
     await chat.later(1100);
     chat.walk.put(MORE);
     await chat.pressA();

@@ -9,8 +9,10 @@
  *
  * How it works:
  * 1. An answer starts "whole": drawn as always, with no button. A saved answer that is opened later is looked at before
- *    it is drawn, so it comes folded. An answer that was just written is looked at once everything has been still for
- *    RESTS_MS, counted again from the finish and from every move of the highlight.
+ *    it is drawn, so it comes folded. An answer that was just written waits for the person: a button pressed in bonsAI begins
+ *    a count of RESTS_MS, and the look comes at its end. Every further press begins it anew. So does the page moving or a
+ *    finger, but those never begin one. The answer's end begins none either, nor a move of the highlight that bonsAI makes
+ *    itself. So somebody who reads along without pressing keeps the page. Closing the panel ends the count.
  * 2. The look (`mayFoldNow`) folds it when it is taller than the room above the question box, but not while somebody is
  *    reading it: the highlight in it or on its Copy, a place in it kept for the way back from Steam's menu or from
  *    another tab, or the page standing in its middle, as a finger leaves it.
@@ -21,8 +23,8 @@
  *    the row at the bottom, as after an answer that has just been written, the start comes to the top of the screen.
  *
  * Gotchas:
- * - The RESTS_MS wait is past the last lift of a landing (useDockClearanceOnFocus.ts, 900 ms) and past the chat's reload
- *   after an answer, so the fold is never one of two moves of the page.
+ * - The RESTS_MS wait is past the last lift of a landing (useDockClearanceOnFocus.ts, 900 ms), so the fold is never one of
+ *   two moves of the page.
  * - A page at the end of its range is pulled back by the browser when it gets shorter. The column gets a floor for that,
  *   the way a writing answer has one (followFloor.ts). It is empty room under the chat's last line.
  */
@@ -30,12 +32,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { answerPartLeft } from "../../../shared/dpad/answerPartLeft";
 import { orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
 import {
-  chunkHasContentAboveViewport, chunkHasContentBelowViewport, findScrollablePanel, panelScrollMax,
+  chunkHasContentAboveViewport, chunkHasContentBelowViewport, findScrollablePanel, findTabContentsScroll, panelScrollMax,
 } from "../../../shared/dpad/chatPanelScroll";
 import { takeRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry";
 import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
-import { onRingArrivalWithoutFocus } from "../../../shared/dpad/ringArrival";
 import { elementHasFocus, elementHasGamepadFocus, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { CUT_TOLERANCE_PX, SECTION_TOP_PAD_PX, bandHeightOf } from "../bubble/answerBubbleBandGeometry";
 import { landGoingDownInto } from "../bubble/answerBubbleNavigation";
@@ -46,6 +47,10 @@ type FoldState = "whole" | "folded" | "open";
 
 /** How long nothing may have moved before a finished answer folds. */
 const RESTS_MS = 1000;
+/** What begins the count: a button, as Steam tells the page (settleRing.ts), or a key. */
+const PRESSES = ["vgp_onbuttondown", "keydown"];
+/** What begins it anew while it runs, whoever moved the page. */
+const PAGE_MOVES = ["scroll", "pointerdown"];
 
 /** Folded or open, by the answer's key. Never "live": the next answer has that key too. */
 const remembered = new Map<string, "folded" | "open">();
@@ -107,6 +112,9 @@ export function useAnswerFold({ answerKey, canFold, words, button, restAt }: Ans
   const [state, setState] = useState<FoldState>(() => remembered.get(answerKey) ?? "whole");
   const afterFold = useRef<(() => void) | null>(null);
   const ringToRest = useRef(false);
+  /* The chat's reload gives a written answer its own key; a count that runs goes on. */
+  const keyNow = useRef(answerKey);
+  keyNow.current = answerKey;
 
   const fold = () => {
     const bubble = bubbleOf(words.current);
@@ -128,22 +136,34 @@ export function useAnswerFold({ answerKey, canFold, words, button, restAt }: Ans
   }, []);
 
   useEffect(() => {
-    const doc = words.current?.ownerDocument;
-    if (state !== "whole" || !canFold || !doc) return;
+    const pane = findTabContentsScroll(words.current);
+    if (state !== "whole" || !canFold || !pane) return;
+    const doc = pane.ownerDocument;
     let timer = 0;
-    const lookLater = () => {
+    const stop = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => mayFoldNow(bubbleOf(words.current), answerKey) && fold(), RESTS_MS);
+      timer = 0;
     };
-    lookLater();
-    doc.addEventListener("focusin", lookLater);
-    const stopHearingRing = onRingArrivalWithoutFocus(doc, lookLater);
+    const count = () => {
+      stop();
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (mayFoldNow(bubbleOf(words.current), keyNow.current)) fold();
+      }, RESTS_MS);
+    };
+    const countAgain = () => {
+      if (timer) count();
+    };
+    PRESSES.forEach((type) => pane.addEventListener(type, count, true));
+    PAGE_MOVES.forEach((type) => pane.addEventListener(type, countAgain, true));
+    doc.addEventListener("visibilitychange", stop);
     return () => {
-      window.clearTimeout(timer);
-      doc.removeEventListener("focusin", lookLater);
-      stopHearingRing();
+      stop();
+      PRESSES.forEach((type) => pane.removeEventListener(type, count, true));
+      PAGE_MOVES.forEach((type) => pane.removeEventListener(type, countAgain, true));
+      doc.removeEventListener("visibilitychange", stop);
     };
-  }, [state, canFold, answerKey]);
+  }, [state, canFold]);
 
   useLayoutEffect(() => {
     const bubble = bubbleOf(words.current);

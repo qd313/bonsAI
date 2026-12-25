@@ -1527,10 +1527,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
             turnPiece("summary-warning", expandedTurnKey === "live" && !liveStoppedNoWords
               ? buildChatSummaryWarningElement(ollamaContext?.chat_summary)
               : null),
+            turnPiece("notes-read", expandedTurnKey === "live" && !liveStoppedNoWords
+              ? buildNotesReadLine("live", ollamaContext?.notes_read, isAsking)
+              : null),
             turnPiece("fold", expandedTurnKey === "live" && showLiveResponse
               ? renderReasoningFold("live", liveTurnReasoning)
               : null),
-            /* The two lines about summing up stand where the saved turn has them, and over the wait, which the
+            /* The lines about summing up and about your notes stand where the saved turn has them, and over the wait, which the
                answer replaces: known before the first word, they are there before it and nothing moves later. */
             turnPiece("summary-note", expandedTurnKey === "live" && !liveStoppedNoWords
               ? renderSummaryNote("live", ollamaContext?.chat_summary, true)

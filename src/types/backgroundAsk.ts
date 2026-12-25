@@ -197,6 +197,9 @@ export type BackgroundRequestStatus = {
    * from the start. `null` when nothing was due and on an answer stopped before any words.
    */
   chat_summary?: ChatSummaryMark | null;
+  /** The person's own notes this answer reads, and how many are off: as early as `chat_summary`, and for the same reason. */
+  user_notes_attached?: TransparencySnapshot["user_notes_attached"];
+  user_notes_off_count?: number;
   /**
    * What the one-at-a-time job is: an ordinary question, or the *Sum up this
    * chat* button's own job, which saves no turn and has no answer to paint. Absent on a build

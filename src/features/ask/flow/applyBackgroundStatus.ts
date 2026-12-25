@@ -166,6 +166,18 @@ type BackgroundStatusParts = {
   ) => Promise<void>;
 };
 
+/**
+ * What the lines between the question and its answer say, for as long as the status carries it: from before the first
+ * word to the end. A line that only came with the end would push the page.
+ */
+function linesAboveAnswer(status: BackgroundRequestStatus) {
+  const { chat_summary, user_notes_attached, user_notes_off_count } = status;
+  return {
+    ...(chat_summary && { chat_summary }),
+    ...((user_notes_attached?.length || user_notes_off_count) && { notes_read: { user_notes_attached, user_notes_off_count } }),
+  };
+}
+
 /*
  * In: one status as the back end reported it, the question to fall back on when the status carries none,
  * whether this is the one read made when the panel opened (the answer it describes is then already over),
@@ -277,7 +289,7 @@ export function applyBackgroundStatus(
       // bubble never covers a hidden block the person said they were fine seeing.
       spoiler_consent: status.strategy_spoiler_consent_effective === true,
       // Known before the first word, so its line stands above the answer from the start.
-      ...(status.chat_summary && { chat_summary: status.chat_summary }),
+      ...linesAboveAnswer(status),
     }));
     setIsAsking(true);
     setIsForeignPendingAsk(paintsForeignSlot);
@@ -392,7 +404,7 @@ export function applyBackgroundStatus(
       ...statusGame,
       asked_entity: status.strategy_spoiler_asked_entity ?? "",
       rest_missing: restMissing,
-      ...(status.chat_summary && { chat_summary: status.chat_summary }),
+      ...linesAboveAnswer(status),
     });
     setIsAsking(false);
     setShortcutSetupVariant(null);
@@ -424,7 +436,7 @@ export function applyBackgroundStatus(
       ...statusGame,
       asked_entity: status.strategy_spoiler_asked_entity ?? "",
       low_memory: paintsForeignSlot ? undefined : normalizeLowMemory(status.low_memory), // the warning's room bar
-      ...(!paintsForeignSlot && status.chat_summary && { chat_summary: status.chat_summary }),
+      ...(!paintsForeignSlot && linesAboveAnswer(status)),
     });
     setIsAsking(false);
     setIsForeignPendingAsk(false);

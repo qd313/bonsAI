@@ -60,7 +60,7 @@ from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
 from backend.ask.background_request_state import pending_background_state
 from backend.ask.ollama_service import close_stopped_chat_connection
-from backend.ask.live_lines_above import summary_mark_of_a_stopped_answer
+from backend.ask.live_lines_above import lines_above, summary_mark_of_a_stopped_answer
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats import chat_turn_recorder
 from backend.commands.ask_local_commands import detect_local_ask_commands
@@ -142,6 +142,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
             summed_up = summary_mark_of_a_stopped_answer(self, rid, words)
             self._background_state = {
                 **self._background_state,
+                **lines_above(self, rid),
                 "status": "cancelled",
                 "success": False,
                 "response": cancel_response,
@@ -237,6 +238,7 @@ async def run_background_request(
             terminal = "failed"
         self._background_state = {
             **self._background_state,
+            **lines_above(self, request_id),
             "status": terminal,
             "success": success if not cancelled_rq else False,
             "response": response_text,

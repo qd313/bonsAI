@@ -17,6 +17,8 @@ import test_stopped_answer_guard as guard_test  # also installs the stubs
 from test_auto_mode_join import MODEL, _RealAskHarness  # noqa: E402
 from test_late_part_failure_keeps_the_answer import _reply  # noqa: E402
 
+from backend.notes.user_notes_service import AskNotes  # noqa: E402
+
 WORDS = "Close the game first. Then open the settings and lower the shadows."
 
 
@@ -69,6 +71,20 @@ class TheLinesAboveAreKnownFirst(_RealAskHarness):
         self.mark = "failed:timed_out"
         await self._run(_reply(WORDS, "stop"))
         self.assertEqual(self._marks_beside_words(), {"failed:timed_out"})
+
+    async def test_the_persons_notes_are_told_with_the_first_word_and_to_the_end(self) -> None:
+        note = {"id": "n1", "text": "I play on easy", "game_title": ""}
+
+        async def one_note(*_a: Any, **_k: Any) -> AskNotes:
+            return AskNotes(block="They play on easy.", attached=[note], off_count=1)
+
+        with patch("backend.ask.game_ai_request.notes_for_ask", one_note):
+            done = await self._run(_reply(WORDS, "stop"))
+            stopped = await self._run(self._stopped(WORDS), press_after="shadows", chat=self.new_chat())
+        beside_words = [p for p in self.polls if p.get("partial_response")]
+        self.assertTrue(beside_words)
+        for status in (*beside_words, done, stopped):
+            self.assertEqual((status["user_notes_attached"], status["user_notes_off_count"]), ([note], 1))
 
     async def test_with_nothing_summed_up_there_is_no_mark_not_even_the_last_questions(self) -> None:
         await self._run(_reply(WORDS, "stop"))

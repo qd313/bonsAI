@@ -458,7 +458,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   saved turn says notes were read or were all off). A opens the notes sheet. Left and Right hold. Down goes to the Show
   reasoning line, else the answer's first section. Up goes to the question's text. Owner: `NotesReadLine.tsx`,
   `UserNotesSheet.tsx`. Pinned by `NotesReadLine.test.tsx` (the words, the sheet, the ring returning to the line after the
-  popup rebuilds the tab, the Left count). The sheet is a Steam popup: a note's switch and its Remove bin are one row,
+  popup rebuilds the tab, the Left count). While the answer is written the line already stands there and is no stop
+  (`MainTabChatTranscript.linesAbove.test.tsx`). The sheet is a Steam popup: a note's switch and its Remove bin are one row,
   Right goes switch to bin, Left back, both ends hold, Up and Down go note to note, and the last note's Down is Close.
   Pinned by `UserNotesSheet.test.tsx`. *Why the ring returns to the line:* closing the popup rebuilds the tab, so the turn's
   key is written into `userNotesStore.ts` when the sheet opens (rule 20), and the claim ends at the person's next press.

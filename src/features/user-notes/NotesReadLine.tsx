@@ -66,7 +66,7 @@ export type NotesRead = { read: number; off: number; readIds?: readonly string[]
 
 /** What a turn's saved record says about notes; zeros on a turn saved before notes existed. */
 export function notesReadFromSnapshot(
-  snapshot: TransparencySnapshot | ChatSlotTurnTransparency | null | undefined,
+  snapshot: Pick<TransparencySnapshot, "user_notes_attached" | "user_notes_off_count"> | ChatSlotTurnTransparency | null | undefined,
 ): NotesRead {
   const read = Array.isArray(snapshot?.user_notes_attached) ? snapshot.user_notes_attached.length : 0;
   const off = typeof snapshot?.user_notes_off_count === "number" ? snapshot.user_notes_off_count : 0;
@@ -185,11 +185,25 @@ export function NotesReadLine({ turnKey, notes }: { turnKey: string; notes: Note
   );
 }
 
-/** What the transcript mounts above an answer: the line for this turn's saved record, or nothing. */
+/**
+ * What the transcript mounts above an answer: the line for this turn's saved record, or nothing. While the answer is
+ * written (`writing`) the line already stands there, as tall as it will be, so nothing on screen moves at the end. It is
+ * no stop yet: the sheet it opens would rebuild the tab under the answer. The arrow is unseen and keeps its room.
+ */
 export function buildNotesReadLine(
   turnKey: string,
-  snapshot: TransparencySnapshot | ChatSlotTurnTransparency | null | undefined,
+  snapshot: Pick<TransparencySnapshot, "user_notes_attached" | "user_notes_off_count"> | ChatSlotTurnTransparency | null | undefined,
+  writing = false,
 ): React.ReactElement | null {
   const notes = notesReadFromSnapshot(snapshot);
-  return notesLineLabel(notes) === null ? null : <NotesReadLine turnKey={turnKey} notes={notes} />;
+  const label = notesLineLabel(notes);
+  if (label === null) return null;
+  if (!writing) return <NotesReadLine turnKey={turnKey} notes={notes} />;
+  return (
+    <div className="bonsai-notes-line" style={{ cursor: "default" }}>
+      <NotePinIcon size={10} />
+      <span>{label}</span>
+      <span className="bonsai-notes-line__chev" aria-hidden="true" style={{ visibility: "hidden" }}>▸</span>
+    </div>
+  );
 }

@@ -3,10 +3,11 @@
 Purpose: Some lines are drawn between a question and its answer, such as "The chat summed itself up before
 this answer". What they say is settled before the AI writes, so it is put where the screen's next status
 poll reads it, and given back for an answer that is stopped.
-Used for: chat_memory_step.py publishes the summing-up mark; main.py copies the facts onto a pending status;
-background_ask_rpc.py and chat_turn_recorder.py read the mark back when an answer ends early.
-Solves: The mark used to arrive with the finished answer only. Its line then came in above an answer
-already on screen, and the page moved.
+Used for: game_ai_request.py publishes which of the person's own notes the answer reads, chat_memory_step.py
+the summing-up mark; main.py copies the facts onto a pending status and background_ask_rpc.py onto the ended
+one, which chat_turn_recorder.py reads the mark from for an answer that "Clear session" stops.
+Solves: These facts used to arrive after the answer. Their lines then came in above an answer already on
+screen, and the page moved.
 Does not: Decide any of these facts, or save them into the chat file.
 """
 from __future__ import annotations
@@ -28,13 +29,17 @@ def publish_lines_above(plugin: Any, request_id: Any, **facts: Any) -> None:
             snap[LINES_ABOVE_KEY] = {**(snap.get(LINES_ABOVE_KEY) or {}), **facts}
 
 
+def lines_above(plugin: Any, request_id: Any) -> dict[str, Any]:
+    """The facts published for ``request_id``, so the status that ends it still carries them. Empty when none."""
+    lock = getattr(plugin, "_partial_response_lock", None)
+    if lock is None:
+        return {}
+    with lock:
+        snap = plugin._partial_stream_snapshot
+        return dict(snap.get(LINES_ABOVE_KEY) or {}) if snap.get("request_id") == request_id else {}
+
+
 def summary_mark_of_a_stopped_answer(plugin: Any, request_id: Any, words: str) -> str:
     """The summing-up mark a stopped answer keeps, so its line stays where it was. ``words`` is what the
     answer kept; with none there is no answer to stand above, and no mark. Call it before the snapshot goes."""
-    lock = getattr(plugin, "_partial_response_lock", None)
-    if not words or lock is None:
-        return ""
-    with lock:
-        snap = plugin._partial_stream_snapshot
-        facts = snap.get(LINES_ABOVE_KEY) if snap.get("request_id") == request_id else None
-        return str((facts or {}).get("chat_summary") or "")
+    return str(lines_above(plugin, request_id).get("chat_summary") or "") if words else ""

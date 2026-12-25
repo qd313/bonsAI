@@ -78,6 +78,8 @@ export type OllamaContextUi =
       rest_missing?: RestMissing;
       /** How summing the chat up before this answer went, from the first poll that knows it to the last status. */
       chat_summary?: ChatSummaryMark;
+      /** The person's own notes this answer reads, known as early; absent when it reads none and none are off. */
+      notes_read?: Pick<TransparencySnapshot, "user_notes_attached" | "user_notes_off_count">;
     }
   | null;
 

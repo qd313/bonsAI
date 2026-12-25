@@ -134,6 +134,7 @@ from backend.ask.ask_spoiler_rules import spoiler_rules_for_turn, what_the_quest
 from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess, stopped_answer_details
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
+from backend.ask.live_lines_above import publish_lines_above
 from backend.answer.response_verify import (
     cover_named_spoilers,
     cover_thinking_text,
@@ -441,6 +442,8 @@ async def run_game_ai_request(
 
         # The person's own notes for this game, picked before the knowledge-base search.
         user_notes = await notes_for_ask(plugin, app_id, app_name or text_resolved_title)
+        if user_notes.attached or user_notes.off_count:
+            publish_lines_above(plugin, active_rid, **user_notes.record())
         note_offer = note_offer_for_question(
             question_for_retrieval, app_id=app_id, app_name=app_name, resolved_title=text_resolved_title
         )

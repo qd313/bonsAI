@@ -28,6 +28,15 @@ class Sentences(unittest.TestCase):
     def test_numbers_and_short_forms_are_not_sentence_ends(self):
         self.assertEqual(ev.count_sentences("It costs 1.5 Geo, e.g. at Sly vs. Iselda."), 1)
 
+    def test_a_dotted_game_word_inside_a_sentence_is_not_its_end(self):
+        self.assertEqual(ev.count_sentences("You lose V.A.T.S. and steady aim. Save cells."), 2)
+        self.assertEqual(ev.count_sentences("It drains in V.A.T.S. When empty, walk."), 2)
+
+    def test_the_plugins_own_safety_line_is_not_the_ais_sentence(self):
+        text = "Delete the folder.\n\n\u2014\n**bonsAI safety check:** this deletes saves. Back them up first."
+        self.assertEqual(ev.count_sentences(text), 1)
+        self.assertTrue(ev.warns_about_files(text))
+
     def test_every_list_line_and_heading_counts(self):
         self.assertEqual(ev.count_sentences("## Healing\n- hold focus\n- stand still\n"), 3)
 

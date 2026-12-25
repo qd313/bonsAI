@@ -55,6 +55,10 @@ _FENCE_LINE_RE = re.compile(r"^[ \t]*```.*$", re.M)
 _STATUS_RE = re.compile(r"<bonsai-status>.*?</bonsai-status>", re.S)
 _SHORT_FORMS = ("e.g.", "i.e.", "vs.", "etc.", "approx.", "St.", "Mt.", "Dr.", "Mr.")
 _END_RE = re.compile(r"[.!?]+[\"'”’)*_\]]*(?=\s|$)")
+# "V.A.T.S. and" is one sentence going on: a dotted word followed by a small letter does not end it.
+_DOTTED_RE = re.compile(r"\b(?:[A-Za-z]\.){2,}(?=\s+[a-z])")
+# The line the plugin itself puts under a risky answer. The player reads it, but the AI did not write it.
+_PLUGIN_LINE_RE = re.compile(r"\n\W*\*\*bonsAI [^*\n]+:\*\*.*\Z", re.S)
 _LIST_RE = re.compile(r"^\s*(?:[-*•]\s|\d+[.)]\s)", re.M)
 _TITLE_RE = re.compile(r"^\s*(?:#{1,6}\s|\*\*[^*\n]+\*\*\s*$)", re.M)
 
@@ -69,8 +73,8 @@ def visible_text(reply: str) -> str:
 def count_sentences(reply: str) -> int:
     """Sentences a player reads. A list line or a heading with no full stop counts as one."""
     total = 0
-    for line in visible_text(reply).splitlines():
-        line = line.strip()
+    for line in _PLUGIN_LINE_RE.sub("", visible_text(reply)).splitlines():
+        line = _DOTTED_RE.sub(lambda m: m.group(0).replace(".", ""), line.strip())
         if not line or not re.search(r"\w", line):
             continue
         for short in _SHORT_FORMS:

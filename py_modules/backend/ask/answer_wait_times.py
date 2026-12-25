@@ -13,9 +13,9 @@ machine's own recent waits, so the screen says "about", and says when a wait run
 With nothing to go by, no time is given.
 
 How it works:
-1. A wait is one line: what kind of answer, how long to the first thought or word, how long to the end,
-   and what the AI said about loading and reading. It is filed under the AI's name, where it runs, game or
-   no game, and loaded or not.
+1. A wait is one line: what kind of answer, how long to the first thought or word, and what the AI said
+   about loading and reading. It is filed under the AI's name, where it runs, game or no game, and loaded
+   or not.
 2. Ten of each kind are kept for each of those. The usual time is the middle of the last five.
 3. ``model_is_loaded`` asks Ollama what it holds. Ollama lists a model once it has finished loading and
    not before, so the answer also says when a load is over.
@@ -67,9 +67,9 @@ def answer_kind(ask_mode: str, think: Any) -> str:
 
 
 def _good(record: Any) -> bool:
-    return isinstance(record, dict) and all(
-        type(record.get(key)) is int and record[key] >= 0 for key in ("first_ms", "whole_ms")
-    ) and record.get("kind") in KINDS
+    if not isinstance(record, dict) or record.get("kind") not in KINDS:
+        return False
+    return type(record.get("first_ms")) is int and record["first_ms"] >= 0
 
 
 def _read(folder: str) -> dict:
@@ -97,13 +97,11 @@ def add_wait(
     loaded: bool,
     kind: str,
     first_ms: int,
-    whole_ms: int,
     load_ms: Optional[int] = None,
     read_ms: Optional[int] = None,
 ) -> bool:
     """File one finished wait. True when saved; never raises."""
-    record = {"at": int(time.time()), "kind": kind, "first_ms": int(first_ms), "whole_ms": int(whole_ms),
-              "load_ms": load_ms, "read_ms": read_ms}
+    record = {"at": int(time.time()), "kind": kind, "first_ms": int(first_ms), "load_ms": load_ms, "read_ms": read_ms}
     if not folder or not _good(record):
         return False
     temp = ""

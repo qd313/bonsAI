@@ -159,8 +159,7 @@ class ModelCall:
         loaded = self.load_ms < AWAKE_LOAD_MS if self.load_ms is not None else self.loaded_at_start is True
         add_wait(
             _folder(), model=self.model, base=self.base, game=wait.game, loaded=loaded,
-            kind=self.kind or self.asked_kind, first_ms=wait.first_ms, whole_ms=wait.elapsed_ms(),
-            load_ms=self.load_ms, read_ms=self.read_ms,
+            kind=self.kind or self.asked_kind, first_ms=wait.first_ms, load_ms=self.load_ms, read_ms=self.read_ms,
         )
 
 

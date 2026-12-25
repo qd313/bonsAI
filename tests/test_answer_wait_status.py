@@ -177,7 +177,6 @@ class TheWaitInTheStatusPoll(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
         [(sort, [record])] = self.filed().items()
         self.assertEqual(sort, waits.bucket_key(MODEL, self.ollama.base, False, False))
         self.assertEqual((record["kind"], record["load_ms"], record["read_ms"]), ("quick", 6000, 2000))
-        self.assertLessEqual(record["first_ms"], record["whole_ms"])
 
     async def test_a_third_wait_has_a_time(self) -> None:
         await self.ask_to_the_end()  # loads the AI

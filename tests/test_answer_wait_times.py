@@ -39,12 +39,12 @@ class _Folder(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.folder = tmp.name
 
-    def add(self, first_ms: int, *, whole_ms: int = 0, kind: str = "quick", game: bool = False,
+    def add(self, first_ms: int, *, kind: str = "quick", game: bool = False,
             loaded: bool = True, model: str = MODEL, base: str = DECK, load_ms: int = 5) -> None:
         self.assertTrue(
             waits.add_wait(
                 self.folder, model=model, base=base, game=game, loaded=loaded, kind=kind,
-                first_ms=first_ms, whole_ms=whole_ms or first_ms * 2, load_ms=load_ms,
+                first_ms=first_ms, load_ms=load_ms,
             )
         )
 
@@ -109,7 +109,7 @@ class TheUsualTime(_Folder):
 
     def test_no_folder_saves_nothing_and_says_so(self) -> None:
         self.assertFalse(waits.add_wait("", model=MODEL, base=DECK, game=False, loaded=True, kind="quick",
-                                        first_ms=1, whole_ms=2))
+                                        first_ms=1))
 
     def test_clear_all_data_removes_the_file(self) -> None:
         self.add(1000)

@@ -1,14 +1,16 @@
 /**
- * Title: A on one of bonsAI's own settings in the Search tab: the jump there, and B back
+ * Title: A jump to one of bonsAI's own settings, from the Search tab or a "turn this on" link, and B back
  *
  * Purpose: What happens when the person presses A on a row of the "bonsAI settings" group:
  * the tab the setting lives on is shown (the shell's own tab switch), the folded section it sits in is opened,
  * and Steam's ring goes onto the setting's row, or onto its section's line when the row cannot take the ring.
  * B from there (useSearchShortcut.ts) comes back to the Search tab with the same word, game and match, the way
- * the Back line over a chat does. A Permissions entry arms the existing permission jump instead, which lands the
- * ring on the switch when the tab is drawn, with the Search tab as the tab to come back to.
+ * the Back line over a chat does. A link to a permission inside Settings makes the same jump (`startSettingJump`)
+ * with its own way back (permissionLinks.ts). While the permissions are still a tab of their own, an entry there arms
+ * the older permission jump instead, which lands the ring on the switch when that tab is drawn.
  *
- * Used for: SearchTab.tsx (A on a row) and useSearchShortcut.ts (B, and the end of the jump).
+ * Used for: SearchTab.tsx (A on a row), usePermissionJump.ts and permissionLinks.ts (a link, and the way back to it)
+ * and useSearchShortcut.ts (B, and the end of the jump).
  *
  * Solves: Opening a given section and landing the ring on a given row. It has the same shape as the permission
  * jump (remember where we are going, switch, then take the ring once the tab has drawn, retried because Steam
@@ -38,11 +40,11 @@ import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 import { findTabContentsScroll } from "../../shared/dpad/chatPanelScroll";
 import { keepTabBodyStopInView } from "../../shared/dpad/useTabBodyFocusScroll";
-import { openSection, personPressCount } from "../folded-tabs/foldedTabsStore";
+import { isSectionOpen, openSection, personPressCount, setOpenSections } from "../folded-tabs/foldedTabsStore";
 import { takeFoldLine } from "../folded-tabs/FoldedSection";
 import type { PermissionFocusTargetId } from "../permissions/permissionDeepLink";
 import { armPermissionJump, consumePermissionJumpReturnTab } from "../permissions/permissionJumpRegistry";
-import { bonsaiSectionIds, type BonsaiSettingEntry } from "./bonsaiSettingsIndex";
+import { bonsaiSectionIds, type BonsaiSettingEntry, type BonsaiSettingTab } from "./bonsaiSettingsIndex";
 import { bonsaiSettingRowNav, clearBonsaiSettingRowNavs } from "./bonsaiSettingRowNav";
 import { hasTabSwitch, returnToSearchTab, switchToTab } from "./searchJumpStore";
 
@@ -56,7 +58,13 @@ const LINE_FROM_TRY = 2;
 /** The later waits, at which a ring still where the jump left it is kept in view while the tab goes on drawing. */
 const LATER_LOOKS_MS = [1000, 1500, 2500, 4000];
 
-type LiveJump = { entry: BonsaiSettingEntry; context: BonsaiSettingJumpContext };
+/** A place in one of the tabs: a row in the index, or a permission's switch. */
+export type SettingPlace = Pick<BonsaiSettingEntry, "tab" | "section" | "row">;
+
+/** How a jump comes back: where it started, what B does, and Search's match when it was Search's. */
+type JumpStart = { from: string; goBack: () => boolean; matchKey?: string };
+
+type LiveJump = { to: SettingPlace } & JumpStart;
 
 let live: LiveJump | null = null;
 let timers: number[] = [];
@@ -66,90 +74,103 @@ function cancelRingTries(): void {
   timers = [];
 }
 
+/** Where the ring goes: the tab and section, for the section's line, and Steam's transfer onto the row itself. */
+type RingPlace = { tab: string; section: string | null; takeRow: () => boolean };
+
 /**
- * Try the ring at each wait, for `jump`, and keep the control it landed on in view (the header's Gotchas); a jump that
- * has ended or been replaced stops. The Permissions tab takes its own ring, so there only the view is kept.
+ * Try the ring at each wait and keep the control it landed on in view (the header's Gotchas); a newer call takes over.
+ * The old Permissions tab takes its own ring (`tabTakesRing`), so there only the view is kept.
  */
-function scheduleRing(jump: LiveJump): void {
+export function ringOnto({ tab, section, takeRow }: RingPlace, tabTakesRing = false): void {
   cancelRingTries();
-  const { entry } = jump;
-  const holder = bonsaiSettingRowNav(entry.row);
   const startedAt = performance.now();
   const presses = personPressCount();
-  let claimed = false;
+  let taken: "row" | "line" | "by the tab" | null = tabTakesRing ? "by the tab" : null;
+  /** A transfer has just been made and Steam marks the control a moment later: the ring is read at the next look. */
+  let unread = false;
   /** The control the jump left the ring on. */
   let landed: HTMLElement | null = null;
   /** Where the page stood after the first later look; the looks after it end if something else has moved it. */
   let leftAt: number | null = null;
   const pageAt = () => findTabContentsScroll(landed)?.scrollTop ?? 0;
   const personMovedOn = () =>
-    personPressCount() !== presses || uiGamepadFocusElement() !== landed || (leftAt !== null && Math.abs(pageAt() - leftAt) >= 1);
+    personPressCount() !== presses ||
+    (!unread && uiGamepadFocusElement() !== landed) ||
+    (leftAt !== null && Math.abs(pageAt() - leftAt) >= 1);
 
-  const takeRow = (): boolean => {
-    const took = takeHolderFocus(holder);
-    claimed = claimed || took;
-    return took;
-  };
-  const take = (i: number): boolean => {
-    if (takeRow()) return true;
-    return !claimed && i >= LINE_FROM_TRY && entry.section !== null && takeFoldLine(entry.tab, entry.section);
+  const take = (i: number): "row" | "line" | null => {
+    const trying = i < RING_TRIES_MS.length;
+    if (tabTakesRing || (!trying && taken === "row")) return null;
+    if (takeRow()) return "row";
+    return trying && taken !== "row" && i >= LINE_FROM_TRY && section !== null && takeFoldLine(tab, section) ? "line" : null;
   };
   const look = (i: number) => {
-    if (live !== jump) return;
     const trying = i < RING_TRIES_MS.length;
     if (!trying && personMovedOn()) return cancelRingTries();
-    if (entry.tab === "permissions") {
-      if (trying) landed = uiGamepadFocusElement();
-    } else if (trying ? take(i) : !claimed && takeRow()) {
-      landed = uiGamepadFocusElement();
-    }
-    if (landed && !keepTabBodyStopInView(landed, startedAt) && !trying) return cancelRingTries();
+    if (taken !== null && (trying || unread)) landed = uiGamepadFocusElement();
+    const now = take(i);
+    unread = now !== null && now !== taken;
+    taken = now ?? taken;
+    /* Not while unread: `landed` is then the control the ring has just left. */
+    if (landed && !unread && !keepTabBodyStopInView(landed, startedAt) && !trying) return cancelRingTries();
     if (!trying) leftAt = pageAt();
   };
   [...RING_TRIES_MS, ...LATER_LOOKS_MS].forEach((ms, i) => timers.push(window.setTimeout(() => look(i), ms)));
 }
 
+/**
+ * Show a tab with a section of it open. A real switch closes the tab's sections first, so only this one is open;
+ * coming `from` the same tab, whatever is open stays open, or the page would jump under the person.
+ */
+export function showPlace({ tab, section }: { tab: string; section: string | null }, from: string): void {
+  switchToTab(tab);
+  if (section === null) return;
+  if (from !== tab) return openSection(tab, [], section);
+  const ids = bonsaiSectionIds(tab as BonsaiSettingTab);
+  setOpenSections(tab, ids, new Set([...ids.filter((id) => isSectionOpen(tab, ids, id)), section]));
+}
+
 /** The jump that is live (the setting's tab and the match that started it), or null. */
-export function liveBonsaiSettingJump(): { tab: string; matchKey: string } | null {
-  return live ? { tab: live.entry.tab, matchKey: live.context.matchKey } : null;
+export function liveBonsaiSettingJump(): { tab: string; matchKey?: string } | null {
+  return live ? { tab: live.to.tab, matchKey: live.matchKey } : null;
 }
 
 /** The jump is over (B, or the person went to another tab): stop trying the ring and forget it. */
 export function endBonsaiSettingJump(): void {
   if (!live) return;
-  const wasPermission = live.entry.tab === "permissions";
+  const wasPermission = live.to.tab === "permissions";
   live = null;
   cancelRingTries();
   if (wasPermission) consumePermissionJumpReturnTab();
 }
 
 /**
- * A on a bonsAI setting: show its tab, open its section, take the ring. False when the plugin root has not
+ * Show a setting's tab, open its section, take the ring, and remember what B does. False when the plugin root has not
  * handed in the tab switch (nothing is armed then). A jump already live is replaced.
  */
-export function startBonsaiSettingJump(entry: BonsaiSettingEntry, context: BonsaiSettingJumpContext): boolean {
+export function startSettingJump(to: SettingPlace, start: JumpStart): boolean {
   if (!hasTabSwitch()) return false;
   endBonsaiSettingJump();
-  const jump: LiveJump = { entry, context };
-  live = jump;
-  if (entry.tab === "permissions") {
-    /* The Permissions tab lands the ring itself when it draws (PermissionsTab's mount effect), from what is armed here. */
-    armPermissionJump("search", entry.row as PermissionFocusTargetId);
-  }
-  switchToTab(entry.tab);
-  if (entry.tab !== "permissions") {
-    if (entry.section) openSection(entry.tab, bonsaiSectionIds(entry.tab), entry.section);
-  }
-  scheduleRing(jump);
+  live = { to, ...start };
+  const onOldTab = to.tab === "permissions";
+  /* The Permissions tab lands the ring itself when it draws (PermissionsTab's mount effect), from what is armed here. */
+  if (onOldTab) armPermissionJump("search", to.row as PermissionFocusTargetId);
+  showPlace(to, start.from);
+  ringOnto({ tab: to.tab, section: to.section, takeRow: () => takeHolderFocus(bonsaiSettingRowNav(to.row)) }, onOldTab);
   return true;
 }
 
-/** B from the setting's tab: end the jump and go back to the Search tab, on the same word, game and match. False when no jump is live. */
+/** A on a bonsAI setting in the Search tab. */
+export function startBonsaiSettingJump(entry: BonsaiSettingEntry, context: BonsaiSettingJumpContext): boolean {
+  return startSettingJump(entry, { from: "search", goBack: () => returnToSearchTab(context), matchKey: context.matchKey });
+}
+
+/** B from the setting's tab: end the jump and go back to where it started. False when no jump is live. */
 export function backFromBonsaiSettingJump(): boolean {
   const jump = live;
   if (!jump) return false;
   endBonsaiSettingJump();
-  return returnToSearchTab(jump.context);
+  return jump.goBack();
 }
 
 /** Back to a fresh state, and the row holders emptied; for the tests. */

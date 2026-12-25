@@ -756,15 +756,17 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
   but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
   download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:
-  `sections/PermissionsSection.tsx`. Pinned by `sections/PermissionsSection.test.tsx`.
-  One stop for a row of buttons side by side (Screenshot
+  `sections/PermissionsSection.tsx`. Pinned by `sections/PermissionsSection.test.tsx`. Every "turn this on" link ends on its
+  switch there, and B goes back to the link (`permissionLinks.ts` holds the table of links, `bonsaiSettingJump.ts` makes the
+  jump, `PERMISSIONS_PLACE` in `permissionDeepLink.ts` decides where the switches are). Pinned by `permissionLinks.test.tsx`,
+  every link with the page's focus present and lost. One stop for a row of buttons side by side (Screenshot
   quality, Text size, Suggestion chips, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around
   them. Between two rows of one section nothing is written, and `FoldedColumn` walks them. The Text size row and the
   Story spoilers tier row are the worked examples in section 2. The Screenshot quality section's second stop is the "Offer to
   ask about new screenshots" switch, under the buttons: Down from the buttons is Steam's own step, and its Down goes to Text
-  size's line. While "Read game & screenshot context" is off it is greyed but still a stop, and A opens the Permissions tab on
+  size's line. While "Read game & screenshot context" is off it is greyed but still a stop, and A opens the permissions on
   that row. Install and Reinstall voice engine ask the download notice first, the character picker button remembers itself
   (`character-picker-settings`) before it opens its popup, and Clear cache and Clear all data remember themselves and open
   Steam confirm boxes. In that box the acting button swallows A, OK, Enter and a tap for the first half second

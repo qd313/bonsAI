@@ -635,6 +635,7 @@ const Content: React.FC = () => {
   const { jumpToPermission, returnFromPermissionJump, permissionJumpReturnTab } = usePermissionJump({
     currentTab,
     setCurrentTab,
+    returnTabRef: characterPickerReturnTabRef,
   });
 
   const goToOllamaTab = useCallback(() => {

@@ -60,6 +60,7 @@ from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.answer_pieces_join import pieces_for_live_view
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from backend.ask.live_answer_feed import LiveAnswerFeed
+from backend.ask.ollama_loading_line import start_model_stream
 from backend.ask.ollama_stream_failures import (
     REST_ERROR,
     _is_thinking_unsupported_error,
@@ -251,6 +252,7 @@ def _stream_ollama_chat_once(
     )
     # What the model has written in this piece so far: read at a Stop too, so a later piece's words are not lost.
     deltas: list[str] = []
+    waiting = start_model_stream(ask_mode, think_wire)  # told the first word, and Ollama's own times at the end
     req = urllib.request.Request(
         url,
         data=payload,
@@ -355,10 +357,11 @@ def _stream_ollama_chat_once(
                         loop_check_at = streamed_chars + streamed_chars // 10 + 200
                         loop_seen = trim_looping_tail("".join([raw_prefix, *deltas])) is not None
                     if got_content or got_thinking:
+                        waiting.heard(got_thinking, deltas)
                         feed.piece()
                     if jo.get("done"):
                         done_flag = True
-                        for _k in ("done_reason", "eval_count", "prompt_eval_count"):
+                        for _k in ("done_reason", "eval_count", "prompt_eval_count", "load_duration", "prompt_eval_duration"):
                             if jo.get(_k) is not None:
                                 done_meta[_k] = jo.get(_k)
 
@@ -493,6 +496,7 @@ def _stream_ollama_chat_once(
                         logger.exception("ask_ollama: on_delta terminal hook failed model=%s", model_name)
                 if _should_cancel():
                     return cancelled_reply("".join(deltas))
+                waiting.stream_ended(done_meta)
                 return {
                     "success": True,
                     "assistant_raw": assistant_raw,

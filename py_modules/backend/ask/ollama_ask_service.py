@@ -88,7 +88,7 @@ from backend.ask.ollama_attempt_outcome import (
     body_looks_out_of_memory,
     strip_ollama_http_body,
 )
-from backend.ask.ollama_loading_line import arm_loading_line, thinking_phase_args
+from backend.ask.ollama_loading_line import thinking_phase_args, wait_of, watch_model_load
 from backend.ask.ollama_stream_delta import make_delta_publisher
 from backend.ask.stop_keeps_prose import drop_reason_if_nothing_is_kept
 from backend.ask.stopped_answer_details import note_model_at_stop
@@ -105,10 +105,6 @@ from backend.ollama.ollama_routing import (
 from backend.ollama.ollama_urls import normalize_ollama_base
 
 logger = decky.logger
-
-# How long a model call may stay silent before the line says the AI is loading. After a fresh
-# install the model loads cold and the first word can take 95 to 120 s (measured on the Deck).
-LOADING_LINE_AFTER_SECONDS = 10.0
 
 
 async def run_ask_ollama(
@@ -417,15 +413,12 @@ async def run_ask_ollama(
             loading_timer = None
             if isinstance(active_request_id, int):
                 phase_args = thinking_phase_args(settings, app_name, ask_mode, display_question, rp_meta.resolved_preset_id)
-                # The first attempt is the longest silent stretch of an Ask: a cold model can sit
-                # in load for tens of seconds before the first token. Publishing here is the
-                # difference between "nothing is happening" and "the model is waking up".
                 plugin_inst._publish_thinking_phase_key(
                     active_request_id, "model_retry" if model_idx > 0 else "connecting_model", **phase_args)
-                # Still silent after LOADING_LINE_AFTER_SECONDS: the model is most likely loading
-                # from disk. Say so, instead of rotating "still going" lines with no reason.
-                loading_timer = arm_loading_line(loop, LOADING_LINE_AFTER_SECONDS, plugin_inst._publish_thinking_phase_key,
-                                                 active_request_id, first_signal, phase_args)
+                # The longest silent stretch of an Ask is here: a cold model can load for tens of seconds.
+                # The watch says whether it is waking or reading, and files how long this wait took.
+                loading_timer = watch_model_load(
+                    wait_of(plugin_inst, active_request_id), base=ollama_base, model=model_name)
             ask_diagnostics["models_attempted"].append(model_name)
             plugin_inst._chat_resp_ready_evt = threading.Event()
             plugin_inst._active_ollama_chat_pc_ip = str(pc_ip or "").strip()

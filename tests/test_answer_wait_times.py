@@ -128,7 +128,9 @@ class TheKinds(unittest.TestCase):
                 self.assertEqual(waits.answer_kind(mode, think), kind)
 
 
-class _OllamaStandIn(BaseHTTPRequestHandler):
+class OllamaList(BaseHTTPRequestHandler):
+    """A stand-in for Ollama's list of loaded models, and nothing else."""
+
     loaded: list[str] = []
 
     def do_GET(self) -> None:  # noqa: N802
@@ -144,15 +146,15 @@ class _OllamaStandIn(BaseHTTPRequestHandler):
 
 class IsTheAiLoaded(unittest.TestCase):
     def test_it_reads_what_the_ai_says_is_loaded(self) -> None:
-        server = HTTPServer(("127.0.0.1", 0), _OllamaStandIn)
+        server = HTTPServer(("127.0.0.1", 0), OllamaList)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         base = f"http://127.0.0.1:{server.server_port}"
-        _OllamaStandIn.loaded = []
+        OllamaList.loaded = []
         self.assertIs(waits.model_is_loaded(base, MODEL), False)
-        _OllamaStandIn.loaded = [MODEL, "llama3:latest"]
+        OllamaList.loaded = [MODEL, "llama3:latest"]
         self.assertIs(waits.model_is_loaded(base, MODEL), True)
         self.assertIs(waits.model_is_loaded(base, "llama3"), True)
 

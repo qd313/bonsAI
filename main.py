@@ -191,6 +191,7 @@ from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
+from backend.ask.ollama_loading_line import start_wait, wait_of
 from backend.ask import background_ask_rpc
 from backend.ask.ask_payload import parse_ask_payload
 from backend.power.tdp_service import clean_env
@@ -571,6 +572,7 @@ class Plugin:
         cfg = settings if isinstance(settings, dict) else {}
         meta = build_roleplay_system_suffix_meta(cfg, ask_mode)
         character_on = bool(cfg.get("ai_character_enabled"))
+        start_wait(self, request_id, game=bool(app_name))
         blurb = compose_thinking_blurb(
             question,
             app_name=app_name,
@@ -627,6 +629,9 @@ class Plugin:
     ) -> None:
         from backend.answer.bonsai_stream_tags import format_thinking_phase
 
+        wait = wait_of(self, request_id)
+        if wait is not None:
+            wait.note_phase(phase)
         self._publish_thinking_phase(
             request_id,
             format_thinking_phase(
@@ -671,7 +676,10 @@ class Plugin:
         with self._partial_response_lock:
             snap = dict(self._partial_stream_snapshot)
         rid = out.get("request_id")
+        out["wait"] = None
         if out.get("status") == "pending" and rid is not None and snap.get("request_id") == rid:
+            # What the AI is doing before its first word, and how long that usually takes.
+            out["wait"] = snap["wait"].shown() if snap.get("wait") else None
             out["partial_response"] = snap.get("partial_response")
             out["streaming"] = bool(snap.get("streaming"))
             # The model's own thinking, live -- null on a turn with no thinking (thinking

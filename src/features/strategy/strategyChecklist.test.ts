@@ -38,6 +38,44 @@ describe("strategyChecklist", () => {
   });
 });
 
+/** Word for word from lists the AI wrote, on the Deck and in this plan's test T6. */
+describe("which ticks and shown steps come over to the next answer's list", () => {
+  const after = (old: string, now: string, newId = "1") => {
+    const list = (id: string, label: string) => ({ title: "T", items: [{ id, label }, { id: "9", label: "Something else again" }] });
+    const { checkedIds, revealedIds } = mergeStrategyChecklistState({ ...list("1", old), checkedIds: ["1"], revealedIds: ["1"] }, list(newId, now));
+    return { checkedIds, revealedIds };
+  };
+  const NONE = { checkedIds: [], revealedIds: [] };
+
+  it.each([
+    ["Dodge the slam", "Attack from above"],
+    ["Master the initial attack patterns", "Time attacks during recovery phases"],
+    ["Use the environment to break the conversion gel pipe", "Use the Gel to break the conversion gel pipe"],
+    ["Dodge to the left", "Dodge to the right"],
+    ["Attack from above", "Do not attack from above"],
+    ["Heal before the dash", "Heal after the dash"],
+    ["\u2192", "\u2190"],
+  ])("the same number with other words is another step: %s / %s", (old, now) => {
+    expect(after(old, now)).toEqual(NONE);
+  });
+
+  it.each([
+    ["Dash through the shockwave", "Dash through his shockwave"],
+    ["Target the belly for extra damage", "Target its belly for extra damage"],
+    ["Use blood punch when the shield is down", "Use the blood punch when the shield is down."],
+    ["Sidestep Asterius's long charge", "sidestep Asterius\u2019s long charge"],
+    ["\u8eb2\u907f\u51b2\u51fb\u6ce2", "\u8eb2\u907f\u51b2\u51fb\u6ce2"],
+  ])("the same step, a little word or a mark apart, under any number: %s / %s", (old, now) => {
+    expect(after(old, now)).toEqual({ checkedIds: ["1"], revealedIds: ["1"] });
+    expect(after(old, now, "4")).toEqual({ checkedIds: ["4"], revealedIds: ["4"] });
+  });
+
+  it("a very long step keeps its tick when the panel is opened again: the file keeps its first 200 letters", () => {
+    const long = "Wait for the big eye to turn red and then shoot it ".repeat(6).trim();
+    expect(after(long.slice(0, 200), long).checkedIds).toEqual(["1"]);
+  });
+});
+
 /** Plan 98, H: the route covers every step further on than the person has got. */
 describe("which route steps are covered", () => {
   const FIVE = ["1", "2", "3", "4", "5"].map((id) => ({ id, label: `Step ${id} words` }));

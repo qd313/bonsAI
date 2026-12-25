@@ -151,7 +151,7 @@ describe("a new list that a choice button's answer brings", () => {
     setRpcHandler("get_background_game_ai_status", () => ({
       ...idleBackgroundStatusFixture(), status: "completed", success: true, request_id: 7, question: "q", response: "Try this.", ask_mode: "strategy",
       app_id: HADES, app_name: "Hades", chat_slot_id: "here", turn_id: "c-answer",
-      strategy_checklist: { title: "A new way", items: [{ id: "1", label: "Bring the bow" }, { id: "2", label: "Stay far away" }] },
+      strategy_checklist: { title: "A new way", items: [{ id: "1", label: "Keep moving" }, { id: "2", label: "Stay far away" }] },
     }));
     await sentTicks();
     await waitFor(() => expect(hook.strategyChecklist?.title).toBe("A new way"), { timeout: 4000 });

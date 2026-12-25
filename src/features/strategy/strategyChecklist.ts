@@ -19,10 +19,9 @@
  * `useStrategyChecklistSession`.
  *
  * Gotchas:
- *   - Ticked-off steps are carried across a revised list by two matches tried in order: the same
- *     step id if it is still used, and otherwise the same wording, compared with case and
- *     surrounding spaces ignored. A step whose wording and id both changed is treated as a new,
- *     unticked step — there is no way to tell at that point that it is meant to be the same step.
+ *   - A tick is carried across a revised list by the step's words alone, with case, marks and words
+ *     like "the" and "his" ignored. The id says nothing: every list the model writes counts from 1.
+ *     A step with other words is a new, unticked step.
  *   - A checklist with fewer than two usable steps, or no usable title, is rejected outright
  *     (`normalizeStrategyChecklist` returns `null`) rather than shown half-built.
  *   - The route look: a step further on than the person has got is drawn covered (a
@@ -111,35 +110,35 @@ export function checklistIsFromElsewhere(
   return newest?.appId !== undefined && newest.appId !== (list.appId ?? "");
 }
 
-/** Preserve user-checked steps when the model revises item ids on the next reply. Nothing comes over from another chat's list. */
+/** Words that may change while the step stays the same. Never "not", "after" or "above": those make another step. */
+const LITTLE_WORDS = new Set(["the", "a", "an", "his", "her", "its", "their", "your"]);
+/** The saved file keeps this much of a step (MAX_LABEL_LEN in strategy_checklist_session_service.py). */
+const SAVED_STEP_LETTERS = 200;
+
+/** What two steps must have in common to be the same step: their words in order, without marks and little words. */
+function stepWords(label: string): string {
+  const plain = label.trim().slice(0, SAVED_STEP_LETTERS).toLowerCase();
+  const words = plain.replace(/['\u2019]/g, "").match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return words.filter((word) => !LITTLE_WORDS.has(word)).join(" ") || plain;
+}
+
+/**
+ * The next answer's list, with the ticks and the shown steps of the list before it. They come over only to the same step,
+ * told by its words (`stepWords`), never by its number: every list counts from 1. A step the AI worded anew loses its
+ * tick, which is better than a tick nobody made. Nothing comes over from another chat's list.
+ */
 export function mergeStrategyChecklistState(
   before: StrategyChecklistState | null,
   incoming: StrategyChecklistPayload,
   ctx?: { appId?: string; appName?: string },
 ): StrategyChecklistState {
   const prev = before && incoming.chatSlotId && checklistIsFromElsewhere(before, incoming.chatSlotId) ? null : before;
-  const prevChecked = new Set(prev?.checkedIds ?? []);
-  const prevById = new Map((prev?.items ?? []).map((it) => [it.id, it.label.trim().toLowerCase()]));
-  const checkedIds: string[] = [];
-  for (const item of incoming.items) {
-    if (prevChecked.has(item.id)) {
-      checkedIds.push(item.id);
-      continue;
-    }
-    const norm = item.label.trim().toLowerCase();
-    for (const [pid, plab] of prevById.entries()) {
-      if (plab === norm && prevChecked.has(pid)) {
-        checkedIds.push(item.id);
-        break;
-      }
-    }
-  }
-  // A shown step stays shown only while it keeps its id and its words; a new question writes new words.
-  const prevWords = new Map((prev?.items ?? []).map((it) => [it.id, it.label.trim().toLowerCase()]));
-  const prevRevealed = new Set(prev?.revealedIds ?? []);
-  const revealedIds = incoming.items
-    .filter((it) => prevRevealed.has(it.id) && prevWords.get(it.id) === it.label.trim().toLowerCase())
-    .map((it) => it.id);
+  const comeOver = (ids: readonly string[] = []) => {
+    const words = new Set(prev?.items.filter((it) => ids.includes(it.id)).map((it) => stepWords(it.label)));
+    return incoming.items.filter((it) => words.has(stepWords(it.label))).map((it) => it.id);
+  };
+  const checkedIds = comeOver(prev?.checkedIds);
+  const revealedIds = comeOver(prev?.revealedIds);
   return {
     ...incoming,
     checkedIds,

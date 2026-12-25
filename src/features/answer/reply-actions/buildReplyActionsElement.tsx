@@ -108,6 +108,7 @@ import {
   isDeckDirectionUpEvent,
 } from "../../../shared/dpad/focusNavigation";
 import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
+import { orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
 import { landOnWordFromBelow } from "../bubble/answerBubbleWordsUp";
 import { elementIsWithinViewportOf, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
 import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
@@ -596,9 +597,11 @@ export function buildReplyActionsElement(
     if (!bubble) return false;
     const scroll = findScrollablePanel(bubble);
     if (!scroll) return false;
+    /* Only a word of the last part: with none there that part is the stop just above, and Down stopped on it. */
+    const last = orderedAnswerStops(replyKey, bubble).pop();
     const chip = findNextDrgGlossaryTermChipInView(
       bubble,
-      (el) => elementIsWithinViewportOf(el, scroll),
+      (el) => (!last || last.contains(el)) && elementIsWithinViewportOf(el, scroll),
       "up",
     );
     if (!chip) return false;

@@ -5,7 +5,7 @@
  *          back. With the page's focus the word is met both ways.
  * Used for: GlossaryTermChip.tsx (the word's own Steam nav node), through the real transcript.
  * Solves: The same presses must give the same stops in both states: one word, two in one part, words in two parts.
- *         A word under a shut cover is never a stop. Walked still and under Steam's three scroll rules.
+ *         A last part without a word is a stop on the way up too. A word under a shut cover is never a stop. Walked still and under Steam's three scroll rules.
  *         Up from Helpful onto a word already on screen leaves the page where it stands: it moved 232 points
  *         (workshop:test-evidence/plan114-B7-LW-WORD-2.json), since Steam was sent to the whole answer first and
  *         glided that. Measured in that evidence's own numbers, with Steam's two glides modelled.
@@ -82,6 +82,8 @@ const ANSWERS: Array<[string, string, string[]]> = [
     `${part("Keep kiting the swarm.")}\n\n${part("Save an overclock.")}`,
     ["part 1", "kiting", "part 2", "overclock"],
   ],
+  /* Up from Helpful went to the word at once, past the last part, though Down had stopped on it. */
+  ["a word in the first part, none in the last", `${part("Keep kiting the swarm.")}\n\n${part("Then go home.")}`, ["part 1", "kiting", "part 2"]],
 ];
 
 beforeEach(() => primeGlossary(GAME));
@@ -157,14 +159,15 @@ describe.each([
     }
   });
 
-  it("a word under a shut cover is never a stop", async () => {
+  it("a word under a shut cover is never a stop, the cover is one both ways", async () => {
     const answer = `${part("Keep kiting the swarm.")}\n\n\`\`\`bonsai-spoiler\nSave an overclock.\n\`\`\``;
     const { page, walk } = drawOnHelpful(answer, focused);
     expect(page.host.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
     const up = await walk.walk("onMoveUp", "part 1");
     const down = await walk.walk("onMoveDown", HELPFUL);
-    expect(up).toEqual([HELPFUL, "kiting", "part 1"]);
     /* With the page's focus gone the part round the cover takes the ring in its place, and A there opens it. */
-    expect(down).toEqual(["part 1", "kiting", focused ? COVER : "part 2", HELPFUL]);
+    const cover = focused ? COVER : "part 2";
+    expect(up).toEqual([HELPFUL, cover, "kiting", "part 1"]);
+    expect(down).toEqual(["part 1", "kiting", cover, HELPFUL]);
   });
 });

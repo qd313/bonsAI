@@ -340,7 +340,7 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
     expect(moveUpFromReplyOf(el)()).toBe(false);
   });
 
-  it("still prefers a DRG glossary chip in view over the bubble's last section", () => {
+  it("still prefers a DRG glossary chip in the bubble's last section over the section itself", () => {
     const stops = registerBubbleWithStops(2);
     const bubble = document.querySelector(".bonsai-chat-ai-bubble") as HTMLElement;
 
@@ -354,7 +354,7 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
 
     const chip = document.createElement("div");
     stubRect(chip, 100, 150); // inside the 0-250 viewport band
-    stops[0]!.appendChild(chip);
+    stops[stops.length - 1]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
 
     // The ring's own rect matters to findNextDrgGlossaryTermChipInView's reading-order check: a ring

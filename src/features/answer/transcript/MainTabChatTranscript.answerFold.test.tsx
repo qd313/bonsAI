@@ -285,6 +285,21 @@ describe("an answer that has just been written", () => {
     expect(folded(chat)).toBe(true);
   });
 
+  it("leaves a short answer alone that ends while another Quick Access tab is open", async () => {
+    const short = `${START}\n\nWhen he gasps, he is dazed.`;
+    const chat = await writing(short);
+    chat.walk.put(QUESTION_BOX);
+    chat.pressY();
+    chat.finish();
+    chat.pressY();
+    chat.otherTab(true);
+    await chat.later(3000);
+    chat.show({ askThreadCollapsed: [{ ...turn(id, "q"), answer: short }, { ...turn(`${id}-b`, "q"), answer: short }], expandedTurnKey: `${id}-b`, askThreadDisplayQuestion: "", ollamaResponse: "" });
+    chat.otherTab(false);
+    await chat.later(1000);
+    expect(words(chat)).not.toContain(MORE);
+  });
+
   it("still folds when the chat's reload comes within the second after the press", async () => {
     const chat = await writing();
     chat.walk.put(QUESTION_BOX);

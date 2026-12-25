@@ -23,6 +23,8 @@ import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../featu
 export const [PANE_TOP, DOCK_TOP] = [52, 347];
 const PANE_BOTTOM = 592;
 const [LINE_PX, LINE_LETTERS, COVER_PX, GAP_PX] = [18, 44, 55, 8];
+/** The panel's width: 0 while another Quick Access tab is on screen, and bonsAI then has one letter to a line. */
+let width = 267;
 
 const COVER = ".bonsai-spoiler-reveal-target";
 const ROWS =
@@ -42,7 +44,7 @@ const names = (el: HTMLElement) => {
 const BUTTON = { onMoveUp: 9, onMoveDown: 10, onMoveLeft: DIR_LEFT, onMoveRight: DIR_RIGHT } as const;
 const [A, Y] = [1, 4];
 
-const linesPx = (letters: number) => Math.ceil(letters / LINE_LETTERS) * LINE_PX;
+const linesPx = (letters: number) => Math.ceil(letters / (width ? LINE_LETTERS : 1)) * LINE_PX;
 
 function lettersBefore(el: Element, inside: Element): number {
   const range = el.ownerDocument.createRange();
@@ -58,7 +60,7 @@ function rowPx(row: Element): number {
 }
 
 const box = (top: number, height: number) =>
-  ({ top, bottom: top + height, left: 0, right: 267, width: 267, height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+  ({ top, bottom: top + height, left: 0, right: width, width, height, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
 
 type FoldingChatOptions = {
   /** Steam's scroll rule after a press. */
@@ -77,6 +79,7 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
     return over ? <MainTabChatTranscript {...first} {...over} /> : null;
   }
 
+  width = 267;
   let scroll = 0;
   const moves: number[] = [];
   const pane = () => page.host.querySelector<HTMLElement>(".TabContentsScroll");
@@ -174,6 +177,8 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
     /** Other props, as a new state of the chat. Null: the Main tab is left. */
     show: (over: Partial<MainTabChatTranscriptProps> | null) => act(() => set((was) => over && { ...was, ...over })),
     answer,
+    /** Another Quick Access tab is on screen, or bonsAI again. The page says nothing about it. */
+    otherTab: (on: boolean) => void (width = on ? 0 : 267),
     ring: () => walk.nameOf(page.ring()),
     topOf: (el: Element) => rectOf(el).top,
     /** A on the highlight: a Decky button's own press. */

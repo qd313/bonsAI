@@ -25,6 +25,8 @@
  * Gotchas:
  * - The RESTS_MS wait is past the last lift of a landing (useDockClearanceOnFocus.ts, 900 ms), so the fold is never one of
  *   two moves of the page.
+ * - While another Quick Access tab is open bonsAI's own panel is 0 wide, and the page says nothing about it. With one letter
+ *   to a line every answer looks tall, so nothing folds then.
  * - A page at the end of its range is pulled back by the browser when it gets shorter. The column gets a floor for that,
  *   the way a writing answer has one (followFloor.ts). It is empty room under the chat's last line.
  */
@@ -64,8 +66,8 @@ const columnOf = (bubble: HTMLElement) => bubble.closest<HTMLElement>(".bonsai-c
 function mayFold(bubble: HTMLElement | null, answerKey: string): boolean {
   const scroll = bubble && findScrollablePanel(bubble);
   if (!scroll) return false;
-  const { top, bottom } = bubble.getBoundingClientRect();
-  if (bottom - top <= bandHeightOf(scroll)) return false;
+  const { width, height } = bubble.getBoundingClientRect();
+  if (width === 0 || height <= bandHeightOf(scroll)) return false;
   /* The page's own focus too: it stays in the answer while the ring is on its way, or in Steam's menu beside the panel. */
   const inIt = (el: HTMLElement | null) => elementHasGamepadFocus(el) || elementHasFocus(el);
   return !inIt(bubble) && !inIt(getReplyStop("copy")) && answerPartLeft()?.answerKey !== answerKey;

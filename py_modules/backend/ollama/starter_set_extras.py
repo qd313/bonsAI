@@ -36,7 +36,7 @@ STARTER_SPEECH_MODELS: tuple[str, ...] = ("tiny.en", "base.en")
 # sentences already say what did go ahead.
 ENGINE_FAILED_SENTENCE = (
     "The microphone step failed: the voice engine did not build ({why}). "
-    "To try again, turn on Voice input (microphone) in the Permissions tab, then press Install voice engine "
+    "To try again, turn on Microphone in Settings, under Permissions, then press Install voice engine "
     "in Settings."
 )
 
@@ -193,7 +193,7 @@ def starter_summary(
     if engine_failure == "":
         good.append("Voice engine ready.")
     if not microphone_enabled and (engine_failure == "" or (speech_failures is not None and len(speech_failures) < len(STARTER_SPEECH_MODELS))):
-        good.append("Turn on Voice input (microphone) in the Permissions tab to use it.")
+        good.append("To use the microphone, turn on Microphone in Settings, under Permissions.")
     if left_out:
         good.append(left_out_sentence(left_out))
     bad: list[str] = []

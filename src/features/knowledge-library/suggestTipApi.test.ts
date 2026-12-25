@@ -29,8 +29,8 @@ describe("suggestRagCorpusTip", () => {
     ]);
   });
 
-  it("passes the refusal's words through, which name the Permissions tab", async () => {
-    const error = "Filesystem writes are disabled. Enable them in the Permissions tab.";
+  it("passes the refusal's words through, which name the switch and where it is", async () => {
+    const error = "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions.";
     callDeckyWithTimeout.mockResolvedValue({ ok: false, file: "", issue_url: "", error });
     await expect(suggestRagCorpusTip(REQ)).resolves.toEqual({ ok: false, error });
   });

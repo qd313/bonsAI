@@ -266,7 +266,7 @@ class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
         ("a connection error", "Ollama request failed. Check connection, model names, and the Deck plugin log."),
         ("a streamed error", "Ollama streamed an error for model 'qwen3:4b'. out of memory"),
         ("no AI set up", ai_not_set_up_message()),
-        ("a refused attachment", "Screenshot attachments require media library access. Enable it in the Permissions tab, then try again."),
+        ("a refused attachment", "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. Then try again."),
     )
 
     def test_a_failed_reply_is_left_out_and_its_question_stays_unless_asked_again(self) -> None:

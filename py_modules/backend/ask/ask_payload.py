@@ -79,8 +79,8 @@ def sanitize_attachments(raw_attachments: Any) -> list:
 
 
 MEDIA_ACCESS_REFUSAL = (
-    "Screenshot attachments require media library access. "
-    "Enable it in the Permissions tab, then try again."
+    "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. "
+    "Then try again."
 )
 
 

@@ -21,7 +21,7 @@ install_fcntl_and_decky_stubs()
 import decky  # noqa: E402
 from main import Plugin  # noqa: E402
 
-REFUSAL = "Filesystem writes are disabled. Enable them in the Permissions tab."
+REFUSAL = "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions."
 TIP_FOLDER = os.path.join("Desktop", "bonsAI_logs", "suggested-tips")
 
 

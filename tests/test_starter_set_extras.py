@@ -308,7 +308,7 @@ class TheRunTheTabReads(unittest.TestCase):
         state, _, speech_calls = self._run(installed=[], microphone=False)
         self.assertEqual(len(speech_calls), 1)
         self.assertEqual(state["phase"], "done")
-        self.assertIn("Turn on Voice input (microphone) in the Permissions tab", state["result_line"])
+        self.assertIn("turn on Microphone in Settings, under Permissions", state["result_line"])
 
     def _run_with_engine(self, engine_result, *, speech_failures=None, microphone=True):
         calls: list[int] = []
@@ -337,7 +337,7 @@ class TheRunTheTabReads(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(state["phase"], "done")
         self.assertIn("Voice engine ready.", state["result_line"])
-        self.assertIn("Turn on Voice input (microphone) in the Permissions tab to use it.", state["result_line"])
+        self.assertIn("To use the microphone, turn on Microphone in Settings, under Permissions.", state["result_line"])
 
     def test_a_failed_engine_build_still_finishes_the_set_and_says_the_microphone_step_failed(self):
         state, calls = self._run_with_engine("podman is not installed on this Deck")

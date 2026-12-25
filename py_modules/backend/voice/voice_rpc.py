@@ -63,7 +63,7 @@ async def _require_microphone_access(self) -> tuple[bool, dict[str, Any]]:
         return False, {
             "accepted": False,
             "error": "permission_denied",
-            "reason": "Enable Voice input (microphone) in the Permissions tab first.",
+            "reason": "To use the microphone, first turn on Microphone in Settings, under Permissions.",
         }
     return True, {}
 

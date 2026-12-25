@@ -90,14 +90,14 @@ describe("Suggest as a tip", () => {
     expect(suggestTipLine(h.state())).toBe(`Saved ${SAVED.file}. To send it in: ${SAVED.issueUrl}`);
   });
 
-  it("a refusal shows the back end's words, which name the Permissions tab", async () => {
-    const words = "Filesystem writes are disabled. Enable them in the Permissions tab.";
+  it("a refusal shows the back end's words, which name the switch and where it is", async () => {
+    const words = "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions.";
     const h = setup(async () => ({ ok: false, error: words }));
     h.press();
     await h.settle();
     expect(h.state()).toEqual({ phase: "refused", error: words });
     expect(suggestTipLine(h.state())).toBe(words);
-    expect(suggestTipLine(h.state())).toContain("Permissions tab");
+    expect(suggestTipLine(h.state())).toContain("under Permissions");
   });
 
   it("a call that throws or never answers becomes a readable line, and a refusal can be tried again", async () => {

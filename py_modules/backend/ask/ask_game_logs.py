@@ -112,7 +112,7 @@ async def collect_game_logs(
                 proton_notes_parts.append(w.strip())
     elif log_would_help:
         proton_notes_parts.append(
-            "Proton log excerpts skipped: enable Read game & screenshot context in Permissions."
+            "Proton log not read: turn on Screenshots and game logs in Settings, under Permissions."
         )
 
     proton_log_transparency = build_proton_log_transparency(

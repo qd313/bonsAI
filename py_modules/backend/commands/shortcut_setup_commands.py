@@ -44,7 +44,7 @@ def response_message_for_shortcut(variant: Literal["deck", "stadia"]) -> str:
         f"stays under your control). This message skips the model and points you to the full recipe: "
         f"{TROUBLESHOOTING_S5}.\n\n"
         f"**Steps (summary):**\n"
-        f"1. Open **Controller** settings (use **Open Controller settings** below if enabled in Permissions).\n"
+        f"1. Open **Controller** settings (use **Open Controller settings** below).\n"
         f"2. **Guide Button Chord Layout** — **Edit** — pick a trigger.\n"
         f"3. Add commands: **System → Quick Access Menu**, then *D-pad* moves to **Decky**, **A** to open Decky, "
         f"then *D-pad* to **bonsAI**, **A** to open. Use **Add Extra Command**. Tune **Fire Start Delay** per step "

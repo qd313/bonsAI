@@ -81,7 +81,7 @@ CAPABILITY_KEYS = (
 # The one refusal every download entry point returns while internet_downloads is off. The
 # screen matches on error == "downloads_off" to offer the permission in place.
 DOWNLOADS_OFF_ERROR = "downloads_off"
-DOWNLOADS_OFF_REASON = "Internet downloads are off. Turn them on in Permissions to download."
+DOWNLOADS_OFF_REASON = "Internet downloads are off. Turn them on in Settings, under Permissions, to download."
 
 # Session Kids master lock (Steam parental). Not persisted — frontend pushes via RPC.
 # Checked first in capability_enabled so every key (including future Web) denies while active.

@@ -6369,7 +6369,7 @@
     "question": "what is this?",
     "result": {
      "success": false,
-     "response": "Screenshot attachments require media library access. Enable it in the Permissions tab, then try again.",
+     "response": "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. Then try again.",
      "app_id": "2321470",
      "app_name": "Deep Rock Galactic: Survivor",
      "app_context": "active",
@@ -6399,7 +6399,7 @@
       "assistant_raw": null,
       "assistant_after_attachment_format": null,
       "model_policy_disclosure": null,
-      "final_response": "Screenshot attachments require media library access. Enable it in the Permissions tab, then try again.",
+      "final_response": "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. Then try again.",
       "applied": null,
       "success": false,
       "app_id": "2321470",
@@ -6969,7 +6969,7 @@
        "proton_log_transparency": {
         "proton_log_excerpt_attached": false,
         "proton_log_sources": [],
-        "proton_log_notes": "Proton log excerpts skipped: enable Read game & screenshot context in Permissions."
+        "proton_log_notes": "Proton log not read: turn on Screenshots and game logs in Settings, under Permissions."
        },
        "followup_subject": "",
        "strategy_spoiler_consent": false,
@@ -8244,7 +8244,7 @@
        "proton_log_transparency": {
         "proton_log_excerpt_attached": false,
         "proton_log_sources": [],
-        "proton_log_notes": "Proton log excerpts skipped: enable Read game & screenshot context in Permissions."
+        "proton_log_notes": "Proton log not read: turn on Screenshots and game logs in Settings, under Permissions."
        },
        "followup_subject": "",
        "strategy_spoiler_consent": false,

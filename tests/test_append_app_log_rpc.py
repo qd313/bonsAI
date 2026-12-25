@@ -56,7 +56,7 @@ class AppendAppLogRpcTests(unittest.IsolatedAsyncioTestCase):
         self._save({"desktop_app_log_level": "verbose", "capabilities": {"filesystem_write": False}})
         out = await self.plugin.append_app_log({"level": "verbose", "category": "tab", "message": "opened"})
         self.assertFalse(out["success"])
-        self.assertIn("Filesystem writes are disabled", out["error"])
+        self.assertIn("Save files to Desktop", out["error"])
 
 
 if __name__ == "__main__":

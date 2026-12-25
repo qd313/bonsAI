@@ -33,7 +33,7 @@ const REPLY: LastExchangeSnapshot = {
   appName: "Hollow Knight",
 };
 const SAVED = { ok: true, file: "hollow-knight-20261025-153012.json", issueUrl: "https://github.com/qd313/bonsAI/issues/new?title=Suggested%20tip%3A%20how%20do%20i" } as const;
-const REFUSED = { ok: false, error: "Filesystem writes are disabled. Enable them in the Permissions tab." } as const;
+const REFUSED = { ok: false, error: "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions." } as const;
 const BUTTON = "[aria-label='Suggest as a tip']";
 
 beforeEach(() => {
@@ -134,11 +134,11 @@ describe("A on the button", () => {
     expect(m.line()?.getAttribute("role")).toBe("status");
   });
 
-  it("with the Desktop permission off the line is the refusal and it names the Permissions tab", async () => {
+  it("with the Desktop permission off the line is the refusal and it names the switch and where it is", async () => {
     const m = mount({ suggest: async () => REFUSED });
     await m.pressA();
     expect(m.line()?.textContent).toBe(REFUSED.error);
-    expect(m.line()?.textContent).toContain("Permissions tab");
+    expect(m.line()?.textContent).toContain("under Permissions");
   });
 
   it("a second A after a good save sends nothing and the line stays", async () => {

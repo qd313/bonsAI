@@ -101,8 +101,8 @@ class EarlyReturnTests(unittest.TestCase):
             result,
             _refusal(
                 plugin,
-                "Screenshot attachments require media library access. "
-                "Enable it in the Permissions tab, then try again.",
+                "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. "
+                "Then try again.",
             ),
         )
 

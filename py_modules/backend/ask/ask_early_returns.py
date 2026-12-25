@@ -111,8 +111,8 @@ async def refuse_or_answer_early(
     if atts and not capability_enabled(settings, "media_library_access"):
         elapsed = round(time.time() - start, 1)
         msg = (
-            "Screenshot attachments require media library access. "
-            "Enable it in the Permissions tab, then try again."
+            "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. "
+            "Then try again."
         )
         capability_denied_snapshot = build_capability_denied_snapshot(
             raw_question=question,

@@ -74,7 +74,7 @@ async def demote_rag_corpus_note(
     return await asyncio.to_thread(record_demote, section_id, kind, reason, undo is True)
 
 
-_SUGGEST_TIP_REFUSAL = "Filesystem writes are disabled. Enable them in the Permissions tab."
+_SUGGEST_TIP_REFUSAL = "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions."
 
 
 async def suggest_rag_corpus_tip(

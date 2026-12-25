@@ -97,14 +97,14 @@ describe("the Settings tab with every section open: one line per setting, longer
 
   it("carries every row's words for the strip, word for word", () => {
     const { container } = render(<SettingsTab {...props({ showDeveloperTab: true, aiCharacterEnabled: true })} />);
-    expect(helpOf(container, "Screenshot quality")).toBe(SETTINGS_ROW_HELP.screenshot);
+    expect(helpOf(container, "Picture quality")).toBe(SETTINGS_ROW_HELP.screenshot);
     expect(helpOf(container, "Text size")).toBe(SETTINGS_ROW_HELP.textSize);
     expect(helpOf(container, "Remember what I typed")).toBe(SETTINGS_ROW_HELP.remember);
     expect(helpOf(container, "Hide spoilers until I tap")).toBe(SETTINGS_ROW_HELP.spoilers);
     expect(helpOf(container, "How much to hide")).toBe(SETTINGS_ROW_HELP.spoilerTier);
     expect(helpOf(container, "Suggestion chips")).toBe(SETTINGS_ROW_HELP.chips);
-    expect(helpOf(container, "STT model")).toBe(SETTINGS_ROW_HELP.voiceInput);
-    expect(helpOf(container, "AI voice & personality")).toBe(SETTINGS_ROW_HELP.character);
+    expect(helpOf(container, "Speech model")).toBe(SETTINGS_ROW_HELP.voiceInput);
+    expect(helpOf(container, "Answer as a character")).toBe(SETTINGS_ROW_HELP.character);
     expect(helpOf(container, "Accent intensity")).toBe(accentIntensityHelp("balanced"));
     expect(helpOf(container, "Show Developer tab")).toBe(SETTINGS_ROW_HELP.developerTab);
   });
@@ -126,6 +126,13 @@ describe("the Settings tab with every section open: one line per setting, longer
       expect(text, words).not.toContain(words);
     }
     expect(container.querySelector(".bonsai-prose")).toBeNull();
+  });
+
+  it("draws the speech model row's name over its two buttons, which say Faster and More accurate", () => {
+    const { container } = render(<SettingsTab {...props()} />);
+    const row = rowFor(container, "Speech model")!;
+    expect(Array.from(row.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Faster", "More accurate"]);
+    expect(row.textContent).toBe("Speech modelFasterMore accurate");
   });
 
   it("still opens the character picker's popup, remembering the button for the ring's return", () => {

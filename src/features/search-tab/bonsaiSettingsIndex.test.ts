@@ -76,7 +76,6 @@ describe("matching a typed word", () => {
   it("finds no Reply style or Thinking row: they moved to the hidden Developer tab, which the search does not list", () => {
     expect(labels("reply style")).toEqual([]);
     expect(labels("thinking")).toEqual([]);
-    expect(labels("caveman")).toEqual([]);
   });
 
   it("finds Spoilers and How much to hide for spoiler, and Spoilers by its old name", () => {
@@ -102,6 +101,10 @@ describe("matching a typed word", () => {
     ["bugs and requests", "About"],
     ["reply language", "Answer language"],
     ["ai voice & personality", "Characters"],
+    ["caveman", "Characters"],
+    ["screenshot quality", "Picture quality"],
+    ["stt model", "Voice input"],
+    ["speech model", "Voice input"],
     ["ollama", "AI models"],
     ["knowledge base", "Use local knowledge base"],
     ["game notes", "Use local knowledge base"],

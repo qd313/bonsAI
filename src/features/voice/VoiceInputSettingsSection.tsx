@@ -349,8 +349,9 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
         </PanelSectionRow>
       ) : null}
       <PanelSectionRow>
-        <DenseRow kind="choice" label="STT model" help={SETTINGS_ROW_HELP.voiceInput}>
+        <DenseRow kind="choice" label="Speech model" help={SETTINGS_ROW_HELP.voiceInput}>
           <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
+            <div style={{ fontSize: textPx(12), color: "#9fb7d5", margin: "3px 0 4px" }}>Speech model</div>
             <Focusable
               flow-children="horizontal"
               style={{ display: "flex", gap: 6, width: "100%", minWidth: 0 }}

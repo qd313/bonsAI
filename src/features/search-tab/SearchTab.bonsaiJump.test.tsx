@@ -115,12 +115,12 @@ afterEach(() => {
 });
 
 describe("A on a bonsAI setting, with the real tabs", () => {
-  it("Voice input: the Settings tab, its voice section open, the ring on the STT model row", async () => {
+  it("Voice input: the Settings tab, its voice section open, the ring on the Speech model row", async () => {
     await searchFor("mic");
     pressA("Voice input, bonsAI Settings > Voice input");
     await waitFor(() => expect(lineOpen("voiceinput")).toBe("true"));
     expect(lineOpen("chat")).toBe("false");
-    await waitFor(() => expect(ringIn('[data-bonsai-help-label="STT model"]')).not.toBeNull(), { timeout: 3000 });
+    await waitFor(() => expect(ringIn('[data-bonsai-help-label="Speech model"]')).not.toBeNull(), { timeout: 3000 });
   });
 
   it("Text size: its section open, the ring on the three-button row", async () => {

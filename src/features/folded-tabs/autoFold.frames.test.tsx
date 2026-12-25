@@ -120,7 +120,7 @@ describe("the ringed row read at every frame after a landing that changes a sect
   const others: [TabCase, "down" | "up", string][] = [
     [OLLAMA_CASE, "down", "Keep models loaded"],
     [OLLAMA_CASE, "up", "Custom timeouts"],
-    [SETTINGS_CASE, "down", "AI voice & personality"],
+    [SETTINGS_CASE, "down", "Answer as a character"],
     [SETTINGS_CASE, "down", "Character"],
   ];
   for (const [t, direction, name] of others) {

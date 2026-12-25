@@ -20,7 +20,7 @@ import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
 beforeEach(() => openAllSettingsSections());
 
 describe("the name over a row of buttons", () => {
-  it.each(["Text size", "Suggestion chips", "How much to hide", "Screenshot quality"])("%s is drawn once, over its buttons", (name) => {
+  it.each(["Text size", "Suggestion chips", "How much to hide", "Picture quality"])("%s is drawn once, over its buttons", (name) => {
     const { container } = render(<SettingsTab {...settingsProps()} />);
     const drawn = Array.from(container.querySelectorAll<HTMLElement>("*")).filter((el) => el.children.length === 0 && el.textContent?.trim() === name);
     expect(drawn).toHaveLength(1);

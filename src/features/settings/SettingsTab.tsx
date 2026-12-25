@@ -255,12 +255,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           "screenshot",
           <PanelSection>
             <SettingsTabChoiceRow
-              label="Screenshot quality"
+              label="Picture quality"
               help={SETTINGS_ROW_HELP.screenshot}
               options={SCREENSHOT_ATTACHMENT_PRESET_OPTIONS.map((option) => ({
                 id: option,
                 label: SCREENSHOT_PRESET_LABEL[option],
-                ariaLabel: `Set screenshot quality to ${SCREENSHOT_PRESET_LABEL[option]}`,
+                ariaLabel: `Set picture quality to ${SCREENSHOT_PRESET_LABEL[option]}`,
               }))}
               value={screenshotAttachmentPreset}
               onPick={setScreenshotAttachmentPreset}

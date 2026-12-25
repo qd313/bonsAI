@@ -115,7 +115,7 @@ function MainBody() {
 function SettingsBody() {
   return (
     <div data-bonsai-tab-body="settings">
-      <Stop name="Screenshot quality" />
+      <Stop name="Picture quality" />
       <Stop name="Text size" />
     </div>
   );

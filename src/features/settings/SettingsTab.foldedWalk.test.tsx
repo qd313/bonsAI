@@ -113,11 +113,11 @@ describe("the folded Settings tab, every section open", () => {
     "Hide spoilers until I tap",
     "Set spoiler tier to Default",
     /^Characters/,
-    "AI voice & personality",
+    "Answer as a character",
     "Character",
     "Accent intensity: Default",
     /^Screenshots/,
-    "Set screenshot quality to Save memory",
+    "Set picture quality to Save memory",
     "Offer to ask about new screenshots",
     /^Voice input/,
     "tiny.en (faster, less accurate)",
@@ -191,7 +191,7 @@ describe("the folded Settings tab, every section open", () => {
     const got = names(down);
     expect(repeats(down), got.join(" | ")).toBe(0);
     expect(got.some((n) => /^Character$|^Accent intensity/.test(n))).toBe(false);
-    expect(got[got.indexOf("AI voice & personality") + 1]).toMatch(/^Screenshots/);
+    expect(got[got.indexOf("Answer as a character") + 1]).toMatch(/^Screenshots/);
     w.unmount();
   });
 
@@ -219,7 +219,7 @@ describe("the folded Settings tab, every section open", () => {
     expect(seen.get("Remember what I typed")).toBe(`Remember what I typed${SETTINGS_ROW_HELP.remember}`);
     expect(seen.get("Show Developer tab")).toBe(`Show Developer tab${SETTINGS_ROW_HELP.developerTab}`);
     expect(seen.get("Set text size to Tiny")).toBe(`Text size${SETTINGS_ROW_HELP.textSize}`);
-    expect(seen.get("Set screenshot quality to Save memory")).toBe(`Screenshot quality${SETTINGS_ROW_HELP.screenshot}`);
+    expect(seen.get("Set picture quality to Save memory")).toBe(`Picture quality${SETTINGS_ROW_HELP.screenshot}`);
     expect(seen.get("Clear cache...")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
     w.unmount();

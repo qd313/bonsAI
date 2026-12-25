@@ -3,7 +3,7 @@
  * Purpose: Pin the switch as board 9 draws it (tab 6, call d2, the "Off" card, picked d2-off): one switch right under
  *          the three Screenshot quality buttons, in the same section; off at the start; its longer line in the strip
  *          at the bottom while the ring is on it; the section's summary "<quality> · Offer to ask about new
- *          screenshots on|off"; greyed, with the line "Turn on 'Read game & screenshot context' first." under it,
+ *          screenshots on|off"; greyed, with the line "Turn on 'Screenshots and game logs' first." under it,
  *          while that permission is off; under Steam's Kids lock (plan 111, board 10 tab 6, card k4-A) greyed and
  *          off with "Parental controls keep screenshot notices off." under it, A changing nothing and jumping nowhere,
  *          the summary saying off, and the saved value back when the lock ends. Then the D-pad: the real Settings tab walked Down from the tab bar and back
@@ -55,8 +55,8 @@ import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harnes
 
 /* The card's words, read from docs/demos/mockup-board-9/src/76-shot-notice.js (B9T6_SW, B9T6_SW_HELP, B9T6_SW_GREY). */
 const SWITCH = "Offer to ask about new screenshots";
-const HELP = "A notice after each Steam screenshot. Needs 'Read game & screenshot context'.";
-const GREY = "Turn on 'Read game & screenshot context' first.";
+const HELP = "A notice after each Steam screenshot. Needs 'Screenshots and game logs'.";
+const GREY = "Turn on 'Screenshots and game logs' first.";
 /* Board 10, tab 6, card k4-A (docs/demos/mockup-board-10/src/76-small-looks.js, KS_SW_LOCK). */
 const LOCKED = "Parental controls keep screenshot notices off.";
 
@@ -85,9 +85,9 @@ describe("the switch, as board 9 draws it", () => {
     const names = stops.map((s) => s.getAttribute("aria-label") ?? s.textContent ?? "");
     const at = names.indexOf(SWITCH);
     expect(names.slice(at - 3, at + 1)).toEqual([
-      "Set screenshot quality to Save memory",
-      "Set screenshot quality to Balanced",
-      "Set screenshot quality to Best detail",
+      "Set picture quality to Save memory",
+      "Set picture quality to Balanced",
+      "Set picture quality to Best detail",
       SWITCH,
     ]);
     expect(body.contains(switchOf(container))).toBe(true);
@@ -241,7 +241,7 @@ function checkLandings(landings: FoldedLanding[], label: string) {
 
 /** The switch in a walk going Down, with the stops around it: the section's line, the quality buttons, the switch, the next line. */
 const aroundSwitch = (got: string[]) => got.slice(got.indexOf(SWITCH) - 2, got.indexOf(SWITCH) + 2);
-const SECTION = [expect.stringMatching(/^Screenshots/), "Set screenshot quality to Save memory", SWITCH, expect.stringMatching(/^Voice input/)];
+const SECTION = [expect.stringMatching(/^Screenshots/), "Set picture quality to Save memory", SWITCH, expect.stringMatching(/^Voice input/)];
 
 describe("the D-pad walk through the switch", () => {
   for (const steam of RULES) {
@@ -300,7 +300,7 @@ describe("the D-pad walk through the switch", () => {
       expect(visits(down)).toBe(1);
       expect(repeats(down), got.join(" | ")).toBe(0);
       const at = got.indexOf(SWITCH);
-      expect(got[at - 1]).toBe("Set screenshot quality to Save memory");
+      expect(got[at - 1]).toBe("Set picture quality to Save memory");
       expect(got[at + 1]).toMatch(/^Voice input/);
       checkLandings(down, "open down");
       const up = w.walk("up");

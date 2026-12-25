@@ -100,8 +100,10 @@ describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d
 
   it("keeps the card's name, strip line and greyed line word for word", () => {
     expect(SCREENSHOT_NOTICE_LABEL).toBe(drawnConst("B9T6_SW"));
-    expect(SETTINGS_ROW_HELP.screenshotNotice).toBe(drawnConst("B9T6_SW_HELP"));
-    expect(SCREENSHOT_NOTICE_GREYED).toBe(drawnConst("B9T6_SW_GREY"));
+    /* Board 9 is older than the switch's name on board 22 (tab "names"); the rest of each line is still board 9's. */
+    const renamed = (words?: string) => words?.replace("Read game & screenshot context", "Screenshots and game logs");
+    expect(SETTINGS_ROW_HELP.screenshotNotice).toBe(renamed(drawnConst("B9T6_SW_HELP")));
+    expect(SCREENSHOT_NOTICE_GREYED).toBe(renamed(drawnConst("B9T6_SW_GREY")));
   });
 
   it("keeps the Kids lock's line word for word (plan 111)", () => {
@@ -112,14 +114,18 @@ describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d
 describe("the Settings tab's strip words", () => {
   it("are the drawing's words, row by row, except the Text size row (the words plan 89 gave it) and the suggestion chips row (newer than the drawing)", () => {
     const fromDrawing: Array<[string, string]> = [
-      ["Screenshot quality", SETTINGS_ROW_HELP.screenshot],
+      ["Picture quality", SETTINGS_ROW_HELP.screenshot],
       ["Remember what I typed", SETTINGS_ROW_HELP.remember],
-      ["Story spoilers", SETTINGS_ROW_HELP.spoilers],
-      ["Voice input", SETTINGS_ROW_HELP.voiceInput],
-      ["AI voice & personality", SETTINGS_ROW_HELP.character],
       ["Show Developer tab", SETTINGS_ROW_HELP.developerTab],
     ];
     for (const [row, words] of fromDrawing) expect(drawn, row).toContain(words);
+    /* Board 22 drew the spoiler and character rows again, without the old mode name and with where Caveman went. */
+    const board22 = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-22", "src", "78-four-tabs.js"), "utf8");
+    expect(board22).toContain(SETTINGS_ROW_HELP.spoilers);
+    expect(board22).toContain(SETTINGS_ROW_HELP.character);
+    /* The voice row is board 2's, with the microphone's place said as it is now. */
+    const voice = drawn.replace("Enable the microphone permission in Permissions first", "Enable Microphone in Settings, under Permissions, first");
+    expect(voice).toContain(SETTINGS_ROW_HELP.voiceInput);
   });
 
   it("keep the Text size words the row has had since plan 89 (the drawing's copy is older)", () => {

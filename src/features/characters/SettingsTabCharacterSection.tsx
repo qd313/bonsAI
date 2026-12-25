@@ -143,7 +143,7 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
           style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box" }}
         >
           <DenseSwitchRow
-            label="AI voice & personality"
+            label="Answer as a character"
             help={SETTINGS_ROW_HELP.character}
             checked={aiCharacterEnabled}
             onChange={(checked) => setAiCharacterEnabled(checked)}

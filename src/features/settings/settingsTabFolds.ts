@@ -79,10 +79,10 @@ export const SPOILER_TIER_LABEL: Record<SpoilerTier, string> = {
   open: "Hide less",
 };
 
-/** The speech-to-text models' short names and their full words (the buttons' labels for a screen reader). */
+/** The two speech models: the words on their buttons, and the full words with the model's own name (the buttons' labels for a screen reader). */
 export const VOICE_STT_MODEL_SHORT_LABEL: Record<VoiceSttModelId, string> = {
-  "tiny.en": "tiny.en · faster",
-  "base.en": "base.en · better",
+  "tiny.en": "Faster",
+  "base.en": "More accurate",
 };
 export const VOICE_STT_MODEL_FULL_LABEL: Record<VoiceSttModelId, string> = {
   "tiny.en": "tiny.en (faster, less accurate)",
@@ -90,29 +90,29 @@ export const VOICE_STT_MODEL_FULL_LABEL: Record<VoiceSttModelId, string> = {
 };
 
 /**
- * The switch under the Screenshot quality buttons and the line under it while "Read game &
- * screenshot context" is off.
+ * The switch under the Picture quality buttons and the line under it while "Screenshots and game
+ * logs" is off.
  */
 export const SCREENSHOT_NOTICE_LABEL = "Offer to ask about new screenshots";
-export const SCREENSHOT_NOTICE_GREYED = "Turn on 'Read game & screenshot context' first.";
+export const SCREENSHOT_NOTICE_GREYED = "Turn on 'Screenshots and game logs' first.";
 /** The line under the greyed switch while Steam's Kids lock is on. */
 export const SCREENSHOT_NOTICE_LOCKED = "Parental controls keep screenshot notices off.";
 
 /** The rows' longer text, which the help strip shows while the ring is on the row. */
 export const SETTINGS_ROW_HELP = {
   screenshot: "For vision questions — lower quality uses less memory.",
-  screenshotNotice: "A notice after each Steam screenshot. Needs 'Read game & screenshot context'.",
+  screenshotNotice: "A notice after each Steam screenshot. Needs 'Screenshots and game logs'.",
   textSize:
     "How big the words are, everywhere in bonsAI: the tabs, the chat, the chips, the question box and Settings. Rows keep their height, so a long chat name is cut off sooner on Large.",
   remember: "On puts back what you typed in the question box when you reopen the plugin. Off clears it each time.",
-  spoilers: "Strategy mode masks spoiler sections until you choose to reveal them.",
+  spoilers: "Answers cover the story until you open it.",
   spoilerTier:
-    "How much a Strategy answer keeps hidden. Hide more also covers bosses, endings and chapters, in every game. Default covers story twists and endings, as it always has. Hide less covers nothing. Naming a boss in your question always shows that one.",
+    "How much an answer keeps hidden. Hide more also covers bosses, endings and chapters, in every game. Default covers story twists and endings, as it always has. Hide less covers nothing. Naming a boss in your question always shows that one.",
   chips:
     "The suggestion buttons above the question box. One gets the whole row, so more of its words show. Off takes them away. The help button and the screenshot offer still show.",
   voiceInput:
-    "Local speech-to-text for the Ask bar mic button. Enable the microphone permission in Permissions first. Audio is processed on-device and never saved.",
-  character: "Preset, random, or custom character tone in replies.",
+    "Local speech-to-text for the Ask bar mic button. Enable Microphone in Settings, under Permissions, first. Audio is processed on-device and never saved.",
+  character: "Answers sound like a game character you pick. Caveman lives here now.",
   developerTab: "Adds a Developer tab with logs, exports, and advanced tuning. Default off.",
 } as const;
 

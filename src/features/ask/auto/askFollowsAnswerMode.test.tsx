@@ -5,7 +5,7 @@
  * and its status. These tests mount the real Ask hook, the real transcript, the real checklist session and
  * the real suggestion chips on the fake Decky, and check what a person sees: the checklist painted under a
  * Strategy answer, the choice buttons' question carrying the ticks, a new Strategy question clearing the old
- * list, and a chip never turning Auto off. The panel's saved mode is "auto" in every test.
+ * list, and a chip's mode going with its own question only. The panel's saved mode is "auto" unless a test says otherwise.
  */
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +17,7 @@ import { useStrategyChecklistSession } from "../../strategy/useStrategyChecklist
 import { useTabAndModeGuardEffects } from "../../plugin-shell/useTabAndModeGuardEffects";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../../answer/transcript/MainTabChatTranscript";
 import { MainTabPresetAnimatedChips } from "../../preset-carousel/MainTabPresetAnimatedChips";
-import { chipModeHandler } from "./effectiveAskMode";
+import { holdChipMode } from "./effectiveAskMode";
 import { lastExchangeFromSavedTurn, turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
@@ -306,34 +306,65 @@ describe("moving the panel between Strategy and Auto", () => {
   });
 });
 
-describe("a suggestion chip that prefers Strategy", () => {
+describe("a suggestion that wants Strategy", () => {
   beforeEach(() => {
     resetFakeDeckyRpc();
+    setRpcHandler("get_background_game_ai_status", () => idleBackgroundStatusFixture());
+    setRpcHandler("start_background_game_ai", () => ({ accepted: false, status: "invalid", response: "" }));
   });
 
-  function tapChip(panelMode: AskModeChoice) {
-    const setMode = vi.fn();
-    const { getByText } = render(
+  /** Taps the suggestion and gives back the words it put in the question box. */
+  function tapChip(): string {
+    const setUnifiedInput = vi.fn();
+    const { getByText, unmount } = render(
       <MainTabPresetAnimatedChips
         seeds={[
           { text: "How do I beat boss number 1?", category: "strategy", preferAskMode: "strategy" },
           { text: "bravo", category: "general" },
           { text: "charlie", category: "general" },
         ]}
-        setUnifiedInput={vi.fn()}
+        setUnifiedInput={setUnifiedInput}
         animationMode="static"
-        onPreferAskMode={chipModeHandler(panelMode, setMode)}
+        onPreferAskMode={holdChipMode}
       />,
     );
     fireEvent.click(getByText("How do I beat boss number 1?"));
-    return setMode;
+    unmount();
+    return setUnifiedInput.mock.calls[0]![0] as string;
   }
 
-  it("leaves the saved mode on Auto", () => {
-    expect(tapChip("auto")).not.toHaveBeenCalled();
+  /** Sends one question with the panel saved on `askMode` and says which mode went to the back end. */
+  async function modeSent(askMode: AskModeChoice, box: string, again?: string): Promise<unknown> {
+    const { result, unmount } = renderHook(() => useBonsaiAskOrchestration(makeArgs({ askMode, unifiedInput: box })));
+    await act(async () => {
+      await result.current.onAskOllama(again, again ? { keepQuestionBox: true } : undefined);
+    });
+    unmount();
+    return (startCalls().slice(-1)[0]!.args[0] as { ask_mode: unknown }).ask_mode;
+  }
+
+  it("is asked in Strategy, and the next question is back in the saved mode", async () => {
+    const words = tapChip();
+    expect(await modeSent("speed", words)).toBe("strategy");
+    expect(await modeSent("speed", "what are the best settings")).toBe("speed");
+    /* The same words again, typed by hand after another question: an ordinary question now. */
+    expect(await modeSent("speed", words)).toBe("speed");
   });
 
-  it("still switches Speed to Strategy, as it always did", () => {
-    expect(tapChip("speed")).toHaveBeenCalledWith("strategy");
+  it("stays in Strategy when words are added to it, asked again, or carried on from a choice", async () => {
+    const words = tapChip();
+    expect(await modeSent("speed", `${words} I keep dying`)).toBe("strategy");
+    expect(await modeSent("speed", "", words)).toBe("strategy");
+    expect(await modeSent("speed", "", "[Strategy follow-up] I'm at: the tunnels.")).toBe("strategy");
+  });
+
+  it("changes nothing for a different question typed instead", async () => {
+    tapChip();
+    expect(await modeSent("expert", "why is my game crashing")).toBe("expert");
+  });
+
+  it("leaves Auto on Auto", async () => {
+    const words = tapChip();
+    expect(await modeSent("auto", words)).toBe("auto");
   });
 });

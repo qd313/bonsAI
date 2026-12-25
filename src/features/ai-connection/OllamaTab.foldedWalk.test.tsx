@@ -4,13 +4,13 @@
  *          reach: the real Ollama tab, every section closed and every section open, walked Down to the end and
  *          back Up a bounded number of presses, the D-pad pressed the way Steam calls it (the move handlers
  *          first, then Steam's own step), Steam's own scroll-into-view modelled three ways. No stop is visited
- *          twice; with every section closed the walk is the four lines (five until plan 107 lane M2 moved AI models
- *          into the first section, "AI & models"); with every section open it stops once
+ *          twice; with every section closed the walk is the three lines (AI models sits in the first section,
+ *          "AI & models", and Reply style is on the Developer tab); with every section open it stops once
  *          per control; no landing moves the pane more than a third of it; every ringed control is wholly on
  *          screen and, while the strip shows, its bottom edge with its ring sits 6 px or more above the strip's
  *          top. Down from the tab's end (the last line, or the last control with every section open) reaches
- *          the floating button and holds there (plan 93); Up from it comes back. Right from Reply style reaches
- *          the button, A opens every section (it reads Close all), Up returns to Reply style. Closed, the tab is
+ *          the floating button and holds there (plan 93); Up from it comes back. Right from Connection tuning reaches
+ *          the button, A opens every section (it reads Close all), Up returns to Connection tuning. Closed, the tab is
  *          under one screen of the Deck's own (430 points); with the first section opened, which is how a tab
  *          now starts (plan 105, lane C1), under one and a half.
  *          And Left at every stop (plan 105, lane C5): each moves the ring inside bonsAI or reaches Steam's menu; a
@@ -38,7 +38,6 @@ import { paintedFrom, worstFoldAllCover } from "../../test-harness/foldAllCover"
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import type { SteamFocusScroll } from "../../test-harness/tabBodyWalk";
 import { leftsDownWalk, steamRingWorld } from "../../test-harness/steamLeftPress";
-import type { ReplyVerbosityId } from "../settings/replyVerbosity";
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 
 const DECK_PANE = 430;
@@ -158,10 +157,9 @@ describe("the folded Ollama tab, every section open", () => {
         expect(order[0]).toMatch(/^AI & models/);
         expect(order).toContain("Run AI on this Deck");
         expect(order).not.toContain("Terse mode");
-        expect(order).toContain("Set thinking to Off");
         /* The knob, the memory bar under it (plan 108b: the last control with the AI on this Deck), then Down once more onto the floating button (plan 93), where the walk holds. */
         expect(order.slice(-3)).toEqual(["Keep models loaded", "AI in memory", "Close all sections"]);
-        expect(order.length).toBeGreaterThanOrEqual(16);
+        expect(order.length).toBeGreaterThanOrEqual(14);
         checkLandings(down, viewport, `${steam} down`);
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
@@ -201,7 +199,6 @@ describe("the folded Ollama tab, every section open", () => {
     for (const l of [w.enter(), ...w.walk("down")]) seen.set(l.name, l.stripText);
     expect(seen.has("Terse mode")).toBe(false);
     expect(seen.get("Run AI on this Deck")).toBe("Run AI on this DeckOff: use a PC on your home network. On: AI runs on this device.");
-    expect(seen.get("Set thinking to Off")).toBe("ThinkingAnswer straight away. Fastest.");
     expect(seen.get("Use local knowledge base")).toMatch(/Ground Strategy and troubleshooting Asks/);
     expect(seen.get("AI models")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
@@ -222,65 +219,10 @@ describe("the folded Ollama tab, every section open", () => {
   });
 });
 
-describe("the Reply style slider's four stops, Terse first (plan 93)", () => {
-  /** The slider's knob: the Focusable inside the thumb host, the way Steam holds it. */
-  const knobOf = (w: ReturnType<typeof walk>) =>
-    w.container.querySelector<HTMLElement>("[data-bonsai-reply-verbosity-thumb] > *") as SteamEl;
-
-  it("Terse is the first of four stops: each Right or Left press moves one stop from where the knob stands, and the ends hold", () => {
-    setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
-    const order: ReplyVerbosityId[] = ["terse", "caveman", "balanced", "detailed"];
-    for (let i = 0; i < order.length; i++) {
-      const picked: ReplyVerbosityId[] = [];
-      const w = walk(DECK_PANE, "nearest", { replyVerbosity: order[i], setReplyVerbosity: (v) => picked.push(v) });
-      const knob = knobOf(w);
-      act(() => putSteamRingOn(knob));
-      act(() => void knob.__nav?.onMoveRight?.());
-      act(() => void knob.__nav?.onMoveLeft?.());
-      /* At Terse, the first stop, Left steps nothing and so reports nothing: it is a dead end there (plan 105, lane C5). */
-      expect(picked, order[i]).toEqual(i === 0 ? [order[1]] : [order[Math.min(3, i + 1)], order[i - 1]]);
-      w.unmount();
-    }
-  });
-
-  it("with every section open and the slider on Terse, Down lands on the slider once, then on Thinking, and no stop twice", () => {
-    for (const steam of RULES) {
-      setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
-      const w = walk(DECK_PANE, steam, { replyVerbosity: "terse" });
-      const down = [w.enter(), ...w.walk("down")];
-      const labels = names(down);
-      expect(repeats(down), `${steam}: ${labels.join(" | ")}`).toBe(0);
-      const at = down.findIndex((l) => l.stop.closest("[data-bonsai-reply-verbosity-thumb]"));
-      expect(at, labels.join(" | ")).toBeGreaterThan(0);
-      expect(down.filter((l) => l.stop.closest("[data-bonsai-reply-verbosity-thumb]"))).toHaveLength(1);
-      expect(labels[at + 1], steam).toBe("Set thinking to Off");
-      const up = w.walk("up");
-      const upLabels = names(up);
-      expect(repeats(up), `${steam}: ${upLabels.join(" | ")}`).toBe(0);
-      const upAt = up.findIndex((l) => l.stop.closest("[data-bonsai-reply-verbosity-thumb]"));
-      expect(upAt, upLabels.join(" | ")).toBeGreaterThanOrEqual(0);
-      expect(up[upAt - 1]?.name, steam).toBe("Set thinking to Off");
-      w.unmount();
-    }
-  });
-
-  it("the strip shows the slider's help while the ring is on the knob, and it names the Terse stop", () => {
-    setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
-    const w = walk(MONITOR_PANE, "nearest");
-    const landing = [w.enter(), ...w.walk("down")].find((l) => l.stop.closest("[data-bonsai-reply-verbosity-thumb]"));
-    expect(landing?.stripText).toMatch(/^Reply style/);
-    expect(landing?.stripText).toMatch(/Terse/);
-    expect(landing?.stripText).toMatch(/about 40 words/);
-    expect(landing?.stripText).toMatch(/Speed, Strategy and Expert/);
-    expect(landing?.stripText).not.toMatch(/Bullet-first vs paragraph depth/);
-    w.unmount();
-  });
-});
-
 describe("the floating Open all button on the Ollama tab", () => {
-  it("Right from Reply style puts the ring on it; A opens every section (Close all); Down holds; Up returns to Reply style", () => {
+  it("Right from Connection tuning puts the ring on it; A opens every section (Close all); Down holds; Up returns to Connection tuning", () => {
     const w = walk(DECK_PANE, "nearest");
-    const line = w.container.querySelector<HTMLElement>('[data-bonsai-fold-line="reply"]') as SteamEl;
+    const line = w.container.querySelector<HTMLElement>('[data-bonsai-fold-line="tuning"]') as SteamEl;
     const host = w.container.querySelector<HTMLElement>('[data-bonsai-fold-all="ollama"]') as SteamEl;
     const button = host.querySelector("button")!;
     act(() => {
@@ -299,7 +241,8 @@ describe("the floating Open all button on the Ollama tab", () => {
     act(() => {
       host.__nav?.onMoveUp?.();
     });
-    expect(steamRingHolder()).toBe(w.container.querySelector('[data-bonsai-fold-line="reply"]'));
+    /* Every section is open now, so Up goes to the last section's last control, not its line. */
+    expect(steamRingHolder()?.closest("[data-bonsai-fold-section]")?.getAttribute("data-bonsai-fold-section")).toBe("tuning");
     w.unmount();
   });
 
@@ -316,7 +259,7 @@ export {};
 /*
  * Plan 100 lane U: the Knowledge base section's "Lowered notes: N" row and its Clear button sit under the Update /
  * Remove row when the person has ranked notes lower. Clear is one more stop in Steam's own column flow (Remove is
- * Right of Update, so a Down walk passes Update only), and Up from the Reply style line comes back through Clear
+ * Right of Update, so a Down walk passes Update only), and Up from the Connection tuning line comes back through Clear
  * first (useOllamaTabFocus.ts's hop checks it before the Update / Remove row).
  */
 describe("the Knowledge base section with lowered notes (plan 100)", () => {
@@ -324,7 +267,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     await new Promise((r) => setTimeout(r, 0));
   });
   const kbStops = (landings: FoldedLanding[]) =>
-    names(landings).filter((n) => /Use local knowledge base|Update knowledge base|Remove|Clear|^Reply style/.test(n));
+    names(landings).filter((n) => /Use local knowledge base|Update knowledge base|Remove|Clear|^Connection tuning/.test(n));
 
   beforeEach(() => {
     resetFakeDeckyRpc();
@@ -333,7 +276,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
   afterEach(() => resetFakeDeckyRpc());
 
   for (const steam of RULES) {
-    it(`Steam's rule "${steam}": Down walks Update, Clear, then Reply style; Up from Reply style lands on Clear first; no stop twice`, async () => {
+    it(`Steam's rule "${steam}": Down walks Update, Clear, then Connection tuning; Up from Connection tuning lands on Clear first; no stop twice`, async () => {
       setRpcHandler("list_rag_corpus_demotes", () => ({
         ok: true,
         count: 2,
@@ -351,13 +294,13 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
         "Use local knowledge base",
         "Update knowledge base",
         "Clear",
-        expect.stringMatching(/^Reply style/),
+        expect.stringMatching(/^Connection tuning/),
       ]);
       checkLandings(down, DECK_PANE, `${steam} down`);
       const up = w.walk("up");
       expect(repeats(up), names(up).join(" | ")).toBe(0);
       expect(kbStops(up)).toEqual([
-        expect.stringMatching(/^Reply style/),
+        expect.stringMatching(/^Connection tuning/),
         "Clear",
         "Update knowledge base",
         "Use local knowledge base",
@@ -376,11 +319,11 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     expect(kbStops(down)).toEqual([
       "Use local knowledge base",
       "Update knowledge base",
-      expect.stringMatching(/^Reply style/),
+      expect.stringMatching(/^Connection tuning/),
     ]);
     const up = w.walk("up");
     expect(kbStops(up)).toEqual([
-      expect.stringMatching(/^Reply style/),
+      expect.stringMatching(/^Connection tuning/),
       "Update knowledge base",
       "Use local knowledge base",
     ]);
@@ -389,16 +332,13 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
 });
 
 /* ---- Left out to Steam's menu (plan 105, lane C5, row P105-LEFT-TO-MENU-01) ---- */
-/** The Ollama tab with its three sliders holding their own values, as the plugin's settings do. */
+/** The Ollama tab with its Keep models loaded slider holding its own value, as the plugin's settings do. */
 function LiveSliders(o: Partial<OllamaTabProps>) {
-  const [replyVerbosity, setReplyVerbosity] = useState<ReplyVerbosityId>("balanced");
   const [ollamaKeepAlive, setOllamaKeepAlive] = useState<OllamaTabProps["ollamaKeepAlive"]>("5m");
   return (
     <OllamaTab
       {...props()}
       {...o}
-      replyVerbosity={replyVerbosity}
-      setReplyVerbosity={setReplyVerbosity}
       ollamaKeepAlive={ollamaKeepAlive}
       setOllamaKeepAlive={setOllamaKeepAlive}
     />
@@ -418,19 +358,17 @@ describe("Left out to Steam's menu at every stop of the Ollama tab (plan 105, la
         tail: TAIL,
       });
       const knob = (stop: HTMLElement, name: string) =>
-        stop.closest("[data-bonsai-reply-verbosity-thumb]") ? "Reply style knob" : stop.closest("[data-bonsai-ollama-keepalive-thumb]") ? "Keep loaded knob" : name;
+        stop.closest("[data-bonsai-ollama-keepalive-thumb]") ? "Keep loaded knob" : name;
       /* Room for Keep models loaded to step down all its stops before its two holds. */
       const outcomes = leftsDownWalk(w, steamRingWorld, 16, knob);
       const said = outcomes.map(([n, o]) => `${n}: ${o.join(" ")}`).join("\n");
-      expect(outcomes.length, said).toBeGreaterThanOrEqual(17);
+      expect(outcomes.length, said).toBeGreaterThanOrEqual(15);
       for (const [name, o] of outcomes) {
         const last = o[o.length - 1];
         expect(["moved", "out"], `${name} never let the ring go:\n${said}`).toContain(last);
         if (last === "out" && o.length > 1) expect(o.slice(-3), `${name}:\n${said}`).toEqual(["held", "held", "out"]);
       }
       const of = (name: string) => outcomes.find(([n]) => n === name)?.[1].join(" ");
-      /* Balanced, then Caveman, then Terse (two steps that do not count), then two holds and out. */
-      expect(of("Reply style knob"), said).toBe("held held held held out");
       expect(of("Keep loaded knob"), said).toMatch(/^(held )*held held out$/);
       /* The wait knob of Timeouts, not being edited: the track's left end, a dead end. */
       expect(of("Timeouts"), said).toBe("held held out");

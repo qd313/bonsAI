@@ -67,6 +67,14 @@ export function developerProps(): DeveloperTabProps {
     setRagHybridRetrievalEnabled: () => {},
     tabResumeMode: "resume",
     setTabResumeMode: () => {},
+    tuning: {
+      tuneMode: "auto",
+      setTuneMode: () => {},
+      tuneLength: "auto",
+      setTuneLength: () => {},
+      tuneThinking: "auto",
+      setTuneThinking: () => {},
+    },
   };
 }
 
@@ -98,10 +106,6 @@ export function ollamaProps(): OllamaTabProps {
     useLocalKnowledgeBase: true,
     setUseLocalKnowledgeBase: (() => {}),
     ragCorpusVersion: "",
-    replyVerbosity: "balanced",
-    setReplyVerbosity: (() => {}),
-    askThinkEffort: "off",
-    setAskThinkEffort: (() => {}),
   };
 }
 

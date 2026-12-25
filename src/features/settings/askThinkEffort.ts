@@ -1,17 +1,16 @@
 /**
  * Title: How much the AI thinks before answering
  *
- * Purpose: A row in the Ollama tab lets the user choose how much reasoning
+ * Purpose: A row on the Developer tab (Answer tuning) lets a person choose how much reasoning
  * the AI does before it writes a reply: Off, Brief, Balanced, or Deep. More
  * thinking can give a better answer to a hard question, but Deep is
  * noticeably slower on a Deck. Above Off, the reasoning itself shows on
- * screen live as it happens, behind a one-time notice the first
- * time the row is moved off Off -- see `useThinkingNoticeGate.tsx`. This
- * file holds the four choices, their labels, and the one-line description
- * shown under each.
+ * screen live as it happens, and only after the one-time notice has been
+ * accepted -- see `useThinkingNoticeGate.tsx`. This file holds the four
+ * choices and their labels.
  *
- * Used for: the thinking-effort row in the Ollama tab, and the settings
- * clean-up file that reads a saved choice back.
+ * Used for: the Thinking row's labels on the Developer tab, the thinking
+ * notice, and the settings clean-up file that reads a saved choice back.
  *
  * Solves: one shared list of the four choices and their wording, so the row
  * and the settings clean-up file agree on what "Balanced" means.
@@ -41,11 +40,4 @@ export const ASK_THINK_EFFORT_LABELS: Record<AskThinkEffortId, string> = {
   low: "Brief",
   medium: "Balanced",
   high: "Deep",
-};
-
-export const ASK_THINK_EFFORT_DESCRIPTIONS: Record<AskThinkEffortId, string> = {
-  off: "Answer straight away. Fastest.",
-  low: "A moment of reasoning first, shown on screen as it happens.",
-  medium: "More reasoning on harder questions, shown on screen as it happens.",
-  high: "Most reasoning, shown on screen as it happens. Noticeably slower on a Deck.",
 };

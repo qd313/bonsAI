@@ -315,10 +315,6 @@ const Content: React.FC = () => {
     setLogQuestionOff,
     ollamaKeepAlive,
     setOllamaKeepAlive,
-    replyVerbosity,
-    setReplyVerbosity,
-    askThinkEffort,
-    setAskThinkEffort,
     replyLanguage,
     setReplyLanguage,
     showDeveloperTab,
@@ -1024,10 +1020,6 @@ const Content: React.FC = () => {
     setRequestTimeoutSeconds,
     ollamaKeepAlive,
     setOllamaKeepAlive,
-    replyVerbosity,
-    setReplyVerbosity,
-    askThinkEffort,
-    setAskThinkEffort,
     modelPolicyTier,
     useLocalKnowledgeBase,
     setUseLocalKnowledgeBase,
@@ -1047,6 +1039,7 @@ const Content: React.FC = () => {
   });
 
   const developerTab = useDeveloperTabPayload({
+    tuning: { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking },
     capturedErrors,
     setCapturedErrors,
     onSteamInputPhase1Jump,

@@ -28,7 +28,7 @@ const mountOnOllama = () => {
 };
 const openIds = () => IDS.filter((id) => isSectionOpen(OLLAMA_FOLD_TAB, IDS, id));
 const openTwo = () => {
-  toggleSection(OLLAMA_FOLD_TAB, IDS, "reply");
+  toggleSection(OLLAMA_FOLD_TAB, IDS, "kb");
   toggleSection(OLLAMA_FOLD_TAB, IDS, "tuning");
 };
 
@@ -42,7 +42,7 @@ describe("a real tab switch puts every folded tab back to its first section", ()
   it("the bar: Ollama with sections opened, to Main and back, shows only the first open", () => {
     const { result } = mountOnOllama();
     openTwo();
-    expect(openIds()).toEqual(["where", "reply", "tuning"]);
+    expect(openIds()).toEqual(["where", "kb", "tuning"]);
     act(() => result.current.selectTab("main"));
     act(() => result.current.selectTab(OLLAMA_FOLD_TAB));
     expect(result.current.currentTab).toBe(OLLAMA_FOLD_TAB);
@@ -71,7 +71,7 @@ describe("a real tab switch puts every folded tab back to its first section", ()
   it("the way back (the section the ring last landed in) is forgotten with them", async () => {
     const store = await import("../folded-tabs/foldedTabsStore");
     const { result } = mountOnOllama();
-    store.rememberFoldSection(OLLAMA_FOLD_TAB, "reply");
+    store.rememberFoldSection(OLLAMA_FOLD_TAB, "kb");
     act(() => result.current.selectTab("main"));
     expect(store.foldSectionToReturnTo(OLLAMA_FOLD_TAB)).toBeNull();
   });
@@ -83,7 +83,7 @@ describe("what is not a switch leaves the sections as they are", () => {
     openTwo();
     act(() => result.current.selectTab(OLLAMA_FOLD_TAB));
     act(() => result.current.onTabsShowTab(OLLAMA_FOLD_TAB));
-    expect(openIds()).toEqual(["where", "reply", "tuning"]);
+    expect(openIds()).toEqual(["where", "kb", "tuning"]);
   });
 
   it("the tab being rebuilt after a popup (unmounted and mounted again) keeps them open", () => {
@@ -92,7 +92,7 @@ describe("what is not a switch leaves the sections as they are", () => {
     first.unmount();
     const again = mountOnOllama();
     expect(again.result.current.currentTab).toBe(OLLAMA_FOLD_TAB);
-    expect(openIds()).toEqual(["where", "reply", "tuning"]);
+    expect(openIds()).toEqual(["where", "kb", "tuning"]);
   });
 
   it("the post-popup lock sending Steam's jump to Main back to Ollama keeps them open", () => {
@@ -109,7 +109,7 @@ describe("what is not a switch leaves the sections as they are", () => {
       vi.advanceTimersByTime(200);
     });
     expect(result.current.currentTab).toBe(OLLAMA_FOLD_TAB);
-    expect(openIds()).toEqual(["where", "reply", "tuning"]);
+    expect(openIds()).toEqual(["where", "kb", "tuning"]);
   });
 
   it("Steam naming the tab already showing after a popup keeps them open", () => {
@@ -121,7 +121,7 @@ describe("what is not a switch leaves the sections as they are", () => {
       result.current.finalizeShowModalAndRestoreActiveTab(() => {});
     });
     act(() => result.current.onTabsShowTab(OLLAMA_FOLD_TAB));
-    expect(openIds()).toEqual(["where", "reply", "tuning"]);
+    expect(openIds()).toEqual(["where", "kb", "tuning"]);
   });
 
   it("a restore after a remount, which sets the tab directly, keeps them open", () => {
@@ -129,7 +129,7 @@ describe("what is not a switch leaves the sections as they are", () => {
     openTwo();
     act(() => result.current.setCurrentTab("settings"));
     act(() => result.current.setCurrentTab(OLLAMA_FOLD_TAB));
-    expect(openIds()).toEqual(["where", "reply", "tuning"]);
+    expect(openIds()).toEqual(["where", "kb", "tuning"]);
   });
 });
 

@@ -2,9 +2,8 @@
  * Title: The Ollama tab's hand-wired D-pad hops
  *
  * Purpose: The refs the Ollama tab's rows register, and the small "put the ring on that row's control"
- * helpers the tab hands from one section to the next (the knowledge base switch, the reply-style
- * slider's knob, the Thinking row, the timeout and keep-models-loaded knobs, Test
- * connection). Kept out of OllamaTab.tsx so that file is only the layout.
+ * helpers the tab hands from one section to the next (the knowledge base switch, the timeout and
+ * keep-models-loaded knobs, Test connection). Kept out of OllamaTab.tsx so that file is only the layout.
  *
  * Used for: OllamaTab.tsx.
  *
@@ -13,7 +12,7 @@
  * the one row it was handed (a ref the row registered), never the page: under Decky the global
  * document is the wrong one.
  *
- * It also lists the tab's four sections in order with each one's first and last
+ * It also lists the tab's three sections in order with each one's first and last
  * control (`chain`), which the section lines use for Down into an open section and Up into the open
  * section above. Each entry also carries finders for those two controls (`firstStop`, `lastStop`), which
  * find without moving: "Open sections as you walk" reads them to know a section's first and last setting.
@@ -29,7 +28,6 @@
  */
 import { useCallback, useMemo, useRef } from "react";
 
-import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
@@ -92,8 +90,6 @@ export function useOllamaTabFocus() {
   const kbCancelBtnRef = useRef<HTMLButtonElement>(null);
   const kbLoweredClearBtnRef = useRef<HTMLButtonElement>(null);
   const connectionTestBtnRef = useRef<HTMLButtonElement>(null);
-  const replyVerbosityThumbHostRef = useRef<HTMLDivElement>(null);
-  const thinkingEffortHostRef = useRef<HTMLDivElement | null>(null);
   const whereBodyRef = useRef<HTMLDivElement>(null);
   const customTimeoutsHostRef = useRef<HTMLDivElement>(null);
   /* The memory bar's row (OllamaMemoryBar.tsx), drawn only with the AI on this Deck. */
@@ -101,32 +97,16 @@ export function useOllamaTabFocus() {
   /* The AI models button's handle (OllamaModelsButton.tsx): finds it, and moves the ring onto it by Steam's transfer. */
   const modelsHandleRef = useRef<OllamaModelsButtonHandle | null>(null);
 
-  // Registers the row's own container as the modal return-focus owner for its one-time notice
-  // A ref callback, not the ref object alone, because it has to re-register on
-  // every mount -- Decky remounts this whole screen when the notice popup closes, and a plain
-  // `useRef` object does not fire again on its own. The row is not a single button (it is four,
-  // and which one was pressed can change what is selected), so the registered owner is the row's
-  // container; `focusOwnerById` in modalReturnFocusRegistry.ts falls back to the first button
-  // inside a registered element that is not itself a button.
-  const setThinkingEffortHost = useCallback((el: HTMLDivElement | null) => {
-    thinkingEffortHostRef.current = el;
-    registerModalReturnFocusOwner("ollama-thinking-effort", el);
-  }, []);
-
   /*
    * The finders: each section's first and last control, found inside its row's own ref without moving anything.
    * The hops below are "find, then hop"; the walk's rule (autoFold.ts) uses the finders alone.
    */
   const findOllamaKeepAliveThumb = useCallback(() => firstStopIn(ollamaKeepAliveThumbHostRef.current, KNOB), []);
   const findKbToggle = useCallback(() => firstStopIn(kbToggleHostRef.current, ANY_STOP), []);
-  const findReplyVerbosityThumb = useCallback(() => firstStopIn(replyVerbosityThumbHostRef.current, KNOB), []);
-  // Element-scoped query on the row's own ref — never a global document.querySelector,
-  // which under Decky searches a 14-element shell rather than the plugin's DOM.
-  const findThinkingEffortRow = useCallback(() => firstStopIn(thinkingEffortHostRef.current, "button:not([disabled])"), []);
   /*
-   * The knowledge base's last control, for Up from the Reply style line. Cancel is checked before the two buttons
+   * The knowledge base's last control, for Up from the Connection tuning line. Cancel is checked before the two buttons
    * because it only exists while a download runs, and during one both of them are disabled — focusing either would
-   * be a no-op. The "Lowered notes" row's Clear sits under that row, nearest the Reply style line, so it comes first.
+   * be a no-op. The "Lowered notes" row's Clear sits under that row, nearest the Connection tuning line, so it comes first.
    */
   const findKbLast = useCallback(
     (): HTMLElement | null =>
@@ -156,9 +136,7 @@ export function useOllamaTabFocus() {
   const focusOllamaKeepAliveThumb = useCallback(() => hopOnto(findOllamaKeepAliveThumb), [findOllamaKeepAliveThumb]);
   const focusLatencyWarningThumb = useCallback((): boolean => focusFirstStopIn(latencyWarningThumbHostRef.current, KNOB), []);
   const focusKbToggle = useCallback(() => hopOnto(findKbToggle), [findKbToggle]);
-  const focusReplyVerbosityThumb = useCallback(() => hopOnto(findReplyVerbosityThumb), [findReplyVerbosityThumb]);
-  const focusThinkingEffortRow = useCallback(() => hopOnto(findThinkingEffortRow), [findThinkingEffortRow]);
-  const focusKbUpFromReplyVerbosity = useCallback(() => hopOnto(findKbLast), [findKbLast]);
+  const focusKbLast = useCallback(() => hopOnto(findKbLast), [findKbLast]);
   /*
    * Up from the Knowledge base line into AI & models. With the AI on a PC its last control is AI models, a row of its
    * own: the button's own `take`, Steam's transfer onto its node, so the ring follows with the page's focus gone too
@@ -184,7 +162,7 @@ export function useOllamaTabFocus() {
   );
 
   /*
-   * The four sections in order, with each one's first and last control: the folded tab's D-pad chain. The AI models
+   * The three sections in order, with each one's first and last control: the folded tab's D-pad chain. The AI models
    * button is in the first section, so Connection tuning is last and Up from the floating Open all button lands on
    * its last control (its line, when it is closed): the memory bar with the AI on this Deck, else the Keep models
    * loaded knob.
@@ -192,14 +170,7 @@ export function useOllamaTabFocus() {
   const chain = useMemo<FoldChainSection[]>(
     () => [
       { id: "where", enterFromTop: focusWhereFirst, enterFromBottom: focusWhereLast, firstStop: findWhereFirst, lastStop: findWhereLast },
-      { id: "kb", enterFromTop: focusKbToggle, enterFromBottom: focusKbUpFromReplyVerbosity, firstStop: findKbToggle, lastStop: findKbLast },
-      {
-        id: "reply",
-        enterFromTop: focusReplyVerbosityThumb,
-        enterFromBottom: focusThinkingEffortRow,
-        firstStop: findReplyVerbosityThumb,
-        lastStop: findThinkingEffortRow,
-      },
+      { id: "kb", enterFromTop: focusKbToggle, enterFromBottom: focusKbLast, firstStop: findKbToggle, lastStop: findKbLast },
       {
         id: "tuning",
         enterFromTop: focusCustomTimeoutsToggle,
@@ -213,10 +184,8 @@ export function useOllamaTabFocus() {
       focusWhereLast,
       focusCustomTimeoutsToggle,
       focusKbToggle,
-      focusKbUpFromReplyVerbosity,
+      focusKbLast,
       focusTuningLast,
-      focusReplyVerbosityThumb,
-      focusThinkingEffortRow,
       focusWhereFirst,
       findWhereLast,
       findCustomTimeoutsToggle,
@@ -224,8 +193,6 @@ export function useOllamaTabFocus() {
       findKbToggle,
       findTuningLast,
       findMemoryBar,
-      findReplyVerbosityThumb,
-      findThinkingEffortRow,
       findWhereFirst,
     ],
   );
@@ -240,18 +207,13 @@ export function useOllamaTabFocus() {
     kbCancelBtnRef,
     kbLoweredClearBtnRef,
     connectionTestBtnRef,
-    replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
     memoryBarHostRef,
     modelsHandleRef,
-    setThinkingEffortHost,
     focusOllamaKeepAliveThumb,
     focusLatencyWarningThumb,
     focusKbToggle,
-    focusReplyVerbosityThumb,
-    focusThinkingEffortRow,
-    focusKbUpFromReplyVerbosity,
     focusCustomTimeoutsToggle,
     downFromKeepAlive,
     chain,

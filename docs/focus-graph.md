@@ -712,14 +712,14 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   button sit beside the scroll pane:* a focusable button at the very bottom of the pane lies outside Steam's band (116 points
   at the top, 80 at the bottom) and Steam would scroll the pane to bring it in. The strip shows the ringed row's longer
   words from its `data-bonsai-help` and `data-bonsai-help-label`.
-- **The Ollama tab** (four sections: AI & models, Knowledge base (offline), Reply style, Connection tuning). AI & models
+- **The Ollama tab** (three sections: AI & models, Knowledge base (offline), Connection tuning). AI & models
   enters at "Run AI on this Deck" and is entered from below at its last control: with the AI on this Deck the connection line,
-  with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove. Reply
-  style enters at the slider's knob (four stops, Terse first) and the Thinking row. Connection tuning enters at Custom
+  with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove.
+  Connection tuning enters at Custom
   timeouts, and its last control is the Keep models loaded knob, then, with the AI on this Deck, the memory bar, then Open all.
   The chain is `chain` in `useOllamaTabFocus.ts`. Owner: `OllamaTab.tsx`, `ollamaTabFolds.ts`,
-  `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the four lines, every
-  section open, three scroll rules, the slider's stops, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`
+  `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the three lines, every
+  section open, three scroll rules, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`
   (AI models inside the first section, both AI places), `OllamaTab.memoryBarWalk.test.tsx` (knob, bar, Open all, and back, the bar being one stop loaded or not) and `OllamaWhereAiRunsSection.walk.test.tsx` (AI & models with and without a run).
 - **Inside AI & models** (the two switches, Update AI & models, the job card, the AI models button, the connection line). Each
   switch's Up and Down sit on a `Focusable` around it (rule 3), and every move onto a switch, Update, AI models or the card's
@@ -744,9 +744,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `OllamaTab.kbJobWalk.test.tsx`.
 - **The "Lowered notes: N" row** (a Clear button under the knowledge base's Update and Remove row, drawn only while the
   count is above 0). It has no move handlers, so Down is Steam's column flow (switch, Update, Clear, then the next line), and
-  Up from the Reply style line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
+  Up from the Connection tuning line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
   two-button box, and its Clear sends the ring to Remove (Download when the library is gone). Pinned by
-  `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Reply style).
+  `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Connection tuning).
 - **The Settings tab** (eight sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
   Suggestion chips, Voice input, AI voice & personality, Data). Two more, Permissions (before Data) and About (after
   it, so the last), are wired but hidden behind `PERMISSIONS_AND_ABOUT_IN_SETTINGS`: their lines are stops like any
@@ -789,8 +789,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`rememberReturnWhileBoxOpens`, id `voice-install`). Owner: `VoiceInputSettingsSection.tsx`, `voiceInstallJob.ts`.
   Pinned by `VoiceInputSettingsSection.jobCard.test.tsx`, `VoiceInputSettingsSection.boxReturn.test.tsx` and
   `SettingsTab.voiceJobWalk.test.tsx`.
-- **The Developer tab** (four sections: Knowledge base, drawn only when a seed install was passed in, Diagnostics,
-  Navigation, Logging & exports). Stops: the section lines, the floating button, and inside an open section every switch,
+- **The Developer tab** (five sections: Answer tuning, Knowledge base, drawn only when a seed install was passed in,
+  Diagnostics, Navigation, Logging & exports). Answer tuning is three button rows (Answer style, Length, Thinking), each one
+  stop from above and below; Left and Right walk a row's own buttons by Steam's step. Stops: the section lines, the floating button, and inside an open section every switch,
   button, option strip's first button, each captured error, and the Frozen test chips line (a read-only stop). Only the
   section lines and the two edges of each open section are hand-written: the first stop gets `onMoveUp` to its own line
   (`takeFoldLine`) and the last gets `onMoveDown` to the next line (`foldLineBelow`), whatever those stops are that day.
@@ -941,7 +942,7 @@ floating button's host `.bonsai-fold-all-host` (`[data-bonsai-fold-all="<tab>"]`
 `.bonsai-fold-strip` (`[data-bonsai-help-strip="<tab>"]`), its `__label` and `__text`, and the dock `.bonsai-fold-dock`. A tab
 panel `[data-bonsai-tab-panel="developer"]`. A row by its name `[data-bonsai-help-label="<row name>"]`, and its strip words
 `[data-bonsai-help]`, on `.bonsai-dense-row`. Settings sections: `screenshot`, `textsize`, `remember`, `spoilers`, `chips`,
-`voiceinput`, `character`, `data`. Developer sections: `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
+`voiceinput`, `character`, `data`. Developer sections: `tune`, `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
 `[data-bonsai-chat-text-size-row="true"]`, the spoiler tier row `[data-bonsai-spoiler-tier-row="true"]` with its entry button
 `[data-bonsai-choice-entry="true"]` and the buttons named "Set spoiler tier to Hide more", "... Default", "... Hide less".
 The suggestion chips row `[data-bonsai-suggestion-chips-row="true"]`, its buttons named "Set suggestion chips to Two",

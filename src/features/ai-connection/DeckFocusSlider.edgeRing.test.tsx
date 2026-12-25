@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 import { SettingsTabOllamaKeepAliveSlider } from "./SettingsTabOllamaKeepAliveSlider";
-import { OllamaReplyVerbositySlider } from "./OllamaReplyVerbositySlider";
 import { SettingsTabConnectionTimeoutSlider } from "./SettingsTabConnectionTimeoutSlider";
 import { OLLAMA_KEEP_ALIVE_ORDER } from "./ollamaKeepAlive";
-import { REPLY_VERBOSITY_ORDER } from "../settings/replyVerbosity";
 import { MAX_REQUEST_TIMEOUT_SECONDS, MIN_LATENCY_WARNING_SECONDS } from "../settings/bonsaiSettingsSchema";
 
 /*
@@ -51,14 +49,6 @@ describe("a slider knob at the end of its track keeps its ring inside the card",
     "Keep models loaded at %s",
     (value) => {
       const { container } = render(<SettingsTabOllamaKeepAliveSlider value={value} onChange={() => {}} />);
-      expectRingInsideCard(container, 1);
-    },
-  );
-
-  it.each([REPLY_VERBOSITY_ORDER[0], REPLY_VERBOSITY_ORDER[REPLY_VERBOSITY_ORDER.length - 1]])(
-    "Reply style at %s",
-    (value) => {
-      const { container } = render(<OllamaReplyVerbositySlider value={value} onChange={() => {}} />);
       expectRingInsideCard(container, 1);
     },
   );

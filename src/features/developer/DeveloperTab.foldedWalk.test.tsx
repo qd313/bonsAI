@@ -23,6 +23,7 @@ vi.mock("@decky/ui", async () =>
 );
 
 import { DeveloperTab, type DeveloperTabProps } from "./DeveloperTab";
+import { developerProps } from "../../test-harness/ringTestProps";
 import { resetFoldedTabsForTests, setAllSections, toggleSection } from "../folded-tabs/foldedTabsStore";
 import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS } from "./developerTabFolds";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
@@ -64,6 +65,7 @@ function props(overrides: Partial<DeveloperTabProps> = {}): DeveloperTabProps {
     setDevFrozenTestChips: noop,
     ragHybridRetrievalEnabled: true,
     setRagHybridRetrievalEnabled: noop,
+    tuning: developerProps().tuning,
     tabResumeMode: "resume",
     setTabResumeMode: noop,
     onInstallSeedKnowledgeBase: async () => {},
@@ -143,7 +145,7 @@ describe("the folded Developer tab, every section closed", () => {
     setAllSections(DEVELOPER_FOLD_TAB, SECTION_IDS, false);
     const w = walk(DECK_PANE, "nearest", { onInstallSeedKnowledgeBase: undefined });
     const down = [w.enter(), ...w.walk("down")];
-    expect(lineTitles(down)).toEqual([...DEVELOPER_SECTIONS.slice(1).map((s) => s.title), "Open all"]);
+    expect(lineTitles(down)).toEqual([...DEVELOPER_SECTIONS.filter((s) => s.id !== "kb").map((s) => s.title), "Open all"]);
     w.unmount();
   });
 
@@ -166,10 +168,14 @@ describe("the folded Developer tab, every section open", () => {
         const down = [w.enter(), ...w.walk("down", 80)];
         expect(repeats(down), names(down).join(" | ")).toBe(0);
         const order = names(down);
-        expect(order[0]).toMatch(/^Knowledge base section/);
+        expect(order[0]).toMatch(/^Answer tuning section/);
         /* A control of every section, the captured errors included, in order. */
         const at = (name: string | RegExp) => order.findIndex((n) => (typeof name === "string" ? n === name : name.test(n)));
         const expectedOrder = [
+          /^Answer tuning section/,
+          "Answer style: Auto",
+          "Length: Auto",
+          "Thinking: Auto",
           /^Knowledge base section/,
           "Install seed knowledge base",
           "Hybrid retrieval (meaning search)",
@@ -202,7 +208,7 @@ describe("the folded Developer tab, every section open", () => {
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1). */
         expect(up[0]!.name).toBe("Clear frozen test chips");
-        expect(up[up.length - 1]!.name).toMatch(/^Knowledge base section/);
+        expect(up[up.length - 1]!.name).toMatch(/^Answer tuning section/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
       });
@@ -234,6 +240,7 @@ describe("the folded Developer tab, every section open", () => {
     const w = walk(MONITOR_PANE, "nearest", { capturedErrors: ["boom one", "boom two", "boom three"] });
     const down = [w.enter(), ...w.walk("down")];
     expect(names(down).map((n) => n.split(" section")[0])).toEqual([
+      "Answer tuning",
       "Knowledge base",
       "Diagnostics",
       "On-screen debug HUD",
@@ -273,9 +280,9 @@ describe("the folded Developer tab, every section open", () => {
       return <DeveloperTab {...props({ tabResumeMode: mode, setTabResumeMode: setMode })} />;
     }
     const w = walk(DECK_PANE, "nearest", {}, <Stateful />);
-    /* The Knowledge base line, Diagnostics, Navigation, then into its row. */
-    const down = [w.enter(), ...w.walk("down", 3)];
-    expect(names(down)[3]).toMatch(/^A · Main/);
+    /* The Answer tuning line, Knowledge base, Diagnostics, Navigation, then into its row. */
+    const down = [w.enter(), ...w.walk("down", 4)];
+    expect(names(down)[4]).toMatch(/^A · Main/);
     const stripText = () => w.container.querySelector<HTMLElement>("[data-bonsai-help-strip]")!.textContent ?? "";
     expect(stripText()).toBe(
       "Tab to open onEvery reopen starts on Main, whatever tab you left from. Takes effect the next time you close and reopen the plugin.",
@@ -307,7 +314,7 @@ describe("Tab to open on: the strip describes the option the ring is on", () => 
     const chosen = vi.fn();
     const w = walk(DECK_PANE, "nearest", { setTabResumeMode: chosen });
     w.enter();
-    w.walk("down", 3);
+    w.walk("down", 4);
     const stripText = () => w.container.querySelector<HTMLElement>("[data-bonsai-help-strip]")!.textContent ?? "";
     const button = (label: string) =>
       Array.from(w.container.querySelectorAll<HTMLButtonElement>("button")).find((x) => x.textContent === label)!;
@@ -335,7 +342,7 @@ describe("the floating Open all button on the Developer tab", () => {
     });
     expect(steamRingHolder()).toBe(button);
     act(() => button.click());
-    expect(w.container.querySelectorAll('.bonsai-fold-line[data-open="true"]')).toHaveLength(4);
+    expect(w.container.querySelectorAll('.bonsai-fold-line[data-open="true"]')).toHaveLength(SECTION_IDS.length);
     expect(button.textContent).toContain("Close all");
     act(() => {
       host.__nav?.onMoveDown?.();

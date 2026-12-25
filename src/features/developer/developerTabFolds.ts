@@ -1,8 +1,8 @@
 /**
  * Title: The Developer tab's folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Developer tab says about itself: the four
- * sections in order (Knowledge base, Diagnostics, Navigation, Logging & exports),
+ * Purpose: What the folded Developer tab says about itself: the five
+ * sections in order (Answer tuning, Knowledge base, Diagnostics, Navigation, Logging & exports),
  * each one's summary line from the current settings, the labels the tab's choice rows
  * show, and the longer text of each row that the strip shows (the density board's data file,
  * docs/demos/mockup-board-2/src/42-tabs-data.js, lists every one).
@@ -20,7 +20,11 @@ import {
   TAB_RESUME_RECENT_WINDOW_MS,
   type DesktopAppLogLevel,
   type TabResumeMode,
+  type TuneLength,
+  type TuneMode,
+  type TuneThinking,
 } from "../settings/bonsaiSettingsSchema";
+import { ASK_THINK_EFFORT_LABELS } from "../settings/askThinkEffort";
 import { summarizeSection } from "../folded-tabs/sectionSummary";
 import { FROZEN_TEST_CHIPS_MIN } from "../preset-carousel/presets";
 
@@ -28,6 +32,7 @@ import { FROZEN_TEST_CHIPS_MIN } from "../preset-carousel/presets";
 export const DEVELOPER_FOLD_TAB = "developer";
 
 export const DEVELOPER_SECTIONS = [
+  { id: "tune", title: "Answer tuning" },
   { id: "kb", title: "Knowledge base" },
   { id: "diagnostics", title: "Diagnostics" },
   { id: "navigation", title: "Navigation" },
@@ -44,6 +49,11 @@ export function developerSectionsShown(hasSeedKb: boolean): (typeof DEVELOPER_SE
 export function developerSectionTitle(id: DeveloperSectionId): string {
   return DEVELOPER_SECTIONS.find((s) => s.id === id)?.title ?? id;
 }
+
+/* The words of the Answer tuning choices (mock-up board 22, tab 4). */
+export const tuneModeLabel: Record<TuneMode, string> = { auto: "Auto", speed: "Speed", strategy: "Strategy", expert: "Expert" };
+export const tuneLengthLabel: Record<TuneLength, string> = { auto: "Auto", terse: "Terse", balanced: "Balanced", detailed: "Detailed" };
+export const tuneThinkingLabel: Record<TuneThinking, string> = { auto: "Auto", ...ASK_THINK_EFFORT_LABELS };
 
 export const desktopAppLogLevelLabel: Record<DesktopAppLogLevel, string> = {
   off: "Off",
@@ -73,6 +83,9 @@ export const tabResumeModeDescription: Record<TabResumeMode, string> = {
 
 /** The rows' names, as the tab draws them and the summary writes them. */
 export const DEVELOPER_ROW_LABELS = {
+  answerStyle: "Answer style",
+  answerLength: "Length",
+  thinking: "Thinking",
   installSeedKb: "Install seed knowledge base",
   hybrid: "Hybrid retrieval (meaning search)",
   hud: "On-screen debug HUD",
@@ -132,6 +145,9 @@ export function appLogHelp(level: DesktopAppLogLevel, filesystemWrite: boolean):
 
 /** The values the section summaries read: the tab's current settings, nothing else. */
 export interface DeveloperFoldValues {
+  tuneMode: TuneMode;
+  tuneLength: TuneLength;
+  tuneThinking: TuneThinking;
   hasSeedKb: boolean;
   ragHybridRetrievalEnabled: boolean;
   showOnscreenDebugHud: boolean;
@@ -147,6 +163,8 @@ export interface DeveloperFoldValues {
 export function developerSectionSummaries(v: DeveloperFoldValues): Record<DeveloperSectionId, string> {
   const title = developerSectionTitle;
   return {
+    /* One word for the three: either the control beside the microphone decides, or something here does. */
+    tune: v.tuneMode === "auto" && v.tuneLength === "auto" && v.tuneThinking === "auto" ? "Auto" : "changed",
     kb: summarizeSection(title("kb"), [
       { kind: "button", label: DEVELOPER_ROW_LABELS.installSeedKb },
       { kind: "switch", label: DEVELOPER_ROW_LABELS.hybrid, on: v.ragHybridRetrievalEnabled },

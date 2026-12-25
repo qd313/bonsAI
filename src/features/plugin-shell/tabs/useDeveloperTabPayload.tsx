@@ -64,10 +64,13 @@ export function useDeveloperTabPayload({
   setRagHybridRetrievalEnabled,
   tabResumeMode,
   setTabResumeMode,
+  tuning,
   installSeedKnowledgeBase,
   showDeveloperTab,
   onJumpToPermission,
 }: UseDeveloperTabPayloadArgs): React.ReactElement {
+  const { tuneMode, tuneLength, tuneThinking } = tuning;
+
   // Dependency list preserved verbatim from index.tsx: the settings setters are stable
   // identities from usePluginSettings and were deliberately left out.
   return useMemo(
@@ -97,6 +100,7 @@ export function useDeveloperTabPayload({
         setRagHybridRetrievalEnabled={setRagHybridRetrievalEnabled}
         tabResumeMode={tabResumeMode}
         setTabResumeMode={setTabResumeMode}
+        tuning={tuning}
         onInstallSeedKnowledgeBase={showDeveloperTab ? installSeedKnowledgeBase : undefined}
       />
     ),
@@ -114,6 +118,9 @@ export function useDeveloperTabPayload({
       devFrozenTestChips,
       ragHybridRetrievalEnabled,
       tabResumeMode,
+      tuneMode,
+      tuneLength,
+      tuneThinking,
       installSeedKnowledgeBase,
       showDeveloperTab,
       onJumpToPermission,

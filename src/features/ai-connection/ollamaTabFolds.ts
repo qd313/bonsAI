@@ -1,8 +1,8 @@
 /**
- * Title: The Ollama tab's four folded sections: their names, their summaries, and the rows' longer text
+ * Title: The Ollama tab's three folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Ollama tab says about itself: the four sections in order
- * (AI & models; Knowledge base (offline); Reply style; Connection tuning), each one's
+ * Purpose: What the folded Ollama tab says about itself: the three sections in order
+ * (AI & models; Knowledge base (offline); Connection tuning), each one's
  * summary line from the current settings, and the longer text of each row that the strip shows.
  *
  * Used for: OllamaTab.tsx (the sections and summaries), OllamaWhereAiRunsSection.tsx and
@@ -20,10 +20,8 @@
  *
  * Does not: Draw anything or wire the D-pad (OllamaTab.tsx does).
  */
-import { ASK_THINK_EFFORT_LABELS, type AskThinkEffortId } from "../settings/askThinkEffort";
 import { OLLAMA_KEEP_ALIVE_CHIP_LABEL } from "./ollamaKeepAlive";
 import type { OllamaKeepAliveDuration } from "../settings/bonsaiSettingsSchema";
-import { REPLY_VERBOSITY_LABELS, type ReplyVerbosityId } from "../settings/replyVerbosity";
 import { summarizeSection } from "../folded-tabs/sectionSummary";
 import { FOLD_ALL_GAP_PX, FOLD_ALL_HEIGHT_PX, stripHeightFor } from "../folded-tabs/foldedTabs";
 
@@ -33,7 +31,6 @@ export const OLLAMA_FOLD_TAB = "ollama";
 export const OLLAMA_SECTIONS = [
   { id: "where", title: "AI & models" },
   { id: "kb", title: "Knowledge base (offline)" },
-  { id: "reply", title: "Reply style" },
   { id: "tuning", title: "Connection tuning" },
 ] as const;
 
@@ -54,8 +51,6 @@ export const OLLAMA_ROW_HELP = {
     "First-time Install Ollama can take up to 5 minutes (download and setup). Use stable Wi‑Fi and AC power where possible.",
   useKnowledgeBase:
     "Ground Strategy and troubleshooting Asks with downloaded offline cards (keyword or Keyword + meaning search).",
-  replyStyle:
-    "Terse gives about 40 words and a menu of choices to dig deeper, in Speed, Strategy and Expert. It shortens what you see, not how hard the AI thinks. Caveman is blunt and brief, Balanced is the default, Detailed explains more.",
   timeouts: "Warning = slow-reply nudge. Timeout = abort if still busy.",
   /* What the slider does and what happens while a game runs. */
   keepAlive:
@@ -86,8 +81,6 @@ export interface OllamaFoldValues {
   ollamaLocalOnDeck: boolean;
   ollamaLocalAutostart: boolean;
   useLocalKnowledgeBase: boolean;
-  replyVerbosity: ReplyVerbosityId;
-  askThinkEffort: AskThinkEffortId;
   latencyTimeoutsCustomEnabled: boolean;
   ollamaKeepAlive: OllamaKeepAliveDuration;
 }
@@ -101,10 +94,6 @@ export function ollamaSectionSummaries(v: OllamaFoldValues): Record<OllamaSectio
     ]),
     kb: summarizeSection("Knowledge base (offline)", [
       { kind: "switch", label: "Use local knowledge base", on: v.useLocalKnowledgeBase },
-    ]),
-    reply: summarizeSection("Reply style", [
-      { kind: "slider", label: "Reply style", value: REPLY_VERBOSITY_LABELS[v.replyVerbosity] },
-      { kind: "choice", label: "Thinking", value: ASK_THINK_EFFORT_LABELS[v.askThinkEffort] },
     ]),
     tuning: summarizeSection("Connection tuning", [
       { kind: "switch", label: "Custom timeouts", on: v.latencyTimeoutsCustomEnabled },

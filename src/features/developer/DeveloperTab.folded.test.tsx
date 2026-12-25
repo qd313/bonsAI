@@ -18,6 +18,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { repoRoot } from "../../test-harness/repoPaths";
+import { developerProps } from "../../test-harness/ringTestProps";
 import { DeveloperTab, type DeveloperTabProps } from "./DeveloperTab";
 import { resetFoldedTabsForTests, setAllSections, toggleSection } from "../folded-tabs/foldedTabsStore";
 import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS, DEVELOPER_ROW_HELP, DEVELOPER_ROW_LABELS } from "./developerTabFolds";
@@ -46,6 +47,7 @@ function props(overrides: Partial<DeveloperTabProps> = {}): DeveloperTabProps {
     setDevFrozenTestChips: () => {},
     ragHybridRetrievalEnabled: true,
     setRagHybridRetrievalEnabled: () => {},
+    tuning: developerProps().tuning,
     tabResumeMode: "resume",
     setTabResumeMode: () => {},
     onInstallSeedKnowledgeBase: async () => {},
@@ -71,14 +73,9 @@ describe("the folded Developer tab on a first visit (plan 105, lane C1)", () => 
       .filter((l) => l.getAttribute("data-open") === "true")
       .map(lineName);
 
-  it("opens the knowledge-base section, the first one drawn, when a seed install was passed in", () => {
+  it("opens the Answer tuning section, the first one drawn", () => {
     const { container } = render(<DeveloperTab {...props()} />);
-    expect(openNames(container)).toEqual(["Knowledge base"]);
-  });
-
-  it("opens Diagnostics, the first one drawn, without a seed-install callback", () => {
-    const { container } = render(<DeveloperTab {...props({ onInstallSeedKnowledgeBase: undefined })} />);
-    expect(openNames(container)).toEqual(["Diagnostics"]);
+    expect(openNames(container)).toEqual(["Answer tuning"]);
     expect(container.querySelectorAll(".bonsai-fold-body")).toHaveLength(1);
   });
 });
@@ -86,9 +83,10 @@ describe("the folded Developer tab on a first visit (plan 105, lane C1)", () => 
 describe("the folded Developer tab, every section closed", () => {
   beforeEach(() => setAllSections(DEVELOPER_FOLD_TAB, SECTION_IDS, false));
 
-  it("is four one-line sections, each with its summary, and no row drawn", () => {
+  it("is five one-line sections, each with its summary, and no row drawn", () => {
     const { container } = render(<DeveloperTab {...props()} />);
     expect(lines(container).map((l) => [lineName(l), lineSummary(l)])).toEqual([
+      ["Answer tuning", "Auto"],
       ["Knowledge base", "Hybrid retrieval (meaning search) on"],
       ["Diagnostics", "On-screen debug HUD off · Warm the Ask model at boot off"],
       ["Navigation", "Tab to open on: B · Resume"],
@@ -100,7 +98,7 @@ describe("the folded Developer tab, every section closed", () => {
 
   it("leaves the knowledge-base section out without a seed-install callback", () => {
     const { container } = render(<DeveloperTab {...props({ onInstallSeedKnowledgeBase: undefined })} />);
-    expect(lines(container).map(lineName)).toEqual(["Diagnostics", "Navigation", "Logging & exports"]);
+    expect(lines(container).map(lineName)).toEqual(["Answer tuning", "Diagnostics", "Navigation", "Logging & exports"]);
   });
 
   it("the summaries follow the settings", () => {

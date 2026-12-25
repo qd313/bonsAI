@@ -2,10 +2,10 @@
  * Title: Developer tab
  *
  * Purpose: The Developer tab, only visible once Developer Mode is turned
- * on. It is for troubleshooting and testing bonsAI itself, not for changing
- * how the AI answers: captured crash logs, which tab reopens the plugin,
+ * on. It is for troubleshooting and testing bonsAI itself: captured crash logs, which tab reopens the plugin,
  * whether app activity gets written to Desktop as a log file, and a handful of QA-only controls for
- * testing the preset chip carousel and the knowledge base.
+ * testing the preset chip carousel and the knowledge base. Its first section holds the three answer tuning rows,
+ * the only thing here that changes how the AI answers.
  *
  * Folded: each section is one line (FoldedSection) showing a summary of its
  * values; A opens or closes it, several can be open at once, and a first visit starts with every section
@@ -19,7 +19,8 @@
  * tab that an ordinary user never sees, instead of scattered through the
  * tabs everyone uses.
  *
- * Does not: Change anything about how Ask works for a normal user — most of
+ * Does not: Change anything about how Ask works for a normal user (the tuning rows are on Auto unless a
+ * person sets them, and go back to Auto when the tab is hidden) — most of
  * these rows exist to test or debug the plugin itself, and several are
  * gated behind their own developer settings and capabilities on top of
  * Developer Mode. Does not scroll the pane or move the ring when it appears: nothing in this tab or its
@@ -27,6 +28,7 @@
  *
  * How it works:
  *
+ *     Answer tuning            <- answer style, length, thinking; each on Auto to begin with
  *     Knowledge base  <- only when a seed-install callback was passed in
  *     Diagnostics              <- HUD toggle, warm-at-boot, Steam Input jump, captured errors, loaded models
  *     Navigation               <- which tab reopens the plugin; sections that open as the D-pad walks
@@ -66,6 +68,7 @@ import {
 import { SectionRows, type DevRow } from "./developerRows";
 import { diagnosticsRows, kbRows } from "./developerRowsDiagnostics";
 import { loggingRows, navigationRows } from "./developerRowsLogging";
+import { tuningRows, type AnswerTuning } from "./developerRowsTuning";
 import { useDeveloperTabFocus } from "./useDeveloperTabFocus";
 import { useOpenSectionsAsYouWalk } from "../settings/openSectionsAsYouWalkSignal";
 import type { DeveloperConnectionStatus } from "../ai-connection/developerConnectionStatus";
@@ -101,6 +104,8 @@ export type DeveloperTabProps = {
   setRagHybridRetrievalEnabled: (v: boolean) => void;
   tabResumeMode: TabResumeMode;
   setTabResumeMode: (v: TabResumeMode) => void;
+  /** The Answer tuning section's three values and their setters. */
+  tuning: AnswerTuning;
   /** Dev/QA: install seed KB from Deck path (build.ps1 deploy). */
   onInstallSeedKnowledgeBase?: () => Promise<void>;
 };
@@ -140,6 +145,9 @@ export const DeveloperTab: React.FC<DeveloperTabProps> = (props) => {
   /* Not a prop: the settings hook publishes it with its setter (openSectionsAsYouWalkSignal.ts says why). */
   const [openSectionsAsYouWalk, setOpenSectionsAsYouWalk] = useOpenSectionsAsYouWalk();
   const summaries = developerSectionSummaries({
+    tuneMode: props.tuning.tuneMode,
+    tuneLength: props.tuning.tuneLength,
+    tuneThinking: props.tuning.tuneThinking,
     hasSeedKb: Boolean(onInstallSeedKnowledgeBase),
     ragHybridRetrievalEnabled: props.ragHybridRetrievalEnabled,
     showOnscreenDebugHud: props.showOnscreenDebugHud,
@@ -153,6 +161,8 @@ export const DeveloperTab: React.FC<DeveloperTabProps> = (props) => {
 
   const rowsFor = (id: DeveloperSectionId): DevRow[] => {
     switch (id) {
+      case "tune":
+        return tuningRows(props.tuning);
       case "kb":
         return kbRows({
           seedKbBusy,

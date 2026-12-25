@@ -14,7 +14,10 @@
  * option the ring is on as soon as the ring lands on it, not only the chosen one; the row's words show
  * when the ring is on the row but on none of the buttons.
  *
- * Used for: DeveloperTab.tsx's Tab to open on and App activity logging rows.
+ * Used for: DeveloperTab.tsx's Answer tuning, Tab to open on and App activity logging rows.
+ *
+ * Four or five options fit the 300-point column too: their buttons drop the side padding, and five use smaller
+ * letters.
  *
  * Solves: Without this, every new button-row setting on the Developer tab repeats the same style object and
  * Focusable wiring by hand, which is how a row's look and its D-pad behavior would slowly drift from the others.
@@ -75,6 +78,8 @@ export function DeveloperOptionRow<T extends string | number>({
   optionHelp,
   nav,
 }: DeveloperOptionRowProps<T>): React.ReactElement {
+  const many = options.length >= 4;
+  const most = options.length >= 5;
   return (
     <PanelSectionRow>
       <DenseRow kind="choice" label={title} help={description}>
@@ -82,7 +87,7 @@ export function DeveloperOptionRow<T extends string | number>({
           <div style={{ color: "#dcdedf", fontWeight: 600, fontSize: textPx(12), marginBottom: 3 }}>{title}</div>
           <Focusable
             flow-children="horizontal"
-            style={{ display: "flex", gap: 6, width: "100%" }}
+            style={{ display: "flex", gap: most ? 4 : 6, width: "100%" }}
             {...((nav ?? {}) as Record<string, unknown>)}
           >
             {options.map((option) => {
@@ -95,7 +100,8 @@ export function DeveloperOptionRow<T extends string | number>({
                   style={{
                     flex: 1,
                     minHeight: 32,
-                    fontSize: textPx(11),
+                    fontSize: textPx(most ? 10.5 : 11),
+                    ...(many ? { minWidth: 0, padding: "4px 2px" } : null),
                     fontWeight: 600,
                     borderRadius: 4,
                     border: active ? "1px solid rgba(56,189,248,0.55)" : "1px solid rgba(255,255,255,0.12)",
@@ -105,6 +111,7 @@ export function DeveloperOptionRow<T extends string | number>({
                     color: active ? "#e0f2fe" : "#9fb0c0",
                   }}
                   aria-label={option.ariaLabel ?? option.label}
+                  aria-pressed={active}
                   {...(optionHelp ? helpAttributes(title, optionHelp(option.value) ?? description) : {})}
                 >
                   {option.label}

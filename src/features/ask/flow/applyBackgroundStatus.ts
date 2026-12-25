@@ -100,7 +100,7 @@ export type LastAskContext = {
   rawQuestion: string;
   /** The words shown beside its answer, when they differ from what was sent; else the same. */
   shownAs: string;
-  /** Auto or Quick, as it went out; absent when the question named neither. */
+  /** Auto or Quick when it was picked for this question alone; absent when the saved choice went along. */
   control?: AnswerWay["control"];
 };
 

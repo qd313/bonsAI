@@ -202,6 +202,11 @@ class TheKindTests(unittest.TestCase):
             join.remember_mode("c1", mode)
             self.assertEqual(self.resolve("And its second phase?", {"answer_control": "auto"})[2].kind, kind)
 
+    def test_the_mark_says_what_was_for_this_question_only(self) -> None:
+        for sent, marked in ((True, True), (None, False), ("no", False)):
+            plan = self.resolve(QUESTIONS["plain"], {"answer_control": "auto", "answer_control_once": sent})[2]
+            self.assertEqual(plan.this_once, marked)
+
     def test_a_refine_chip_stays_with_the_answer_it_refines(self) -> None:
         chip = {"answer_control": "auto", "ask_mode": "strategy",
                 "reply_followup": {"chip_id": "too_long", "parent_question": "q", "parent_answer": "a"}}
@@ -227,6 +232,13 @@ class TheSavedPlanTests(unittest.TestCase):
         for control, kind in TABLE:
             plan = decide_answer_plan(control, kind, thinking_ok=True, settings={})
             self.assertEqual(ap.saved_answer_plan(plan.as_dict()), plan.as_dict())
+
+    def test_the_mark_is_kept_and_an_older_plan_has_none(self) -> None:
+        plan = decide_answer_plan("quick", "plain", thinking_ok=False, settings={}).as_dict()
+        self.assertFalse(plan.pop("this_once"))
+        self.assertEqual(ap.saved_answer_plan(plan), {**plan, "this_once": False})
+        self.assertTrue((ap.saved_answer_plan({**plan, "this_once": True}) or {})["this_once"])
+        self.assertFalse((ap.saved_answer_plan({**plan, "this_once": "yes"}) or {})["this_once"])
 
     def test_a_damaged_one_does_not(self) -> None:
         good = decide_answer_plan("auto", "steps", thinking_ok=True, settings={}).as_dict()

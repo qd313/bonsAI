@@ -1,8 +1,9 @@
 /**
- * Title: A question asked again, and a choice under an answer, keep the way that answer was asked
+ * Title: A question asked again keeps a way that was picked for it alone, and else follows the choice of now
  * Purpose: With Quick chosen, a suggestion can be asked on Auto once. The arrow beside it, "Ask anyway" and a choice
  *          button under its answer then go on Auto too, so its steps come. "Too short" goes on Auto, once, because the
- *          length of Quick would win over it.
+ *          length of Quick would win over it. An answer asked with the saved choice binds nothing: what the person
+ *          picked last wins, both ways round.
  * Used for: useBonsaiAskOrchestration.ts, answerWay.ts, useStrategyBranchActions.ts, chatSlotTurns.ts.
  * Does not: Test what Auto or Quick makes of a question; tests/test_answer_plan_whole_ask.py does.
  */
@@ -15,7 +16,7 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-h
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 
 const BOSS = "Help me beat this boss or encounter";
-const PLAN = { auto: { control: "auto", length: "balanced" }, quick: { control: "quick", length: "glance" } };
+const PLAN = { auto: { control: "auto", length: "balanced", this_once: true }, quick: { control: "quick", length: "glance" } };
 const NOBODY = { attachments: null, askMode: null, rawQuestion: "", shownAs: "" };
 
 let status: Record<string, unknown> = {};
@@ -30,18 +31,20 @@ beforeEach(() => {
   setRpcHandler("get_background_game_ai_status", () => ({ ...idleBackgroundStatusFixture(), ...status }));
 });
 
-function draw() {
+function draw(chosen: "auto" | "quick" = "quick") {
   const args = {
-    desktopDebugNoteAutoSave: false, filesystemWrite: false, strategySpoilerMaskingEnabled: false, askMode: "auto", answerControl: "quick",
+    desktopDebugNoteAutoSave: false, filesystemWrite: false, strategySpoilerMaskingEnabled: false, askMode: "auto",
     unifiedInput: "", setUnifiedInput: vi.fn(), unifiedInputPersistenceMode: "no_persist", effectiveOllamaPcIp: "127.0.0.1:11434",
     selectedAttachment: null, setSelectedAttachment: vi.fn(), syncSettingsFromDisk: vi.fn(async () => undefined),
     unifiedInputFieldLayerRef: { current: null }, unifiedInputHostRef: { current: null }, setNavigationMessage: vi.fn(), saveIp: vi.fn(),
   } as unknown as UseBonsaiAskOrchestrationArgs;
-  const { result, rerender } = renderHook((p: { box: string }) => useBonsaiAskOrchestration({ ...args, unifiedInput: p.box }), {
-    initialProps: { box: "" },
+  const { result, rerender } = renderHook((p: { box: string; now: "auto" | "quick" }) => useBonsaiAskOrchestration({ ...args, unifiedInput: p.box, answerControl: p.now }), {
+    initialProps: { box: "", now: chosen },
   });
   const ways = () =>
     getRpcCallLog().filter((c) => c.method === "start_background_game_ai").map((c) => (c.args[0] as { answer_control?: string }).answer_control);
+  const marks = () =>
+    getRpcCallLog().filter((c) => c.method === "start_background_game_ai").map((c) => (c.args[0] as { answer_control_once?: boolean }).answer_control_once);
   const press = async (what: () => unknown) => {
     const before = ways().length;
     await act(async () => {
@@ -55,7 +58,7 @@ function draw() {
     for (let i = 0; i < 160 && result.current.isAsking; i += 1) await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
     expect(result.current.isAsking).toBe(false);
   };
-  return { hook: () => result.current, press, answered, type: (box: string) => rerender({ box }) };
+  return { hook: () => result.current, press, answered, type: (box: string) => rerender({ box, now: chosen }), pick: (now: "auto" | "quick") => rerender({ box: "", now }), marks };
 }
 
 describe("with Quick chosen, under an answer that was asked on Auto once", () => {
@@ -99,11 +102,36 @@ describe("under a Quick answer", () => {
     expect(await s.press(() => s.hook().onAskOllama())).toBe("quick");
   });
 
-  it("the arrow stays Quick", async () => {
+  it("the arrow stays Quick while Quick is chosen", async () => {
     const s = draw();
     await s.press(() => s.hook().onAskOllama(BOSS));
     await s.answered("quick");
     expect(await s.press(() => s.hook().onRetryLastResponse())).toBe("quick");
+    expect(s.marks()).toEqual([undefined, undefined]);
+  });
+});
+
+describe("what the person picked last wins", () => {
+  it.each([["quick", "auto"], ["auto", "quick"]] as const)("an answer given on the choice of %s, then a switch to %s", async (then, now) => {
+    const s = draw(then);
+    const plan = { answer_plan: { ...PLAN[then], this_once: false } };
+    await s.press(() => s.hook().onAskOllama(BOSS));
+    await s.answered(then, plan);
+    s.pick(now);
+    expect(await s.press(() => s.hook().onRetryLastResponse())).toBe(now);
+    await s.answered(now, plan);
+    expect(await s.press(() => s.hook().onAskOllama(BOSS, { keepQuestionBox: true }))).toBe(now); // "Ask anyway"
+    await s.answered(now, plan);
+    expect(await s.press(() => s.hook().onStrategyBranchPick({ id: "a", label: "The gate" }))).toBe(now);
+  });
+
+  it("but not over a way that was picked for that question alone, and that way is marked as such", async () => {
+    const s = draw("quick");
+    await s.press(() => s.hook().onAskOllama(BOSS, { answerControl: "auto" }));
+    await s.answered("auto");
+    s.pick("quick");
+    expect(await s.press(() => s.hook().onRetryLastResponse())).toBe("auto");
+    expect(s.marks()).toEqual([true, true]);
   });
 });
 
@@ -114,13 +142,13 @@ describe("the way read back from a saved chat", () => {
     { id: "q2", role: "user", text: "[Strategy follow-up] I'm at: The gate.", display_text: "I'm at: The gate" },
     { id: "a2", role: "assistant", text: "Go left.", answer_plan: PLAN.quick },
     { id: "q3", role: "user", text: "an old one" },
-    { id: "a3", role: "assistant", text: "Yes." },
+    { id: "a3", role: "assistant", text: "Yes.", answer_plan: { control: "auto", length: "balanced" } },
   ]);
 
-  it("is on the turn and on the exchange, and is found by either wording of the question", () => {
-    expect(collapsed.map((t) => t.way?.control)).toEqual(["auto", "quick", undefined]);
-    expect(lastExchangeFromSavedTurn(collapsed[0])?.way).toEqual(PLAN.auto);
-    expect([BOSS, "I'm at: The gate", "an old one", "never asked"].map((q) => wayAskedWith(q, NOBODY, collapsed))).toEqual(["auto", "quick", undefined, undefined]);
+  it("is on the turn and on the exchange, and only one with the mark is kept for asking again", () => {
+    expect(collapsed.map((t) => t.way?.control)).toEqual(["auto", "quick", "auto"]);
+    expect(lastExchangeFromSavedTurn(collapsed[0])?.way).toEqual({ control: "auto", length: "balanced", thisOnce: true });
+    expect([BOSS, "I'm at: The gate", "an old one", "never asked"].map((q) => wayAskedWith(q, NOBODY, collapsed))).toEqual(["auto", undefined, undefined, undefined]);
   });
 
   it("a damaged or older plan is no way at all, and only the short answer is a Quick one", () => {

@@ -127,6 +127,13 @@ class WholeAskWithAPlanTests(WholeAskHarness):
         self.assertEqual(first["answer_plan"], got["done"]["answer_plan"])
         self.assertNotIn("answer_plan", second)
 
+    async def test_the_mark_reaches_the_chat_file(self) -> None:
+        chat = self.new_chat()
+        await self.ask_with("auto", QUICK, chat=chat, answer_control_once=True)
+        await self.ask_with("quick", QUICK, chat=chat)
+        plans = [a["answer_plan"] for a in self.saved_answers(chat)]
+        self.assertEqual([p["this_once"] for p in plans], [True, False])
+
     async def test_a_stopped_or_cleared_answer_keeps_its_plan_too(self) -> None:
         for clear in (False, True):
             chat = self.new_chat()

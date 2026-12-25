@@ -25,6 +25,7 @@ import {
   STRATEGY_FOLLOWUP_PREFIX,
 } from "./strategyGuideFollowup";
 import { scheduleStrategyChecklistSessionSave } from "./strategyChecklistPersistence";
+import { wayToKeep } from "../ask/flow/answerWay";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import type { LastExchangeSnapshot, PendingArchiveTurn } from "../../types/backgroundAsk";
 import type {
@@ -121,8 +122,8 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
       /* Not written into the question box: the Ask takes the text as its override and clears the box
          when the request starts, so writing it there would show the raw prompt the model is sent, for as
          long as the start took. */
-      /* The same way as the answer it stands under: with Quick chosen, a choice under an Auto answer still brings its steps. */
-      void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}`, answerControl: lastExchange?.way?.control });
+      /* With Quick chosen, a choice under an answer that was asked on Auto that once still brings its steps. */
+      void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}`, answerControl: wayToKeep(lastExchange?.way) });
     },
     [
       lastExchange,

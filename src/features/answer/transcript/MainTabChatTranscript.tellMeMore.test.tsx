@@ -207,7 +207,7 @@ describe("a press", () => {
     expect(highlighted).toBe("question box");
     await until(() => expect(sent()).toHaveLength(1));
     expect(sent()[0]).toMatchObject({
-      question: QUESTION, display_question: "Badges?", answer_control: "auto", attachments: [PICTURE],
+      question: QUESTION, display_question: "Badges?", answer_control: "auto", answer_control_once: true, attachments: [PICTURE],
       achievement: { name: "Badge Master" },
     });
     expect(screen.box).toBe("typed since");

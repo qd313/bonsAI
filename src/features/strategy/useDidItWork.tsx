@@ -29,6 +29,7 @@ import { useBonsaiPanelOpenedAt } from "../answer/notices/bonsaiReplySurface";
 import type { ReplyFeedback } from "../answer/reply-actions/useReplyFeedbackChips";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
 import { landOnChatEndCard } from "../answer/transcript/landOnChatEndCard";
+import { wayToKeep } from "../ask/flow/answerWay";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import { saveChatSlotHowItWent } from "../chats/slots/chatSlotsApi";
 import type { SuggestionPair } from "../preset-carousel/SuggestionPairChips";
@@ -101,8 +102,8 @@ export function useDidItWork(args: Args): HowItWent {
     sending.current = true;
     takeNavFocus("unified-input");
     const { sent, shown } = stillStuckQuestion(about.boss, step, Boolean(steps?.checkedIds.length));
-    /* The same way as the answer it is about: with Quick chosen, an Auto answer's steps still get theirs. */
-    const answerControl = open?.find((t) => t.answerId === about.answerId)?.way?.control;
+    /* With Quick chosen, an answer that was asked on Auto that once still gets its steps. */
+    const answerControl = wayToKeep(open?.find((t) => t.answerId === about.answerId)?.way);
     try {
       await ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
     } finally {

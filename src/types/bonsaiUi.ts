@@ -136,7 +136,12 @@ export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: stri
 export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb: number; limit_mb: number };
 
 /** Which way an answer was given, off the back end's plan for it, with the length that plan ended on ("glance" is Quick's). */
-export type AnswerWay = { control: "auto" | "quick"; length: string };
+export type AnswerWay = {
+  control: "auto" | "quick";
+  length: string;
+  /** The way was picked for this question alone (a suggestion on Auto, "Tell me more", "Too short"), not the saved choice. */
+  thisOnce?: true;
+};
 
 /** Why the rest of a long answer did not arrive. Checked by `normalizeRestMissing` wherever it comes in. */
 export type RestMissing = "too_slow" | "lost" | "error";

@@ -205,7 +205,7 @@ describe("Still stuck", () => {
 
   it("with a list shows its steps, a covered one still covered, and one press sends one question", async () => {
     ask.mockImplementation(() => new Promise<void>(() => {}));
-    const s = draw({ ...askingAboutTheBoss({ way: { control: "auto", length: "balanced" } }), strategyChecklist: LIST });
+    const s = draw({ ...askingAboutTheBoss({ way: { control: "auto", length: "balanced", thisOnce: true } }), strategyChecklist: LIST });
     press(s, "Still stuck");
     await wait();
     expect(words()).toContain("Which step goes wrong?");

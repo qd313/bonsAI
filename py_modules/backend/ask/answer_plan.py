@@ -89,6 +89,7 @@ class AnswerPlan:
     steps: bool  # a named boss or place gets its list of steps in this answer
     short_first: bool  # a short answer that a longer part may follow by itself
     kind: str  # plain, steps, trouble
+    this_once: bool = False  # Auto or Quick was picked for this question alone, not the person's saved choice
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -101,7 +102,7 @@ def _tuned(settings: Mapping[str, Any], name: str, allowed: Collection[str], oth
 
 
 def decide_answer_plan(
-    control: str, kind: str, *, thinking_ok: bool, settings: Mapping[str, Any]
+    control: str, kind: str, *, thinking_ok: bool, settings: Mapping[str, Any], this_once: bool = False
 ) -> AnswerPlan:
     """The plan for one question. `thinking_ok`: the person once said yes to the thinking notice."""
     mode, length, steps = _TABLE[control, kind]
@@ -117,6 +118,7 @@ def decide_answer_plan(
         steps=steps and mode == "strategy",
         short_first=control == "auto" and kind == "plain" and length == GLANCE,
         kind=kind,
+        this_once=this_once,
     )
 
 
@@ -137,7 +139,8 @@ def saved_answer_plan(raw: Any) -> Optional[dict[str, Any]]:
         value = raw.get(name)
         if type(value) is not type(allowed[0]) or value not in allowed:
             return None
-    return {field.name: raw[field.name] for field in fields(AnswerPlan)}
+    # A mark that is not there, or is anything but True, is off: a plan saved before there were marks stays good.
+    return {f.name: raw[f.name] if f.name in known else raw.get(f.name) is True for f in fields(AnswerPlan)}
 
 
 def length_and_thinking(plan: Optional[AnswerPlan], settings: Mapping[str, Any]) -> tuple[str, str]:

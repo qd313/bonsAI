@@ -106,11 +106,12 @@ MAX_ACHIEVEMENT_WORDS_CHARS = 400
 
 @dataclass(frozen=True)
 class AnswerOptions:
-    """The three newer fields of a question. A screen that does not set one does not send it."""
+    """The newer fields of a question. A screen that does not set one does not send it."""
 
     control: Optional[str]  # "auto" or "quick"; None means the older way: mode, style and thinking apart
     thinking_ok: bool  # the person once said yes to the notice that thinking is not checked for spoilers
     achievement: Optional[dict[str, str]]  # {"name", "description"}: the achievement the question is about
+    this_once: bool = False  # `control` was picked for this question alone; the saved choice may be the other one
 
 
 def _one_line(value: Any, limit: int) -> str:
@@ -126,7 +127,7 @@ def _achievement_asked_about(raw: Any) -> Optional[dict[str, str]]:
 
 
 def parse_answer_options(payload: Any) -> AnswerOptions:
-    """Read `answer_control`, `thinking_ok` and `achievement` from what the screen sent."""
+    """Read `answer_control`, its `answer_control_once`, `thinking_ok` and `achievement` from what the screen sent."""
     if not isinstance(payload, dict):
         return AnswerOptions(None, False, None)
     raw_control = payload.get("answer_control")
@@ -137,6 +138,7 @@ def parse_answer_options(payload: Any) -> AnswerOptions:
         control=control if control in ANSWER_CONTROLS else None,
         thinking_ok=coerce_payload_bool(payload.get("thinking_ok")),
         achievement=_achievement_asked_about(payload.get("achievement")),
+        this_once=coerce_payload_bool(payload.get("answer_control_once")),
     )
 
 

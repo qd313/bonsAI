@@ -705,7 +705,7 @@ export function useBonsaiAskOrchestration(
       const ownPictures = opts?.keepQuestionBox
         ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
         : null;
-      /* Asked again, a question keeps the way it was asked. A tapped suggestion that wants steps or the full answer, and
+      /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped suggestion that wants steps or the full answer, and
          "Too short" (Quick's own length would win over it), are asked on Auto, this once. A question held back below
          keeps that with it. */
       const wantsMore = followUpPending?.chipId === "too_short" || (overrideQuestion === undefined && isMarkedForAuto(q));
@@ -845,7 +845,7 @@ export function useBonsaiAskOrchestration(
         askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
         shownAs: pendingThreadQuestionDisplayRef.current ?? q,
-        control: thisOne ?? args.answerControl,
+        control: thisOne,
       };
       noteQuestionSent({
         sent: q,

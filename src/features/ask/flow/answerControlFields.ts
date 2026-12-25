@@ -1,5 +1,5 @@
 /**
- * Title: The three newer fields a question can carry
+ * Title: The newer fields a question can carry
  *
  * Purpose: Builds the part of a question that says how the person wants it answered (Auto or Quick), whether
  * they once said yes to the notice about thinking, and which achievement the question is about.
@@ -16,6 +16,8 @@ import type { AskAchievement, UseBonsaiAskOrchestrationArgs } from "./askOrchest
 /** The names the back end reads, `parse_answer_options` in ask_payload.py. */
 export type AnswerControlFields = {
   answer_control?: "auto" | "quick";
+  /** `answer_control` was picked for this question alone, and is not the saved choice. */
+  answer_control_once?: true;
   thinking_ok?: true;
   achievement?: AskAchievement;
 };
@@ -29,6 +31,7 @@ export function answerControlFields(
   const control = thisOne ?? args.answerControl;
   return {
     ...(control ? { answer_control: control } : {}),
+    ...(thisOne ? { answer_control_once: true as const } : {}),
     ...(args.thinkingOk === true ? { thinking_ok: true as const } : {}),
     ...(achievement ? { achievement } : {}),
   };

@@ -187,7 +187,9 @@ def resolve_answer_plan(
                 last_mode = MODE_OF_KIND.get(last_kind or "")
                 pick = pick_ask_mode(parsed_question, game_in_context=game_in_context, last_mode=last_mode)
                 kind = KIND_OF_REASON.get(pick.reason_key) or last_kind or "plain"
-            plan = decide_answer_plan(options.control, kind, thinking_ok=options.thinking_ok, settings=settings)
+            plan = decide_answer_plan(
+                options.control, kind, thinking_ok=options.thinking_ok, settings=settings, this_once=options.this_once,
+            )
             logger.info(
                 "answer_plan: %s, %s question: mode=%s length=%s thinking=%s steps=%s short_first=%s",
                 plan.control, plan.kind, plan.mode, plan.length, plan.thinking, plan.steps, plan.short_first,

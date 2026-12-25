@@ -39,7 +39,7 @@ const SENTENCE = "The answer is a checklist, with no other words.";
 async function savedByHand(answer: string, strategyChecklist: StrategyChecklistState | null): Promise<string> {
   const { result } = renderHook(() =>
     useDesktopNoteSaveModal({
-      filesystemWrite: true, lastExchange: { question: "q", answer }, strategyChecklist, jumpToPermission: vi.fn(),
+      filesystemWrite: true, lastExchange: { question: "q", answer }, strategyChecklist, activeSlotId: "here", jumpToPermission: vi.fn(),
       currentTab: "main", finalizeShowModalAndRestoreActiveTab: (close) => close(), returnTabRef: { current: "main" },
     }),
   );
@@ -58,6 +58,13 @@ describe("a checklist-only answer in a Desktop note", () => {
     expect(await savedByHand(CHECKLIST_ALONE_TEXT, LIST)).toBe(
       "Reach the City of Tears\n\n1. [x] Take the lift down\n2. [ ] Cross the Fungal Wastes\n3. [ ] Covered",
     );
+  });
+
+  it("saves this chat's steps, never the ones another chat left on hand", async () => {
+    expect(await savedByHand(CHECKLIST_ALONE_TEXT, { ...LIST, chatSlotId: "here", turnId: "a" })).toContain("Take the lift down");
+    hoisted.modals = [];
+    hoisted.calls = [];
+    expect(await savedByHand(CHECKLIST_ALONE_TEXT, { ...LIST, chatSlotId: "other", turnId: "a" })).toBe(SENTENCE);
   });
 
   it("saves the sentence without its brackets when the list is gone", async () => {

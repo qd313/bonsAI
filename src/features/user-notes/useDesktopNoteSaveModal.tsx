@@ -26,6 +26,7 @@ import { kidsLocked } from "../permissions/pressedAllow";
 import { permissionBridge } from "../permissions/savePermission";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import { desktopNoteAnswer } from "./desktopNoteAnswer";
+import { checklistIsFromElsewhere } from "../strategy/strategyChecklist";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 
@@ -71,8 +72,9 @@ export type UseDesktopNoteSaveModalArgs = {
   lastExchange: DesktopNoteExchange | null;
   /** The chat's turns as loaded from its file, oldest first; the fallback when `lastExchange` is null. */
   loadedTurns?: readonly DesktopNoteExchange[];
-  /** The checklist on screen: what a checklist-only answer is saved as. */
+  /** The checklist on hand: what a checklist-only answer is saved as, unless another chat than the open one left it. */
   strategyChecklist?: StrategyChecklistState | null;
+  activeSlotId?: string | null;
   jumpToPermission: (capability: BonsaiCapabilityKey) => void;
   currentTab: string;
   finalizeShowModalAndRestoreActiveTab: (close: () => void) => void;
@@ -92,11 +94,13 @@ export function useDesktopNoteSaveModal({
   lastExchange,
   loadedTurns = NO_TURNS,
   strategyChecklist = null,
+  activeSlotId = null,
   jumpToPermission,
   currentTab,
   finalizeShowModalAndRestoreActiveTab,
   returnTabRef,
 }: UseDesktopNoteSaveModalArgs): () => void {
+  const ownChecklist = strategyChecklist && !checklistIsFromElsewhere(strategyChecklist, activeSlotId) ? strategyChecklist : null;
   /* The box that saves one question and answer. It asks nothing about permissions: by the time it opens saving is
      allowed, though the render that made this function may still read it as off. */
   const openNoteBox = useCallback(
@@ -124,7 +128,7 @@ export function useDesktopNoteSaveModal({
               const result = await callDeckyWithTimeout<
                 [{ stem: string; question: string; response: string }],
                 AppendDesktopNoteResult
-              >("append_desktop_debug_note", [{ stem, question: ex.question, response: desktopNoteAnswer(ex.answer, strategyChecklist) }]);
+              >("append_desktop_debug_note", [{ stem, question: ex.question, response: desktopNoteAnswer(ex.answer, ownChecklist) }]);
               if (result.success) {
                 toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
                 finalizeShowModalAndRestoreActiveTab(() => handle.Close());
@@ -138,7 +142,7 @@ export function useDesktopNoteSaveModal({
         />,
       );
     },
-    [strategyChecklist, currentTab, finalizeShowModalAndRestoreActiveTab, returnTabRef],
+    [ownChecklist, currentTab, finalizeShowModalAndRestoreActiveTab, returnTabRef],
   );
 
   return useCallback(() => {

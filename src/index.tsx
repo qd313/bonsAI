@@ -761,6 +761,7 @@ const Content: React.FC = () => {
     lastExchange,
     loadedTurns: askThreadCollapsed,
     strategyChecklist,
+    activeSlotId: chatSlots.activeSlotId,
     jumpToPermission,
     currentTab,
     finalizeShowModalAndRestoreActiveTab,

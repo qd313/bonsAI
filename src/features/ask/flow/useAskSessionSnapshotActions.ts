@@ -194,6 +194,9 @@ export function useAskSessionSnapshotActions(
    *  - pendingArchiveTurnRef / pendingThreadQuestionDisplayRef: the turn a foreign in-flight
    *    request is still assembling for the chat you left has to survive so it archives correctly
    *    once that answer completes.
+   *  - the list of steps: it is the running game's, not the chat's. The other chat does not draw it
+   *    (strategyChecklist.ts, `checklistIsFromElsewhere`). Blanked here, it was gone on the way back,
+   *    and the next answer's list was then saved without its ticks.
    *  - the ask bar itself (unifiedInput, selectedAttachment): switching chats is
    *    not the same gesture as clearing the question box. A crash question still waiting on its card
    *    is the exception: its words go back into the box, unsent.
@@ -211,7 +214,6 @@ export function useAskSessionSnapshotActions(
     lastExchangeRef.current = null;
     a.setElapsedSeconds(null);
     a.setStrategyGuideBranches(null);
-    a.setStrategyChecklist(null);
     a.setModelPolicyDisclosure(null);
     a.setPresetCarouselInject(null);
     a.setShortcutSetupVariant(null);

@@ -536,6 +536,18 @@ Times are local.
 - **16:05, plan 117 has landed,** with board 22 picked. Plan 116 is a part of it.
 - **17:00, block 7G is done on the eighth build:** AI models, the old "Connected", the strategy choices and the cover pass. Measured: with normal focus Steam's highlight comes 17 ms after a step.
 - **17:01, the ninth build is on the Deck and block G has started:** first Up from "Close all" (lane FU), then Steam goes offline and the games run.
+- **17:12 to 19:17, Steam was offline for the games,** with no password asked either way. Two rounds: Portal 2, Hades and God of War, all at their own menus, no save opened.
+- **17:52, number 24 passes:** beside God of War the first word came after 39 seconds, the end after 45, no freeze. The first try had copied a made-up test answer out of our own test chat. Real answers
+  are only judged in a clean chat since then.
+- **The maintainer's claim about pictures holds:** "Ask anyway" sent the question without its picture, and so did the round arrow (lane AA). **18:57, proven on the eleventh build:** the AI read the menu's six
+  words beside the game. On one try the free swap fell to zero, without a freeze.
+- **Hades gave an outcome away** (question 3). The list of phrases is wider (lane EC): 1 of 25 fresh ways of asking before, 11 now. The question is covered from its first word. The entry stays open.
+- **With the game notes off, note buttons still came** (lane NF). Fixed and seen.
+- **17:27 and 19:13, sweeps 5 and 6 of the bookkeeping are in.** The first one was red for ten minutes: a test still looked for a number where the guide now has a word.
+- **18:05, numbers 7 and 16 pass.** The auditor confirmed 7, 16 and 24, condition by condition. Only number 10 is open.
+- **18:48, block 7I is done on the tenth build:** 13 rows, all pass.
+- **18:18, the checks page has a round "Plan 114"** with six cards for the phone.
+- **19:22, the last block, 6B, has started:** the test library, number 10, and the put-back.
 
 ## 16. The report
 

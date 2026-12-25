@@ -20,6 +20,7 @@ from backend.chats.chat_memory_service import (
     apply_chat_memory_to_prompt,
     plan_and_build_chat_memory,
 )
+from backend.chats.chat_summary_plan import plan_summary
 
 DRG = "Deep Rock Galactic: Survivor"
 HK_QUESTIONS = (
@@ -213,6 +214,28 @@ class TheSameQuestionAgainTests(unittest.TestCase):
     def test_one_more_word_is_another_question(self):
         question = "How do I beat the second Glyphid Dreadnought"
         self.assertIn(DRG_ANSWERS[0], _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, question, DRG), question))
+
+
+class AnExchangeLeftOutMakesNoSumUpDueTests(unittest.TestCase):
+    """The chat is no longer than it was, so it has not outgrown its room."""
+
+    def _assert_none_is_due(self, turns: list) -> None:
+        # As the Ask does it: how much room the memory asks for, then whether the chat outgrew that.
+        plan, _memory = plan_and_build_chat_memory(
+            system_content="THE RULES", question=turns[-1]["text"], chat_turns=turns, ask_mode="speed",
+            think_effort="off", room_tokens=16384,
+        )
+        self.assertFalse(plan_summary({"turns": turns}, memory_allowance_tokens=plan.memory_tokens, model_name="").needed)
+
+    def test_the_last_question_asked_again(self):
+        answers = ["word " * 80] * 3
+        self._assert_none_is_due(_chat(DRG_QUESTIONS, answers, DRG, DRG_QUESTIONS[-1], DRG))
+
+    def test_a_chat_about_two_games(self):
+        long = "word " * 80
+        turns = _chat((TROLL,), (long,), "God of War", "", "")[:-1]
+        turns += _chat(HADES_QUESTIONS[:2], (long, long), "Hades", HADES_QUESTIONS[2], "Hades")
+        self._assert_none_is_due(turns)
 
 
 if __name__ == "__main__":

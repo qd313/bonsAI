@@ -547,11 +547,12 @@ def plan_and_build_chat_memory(
         question, rows[summed_up:], library_title, running_game, asked_now
     )
     leave_out = {position + summed_up for position in left_out}
+    # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
+    # with less of it would sum up a chat that has not grown.
     wanted_chars = sum(
         min(len(str(t.get("text") or "")) + len(_second_part_text(t)), MAX_REMEMBERED_ANSWER_CHARS)
         + MEMORY_PER_TURN_OVERHEAD_CHARS * (2 if _second_part_text(t) else 1)
-        for i, t in enumerate(rows)
-        if i not in leave_out
+        for t in rows
     )
     memory_wanted = (
         estimate_tokens_from_chars(wanted_chars + MEMORY_BLOCK_OVERHEAD_CHARS, model_name)

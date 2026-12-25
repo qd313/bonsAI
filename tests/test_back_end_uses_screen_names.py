@@ -88,8 +88,8 @@ class WhatTheAiIsToldAboutControls(unittest.TestCase):
 
     def test_the_run_switch_it_names_is_on_screen(self) -> None:
         screen = (ROOT / "src" / "features" / "ai-connection" / "OllamaWhereAiRunsSection.tsx").read_text(encoding="utf-8")
-        self.assertIn('label="Run AI on this Deck"', screen)
-        self.assertIn("**Run AI on this Deck**", OLLAMA_BONSAI_SETUP_LINE)
+        self.assertIn('label="Run the AI on this Deck"', screen)
+        self.assertIn("**Run the AI on this Deck**", OLLAMA_BONSAI_SETUP_LINE)
 
     def test_it_claims_nothing_about_modes_changing_the_models(self) -> None:
         self.assertNotIn("Ask mode", OLLAMA_BONSAI_SETUP_LINE)

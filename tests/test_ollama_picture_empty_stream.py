@@ -13,9 +13,9 @@ from backend.ask.ollama_service import post_ollama_chat
 from fake_ollama_stream import ndjson_response
 
 PICTURE_WORDS = "The picture was too big for the AI to read."
-# Picked on mock-up board 13, tab 4: one message for every screenshot quality, letter for letter.
+# Picked on mock-up board 13, tab 4: one message for every picture quality, letter for letter.
 PICTURE_MESSAGE = (
-    "The picture was too big for the AI to read. Close your game, or set Screenshot quality to "
+    "The picture was too big for the AI to read. Close your game, or set Picture quality to "
     "Save memory in Settings. Then ask again."
 )
 OLD_WORDS = "incomplete stream"

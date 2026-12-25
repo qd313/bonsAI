@@ -331,9 +331,9 @@ def question_matches_troubleshooting_log_context(question: str) -> bool:
 OLLAMA_BONSAI_SETUP_LINE = (
     "\n\nOLLAMA / bonsAI (host & inference): The user is asking about **slow or failing Ollama responses** and/or **how Ollama is set up for bonsAI**. "
     "Answer as **LLM/host/network** guidance — **not** Steam **Performance / TDP / FPS / QAM game sliders** unless they explicitly tie slowness to those.\n"
-    f"Cover, in plain steps, bonsAI's **AI tab**: under **AI and models**, the switch **Run AI on this Deck** (`{DEFAULT_OLLAMA_BASE_URL}`); off, a **PC**’s LAN address; under **Waiting and memory**, **Set my own wait limits** (when to warn or give up) and **Keep the AI ready** (how long it stays loaded).\n"
+    f"Cover, in plain steps, bonsAI's **AI tab**: under **AI and models**, the switch **Run the AI on this Deck** (`{DEFAULT_OLLAMA_BASE_URL}`); off, a **PC**’s LAN address; under **Waiting and memory**, **Set my own wait limits** (when to warn or give up) and **Keep the AI ready** (how long it stays loaded).\n"
     "Cover **host reachability**: on the PC running Ollama, `OLLAMA_HOST` / bind address, OS firewall allowing **11434**, same subnet as the Deck, and correcting typos in the URL.\n"
-    "Cover **model load**: large or heavy tags are slower on Deck; suggest smaller or better-quantized models in **AI models**, where **“Open source only”** can limit which tags run.\n"
+    "Cover **model load**: large tags are slower on Deck; suggest smaller or better-quantized models in **AI models**, where **“Open source only”** can limit which tags run.\n"
     "Cover **telling network vs compute delay**: first-token wait vs steady tokens/s; if the host is remote, mention Wi‑Fi vs Ethernet and distance to the PC.\n"
     "Point to **docs/troubleshooting.md** themes (firewall, `OLLAMA_HOST`, LAN) when relevant. "
     "Do **not** output the ```json``` TDP/GPU recommendation block for this topic.\n"

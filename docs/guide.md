@@ -346,7 +346,7 @@ unticked. Switch on **Internet downloads** and press **OK, install on this Deck*
 | **On the Deck** | Works anywhere, no PC needed. But the AI and your game share the same chip, so both slow down while it answers |
 | **On a PC on your home network** | Much faster, especially with a graphics card. The PC has to be on |
 
-**On the Deck:** on the **AI** tab, under **AI and models**, make sure **Run AI on this Deck** is on (it
+**On the Deck:** on the **AI** tab, under **AI and models**, make sure **Run the AI on this Deck** is on (it
 starts on) and press **Install Ollama**. Say yes when it offers the starter set. **Start the AI with the
 Deck** starts it each time the Deck turns on, so the first answer comes sooner. Later, the same button
 reads **Update the AI**.
@@ -378,7 +378,7 @@ drawn.
    [Troubleshooting](troubleshooting.md#2-network--communication-the-bridge) has the steps for each
    system.
 4. Find the PC's address on your network, such as `192.168.1.20`.
-5. On the Deck, on the **AI** tab: make sure **Run AI on this Deck** is off, type
+5. On the Deck, on the **AI** tab: make sure **Run the AI on this Deck** is off, type
    `192.168.1.20` (with your PC's address, no `http://` and no port) into **PC address**, and press **Test
    connection**.
 

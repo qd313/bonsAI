@@ -108,7 +108,7 @@ beforeEach(() => {
     it("says what it is doing, how far, and where the download comes from", async () => {
       await startDownloadViaUpdate();
 
-      await screen.findByText("Downloading the knowledge library");
+      await screen.findByText("Downloading the game notes");
       expect(screen.getByText("62 of 210 MB")).toBeTruthy();
       expect(screen.getByText("From huggingface.co or github.com")).toBeTruthy();
       expect(document.querySelector<HTMLElement>(".bonsai-job-progress__fill")!.style.width).toBe("29.5%");

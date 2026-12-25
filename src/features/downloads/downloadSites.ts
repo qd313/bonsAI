@@ -187,8 +187,8 @@ export const VOICE_ENGINE_NOTICE: DownloadNotice = {
 
 /** The library's size is only known once its list file has been fetched. */
 export const KNOWLEDGE_LIBRARY_NOTICES: DownloadNotice[] = [
-  { site: HUGGING_FACE_SITE, what: "the knowledge library", size: null },
-  { site: GITHUB_SITE, what: "the knowledge library if Hugging Face does not answer", size: null },
+  { site: HUGGING_FACE_SITE, what: "the game notes", size: null },
+  { site: GITHUB_SITE, what: "the game notes if Hugging Face does not answer", size: null },
 ];
 
 /**

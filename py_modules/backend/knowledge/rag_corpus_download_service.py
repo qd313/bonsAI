@@ -144,7 +144,7 @@ def fetch_remote_manifest(
     raise RuntimeError(
         "Could not fetch the game notes' file list (Hugging Face and GitHub mirror unreachable). "
         f"Details: {summary}. "
-        "The game notes may not be published yet — see docs/troubleshooting.md § Knowledge base."
+        "The game notes may not be published yet — see docs/troubleshooting.md § Game notes."
     )
 
 

@@ -168,7 +168,7 @@ describe("the ring and the bar", () => {
 describe("two jobs at once", () => {
   it("the newest and a \"2 jobs\" chip: Left from Cancel reaches it, A switches, Right goes back", () => {
     noteOllamaSetupStatus(RUNNING as never, true);
-    publishJob("kb-download", { title: "Updating the library", stoppingTitle: "Stopping the download", line1: "Downloading the knowledge library", line2: "", sites: "From huggingface.co", fraction: 0.3 }, () => {}, Date.now() + 10);
+    publishJob("kb-download", { title: "Updating the library", stoppingTitle: "Stopping the download", line1: "Downloading the game notes", line2: "", sites: "From huggingface.co", fraction: 0.3 }, () => {}, Date.now() + 10);
     render(
       <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="settings">
         <JobBar />

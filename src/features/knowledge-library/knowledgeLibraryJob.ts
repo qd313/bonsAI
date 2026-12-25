@@ -52,7 +52,7 @@ function face(st: KbJobStatus | null): JobFace {
     const far = `${mb(st.bytes_downloaded)} of ${mb(st.bytes_total)} MB`;
     const pct = Math.min(100, Math.max(0, Math.round(((st.bytes_downloaded ?? 0) * 100) / (st.bytes_total ?? 1))));
     const fraction = Math.min(1, Math.max(0, (st.bytes_downloaded ?? 0) / (st.bytes_total ?? 1)));
-    return { ...base, line1: "Downloading the knowledge library", line2: far, fraction, barLine: `${pct}% · ${far}` };
+    return { ...base, line1: "Downloading the game notes", line2: far, fraction, barLine: `${pct}% · ${far}` };
   }
   if (st?.stage === "complete") return { ...base, line1: "Finishing up", line2: KEEP_AWAKE_LINE, fraction: 1 };
   return { ...base, line1: "Looking up the newest library", line2: KEEP_AWAKE_LINE, fraction: null };

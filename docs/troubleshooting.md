@@ -148,12 +148,12 @@ If Windows still uses the processor after Fix A:
 **Where:** on the **AI** tab, under **Waiting and memory**.
 - **Keep the AI ready** sets how long the AI stays in memory after an answer. It has 13 stops, from 0 up to 4 hours. The default is 5 minutes. A longer time means the next answer starts sooner.
 - While a game runs, the Deck's own AI is let go about a minute after each answer, and at once when a game starts.
-- **AI in memory** is a bar under the slider. It shows how much memory the AI holds now, or "Nothing loaded". It is drawn only while **Run AI on this Deck** is on. Press A on it to let the AI go. The next answer then takes longer to start.
+- **AI in memory** is a bar under the slider. It shows how much memory the AI holds now, or "Nothing loaded". It is drawn only while **Run the AI on this Deck** is on. Press A on it to let the AI go. The next answer then takes longer to start.
 - While an answer is being written, A on the bar lets nothing go. The line says "The AI is answering. It will be let go when it finishes."
 
 ## 2. Network & Communication (The Bridge)
 
-This section is for an AI that runs on a PC (**Run AI on this Deck** is off).
+This section is for an AI that runs on a PC (**Run the AI on this Deck** is off).
 
 ### "Connection refused" or a timeout
 **What you see:** **Test connection** says the PC cannot be reached, or the plugin log shows a failure to reach the PC's address.
@@ -196,11 +196,11 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 
 **Why:** After a boot the `ollama` service can sit idle until it is first used. Nothing listens on port 11434 until it starts.
 
-**What bonsAI does:** When the test points at the Deck itself (**Run AI on this Deck** is on, or you typed `127.0.0.1` as the address), a failed first check makes bonsAI try to wake Ollama (`systemctl --user try-restart`, then `start`, then `ollama serve` if needed). Then it tests once more. Wait a minute after a boot before you decide Ollama is broken.
+**What bonsAI does:** When the test points at the Deck itself (**Run the AI on this Deck** is on, or you typed `127.0.0.1` as the address), a failed first check makes bonsAI try to wake Ollama (`systemctl --user try-restart`, then `start`, then `ollama serve` if needed). Then it tests once more. Wait a minute after a boot before you decide Ollama is broken.
 
 **Fix for good:** Turn on **Start the AI with the Deck** (on the **AI** tab, under **AI and models**). It starts the AI when the Deck starts.
 
-**The connection line:** With **Run AI on this Deck** on, opening the **AI** tab quietly checks the local AI. The line reads "Connected to this Deck's AI" with the version and the model count, or "Not reachable: Test again". Press A on it to check again.
+**The connection line:** With **Run the AI on this Deck** on, opening the **AI** tab quietly checks the local AI. The line reads "Connected to this Deck's AI" with the version and the model count, or "Not reachable: Test again". Press A on it to check again.
 
 **Keeping Ollama and models up to date:**
 - **Update the AI** (or **Install Ollama**, when Ollama is not reachable yet) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
@@ -213,7 +213,7 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 
 **When bonsAI goes online:** It reaches `registry.ollama.ai` only when you ask for something that needs it, such as checking a model name you typed or reading model sizes. There is no background sync. bonsAI does not download a model list from GitHub.
 
-**Your saved PC address:** While **Run AI on this Deck** is on, Ask uses `127.0.0.1:11434` and leaves the **PC address** you saved alone. Turn the switch off and your PC address is back.
+**Your saved PC address:** While **Run the AI on this Deck** is on, Ask uses `127.0.0.1:11434` and leaves the **PC address** you saved alone. Turn the switch off and your PC address is back.
 
 ## Models
 
@@ -360,7 +360,7 @@ Press **Show details** under an answer to see which search ran. The line says **
 
 #### Show details says "Keyword search (hybrid disabled)"
 **Why:** That is a setting, not a fault. The Developer tab switch **Hybrid retrieval (meaning search)** is off. The words are different from "embed unavailable" on purpose, so you do not hunt for a broken Ollama.
-**Fix:** Turn on **Show Developer tab** (in Settings, under **Reset and developer**). Then on the **Developer** tab, under **Knowledge base**, turn **Hybrid retrieval (meaning search)** on. Notes still attach while it is off. Only the meaning half of the ranking stops.
+**Fix:** Turn on **Show Developer tab** (in Settings, under **Reset and developer**). Then on the **Developer** tab, under **Game notes**, turn **Hybrid retrieval (meaning search)** on. Notes still attach while it is off. Only the meaning half of the ranking stops.
 
 ### A troubleshooting question attaches no tips
 A troubleshooting question reaches the shared tips when your question names a topic the library covers, in any wording. Meaning search covers the tips too. Questions about a boss or a place go by the running game instead.
@@ -548,7 +548,7 @@ In Settings, under **Reset and developer**, there are two buttons:
   - removes the installed knowledge library,
   - clears the browser keys that start with `bonsai`,
   - removes `~/.bonsai/cache/` and `~/.bonsai/proton_experiment_journal.json`,
-  - when **Run AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), the Ollama program under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
+  - when **Run the AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), the Ollama program under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
   - and shows the first-time setup screen and the permission prompts again.
 
 It does **not** delete anything under `~/Desktop/bonsAI_logs/`.
@@ -639,7 +639,7 @@ If the script shows no output or progress for about 60 seconds, stop it (Ctrl+C)
 **Rule:** Never call `fetch()` from a `.tsx` file to reach the PC. Always go through the Python back end, for example `call("ask_game_ai", { ... })`.
 
 ### The knowledge library: test one you built
-- Build one: `python scripts/kb/build_rag_db.py --seed --out build/knowledge-base`. Then install it from **Developer** → **Knowledge base** → **Install seed knowledge base** (or with the `install_rag_corpus_local` call). This works without a network.
+- Build one: `python scripts/kb/build_rag_db.py --seed --out build/knowledge-base`. Then install it from **Developer** → **Game notes** → **Install seed game notes** (or with the `install_rag_corpus_local` call). This works without a network.
 - A library built before the current format (`schema_version` 4 and `embedding_variant` `nomic-prefixed-v1`) is refused for meaning search. Rebuild it.
 - Publishing: `scripts/kb/publish_corpus.py`. The maintainer must publish the library and its list file before a player can download it. How all of this works: [knowledge-base.md](knowledge-base.md).
 

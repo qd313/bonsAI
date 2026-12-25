@@ -1,7 +1,7 @@
 """Title: Finding the Ollama program on the Deck
 
 Purpose: Setup needs the path of the `ollama` program to pull models. Decky's own PATH often lacks
-`~/.local/bin`, which is where "Run AI on this Deck" puts it on SteamOS (the root folder cannot be written),
+`~/.local/bin`, which is where "Run the AI on this Deck" puts it on SteamOS (the root folder cannot be written),
 so asking only the PATH said "not found" even though Ollama was installed and running, and a first starter-set
 install re-ran the official installer for about 36 seconds for nothing (seen on the Deck). This looks where it
 really lives: the PATH, then the usual install folders, then the program a running Ollama server was started from.

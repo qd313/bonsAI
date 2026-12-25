@@ -18,7 +18,7 @@ install_pwd_stub()
 if "decky" not in sys.modules:  # pragma: no cover - the stub installer above normally owns this
     sys.modules["decky"] = types.ModuleType("decky")
 
-from backend.prompts.answer_depth_blocks import EXPERT_DEPTH_BLOCK  # noqa: E402
+from backend.prompts.answer_depth_blocks import EXPERT_DEPTH_BLOCK, build_answer_depth_blocks  # noqa: E402
 from backend.prompts.ollama_prompts import build_system_prompt  # noqa: E402
 from backend.prompts.reply_style_blocks import HEADLINE_FIRST_LINE, glance_reply_applies  # noqa: E402
 
@@ -91,6 +91,10 @@ class QuickInEveryAskMode(unittest.TestCase):
         self.assertIn(EXPERT_DEPTH_BLOCK, _prompt(ask_mode="expert", length="balanced"))
         self.assertNotIn(EXPERT_DEPTH_BLOCK, _prompt(ask_mode="expert"))
 
+    def test_the_depth_blocks_count_quick_as_a_short_length(self):
+        out = build_answer_depth_blocks("the game crashes, why", ask_mode="expert", reply_verbosity="glance")
+        self.assertNotIn(EXPERT_DEPTH_BLOCK, out)
+
     def test_the_other_lengths_are_not_given_the_quick_block(self):
         for length in ("balanced", "terse", "caveman", "detailed"):
             for mode in ("speed", "expert", "strategy"):
@@ -125,6 +129,20 @@ class QuickStrategy(unittest.TestCase):
         self.assertIn(SENTENCES, p)
         self.assertNotIn(CHECKLIST_FENCE, p)
         self.assertNotIn("End your reply with a clearly marked section", p)
+
+
+class QuickStrategyOrdersNoMenuAnywhere(unittest.TestCase):
+    def test_no_turn_in_any_spoiler_setting_names_a_menu_or_checklist_panel(self):
+        questions = ("how do i beat the dreadnought", "what gpu clock for the boss fight", FOLLOWUP,
+                     FOLLOWUP + " and my fps")
+        for question in questions:
+            for profile in ("", "story", "strict_tier", "open_tier"):
+                for consent in (False, True):
+                    p = _prompt(question, ask_mode="strategy", strategy_title_profile=profile,
+                                strategy_spoiler_consent=consent)
+                    case = (question, profile, consent)
+                    self.assertNotIn(BRANCH_FENCE, p, case)
+                    self.assertNotIn("bonsai-strategy-checklist", p, case)
 
 
 class QuickWithNotesAndACharacter(unittest.TestCase):

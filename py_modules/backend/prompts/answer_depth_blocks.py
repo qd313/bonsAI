@@ -47,7 +47,7 @@ MULTI_PART_BLOCK = (
 )
 
 # Reply styles that ask for a short answer on purpose; the Expert depth block must not fight them.
-_SHORT_STYLES = frozenset({"terse", "caveman", "short"})
+_SHORT_STYLES = frozenset({"terse", "caveman", "short", "glance"})
 
 
 def is_multi_part_question(question: object) -> bool:

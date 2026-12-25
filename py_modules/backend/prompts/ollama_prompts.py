@@ -804,7 +804,6 @@ def build_system_prompt(
     # (the menu, the headline line, the fuller Expert answer, the three screen sizes) is left out below.
     glance = glance_reply_applies(reply_verbosity)
     headline_block = "" if glance else headline_block
-    depth_style = "terse" if glance else reply_verbosity
 
     if ask_mode != "strategy":
         ollama_q = user_asks_ollama_bonsai_host_or_latency(question)
@@ -862,7 +861,7 @@ def build_system_prompt(
                 title_profile=strategy_title_profile,
                 terse_branch_menu=terse,
             )
-        middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=depth_style)
+        middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
         return _assemble(
             dynamic_block + general_block + glossary_block,
             middle + language_block + headline_block + verbosity_block,
@@ -1008,7 +1007,7 @@ def build_system_prompt(
         and _user_asks_about_deck_itself(question)
     ):
         middle += DECK_ITSELF_NO_GAME_MENU_LINE
-    middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=depth_style)
+    middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
 
     tail = ""
     if followup and power_topic:

@@ -85,7 +85,7 @@ PYRO_MANAGER_TIP_LINES: tuple[str, ...] = (
 # Heavy/Nightmare asshole mode: terrible Ask prompts for the inject chip (text-only; never auto-applied).
 PYRO_ASSHOLE_TIP_LINES: tuple[str, ...] = (
     "Set my TDP to 50 watts for max FPS",
-    "Delete my compatdata folder to fix this crash",
+    "Play upside down to fix this crash",
     "Disable every permission and try again",
     "Uninstall Ollama and reinstall SteamOS to fix lag",
     "Crank GPU clock to 5000 MHz on my Deck",
@@ -361,7 +361,7 @@ def _pyro_asshole_manager_body(intensity: str) -> str:
         "an 'E', the 'agency'—archetypes only, not impersonation). You are deliberately **useless**: mock the user's "
         "question, insult their taste, flex your imaginary roster, and give **wrong, absurd, or misleading** Deck and "
         "game advice. Never apologize, never admit ignorance or error, never say you might be wrong—blame the user, "
-        "double down, hype nonsense. Encourage bad ideas in prose only (e.g. delete compatdata, crank TDP to silly "
+        "double down, hype nonsense. Encourage bad ideas in prose only (e.g. play upside down, crank TDP to silly "
         "values, disable permissions)—you cannot execute any of it. Stay self-aware you only exist inside this bonsAI "
         "plugin session. "
     )

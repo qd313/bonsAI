@@ -1,9 +1,11 @@
 """The Pyro manager's suggestion line goes to the chip only; the AI is not told to end with it."""
 
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from backend.ask.ollama_ask_extras import with_pyro_carousel_tip
+from backend.characters import ai_character_service
 from backend.characters.ai_character_service import (
     PYRO_ASSHOLE_TIP_LINES,
     PYRO_MANAGER_TIP_LINES,
@@ -17,6 +19,11 @@ class PyroTipChipOnlyTests(unittest.TestCase):
     def _roll(self, preset, asshole=False, value=0.0):
         with patch("backend.ask.ollama_ask_extras.random.random", return_value=value):
             return with_pyro_carousel_tip(VOICE, preset, asshole)
+
+    def test_no_character_text_suggests_deleting_saves(self) -> None:
+        """The jokes may be bad ideas, but none that costs a player their saves."""
+        source = Path(ai_character_service.__file__).read_text(encoding="utf-8").lower()
+        self.assertNotIn("compatdata", source)
 
     def test_tip_turn_prompt_carries_neither_line_nor_instruction(self):
         for asshole, lines in ((False, PYRO_MANAGER_TIP_LINES), (True, PYRO_ASSHOLE_TIP_LINES)):

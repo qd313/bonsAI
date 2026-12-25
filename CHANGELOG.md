@@ -69,6 +69,13 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- **What am I missing?** While you play, the game's name in the question box is a button while you still miss an achievement. It opens the list, hidden ones covered. Press one and bonsAI says how to get it.
+- **"Did it work?"** After boss advice, "I beat ..." and "Still stuck" stand where the suggestions were, when you open bonsAI five minutes or more later.
+- **A small card asks for a permission where you need it.** For the game's log on a crash question, the microphone, the screenshot list and saving an answer. Press Allow and it goes on. Press Not now and nothing changes.
+- **One line says what you are waiting for,** such as waking the AI or reading the notes, and about how long is left.
+- **Caveman is a character** you can pick.
+- **The suggestion buttons can be Two, One or Off.**
+- **A warning to back up** shows when you ask about deleting or resetting something.
 - **A notice after a Steam screenshot.** With the new Settings switch "Offer to ask about new screenshots" on, bonsAI shows its own notice (its logo and "Ask about this screenshot") about two seconds after Steam saves a picture. Several pictures at once give one notice, and none shows while bonsAI is open, with the switch off, or with "Read game & screenshot context" off. A tap on the notice opens Decky's list; press A on bonsAI's row and bonsAI opens with that picture already attached. bonsAI also now hears Steam's Kids lock from the moment the plugin loads, even with the panel closed.
 - **A room bar in the low-memory warning.** Under the warning's words, a thin bar shows how much room there is beside the game and how far the AI would go over it, in red, with one line such as "Too big by 1.3 GB: needs 5.7, room for 4.4."
 - **The memory bar shows what is using the Deck's memory.** On the Ollama tab, the bar now splits the Deck's memory into bonsAI's AI, everything else and free, with a "Memory: X of Y GB in use" line above it. A still frees the AI.
@@ -143,6 +150,9 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **One control for answers: Auto, Quick or Deep.** It takes the place of Speed, Strategy and Expert. If you had Expert, yours reads Deep. Reply style and Thinking moved to the Developer tab.
+- **Four tabs with plain names.** Search, bonsAI, AI and Settings. Permissions and About are now inside Settings. The AI tab was called Ollama. Settings has eight sections.
+- **A long answer shows its start and "Show the rest".** It folds a moment after your next press, not while you read.
 - **The paperclip's menu always opens where you can see it.** With a long answer scrolled to its middle, the two lines of the paperclip's menu ("Close menu & take screenshot" and "Attach recent screenshot") used to open below the bottom of the panel, with the ring on a line nobody could see. The menu now opens above the paperclip, like the mode menu beside it. On the Deck's outside screen both lines were whole with the answer near its top, at its middle and at its end.
 - **"Ask anyway" no longer makes the AI answer about the warning.** The plugin's own warning, a connection error or a refused attachment used to be handed to the AI as if it were its own earlier answer, so after "Ask anyway" it talked about free memory. The chat now leaves out whatever the plugin answered itself, and keeps your question above it unless you asked the same thing twice in a row. On the Deck, "Ask anyway" beside a heavy game gave an answer about the question in three chats out of three.
 - **A chat with nothing to sum up is no longer summed up before the answer.** After "Ask anyway" the plugin ran a six-second summary of an empty chat first and saved it. It now starts the answer at once, 10 milliseconds after the press on the Deck.
@@ -247,6 +257,16 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- **The keyboard closes when you send a question** from it.
+- **Your place in a long answer stays** after LB and RB, and on Up from the bottom row.
+- **The round arrow asks your whole question again,** also after a suggested reply. Stop no longer writes over what you have typed since you asked.
+- **A question about another boss no longer gets the last boss's advice** word for word. An answer about another game is not told again.
+- **"Clear cache" no longer takes a stopped answer's "Show details" away.**
+- **Lists of steps stay with their own chat,** and no longer show up with ticks from another one.
+- **Long answers no longer show a line break** a few words into a paragraph.
+- **Words no longer vanish, and hidden words no longer show,** around half-written choice boxes, checklists and broken code marks. Half-written status marks no longer leave letters on screen.
+- **A "back it up first" answer no longer gets a second warning.**
+- **Most crash questions now get the game's log,** if "Read game & screenshot context" is on.
 - **The AI models box says what it knows.** When the Deck's AI does not answer, the box says "no answer" with a Try again button, not that nothing is installed. A new switch, "Use models bonsAI does not know", lets you use them.
 - **An answer cut off early keeps its words.** If the connection to the AI drops, what you had read stays in the chat.
 - **You see that a chat is being summed up.** A line at the end of the chat counts the seconds, then says it is done.

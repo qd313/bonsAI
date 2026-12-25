@@ -229,7 +229,7 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
   ).cases;
 
   /* Words of the answers that must never be on screen while the cover is shut. */
-  const SPOILER_WORDS = ["final boss", "ascending", "Light wins", "credits roll", "Black Egg"];
+  const SPOILER_WORDS = ["final boss", "ascending", "Light wins", "credits roll", "Black Egg", "king dies"];
 
   function liveProps(c: Case, shown: string): MainTabChatTranscriptProps {
     return {

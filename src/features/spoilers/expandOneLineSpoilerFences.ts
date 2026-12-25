@@ -35,12 +35,35 @@
  */
 import { setCoversApart } from "./setCoversApart";
 
-/** A whole one-line block: opening marker, a space, its text, closing marker, on one line. */
-const ONE_LINE_BLOCK_RE = /(`{3,})bonsai-spoiler[ \t]+([^\n`][^\n]*?)`{3,}/g;
+/** An opening marker with its first words beside it: the closing marker is on the same line, on a later one, or has
+ *  not arrived yet (mid-stream). */
+const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/;
 
-/** An opening marker with text after it on its own line: the closing marker is on a later line or
- * has not arrived yet (mid-stream). */
-const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/g;
+/**
+ * Where the hidden words that start `rest` end on their line: at the first marker with no partner of the same length
+ * before the next cover, or null. A marker with a partner is code inside a sentence ("Use ```noclip``` here"). The
+ * back end reads marks the same way (py_modules/backend/spoilers/code_in_a_sentence.py).
+ */
+function closerOnTheLine(rest: string): { at: number; length: number } | null {
+  const next = rest.search(/`{3,}[ \t]*bonsai-/i);
+  const waiting = new Map<number, number>();
+  for (const run of (next < 0 ? rest : rest.slice(0, next)).matchAll(/`{3,}/g)) {
+    if (!waiting.delete(run[0].length)) waiting.set(run[0].length, run.index);
+  }
+  const first = [...waiting].sort((a, b) => a[1] - b[1])[0];
+  return first ? { at: first[1], length: first[0] } : null;
+}
+
+/** Give the words beside a cover's opening marker, and its closing marker, lines of their own. */
+function openOut(line: string): string {
+  const opener = OPENER_WITH_TEXT_RE.exec(line);
+  if (!opener) return line;
+  const start = `${line.slice(0, opener.index)}\n${opener[1]}bonsai-spoiler\n`;
+  const rest = line.slice(opener.index + opener[0].length);
+  const closer = closerOnTheLine(rest);
+  if (!closer) return start + openOut(rest);
+  return `${start}${rest.slice(0, closer.at)}\n${opener[1]}\n${openOut(rest.slice(closer.at + closer.length))}`;
+}
 
 /** Every opening marker with all its backticks (three or more), and the text before it on its line. */
 const OPENER_ANYWHERE_RE = /^(.*?)(`{3,})bonsai-spoiler/gm;
@@ -91,8 +114,6 @@ function repairEmptyLabelMarks(text: string): string {
     .join("\n");
 }
 
-/** A whole one-line block at the very start of the text. */
-const ONE_LINE_BLOCK_AT_START_RE = /^`{3,}bonsai-spoiler[ \t]+[^\n`][^\n]*?`{3,}/;
 const BOLD_MARK = "**";
 const boldMarkCount = (s: string): number => s.split(BOLD_MARK).length - 1;
 
@@ -109,16 +130,18 @@ function closeBoldBeforeBlock(line: string): string {
   if (at <= 0 || boldMarkCount(line.slice(0, at)) % 2 === 0) return line;
   const before = shutBoldBefore(line.slice(0, at).trimEnd());
   const rest = line.slice(at);
-  const closer = ONE_LINE_BLOCK_AT_START_RE.exec(rest);
-  if (!closer) {
+  const mark = /^`{3,}bonsai-spoiler[ \t]+(?=[^\s`])/.exec(rest)?.[0];
+  const closer = mark ? closerOnTheLine(rest.slice(mark.length)) : null;
+  if (!mark || !closer) {
     // The closing marker has not arrived (mid-stream), or this is an empty-label mark.
     const bare = rest.trimEnd();
     return `${before}\n${bare.endsWith(BOLD_MARK) ? bare.slice(0, -2) : rest}`;
   }
-  let after = rest.slice(closer[0].length);
+  const end = mark.length + closer.at + closer.length;
+  let after = rest.slice(end);
   if (after.trim() === BOLD_MARK) after = "";
   else if (boldMarkCount(after) % 2 === 1) after = BOLD_MARK + after.trimStart();
-  return `${before}\n${closer[0]}${after}`;
+  return `${before}\n${rest.slice(0, end)}${after}`;
 }
 
 /** A cover's name with a colon stuck to it, which makes it another name to Markdown. */
@@ -129,8 +152,9 @@ export function expandOneLineSpoilerFences(written: string): string {
   if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   const ownLines = repairEmptyLabelMarks(closed)
-    .replace(ONE_LINE_BLOCK_RE, (_m, marks: string, body: string) => `\n${marks}bonsai-spoiler\n${body}\n${marks}\n`)
-    .replace(OPENER_WITH_TEXT_RE, "\n$1bonsai-spoiler\n")
+    .split("\n")
+    .map(openOut)
+    .join("\n")
     .replace(OPENER_ANYWHERE_RE, (whole, before: string, marks: string) =>
       LINE_START_ONLY_RE.test(before) ? whole : `${before}\n${marks}bonsai-spoiler`
     );

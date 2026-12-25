@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from backend.spoilers.code_in_a_sentence import code_marks
 from backend.spoilers.set_covers_apart import set_covers_apart
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 
@@ -27,6 +28,20 @@ _ANY_FENCE_MARKER_RE = re.compile(r"`{3,}")
 # A cover's name with a colon stuck to it, which makes it another name to Markdown.
 _NAME_WITH_COLON_RE = re.compile(r"((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):", re.IGNORECASE)
 
+# A bullet or a quote mark, and nothing else.
+_LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$")
+# A cover's opening mark with its first words beside it.
+_COVER_WITH_WORDS_RE = re.compile(r"(`{3,}bonsai-spoiler)[ \t]+([^`\s][^\n]*)", re.IGNORECASE)
+
+
+def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
+    """The cover's words on a line of their own when they hold code: Markdown opens no block with backticks beside
+    its mark."""
+    words = found.group(2)
+    code = code_marks(words)
+    closer = next((m.start() for m in _ANY_FENCE_MARKER_RE.finditer(words) if m.start() not in code), len(words))
+    return found.group(1) + "\n" + words if "`" in words[:closer] else found.group(0)
+
 
 def move_midline_fence_openers_to_line_start(text: str) -> str:
     """Give every ``` a line of its own, wherever the model glued one to running prose.
@@ -41,26 +56,41 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     mark is what lets a block hold a ``` line. The one run that is cut is a closer with the next
     bonsai- block's opener stuck to it, inside a block still open. A cover that then stands inside a code
     block ends that block (set_covers_apart.py).
+
+    A mark with a partner on its line is code in a sentence and stays where it is (code_in_a_sentence.py).
     """
     text = _NAME_WITH_COLON_RE.sub(r"\1 ", text)
     if "```" not in text:
         return set_covers_apart(text)
-    text = repair_empty_label_marks(text)
+    text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))
+    code = code_marks(text)
     out: list[str] = []
     pos = 0
     open_length = 0
+    in_cover = False
     open_indent = 0
+    opened_behind: tuple[str, ...] = ()  # what stood before the open block's mark, and the same with bullets blank
     for m in _ANY_FENCE_MARKER_RE.finditer(text):
         start, length = m.start(), len(m.group(0))
         out.append(text[pos:start])
         rest_of_line = text[m.end():].split("\n", 1)[0]
         before = text[text.rfind("\n", 0, start) + 1 : start]
+        # Behind a bullet, or behind a quote mark the block did not start with, a mark is the block's own text.
+        inner = open_length and not rest_of_line.strip() and _LIST_OR_QUOTE_RE.match(before) and before not in opened_behind
+        if start in code or inner:
+            pos = start
+            continue
         indent = 0 if before.strip() else len(before)
         if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
             pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
             continue
+        named = rest_of_line.lstrip().lower().startswith("bonsai-spoiler")
+        if named and not in_cover and length - open_length < 3:
+            open_length = 0  # a cover ends the code block it stands in
+        in_cover = named or (in_cover and open_length > 0)
         if not open_length:
             open_indent = indent
+            opened_behind = (before, re.sub(r"[^\s>]", " ", before))
         if start > 0 and text[start - 1] != "\n":
             out.append("\n")
         pos = start

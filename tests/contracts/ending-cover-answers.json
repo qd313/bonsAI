@@ -40,6 +40,26 @@
           "```bonsai-spoiler\nIt ends in the Black Egg.\n\nThe Light wins."
         ]
       ]
+    },
+    {
+      "name": "code in a sentence, and a sentence after it",
+      "question": "How does Hollow Knight end?",
+      "model_text": "He takes the ```Crown``` (it was cursed). The king dies.\n\nThen the credits roll.",
+      "finished": "```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The king dies.\n\nThen the credits roll.\n```",
+      "streamed": [
+        [
+          "He takes the ```Crown```",
+          "```bonsai-spoiler\nHe takes the ```Crown```"
+        ],
+        [
+          "He takes the ```Crown``` (it was cursed). The king",
+          "```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The king"
+        ],
+        [
+          "He takes the ```Crown``` (it was cursed). The king dies.\n\nThen the c",
+          "```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The king dies.\n\nThen the c"
+        ]
+      ]
     }
   ],
   "about_notes_lines": "The same covered answer on a turn that earns one of the plugin's three fixed notes lines: the line, in italics, then the cover, and nothing under it (tests/test_notes_line_above_ending_cover.py; the screen side is MainTabChatTranscript.notesLine.test.tsx).",

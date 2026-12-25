@@ -227,6 +227,8 @@ def _fence_opener(line: str) -> "tuple[str, int, str] | None":
     if not m:
         return None
     run = m.group(1)
+    if run[0] == "`" and "`" in m.group(2):
+        return None  # backticks later on the line make it code inside a sentence, as Markdown reads it
     return run[0], len(run), m.group(2).strip()
 
 

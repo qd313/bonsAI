@@ -72,6 +72,7 @@ from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
 from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
+from backend.spoilers.code_in_a_sentence import without_code_marks
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
@@ -81,13 +82,13 @@ from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 # then the text, then the closing marker twice. A pattern that stopped at the second opening marker
 # would let the hidden text itself through as plain words, and the screen would still draw one closed
 # block, so nobody could see it happen. So repeated opening markers are part of the opening, the
-# block ends only at a bare closing marker (one not followed by a name), and repeated closing markers
-# go with it. When in doubt this hides more, never less.
+# block ends only at a bare closing marker (one not followed by a name, nor behind a bullet), and
+# repeated closing markers go with it. When in doubt this hides more, never less.
 _FENCED_BLOCK = re.compile(
     r"```bonsai-[a-z-]+\b"  # the opening marker
     r"(?:\s*```bonsai-[a-z-]+\b)*"  # the same marker written again
     r".*?"  # what the block hides
-    r"(?:```(?![a-z-])(?:[ \t]*\n?[ \t]*```(?![a-z-]))*|\Z)",  # the closing marker, and any repeat
+    r"(?:(?<![-*+] )```(?![a-z-])(?:[ \t]*\n?[ \t]*```(?![a-z-]))*|\Z)",  # the closing marker, and any repeat
     re.DOTALL | re.IGNORECASE,
 )
 
@@ -197,7 +198,7 @@ def strip_fenced_blocks(text: str) -> tuple[str, int]:
         removed += 1
         return HIDDEN_NOTE_PLACEHOLDER
 
-    cleaned = _FENCED_BLOCK.sub(_replace, repair_empty_label_marks(raw)) if ticks else raw
+    cleaned = _FENCED_BLOCK.sub(_replace, without_code_marks(repair_empty_label_marks(raw))) if ticks else raw
     cleaned = _TILDE_FENCED_BLOCK.sub(_replace, cleaned)
     if not ticks and not removed:
         return raw, 0  # tildes with no cover among them: the text is exactly as it was

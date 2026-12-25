@@ -19,6 +19,7 @@ from unittest.mock import patch
 from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
 
 from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments, cover_named_spoilers
+from backend.chats.chat_memory_service import strip_fenced_blocks
 from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 
 CONTRACT = json.loads(
@@ -54,6 +55,11 @@ class CoversBesideBrokenMarks(unittest.TestCase):
     def test_a_sentence_beside_a_second_mark_stays_hidden_when_the_cover_holds_no_words_yet(self) -> None:
         text = f"```bonsai-spoiler\n``` {HIDDEN}\n```"
         self.assertEqual(cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES), text)
+
+    def test_the_next_question_does_not_carry_the_hidden_words(self) -> None:
+        for case in CONTRACT["code_inside_a_cover"]:
+            with self.subTest(case["name"]):
+                self.assertNotIn("The boss", strip_fenced_blocks(case["written"])[0])
 
 
 class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):

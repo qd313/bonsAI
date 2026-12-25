@@ -242,6 +242,66 @@
       ]
     }
   ],
+  "code_inside_a_cover": [
+    {
+      "name": "code in a line of the hidden words",
+      "written": "Go left.\n\n```bonsai-spoiler\nUse ```noclip```\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "code at the start of a line of the hidden words",
+      "written": "Go left.\n\n```bonsai-spoiler\n```noclip``` helps. Watch out.\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a cover on one line with code in it",
+      "written": "Go left.\n\n```bonsai-spoiler Use ```noclip```, since The boss is your father.```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a cover's first words beside its mark, with code in them",
+      "written": "Go left.\n\n```bonsai-spoiler Use ```noclip``` now.\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a mark behind a bullet in the hidden words",
+      "written": "Go left.\n\n```bonsai-spoiler\n- ```\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "code at the start of a line above a cover",
+      "written": "```noclip``` helps.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Then rest at the bench.",
+        "noclip",
+        "helps."
+      ]
+    },
+    {
+      "name": "code in a sentence above a cover",
+      "written": "Go left. Use ```noclip``` here.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "noclip"
+      ]
+    }
+  ],
   "stays_covered": [
     {
       "name": "code in a sentence, and a sentence after it",

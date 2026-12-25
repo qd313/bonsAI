@@ -501,7 +501,8 @@ async def run_game_ai_request(
             def _retrieve_kb():
                 return retrieve_knowledge_context(
                     settings,
-                    ask_mode=ask_mode,
+                    # The looser searches of Strategy and Expert attach the game's final fight to "Pit Boss".
+                    ask_mode="speed" if achievement else ask_mode,
                     question=question_for_kb_search,
                     app_id=app_id,
                     app_name=app_name,

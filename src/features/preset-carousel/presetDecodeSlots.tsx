@@ -257,7 +257,9 @@ export function MainTabPresetDecodeSlots(
 
   return (
     <PresetRowFocusRoot className="bonsai-preset-across">
-      {slots.map((p, i) => (
+      {/* Cut here too: when the count drops, this draws once before the effect has shortened `slots`, and
+          the chip that goes has no label setters any more. */}
+      {slots.slice(0, slotCount).map((p, i) => (
         <div
           key={`preset-decode-slot-${i}`}
           className="bonsai-preset-carousel-slot"

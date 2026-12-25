@@ -13,7 +13,7 @@ import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { liftAboveDock } from "../../../shared/dpad/useDockClearanceOnFocus";
 import { sizeObserverOf } from "../../../shared/sizeObserverOf";
 import { keepFollowFloor, releaseFollowFloor } from "./followFloor";
-import { marginForExactStep, roomAboveQuestion } from "./questionStaysReadable";
+import { marginForExactStep, roomAboveRing } from "./questionStaysReadable";
 
 /** How far the end of the transcript may sit below the fold and still count as "being watched". */
 const FOLLOW_SLACK_PX = 48;
@@ -149,8 +149,7 @@ function transcriptTailIsInView(anchor: HTMLElement, scroll: HTMLElement): boole
  * through the answer therefore pins, and stepping to the bottom resumes the follow, without the
  * navigation code knowing this hook exists. A step that lands near the end takes no pin, though,
  * so while the gamepad ring is on the chat above the dock (ringOnScrollingContent) the follow goes
- * only as far as keeps the ring's top inside the pane. With the ring on the question or its Retry the
- * whole control stays readable under the chat's title (questionStaysReadable.ts).
+ * only as far as keeps the ringed control readable under the chat's title (questionStaysReadable.ts).
  */
 export function useStreamScrollPin(
   anchorRef: RefObject<HTMLElement | null>,
@@ -359,20 +358,16 @@ export function useStreamScrollPin(
       if (overshoot <= 0) return;
       /*
        * A ring on the writing answer (or anything else that scrolls with it) is followed only as far
-       * as keeps the ring's top inside the pane: the newest line comes up to the fold while the
+       * as keeps the ring's top readable under the title: the newest line comes up to the fold while the
        * control the person is on stays where they can see it. Stopping the follow altogether for
        * as long as a ring sat there would leave the page at the top for the whole
        * answer (on the Deck, ring on a term in the answer: scrollTop 0 throughout, the newest line 235 px
        * below the fold, workshop:test-evidence/plan105-P105-M-ANSWER-FOLLOW.json). When there is no room
        * the ring wins.
        */
-      const questionRoom = ring ? roomAboveQuestion(ring, scroll) : null;
-      const room = ring
-        ? questionRoom ?? ring.getBoundingClientRect().top - scroll.getBoundingClientRect().top
-        : overshoot;
-      const step = Math.min(overshoot, room);
+      const step = ring ? Math.min(overshoot, roomAboveRing(ring, scroll)) : overshoot;
       if (step < 1) return;
-      bringTailToFold(overshoot, step, questionRoom !== null);
+      bringTailToFold(overshoot, step, ring !== null);
     };
 
     /**
@@ -382,7 +377,7 @@ export function useStreamScrollPin(
      * to the pane's bottom edge, which the dock covers, and scroll-margin-bottom is the knob
      * that moves that target up by the covered strip. Recomputed every pass because the strip is
      * ~245px while the dock overlays and 0 once the pane is at max scroll with the dock back in
-     * normal flow. `exact`: move by `step` and no more. The browser stops the tail 80 px higher than
+     * normal flow. `exact`, for a ring in the chat: move by `step` and no more. The browser stops the tail 80 px higher than
      * asked, because Steam pads the pane's end by that much; in the everyday follow the end of the page
      * stops it, a few px past the tail, and nothing on screen minds.
      */

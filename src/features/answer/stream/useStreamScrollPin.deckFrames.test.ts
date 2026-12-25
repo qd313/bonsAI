@@ -44,7 +44,8 @@ const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
 /** Frames between two new lines: about 70 px a second, as measured on the Deck (plan 105: 60 to 80). */
 const FRAMES_PER_LINE = 18;
 
-type Sample = { top: number; hidden: number };
+/** `moves`: how many times the follow moved the page in this frame. */
+type Sample = { top: number; hidden: number; moves: number };
 
 function rect(top: number, bottom: number): DOMRect {
   return { top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
@@ -100,6 +101,7 @@ function deckPane(startHeight: number) {
   let written = startHeight;
   let top = 0;
   let topAtLastEvent = 0;
+  let moves = 0;
   /* The column is at least as tall as its min-height, like any box. */
   const columnHeight = () => Math.max(written, parseFloat(anchor.style.minHeight) || 0);
   const maxTop = () => Math.max(0, columnHeight() + DOCK_PX - PANE_PX);
@@ -127,7 +129,9 @@ function deckPane(startHeight: number) {
   anchor.scrollIntoView = () => {
     const margin = parseFloat(anchor.style.scrollMarginBottom || "0") || 0;
     const wanted = columnHeight() + margin - (PANE_PX - STEAM_SCROLL_PADDING_BOTTOM_PX);
+    const before = laidOutTop();
     top = Math.max(0, Math.min(maxTop(), wanted));
+    if (top !== before) moves += 1;
   };
 
   const samples: Sample[] = [];
@@ -167,7 +171,8 @@ function deckPane(startHeight: number) {
       }
     });
     const drawnTop = laidOutTop();
-    samples.push({ top: drawnTop, hidden: Math.max(0, written - drawnTop - FOLD_PX) });
+    samples.push({ top: drawnTop, hidden: Math.max(0, written - drawnTop - FOLD_PX), moves });
+    moves = 0;
   };
 
   return {
@@ -232,6 +237,13 @@ function backwardMoves(samples: readonly Sample[]): string[] {
     if (samples[i]!.top < samples[i - 1]!.top - 0.5) out.push(`frame ${i}: ${samples[i - 1]!.top} -> ${samples[i]!.top}`);
   }
   return out;
+}
+
+/** Each new line moves the page once at most: a second move for the same text is the flicker seen on the Deck. */
+function expectOneMovePerLine(pane: ReturnType<typeof deckPane>, lines: number) {
+  expect(Math.max(...pane.samples.map((s) => s.moves)), "the most moves in one frame").toBeLessThanOrEqual(1);
+  expect(pane.samples.reduce((n, s) => n + s.moves, 0), "moves in the whole answer").toBeLessThanOrEqual(lines + 1);
+  expect(backwardMoves(pane.samples)).toEqual([]);
 }
 
 describe("the follow while an answer writes, frame by frame on the Deck's two pages", () => {
@@ -355,6 +367,47 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
     it("with the highlight in the dock the page follows to the answer's end, as before", () => {
       const { pane } = writeAnswer(plainAnswer(10, 250), 250, highlight("dock", 0));
       expect(pane.samples[pane.samples.length - 1]!.top).toBe(pane.written + DOCK_PX - PANE_PX);
+    });
+  });
+
+  /*
+   * The highlight on a part of the answer that is still being written. The browser stops 80 px past what the follow
+   * asked for (the pane's own scroll padding), so the part's first lines went under the title.
+   */
+  describe("with the highlight on a part of the writing answer", () => {
+    const FADE_PX = 20;
+    /** A part that starts `at` px down the chat and reaches to the end of what is written. */
+    const partFrom = (at: number) => (pane: ReturnType<typeof deckPane>) => {
+      const part = pane.anchor.ownerDocument.createElement("div");
+      part.className = "gpfocus";
+      part.getBoundingClientRect = () => {
+        const top = pane.anchor.parentElement!.scrollTop;
+        return rect(at - top, pane.written - top);
+      };
+      pane.anchor.firstElementChild!.appendChild(part);
+    };
+
+    it.each([57, 150, 260])("a part that starts %i px down keeps its first line clear of the title for a long answer", (at) => {
+      const { pane } = writeAnswer(plainAnswer(30, 280), 280, partFrom(at));
+
+      const highest = Math.min(...pane.samples.map((s) => at - s.top));
+      expect(highest, "the part's top, from the title's lower edge").toBeGreaterThanOrEqual(FADE_PX);
+      /* The page did follow, as far as there was room. */
+      expect(highest).toBeLessThan(FADE_PX + 3);
+      expectOneMovePerLine(pane, 100);
+    });
+
+    it("the newest line is still brought up, once a line, while there is room for it", () => {
+      const { pane } = writeAnswer(plainAnswer(2, 280), 280, partFrom(260));
+      /* The step is rounded to stop short, so up to a pixel may stay below. */
+      expect(Math.max(...pane.samples.slice(1).map((s) => s.hidden))).toBeLessThanOrEqual(1);
+      expect(pane.samples[pane.samples.length - 1]!.top).toBeGreaterThan(100);
+      expectOneMovePerLine(pane, 6);
+    });
+
+    it("a part whose top is already under the title is left where it is", () => {
+      const { pane } = writeAnswer(plainAnswer(3, 280), 280, partFrom(12));
+      expect(pane.samples.every((s) => s.top === 0 && s.moves === 0)).toBe(true);
     });
   });
 });

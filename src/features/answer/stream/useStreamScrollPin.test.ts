@@ -101,6 +101,8 @@ function makeTranscript(opts: { contentBottom: number; scrollHeight?: number }) 
     scrollTop = Math.max(0, Math.min(max, contentBottom - (VIEWPORT_BOTTOM - margin)));
   });
   anchor.scrollIntoView = scrollIntoView;
+  /* This page has no padding of its own at the end. Steam's 80 px are modelled in the .deckFrames neighbour. */
+  scroll.style.setProperty("scroll-padding-bottom", "0px");
   scroll.appendChild(anchor);
   document.body.appendChild(scroll);
 
@@ -287,7 +289,8 @@ describe("stream scroll follow", () => {
   /*
    * Plan 105 (P105-M-ANSWER-FOLLOW, Deck 2026-11-17): with the ring on a term inside the writing answer
    * the page stayed at the top and the newest line fell 235 px below the fold. Holding still was too
-   * much: the follow now goes as far as keeps the ring's own top inside the pane, and no further.
+   * much: the follow goes as far as keeps the ring's own top readable under the title (clear of the 20 px
+   * the pane fades over), and no further.
    */
   describe("with the ring on the writing answer", () => {
     /** A ring whose on-screen rect moves with the pane, `top` px below the pane's top at rest. */
@@ -306,7 +309,7 @@ describe("stream scroll follow", () => {
 
       commit(rerender, { text: "first tokens" });
 
-      // 150 px of tail was below the fold and the ring has 200 px of room above it.
+      // 150 px of tail was below the fold and the ring has 180 px of room above it.
       expect(t.scrollTop).toBe(150);
     });
 
@@ -316,11 +319,11 @@ describe("stream scroll follow", () => {
       const { rerender } = mount(t);
 
       commit(rerender, { text: "first tokens" });
-      expect(t.scrollTop).toBe(100); // the ring's top is now at the pane's top
+      expect(t.scrollTop).toBe(80); // the ring's top is now 20 px under the pane's top, clear of its fade
 
       t.grow(120);
       commit(rerender, { text: "first tokens, more" });
-      expect(t.scrollTop).toBe(100); // no room left: the ring wins over the newest line
+      expect(t.scrollTop).toBe(80); // no room left: the ring wins over the newest line
     });
 
     it("does not follow when the ring is already above the pane", () => {

@@ -1,8 +1,8 @@
 /**
- * Title: The highlighted question stays readable while its answer is written
+ * Title: The highlighted control stays readable while an answer is written
  *
- * Purpose: With the highlight on the question's text or its Retry, the page may follow the growing answer only until
- * that control is about to go under the chat's title.
+ * Purpose: With the highlight on something in the chat (the question, its Retry, a part of the answer), the page may
+ * follow the growing answer only until that control is about to go under the chat's title.
  *
  * Used for: useStreamScrollPin.ts, at every look of the follow while an answer writes.
  *
@@ -12,19 +12,17 @@
  * asked: `scrollIntoView` honours the pane's own 80 px `scroll-padding-bottom`, which the follow did not count, so only
  * the page's end stopped it. And the pane fades its top 20 px, so a control stopped right at the edge is dimmed too.
  *
- * Does not: Scroll anything, or say anything about a ring elsewhere: in the dock and on the answer the follow is as before.
+ * Does not: Scroll anything, or decide which ring counts: with the ring in the dock the follow goes to the answer's end
+ * (ringOnScrollingContent in useStreamScrollPin.ts).
  */
 
-/** The question's row, which holds its text and Retry. */
-const QUESTION_SELECTOR = ".bonsai-chat-turn-row-header";
 /** The pane's top fades over about this much (measured on a Deck screenshot, TabBodyFocusRoot.tsx). */
 const TOP_FADE_PX = 20;
 /** Steam's `scroll-padding-bottom` on the pane, for when its style cannot be read. */
 const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
 
-/** How far the page may still move up under a ring on the question or Retry; null for a ring anywhere else. */
-export function roomAboveQuestion(ring: HTMLElement, scroll: HTMLElement): number | null {
-  if (!ring.closest(QUESTION_SELECTOR)) return null;
+/** How far the page may still move up before the ringed control goes under the title. Zero or less: not at all. */
+export function roomAboveRing(ring: HTMLElement, scroll: HTMLElement): number {
   return ring.getBoundingClientRect().top - scroll.getBoundingClientRect().top - TOP_FADE_PX;
 }
 

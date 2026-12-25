@@ -8,7 +8,8 @@ that the logs were skipped and why, so the "Show details" panel can say so. Eith
 the log text (empty when there is none) and the "Show details" facts about it.
 
 Used for: Called once per question by ``run_game_ai_request`` in game_ai_request.py, after the
-question's game and wording are settled and before the notes are searched.
+question's game and wording are settled and before the notes are searched. The screen asks
+``should_ask_for_logs`` (through ``check_ask_log_permission`` in main.py) before it sends.
 
 Solves: Collecting logs is a self-contained stretch that needs the question, the game and the
 permission and gives back two things. Naming it keeps the main question function readable.
@@ -26,7 +27,7 @@ from typing import Any, NamedTuple
 from backend.answer.transparency_service import build_proton_log_transparency
 from backend.ask.log_question_rule import question_wants_game_log
 from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
-from backend.core.capabilities import capability_enabled
+from backend.core.capabilities import capability_enabled, kids_lock_active
 
 
 class GameLogs(NamedTuple):
@@ -50,6 +51,20 @@ def _log_would_help(question: Any, app_id: Any) -> bool:
     if not str(app_id or "").strip():
         return False
     return question_wants_game_log(_EARLIER_ANSWER.sub("\n", str(question or "")))
+
+
+def should_ask_for_logs(settings: dict, question: Any, app_id: Any) -> bool:
+    """Should the screen offer the logs switch before it sends this question?
+
+    Yes only when the log would help, the switch is off, and nobody has said "Not now" to it
+    (``log_question_off``). Never under the Kids lock, where the switch may not be turned on.
+    """
+    return (
+        not kids_lock_active()
+        and not capability_enabled(settings, "steam_logs_read")
+        and settings.get("log_question_off") is not True
+        and _log_would_help(question, app_id)
+    )
 
 
 async def collect_game_logs(

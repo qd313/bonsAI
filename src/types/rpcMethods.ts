@@ -46,6 +46,7 @@ export type BonsaiRpcMethod =
   | "cancel_local_ollama_setup"
   | "cancel_rag_corpus_download"
   | "cancel_voice_install"
+  | "check_ask_log_permission"
   | "clear_plugin_data"
   | "clear_rag_corpus_demotes"
   | "clear_strategy_checklist_session"

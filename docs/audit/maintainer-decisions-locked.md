@@ -3515,3 +3515,24 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 
 **Board 20, three small questions, 2026-12-24:** tab 1 option A (no answer, question marks, Try again), tab 2 option C (a shorter hint above two wide buttons), tab 3 option A (the switch for models bonsAI does not know works). Lanes NB and AH build them.
 
+
+### D154 — LOCKED 2026-12-24 (raised 2026-12-24) — Plan 117 with plan 116: the go, the maintainer's two answers, and the picks on boards 21 and 22
+
+**The go,** in the maintainer's words, 2026-12-24, 20:29: "Start plan 116 and the additional plan. Let me know anything that should be brought to my attention. Use simple, clear language. For anything that requires my eye, use mockups, recordings, and/or simple steps to reproduce the issue or feature".
+
+**How it was read.** "The additional plan" is [plan 117](../planning/117-nine-features-and-0-7-0.md), the nine features and version 0.7.0. One session runs both: the features lead, and [plan 116](../planning/116-bugs-and-verify-toward-zero-seventh-sweep.md) fills the waiting time. The go named nothing from plan 117's section 3, so the bigger steps were asked about separately. The plan's 20 helpers at once were not confirmed, so the cap is 15, the standing rule.
+
+**Their answers,** word for word, about 20:50: "1. Go with your leans. I hope this doesn't make the code too complex 2. Yes, do all those steps"
+
+1. **The long part beside a game.** "Go with your leans" means: it comes by itself only when no game is running, and beside a game it comes on the "Tell me more" button. It must stay one condition, with no setting and no second path. **Later the same evening a test missed (below), so this answer may not be needed.**
+2. **The bigger steps.** "Yes, do all those steps" covers exactly what was listed: one wipe of bonsAI on the Deck, backed up and put back. The released 0.6.0 installed through Decky, then 0.7.0 over it, with Decky's Developer mode on for that and back. Pushing the working branch, merging into main, and preparing the draft release page (the maintainer presses Publish). Six clips uploaded through closed issue 57. New pictures in the README that they have not seen, each checked for private things first.
+
+**Not in that list, so it is asked about before it is done:** removing the notes library once, three made-up entries in the Steam list, and the new notes library under 0.6.0.
+
+**The picks on board 22** (24 December, 15:08 to 15:36, listed with their words in [117-answers.md](../planning/assets/117-answers.md)): tab 1 A and B, tab 2 B, tab 3 A, tab 4 A and B, tab 5 B, tab 6 A and B, tab 7 B, tab 8 A, tab 9 B and A.
+
+**The picks on board 21** (24 December, 13:22 to 13:30, [plan 116](../planning/116-bugs-and-verify-toward-zero-seventh-sweep.md), section 4): tabs 1, 3, 4, 5 and 6 option A. Tab 2 is not built. All five questions in words: "All as suggested".
+
+**The old working copies.** "Yes make that list" (24 December) is a yes to **the list only**. Nothing is removed. The list was sent with the question whether to pack the notes of its second group and remove its first two groups. That is **still unanswered**.
+
+**Open, not answered: whether to overrule the test that says no short-then-long answer.** Test T2 (is the Quick answer short and still right?) missed on its second and last try. By the plan's own rule, ordinary answers in Auto stay as long as today and no long part starts by itself. "Tell me more" becomes a press under Quick answers, and it is a whole new answer. The maintainer was told and may overrule it. Until they answer, Auto stays as it is today.

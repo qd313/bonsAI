@@ -151,7 +151,7 @@
     },
     {
       "name": "all the shapes in one answer",
-      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal. Go right.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench.",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal. Go right.\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [
         "Go left.",
         "Then rest at the bench.",
@@ -159,7 +159,7 @@
         "Then heal. Go right.",
         "Look:"
       ],
-      "finished": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n```\nThen heal. Go right.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench."
+      "finished": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n```\nThen heal. Go right.\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler\nHe takes the ```Crown``` (it was cursed). The boss is your father.\n```\n\nThen rest at the bench."
     }
   ],
   "cover_in_a_list": [
@@ -323,6 +323,23 @@
     }
   ],
   "stays_covered": [
+    {
+      "name": "a sentence beside a second mark, hidden words, and a sentence beside the closing mark",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` Phase two. Watch out.\nThe boss is your father.\n``` Then heal.\n\nThen rest at the bench.",
+      "finished": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` Phase two. Watch out.\nThe boss is your father.\n```\nThen heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ]
+    },
+    {
+      "name": "a cover on a bullet that is never closed, its words not indented",
+      "written": "Go left.\n\n- ```bonsai-spoiler\nPress A.\n\nThe boss is your father.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
     {
       "name": "a cover in a list with its closing mark further down",
       "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\n\nThe boss is your father.\n```\n\nThen rest at the bench.",

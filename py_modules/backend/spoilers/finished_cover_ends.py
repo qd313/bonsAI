@@ -9,8 +9,9 @@ Does not: Touch an answer that is still arriving, was stopped, broke off or was 
 real closing mark may still be missing, and the words below may be hidden words. The screen has no such rule.
 
 How it works: only a whole sentence beside the mark counts, and only in a cover that already holds words. What
-comes next decides. A mark alone at the end of a line may be the cover's real end, so everything up to it stays
-hidden. Another cover, or no mark at all, says the cover had ended.
+comes next decides. Any other mark further down may be the cover's real end, so everything up to it stays hidden.
+Another cover, or no mark at all, says the cover had ended. A list ends its cover only when the first hidden words
+stood inside the list.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ _LIST_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+$")
 # A mark with a sentence beside it: a space, a start that is no small letter (a language's name is), and a full stop.
 _SENTENCE_RE = re.compile(r"^([ \t>]*)(`{3,}|~{3,})([ \t]+[^\sa-z{][^\n]*?[.!?][\"')\]*_]*(?:\s.*)?)$")
 _BARE_RE = re.compile(r"^[ \t>]*(`{3,}|~{3,})[ \t]*$")
-_NEXT_MARK_RE = re.compile(r"(`{3,}|~{3,})(?:([ \t]*bonsai-spoiler)|(?=[ \t]*$))", re.IGNORECASE | re.MULTILINE)
+_NEXT_MARK_RE = re.compile(r"(`{3,}|~{3,})([ \t]*bonsai-spoiler)?", re.IGNORECASE)
 
 
 def _had_ended(rest: str, mark: str) -> bool:
@@ -41,15 +42,16 @@ def end_covers_of_a_finished_answer(text: str) -> str:
     lines = text.split("\n")
     out: list[str] = []
     mark = ""  # the open cover's mark, "" for none
-    indent = 0  # how far in its words stand, for a cover in a list
+    indent = 0  # how far in its words stand, for a cover in a list with its first words inside that list
     holds_words = False
     for at, line in enumerate(lines):
         words = line.strip(" \t>")
-        if mark and indent and words and holds_words and not out[-1].strip():
-            left_the_list = len(line) - len(line.lstrip()) < indent
-            if left_the_list and _had_ended("\n".join(lines[at:]), mark):
-                out.insert(len("\n".join(out).rstrip().split("\n")), " " * indent + mark)
-                mark = ""
+        left_the_list = mark and words and len(line) - len(line.lstrip()) < indent
+        if left_the_list and (not holds_words or out[-1].strip()):
+            indent = 0  # the hidden words themselves stand outside the list, so its end says nothing
+        elif left_the_list and _had_ended("\n".join(lines[at:]), mark):
+            out.insert(len("\n".join(out).rstrip().split("\n")), " " * indent + mark)
+            mark = ""
         if mark:
             bare = _BARE_RE.match(line)
             beside = _SENTENCE_RE.match(line)

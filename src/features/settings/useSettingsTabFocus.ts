@@ -31,6 +31,7 @@ import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { FoldChainSection } from "../folded-tabs/FoldedSection";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { CLEAR_CACHE_STOP } from "./SettingsTabDataSection";
+import { ABOUT_LAST_STOP } from "./sections/AboutSection";
 import { settingsSectionIds, type SettingsSectionId } from "./settingsTabFolds";
 
 /** What Steam navigates inside a section body. */
@@ -45,8 +46,8 @@ const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsiz
 /**
  * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,
  * the ring enters on that button (Default, in the spoiler tier row), not on the far end of the row. The value is the
- * entry button's own marker, read inside the section body only. Data, the last section, is entered from below by Up
- * from the Open all button, and enters on Clear cache..., the button Down leaves from.
+ * entry button's own marker, read inside the section body only. Data is entered from below on Clear cache..., the
+ * button Down leaves from.
  */
 const ENTRY_BUTTON_OF_LAST_ROW: Readonly<Partial<Record<SettingsSectionId, string>>> = {
   spoilers: '[data-bonsai-spoiler-tier-row="true"] [data-bonsai-choice-entry="true"]',
@@ -70,6 +71,15 @@ function findStop(host: HTMLElement | null | undefined, last: boolean, entryOfLa
   const entry = entryOfLastRow && last ? host.querySelector<HTMLElement>(entryOfLastRow) : null;
   return (entry && stops.includes(entry) ? entry : last ? stops[stops.length - 1] : stops[0]) ?? null;
 }
+
+/**
+ * The row a section's last control is in, as a Steam node: only the tab's last section needs one, for Up from the
+ * floating Open all button while the page has lost the browser's focus. That is Data today, and About once listed.
+ */
+const LAST_ROW_NODE: Readonly<Partial<Record<SettingsSectionId, string>>> = {
+  data: CLEAR_CACHE_STOP,
+  about: ABOUT_LAST_STOP,
+};
 
 function focusStop(host: HTMLElement | null | undefined, last: boolean, entryOfLastRow?: string): boolean {
   const target = findStop(host, last, entryOfLastRow);
@@ -103,7 +113,7 @@ export function useSettingsTabFocus() {
         enterFromBottom: () => focusStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
         firstStop: () => findStop(hosts.current.get(id), false),
         lastStop: () => findStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
-        ...(id === "data" ? { lastNav: () => bonsaiSettingRowNav(CLEAR_CACHE_STOP) } : null),
+        ...(LAST_ROW_NODE[id] ? { lastNav: () => bonsaiSettingRowNav(LAST_ROW_NODE[id]!) } : null),
       })),
     [],
   );

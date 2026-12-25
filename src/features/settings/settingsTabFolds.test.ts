@@ -20,6 +20,7 @@ import {
   SETTINGS_ROW_HELP,
   SETTINGS_SECTIONS,
   accentIntensityHelp,
+  settingsSectionIds,
   settingsSectionSummaries,
   type SettingsFoldValues,
 } from "./settingsTabFolds";
@@ -64,6 +65,15 @@ describe("the Settings tab's sections", () => {
       "character",
       "data",
     ]);
+  });
+});
+
+describe("Permissions and About while their switch is off (plan 117)", () => {
+  /* The D-pad chain and the Open all button count from this list, so hiding them here hides them everywhere. */
+  it("are not in the list of section ids", () => {
+    expect(settingsSectionIds()).toHaveLength(8);
+    expect(settingsSectionIds()).not.toContain("permissions");
+    expect(settingsSectionIds()).not.toContain("about");
   });
 });
 

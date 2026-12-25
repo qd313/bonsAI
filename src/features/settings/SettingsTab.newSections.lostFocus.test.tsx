@@ -66,7 +66,7 @@ function steamColumnStep(key: MoveKey) {
     return (key === "onMoveDown" ? list[at + 1] : list[at - 1]) ?? null;
   };
 }
-const nameOf = (el: HTMLElement | null) => (el ? (el.getAttribute("aria-label") ?? el.textContent ?? "").split(" section")[0]! : "nothing");
+const nameOf = (el: HTMLElement | null) => (el ? (el.getAttribute("aria-label") ?? el.textContent ?? "").replace(/ section(:.*)?$/, "") : "nothing");
 const line = (id: string) => page.host.querySelector<HTMLElement>(`[data-bonsai-fold-line="${id}"]`)!;
 function press(key: MoveKey): void {
   act(() => {
@@ -78,23 +78,25 @@ function mount() {
   render(
     <SettingsTab
       {...settingsProps()}
-      permissions={{
-        capabilities: {
-          filesystem_write: false,
-          media_library_access: false,
-          steam_logs_read: false,
-          microphone_access: false,
-          internet_downloads: false,
+      movedSections={{
+        permissions: {
+          capabilities: {
+            filesystem_write: false,
+            media_library_access: false,
+            steam_logs_read: false,
+            microphone_access: false,
+            internet_downloads: false,
+          },
+          setCapabilities: () => {},
+          kidsLockActive: false,
         },
-        setCapabilities: () => {},
-        kidsLockActive: false,
-      }}
-      about={{
-        replyLanguage: "follow_system",
-        onReplyLanguageChange: () => {},
-        effectiveLang: "en",
-        steamClientLanguageLabel: "English",
-        t: (key) => key,
+        about: {
+          replyLanguage: "follow_system",
+          onReplyLanguageChange: () => {},
+          effectiveLang: "en",
+          steamClientLanguageLabel: "English",
+          t: (key) => key,
+        },
       }}
     />,
     { container: page.host },

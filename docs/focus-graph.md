@@ -714,7 +714,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   two-button box, and its Clear sends the ring to Remove (Download when the library is gone). Pinned by
   `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Reply style).
 - **The Settings tab** (eight sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
-  Suggestion chips, Voice input, AI voice & personality, Data). One stop for a row of buttons side by side (Screenshot
+  Suggestion chips, Voice input, AI voice & personality, Data). Two more, Permissions (before Data) and About (after
+  it, so the last), are wired but hidden behind `PERMISSIONS_AND_ABOUT_IN_SETTINGS`: their lines are stops like any
+  other, their rows are not drawn yet, and a filled About gives its last row the node `ABOUT_LAST_STOP` for Up from the
+  floating button (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). One stop for a row of buttons side by side (Screenshot
   quality, Text size, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around

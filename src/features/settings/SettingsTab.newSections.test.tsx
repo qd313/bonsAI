@@ -83,20 +83,22 @@ function props(o: { caps?: BonsaiCapabilities; kidsLock?: boolean } = {}): Setti
     showDeveloperTab: true,
     aiCharacterEnabled: true,
     microphoneAccessEnabled: true,
-    permissions: {
-      capabilities: o.caps ?? capabilities(),
-      setCapabilities: () => {},
-      permissionJumpReturnTab: null,
-      onReturnFromPermissionJump: () => {},
-      kidsLockActive: o.kidsLock ?? false,
-    },
-    about: {
-      replyLanguage: "follow_system",
-      onReplyLanguageChange: () => {},
-      onReplyLanguageMenuOpened: () => {},
-      effectiveLang: "en",
-      steamClientLanguageLabel: "English",
-      t: (key) => key,
+    movedSections: {
+      permissions: {
+        capabilities: o.caps ?? capabilities(),
+        setCapabilities: () => {},
+        permissionJumpReturnTab: null,
+        onReturnFromPermissionJump: () => {},
+        kidsLockActive: o.kidsLock ?? false,
+      },
+      about: {
+        replyLanguage: "follow_system",
+        onReplyLanguageChange: () => {},
+        onReplyLanguageMenuOpened: () => {},
+        effectiveLang: "en",
+        steamClientLanguageLabel: "English",
+        t: (key) => key,
+      },
     },
   };
 }
@@ -104,7 +106,10 @@ function props(o: { caps?: BonsaiCapabilities; kidsLock?: boolean } = {}): Setti
 const lines = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>(".bonsai-fold-line"));
 const lineOf = (c: HTMLElement, id: string) => c.querySelector<HTMLElement>(`[data-bonsai-fold-line="${id}"]`)!;
 const summaryOf = (c: HTMLElement, id: string) => lineOf(c, id)?.querySelector(".bonsai-fold-line__summary")?.textContent;
-const names = (landings: FoldedLanding[]) => landings.map((l) => l.name.split(" section")[0]!);
+/** Each landing's name, a section line's cut back to its title. */
+const names = (landings: FoldedLanding[]) => landings.map((l) => l.name.replace(/ section(:.*)?$/, ""));
+/** Stops, not names: a section and its one switch can share a name. */
+const stopsSeenTwice = (landings: FoldedLanding[]) => landings.length - new Set(landings.map((l) => l.stop)).size;
 const walk = () =>
   walkFoldedTab({
     tabId: SETTINGS_FOLD_TAB,
@@ -164,7 +169,7 @@ describe("Settings with the switch on: the D-pad meets both sections", () => {
     const w = walk();
     const titles = SETTINGS_SECTIONS.map((s) => s.title);
     const down = [w.enter(), ...w.walk("down")];
-    expect(names(down)).toEqual([...titles, "Open all"]);
+    expect(names(down)).toEqual([...titles, "Open all sections"]);
     expect(names(w.walk("up"))).toEqual([...titles].reverse());
     w.unmount();
   });
@@ -172,12 +177,14 @@ describe("Settings with the switch on: the D-pad meets both sections", () => {
   it("open and still empty: each line leads on to the next stop, and Up from the button lands on About", () => {
     openAllSettingsSections();
     const w = walk();
-    const down = names([w.enter(), ...w.walk("down")]);
+    const downLandings = [w.enter(), ...w.walk("down")];
+    const down = names(downLandings);
     expect(down[down.indexOf("Permissions") + 1]).toBe("Data");
     expect(down.slice(-2)).toEqual(["About", "Close all sections"]);
-    const up = names(w.walk("up"));
+    const upLandings = w.walk("up");
+    const up = names(upLandings);
     expect(up[0]).toBe("About");
-    expect(new Set(up).size).toBe(up.length);
+    expect(stopsSeenTwice(upLandings)).toBe(0);
     w.unmount();
   });
 
@@ -185,16 +192,18 @@ describe("Settings with the switch on: the D-pad meets both sections", () => {
     standIn.rows = true;
     openAllSettingsSections();
     const w = walk();
-    const down = names([w.enter(), ...w.walk("down")]);
+    const downLandings = [w.enter(), ...w.walk("down")];
+    const down = names(downLandings);
     const at = down.indexOf("Permissions");
     expect(down.slice(at, at + 4)).toEqual(["Permissions", "Permissions first row", "Permissions last row", "Data"]);
     expect(down.slice(-4)).toEqual(["About", "About first row", "About last row", "Close all sections"]);
-    expect(new Set(down).size).toBe(down.length);
-    const up = names(w.walk("up"));
+    expect(stopsSeenTwice(downLandings)).toBe(0);
+    const upLandings = w.walk("up");
+    const up = names(upLandings);
     expect(up.slice(0, 3)).toEqual(["About last row", "About first row", "About"]);
     const back = up.indexOf("Permissions last row");
     expect(up.slice(back - 1, back + 3)).toEqual(["Data", "Permissions last row", "Permissions first row", "Permissions"]);
-    expect(new Set(up).size).toBe(up.length);
+    expect(stopsSeenTwice(upLandings)).toBe(0);
     w.unmount();
   });
 

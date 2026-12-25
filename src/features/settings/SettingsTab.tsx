@@ -8,7 +8,7 @@
  * clearing cached data or wiping everything back to a fresh install.
  * Nothing about talking to Ollama lives here — that is the whole Ollama tab.
  *
- * Folded: each of the eight sections is one line (FoldedSection) showing a summary
+ * Folded: each section is one line (FoldedSection) showing a summary
  * of its values; A opens or closes it, several can be open at once. Inside, one line per setting; a row's
  * longer text shows in the help strip at the bottom of the panel while the ring is on it; the floating
  * Open all button opens or closes every section.
@@ -45,8 +45,12 @@
  *     │                           VoiceInputSettingsSection   │
  *     │ AI voice & personality <- its own file, see           │
  *     │                           SettingsTabCharacterSection │
+ *     │ Permissions            <- hidden for now, see         │
+ *     │                           sections/PermissionsSection │
  *     │ Data                   <- its own file, see           │
  *     │                           SettingsTabDataSection      │
+ *     │ About                  <- hidden for now, see         │
+ *     │                           sections/AboutSection       │
  *     └───────────────────────────────────────────────────────┘
  *
  * 1. The sections and their words live in settingsTabFolds.ts; the chain the D-pad
@@ -77,6 +81,8 @@ import { SettingsTabSpoilerTierRow, type SpoilerTierSetting } from "./SettingsTa
 import { SettingsTabCharacterSection } from "../characters/SettingsTabCharacterSection";
 import { SettingsTabDataSection } from "./SettingsTabDataSection";
 import { useSettingsTabFocus } from "./useSettingsTabFocus";
+import { PermissionsSection, type PermissionsSectionProps } from "./sections/PermissionsSection";
+import { AboutSection, type AboutSectionProps } from "./sections/AboutSection";
 import type { VoiceSttModelId } from "./bonsaiSettingsSchema";
 import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
 import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
@@ -88,6 +94,7 @@ import {
   SETTINGS_FOLD_TAB,
   SETTINGS_ROW_HELP,
   SETTINGS_SECTIONS,
+  newSectionSummaries,
   settingsSectionSummaries,
   type SettingsSectionId,
 } from "./settingsTabFolds";
@@ -134,6 +141,12 @@ export type SettingsTabProps = {
   onCompleteDeckyModalClose: (close: () => void) => void;
   onResetSession: () => void;
   onClearAllPluginData: () => void | Promise<void>;
+
+  /**
+   * What the two sections moving in from tabs of their own need, Permissions and About, as one bundle. The plugin
+   * always passes it (useSettingsTabPayload.tsx).
+   */
+  movedSections?: { permissions: PermissionsSectionProps; about: AboutSectionProps };
 };
 
 /**
@@ -178,10 +191,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onCompleteDeckyModalClose,
   onResetSession,
   onClearAllPluginData,
+  movedSections,
 }) => {
   const { chain, bodyRef } = useSettingsTabFocus();
+  const { permissions, about } = movedSections ?? {};
   const [screenshotNotice] = useScreenshotNotice();
-  const summaries = settingsSectionSummaries({
+  const older = settingsSectionSummaries({
     screenshotAttachmentPreset,
     screenshotNotice: screenshotNotice.on,
     chatTextSize: chatTextSizeSetting.value,
@@ -193,22 +208,27 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     aiCharacterEnabled,
     showDeveloperTab,
   });
+  const summaries = { ...older, ...newSectionSummaries(permissions) };
   /** Up from a section's first control goes to its line; Down from its last goes to the next line. */
   const up = (id: SettingsSectionId) => () => takeFoldLine(SETTINGS_FOLD_TAB, id);
   const down = (id: SettingsSectionId) => () => foldLineBelow(SETTINGS_FOLD_TAB, chain, id);
   const both = (id: SettingsSectionId) => ({ onMoveUp: up(id), onMoveDown: down(id) });
-  const fold = (id: SettingsSectionId, children: React.ReactNode) => (
-    <FoldedSection
-      key={id}
-      tab={SETTINGS_FOLD_TAB}
-      chain={chain}
-      id={id}
-      title={SETTINGS_SECTIONS.find((x) => x.id === id)?.title ?? id}
-      summary={summaries[id]}
-    >
-      <div ref={bodyRef(id)}>{children}</div>
-    </FoldedSection>
-  );
+  /** One section, or nothing for one that is not in the list (Permissions and About while their switch is off). */
+  const fold = (id: SettingsSectionId, children: React.ReactNode) => {
+    const section = SETTINGS_SECTIONS.find((x) => x.id === id);
+    return section ? (
+      <FoldedSection
+        key={id}
+        tab={SETTINGS_FOLD_TAB}
+        chain={chain}
+        id={id}
+        title={section.title}
+        summary={summaries[id]}
+      >
+        <div ref={bodyRef(id)}>{children}</div>
+      </FoldedSection>
+    ) : null;
+  };
 
   return (
     <div
@@ -319,6 +339,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         )}
 
         {fold(
+          "permissions",
+          permissions ? (
+            <PermissionsSection {...permissions} onMoveUpFromFirst={up("permissions")} onMoveDownFromLast={down("permissions")} />
+          ) : null,
+        )}
+
+        {fold(
           "data",
           <SettingsTabDataSection
             showDeveloperTab={showDeveloperTab}
@@ -330,6 +357,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             onMoveUpFromFirst={up("data")}
             onMoveDownFromLast={down("data")}
           />,
+        )}
+
+        {fold(
+          "about",
+          about ? <AboutSection {...about} onMoveUpFromFirst={up("about")} onMoveDownFromLast={down("about")} /> : null,
         )}
       </FoldedColumn>
 

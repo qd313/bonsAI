@@ -30,6 +30,7 @@
 import type { LastExchangeSnapshot } from "../../../types/backgroundAsk";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
+import { readAnswerWay } from "../../ask/flow/answerWay";
 import type { ChatSlotTurn } from "./chatSlotsApi";
 import { normalizeTurnReasoning } from "../../answer/reasoning/reasoningDisplay";
 import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
@@ -138,6 +139,8 @@ export function turnsToCollapsedTurns(
         // Auto's pick, so a reopened chat's Show details can still say why this mode.
         // This list copies each saved field by name, so a field left out here never reaches the screen.
         autoPick: turn.auto_pick,
+        // Auto or Quick, for asking it again the same way and for "Tell me more".
+        way: readAnswerWay(turn.answer_plan),
         // The low-memory warning's four numbers, checked again here, so the room bar is drawn from them.
         lowMemory: normalizeLowMemory(turn.low_memory),
         // Why the rest of this answer did not arrive, for the line under it.
@@ -201,6 +204,7 @@ export function lastExchangeFromSavedTurn(
     reasoning: turn.reasoning,
     answerId: turn.answerId,
     more: turn.more,
+    way: turn.way,
     // The mode Auto picked for this answer: under Auto the screen decides about
     // the Strategy list and choice buttons from the answer's own mode, and a chat opened from disk has
     // only this saved pick to say it. An answer whose mode was picked by hand carries none.

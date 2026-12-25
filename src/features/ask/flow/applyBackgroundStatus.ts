@@ -70,6 +70,7 @@ import type {
 } from "../../../types/backgroundAsk";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import type {
+  AnswerWay,
   AppliedResult,
   OllamaContextUi,
   StrategyChecklistState,
@@ -86,6 +87,7 @@ import { reasoningFromFinishedStatus } from "../../answer/reasoning/reasoningDis
 import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
 import { normalizeRestMissing } from "../../answer/transcript/restMissingLine";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkingPhases";
+import { readAnswerWay } from "./answerWay";
 import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
 
@@ -98,6 +100,8 @@ export type LastAskContext = {
   rawQuestion: string;
   /** The words shown beside its answer, when they differ from what was sent; else the same. */
   shownAs: string;
+  /** Auto or Quick, as it went out; absent when the question named neither. */
+  control?: AnswerWay["control"];
 };
 
 /**
@@ -543,6 +547,7 @@ export function applyBackgroundStatus(
             appName: status.app_name ?? "",
             askedEntity: status.strategy_spoiler_asked_entity ?? "",
             reasoning: finishedReasoning,
+            way: readAnswerWay(status.answer_plan),
           });
         }
         lastStrategyAskQuestionRef.current = q;

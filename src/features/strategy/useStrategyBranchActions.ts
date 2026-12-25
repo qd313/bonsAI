@@ -25,6 +25,7 @@ import {
   STRATEGY_FOLLOWUP_PREFIX,
 } from "./strategyGuideFollowup";
 import { scheduleStrategyChecklistSessionSave } from "./strategyChecklistPersistence";
+import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import type { LastExchangeSnapshot, PendingArchiveTurn } from "../../types/backgroundAsk";
 import type {
   StrategyChecklistState,
@@ -46,7 +47,7 @@ export type UseStrategyBranchActionsArgs = {
   /** The last question actually sent under Strategy mode, quoted back as "Earlier I asked". */
   lastStrategyAskQuestionRef: RefObject<string>;
   /** Sends the composed follow-up. Declared above this hook's call site in the Ask hook. */
-  onAskOllama: (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => Promise<void> | void;
+  onAskOllama: (overrideQuestion?: string, opts?: Pick<AskOllamaOpts, "threadQuestionDisplay" | "answerControl">) => Promise<void> | void;
 };
 
 export interface StrategyBranchActions {
@@ -120,7 +121,8 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
       /* Not written into the question box: the Ask takes the text as its override and clears the box
          when the request starts, so writing it there would show the raw prompt the model is sent, for as
          long as the start took. */
-      void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}` });
+      /* The same way as the answer it stands under: with Quick chosen, a choice under an Auto answer still brings its steps. */
+      void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}`, answerControl: lastExchange?.way?.control });
     },
     [
       lastExchange,

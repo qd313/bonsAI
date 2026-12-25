@@ -92,6 +92,7 @@ import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
+import { wayAskedWith } from "./answerWay";
 import { picturesAskedWith } from "./picturesAskedWith";
 import { isUntouchedFollowUp, mayGoBackIntoTheBox, noteQuestionSent } from "./whoseWords";
 import { wordsAskedWith } from "./wordsAskedWith";
@@ -704,9 +705,13 @@ export function useBonsaiAskOrchestration(
       const ownPictures = opts?.keepQuestionBox
         ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
         : null;
-      /* A tapped suggestion that wants steps or the full answer is asked on Auto, this once. A question held back
-         below keeps that with it. */
-      const thisOne = opts?.answerControl ?? (overrideQuestion === undefined && isMarkedForAuto(q) ? "auto" : undefined);
+      /* Asked again, a question keeps the way it was asked. A tapped suggestion that wants steps or the full answer, and
+         "Too short" (Quick's own length would win over it), are asked on Auto, this once. A question held back below
+         keeps that with it. */
+      const wantsMore = followUpPending?.chipId === "too_short" || (overrideQuestion === undefined && isMarkedForAuto(q));
+      const thisOne =
+        opts?.answerControl ??
+        (opts?.keepQuestionBox ? wayAskedWith(q, lastAskContextRef.current, askThreadCollapsed) : wantsMore ? "auto" : undefined);
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
@@ -840,6 +845,7 @@ export function useBonsaiAskOrchestration(
         askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
         shownAs: pendingThreadQuestionDisplayRef.current ?? q,
+        control: thisOne ?? args.answerControl,
       };
       noteQuestionSent({
         sent: q,

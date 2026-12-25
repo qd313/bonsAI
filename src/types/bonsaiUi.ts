@@ -135,6 +135,9 @@ export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: stri
  */
 export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb: number; limit_mb: number };
 
+/** Which way an answer was given, off the back end's plan for it, with the length that plan ended on ("glance" is Quick's). */
+export type AnswerWay = { control: "auto" | "quick"; length: string };
+
 /** Why the rest of a long answer did not arrive. Checked by `normalizeRestMissing` wherever it comes in. */
 export type RestMissing = "too_slow" | "lost" | "error";
 
@@ -233,6 +236,8 @@ export type AskThreadCollapsedTurn = {
    * answer's `auto_pick`. Absent when the mode was picked by hand and on older turns.
    */
   autoPick?: AutoPick;
+  /** Which way this answer was given, off the saved answer's `answer_plan`. Absent on an older answer. */
+  way?: AnswerWay;
   /**
    * The low-memory warning's four numbers, straight off the saved answer's `low_memory`, so the room bar is
    * drawn from them after a reopen. Absent on every other answer and on a warning saved before they were kept.

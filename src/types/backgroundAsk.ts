@@ -27,6 +27,7 @@
 import type { ModelPolicyDisclosurePayload } from "../features/models/modelPolicy";
 import type {
   AnswerSecondPart,
+  AnswerWay,
   AppliedResult,
   AskAttachmentSnapshot,
   ChatSummaryMark,
@@ -112,6 +113,8 @@ export type BackgroundRequestStatus = {
   ask_mode?: string | null;
   /** Auto's pick that chose `ask_mode`, pending and finished; null when picked by hand. */
   auto_pick?: AutoPick | null;
+  /** How the answer was planned (the back end's answer_plan.py). `readAnswerWay` checks it where it comes in. */
+  answer_plan?: unknown;
   /** A low-memory refusal's four numbers; null for every other answer. Checked where it comes in. */
   low_memory?: unknown;
   /**
@@ -238,6 +241,8 @@ export type LastExchangeSnapshot = {
   /** Only on an exchange read back from a saved chat: the answer's id there, and its second part. */
   answerId?: string;
   more?: AnswerSecondPart;
+  /** Which way this answer was given. Absent when the back end did not say. */
+  way?: AnswerWay;
   /**
    * What the model thought before writing this answer, when it thought at all. Carried here so the
    * turn on screen keeps its fold row for the moment between the answer landing and the saved chat

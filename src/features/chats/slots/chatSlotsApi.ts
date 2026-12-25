@@ -77,6 +77,8 @@ export type ChatSlotTurn = {
    * by the back end (`auto_pick_saved.py`): a known mode and reason key, the table's own words.
    */
   auto_pick?: AutoPick;
+  /** How this answer was planned, cleaned by the back end. `readAnswerWay` reads the way it was given off it. */
+  answer_plan?: unknown;
   /**
    * The low-memory warning's four numbers, on an answer that is that warning. Absent on every other
    * answer and on every turn saved before this existed. Cleaned by the back end (`low_memory_saved.py`).

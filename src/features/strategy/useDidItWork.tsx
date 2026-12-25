@@ -96,13 +96,15 @@ export function useDidItWork(args: Args): HowItWent {
   latest.current = now;
 
   const send = async (step: StuckStep | null) => {
-    const { advice: about, list: steps, ask } = latest.current;
+    const { advice: about, list: steps, ask, turns: open } = latest.current;
     if (!about || sending.current) return;
     sending.current = true;
     takeNavFocus("unified-input");
     const { sent, shown } = stillStuckQuestion(about.boss, step, Boolean(steps?.checkedIds.length));
+    /* The same way as the answer it is about: with Quick chosen, an Auto answer's steps still get theirs. */
+    const answerControl = open?.find((t) => t.answerId === about.answerId)?.way?.control;
     try {
-      await ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true });
+      await ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
     } finally {
       sending.current = false;
     }

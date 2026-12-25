@@ -11,6 +11,9 @@
  * altogether until a press. With "Hide spoilers until I tap" off there is nothing to cover and they are listed
  * with the rest.
  *
+ * The rows keep the order the list opened with: a later read may bring the shares of players that were missing,
+ * and rows must not jump under the ring.
+ *
  * Does not: Read Steam or remember whether the list is open (achievementsStore.ts), answer B (the tab does), or ask
  * the AI anything: a press on an open row only tells whoever was handed in. Nothing uncovered is remembered; the
  * next visit is covered again.
@@ -69,7 +72,11 @@ function Row({ stop, a, covered, onPress }: { stop: SearchStopProps; a: Achievem
     <SearchStop
       stop={stop}
       className={covered ? HIDDEN_CLASS : ROW_CLASS}
-      label={covered ? `Hidden achievement, ${right}. Tap to uncover this one` : [a.name, a.description, right].filter(Boolean).join(", ")}
+      label={
+        covered
+          ? `${["Hidden achievement", right].filter(Boolean).join(", ")}. Tap to uncover this one`
+          : [a.name, a.description, right].filter(Boolean).join(", ")
+      }
       onPress={onPress}
     >
       {covered ? <i aria-hidden="true">?</i> : <Picture address={a.picture} />}
@@ -87,6 +94,15 @@ export type AchievementsViewProps = {
   onAsk?: (achievement: AchievementAsk) => void;
 };
 
+/** The list in the order it was first drawn in; one that turns up later goes to the end. */
+function useOrderAsOpened(list: readonly Achievement[]): Achievement[] {
+  const place = useRef(new Map<string, number>()).current;
+  list.forEach((a) => {
+    if (!place.has(a.id)) place.set(a.id, place.size);
+  });
+  return [...list].sort((a, b) => place.get(a.id)! - place.get(b.id)!);
+}
+
 /**
  * In: which game's list is open, and who to tell about a press on an open row.
  * Out: the heading and the rows.
@@ -96,8 +112,9 @@ export function AchievementsView({ opened, onAsk }: AchievementsViewProps): Reac
   const game = useGameAchievements(opened.appId);
   const [hiddenOpen, setHiddenOpen] = useState(false);
   const [uncovered, setUncovered] = useState<ReadonlySet<string>>(new Set());
-  const shown = opened.hideSpoilers ? game.list.filter((a) => !a.hidden) : game.list;
-  const covered = opened.hideSpoilers ? game.list.filter((a) => a.hidden) : [];
+  const list = useOrderAsOpened(game.list);
+  const shown = opened.hideSpoilers ? list.filter((a) => !a.hidden) : list;
+  const covered = opened.hideSpoilers ? list.filter((a) => a.hidden) : [];
   const rowOrder = [
     ...shown.map((_, i) => `a${i}`),
     ...(covered.length > 0 ? ["hidden"] : []),

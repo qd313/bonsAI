@@ -2,8 +2,8 @@
  * Title: Reading Steam's achievements
  * Purpose: The call gets the running game's number and gives the fields the list draws; a Steam that has no such
  *          call, throws, answers with a failure or stays silent gives "no answer" and never an error; nearly
- *          finished achievements come first, then the ones most players have; a picture is shown only from
- *          Steam's own addresses.
+ *          finished achievements come first, then the ones most players have where Steam says that of every one,
+ *          else Steam's own order; a picture is shown only from Steam's own addresses.
  * Used for: steamAchievements.ts.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -81,6 +81,32 @@ describe("missingInOrder", () => {
     ]);
     const list = (await readSteamAchievements("1"))!;
     expect(missingInOrder(list).map((a) => a.name)).toEqual(["Nearly", "Half", "Common", "Not started", "Rare"]);
+  });
+
+  /* Steam often has no share of players to give (13 of 40 games on the Deck, 39 of 40 after a Steam restart). */
+  it.each([
+    ["no share at all", 0],
+    ["a share for only some", 80],
+  ])("keeps Steam's own order, after the started ones, with %s", async (_name, last) => {
+    stubSteamAchievements([
+      entry({ strName: "First", flAchieved: 0 }),
+      entry({ strName: "Second", flAchieved: 0 }),
+      entry({ strName: "Half", flAchieved: 0, flCurrentProgress: 5, flMaxProgress: 10 }),
+      entry({ strName: "Third", flAchieved: last }),
+      entry({ strName: "Nearly", flAchieved: 0, flCurrentProgress: 9, flMaxProgress: 10 }),
+    ]);
+    const list = (await readSteamAchievements("1"))!;
+    expect(missingInOrder(list).map((a) => a.name)).toEqual(["Nearly", "Half", "First", "Second", "Third"]);
+  });
+
+  it("is not stopped from sorting by a won one without a share", async () => {
+    stubSteamAchievements([
+      entry({ strName: "Rare", flAchieved: 3 }),
+      entry({ strName: "Won", bAchieved: true, flAchieved: 0 }),
+      entry({ strName: "Common", flAchieved: 71 }),
+    ]);
+    const list = (await readSteamAchievements("1"))!;
+    expect(missingInOrder(list).map((a) => a.name)).toEqual(["Common", "Rare"]);
   });
 });
 

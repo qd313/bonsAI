@@ -2,11 +2,11 @@
  * Title: The list of missing achievements in the Search tab
  * Purpose: The real Search tab with the list open: the words are the drawing's, no hidden name or word is
  *          anywhere in the page before its own press, one press uncovers one, "Hide spoilers until I tap" off shows
- *          them open, pictures load only from Steam's own addresses while internet downloads are allowed, B goes
+ *          them open, a share of players Steam does not give is not shown, the order holds while the list is open, pictures load only from Steam's own addresses while internet downloads are allowed, B goes
  *          back to the game's name, and another tab showing (LB, RB) closes the list.
  * Used for: AchievementsView.tsx, SearchTab.tsx, useSearchTabPayload.tsx.
  */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ vi.mock("../search-tab/searchApi", () => api);
 vi.mock("@decky/ui", async () => (await import("../search-tab/searchTabTestKit")).deckyUiForSearch());
 
 import { entry, hollowKnightAnswer, removeSteamAchievements, stubSteamAchievements, type SteamEntry } from "./achievementsTestKit";
-import { openAchievements, resetAchievementsStore } from "./achievementsStore";
+import { openAchievements, resetAchievementsStore, useGameAchievements } from "./achievementsStore";
 import { pressOn, ringStop } from "../search-tab/searchTabTestKit";
 import { registerSearchTabSwitch, resetSearchJump } from "../search-tab/searchJumpStore";
 import { resetSearchSaved } from "../search-tab/searchTabStore";
@@ -90,6 +90,36 @@ describe("the list", () => {
   it("shows how far along where Steam counts it", async () => {
     const view = await show([entry({ strName: "Grubfriend", flCurrentProgress: 19, flMaxProgress: 23 }), entry({ strName: "Rare", flAchieved: 0.2 })]);
     expect(rows(view.container).map((r) => r.querySelector("em")!.textContent)).toEqual(["19 of 23", "<1%"]);
+  });
+
+  it("shows no share where Steam gives none, on an open or a covered row", async () => {
+    const view = await show([
+      entry({ strName: "Open", flAchieved: 0 }),
+      entry({ strName: "Secret", bHidden: true, flAchieved: 0 }),
+    ]);
+    press(hiddenLine());
+    expect(rows(view.container).map((r) => r.textContent).join()).not.toContain("%");
+    expect(rows(view.container)[0].getAttribute("aria-label")).toBe("Open, What Open asks for");
+    expect(coveredRows()[0].getAttribute("aria-label")).toBe("Hidden achievement. Tap to uncover this one");
+  });
+
+  it("keeps the order it opened with when a later read brings the shares", async () => {
+    const answer = (a: number, b: number) => [entry({ strName: "Rare", flAchieved: a }), entry({ strName: "Common", flAchieved: b })];
+    stubSteamAchievements(answer(0, 0));
+    const before = renderHook(() => useGameAchievements("367520"));
+    await waitFor(() => expect(before.result.current.state).toBe("ready"));
+    before.unmount();
+    let answerNow!: () => void;
+    stubSteamAchievements(
+      () => new Promise((give) => (answerNow = () => give({ result: 1, data: { rgAchievements: answer(3, 71) } }))),
+    );
+    openAchievements("367520", "Hollow Knight");
+    const view = render(tab());
+    const names = () => rows(view.container).map((r) => r.getAttribute("aria-label")!.split(",")[0]);
+    expect(names()).toEqual(["Rare", "Common"]);
+    await act(async () => answerNow());
+    expect(view.container.textContent).toContain("71%");
+    expect(names()).toEqual(["Rare", "Common"]);
   });
 
   it("has no hidden name or word anywhere in the page until that row is pressed", async () => {

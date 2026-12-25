@@ -11,10 +11,14 @@
  * Solves: Keeps this one very large list of values — about two dozen —
  * and its rebuild list out of the main plugin screen's own code.
  *
+ * One rule lives here and not in the tab, because the tab is not on screen
+ * when it applies: with the Developer tab hidden, the three Answer tuning
+ * values go back to Auto.
+ *
  * Does not: Own any of the values it displays — every one is supplied by
  * the caller and simply passed through to the Debug tab itself.
  */
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 import { DeveloperTab } from "../../developer/DeveloperTab";
@@ -69,7 +73,16 @@ export function useDeveloperTabPayload({
   showDeveloperTab,
   onJumpToPermission,
 }: UseDeveloperTabPayloadArgs): React.ReactElement {
-  const { tuneMode, tuneLength, tuneThinking } = tuning;
+  const { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking } = tuning;
+
+  /* With the tab hidden nobody can see or undo a tuning value, so none may go on overruling the answer control.
+     Until the settings load, all three are Auto already. */
+  useEffect(() => {
+    if (showDeveloperTab) return;
+    setTuneMode("auto");
+    setTuneLength("auto");
+    setTuneThinking("auto");
+  }, [showDeveloperTab, tuneMode, tuneLength, tuneThinking]);
 
   // Dependency list preserved verbatim from index.tsx: the settings setters are stable
   // identities from usePluginSettings and were deliberately left out.

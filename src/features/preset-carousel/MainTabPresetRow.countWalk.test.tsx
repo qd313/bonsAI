@@ -4,7 +4,7 @@
  *          once each way, whatever the row holds. With no suggestions the row is a blank strip, and both ways past it
  *          were dead ends: nothing claimed Up from the box, and Down from the answer was left to Steam, whose own step
  *          reads no CSS and lands on the hidden copy of the Show details line.
- * Used for: MainTabPresetRow.tsx (`suggestionCount`, `pair`), DetailsSlot.tsx and detailsSlotStore.ts (the slot),
+ * Used for: MainTabPresetRow.tsx (`suggestionCount`, and the pair of useDidItWork.tsx), DetailsSlot.tsx and detailsSlotStore.ts (the slot),
  *           useMainTabAskBarFocus.ts (Up from the box), rendered together in the real MainTab.
  * Solves: The real Main tab is drawn into the panel's page (lostFocusPanel.tsx), so each walk runs with the page
  *         holding the browser's focus and without it, and with Steam's scroll-into-view after every press
@@ -25,6 +25,7 @@ import {
   type TranscriptWalk,
 } from "../../test-harness/transcriptPanelWalk";
 import { Harness } from "../../test-harness/freshScreenshotMain";
+import { askingAboutTheBoss, openPanelAfterTheFight } from "../../test-harness/bossChat";
 import { resetDetailsSlotStore } from "../answer/details/detailsSlotStore";
 import type { MainTabProps } from "../main-tab/MainTab";
 import type { TransparencySnapshot } from "../../types/inputTransparency";
@@ -96,21 +97,20 @@ async function bringRealLineIntoView(s: TranscriptWalk) {
 beforeEach(() => {
   stubReducedMotion(true);
   resetDetailsSlotStore();
+  openPanelAfterTheFight();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const PAIR = {
-  left: { label: "I beat Soul Master", onPress: () => {} },
-  right: { label: "Still stuck", onPress: () => {} },
-};
+/** The same long answer as a saved one about a boss, so that "I beat ..." and "Still stuck" show. */
+const PAIR = askingAboutTheBoss({ answer: ANSWER });
 const ROWS: Array<[string, Partial<MainTabProps>, string[]]> = [
   ["two suggestions", { suggestionCount: 2 }, ["a chip"]],
   ["one suggestion", { suggestionCount: 1 }, ["a chip"]],
   ["no suggestions", { suggestionCount: 0 }, []],
-  ["a pair with the suggestions off", { suggestionCount: 0, suggestionPair: PAIR }, ["a chip"]],
-  ["a pair in place of two suggestions", { suggestionCount: 2, suggestionPair: PAIR }, ["a chip"]],
+  ["a pair with the suggestions off", { suggestionCount: 0, ...PAIR }, ["a chip"]],
+  ["a pair in place of two suggestions", { suggestionCount: 2, ...PAIR }, ["a chip"]],
 ];
 const FOCUS: Array<[string, boolean]> = [["with the page's focus", true], ["with the page's focus gone", false]];
 
@@ -121,7 +121,7 @@ describe.each(FOCUS)("the walk between the answer and the question box, %s", (_f
       async (rule) => {
         const { s, go } = await open(over, rule);
         /* A pair asks something, so the copy never stands in its way (DetailsSlot.tsx, point 10). */
-        const above = over.suggestionPair ? "a chip" : COPY;
+        const above = over.activeChatSlotId ? "a chip" : COPY;
         s.put("question");
         page().setFocused(focused);
         const down = await go("onMoveDown", BOX);
@@ -145,7 +145,7 @@ describe.each(FOCUS)("the walk between the answer and the question box, %s", (_f
 
 describe.each(FOCUS)("the pair, %s", (_f, focused) => {
   it("Up from the box lands on the left button, Right on the right one and no further, Left back, Down on the box", async () => {
-    const { s } = await open({ askThreadCollapsed: [], suggestionCount: 0, suggestionPair: PAIR }, "top");
+    const { s } = await open({ suggestionCount: 0, ...PAIR }, "top");
     s.put(BOX);
     page().setFocused(focused);
     const words = () => page().ring()?.getAttribute("aria-label");

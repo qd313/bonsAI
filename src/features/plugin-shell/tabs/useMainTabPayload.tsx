@@ -288,7 +288,6 @@ export function useMainTabPayload({
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         onOpenPluginHelp={onOpenPluginHelp}
         suggestionCount={suggestionChips === "off" ? 0 : suggestionChips === "one" ? 1 : 2}
-        suggestionPair={props.suggestionPair}
         onRetryLastResponse={onRetryLastResponse}
         liveReplyFeedbackRating={liveReplyFeedbackRating}
         onReplyFeedback={onReplyFeedback}
@@ -400,7 +399,6 @@ export function useMainTabPayload({
       showPluginHelpChip,
       useLocalKnowledgeBase,
       suggestionChips,
-      props.suggestionPair,
       unifiedInput,
       unifiedInputSurfacePx,
       usesNativeMultilineField,

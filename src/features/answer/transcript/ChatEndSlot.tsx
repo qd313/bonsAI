@@ -2,8 +2,8 @@
  * Title: The place for one card at the end of the chat
  *
  * Purpose: Shows at most one thing between the last question and the suggestion chips: a question that waits for an
- * answer from the person, else "Which step goes wrong?", else a line that says whether the game's log was read
- * (LogLine.tsx), which is words only. With nothing to show it takes no room and is no stop.
+ * answer from the person, else "Which step goes wrong?", else a line that is words only: how the fight went (`words`),
+ * or whether the game's log was read (LogLine.tsx). With nothing to show it takes no room and is no stop.
  *
  * Used for: MainTabChatTranscript.tsx, under the turns. The cards come in through its `chatEndCards`.
  *
@@ -45,8 +45,8 @@ export type ChatEndCard = {
   entryNav?: NavRefHolder;
 };
 
-/** What the features hand in. The first of these that is set is drawn. */
-export type ChatEndCards = { heldQuestion?: ChatEndCard | null; whichStep?: ChatEndCard | null };
+/** What the features hand in. The first of these that is set is drawn; `words` is a line, not a card, and no stop. */
+export type ChatEndCards = { heldQuestion?: ChatEndCard | null; whichStep?: ChatEndCard | null; words?: ReactNode };
 
 export type ChatEndSlotProps = {
   cards?: ChatEndCards;
@@ -77,6 +77,13 @@ export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) 
   const cardRef = useHandRingOnGone(() => {
     if (!(kind && takeNavFocus("chat-perm-hint-troubleshoot"))) goDown();
   });
+  if (!card && cards?.words) {
+    return (
+      <PanelSectionRow>
+        <div className="bonsai-log-line">{cards.words}</div>
+      </PanelSectionRow>
+    );
+  }
   if (!card) return <LogLine made={made} />;
   return (
     <PanelSectionRow key={kind}>

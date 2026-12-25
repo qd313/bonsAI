@@ -40,9 +40,9 @@ import type { ModelPolicyDisclosurePayload } from "../models/modelPolicy";
 import type { AskThreadExpandedTurnKey } from "../../types/bonsaiUi";
 import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../types/backgroundAsk";
 import type { ReplyMicroActionId } from "../answer/reply-actions/replyMicroActions";
+import type { ReplyFeedback } from "../answer/reply-actions/useReplyFeedbackChips";
 import { MainTabPresetRow } from "../preset-carousel/MainTabPresetRow";
 import type { SuggestionCount } from "../preset-carousel/presetRowLayout";
-import type { SuggestionPair } from "../preset-carousel/SuggestionPairChips";
 import { MainTabUnifiedAskBar } from "../ask/bar/MainTabUnifiedAskBar";
 import { useGameNameButton } from "../achievements/useGameNameButton";
 import type { AnswerMenu } from "../ask/bar/MainTabUnifiedAskBar.types";
@@ -76,6 +76,7 @@ import { kidsLocked } from "../permissions/pressedAllow";
 import { useMicAllowCard } from "../voice/useMicAllowCard";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import { leaveHeldLogQuestion } from "../ask/flow/heldLogQuestion";
+import { useDidItWork } from "../strategy/useDidItWork";
 import { useUserNotesBridge } from "../user-notes/useUserNotesBridge";
 
 export type MainTabProps = {
@@ -87,11 +88,9 @@ export type MainTabProps = {
   onOpenPluginHelp: () => void;
   /** How many suggestions the row above the question box shows. Two by default. */
   suggestionCount?: SuggestionCount;
-  /** Two buttons in place of the suggestions, whatever their count. */
-  suggestionPair?: SuggestionPair | null;
   onRetryLastResponse?: () => void;
   liveReplyFeedbackRating?: "up" | "down" | null;
-  onReplyFeedback?: (rating: "up" | "down") => void;
+  onReplyFeedback?: (...args: Parameters<ReplyFeedback>) => void;
   onReplyMicroAction?: (chipId: ReplyMicroActionId) => void;
   liveReplyChipUsed?: boolean;
   liveReplyChipError?: string | null;
@@ -367,6 +366,16 @@ export function MainTab(props: MainTabProps) {
   }, [atNewChatSpot]);
 
   const mic = useMicAllowCard({ asked: props.micPermissionDenied, onMicInput: props.onMicInput, onDone: props.onDismissMicPermissionDeny });
+  /* "I beat ..." and "Still stuck", once, when the panel is opened again after a fight. */
+  const howItWent = useDidItWork({
+    turns: props.askThreadCollapsed,
+    slotId: props.activeChatSlotId,
+    busy: props.isAsking || sumUpOnly || atNewChatSpot,
+    checklist: props.strategyChecklist,
+    ask: onAskOllama,
+    rating: props.liveReplyFeedbackRating,
+    rate: props.onReplyFeedback,
+  });
 
   const gameRunning = gameIsRunning(props.ollamaContext);
   /* The game's name in the question box is a button while it has achievements still to win. */
@@ -385,7 +394,13 @@ export function MainTab(props: MainTabProps) {
       <PanelSection>
         <div ref={columnRef} className={mainTabColumnClassName(gameRunning, props.isAsking)}>
         <StreamScrambleContext.Provider value={streamScrambleContextValue}>
-          <MainTabChatTranscript {...props} showEmptySlotPreview={atNewChatSpot} chatSumUp={chatSumUp} chatEndCards={{ heldQuestion: mic.card ?? logQuestionCard }} />
+          <MainTabChatTranscript
+            {...props}
+            askThreadCollapsed={howItWent.turns}
+            showEmptySlotPreview={atNewChatSpot}
+            chatSumUp={chatSumUp}
+            chatEndCards={{ heldQuestion: mic.card ?? logQuestionCard, whichStep: howItWent.whichStep, words: howItWent.words }}
+          />
         </StreamScrambleContext.Provider>
         <div className={mainTabDockClassName(props.isStreamingPreview, props.streamDisplayText)}>
         {chatsMenuOpen && titleChat ? (
@@ -413,7 +428,7 @@ export function MainTab(props: MainTabProps) {
           useLocalKnowledgeBase={props.useLocalKnowledgeBase}
           onOpenPluginHelp={props.onOpenPluginHelp}
           suggestionCount={props.suggestionCount}
-          pair={props.suggestionPair}
+          pair={howItWent.pair}
           /* As the transcript has it: another chat's question on its way leaves this one empty. */
           chatEmpty={atNewChatSpot || (transcriptEmpty && !(props.isAsking && !props.isForeignPendingAsk))}
           setUnifiedInput={props.setUnifiedInput}

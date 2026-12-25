@@ -15,15 +15,23 @@
  * Solves: without this, the "reply is ready" notification could not tell whether the player was
  * already looking at the answer, and would either notify every time regardless or never at all.
  *
+ * It also keeps when the panel was last opened (`useBonsaiPanelOpenedAt`), for "Did it work?" (didItWork.ts). Steam
+ * takes the panel away while one of bonsAI's own boxes is up; coming back from one is not an opening.
+ *
  * Does not: check whether a question has finished being answered — see useBackgroundGameAi and
  * bonsaiAskCompletionWatch for that. This file only tracks whether the screen for it is showing.
  */
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Navigation, QuickAccessTab } from "@decky/ui";
+
+import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
 
 let replySurfaceVisible = false;
 let panelVisible = false;
 let pendingFocusMainTab = false;
+let panelOpenedAt = 0;
+let panelGoneForABox = false;
+const openedListeners = new Set<() => void>();
 
 /** True when QAM is open and bonsAI Main tab is showing the reply surface. */
 export function isReplySurfaceVisible(): boolean {
@@ -61,10 +69,26 @@ export function isBonsaiPanelVisible(): boolean {
 export function useBonsaiPanelVisibility(visible: boolean): void {
   useLayoutEffect(() => {
     panelVisible = visible;
+    if (visible && !panelGoneForABox) {
+      panelOpenedAt = Date.now();
+      openedListeners.forEach((fn) => fn());
+    }
     return () => {
       panelVisible = false;
+      /* A box takes a note of the screen before it opens, so the note is there as the panel goes. */
+      if (visible) panelGoneForABox = peekBonsaiSessionPendingRestore() !== null;
     };
   }, [visible]);
+}
+
+function hearPanelOpened(fn: () => void): () => void {
+  openedListeners.add(fn);
+  return () => openedListeners.delete(fn);
+}
+
+/** When a person last opened the panel, in milliseconds; 0 when it has not been opened since the plugin loaded. */
+export function useBonsaiPanelOpenedAt(): number {
+  return useSyncExternalStore(hearPanelOpened, () => panelOpenedAt);
 }
 
 /** Open Decky QAM from a toast tap; remounted Content should consume pending Main focus. */
@@ -89,4 +113,6 @@ export function resetReplySurfaceState(): void {
   replySurfaceVisible = false;
   panelVisible = false;
   pendingFocusMainTab = false;
+  panelOpenedAt = 0;
+  panelGoneForABox = false;
 }

@@ -17,7 +17,7 @@
  * Does not: Decide when a pair shows or what its buttons do (the caller), or wait for the ring to leave the row before
  *           it comes (MainTabPresetRow.tsx does that).
  */
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "@decky/ui";
 
 import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
@@ -31,8 +31,8 @@ import { usePresetChipWiden } from "./usePresetChipWiden";
 
 type PairButton = { label: string; onPress: () => void };
 
-/** Two buttons to show in place of the suggestions. */
-export type SuggestionPair = { left: PairButton; right: PairButton };
+/** Two buttons to show in place of the suggestions. `onShown` runs once they are on screen: a pair may have to wait first. */
+export type SuggestionPair = { left: PairButton; right: PairButton; onShown?: () => void };
 
 /**
  * In: the pair, the row's own way down, and where the ring goes when the pair leaves the screen from under it.
@@ -45,6 +45,8 @@ export function SuggestionPairChips(props: { pair: SuggestionPair; onExitDown: (
   const rowRef = useRef<HTMLDivElement | null>(null);
   const handOnRef = useRef(props.handRingOn);
   handOnRef.current = props.handRingOn;
+  const { onShown } = props.pair;
+  useEffect(() => onShown?.(), [onShown]);
   /* Runs as the pair is taken down, while its buttons are still in the page: the last moment to see the ring on one. */
   useLayoutEffect(() => {
     const row = rowRef.current;

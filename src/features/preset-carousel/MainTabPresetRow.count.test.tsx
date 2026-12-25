@@ -18,6 +18,7 @@ import {
 } from "../../test-harness/freshScreenshotMain";
 import { buildDetailsSlotSection } from "../answer/details/detailsSlotStyles";
 import type { MainTabProps } from "../main-tab/MainTab";
+import { askingAboutTheBoss, openPanelAfterTheFight } from "../../test-harness/bossChat";
 import { PRESET_CHIP_HEIGHT_PX } from "./presetRowLayout";
 
 vi.mock("@decky/ui", async () => (await import("../../test-harness/ringDeckyUi")).deckyUiWithRing());
@@ -80,24 +81,17 @@ describe("suggestions off, an empty chat", () => {
 });
 
 describe("a pair of buttons in place of the suggestions", () => {
-  const pressed: string[] = [];
-  const PAIR = {
-    left: { label: "I beat Soul Master", onPress: () => void pressed.push("beat") },
-    right: { label: "Still stuck", onPress: () => void pressed.push("stuck") },
-  };
+  /* The real ones of the plugin's only pair (useDidItWork.tsx); `CHAT` in their place is an answer nobody is asked about. */
   const words = () => Array.from(row()?.querySelectorAll("button") ?? []).map((b) => b.getAttribute("aria-label") ?? b.textContent);
   const button = (label: string) => row()!.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!;
   const withPair = (suggestionCount: 0 | 1 | 2, over: Partial<MainTabProps> = {}, knobs: Knobs = {}): Knobs => ({
-    allowed: false, ...knobs, over: { ...CHAT, suggestionCount, suggestionPair: PAIR, ...over },
+    allowed: false, ...knobs, over: { ...CHAT, suggestionCount, ...askingAboutTheBoss(), ...over },
   });
-  beforeEach(() => void (pressed.length = 0));
+  beforeEach(() => void openPanelAfterTheFight());
 
   it.each([0, 1, 2] as const)("shows both, and no suggestion, with a count of %i", async (count) => {
     await openMain(withPair(count));
     expect(words()).toEqual(["I beat Soul Master", "Still stuck"]);
-    act(() => button("Still stuck").click());
-    act(() => button("I beat Soul Master").click());
-    expect(pressed).toEqual(["stuck", "beat"]);
   });
 
   it("gives way to the first-time help button and to the screenshot just taken", async () => {
@@ -110,7 +104,7 @@ describe("a pair of buttons in place of the suggestions", () => {
   });
 
   it("waits while the ring is on a suggestion, and comes once it has left the row", async () => {
-    await openMain(withPair(2, { suggestionPair: null }));
+    await openMain(withPair(2, CHAT));
     press("onMoveUp");
     const chip = ring();
     redraw(withPair(2));
@@ -127,7 +121,7 @@ describe("a pair of buttons in place of the suggestions", () => {
   ] as const)("goes from under the ring with a count of %i: the ring moves on to the %s, never to nothing", async (count, to) => {
     await openMain(withPair(count));
     act(() => button("Still stuck").focus());
-    redraw(withPair(count, { suggestionPair: null }));
+    redraw(withPair(count, CHAT));
     await settle();
     expect(nameOf(ring())).toBe(to);
   });
@@ -135,7 +129,7 @@ describe("a pair of buttons in place of the suggestions", () => {
   it("leaves the ring alone when the press has already put it somewhere", async () => {
     await openMain(withPair(2));
     act(() => button("Still stuck").focus());
-    redraw(withPair(2, { suggestionPair: null }));
+    redraw(withPair(2, CHAT));
     act(() => questionBox().focus());
     await settle();
     expect(nameOf(ring())).toBe("question box");

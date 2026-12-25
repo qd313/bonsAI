@@ -578,7 +578,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   close this one, and the ring goes back to the chat's name. Owner: `AllowCard.tsx`, `AllowSaveBox.tsx`. Pinned by
   `AllowSaveBox.test.tsx` (the page's focus present and gone).
 - **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
-  wrong?" (not made yet), else the line about the game's log, which is words and no stop. A
+  wrong?", else a line of words (how the fight went, or the game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
   picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
@@ -592,6 +592,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   into the question box. After A on either, and after B, the ring is on the question box. Owner: `AllowCard.tsx`
   (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
   page's focus present and gone).
+- **"Which step goes wrong?"** (one stop per step, then "Something else", in the same place). After "Still stuck" the
+  plugin hands the ring to the first step. Down and Up go step by step, by transfer. Up from the first, Down from the
+  last, Left and Right are the place's own. A on a step puts the ring on the question box, and one question goes out
+  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on it. Owner:
+  `WhichStepCard.tsx` and `useDidItWork.tsx`. Pinned by `useDidItWork.test.tsx` (three scroll rules, the page's focus
+  present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
   last section lands on it, Up from it goes to the last section, Down from it goes past the answer by the same chain the last
@@ -615,11 +621,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   box). A copy that gives way under the ring hands it to the box. The help chip and the screenshot offer are stops as
   ever. Owner: `MainTabPresetRow.tsx`, `DetailsSlot.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` (two, one and
   none, with the page's focus and without).
-- **A pair of buttons in place of the suggestions** (two stops side by side, whatever the suggestion count). The same
+- **"I beat ..." and "Still stuck" in place of the suggestions** (two stops side by side, whatever the suggestion count). The same
   moves as two suggestion chips, and Up from the box lands on the left one. A pair waits to come until the ring has left
   the row. When it goes from under the ring (its own press, a new answer), the ring is handed on to what the slot then
   holds, or to the box, unless something has taken it already. The Show details copy does not take the pair's place: Down
-  from the answer's own line lands on the pair, and Up from the pair goes back to that line. Owner: `SuggestionPairChips.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` and
+  from the answer's own line lands on the pair, and Up from the pair goes back to that line. Owner:
+  `SuggestionPairChips.tsx`, and `useDidItWork.tsx` for when they show. Pinned by `MainTabPresetRow.countWalk.test.tsx` and
   `MainTabPresetRow.count.test.tsx`.
 - **The suggestion chips** (a row of chips, one stop each). Left and Right walk the chips and hold at the ends, Up leaves
   upward (`chipRowExitUp`) and Down lands on the question box. Left on the first chip: two hold, the third goes to Steam's

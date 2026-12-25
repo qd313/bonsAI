@@ -19,6 +19,7 @@ import { toaster } from "@decky/api";
 
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
+import { landOnChatEndCard } from "../answer/transcript/landOnChatEndCard";
 import { noteLogAnswer } from "../answer/transcript/LogLine";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import {
@@ -32,10 +33,6 @@ import {
 } from "../ask/flow/heldLogQuestion";
 import { AllowCard } from "./AllowCard";
 import { savePermission } from "./savePermission";
-
-/** Steam fills a new stop's node a moment after it is drawn, so the highlight is handed over in a few tries. */
-const LAND_TRIES = 12;
-const LAND_EVERY_MS = 60;
 
 const NOT_SAVED_TOAST = {
   title: "Could not save the setting",
@@ -62,14 +59,7 @@ export function useLogQuestionCard(
 
   useEffect(() => {
     if (!held || highlighted === held) return undefined;
-    let tries = 0;
-    let timer: number | undefined;
-    const land = () => {
-      if (takeNavFocus("chat-perm-hint-troubleshoot")) highlighted = held;
-      else if (++tries < LAND_TRIES) timer = window.setTimeout(land, LAND_EVERY_MS);
-    };
-    land();
-    return () => window.clearTimeout(timer);
+    return landOnChatEndCard(() => void (highlighted = held));
   }, [held]);
 
   if (!held) return null;

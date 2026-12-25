@@ -269,6 +269,30 @@ describe("Allow just after the card came", () => {
   });
 });
 
+describe("a second press within half a second", () => {
+  /** A on whatever holds the highlight, as the second press of a quick hand is. */
+  const pressRing = () => act(async () => void fireEvent.click(page.ring()!));
+
+  it.each(["Allow", "Not now"])("%s twice: the card takes both, then the highlight goes on and the list is still open", async (name) => {
+    await open();
+    if (name === "Allow") await move("onMoveLeft");
+    await pressRing();
+    for (const gapMs of [100, 300]) {
+      await wait(gapMs);
+      expect(ring(), `still on the card ${gapMs} ms on`).toBe(name);
+      expect(page.host.querySelector("img"), "no picture to attach yet").toBeNull();
+      await pressRing();
+    }
+    await wait(600);
+    expect(text()).not.toContain(TITLE);
+    expect(text()).toContain("Paste clipboard");
+    expect(saves()).toHaveLength(name === "Allow" ? 1 : 0);
+    expect(lists()).toBe(name === "Allow" ? 1 : 0);
+    if (name === "Allow") expect(page.ring()?.querySelector("img")).not.toBeNull();
+    else expect(ring()).toBe("Back");
+  });
+});
+
 describe("the paperclip menu with screenshots off", () => {
   const menuRow = async (locked: boolean) => {
     lock.on = locked;

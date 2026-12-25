@@ -201,6 +201,27 @@ describe("saving an answer while saving is off", () => {
     expect(saves()).toHaveLength(1);
   });
 
+  it.each(["Allow", "Not now", "B"])("%s twice fast: the box stays half a second and takes the second press", async (name) => {
+    pressSave();
+    await drawBox();
+    if (name === "Allow") await move("onMoveLeft");
+    const press = async () => {
+      const nav = (page.ring() as PanelNavEl).__nav!;
+      await act(async () => void (name === "B" ? nav.onCancelButton : nav.onOKButton)?.({ preventDefault: () => {} }));
+    };
+    await press();
+    for (const gapMs of [100, 300]) {
+      await wait(gapMs);
+      expect(boxes.closed, `${gapMs} ms on`).toBe(0);
+      expect(boxes.opened).toHaveLength(1);
+      await press();
+    }
+    await wait(500);
+    expect(boxes.closed).toBe(1);
+    expect(boxes.opened).toHaveLength(name === "Allow" ? 2 : 1);
+    expect(saves()).toHaveLength(name === "Allow" ? 1 : 0);
+  });
+
   it("a save that fails says so in one sentence, and nothing goes on", async () => {
     setRpcHandler("save_settings", () => {
       throw new Error("no disk");

@@ -184,6 +184,22 @@ describe("the microphone button while the microphone is off", () => {
     expect(methods()).not.toContain("stop_voice_transcription");
   });
 
+  it("a second press of the microphone button right after Allow does not stop the recording", async () => {
+    await draw();
+    await pressMic();
+    await pressButton("Allow");
+    expect(starts()).toBe(1);
+    for (const gapMs of [100, 300]) {
+      await act(() => new Promise<void>((r) => setTimeout(r, gapMs)));
+      await pressMic();
+      expect(methods(), `${gapMs} ms on`).not.toContain("stop_voice_transcription");
+    }
+    await act(() => new Promise<void>((r) => setTimeout(r, 500)));
+    expect(q(TITLE)).toBeNull();
+    await pressMic();
+    expect(methods()).toContain("stop_voice_transcription");
+  });
+
   it("a save that fails says so in one sentence, and nothing listens", async () => {
     setRpcHandler("save_settings", () => {
       throw new Error("no disk");

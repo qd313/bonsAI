@@ -4,7 +4,9 @@
  * Purpose: Pin that the highlight goes to Not now when the card comes, that Left and Right move between the two
  * buttons, that Down from the chat and Up from the chips enter on Not now, that every press on the card moves the
  * highlight or is held on purpose, that B gives the words back, and that the highlight is on the question box after
- * each press. All of it with the panel's page in the browser's focus and out of it, under Steam's scroll three ways.
+ * each press. All of it with the panel's page in the browser's focus and out of it, under Steam's scroll three ways. A
+ * pressed card stays half a second, so the second press of a quick hand lands on it and does nothing, and the highlight
+ * reaches the question box however late Steam marks it.
  *
  * Used for: AllowCard.tsx and useLogQuestionCard.tsx, at the end of the chat (ChatEndSlot.tsx).
  *
@@ -23,6 +25,8 @@ import { chipRowExitUp } from "../preset-carousel/presetRowFocusNav";
 import { holdLogQuestion, resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "../ask/flow/heldLogQuestion";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { useLogQuestionCard } from "./useLogQuestionCard";
+import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
+import { setPermissionBridge } from "./savePermission";
 
 vi.mock("@decky/ui", async () => (await import("../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
@@ -63,6 +67,14 @@ beforeEach(() => {
   resetHeldLogQuestionForTests();
   resetLeftEdgeForTests();
   ask.mockClear();
+  setPermissionBridge({
+    enabled: false,
+    kidsLockActive: false,
+    capabilities: { ...DEFAULT_CAPABILITIES },
+    setCapabilities: () => {},
+    onBeforeDeckyModal: () => {},
+    onCompleteDeckyModalClose: (close) => close(),
+  });
 });
 
 describe.each([["with the page's focus", true], ["with the page's focus gone", false]])("%s", (_f, focused) => {
@@ -119,6 +131,33 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     expect(ring(s)).toBe(BOX);
     expect(box).toBe(label === "B" ? CRASH : "");
     expect(ask.mock.calls.map((c) => c[0])).toEqual(label === "B" ? [] : [CRASH]);
+  });
+
+  it.each(["Allow", "Not now"])("%s twice fast: one question, and the second press does nothing", async (name) => {
+    const s = draw();
+    await cardComes(s, focused);
+    if (name === "Allow") await s.press("onMoveLeft");
+    expect(await s.button("onOKButton")).toBe(true);
+    for (const gapMs of [100, 300]) {
+      await wait(gapMs);
+      expect(ring(s), `still on the card ${gapMs} ms on`).toBe(name);
+      await s.button("onOKButton");
+    }
+    await wait(500);
+    expect(ring(s)).toBe(BOX);
+    expect(ask.mock.calls.map((c) => c[0])).toEqual([CRASH]);
+    expect(page().host.textContent).not.toContain("May bonsAI read");
+  });
+
+  it.each(["Allow", "Not now"])("%s on a slow Deck: the highlight ends on the question box, not a suggestion", async (name) => {
+    const s = draw();
+    await cardComes(s, focused);
+    if (name === "Allow") await s.press("onMoveLeft");
+    const real = page().transferTo;
+    page().transferTo = (el) => void setTimeout(() => real(el), 250);
+    await s.button("onOKButton");
+    await wait(1600);
+    expect(ring(s)).toBe(BOX);
   });
 
   it("does not pull the highlight back when the tab is drawn again", async () => {

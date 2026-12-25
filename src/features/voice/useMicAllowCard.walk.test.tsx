@@ -2,8 +2,9 @@
  * Title: The card about the microphone, walked with the D-pad
  *
  * Purpose: Pin that the highlight goes to Not now when the card comes, that Left and Right move between the two
- * buttons, and that after Allow, Not now and B the highlight goes back to the microphone button. All of it with the
- * panel's page in the browser's focus and out of it.
+ * buttons, and that after Allow, Not now and B the highlight goes back to the microphone button. A pressed card stays
+ * half a second, so the second press of a quick hand does nothing. All of it with the panel's page in the browser's
+ * focus and out of it.
  *
  * Used for: useMicAllowCard.tsx, at the end of the chat (ChatEndSlot.tsx).
  *
@@ -30,7 +31,8 @@ const panel = transcriptPanelEachTest();
 const page = () => panel.page();
 const STAMP = ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-note-card__btn";
 
-let toMic = 0;
+/** A stand-in for the microphone button, which Steam's transfer lands on. */
+let micButton: HTMLButtonElement;
 const started = vi.fn();
 let ask = (_on: boolean) => {};
 
@@ -43,6 +45,9 @@ function draw() {
   }
   const s = panel.draw(<Screen />, STAMP, () => null);
   drawDockUnder(page(), s, chipRowExitUp);
+  micButton = page().doc.createElement("button");
+  micButton.textContent = "the microphone";
+  page().host.appendChild(micButton);
   return s;
 }
 type Walk = ReturnType<typeof draw>;
@@ -57,7 +62,6 @@ async function cardComes(s: Walk, focused: boolean) {
 }
 
 beforeEach(() => {
-  toMic = 0;
   started.mockClear();
   resetLeftEdgeForTests();
   setPermissionBridge({
@@ -68,7 +72,7 @@ beforeEach(() => {
     onBeforeDeckyModal: () => {},
     onCompleteDeckyModalClose: (close) => close(),
   });
-  registerNavFocus("ask-mic", { current: { TakeFocus: () => ++toMic > 0 } });
+  registerNavFocus("ask-mic", { current: { TakeFocus: () => (page().transferTo(micButton), true) } });
 });
 
 describe.each([["with the page's focus", true], ["with the page's focus gone", false]])("%s", (_f, focused) => {
@@ -88,8 +92,8 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     const s = draw();
     await cardComes(s, focused);
     expect(await s.button(press)).toBe(true);
-    await wait(100);
-    expect(toMic).toBe(1);
+    await wait(800);
+    expect(ring(s)).toBe("the microphone");
     expect(page().host.textContent).not.toContain("May bonsAI use the microphone?");
     expect(started).not.toHaveBeenCalled();
   });
@@ -99,8 +103,24 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     await cardComes(s, focused);
     await s.press("onMoveLeft");
     expect(await s.button("onOKButton")).toBe(true);
-    await wait(100);
+    await wait(800);
     expect(started).toHaveBeenCalledWith(true);
-    expect(toMic).toBe(1);
+    expect(ring(s)).toBe("the microphone");
+  });
+
+  it.each(["Allow", "Not now"])("%s twice fast: the second press does nothing", async (name) => {
+    const s = draw();
+    await cardComes(s, focused);
+    if (name === "Allow") await s.press("onMoveLeft");
+    await s.button("onOKButton");
+    for (const gapMs of [100, 300]) {
+      await wait(gapMs);
+      expect(ring(s), `still on the card ${gapMs} ms on`).toBe(name);
+      await s.button("onOKButton");
+    }
+    expect(started.mock.calls.length, "listening starts at the press, not after the card has gone").toBe(name === "Allow" ? 1 : 0);
+    await wait(500);
+    expect(ring(s)).toBe("the microphone");
+    expect(started.mock.calls.length).toBe(name === "Allow" ? 1 : 0);
   });
 });

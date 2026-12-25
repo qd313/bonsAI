@@ -100,12 +100,14 @@ export function useDidItWork(args: Args): HowItWent {
     const { advice: about, list: steps, ask, turns: open } = latest.current;
     if (!about || sending.current) return;
     sending.current = true;
-    takeNavFocus("unified-input");
     const { sent, shown } = stillStuckQuestion(about.boss, step, Boolean(steps?.checkedIds.length));
     /* With Quick chosen, an answer that was asked on Auto that once still gets its steps. */
     const answerControl = wayToKeep(open?.find((t) => t.answerId === about.answerId)?.way);
     try {
-      await ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
+      const asked = ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
+      /* After the send has begun: that takes the page's focus off whatever has it. */
+      takeNavFocus("unified-input");
+      await asked;
     } finally {
       sending.current = false;
     }

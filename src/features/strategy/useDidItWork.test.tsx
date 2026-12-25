@@ -203,6 +203,21 @@ describe("Still stuck", () => {
     expect(ask).toHaveBeenCalledTimes(2);
   });
 
+  it.each([["at once", { ...LIST, turnId: "another" }, "Still stuck"], ["from the card", LIST, SECOND!]] as const)(
+    "sent %s, the highlight is still on the question box once the question is out",
+    async (_how, strategyChecklist, name) => {
+      /* The real send takes the page's focus off whatever has it. */
+      ask.mockImplementation(async () => void page().active()?.blur());
+      const s = draw({ strategyChecklist });
+      if (name !== "Still stuck") press(s, "Still stuck");
+      await wait();
+      press(s, name);
+      await wait();
+      expect(ask).toHaveBeenCalledTimes(1);
+      expect([ring(s), s.nameOf(page().active())]).toEqual([BOX, BOX]);
+    },
+  );
+
   it("with a list shows its steps, a covered one still covered, and one press sends one question", async () => {
     ask.mockImplementation(() => new Promise<void>(() => {}));
     const s = draw({ ...askingAboutTheBoss({ way: { control: "auto", length: "balanced", thisOnce: true } }), strategyChecklist: LIST });

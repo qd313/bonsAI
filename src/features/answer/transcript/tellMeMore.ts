@@ -51,10 +51,12 @@ let onItsWay = false;
 async function askForMore(ask: Ask, question: string, shown: string, attachments: AskAttachmentSnapshot[] | undefined): Promise<void> {
   if (onItsWay) return;
   onItsWay = true;
-  /* The answer folds away with its button, so the highlight goes where the arrow beside the question sends it. */
-  takeNavFocus("unified-input");
   try {
-    await ask(question, { threadQuestionDisplay: shown, keepQuestionBox: true, attachments, answerControl: "auto" });
+    const sent = ask(question, { threadQuestionDisplay: shown, keepQuestionBox: true, attachments, answerControl: "auto" });
+    /* The answer folds away with its button, so the highlight goes where the arrow beside the question sends it. After
+       the send has begun: that takes the page's focus off whatever has it. */
+    takeNavFocus("unified-input");
+    await sent;
   } finally {
     onItsWay = false;
   }

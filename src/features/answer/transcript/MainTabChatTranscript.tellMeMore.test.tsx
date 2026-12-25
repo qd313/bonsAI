@@ -195,8 +195,9 @@ describe("a press", () => {
   }
 
   it("asks the same question once, on Auto, and the longer answer has no such button", async () => {
-    let highlighted = "";
-    const box = { current: { TakeFocus: () => ((highlighted = "question box"), true) } };
+    /* A real text field: the send takes the page's focus off whatever has it. */
+    const field = document.body.appendChild(document.createElement("textarea"));
+    const box = { current: { TakeFocus: () => (field.focus(), true) } };
     registerNavFocus("unified-input", box);
     render(<Screen first={saved({ attachments: [PICTURE] as AskThreadCollapsedTurn["attachments"], questionDisplay: "Badges?" })} />);
     act(() => screen.type("typed since"));
@@ -205,8 +206,8 @@ describe("a press", () => {
       fireEvent.click(button);
       fireEvent.click(button);
     });
-    expect(highlighted).toBe("question box");
     await until(() => expect(sent()).toHaveLength(1));
+    expect(document.activeElement).toBe(field);
     expect(sent()[0]).toMatchObject({
       question: QUESTION, display_question: "Badges?", answer_control: "auto", answer_control_once: true, attachments: [PICTURE],
       achievement: { name: "Badge Master" },
@@ -218,6 +219,7 @@ describe("a press", () => {
     expect(more()).toBeUndefined();
     expect(sent()).toHaveLength(1);
     unregisterNavFocus("unified-input", box);
+    field.remove();
   });
 
   it("leaves the choice alone: the next question is Quick again, and has the button", async () => {

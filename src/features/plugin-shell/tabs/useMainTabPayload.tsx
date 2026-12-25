@@ -90,8 +90,6 @@ export type UseMainTabPayloadArgs = Omit<
   | "onOpenCharacterPicker"
   | "suggestionCount"
 > & {
-  /** The "one suggestion chip" switch; the tab gets the count worked out from it. */
-  presetSingleChip?: boolean;
   aiCharacterEnabled: boolean;
   aiCharacterRandom: boolean;
   aiCharacterPresetId: string;
@@ -172,7 +170,6 @@ export function useMainTabPayload({
     showPluginHelpChip,
     useLocalKnowledgeBase,
     onOpenPluginHelp,
-    presetSingleChip,
     onRetryLastResponse,
     liveReplyFeedbackRating,
     onReplyFeedback,
@@ -268,6 +265,7 @@ export function useMainTabPayload({
     generatingSlotId,
     unreadSlotIds,
   } = props;
+  const { suggestionChips } = props.savedChoices;
 
   // Dependency list preserved from index.tsx, with the names it depended on translated to the
   // prop that derives from them (`pluginHelpDismissed` -> `showPluginHelpChip`,
@@ -284,7 +282,7 @@ export function useMainTabPayload({
         showPluginHelpChip={showPluginHelpChip}
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         onOpenPluginHelp={onOpenPluginHelp}
-        suggestionCount={presetSingleChip ? 1 : 2}
+        suggestionCount={suggestionChips === "off" ? 0 : suggestionChips === "one" ? 1 : 2}
         suggestionPair={props.suggestionPair}
         onRetryLastResponse={onRetryLastResponse}
         liveReplyFeedbackRating={liveReplyFeedbackRating}
@@ -397,7 +395,7 @@ export function useMainTabPayload({
       suggestedPrompts,
       showPluginHelpChip,
       useLocalKnowledgeBase,
-      presetSingleChip,
+      suggestionChips,
       props.suggestionPair,
       unifiedInput,
       unifiedInputSurfacePx,

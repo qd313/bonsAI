@@ -78,7 +78,7 @@ describe("the spoiler tier row in the Settings tab", () => {
     expect(labels.slice(at, at + 3)).toEqual([
       "Hide spoilers until I tap",
       "How much to hide",
-      "Show one chip instead of two",
+      "Suggestion chips",
     ]);
   });
 

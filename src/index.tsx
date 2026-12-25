@@ -300,8 +300,6 @@ const Content: React.FC = () => {
     setDesktopAskVerboseLogging,
     desktopAppLogLevel,
     setDesktopAppLogLevel,
-    presetSingleChip,
-    setPresetSingleChip,
     suggestionChips,
     setSuggestionChips,
     answerControl,
@@ -812,7 +810,6 @@ const Content: React.FC = () => {
     showPluginHelpChip: !pluginHelpDismissed,
     useLocalKnowledgeBase,
     onOpenPluginHelp: openPluginHelpModal,
-    presetSingleChip,
     savedChoices: {
       suggestionChips,
       setSuggestionChips,
@@ -950,6 +947,11 @@ const Content: React.FC = () => {
     [spoilerTier, setSpoilerTier],
   );
 
+  const suggestionChipsSetting = useMemo(
+    () => ({ value: suggestionChips, set: setSuggestionChips }),
+    [suggestionChips, setSuggestionChips],
+  );
+
   const settingsTab = useSettingsTabPayload({
     screenshotAttachmentPreset,
     setScreenshotAttachmentPreset,
@@ -977,8 +979,7 @@ const Content: React.FC = () => {
     onCompleteDeckyModalClose: finalizeShowModalAndRestoreActiveTab,
     onResetSession: resetPluginSession,
     onClearAllPluginData,
-    presetSingleChip,
-    setPresetSingleChip,
+    suggestionChipsSetting,
     movedSections: {
       permissions: {
         capabilities,

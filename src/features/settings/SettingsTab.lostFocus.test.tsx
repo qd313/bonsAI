@@ -171,8 +171,6 @@ describe("the suggestion chips row (Two, One, Off), with the page's focus presen
       const steps: Array<[MoveKey, () => HTMLElement]> = [
         ["onMoveDown", () => two],
         ["onMoveDown", () => line("voiceinput")],
-        ["onMoveUp", () => two],
-        ["onMoveUp", () => line("chips")],
       ];
       for (const [key, want] of steps) {
         press(key);
@@ -180,6 +178,17 @@ describe("the suggestion chips row (Two, One, Off), with the page's focus presen
         expect(page.ring()).toBe(want());
         expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
       }
+
+      /* Back up into the row. With the focus gone the line declines and Steam's own step picks the button, as on Text size. */
+      press("onMoveUp");
+      const row = two.closest('[data-bonsai-suggestion-chips-row="true"]')!;
+      if (focused) expect(page.ring()).toBe(two);
+      else expect(row.contains(page.ring()), nameOf(page.ring())).toBe(true);
+      expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
+
+      press("onMoveUp");
+      expect(page.ring()).toBe(line("chips"));
+      expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
     });
   }
 });

@@ -75,6 +75,7 @@ import { VoiceInputSettingsSection } from "../voice/VoiceInputSettingsSection";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { SettingsTabChatTextSizeRow, type ChatTextSizeSetting } from "./SettingsTabChatTextSizeRow";
 import { SettingsTabChoiceRow } from "./SettingsTabChoiceRow";
+import { SettingsTabSuggestionChipsRow, type SuggestionChipsSetting } from "./SettingsTabSuggestionChipsRow";
 import { SettingsTabScreenshotNoticeRow } from "./SettingsTabScreenshotNoticeRow";
 import { useScreenshotNotice } from "./screenshotNoticeSignal";
 import { SettingsTabSpoilerTierRow, type SpoilerTierSetting } from "./SettingsTabSpoilerTierRow";
@@ -126,9 +127,8 @@ export type SettingsTabProps = {
   strategySpoilerMaskingEnabled: boolean;
   setStrategySpoilerMaskingEnabled: (v: boolean) => void;
 
-  /** One suggestion chip with the whole column instead of two side by side. Off by default. */
-  presetSingleChip: boolean;
-  setPresetSingleChip: (v: boolean) => void;
+  /** How many suggestion buttons sit above the question box: Two, One or Off. */
+  suggestionChipsSetting: SuggestionChipsSetting;
 
   voiceSttModel: VoiceSttModelId;
   setVoiceSttModel: (v: VoiceSttModelId) => void;
@@ -180,8 +180,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   setShowDeveloperTab,
   strategySpoilerMaskingEnabled,
   setStrategySpoilerMaskingEnabled,
-  presetSingleChip,
-  setPresetSingleChip,
+  suggestionChipsSetting,
   voiceSttModel,
   setVoiceSttModel,
   microphoneAccessEnabled,
@@ -203,7 +202,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     rememberTyped: unifiedInputPersistenceMode === "persist_all",
     spoilerMasking: strategySpoilerMaskingEnabled,
     spoilerTier: spoilerTierSetting.value,
-    singleChip: presetSingleChip,
+    suggestionChips: suggestionChipsSetting.value,
     voiceSttModel,
     aiCharacterEnabled,
     showDeveloperTab,
@@ -298,15 +297,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         {fold(
           "chips",
           <PanelSection>
-            <PanelSectionRow>
-              <DenseSwitchRow
-                label="Show one chip instead of two"
-                help={SETTINGS_ROW_HELP.chips}
-                checked={presetSingleChip}
-                onChange={(checked) => setPresetSingleChip(checked)}
-                nav={both("chips")}
-              />
-            </PanelSectionRow>
+            <SettingsTabSuggestionChipsRow setting={suggestionChipsSetting} nav={both("chips")} />
           </PanelSection>,
         )}
 

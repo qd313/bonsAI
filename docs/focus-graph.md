@@ -737,7 +737,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   it, so the last), are wired but hidden behind `PERMISSIONS_AND_ABOUT_IN_SETTINGS`: their lines are stops like any
   other, their rows are not drawn yet, and a filled About gives its last row the node `ABOUT_LAST_STOP` for Up from the
   floating button (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). One stop for a row of buttons side by side (Screenshot
-  quality, Text size, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
+  quality, Text size, Suggestion chips, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around
   them. Between two rows of one section nothing is written, and `FoldedColumn` walks them. The Text size row and the
@@ -750,6 +750,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`useConfirmGap.ts`). Owner: `SettingsTab.tsx`, `settingsTabFolds.ts`, `useSettingsTabFocus.ts`. Pinned by
   `SettingsTab.foldedWalk.test.tsx` (closed and open, three scroll rules, two panes, the character and microphone cases),
   `SettingsTab.folded.test.tsx`, `SettingsTabScreenshotNoticeRow.test.tsx` and `SettingsTab.voiceJobWalk.test.tsx`.
+- **The suggestion chips row** (Settings, "Suggestion chips": Two, One or Off, one stop for the row of three buttons).
+  The Text size row's shape: `onMoveUp` to the section's line, `onMoveDown` to the next line, Left and Right Steam's own,
+  entered on Two from either side (`FIRST_BUTTON_BOTH_WAYS`), and the Search tab's way onto it is the row's node
+  `suggestion-chips`. Owner: `SettingsTabSuggestionChipsRow.tsx`. Pinned by `SettingsTabSuggestionChipsRow.test.tsx`,
+  `SettingsTab.foldedWalk.test.tsx` (Steam's scroll rules) and `SettingsTab.lostFocus.test.tsx` (the page's focus gone).
 - **The voice install's card** (while the voice engine installs, one job card stands in for "Install voice engine" or
   "Reinstall voice engine", with its Cancel at the top right). The same shape as the library's card: A on Install puts the ring
   on Cancel, when the install ends a ring on Cancel goes back to Install, Down and Up out of it go to the next line and Steam's
@@ -913,6 +918,8 @@ panel `[data-bonsai-tab-panel="developer"]`. A row by its name `[data-bonsai-hel
 `voiceinput`, `character`, `data`. Developer sections: `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
 `[data-bonsai-chat-text-size-row="true"]`, the spoiler tier row `[data-bonsai-spoiler-tier-row="true"]` with its entry button
 `[data-bonsai-choice-entry="true"]` and the buttons named "Set spoiler tier to Hide more", "... Default", "... Hide less".
+The suggestion chips row `[data-bonsai-suggestion-chips-row="true"]`, its buttons named "Set suggestion chips to Two",
+"... One", "... Off".
 The screenshot notice row `[data-bonsai-screenshot-notice-row="true"]` (`[data-greyed="true"]` while greyed). The character
 picker `button.bonsai-ai-character-picker-open`, the accent control `button.bonsai-accent-intensity-trigger`, the Clear pair
 `.bonsai-settings-cache-row`. About: `[data-bonsai-about-link="github" | "ollama" | "bugs"]`, `[data-bonsai-about-qr]`,

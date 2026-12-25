@@ -48,7 +48,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Remember what I typed", words: ["remember", "typed", "draft", "question box", "keep", "forget"], tab: "settings", section: "remember", row: "remember-typed" },
   { label: "Story spoilers", words: ["spoiler", "spoilers", "story", "strategy mode", "hide", "mask", "reveal", "hide spoilers until i tap"], tab: "settings", section: "spoilers", row: "spoiler-tier" },
   { label: "How much to hide", words: ["hide more", "hide less", "spoiler tier", "how much to hide"], tab: "settings", section: "spoilers", row: "spoiler-tier" },
-  { label: "Suggestion chips", words: ["chip", "chips", "suggestion", "suggestions", "show one chip instead of two"], tab: "settings", section: "chips", row: "suggestion-chips" },
+  { label: "Suggestion chips", words: ["chip", "chips", "suggestion", "suggestions", "one chip", "two chips", "no chips"], tab: "settings", section: "chips", row: "suggestion-chips" },
   { label: "Voice input", words: ["mic", "microphone", "voice", "speech", "speak", "talk", "dictate", "whisper", "stt", "transcribe", "voice engine"], tab: "settings", section: "voiceinput", row: "stt-model" },
   { label: "AI voice & personality", words: ["character", "personality", "persona", "tone", "voice"], tab: "settings", section: "character", row: "ai-personality" },
   { label: "Character", words: ["character", "persona", "picker", "preset", "random", "custom"], tab: "settings", section: "character", row: "character-picker" },

@@ -75,6 +75,11 @@ never back to back without re-reading the second against the first.
 3. A real clash stops the script with the pick left open. Resolve it by hand, continue, run the script again.
 4. Hand the bookkeeper the result list, then start the next helper in the freed slot.
 
+`bash scripts/land_checks.sh <folder>` runs every check on a copy of the repo at once, the full screen and back-end
+tests included; set `LAND_LIGHT=1` when somebody else is using the PC. It runs `scripts/py_parts.py` (back-end tests in
+groups) and `scripts/screen_retry.py` (what to run again after a red screen run), and `scripts/deploy_from.mjs` puts a
+build on the Deck from a copy other than the shared checkout.
+
 ## The checks list for the Deck
 
 A Deck result proves nothing when the check could not produce its case. So every check on the list says:

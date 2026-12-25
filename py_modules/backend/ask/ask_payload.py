@@ -23,8 +23,10 @@ reach back into the plugin's own class just to read that list.
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from typing import Any, Optional, Tuple
 
+from backend.ask.answer_plan import ANSWER_CONTROLS
 from backend.core.capabilities import capability_enabled
 from backend.settings.settings_service import sanitize_ask_mode
 from backend.strategy.strategy_checklist_session_service import normalize_ask_checklist_state
@@ -96,6 +98,44 @@ def screen_ask_attachments(settings: dict, raw_attachments: Any) -> Tuple[list, 
         refusal = {"success": False, "response": MEDIA_ACCESS_REFUSAL, "model_policy_disclosure": None}
         return cleaned, [], refusal
     return cleaned, [a["path"] for a in cleaned], None
+
+
+MAX_ACHIEVEMENT_NAME_CHARS = 120
+MAX_ACHIEVEMENT_WORDS_CHARS = 400
+
+
+@dataclass(frozen=True)
+class AnswerOptions:
+    """The three newer fields of a question. A screen that does not set one does not send it."""
+
+    control: Optional[str]  # "auto", "quick" or "deep"; None means the older way: mode, style and thinking apart
+    thinking_ok: bool  # the person once said yes to the notice that thinking is not checked for spoilers
+    achievement: Optional[dict[str, str]]  # {"name", "description"}: the achievement the question is about
+
+
+def _one_line(value: Any, limit: int) -> str:
+    return " ".join(value.split())[:limit].strip() if isinstance(value, str) else ""
+
+
+def _achievement_asked_about(raw: Any) -> Optional[dict[str, str]]:
+    """The achievement's name and words, one line each and cut to a limit: they go into the AI's instructions."""
+    name = _one_line(raw.get("name"), MAX_ACHIEVEMENT_NAME_CHARS) if isinstance(raw, dict) else ""
+    if not name:
+        return None
+    return {"name": name, "description": _one_line(raw.get("description"), MAX_ACHIEVEMENT_WORDS_CHARS)}
+
+
+def parse_answer_options(payload: Any) -> AnswerOptions:
+    """Read `answer_control`, `thinking_ok` and `achievement` from what the screen sent."""
+    if not isinstance(payload, dict):
+        return AnswerOptions(None, False, None)
+    raw_control = payload.get("answer_control")
+    control = raw_control.strip().lower() if isinstance(raw_control, str) else None
+    return AnswerOptions(
+        control=control if control in ANSWER_CONTROLS else None,
+        thinking_ok=coerce_payload_bool(payload.get("thinking_ok")),
+        achievement=_achievement_asked_about(payload.get("achievement")),
+    )
 
 
 def parse_ask_payload(

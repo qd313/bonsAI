@@ -1,14 +1,15 @@
-"""Title: List, open, start, delete and rename a saved chat
+"""Title: List, open, start, delete, rename and mark a saved chat
 
 Purpose: Saved chats live in their own per-slot files on disk. This file is the five
 calls the screen makes to manage that list from outside an open chat: see the recent
 chats, open one, start a new empty one, delete one, and rename one. Each stays a method
 of the same name on the plugin class in main.py; the method's body is now a one-line
 hand-off to the function here. Every call that hands a full chat back to the screen also
-carries the `can_sum_up` flag, for the Session tab's *Sum up this chat* button.
+carries the `can_sum_up` flag, for the Session tab's *Sum up this chat* button. One more call
+marks an answer with what the player said when asked "Did it work?".
 
 Used for: list_chat_slots, list_chat_slot_questions, get_chat_slot, create_chat_slot,
-delete_chat_slot, rename_chat_slot.
+delete_chat_slot, rename_chat_slot, save_chat_slot_how_it_went.
 
 Solves: Keeps the chat-list panel's own RPC bodies -- reading and writing the store
 under its lock, and shaping what goes back to the screen -- out of main.py. Recording a
@@ -32,6 +33,7 @@ from backend.chats.chat_slot_service import (
     delete_slot as chat_delete_slot,
     list_slot_summaries,
     load_slot as chat_load_slot,
+    save_how_it_went as chat_save_how_it_went,
     slot_to_rpc_payload,
     update_slot_label as chat_update_slot_label,
 )
@@ -168,6 +170,24 @@ async def create_chat_slot(self, payload: Any = None):
         except ChatLimitReached:
             return {"ok": False, "error": "chat_limit", "limit": MAX_CHAT_SLOTS}
     return {"ok": True, "slot": _payload_with_can_sum_up(slot)}
+
+
+async def save_chat_slot_how_it_went(self, payload: Any = None):
+    """Mark one saved answer as asked about, and as worked when ``worked`` is true. ``{"ok": False}`` when
+    there is no such chat or no finished answer with that id."""
+    body = payload if isinstance(payload, dict) else {}
+    sid = str(body.get("slot_id") or "").strip()
+    turn_id = str(body.get("turn_id") or "").strip()
+    if not sid or not turn_id:
+        return {"ok": False}
+    settings_dir = self._chat_slots_settings_dir()
+    worked = body.get("worked") is True
+
+    async with self._chat_slots_store_lock:
+        saved = await asyncio.to_thread(
+            chat_save_how_it_went, settings_dir, sid, turn_id, worked=worked, logger=logger
+        )
+    return {"ok": saved is not None}
 
 
 async def delete_chat_slot(self, slot_id: str = "", payload: Any = None):

@@ -32,7 +32,7 @@
  *   - The count below is written as a comment rather than as a value anything can
  *     read. Nothing would use it, and an unused value fails one of the checks.
  *
- * 72 names at the time this was written.
+ * 73 names at the time this was written.
  */
 export type BonsaiRpcMethod =
   | "abort_background_game_ai"
@@ -91,6 +91,7 @@ export type BonsaiRpcMethod =
   | "remove_rag_corpus"
   | "rename_chat_slot"
   | "save_ask_feedback"
+  | "save_chat_slot_how_it_went"
   | "save_settings"
   | "save_strategy_checklist_session"
   | "save_user_note"

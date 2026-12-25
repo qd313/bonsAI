@@ -941,6 +941,10 @@ class Plugin:
         """Rename a chat slot label."""
         return await chat_slot_rpc.rename_chat_slot(self, payload)
 
+    async def save_chat_slot_how_it_went(self, payload: Any = None):
+        """"Did it work?": mark an answer in its chat as asked about, and as worked."""
+        return await chat_slot_rpc.save_chat_slot_how_it_went(self, payload)
+
     async def list_user_notes(self):
         """The notes the person asked bonsAI to remember, newest first."""
         return await user_notes_rpc.list_user_notes(self)

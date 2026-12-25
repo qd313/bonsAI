@@ -91,6 +91,9 @@ export type ChatSlotTurn = {
   strategy_guide_branches?: StrategyGuideBranchesPayload;
   /** The answer's second part, inside the answer it goes on from. Absent when it has none. */
   more?: AnswerSecondPart;
+  /** "Did it work?": the player said this answer worked, and was asked about it. Only ever true; else absent. */
+  worked?: boolean;
+  asked_how_it_went?: boolean;
 };
 
 /**
@@ -242,6 +245,18 @@ export async function renameChatSlot(
     { slot_id: slotId, label, ...(options.fromTitleOffer ? { from_title_offer: true } : {}) },
   ]);
   return res?.slot ?? null;
+}
+
+/**
+ * "Did it work?": marks a saved answer as asked about, and as worked when `worked` is true. `turnId` is the
+ * ANSWER's id (`answerId` on the screen's turn). A mark is never taken away. False when nothing was saved.
+ */
+export async function saveChatSlotHowItWent(slotId: string, turnId: string, worked: boolean): Promise<boolean> {
+  const res = await callDeckyWithTimeout<[Record<string, string | boolean>], { ok?: boolean }>(
+    "save_chat_slot_how_it_went",
+    [{ slot_id: slotId, turn_id: turnId, worked }],
+  );
+  return res?.ok === true;
 }
 
 /**

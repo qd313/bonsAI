@@ -35,7 +35,8 @@ How it works:
     chat, cleans the new turn through `_normalize_turn()`, appends it, trims
     down to the newest 200 turns if the limit is passed, and saves both the
     chat file and the index. An answer's second part is not a turn:
-    `save_second_part()` puts it inside the answer it goes on from.
+    `save_second_part()` puts it inside the answer it goes on from, and `save_how_it_went()` marks an
+    answer with what the player said of it.
  5. Both `save_slot()` and `save_index()` write to a temporary file first and
     only swap it into place once the write has finished, so a crash or power
     loss mid-write cannot leave a half-written chat behind.
@@ -493,6 +494,12 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     more = _normalize_second_part(raw.get("more"))
     if role == "assistant" and "outcome" not in turn and more is not None:
         turn["more"] = more
+    # "Did it work?": the player was asked how this answer went, and it worked. Only on a finished answer
+    # and only a real True; absent otherwise.
+    if role == "assistant" and "outcome" not in turn:
+        for mark in ("asked_how_it_went", "worked"):
+            if raw.get(mark) is True:
+                turn[mark] = True
     return turn
 
 
@@ -887,6 +894,23 @@ def save_second_part(
     if turn["more"]["status"] != "done" and turns[at].get("more", {}).get("status") == "done":
         return None
     turns[at] = turn
+    return save_slot(settings_dir, slot, logger)
+
+
+def save_how_it_went(
+    settings_dir: str, slot_id: str, turn_id: str, *, worked: bool, logger: Any = None
+) -> dict[str, Any] | None:
+    """Mark the saved answer ``turn_id`` as asked about, and as worked when ``worked`` is True, and give back
+    the saved chat. A mark is never taken away. ``None``, with nothing written, when there is no such chat or
+    no such finished answer in it. Like a summary, this must not reorder the chat list."""
+    slot = load_slot(settings_dir, slot_id, logger)
+    turns = slot["turns"] if slot is not None else []
+    turn = next((t for t in turns if t["id"] == turn_id and t["role"] == "assistant"), None)
+    if slot is None or turn is None or "outcome" in turn:
+        return None
+    turn["asked_how_it_went"] = True
+    if worked:
+        turn["worked"] = True
     return save_slot(settings_dir, slot, logger)
 
 

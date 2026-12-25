@@ -101,6 +101,10 @@ export function turnsToCollapsedTurns(
         answerId: turn.id,
         // The second part saved inside this answer; its thinking is checked like the answer's own.
         more: turn.more ? { ...turn.more, reasoning: normalizeTurnReasoning(turn.more.reasoning) } : undefined,
+        // When the answer was saved, and the two "Did it work?" marks on it.
+        answeredAt: turn.created_at || undefined,
+        worked: turn.worked === true || undefined,
+        askedHowItWent: turn.asked_how_it_went === true || undefined,
         question: pendingQ.text,
         // The friendly caption the user saw, when one was recorded (branch picks and preset
         // sends store it; a plain typed question saves "" and the header falls back to the text).

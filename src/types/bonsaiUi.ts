@@ -158,6 +158,11 @@ export type AskThreadCollapsedTurn = {
   answerId?: string;
   /** The answer's second part, when it has one. */
   more?: AnswerSecondPart;
+  /** When the answer was saved, in seconds since 1970 (`createdAt` is the question's time). */
+  answeredAt?: number;
+  /** "Did it work?": the player said this answer worked, and was asked about it. Absent otherwise. */
+  worked?: boolean;
+  askedHowItWent?: boolean;
   question: string;
   /**
    * The caption the user saw for this question, when it differs from `question` (the composed

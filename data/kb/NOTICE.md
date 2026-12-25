@@ -17,6 +17,8 @@ Each note has a `source_url` and a `source_license` field.
   means reworded and shortened to answer questions asked on a Steam Deck. The link on the note
   is its credit.
 - **A note marked `bonsAI-maintainer`** (with no `source_url`) was written for bonsAI.
+- **A single line in a wiki note can be the maintainer's own.** The `.sources.json` file beside the note then names
+  `bonsAI-maintainer` for that line, and the line is shared under the note's licence.
 
 The wikis the notes come from, and their licences:
 

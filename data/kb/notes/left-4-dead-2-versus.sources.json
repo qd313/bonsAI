@@ -1319,7 +1319,7 @@
       "main_revision": "172372",
       "lines": [
         {
-          "line": "Summary: Because both teams play every chapter, the second team to play one finds weapons, healing items and other objects in exactly the same places, and the Witch and Tank in much the same spots, give or take a little.",
+          "line": "Summary: Because both teams play every chapter, the second team to play will find weapons, healing items and other objects in exactly the same places, and the Witch and Tank in much the same spots, give or take a little.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Versus",
@@ -1347,7 +1347,7 @@
           ]
         },
         {
-          "line": "Tips: Nobody returns from a rescue closet in versus, unlike in the campaign. In Left 4 Dead 2 a teammate holding a defibrillator can still revive a dead survivor.",
+          "line": "Tips: Nobody returns from a rescue closet in versus, unlike in the campaign. A dead survivor can only be brought back with a defibrillator.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Versus",
@@ -1361,7 +1361,7 @@
           ]
         },
         {
-          "line": "Tips: Some versus maps are altered a little to stop survivors camping for ever: closets and similar hold-out areas are taken out.",
+          "line": "Tips: Some versus maps are altered a little to stop survivors camping forever: closets and similar hold-out areas are taken out.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Versus",
@@ -1450,7 +1450,7 @@
           ]
         },
         {
-          "line": "Tips: To stay unseen, walk or crouch-walk, and do not fire, swing, shove or use items. You also light up when you are pinned, ridden, covered in bile or under attack.",
+          "line": "Tips: To stay unseen, walk or crouch-walk, and do not fire, swing, shove or use up an item such as pills. Your flashlight's beam can be seen too, so turn it off. You also light up when you are pinned, ridden, covered in bile or under attack.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Versus",
@@ -1465,11 +1465,16 @@
                 "Being pinned, constricted, pummeled, ridden, or covered in boomer bile.",
                 "Under attack."
               ]
+            },
+            {
+              "page": "bonsAI-maintainer",
+              "read_on": "2026-12-24",
+              "note": "The flashlight is the maintainer's own knowledge from playing. No page of the wiki says it for versus (searched 2026-12-24)."
             }
           ]
         },
         {
-          "line": "Tips: Keep your voice down: talking, a live microphone and typing a message in the chatter box all show you to the infected, and a survivor on low health keeps announcing it, which shows their position too.",
+          "line": "Tips: What your character says gives you away too, both the lines the game sets off and the ones you pick as a voice command. On low health they keep saying so. Using a microphone or having the chat box open counts as well.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Versus",

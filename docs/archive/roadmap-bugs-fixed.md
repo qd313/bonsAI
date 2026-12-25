@@ -4926,3 +4926,21 @@ The full entries as they stood under Verify, word for word, links adjusted. All 
   Measured before the fix 2900 to 5949 points, 10 of 10, and again 3 of 3 (`workshop:test-evidence/plan117-B1-UP-BOTTOM.json`). Owes row **P117-UP-BOTTOM** in [testing-plan-117.md](../testing-plan-117.md).
 - ★ `[reply]` **An answer whose second part fails saves no details, and the live record keeps the error text as the reply** — **VERIFY, fixed 2026-12-24 (`e1b5cec90` "An answer stopped by 'Clear session' keeps its Show details in the chat"; the failed second part by `039449442`); on the first test build; was found 2026-12-23 (plan 114).**
   An answer stopped by "Clear session" keeps its notes card and details in the chat. Owes row **P117-CLEAR-KEEPS** in [testing-plan-117.md](../testing-plan-117.md).
+
+## Closed by the maintainer's looks, moved 2026-12-24
+
+Entries as they stood, then what closed them.
+
+### An unused X-sign style is left in jobLook.ts (closed 2026-12-24)
+
+- ★ `[platform]` **An unused X-sign style is left in `jobLook.ts`** — **VERIFY, fixed 2026-12-01 (plan 109 lane X1, `7e603f49e`); was OPEN, found 2026-11-20 (plan 107 lane X2's second opinion).**
+  The unused X-sign style is deleted; a tidy-up, nothing should look different. [Dated notes](roadmap-details-3.md#an-unused-x-sign-style-is-left-in-joblookts). **Still owed:** your eye on the two pictures, that they look the same, row **P109-X1-DEAD-STYLE-01** in [testing-plan-109.md](testing-plan-109.md).
+
+**Closed 2026-12-24:** the download box looks the same before and after: the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026, no note.
+
+### While an answer is being written, the page jitters and flickers (closed 2026-12-24)
+
+- ★★★ `[reply]` **While an answer is being written, the page jitters and flickers as it scrolls** — **VERIFY, fixed 2026-12-11 (plan 110; `68141458b`, `0b10dfd1b`); reported 2026-12-10 by the maintainer, in their words: "there a bug while tokens stream in: the scroll jitters and flickers."**
+  The page now follows a writing answer line by line instead of in hops every 0.4 seconds, and no longer pulls back when the answer gets shorter for a moment. On the Deck 2026-12-11 (build `928f0c438`), over 150 samples in 15 seconds the page never stepped back, and the longest pause between steps was about 0.43 seconds (row **P110-JITTER-AFTER**, `workshop:test-evidence/plan110-P110-JITTER-AFTER.json`). **Still owed: your eyes on the film.** It also shows two jumps outside the writing: the page goes back 615 px when you press Enter, and settles 360 px up when the answer ends. [Long notes](roadmap-details-3.md#while-an-answer-is-being-written-the-page-jitters-and-flickers-as-it-scrolls-plan-112-third-pass)
+
+**Closed 2026-12-24:** the page moves calmly while an answer is written: the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026, no note. Judged from the film of 11 December, which starts after Enter, so the jump at Enter was not part of the question.

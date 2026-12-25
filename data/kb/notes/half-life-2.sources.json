@@ -219,7 +219,7 @@
           ]
         },
         {
-          "line": "Tips: In dark places one may cling to the ceiling and drop on you, or when a light triggers it, so check overhead. When one gets close, back off or keep it in sight so you can kill it right away.",
+          "line": "Tips: In dark places one may cling to the ceiling and wait to drop on you. A light can set it off too, so check overhead. When one gets close, back off or keep it in sight so you can kill it right away.",
           "drawn_from": [
             {
               "page": "https://half-life.fandom.com/wiki/Fast_Headcrab",
@@ -752,7 +752,7 @@
       "main_revision": "331343",
       "lines": [
         {
-          "line": "Summary: A huge antlion with 500 health. It charges from afar and butts you up close: a running head smash does 20, a headbutt 10, and it can also fling objects at you.",
+          "line": "Summary: A huge antlion with 500 health. It charges at you from a distance and butts you up close: a running head smash does 20, a headbutt 10, and it can also fling objects at you.",
           "drawn_from": [
             {
               "page": "https://half-life.fandom.com/wiki/Antlion_Guard",
@@ -1201,7 +1201,7 @@
       "main_revision": "331713",
       "lines": [
         {
-          "line": "Summary: The Combine assault rifle: fully automatic, 30 shots a magazine, up to 90 carried, 8 damage a shot. Its second fire throws an energy ball (up to 3 carried) that kills a human-sized enemy outright.",
+          "line": "Summary: The Combine assault rifle: fully automatic, 30 shots in the magazine and 60 spare, 8 damage a shot. Its second fire throws an energy ball (up to 3 carried) that kills a human-sized enemy outright.",
           "drawn_from": [
             {
               "page": "https://half-life.fandom.com/wiki/Overwatch_Standard_Issue_Pulse_Rifle",
@@ -1282,7 +1282,7 @@
           ]
         },
         {
-          "line": "Tips: Save the energy balls: one goes through a line of enemies and bounces round small rooms, but it breaks up in open sky and leaves about a second after the trigger. Only Overwatch Elites use them, and drop one when killed.",
+          "line": "Tips: Save the energy balls: one goes through a line of enemies and bounces round small rooms, but it breaks up in open sky. After you pull the trigger, the gun takes about a second to fire it. Only Overwatch Elites use them, and drop one when killed.",
           "drawn_from": [
             {
               "page": "https://half-life.fandom.com/wiki/Overwatch_Standard_Issue_Pulse_Rifle",

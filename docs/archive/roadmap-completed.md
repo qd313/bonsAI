@@ -2221,3 +2221,21 @@ Moved from roadmap.md on 2026-12-19 (plan 111 sweep K9). Two Verify entries clos
   Update and Install now turn into one job card with its own Cancel, Test connection is one live status line, and a download bar shows at the panel's foot while the card is out of sight. **Still owed:** row **P105-OLLAMA-BUTTONS-01**, the "Turn on internet downloads?" box and the ring back on Update, on the outside screen (Quick Access closes under a box on the Deck's own screen). [Long notes](../roadmap-details-2.md#the-ollama-tab-looks-dated-fold-cancel-into-the-buttons-and-modernise-the-look).
 - ★★ `[ui]` `[perms]` **Settings has a switch for the notice after a Steam screenshot** — **VERIFY, built 2026-12-11 (plan 110d; the switch `34eeec4e4` and `bcb17c53d`, the hidden folder watch `c0948aa8f` and `f24dab3a6`); the notice itself is the next entry.**
   Under Screenshot quality, "Offer to ask about new screenshots" starts off and shows its help line; A flips it, and it stays flipped after the panel is closed and reopened. The watch stops when the Kids lock goes on. Passed on the Deck 2026-12-11 (build `928f0c438`; row **P110D-SWITCH-01**, `workshop:test-evidence/plan110-P110D-SWITCH-01.json`; the section was already open when the walk began, so one step was skipped). The free-play sweep and the look check on Settings passed on the Deck's own screen (22 stops, none out of view; `workshop:test-evidence/plan110-QA-FREE-PLAY-01-settings-b5.json`); **still owed:** both on the outside screen. Under the Kids lock the switch is now greyed and off (see the Verify entry on the Kids lock's switch, above). Rows in [testing-plan-110.md](../testing-plan-110.md).
+
+## Closed by the maintainer's looks, moved 2026-12-24
+
+Entries as they stood, then what closed them.
+
+### "Ask anyway" sits inside the warning's own bubble (closed 2026-12-24)
+
+- ★ `[ask]` `[ui]` **"Ask anyway" sits inside the warning's own bubble** — **VERIFY, built 2026-11-20 (plan 107).**
+  **Owed:** the maintainer's eye on the picture; row **P107-L1-ASK-ANYWAY-LOOK-01** in [the plan 107 test list](testing-plan-107.md). [Long notes](roadmap-details-2.md#ask-anyway-sits-inside-the-warnings-own-bubble-moved-by-plan-114)
+
+**Closed 2026-12-24:** the button is in the right place: the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026, no note. The two other character colours were never seen (the check's words are out of date).
+
+### Make the preset chips look more like chips (closed 2026-12-24)
+
+- ★★ `[chips]` **Make the preset chips look more like chips** — **VERIFY, shipped 2026-09-17 under plan 60.**
+  Chips look raised, sit closer together, and the chip the controller is on shows a soft blue fill (the maintainer's pick, 2026-10-02). Passed on the Deck by measurement (the agent chip's blue fill on 2026-11-17, `workshop:test-evidence/plan106-CHIP-BUTTON-06.json`). **Still owed: your eye** on the chip pictures (row **CHIP-BUTTON-05**) and on the agent chip (row **CHIP-BUTTON-06**). [Plan](../../bonsAI-workshop/archive/60-chip-button-restyle.md) · [Long notes](roadmap-details-2.md#make-the-preset-chips-look-more-like-chips).
+
+**Closed 2026-12-24:** accepted by the maintainer's word in chat, 24 December 2026, "Looks are good"; the page has no mark for this card.

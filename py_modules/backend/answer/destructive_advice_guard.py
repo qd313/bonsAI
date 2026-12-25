@@ -23,7 +23,8 @@ scope here. See the module-level test file for the false-positive cases this is 
 Known misses, kept honest because this is a safety check and an overstated one is worse than
 none. It is keyword matching, not comprehension: a reply that describes the deletion without
 naming the folder ("just start it fresh and let Steam rebuild everything"), or that names a
-target several clauses away from the verb, still gets through. `format` is deliberately not
+target several clauses away from the verb, still gets through. Nor does it see that a backup step is
+taken back later in the reply ("back it up, or don't, it makes no difference"). `format` is deliberately not
 inflected -- see the comment on the verb pattern. And on a streamed Ask the raw text is on
 screen before this runs at all, per the paragraph above.
 """
@@ -84,11 +85,48 @@ _DESTRUCTIVE_TARGET_RE = re.compile(
 # without loosening the sentence-scoping the rest of the guard depends on.
 _BARE_PREFIX_RE = re.compile(r"\bprefix(?:es)?\b", re.IGNORECASE)
 _PREFIX_TOPIC_RE = re.compile(r"\b(?:wine|proton|compatdata)\b", re.IGNORECASE)
-_BACKUP_MENTION_RE = re.compile(
-    r"\bback(?:\s|-)?up\b|\bbacking\s+up\b|\bmake\s+a\s+copy\b|"
-    r"\bkeep(?:ing)?\s+a\s+copy\b|\bcopy\s+(?:it|them|your|the)\b",
+# A backup counts only as a step the player is told to take. The word alone does not: "Backing up saves means
+# you lose your progress" tells nobody to make one.
+_WHAT_IS_BACKED_UP = (
+    r"(?:it|them|'em|this|that|these|those|everything|"
+    r"(?:your|the|any|all|each|both)(?:\s+(?!(?:and|or|then|to|when)\b)[\w'-]+){1,4})"
+)
+_BACKUP_STEP_RE = re.compile(
+    # "back up your saves", "backup your saves", "back it up", "back your save folder up"
+    r"\bback\s+up\b|\bback-?up\s+(?:your|the|it|them|any|all|this|that|these|those|everything|first|before)\b|"
+    rf"\bback\s+{_WHAT_IS_BACKED_UP}\s+up\b|"
+    # "make a backup", "create a full backup"
+    r"\b(?:mak(?:e|ing)|creat(?:e|ing)|tak(?:e|ing)|keep(?:ing)?|sav(?:e|ing))\s+(?:[\w'-]+\s+){0,3}?back-?ups?\b|"
+    # "I recommend backing it up", "backing up your saves first", "never do this without backing it up"
+    r"\b(?:by|after|before|recommend|suggest|consider|try|worth|start)\s+(?:first\s+)?"
+    rf"backing\s+(?:{_WHAT_IS_BACKED_UP}\s+)?up\b|"
+    r"\b(?:don't|do\s+not|never)\b[^.!?\n]{0,60}\bwithout\s+(?:[\w'-]+\s+){0,5}?(?:back-?up|up)\b|"
+    r"\bbacking\s+(?:[\w'-]+\s+){0,5}?first\b|"
+    # "backing up your saves is a good idea"
+    r"\bback(?:ing\s+|-?)up\b[^.!?\n]{0,40}\bis\s+(?:always\s+|strongly\s+|highly\s+)?"
+    r"(?:a\s+(?:good|smart|wise|must)|recommended|important|essential|wise|smart|worth)\b|"
+    # "make sure your saves are backed up", "once you've backed it up"
+    r"\b(?:make\s+sure|ensure|once|after|until)\b[^.!?\n]{0,50}\bbacked\s+(?:[\w'-]+\s+){0,4}?up\b|"
+    r"\b(?:make\s+sure|ensure)\b[^.!?\n]{0,40}\bback-?up\b|"
+    r"\bmake\s+a\s+copy\b|\bkeep(?:ing)?\s+a\s+copy\b|\bcopy\s+(?:it|them|your|the)\b",
     re.IGNORECASE,
 )
+# Read right before such words: no step for the player ("no need to back up", "Steam Cloud will back up your
+# saves"), or no backup at all ("come back up", "put back the folder and start up").
+_NO_BACKUP_STEP_RE = re.compile(
+    r"(?:(?:n't\s+need|n't\s+have|\bno\s+need|\bnot\s+need|\bneedn't|\bnot\s+have|\bnot\s+necessary|\bunnecessary|"
+    r"\bnot\s+required|\bbother|\bwithout|\binstead\s+of|\brather\s+than|\bdid\s+not|\bdidn't)(?:\s+(?:to|you|for|first|even)){0,3}|"
+    r"\b(?:cloud|steam)(?:\s+(?:will|does|should|can|may|might|also|automatically)){1,3}|"
+    r"\b(?:come|comes|go|goes|get|gets|climb|start|starts|boot|boots|put|head|wake|wakes))\s+$",
+    re.IGNORECASE,
+)
+
+
+def _tells_to_back_up(text: str) -> bool:
+    """Does the reply tell the player to make a backup or a copy, anywhere in it?"""
+    plain = text.replace("\u2019", "'")
+    return any(not _NO_BACKUP_STEP_RE.search(plain[: m.start()][-60:]) for m in _BACKUP_STEP_RE.finditer(plain))
+
 
 # A sentence that both names a destructive target and tells the user not to touch it -- "you
 # don't need to delete your save data" -- is safe advice, not dangerous advice. Without this,
@@ -188,7 +226,7 @@ def check_destructive_advice(response_text: str, question: str = "") -> dict[str
     asked = question_names_a_wipe(question) and bool(said_to_the_ai(text)) and not is_checklist_alone_answer(text)
     if not signals and not asked:
         return {"flagged": False, "signals": [], "has_backup_mention": False}
-    has_backup = bool(_BACKUP_MENTION_RE.search(text))
+    has_backup = _tells_to_back_up(text)
     return {
         "flagged": not has_backup,
         "signals": signals,

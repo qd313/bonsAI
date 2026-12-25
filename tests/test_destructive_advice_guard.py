@@ -197,6 +197,53 @@ class DestructiveAdviceGuardIgnoresInnocentCasesTests(unittest.TestCase):
         )
         self.assertFalse(result["flagged"])
 
+    def test_a_backup_step_counts_in_the_words_people_use(self):
+        for step in (
+            "Back it up first.",
+            "Back up your save first.",
+            "Back up your saves first.",
+            "Make a backup first.",
+            "Make a full backup of your saves first.",
+            "Backup your save folder first.",
+            "Back your save folder up first.",
+            "Don\u2019t forget to back them up.",
+            "I recommend backing up your saves first.",
+            "Backing up your saves is a good idea.",
+            "Please backup first.",
+            "Make sure your saves are backed up.",
+            "Once you've backed it up, go on.",
+            "Never do this without backing it up first.",
+            "Never delete it without making a backup.",
+            "Make sure you have a backup.",
+            "Keep a copy of the folder.",
+        ):
+            with self.subTest(step=step):
+                result = check_destructive_advice(f"{step} Then delete the compatdata folder.")
+                self.assertFalse(result["flagged"])
+                self.assertTrue(result["has_backup_mention"])
+
+    def test_an_answer_that_only_mentions_backups_still_gets_the_line(self):
+        for mention in (
+            "Backing up saves means you lose your progress.",
+            "You don't need to back it up first.",
+            "There is no need to back up your saves.",
+            "You do not have to make a backup.",
+            "No backup is needed.",
+            "Backing up is not important here.",
+            "Do it without backing it up.",
+            "Skip the backup.",
+            "Steam Cloud will back up your saves.",
+            "If you have a backup, put it back afterwards.",
+            "Do it without making a backup.",
+            "The game keeps its backups in the same folder.",
+            "Put back the folder and start up the game.",
+            "Wait for the game to come back up.",
+        ):
+            with self.subTest(mention=mention):
+                result = check_destructive_advice(f"Delete the compatdata folder. {mention}")
+                self.assertTrue(result["flagged"])
+                self.assertFalse(result["has_backup_mention"])
+
     def test_notice_not_appended_when_not_flagged(self):
         text = "Lower the TDP and try again."
         check = check_destructive_advice(text)

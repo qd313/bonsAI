@@ -7,7 +7,7 @@ this chat or a new one. The working notes with every detail are on the PC only, 
 
 - Everything finished is on the branch `refactor/p117-all`. `experimental` has not moved since `6e3f1a089`, and nothing is pushed.
 - The last full check that was green is the fifth, at `1b1360c50`: 729 screen test files, 6,120 back-end tests. Test build 2 is that commit.
-- Joined after it: three more cover shapes, the page jump at an answer's end, a button's words after Stop, the plain names on
+- Joined after it: the last cover shapes, the corrected permission cards, the page jump at an answer's end, a button's words after Stop, the plain names on
   the screen and in the messages, the guide pages, and the second paperwork sweep.
 
 ## What the maintainer decided tonight
@@ -26,17 +26,23 @@ this chat or a new one. The working notes with every detail are on the PC only, 
 
 ## What is left, in this order
 
-1. Join the two corrections from second opinion 7: the covers (`refactor/p117-cv3`) and the permission cards (`refactor/p117-3c2`).
+1. Done before the pause: the corrections of second opinion 7 (covers, permission cards) are joined. The cards came in after the sixth full check
+   began, so the next full check is the first one that sees them.
 2. Lane 4f, not begun (copy `p117-4f`, cut from `61a4a89ee`): Deep out, "Tell me more", "Too short" under Quick, and choice buttons
    that keep the way the answer above them was asked. A second opinion reads it.
 3. Then the tidy-up lane: the unfinished second part of an answer (`more`, `record_second_part`, `AnswerSecondPart`, `short_first`, `steps`).
 4. A full check, test build 3, the rest of the Deck's list (`.scratch/p117/deck/runbook-block-4.md`), and the rows for build 3 that the working notes name.
-5. The highlight that is missing after opening beside a game: measure, then cure.
+5. The highlight that is missing after opening beside a game: measure, then cure. In a chat with an answer the permission card's last line is hidden
+   behind the suggestion strip.
 6. The release candidate and its steps ([117-release.md](117-release.md)). The changelog's part for 0.7.0 is too long for the release page and names old
    modes: write it anew. New pictures: `knowledge-library.png` shows two home-network addresses.
 7. After the candidate: the smaller bugs of [plan 116](../116-bugs-and-verify-toward-zero-seventh-sweep.md) as far as time allows.
 
+## The Deck
+
+Test build 2 is on it, and it was put back whole at 23:45: settings, eight chats, no game, claim released. Of the block for build 2 ten rows are done and
+none failed. The rest of part one and all of part two wait for test build 3.
+
 ## To start again after the pause
 
-Nobody holds the Deck or the graphics card. Write to the helpers of 4f, the covers and the cards, or start new ones with the lines
-above. Start the Deck's driver again only when nobody plays on the Steam account.
+Nobody holds the Deck or the graphics card. Write to the helper of 4f, or start a new one with the lines above. Start the Deck's driver again only when nobody plays on the Steam account.

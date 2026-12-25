@@ -18,7 +18,9 @@ import { Button } from "@decky/ui";
 
 import { dockChipsStop, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
-import { drawLongAnswerChat, PANE_TOP, PARTS, type LongAnswerOptions } from "../../../test-harness/longAnswerPanel";
+import { steamScrollIntoView } from "../../../test-harness/deckAnswerWalk";
+import { useDockClearanceOnFocus } from "../../../shared/dpad/useDockClearanceOnFocus";
+import { drawLongAnswerChat, PANE_BOTTOM, PANE_TOP, PARTS, type LongAnswerOptions } from "../../../test-harness/longAnswerPanel";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
@@ -50,6 +52,9 @@ function readingAt(scrollTop: number, focused = true, options: LongAnswerOptions
   };
   return { ...chat, place, partNumber: () => Number(/^Answer, part (\d+)$/.exec(chat.ring())?.[1] ?? NaN) };
 }
+
+/** A finger put on the page. */
+const touch = (chat: { pane: HTMLElement }) => act(() => void chat.pane.dispatchEvent(new Event("pointerdown", { bubbles: true })));
 
 describe.each([
   ["the page has the browser's focus", true],
@@ -120,6 +125,27 @@ describe.each([
     chat.pane.scrollTop += 232;
     await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
     expect(Math.abs(chat.place().above - chat.place().below)).toBeLessThanOrEqual(2);
+  });
+
+  it("Steam glides in small steps for a while, past the first look: the part is in the middle at the end", async () => {
+    const chat = readingAt(2900, focused);
+    act(() => void chat.page.press("onMoveUp"));
+    for (let ms = 30; ms <= 210; ms += 30) {
+      await act(async () => void (await vi.advanceTimersByTimeAsync(30)));
+      chat.pane.scrollTop = 2781 + ms / 5;
+    }
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+    expect(Math.abs(chat.place().above - chat.place().below)).toBeLessThanOrEqual(2);
+  });
+
+  it("a finger drags the page right after the press: it stays where the finger put it", async () => {
+    const chat = readingAt(2900, focused);
+    act(() => void chat.page.press("onMoveUp"));
+    await act(async () => void (await vi.advanceTimersByTimeAsync(50)));
+    touch(chat);
+    chat.pane.scrollTop = 2500;
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1200)));
+    expect(chat.pane.scrollTop).toBe(2500);
   });
 
   it("going on Up: part by part to the first one, none twice", async () => {
@@ -296,6 +322,43 @@ describe.each([
     await chat.down();
     expect(chat.ring()).toBe("Answer, part 13");
     const before = chat.stands();
+    await chat.away();
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+  });
+
+  it("a finger drags the page right after the way back: it stays where the finger put it, and is left from there", async () => {
+    const chat = onPart(12, 116);
+    await chat.away();
+    chat.show("main");
+    chat.drawMain();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(120)));
+    touch(chat);
+    chat.pane.scrollTop -= 60;
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1200)));
+    expect(chat.stands()).toEqual(["Answer, part 12", 176]);
+    await chat.away();
+    await chat.back();
+    expect(chat.stands()).toEqual(["Answer, part 12", 176]);
+  });
+
+  it("a finger on the other tab does not lose the place", async () => {
+    const chat = onPart(12, 116);
+    const before = chat.stands();
+    await chat.away();
+    touch(chat);
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+  });
+
+  it("with the lift off the bottom row at work, which does move for the whole answer", async () => {
+    const chat = onPart(12, 116);
+    const before = chat.stands();
+    const proto = (chat.page.doc.defaultView as unknown as { Element: typeof Element }).Element.prototype;
+    proto.scrollIntoView = function (this: HTMLElement, arg) {
+      steamScrollIntoView(chat.pane, this, PANE_BOTTOM)(arg);
+    };
+    renderHook(() => useDockClearanceOnFocus({ current: chat.pane }));
     await chat.away();
     await chat.back();
     expect(chat.stands()).toEqual(before);

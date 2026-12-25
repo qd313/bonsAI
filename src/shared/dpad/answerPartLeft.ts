@@ -13,7 +13,7 @@
  *
  * How it works: one note, for one way out and back. It is thrown away when the ring is back in the part (after another
  * tab: when the page has also stood still there), at the next Up or Down inside an answer (`noteWhereRingLanded`), when the plugin itself hands the ring into an answer
- * (`takeAnswerBubbleNavFocus`), and when the panel is closed or opened again (its page hides or shows). A note for Steam's
+ * (`takeAnswerBubbleNavFocus`), when a finger touches the page (not on another tab), and when the panel is closed or opened again (its page hides or shows). A note for Steam's
  * menu also goes when the tab changes. One for another tab goes a second after Main is back, if the ring did not come to
  * the answer by then. An old note then never pulls the ring away from where a later press put it.
  *
@@ -41,12 +41,21 @@ let left: AnswerPartLeft | null = null;
 let moves = 0;
 const listening = new WeakSet<Document>();
 
-export function rememberAnswerPartLeft(note: AnswerPartLeft): void {
+/** Once per page: hear the panel close or open, and a finger on the page. */
+function listen(): void {
   const doc = getUiDocument();
-  if (!listening.has(doc)) {
-    listening.add(doc);
-    doc.addEventListener("visibilitychange", forgetAnswerPartLeft);
-  }
+  if (listening.has(doc)) return;
+  listening.add(doc);
+  doc.addEventListener("visibilitychange", forgetAnswerPartLeft);
+  /* The page is the finger's from here on. Only a place waiting for Main to come back stays: the finger is on another tab. */
+  doc.addEventListener("pointerdown", () => {
+    if (left?.via === "tab" && !left.returning) moves += 1;
+    else forgetAnswerPartLeft();
+  }, true);
+}
+
+export function rememberAnswerPartLeft(note: AnswerPartLeft): void {
+  listen();
   left = note;
 }
 
@@ -60,7 +69,8 @@ export function forgetAnswerPartLeft(): void {
   moves += 1;
 }
 
-/** A number that changes with each of those moves, for work a moment later that a newer press must stop. */
+/** A number that changes with each of those moves and with a touch, for work a moment later that these must stop. */
 export function answerMoves(): number {
+  listen();
   return moves;
 }

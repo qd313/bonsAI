@@ -20,7 +20,7 @@
  *    ring is handed on: Steam looks at the part at that moment and slides the page if it is outside the strip Steam
  *    wants, so placing it afterwards moved the page there, back, and there again. Steam refusing puts the page back.
  * 3. `keepPartAt()` sets the page to one fixed place and looks again at 150, 300 and 900 ms, since Steam glides after a landing. It stops
- *    once the ring is off the part or another press was made (`answerMoves`).
+ *    once the ring is off the part, another press was made or a finger touched the page (`answerMoves`).
  *
  * Gotcha: a place is a part's number and not its element, because leaving the Main tab takes the answer out of the page.
  */

@@ -17,6 +17,7 @@
  * `permissionJumpRegistry.ts` and `usePermissionJump`. This file only says where to go.
  *
  * Gotchas:
+ *   - `PERMISSIONS_PLACE` below decides whether a link goes to the Permissions tab or into Settings.
  *   - Two separate back-end permissions — reading the media library and reading Steam's own logs
  *     — show as one combined row on the Permissions tab ("Read game & screenshot context"), so
  *     both keys map to the same `game_context_read` target here.
@@ -36,6 +37,14 @@ export type PermissionFocusTargetId =
   | "filesystem_write"
   | "microphone_access"
   | "internet_downloads";
+
+/**
+ * Where the switches are: the Permissions section of Settings, or the old Permissions tab. The one place that decides
+ * it: the links (usePermissionJump.ts) and Search (bonsaiSettingsIndex.ts) both read it.
+ */
+export const PERMISSIONS_PLACE: { tab: "settings" | "permissions"; section: string | null } = PERMISSIONS_AND_ABOUT_IN_SETTINGS
+  ? { tab: "settings", section: "permissions" }
+  : { tab: "permissions", section: null };
 
 const CAPABILITY_TO_FOCUS: Record<BonsaiCapabilityKey, PermissionFocusTargetId> = {
   media_library_access: "game_context_read",

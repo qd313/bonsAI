@@ -62,6 +62,13 @@ class AStatusWithTheWrongClosingMark(_Checks, unittest.IsolatedAsyncioTestCase):
                 for part in (FIRST, COVER, AFTER):
                     self.assertIn(part, shown)
 
+    async def test_a_stop_keeps_the_words_and_the_cover(self) -> None:
+        words = f"<bonsai-status>Checking the mantis lords</status>\n{FIRST}\n\n{COVER}\n\n{AFTER}"
+        state = await self.ask([reply(words, then="stall")], stop=True)
+
+        self.assertEqual(state.get("status"), "cancelled", state)
+        self.assertEqual(self.shown(state), f"{FIRST}\n\n{COVER}\n\n{AFTER}")
+
     async def test_a_later_status_does_not_take_the_words_before_it_away(self) -> None:
         words = f"<bonsai-status>Checking one</status>\n{FIRST}\n<bonsai-status>Checking two</bonsai-status>\n{AFTER}"
         state = await self.ask([reply(words)], every_letter=True)

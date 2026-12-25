@@ -4944,3 +4944,10 @@ Entries as they stood, then what closed them.
   The page now follows a writing answer line by line instead of in hops every 0.4 seconds, and no longer pulls back when the answer gets shorter for a moment. On the Deck 2026-12-11 (build `928f0c438`), over 150 samples in 15 seconds the page never stepped back, and the longest pause between steps was about 0.43 seconds (row **P110-JITTER-AFTER**, `workshop:test-evidence/plan110-P110-JITTER-AFTER.json`). **Still owed: your eyes on the film.** It also shows two jumps outside the writing: the page goes back 615 px when you press Enter, and settles 360 px up when the answer ends. [Long notes](roadmap-details-3.md#while-an-answer-is-being-written-the-page-jitters-and-flickers-as-it-scrolls-plan-112-third-pass)
 
 **Closed 2026-12-24:** the page moves calmly while an answer is written: the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026, no note. Judged from the film of 11 December, which starts after Enter, so the jump at Enter was not part of the question.
+
+## After Enter on Steam's keyboard the keyboard stayed open (closed 2026-12-25, plan 117)
+
+- ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stays open over the answer until B** — **VERIFY, fixed 2026-12-24 (plan 117, `984aa1e76`); on the second test build, not yet tried.**
+  Before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`). A tap on Ask with the keyboard up is cured too.
+  Owes row **P117-KE-ENTER** in [testing-plan-117.md](../testing-plan-117.md). A second opinion said go.
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-B4-KE-ENTER.json` (6 of 6) and `plan117-B4-KE-CARD.json`.

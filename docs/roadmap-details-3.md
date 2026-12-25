@@ -71,6 +71,8 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
 - [On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)](#on-hades-story-detail-shows-as-plain-text-while-an-answer-is-being-written-moved-by-plan-114-sweep-6)
 - [While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)](#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6)
 - [Asked in the same chat, the small AI gives an older answer again (moved by plan 117)](#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117)
+- [One control for answers (entry as it stood before plan 117 third sweep)](#one-control-for-answers-entry-as-it-stood-before-plan-117-third-sweep)
+- [The word "Tier" still shows where a player reads it (entry as it stood before plan 117 third sweep)](#the-word-tier-still-shows-where-a-player-reads-it-entry-as-it-stood-before-plan-117-third-sweep)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -596,3 +598,14 @@ Filed 2026-12-24 (plan 114), word for word:
 Also after the game has changed: a Hades question got the God of War answer (`workshop:test-evidence/plan114-B7J-EC-HADES-3.json`).
 Also when the right rule was attached, 2 of 2 (`workshop:test-evidence/plan114-B6B-NUMBER-10.json`), and after a test answer (`workshop:test-evidence/plan114-BG-P107-ASK-ANYWAY-HEAVY-01.json`).
 Look at what of the chat goes along when the running game changes. Nothing on screen says the answer is an old one.
+
+## One control for answers (entry as it stood before plan 117 third sweep)
+
+- ★★★ `[ask]` **One control for answers: Auto, Quick or Deep** — **PARTIAL: built (plan 117, `9b6e08ffe`, `369df6462`); "Tell me more" is not built, and whether Deep stays is open.**
+  Picked on [board 22](demos/mockup-board-22/README.md). Test T1 missed both ways, so board 23 asks about Deep. Auto answers stay as long as today (you may overrule, D154). "Give me steps" is dropped.
+  Caveman is now a character (`03e90da2b`). Owes rows **P117-MENU**, **-TUNING**, **-ANSWER-*** and **-MORE-*** in [testing-plan-117.md](testing-plan-117.md).
+
+## The word "Tier" still shows where a player reads it (entry as it stood before plan 117 third sweep)
+
+- ★ `[ui]` **The word "Tier" still shows where a player reads it** — **PARTIAL, to draw, plan 117; found 2026-12-23.**
+  The AI models box is clear of it (`workshop:test-evidence/plan114-B7F-NB-UNKNOWN.json`), sixth test build `12ed9a046bbb`. A suggestion still asks about "model policy tiers" (`workshop:test-evidence/plan114-B7F-NB-UNKNOWN-2.json`), and the box before a model with other terms says "Tier 2" (picked: plain words, [board 21](demos/mockup-board-21/README.md)).

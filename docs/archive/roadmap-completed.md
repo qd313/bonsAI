@@ -2239,3 +2239,10 @@ Entries as they stood, then what closed them.
   Chips look raised, sit closer together, and the chip the controller is on shows a soft blue fill (the maintainer's pick, 2026-10-02). Passed on the Deck by measurement (the agent chip's blue fill on 2026-11-17, `workshop:test-evidence/plan106-CHIP-BUTTON-06.json`). **Still owed: your eye** on the chip pictures (row **CHIP-BUTTON-05**) and on the agent chip (row **CHIP-BUTTON-06**). [Plan](../../bonsAI-workshop/archive/60-chip-button-restyle.md) · [Long notes](roadmap-details-2.md#make-the-preset-chips-look-more-like-chips).
 
 **Closed 2026-12-24:** accepted by the maintainer's word in chat, 24 December 2026, "Looks are good"; the page has no mark for this card.
+
+## A switch that turns the suggestion chips off altogether (closed 2026-12-25, plan 117)
+
+- ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **VERIFY, built 2026-12-24 (plan 117, `1cd04fdec`); two things FAILED on the Deck and are cured since.**
+  Two, One or Off in Settings, from [board 22](../demos/mockup-board-22/README.md). On the first build the empty row was 16.8 points, not 28, and One crashed the panel (`workshop:test-evidence/plan117-B3-CHIPS-OFF.json`); the rest passed.
+  Owes row **P117-CHIPS-OFF** again, in [testing-plan-117.md](../testing-plan-117.md). Its help words were not drawn, for your eye.
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-B4-CHIPS-LIVE.json` and `plan117-B4-CHIPS-ONE.json`.

@@ -68,6 +68,8 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
   - [Web permission (plan 112, third pass)](#web-permission-plan-112-third-pass)
   - [Possible faults the new D-pad tests point at, none seen (plan 113)](#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113)
 - [Change bonsAI's own settings by asking (filed 2026-12-24)](#change-bonsais-own-settings-by-asking-filed-2026-12-24)
+- [On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)](#on-hades-story-detail-shows-as-plain-text-while-an-answer-is-being-written-moved-by-plan-114-sweep-6)
+- [While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)](#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -570,3 +572,16 @@ Entry: **Change bonsAI's own settings by asking**. Asked for by the maintainer o
 **Open questions, from a drawing:** what the card looks like, whether Undo stays on the card or fades, and whether harmless settings such as text size may skip the yes.
 
 **Order:** after [plan 115](planning/115-the-simpler-app.md). It merges Mode, Reply style and Thinking into one control, renames rows and adds the permission card in the chat, so a list written before it would be written twice.
+
+## On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)
+
+The reply streamed as plain text with no cover at any point. It was only in the hand-testing pages: row
+**HADES-UNNAMED-STREAM-01** in [testing-manual.md](testing-manual.md);
+`workshop:test-evidence/plan61-HADES-UNNAMED-STREAM-01-retry2.json`.
+
+**Measured again 2026-12-23:** the file says UNCLEAR, the auditor reads 2 of 2 as good; nothing to fix then. Three more
+questions were owed before it could close (`workshop:test-evidence/plan114-B1-HADES.json`).
+
+## While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)
+
+Hades showed Theseus and Asterius and the Temple of Styx. Of 932 notes in 38 games, none says how late it comes; in 18 story games 90 of 180 buttons name a boss, an enemy or a place.

@@ -92,10 +92,8 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   A full-height question box with a screenshot on the Deck's own screen moves it 29 points. The fallback step into the box lets the browser scroll to the cursor (273 points on the monitor).
 - ★ `[repo]` **Leftovers of the D-pad clean-up: spots the check cannot see and more unused code** — **OPEN, noted 2026-12-23 (plan 114, lane UC).**
   Also a 2 August decision that kept the preview power code is out of date (the preview was retired on 24 October). [The list](roadmap-details-2.md#leftovers-of-lane-ucs-clean-up)
-- ★ `[ask]` **The round arrow takes an attached picture with it** — ****OPEN, found 2026-12-23 (plan 114).**
-  Asking again sends a picture that was attached for something else.
 - ★ `[ask]` **Words typed in the question box can be written over** — ****OPEN, found 2026-12-23 (plan 114).**
-  Stop before any word writes the question over words typed during an ordinary answer. "Ask anyway" empties the box, which is how it is built.
+  Stop before any word writes the question over words typed during an ordinary answer. "Ask anyway" no longer empties the box (`27c736f15`, tests only).
   Rare: after the round arrow's ask, with the panel closed and opened while it runs, a Stop before any word may do the same.
 - ★ `[focus]` **Up out of the bottom buttons from the middle of a long answer throws the page to the answer's end** — ****OPEN, found 2026-12-23 (plan 114).**
   Measured 2900 to 5949 points, 10 of 10.
@@ -153,15 +151,39 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   A test holds three of the seven names only (add the list to `tests/contracts/community-copy-levels.json`). Stop while the second model answers after an early cut, or with its words behind a cover, is untested.
 - ★ `[QA]` **The screen tests' stand-ins put Steam's mark on at once after a plain move, which is not true to the Deck** — **OPEN, found 2026-12-24 (plan 114).**
   On the Deck the mark comes one frame late (`workshop:test-evidence/plan114-B7G-LR-MARK-TIME.json`). 51 answer tests need work first. Keep one walk with the instant mark, such as the Ollama walk across "AI models", or a double move passes unseen.
+- ★ `[chips]` **With the game notes off, changed game and back on, the old game's note buttons may show** — **OPEN, found 2026-12-24 (plan 114), by reading only.**
+  Not seen on the Deck.
+- ★ `[chips]` **After you name somebody from a story, a "How do I beat ...?" button can give something away** — **OPEN, a call for you, to draw, plan 117; found 2026-12-24.**
+  It stands above the box after nearly every answer. Naming somebody unlocks the name (a locked rule), but "beat" tells more (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`).
+- ★ `[ask]` **A strategy choice does not keep the question's picture, and sends one that is in the box now** — **OPEN, found 2026-12-24 (plan 114).**
+- ★ `[ui]` **A question's bubble has never shown that it carried a picture** — **OPEN, to draw, plan 117; found 2026-12-24.**
+- ★ `[ask]` **The low-memory warning adds nothing for a picture** — **OPEN, found 2026-12-24 (plan 114); never measured.**
+- ★ `[ask]` **The same words asked again without a picture can send an older question's picture** — **OPEN, rare, found 2026-12-24 (the auditor).**
+  It takes an ask without a picture that failed and was not saved, after an older one with a picture.
+- ★ `[reply]` **An answer that is only an unfinished choice menu shows "No response text."** — **OPEN, found 2026-12-24 (the auditor, number 7).**
+  Seen with the stand-in AI (`workshop:test-evidence/plan114-B7I-N7.json`, tenth test build `e1767f0294ba`). Another cause than the Strategy entry under Verify.
+- ★ `[ollama]` **In the AI models box, a community copy in the PC's list has no "Community copy" tag** — **OPEN, to draw, plan 117; found 2026-12-24.**
+  It is not dimmed and has a place in the try order although "Open source only" is on (`workshop:test-evidence/plan114-B7I-STOP-FACE.json`, tenth test build `e1767f0294ba`). Built that way since the PC list began.
+- ★ `[ui]` **Used-up choices and a greyed "Suggest as a tip" do not look greyed** — **OPEN, seen 2026-12-23 (plan 114).**
+  The fix for "Helpful" and "Not really" did not cover them.
+- ★ `[focus]` **With the panel's focus lost, a slider's knob shows no highlight** — **OPEN, found by reading (plan 116 facts, lane LF).**
+  [Where](planning/assets/116-bug-facts.md#lane-lf-what-still-goes-wrong-when-the-panel-has-lost-its-focus).
+- ★ `[focus]` **With the panel's focus lost, other tabs jump in Steam's big steps** — **OPEN, found by reading (plan 116 facts, lane LF).**
+- ★ `[focus]` **With the panel's focus lost, "Show reasoning" can land behind the question box** — **OPEN, found by reading (plan 116 facts, lane LF).**
+- ★ `[focus]` **With the panel's focus lost, the reason under "Sum up" stays hidden** — **OPEN, found by reading (plan 116 facts, lane LF).**
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **OPEN, found 2026-12-22 while planning; run through the real rules, not yet seen on the Deck.**
   Of twelve everyday crash questions three counted ("why is my game crashing" did; "Why did my game crash?", "my game keeps crashing" and "game won't launch" did not), while Auto called all twelve trouble. The rule is `question_matches_troubleshooting_log_context`, copied by hand in `troubleshootingAskHeuristic.ts`, so the note offering the switch is missed too. First job of [plan 115](planning/115-the-simpler-app.md).
 - ★★ `[docs]` **Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second** — **OPEN, asked 2026-10-17.**
   Today's clips were filmed at the recorder's default setting (at most 45 frames a second, smeared colours), and the GIFs are cut further. Refilm with the full-quality setting and the AI on the PC; animated WebP looked best. Still owed: the missing films, and the maintainer's yes to replace the old clips. [Long notes](roadmap-details-3.md#maintainers-ask-the-readme-clips-look-choppy-and-blotchy-refilm-them-at-60-to-90-frames-a-second-plan-112-third-pass)
 - ★★ `[platform]` **Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it** — **OPEN, one try of the released 0.6.0 left; found 2026-12-19 (plan 111 block O).**
   Left: try the released 0.6.0 once on the new Steam and Loader (plan 114's wipe block). Row **P111-O-STEAM-UPDATE** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-2.md#players-whose-steam-has-the-december-2026-update-need-decky-loader-400-and-nothing-tells-them-the-released-060-has-not-been-tried-on-it-moved-by-plan-114)
-- ★★ `[reply]` **On Hades, story detail shows as plain text while an answer is being written** — **OPEN, failed on the Deck 2026-09-18; open until the three more questions are asked.**
-  The reply streamed as plain text with no cover at any point. It was only in the hand-testing pages: row **HADES-UNNAMED-STREAM-01** in [testing-manual.md](testing-manual.md); `workshop:test-evidence/plan61-HADES-UNNAMED-STREAM-01-retry2.json`.
-  **Measured again 2026-12-23:** the file says UNCLEAR, the auditor reads 2 of 2 as good; nothing to fix now. Three more questions before it closes (`workshop:test-evidence/plan114-B1-HADES.json`).
+- ★★ `[reply]` **On Hades, story detail shows as plain text while an answer is being written** — **OPEN, failed on the Deck 2026-09-18; asked three more times 2026-12-24: 2 passed, 1 failed.**
+  Row **HADES-UNNAMED-STREAM-01** in [testing-manual.md](testing-manual.md). The third answer gave the outcome away in plain view (ninth test build `e946aaea47a7`, `workshop:test-evidence/plan114-BG-HADES-UNNAMED-STREAM-01.json`).
+  The cause is the list of ending phrases, the entry below. The third question is being asked again on a later build.
+  [Earlier notes](roadmap-details-3.md#on-hades-story-detail-shows-as-plain-text-while-an-answer-is-being-written-moved-by-plan-114-sweep-6)
+- ★★ `[reply]` **A question about how a story turns out can still get the answer in plain view** — **PARTIAL, the list of phrases widened 2026-12-24 (plan 114, `59a5ab260`, `6174dac15`).**
+  On 25 fresh ways of asking, 1 was caught before and 11 are now. 2 of 38 ordinary questions are covered for nothing, one of them before too.
+  A list of phrases catches about half of what people think of, so a better way is wanted (to draw, plan 117). Tests only, not yet seen on the Deck (row **P114-EC**).
 - ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stays open over the answer until B** — **OPEN, found 2026-12-24 (plan 114 evidence, plan 116 lane KE).**
   3 of 3 (`workshop:test-evidence/plan114-B7-KEYBOARD-REAL.json`). The code means to close it.
 - ★★ `[reply]` **Words can vanish from an answer after a cut choice box** — **OPEN, found 2026-12-24 (planning 116, run on the code alone).**
@@ -209,6 +231,7 @@ replace it with a specific issue when one exists.
 - ★★ `[platform]` **Mods for games from Windows launchers** (GOG Galaxy, the Epic Games Launcher) — **OPEN, filed 2026-10-27; plan 101 attempts it on the maintainer's Windows PC if one of them is installed there, else it stays open.** Each keeps its own list of installed games and their folders. [Plan 101](planning/101-deep-mod-ai-hints.md).
 - ★★ `[reply]` **Headline first: every answer opens with one line that stands alone** — **PARTIAL: built 2026-11-17 (plan 105) then switched ON as the house style the same day (the maintainer's call). Filed 2026-09-08.**
   The model opens each answer with one short sentence that carries the point and gives nothing away. With it on, more than twice as many first sentences stood alone, but on ending questions the opening line sometimes gave a little away. On the Deck 2026-11-17 two questions passed and the ending question was unclear. Row **P105-HEADLINE-01** in [testing.md](testing.md) stays open. [Long notes](roadmap-details-2.md#headline-first-every-answer-opens-with-one-line-that-stands-alone).
+  **2026-12-24:** the answer passed 3 of 3, the pop-up is unclear: one opening line of 129 letters was cut before its point (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`).
 - ★★ `[reply]` **The folded reasoning line in the character's own voice** — **OPEN, optional, filed 2026-09-16 ([D106](audit/maintainer-decisions-locked.md#d106--locked-2026-09-16--after-the-fourth-feature-session-the-plain-reasoning-fold-first-the-session-as-a-tab-the-cards-six-rows-a-read-aloud-button-and-one-call-left-open)).**
   The plain folded line has shipped (Reasoning display, closed 2026-09-18), so this can be picked up. The mockup showed the line written in a character's voice, for example "See the booyakasha · 41 s" for Ali G.
   Not decided: a fixed phrase per character, or the model asked once each time. It must fall back to the plain line when the character is off or the phrase is missing. [Mockup page](https://claude.ai/artifact/2De58qirE34754PEZVPmdb).
@@ -240,7 +263,7 @@ replace it with a specific issue when one exists.
   Decide before building: how often, whether the picker still shows Spy, and how the reveal reads.
 - ★★★ `[ui]` **Achievement helper** — **OPEN, picked on [board 22](demos/mockup-board-22/README.md) on 2026-12-24, planned in [plan 117](planning/117-nine-features-and-0-7-0.md), not started.**
   A list of the achievements still missing in the running game; press one to ask how to get it, and hidden ones stay covered. First a Deck test: Steam's own calls for the list exist in the typings, but nobody has tried them from the plugin.
-  Picked: Behind the game's name in the question box. Steam's list was tried on the Deck on 24 December and works (`workshop:test-evidence/plan114-B7E-ACH-LIST.json`).
+  Picked: Behind the game's name in the question box. Steam's list was tried on the Deck on 24 December and works (`workshop:test-evidence/plan114-B7E-ACH-LIST.json`), and offline too, 63 entries (`workshop:test-evidence/plan114-BG-ACH-LIST.json`).
 - ★★★ `[ui]` **Search density** — **OPEN.** Tighter, more scannable results with highlighted match tokens.
   [Detail](roadmap-details.md#focus--deck-ui-items-with-short-entries-as-filed).
 - ★★★ `[voice]` **Headset mode** — **OPEN, filed 2026-09-08; waits on Wake-word listening and the Frame.**
@@ -330,8 +353,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   A question sent with Enter now leaves the ring on the question box, as the Ask button does, so one Down reaches "Stop generation". On the Deck 2026-12-11 (build `928f0c438`) 3 of 3 Enter tries passed and the Ask-button control too (row **P110E-BG3-ENTER-RING-01**, `workshop:test-evidence/plan110-P110E-BG3-ENTER-RING-01.json`). **Still owed:** **P110E-BG3-HAND-01**, the maintainer's check: type a question with Steam's own keyboard, press its Enter; the keyboard closes and one Down reaches Stop (the rig types without the keyboard). [Long notes](roadmap-details-3.md#after-a-question-sent-with-enter-the-first-down-reaches-stop-plan-112-third-pass)
 - ★ `[focus]` **A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind** — **VERIFY, fixed for all buttons 2026-09-29 (plan 77).**
   A press that opens no box no longer leaves a note that throws the ring back later. The box half passed on the Deck 2026-09-29. Still owed: the parental-lock half, which needs a child account with a PIN (row **P77-OLLAMA-NOBOX-NOTE** in [testing.md](testing.md)). [Long notes](roadmap-details-2.md#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind).
-- ★ `[ollama]` **The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring** — **VERIFY, fixed 2026-11-17 (plan 106).**
-  When the chip goes away under the ring, the ring now moves on; the bar's Cancel also waits half a second after its job changes, so it cannot stop the wrong download. Tests only: on 2026-11-20 the Deck could not make two jobs overlap. [Dated notes](roadmap-details-3.md#the-2-jobs-chip-on-the-download-bar-has-no-hand-over-if-it-vanishes-under-the-ring). **Still owed:** nothing on the Deck; the half-second wait stays on the tests-only list for your yes or no (D148 answer 5). Row P107-TWO-JOBS-CHIP-01 is closed. On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-2.md#the-2-jobs-chip-on-the-download-bar-has-no-hand-over-if-it-vanishes-under-the-ring).
 - ★ `[ollama]` **The model licence rule now counts community copies as "unknown" under "Open source only"** — **VERIFY, built 2026-11-20 (plan 107).**
   A model name with a slash can now be typed from a few named sites; such a model is tagged "Community copy", asks first, and is never used at "Open source only". **For the maintainer, not changed:** a copy counts as a known family when its name only starts like one. Unit-tested only. Owes row **P107-M1-COMMUNITY-COPY-01** in [the plan 107 test list](testing-plan-107.md), by a person's hand (the rig cannot type into the name box). [Long notes](roadmap-details-2.md#the-model-licence-rule-now-counts-community-copies-as-unknown-under-open-source-only).
   **2026-12-23:** a copy is tagged, never asked at "Open source only" and asked at the middle level (`workshop:test-evidence/plan114-B46-COMMUNITY-COPY.json`). Typing a name by hand is **still owed**.
@@ -347,32 +368,16 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   With the switch on, only an open-source model is suggested (today `qwen3.5:4b`); with nothing left, "Suggested" is not drawn. Owes row **P111-TL-SUGGESTED-FOSS** in [testing-plan-111.md](testing-plan-111.md) (the Deck).
 - ★ `[ollama]` `[ui]` **The PC address box has no name a screen reader can read** — **VERIFY, fixed 2026-12-15 (`1a917b8f6`, `d99a38b13`); was OPEN, seen by the look check 2026-12-15 (block 2b).**
   The box was drawn with an empty label and the words "PC address" above it as plain text. It now carries those words as its name, on the Ollama tab and in the first-run popup. Nothing on screen changes. [Dated notes](roadmap-details-3.md#the-pc-address-box-has-no-name-a-screen-reader-can-read). **Still owed:** the first-run popup's copy of the box (not seen). Row **P111-PC-ADDRESS-LABEL** in [testing-plan-111.md](testing-plan-111.md).
-- ★ `[QA]` **Some back-end tests failed once for reasons that are not bugs in the plugin** — **VERIFY, fixed 2026-12-23 (plan 114 lane GH, `b215b9bc7` to `6e48556ea`, `f8c060d7a`, `5bca23fa2`); was seen 2026-12-19 and 20 (plan 112 run); the two screen-test parts are fixed (2026-12-22, `d30d46f83`, `6bbdfc8da`).**
-  The Python ones were: a settings-file test got "Access is denied" while `settings.json.tmp` was renamed, two test files run as a pair miss a Decky setting, and two tests depend on the real clock. [Long notes](roadmap-details-3.md#some-back-end-tests-failed-once-for-reasons-that-are-not-bugs-in-the-plugin-plan-112-third-pass)
-  Owes row **P114-GH**: three full passes in a row, then a green run on GitHub after the next push.
-- ★ `[chips]` **The suggestion buttons match pieces of words, so a temple question gets heat buttons** — **VERIFY, fixed 2026-12-23 (plan 114, `d152d3c61`); was found 2026-12-22 (plan 114); read in the code, not tried. Lane TH.**
-  "Temple" counts as "temp" and "Fantasy" as "fan" (`src/features/preset-carousel/presets.ts`, lines 282 and 428). [Facts](planning/assets/114-bug-facts.md).
-  Owes row **P114-TH** in [testing-plan-114.md](testing-plan-114.md).
 - ★ `[ollama]` **On the Ollama tab, Update can come back for about 1.5 seconds after a yes** — **VERIFY, fixed 2026-12-23 (plan 114, `46ad5b7a5`); was found 2026-12-23 (plan 114, lane FN).**
   The guard is lost when the tab is drawn afresh. Deck row **P113-UPDATE-BOX-YES** in [testing-plan-113.md](testing-plan-113.md) decides if it shows.
-- ★ `[reply]` **While an answer is written, a closing status mark with no opening shows as raw text** — **VERIFY, fixed 2026-12-23 (plan 114, `9126ac257`); was found 2026-12-23 (plan 114, lane SM).**
-  It stays on screen until the answer ends.
-  Owes row **P114-SM** in [testing-plan-114.md](testing-plan-114.md).
-- ★ `[ui]` **The word "Community" sticks out of its yellow tag in the AI models box** — **VERIFY, fixed 2026-12-23 (plan 114, `d5f0f74fa`); was found 2026-12-23 (plan 114, Deck block 2).**
-  By 3.7 points (`workshop:test-evidence/plan114-B2-MADE-UP-MODEL.json`).
-  Not seen on the Deck.
-- ★ `[ui]` **The PC address field is too narrow for its own address** — **VERIFY, fixed 2026-12-23 (plan 114, `d5ba084ab`); was found 2026-12-23 (plan 114, Deck block 2).**
-  It shows only the first three parts of the address (`workshop:test-evidence/plan114-B2-KEYBOARD.json`).
-  Not seen on the Deck.
-- ★ `[reply]` **A Spy confession over several lines shows its lies and closing mark in the finished answer** — **VERIFY, fixed 2026-12-23 (plan 114, `89a9b925f`); was noted 2026-12-23 (plan 114, lane SM).**
-  At the two heaviest accents this showed in nearly every answer from 15 December (`d2380fe9d`). Owes row **P114-SM** in [testing-plan-114.md](testing-plan-114.md).
-- ★ `[repo]` **Code nothing uses: a colour function, one focus name, two leftover props, unused imports, and an old branch** — **VERIFY, fixed 2026-12-23 (plan 114, `a40a13541`, `023303a69`, `d1b76a54d`, `33513ea92`, `4af2019df`, `1dc19104e`); was found 2026-12-20 (plan 112 run); checked against the code that day.**
-  `tierBackground` (`contextChipsFromSnapshot.ts`, line 122) is called only by its own test. The focus name `session-context-strip` is taken in `liveTurnFocusGraph.ts` (line 553) but nothing registers it, so that Steam hand-over never runs. Two functions in `focusNavigation.ts`, `isDownNavigationEvent` (line 81) and `isUpNavigationEvent` (line 87), have no caller, not even a test (searched 2026-12-20). [Long notes](roadmap-details-3.md#code-nothing-uses-a-colour-function-one-focus-name-two-leftover-props-unused-imports-and-an-old-branch-plan-112-third-pass)
-  Owes row **P114-UC** in [testing-plan-114.md](testing-plan-114.md).
-- ★ `[ui]` **Greyed "Helpful" and "Not really" did not look greyed** — **VERIFY, fixed 2026-12-23 (plan 114 lane LG, `accf8302b`).**
-  Used-up choices and a greyed "Suggest as a tip" were also seen not looking greyed; this fix names only Helpful and Not really. Owes row **P114-LG** in [testing-plan-114.md](testing-plan-114.md).
 - ★ `[focus]` **Two highlight faults: after the library was removed, and round a note in "Your notes"** — **VERIFY, fixed 2026-12-23 (plan 114 lane RR, `7a3a5025f`, `923cf896d`).**
   The highlight was lost when a removal ended while it stood on Remove, and the first note's highlight was cut at the top and left. Owes row **P114-RR** in [testing-plan-114.md](testing-plan-114.md).
+  **2026-12-24:** the note half passed (`workshop:test-evidence/plan114-B7I-NOTES-SHEET-RING.json`, tenth test build `e1767f0294ba`). The removal half is **still owed**.
+- ★ `[ask]` **The round arrow takes an attached picture with it** — **VERIFY, fixed 2026-12-24 (plan 114 lane AA, `27c736f15`); was found 2026-12-23.**
+  A question asked again now sends its own picture, and what is in the box stays there. The arrow sent one picture for one (`workshop:test-evidence/plan114-B7J-AA-ARROW.json`, eleventh test build `35e537e3b6f6`).
+  Owes row **P114-AA** in [testing-plan-114.md](testing-plan-114.md): a new picture in the box.
+- ★ `[chips]` **With the game notes off, note buttons still came after the third one** — **VERIFY, fixed 2026-12-24 (plan 114 lane NF, `261f6f177`); was found that day.**
+  Found on the Deck (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`). Owes row **P114-NF** in [testing-plan-114.md](testing-plan-114.md).
 - ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111 lane XF, `c14f015d7`, `0facc51af`; tests only); seen once on the Deck 2026-12-14 (plan 111 block M, the test chat of M7).**
   **Still owed:** the half with the page's focus lost cannot be made by the rig; it is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). Row **P111-XD-LONG-ANSWER-TRAP**. [Long notes](roadmap-details-2.md#down-can-get-stuck-inside-a-very-long-answer-and-frees-only-after-quick-access-is-closed-and-reopened-moved-by-plan-114)
 - ★★ `[ollama]` `[ui]` **In Browse models, "Type a model name by hand": the D-pad cannot reach the text field** — **VERIFY, fixed 2026-11-19 (plan 107).**
@@ -381,19 +386,16 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   [Long notes](roadmap-details-2.md#a-strategy-answer-can-show-no-response-text-although-the-log-says-the-model-wrote-text-moved-by-plan-114)
 - ★★ `[ollama]` `[ui]` **On the Deck's own screen, the AI models box shows one model row at a time under its filters** — **VERIFY, fixed 2026-12-15 (plan 111 lane MR, `34575111f`, `2b7489d66`, `15c045ccd`); was OPEN, found 2026-12-14 on board 10 (the maintainer's comment on tab 4); looked like this since at least 2026-12-01.**
   **Still owed (own screen):** Tiny with the AI on the Deck and most of the Large walk with it ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). Row **P111-MR-MODELS-IN-VIEW-01** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-2.md#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters-moved-by-plan-114)
-- ★★ `[ask]` `[chips]` **A game question with no topic word still gets battery and frame rate buttons** — **VERIFY, fixed 2026-12-23 (plan 114, `0b87a8ab0`, `f38274624`); was found 2026-12-23 (plan 114, lane TH).**
-  For example "Who is Wheatley?". Picked on board 17, tab 1, B: two game buttons, then "How well does this game run on Deck?". Built as picked.
-  Owes row **P114-PA** in [testing-plan-114.md](testing-plan-114.md).
 - ★★ `[chips]` **While a game runs, suggested questions name late bosses and areas** — **VERIFY, fixed 2026-12-23 (plan 114, `df40c9a6e`, `a9889b38b`, `ddece7714`, `c3f64cfbc`, `edf039769`); was found 2026-12-23 (plan 114, Deck).**
-  Hades showed Theseus and Asterius and the Temple of Styx. Of 932 notes in 38 games, none says how late it comes; in 18 story games 90 of 180 buttons name a boss, an enemy or a place.
-  [Buttons that give a boss away](https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ).
+  [Buttons that give a boss away](https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ). [What was seen](roadmap-details-3.md#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6).
   Built as picked on board 18, no names until you say one (D153). Owes row **P114-PN** in [testing-plan-114.md](testing-plan-114.md).
-- ★★ `[reply]` **A long numbered list started again at 1 in each part of an answer** — **VERIFY, fixed 2026-12-23 (plan 114 lane NL, `c6e40716d`, `ce8586de9`); was found on the Deck that day.**
-  A list the AI wrote as 1 to 10 read 1, 2, 3, then 1 again (`workshop:test-evidence/plan114-B46-CHATS-MENU.json`). Owes row **P114-NL** in [testing-plan-114.md](testing-plan-114.md).
-- ★★ `[reply]` **A stopped answer lost Show details and its notes card after a chat change** — **VERIFY, fixed 2026-12-23 (plan 114 lane SN, `d2319c4c5`, `dbea8bd27`).**
-  Right after Stop it also showed the previous question's details; that half passed on a test build (`d2960bb6c419`, `workshop:test-evidence/plan114-B7-STOP-DETAILS.json`). The chat-change half owes row **P114-SN** in [testing-plan-114.md](testing-plan-114.md).
+  The Hades button naming "Heat and the Pact of Punishment" (seen 24 December) is marked late only in the new library. The Deck's 2026.11.10 lacks the mark, so it closes after a library is published.
+- ★★ `[ask]` **"Ask anyway" sent the question without its picture, and nothing said so** — **VERIFY, fixed 2026-12-24 (plan 114 lane AA, `27c736f15`); was found that day.**
+  Beside God of War the picture question failed, with the game closed it worked (`workshop:test-evidence/plan114-BG-HEAVY-PICTURE-CLAIM.json`, ninth test build `e946aaea47a7`). This bears out your report about pictures beside God of War.
+  Owes row **P114-AA** in [testing-plan-114.md](testing-plan-114.md). The round arrow half passed, "Ask anyway" is still owed.
 - ★★★ `[ask]` `[ollama]` **A question asked while a heavy game runs can use all the Deck's memory and freeze it** — **VERIFY, a warning now stands in front of a load into too little memory (plan 104); this is not proof the freeze is fixed.**
   With God of War running on 2026-11-20, the warning showed and the ring part passed; asking anyway waited three minutes and ended with "Ollama did not finish" (no answer, no freeze). On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-2.md#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it-moved-by-plan-114)
+  **2026-12-24:** number 24 passed, no freeze, answer in 45 s (`workshop:test-evidence/plan114-BG-P107-ASK-ANYWAY-HEAVY-01-try2.json`, ninth test build `e946aaea47a7`). Its limit: God of War stood at its main menu, no save loaded. Not shown for real play.
 - ★★★ `[reply]` **While an answer is being written, the page jitters and flickers as it scrolls** — **VERIFY, fixed 2026-12-11 (plan 110; `68141458b`, `0b10dfd1b`); reported 2026-12-10 by the maintainer, in their words: "there a bug while tokens stream in: the scroll jitters and flickers."**
   The page now follows a writing answer line by line instead of in hops every 0.4 seconds, and no longer pulls back when the answer gets shorter for a moment. On the Deck 2026-12-11 (build `928f0c438`), over 150 samples in 15 seconds the page never stepped back, and the longest pause between steps was about 0.43 seconds (row **P110-JITTER-AFTER**, `workshop:test-evidence/plan110-P110-JITTER-AFTER.json`). **Still owed: your eyes on the film.** It also shows two jumps outside the writing: the page goes back 615 px when you press Enter, and settles 360 px up when the answer ends. [Long notes](roadmap-details-3.md#while-an-answer-is-being-written-the-page-jitters-and-flickers-as-it-scrolls-plan-112-third-pass)
 - ★★★ `[tabs]` **A faded ghost of the tab bar is left drawn over the chip row after touching the screen** — **VERIFY as a guard only, built 2026-10-22 (plan 97).**
@@ -459,6 +461,18 @@ Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
 
+- ★ `[QA]` **Some back-end tests failed once for reasons that are not bugs in the plugin** — **DONE 2026-12-24** (plan 114). GitHub's run 51649722137 on `f7eb74f88` was green; the three runs here in a row are no longer needed (row P114-GH).
+- ★ `[chips]` **The suggestion buttons match pieces of words, so a temple question gets heat buttons** — **DONE 2026-12-24** (plan 114). The Portal 2 beam question got no power buttons (`workshop:test-evidence/plan114-B7-THERMAL.json`), fourth test build `a24f75596f0b`. The temple case rests on its test.
+- ★ `[reply]` **While an answer is written, a closing status mark with no opening shows as raw text** — **DONE 2026-12-24** (plan 114). No mark on any frame of 16 runs (`workshop:test-evidence/plan114-B7I-N7.json`), tenth test build `e1767f0294ba`.
+- ★ `[reply]` **A Spy confession over several lines shows its lies and closing mark in the finished answer** — **DONE 2026-12-24** (plan 114). No list and no mark in the answer, the lies under Show details (`workshop:test-evidence/plan114-B7I-SPY.json`), tenth test build `e1767f0294ba`.
+- ★ `[ui]` **The word "Community" sticks out of its yellow tag in the AI models box** — **DONE 2026-12-24** (plan 114). It stays inside (`workshop:test-evidence/plan114-B7I-STOP-FACE.json`), tenth test build `e1767f0294ba`.
+- ★ `[ui]` **The PC address field is too narrow for its own address** — **DONE 2026-12-24** (plan 114). The whole address shows (`workshop:test-evidence/plan114-B7I-STOP-FACE.json`), tenth test build `e1767f0294ba`.
+- ★ `[ui]` **Greyed "Helpful" and "Not really" did not look greyed** — **DONE 2026-12-24** (plan 114). They do, with a bright highlight (`workshop:test-evidence/plan114-B7I-STOP-FACE.json`), tenth test build `e1767f0294ba`.
+- ★ `[repo]` **Code nothing uses** — **DONE 2026-12-24** (plan 114). Main and the Ollama tab walk as before (`workshop:test-evidence/plan114-B7I-WALKS.json`), tenth test build `e1767f0294ba`.
+- ★ `[ollama]` **The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring** — **DONE 2026-12-24** (plan 114). Closed on a reading: both sides of the wait were seen on 15 and 16 December (`workshop:test-evidence/plan111-P111-2-BAR-CANCEL-WAIT.json`, its own word on the timing is UNCLEAR), and the second opinion (number 14 in [the list](planning/assets/114-second-opinion-26-checks.md)) and the auditor agree.
+- ★★ `[ask]` `[chips]` **A game question with no topic word still gets battery and frame rate buttons** — **DONE 2026-12-24** (plan 114). Two game buttons, then the run question (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`), ninth test build `e946aaea47a7`.
+- ★★ `[reply]` **A long numbered list started again at 1 in each part of an answer** — **DONE 2026-12-24** (plan 114). 1 to 10 while written and after (`workshop:test-evidence/plan114-B7I-LIST-NUMBERS.json`), tenth test build `e1767f0294ba`.
+- ★★ `[reply]` **A stopped answer lost Show details and its notes card after a chat change** — **DONE 2026-12-24** (plan 114). Both stay (`workshop:test-evidence/plan114-B7I-P114-SN.json`), tenth test build `e1767f0294ba`.
 - ★ `[QA]` **Possible faults the new D-pad tests point at, none seen** — **DONE 2026-12-24** (plan 114). All four are fixed, each with its test (`46ad5b7a5`, `0aac83a99`, `b3a2ef362`, `1f270ec51`, `c2f618b23`). Not seen on the Deck, the tests are the proof.
 - ★ `[reply]` **An old answer about Deep Rock Galactic: Survivor repeats "Nitra" items over and over** — **CLOSED 2026-12-24, not a fault today.** The answer was written on 10 December, before the stop for looping answers (`5faa425b9` to `a1e86b2e6`). `tests/test_answer_loop_stop.py` replays its start.
 - ★ `[ui]` **With one or two suggestions pinned, the words under "Frozen test chips" are not true** — **DONE 2026-12-24** (plan 114). The row says "1 of 3 pinned" (`workshop:test-evidence/plan114-B7E-MW-PINNED.json`), fifth test build `2807ca49a886`.

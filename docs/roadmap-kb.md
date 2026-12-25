@@ -49,6 +49,10 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   Both gels need their full names as other forms. Players see it with the next published library.
 - ★ `[KB]` **One wording in three with loose notes gets no honesty line** — **OPEN, found 2026-12-23 (plan 114, Deck block 2).**
   Two of three wordings were marked and opened with "I have no specific notes on ..." (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`).
+- ★ `[KB]` **A question about who a Portal 2 name is gets a wrong answer, with the notes on and off** — **OPEN, found 2026-12-24 (plan 114).**
+  A note is missing or is not used (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`).
+- ★ `[KB]` **The AI mixes up one of Portal 2's gels** — **OPEN, found 2026-12-24 (plan 114).**
+  Seen in an answer about the gels (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`).
 - ★★ `[KB]` **Four small gaps found by lane KC and not fixed** — **PARTIAL, found 2026-11-20 (plan 107 lane KC's report); three of four fixed 2026-12-01 (plan 109).** **Still open:** (4) a bare follow-up can still be handed loose notes (lane KF1 is built with its switch OFF; see the Deck check list). **Fixed:** (1) Headline first, see the Deck-check list (lane KH1). [Long notes](roadmap-kb-details.md#four-small-gaps-found-by-lane-kc-and-not-fixed-plan-112-third-pass)
 
 ## Deck check owed

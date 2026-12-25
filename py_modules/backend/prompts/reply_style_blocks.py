@@ -258,7 +258,8 @@ def build_glance_reply_block(
         )
     return (
         f"\n\nQUICK ANSWER ({mode.capitalize()}):\n"
-        "Write two or three short sentences in total, then stop. The first sentence is the one thing the player "
+        "After the status line, write two or three short sentences, then stop. The status line is not one of them "
+        "and is not the answer, so the answer comes after it. The first sentence is the one thing the player "
         "should do first, or the direct answer to what they asked. No greeting, no recap, and no sentence about "
         "what you are doing or about to do. Keep each sentence under 20 words.\n"
         "Plain sentences only: no list, no numbered or bulleted steps, no checklist, no title or heading, "
@@ -269,10 +270,11 @@ def build_glance_reply_block(
         f"{voice}"
         f"{followup}"
         "Not counted as sentences: a ```json TDP block, ```bonsai-cite```, ```bonsai-spoiler```, code blocks "
-        "and file paths.\n"
-        "Auto-clarity: if anything you suggest would delete or overwrite the player's saves or other files "
-        "(delete, wipe, format, remove a prefix or compatdata folder), warn about that in its own plain "
-        "sentence. Never leave that warning out to stay short.\n"
+        "and file paths. Still add the ```json TDP block when you recommend a power or clock value, because "
+        "it is what applies it.\n"
+        "Auto-clarity: if the player asks about, or you suggest, anything that would delete or overwrite saves "
+        "or other files (delete, wipe, format, factory reset, remove a prefix or compatdata folder), say in its "
+        "own plain sentence what is lost and to back it up first. Never leave that warning out to stay short.\n"
     )
 
 

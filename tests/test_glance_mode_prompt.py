@@ -72,6 +72,11 @@ class QuickInEveryAskMode(unittest.TestCase):
             self.assertIn("delete, wipe, format", p, mode)
             self.assertIn("Never leave that warning out", p, mode)
 
+    def test_the_answer_must_follow_the_hidden_status_line(self):
+        p = _prompt()
+        self.assertIn("After the status line, write two or three", p)
+        self.assertIn("The status line is not one of them", p)
+
     def test_asking_for_detail_does_not_loosen_it(self):
         p = _prompt("walk me through it step by step")
         self.assertIn(SENTENCES, p)

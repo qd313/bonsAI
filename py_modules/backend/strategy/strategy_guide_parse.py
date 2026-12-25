@@ -53,10 +53,11 @@ way, checked by `_normalize_checklist_payload()` for a title and at least two
 items.
 
 While an answer is still streaming in, `hide_incomplete_strategy_branch_fence()`
-and `hide_incomplete_strategy_checklist_fence()` cut an in-progress block out
-of the visible text, so a half-written fence or a raw block of JSON never
-flashes on screen before the final parse replaces it with the real picker or
-checklist.
+cuts an in-progress block out of the visible text, so a half-written fence or a
+raw block of JSON never flashes on screen before the final parse replaces it
+with the real picker or checklist. It takes a checklist out first, through
+`hide_incomplete_strategy_checklist_fence()`, which is also used on a finished
+answer whose checklist could not be read.
 
 Gotchas:
  - `hide_incomplete_strategy_checklist_fence()` keeps whatever text follows
@@ -113,8 +114,8 @@ def find_branch_fence_name(text: str) -> int:
 
 
 def hide_incomplete_strategy_branch_fence(text: str) -> str:
-    """Hide strategy-branch fence bodies from streaming visible text (picker comes from final extract)."""
-    raw = close_broken_box(text or "")  # every live and stopped answer comes through here
+    """Hide choice boxes and checklists from streaming visible text (both are drawn from the final extract)."""
+    raw = hide_incomplete_strategy_checklist_fence(text or "")  # every live and stopped answer comes through here
     m = _FENCE_OPEN_RE.search(raw)
     if m:
         # Hide even after the closing ``` — final extract owns the branch UI.

@@ -752,7 +752,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   text are not stops. The links block is the About tab's own (below), and so is Down from the list (a transfer onto the
   block). Down from the last button and from the QR code goes to the floating button, and Up from it comes back to the
   last button, not the QR code, by the node `ABOUT_LAST_STOP` on that button's wrapper (pinned by
-  `SettingsTab.aboutSection.walk.test.tsx` and `SettingsTab.aboutSection.lostFocus.test.tsx`). One stop for a row of buttons side by side (Screenshot
+  `SettingsTab.aboutSection.walk.test.tsx` and `SettingsTab.aboutSection.lostFocus.test.tsx`).
+  **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
+  but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
+  download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:
+  `sections/PermissionsSection.tsx`. Pinned by `sections/PermissionsSection.test.tsx`.
+  One stop for a row of buttons side by side (Screenshot
   quality, Text size, Suggestion chips, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around

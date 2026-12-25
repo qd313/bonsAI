@@ -991,8 +991,6 @@ const Content: React.FC = () => {
       permissions: {
         capabilities,
         setCapabilities,
-        permissionJumpReturnTab,
-        onReturnFromPermissionJump: returnFromPermissionJump,
         kidsLockActive,
       },
       about: {

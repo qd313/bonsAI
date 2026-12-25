@@ -34,6 +34,7 @@
 import React, { useEffect, useRef } from "react";
 import { Focusable, PanelSection, PanelSectionRow, ToggleField, Button } from "@decky/ui";
 import type { BonsaiCapabilities } from "../settings/bonsaiSettingsSchema";
+import { KIDS_LOCK_BANNER } from "../settings/sections/PermissionsSection";
 import type { PermissionFocusTargetId } from "./permissionDeepLink";
 import { permissionJumpReturnTabLabel } from "./permissionDeepLink";
 import {
@@ -88,10 +89,6 @@ const ROWS: {
     ...INTERNET_DOWNLOADS_PERMISSION_WORDS,
   },
 ];
-
-const KIDS_LOCK_BANNER =
-  "Parental controls active: every switch here is off. Ask still works with your local AI. " +
-  "The switches come back when Steam unlocks. bonsAI does not filter what the AI says.";
 
 function gameContextReadEnabled(caps: BonsaiCapabilities): boolean {
   return caps.media_library_access && caps.steam_logs_read;

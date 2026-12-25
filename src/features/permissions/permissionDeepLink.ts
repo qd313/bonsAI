@@ -22,6 +22,7 @@
  *     both keys map to the same `game_context_read` target here.
  */
 import type { BonsaiCapabilities } from "../settings/bonsaiSettingsSchema";
+import { PERMISSIONS_AND_ABOUT_IN_SETTINGS } from "../settings/sections/permissionsAndAboutSwitch";
 
 /** Keys aligned with `capabilities.py` CAPABILITY_KEYS and `BonsaiCapabilities`. */
 export type BonsaiCapabilityKey = keyof BonsaiCapabilities;
@@ -54,11 +55,11 @@ export const PERMISSION_DENY_MESSAGES: Record<BonsaiCapabilityKey, string> = {
   internet_downloads: "Enable Internet downloads in Permissions to download.",
 };
 
-/** Toggle labels as shown in PermissionsTab — used for Back banner and docs. */
+/** Each switch's name as it is drawn: inside Settings (PermissionsSection.tsx), or on the Permissions tab. */
 export const PERMISSION_TOGGLE_LABELS: Record<PermissionFocusTargetId, string> = {
-  game_context_read: "Read game & screenshot context",
+  game_context_read: PERMISSIONS_AND_ABOUT_IN_SETTINGS ? "Screenshots and game logs" : "Read game & screenshot context",
   filesystem_write: "Save files to Desktop",
-  microphone_access: "Voice input (microphone)",
+  microphone_access: PERMISSIONS_AND_ABOUT_IN_SETTINGS ? "Microphone" : "Voice input (microphone)",
   internet_downloads: "Internet downloads",
 };
 const TAB_LABELS: Record<string, string> = {

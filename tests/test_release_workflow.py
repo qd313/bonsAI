@@ -183,6 +183,13 @@ class TheReleaseStepTests(unittest.TestCase):
         for step in _steps():
             self.assertNotRegex(str(step.get("run", "")), r"gh release|-X POST", step.get("name"))
 
+    def test_our_packages_are_gone_before_deckys_own_build(self) -> None:
+        """With them there its pnpm asks whether to clear them, nobody answers, and there is no zip (run of 2026-12-25)."""
+        names = [step.get("name") for step in _steps()]
+        clear, build = (names.index(n) for n in ("Clear our packages before Decky's own build", "Build plugin zip"))
+        self.assertEqual(clear + 1, build)
+        self.assertIn("rm -rf node_modules", _steps()[clear]["run"])
+
     def test_the_header_says_both_things(self) -> None:
         header = _workflow_text().split("\nname:", 1)[0]
         self.assertIn("Everything but a tag makes a DRAFT", header)

@@ -149,6 +149,12 @@ jobs:
       - name: Stage NOTICE and runtime data into defaults/
         run: python3 scripts/stage_zip_extras.py
 
+      # Decky's tool builds the front end again in a box of its own and installs the packages there.
+      # A node_modules left from the steps above makes pnpm ask whether to clear it, and with nobody
+      # to answer it stops ("Aborted removal of modules directory due to no TTY"). Nothing below needs it.
+      - name: Clear our packages before Decky's own build
+        run: sudo rm -rf node_modules
+
       - name: Build plugin zip
         run: sudo ./cli/decky plugin build "$GITHUB_WORKSPACE"
 

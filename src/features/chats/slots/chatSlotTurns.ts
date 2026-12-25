@@ -97,6 +97,10 @@ export function turnsToCollapsedTurns(
     } else if (turn.role === "assistant" && pendingQ) {
       collapsed.push({
         id: pendingQ.id,
+        // The id above is the question's. The answer's own is what a second part is started by.
+        answerId: turn.id,
+        // The second part saved inside this answer; its thinking is checked like the answer's own.
+        more: turn.more ? { ...turn.more, reasoning: normalizeTurnReasoning(turn.more.reasoning) } : undefined,
         question: pendingQ.text,
         // The friendly caption the user saw, when one was recorded (branch picks and preset
         // sends store it; a plain typed question saves "" and the header falls back to the text).
@@ -191,6 +195,8 @@ export function lastExchangeFromSavedTurn(
     askedEntity: turn.askedEntity || undefined,
     spoilerConsentEffective: turn.spoilerConsentEffective === true,
     reasoning: turn.reasoning,
+    answerId: turn.answerId,
+    more: turn.more,
     // The mode Auto picked for this answer: under Auto the screen decides about
     // the Strategy list and choice buttons from the answer's own mode, and a chat opened from disk has
     // only this saved pick to say it. An answer whose mode was picked by hand carries none.

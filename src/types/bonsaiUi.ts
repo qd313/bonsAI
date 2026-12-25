@@ -132,6 +132,18 @@ export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb
 export type RestMissing = "too_slow" | "lost" | "error";
 
 /**
+ * An answer's second part, kept inside the answer it goes on from: the rest of it (`more`) or a list of steps
+ * (`steps`), how it ended, and its own thinking and details when it has them. `chat_slot_service.py` saves it.
+ */
+export type AnswerSecondPart = {
+  part: "more" | "steps";
+  text: string;
+  status: "done" | "stopped" | "failed";
+  reasoning?: TurnReasoning;
+  details?: ChatSlotTurnTransparency | null;
+};
+
+/**
  * One completed Ask round shown in the session thread.
  *
  * `transparency` is the full snapshot for a turn archived live this session, but a turn
@@ -140,7 +152,12 @@ export type RestMissing = "too_slow" | "lost" | "error";
  * `transparency_snapshot_for_chat_slot` in transparency_service.py.
  */
 export type AskThreadCollapsedTurn = {
+  /** The QUESTION's id in the saved chat; the answer's own is `answerId`. */
   id: string;
+  /** The answer's id in the saved chat. Absent on a turn not read back from its chat yet. */
+  answerId?: string;
+  /** The answer's second part, when it has one. */
+  more?: AnswerSecondPart;
   question: string;
   /**
    * The caption the user saw for this question, when it differs from `question` (the composed

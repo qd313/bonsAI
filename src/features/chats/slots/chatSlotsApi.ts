@@ -15,7 +15,7 @@
  * question-and-answer rows the screen shows — see chatSlotTurns.ts for that.
  */
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
-import type { AutoPick, ChatSummaryMark, LowMemoryMarker, RestMissing, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
+import type { AnswerSecondPart, AutoPick, ChatSummaryMark, LowMemoryMarker, RestMissing, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
 import type { ChatSlotTurnTransparency } from "../../../types/inputTransparency";
 
 export type ChatSlotTurn = {
@@ -89,6 +89,8 @@ export type ChatSlotTurn = {
    * again. Only on an answer that had a real set; cleaned by the back end (`saved_branch_menu.py`).
    */
   strategy_guide_branches?: StrategyGuideBranchesPayload;
+  /** The answer's second part, inside the answer it goes on from. Absent when it has none. */
+  more?: AnswerSecondPart;
 };
 
 /**

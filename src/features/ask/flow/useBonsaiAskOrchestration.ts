@@ -1089,8 +1089,9 @@ export function useBonsaiAskOrchestration(
   const onRetryLastResponse = useCallback(() => {
     pendingReplyFollowUpRef.current = null;
     setLiveReplyChipError(null);
-    /* The question beside the arrow comes before the box, which holds whatever the person has typed since. */
-    const q = (lastExchange?.question || askThreadDisplayQuestion || args.unifiedInput).trim();
+    /* The question beside the arrow comes before the box, which holds whatever the person has typed since. A
+       suggested reply shows short words there: what it really sent is the original question. */
+    const q = (lastExchange?.originalQuestion || lastExchange?.question || askThreadDisplayQuestion || args.unifiedInput).trim();
     if (!q) {
       toaster.toast({
         title: "Nothing to retry",
@@ -1100,11 +1101,11 @@ export function useBonsaiAskOrchestration(
       return;
     }
     void onAskOllama(q, {
-      threadQuestionDisplay: q,
+      threadQuestionDisplay: lastExchange?.question?.trim() || q,
       keepQuestionBox: true,
       attachments: lastExchange?.question ? lastExchange.attachments : undefined,
     });
-  }, [lastExchange?.question, lastExchange?.attachments, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
+  }, [lastExchange?.question, lastExchange?.originalQuestion, lastExchange?.attachments, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
 
   // --- Session survival snapshot restore / reset ---
   // Lives in useAskSessionSnapshotActions. It must stay at exactly this point in the list:

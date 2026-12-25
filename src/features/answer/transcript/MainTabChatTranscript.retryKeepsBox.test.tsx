@@ -274,6 +274,45 @@ describe("Stop before any words, after new words were typed", () => {
   });
 });
 
+/* A suggested reply is one of the choice buttons under an answer: the screen shows its short words, and a longer
+   question goes to the AI. */
+const PICKED = { id: "vault", label: "The vault" };
+const SHOWN = "I'm at: The vault";
+
+const sent = () =>
+  getRpcCallLog()
+    .filter((c) => c.method === "start_background_game_ai")
+    .map((c) => c.args[0] as { question: string; display_question?: string });
+
+async function pickTheSuggestedReply(count: number) {
+  await act(async () => {
+    screen.hook.onStrategyBranchPick(PICKED);
+  });
+  await started(count);
+  expect(sent()[count - 1]!.question).toContain("[Strategy follow-up]");
+  expect(sent()[count - 1]!.display_question).toBe(SHOWN);
+}
+
+/** The arrow must send what the suggested reply sent, under the same short words. */
+function expectTheSameQuestionAgain(first: number) {
+  expect(sent()[first + 1]!.question).toBe(sent()[first]!.question);
+  expect(sent()[first + 1]!.display_question).toBe(SHOWN);
+}
+
+describe("the arrow of a suggested reply", () => {
+  it("sends the whole question again after its answer", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await pickTheSuggestedReply(1);
+    server.finish();
+    await answered();
+
+    await pressArrow();
+    await started(2);
+    expectTheSameQuestionAgain(0);
+  });
+});
+
 describe("the highlight after A on the arrow", () => {
   /* The question box, as Steam knows it: the one thing its transfer under "unified-input" can reach. */
   let field: HTMLTextAreaElement;

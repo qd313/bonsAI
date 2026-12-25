@@ -97,21 +97,21 @@ function throwsNaming(fn, text) {
 
 // --- the shipped list -----------------------------------------------------
 
-test("the shipped list reads: six tabs in order, 45 minutes, no developer, the walks block DN2 saved", () => {
+test("the shipped list reads: four tabs in order, 45 minutes, no developer, the walks block DN2 saved", () => {
   const list = readNightlySet(SHIPPED_LIST);
   assert.equal(list.formatVersion, 1);
   assert.equal(list.maxMinutes, 45);
   assert.deepEqual(
     list.tabs.map((t) => t.tab),
-    ["search", "main", "ollama", "settings", "permissions", "about"],
+    ["search", "main", "ollama", "settings"],
   );
   assert.ok(!list.tabs.some((t) => t.tab === "developer"));
   for (const t of list.tabs) {
     assert.deepEqual(t.sweep, { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 });
     assert.deepEqual(t.knownHidden, [], `${t.tab}: block DN fills knownHidden, not this lane`);
-    // Block DN2 (2026-11-24) saved one fresh walk per tab; four steady tabs name theirs. Main and Search do not:
+    // Block DN2 (2026-11-24) saved one fresh walk per tab; the two steady tabs name theirs. Main and Search do not:
     // their contents (the open chat, the recent-games row) change with ordinary use, so a replay would differ.
-    const expectedWalks = ["ollama", "settings", "permissions", "about"].includes(t.tab)
+    const expectedWalks = ["ollama", "settings"].includes(t.tab)
       ? [{ name: `p108e-night-${t.tab}`, presses: "directions-only", needs: [] }]
       : [];
     assert.deepEqual(t.walks, expectedWalks, `${t.tab}: the walks block DN2 saved`);
@@ -126,7 +126,7 @@ test("every barName in the shipped list is a name tabTitles.tsx gives its own ta
   assert.ok(block, "could not find BONSAI_TAB_SHORT_NAMES in tabTitles.tsx; the test must be updated with the file");
   const names = new Map();
   for (const m of block[1].matchAll(/^\s*(\w+):\s*"([^"]+)"/gm)) names.set(m[1], m[2]);
-  assert.ok(names.size >= 7, `read only ${names.size} tab names from tabTitles.tsx`);
+  assert.ok(names.size >= 5, `read only ${names.size} tab names from tabTitles.tsx`);
 
   const list = readNightlySet(SHIPPED_LIST);
   for (const t of list.tabs) {

@@ -1534,7 +1534,8 @@ test("the exit codes of a whole night: 0 clean, 1 something to look at, 2 did no
 // ---------------------------------------------------------------------------
 
 // What the Deck knows and the script does not: the order of the tabs on the bar. (The script never writes a tab order
-// down; it reads the bar's name, presses RB and reads again.) Developer is left out, as it is when its switch is off.
+// down; it reads the bar's name, presses RB and reads again.) A made-up bar of six, longer than bonsAI's own, so that
+// a tab can be five presses away.
 const BAR_RING = ["Search", "bonsAI", "Ollama", "Settings", "Permissions", "About"];
 const HIDDEN_SWEEP = {
   ...CLEAN_SWEEP,

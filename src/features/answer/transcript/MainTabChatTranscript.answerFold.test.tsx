@@ -10,6 +10,7 @@
  * Does not: Say where an answer is cut (whereAnswerFolds.test.ts), or measure real pixels.
  */
 import { Button } from "@decky/ui";
+import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DOCK_TOP, PANE_TOP, drawFoldingChat } from "../../../test-harness/foldedAnswerPanel";
@@ -126,6 +127,25 @@ describe("a saved answer that is opened", () => {
     expect(chat.ring()).toBe("part 1");
     expect(chat.moves).toHaveLength(at);
   });
+
+  it.each([["with the page's focus", true], ["with the page's focus gone", false]])(
+    "takes the highlight out of the rest when a finger presses Show less, the button still under the finger, %s",
+    async (_f, focused) => {
+      const chat = await saved(LONG, {}, undefined, 900);
+      chat.walk.put(MORE);
+      await chat.pressA();
+      chat.walk.put("part 3");
+      chat.page.setFocused(focused);
+      chat.pane.scrollTop = 9999;
+      const less = chat.walk.byName(LESS);
+      const at = chat.topOf(less);
+      act(() => less.click());
+      await chat.later(300);
+      expect(folded(chat)).toBe(true);
+      expect(chat.ring()).toBe(MORE);
+      expect(Math.abs(chat.topOf(chat.page.ring()!) - at)).toBeLessThanOrEqual(1);
+    },
+  );
 
   it("keeps the plugin's safety line in sight, folded and open, and takes it all along with Copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

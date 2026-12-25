@@ -41,6 +41,7 @@ import { settleRing } from "../../../shared/dpad/settleRing";
 import { elementHasFocus, elementHasGamepadFocus, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { CUT_TOLERANCE_PX, SECTION_TOP_PAD_PX, bandHeightOf } from "../bubble/answerBubbleBandGeometry";
 import { landGoingDownInto } from "../bubble/answerBubbleNavigation";
+import { takeAnswerFoldButton } from "./answerFoldButton";
 import { releaseFollowFloor } from "../stream/followFloor";
 import { marginForExactStep } from "../stream/questionStaysReadable";
 
@@ -202,7 +203,11 @@ export function useAnswerFold({ answerKey, canFold, words, button, restAt }: Ans
   }, [state]);
 
   const press = () => {
-    if (state === "open") return fold();
+    if (state === "open") {
+      /* A finger: the highlight can be in the words that are about to go. */
+      if (elementHasGamepadFocus(words.current)) takeAnswerFoldButton(bubbleOf(words.current));
+      return fold();
+    }
     /* Not after a tap: the highlight is somewhere else then. */
     ringToRest.current = elementHasGamepadFocus(button.current);
     setState("open");

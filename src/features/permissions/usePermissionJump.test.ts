@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useBonsaiPluginShell } from "../plugin-shell/useBonsaiPluginShell";
 import { usePermissionJump } from "./usePermissionJump";
 import { peekPermissionJumpFocusTarget, resetPermissionJumpRegistry } from "./permissionJumpRegistry";
 
@@ -16,7 +17,7 @@ describe("usePermissionJump", () => {
     };
 
     const { result } = renderHook(() =>
-      usePermissionJump({ currentTab: "main", setCurrentTab }),
+      usePermissionJump({ currentTab: "main", setCurrentTab, returnTabRef: { current: "main" } }),
     );
 
     act(() => result.current.jumpToPermission("media_library_access"));
@@ -33,7 +34,7 @@ describe("usePermissionJump", () => {
     };
 
     const { result } = renderHook(() =>
-      usePermissionJump({ currentTab: "ollama", setCurrentTab }),
+      usePermissionJump({ currentTab: "ollama", setCurrentTab, returnTabRef: { current: "main" } }),
     );
 
     act(() => result.current.jumpToPermission("filesystem_write"));
@@ -42,5 +43,24 @@ describe("usePermissionJump", () => {
     act(() => result.current.returnFromPermissionJump());
     expect(tabs[0]).toBe("ollama");
     expect(result.current.permissionJumpReturnTab).toBeNull();
+  });
+
+  /* The save box while saving is off: its link jumps and closes the box on one press, and closing used to bring the
+     person straight back to the tab the box was opened on. */
+  it("stays on the permissions when the link's own box closes on the same press", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => {
+      const shell = useBonsaiPluginShell({ getSessionSnapshot: () => ({ unifiedInput: "", lastExchange: null }) as never });
+      const jump = usePermissionJump({ ...shell, returnTabRef: shell.characterPickerReturnTabRef });
+      return { shell, ...jump };
+    });
+    result.current.shell.characterPickerReturnTabRef.current = "main";
+    act(() => {
+      result.current.jumpToPermission("filesystem_write");
+      result.current.shell.finalizeShowModalAndRestoreActiveTab(() => {});
+    });
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(result.current.shell.currentTab).toBe("permissions");
+    vi.useRealTimers();
   });
 });

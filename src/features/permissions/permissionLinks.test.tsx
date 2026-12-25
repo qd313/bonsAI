@@ -1,0 +1,320 @@
+/**
+ * Title: Every link to a permission, there and back
+ * Purpose: The Deck check TABS-JUMP at its own level. With the permissions inside Settings, A on each "turn this on"
+ *          link in the plugin ends on Settings with the Permissions section open and Steam's ring on the right switch,
+ *          and B ends back at the link, also when the link was in Settings itself. The real shell, the real Settings and
+ *          Developer tabs and the real links, with the page's focus present and lost; Steam's mark comes a moment after
+ *          a transfer, as on the Deck.
+ * Used for: usePermissionJump.ts, permissionLinks.ts, bonsaiSettingJump.ts, useSearchShortcut.ts (B).
+ * Does not: Draw the whole main screen: its links are drawn by themselves beside a question box and the chat's name.
+ *           Does not model the pane's scroll (bonsaiSettingJump.inView.test.tsx does).
+ */
+import React, { useEffect, useRef } from "react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const box = vi.hoisted(() => ({ opened: null as React.ReactElement | null, close: vi.fn() }));
+/** Every control the jump kept in view, in order. */
+const kept = vi.hoisted(() => [] as HTMLElement[]);
+vi.mock("../../shared/dpad/useTabBodyFocusScroll", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../../shared/dpad/useTabBodyFocusScroll")>();
+  return { ...real, keepTabBodyStopInView: (el: HTMLElement, since: number) => (kept.push(el), real.keepTabBodyStopInView(el, since)) };
+});
+
+vi.mock("../settings/sections/permissionsAndAboutSwitch", () => ({ PERMISSIONS_AND_ABOUT_IN_SETTINGS: true }));
+vi.mock("@decky/ui", async () => {
+  const stubs = await import("../../test-harness/fakeDeckyUi");
+  const { withPanelNav } = await import("../../test-harness/lostFocusPanel");
+  const Focusable = withPanelNav(stubs.Focusable);
+  /* Steam's switch row: a stop of its own; a click is A, which hands the switch the flipped value. */
+  const ToggleField = (p: Record<string, unknown>) => {
+    const { label, checked, onChange, description: _d, disabled: _x, ...rest } = p;
+    const press = () => (onChange as (v: boolean) => void)(!checked);
+    return <Focusable {...rest} focusable tabIndex={0} aria-label={stubs.wordsOf(label)} onClick={press} data-decky-ui="ToggleField" />;
+  };
+  const showModal = (el: React.ReactElement) => {
+    box.opened = el;
+    return { Close: box.close };
+  };
+  return { ...stubs, Focusable, ToggleField, showModal, Button: withPanelNav(stubs.Button), ButtonItem: withPanelNav(stubs.ButtonItem) };
+});
+
+import { Button, Focusable } from "@decky/ui";
+import { mountPanelPage, type PanelPage } from "../../test-harness/lostFocusPanel";
+import { developerProps, settingsProps } from "../../test-harness/ringTestProps";
+import { resetNavFocusRegistry, registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { rememberModalReturnFocus, resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
+import { DeveloperTab } from "../developer/DeveloperTab";
+import { isSectionOpen, openSection, resetFoldedTabsForTests } from "../folded-tabs/foldedTabsStore";
+import { MainTabMicPermissionHintRow } from "../main-tab/MainTabMicPermissionHintRow";
+import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
+import { useBonsaiPluginShell } from "../plugin-shell/useBonsaiPluginShell";
+import { resetBonsaiSettingJump, startBonsaiSettingJump } from "../search-tab/bonsaiSettingJump";
+import { BONSAI_SETTINGS_INDEX } from "../search-tab/bonsaiSettingsIndex";
+import { clearBonsaiSettingRowNavs } from "../search-tab/bonsaiSettingRowNav";
+import { registerSearchTabSwitch, resetSearchJump } from "../search-tab/searchJumpStore";
+import { useSearchShortcut } from "../search-tab/useSearchShortcut";
+import type { BonsaiCapabilities } from "../settings/bonsaiSettingsSchema";
+import { SettingsTab } from "../settings/SettingsTab";
+import { publishScreenshotNotice, resetScreenshotNoticeForTests } from "../settings/screenshotNoticeSignal";
+import { settingsSectionIds } from "../settings/settingsTabFolds";
+import { useDesktopNoteSaveModal } from "../user-notes/useDesktopNoteSaveModal";
+import { PermissionDenyAction, type PermissionDenyActionProps } from "./PermissionDenyAction";
+import { usePermissionJump } from "./usePermissionJump";
+
+const OFF: BonsaiCapabilities = {
+  filesystem_write: false,
+  media_library_access: false,
+  steam_logs_read: false,
+  microphone_access: false,
+  internet_downloads: false,
+};
+
+type Shell = ReturnType<typeof useBonsaiPluginShell>;
+let page: PanelPage;
+let shell: Shell;
+let openSaveBox: () => void;
+
+/** A stop with a registered node, as the question box and the chat's name have on the main screen. */
+function NamedStop({ id, name }: { id: "unified-input" | "chat-name"; name: string }): React.ReactElement {
+  const navRef = useRef<NavRefHolder["current"]>(null);
+  useEffect(() => {
+    registerNavFocus(id, navRef);
+    return () => unregisterNavFocus(id, navRef);
+  }, [id]);
+  return (
+    <Focusable {...({ navRef } as object)}>
+      <Button>{name}</Button>
+    </Focusable>
+  );
+}
+
+/** Which of the main screen's links is showing. */
+type MainLink = "mic" | "screenshots" | "askbar" | "none";
+
+/** The plugin in miniature: the real shell, jump and B listener, and one tab at a time. */
+function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }): React.ReactElement {
+  shell = useBonsaiPluginShell({ getSessionSnapshot: () => ({ unifiedInput: "", lastExchange: null }) as never });
+  const { currentTab, setCurrentTab, selectTab, characterPickerReturnTabRef: returnTabRef } = shell;
+  const [capabilities, setCapabilities] = React.useState(OFF);
+  useEffect(() => registerSearchTabSwitch(selectTab), [selectTab]);
+  useSearchShortcut(currentTab);
+  const { jumpToPermission } = usePermissionJump({ currentTab, setCurrentTab, returnTabRef });
+  openSaveBox = useDesktopNoteSaveModal({
+    filesystemWrite: capabilities.filesystem_write,
+    lastExchange: null,
+    jumpToPermission,
+    currentTab,
+    finalizeShowModalAndRestoreActiveTab: shell.finalizeShowModalAndRestoreActiveTab,
+    returnTabRef,
+  });
+  useEffect(() => {
+    if (noteOff) publishScreenshotNotice(false, false, () => {});
+  }, [noteOff]);
+  if (currentTab === "settings") {
+    return (
+      <SettingsTab
+        {...settingsProps()}
+        microphoneAccessEnabled={capabilities.microphone_access}
+        onJumpToPermission={jumpToPermission}
+        movedSections={{
+          permissions: { capabilities, setCapabilities, kidsLockActive: false },
+          about: { replyLanguage: "follow_system", onReplyLanguageChange: () => {}, effectiveLang: "en", steamClientLanguageLabel: "English", t: (k) => k },
+        }}
+      />
+    );
+  }
+  if (currentTab === "developer") return <DeveloperTab {...developerProps()} onJumpToPermission={jumpToPermission} />;
+  if (currentTab === "search") return <Button>Search</Button>;
+  return (
+    <>
+      <NamedStop id="chat-name" name="The chat's name" />
+      <NamedStop id="unified-input" name="The question box" />
+      {mainLink === "askbar" ? <PermissionDenyAction capability="media_library_access" message="No." onJump={jumpToPermission} /> : null}
+      {mainLink === "mic" ? <MainTabMicPermissionHintRow onNavigateToPermissions={jumpToPermission} onDismiss={() => {}} /> : null}
+      {mainLink === "screenshots" ? (
+        <MainTabScreenshotBrowser
+          fullBleedRowStyle={{}}
+          presetButtonSurface={{}}
+          screenshotBrowserHostRef={{ current: null }}
+          onCloseScreenshotBrowser={() => {}}
+          loadRecentScreenshots={async () => {}}
+          mediaError=""
+          mediaLibraryEnabled={false}
+          recentScreenshots={[]}
+          isLoadingRecentScreenshots={false}
+          onSelectRecentScreenshot={() => {}}
+          setUnifiedInput={() => {}}
+          onNavigateToPermissions={jumpToPermission}
+        />
+      ) : null}
+    </>
+  );
+}
+
+const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+const nameOf = (el: HTMLElement | null) => (el ? (el.getAttribute("aria-label") ?? el.textContent ?? "").trim() : "nothing");
+const sectionOf = (el: HTMLElement | null) => el?.closest("[data-bonsai-fold-section]")?.getAttribute("data-bonsai-fold-section") ?? null;
+const buttons = () => Array.from(page.host.querySelectorAll<HTMLElement>('button, [data-decky-ui="ToggleField"]'));
+const find = (name: string) => buttons().find((b) => nameOf(b) === name)!;
+const ids = settingsSectionIds();
+const openNow = () => ids.filter((id) => isSectionOpen("settings", ids, id));
+
+/** The ring onto the control called `name`, then A. */
+async function pressA(name: string): Promise<void> {
+  act(() => page.steamMove(find(name)));
+  await act(async () => void fireEvent.click(find(name)));
+}
+async function pressB(): Promise<CustomEvent> {
+  const evt = new CustomEvent("vgp_onbuttondown", { detail: { button: 2 }, bubbles: true, cancelable: true });
+  await act(async () => void page.doc.body.dispatchEvent(evt));
+  return evt;
+}
+async function start(tab: string, section: string | null, o: { mainLink?: MainLink; noteOff?: boolean } = {}): Promise<void> {
+  render(<Plugin mainLink={o.mainLink ?? "none"} noteOff={o.noteOff} />, { container: page.host });
+  if (tab !== "main") act(() => shell.selectTab(tab));
+  if (section) act(() => openSection(tab, [], section));
+  await wait(1000);
+}
+function expectOnSwitch(name: string): void {
+  expect(nameOf(page.ring())).toBe(name);
+  expect(sectionOf(page.ring())).toBe("permissions");
+  expect(page.active(), "the page's focus is with the ring").toBe(page.ring());
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+  box.opened = null;
+  kept.length = 0;
+  resetFoldedTabsForTests();
+  resetNavFocusRegistry();
+  resetModalReturnFocusRegistry();
+  resetSearchJump();
+  resetBonsaiSettingJump();
+  resetScreenshotNoticeForTests();
+  clearBonsaiSettingRowNavs();
+  page = mountPanelPage();
+});
+afterEach(() => {
+  resetBonsaiSettingJump();
+  cleanup();
+  page.remove();
+  document.body.innerHTML = "";
+  vi.useRealTimers();
+});
+
+/** Each link: where it is, what is pressed, the switch it is about, and where B ends (page's focus lost: `lostBack`). */
+const LINKS: Array<{ link: string; tab: string; section: string | null; mainLink?: MainLink; noteOff?: boolean; press: string; row: string; back: string; lostBack?: string }> = [
+  { link: "the microphone message under the question box", tab: "main", section: null, mainLink: "mic", press: "Open Permissions", row: "Microphone", back: "Open Permissions" },
+  { link: "the screenshot picker's message", tab: "main", section: null, mainLink: "screenshots", press: "Open Permissions", row: "Screenshots and game logs", back: "Back" },
+  { link: "the message under the question box about a screenshot", tab: "main", section: null, mainLink: "askbar", press: "Open Permissions", row: "Screenshots and game logs", back: "The question box" },
+  { link: "Voice input's Open Permissions", tab: "settings", section: "voiceinput", press: "Open Permissions", row: "Microphone", back: "Open Permissions", lostBack: "tiny.en (faster, less accurate)" },
+  { link: "Voice input's install button", tab: "settings", section: "voiceinput", press: "Reinstall voice engine", row: "Microphone", back: "Reinstall voice engine", lostBack: "tiny.en (faster, less accurate)" },
+  { link: "the greyed screenshot notice switch", tab: "settings", section: "screenshot", noteOff: true, press: "Offer to ask about new screenshots", row: "Screenshots and game logs", back: "Offer to ask about new screenshots" },
+  { link: "the Developer tab's Open Permissions", tab: "developer", section: "logging", press: "Open Permissions", row: "Save files to Desktop", back: "Open Permissions" },
+];
+
+describe.each([
+  ["the page has its focus", true],
+  ["the page has lost its focus", false],
+])("%s", (_name, focused) => {
+  it.each(LINKS)("$link: the ring on its switch, and B back", async (l) => {
+    await start(l.tab, l.section, l);
+    if (!focused) page.setFocused(false);
+    await pressA(l.press);
+    await wait(1000);
+    expect(shell.currentTab).toBe("settings");
+    expectOnSwitch(l.row);
+    const b = await pressB();
+    expect(b.defaultPrevented, "B is the plugin's, not Steam's").toBe(true);
+    await wait(1000);
+    expect(shell.currentTab).toBe(l.tab);
+    expect(nameOf(page.ring())).toBe(focused ? l.back : (l.lostBack ?? l.back));
+    if (l.section) expect(sectionOf(page.ring())).toBe(l.section);
+  });
+
+  it("the save box, shown while saving is off: its link closes the box and lands on the switch, and B goes to the chat's name", async () => {
+    await start("main", null);
+    if (!focused) page.setFocused(false);
+    act(() => {
+      rememberModalReturnFocus("desktop-note-save");
+      openSaveBox();
+    });
+    const link = (box.opened!.props as { children: React.ReactElement<PermissionDenyActionProps> }).children;
+    await act(async () => link.props.onJump(link.props.capability));
+    expect(box.close).toHaveBeenCalled();
+    await wait(1000);
+    expect(shell.currentTab).toBe("settings");
+    expectOnSwitch("Save files to Desktop");
+    await pressB();
+    await wait(1000);
+    expect(shell.currentTab).toBe("main");
+    expect(nameOf(page.ring())).toBe("The chat's name");
+  });
+});
+
+describe("a link from inside Settings", () => {
+  it("leaves the section it was in open, so the page is as it was when B goes back", async () => {
+    await start("settings", null, { noteOff: true });
+    expect(openNow()).toEqual(["screenshot"]);
+    await pressA("Offer to ask about new screenshots");
+    await wait(1000);
+    expect(openNow()).toEqual(["screenshot", "permissions"]);
+  });
+
+  it("never turns the page back to the link while the ring is on its way to the switch", async () => {
+    await start("settings", "voiceinput");
+    const link = find("Open Permissions");
+    kept.length = 0;
+    await pressA("Open Permissions");
+    await wait(1000);
+    expect(kept.map(nameOf)).toContain("Microphone");
+    expect(kept.includes(link), "the page is not placed for the link again").toBe(false);
+  });
+
+  it("goes back to the section's own row when the permission was turned on and the link is gone", async () => {
+    await start("settings", "voiceinput");
+    await pressA("Open Permissions");
+    await wait(1000);
+    await pressA("Microphone");
+    await pressB();
+    await wait(1000);
+    expect(find("Open Permissions")).toBeUndefined();
+    expect(sectionOf(page.ring())).toBe("voiceinput");
+    expect(nameOf(page.ring())).toBe("tiny.en (faster, less accurate)");
+  });
+
+  it("opens its section again when it was closed meanwhile", async () => {
+    await start("settings", "voiceinput");
+    await pressA("Open Permissions");
+    await wait(1000);
+    act(() => void fireEvent.click(page.host.querySelector('[data-bonsai-fold-line="voiceinput"]')!));
+    expect(openNow()).toEqual(["permissions"]);
+    await pressB();
+    await wait(1000);
+    expect(sectionOf(page.ring())).toBe("voiceinput");
+  });
+
+  it("B is the link's once: the next B is Steam's again", async () => {
+    await start("settings", "voiceinput");
+    await pressA("Open Permissions");
+    await wait(1000);
+    expect((await pressB()).defaultPrevented).toBe(true);
+    await wait(1000);
+    expect((await pressB()).defaultPrevented).toBe(false);
+  });
+});
+
+describe("Search", () => {
+  it("lands on the switch inside Settings the same way, and B is back on Search", async () => {
+    await start("search", null);
+    const entry = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Internet downloads")!;
+    await act(async () => void startBonsaiSettingJump(entry, { word: "internet", game: null, matchKey: "k" }));
+    await wait(1000);
+    expectOnSwitch("Internet downloads");
+    expect(openNow()).toEqual(["permissions"]);
+    await pressB();
+    expect(shell.currentTab).toBe("search");
+  });
+});

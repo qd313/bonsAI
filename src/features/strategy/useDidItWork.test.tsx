@@ -205,7 +205,7 @@ describe("Still stuck", () => {
 
   it("with a list shows its steps, a covered one still covered, and one press sends one question", async () => {
     ask.mockImplementation(() => new Promise<void>(() => {}));
-    const s = draw({ strategyChecklist: LIST });
+    const s = draw({ ...askingAboutTheBoss({ way: { control: "auto", length: "balanced" } }), strategyChecklist: LIST });
     press(s, "Still stuck");
     await wait();
     expect(words()).toContain("Which step goes wrong?");
@@ -215,7 +215,7 @@ describe("Still stuck", () => {
     press(s, "Something else");
     expect(ask).toHaveBeenCalledTimes(1);
     expect(ask.mock.calls[0]![0]).toContain("This goes wrong: One orb coming at you? Stand right beside him. Leave out what I already tried.");
-    expect(ask.mock.calls[0]![1]).toMatchObject({ threadQuestionDisplay: "Still stuck on Soul Master. One orb coming at you." });
+    expect(ask.mock.calls[0]![1]).toMatchObject({ threadQuestionDisplay: "Still stuck on Soul Master. One orb coming at you.", answerControl: "auto" });
     expect(ring(s)).toBe(BOX);
     set({ isAsking: true });
     expect(card()).toBeNull();

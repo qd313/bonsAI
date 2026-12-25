@@ -55,18 +55,15 @@ jobs:
       # pnpm has to exist before setup-node, or setup-node cannot resolve the
       # pnpm cache backend on the next step.
       - name: Install pnpm
+        # No version here on purpose: the step reads "packageManager" in package.json,
+        # which pins it exactly, and it refuses to run if both name one.
         uses: pnpm/action-setup@v6
-        with:
-          # Pinned exactly. package.json has no "packageManager" field, so
-          # nothing else in the repo states a pnpm version — a floating major
-          # would mean CI silently changing package managers under you.
-          version: 11.23.0
 
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          # NOT 20, and not whatever validate-mcp.yml says. pnpm 11.23 requires
-          # Node >= 22.13 because it imports node:sqlite; pinning 20 to match the
+          # The same in all three workflows. NOT 20: pnpm 11.23 requires
+          # Node >= 22.13 because it imports node:sqlite; pinning 20 to match an
           # older workflow failed the very first run at setup, before any test ran.
           # Checking that vitest/rollup/tsc supported 20 was not enough -- the
           # package manager is a dependency too. 24 also matches the maintainer's

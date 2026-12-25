@@ -4,6 +4,7 @@
   "description": "bonsAI Steam Deck plugin: local AI assistance and Ollama integration.",
   "type": "module",
   "main": "dist/index.js",
+  "packageManager": "pnpm@11.23.0",
   "scripts": {
     "prebuild": "node scripts/sync-version-from-plugin.mjs",
     "build": "rollup -c && node scripts/third_party_licenses.mjs",
@@ -15,9 +16,9 @@
     "test:focus": "node scripts/check-focus-patterns.mjs",
     "version:sync": "node scripts/sync-version-from-plugin.mjs",
     "version:bump": "node scripts/bump-version.mjs",
-    "mcp:install": "npm install --prefix packages/bonsai-mcp",
+    "mcp:install": "pnpm --dir packages/bonsai-mcp --ignore-workspace install --frozen-lockfile",
     "mcp:generate": "node packages/bonsai-mcp/scripts/generate-architecture.mjs",
-    "mcp:build": "npm run build --prefix packages/bonsai-mcp",
+    "mcp:build": "pnpm --dir packages/bonsai-mcp --ignore-workspace run build",
     "mcp:validate": "node packages/bonsai-mcp/scripts/validate-knowledge.mjs --check-generated",
     "mcp:install-hooks": "node scripts/ensure-git-hooks.mjs",
     "prepare": "node scripts/ensure-git-hooks.mjs"

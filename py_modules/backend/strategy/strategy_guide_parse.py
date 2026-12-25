@@ -80,6 +80,8 @@ import re
 from typing import Any
 from urllib.parse import unquote
 
+from backend.strategy.broken_box_close import close_broken_box
+
 # Must match the prefix composed by the Deck plugin when the user picks a branch.
 STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
 
@@ -111,7 +113,7 @@ def find_branch_fence_name(text: str) -> int:
 
 def hide_incomplete_strategy_branch_fence(text: str) -> str:
     """Hide strategy-branch fence bodies from streaming visible text (picker comes from final extract)."""
-    raw = text or ""
+    raw = close_broken_box(text or "")  # every live and stopped answer comes through here
     m = _FENCE_OPEN_RE.search(raw)
     if m:
         # Hide even after the closing ``` — final extract owns the branch UI.
@@ -176,7 +178,7 @@ def hide_incomplete_strategy_checklist_fence(text: str) -> str:
     checklist *after* the coaching prose, so a tail is model drift rather than payload, and dropping
     it would lose real text.
     """
-    raw = text or ""
+    raw = close_broken_box(text or "")
     idx = raw.find(_CHECKLIST_FENCE_OPEN)
     if idx < 0:
         return raw
@@ -535,7 +537,7 @@ def _normalize_checklist_payload(data: dict[str, Any] | None) -> dict[str, Any] 
 
 def _extract_checklist_fence(raw_text: str) -> tuple[str, dict[str, Any] | None]:
     """Markdown ```bonsai-strategy-checklist ... ``` form."""
-    text = raw_text or ""
+    text = close_broken_box(raw_text or "")
     if _CHECKLIST_FENCE_OPEN not in text:
         return text, None
 

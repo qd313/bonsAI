@@ -280,7 +280,7 @@ async def run_background_request(
         self._clear_partial_stream_snapshot()
         # Saved before the lock is let go, so the first status that says "finished" also says whether
         # the answer is in a chat, and which one it is there: the watch behind the pop-up reads that one and
-        # no other, and a second part is written into the answer with that id.
+        # no other.
         turn_id = ""
         slot_id = self._chat_slot_by_request.pop(request_id, None)
         if slot_id is None:

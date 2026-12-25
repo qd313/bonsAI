@@ -14,7 +14,7 @@ import json
 import tempfile
 import unittest
 
-from test_answer_second_part_saved import CHAT_BEFORE  # also installs the stubs
+from test_saved_answers import CHAT_BEFORE  # also installs the stubs
 
 from backend.chats.chat_slot_service import (  # noqa: E402
     append_turn,

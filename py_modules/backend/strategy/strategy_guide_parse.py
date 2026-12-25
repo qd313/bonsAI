@@ -81,6 +81,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from backend.strategy.broken_box_close import close_broken_box
+from backend.strategy.truncated_json_repair import _repair_truncated_json
 
 # Must match the prefix composed by the Deck plugin when the user picks a branch.
 STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
@@ -235,38 +236,6 @@ def _parse_strategy_json_blob(json_blob: str) -> dict[str, Any] | None:
         if isinstance(data, dict):
             return data
     return None
-
-
-def _repair_truncated_json(blob: str) -> str:
-    """Close unclosed braces/brackets/strings when the model cuts off mid-JSON."""
-    s = (blob or "").rstrip()
-    if not s:
-        return s
-    in_string = False
-    escape = False
-    stack: list[str] = []
-    for ch in s:
-        if in_string:
-            if escape:
-                escape = False
-            elif ch == "\\":
-                escape = True
-            elif ch == '"':
-                in_string = False
-            continue
-        if ch == '"':
-            in_string = True
-        elif ch == "{":
-            stack.append("}")
-        elif ch == "[":
-            stack.append("]")
-        elif ch in "}]" and stack and stack[-1] == ch:
-            stack.pop()
-    if in_string:
-        s += '"'
-    while stack:
-        s += stack.pop()
-    return s
 
 
 # Placeholder text the model sometimes copies straight out of the prompt's worked example instead

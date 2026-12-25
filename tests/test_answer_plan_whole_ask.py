@@ -16,6 +16,7 @@ from whole_ask_support import DECK, MODEL, WholeAskHarness
 
 from backend.ask import stopped_answer_details  # noqa: E402
 from backend.chats.chat_slot_service import append_turn  # noqa: E402
+from backend.knowledge import kb_followup_memory  # noqa: E402
 
 BOSS = "How do I beat the Glyphid Dreadnought?"
 QUICK = "Does this game have cloud saves?"
@@ -23,7 +24,7 @@ CRASH = "The game crashes on launch since the last update."
 OLD_SETTINGS = {"ask_mode": "expert", "reply_verbosity": "terse", "ask_think_effort": "high"}
 # What each cell sends: mode, length handed to the prompt, thinking switch, room for words, steps.
 SENT = {
-    ("auto", QUICK): ("speed", "glance", False, 800, False),
+    ("auto", QUICK): ("speed", "balanced", False, 800, False),
     ("auto", BOSS): ("strategy", "balanced", False, 1600, True),
     ("auto", CRASH): ("expert", "balanced", False, 1200, False),
     ("quick", QUICK): ("speed", "glance", False, 800, False),
@@ -65,6 +66,19 @@ class WholeAskWithAPlanTests(WholeAskHarness):
                 self.assertEqual((got["accept"]["ask_mode"], got["done"]["ask_mode"]), (mode, mode))
                 details = self.plugin._last_input_transparency
                 self.assertEqual((details["ask_mode"], details["reply_verbosity"]), (mode, length))
+
+    async def test_an_ordinary_auto_question_is_sent_to_the_ai_as_today(self) -> None:
+        # "As today" is Auto with the Balanced style and no thinking: the whole request, letter for letter.
+        self.settings = {"reply_verbosity": "balanced", "ask_think_effort": "off"}
+        self.addCleanup(kb_followup_memory.forget)
+        for question in (QUICK, "Where do I find nitra?", "How do I get more ammo?"):
+            with self.subTest(question=question):
+                kb_followup_memory.forget()
+                today = await self.ask(question, ask_mode="auto", chat=self.new_chat())
+                kb_followup_memory.forget()
+                chosen = await self.ask(question, ask_mode="auto", answer_control="auto", chat=self.new_chat())
+                self.assertEqual(chosen["done"]["answer_plan"]["kind"], "plain")
+                self.assertEqual(chosen["request"], today["request"])
 
     async def test_nobody_gets_thinking_without_the_yes(self) -> None:
         self.settings["tune_thinking"] = "high"

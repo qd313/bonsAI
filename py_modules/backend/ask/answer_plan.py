@@ -26,7 +26,10 @@ How it works:
 
 The three kinds: "steps" is a boss, a place, a choice or being stuck. "trouble" is a crash, a log, or a
 request for every detail: all three need the full answer at once. "plain" is everything else.
-The length "glance" is two or three sentences. It is not one of the saved styles.
+The length "glance" is two or three sentences. It is not one of the saved styles. Only Quick asks for it:
+Auto answers an ordinary question as long as ever, because the two-sentence answer lost warnings about
+lost files when it was tried. So `short_first` is never true today; it is kept for a long part that
+follows a short first answer.
 `saved_answer_plan()` cleans a plan read back from a chat file: every value must be a known one.
 """
 
@@ -66,7 +69,7 @@ KIND_OF_REASON = {
 
 # (control, kind): mode, length, thinking, steps
 _TABLE: dict[tuple[str, str], tuple[str, str, str, bool]] = {
-    ("auto", "plain"): ("speed", GLANCE, "off", False),
+    ("auto", "plain"): ("speed", "balanced", "off", False),
     ("auto", "steps"): ("strategy", "balanced", "off", True),
     ("auto", "trouble"): ("expert", "balanced", "off", False),
     ("quick", "plain"): ("speed", GLANCE, "off", False),

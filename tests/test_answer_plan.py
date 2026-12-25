@@ -23,7 +23,7 @@ from backend.ask.ollama_ask_budgets import (  # noqa: E402
 
 # control, kind -> mode, length, thinking with a yes, steps, short_first
 TABLE = {
-    ("auto", "plain"): ("speed", "glance", "off", False, True),
+    ("auto", "plain"): ("speed", "balanced", "off", False, False),
     ("auto", "steps"): ("strategy", "balanced", "off", True, False),
     ("auto", "trouble"): ("expert", "balanced", "off", False, False),
     ("quick", "plain"): ("speed", "glance", "off", False, False),
@@ -101,7 +101,7 @@ class TheTuneValuesTests(unittest.TestCase):
         old = {"ask_mode": "expert", "reply_verbosity": "terse", "ask_think_effort": "high"}
         plan = self.plan("auto", "plain", **old)
         self.assertEqual(plan, self.plan("auto", "plain"))
-        self.assertEqual(ap.length_and_thinking(plan, old), ("glance", "off"))
+        self.assertEqual(ap.length_and_thinking(plan, old), ("balanced", "off"))
 
     def test_without_a_plan_the_old_settings_are_read_as_today(self) -> None:
         read = ap.length_and_thinking

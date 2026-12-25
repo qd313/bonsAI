@@ -43,6 +43,10 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 ## Bugs
 
+- ★ `[KB]` **God of War typed with no game running is not known** — **OPEN, found 2026-12-24 (plan 117).**
+  One word is missing from the list of other games that can be named.
+- ★ `[KB]` **No note is attached for "make my weapon hit harder" or "get armor back"** — **OPEN, found 2026-12-24 (plan 117).**
+  The first in Hollow Knight, the second in DOOM Eternal.
 - ★ `[KB]` **Two numbered games would be taken for their plain names before notes are added for them** — **OPEN, noted 2026-12-23 (plan 114, the auditor on lane YS2).**
   "Final Fantasy III (USA)", "Final Fantasy II (USA)" and "Super Mario Bros. 2 (Japan)" are other games than the plain names. Guard them first.
 - ★ `[KB]` **"Propulsion Gel" is underlined on "Gel" only** — **OPEN, found 2026-12-24 (plan 114).**

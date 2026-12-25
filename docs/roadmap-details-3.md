@@ -70,6 +70,7 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
 - [Change bonsAI's own settings by asking (filed 2026-12-24)](#change-bonsais-own-settings-by-asking-filed-2026-12-24)
 - [On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)](#on-hades-story-detail-shows-as-plain-text-while-an-answer-is-being-written-moved-by-plan-114-sweep-6)
 - [While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)](#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6)
+- [Asked in the same chat, the small AI gives an older answer again (moved by plan 117)](#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -585,3 +586,11 @@ questions were owed before it could close (`workshop:test-evidence/plan114-B1-HA
 ## While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)
 
 Hades showed Theseus and Asterius and the Temple of Styx. Of 932 notes in 38 games, none says how late it comes; in 18 story games 90 of 180 buttons name a boss, an enemy or a place.
+
+## Asked in the same chat, the small AI gives an older answer again (moved by plan 117)
+
+Filed 2026-12-24 (plan 114), word for word:
+
+Also after the game has changed: a Hades question got the God of War answer (`workshop:test-evidence/plan114-B7J-EC-HADES-3.json`).
+Also when the right rule was attached, 2 of 2 (`workshop:test-evidence/plan114-B6B-NUMBER-10.json`), and after a test answer (`workshop:test-evidence/plan114-BG-P107-ASK-ANYWAY-HEAVY-01.json`).
+Look at what of the chat goes along when the running game changes. Nothing on screen says the answer is an old one.

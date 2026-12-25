@@ -27,7 +27,10 @@
  *     paragraph, indented code), not inside a table, not before a heading's underline, not between
  *     a list item and plain text that continues it;
  *   - a sentence end inside a plain line of prose (not a list item, heading, quote or table row),
- *     where no bold, code or link mark is left open.
+ *     where no bold, code or link mark is left open, once the paragraph already holds
+ *     LONG_PARAGRAPH_CHARS letters before it: a short paragraph is waited out, so no part ends a
+ *     few words into it. Only the letters before the cut count, never the paragraph's whole length,
+ *     which text still arriving cannot know.
  * Whatever its length, a section also closes before a fence that starts a paragraph, and at the
  * first paragraph break after a fence, so a fence sits with no paragraph but its own. While the text is still arriving (`final` false), its last line is not yet a
  * whole line: a cut that would depend on how that line goes on is not made until it can be.
@@ -42,6 +45,8 @@ import { stepFence, type OpenFence } from "./markdownFenceReader";
  * looking backwards only.
  */
 export const SECTION_FULL_CHARS = 600;
+/** How many letters a paragraph holds before a section may end inside it, at a sentence end. */
+export const LONG_PARAGRAPH_CHARS = 300;
 
 const LIST_ITEM = /^\s{0,3}([-*+]|\d{1,9}[.)])(\s|$)/;
 const INDENTED = /^( {2,}|\t)/;
@@ -51,6 +56,7 @@ const SETEXT_UNDERLINE = /^\s{0,3}(=+|-+)\s*$/;
 const UNDECIDED_START = /^\s*$|^\s{0,3}([`~]{1,2}|[-=]+\s*)$/;
 /** A plain line of prose: sentence ends inside it are places to cut. */
 const NOT_PROSE = /^\s*([-*+>#|]|\d{1,9}[.)]\s|[`~]{3})/;
+const isProse = (line: string) => !NOT_PROSE.test(line) && !INDENTED.test(line);
 /** A sentence end, its closing marks, the spaces after it, and the start of the next sentence. */
 const SENTENCE_END = /[.!?]["')\]*_]*\s+(?=[^\s\p{Ll}])/gu;
 
@@ -81,6 +87,8 @@ export function cutAnswerSections(text: string, final = true): string[] {
   let sawBlank = false;
   let prev: string | null = null;
   let prevInList = false;
+  /* Where the run of prose lines that reads as one paragraph began. */
+  let paragraphStart = 0;
   let offset = 0;
   const lines = text.split("\n");
   const sectionLength = (end: number) => text.slice(sectionStart, end).trim().length;
@@ -122,6 +130,7 @@ export function cutAnswerSections(text: string, final = true): string[] {
        otherwise be a four-letter stop of its own). */
     if ((sawBlank && (holdsFence || opensFence)) || (full && (sawBlank || safeLineBreak))) cut(lineStart);
     if (opensFence) holdsFence = true;
+    if (sawBlank || prev === null || !isProse(prev)) paragraphStart = lineStart;
     sawBlank = false;
     prevInList = LIST_ITEM.test(line) || (prevInList && INDENTED.test(line));
     prev = line;
@@ -130,9 +139,10 @@ export function cutAnswerSections(text: string, final = true): string[] {
       continue;
     }
 
-    if (NOT_PROSE.test(line) || INDENTED.test(line)) continue;
+    if (!isProse(line)) continue;
     for (const m of line.matchAll(SENTENCE_END)) {
       const at = lineStart + m.index! + m[0].length;
+      if (text.slice(paragraphStart, at).trim().length < LONG_PARAGRAPH_CHARS) continue;
       if (sectionLength(at) >= SECTION_FULL_CHARS && inlineClosed(text.slice(Math.max(lineStart, sectionStart), at))) {
         cut(at);
       }

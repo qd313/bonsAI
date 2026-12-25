@@ -13,6 +13,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { cutAnswerSections, SECTION_FULL_CHARS } from "./splitResponseIntoChunks";
+import { PORTAL_FUNNEL_ANSWER } from "../../../test-harness/portalFunnelAnswer";
 
 const SENTENCE = "Dash through the arc rather than away from it, and keep moving between her attacks. ";
 const para = (n: number, lead = "") => `${lead}${SENTENCE.repeat(n)}`.trim();
@@ -22,6 +23,10 @@ const F = "`".repeat(3);
 const SHAPES: Record<string, string> = {
   "short paragraphs": Array.from({ length: 14 }, (_, i) => para(2, `Step ${i}. `)).join("\n\n"),
   "one long paragraph": para(30),
+  "the Portal 2 answer of 24 December": PORTAL_FUNNEL_ANSWER,
+  "a short paragraph just past the full mark": `${para(7)}\n\n${para(3)}\n\n${para(8)}`,
+  "a long paragraph after a short one": `${para(7)}\n\n${para(20)}\n\n${para(3)}`,
+  "a paragraph over several lines": `${para(4)}\n\n${Array.from({ length: 12 }, () => para(2)).join("\n")}`,
   "bold headings and prose": Array.from({ length: 6 }, (_, i) => `**Part ${i}:** ${para(4)}`).join("\n\n"),
   "a long tight list": Array.from({ length: 30 }, (_, i) => `- Item ${i}: ${SENTENCE.trim()}`).join("\n"),
   "a numbered list between paragraphs": `${para(8)}\n\n${Array.from({ length: 12 }, (_, i) => `${i + 1}. ${SENTENCE.trim()}`).join("\n")}\n\n${para(6)}`,

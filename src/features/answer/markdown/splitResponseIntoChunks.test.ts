@@ -3,7 +3,8 @@
  * prepareStreamMarkdown (R2) until T3 handoff; see buildAnswerBubbleElement.tsx.
  */
 import { describe, expect, it } from "vitest";
-import { splitResponseIntoChunks } from "./splitResponseIntoChunks";
+import { LONG_PARAGRAPH_CHARS, SECTION_FULL_CHARS, splitResponseIntoChunks } from "./splitResponseIntoChunks";
+import { PORTAL_FUNNEL_ANSWER } from "../../../test-harness/portalFunnelAnswer";
 
 describe("splitResponseIntoChunks", () => {
   it("splits prose at blank lines but keeps a fenced block intact", () => {
@@ -190,5 +191,49 @@ describe("splitResponseIntoChunks — fences other than three backticks", () => 
   it("leaves a ~~ strikethrough in a sentence alone", () => {
     const t = "This is ~~wrong~~ and that is right.\nSecond line.";
     expect(splitResponseIntoChunks(t)).toEqual([t]);
+  });
+});
+
+/*
+ * Plan 116 lane PB: a part ended at the first sentence end past SECTION_FULL_CHARS, also a few words
+ * into a paragraph, and the screen showed a break the text does not have.
+ */
+describe("splitResponseIntoChunks: no break in the middle of a paragraph", () => {
+  const SENTENCE = "Dash through the arc rather than away from it, and keep moving between her attacks. ";
+  const sentences = (n: number) => SENTENCE.repeat(n).trim();
+  /* Just short of full, so the next paragraph's first sentence is the first end past the mark. */
+  const NEARLY_FULL = sentences(7);
+
+  it("cuts the Portal 2 answer of 24 December only between paragraphs", () => {
+    const parts = splitResponseIntoChunks(PORTAL_FUNNEL_ANSWER);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.join("\n\n")).toBe(PORTAL_FUNNEL_ANSWER);
+  });
+
+  it("waits for a short paragraph's end, however full the part already is", () => {
+    expect(NEARLY_FULL.length).toBeLessThan(SECTION_FULL_CHARS);
+    const short = sentences(3);
+    expect(short.length).toBeLessThan(LONG_PARAGRAPH_CHARS);
+    expect(splitResponseIntoChunks(`${NEARLY_FULL}\n\n${short}\n\nThe end.`)).toEqual([
+      `${NEARLY_FULL}\n\n${short}`,
+      "The end.",
+    ]);
+  });
+
+  it("still cuts a very long paragraph at a sentence end, and no part grows past a screen", () => {
+    const parts = splitResponseIntoChunks(`${NEARLY_FULL}\n\n${sentences(40)}`);
+    expect(parts.length).toBeGreaterThan(3);
+    for (const part of parts) {
+      expect(part.endsWith(".")).toBe(true);
+      expect(part.length).toBeLessThanOrEqual(SECTION_FULL_CHARS + LONG_PARAGRAPH_CHARS + SENTENCE.length);
+    }
+  });
+
+  it("counts a paragraph written over several lines as one paragraph", () => {
+    /* The lead fills half a part; the long paragraph's second line is where the part becomes full,
+       fewer than LONG_PARAGRAPH_CHARS into that line but not into the paragraph. */
+    const parts = splitResponseIntoChunks(`${sentences(4)}\n\n${sentences(2)}\n${sentences(4)}`);
+    expect(parts).toHaveLength(2);
+    expect(parts[0]!.length).toBeLessThan(SECTION_FULL_CHARS + SENTENCE.length);
   });
 });

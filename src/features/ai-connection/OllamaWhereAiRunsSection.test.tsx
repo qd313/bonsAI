@@ -29,7 +29,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 // Covers what a person sees: the toggle is off by default, and the status line under
 // it reflects what the backend reports (installed/enabled/running/reason) rather than
 // a fixed placeholder. ToggleField is a test-harness stub div, and no test in this
-// repo simulates pressing one (see SettingsTabPresetSingleChip.test.tsx) -- React's
+// repo simulates pressing one -- React's
 // change-event plugin only wires real `<input>`/`<select>`/`<textarea>` tags, so a
 // synthetic click/change on the stub div never reaches its `onChange` prop. Whether
 // flipping the toggle actually calls the backend is proven on the Deck, not here.

@@ -57,7 +57,7 @@ describe("Settings tab walk with the spoiler tier row", () => {
       "Set spoiler tier to Hide more",
       "Set spoiler tier to Default",
       "Set spoiler tier to Hide less",
-      "Show one chip instead of two",
+      "Set suggestion chips to Two",
     ]);
   });
 

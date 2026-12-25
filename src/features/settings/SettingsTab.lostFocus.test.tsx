@@ -158,3 +158,28 @@ describe("with the page's focus present, the section line's Down is unchanged", 
     expect(page.active()).toBe(page.ring());
   });
 });
+
+describe("the suggestion chips row (Two, One, Off), with the page's focus present and gone", () => {
+  for (const focused of [true, false]) {
+    it(`focus ${focused ? "present" : "gone"}: Down from its line, Down to Voice input, and back up to its line`, () => {
+      mount();
+      act(() => page.steamMove(line("chips")));
+      page.setFocused(focused);
+      const two = firstControlOf("chips");
+      expect(two.getAttribute("aria-label")).toBe("Set suggestion chips to Two");
+
+      const steps: Array<[MoveKey, () => HTMLElement]> = [
+        ["onMoveDown", () => two],
+        ["onMoveDown", () => line("voiceinput")],
+        ["onMoveUp", () => two],
+        ["onMoveUp", () => line("chips")],
+      ];
+      for (const [key, want] of steps) {
+        press(key);
+        expect(nameOf(page.ring()), key).toBe(nameOf(want()));
+        expect(page.ring()).toBe(want());
+        expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
+      }
+    });
+  }
+});

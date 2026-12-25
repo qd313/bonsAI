@@ -101,7 +101,7 @@ describe("the Settings tab with every section open: one line per setting, longer
     expect(helpOf(container, "Remember what I typed")).toBe(SETTINGS_ROW_HELP.remember);
     expect(helpOf(container, "Hide spoilers until I tap")).toBe(SETTINGS_ROW_HELP.spoilers);
     expect(helpOf(container, "How much to hide")).toBe(SETTINGS_ROW_HELP.spoilerTier);
-    expect(helpOf(container, "Show one chip instead of two")).toBe(SETTINGS_ROW_HELP.chips);
+    expect(helpOf(container, "Suggestion chips")).toBe(SETTINGS_ROW_HELP.chips);
     expect(helpOf(container, "STT model")).toBe(SETTINGS_ROW_HELP.voiceInput);
     expect(helpOf(container, "AI voice & personality")).toBe(SETTINGS_ROW_HELP.character);
     expect(helpOf(container, "Accent intensity")).toBe(accentIntensityHelp("balanced"));
@@ -162,7 +162,7 @@ describe("the Settings tab's moves out of a section", () => {
     const rows: Array<[string, string]> = [
       ["Text size", "textsize"],
       ["Remember what I typed", "remember"],
-      ["Show one chip instead of two", "chips"],
+      ["Suggestion chips", "chips"],
     ];
     for (const [label, id] of rows) {
       const control = firstControl(label);

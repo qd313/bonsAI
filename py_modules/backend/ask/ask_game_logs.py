@@ -1,11 +1,11 @@
 """Title: Steam's game logs for a troubleshooting question
 
 Purpose: A question like "why does it crash on startup" is easier to answer from the game's own log
-lines. When the question reads as troubleshooting, a game is running and the permission to read game
-and screenshot context is on, this file collects the end of the game's Proton and Steam logs so they
-can be put in front of the AI. When the permission is off it notes that the logs were skipped and
-why, so the "Show details" panel can say so. Either way it hands back the log text (empty when there
-is none) and the "Show details" facts about it.
+lines. When the question is about a crash, a freeze or a stutter, a game is running and the
+permission to read game and screenshot context is on, this file collects the end of the game's
+Proton and Steam logs so they can be put in front of the AI. When the permission is off it notes
+that the logs were skipped and why, so the "Show details" panel can say so. Either way it hands back
+the log text (empty when there is none) and the "Show details" facts about it.
 
 Used for: Called once per question by ``run_game_ai_request`` in game_ai_request.py, after the
 question's game and wording are settled and before the notes are searched.
@@ -14,18 +14,19 @@ Solves: Collecting logs is a self-contained stretch that needs the question, the
 permission and gives back two things. Naming it keeps the main question function readable.
 
 Does not: Decide how much of the log fits in the AI's budget (the stacking step does that), search
-the notes, or read any file when the question is not about troubleshooting.
+the notes, or decide which words mean a crash (log_question_rule.py does).
 """
 
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import Any, NamedTuple
 
 from backend.answer.transparency_service import build_proton_log_transparency
+from backend.ask.log_question_rule import question_wants_game_log
 from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
 from backend.core.capabilities import capability_enabled
-from backend.prompts.ask_topic_instructions import question_matches_troubleshooting_log_context
 
 
 class GameLogs(NamedTuple):
@@ -33,6 +34,22 @@ class GameLogs(NamedTuple):
 
     text: str
     transparency: dict
+
+
+# What build_reply_followup_context_block() puts between the earlier question and the new one.
+_EARLIER_ANSWER = re.compile(r"\nPrevious answer:\n.*\n\nAddress the refinement request[^\n]*\n", re.DOTALL)
+
+
+def _log_would_help(question: Any, app_id: Any) -> bool:
+    """A game is running and the question is about it crashing, freezing or stuttering.
+
+    A button under an answer ("too long") sends the earlier question and answer in front of the new
+    words. The earlier question counts, so a shorter crash answer still has the log. The earlier
+    answer does not: advice about a boss that "crashes into the wall" is not a broken game.
+    """
+    if not str(app_id or "").strip():
+        return False
+    return question_wants_game_log(_EARLIER_ANSWER.sub("\n", str(question or "")))
 
 
 async def collect_game_logs(
@@ -54,11 +71,8 @@ async def collect_game_logs(
     proton_attachment_text = ""
     proton_sources: list = []
     proton_notes_parts: list[str] = []
-    want_proton_logs = (
-        capability_enabled(settings, "steam_logs_read")
-        and question_matches_troubleshooting_log_context(question_for_model)
-        and bool(str(app_id or "").strip())
-    )
+    log_would_help = _log_would_help(question_for_model, app_id)
+    want_proton_logs = log_would_help and capability_enabled(settings, "steam_logs_read")
     if want_proton_logs:
         if isinstance(active_rid, int) and hasattr(plugin, "_publish_thinking_phase_key"):
             plugin._publish_thinking_phase_key(
@@ -81,11 +95,7 @@ async def collect_game_logs(
         for w in pl_result.get("warnings") or []:
             if isinstance(w, str) and w.strip():
                 proton_notes_parts.append(w.strip())
-    elif (
-        question_matches_troubleshooting_log_context(question_for_model)
-        and bool(str(app_id or "").strip())
-        and not capability_enabled(settings, "steam_logs_read")
-    ):
+    elif log_would_help:
         proton_notes_parts.append(
             "Proton log excerpts skipped: enable Read game & screenshot context in Permissions."
         )

@@ -11,9 +11,9 @@ bonsAI lives in the Deck's **Quick Access Menu**, the panel the **`...`** button
 mid-game, ask how to beat a boss or why the game stutters and keep playing.
 
 <p align="center">
-  <img src="assets/readme/top-answer.png" alt="bonsAI's Main tab on a Steam Deck, answering a question about the game" width="300">
+  <img src="assets/readme/top-answer.png" alt="bonsAI's Main tab on a Steam Deck, answering how to beat a Hollow Knight boss" width="300">
   &nbsp;
-  <img src="assets/readme/top-details.png" alt="Show details under an answer: the model that wrote it and the notes it used" width="300">
+  <img src="assets/readme/top-details.png" alt="Show details under that answer: the wiki note it used and what was behind it" width="300">
 </p>
 
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->

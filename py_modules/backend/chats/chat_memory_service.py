@@ -22,8 +22,9 @@ How it works:
     exchanges are the ones a follow-up is usually about.
  2. Keeps each question whole -- they are short, and they are the person's own
     words. Shortens each answer to its opening, which is where the substance
-    of game advice sits. A stopped answer ("Request cancelled.") is skipped
-    outright: it is not something anybody said, only a placeholder for a
+    of game advice sits. An answer's second part is told after it, shortened
+    the same way, when there is room for both. A stopped answer
+    ("Request cancelled.") is skipped outright: it is not something anybody said, only a placeholder for a
     question that never got a reply. So is an answer that holds only the
     plugin's own words ("No response text.", no_words_answers.py). A turn the
     plugin answered itself, with the low-memory warning or an error line, has its
@@ -297,6 +298,18 @@ def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> 
     return rows
 
 
+def _remembered_answer(text: str) -> tuple[str, int]:
+    """An answer's words as the AI is told them (hidden notes out, cut to its opening), and how many notes went."""
+    cleaned, removed = strip_fenced_blocks(said_to_the_ai(text))
+    return _shorten(cleaned, MAX_REMEMBERED_ANSWER_CHARS), removed
+
+
+def _second_part_text(turn: dict) -> str:
+    """The words of an answer's second part, "" when it has none."""
+    more = turn.get("more")
+    return str(more.get("text") or "") if isinstance(more, dict) else ""
+
+
 def build_memory_lines(
     turns: Optional[list],
     allowance_tokens: int,
@@ -317,6 +330,9 @@ def build_memory_lines(
     stopped answer, or an answer that was nothing but a hidden note) -- callers that need to slice
     the original list at the same point the walk stopped want ``turns_scanned``, not
     ``turns_carried``.
+
+    An answer with a second part is one turn and one entry, both parts in it. When only the answer itself
+    still fits, it is carried without the second part.
     """
     allowance = max(0, int(allowance_tokens or 0))
     rows = [t for t in (turns or []) if isinstance(t, dict)]
@@ -334,6 +350,7 @@ def build_memory_lines(
         turn = rows[position]
         role = str(turn.get("role") or "").strip().lower()
         text = str(turn.get("text") or "")
+        rest, rest_removed = "", 0
         if position in never_answered:
             scanned += 1  # reached and skipped on purpose, like a stopped answer: not left out for lack of room
             continue
@@ -345,8 +362,8 @@ def build_memory_lines(
             if not with_answers or text.strip() == CANCELLED_ANSWER_TEXT:
                 scanned += 1
                 continue
-            cleaned, removed = strip_fenced_blocks(said_to_the_ai(text))
-            body = _shorten(cleaned, MAX_REMEMBERED_ANSWER_CHARS)
+            body, removed = _remembered_answer(text)
+            rest, rest_removed = _remembered_answer(_second_part_text(turn))
             if not body:
                 scanned += 1
                 continue
@@ -355,6 +372,11 @@ def build_memory_lines(
             continue
 
         cost = estimate_tokens_from_chars(len(line) + 1, model_name)
+        if rest:
+            whole = f"{line}\n  It went on: {rest}"
+            whole_cost = estimate_tokens_from_chars(len(whole) + 1, model_name)
+            if used + whole_cost <= allowance:
+                line, cost, removed = whole, whole_cost, removed + rest_removed
         if used + cost > allowance:
             break
         lines.append(line)
@@ -490,11 +512,8 @@ def plan_and_build_chat_memory(
     asked_now = str(live.get("text") or "")  # the question as saved: what a retry or "Ask anyway" sends again
     while rows and str(rows[-1].get("role") or "").strip().lower() == "user":
         rows.pop()
-    wanted_chars = sum(
-        min(len(str(t.get("text") or "")), MAX_REMEMBERED_ANSWER_CHARS)
-        + MEMORY_PER_TURN_OVERHEAD_CHARS
-        for t in rows
-    )
+    said = [str(t.get("text") or "") for t in rows] + [more for more in map(_second_part_text, rows) if more]
+    wanted_chars = sum(min(len(text), MAX_REMEMBERED_ANSWER_CHARS) + MEMORY_PER_TURN_OVERHEAD_CHARS for text in said)
     memory_wanted = (
         estimate_tokens_from_chars(wanted_chars + MEMORY_BLOCK_OVERHEAD_CHARS, model_name)
         if rows

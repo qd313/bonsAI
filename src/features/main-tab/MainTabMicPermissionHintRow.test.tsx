@@ -126,7 +126,7 @@ describe("Dismiss on the mic hint", () => {
 describe("the mic hint row, as drawn", () => {
   it("shows the message and both buttons", () => {
     render(<MainTabMicPermissionHintRow onNavigateToPermissions={vi.fn()} onDismiss={vi.fn()} />);
-    expect(screen.getByText(/Enable Voice input \(microphone\)/)).toBeTruthy();
+    expect(screen.getByText(/Enable Microphone in Settings/)).toBeTruthy();
     expect(screen.getByText("Open Permissions")).toBeTruthy();
     expect(screen.getByText("Dismiss")).toBeTruthy();
   });

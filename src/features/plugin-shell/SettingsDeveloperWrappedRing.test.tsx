@@ -49,13 +49,13 @@ describe("wrapped controls show one white ring", () => {
     const buttons = Array.from(container.querySelectorAll("button")) as HTMLElement[];
     const byText = (re: RegExp) => buttons.find((b) => re.test(b.textContent ?? "")) as HTMLElement;
     const reinstall = byText(/^(Re)?install voice engine$/i);
-    const tiny = byText(/^tiny\.en/);
-    const base = byText(/^base\.en/);
+    const tiny = byText(/^Faster/);
+    const base = byText(/^More accurate/);
     return [
       ["Accent intensity", accent],
       ["Reinstall voice engine", reinstall],
-      ["tiny.en row", tiny],
-      ["base.en row", base],
+      ["Faster row", tiny],
+      ["More accurate row", base],
     ];
   }
 

@@ -14,6 +14,8 @@ Sections 1 to 9 are for you. The rest is for the one running the session.
 > **24 December, evening: the short-then-long answer is out, unless you overrule it.** Tab 9 had Auto answer short first and bring the long part by itself. A test missed (section 13), so ordinary answers in Auto stay as long as today and nothing long starts by itself. "Tell me more" sits under a Quick answer and writes a whole new answer on your press.
 >
 > **Two more tests missed the same evening.** Tab 6: no folded headings, every long answer gets "Show the rest". Tab 9: a boss answer still shows the buttons first, and "Give me steps" is dropped.
+>
+> **Later: the test of Deep missed too.** Whether Deep stays is yours to pick on mock-up board 23. Until then it is built as drawn.
 
 | Tab | You picked | What you will notice |
 |---|---|---|
@@ -269,6 +271,12 @@ Times are local. Every line stands on its own.
 - **2026-12-24, evening, T6 (do a boss's steps come at once?): missed.** 11 of 20 lists were good, 16 were needed. Some steps said the opposite of the game note, some were made up. The buttons stay, the steps come after a press as today, "Give me steps" is dropped, and T3 is not needed. So T2, T4, T6 and T7 missed. T1 and T5 have no result yet.
 - **2026-12-24, evening, joined since:** the menu with Auto, Quick and Deep, the old controls on the Developer tab, Steam's keyboard closing after Enter, and the list of steps no longer showing as code while it is written. None of these is on a test build.
 - **2026-12-24, evening, first Deck results** (first test build, outside monitor). Passed: every tab draws with no error; hidden words stay hidden after a half-written checklist or choice box, and after a cut one. Unclear: the line break check, because the plugin's own "Not in my notes" line counts as a third part. One oddity: after one round of the tabs nothing held the highlight until one press Down.
+
+- **2026-12-24, evening, T1 (is Deep worth its wait?): missed both ways.** Deep with thinking 91 of 100 facts, without 92, today's Auto 85. Answers with something wrong: 22, 19 and 13 of 60. **For you:** board 23 asks whether Deep stays. "Tell me more" waits for your pick.
+- **2026-12-24, evening, T5 passed:** 18 of 20 achievement answers about the right thing, one contradiction, cured. About 6 of 20 say more than the row does.
+- **2026-12-24, evening, joined since:** four tabs with the new names, "Show the rest", "Did it work?", the small permission cards, asking about an achievement, Caveman as a character, the other-boss cure, and the cover and status-mark cures.
+- **2026-12-24, 22:56, Deck block 3 finished** (first test build). Failed: one suggestion chip crashed (cured), the empty chips row too low (cured), one needless sum-up (cured), a question's first line hidden under Retry (open), one older answer copied for another boss (cured). Could not run: a Steam game with no achievements. Rows in [testing-plan-117.md](../testing-plan-117.md).
+- **2026-12-24, 23:05, the second test build is on the Deck** (`1b1360c50`). The full checks passed on it first: 729 screen test files and 6,120 back-end tests.
 
 ## 14. The report
 

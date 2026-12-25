@@ -162,28 +162,5 @@ class IsTheAiLoaded(unittest.TestCase):
         self.assertIsNone(waits.model_is_loaded("http://127.0.0.1:9", MODEL, timeout=0.5))
 
 
-class TheEstimates(_Folder):
-    def test_one_per_kind_for_the_ai_used_last(self) -> None:
-        nothing = {"quick": None, "steps": None, "deep": None}
-        self.assertEqual(waits.estimates(self.folder, game=False, loaded_probe=lambda *_: True), nothing)
-        self.add(1000, whole_ms=5000, kind="quick")
-        self.add(1000, whole_ms=20000, kind="steps")
-        self.add(1000, whole_ms=40000, kind="deep")
-        self.add(9000, whole_ms=90000, kind="deep", loaded=False)
-        self.assertEqual(
-            waits.estimates(self.folder, game=False, loaded_probe=lambda *_: True),
-            {"quick": 5000, "steps": 20000, "deep": 40000},
-        )
-        self.assertEqual(
-            waits.estimates(self.folder, game=False, loaded_probe=lambda *_: False),
-            {"quick": None, "steps": None, "deep": 90000},
-        )
-        self.assertEqual(waits.estimates(self.folder, game=True, loaded_probe=lambda *_: True), nothing)
-        # Cannot be asked: taken as awake, since these buttons stand under an answer just given.
-        self.assertEqual(
-            waits.estimates(self.folder, game=False, loaded_probe=lambda *_: None)["quick"], 5000
-        )
-
-
 if __name__ == "__main__":
     unittest.main()

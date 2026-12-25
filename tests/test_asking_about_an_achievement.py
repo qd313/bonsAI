@@ -128,14 +128,15 @@ class AskingAboutAnAchievementTests(WholeAskHarness):
                                      answer_control=None)
         self.assertEqual(older["done"]["ask_mode"], "speed")
 
-    async def test_deep_searches_the_notes_as_tightly_as_an_ordinary_answer(self) -> None:
+    async def test_a_tuned_expert_searches_the_notes_as_tightly_as_an_ordinary_answer(self) -> None:
         self.notes(found())
         modes: list[str] = []
         from backend.ask import game_ai_request
 
         with patch.object(game_ai_request, "retrieve_knowledge_context",
                           side_effect=lambda _s, **kw: modes.append(kw["ask_mode"]) or found()):
-            got = await self.ask_about(GRUB, answer_control="deep")
+            self.settings["tune_mode"] = "expert"
+            got = await self.ask_about(GRUB)
         self.assertEqual((got["done"]["ask_mode"], modes), ("expert", ["speed"]))
 
     async def test_the_name_counts_as_asked_about(self) -> None:

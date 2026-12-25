@@ -468,7 +468,7 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     auto_pick = saved_auto_pick(raw.get("auto_pick"))
     if role == "assistant" and auto_pick is not None:
         turn["auto_pick"] = auto_pick
-    # How the answer was made (Auto, Quick or Deep, and what came of it), for what may follow it.
+    # How the answer was made (Auto or Quick, and what came of it), for what may follow it.
     # Only on an answer, only when every value is a known one; absent otherwise.
     answer_plan = saved_answer_plan(raw.get("answer_plan"))
     if role == "assistant" and answer_plan is not None:

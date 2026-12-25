@@ -482,7 +482,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
                     note_offer=handled_n.get("note_offer"),
                 )
 
-        # Auto, Quick or Deep becomes one plan for this answer here, before anything reads the mode
+        # Auto or Quick becomes one plan for this answer here, before anything reads the mode
         # ("auto" included). A screen that sends none of the three gets no plan, and today's choice.
         # An achievement's name is only a name: "Pit Boss" is no boss question and "Crash Test" no crash.
         achievement = parse_answer_options(question).achievement

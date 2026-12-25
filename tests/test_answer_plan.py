@@ -1,4 +1,4 @@
-"""Every cell of the table that turns Auto, Quick and Deep into one decision about an answer."""
+"""Every cell of the table that turns Auto and Quick into one decision about an answer."""
 
 from __future__ import annotations
 
@@ -29,9 +29,6 @@ TABLE = {
     ("quick", "plain"): ("speed", "glance", "off", False, False),
     ("quick", "steps"): ("strategy", "glance", "off", False, False),
     ("quick", "trouble"): ("expert", "glance", "off", False, False),
-    ("deep", "plain"): ("expert", "balanced", "medium", False, False),
-    ("deep", "steps"): ("strategy", "balanced", "medium", True, False),
-    ("deep", "trouble"): ("expert", "balanced", "medium", False, False),
 }
 QUESTIONS = {
     "plain": "Does this game have cloud saves?",
@@ -116,11 +113,15 @@ class TheThreePayloadFieldsTests(unittest.TestCase):
         for payload in ({}, {"question": "hi", "ask_mode": "auto"}, "hi", None):
             self.assertEqual(parse_answer_options(payload), AnswerOptions(None, False, None))
 
-    def test_only_the_three_words_are_a_control(self) -> None:
-        for word in ("auto", "quick", "deep", " Deep "):
+    def test_only_the_two_words_are_a_control(self) -> None:
+        for word in ("auto", "quick", " Quick "):
             self.assertEqual(parse_answer_options({"answer_control": word}).control, word.strip().lower())
         for odd in ("", "expert", "deepest", None, True, 3, ["deep"]):
             self.assertIsNone(parse_answer_options({"answer_control": odd}).control)
+
+    def test_an_older_screens_deep_is_answered_as_auto(self) -> None:
+        for word in ("deep", " Deep "):
+            self.assertEqual(parse_answer_options({"answer_control": word}).control, "auto")
 
     def test_thinking_needs_a_real_yes(self) -> None:
         for yes in (True, "true"):
@@ -168,11 +169,10 @@ class TheKindTests(unittest.TestCase):
     def test_a_question_for_every_detail_gets_the_full_answer(self) -> None:
         # Expert today; as an ordinary question it would shrink to three sentences.
         got = {c: self.resolve("Explain in full detail how damage works.", {"answer_control": c})[2]
-               for c in ("auto", "quick", "deep")}
+               for c in ("auto", "quick")}
         self.assertEqual({c: (p.mode, p.length, p.short_first) for c, p in got.items()}, {
             "auto": ("expert", "balanced", False),
             "quick": ("expert", "glance", False),
-            "deep": ("expert", "balanced", False),
         })
 
     def test_a_tuned_mode_is_not_called_autos_pick(self) -> None:
@@ -182,7 +182,7 @@ class TheKindTests(unittest.TestCase):
     def test_a_followup_keeps_the_kind_of_the_last_question_not_the_mode_it_ran_in(self) -> None:
         for kind, question in QUESTIONS.items():
             join.reset_for_tests()
-            mode, _pick, plan = self.resolve(question, {"answer_control": "deep"})
+            mode, _pick, plan = self.resolve(question, {"answer_control": "auto"}, {"tune_mode": "expert"})
             join.remember_answered({"chat_slot_id": "c1", "ask_mode": mode, "question": question,
                                     "answer_plan": plan.as_dict()}, True)
             after = self.resolve("And its second phase?", {"answer_control": "auto"})[2]
@@ -210,7 +210,7 @@ class TheKindTests(unittest.TestCase):
 
     def test_an_error_inside_falls_back_to_todays_choice(self) -> None:
         with patch.object(join, "decide_answer_plan", side_effect=RuntimeError("boom")):
-            mode, pick, plan = self.resolve(QUESTIONS["steps"], {"answer_control": "deep", "ask_mode": "auto"})
+            mode, pick, plan = self.resolve(QUESTIONS["steps"], {"answer_control": "auto", "ask_mode": "auto"})
         self.assertEqual((mode, pick["reason_key"], plan), ("strategy", "boss", None))
 
 
@@ -221,13 +221,13 @@ class TheSavedPlanTests(unittest.TestCase):
             self.assertEqual(ap.saved_answer_plan(plan.as_dict()), plan.as_dict())
 
     def test_a_damaged_one_does_not(self) -> None:
-        good = decide_answer_plan("deep", "steps", thinking_ok=True, settings={}).as_dict()
+        good = decide_answer_plan("auto", "steps", thinking_ok=True, settings={}).as_dict()
         for name in ("control", "mode", "length", "thinking", "kind"):
             for odd in ("<b>x</b>", "", None, 5, ["speed"]):
                 self.assertIsNone(ap.saved_answer_plan({**good, name: odd}))
         for name in ("steps", "short_first"):
             self.assertIsNone(ap.saved_answer_plan({**good, name: "yes"}))
-        self.assertIsNone(ap.saved_answer_plan("deep"))
+        self.assertIsNone(ap.saved_answer_plan("auto"))
         self.assertEqual(ap.saved_answer_plan({**good, "extra": "words"}), good)
 
 

@@ -4,7 +4,7 @@ Purpose: Turns a question sent as "auto" into one of the three real answer modes
 Expert) at the very start of the question, before anything reads its mode, and hands back the pick
 (the mode, its reason key and the reason's fixed words) so the status, the accept reply and the
 saved chat can say why that mode was chosen.
-Used for: Auto mode, and the start of an Auto, Quick or Deep answer. A background question calls
+Used for: Auto mode, and the start of an Auto or Quick answer. A background question calls
 `resolve_answer_plan()` once. The foreground one, not used by the screen, calls `resolve_auto_choice()`. The saved answer's copy of the pick is cleaned
 by `auto_pick_saved.py`.
 Solves: The rest of the question's path (prompt, budget, notes, spoiler, routing, the low-memory
@@ -27,9 +27,9 @@ The memory is a small dict behind a lock, at most 64 chats with the oldest dropp
 id cut to 64 characters ("" for a question with no chat), holding only one of the three mode words.
 Clear session forgets the active chat's entry (`forget_mode()`); a restarted plugin starts with
 none. `resolve_answer_plan()` asks the same rules what kind of question it is and has
-`answer_plan.py` turn that and the person's Auto, Quick or Deep into one plan. The memory then also
-keeps the kind, because Deep answers a quick fact as an Expert and its follow-up is still a quick
-fact. Any error inside gives back the mode the payload parser already chose and no pick: choosing a
+`answer_plan.py` turn that and the person's Auto or Quick into one plan. The memory then also
+keeps the kind, because the Developer tab can have a quick fact answered as an Expert, and its follow-up is
+still a quick fact. Any error inside gives back the mode the payload parser already chose and no pick: choosing a
 mode must never stop a question.
 """
 

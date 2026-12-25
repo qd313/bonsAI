@@ -349,7 +349,7 @@ async def run_game_ai_request(
     than the sanitized text, which is the same as not passing it at all.
 
     ``answer_plan``: how this answer is made (answer_plan.py), decided when the question arrived. ``ask_mode``
-    already is its mode. None for a screen that sends no Auto, Quick or Deep: the old settings count.
+    already is its mode. None for a screen that sends no Auto or Quick: the old settings count.
 
     ``roleplay_meta`` is a pre-resolved ``build_roleplay_system_suffix_meta`` result. The
     background Ask path resolves it at accept time so the opening thinking blurb can be composed

@@ -1,4 +1,4 @@
-"""What Auto, Quick and Deep really send to the AI, run through the whole Ask.
+"""What Auto and Quick really send to the AI, run through the whole Ask.
 
 The table itself is tested in ``test_answer_plan.py``. Here the question goes in the way the screen
 sends it, and the tests look at the request that would reach the AI, the finished status and the
@@ -30,9 +30,6 @@ SENT = {
     ("quick", QUICK): ("speed", "glance", False, 800, False),
     ("quick", BOSS): ("strategy", "glance", False, 1600, False),
     ("quick", CRASH): ("expert", "glance", False, 1200, False),
-    ("deep", QUICK): ("expert", "balanced", True, 1200 + 512, False),
-    ("deep", BOSS): ("strategy", "balanced", True, 1600 + 512, True),
-    ("deep", CRASH): ("expert", "balanced", True, 1200 + 512, False),
 }
 
 
@@ -80,10 +77,20 @@ class WholeAskWithAPlanTests(WholeAskHarness):
                 self.assertEqual(chosen["done"]["answer_plan"]["kind"], "plain")
                 self.assertEqual(chosen["request"], today["request"])
 
+    async def test_an_older_screens_deep_gets_autos_answer(self) -> None:
+        for question in (QUICK, BOSS, CRASH):
+            with self.subTest(question=question):
+                kb_followup_memory.forget()
+                auto = await self.ask_with("auto", question, thinking_ok=True, chat=self.new_chat())
+                kb_followup_memory.forget()
+                deep = await self.ask_with("deep", question, thinking_ok=True, chat=self.new_chat())
+                self.assertEqual(deep["request"], auto["request"])
+                self.assertEqual(deep["done"]["answer_plan"], auto["done"]["answer_plan"])
+
     async def test_nobody_gets_thinking_without_the_yes(self) -> None:
         self.settings["tune_thinking"] = "high"
         for question in (QUICK, BOSS, CRASH):
-            got = await self.ask_with("deep", question)
+            got = await self.ask_with("auto", question)
             self.assertIs(got["request"]["think"], False)
             self.assertEqual(got["done"]["answer_plan"]["thinking"], "off")
 
@@ -99,11 +106,12 @@ class WholeAskWithAPlanTests(WholeAskHarness):
 
         with patch.object(service, "add_chat_memory_to_prompt", keep):
             await self.ask_with("quick", QUICK, thinking_ok=True)
-            await self.ask_with("deep", QUICK, thinking_ok=True)
+            self.settings["tune_thinking"] = "medium"
+            await self.ask_with("auto", QUICK, thinking_ok=True)
         self.assertEqual(seen, ["off", "medium"])
 
     async def test_a_stopped_answers_details_name_the_plans_length(self) -> None:
-        for control, length in (("deep", "balanced"), ("quick", "glance")):
+        for control, length in (("auto", "balanced"), ("quick", "glance")):
             with patch.object(stopped_answer_details, "_write", wraps=stopped_answer_details._write) as write:
                 await self.ask_with(control, BOSS)
             kept = [call.args[3] for call in write.call_args_list if call.args[2] == "facts"]
@@ -111,7 +119,7 @@ class WholeAskWithAPlanTests(WholeAskHarness):
 
     async def test_the_plan_is_saved_with_the_answer(self) -> None:
         chat = self.new_chat()
-        got = await self.ask_with("deep", BOSS, chat=chat, thinking_ok=True)
+        got = await self.ask_with("auto", BOSS, chat=chat, thinking_ok=True)
         self.assertEqual(self.saved_answers(chat)[-1]["answer_plan"], got["done"]["answer_plan"])
         # Saving the chat again (the next question does) keeps it.
         await self.ask(QUICK, ask_mode="speed", chat=chat)
@@ -137,14 +145,14 @@ class WholeAskWithAPlanTests(WholeAskHarness):
         self.assertEqual(self.prompts[-1]["reply_verbosity"], "terse")
         self.assertNotIn("answer_plan", got["done"])
 
-    async def test_a_sum_up_after_a_deep_question_uses_its_own_settings(self) -> None:
-        self.settings.update(answer_control="deep", tune_mode="speed", tune_thinking="high")
+    async def test_a_sum_up_after_a_thinking_question_uses_its_own_settings(self) -> None:
+        self.settings.update(answer_control="auto", tune_mode="speed", tune_thinking="high")
         chat = self.new_chat()
         for i in range(60):
             append_turn(self.tmp, chat, role="user", text=f"question number {i}")
             append_turn(self.tmp, chat, role="assistant", text=f"answer number {i} " * 20)
         await self.plugin.start_background_game_ai(
-            {"question": QUICK, "PcIp": DECK, "answer_control": "deep", "thinking_ok": True})
+            {"question": QUICK, "PcIp": DECK, "answer_control": "auto", "thinking_ok": True})
         await self.plugin._background_task
         self.assertIs(self.sent[-1]["think"], True)
         line_modes: list[str] = []
@@ -164,9 +172,11 @@ class WholeAskWithAPlanTests(WholeAskHarness):
         self.assertIs(self.sent[-1]["think"], False)
         self.assertNotIn("answer_plan", await self.plugin.get_background_game_ai_status())
 
-    async def test_a_followup_after_deep_keeps_the_kind_of_the_question(self) -> None:
+    async def test_a_followup_after_a_tuned_expert_keeps_the_kind_of_the_question(self) -> None:
         chat = self.new_chat()
-        await self.ask_with("deep", QUICK, chat=chat)
+        self.settings["tune_mode"] = "expert"
+        await self.ask_with("auto", QUICK, chat=chat)
+        self.settings["tune_mode"] = "auto"
         after = await self.ask_with("auto", "And for the second one?", chat=chat)
         self.assertEqual(after["done"]["answer_plan"]["kind"], "plain")
 

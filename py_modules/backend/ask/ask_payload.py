@@ -108,7 +108,7 @@ MAX_ACHIEVEMENT_WORDS_CHARS = 400
 class AnswerOptions:
     """The three newer fields of a question. A screen that does not set one does not send it."""
 
-    control: Optional[str]  # "auto", "quick" or "deep"; None means the older way: mode, style and thinking apart
+    control: Optional[str]  # "auto" or "quick"; None means the older way: mode, style and thinking apart
     thinking_ok: bool  # the person once said yes to the notice that thinking is not checked for spoilers
     achievement: Optional[dict[str, str]]  # {"name", "description"}: the achievement the question is about
 
@@ -131,6 +131,8 @@ def parse_answer_options(payload: Any) -> AnswerOptions:
         return AnswerOptions(None, False, None)
     raw_control = payload.get("answer_control")
     control = raw_control.strip().lower() if isinstance(raw_control, str) else None
+    if control == "deep":  # a screen from the days of a third choice: answered as Auto, never refused
+        control = "auto"
     return AnswerOptions(
         control=control if control in ANSWER_CONTROLS else None,
         thinking_ok=coerce_payload_bool(payload.get("thinking_ok")),

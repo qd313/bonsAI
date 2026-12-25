@@ -72,7 +72,7 @@ FROZEN: dict[str, dict[str, str | None]] = {
         # Plan 103 lane R2: added ``turn_flags`` (default empty, so every existing caller is unchanged) --
         # named facts about the turn; with the notes-do-not-cover fact set and the switch on, one sentence is added.
         # Plan 117 lane G4: added ``answer_plan``, optional and last, so every existing caller is unchanged --
-        # the one decision about an answer sent as Auto, Quick or Deep.
+        # the one decision about an answer sent as Auto or Quick.
         "build_system_prompt": "(question: str, app_id: str, app_name: str, normalized_attachments: list, prepared_images: list, lookup_app_name: Callable[[str], str], lookup_screenshot_vdf_metadata: Callable[[str], dict], ask_mode: str = 'speed', early_context_suffix: str = '', followup_subject: str = '', strategy_spoiler_consent: bool = False, strategy_spoiler_asked_entity: str = '', strategy_spoiler_kb_entity_match: bool = False, strategy_domain_guidance: bool = False, strategy_title_profile: str = '', character_roleplay_on: bool = False, strategy_checklist_state: Optional[dict] = None, reply_verbosity: str = 'balanced', reply_language: str = 'english', knowledge_block_placement: str = 'early', user_notes_block: str = '', glossary_game_title: str = '', glossary_terms: Sequence[str] = (), courtesy_turn: bool = False, turn_flags: Collection[str] = (), answer_plan: Optional[backend.ask.answer_plan.AnswerPlan] = None) -> str",
         "extract_strategy_asked_entity": "(question: str, *, known_entities=(), game_name: str = '') -> str",
         "format_ai_response": "(text: str, normalized_attachments: list, prepared_images: list, attachment_errors: list) -> str",

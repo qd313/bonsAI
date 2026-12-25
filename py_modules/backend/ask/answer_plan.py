@@ -1,6 +1,6 @@
 """Title: One decision about an answer, made when the question arrives
 
-Purpose: The person picks one of three words: Auto, Quick or Deep. This file turns that word, and
+Purpose: The person picks one of two words: Auto or Quick. This file turns that word, and
 what kind of question it is, into everything the rest of the question needs to know: which mode it
 runs in, how long the answer is, whether the AI thinks first, whether a boss gets its steps at once,
 and whether this is a short first answer that a longer part may follow.
@@ -13,19 +13,20 @@ screen that sends no `answer_control`: then there is no plan and the old setting
 
 How it works:
 
-    what the screen sent (Auto, Quick, Deep) + the kind of question
+    what the screen sent (Auto, Quick) + the kind of question
        |
        v
     one row of _TABLE                      -> mode, length, thinking, steps
        |
        +-- a tune_* setting that is not "auto" replaces its own column
-       +-- no yes to the thinking notice?  -> no thinking, whatever the row or the setting says
+       +-- no yes to the thinking notice?  -> no thinking, whatever the setting says
        |
        v
     AnswerPlan, handed from step to step as `answer_plan`, and put in the background state
 
 The three kinds: "steps" is a boss, a place, a choice or being stuck. "trouble" is a crash, a log, or a
 request for every detail: all three need the full answer at once. "plain" is everything else.
+The table itself never asks for thinking: only the Developer tab's Thinking row (`tune_thinking`) does.
 The length "glance" is two or three sentences. It is not one of the saved styles. Only Quick asks for it:
 Auto answers an ordinary question as long as ever, because the two-sentence answer lost warnings about
 lost files when it was tried. So `short_first` is never true today; it is kept for a long part that
@@ -40,7 +41,7 @@ from typing import Any, Collection, Mapping, Optional
 
 from backend.settings.settings_service import sanitize_reply_verbosity
 
-ANSWER_CONTROLS = ("auto", "quick", "deep")
+ANSWER_CONTROLS = ("auto", "quick")
 KINDS = ("plain", "steps", "trouble")
 GLANCE = "glance"
 
@@ -67,24 +68,21 @@ KIND_OF_REASON = {
     "plan": "steps",
 }
 
-# (control, kind): mode, length, thinking, steps
-_TABLE: dict[tuple[str, str], tuple[str, str, str, bool]] = {
-    ("auto", "plain"): ("speed", "balanced", "off", False),
-    ("auto", "steps"): ("strategy", "balanced", "off", True),
-    ("auto", "trouble"): ("expert", "balanced", "off", False),
-    ("quick", "plain"): ("speed", GLANCE, "off", False),
-    ("quick", "steps"): ("strategy", GLANCE, "off", False),
-    ("quick", "trouble"): ("expert", GLANCE, "off", False),
-    ("deep", "plain"): ("expert", "balanced", "medium", False),
-    ("deep", "steps"): ("strategy", "balanced", "medium", True),
-    ("deep", "trouble"): ("expert", "balanced", "medium", False),
+# (control, kind): mode, length, steps
+_TABLE: dict[tuple[str, str], tuple[str, str, bool]] = {
+    ("auto", "plain"): ("speed", "balanced", False),
+    ("auto", "steps"): ("strategy", "balanced", True),
+    ("auto", "trouble"): ("expert", "balanced", False),
+    ("quick", "plain"): ("speed", GLANCE, False),
+    ("quick", "steps"): ("strategy", GLANCE, False),
+    ("quick", "trouble"): ("expert", GLANCE, False),
 }
 
 @dataclass(frozen=True)
 class AnswerPlan:
     """How one question is answered. Nothing later reads the style or thinking setting again."""
 
-    control: str  # auto, quick, deep: what the person picked
+    control: str  # auto, quick: what the person picked
     mode: str  # speed, strategy, expert: the way of answering
     length: str  # glance, terse, balanced, detailed
     thinking: str  # off, low, medium, high
@@ -106,10 +104,10 @@ def decide_answer_plan(
     control: str, kind: str, *, thinking_ok: bool, settings: Mapping[str, Any]
 ) -> AnswerPlan:
     """The plan for one question. `thinking_ok`: the person once said yes to the thinking notice."""
-    mode, length, thinking, steps = _TABLE[control, kind]
+    mode, length, steps = _TABLE[control, kind]
     mode = _tuned(settings, "tune_mode", TUNE_MODES, mode)
     length = _tuned(settings, "tune_length", TUNE_LENGTHS, length)
-    thinking = _tuned(settings, "tune_thinking", TUNE_THINKING, thinking)
+    thinking = _tuned(settings, "tune_thinking", TUNE_THINKING, "off")
     return AnswerPlan(
         control=control,
         mode=mode,

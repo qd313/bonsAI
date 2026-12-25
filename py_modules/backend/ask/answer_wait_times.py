@@ -2,8 +2,7 @@
 
 Purpose: Keep a few of this machine's own waits for an answer in ``answer_waits.json`` beside the
     settings, and say from them how long the next one usually takes.
-Used for: The waiting line's time (backend.ask.ollama_loading_line) and the back end's estimates for the
-    buttons that write more.
+Used for: The waiting line's time (backend.ask.ollama_loading_line).
 Solves: A wait of 25 seconds with nothing said about it reads as a hang. How long it will be depends on the
     machine, the AI, a running game and whether the AI is already loaded, so only waits of the same sort
     are ever put together.
@@ -33,11 +32,12 @@ import tempfile
 import threading
 import time
 import urllib.request
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 from backend.ollama.ollama_reply_limits import read_json_capped
 
 WAITS_FILENAME = "answer_waits.json"
+# "deep" is the file's own word for an answer that thought first or ran as Expert (a crash, a log).
 KINDS = ("quick", "steps", "deep")
 KEEP_PER_KIND = 10
 MIDDLE_OF_LAST = 5
@@ -60,7 +60,7 @@ def bucket_key(model: str, base: str, game: bool, loaded: bool) -> str:
 
 
 def answer_kind(ask_mode: str, think: Any) -> str:
-    """Which of the three estimates an answer belongs to, from what was asked of the AI."""
+    """Which of the three kinds an answer is, from what was asked of the AI."""
     if think not in (False, None, "", "off") or ask_mode == "expert":
         return "deep"
     return "steps" if ask_mode == "strategy" else "quick"
@@ -162,20 +162,3 @@ def model_is_loaded(base: str, model: str, timeout: float = PS_TIMEOUT_SECONDS) 
         return any(_name(row.get("name") or row.get("model")) == _name(model) for row in rows)
     except Exception:  # noqa: BLE001 - not knowing is an ordinary answer here
         return None
-
-
-def estimates(folder: str, *, game: bool, loaded_probe: Optional[Callable[..., Optional[bool]]] = None) -> dict:
-    """The usual whole time, in milliseconds or None, for each kind of answer as things are now. Blocking.
-
-    "Now" is the AI used last, game or no game, and whether it is still loaded. Unknown counts as loaded:
-    these times stand on buttons under an answer that was just given.
-    """
-    out: dict = {kind: None for kind in KINDS}
-    last = last_used(folder)
-    if last:
-        model, base = last
-        loaded = (loaded_probe or model_is_loaded)(base, model)
-        rows = _rows(folder, model, base, game, loaded is not False)
-        for kind in KINDS:
-            out[kind] = _middle([r["whole_ms"] for r in rows if r["kind"] == kind])
-    return out

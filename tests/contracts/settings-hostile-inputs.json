@@ -749,5 +749,301 @@
     "expected": {
       "ai_character_random": true
     }
+  },
+  {
+    "name": "answer control: the old Terse style reads as quick",
+    "input": {
+      "reply_verbosity": "terse"
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: the still older Terse switch reads as quick",
+    "input": {
+      "terse_mode": true
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: the old Expert mode reads as deep",
+    "input": {
+      "ask_mode": "expert"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: the old mode saved as deep reads as deep",
+    "input": {
+      "ask_mode": "deep"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: the old Detailed style reads as deep",
+    "input": {
+      "reply_verbosity": "detailed"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: old thinking set to low reads as deep",
+    "input": {
+      "ask_think_effort": "low"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: old thinking set to medium reads as deep",
+    "input": {
+      "ask_think_effort": "medium"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: old thinking set to high reads as deep",
+    "input": {
+      "ask_think_effort": "high"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: Terse wins over Expert and thinking",
+    "input": {
+      "reply_verbosity": "terse",
+      "ask_mode": "expert",
+      "ask_think_effort": "high"
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: Caveman, Strategy and thinking off read as auto",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ask_mode": "strategy",
+      "ask_think_effort": "off"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: an unusable thinking level does not read as thinking on",
+    "input": {
+      "ask_think_effort": "maximum"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved choice is kept, the old settings are not read again",
+    "input": {
+      "answer_control": "auto",
+      "reply_verbosity": "terse",
+      "ask_mode": "expert"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved deep is kept beside the old Terse",
+    "input": {
+      "answer_control": "deep",
+      "reply_verbosity": "terse"
+    },
+    "expected": {
+      "answer_control": "deep"
+    }
+  },
+  {
+    "name": "answer control: a saved choice is trimmed",
+    "input": {
+      "answer_control": " quick "
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: a saved value nobody knows is auto, the old settings are not read for it",
+    "input": {
+      "answer_control": "fast",
+      "reply_verbosity": "terse"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved null is auto",
+    "input": {
+      "answer_control": null,
+      "ask_mode": "expert"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "tuning rows: never read from the old mode, style or thinking",
+    "input": {
+      "ask_mode": "expert",
+      "reply_verbosity": "detailed",
+      "ask_think_effort": "high"
+    },
+    "expected": {
+      "tune_mode": "auto",
+      "tune_length": "auto",
+      "tune_thinking": "auto"
+    }
+  },
+  {
+    "name": "tuning rows: saved choices are kept",
+    "input": {
+      "tune_mode": "strategy",
+      "tune_length": "terse",
+      "tune_thinking": "off"
+    },
+    "expected": {
+      "tune_mode": "strategy",
+      "tune_length": "terse",
+      "tune_thinking": "off"
+    }
+  },
+  {
+    "name": "tuning rows: saved choices are trimmed",
+    "input": {
+      "tune_mode": " expert ",
+      "tune_length": " balanced ",
+      "tune_thinking": " medium "
+    },
+    "expected": {
+      "tune_mode": "expert",
+      "tune_length": "balanced",
+      "tune_thinking": "medium"
+    }
+  },
+  {
+    "name": "tuning rows: values nobody knows are auto",
+    "input": {
+      "tune_mode": "deep",
+      "tune_length": "caveman",
+      "tune_thinking": true
+    },
+    "expected": {
+      "tune_mode": "auto",
+      "tune_length": "auto",
+      "tune_thinking": "auto"
+    }
+  },
+  {
+    "name": "suggestion chips: the old one-chip switch reads as one",
+    "input": {
+      "preset_single_chip": true
+    },
+    "expected": {
+      "suggestion_chips": "one"
+    }
+  },
+  {
+    "name": "suggestion chips: the old switch saved off reads as two",
+    "input": {
+      "preset_single_chip": false
+    },
+    "expected": {
+      "suggestion_chips": "two"
+    }
+  },
+  {
+    "name": "suggestion chips: the word true on the old switch does not read as one",
+    "input": {
+      "preset_single_chip": "true"
+    },
+    "expected": {
+      "suggestion_chips": "two"
+    }
+  },
+  {
+    "name": "suggestion chips: a saved choice is kept beside the old switch",
+    "input": {
+      "suggestion_chips": "two",
+      "preset_single_chip": true
+    },
+    "expected": {
+      "suggestion_chips": "two",
+      "preset_single_chip": true
+    }
+  },
+  {
+    "name": "suggestion chips: off is kept",
+    "input": {
+      "suggestion_chips": "off"
+    },
+    "expected": {
+      "suggestion_chips": "off"
+    }
+  },
+  {
+    "name": "suggestion chips: a saved value nobody knows is two, the old switch is not read for it",
+    "input": {
+      "suggestion_chips": "none",
+      "preset_single_chip": true
+    },
+    "expected": {
+      "suggestion_chips": "two"
+    }
+  },
+  {
+    "name": "log question: Not now stays while the logs permission is off",
+    "input": {
+      "log_question_off": true,
+      "capabilities": {
+        "steam_logs_read": false,
+        "filesystem_write": true
+      }
+    },
+    "expected": {
+      "log_question_off": true
+    }
+  },
+  {
+    "name": "log question: turning the logs permission on clears Not now",
+    "input": {
+      "log_question_off": true,
+      "capabilities": {
+        "steam_logs_read": true
+      }
+    },
+    "expected": {
+      "log_question_off": false
+    }
+  },
+  {
+    "name": "log question: the word true does not turn it on",
+    "input": {
+      "log_question_off": "true"
+    },
+    "expected": {
+      "log_question_off": false
+    }
   }
 ]

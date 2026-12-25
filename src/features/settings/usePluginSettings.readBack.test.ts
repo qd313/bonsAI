@@ -37,8 +37,8 @@ const CONTRACT = JSON.parse(
 
 /**
  * One valid, non-starting value for every setting. Some pairs must agree to survive the back end's
- * own rules: the "non-open" model tier needs its acknowledgement, and the warning time stays under
- * the timeout.
+ * own rules: the "non-open" model tier needs its acknowledgement, the warning time stays under
+ * the timeout, and "Not now" on the log question only stays while the logs permission is off.
  */
 const NON_DEFAULT: Record<string, unknown> = {
   ai_character_accent_intensity: "heavy",
@@ -46,6 +46,7 @@ const NON_DEFAULT: Record<string, unknown> = {
   ai_character_enabled: true,
   ai_character_preset_id: "cp2077_jackie",
   ai_character_random: false,
+  answer_control: "deep",
   // "auto" (plan 110): the fourth saved choice, so a chosen Auto is still Auto after a reopen.
   ask_mode: "auto",
   ask_think_effort: "high",
@@ -55,7 +56,8 @@ const NON_DEFAULT: Record<string, unknown> = {
     internet_downloads: true,
     media_library_access: true,
     microphone_access: true,
-    steam_logs_read: true,
+    // Left off so that log_question_off below survives the clean-up.
+    steam_logs_read: false,
   },
   desktop_app_log_level: "verbose",
   desktop_ask_verbose_logging: true,
@@ -66,6 +68,7 @@ const NON_DEFAULT: Record<string, unknown> = {
   input_sanitizer_user_disabled: true,
   latency_timeouts_custom_enabled: true,
   latency_warning_seconds: 120,
+  log_question_off: true,
   model_allow_high_vram_fallbacks: true,
   model_policy_non_foss_unlocked: true,
   model_policy_tier: "non_foss",
@@ -88,8 +91,12 @@ const NON_DEFAULT: Record<string, unknown> = {
   spoiler_tier: "open",
   strategy_spoiler_auto_reveal_after_consent: true,
   strategy_spoiler_masking_enabled: false,
+  suggestion_chips: "off",
   tab_resume_mode: "always_main",
   text_model_routing_order: ["gemma4:e2b-it-qat", "qwen2.5:7b"],
+  tune_length: "detailed",
+  tune_mode: "strategy",
+  tune_thinking: "high",
   unified_input_persistence_mode: "persist_all",
   use_local_knowledge_base: true,
   vision_model_routing_order: ["llava:7b"],

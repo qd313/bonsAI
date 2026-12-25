@@ -8,8 +8,8 @@
  * Used for: OllamaMemoryBar.tsx, the bar itself.
  *
  * Solves: Knowing what is loaded without asking the person to press anything, and saying what a press did. When the
- * bar reads: once as it appears (it is drawn only while Connection tuning is open, the AI runs on this Deck and this
- * tab is on screen, so appearing is "Connection tuning opened"), and again each time the panel opens over it; every
+ * bar reads: once as it appears (it is drawn only while Waiting and memory is open, the AI runs on this Deck and this
+ * tab is on screen, so appearing is "Waiting and memory opened"), and again each time the panel opens over it; every
  * 10 seconds after that while the panel shows (Decky's useQuickAccessVisible; the plugin's screen can stay built
  * while the panel is closed, and then nothing is read), which catches an answer loading the AI, the slider's time
  * running out and a game letting it go, for one quick request to the Deck's own Ollama; every 3 seconds while a

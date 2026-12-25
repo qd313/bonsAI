@@ -42,7 +42,7 @@ afterEach(() => cleanup());
 describe("on the Ollama tab, in the maintainer's words", () => {
   const at = (seen: Seen[], name: string) => seen.find((s) => s.l.name === name)!;
 
-  it("Download knowledge base (the knowledge base's last setting) opens Connection tuning; Keep models loaded, its second and the tab's last (plan 107: no AI models section below), closes the knowledge base; going Up, Custom timeouts opens it again", () => {
+  it("Download knowledge base (the knowledge base's last setting) opens Waiting and memory; Keep models loaded, its second and the tab's last (plan 107: no AI models section below), closes the knowledge base; going Up, Custom timeouts opens it again", () => {
     switchOn();
     const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
     const down = [seeing(w, w.enter()), ...walkSeeing(w, "down")];

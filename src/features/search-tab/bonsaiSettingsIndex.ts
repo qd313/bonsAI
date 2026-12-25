@@ -39,7 +39,8 @@ export type BonsaiSettingEntry = {
   row: string;
 };
 
-const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "Settings", ollama: "Ollama" };
+/** The tab, as the line under a result names it. */
+const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "bonsAI Settings", ollama: "AI tab" };
 
 /** In the order a person meets them: the Settings tab top to bottom, then the AI tab. */
 export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
@@ -66,13 +67,13 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
   { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },
 
-  { label: "Run AI on this Deck", words: ["ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
+  { label: "Run AI on this Deck", words: ["ai & models", "ai and models", "ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
   { label: "Start the AI with the Deck", words: ["autostart", "startup", "boot", "launch", "start the ai", "ollama"], tab: "ollama", section: "where", row: "autostart" },
   { label: "Install Ollama", words: ["install", "update", "setup", "set up", "engine", "update ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
   { label: "Test connection to Ollama", words: ["test", "connection", "reachable", "ping", "ollama"], tab: "ollama", section: "where", row: "test-connection" },
   { label: "Find Ollama on your network", words: ["find", "lan", "network", "mdns", "discover", "address", "host", "home pc", "wifi", "ollama"], tab: "ollama", section: "where", row: "find-on-lan" },
-  { label: "Use local knowledge base", words: ["knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
-  { label: "Custom timeouts", words: ["timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
+  { label: "Use local knowledge base", words: ["game notes", "knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
+  { label: "Custom timeouts", words: ["waiting and memory", "connection tuning", "timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
   { label: "Keep models loaded", words: ["keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
   /* The memory bar under that slider, drawn only with the AI on this Deck; with the AI on a PC the jump lands on the section's line. */
   { label: "AI in memory", words: ["free memory", "free the ai", "free", "memory", "ram", "unload now", "let go", "nothing loaded"], tab: "ollama", section: "tuning", row: "memory-bar" },
@@ -96,8 +97,8 @@ export function bonsaiSectionIds(tab: BonsaiSettingTab): string[] {
   return SECTIONS_OF[tab].map((s) => s.id);
 }
 
-/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input". */
+/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", "AI tab > Game notes". */
 export function bonsaiSettingCrumb(entry: BonsaiSettingEntry): string {
   const title = SECTIONS_OF[entry.tab].find((s) => s.id === entry.section)?.title;
-  return `bonsAI ${TAB_NAME[entry.tab]} > ${title}`;
+  return `${TAB_NAME[entry.tab]} > ${title}`;
 }

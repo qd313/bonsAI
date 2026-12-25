@@ -1,8 +1,8 @@
 /**
- * Title: "AI models" lives in the Ollama tab's first section, "AI & models" (plan 107 lane M2, board 6 tab 5)
+ * Title: "AI models" lives in the Ollama tab's first section, "AI and models" (plan 107 lane M2, board 6 tab 5)
  *
  * Purpose: Pin the maintainer's pick at the level the Deck shows it: the tab has four sections, not five; the first
- *          one is called "AI & models" and holds the one "AI models" button (its name, the licence level, an arrow),
+ *          one is called "AI and models" and holds the one "AI models" button (its name, the licence level, an arrow),
  *          with the AI on this Deck (in Browse models' old place, under Update) and with the AI on a PC (after the
  *          connection row, where no way into the box was before). The real tab is walked with the D-pad the way Steam
  *          calls it (the move handlers first, then Steam's own step along the column), with Steam's own scroll on focus
@@ -132,10 +132,10 @@ const SAVE = "Save current PC address as quick host";
 const ADDRESS = "PC address";
 const RUN = "Run AI on this Deck";
 const START = "Start the AI with the Deck";
-/** The stops of the first section in a walk: everything before the Knowledge base line. */
-const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Knowledge base (offline)"));
-/** The first section's stops on the way up: everything after the Knowledge base line. */
-const firstSectionUp = (back: string[]) => back.slice(back.findIndex((n) => lineName(n) === "Knowledge base (offline)") + 1);
+/** The stops of the first section in a walk: everything before the Game notes line. */
+const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Game notes"));
+/** The first section's stops on the way up: everything after the Game notes line. */
+const firstSectionUp = (back: string[]) => back.slice(back.findIndex((n) => lineName(n) === "Game notes") + 1);
 
 /** The tab drawn as it comes back after a rebuild with PCs found on the network (the tab's own survival snapshot). */
 function withFoundPcs() {
@@ -153,11 +153,11 @@ function withFoundPcs() {
 }
 
 describe("the Ollama tab's sections", () => {
-  it("are three, the first called AI & models; Reply style moved to the Developer tab and the AI models line is gone", () => {
+  it("are three, the first called AI and models; Reply style moved to the Developer tab and the AI models line is gone", () => {
     expect(OLLAMA_SECTIONS.map((s) => s.title)).toEqual([
-      "AI & models",
-      "Knowledge base (offline)",
-      "Connection tuning",
+      "AI and models",
+      "Game notes",
+      "Waiting and memory",
     ]);
   });
 
@@ -201,9 +201,9 @@ describe("the Ollama tab walked with the D-pad", () => {
         const down = [w.enter(), ...w.walk("down")];
         const order = names(down);
         expect(repeats(down), order.join(" | ")).toBe(0);
-        expect(lineName(order[0]!)).toBe("AI & models");
+        expect(lineName(order[0]!)).toBe("AI and models");
         const at = order.indexOf(MODELS);
-        const kbLine = order.findIndex((n) => lineName(n) === "Knowledge base (offline)");
+        const kbLine = order.findIndex((n) => lineName(n) === "Game notes");
         expect(at, order.join(" | ")).toBeGreaterThan(2);
         expect(at, order.join(" | ")).toBeLessThan(kbLine);
         expect(order.filter((n) => n === MODELS)).toHaveLength(1);
@@ -226,14 +226,14 @@ describe("the Ollama tab walked with the D-pad", () => {
         /* Up from Open all: the tab's new last control, the one Down came from. */
         expect(up[0]!.stop).toBe(lastControl.stop);
         expect(back.filter((n) => n === MODELS)).toHaveLength(1);
-        expect(lineName(back[back.length - 1]!)).toBe("AI & models");
+        expect(lineName(back[back.length - 1]!)).toBe("AI and models");
         /*
          * Up through the first section is Down's order turned round, every stop in it. With the AI on a PC, Down from
          * the second switch went straight to Test connection, past the Save row and the PC address box that Up visits
          * (Deck, plan 109 block P, P109-PC1-PC-DOWN-WALK-01): now Down names them too, in the order on screen.
          */
         const downFirst = order.slice(0, kbLine);
-        const kbUp = back.findIndex((n) => lineName(n) === "Knowledge base (offline)");
+        const kbUp = back.findIndex((n) => lineName(n) === "Game notes");
         const upFirst = back.slice(kbUp + 1);
         if (!s.over.ollamaLocalOnDeck) expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, SAVE, ADDRESS, TEST, MODELS]);
         expect(upFirst).toEqual([...downFirst].reverse());
@@ -242,14 +242,14 @@ describe("the Ollama tab walked with the D-pad", () => {
       });
     }
 
-    it(`with ${s.label}, every section closed: three lines then Open all; Up from Open all lands on the Connection tuning line and walks the lines back`, () => {
+    it(`with ${s.label}, every section closed: three lines then Open all; Up from Open all lands on the Waiting and memory line and walks the lines back`, () => {
       setAllSections(OLLAMA_FOLD_TAB, ALL, false);
       const w = walk("centerIfHidden", s.over);
       const down = [w.enter(), ...w.walk("down")];
-      expect(names(down).map(lineName)).toEqual(["AI & models", "Knowledge base (offline)", "Connection tuning", "Open all"]);
+      expect(names(down).map(lineName)).toEqual(["AI and models", "Game notes", "Waiting and memory", "Open all"]);
       expect(repeats(down)).toBe(0);
       const up = w.walk("up");
-      expect(names(up).map(lineName)).toEqual(["Connection tuning", "Knowledge base (offline)", "AI & models"]);
+      expect(names(up).map(lineName)).toEqual(["Waiting and memory", "Game notes", "AI and models"]);
       w.unmount();
     });
 
@@ -261,13 +261,13 @@ describe("the Ollama tab walked with the D-pad", () => {
       const order = names(down);
       expect(repeats(down), order.join(" | ")).toBe(0);
       expect(order).toContain(MODELS);
-      expect(order.slice(-3).map(lineName)).toEqual(["Knowledge base (offline)", "Connection tuning", "Open all"]);
+      expect(order.slice(-3).map(lineName)).toEqual(["Game notes", "Waiting and memory", "Open all"]);
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);
-      expect(lineName(back[0]!)).toBe("Connection tuning");
+      expect(lineName(back[0]!)).toBe("Waiting and memory");
       expect(back).toContain(MODELS);
-      expect(lineName(back[back.length - 1]!)).toBe("AI & models");
+      expect(lineName(back[back.length - 1]!)).toBe("AI and models");
       w.unmount();
     });
   }

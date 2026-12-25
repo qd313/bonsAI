@@ -1,5 +1,5 @@
 /**
- * Title: The "AI models" button in the Ollama tab's first section ("AI & models")
+ * Title: The "AI models" button in the Ollama tab's first section ("AI and models")
  *
  * Purpose: The one way into the AI models box from the Ollama tab: its name on the left, the licence level beside
  * it, an arrow on the right. With the AI on this Deck it sits under Update AI & models; with the AI on a PC it sits
@@ -15,7 +15,7 @@
  * so it survives the tab being rebuilt when the box closes); the button registers itself with Steam's transfer onto
  * its node, so the ring comes back through Steam's own move, then a plain focus inside the row if that did not land.
  * The section moves the ring onto it with `take` (handed out through `handleRef`), and so does the tab from outside
- * the section (Up from the Knowledge base line with the AI on a PC, through `tabHandleRef`): always Steam's transfer
+ * the section (Up from the Game notes line with the AI on a PC, through `tabHandleRef`): always Steam's transfer
  * first, because a plain focus() onto a row of its own is dead while the panel's page lacks the browser's focus
  * (lostFocusHop.ts). The plain focus that follows is only a second try, and it gives the press up honestly
  * (`plainHop`) when the ring did not follow. While the page lacks focus, a transfer Steam accepted is the answer: Steam

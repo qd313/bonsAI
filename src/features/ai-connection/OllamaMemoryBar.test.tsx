@@ -227,7 +227,7 @@ describe("when the bar reads", () => {
 
 describe("only with the AI on this Deck", () => {
   for (const onDeck of [true, false]) {
-    it(`the Ollama tab with Connection tuning open and the AI ${onDeck ? "on this Deck draws the bar and reads it" : "on a PC draws no bar and reads nothing"}`, async () => {
+    it(`the Ollama tab with Waiting and memory open and the AI ${onDeck ? "on this Deck draws the bar and reads it" : "on a PC draws no bar and reads nothing"}`, async () => {
       resetFoldedTabsForTests();
       setAllSections(OLLAMA_FOLD_TAB, OLLAMA_SECTIONS.map((s) => s.id), true);
       const view = render(<OllamaTab {...ollamaProps()} ollamaLocalOnDeck={onDeck} />);

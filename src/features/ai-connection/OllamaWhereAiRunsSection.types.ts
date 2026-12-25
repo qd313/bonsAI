@@ -1,7 +1,7 @@
 /**
- * Title: The "AI & models" section (once "Where AI runs") — shared types
+ * Title: The "AI and models" section (once "Where AI runs") — shared types
  *
- * Purpose: The result shapes for the backend calls the "AI & models" panel
+ * Purpose: The result shapes for the backend calls the "AI and models" panel
  * makes (mDNS discovery, the local setup poll, the startup-entry poll), and
  * the props the panel component itself takes.
  *

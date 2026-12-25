@@ -27,7 +27,7 @@ describe("the table", () => {
     }
   });
 
-  it("covers every section of the Settings tab and of the Ollama tab", () => {
+  it("covers every section of the Settings tab and of the AI tab", () => {
     for (const tab of ["settings", "ollama"] as const) {
       for (const section of SECTIONS_BY_TAB[tab]) {
         const found = BONSAI_SETTINGS_INDEX.some((e) => e.tab === tab && e.section === section);
@@ -59,6 +59,8 @@ describe("the table", () => {
     expect(bonsaiSettingCrumb(voice)).toBe("bonsAI Settings > Voice input");
     const internet = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Internet downloads")!;
     expect(bonsaiSettingCrumb(internet)).toBe("bonsAI Settings > Permissions");
+    const notes = BONSAI_SETTINGS_INDEX.find((e) => e.row === "use-kb")!;
+    expect(bonsaiSettingCrumb(notes)).toBe("AI tab > Game notes");
   });
 });
 
@@ -100,6 +102,12 @@ describe("matching a typed word", () => {
     ["bugs and requests", "About"],
     ["reply language", "Answer language"],
     ["ai voice & personality", "Characters"],
+    ["ollama", "AI models"],
+    ["knowledge base", "Use local knowledge base"],
+    ["game notes", "Use local knowledge base"],
+    ["connection tuning", "Custom timeouts"],
+    ["waiting and memory", "Custom timeouts"],
+    ["ai & models", "Run AI on this Deck"],
   ])("%s finds %s, the old names among them", (word, label) => {
     expect(labels(word)).toContain(label);
   });

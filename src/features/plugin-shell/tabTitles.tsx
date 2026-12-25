@@ -65,22 +65,21 @@ export function tabForSavedId(saved: string): BonsaiTabId {
 export const BONSAI_TAB_ACCESSIBLE_NAMES: Readonly<Record<BonsaiTabId, string>> = {
   search: "Search bonsAI",
   main: "Ask bonsAI",
-  ollama: "AI & models",
+  ollama: "AI",
   settings: "Settings",
   developer: "Developer",
 };
 
 /**
- * The short name the tab bar shows for the current tab. One word each, the way the
- * tab is spoken about, not the accessible sentence above: the bar has room for one name at 11px and
- * "AI & models" would wrap. Not translated — every label on this surface is an English literal
+ * The short name the tab bar shows for the current tab. One word each: the bar has room for one name at
+ * 11px. Not translated — every label on this surface is an English literal
  * today; the UI catalog holds toasts only.
  */
 export const BONSAI_TAB_SHORT_NAMES: Readonly<Record<BonsaiTabId, string>> = {
   search: "Search",
   // Drawn in small caps on the bar (tabIndicatorBarStyles.ts), not upper-cased like the other names.
   main: "bonsAI",
-  ollama: "Ollama",
+  ollama: "AI",
   settings: "Settings",
   developer: "Developer",
 };

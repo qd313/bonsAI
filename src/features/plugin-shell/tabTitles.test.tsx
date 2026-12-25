@@ -60,6 +60,11 @@ describe("the strip's order: four tabs, five with Developer (plan 117)", () => {
 });
 
 describe("tab bar names (plan 30)", () => {
+  it("are board 22's four, and Developer", () => {
+    expect(ALL_BONSAI_TAB_IDS.map((id) => BONSAI_TAB_SHORT_NAMES[id])).toEqual(["Search", "bonsAI", "AI", "Settings", "Developer"]);
+    expect(BONSAI_TAB_ACCESSIBLE_NAMES.ollama).toBe("AI");
+  });
+
   it("gives every tab a short name, including ones not always mounted", () => {
     for (const id of ALL_BONSAI_TAB_IDS) {
       expect(BONSAI_TAB_SHORT_NAMES[id]?.trim()).toBeTruthy();

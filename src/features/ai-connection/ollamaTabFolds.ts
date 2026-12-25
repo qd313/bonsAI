@@ -1,15 +1,15 @@
 /**
- * Title: The Ollama tab's three folded sections: their names, their summaries, and the rows' longer text
+ * Title: The AI tab's three folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Ollama tab says about itself: the three sections in order
- * (AI & models; Knowledge base (offline); Connection tuning), each one's
+ * Purpose: What the folded AI tab says about itself: the three sections in order
+ * (AI and models; Game notes; Waiting and memory), each one's
  * summary line from the current settings, and the longer text of each row that the strip shows.
  *
  * Used for: OllamaTab.tsx (the sections and summaries), OllamaWhereAiRunsSection.tsx and
  * KnowledgeBaseSection.tsx (their rows' text).
  *
- * The first section's id is "where", the name it had as "Where AI runs"; the fold store and the tests key on it,
- * so it stays.
+ * The tab's id stays "ollama" and the first section's "where" (it was once "Where AI runs"): the saved last tab, the
+ * fold store and the Deck's walks know them by those.
  *
  * Solves: Keeping the words in one place the strip, the tab and the tests all read, so a row's text
  * cannot drift between the tab and the checklist.
@@ -22,16 +22,15 @@
  */
 import { OLLAMA_KEEP_ALIVE_CHIP_LABEL } from "./ollamaKeepAlive";
 import type { OllamaKeepAliveDuration } from "../settings/bonsaiSettingsSchema";
-import { summarizeSection } from "../folded-tabs/sectionSummary";
 import { FOLD_ALL_GAP_PX, FOLD_ALL_HEIGHT_PX, stripHeightFor } from "../folded-tabs/foldedTabs";
 
 /** The Ollama tab's id, as its TabBodyFocusRoot and the fold store know it. */
 export const OLLAMA_FOLD_TAB = "ollama";
 
 export const OLLAMA_SECTIONS = [
-  { id: "where", title: "AI & models" },
-  { id: "kb", title: "Knowledge base (offline)" },
-  { id: "tuning", title: "Connection tuning" },
+  { id: "where", title: "AI and models" },
+  { id: "kb", title: "Game notes" },
+  { id: "tuning", title: "Waiting and memory" },
 ] as const;
 
 export type OllamaSectionId = (typeof OLLAMA_SECTIONS)[number]["id"];
@@ -79,25 +78,15 @@ export const OLLAMA_FOLD_TAIL_PX = FOLD_ALL_GAP_PX + FOLD_ALL_HEIGHT_PX + FOLD_A
 
 export interface OllamaFoldValues {
   ollamaLocalOnDeck: boolean;
-  ollamaLocalAutostart: boolean;
   useLocalKnowledgeBase: boolean;
-  latencyTimeoutsCustomEnabled: boolean;
   ollamaKeepAlive: OllamaKeepAliveDuration;
 }
 
-/** Each section's summary line, from the tab's current settings. */
+/** Each section's summary line, from the tab's current settings, in board 22's words (`fAi`, 78-four-tabs.js). */
 export function ollamaSectionSummaries(v: OllamaFoldValues): Record<OllamaSectionId, string> {
   return {
-    where: summarizeSection("AI & models", [
-      { kind: "switch", label: "Run AI on this Deck", on: v.ollamaLocalOnDeck },
-      { kind: "switch", label: "Start the AI with the Deck", on: v.ollamaLocalAutostart },
-    ]),
-    kb: summarizeSection("Knowledge base (offline)", [
-      { kind: "switch", label: "Use local knowledge base", on: v.useLocalKnowledgeBase },
-    ]),
-    tuning: summarizeSection("Connection tuning", [
-      { kind: "switch", label: "Custom timeouts", on: v.latencyTimeoutsCustomEnabled },
-      { kind: "slider", label: "Keep models loaded", value: OLLAMA_KEEP_ALIVE_CHIP_LABEL[v.ollamaKeepAlive] },
-    ]),
+    where: v.ollamaLocalOnDeck ? "on this Deck" : "on a PC",
+    kb: v.useLocalKnowledgeBase ? "on" : "off",
+    tuning: `ready ${OLLAMA_KEEP_ALIVE_CHIP_LABEL[v.ollamaKeepAlive].replace("m", " min").replace("s", " sec")}`,
   };
 }

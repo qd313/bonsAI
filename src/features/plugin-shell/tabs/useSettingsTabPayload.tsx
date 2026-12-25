@@ -17,7 +17,8 @@ import React, { useCallback, useMemo, useRef } from "react";
 
 import { SettingsTab } from "../../settings/SettingsTab";
 
-type SettingsTabProps = React.ComponentProps<typeof SettingsTab>;
+/** Counted by scripts/shell_seam.mjs. */
+export type UseSettingsTabPayloadArgs = React.ComponentProps<typeof SettingsTab>;
 
 /**
  * In: around thirty separate values and their setters — every setting
@@ -59,7 +60,7 @@ export function useSettingsTabPayload({
   onJumpToPermission,
   suggestionChipsSetting,
   movedSections,
-}: SettingsTabProps): React.ReactElement {
+}: UseSettingsTabPayloadArgs): React.ReactElement {
   const { permissions, about } = movedSections;
   // The call made when Steam's language list opens changes as the screen changes: kept in a ref, so that alone
   // does not redraw the tab and the newest one is still the one called.

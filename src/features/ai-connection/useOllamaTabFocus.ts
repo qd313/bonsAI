@@ -18,7 +18,7 @@
  * find without moving: "Open sections as you walk" reads them to know a section's first and last setting.
  *
  * With the AI on this Deck the memory bar under the Keep models loaded slider is the tab's
- * last control (`memoryBarHostRef`): Down from the knob hops onto it, Up from it hops back, and Connection tuning's
+ * last control (`memoryBarHostRef`): Down from the knob hops onto it, Up from it hops back, and Waiting and memory's
  * last stop is the bar (the knob when the bar is not drawn), so Up from the Open all button comes back onto it.
  *
  * Does not: Move the ring across containers. These are plain hops between controls of the one tab
@@ -104,9 +104,9 @@ export function useOllamaTabFocus() {
   const findOllamaKeepAliveThumb = useCallback(() => firstStopIn(ollamaKeepAliveThumbHostRef.current, KNOB), []);
   const findKbToggle = useCallback(() => firstStopIn(kbToggleHostRef.current, ANY_STOP), []);
   /*
-   * The knowledge base's last control, for Up from the Connection tuning line. Cancel is checked before the two buttons
+   * The knowledge base's last control, for Up from the Waiting and memory line. Cancel is checked before the two buttons
    * because it only exists while a download runs, and during one both of them are disabled — focusing either would
-   * be a no-op. The "Lowered notes" row's Clear sits under that row, nearest the Connection tuning line, so it comes first.
+   * be a no-op. The "Lowered notes" row's Clear sits under that row, nearest the Waiting and memory line, so it comes first.
    */
   const findKbLast = useCallback(
     (): HTMLElement | null =>
@@ -114,7 +114,7 @@ export function useOllamaTabFocus() {
     [findKbToggle],
   );
   /*
-   * AI & models' last control, for Up from the next line: whichever of Test connection and the AI models button
+   * AI and models' last control, for Up from the next line: whichever of Test connection and the AI models button
    * comes later on the page. With the AI on this Deck that is the connection line (AI models sits
    * above it, under Update); with the AI on a PC it is AI models, after the connection row. When Test connection is
    * greyed (a test or a setup running) it still takes the ring on the Deck, so it is no use asking the button; the
@@ -126,11 +126,11 @@ export function useOllamaTabFocus() {
     if (!test || !models) return test ?? models;
     return test.compareDocumentPosition(models) & Node.DOCUMENT_POSITION_FOLLOWING ? models : test;
   }, []);
-  /* AI & models' first control (Run AI on this Deck), for Down from its line. */
+  /* AI and models' first control (Run AI on this Deck), for Down from its line. */
   const findWhereFirst = useCallback(() => firstStopIn(whereBodyRef.current, "[tabindex], button:not([disabled]), input", true), []);
   const findCustomTimeoutsToggle = useCallback(() => firstStopIn(customTimeoutsHostRef.current, ANY_STOP), []);
   const findMemoryBar = useCallback(() => firstStopIn(memoryBarHostRef.current, "button"), []);
-  /* Connection tuning's last control: the memory bar while it is drawn, else the Keep models loaded knob. */
+  /* Waiting and memory's last control: the memory bar while it is drawn, else the Keep models loaded knob. */
   const findTuningLast = useCallback(() => findMemoryBar() ?? findOllamaKeepAliveThumb(), [findMemoryBar, findOllamaKeepAliveThumb]);
 
   const focusOllamaKeepAliveThumb = useCallback(() => hopOnto(findOllamaKeepAliveThumb), [findOllamaKeepAliveThumb]);
@@ -138,7 +138,7 @@ export function useOllamaTabFocus() {
   const focusKbToggle = useCallback(() => hopOnto(findKbToggle), [findKbToggle]);
   const focusKbLast = useCallback(() => hopOnto(findKbLast), [findKbLast]);
   /*
-   * Up from the Knowledge base line into AI & models. With the AI on a PC its last control is AI models, a row of its
+   * Up from the Game notes line into AI and models. With the AI on a PC its last control is AI models, a row of its
    * own: the button's own `take`, Steam's transfer onto its node, so the ring follows with the page's focus gone too
    * (a plain focus() there is dead then, lostFocusHop.ts). The connection line keeps the tab's plain hop.
    */
@@ -163,7 +163,7 @@ export function useOllamaTabFocus() {
 
   /*
    * The three sections in order, with each one's first and last control: the folded tab's D-pad chain. The AI models
-   * button is in the first section, so Connection tuning is last and Up from the floating Open all button lands on
+   * button is in the first section, so Waiting and memory is last and Up from the floating Open all button lands on
    * its last control (its line, when it is closed): the memory bar with the AI on this Deck, else the Keep models
    * loaded knob.
    */

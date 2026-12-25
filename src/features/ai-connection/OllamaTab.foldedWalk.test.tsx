@@ -5,12 +5,12 @@
  *          back Up a bounded number of presses, the D-pad pressed the way Steam calls it (the move handlers
  *          first, then Steam's own step), Steam's own scroll-into-view modelled three ways. No stop is visited
  *          twice; with every section closed the walk is the three lines (AI models sits in the first section,
- *          "AI & models", and Reply style is on the Developer tab); with every section open it stops once
+ *          "AI and models", and Reply style is on the Developer tab); with every section open it stops once
  *          per control; no landing moves the pane more than a third of it; every ringed control is wholly on
  *          screen and, while the strip shows, its bottom edge with its ring sits 6 px or more above the strip's
  *          top. Down from the tab's end (the last line, or the last control with every section open) reaches
- *          the floating button and holds there (plan 93); Up from it comes back. Right from Connection tuning reaches
- *          the button, A opens every section (it reads Close all), Up returns to Connection tuning. Closed, the tab is
+ *          the floating button and holds there (plan 93); Up from it comes back. Right from Waiting and memory reaches
+ *          the button, A opens every section (it reads Close all), Up returns to Waiting and memory. Closed, the tab is
  *          under one screen of the Deck's own (430 points); with the first section opened, which is how a tab
  *          now starts (plan 105, lane C1), under one and a half.
  *          And Left at every stop (plan 105, lane C5): each moves the ring inside bonsAI or reaches Steam's menu; a
@@ -112,7 +112,7 @@ describe("the folded Ollama tab, every section closed", () => {
     w.unmount();
   });
 
-  it("with AI & models opened after Close all, the tab is under one and a half screens", () => {
+  it("with AI and models opened after Close all, the tab is under one and a half screens", () => {
     setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
     toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "where");
     const w = walk(DECK_PANE, "nearest");
@@ -124,7 +124,7 @@ describe("the folded Ollama tab, every section closed", () => {
 });
 
 describe("A on a closed section line only opens the section", () => {
-  it("A on the closed AI & models line (and on Connection tuning) opens the sections and runs no button's action", () => {
+  it("A on the closed AI and models line (and on Waiting and memory) opens the sections and runs no button's action", () => {
     const openHub = vi.fn();
     setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
     const w = walk(DECK_PANE, "nearest", { onOpenOllamaModelsHub: openHub });
@@ -154,7 +154,7 @@ describe("the folded Ollama tab, every section open", () => {
         expect(repeats(down), names(down).join(" | ")).toBe(0);
         /* Every line, and a control of every section, in order. */
         const order = names(down);
-        expect(order[0]).toMatch(/^AI & models/);
+        expect(order[0]).toMatch(/^AI and models/);
         expect(order).toContain("Run AI on this Deck");
         expect(order).not.toContain("Terse mode");
         /* The knob, the memory bar under it (plan 108b: the last control with the AI on this Deck), then Down once more onto the floating button (plan 93), where the walk holds. */
@@ -165,7 +165,7 @@ describe("the folded Ollama tab, every section open", () => {
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1): the memory bar, then the knob. */
         expect(up.slice(0, 2).map((l) => l.name)).toEqual(["AI in memory", "Keep models loaded"]);
-        expect(up[up.length - 1]!.name).toMatch(/^AI & models/);
+        expect(up[up.length - 1]!.name).toMatch(/^AI and models/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
       });
@@ -220,7 +220,7 @@ describe("the folded Ollama tab, every section open", () => {
 });
 
 describe("the floating Open all button on the Ollama tab", () => {
-  it("Right from Connection tuning puts the ring on it; A opens every section (Close all); Down holds; Up returns to Connection tuning", () => {
+  it("Right from Waiting and memory puts the ring on it; A opens every section (Close all); Down holds; Up returns to Waiting and memory", () => {
     const w = walk(DECK_PANE, "nearest");
     const line = w.container.querySelector<HTMLElement>('[data-bonsai-fold-line="tuning"]') as SteamEl;
     const host = w.container.querySelector<HTMLElement>('[data-bonsai-fold-all="ollama"]') as SteamEl;
@@ -259,7 +259,7 @@ export {};
 /*
  * Plan 100 lane U: the Knowledge base section's "Lowered notes: N" row and its Clear button sit under the Update /
  * Remove row when the person has ranked notes lower. Clear is one more stop in Steam's own column flow (Remove is
- * Right of Update, so a Down walk passes Update only), and Up from the Connection tuning line comes back through Clear
+ * Right of Update, so a Down walk passes Update only), and Up from the Waiting and memory line comes back through Clear
  * first (useOllamaTabFocus.ts's hop checks it before the Update / Remove row).
  */
 describe("the Knowledge base section with lowered notes (plan 100)", () => {
@@ -267,7 +267,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     await new Promise((r) => setTimeout(r, 0));
   });
   const kbStops = (landings: FoldedLanding[]) =>
-    names(landings).filter((n) => /Use local knowledge base|Update knowledge base|Remove|Clear|^Connection tuning/.test(n));
+    names(landings).filter((n) => /Use local knowledge base|Update knowledge base|Remove|Clear|^Waiting and memory/.test(n));
 
   beforeEach(() => {
     resetFakeDeckyRpc();
@@ -276,7 +276,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
   afterEach(() => resetFakeDeckyRpc());
 
   for (const steam of RULES) {
-    it(`Steam's rule "${steam}": Down walks Update, Clear, then Connection tuning; Up from Connection tuning lands on Clear first; no stop twice`, async () => {
+    it(`Steam's rule "${steam}": Down walks Update, Clear, then Waiting and memory; Up from Waiting and memory lands on Clear first; no stop twice`, async () => {
       setRpcHandler("list_rag_corpus_demotes", () => ({
         ok: true,
         count: 2,
@@ -294,13 +294,13 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
         "Use local knowledge base",
         "Update knowledge base",
         "Clear",
-        expect.stringMatching(/^Connection tuning/),
+        expect.stringMatching(/^Waiting and memory/),
       ]);
       checkLandings(down, DECK_PANE, `${steam} down`);
       const up = w.walk("up");
       expect(repeats(up), names(up).join(" | ")).toBe(0);
       expect(kbStops(up)).toEqual([
-        expect.stringMatching(/^Connection tuning/),
+        expect.stringMatching(/^Waiting and memory/),
         "Clear",
         "Update knowledge base",
         "Use local knowledge base",
@@ -319,11 +319,11 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     expect(kbStops(down)).toEqual([
       "Use local knowledge base",
       "Update knowledge base",
-      expect.stringMatching(/^Connection tuning/),
+      expect.stringMatching(/^Waiting and memory/),
     ]);
     const up = w.walk("up");
     expect(kbStops(up)).toEqual([
-      expect.stringMatching(/^Connection tuning/),
+      expect.stringMatching(/^Waiting and memory/),
       "Update knowledge base",
       "Use local knowledge base",
     ]);

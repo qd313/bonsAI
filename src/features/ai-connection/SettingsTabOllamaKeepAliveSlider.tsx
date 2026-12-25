@@ -7,7 +7,7 @@
  * (instant, several minutes, hours, and so on) rather than any number in
  * between — there is no in-between value to land on.
  *
- * Used for: The Ollama tab's Connection tuning section. Its name is on the slider's own line ("Keep
+ * Used for: The Ollama tab's Waiting and memory section. Its name is on the slider's own line ("Keep
  * models loaded: 5m"); the folded tab shows its longer text in the help strip.
  *
  * Solves: One shared slider control (DeckFocusSlider) reused here with a

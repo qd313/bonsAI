@@ -1,7 +1,7 @@
 /**
  * Title: The Ollama tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
  *
- * Purpose: The part of "AI & models" that installs and updates Ollama on the Deck. With no run going:
+ * Purpose: The part of "AI and models" that installs and updates Ollama on the Deck. With no run going:
  * "Update AI & models" (or "Install Ollama"), "AI models" (the one way into the AI models box), and under them the last result and
  * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
  * or the starter models question; the flow's); the box's yes swaps Update for one

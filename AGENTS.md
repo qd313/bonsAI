@@ -131,7 +131,7 @@ it before you add or change a control. Patterns:
 ### Adding a new control
 
 - **Design a new Settings or panel row as an explicit focus graph in the section's parent.** List every
-  stop, wire the moves on the element that owns focus, and check it on the Deck. Copy the Ollama tab or
+  stop, wire the moves on the element that owns focus, and check it on the Deck. Copy the AI tab or
   the AI models box. *A plain toggle added to a section that already has some needs no wiring:* it
   inherits the section's chain. The rule is for a new focus owner (a section, a slider, a row of buttons).
 - **Sliders:** use `DeckFocusSlider`, or `buildDeckThumbNavHandlers` from the same file

@@ -3,10 +3,10 @@
  *
  * Purpose: The whole Ollama tab — where the AI's address lives,
  * how it decides which model to use, and how the connection behaves.
- * Top to bottom it holds: AI & models (its own section,
+ * Top to bottom it holds: AI and models (its own section,
  * OllamaWhereAiRunsSection: where the AI runs, and the one "AI models" button into the AI models box, which holds
  * browsing, the licence filter and the try order), the local knowledge base toggle,
- * and Connection tuning (how long to wait before a warning or a
+ * and Waiting and memory (how long to wait before a warning or a
  * timeout, how long to keep a model loaded in memory, and, with the AI on this
  * Deck, a bar showing how much memory it holds now, which A frees). This file also owns handing the D-pad between
  * every one of those pieces, since each is its own separate file.
@@ -124,7 +124,7 @@ export type OllamaTabProps = {
  *    local-Deck controls, and the AI models button with the licence name on it.
  * 3. KnowledgeBaseSection draws next, its Up wired back to the connection
  *    test button.
- * 4. Connection tuning: a custom-timeouts toggle that swaps in either a
+ * 4. Waiting and memory: a custom-timeouts toggle that swaps in either a
  *    default-values line or the warning/timeout slider, followed by the
  *    keep-models-loaded slider and, with the AI on this Deck, the memory bar
  *    under it: the tab's last control.
@@ -180,9 +180,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
 
   const summaries = ollamaSectionSummaries({
     ollamaLocalOnDeck,
-    ollamaLocalAutostart,
     useLocalKnowledgeBase,
-    latencyTimeoutsCustomEnabled,
     ollamaKeepAlive,
   });
   const fold = (id: OllamaSectionId, children: React.ReactNode) => (

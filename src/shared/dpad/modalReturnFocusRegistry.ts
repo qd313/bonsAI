@@ -62,13 +62,13 @@ export type ModalReturnFocusId =
   | "desktop-note-save"
   | "character-picker-settings"
   /**
-   * The Ollama tab's one "AI models" button (OllamaModelsButton.tsx), in its first section, "AI & models".
+   * The Ollama tab's one "AI models" button (OllamaModelsButton.tsx), in its first section, "AI and models".
    * It is the box's only opener, so it has the one id. On the Deck an opener that remembered nothing
    * left the ring on Steam's Quick Access rail after B, outside the plugin altogether.
    */
   | "ollama-models-hub"
   /**
-   * AI & models' "Update AI & models" / "Install Ollama" button, whose box is the download
+   * AI and models' "Update AI & models" / "Install Ollama" button, whose box is the download
    * notice. On the Deck the ring went to the Ollama tab bar once that box closed.
    */
   | "ollama-local-setup"

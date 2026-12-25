@@ -1,7 +1,7 @@
 /**
  * Title: Knowledge base section
  *
- * Purpose: The "Knowledge base (offline)" panel on the Ollama tab. A
+ * Purpose: The "Game notes" panel on the AI tab. A
  * toggle turns on grounding Strategy and troubleshooting answers with a
  * downloaded set of offline strategy cards; below it, a status line and a
  * button that reads Download or Update depending on what is already
@@ -26,7 +26,7 @@
  *
  * How it works:
  *
- *     ┌─ Knowledge base (offline) ────────────────────┐
+ *     ┌─ Game notes ──────────────────────────────────┐
  *     │ [ Use local knowledge base ]  toggle            │
  *     │ status: Installed vX / Not installed             │
  *     │   (+ nomic-embed-text hint/button when needed)   │
@@ -199,7 +199,7 @@ type Props = {
    * disabled then, so a ref to either one focuses nothing.
    */
   cancelBtnRef?: React.RefObject<HTMLButtonElement | null>;
-  /** The "Lowered notes" row's Clear button, for Up from the Connection tuning line (only while the row shows). */
+  /** The "Lowered notes" row's Clear button, for Up from the Waiting and memory line (only while the row shows). */
   loweredClearBtnRef?: React.RefObject<HTMLButtonElement | null>;
   /** Up from the switch: in the folded Ollama tab, the section's own line. */
   onMoveUpToConnection?: () => boolean;

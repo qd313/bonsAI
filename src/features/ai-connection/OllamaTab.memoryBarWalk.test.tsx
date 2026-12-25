@@ -1,7 +1,7 @@
 /**
  * Title: The Ollama tab walked through the memory bar, on both of the Deck's screens (plan 108b, board 7 card 2C)
  * Purpose: Pin the Deck check P108B-TAB-LINE-01's D-pad half at the level a test can reach: the real Ollama tab, set
- *          as the Deck was measured on 2026-11-23 (AI & models open, Connection tuning opened, the AI on this Deck),
+ *          as the Deck was measured on 2026-11-23 (AI and models open, Waiting and memory opened, the AI on this Deck),
  *          walked Down from the tab's first stop to the knob in 9 presses, on to the memory bar, on to the Open all
  *          button, and back Up, with Steam's own scroll-into-view modelled three ways. No stop is visited twice either
  *          way; at every landing in the list the ringed box and its ring are wholly on screen, above the page's
@@ -11,8 +11,8 @@
  *          at the 89 points its drawing measures: still one stop between the knob and Open all, no stop twice, and the
  *          taller box wholly on screen, clear of the strip and above the Open all band.
  * Used for: OllamaMemoryBar.tsx, OllamaTab.tsx and useOllamaTabFocus.ts (Down from the knob, the bar's Up and Down,
- *           Connection tuning's last stop), and the Search tab's "free memory" result (bonsaiSettingsIndex.ts), which
- *           opens Connection tuning and puts Steam's ring on the bar.
+ *           Waiting and memory's last stop), and the Search tab's "free memory" result (bonsaiSettingsIndex.ts), which
+ *           opens Waiting and memory and puts Steam's ring on the bar.
  * Does not: Know the Deck's real heights: foldedTabWalk.tsx lays the stops out by its flow model, with the help strip
  *           and the Open all band drawn over the pane's bottom as TabHelpStrip.tsx draws them. The two screens are the
  *           two measurements (workshop test-evidence plan108b-P108B-M-TAB-own.json, plan108b-P108B-M-TAB.json): on the
@@ -58,7 +58,7 @@ const SECTION_IDS = OLLAMA_SECTIONS.map((s) => s.id);
 const BAR = "AI in memory";
 const KNOB = "Keep models loaded";
 
-/** The tab as the Deck had it: AI & models open (a first visit), then Connection tuning opened by A on its line. */
+/** The tab as the Deck had it: AI and models open (a first visit), then Waiting and memory opened by A on its line. */
 function deckWalk(viewport: number, steam: SteamFocusScroll, onDeck = true, stopHeight?: (stop: HTMLElement) => number | undefined) {
   setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
   toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "where");
@@ -111,7 +111,7 @@ describe("Down from the knob lands on the memory bar, Down again on Open all, an
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         expect(names(up).slice(0, 2)).toEqual([BAR, KNOB]);
-        expect(names(up)[names(up).length - 1]).toMatch(/^AI & models/);
+        expect(names(up)[names(up).length - 1]).toMatch(/^AI and models/);
         for (const l of [...down, ...up].filter(inList)) checkSeen(l, viewport, `${screen} ${steam}`);
         w.unmount();
       });
@@ -210,7 +210,7 @@ describe("the Search tab's 'free memory' result", () => {
   });
 
   for (const onDeck of [true, false]) {
-    it(`with the AI ${onDeck ? "on this Deck: Connection tuning opens and Steam's ring lands on the bar" : "on a PC: there is no bar, so the ring lands on Connection tuning's line"}`, () => {
+    it(`with the AI ${onDeck ? "on this Deck: Waiting and memory opens and Steam's ring lands on the bar" : "on a PC: there is no bar, so the ring lands on Waiting and memory's line"}`, () => {
       const [entry] = matchBonsaiSettings("free memory");
       expect(entry!.label).toBe(BAR);
       const view = render(<OllamaTab {...ollamaProps()} ollamaLocalOnDeck={onDeck} />);

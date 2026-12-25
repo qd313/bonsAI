@@ -1,7 +1,7 @@
 /**
- * Title: The PC address row, "AI models" and the Knowledge base line, with the page's focus there and gone
+ * Title: The PC address row, "AI models" and the Game notes line, with the page's focus there and gone
  *
- * Purpose: With the AI on a PC the AI models button is the last stop of the first section ("AI & models"), so Up from
+ * Purpose: With the AI on a PC the AI models button is the last stop of the first section ("AI and models"), so Up from
  *          the Knowledge base section's line lands on it. That move crosses into a row of its own, so it must be
  *          Steam's own transfer onto the button's registered node, not a plain focus(): with the page's focus gone
  *          (the state plan 97 caught on the Deck after a box or the menu closed) a plain focus moves the page's focus
@@ -10,7 +10,7 @@
  *          nowhere, so only the plugin's move can carry the ring.
  *
  *          The walks: on the Deck (workshop:test-evidence/plan114-B7E-AH-HINT.json) Down from Test connection jumped over
- *          AI models to the Knowledge base line and Up jumped back over it, at every text size, though the Up test here
+ *          AI models to the Game notes line and Up jumped back over it, at every text size, though the Up test here
  *          passed. Its stand-in put the ring on inside the transfer; Steam does it a moment later, so the button's own
  *          look straight after the transfer said "no" and the press went on. Every test here now has the late ring.
  *
@@ -80,7 +80,7 @@ function drawOnPc(over: Partial<OllamaTabProps> = {}) {
   return { kbLine };
 }
 
-describe("AI on a PC: Up from the Knowledge base line onto AI models", () => {
+describe("AI on a PC: Up from the Game notes line onto AI models", () => {
   for (const focused of [true, false]) {
     it(`with the page's focus ${focused ? "present" : "gone"}: the ring lands on AI models by Steam's transfer, the page's focus with it`, async () => {
       const { kbLine } = drawOnPc();
@@ -117,11 +117,11 @@ function remember(line: boolean, found: boolean) {
   unregisterOllamaTabLocalGetter();
 }
 
-describe("AI on a PC: from the saved PCs to the Knowledge base line and back, the same stops whatever the page's focus", () => {
+describe("AI on a PC: from the saved PCs to the Game notes line and back, the same stops whatever the page's focus", () => {
   const TEST = "Test connection to Ollama";
   const FIND = "Find Ollama on LAN via mDNS";
   const SAVE = "Save current PC address as quick host";
-  const KB = "Knowledge base (offline)";
+  const KB = "Game notes";
   const at = () => {
     const ring = page.ring();
     return (ring?.getAttribute("aria-label") ?? ring?.textContent ?? "nothing").split(" section")[0]!;

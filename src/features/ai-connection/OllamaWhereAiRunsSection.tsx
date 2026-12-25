@@ -1,7 +1,7 @@
 /**
- * Title: The "AI & models" section (the file keeps its old name, "Where AI runs")
+ * Title: The "AI and models" section (the file keeps its old name, "Where AI runs")
  *
- * Purpose: The "AI & models" panel at the top of the Ollama tab, where
+ * Purpose: The "AI and models" panel at the top of the Ollama tab, where
  * you choose whether the AI runs on this Deck itself or on a PC somewhere
  * on your home network — and everything involved in setting that up:
  * installing or updating Ollama on the Deck, picking a starter
@@ -22,7 +22,7 @@
  *
  * How it works:
  *
- *     ┌─ AI & models ──────────────────────────────────────┐
+ *     ┌─ AI and models ────────────────────────────────────┐
  *     │ [ Run AI on this Deck ]         toggle              │
  *     │ [ Start the AI with the Deck ]  toggle (autostart)  │
  *     │  — if Run-on-Deck is ON — (OllamaLocalSetupBlock)    │

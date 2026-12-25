@@ -1,7 +1,7 @@
 /**
  * Title: The Ollama tab's Deck-local buttons: no "Install options..." and a walk with no dead stop
  *
- * Purpose: Pin plan 79 (D122 call 5, roadmap "Remove the Install options button"). The real "AI & models"
+ * Purpose: Pin plan 79 (D122 call 5, roadmap "Remove the Install options button"). The real "AI and models"
  * section (called "Where AI runs" until plan 107) is drawn on a Deck (Run AI on this Deck on) and read as a person would see it: the
  * "Install options..." button, its Tier 1 / Tier 2 choices and the "Install model bundles" label are
  * gone. The hand-wired vertical chain is then walked through the move handlers Steam really calls on
@@ -125,7 +125,7 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("AI & models on a Deck", () => {
+describe("AI and models on a Deck", () => {
   it("has no Install options button, no Tier 1 / Tier 2 choices and no bundle label", async () => {
     draw();
     await screen.findByText("Update AI & models");

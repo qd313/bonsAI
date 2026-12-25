@@ -1,7 +1,7 @@
 /**
  * Title: The Search tab's "AI models" result lands on the AI models button (plan 107 lane M2)
  *
- * Purpose: The AI models button moved from the Ollama tab's old fifth section into the first one, "AI & models", and
+ * Purpose: The AI models button moved from the Ollama tab's old fifth section into the first one, "AI and models", and
  *          out of the standard row wrapper the Search tab's jump knew. Pressing the "AI models" result must show the
  *          Ollama tab, open the first section and put Steam's ring on the AI models button itself (not only on the
  *          section's line). The real Ollama tab is drawn with Steam's ring modelled (a node's TakeFocus moves it), the

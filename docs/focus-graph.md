@@ -29,7 +29,7 @@ it lands, so it does not replace reading this page first.
 **Wiring a control**
 
 1. **Write every new focus owner as an explicit graph in the section's parent.** List every stop, wire the moves on the
-   element that owns focus, and check it on the Deck. Copy the Ollama tab or the AI models box. *Why:* the D-pad does
+   element that owns focus, and check it on the Deck. Copy the AI tab or the AI models box. *Why:* the D-pad does
    not follow page order. It follows a graph of focus owners. *The common case is an exception:* a plain toggle added to
    a section that already has some needs no wiring and inherits the section's chain. The rule is for a new owner: a new
    section, a slider, a row of buttons, or anything that must hand the ring to a different container.
@@ -751,16 +751,16 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   button sit beside the scroll pane:* a focusable button at the very bottom of the pane lies outside Steam's band (116 points
   at the top, 80 at the bottom) and Steam would scroll the pane to bring it in. The strip shows the ringed row's longer
   words from its `data-bonsai-help` and `data-bonsai-help-label`.
-- **The Ollama tab** (three sections: AI & models, Knowledge base (offline), Connection tuning). AI & models
+- **The AI tab** (its id is `ollama`; three sections: AI and models, Game notes, Waiting and memory). AI and models
   enters at "Run AI on this Deck" and is entered from below at its last control: with the AI on this Deck the connection line,
-  with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove.
-  Connection tuning enters at Custom
+  with the AI on a PC the AI models button. Game notes enters at its switch and its Cancel, Download or Remove.
+  Waiting and memory enters at Custom
   timeouts, and its last control is the Keep models loaded knob, then, with the AI on this Deck, the memory bar, then Open all.
   The chain is `chain` in `useOllamaTabFocus.ts`. Owner: `OllamaTab.tsx`, `ollamaTabFolds.ts`,
   `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the three lines, every
   section open, three scroll rules, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`
-  (AI models inside the first section, both AI places), `OllamaTab.memoryBarWalk.test.tsx` (knob, bar, Open all, and back, the bar being one stop loaded or not) and `OllamaWhereAiRunsSection.walk.test.tsx` (AI & models with and without a run).
-- **Inside AI & models** (the two switches, Update AI & models, the job card, the AI models button, the connection line). Each
+  (AI models inside the first section, both AI places), `OllamaTab.memoryBarWalk.test.tsx` (knob, bar, Open all, and back, the bar being one stop loaded or not) and `OllamaWhereAiRunsSection.walk.test.tsx` (AI and models with and without a run).
+- **Inside AI and models** (the two switches, Update AI & models, the job card, the AI models button, the connection line). Each
   switch's Up and Down sit on a `Focusable` around it (rule 3), and every move onto a switch, Update, AI models or the card's
   Cancel is a transfer onto that row's node. Update opens a box first ("Update Ollama?", the starter models question, or
   "Turn on internet downloads?"), and the box's yes puts the ring on the card's Cancel (`useHandRingOnGone`). A on Cancel in
@@ -783,9 +783,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `OllamaTab.kbJobWalk.test.tsx`.
 - **The "Lowered notes: N" row** (a Clear button under the knowledge base's Update and Remove row, drawn only while the
   count is above 0). It has no move handlers, so Down is Steam's column flow (switch, Update, Clear, then the next line), and
-  Up from the Connection tuning line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
+  Up from the Waiting and memory line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
   two-button box, and its Clear sends the ring to Remove (Download when the library is gone). Pinned by
-  `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Connection tuning).
+  `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Waiting and memory).
 - **The Settings tab** (eight sections: Chat, Spoilers, Characters, Screenshots, Voice input, Permissions, Reset and
   developer, About). Chat is three rows: Text size, Suggestion chips, the "Remember what I typed" switch. About has an
   entry of its own (below).
@@ -878,7 +878,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `FirstRunWhereAiRunsModal.walk.test.tsx` (both screens), `FirstRunWhereAiRunsModal.test.tsx` and
   `FirstRunWhereAiRunsModal.fit.test.tsx` (the heights against the Deck's popup room, so Steam never scrolls it).
 - **The two-button confirm box** (see section 2). Pinned by `TwoButtonConfirmModal.test.tsx`.
-- **The AI models box** (opened by the AI models button on the Ollama tab, in `OllamaModelsHubModal.tsx` and
+- **The AI models box** (opened by the AI models button on the AI tab, in `OllamaModelsHubModal.tsx` and
   `PullModelsModal.tsx`). Stops, top to bottom: Advanced in the title's line, then the strip (the "Fits this Deck" and "Open
   source only" switches, the folded words button, and while it is open each word, "N more words", "Type a name", "Install the
   starter set" while the starter model is missing, each Suggested chip), then the try-order row (Text, Pictures, Reset order, or

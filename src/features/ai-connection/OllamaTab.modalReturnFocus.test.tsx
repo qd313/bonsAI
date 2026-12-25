@@ -1,6 +1,6 @@
 /**
  * Title: Ollama tab modal return-focus wiring
- * Purpose: Pin that the tab's one "AI models" button (in the first section, "AI & models", since plan 107
+ * Purpose: Pin that the tab's one "AI models" button (in the first section, "AI and models", since plan 107
  *          lane M2) arms and registers itself with the modal return-focus registry, the same way
  *          Settings -> Data's two confirm-modal openers already do. The two "Set ... model try
  *          order..." buttons that used to sit beside it are gone (plan 79: the try order lives in

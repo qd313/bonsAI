@@ -9,6 +9,10 @@ Solves: A wait of 25 seconds with nothing said about it reads as a hang. How lon
     are ever put together.
 Does not: Time anything itself, or decide what the screen shows.
 
+The screen may say how long is left -- the maintainer decided it. The number is only ever this
+machine's own recent waits, so the screen says "about", and says when a wait runs longer than usual.
+With nothing to go by, no time is given.
+
 How it works:
 1. A wait is one line: what kind of answer, how long to the first thought or word, how long to the end,
    and what the AI said about loading and reading. It is filed under the AI's name, where it runs, game or

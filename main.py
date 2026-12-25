@@ -554,41 +554,17 @@ class Plugin:
         ask_mode: str = "speed",
         settings: Optional[dict] = None,
     ) -> tuple[str, Any]:
-        """Compose the opening blurb at accept time and return it with the roleplay meta.
+        """Start the wait's clock at accept time and pick the reply's voice: ``("", roleplay meta)``.
 
-        Both halves are returned because the caller needs them together and neither is free to
-        recompute. The blurb goes back in the ``start_background_game_ai`` response so the client
-        can render it without owning a second composer -- two composers keyed on two different
-        request-id spaces is what made the line rewrite itself within the first poll. The roleplay
-        meta is handed to the request task so ``ai_character_random`` picks a character exactly
-        once per Ask, rather than once for the blurb's tone and again for the reply's voice.
+        No opening line is written: what the AI is doing is the status's ``wait``. The roleplay meta
+        is handed to the request task so ``ai_character_random`` picks a character exactly once per
+        Ask.
         """
-        from backend.characters.ai_character_service import (
-            build_roleplay_system_suffix_meta,
-            thinking_status_tone_for_preset,
-        )
-        from backend.answer.bonsai_stream_tags import compose_thinking_blurb
+        from backend.characters.ai_character_service import build_roleplay_system_suffix_meta
 
         cfg = settings if isinstance(settings, dict) else {}
-        meta = build_roleplay_system_suffix_meta(cfg, ask_mode)
-        character_on = bool(cfg.get("ai_character_enabled"))
         start_wait(self, request_id, game=bool(app_name))
-        blurb = compose_thinking_blurb(
-            question,
-            app_name=app_name,
-            attachment_count=attachment_count,
-            ask_mode=ask_mode,
-            request_id=request_id,
-            character_enabled=character_on,
-            character_preset_id=meta.resolved_preset_id,
-        )
-        # Stashed so the poll path can escalate a stale line in the right voice. It runs on every
-        # poll and must not load settings to do it.
-        tone = thinking_status_tone_for_preset(meta.resolved_preset_id) if character_on else "witty"
-        with self._partial_response_lock:
-            if self._partial_stream_snapshot.get("request_id") == request_id:
-                self._partial_stream_snapshot["thinking_tone"] = tone
-        return blurb, meta
+        return "", build_roleplay_system_suffix_meta(cfg, ask_mode)
 
     def _publish_asked_entity(self, request_id: int, entity: str) -> None:
         """Publish the Strategy-question's named thing before the model call finishes.
@@ -627,50 +603,35 @@ class Plugin:
         character_enabled: bool = False,
         character_preset_id: Optional[str] = None,
     ) -> None:
-        from backend.answer.bonsai_stream_tags import format_thinking_phase
+        """Note which step a question is at. Only summing up the chat has a line of the plugin's own."""
+        from backend.answer.bonsai_stream_tags import SUMMING_UP_LINE
 
         wait = wait_of(self, request_id)
         if wait is not None:
             wait.note_phase(phase)
-        self._publish_thinking_phase(
-            request_id,
-            format_thinking_phase(
-                phase,  # type: ignore[arg-type]
-                app_name=app_name,
-                attachment_count=attachment_count,
-                ask_mode=ask_mode,
-                elapsed_seconds=elapsed_seconds,
-                question=question,
-                request_id=request_id,
-                character_enabled=character_enabled,
-                character_preset_id=character_preset_id,
-            ),
-        )
-        # Remembered beside the line so the status poll can tell "summing_up"
-        # apart from every other phase without re-deriving it from the text. Stashed on every
-        # phase key publish, not only "summing_up" -- the next real phase (e.g. "connecting_model"
-        # once the summary is done) must overwrite this too, or the poll would keep reading the
-        # summary's own timer rule for a phase that has already moved on.
         with self._partial_response_lock:
             snap = self._partial_stream_snapshot
-            if snap.get("request_id") == request_id:
-                snap["thinking_phase_key"] = phase
+            if snap.get("request_id") != request_id:
+                return
+            previous = snap.get("thinking_phase_key")
+            # Remembered so the status poll can count the seconds of "summing_up" and of no other step.
+            snap["thinking_phase_key"] = phase
+        if phase == "summing_up":
+            self._publish_thinking_phase(request_id, SUMMING_UP_LINE)
+        elif previous == "summing_up":
+            # The screen keeps the last line it was given, so the count needs the screen's own word after it.
+            self._publish_thinking_phase(request_id, "Thinking…")
 
     def _merge_partial_into_background_status(self, state: dict) -> dict:
         """Graft the live streaming snapshot onto a copy of ``state`` for one status poll.
 
         Only touches a state that is still ``"pending"`` for the same request id the snapshot
         belongs to -- everything else (a terminal state, or a snapshot for a request that has
-        already moved on) is left with the partial-only fields cleared. The waiting-line text
-        itself has three sources, tried in this order: the chat-summing timer (never
-        escalated), the model's own live status line (escalated once it has gone stale),
-        and a deterministic fallback once no live line has arrived yet at all.
+        already moved on) is left with the partial-only fields cleared. The waiting line is the
+        chat-summing timer or the model's own live status line, and otherwise empty: what the AI is
+        doing is ``wait``.
         """
-        from backend.answer.bonsai_stream_tags import (
-            deterministic_thinking_phase_fallback,
-            escalate_static_thinking_line,
-            summing_up_line,
-        )
+        from backend.answer.bonsai_stream_tags import summing_up_line
 
         out = dict(state)
         with self._partial_response_lock:
@@ -698,34 +659,13 @@ class Plugin:
             # keep whatever the previous turn showed.
             out["kb_attached_notes"] = snap.get("kb_attached_notes") or []
             thinking = snap.get("thinking_summary")
-            if isinstance(thinking, str) and thinking.strip():
+            out["thinking_summary"] = thinking if isinstance(thinking, str) and thinking.strip() else None
+            if out["thinking_summary"] and snap.get("thinking_phase_key") == "summing_up":
+                # The person is watching a real timer while the chat is summed up.
                 set_at = float(snap.get("thinking_summary_monotonic") or 0.0)
                 static_for = max(0.0, time.monotonic() - set_at) if set_at else 0.0
-                if snap.get("thinking_phase_key") == "summing_up":
-                    # This phase counts up instead of escalating -- the person is
-                    # watching a real timer, not a stale line the model went quiet on, so it is
-                    # never handed to escalate_static_thinking_line no matter how long it sits.
-                    out["thinking_summary"] = summing_up_line(static_for)
-                    out["summing_up_seconds"] = max(0, int(static_for))
-                else:
-                    # Escalate a line that has gone stale. Once the last prep phase publishes,
-                    # nothing else fires unless the model emits a <bonsai-status> tag, and small
-                    # models often do not -- so this is what stops the line freezing for a whole
-                    # generation.
-                    out["thinking_summary"] = escalate_static_thinking_line(
-                        thinking,
-                        static_seconds=static_for,
-                        request_id=rid if isinstance(rid, int) else 0,
-                        tone=str(snap.get("thinking_tone") or "witty"),  # type: ignore[arg-type]
-                    )
-            else:
-                started = float(out.get("started_at") or 0.0)
-                elapsed = max(0.0, time.time() - started) if started else 0.0
-                out["thinking_summary"] = deterministic_thinking_phase_fallback(
-                    streaming=bool(snap.get("streaming")),
-                    has_partial=bool(snap.get("partial_response")),
-                    elapsed_seconds=elapsed,
-                )
+                out["thinking_summary"] = summing_up_line(static_for)
+                out["summing_up_seconds"] = max(0, int(static_for))
         else:
             out["partial_response"] = None
             out["streaming"] = False

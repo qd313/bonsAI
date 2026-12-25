@@ -214,5 +214,26 @@ class ASecondPartInAChatFile(_RealAskHarness):
         return more
 
 
+class TheFinishedStatusNamesItsAnswer(_RealAskHarness):
+    """The screen, and whoever writes the second part, need to say which answer they mean."""
+
+    async def test_the_finished_status_holds_the_id_of_the_answer_in_the_chat(self) -> None:
+        chat = self.new_chat()
+        for question in ("Soul Master tips", "and Hornet?"):
+            seen = await self.ask(question, "speed", chat)
+            self.assertIsNone(seen["pending"].get("turn_id"), "an answer still being written has none")
+            saved = self.saved_answer(chat)
+            self.assertEqual((seen["done"]["status"], seen["done"]["turn_id"]), ("completed", saved["id"]))
+            self.assertIs(seen["done"]["kept_in_chat"], True)
+            self.assertIs(await chat_turn_recorder.record_second_part(
+                self.plugin, slot_id=seen["done"]["chat_slot_id"], turn_id=seen["done"]["turn_id"], part="more",
+                text=LONG, status="done"), True)
+            self.assertEqual(self.saved_answer(chat)["more"]["text"], LONG)
+
+    async def test_an_answer_that_is_in_no_chat_has_none(self) -> None:
+        done = (await self.ask("Soul Master tips", "speed"))["done"]
+        self.assertEqual((done["status"], done["turn_id"], done["kept_in_chat"]), ("completed", None, False))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -268,8 +268,9 @@ async def run_background_request(
         remember_answered(self._background_state, success)  # only an answer moves the chat's last mode
         self._clear_partial_stream_snapshot()
         # Saved before the lock is let go, so the first status that says "finished" also says whether
-        # the answer is in a chat: the watch behind the pop-up reads that one and no other.
-        kept = False
+        # the answer is in a chat, and which one it is there: the watch behind the pop-up reads that one and
+        # no other, and a second part is written into the answer with that id.
+        turn_id = ""
         slot_id = self._chat_slot_by_request.pop(request_id, None)
         if slot_id is None:
             logger.error(
@@ -280,7 +281,7 @@ async def run_background_request(
             try:
                 # A stopped answer carries the record of its own stop (none when it kept no words), never the
                 # unfinished request's: that one describes a reply that was never shown.
-                kept = await chat_turn_recorder.record_assistant_turn(
+                turn_id = await chat_turn_recorder.record_assistant_turn(
                     self,
                     slot_id=slot_id,
                     response_text=response_text,
@@ -303,7 +304,7 @@ async def run_background_request(
                 )
             except Exception:  # the answer stays on screen; it is only not called kept
                 logger.exception("chat_slots: answer for request_id=%s could not be saved", request_id)
-        self._background_state = {**self._background_state, "kept_in_chat": kept}
+        self._background_state = {**self._background_state, "kept_in_chat": bool(turn_id), "turn_id": turn_id or None}
     await self._maybe_app_log(
         "ask.background",
         f"background ask {terminal}",

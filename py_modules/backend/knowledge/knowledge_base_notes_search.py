@@ -46,9 +46,9 @@ TEXT_CHARS = 4000
 # keyword ranking's own order; the name matches are put first below.
 _FETCH_NOTES = 24
 
-NOT_INSTALLED_REASON = "The knowledge library is not installed."
-UNKNOWN_GAME_REASON = "The knowledge library has no notes for that game."
-FAILED_REASON = "The knowledge library could not be searched."
+NOT_INSTALLED_REASON = "The game notes are not installed."
+UNKNOWN_GAME_REASON = "The game notes have nothing for that game."
+FAILED_REASON = "The game notes could not be searched."
 
 _last_fault = ""
 

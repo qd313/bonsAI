@@ -53,47 +53,47 @@ spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_attached_full
-{"id": "kb", "rank": 1, "label": "Keyword + meaning", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Local knowledge base", "paths": ["a bare path"], "bullets": ["Retrieval: Keyword + meaning", "Trust tier: curated", "Two cards", "Embed: 12 ms", "Re-rank: 34 ms"], "attribution": [{"source": "wiki.example.com", "license": "CC BY-SA", "url": "https://www.wiki.example.com/hades", "cards": ["Hades — Boss tips", "Hades — Weapons"], "captured": "2025-12-01"}, {"source": "No source page", "license": "", "url": "", "cards": ["Own memory note"], "captured": ""}]}}
+{"id": "kb", "rank": 1, "label": "Keyword + meaning", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Game notes", "paths": ["a bare path"], "bullets": ["Retrieval: Keyword + meaning", "Trust tier: curated", "Two cards", "Embed: 12 ms", "Re-rank: 34 ms"], "attribution": [{"source": "wiki.example.com", "license": "CC BY-SA", "url": "https://www.wiki.example.com/hades", "cards": ["Hades — Boss tips", "Hades — Weapons"], "captured": "2025-12-01"}, {"source": "No source page", "license": "", "url": "", "cards": ["Own memory note"], "captured": ""}]}}
 spoiler_risk: same as an earlier case
 {"id": "developer", "rank": 999, "label": "Developer details", "short_label": "Developer", "attached": true, "tier_class": "", "body": {"title": "Full transparency snapshot", "paths": [], "bullets": ["Raw RPC snapshot JSON below"], "dev_json": {"route": null, "success": null, "app_id": null, "app_name": null, "ollama_model": null, "elapsed_seconds": null, "kb_attached": true, "user_image_count": null, "reply_verbosity": null, "note": "Enable Desktop Ask verbose logging for full prompt dump."}}}
 overflow_skips: []
 ### kb_attached_default_method
-{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search"]}}
+{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["Retrieval: Keyword search"]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_attached_compat_domain_shared_tip
-{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search", "Source: shared troubleshooting tips"], "attribution": [{"source": "No source page", "license": "", "url": "", "cards": ["Shared troubleshooting — Fix"], "captured": ""}]}}
+{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["Retrieval: Keyword search", "Source: shared troubleshooting tips"], "attribution": [{"source": "No source page", "license": "", "url": "", "cards": ["Shared troubleshooting — Fix"], "captured": ""}]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_attached_compat_notes_own_game_tip
-{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search", "Source: Deck tips for Deep Rock", "Compat_Tips"], "attribution": [{"source": "No source page", "license": "", "url": "", "cards": ["Deep Rock — Own tip", "Deep Rock — Another"], "captured": ""}]}}
+{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["Retrieval: Keyword search", "Source: Deck tips for Deep Rock", "Compat_Tips"], "attribution": [{"source": "No source page", "license": "", "url": "", "cards": ["Deep Rock — Own tip", "Deep Rock — Another"], "captured": ""}]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_attached_compat_mixed_tips
-{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search", "Source: Deck tips for Game A and Game B, and shared troubleshooting tips"], "attribution": [{"source": "No source page", "license": "", "url": "", "cards": ["Game A — Tip", "Shared troubleshooting — Shared", "Game B — Tip"], "captured": ""}]}}
+{"id": "kb", "rank": 1, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["Retrieval: Keyword search", "Source: Deck tips for Game A and Game B, and shared troubleshooting tips"], "attribution": [{"source": "No source page", "license": "", "url": "", "cards": ["Game A — Tip", "Shared troubleshooting — Shared", "Game B — Tip"], "captured": ""}]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_skipped_with_reason
-{"id": "kb", "rank": 1, "label": "Knowledge base (skipped)", "short_label": "KB skipped", "attached": false, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["no library"]}}
+{"id": "kb", "rank": 1, "label": "Game notes (skipped)", "short_label": "KB skipped", "attached": false, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["no library"]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_skipped_reason_from_notes
-{"id": "kb", "rank": 1, "label": "Knowledge base (skipped)", "short_label": "KB skipped", "attached": false, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["turned off"]}}
+{"id": "kb", "rank": 1, "label": "Game notes (skipped)", "short_label": "KB skipped", "attached": false, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["turned off"]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_coverage_sections
-{"id": "kb_coverage", "rank": 1, "label": "KB: 3 sections", "short_label": "3 sections", "attached": true, "tier_class": "", "body": {"title": "Knowledge base coverage", "paths": [], "bullets": ["3 strategy sections in corpus for this game."]}}
+{"id": "kb_coverage", "rank": 1, "label": "KB: 3 sections", "short_label": "3 sections", "attached": true, "tier_class": "", "body": {"title": "Game notes coverage", "paths": [], "bullets": ["3 strategy sections in corpus for this game."]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### kb_coverage_other_status
-{"id": "kb_coverage", "rank": 1, "label": "KB: none for this game", "short_label": "", "attached": false, "tier_class": "", "body": {"title": "Knowledge base coverage", "paths": [], "bullets": ["Corpus has no strategy sections for this game."]}}
+{"id": "kb_coverage", "rank": 1, "label": "KB: none for this game", "short_label": "", "attached": false, "tier_class": "", "body": {"title": "Game notes coverage", "paths": [], "bullets": ["Corpus has no strategy sections for this game."]}}
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
@@ -179,8 +179,8 @@ auto: same as an earlier case
 {"id": "journal", "rank": 2, "label": "Inject 2 prior tries", "short_label": "2 earlier tries", "attached": true, "tier_class": "", "body": {"title": "Proton experiment journal", "paths": [], "bullets": ["2 prior attempt(s) injected"]}}
 {"id": "screenshot", "rank": 3, "label": "Attach 1 screenshot(s)", "short_label": "1 screenshot", "attached": true, "tier_class": "", "body": {"title": "Screenshot attachment", "paths": ["/s/shot.png"], "bullets": ["1 image(s) sent to vision model"]}}
 {"id": "user_notes", "rank": 4, "label": "Your notes (1)", "attached": true, "tier_class": "", "body": {"title": "Your notes", "paths": [], "bullets": ["A note"]}}
-{"id": "kb", "rank": 5, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Local knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search"], "attribution": [{"source": "wiki.example.com", "license": "CC BY", "url": "https://wiki.example.com/x", "cards": ["G — T"], "captured": ""}]}}
-{"id": "kb_coverage", "rank": 6, "label": "KB: 2 sections", "short_label": "2 sections", "attached": true, "tier_class": "", "body": {"title": "Knowledge base coverage", "paths": [], "bullets": ["2 strategy sections in corpus for this game."]}}
+{"id": "kb", "rank": 5, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Game notes", "paths": [], "bullets": ["Retrieval: Keyword search"], "attribution": [{"source": "wiki.example.com", "license": "CC BY", "url": "https://wiki.example.com/x", "cards": ["G — T"], "captured": ""}]}}
+{"id": "kb_coverage", "rank": 6, "label": "KB: 2 sections", "short_label": "2 sections", "attached": true, "tier_class": "", "body": {"title": "Game notes coverage", "paths": [], "bullets": ["2 strategy sections in corpus for this game."]}}
 {"id": "tdp", "rank": 7, "label": "Read current TDP", "short_label": "TDP 10 W", "attached": true, "tier_class": "", "body": {"title": "Power context", "paths": [], "bullets": ["10 W cap read for this reply"]}}
 {"id": "reply_verbosity", "rank": 8, "label": "Reply style: short", "short_label": "Short", "attached": true, "tier_class": "", "body": {"title": "Reply verbosity", "paths": [], "bullets": ["Active style: short"]}}
 {"id": "reasoning", "rank": 9, "label": "Thinking: Brief · 2 s · ~50 tokens", "short_label": "Thought 2 s", "attached": true, "tier_class": "", "body": {"title": "Reasoning", "paths": [], "bullets": ["The token count is an estimate — Ollama's own count does not separate thinking from the answer."]}}

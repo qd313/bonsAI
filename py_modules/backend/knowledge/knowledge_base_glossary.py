@@ -40,8 +40,8 @@ logger = decky.logger
 MAX_EARLIER_QUESTIONS = 6
 MAX_EARLIER_QUESTION_CHARS = 300
 
-NOT_INSTALLED_REASON = "The knowledge library is not installed."
-FAILED_REASON = "The knowledge library's glossary could not be read."
+NOT_INSTALLED_REASON = "The game notes are not installed."
+FAILED_REASON = "The game notes' glossary could not be read."
 
 _last_fault = ""
 

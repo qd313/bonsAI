@@ -111,7 +111,7 @@
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "No game is running, so there is nothing to look up."
@@ -389,12 +389,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:2321470)"
@@ -409,7 +409,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -719,7 +719,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -747,7 +747,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -1063,12 +1063,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Notes held back: the ones found were about other things, so the AI was not given them."
@@ -1083,7 +1083,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -1364,12 +1364,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:2321470)"
@@ -1384,7 +1384,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -1722,7 +1722,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -1751,7 +1751,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -2156,7 +2156,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -2185,7 +2185,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -2573,7 +2573,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -2602,7 +2602,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -2994,7 +2994,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -3023,7 +3023,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -3357,12 +3357,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:367520)"
@@ -3377,7 +3377,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -3672,12 +3672,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:367520)"
@@ -3692,7 +3692,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -3998,7 +3998,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -4026,7 +4026,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -4369,7 +4369,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -4397,7 +4397,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -4706,12 +4706,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:2321470)"
@@ -4726,7 +4726,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -5041,7 +5041,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -5069,7 +5069,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -5412,7 +5412,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -5440,7 +5440,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -5754,12 +5754,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:2321470)"
@@ -5774,7 +5774,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -6104,7 +6104,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -6133,7 +6133,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -6527,12 +6527,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (compat_tips)"
@@ -6547,7 +6547,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -6841,12 +6841,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (compat_tips)"
@@ -6861,7 +6861,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -7154,12 +7154,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (compat_tips)"
@@ -7174,7 +7174,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -7481,12 +7481,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (compat_tips)"
@@ -7501,7 +7501,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -7806,12 +7806,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (compat_tips)"
@@ -7826,7 +7826,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -8116,12 +8116,12 @@
        {
         "id": "kb",
         "rank": 1,
-        "label": "Knowledge base (skipped)",
+        "label": "Game notes (skipped)",
         "short_label": "KB skipped",
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "no_hit (app_id:2321470)"
@@ -8136,7 +8136,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -8442,7 +8442,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -8470,7 +8470,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -8973,7 +8973,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."
@@ -9242,10 +9242,10 @@
         "attached": false,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
-          "Local knowledge base is disabled in Settings."
+          "Game notes are off. Turn on Use the game notes on the AI tab."
          ]
         }
        },
@@ -9553,7 +9553,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Local knowledge base",
+         "title": "Game notes",
          "paths": [],
          "bullets": [
           "Retrieval: Keyword search",
@@ -9581,7 +9581,7 @@
         "attached": true,
         "tier_class": "",
         "body": {
-         "title": "Knowledge base coverage",
+         "title": "Game notes coverage",
          "paths": [],
          "bullets": [
           "2 strategy sections in corpus for this game."

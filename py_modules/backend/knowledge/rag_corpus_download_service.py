@@ -142,9 +142,9 @@ def fetch_remote_manifest(
             continue
     summary = ", ".join(failures) if failures else "no mirrors configured"
     raise RuntimeError(
-        "Could not fetch the knowledge base manifest (Hugging Face and GitHub mirror unreachable). "
+        "Could not fetch the game notes' file list (Hugging Face and GitHub mirror unreachable). "
         f"Details: {summary}. "
-        "The offline corpus may not be published yet — see docs/troubleshooting.md § Knowledge base."
+        "The game notes may not be published yet — see docs/troubleshooting.md § Knowledge base."
     )
 
 
@@ -236,9 +236,9 @@ def _refuse_future_schema(manifest: dict[str, Any]) -> None:
     version = manifest.get("schema_version")
     if isinstance(version, int) and version > CORPUS_SCHEMA_VERSION:
         raise RuntimeError(
-            f"This knowledge base needs a newer version of bonsAI (its format is {version}, "
+            f"These game notes need a newer version of bonsAI (their format is {version}, "
             f"this copy reads up to {CORPUS_SCHEMA_VERSION}). Update the plugin, then download "
-            "the knowledge base again."
+            "the game notes again."
         )
 
 
@@ -253,13 +253,13 @@ def _require_checksums(manifest: dict[str, Any], chunks: list[Any]) -> None:
     for chunk in chunks:
         if isinstance(chunk, dict) and not str(chunk.get("sha256") or "").strip():
             raise RuntimeError(
-                "This knowledge base's file list has no checksum for one of its files, "
-                "so it was not downloaded."
+                "The game notes' file list has no checksum for one of its files, "
+                "so they were not downloaded."
             )
     if not str(manifest.get("db_sha256") or "").strip():
         raise RuntimeError(
-            "This knowledge base's file list has no checksum for the finished library, "
-            "so it was not downloaded."
+            "The game notes' file list has no checksum for the finished library, "
+            "so they were not downloaded."
         )
 
 

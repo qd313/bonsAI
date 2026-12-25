@@ -422,7 +422,7 @@ def sanitize_corpus_install_dir(install_dir: str) -> str:
     target = Path(expanded).resolve()
     if not is_allowed_corpus_install_path(target):
         raise ValueError(
-            "Knowledge base install path must be under your home directory or SD card (/run/media/…)."
+            "The game notes can only be installed under your home directory or SD card (/run/media/…)."
         )
     return str(target)
 

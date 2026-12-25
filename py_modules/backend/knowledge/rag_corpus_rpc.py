@@ -148,7 +148,7 @@ async def start_rag_corpus_download(self, data: Any = None):
     async with self._rag_corpus_download_lock:
         existing = self._rag_corpus_download_task
         if existing is not None and not existing.done():
-            return {"accepted": False, "reason": "Knowledge base download already running."}
+            return {"accepted": False, "reason": "The game notes are already downloading."}
         # The switch may have gone off while the lock was waited on: check again right before starting.
         if not capability_enabled(await self.load_settings(), "internet_downloads"):
             return downloads_off_refusal()

@@ -17,6 +17,7 @@ import re
 import unittest
 from pathlib import Path
 
+from backend.answer.context_chip_builders import kb_coverage_detail_bullets
 from backend.core.capabilities import DOWNLOADS_OFF_REASON
 from backend.prompts.ask_topic_instructions import OLLAMA_BONSAI_SETUP_LINE
 
@@ -94,6 +95,33 @@ class WhatTheAiIsToldAboutControls(unittest.TestCase):
 
     def test_it_is_no_longer_than_before(self) -> None:
         self.assertLessEqual(len(OLLAMA_BONSAI_SETUP_LINE), 1268)
+
+
+class TheGameNotes(NoOldPlaceNames):
+    """The section is called Game notes now, so what a person reads about it says so too."""
+
+    def test_no_sentence_calls_them_by_an_old_name(self) -> None:
+        self.assert_no_sentence_says(
+            "Local knowledge base is",
+            "Knowledge base (skipped)",
+            "Knowledge base coverage",
+            "Knowledge base download already",
+            "Knowledge base install path",
+            "This knowledge base",
+            "the knowledge base again",
+            "the knowledge base manifest",
+            "knowledge library is",
+            "knowledge library has",
+            "knowledge library could",
+            "knowledge library's",
+            "The knowledge base offers",
+        )
+
+    def test_show_details_says_where_to_turn_them_on(self) -> None:
+        self.assertEqual(
+            kb_coverage_detail_bullets(status="kb_off"),
+            ["Game notes are off. Turn on Use the game notes on the AI tab."],
+        )
 
 
 class SwitchNamesAsDrawn(unittest.TestCase):

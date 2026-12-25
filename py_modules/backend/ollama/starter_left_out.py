@@ -31,7 +31,7 @@ STARTER_PIECES: tuple[str, ...] = ("ollama", "answer", "note_search", "speech", 
 
 # One sentence per left-out choice: what was left out, and where it is offered again.
 _LEFT_OUT_SENTENCES = {
-    "note_search": ("the note-search model", "The knowledge base offers it when you use it."),
+    "note_search": ("the note-search model", "The game notes offer it when you use them."),
     "voice": ("the speech models and the voice engine", "Voice input offers them the first time you use it."),
 }
 

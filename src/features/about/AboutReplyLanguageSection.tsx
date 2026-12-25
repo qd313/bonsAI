@@ -1,7 +1,7 @@
 /**
  * Title: Reply language picker
  *
- * Purpose: The row on the About tab where you choose what language the AI
+ * Purpose: The row where you choose what language the AI
  * writes its replies in. This is separate from Steam's own display language —
  * you can run Steam in English and still have the AI answer in Spanish, or
  * leave it on "follow system" so it always matches whatever language Steam is
@@ -11,7 +11,9 @@
  * under it and spells out which language is actually in effect right now, so
  * "follow system" is never a guess. The hint closes when the ring leaves.
  *
- * Used for: Drawn by the About tab, between the beta notice and the links.
+ * Used for: `AboutReplyLanguageSection` is the About tab's section (title and row), between the beta notice
+ * and the links. `ReplyLanguagePicker` is the row alone, which About inside Settings draws under its own
+ * label (settings/sections/AboutSection.tsx).
  *
  * Solves: One place that owns both the dropdown's choices and the "here's
  * what that means right now" hint text, so the two can never end up saying
@@ -46,6 +48,8 @@ type Props = {
   onMoveUp?: () => boolean;
   onMoveDown?: () => boolean;
   dropdownHostRef?: React.Ref<HTMLDivElement>;
+  /** What the list and its button call "follow Steam's language"; the list's own words when none is given. */
+  followSystemLabel?: string;
 };
 
 /**
@@ -55,14 +59,14 @@ type Props = {
  * different one, the language currently in effect (it translates the
  * hint text itself), and the label Steam reports for its own display
  * language (shown only when "follow system" is the current choice).
- * Out: the About tab section — its title, the full-width dropdown, and (ring on the row) the hint lines.
+ * Out: the full-width dropdown and (ring on the row) the hint lines.
  *
  * What can go wrong: nothing talks to the backend from here. The list of
  * choices is fixed and built once by buildReplyLanguageDropdownOptions(), and
  * picking one only calls onReplyLanguageChange — saving the choice happens
  * wherever that callback leads, not in this file.
  */
-export const AboutReplyLanguageSection: React.FC<Props> = ({
+export const ReplyLanguagePicker: React.FC<Props> = ({
   replyLanguage,
   onReplyLanguageChange,
   onReplyLanguageMenuOpened,
@@ -71,12 +75,22 @@ export const AboutReplyLanguageSection: React.FC<Props> = ({
   onMoveUp,
   onMoveDown,
   dropdownHostRef,
+  followSystemLabel,
 }) => {
-  const options = useMemo(() => buildReplyLanguageDropdownOptions(), []);
+  const options = useMemo(
+    () =>
+      buildReplyLanguageDropdownOptions().map((o) =>
+        followSystemLabel && o.data === REPLY_LANGUAGE_FOLLOW_SYSTEM ? { ...o, label: followSystemLabel } : o,
+      ),
+    [followSystemLabel],
+  );
   // Decky Dropdown matches selectedOption against each option's `.data`, not the full option object.
   const selectedOption = replyLanguage;
+  const shownLabel =
+    followSystemLabel && replyLanguage === REPLY_LANGUAGE_FOLLOW_SYSTEM
+      ? followSystemLabel
+      : replyLanguageLabel(replyLanguage);
 
-  const sectionTitle = translate("about.replyLanguage.sectionTitle", effectiveLang);
   const hint = translate("about.replyLanguage.hint", effectiveLang);
   const systemLine =
     replyLanguage === REPLY_LANGUAGE_FOLLOW_SYSTEM
@@ -88,8 +102,6 @@ export const AboutReplyLanguageSection: React.FC<Props> = ({
   const { open, focusProps } = useRevealWhileRinged();
 
   return (
-    <PanelSection title={scaledSteamWords(sectionTitle, 16) as unknown as string}>
-      <PanelSectionRow>
         <div className="bonsai-about-item" data-bonsai-about-item="language">
           <Focusable
             ref={(el: HTMLDivElement | null) => {
@@ -109,8 +121,8 @@ export const AboutReplyLanguageSection: React.FC<Props> = ({
               selectedOption={selectedOption}
               onMenuOpened={() => onReplyLanguageMenuOpened?.()}
               onChange={(opt) => onReplyLanguageChange((opt.data as ReplyLanguageId) ?? REPLY_LANGUAGE_FOLLOW_SYSTEM)}
-              strDefaultLabel={replyLanguageLabel(replyLanguage)}
-              renderButtonValue={() => scaledSteamWords(replyLanguageLabel(replyLanguage), 16)}
+              strDefaultLabel={shownLabel}
+              renderButtonValue={() => scaledSteamWords(shownLabel, 16)}
             />
           </Focusable>
           {open ? (
@@ -120,6 +132,20 @@ export const AboutReplyLanguageSection: React.FC<Props> = ({
             </div>
           ) : null}
         </div>
+  );
+};
+
+/**
+ * The About tab's section: the title "Reply language" over the row above.
+ *
+ * In: what `ReplyLanguagePicker` takes. Out: the About tab section. Can go wrong: nothing.
+ */
+export const AboutReplyLanguageSection: React.FC<Props> = (props) => {
+  const sectionTitle = translate("about.replyLanguage.sectionTitle", props.effectiveLang);
+  return (
+    <PanelSection title={scaledSteamWords(sectionTitle, 16) as unknown as string}>
+      <PanelSectionRow>
+        <ReplyLanguagePicker {...props} />
       </PanelSectionRow>
     </PanelSection>
   );

@@ -8,7 +8,7 @@
  * colours are the ones sampled from the Deck (docs/demos/mockup-board-2/README.md).
  *
  * Used for: Folded into bonsaiScopeStylesheet.ts. The class names are drawn by AboutTab.tsx,
- * AboutReplyLanguageSection.tsx and AboutLinks.tsx.
+ * AboutReplyLanguageSection.tsx, AboutLinks.tsx and settings/sections/AboutSection.tsx.
  *
  * Solves: The tab was 877 points tall because every row was a full Steam row with its text always drawn;
  * on the Deck's own screen that is two screens. The QR code shrinks from 132 to 88 points here, and
@@ -54,6 +54,12 @@ export function buildAboutTabSection(): string {
           line-height: 1.2;
           color: #c8c8c8;
           padding: 4px 4px 0;
+        }
+        /* "Answer language", the small label over the list in About inside Settings (board 22's .v-lab). */
+        .bonsai-scope .bonsai-about-answer-label {
+          font-size: ${textPx(12)};
+          color: #9fb7d5;
+          padding: 3px 4px 4px;
         }
         /* The Reply language hint, drawn under the row while the ring is on it, and removed when the ring leaves. */
         .bonsai-scope .bonsai-about-reveal {

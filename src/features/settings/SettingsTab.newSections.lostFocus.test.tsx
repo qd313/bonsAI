@@ -39,7 +39,7 @@ vi.mock("./sections/AboutSection", async (importOriginal) => {
         </Focusable>
       </>
     ) : (
-      <real.AboutSection {...p} />
+      null
     );
   return { ...real, AboutSection };
 });

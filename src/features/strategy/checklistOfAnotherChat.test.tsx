@@ -2,7 +2,8 @@
  * Title: A list of steps stays in the chat it came with
  *
  * Purpose: There is one saved list per game. Pin that another chat's list is not drawn, not sent with a choice button, and
- * gives none of its ticks to a new list. Within its own chat a list stays, also under a later answer that brought none,
+ * gives none of its ticks to a new list. That a half-ticked list saved by 0.6.0 is still there after the update, when the
+ * panel stands on Auto or Quick, and never under an answer that was not Strategy or was about another game. Within its own chat a list stays, also under a later answer that brought none,
  * and one saved by 0.6.0, which names no chat, is drawn, sent and carried over as before. The real Ask hook and the real
  * transcript are drawn together.
  *
@@ -18,6 +19,8 @@ import { chatProps, turn } from "../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 import type { AskThreadCollapsedTurn } from "../../types/bonsaiUi";
+import type { ChatSlotTurn } from "../chats/slots/chatSlotsApi";
+import { lastExchangeFromSavedTurn, turnsToCollapsedTurns } from "../chats/slots/chatSlotTurns";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "../ask/flow/useBonsaiAskOrchestration";
 
@@ -31,7 +34,7 @@ const FROM_0_6_0 = {
   updated_at: 1791000000,
 };
 const saved = (chat_slot_id: string, turn_id: string) => ({ ...FROM_0_6_0, chat_slot_id, turn_id });
-const answered = (id: string): AskThreadCollapsedTurn => ({ ...turn(id, id), answerId: `${id}-answer` });
+const answered = (id: string): AskThreadCollapsedTurn => ({ ...turn(id, id), answerId: `${id}-answer`, appId: HADES });
 
 type Hook = ReturnType<typeof useBonsaiAskOrchestration>;
 let hook: Hook;
@@ -42,7 +45,7 @@ function Screen() {
     <MainTabChatTranscript
       {...chatProps(
         {
-          askMode: "strategy", activeChatSlotId: "here", isAsking: hook.isAsking, askThreadDisplayQuestion: hook.askThreadDisplayQuestion,
+          askMode: args.askMode, lastExchange: hook.lastExchange, activeChatSlotId: "here", isAsking: hook.isAsking, askThreadDisplayQuestion: hook.askThreadDisplayQuestion,
           strategyChecklist: hook.strategyChecklist, onStrategyChecklistToggle: hook.onStrategyChecklistToggle,
         },
         hook.askThreadCollapsed,
@@ -96,6 +99,45 @@ describe("the saved list of the running game", () => {
     await open(list);
     expect(drawn()).toBe(belongs);
     expect(await sentTicks()).toEqual(belongs ? ["1"] : undefined);
+  });
+});
+
+/** A question and its answer exactly as 0.6.0 saves them; the only word on the mode is in the spoiler chip's own lines. */
+function chatFrom060(question: string, mode: "strategy" | "speed", appId: string) {
+  const at = { request_id: 1, app_id: appId, app_name: "", asked_entity: "", spoiler_consent: false, display_text: "", attachment_refs: [], created_at: 1791000000 };
+  const chip = {
+    id: "spoiler_risk", rank: 2, label: "Spoiler risk: high", attached: true, tier_class: "",
+    body: {
+      title: "Spoiler likelihood estimate", paths: [],
+      bullets: ["Estimated band: high", `Ask mode: ${mode}`, "Title profile: protect_progression", "Transparency only \u2014 does not change spoiler masking."],
+    },
+  };
+  const transparency = { route: "ollama", success: true, context_chips: [chip], overflow_skips: [], kb_attached_notes: [] };
+  return turnsToCollapsedTurns([
+    { ...at, id: "q", role: "user", text: question, transparency: null },
+    { ...at, id: "a", role: "assistant", text: "Keep moving.", transparency },
+  ] as unknown as ChatSlotTurn[]).collapsed;
+}
+
+describe.each(["auto", "quick"] as const)("after the update from 0.6.0, with the panel on %s", (answerControl) => {
+  it.each<[string, string, "strategy" | "speed", string, boolean]>([
+    ["a choice button's answer", "[Strategy follow-up] I'm at: the second head.", "strategy", HADES, true],
+    ["a first answer that brought the list itself", "How do I beat the Bone Hydra?", "strategy", HADES, true],
+    ["a Speed answer", "How do I beat the Bone Hydra?", "speed", HADES, false],
+    ["a Strategy answer about another game", "[Strategy follow-up] I'm at: the Mantis Lords.", "strategy", "367520", false],
+  ])("%s", async (_l, question, mode, appId, drawnThere) => {
+    args = { ...args, askMode: "auto", answerControl };
+    await open(FROM_0_6_0);
+    const turns = chatFrom060(question, mode, appId);
+    act(() => {
+      hook.setAskThreadCollapsed(turns);
+      hook.setExpandedTurnKey("q");
+      hook.setLastExchange(lastExchangeFromSavedTurn(turns[0]));
+    });
+    expect(drawn()).toBe(drawnThere);
+    expect(document.querySelectorAll('[role="checkbox"][aria-checked="true"]')).toHaveLength(drawnThere ? 1 : 0);
+    if (appId !== HADES) expect(await sentTicks()).toBeUndefined();
+    else if (drawnThere) expect(await sentTicks()).toEqual(["1"]);
   });
 });
 

@@ -177,6 +177,16 @@ export function newestSavedAnswerIsFinished(turns: ChatSlotTurn[]): boolean {
 }
 
 /**
+ * "strategy" for an answer 0.6.0 gave in Strategy. It saved no field for the mode, but the "Spoiler likelihood" lines of
+ * Show details, saved with every answer of the AI, name it. Without this its half-ticked list is not drawn after the update.
+ */
+function strategyBy060(turn: AskThreadCollapsedTurn): "strategy" | undefined {
+  const chips = turn.transparency?.context_chips ?? [];
+  const said = chips.some((chip) => chip.id === "spoiler_risk" && chip.body?.bullets?.includes("Ask mode: strategy"));
+  return said ? "strategy" : undefined;
+}
+
+/**
  * A saved question and answer, read back as the "last exchange" the reply row is drawn from.
  *
  * A chat opened from disk has no exchange of its own -- the live one is only set when an answer
@@ -208,7 +218,7 @@ export function lastExchangeFromSavedTurn(
     // The mode Auto picked for this answer: under Auto the screen decides about
     // the Strategy list and choice buttons from the answer's own mode, and a chat opened from disk has
     // only this saved pick to say it. An answer whose mode was picked by hand carries none.
-    askMode: turn.autoPick?.mode,
+    askMode: turn.autoPick?.mode ?? strategyBy060(turn),
     // The newest answer's choice buttons, which the screen keeps beside the exchange, not in it; the
     // restore moves them there (useAskSessionSnapshotActions). Absent when the answer had none.
     strategyGuideBranches: turn.strategyGuideBranches,

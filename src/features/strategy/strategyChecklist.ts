@@ -98,11 +98,17 @@ export function normalizeStrategyChecklistStateFromSession(raw: unknown): Strate
 
 /**
  * Whether a list came with another chat than the open one. There is one list per game, so another chat of the same game
- * may have left it: it is then not drawn here, and its ticks are not sent. A list that names no chat (0.6.0 saved no
- * names) is never held back, and within its own chat a list stays, also under a later answer that brought none.
+ * may have left it: it is then not drawn here, and its ticks are not sent. Within its own chat a list stays, also under a
+ * later answer that brought none. A list that names no chat (0.6.0 saved no names) is held back only under an answer about
+ * another game: `newest` is the open chat's newest saved answer, left out while a newer one is not saved yet.
  */
-export function checklistIsOfAnotherChat(list: StrategyChecklistPayload, slotId: string | null | undefined): boolean {
-  return Boolean(list.chatSlotId) && list.chatSlotId !== slotId;
+export function checklistIsFromElsewhere(
+  list: StrategyChecklistPayload & { appId?: string },
+  slotId: string | null | undefined,
+  newest?: { appId?: string },
+): boolean {
+  if (list.chatSlotId) return list.chatSlotId !== slotId;
+  return newest?.appId !== undefined && newest.appId !== (list.appId ?? "");
 }
 
 /** Preserve user-checked steps when the model revises item ids on the next reply. Nothing comes over from another chat's list. */
@@ -111,7 +117,7 @@ export function mergeStrategyChecklistState(
   incoming: StrategyChecklistPayload,
   ctx?: { appId?: string; appName?: string },
 ): StrategyChecklistState {
-  const prev = before && incoming.chatSlotId && checklistIsOfAnotherChat(before, incoming.chatSlotId) ? null : before;
+  const prev = before && incoming.chatSlotId && checklistIsFromElsewhere(before, incoming.chatSlotId) ? null : before;
   const prevChecked = new Set(prev?.checkedIds ?? []);
   const prevById = new Map((prev?.items ?? []).map((it) => [it.id, it.label.trim().toLowerCase()]));
   const checkedIds: string[] = [];

@@ -109,7 +109,7 @@ import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
 import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
-import { checklistIsOfAnotherChat, strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
+import { checklistIsFromElsewhere, strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
 import { clearStrategyChecklistSession } from "../../strategy/strategyChecklistPersistence";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
 import { uiActiveElement } from "../../../shared/dpad/uiDocument";
@@ -966,7 +966,8 @@ export function useBonsaiAskOrchestration(
               : {}),
             ...(shouldSendChecklistState(askModeForRequest, q, Boolean(strategyChecklistRef.current)) &&
             strategyChecklistRef.current &&
-            !checklistIsOfAnotherChat(strategyChecklistRef.current, chatSlotIdForRequest)
+            /* The chat as it stood at the press: with a question on screen, its answer is newer than the saved ones. */
+            !checklistIsFromElsewhere(strategyChecklistRef.current, chatSlotIdForRequest, askThreadDisplayQuestion.trim() ? undefined : askThreadCollapsed[askThreadCollapsed.length - 1])
               ? { strategy_checklist_state: strategyChecklistToAskPayload(strategyChecklistRef.current) }
               : {}),
           },
@@ -1103,6 +1104,7 @@ export function useBonsaiAskOrchestration(
     [
       args,
       askThreadCollapsed,
+      askThreadDisplayQuestion,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,

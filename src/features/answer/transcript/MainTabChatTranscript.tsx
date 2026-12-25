@@ -164,7 +164,7 @@ import { tellMeMore } from "./tellMeMore";
 import { buildRestMissingLine } from "./restMissingLine";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
-import { checklistIsOfAnotherChat } from "../../strategy/strategyChecklist";
+import { checklistIsFromElsewhere } from "../../strategy/strategyChecklist";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
@@ -868,7 +868,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     !newestWorked &&
     effectiveModeForTurn(askMode, lastExchange?.askMode) === "strategy" &&
     Boolean(strategyChecklist?.items.length) &&
-    !checklistIsOfAnotherChat(strategyChecklist!, activeChatSlotId) &&
+    !checklistIsFromElsewhere(strategyChecklist!, activeChatSlotId, showLiveTurn ? undefined : newestArchivedTurn) &&
     Boolean(onStrategyChecklistToggle);
 
   const tellMore = tellMeMore({

@@ -41,6 +41,7 @@ import type { AskThreadExpandedTurnKey } from "../../types/bonsaiUi";
 import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../types/backgroundAsk";
 import type { ReplyMicroActionId } from "../answer/reply-actions/replyMicroActions";
 import { MainTabPresetRow } from "../preset-carousel/MainTabPresetRow";
+import type { SuggestionCount } from "../preset-carousel/presetRowLayout";
 import { MainTabUnifiedAskBar } from "../ask/bar/MainTabUnifiedAskBar";
 import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
@@ -78,6 +79,8 @@ export type MainTabProps = {
   onOpenPluginHelp: () => void;
   /** "One suggestion chip" setting: the row shows one chip with the whole column. Off by default. */
   presetSingleChip?: boolean;
+  /** How many suggestions the row above the question box shows; left out, `presetSingleChip` decides. */
+  suggestionCount?: SuggestionCount;
   onRetryLastResponse?: () => void;
   liveReplyFeedbackRating?: "up" | "down" | null;
   onReplyFeedback?: (rating: "up" | "down") => void;
@@ -385,27 +388,28 @@ export function MainTab(props: MainTabProps) {
             answerInFlight={props.isAsking}
           />
         ) : null}
-        <PanelSectionRow>
-          <MainTabPresetRow
-            suggestedPrompts={props.suggestedPrompts}
-            showPluginHelpChip={props.showPluginHelpChip}
-            useLocalKnowledgeBase={props.useLocalKnowledgeBase}
-            onOpenPluginHelp={props.onOpenPluginHelp}
-            presetSingleChip={props.presetSingleChip}
-            setUnifiedInput={props.setUnifiedInput}
-            onPresetPreferAskMode={props.onPresetPreferAskMode}
-            presetCarouselInject={props.presetCarouselInject}
-            isAsking={props.isAsking}
-            focusUnifiedTextField={focusUnifiedTextField}
-            presetCarouselHostRef={presetCarouselHostRef}
-            /* mediaLibraryEnabled is already the permission after the Kids lock (index.tsx's gatedCapabilities). */
-            screenshotOffer={{
-              allowed: props.mediaLibraryEnabled === true,
-              hasAttachment: Boolean(props.selectedAttachment),
-              setSelectedAttachment: props.setSelectedAttachment,
-            }}
-          />
-        </PanelSectionRow>
+        {/* Draws its own PanelSectionRow: with no suggestions an empty chat has no row at all. */}
+        <MainTabPresetRow
+          suggestedPrompts={props.suggestedPrompts}
+          showPluginHelpChip={props.showPluginHelpChip}
+          useLocalKnowledgeBase={props.useLocalKnowledgeBase}
+          onOpenPluginHelp={props.onOpenPluginHelp}
+          suggestionCount={props.suggestionCount ?? (props.presetSingleChip ? 1 : 2)}
+          /* As the transcript has it: another chat's question on its way leaves this one empty. */
+          chatEmpty={atNewChatSpot || (transcriptEmpty && !(props.isAsking && !props.isForeignPendingAsk))}
+          setUnifiedInput={props.setUnifiedInput}
+          onPresetPreferAskMode={props.onPresetPreferAskMode}
+          presetCarouselInject={props.presetCarouselInject}
+          isAsking={props.isAsking}
+          focusUnifiedTextField={focusUnifiedTextField}
+          presetCarouselHostRef={presetCarouselHostRef}
+          /* mediaLibraryEnabled is already the permission after the Kids lock (index.tsx's gatedCapabilities). */
+          screenshotOffer={{
+            allowed: props.mediaLibraryEnabled === true,
+            hasAttachment: Boolean(props.selectedAttachment),
+            setSelectedAttachment: props.setSelectedAttachment,
+          }}
+        />
 
         <MainTabUnifiedAskBar
           {...props}

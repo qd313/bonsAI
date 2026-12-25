@@ -5,6 +5,7 @@
  *          chips, the question box) by the names a person would use.
  * Used for: FreshScreenshotChip.test.tsx (the offer as it always works) and FreshScreenshotChip.ownCapture.test.tsx
  *           (the one reopening after bonsAI's own capture). Both replace `@decky/ui` with ringDeckyUi.tsx first.
+ *           The tests of how many suggestions the row shows (MainTabPresetRow.count*.test.tsx) draw it with `over`.
  * Does not: Model Steam's scroll or its own spatial step; the walk test brings those.
  */
 import { useState } from "react";
@@ -41,13 +42,16 @@ export function freshItem(over: Partial<ScreenshotItem> = {}): ScreenshotItem {
   };
 }
 
-export type Knobs = { allowed?: boolean; isAsking?: boolean; helpChip?: boolean; aiChip?: boolean };
+export type Knobs = { allowed?: boolean; isAsking?: boolean; helpChip?: boolean; aiChip?: boolean;
+  /** Any of the Main tab's own props, over the ones here: how many suggestions the row shows, a chat with an answer. */
+  over?: Partial<MainTabProps>;
+};
 export const attached: Array<AskAttachment | null> = [];
 
 /** The capture's own press, as the paperclip menu calls it on the screen that is showing. */
 export let takeOwnScreenshot: () => Promise<void> = async () => {};
 
-export function Harness({ allowed = true, isAsking = false, helpChip = false, aiChip = false }: Knobs) {
+export function Harness({ allowed = true, isAsking = false, helpChip = false, aiChip = false, over }: Knobs) {
   const [selected, setSelected] = useState<AskAttachment | null>(null);
   takeOwnScreenshot = useScreenshotBrowser({
     getIsAsking: () => isAsking, mediaLibraryAccess: allowed, filesystemWrite: false,
@@ -76,6 +80,7 @@ export function Harness({ allowed = true, isAsking = false, helpChip = false, ai
     unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
     unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
     askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },
+    ...over,
   } as unknown as MainTabProps;
   return <MainTab {...props} />;
 }

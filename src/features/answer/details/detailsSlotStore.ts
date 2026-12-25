@@ -27,6 +27,8 @@
  *    the slot shows the line, else the chip row's. One more case: a walk that began on the slot's
  *    line keeps meeting that line (DetailsSlot.tsx, point 5), so Down from the answer's own line,
  *    which the ring has just scrolled on screen (the slot drew the chips for it), still lands on it.
+ *    With the suggestions off a blank slot is no stop, and the question box under it is next. Left
+ *    unclaimed, that Down fell to Steam's own step, which reads no CSS and picks the hidden line.
  *
  * Does not: Watch the scroll itself (DetailsSlot.tsx does) or draw anything.
  */
@@ -108,9 +110,13 @@ export function takeDetailsSlotLineFocus(): boolean {
   return false;
 }
 
-/** The slot, whichever face it shows: the line while it holds the line, else the chip row. */
+/**
+ * Down into the dock: the slot, whichever face it shows (the line while it holds the line, else the chip
+ * row), else the question box when the slot is blank. For a press going down only: Up from below the slot
+ * must not come back to the box.
+ */
 export function takeChipSlotFocus(): boolean {
-  return takeDetailsSlotLineFocus() || takeNavFocus("preset-carousel");
+  return takeDetailsSlotLineFocus() || takeNavFocus("preset-carousel") || takeNavFocus("unified-input");
 }
 
 /** Where the real line ends up after A on the slot: this far below the top of the reading area. */

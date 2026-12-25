@@ -5,7 +5,7 @@
  * sits in the suggestion chip's place above the question box; when the real line is on screen, or
  * the person has scrolled past that answer, the chip is back (a 120 ms cross-fade).
  *
- * Used for: MainTabPresetRow.tsx wraps the suggestion chips in `DetailsSlot`.
+ * Used for: MainTabPresetRow.tsx wraps the suggestion chips, or nothing when they are off, in `DetailsSlot`.
  *
  * How it works:
  * 1. `useDetailsSlotFace()` measures on every scroll of the panel (one capturing listener on the
@@ -49,6 +49,10 @@
  *    at a swap; a ring that reaches the copy while it is already hidden (Steam's own step reads no CSS)
  *    would stay on a stop nobody could see. Every measure, the regular tick too, and also when there is no
  *    live line to stand in for, hands such a ring to the chips, else to the question box.
+ *
+ * 9. With the suggestions off the slot has no chips: the line, drawn or hidden, keeps the slot's height, so the dock
+ *    stays as it is while a person scrolls. Wherever a point above hands the ring to the chips, it goes to the
+ *    question box instead.
  *
  * Does not: Open the details itself (the real line's own handler does, in the chat under that
  * line), and B is left to Steam on the slot, as it is on a chip.
@@ -175,6 +179,11 @@ function moveRingOffHiddenCopy(host: HTMLElement | null): void {
   const ring = uiGamepadFocusElement();
   const copy = ring?.closest<HTMLElement>(".bonsai-details-slot__line");
   if (!ring || !copy || !host?.contains(ring) || copy.classList.contains("bonsai-details-slot__line--shown")) return;
+  takeChipsOrBox();
+}
+
+/** Steam's transfer onto the chips, else (the suggestions are off) onto the question box under them. */
+function takeChipsOrBox(): void {
   if (!takeNavFocus("preset-carousel")) takeNavFocus("unified-input");
 }
 
@@ -287,7 +296,7 @@ function DetailsSlotLine(props: { shown: boolean; open: boolean; onMoveDown: () 
 }
 
 /**
- * In: the chips (children) and the Ask field's focus handover for Down.
+ * In: the chips (children; null when the suggestions are off) and the Ask field's focus handover for Down.
  * Out: the slot, holding the chips or this answer's Show details line.
  */
 export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedTextField: () => unknown }) {
@@ -304,7 +313,8 @@ export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedText
     const ring = uiGamepadFocusElement();
     const leaving = showLine ? chipsRef.current : lineRef.current;
     if (!ring || !leaving?.contains(ring)) return;
-    takeNavFocus(showLine ? "details-slot-line" : "preset-carousel");
+    if (showLine) takeNavFocus("details-slot-line");
+    else takeChipsOrBox();
   }, [showLine]);
 
   return (

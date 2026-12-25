@@ -352,11 +352,13 @@ export function drawChatNameAbove(page: PanelPage): void {
    dock's top edge is where the Deck's is. */
 const GLIDE_ROW_SCALE = 10;
 const GLIDE_DOCK_TOP = 290;
+const DOCK = ".bonsai-main-tab-dock";
 
 /**
  * Steam's glide (deckAnswerWalk.ts's `steamGlide`) after every press under `rule`, every drawn row GLIDE_ROW_SCALE
- * times its height and the pane scrolled for real. Returns an on-screen check for the ringed stop and how far the
- * pane has scrolled (a walk that never scrolled did not test the glide).
+ * times its height and the pane scrolled for real. A dock drawn inside the pane (the real Main tab's) keeps its place
+ * on screen, as the sticky dock does: it does not scroll, and a landing in it moves nothing. Returns an on-screen
+ * check for the ringed stop and how far the pane has scrolled (a walk that never scrolled did not test the glide).
  */
 export function glideEveryPress(page: PanelPage, rule: SteamScrollRule): { onScreen: () => void; scrolled: () => number } {
   const pane = page.host.querySelector<HTMLElement>(".TabContentsScroll")!;
@@ -367,6 +369,11 @@ export function glideEveryPress(page: PanelPage, rule: SteamScrollRule): { onScr
   proto.getBoundingClientRect = function scaled(this: Element) {
     const r = drawn.call(this);
     if (this === pane || !pane.contains(this)) return r;
+    const dock = this.closest(DOCK);
+    if (dock) {
+      const place = GLIDE_DOCK_TOP + r.top - drawn.call(dock).top;
+      return { ...r, top: place, bottom: place + r.height, y: place } as DOMRect;
+    }
     const top = r.top * GLIDE_ROW_SCALE + DECK_SCREEN.paneTop - scroll;
     return { ...r, top, bottom: top + r.height * GLIDE_ROW_SCALE, height: r.height * GLIDE_ROW_SCALE, y: top } as DOMRect;
   };
@@ -374,12 +381,12 @@ export function glideEveryPress(page: PanelPage, rule: SteamScrollRule): { onScr
   page.press = (key, step) => {
     const out = press(key, step);
     const ring = page.ring();
-    if (ring && pane.contains(ring)) steamGlide(ring, pane, rule, { paneTop: DECK_SCREEN.paneTop, dockTop: GLIDE_DOCK_TOP });
+    if (ring && pane.contains(ring) && !ring.closest(DOCK)) steamGlide(ring, pane, rule, { paneTop: DECK_SCREEN.paneTop, dockTop: GLIDE_DOCK_TOP });
     return out;
   };
   const onScreen = () => {
     const ring = page.ring();
-    if (!ring || !pane.contains(ring)) return;
+    if (!ring || !pane.contains(ring) || ring.closest(DOCK)) return;
     const r = ring.getBoundingClientRect();
     expect(r.top >= DECK_SCREEN.paneTop - 1 && r.bottom <= GLIDE_DOCK_TOP + 4, `${ring.textContent?.slice(0, 30)} at ${r.top}-${r.bottom}`).toBe(true);
   };

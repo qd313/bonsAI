@@ -33,6 +33,10 @@ export const PRESET_VISIBLE_SLOTS = 2;
 export function effectivePresetVisibleSlots(singleChip: boolean): number {
   return singleChip ? 1 : PRESET_VISIBLE_SLOTS;
 }
+
+/** How many suggestions the row above the question box shows: two, one, or none ("Off"). */
+export type SuggestionCount = 0 | 1 | 2;
+
 /** Chip height in px. (The first drawing had 30; the chip in use is 26.) */
 export const PRESET_CHIP_HEIGHT_PX = 26;
 /** Space between the chips: wide enough that the two chips do not read as one slab. */

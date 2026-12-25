@@ -583,6 +583,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the chips) for as long as the ring is in the newest answer or the dock, so Up from the box lands on the line, Up again
   on the answer's own line, and Down from there lands on the slot's line, then the box. Pinned by
   `DetailsSlot.deck.test.tsx`.
+- **The row with the suggestions off** (no stop of its own). An empty chat has no row; from the first question on it is a
+  blank strip that only the Show details copy above fills. While it is blank, Up from the question box goes where Up from
+  a chip goes (`chipRowExitUp`), and Down from the answer goes to the box (`takeChipSlotFocus`, whose last step is the
+  box). A copy that gives way under the ring hands it to the box. The help chip and the screenshot offer are stops as
+  ever. Owner: `MainTabPresetRow.tsx`, `DetailsSlot.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` (two, one and
+  none, with the page's focus and without).
 - **The suggestion chips** (a row of chips, one stop each). Left and Right walk the chips and hold at the ends, Up leaves
   upward (`chipRowExitUp`) and Down lands on the question box. Left on the first chip: two hold, the third goes to Steam's
   menu. Owner: `MainTabPresetRow.tsx`, `presetRowNav.ts`. Pinned by `presetRow.lostFocus.test.tsx` (the walk with the page's

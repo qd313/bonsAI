@@ -38,6 +38,7 @@ import React, { useCallback, useMemo, useRef } from "react";
 
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { takeDetailsSlotLineFocus } from "../../answer/details/detailsSlotStore";
+import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import { takeInjectChipFocus } from "../../preset-carousel/injectChipNav";
 import { takeFreshShotChipFocus } from "../../preset-carousel/freshShotChipNav";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
@@ -73,7 +74,8 @@ export type MainTabAskBarFocusRefs = {
  * 4. focusFirstPresetChip() — up into the suggestion row above the Ask bar:
  *    the still-open help chip if there is one, else the screenshot offer
  *    while it holds the row, otherwise the first suggestion
- *    chip, with the same take-Steam's-transfer-first approach as step 1.
+ *    chip, with the same take-Steam's-transfer-first approach as step 1. With
+ *    no suggestions in the row, on to the chat, the way Up from a chip goes.
  * 5. focusAskPrimary() — the small Ask button itself, by Steam's transfer onto its
  *    own nav node ("ask-primary", AskStripSendButtons.tsx), else through its own
  *    element (askBarHostRef holds the button); never while it rests.
@@ -194,7 +196,8 @@ export function useMainTabAskBarFocus(
     const btn = host?.querySelector<HTMLElement>(
       '.bonsai-preset-carousel-slot[data-bonsai-preset-visible="true"] button.bonsai-preset-glass',
     );
-    if (!btn) return false;
+    /* The suggestions are off: nothing in the row to stop on, so the press goes where Up from a chip goes. */
+    if (!btn) return chipRowExitUp();
     btn.focus();
     return elementHasGamepadFocus(btn);
   }, [refs.presetCarouselHostRef]);

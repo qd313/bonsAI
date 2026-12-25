@@ -4,10 +4,12 @@
  *          link in the plugin ends on Settings with the Permissions section open and Steam's ring on the right switch,
  *          and B ends back at the link, also when the link was in Settings itself. The real shell, the real Settings and
  *          Developer tabs and the real links, with the page's focus present and lost; Steam's mark comes a moment after
- *          a transfer, as on the Deck. The screenshot list and the save box show their links under the Kids lock only
- *          (otherwise a card asks there), so those are followed with the lock on.
+ *          a transfer, as on the Deck. The microphone message, the screenshot list and the save box show their links under
+ *          the Kids lock only (otherwise a card asks there), so those are followed with the lock on. The microphone
+ *          message is the real main screen's, so what takes it away on the way out is in the walk.
  * Used for: usePermissionJump.ts, permissionLinks.ts, bonsaiSettingJump.ts, useSearchShortcut.ts (B).
- * Does not: Draw the whole main screen: its links are drawn by themselves beside a question box and the chat's name.
+ * Does not: Draw the whole main screen for the other links there: they are drawn by themselves beside a question box
+ *           and the chat's name.
  *           Does not model the pane's scroll (bonsaiSettingJump.inView.test.tsx does).
  */
 import React, { useEffect, useRef } from "react";
@@ -46,7 +48,7 @@ import { resetNavFocusRegistry, registerNavFocus, unregisterNavFocus, type NavRe
 import { rememberModalReturnFocus, resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import { DeveloperTab } from "../developer/DeveloperTab";
 import { isSectionOpen, openSection, resetFoldedTabsForTests } from "../folded-tabs/foldedTabsStore";
-import { MainTabMicPermissionHintRow } from "../main-tab/MainTabMicPermissionHintRow";
+import { MainTabHarness, newMainTabCalls } from "../../test-harness/chatTitleTestFixtures";
 import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
 import { useBonsaiPluginShell } from "../plugin-shell/useBonsaiPluginShell";
 import { resetBonsaiSettingJump, startBonsaiSettingJump } from "../search-tab/bonsaiSettingJump";
@@ -100,6 +102,9 @@ function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }
   const [capabilities, setCapabilities] = React.useState(OFF);
   useEffect(() => registerSearchTabSwitch(selectTab), [selectTab]);
   useSearchShortcut(currentTab);
+  /* The press of the microphone with it off, which the plugin's root remembers across tabs. */
+  const [micAsked, setMicAsked] = React.useState(true);
+  const [mainCalls] = React.useState(newMainTabCalls);
   const jumpToPermission = usePermissionJump({ currentTab, returnTabRef });
   openSaveBox = useDesktopNoteSaveModal({
     filesystemWrite: capabilities.filesystem_write,
@@ -127,12 +132,25 @@ function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }
   }
   if (currentTab === "developer") return <DeveloperTab {...developerProps()} onJumpToPermission={jumpToPermission} />;
   if (currentTab === "search") return <Button>Search</Button>;
+  if (mainLink === "mic") {
+    return (
+      <MainTabHarness
+        calls={mainCalls}
+        overrides={{
+          micPermissionDenied: micAsked,
+          onDismissMicPermissionDeny: () => setMicAsked(false),
+          onMicInput: () => {},
+          onNavigateToPermissions: jumpToPermission,
+          unifiedInputHostRef: { current: null },
+        }}
+      />
+    );
+  }
   return (
     <>
       <NamedStop id="chat-name" name="The chat's name" />
       <NamedStop id="unified-input" name="The question box" />
       {mainLink === "askbar" ? <PermissionDenyAction capability="media_library_access" message="No." onJump={jumpToPermission} /> : null}
-      {mainLink === "mic" ? <MainTabMicPermissionHintRow onNavigateToPermissions={jumpToPermission} onDismiss={() => {}} /> : null}
       {mainLink === "screenshots" ? (
         <MainTabScreenshotBrowser
           fullBleedRowStyle={{}}
@@ -218,7 +236,7 @@ const underKidsLock = () =>
 
 /** Each link: where it is, what is pressed, the switch it is about, and where B ends (page's focus lost: `lostBack`). */
 const LINKS: Array<{ link: string; tab: string; section: string | null; mainLink?: MainLink; noteOff?: boolean; kids?: boolean; press: string; row: string; back: string; lostBack?: string }> = [
-  { link: "the microphone message under the question box", tab: "main", section: null, mainLink: "mic", press: "Open Permissions", row: "Microphone", back: "Open Permissions" },
+  { link: "the microphone message under the question box", tab: "main", section: null, mainLink: "mic", kids: true, press: "Open Permissions", row: "Microphone", back: "Open Permissions" },
   { link: "the screenshot picker's message", tab: "main", section: null, mainLink: "screenshots", kids: true, press: "Open Permissions", row: "Screenshots and game logs", back: "Back" },
   { link: "the message under the question box about a screenshot", tab: "main", section: null, mainLink: "askbar", press: "Open Permissions", row: "Screenshots and game logs", back: "The question box" },
   { link: "Voice input's Open Permissions", tab: "settings", section: "voiceinput", press: "Open Permissions", row: "Microphone", back: "Open Permissions", lostBack: "tiny.en (faster, less accurate)" },

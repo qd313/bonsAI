@@ -14,6 +14,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { Button } from "@decky/ui";
 
 import { dockChipsStop, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { drawLongAnswerChat, PANE_TOP, PARTS, type LongAnswerOptions } from "../../../test-harness/longAnswerPanel";
@@ -144,11 +145,14 @@ const SUMMED_UP = {
   chatSumUp: { summary: { text: "You asked about the Scout." }, canSumUp: true, justSummedUp: true },
   transparencySnapshot: { route: "ollama", success: true, context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, body: { title: "t", paths: [], bullets: [] } }] },
 } as unknown as Partial<MainTabChatTranscriptProps>;
-const HINT = { unifiedInput: "why is my game crashing", onNavigateToPermissions: () => {} } as Partial<MainTabChatTranscriptProps>;
+/** A question of the plugin's own that waits for an answer from the person (ChatEndSlot.tsx). */
+const CARD: Partial<MainTabChatTranscriptProps> = {
+  chatEndCards: { heldQuestion: { element: <Button aria-label="Look at the log">Look at the log</Button> } },
+};
 const AT_THE_END: Array<[string, Partial<MainTabChatTranscriptProps>, RegExp]> = [
   ["the chat is summed up", SUMMED_UP, /^The chat is summed up/],
-  ["the Open Permissions note", HINT, /^(Open Permissions|Dismiss)$/],
-  ["the chat is summed up, and the Open Permissions note under it", { ...SUMMED_UP, ...HINT }, /^(Open Permissions|Dismiss)$/],
+  ["a card that waits for an answer", CARD, /^Look at the log$/],
+  ["the chat is summed up, and a waiting card under it", { ...SUMMED_UP, ...CARD }, /^Look at the log$/],
 ];
 
 describe.each([

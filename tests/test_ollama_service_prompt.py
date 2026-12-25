@@ -225,6 +225,26 @@ class OllamaServicePromptTests(OllamaServiceHelpers, unittest.TestCase):
         self.assertIn("Get key", prompt)
         self.assertIn("Open door", prompt)
 
+    def test_a_short_follow_up_is_still_told_what_was_tried(self):
+        from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
+
+        state = {"title": "Mid dungeon", "items": [{"id": "1", "label": "Get key"}], "checked_ids": ["1"]}
+        for length in ("terse", "glance"):
+            prompt = build_system_prompt(
+                question=f"{STRATEGY_FOLLOWUP_PREFIX} I'm at: mid.",
+                app_id="",
+                app_name="",
+                normalized_attachments=[],
+                prepared_images=[],
+                lookup_app_name=lambda _app_id: "",
+                lookup_screenshot_vdf_metadata=lambda _path: {},
+                ask_mode="strategy",
+                strategy_checklist_state=state,
+                reply_verbosity=length,
+            )
+            self.assertIn("done: Get key", prompt, length)
+            self.assertIn("already tried", prompt, length)
+
     def test_build_system_prompt_strategy_first_turn_includes_tdp_when_power_asked(self):
         def lookup_app_name(_app_id: str) -> str:
             return ""

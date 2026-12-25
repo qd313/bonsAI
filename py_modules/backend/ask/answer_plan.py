@@ -2,8 +2,7 @@
 
 Purpose: The person picks one of two words: Auto or Quick. This file turns that word, and
 what kind of question it is, into everything the rest of the question needs to know: which mode it
-runs in, how long the answer is, whether the AI thinks first, whether a boss gets its steps at once,
-and whether this is a short first answer that a longer part may follow.
+runs in, how long the answer is and whether the AI thinks first.
 Used for: `auto_mode_join.resolve_answer_plan()` makes the plan at the start of a background
 question. `game_ai_request.py`, `ollama_ask_service.py` and the prompt builder are handed it.
 Solves: The mode, the style and the thinking setting were three choices read in three places, two of
@@ -16,7 +15,7 @@ How it works:
     what the screen sent (Auto, Quick) + the kind of question
        |
        v
-    one row of _TABLE                      -> mode, length, thinking, steps
+    one row of _TABLE                      -> mode, length
        |
        +-- a tune_* setting that is not "auto" replaces its own column
        +-- no yes to the thinking notice?  -> no thinking, whatever the setting says
@@ -29,8 +28,7 @@ request for every detail: all three need the full answer at once. "plain" is eve
 The table itself never asks for thinking: only the Developer tab's Thinking row (`tune_thinking`) does.
 The length "glance" is two or three sentences. It is not one of the saved styles. Only Quick asks for it:
 Auto answers an ordinary question as long as ever, because the two-sentence answer lost warnings about
-lost files when it was tried. So `short_first` is never true today; it is kept for a long part that
-follows a short first answer.
+lost files when it was tried.
 `saved_answer_plan()` cleans a plan read back from a chat file: every value must be a known one.
 """
 
@@ -68,14 +66,14 @@ KIND_OF_REASON = {
     "plan": "steps",
 }
 
-# (control, kind): mode, length, steps
-_TABLE: dict[tuple[str, str], tuple[str, str, bool]] = {
-    ("auto", "plain"): ("speed", "balanced", False),
-    ("auto", "steps"): ("strategy", "balanced", True),
-    ("auto", "trouble"): ("expert", "balanced", False),
-    ("quick", "plain"): ("speed", GLANCE, False),
-    ("quick", "steps"): ("strategy", GLANCE, False),
-    ("quick", "trouble"): ("expert", GLANCE, False),
+# (control, kind): mode, length
+_TABLE: dict[tuple[str, str], tuple[str, str]] = {
+    ("auto", "plain"): ("speed", "balanced"),
+    ("auto", "steps"): ("strategy", "balanced"),
+    ("auto", "trouble"): ("expert", "balanced"),
+    ("quick", "plain"): ("speed", GLANCE),
+    ("quick", "steps"): ("strategy", GLANCE),
+    ("quick", "trouble"): ("expert", GLANCE),
 }
 
 @dataclass(frozen=True)
@@ -86,8 +84,6 @@ class AnswerPlan:
     mode: str  # speed, strategy, expert: the way of answering
     length: str  # glance, terse, balanced, detailed
     thinking: str  # off, low, medium, high
-    steps: bool  # a named boss or place gets its list of steps in this answer
-    short_first: bool  # a short answer that a longer part may follow by itself
     kind: str  # plain, steps, trouble
     this_once: bool = False  # Auto or Quick was picked for this question alone, not the person's saved choice
     small_talk: bool = False  # a thank-you, a greeting, the time of day: there is no more to tell
@@ -107,7 +103,7 @@ def decide_answer_plan(
     this_once: bool = False, small_talk: bool = False,
 ) -> AnswerPlan:
     """The plan for one question. `thinking_ok`: the person once said yes to the thinking notice."""
-    mode, length, steps = _TABLE[control, kind]
+    mode, length = _TABLE[control, kind]
     mode = _tuned(settings, "tune_mode", TUNE_MODES, mode)
     length = _tuned(settings, "tune_length", TUNE_LENGTHS, length)
     thinking = _tuned(settings, "tune_thinking", TUNE_THINKING, "off")
@@ -117,8 +113,6 @@ def decide_answer_plan(
         length=length,
         # Thinking is not checked for spoilers, so nobody gets it before the notice that says so.
         thinking=thinking if thinking_ok else "off",
-        steps=steps and mode == "strategy",
-        short_first=control == "auto" and kind == "plain" and length == GLANCE,
         kind=kind,
         this_once=this_once,
         small_talk=small_talk,
@@ -133,14 +127,12 @@ def saved_answer_plan(raw: Any) -> Optional[dict[str, Any]]:
         "length": (GLANCE, *TUNE_LENGTHS[1:]),
         "thinking": TUNE_THINKING[1:],
         "kind": KINDS,
-        "steps": (True, False),
-        "short_first": (True, False),
     }
     if not isinstance(raw, dict):
         return None
     for name, allowed in known.items():
         value = raw.get(name)
-        if type(value) is not type(allowed[0]) or value not in allowed:
+        if type(value) is not str or value not in allowed:
             return None
     # A mark that is not there, or is anything but True, is off: a plan saved before there were marks stays good.
     return {f.name: raw[f.name] if f.name in known else raw.get(f.name) is True for f in fields(AnswerPlan)}

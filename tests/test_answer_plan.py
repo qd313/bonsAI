@@ -22,14 +22,14 @@ from backend.ask.ollama_ask_budgets import (  # noqa: E402
     resolve_ask_token_budgets,
 )
 
-# control, kind -> mode, length, thinking with a yes, steps, short_first
+# control, kind -> mode, length, thinking with a yes
 TABLE = {
-    ("auto", "plain"): ("speed", "balanced", "off", False, False),
-    ("auto", "steps"): ("strategy", "balanced", "off", True, False),
-    ("auto", "trouble"): ("expert", "balanced", "off", False, False),
-    ("quick", "plain"): ("speed", "glance", "off", False, False),
-    ("quick", "steps"): ("strategy", "glance", "off", False, False),
-    ("quick", "trouble"): ("expert", "glance", "off", False, False),
+    ("auto", "plain"): ("speed", "balanced", "off"),
+    ("auto", "steps"): ("strategy", "balanced", "off"),
+    ("auto", "trouble"): ("expert", "balanced", "off"),
+    ("quick", "plain"): ("speed", "glance", "off"),
+    ("quick", "steps"): ("strategy", "glance", "off"),
+    ("quick", "trouble"): ("expert", "glance", "off"),
 }
 QUESTIONS = {
     "plain": "Does this game have cloud saves?",
@@ -40,19 +40,19 @@ QUESTIONS = {
 
 class TheTableTests(unittest.TestCase):
     def test_every_cell_with_a_yes_to_thinking(self) -> None:
-        for (control, kind), (mode, length, thinking, steps, short_first) in TABLE.items():
+        for (control, kind), (mode, length, thinking) in TABLE.items():
             with self.subTest(control=control, kind=kind):
                 self.assertEqual(
                     decide_answer_plan(control, kind, thinking_ok=True, settings={}),
-                    AnswerPlan(control, mode, length, thinking, steps, short_first, kind),
+                    AnswerPlan(control, mode, length, thinking, kind),
                 )
 
     def test_without_a_yes_the_same_cells_never_think(self) -> None:
-        for (control, kind), (mode, length, _thinking, steps, short_first) in TABLE.items():
+        for (control, kind), (mode, length, _thinking) in TABLE.items():
             with self.subTest(control=control, kind=kind):
                 self.assertEqual(
                     decide_answer_plan(control, kind, thinking_ok=False, settings={}),
-                    AnswerPlan(control, mode, length, "off", steps, short_first, kind),
+                    AnswerPlan(control, mode, length, "off", kind),
                 )
 
     def test_every_mode_and_thinking_level_has_its_own_room(self) -> None:
@@ -75,13 +75,11 @@ class TheTuneValuesTests(unittest.TestCase):
             for mode in ("speed", "strategy", "expert"):
                 plan = self.plan(control, kind, tune_mode=mode)
                 self.assertEqual((plan.mode, plan.kind), (mode, kind))
-                self.assertTrue(plan.mode == "strategy" or not plan.steps, plan)
 
-    def test_a_tuned_length_wins_and_a_full_answer_is_not_a_short_first_part(self) -> None:
+    def test_a_tuned_length_wins(self) -> None:
         for control, kind in TABLE:
             for length in ("terse", "balanced", "detailed"):
-                plan = self.plan(control, kind, tune_length=length)
-                self.assertEqual((plan.length, plan.short_first), (length, False))
+                self.assertEqual(self.plan(control, kind, tune_length=length).length, length)
 
     def test_a_tuned_thinking_wins_but_never_without_a_yes(self) -> None:
         for control, kind in TABLE:
@@ -153,11 +151,11 @@ class TheKindTests(unittest.TestCase):
         return join.resolve_answer_plan(body, question, parsed, settings or {})
 
     def test_the_kind_comes_from_autos_own_pick_whatever_mode_was_sent(self) -> None:
-        for (control, kind), (mode, length, thinking, steps, short_first) in TABLE.items():
+        for (control, kind), (mode, length, thinking) in TABLE.items():
             for sent in ("auto", "speed", "expert"):
                 got_mode, pick, plan = self.resolve(
                     QUESTIONS[kind], {"answer_control": control, "thinking_ok": True, "ask_mode": sent})
-                self.assertEqual(plan, AnswerPlan(control, mode, length, thinking, steps, short_first, kind))
+                self.assertEqual(plan, AnswerPlan(control, mode, length, thinking, kind))
                 self.assertEqual(got_mode, mode)
                 # "Auto picked ..." is only said when Auto picked the mode the answer runs in.
                 self.assertEqual(pick["mode"] if pick else None, mode if control == "auto" else None)
@@ -171,9 +169,9 @@ class TheKindTests(unittest.TestCase):
         # Expert today; as an ordinary question it would shrink to three sentences.
         got = {c: self.resolve("Explain in full detail how damage works.", {"answer_control": c})[2]
                for c in ("auto", "quick")}
-        self.assertEqual({c: (p.mode, p.length, p.short_first) for c, p in got.items()}, {
-            "auto": ("expert", "balanced", False),
-            "quick": ("expert", "glance", False),
+        self.assertEqual({c: (p.mode, p.length) for c, p in got.items()}, {
+            "auto": ("expert", "balanced"),
+            "quick": ("expert", "glance"),
         })
 
     def test_the_suggestion_about_quick_is_an_ordinary_question(self) -> None:
@@ -249,8 +247,6 @@ class TheSavedPlanTests(unittest.TestCase):
         for name in ("control", "mode", "length", "thinking", "kind"):
             for odd in ("<b>x</b>", "", None, 5, ["speed"]):
                 self.assertIsNone(ap.saved_answer_plan({**good, name: odd}))
-        for name in ("steps", "short_first"):
-            self.assertIsNone(ap.saved_answer_plan({**good, name: "yes"}))
         self.assertIsNone(ap.saved_answer_plan("auto"))
         self.assertEqual(ap.saved_answer_plan({**good, "extra": "words"}), good)
 

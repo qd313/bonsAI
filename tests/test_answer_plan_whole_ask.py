@@ -22,14 +22,14 @@ BOSS = "How do I beat the Glyphid Dreadnought?"
 QUICK = "Does this game have cloud saves?"
 CRASH = "The game crashes on launch since the last update."
 OLD_SETTINGS = {"ask_mode": "expert", "reply_verbosity": "terse", "ask_think_effort": "high"}
-# What each cell sends: mode, length handed to the prompt, thinking switch, room for words, steps.
+# What each cell sends: mode, length handed to the prompt, thinking switch, room for words.
 SENT = {
-    ("auto", QUICK): ("speed", "balanced", False, 800, False),
-    ("auto", BOSS): ("strategy", "balanced", False, 1600, True),
-    ("auto", CRASH): ("expert", "balanced", False, 1200, False),
-    ("quick", QUICK): ("speed", "glance", False, 800, False),
-    ("quick", BOSS): ("strategy", "glance", False, 1600, False),
-    ("quick", CRASH): ("expert", "glance", False, 1200, False),
+    ("auto", QUICK): ("speed", "balanced", False, 800),
+    ("auto", BOSS): ("strategy", "balanced", False, 1600),
+    ("auto", CRASH): ("expert", "balanced", False, 1200),
+    ("quick", QUICK): ("speed", "glance", False, 800),
+    ("quick", BOSS): ("strategy", "glance", False, 1600),
+    ("quick", CRASH): ("expert", "glance", False, 1200),
 }
 
 
@@ -50,13 +50,12 @@ class WholeAskWithAPlanTests(WholeAskHarness):
         return await self.ask(question, ask_mode="speed", answer_control=control, **payload)
 
     async def test_every_cell_reaches_the_ai_and_the_old_settings_do_not(self) -> None:
-        for (control, question), (mode, length, think, room, steps) in SENT.items():
+        for (control, question), (mode, length, think, room) in SENT.items():
             with self.subTest(control=control, question=question):
                 got = await self.ask_with(control, question, thinking_ok=True, chat=self.new_chat())
                 request, prompt = got["request"], self.prompts[-1]
                 self.assertEqual((prompt["ask_mode"], prompt["reply_verbosity"]), (mode, length))
                 self.assertEqual((request["think"], request["options"]["num_predict"]), (think, room))
-                self.assertEqual(prompt["answer_plan"].steps, steps)
                 self.assertNotIn("TERSE REPLY MODE", request["messages"][0]["content"])
                 plan = got["done"]["answer_plan"]
                 self.assertEqual((plan["control"], plan["mode"], plan["length"]), (control, mode, length))

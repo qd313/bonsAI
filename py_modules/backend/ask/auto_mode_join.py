@@ -192,8 +192,8 @@ def resolve_answer_plan(
                 small_talk=_is_thanks_or_cheer(parsed_question),
             )
             logger.info(
-                "answer_plan: %s, %s question: mode=%s length=%s thinking=%s steps=%s short_first=%s",
-                plan.control, plan.kind, plan.mode, plan.length, plan.thinking, plan.steps, plan.short_first,
+                "answer_plan: %s, %s question: mode=%s length=%s thinking=%s",
+                plan.control, plan.kind, plan.mode, plan.length, plan.thinking,
             )
             if pick is None or plan.control != "auto" or pick.mode != plan.mode:
                 return plan.mode, None, plan

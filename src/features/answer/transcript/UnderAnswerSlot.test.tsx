@@ -89,6 +89,7 @@ const SHAPES: Array<[string, Partial<MainTabChatTranscriptProps>, string | RegEx
   ["a stopped answer", { lastExchange: null, askStopped: true }, /^section/, "Show details"],
   ["a live answer not saved yet", LIVE, /^section/, HELPFUL],
   ["a stopped answer with no details, the row its lowest stop", { ...LIVE, askStopped: true, lastExchange: null, transparencySnapshot: null, onRetryLastResponse: () => {} }, /^section/, "suggestion chips"],
+  ["an older saved answer with no rating and no details, the row its lowest stop", { lastExchange: null, transparencySnapshot: null, askThreadCollapsed: [{ ...turn("a", "question a"), transparency: undefined }] }, /^section/, "suggestion chips"],
 ];
 
 describe.each(SHAPES)("the walk under %s", (_label, over, above, under) => {

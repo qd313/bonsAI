@@ -177,7 +177,7 @@ import { AnswerWaitLine } from "../reasoning/AnswerWaitLine";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
-import type { UnderAnswerRows } from "./UnderAnswerSlot";
+import { pickUnderAnswerRow, type UnderAnswerRows } from "./UnderAnswerSlot";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
 import { type SessionContextTurn } from "../details/SessionContextStrip";
@@ -1362,8 +1362,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   const transparencyAvailableHere = transparencyUiAvailable(
                     archivedTransparencyFor(turn, turnIndex)
                   );
+                  const underAnswer = props.underAnswerRows?.(turn.id);
                   /* A turn with nothing else to offer has no row at all (Copy is in the answer bubble's corner). */
-                  if (!showFeedbackHere && !transparencyAvailableHere) {
+                  if (!showFeedbackHere && !transparencyAvailableHere && !pickUnderAnswerRow(underAnswer)) {
                     return [];
                   }
                   /* What is drawn under this turn (a day line, the next question) before the dock. */
@@ -1396,7 +1397,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                       ? { ...replyDemote.actions, state: replyDemote.state, notes: kbNotesHere }
                       : undefined,
                     suggestTip: showFeedbackHere ? replySuggestTip : undefined,
-                    underAnswer: props.underAnswerRows?.(turn.id),
+                    underAnswer,
                     /* Down must reach this turn's own ladder, then the "From the notes" block when
                        one is attached, then whatever came after this row before any of them existed. */
                     onMoveDownFromUtility: () =>

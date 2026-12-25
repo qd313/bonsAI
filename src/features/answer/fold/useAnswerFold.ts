@@ -37,6 +37,7 @@ import {
 import { takeRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry";
 import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { settleRing } from "../../../shared/dpad/settleRing";
 import { elementHasFocus, elementHasGamepadFocus, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { CUT_TOLERANCE_PX, SECTION_TOP_PAD_PX, bandHeightOf } from "../bubble/answerBubbleBandGeometry";
 import { landGoingDownInto } from "../bubble/answerBubbleNavigation";
@@ -183,16 +184,21 @@ export function useAnswerFold({ answerKey, canFold, words, button, restAt }: Ans
     return () => releaseFollowFloor(column);
   }, [state]);
 
-  /* The rest is drawn: the highlight goes from the button onto its first words, as Down would land there. */
+  /* The rest is drawn: the highlight goes from the button onto its first words, as Down would land there. Steam may not
+     find a part it was given this instant, so the move is made again until the highlight is there or a button is pressed. */
   useEffect(() => {
     const bubble = bubbleOf(words.current);
     if (state !== "open" || !ringToRest.current || !bubble) return;
     ringToRest.current = false;
     const part = orderedAnswerStops(answerKey, bubble)[restAt];
     if (!part) return;
-    refocusPanelWindowIfLost();
-    takeRowNav(part);
-    landGoingDownInto(part, findScrollablePanel(bubble));
+    const take = () => {
+      refocusPanelWindowIfLost();
+      takeRowNav(part);
+      landGoingDownInto(part, findScrollablePanel(bubble));
+    };
+    take();
+    settleRing({ take, onTarget: () => elementHasGamepadFocus(part), alive: () => part.isConnected });
   }, [state]);
 
   const press = () => {

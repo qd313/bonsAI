@@ -109,6 +109,24 @@ describe("a saved answer that is opened", () => {
     expect(now.top >= PANE_TOP && now.bottom <= DOCK_TOP, `${at} -> ${now.top}`).toBe(true);
   });
 
+  it("reaches the new words also when they can take the highlight only a moment later, the page's focus gone", async () => {
+    const chat = await saved(LONG);
+    chat.walk.put(MORE);
+    chat.page.setFocused(false);
+    /* Steam does not bring its ring to a part it has been given this instant. */
+    const ready = Date.now() + 100;
+    const transferTo = chat.page.transferTo;
+    chat.page.transferTo = (el) => (Date.now() < ready ? el.focus() : transferTo(el));
+    await chat.pressA();
+    expect(chat.ring()).toBe(LESS);
+    await chat.later(300);
+    expect(chat.ring()).toBe("part 1");
+    const at = chat.moves.length;
+    await chat.later(3000);
+    expect(chat.ring()).toBe("part 1");
+    expect(chat.moves).toHaveLength(at);
+  });
+
   it("keeps the plugin's safety line in sight, folded and open, and takes it all along with Copy", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

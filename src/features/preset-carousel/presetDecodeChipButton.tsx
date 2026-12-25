@@ -49,7 +49,7 @@ export function DecodePresetChipButton(props: {
   scroll: boolean;
   labelRefs: DecodeLabelRefs;
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
-  onPreferAskMode?: (mode: AskModeId) => void;
+  onPreferAskMode?: (mode: AskModeId, words: string) => void;
   buttonRef?: (el: HTMLElement | null) => void;
   navHandlers?: Record<string, unknown>;
   /** The chip row just claimed a Left/Right press without moving anywhere -- ran out of chips. */
@@ -90,9 +90,10 @@ export function DecodePresetChipButton(props: {
       onClick={() => {
         // Always the real prompt, never whatever is mid-churn on screen — the text is known from
         // frame 0, so there is no "partial" to accidentally submit.
-        setUnifiedInput(joinPresetWithRunningGame(p.text));
+        const words = joinPresetWithRunningGame(p.text);
+        setUnifiedInput(words);
         if (p.preferAskMode && onPreferAskMode) {
-          onPreferAskMode(p.preferAskMode);
+          onPreferAskMode(p.preferAskMode, words);
         }
       }}
       style={{

@@ -13,6 +13,9 @@
  * Solves: Strategy's extras kept working only when the panel itself said "strategy", so an Auto question the
  * back end answered in Strategy showed no checklist and its choice buttons sent no ticks.
  *
+ * A suggestion chip can also want a mode of its own for the question it fills in. That is held here,
+ * beside the words, until that question is sent: the saved mode is not touched.
+ *
  * Does not: pick the mode (the back end does), draw anything, or change what the panel's
  * saved mode is.
  */
@@ -64,15 +67,20 @@ export function modeKeepsChoiceButtons(choice: string): boolean {
   return choice === "strategy" || choice === "auto";
 }
 
+/* The mode the last tapped suggestion asked for, and the words it put in the box. */
+let chipAsk: { mode: AskModeId; words: string } | null = null;
+
+/** A tapped suggestion that wants a mode of its own. Without words there is no question to give it to. */
+export function holdChipMode(mode: AskModeId, words = ""): void {
+  chipAsk = words ? { mode, words } : null;
+}
+
 /**
- * What tapping a suggestion chip does to the panel's mode. A chip that prefers a mode switches to it, except
- * under Auto, where the person has already let the back end choose: Auto stays on.
+ * The mode a suggestion asked for this question, or null. It stays with the question that holds the
+ * suggestion's words (also asked again) and with a choice carried on from its answer; the first
+ * other question ends it.
  */
-export function chipModeHandler(
-  choice: AskModeChoice,
-  setMode: (mode: AskModeId) => void,
-): (mode: AskModeId) => void {
-  return (mode) => {
-    if (choice !== "auto") setMode(mode);
-  };
+export function chipModeFor(question: string): AskModeId | null {
+  if (chipAsk && !question.includes(chipAsk.words) && !isFollowUpQuestion(question)) chipAsk = null;
+  return chipAsk?.mode ?? null;
 }

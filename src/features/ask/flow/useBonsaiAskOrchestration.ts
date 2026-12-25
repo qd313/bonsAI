@@ -96,7 +96,7 @@ import { wordsAskedWith } from "./wordsAskedWith";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
-import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
+import { chipModeFor, shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
 import { strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
 import { clearStrategyChecklistSession } from "../../strategy/strategyChecklistPersistence";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
@@ -791,7 +791,9 @@ export function useBonsaiAskOrchestration(
               ]
             : [];
 
-      const askModeForRequest = followUpPending?.askMode ?? args.askMode;
+      /* A tapped suggestion's mode goes with its own question only. Auto stays Auto: the back end picks. */
+      const askModeForRequest =
+        followUpPending?.askMode ?? (args.askMode === "auto" ? null : chipModeFor(q)) ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
 
       lastAskContextRef.current = {

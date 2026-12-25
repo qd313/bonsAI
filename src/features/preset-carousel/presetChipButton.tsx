@@ -420,7 +420,7 @@ function PresetChipLabel({
 export function PresetChipButton(props: {
   preset: PresetPrompt;
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
-  onPreferAskMode?: (mode: AskModeId) => void;
+  onPreferAskMode?: (mode: AskModeId, words: string) => void;
   scroll: boolean;
   buttonRef?: (el: HTMLElement | null) => void;
   navHandlers?: Record<string, unknown>;
@@ -452,9 +452,10 @@ export function PresetChipButton(props: {
       {...(navHandlers ?? {})}
       focusable
       onClick={() => {
-        setUnifiedInput(joinPresetWithRunningGame(p.text));
+        const words = joinPresetWithRunningGame(p.text);
+        setUnifiedInput(words);
         if (p.preferAskMode && onPreferAskMode) {
-          onPreferAskMode(p.preferAskMode);
+          onPreferAskMode(p.preferAskMode, words);
         }
       }}
       style={{

@@ -150,7 +150,7 @@ import { useCharacterPickerModal } from "./features/characters/useCharacterPicke
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
-import { chipModeHandler } from "./features/ask/auto/effectiveAskMode";
+import { holdChipMode } from "./features/ask/auto/effectiveAskMode";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
 import { useAskAtChatLimit } from "./features/chats/slots/useAskAtChatLimit";
 import { useDisclaimerAndLocalRuntimeGates } from "./features/plugin-shell/useDisclaimerAndLocalRuntimeGates";
@@ -779,8 +779,8 @@ const Content: React.FC = () => {
     finalizeShowModalAndRestoreActiveTab,
   });
 
-  // A suggestion chip's preferred mode never turns Auto off.
-  const onPresetPreferAskMode = useMemo(() => chipModeHandler(askMode, setAskMode), [askMode, setAskMode]);
+  // A suggestion chip's preferred mode goes with its own question; the saved mode stays.
+  const onPresetPreferAskMode = holdChipMode;
   const tryOrderHost = useMemo(
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
     [ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks],

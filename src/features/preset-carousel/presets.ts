@@ -10,8 +10,8 @@
  * toward questions related to whatever topic the last question was about.
  *
  * Used for: the suggested-question row on the Main tab, and picking which
- * Ask mode a chip should switch to when tapped — some, like "How do I get
- * past this part?", switch the Ask bar into Strategy mode on their own.
+ * Ask mode a chip's own question should run in — some, like "How do I get
+ * past this part?", are asked in Strategy. The saved mode does not change.
  *
  * Solves: one list of questions, their topics, and the picking rules, so
  * "which question comes up next" is decided in one place instead of being
@@ -57,7 +57,7 @@ export type PresetPrompt = {
   text: string;
   category: string;
   beta?: boolean;
-  /** When set, tapping this chip also switches Ask mode (e.g. Strategy Guide). */
+  /** When set, the question this chip fills in is asked in this mode (e.g. Strategy), that once. */
   preferAskMode?: AskModeId;
   /**
    * This chip names something from the corpus for the running game, so it carries a

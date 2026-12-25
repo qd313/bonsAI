@@ -70,6 +70,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### What you will notice first
 
 - **One choice beside the microphone, Auto or Quick,** takes the place of three settings.

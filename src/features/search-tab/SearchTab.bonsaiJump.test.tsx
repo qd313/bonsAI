@@ -160,6 +160,13 @@ describe("A on a bonsAI setting, with the real tabs", () => {
     expect(document.querySelector('[data-bonsai-help-label="Hide spoilers until I tap"]')).not.toBeNull();
   });
 
+  it("Answer language, by its old name: About open, the ring on Steam's list and not on the section's line", async () => {
+    await searchFor("reply language");
+    pressA("Answer language, bonsAI Settings > About");
+    await waitFor(() => expect(lineOpen("about")).toBe("true"));
+    await waitFor(() => expect(ringIn("[data-bonsai-about-language-dropdown]")).not.toBeNull(), { timeout: 3000 });
+  });
+
   it("Internet downloads: the Permissions section open, the ring on the switch", async () => {
     await searchFor("internet");
     pressA("Internet downloads, bonsAI Settings > Permissions");

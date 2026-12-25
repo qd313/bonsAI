@@ -834,7 +834,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`DeveloperTab.clearPinnedRing.test.tsx`). Owner: `DeveloperTab.tsx`, `developerTabFolds.ts`, `developerRows.tsx`, `useDeveloperTabFocus.ts`.
   Pinned by `DeveloperTab.foldedWalk.test.tsx` and `DeveloperTab.folded.test.tsx`.
 - **About, the last section of Settings** (five stops, in order: the Answer language list, GitHub, Built on Ollama!, Bugs
-  and requests, the QR code. The two lines of text have no ring). Down from the
+  and requests, the QR code. The two lines of text have no ring). Search's jump lands on the list by its node
+  `answer-language`. Down from the
   list is `takeNavFocus("about-links")`, a transfer onto the links block's first stop, GitHub. **Steam's own step from
   the list would pick the QR code, which is straight below.** Inside the links block Steam walks by each container's flow:
   the block is a row (a vertical column of the three buttons, then the QR's wrapper). Right from a button remembers its

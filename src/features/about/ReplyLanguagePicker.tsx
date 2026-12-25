@@ -30,11 +30,9 @@ import {
   type ReplyLanguageId,
 } from "../../shared/i18n/steamLanguages";
 import { t as translate } from "../../shared/i18n/i18n";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { useRevealWhileRinged } from "./AboutRevealRow";
 import { scaledSteamWords } from "../../shared/text-size/scaledSteamWords";
-
-const deckNav = (handlers: Record<string, () => boolean | void>) =>
-  handlers as unknown as Record<string, unknown>;
 
 type Props = {
   replyLanguage: ReplyLanguageId;
@@ -100,7 +98,7 @@ export const ReplyLanguagePicker: React.FC<Props> = ({
             className="bonsai-about-lang"
             data-bonsai-about-language-dropdown="1"
             {...focusProps}
-            {...deckNav({ onMoveUp, onMoveDown })}
+            {...({ onMoveUp, onMoveDown, navRef: bonsaiSettingRowNav("answer-language") } as Record<string, unknown>)}
           >
             <Dropdown
               rgOptions={options}

@@ -260,13 +260,18 @@ _PHRASES_RE = re.compile("|".join(_phrase_pattern(p) for p in ENDING_PHRASES))
 _LATE_STORY_RE = re.compile("|".join(_phrase_pattern(p) for p in LATE_STORY_PHRASES))
 
 
+# The question a press on a missing achievement asks, with curly quote marks the keyboard does not type. The name
+# between them is what was asked for, so "True Ending" there asks for no ending.
+_ACHIEVEMENT_NAME_RE = re.compile(r"^(How do I get )“.+”\?")
+
+
 def question_asks_for_the_ending(question: str) -> bool:
     """True when the question asks how a story ends, how things turn out for somebody in it, or for a
     major story reveal.
 
     A false match only costs the person one extra press to open the cover.
     """
-    low = (question or "").lower().replace("’", "'").replace("‘", "'")
+    low = _ACHIEVEMENT_NAME_RE.sub(r"\1it?", question or "").lower().replace("’", "'").replace("‘", "'")
     low = " ".join(re.sub(r"[a-z]+", lambda m: _TYPOS.get(m[0], m[0]), low).split())
     if not low:
         return False

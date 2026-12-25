@@ -23,7 +23,9 @@ import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 import { registerNavFocus, unregisterNavFocus } from "../../../shared/dpad/navFocusRegistry";
-import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
+import type { AskAttachment, AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
+import { composeDrgGlossaryExplainFurtherQuestion, drgGlossaryExplainFurtherThreadDisplay } from "../../glossary/glossaryAsk";
+import type { DrgGlossaryTerm } from "../../glossary/glossaryStore";
 
 const FIRST = "how do I pass the turret hall";
 const TYPED = "is there a shorter way around the pit";
@@ -33,15 +35,18 @@ const WARNING = "Not enough free memory to start the AI, and asking anyway may f
 const SAVED_REPLY = { ...turn("saved-2", "[Strategy follow-up] I'm at: The vault."), questionDisplay: "I'm at: The vault" };
 
 type Hook = ReturnType<typeof useBonsaiAskOrchestration>;
-const screen: { hook: Hook; box: string; type: (words: string) => void } = {
+const screen = {
   hook: null as unknown as Hook,
   box: "",
-  type: () => {},
+  picture: null as AskAttachment | null,
+  type: (_words: string) => {},
+  attach: (_picture: AskAttachment | null) => {},
 };
 
 /** The Ask hook and the transcript it feeds. With `saved`, the chat shows that saved question instead of the live one. */
 function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
   const [box, setBox] = useState("");
+  const [picture, setPicture] = useState<AskAttachment | null>(null);
   const [args] = useState<UseBonsaiAskOrchestrationArgs>(() => ({
     desktopDebugNoteAutoSave: false,
     filesystemWrite: false,
@@ -52,7 +57,7 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
     unifiedInputPersistenceMode: "no_persist",
     effectiveOllamaPcIp: "127.0.0.1:11434",
     selectedAttachment: null,
-    setSelectedAttachment: () => {},
+    setSelectedAttachment: setPicture,
     syncSettingsFromDisk: async () => undefined,
     unifiedInputFieldLayerRef: { current: null },
     unifiedInputHostRef: { current: null },
@@ -60,10 +65,8 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
     saveIp: () => {},
     useLocalKnowledgeBase: false,
   }));
-  const hook = useBonsaiAskOrchestration({ ...args, unifiedInput: box });
-  screen.hook = hook;
-  screen.box = box;
-  screen.type = setBox;
+  const hook = useBonsaiAskOrchestration({ ...args, unifiedInput: box, selectedAttachment: picture });
+  Object.assign(screen, { hook, box, picture, type: setBox, attach: setPicture });
   return (
     <MainTabChatTranscript
       {...chatProps(
@@ -472,6 +475,73 @@ describe("a Stop before any words, on a question a button asked", () => {
     await started(1);
     await stop();
     expect(screen.box).toBe("my game crashed");
+  });
+});
+
+describe("words typed in the box, when something else is asked or stopped", () => {
+  const SHOT: AskAttachment = { path: "/shots/a.jpg", name: "a.jpg", source: "recent", app_id: "" };
+  const TERM = { term: "Overclock", gameTitle: "Deep Rock Galactic" } as DrgGlossaryTerm;
+
+  it("stay after a choice button, with their picture, during its answer and after it", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    act(() => (screen.type(TYPED), screen.attach(SHOT)));
+    await pickTheSuggestedReply(1);
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toEqual(SHOT);
+    server.finish();
+    await answered();
+    expect(screen.box).toBe(TYPED);
+  });
+
+  it("stay after a tapped word's Explain", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.type(TYPED));
+    await act(async () => {
+      void screen.hook.onAskOllama(composeDrgGlossaryExplainFurtherQuestion(TERM), {
+        threadQuestionDisplay: drgGlossaryExplainFurtherThreadDisplay(TERM),
+      });
+    });
+    await started(1);
+    expect(screen.box).toBe(TYPED);
+    await stop();
+    expect(screen.box).toBe(TYPED);
+  });
+
+  it("with no words in the box, the picture that went along with a choice button leaves it", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await pickTheSuggestedReply(1);
+    expect(screen.picture).toBeNull();
+  });
+
+  /** Asks FIRST from the box, and holds the back end's first reply until the returned function is called. */
+  async function askWithASlowBackEnd() {
+    backEnd();
+    let accept = () => {};
+    setRpcHandler("start_background_game_ai", () => new Promise((r) => (accept = () => r({ accepted: true, status: "pending", request_id: 1 }))));
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    return () => act(async () => accept());
+  }
+
+  it("are back after a Stop before the back end took the question", async () => {
+    const accept = await askWithASlowBackEnd();
+    await stop();
+    await accept();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(SHOT);
+  });
+
+  it("typed over the question before the back end took it, they stay", async () => {
+    const accept = await askWithASlowBackEnd();
+    act(() => screen.type(TYPED));
+    await accept();
+    expect(screen.box).toBe(TYPED);
   });
 });
 

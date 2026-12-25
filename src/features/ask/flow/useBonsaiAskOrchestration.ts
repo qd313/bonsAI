@@ -323,6 +323,9 @@ export function useBonsaiAskOrchestration(
   const [isForeignPendingAsk, setIsForeignPendingAsk] = useState(false);
   /** Set on Stop until the `cancelled` status lands, so a late terminal result cannot overwrite it. */
   const stopRequestedRef = useRef(false);
+  /* What the question box holds now, for a question that comes back from a wait. */
+  const boxNowRef = useRef(args.unifiedInput);
+  boxNowRef.current = args.unifiedInput;
 
   // Read inside onCancelAsk without making the callback churn on every keystroke.
   const ollamaResponseRef = useRef(ollamaResponse);
@@ -743,10 +746,18 @@ export function useBonsaiAskOrchestration(
       /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left
          the box. When this one takes over the card, the older one must leave it, with the panel closed too. */
       const waiting = mustWait ? takeHeldLogQuestion() : putHeldLogQuestionBack();
+      /* Only the question that was sent leaves the box, with its picture. Other words there are the person's own: typed
+         before a button under an answer was pressed, or since. */
       const emptyTheBox = () => {
-        const back = waiting && waiting.question !== q ? waiting : null;
-        args.setUnifiedInput(back?.question ?? "");
-        args.setSelectedAttachment(back?.picture ?? null);
+        const inBox = boxNowRef.current.trim();
+        if (inBox === q) {
+          const back = waiting && waiting.question !== q ? waiting : null;
+          args.setUnifiedInput(back?.question ?? "");
+          args.setSelectedAttachment(back?.picture ?? null);
+        } else if (!inBox && !waiting) {
+          /* A picture alone in the box went along with the button's question. */
+          args.setSelectedAttachment(null);
+        }
       };
       if (mustWait) {
         holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
@@ -1009,7 +1020,8 @@ export function useBonsaiAskOrchestration(
 
         startAskCompletionWatch();
 
-        if (!opts?.keepQuestionBox) emptyTheBox();
+        /* Stopped before it was accepted: the question stays in the box, to be changed and sent again. */
+        if (!opts?.keepQuestionBox && !stopRequestedRef.current) emptyTheBox();
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {

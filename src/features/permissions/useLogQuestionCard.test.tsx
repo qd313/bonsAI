@@ -156,6 +156,16 @@ describe("the card", () => {
     expect(calls("check_ask_log_permission").map((c) => c.args)).toEqual([[CRASH, "548430"]]);
   });
 
+  it("comes up with an empty box right after a Stop too", async () => {
+    render(<Panel />);
+    await ask("Where is the key?");
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    act(() => panel.hook.onCancelAsk());
+    await crashCardUp(SHOT);
+    expect(panel.box).toBe("");
+    expect(panel.picture).toBeNull();
+  });
+
   it("Allow saves the switch, then sends the question once, with its picture, and keeps what was typed since", async () => {
     let onSaved = () => {};
     setRpcHandler("save_settings", () => new Promise((r) => (onSaved = () => r({}))));

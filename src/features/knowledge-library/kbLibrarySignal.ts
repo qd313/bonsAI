@@ -2,8 +2,8 @@
  * Title: Telling the library section on screen that the library was removed or installed
  *
  * Purpose: Removing or downloading the library takes seconds, and the box that starts it closing rebuilds the
- * Ollama tab before it finishes. The copy of the section that pressed the button is then gone, and what it does
- * with the answer (move "Use local knowledge base", read the status again) reaches nothing on screen. The
+ * AI tab before it finishes. The copy of the section that pressed the button is then gone, and what it does
+ * with the answer (move "Use the game notes", read the status again) reaches nothing on screen. The
  * switch would read "on" after Remove and "off" after Download, although the back end had saved the other
  * way each time. This holds a note at module level: a copy that is mounted hears the change at once, and a copy that mounts
  * later hears it the moment it mounts, for ten minutes after.

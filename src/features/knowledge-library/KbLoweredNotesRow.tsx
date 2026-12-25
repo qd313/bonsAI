@@ -1,5 +1,5 @@
 /**
- * Title: The Knowledge base section's "Lowered notes: N" row and its Clear box
+ * Title: The Game notes section's "Lowered notes: N" row and its Clear box
  *
  * Purpose: Shows how many notes and shared tips the person has ranked lower with a thumbs-down under an answer,
  * with one Clear button that takes every mark back after asking first ("Clear lowered notes?", Clear then Cancel,

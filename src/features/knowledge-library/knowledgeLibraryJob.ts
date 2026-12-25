@@ -11,7 +11,7 @@
  * Used for: KnowledgeBaseSection.tsx, which tells the job when a download is pressed, hands it every status it reads
  * and draws the card; index.tsx's bar reads the same job from runningJobs.ts.
  *
- * Solves: The library's download is the same card as the Ollama tab's, and the bar shows it once the person leaves
+ * Solves: The library's download is the same card as the AI tab's, and the bar shows it once the person leaves
  * the section.
  *
  * Does not: Start a download (the section does, after its notices), cancel it by itself (the card's Cancel calls

@@ -11,11 +11,11 @@
  * hands them in.
  *
  * Solves: The PC half of the first-time setup gets its own screen, since the first screen is the checklist. Its
- * own address field, Find LAN and test result line work like the Ollama tab's, and walk the same way
+ * own address field, Find LAN and test result line work like the AI tab's, and walk the same way
  * (docs/focus-graph.md).
  *
  * Does not: Save or test anything itself; the popup does (the address is remembered only after a test that
- * connected, as on the Ollama tab).
+ * connected, as on the AI tab).
  */
 import React from "react";
 import { TextField } from "@decky/ui";
@@ -28,7 +28,7 @@ import { OLLAMA_ROW_HELP } from "../ollamaTabFolds";
 import { FIRST_RUN_HELP_STYLE, PopupButton } from "./FirstRunPopupParts";
 import { PC_FOOT_ACTION, PC_FOOT_BACK, type FirstRunPopupNav, type PC_SCREEN_ROWS } from "./useFirstRunPopupNav";
 
-/** Every word of this screen that is not a help line shared with the Ollama tab. */
+/** Every word of this screen that is not a help line shared with the AI tab. */
 const FIRST_RUN_PC_WORDS = {
   title: "Use the AI on my PC",
   lead: "Nothing is downloaded on this path. Back changes nothing.",

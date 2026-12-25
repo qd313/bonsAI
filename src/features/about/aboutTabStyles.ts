@@ -50,7 +50,7 @@ export function buildAboutTabSection(): string {
           color: #9fb7d5;
           padding: 3px 4px 4px;
         }
-        /* The Reply language hint, drawn under the row while the ring is on it, and removed when the ring leaves. */
+        /* The Answer language hint, drawn under the row while the ring is on it, and removed when the ring leaves. */
         .bonsai-scope .bonsai-about-reveal {
           font-size: ${textPx(11)};
           line-height: 1.3;
@@ -70,7 +70,7 @@ export function buildAboutTabSection(): string {
           color: ${BONSAI_FOREST_GREEN};
           padding: 1.2em 4px 2px;
         }
-        /* Reply language: Steam's own dropdown (its value and chevron) alone, as wide as the row. */
+        /* Answer language: Steam's own dropdown (its value and chevron) alone, as wide as the row. */
         .bonsai-scope .bonsai-about-lang {
           display: flex;
           align-items: center;
@@ -81,7 +81,7 @@ export function buildAboutTabSection(): string {
           width: 100%;
           min-width: 0;
         }
-        /* Reply language, ringed: Steam
+        /* Answer language, ringed: Steam
            paints its own dropdown button white with dark words while the ring is on it (seen on the Deck),
            among dark link buttons. This keeps the button's unringed
            look (a 15% white fill, light words) and gives it the link buttons' white ring, drawn outside the

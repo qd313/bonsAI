@@ -1,15 +1,15 @@
 /**
- * Title: The Ollama tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
+ * Title: The AI tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
  *
  * Purpose: The part of "AI and models" that installs and updates Ollama on the Deck. With no run going:
- * "Update AI & models" (or "Install Ollama"), "AI models" (the one way into the AI models box), and under them the last result and
+ * "Update the AI" (or "Install Ollama"), "AI models" (the one way into the AI models box), and under them the last result and
  * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
  * or the starter models question; the flow's); the box's yes swaps Update for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
  * goes to that Cancel on the same press. AI models stays under the card, so the box can still be opened during a run.
  * When the run ends Update comes back, and a ring on Cancel goes to Update.
  *
- * Used for: OllamaWhereAiRunsSection.tsx, while "Run AI on this Deck" is on.
+ * Used for: OllamaWhereAiRunsSection.tsx, while "Run the AI on this Deck" is on.
  *
  * Solves: A run shows as one card of 110 px with one stop (Cancel), and AI models under it, instead of a darkened
  * Update, a greyed Browse, a red Cancel on a row of its own and a box of raw installer lines (three stops and about

@@ -2,7 +2,7 @@
  * Title: Whether a library download is running, shared by every copy of the library section
  *
  * Purpose: A library download outlives the section that started it: closing a Decky box rebuilds the
- * Ollama tab, so the copy on screen is often not the copy that pressed the button. This holds, at
+ * AI tab, so the copy on screen is often not the copy that pressed the button. This holds, at
  * module level, when the last download started (so a copy that mounts afterwards resumes polling)
  * and tells every mounted copy when a download starts or ends (so a copy that mounted BEFORE it
  * began hears too). The second half matters because with internet downloads off, the

@@ -2,7 +2,7 @@
  * Title: Deck focus slider
  *
  * Purpose: The slider control drawn on several rows in Settings and the
- * Ollama tab — how long to keep the model warm, how long to wait
+ * AI tab — how long to keep the model warm, how long to wait
  * for a reply before giving up, how detailed replies should be. It draws a
  * horizontal track with a fill bar and, sometimes, tick marks, plus one
  * round thumb: drag it with a finger or mouse, or grab it with the D-pad and

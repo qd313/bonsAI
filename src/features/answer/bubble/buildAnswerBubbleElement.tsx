@@ -532,7 +532,7 @@ export function buildAnswerBubbleElement(
         {/* The room bar under the low-memory warning's words; not a stop. */}
         {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
         {worked ? <div className="bonsai-worked">✓ Worked for you</div> : null}
-        {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble; nothing on any other answer. */}
+        {/* "Ask anyway" / "Open the AI tab", inside the warning's own bubble; nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}
           onMoveUp={() => focusLastAnswerChunk(answerKey)}

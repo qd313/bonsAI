@@ -8,7 +8,7 @@
  * space, so the best fit for the gap gets suggested first.
  *
  * Used for: the Pull Models screen's coverage hints, and the essentials recommendations shown on
- * the Ollama tab.
+ * the AI tab.
  *
  * Solves: without this, "should I download this" would be a judgement call made by eye each
  * time, rather than a suggestion tied to what is actually installed already.

@@ -7,7 +7,7 @@
  * calls count every note holding a mark and clear them all at once.
  *
  * Used for: The "Wrong tip", "Outdated" and "Wrong edition" choices under an answer that used notes,
- * and the Knowledge base section's "Lowered notes: N" row with its Clear button.
+ * and the Game notes section's "Lowered notes: N" row with its Clear button.
  *
  * Solves: Keeps the call names and the answer shapes of the back end's `demote_rag_corpus_note`,
  * `list_rag_corpus_demotes` and `clear_rag_corpus_demotes` in one file,

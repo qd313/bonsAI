@@ -1,5 +1,5 @@
 /**
- * Title: The memory bar under the Keep models loaded slider: how much memory the AI holds, and A frees it
+ * Title: The memory bar under the Keep the AI ready slider: how much memory the AI holds, and A frees it
  *
  * Purpose: A thin bar under the slider that is also its own button. Its line reads "AI in memory: 5.9 GB" with a rail filled by that share of the Deck's memory, or
  * "Nothing loaded". The bar is a D-pad stop: A lets the Deck's own AI go, the fill empties, and the line says what
@@ -7,7 +7,7 @@
  * being written A lets nothing go: the line reads "The AI is answering. It will be let go when it finishes." and the
  * let-go happens by itself when the answer ends. With the ring on it the strip says what it is and what A does.
  *
- * Used for: OllamaTab.tsx, inside the Keep models loaded row, only while "Run AI on this Deck" is on (with the AI
+ * Used for: OllamaTab.tsx, inside the Keep the AI ready row, only while "Run the AI on this Deck" is on (with the AI
  * on a PC it is not drawn at all, so it is never a stop). Its state is useOllamaMemoryBar.ts.
  *
  * Solves: The sizes: 6 points under the slider's box, then a 33-point button (4 of padding, a 15-point line,

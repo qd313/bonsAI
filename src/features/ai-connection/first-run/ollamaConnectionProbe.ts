@@ -2,14 +2,14 @@
  * Title: One connection test to Ollama, as a plain function
  *
  * Purpose: Asks the back end whether Ollama answers at one address (this Deck's own, or a PC's) and
- * hands back the result in the shape the Ollama tab shows ("Connected, Ollama v0.x, 3 models" or the
+ * hands back the result in the shape the AI tab shows ("Connected, Ollama v0.x, 3 models" or the
  * reason it did not answer). An https address is refused here, never tried, and the wait is long for
  * this Deck's own address because testing it can itself start the service.
  *
  * Used for: the first-time setup popup's "Use the AI on my PC" screen (FirstRunWhereAiRunsModal.tsx), which has
- * no Ollama tab around it to own the test.
+ * no AI tab around it to own the test.
  *
- * Solves: The popup needs the same test the Ollama tab's section runs, with the same refusals and the
+ * Solves: The popup needs the same test the AI tab's section runs, with the same refusals and the
  * same waits, without mounting that whole section.
  *
  * Does not: Keep any state, stop an older test whose answer arrives late (the caller compares its own

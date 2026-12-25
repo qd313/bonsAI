@@ -1,7 +1,7 @@
 /**
- * Title: What the Ollama tab's memory bar says, and what A on it does
+ * Title: What the AI tab's memory bar says, and what A on it does
  *
- * Purpose: The state behind the thin bar under the Keep models loaded slider: how much memory the Deck's own AI
+ * Purpose: The state behind the thin bar under the Keep the AI ready slider: how much memory the Deck's own AI
  * holds now ("AI in memory: 5.9 GB", or "Nothing loaded"), and A on it, which lets the AI go. The words are in
  * MEMORY_BAR_WORDS.
  *

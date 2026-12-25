@@ -23,7 +23,7 @@
  * Does not: enforce anything. The back end refuses every download while the permission is off
  * (capabilities.py, error "downloads_off"); this only asks first.
  *
- * A button that has its own confirm box (Install Ollama, Update AI & models, Tier 1, Tier 2, the
+ * A button that has its own confirm box (Install Ollama, Update the AI, the
  * meaning-search offer) passes `always`: the notice IS that box, shown every time with the button's
  * own title, text and action label, so no box ever opens on a download choice. A separate older box
  * would open with the ring on "Start update" and show no site or size.
@@ -118,14 +118,14 @@ export function useDownloadPermissionBridge(b: PermissionBridge): void {
 }
 
 /**
- * The failed line the Ollama tab shows when a press was refused because Internet downloads are off.
+ * The failed line the AI tab shows when a press was refused because Internet downloads are off.
  * One wording for every place that shows it (the Update press that opens the box, and a refusal the
  * back end sends back), so the person reads the same words each time.
  */
 export const DOWNLOADS_OFF_FAILED_LINE = "Failed (check the Internet downloads permission?)";
 
 /**
- * The reason the Ollama tab shows (after "Failed:") when the screen's Internet downloads value could not be sent to the
+ * The reason the AI tab shows (after "Failed:") when the screen's Internet downloads value could not be sent to the
  * back end, so the back end's file may still say off. Says the setting could not be saved, not that
  * downloads are off.
  */

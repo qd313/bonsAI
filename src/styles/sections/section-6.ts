@@ -305,7 +305,7 @@ ${buildChatDetailsTextSection()}
           color: #dce8f4 !important;
         }
         /*
-         * "Ask anyway" / "Open the Ollama tab" at the foot of the warning's own bubble. A thin line in
+         * "Ask anyway" / "Open the AI tab" at the foot of the warning's own bubble. A thin line in
          * the bubble's own edge colour, then the small
          * button above at about half its fill, so the bubble's colour (the character's accent) shows through. The
          * line is the edge colour at a little over half its strength; a 1 px layer at that opacity draws it

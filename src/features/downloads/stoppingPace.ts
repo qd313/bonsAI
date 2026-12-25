@@ -3,7 +3,7 @@
  *
  * Purpose: One answer to "how many milliseconds between two reads of this job's status" for every reader: the follower
  * in statusJob.ts and ollamaSetupJob.ts (no screen of the job's own on screen) and each screen that reads the status
- * while it is on screen (the Ollama tab, the knowledge library, the voice install, the first-time setup's card). From the
+ * while it is on screen (the AI tab, the knowledge library, the voice install, the first-time setup's card). From the
  * moment a Cancel is sent until the job ends, the Cancel is reported as failed, or about 20 seconds pass, the answer is
  * 300 ms; otherwise it is the reader's own routine pace (1.5 seconds, 1.2 for the voice install).
  *

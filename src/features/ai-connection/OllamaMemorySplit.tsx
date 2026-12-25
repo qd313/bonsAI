@@ -2,7 +2,7 @@
  * Title: The memory bar's inside when the back end hands it the Deck's whole memory: a head line, three parts, a key
  *
  * Purpose: The head line ("Memory: 12.0 of 14.5 GB in use"), a thicker rail and a key of one row per part, drawn
- * the same whatever "Read game & screenshot context" says, because there is no honest way to count a game's
+ * the same whatever "Screenshots and game logs" says, because there is no honest way to count a game's
  * memory. So the parts are three: "bonsAI's AI", "Everything else" (Steam, the Deck and any game) and
  * "Free". No game part, no game name.
  *

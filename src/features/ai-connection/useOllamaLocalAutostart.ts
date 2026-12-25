@@ -18,7 +18,7 @@
  * hook calls at its spot in the panel; the two useState calls for that
  * state are made by the panel itself.
  *
- * Does not: touch the "Run AI on this Deck" toggle or the local-install
+ * Does not: touch the "Run the AI on this Deck" toggle or the local-install
  * flow next to it.
  *
  * Caution: OllamaWhereAiRunsSection calls this hook last, with nothing after

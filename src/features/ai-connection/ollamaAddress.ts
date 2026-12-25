@@ -6,7 +6,7 @@
  * secured. The back end refuses it; this is the same check for the screen, so the address
  * field can say so as the person types, without waiting for a round trip.
  *
- * Used for: the Ollama tab's "PC address" field and its Test connection button.
+ * Used for: the AI tab's "PC address" field and its Test connection button.
  *
  * Solves: One place holds the words, and they match py_modules/backend/ollama/ollama_urls.py.
  *

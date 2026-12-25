@@ -174,7 +174,7 @@ export function useMainTabAskBarFocus(
    */
   const focusFirstPresetChip = useCallback((): boolean => {
     /*
-     * The button under a refusal, while it shows: "Ask anyway" under the low-memory warning, "Open the Ollama tab"
+     * The button under a refusal, while it shows: "Ask anyway" under the low-memory warning, "Open the AI tab"
      * under "The AI is not set up". It is the one thing a person reading that answer can do, so it comes before the
      * chips (Down from it still reaches them). On the Deck "Ask anyway" took two Up presses through a chip
      * (workshop:test-evidence/plan104-P104-MEMORY-01.json). Steam's transfer, registered by ChatTranscriptHintRows.tsx.

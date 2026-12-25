@@ -1,11 +1,11 @@
 /**
  * Title: Ollama settings tab
  *
- * Purpose: The whole Ollama tab — where the AI's address lives,
+ * Purpose: The whole AI tab — where the AI's address lives,
  * how it decides which model to use, and how the connection behaves.
  * Top to bottom it holds: AI and models (its own section,
  * OllamaWhereAiRunsSection: where the AI runs, and the one "AI models" button into the AI models box, which holds
- * browsing, the licence filter and the try order), the local knowledge base toggle,
+ * browsing, the licence filter and the try order), the game notes toggle,
  * and Waiting and memory (how long to wait before a warning or a
  * timeout, how long to keep a model loaded in memory, and, with the AI on this
  * Deck, a bar showing how much memory it holds now, which A frees). This file also owns handing the D-pad between
@@ -18,7 +18,7 @@
  * hand-wired hops between sections go to the section lines: a section's last control hands Down to
  * the next line (foldLineBelow), its first control hands Up to its own line (takeFoldLine).
  *
- * Used for: The Ollama tab in index.tsx.
+ * Used for: The AI tab in index.tsx.
  *
  * Solves: One screen that gathers every Ollama-related setting and wires
  * its own D-pad path through all the smaller pieces underneath it, so

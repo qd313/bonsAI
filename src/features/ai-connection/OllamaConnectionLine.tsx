@@ -6,7 +6,7 @@
  * Deck's AI" with the version, the model count and the address under it, or "Checking the connection", "Not tested
  * yet: A tests it", or "Not reachable: Test again". A on it tests again; the ring stays on it through the check.
  *
- * Used for: OllamaWhereAiRunsSection.tsx, while "Run AI on this Deck" is on. With the AI on a PC the row keeps its
+ * Used for: OllamaWhereAiRunsSection.tsx, while "Run the AI on this Deck" is on. With the AI on a PC the row keeps its
  * address box, Test connection and Find LAN side by side.
  *
  * Solves: One line of one height in every state: no button shrinks to a lone "…" while a check runs (which would

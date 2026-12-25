@@ -71,14 +71,14 @@ export const OLLAMA_PROGRAM_NOTICE: DownloadNotice = {
  */
 export const OLLAMA_REGISTRY_SITES = [OLLAMA_REGISTRY_SITE, OLLAMA_STORAGE_SITE].map((site) => site.replace("https://", "")).join(", ");
 
-/** "Update AI & models": the newest Ollama (its program file is about 1.5 GB), then newer copies of the models already installed. */
+/** "Update the AI": the newest Ollama (its program file is about 1.5 GB), then newer copies of the models already installed. */
 export const UPDATE_AI_NOTICES: DownloadNotice[] = [
   { site: OLLAMA_PROGRAM_SITES, what: "the newest Ollama", size: OLLAMA_DOWNLOAD_SIZE.label },
   { site: OLLAMA_REGISTRY_SITES, what: "newer versions of the models you have installed", size: null },
 ];
 
 /**
- * The box A on "Update AI & models" opens before anything downloads:
+ * The box A on "Update the AI" opens before anything downloads:
  * "Update Ollama?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
  * names of the models on this Deck: a community copy among them is left as it is (the back end's `keep_own_library_for_update`),
  * and the box says how many, so nothing is pulled from a site the person was not told about. With Internet downloads off the

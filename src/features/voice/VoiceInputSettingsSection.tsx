@@ -125,7 +125,7 @@ type Props = {
  *    Steam's download box closing rebuilds the tab and throws away
  *    anything kept in component state.
  * 3. onDownloadModel() first checks the microphone permission — if it is
- *    off, it either jumps to the Permissions tab or shows a toast, and
+ *    off, it either jumps to the Permissions section or shows a toast, and
  *    never starts an install without it. Otherwise it starts the install
  *    and begins the polling above.
  * 4. Renders the permission prompt (if needed), the list of model choices

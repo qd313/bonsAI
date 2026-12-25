@@ -24,7 +24,7 @@ import { OLLAMA_KEEP_ALIVE_CHIP_LABEL } from "./ollamaKeepAlive";
 import type { OllamaKeepAliveDuration } from "../settings/bonsaiSettingsSchema";
 import { FOLD_ALL_GAP_PX, FOLD_ALL_HEIGHT_PX, stripHeightFor } from "../folded-tabs/foldedTabs";
 
-/** The Ollama tab's id, as its TabBodyFocusRoot and the fold store know it. */
+/** The AI tab's id, as its TabBodyFocusRoot and the fold store know it. */
 export const OLLAMA_FOLD_TAB = "ollama";
 
 export const OLLAMA_SECTIONS = [
@@ -39,7 +39,7 @@ export type OllamaSectionId = (typeof OLLAMA_SECTIONS)[number]["id"];
 export const OLLAMA_ROW_HELP = {
   pcAddress:
     "Just the PC's address, for example 192.168.1.20. bonsAI adds Ollama's usual port (11434) when you leave it out.",
-  /* The Ollama tab's own shorter line. The first-run popup keeps the longer one above. */
+  /* The AI tab's own shorter line. The first-run popup keeps the longer one above. */
   pcAddressShort: "For example 192.168.1.20. No port needed.",
   runOnDeck: "Off: use a PC on your home network. On: AI runs on this device.",
   autostart:

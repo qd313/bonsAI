@@ -1,5 +1,5 @@
 /**
- * Title: Knowledge base section
+ * Title: Game notes section
  *
  * Purpose: The "Game notes" panel on the AI tab. A
  * toggle turns on grounding Strategy and troubleshooting answers with a
@@ -27,7 +27,7 @@
  * How it works:
  *
  *     ┌─ Game notes ──────────────────────────────────┐
- *     │ [ Use local knowledge base ]  toggle            │
+ *     │ [ Use the game notes ]        toggle            │
  *     │ status: Installed vX / Not installed             │
  *     │   (+ nomic-embed-text hint/button when needed)   │
  *     │ [ Download / Update ]   [ Remove ]               │  <- two-button row, or one job card
@@ -40,7 +40,7 @@
  *    done, failed, or cancelled. With vectors installed and nothing
  *    running, it also re-reads every 10 seconds so the nomic hint follows
  *    a model removed or added outside this screen.
- * 2. Toggling "Use local knowledge base" only flips the setting — it does
+ * 2. Toggling "Use the game notes" only flips the setting — it does
  *    not start a download by itself.
  * 3. Pressing the primary button calls openStoragePicker() when nothing is
  *    installed yet (choose internal storage or an SD card, then
@@ -201,7 +201,7 @@ type Props = {
   cancelBtnRef?: React.RefObject<HTMLButtonElement | null>;
   /** The "Lowered notes" row's Clear button, for Up from the Waiting and memory line (only while the row shows). */
   loweredClearBtnRef?: React.RefObject<HTMLButtonElement | null>;
-  /** Up from the switch: in the folded Ollama tab, the section's own line. */
+  /** Up from the switch: in the folded AI tab, the section's own line. */
   onMoveUpToConnection?: () => boolean;
 };
 

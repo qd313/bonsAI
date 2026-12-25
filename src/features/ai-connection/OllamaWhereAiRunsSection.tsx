@@ -1,7 +1,7 @@
 /**
  * Title: The "AI and models" section (the file keeps its old name, "Where AI runs")
  *
- * Purpose: The "AI and models" panel at the top of the Ollama tab, where
+ * Purpose: The "AI and models" panel at the top of the AI tab, where
  * you choose whether the AI runs on this Deck itself or on a PC somewhere
  * on your home network — and everything involved in setting that up:
  * installing or updating Ollama on the Deck, picking a starter
@@ -23,10 +23,10 @@
  * How it works:
  *
  *     ┌─ AI and models ────────────────────────────────────┐
- *     │ [ Run AI on this Deck ]         toggle              │
+ *     │ [ Run the AI on this Deck ]     toggle              │
  *     │ [ Start the AI with the Deck ]  toggle (autostart)  │
  *     │  — if Run-on-Deck is ON — (OllamaLocalSetupBlock)    │
- *     │ [ Install Ollama / Update AI & models ]              │
+ *     │ [ Install Ollama / Update the AI ]                   │
  *     │   while a setup runs, it gives way to one job card   │
  *     │   with Cancel at its top right (JobCard)             │
  *     │ [ AI models    <licence level>  › ]                  │
@@ -258,7 +258,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const engineReadyRef = useRef<boolean | undefined>(undefined);
   const setLocalSetupStatus = useCallback((st: LocalOllamaSetupStatus | null) => {
     /*
-     * null is "Run AI on this Deck" going off: the block is hidden, but the run the back end is doing is not stopped, so
+     * null is "Run the AI on this Deck" going off: the block is hidden, but the run the back end is doing is not stopped, so
      * the job card's memory keeps it (the bar shows it, with Cancel) and reads its status itself until it ends.
      */
     if (st !== null) noteOllamaSetupStatus(st, engineReadyRef.current);
@@ -421,7 +421,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   /**
    * Local Deck setup vertical chain: toggle → Start-at-boot toggle → Install/Update → AI models → Test.
    * While a setup runs the job card's Cancel stands in for Install/Update (OllamaLocalSetupBlock.tsx).
-   * The startup-entry toggle sits right under "Run AI on this Deck" in both branches (local install
+   * The startup-entry toggle sits right under "Run the AI on this Deck" in both branches (local install
    * UI shown or not), so both the "on" fallback and the "off" plain fallback land on it rather than
    * back on the first toggle.
    */

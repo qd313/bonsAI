@@ -2,7 +2,7 @@
  * Title: The folded tabs' look: section lines, one-line rows, the help strip and the Open all button
  *
  * Purpose: The stylesheet for src/features/folded-tabs (drawn on the density board's
- * Ollama tab: docs/demos/mockup-board-2/src/43-tabs.css). A
+ * AI tab: docs/demos/mockup-board-2/src/43-tabs.css). A
  * section line is one row: its name in small capitals, its summary greyed and cut off with an
  * ellipsis, a chevron. Each section is one small rounded block a few points in from the sides, its
  * line a lighter band on top and, while open, its settings on the same shade below
@@ -46,7 +46,7 @@ const BLOCK_EDGE = "#1c2530";
 const BLOCK_EDGE_OPEN = "#26313e";
 
 /**
- * A section line's sums (measured on the Deck: at Large the Story spoilers name pushed its arrow to 3 px
+ * A section line's sums (measured on the Deck: at Large a long section name pushed its arrow to 3 px
  * from the edge, and at Normal its summary showed as a 25 px "Hi..."). With W the line's width (300 on the Deck),
  * P the side padding, G the gap, C the arrow's box, S the summary's least width and n the name's width:
  *   the arrow's right edge is always W - P (12 px from the edge): the name may take W - 2P - G - C (260) at most,

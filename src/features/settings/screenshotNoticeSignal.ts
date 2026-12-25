@@ -3,7 +3,7 @@
  *
  * Purpose: The Settings switch that turns on bonsAI's notice after each Steam screenshot (the
  * setting `screenshot_notice_enabled`, off until a person turns it on). Its row sits several
- * files below usePluginSettings, and it also needs to know whether "Read game & screenshot context" is on,
+ * files below usePluginSettings, and it also needs to know whether "Screenshots and game logs" is on,
  * because the switch is greyed while that permission is off. Both values, and the way to change the switch,
  * are read from here.
  *
@@ -29,7 +29,7 @@ import { useSyncExternalStore } from "react";
 export type ScreenshotNoticeState = {
   /** What the switch shows: the saved value, or off while Steam's Kids lock is on (the saved value is kept). */
   on: boolean;
-  /** "Read game & screenshot context" (the back end's media_library_access); the switch is greyed without it. */
+  /** "Screenshots and game logs" (the back end's media_library_access); the switch is greyed without it. */
   permission: boolean;
   /** Steam's Kids lock is on: the switch is greyed and off, and a press changes nothing. */
   locked: boolean;

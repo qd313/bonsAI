@@ -33,7 +33,7 @@ export function seedsKeyFrom(seeds: PresetPrompt[]): string {
 }
 
 /**
- * The row's own word on the "Use local knowledge base" switch. The seeds and the list the back end
+ * The row's own word on the "Use the game notes" switch. The seeds and the list the back end
  * last offered can both still hold buttons made while it was on, and nothing asks for either again when
  * it goes off, so the row leaves them out itself. Only a stated "off" counts.
  */

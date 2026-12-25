@@ -11,7 +11,7 @@
  * that runs a connection test automatically once a setup finishes cleanly and says "Local Ollama setup complete" once for a run this person started, never for a model pull or a tab built again over an old finish (and, quietly, when a run ends
  * cancelled or failed, since the program may already have been swapped).
  *
- * Used for: OllamaWhereAiRunsSection, only while "Run AI on this Deck" is
+ * Used for: OllamaWhereAiRunsSection, only while "Run the AI on this Deck" is
  * on — this is the entire "Local Ollama setup" block of that panel.
  *
  * Solves: Keeps the panel's own file shorter by moving the biggest
@@ -127,7 +127,7 @@ export function useLocalOllamaSetupFlow({
   onSetupDoneRef?: RefObject<() => void>;
 }) {
   /*
-   * Update AI & models and the first-time Install run right here on the tab, after their box. The
+   * Update the AI and the first-time Install run right here on the tab, after their box. The
    * line under the button shows the run (OllamaSetupStatusLine.tsx), read from the back end's status.
    * A refused start (downloads off, kids lock, a run already going) leaves the back end's status idle,
    * so the reason is kept here and shown as a failed line until a run starts; the poll would

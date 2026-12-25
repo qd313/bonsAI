@@ -5,7 +5,7 @@
  * words, one outlined bar that is the room beside the game, the AI's bar inside it running out through its right end,
  * the stretch outside the outline in red, and one line: "Too big by 1.2 GB: needs 5.7, room for 4.5." The look is the
  * drawing's (docs/demos/mockup-board-9/src/79-tap-and-room.js, b9t9RoomBar, and 69-tap-and-room.css); the colours are
- * the Ollama tab's bar (#77c4da) and Expert's red (#f87171, askMode.ts).
+ * the AI tab's bar (#77c4da) and Expert's red (#f87171, askMode.ts).
  *
  * Used for: buildAnswerBubbleElement.tsx, inside the answer bubble, after the words and before the foot that holds
  * "Ask anyway".
@@ -32,7 +32,7 @@
  *    rounds to 0.0 GB, draws an 8-point stub of outline and all of the AI's bar red, and the line says "room for 0".
  *    An overflow that rounds to 0.0 is written "0.1" and its red is never under 3 points, so the line never says the
  *    AI is too big by nothing. A number over 1,048,576 MB (1 TB) is not a reading: no bar.
- * 4. Sizes in GB to one decimal, MB / 1024, rounded the way the Ollama tab's bar rounds (memoryBarGb).
+ * 4. Sizes in GB to one decimal, MB / 1024, rounded the way the AI tab's bar rounds (memoryBarGb).
  *
  * Does not: Hold focus (plain boxes, no D-pad stop, so the route through the warning is unchanged), decide when the
  * warning shows, or draw the button.

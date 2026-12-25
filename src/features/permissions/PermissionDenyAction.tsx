@@ -5,7 +5,7 @@
  * wherever something is blocked because a permission is off — trying to
  * browse screenshots, use the microphone, or read game logs, say. It shows
  * why the action is blocked and gives a button that jumps straight to the
- * Permissions tab and highlights the right switch, instead of leaving a
+ * Permissions section and highlights the right switch, instead of leaving a
  * person to hunt for it themselves.
  *
  * Used for: The screenshot browser, chat hints, the microphone banner, the
@@ -16,7 +16,7 @@
  * button means every blocked action can send someone straight to the fix.
  *
  * Does not: Do the jump itself — the caller passes in the function that
- * actually moves to the Permissions tab (see usePermissionJump); this file
+ * actually moves to the Permissions section (see usePermissionJump); this file
  * only shows the message and the button that calls it.
  *
  * Gotchas: The button has to be reachable from more than one place — a

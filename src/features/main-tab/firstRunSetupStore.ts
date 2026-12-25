@@ -12,7 +12,7 @@
  * Solves: The popup closes when the run starts, and the panel is rebuilt behind it, so the card needs something
  * that outlives both to know a first-time setup is going and what it left out.
  *
- * Does not: Survive a plugin reload (the card then does not show; the run goes on and the Ollama tab shows it, and a
+ * Does not: Survive a plugin reload (the card then does not show; the run goes on and the AI tab shows it, and a
  * reload restarts it with the same pieces left out, starter_left_out.py), or download anything itself.
  */
 import { useSyncExternalStore } from "react";
@@ -81,7 +81,7 @@ let stopPresses = 0;
 const STOP_TIMEOUT_MS = 8000;
 
 /**
- * The card's Stop: the same cancel the Ollama tab's Cancel sends. If the request is refused or does not answer within
+ * The card's Stop: the same cancel the AI tab's Cancel sends. If the request is refused or does not answer within
  * 8 seconds the card says "Could not stop. Try again." and Stop stays pressable; the next press sends a new request.
  */
 export function stopFirstRunSetup(): Promise<void> {

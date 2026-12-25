@@ -5,7 +5,7 @@
  * and marked `aria-pressed`. The row's longer words ride on the row for the help strip at the bottom of
  * the panel (DenseRow).
  *
- * Used for: SettingsTab (Screenshot quality), SettingsTabChatTextSizeRow, SettingsTabSuggestionChipsRow and
+ * Used for: SettingsTab (Picture quality), SettingsTabChatTextSizeRow, SettingsTabSuggestionChipsRow and
  * SettingsTabSpoilerTierRow.
  *
  * Solves: Rows built the same way, written once, with the same look and the same D-pad shape: one

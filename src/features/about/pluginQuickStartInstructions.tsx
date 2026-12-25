@@ -14,7 +14,7 @@
  *
  * Does not: Actually set up a connection to the AI, or check whether one
  * is already working — it only tells a person to go do that themselves,
- * on the Ollama tab.
+ * on the AI tab.
  */
 import React from "react";
 import { textPx } from "../../styles/textPx";

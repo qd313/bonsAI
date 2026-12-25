@@ -11,7 +11,7 @@
  *     └──────────────────────────────────────────────┘
  *       last section ─ Right ─▶ Copy
  *                    ◀─ Left ── Copy
- *       under a warning with a button at the bubble's foot ("Ask anyway", "Open the Ollama tab"):
+ *       under a warning with a button at the bubble's foot ("Ask anyway", "Open the AI tab"):
  *       button ─ Right ─▶ Copy, and Left from Copy comes back to the button
  *       Down from Copy: the first choice button or the checklist's step 1,
  *         Helpful, the first "What went wrong?" choice, Show details (the first one drawn),

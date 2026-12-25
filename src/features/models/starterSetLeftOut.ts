@@ -3,7 +3,7 @@
  *
  * Purpose: The first-time setup's checklist lets a person untick the note-search model, and
  * the speech models with the voice engine. That choice is kept in a small note in this device's browser storage,
- * so the places that offer the starter set again later (the Ollama tab's box on a Deck with no models, and
+ * so the places that offer the starter set again later (the AI tab's box on a Deck with no models, and
  * "Install the starter set" in the AI models box) leave out the same pieces and say so, instead of quietly putting
  * back what was unticked. Each left-out piece is offered again by its own feature: the knowledge base offers the
  * note-search model, Voice input its two downloads.

@@ -90,7 +90,7 @@ export type OllamaWhereAiRunsSectionProps = {
   onOpenOllamaModelsHub: (opts?: { initialSection?: "policy" | "browse" | "advanced" }) => void;
   /** Focus graph: Up from the first switch, onto the section's own line in the folded tab. */
   onMoveUpFromFirst?: () => boolean;
-  /** Focus graph: move from connection row into Knowledge base section. */
+  /** Focus graph: move from connection row into Game notes section. */
   onMoveDownFromConnectionRow?: () => void;
   /** Focus graph: ref for Test connection button (KB toggle onMoveUp target). */
   connectionTestBtnRef?: React.RefObject<HTMLButtonElement | null>;

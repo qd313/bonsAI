@@ -62,26 +62,26 @@ export type ModalReturnFocusId =
   | "desktop-note-save"
   | "character-picker-settings"
   /**
-   * The Ollama tab's one "AI models" button (OllamaModelsButton.tsx), in its first section, "AI and models".
+   * The AI tab's one "AI models" button (OllamaModelsButton.tsx), in its first section, "AI and models".
    * It is the box's only opener, so it has the one id. On the Deck an opener that remembered nothing
    * left the ring on Steam's Quick Access rail after B, outside the plugin altogether.
    */
   | "ollama-models-hub"
   /**
-   * AI and models' "Update AI & models" / "Install Ollama" button, whose box is the download
-   * notice. On the Deck the ring went to the Ollama tab bar once that box closed.
+   * AI and models' "Update the AI" / "Install Ollama" button, whose box is the download
+   * notice. On the Deck the ring went to the AI tab bar once that box closed.
    */
   | "ollama-local-setup"
   /**
-   * The Ollama tab's Find LAN button, for its ask-first box. Without an id, B on the box put the ring on the
+   * The AI tab's Find LAN button, for its ask-first box. Without an id, B on the box put the ring on the
    * tab bar while the other boxes gave it back to their opener.
    */
   | "ollama-find-lan"
   /**
-   * The Knowledge base section's two buttons whose boxes rebuild the tab on close:
+   * The Game notes section's two buttons whose boxes rebuild the tab on close:
    * the Download / Update button (its "Choose download location" box; also where the ring goes once
    * Remove has removed the library, since the Remove button is gone by then) and Remove itself.
-   * On the Deck the ring went to the Ollama tab bar without them.
+   * On the Deck the ring went to the AI tab bar without them.
    */
   | "kb-download"
   | "kb-remove"
@@ -108,7 +108,7 @@ export type ModalReturnFocusId =
    * entry while both can be on screen at once.
    */
   | "session-tab-clear"
-  /** Ollama tab's two "Set ... model try order..." openers. */
+  /** AI tab's two "Set ... model try order..." openers. */
   | "ollama-text-try-order"
   | "ollama-vision-try-order"
   /** The Developer tab's Thinking row, whose first turning on opens the thinking notice. */

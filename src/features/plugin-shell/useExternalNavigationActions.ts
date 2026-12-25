@@ -5,7 +5,7 @@
  * policy README in the Steam browser, and opening Steam's own Controller settings page for the
  * keyboard-shortcut setup flow.
  *
- * Used for: `index.tsx`'s Ollama tab payload and Main tab payload.
+ * Used for: `index.tsx`'s AI tab payload and Main tab payload.
  *
  * Solves: Keeps the two callbacks out of `Content`, because neither one needs anything from the
  * rest of `Content` (no closure params at all).

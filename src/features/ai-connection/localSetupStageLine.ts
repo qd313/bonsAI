@@ -6,7 +6,7 @@
  *
  * Used for: the first-time setup's card on the Main tab (main-tab/FirstRunSetupCard.tsx) only.
  *
- * Solves: The wording lived inside the Ollama tab's hook, where the Main tab's card could not reach it.
+ * Solves: The wording lived inside the AI tab's hook, where the Main tab's card could not reach it.
  *
  * Does not: Read the status itself; empty when no run is going.
  */

@@ -37,7 +37,7 @@ export const COULD_NOT_STOP = "Could not stop. Try again.";
 
 /** What a running job's card shows (drawn in the mock-up as `b5t2Card2`). */
 export interface JobFace {
-  /** The card's title while it runs: "Updating AI & models". */
+  /** The card's title while it runs: "Updating the AI". */
   title: string;
   /** The title once Cancel is on its way: "Stopping the update". */
   stoppingTitle: string;

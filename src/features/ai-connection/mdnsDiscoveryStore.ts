@@ -2,13 +2,13 @@
  * Title: Find LAN search memory
  *
  * Purpose: Remembers, outside any screen component, that a Find LAN search is running, and what it found
- * (the hosts, or the message saying nothing was found). The Ollama tab's section reads it when it is built,
+ * (the hosts, or the message saying nothing was found). The AI tab's section reads it when it is built,
  * so a search started before the tab was rebuilt still shows "…" while it runs and its result once it ends.
  *
  * Used for: useMdnsOllamaDiscovery, which starts and ends the search here and reads it on mount. The tab
  * uses the one shared store (`tabMdnsDiscovery`); the first-run popup, which is not rebuilt, gets a private one.
  *
- * Solves: After A on Search the box closed, Steam rebuilt the Ollama tab, and the search's "running" flag and
+ * Solves: After A on Search the box closed, Steam rebuilt the AI tab, and the search's "running" flag and
  * its result, kept in the old copy of the tab, would be thrown away: nothing would ever show. Same shape as the
  * knowledge base download's store and the voice install marker (voiceInstallBusyStore.ts).
  *
@@ -78,5 +78,5 @@ export function createMdnsDiscoveryStore(): MdnsDiscoveryStore {
   };
 }
 
-/** The Ollama tab's store: module-level, so it outlives the tab's own copies. */
+/** The AI tab's store: module-level, so it outlives the tab's own copies. */
 export const tabMdnsDiscovery: MdnsDiscoveryStore = createMdnsDiscoveryStore();

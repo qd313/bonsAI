@@ -2,7 +2,7 @@
  * Title: The chat's situational hint rows, and the button inside a warning's own bubble
  *
  * Purpose: The row that can sit under the chat's turns, "No game detected". Also the one button a
- * refusal carries: "Open the Ollama tab" in the "AI is not set up" answer and the
+ * refusal carries: "Open the AI tab" in the "AI is not set up" answer and the
  * no-usable-model answers, and "Ask anyway" in the low-memory warning (one button, two kinds). Kept
  * out of MainTabChatTranscript.tsx so that file has room under its size limit.
  *
@@ -37,7 +37,7 @@ export type ChatTranscriptHintRowsProps = {
   isAsking: boolean;
   /** No attachment, no running game, and something typed: the "No game detected" row shows. */
   showNoGameRow: boolean;
-  /** The newest answer is one that sends a person to the Ollama tab (offersOllamaTab) and there is a way there. */
+  /** The newest answer is one that sends a person to the AI tab (offersOllamaTab) and there is a way there. */
   showNoAiRow: boolean;
   onNavigateToOllama?: () => void;
   /** The newest answer is the low-memory warning and the question can be sent again. */
@@ -93,7 +93,7 @@ export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
 
 /* ---------- The button inside the message's own bubble ---------- */
 
-/** Which message carries a button: the low-memory warning ("Ask anyway") or one sending a person to the Ollama tab. */
+/** Which message carries a button: the low-memory warning ("Ask anyway") or one sending a person to the AI tab. */
 export type AnswerFootKind = "low-memory" | "no-ai";
 
 /* Set by ChatTranscriptHintRows, read by the bubble: the kind redraws the foot when it changes; the press is read at the press. */

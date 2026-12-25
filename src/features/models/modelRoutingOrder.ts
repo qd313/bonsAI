@@ -2,14 +2,14 @@
  * Title: Which installed AI model to try first
  *
  * Purpose: A person can have more than one AI model installed at once. Ask can use any of them,
- * but needs a starting order to try them in, and the Ollama tab needs to show that order as a
+ * but needs a starting order to try them in, and the AI tab needs to show that order as a
  * list. This file holds the built-in starting order — one for a plain question, a separate one
  * for a question that includes a picture — plus the rules for whether a model looks like it can
  * handle pictures, and whether a model is large enough that it is a bad idea to run on the Deck's
  * shared graphics memory. It builds the "try these, in this order" list that the AI models box
  * starts from (its licence filter hides rows; it does not change the order).
  *
- * Used for: the Ollama tab's routing preview list, and the ranking behind the "which model would
+ * Used for: the AI tab's routing preview list, and the ranking behind the "which model would
  * help here" suggestions on the Pull Models screen.
  *
  * Solves: without one shared order and one shared set of rules, the list shown on screen could

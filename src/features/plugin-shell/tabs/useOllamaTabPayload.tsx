@@ -1,12 +1,12 @@
 /**
- * Title: What draws the Ollama tab
+ * Title: What draws the AI tab
  *
- * Purpose: Runs while a person has the Ollama tab open — where they point
+ * Purpose: Runs while a person has the AI tab open — where they point
  * the plugin at the computer running the AI, and adjust how it connects
  * and behaves. It builds that screen from the connection state, timing
  * settings, and model choices it is handed.
  *
- * Used for: The tab bar's always-present Ollama tab.
+ * Used for: The tab bar's always-present AI tab.
  *
  * Solves: Keeps this large list of values, and the reset key that makes
  * "Clear all plugin data" throw the tab's own state away and rebuild it
@@ -31,7 +31,7 @@ export type UseOllamaTabPayloadArgs = Omit<OllamaTabProps, "onPersistOllamaIp"> 
  * In: around two dozen values covering the connection, timing settings,
  * and model choices, plus a reset key that forces a full rebuild when
  * bumped.
- * Out: the finished Ollama tab element, rebuilt only when one of the
+ * Out: the finished AI tab element, rebuilt only when one of the
  * listed values changes (or the reset key is bumped, which remounts the
  * whole tab and throws away anything it was in the middle of).
  * Can go wrong: the rebuild list at the bottom is written by hand; a value

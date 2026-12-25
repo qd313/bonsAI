@@ -3,7 +3,7 @@
  *
  * Purpose: After "OK, install on this Deck" on the first-time setup popup, the box closes and the Main tab's empty
  * chat shows this card in place of the empty-chat picture. While the
- * run goes: "Setting up the AI on this Deck", the same changing line the Ollama tab shows, a bar for the whole
+ * run goes: "Setting up the AI on this Deck", the same changing line the AI tab shows, a bar for the whole
  * download, the sites it reaches, and Stop. After a Stop: "Stopped", what was kept and what was not installed, and
  * Start again (the same run; what finished is not downloaded twice). At the end: "The AI is ready on this Deck" and
  * the run's own closing line (which says what was left out, as chosen), with no button. A start the back end refused
@@ -13,12 +13,12 @@
  * on this load (firstRunSetupStore.ts).
  *
  * Solves: Shows the first-time setup's progress on the Main tab itself, with a Stop, instead of inside a box the
- * person has to close with no Stop in it, or a red Cancel on the Ollama tab.
+ * person has to close with no Stop in it, or a red Cancel on the AI tab.
  *
  * While it is up it is the run's card on Main, so the download bar at the bottom of the panel (downloads/JobBar.tsx)
  * does not show the same run beside it: the card wins.
  *
- * Does not: Start anything by itself (Start again is a press), or show after a plugin reload (the Ollama tab does).
+ * Does not: Start anything by itself (Start again is a press), or show after a plugin reload (the AI tab does).
  *
  * Focus: the card has one stop, its button (Stop or Start again), a Decky Button inside a Focusable registered as the
  * nav node "first-run-setup-card". Up from the suggestion chips lands on it (presetRowFocusNav.ts, chipRowExitUp);
@@ -127,7 +127,7 @@ function FirstRunSetupCard(): React.ReactElement | null {
     return () => unregisterNavFocus("first-run-setup-card", navRef);
   }, []);
   // Up, this card is the run's card: the bar keeps the same run off Main (the card wins). Said before the
-  // paint, or the bar would flash beside it on the way in from the Ollama tab; named for Main, or it would hold the bar
+  // paint, or the bar would flash beside it on the way in from the AI tab; named for Main, or it would hold the bar
   // back on the next tab until this one has slid away.
   useLayoutEffect(() => {
     if (!setup.active) return;

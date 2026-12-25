@@ -1,8 +1,8 @@
 /**
- * Title: The Ollama tab's hand-wired D-pad hops
+ * Title: The AI tab's hand-wired D-pad hops
  *
- * Purpose: The refs the Ollama tab's rows register, and the small "put the ring on that row's control"
- * helpers the tab hands from one section to the next (the knowledge base switch, the timeout and
+ * Purpose: The refs the AI tab's rows register, and the small "put the ring on that row's control"
+ * helpers the tab hands from one section to the next (the game notes switch, the timeout and
  * keep-models-loaded knobs, Test connection). Kept out of OllamaTab.tsx so that file is only the layout.
  *
  * Used for: OllamaTab.tsx.
@@ -17,7 +17,7 @@
  * section above. Each entry also carries finders for those two controls (`firstStop`, `lastStop`), which
  * find without moving: "Open sections as you walk" reads them to know a section's first and last setting.
  *
- * With the AI on this Deck the memory bar under the Keep models loaded slider is the tab's
+ * With the AI on this Deck the memory bar under the Keep the AI ready slider is the tab's
  * last control (`memoryBarHostRef`): Down from the knob hops onto it, Up from it hops back, and Waiting and memory's
  * last stop is the bar (the knob when the bar is not drawn), so Up from the Open all button comes back onto it.
  *
@@ -126,11 +126,11 @@ export function useOllamaTabFocus() {
     if (!test || !models) return test ?? models;
     return test.compareDocumentPosition(models) & Node.DOCUMENT_POSITION_FOLLOWING ? models : test;
   }, []);
-  /* AI and models' first control (Run AI on this Deck), for Down from its line. */
+  /* AI and models' first control (Run the AI on this Deck), for Down from its line. */
   const findWhereFirst = useCallback(() => firstStopIn(whereBodyRef.current, "[tabindex], button:not([disabled]), input", true), []);
   const findCustomTimeoutsToggle = useCallback(() => firstStopIn(customTimeoutsHostRef.current, ANY_STOP), []);
   const findMemoryBar = useCallback(() => firstStopIn(memoryBarHostRef.current, "button"), []);
-  /* Waiting and memory's last control: the memory bar while it is drawn, else the Keep models loaded knob. */
+  /* Waiting and memory's last control: the memory bar while it is drawn, else the Keep the AI ready knob. */
   const findTuningLast = useCallback(() => findMemoryBar() ?? findOllamaKeepAliveThumb(), [findMemoryBar, findOllamaKeepAliveThumb]);
 
   const focusOllamaKeepAliveThumb = useCallback(() => hopOnto(findOllamaKeepAliveThumb), [findOllamaKeepAliveThumb]);

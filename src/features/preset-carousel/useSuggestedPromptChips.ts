@@ -182,7 +182,7 @@ export function useSuggestedPromptChips(
    * this after every answer from applyBackgroundStatusToUi, a useCallback that does not list it as
    * a dependency, so it would keep the copy from its first render -- when the knowledge-base setting still
    * read its UI default (off) because settings had not loaded. Every after-answer reseed would then draw
-   * from the pool that holds the "Enable local knowledge base" chip, with the knowledge base on,
+   * from the pool that holds the "Turn on the game notes" chip, with the knowledge base on,
    * and never mix in the game's own note chips.
    */
   const reseedNowRef = useRef(reseedNow);

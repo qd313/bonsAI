@@ -1,16 +1,16 @@
 /**
- * Title: Remembering the Ollama tab across a panel close and reopen
+ * Title: Remembering the AI tab across a panel close and reopen
  *
  * Purpose: Opening certain modals closes and reopens the quick-access panel, which would
- * normally reset the Ollama tab to its starting state. This file remembers what that tab looked
+ * normally reset the AI tab to its starting state. This file remembers what that tab looked
  * like right before the panel closes — the connection status, the list of hosts found on the
  * local network, any discovery message, and whether the "install Ollama locally" menu was open —
  * and hands it back so the tab looks the same when the panel reopens.
  *
- * Used for: the Ollama tab's connection status, the hosts it found on the local network, and
+ * Used for: the AI tab's connection status, the hosts it found on the local network, and
  * whether its local-install menu was left open.
  *
- * Solves: without this, opening a modal from the Ollama tab (or the panel closing and reopening
+ * Solves: without this, opening a modal from the AI tab (or the panel closing and reopening
  * on its own) would throw away in-progress connection state the person was in the middle of
  * looking at.
  *
@@ -19,7 +19,7 @@
  * in the first place.
  *
  * How it works: `createTabLocalSurvival()` does the actual remembering; this file only gives it
- * the Ollama tab's own snapshot shape and exports tab-specific names for it.
+ * the AI tab's own snapshot shape and exports tab-specific names for it.
  */
 import type { DeveloperConnectionStatus } from "./developerConnectionStatus";
 import { createTabLocalSurvival } from "../../shared/createTabLocalSurvival";

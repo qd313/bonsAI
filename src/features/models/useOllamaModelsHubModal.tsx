@@ -6,7 +6,7 @@
  * made there (which tier of model is allowed, and whether bigger models
  * are allowed on lower-memory hardware).
  *
- * Used for: The Ollama tab's models hub button.
+ * Used for: The AI tab's models hub button.
  *
  * Solves: Refuses to save "any installed model" as a choice unless its
  * separate unlock switch is already on, so a person cannot end up with a
@@ -70,7 +70,7 @@ export type OllamaModelsHubController = {
  * Out: `openOllamaModelsHub()` to open the popup. The popup is also handed a
  * shortcut that turns on picture-aware models, for its Browse list.
  * Can go wrong: choosing "any installed model" without its own unlock
- * switch on is refused with a toast and a jump to the Ollama tab, rather
+ * switch on is refused with a toast and a jump to the AI tab, rather
  * than being saved in a half-allowed state.
  */
 export function useOllamaModelsHubModal({

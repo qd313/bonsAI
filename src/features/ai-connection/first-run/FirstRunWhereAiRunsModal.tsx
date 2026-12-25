@@ -75,7 +75,7 @@ export const FIRST_RUN_POPUP_WORDS = {
 /** What the gate hands the popup: the settings as they are now, and how to change and save them. */
 export type FirstRunWhereAiRunsHost = {
   ollamaLocalOnDeck: boolean;
-  /** Kept for the gate's host; the first screen no longer shows the Start-with-the-Deck switch (the Ollama tab does). */
+  /** Kept for the gate's host; the first screen no longer shows the Start-with-the-Deck switch (the AI tab does). */
   ollamaLocalAutostart: boolean;
   ollamaIp: string;
   /** The plugin screen's own setters, so the screen agrees with the popup if it is still mounted. */

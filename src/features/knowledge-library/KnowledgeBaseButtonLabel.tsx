@@ -1,8 +1,8 @@
 /**
- * Title: Knowledge base button label
+ * Title: Game notes button label
  *
  * Purpose: The small icon-then-words content inside the knowledge-base section's action buttons
- * ("Update knowledge base", "Remove"), spaced the same way on each.
+ * ("Update", "Remove"), spaced the same way on each.
  *
  * Used for: KnowledgeBaseSection, inside its Download/Update and Remove buttons.
  *
@@ -13,7 +13,7 @@
  * unchanged, so anything that finds a button by its text still finds it.
  *
  * How it works: a row with the icon first, a 6 px gap, then the label text. The text may shrink and wrap
- * (min-width 0, a tight line height) and the icon may not shrink, so on Large "Update knowledge base"
+ * (min-width 0, a tight line height) and the icon may not shrink, so on Large "Update"
  * takes two lines inside the button's fixed 44 points instead of being cut to "Update knowledge bas"; at Normal
  * it is one line. Words only ever break at a space: a one-word label
  * is marked `oneWord` and stays whole (otherwise "Remove" splits into "Remov" / "e" at Large).

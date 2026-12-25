@@ -1,7 +1,7 @@
 /**
  * Title: Saved PC hosts rows
  *
- * Purpose: On the Ollama tab, when the AI runs on a PC rather than on this Deck, these are the
+ * Purpose: On the AI tab, when the AI runs on a PC rather than on this Deck, these are the
  * two rows that let a person keep a short list of PC addresses they use. The first row shows the
  * saved addresses as buttons; pressing one fills in the PC address and remembers it. The second is
  * a single button that saves whatever address is typed in right now, under a short name, and

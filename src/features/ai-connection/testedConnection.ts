@@ -9,7 +9,7 @@
  * first-time setup's PC screen (first-run/FirstRunWhereAiRunsModal.tsx).
  *
  * It also holds what each screen's "PC address" box shows, so an answer that arrives after the address was changed
- * (or "Run AI on this Deck" switched on) is dropped whole: nothing saved, nothing shown. The setup popup opens over
+ * (or "Run the AI on this Deck" switched on) is dropped whole: nothing saved, nothing shown. The setup popup opens over
  * the tab and both can draw, so each screen keeps its own note.
  *
  * Does not: run a test, or decide whether two different spellings reach the same machine.

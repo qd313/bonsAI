@@ -2,7 +2,7 @@
  * Title: Every setting the plugin has, in one place
  *
  * Purpose: Everything a person can change in Settings, Permissions, and the
- * Ollama tab — around fifty settings in all — is listed here exactly once,
+ * AI tab — around fifty settings in all — is listed here exactly once,
  * with its starting value and, for anything with limits (a slider, a number
  * field), the smallest and largest value it can hold. Each setting appears
  * under two names: the name the saved settings file on disk uses (snake_case,

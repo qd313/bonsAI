@@ -2,7 +2,7 @@
  * Title: The mic hint row under the question box
  *
  * Purpose: The message shown when the microphone button is pressed while the Voice input permission
- * is off ("Enable Voice input (microphone) in Permissions to use speech-to-text."), with its two
+ * is off ("Enable Microphone in Settings, under Permissions, to use speech-to-text."), with its two
  * buttons side by side: Open Permissions and Dismiss. Owns the row's D-pad moves so the ring never
  * strands there.
  *

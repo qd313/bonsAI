@@ -2,7 +2,7 @@
  * Title: Removing the knowledge library: that it is being removed, outside the section
  *
  * Purpose: Remove deletes the library from disk, which takes seconds, and the box that confirms it closing rebuilds the
- * Ollama tab before the delete answers. This holds at module level that a removal is out, so a rebuilt copy of the
+ * AI tab before the delete answers. This holds at module level that a removal is out, so a rebuilt copy of the
  * section still says "Removing the library…" under its buttons and ignores a second Remove, and runs the removal
  * itself (the delete, the toasts, telling whichever copy is on screen) so no copy has to be alive when it answers.
  *
@@ -12,7 +12,7 @@
  * Solves: After Remove was confirmed the row kept showing the library as installed, with Update and Remove, until the
  * delete answered, and Remove could be confirmed again meanwhile.
  *
- * Does not: draw anything, ask "Remove knowledge base?" (the section's box does), or decide what a removed library
+ * Does not: draw anything, ask "Remove the game notes?" (the section's box does), or decide what a removed library
  * looks like (kbLibrarySignal.ts tells the screen).
  */
 import { toaster } from "@decky/api";

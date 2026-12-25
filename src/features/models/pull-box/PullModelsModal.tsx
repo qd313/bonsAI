@@ -1,7 +1,7 @@
 /**
  * Title: Pull models modal
  *
- * Purpose: The full-screen model catalog, reached from the Ollama tab's
+ * Purpose: The full-screen model catalog, reached from the AI tab's
  * "Browse models…" button (or embedded inline inside the AI models hub).
  * It lists every known model as a table you can filter, shows what is
  * already installed and how much space it uses, lets you queue several

@@ -52,7 +52,7 @@ export function normalizeModelPolicyNonFossUnlocked(value: unknown): boolean {
   return value === true;
 }
 
-/** Plain-language tier labels for Ollama tab / AI models hub. */
+/** Plain-language tier labels for AI tab / AI models hub. */
 export const MODEL_POLICY_TIER_LABELS_PLAIN: Record<ModelPolicyTierId, string> = {
   open_source_only: "Open source only (recommended)",
   open_weight: "Also try open-weight models",

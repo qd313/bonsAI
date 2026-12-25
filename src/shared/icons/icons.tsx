@@ -158,7 +158,7 @@ export const BugIcon: React.FC<{ size?: number }> = ({ size = 14 }) => (
   </IconShell>
 );
 
-/** Ollama tab title: official Ollama mark (filled silhouette, recognizable at tab-strip size). */
+/** AI tab title: official Ollama mark (filled silhouette, recognizable at tab-strip size). */
 export const OllamaTabIcon: React.FC<{ size?: number }> = ({ size = 14 }) => (
   <IconShell size={size}>
     <svg

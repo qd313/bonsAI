@@ -77,7 +77,7 @@ export type NavFocusId = "preset-carousel" | "unified-input"
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"
   /** The same row's node while it holds the button under a refusal (ChatTranscriptHintRows.tsx): "Ask anyway" under
-   *  the low-memory warning, or "Open the Ollama tab" under "The AI is not set up". The question box's Up asks for
+   *  the low-memory warning, or "Open the AI tab" under "The AI is not set up". The question box's Up asks for
    *  it before the chips, so that button is one press away. */
   | "answer-row-button"
   /** "Show the rest" and "Show less" at the foot of a long answer (answer/fold/answerFoldButton.ts). Not in the

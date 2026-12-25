@@ -1,7 +1,7 @@
 /**
  * Title: Settings tab -- spoiler tier row
  *
- * Purpose: The "How much to hide" choice in the Story spoilers section: Hide more, Default or Hide less, drawn as
+ * Purpose: The "How much to hide" choice in the Spoilers section: Hide more, Default or Hide less, drawn as
  * three buttons side by side, the same shape as Text size. It sets how much a Strategy answer keeps covered
  * (and a Speed or Expert answer that uses a note): Hide more also covers bosses, endings and chapters in every game,
  * Default is the long-standing rule, Hide less covers nothing. Naming a boss in the question shows that one in

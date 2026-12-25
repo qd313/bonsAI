@@ -179,7 +179,7 @@ export type MainTabProps = {
   /** "Not now" on the card that asks for the game's log: do not ask about it again. */
   setLogQuestionOff?: (off: boolean) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
-  /** Jumps to the Ollama tab (the "Open the Ollama tab" row under the "AI is not set up" answer). */
+  /** Jumps to the AI tab (the "Open the AI tab" row under the "AI is not set up" answer). */
   onNavigateToOllama?: () => void;
   micPermissionDenied?: boolean;
   onDismissMicPermissionDeny?: () => void;

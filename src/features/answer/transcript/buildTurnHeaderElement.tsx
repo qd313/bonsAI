@@ -266,7 +266,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    * place of its three dots. The title is measured when the ring lands (questionCutCue.ts) and marked with a
    * data attribute the stylesheet reads together with Steam's own `gpfocus`; the mark is only a measurement,
    * so a finger that focuses the bubble sees nothing. Both Steam's gamepad call and the DOM focus are wired,
-   * the pair the Reply language row uses (AboutRevealRow.tsx). An open question keeps its bottom fade.
+   * the pair the Answer language row uses (AboutRevealRow.tsx). An open question keeps its bottom fade.
    */
   const titleHolder: { current: HTMLElement | null } = { current: null };
   const cutCueHandlers: Record<string, unknown> = expanded

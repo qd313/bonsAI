@@ -2,9 +2,9 @@
  * Title: Settings tab -- the "Offer to ask about new screenshots" switch
  *
  * Purpose: The switch that turns on bonsAI's notice after each Steam screenshot. It sits right
- * under the three Screenshot quality buttons, in the same section, and starts off, so nobody gets the
+ * under the three Picture quality buttons, in the same section, and starts off, so nobody gets the
  * notice until they turn it on. Its longer line rides on the row for the help strip at the bottom of the panel.
- * While "Read game & screenshot context" is off the switch is greyed, with one line under it saying what to turn on
+ * While "Screenshots and game logs" is off the switch is greyed, with one line under it saying what to turn on
  * first, and A on it opens that permission instead of changing anything. While Steam's Kids lock is on it is greyed
  * and shows off, with "Parental controls keep screenshot notices off." under it, and A on it does nothing at all;
  * the saved value comes back when the lock ends.
@@ -37,7 +37,7 @@ import { useScreenshotNotice } from "./screenshotNoticeSignal";
 export type SettingsTabScreenshotNoticeRowProps = {
   /** Down (to the next section's line), on the Focusable around the switch. */
   nav?: Record<string, unknown>;
-  /** Opens Permissions in Settings on "Read game & screenshot context"; A on the greyed switch calls it. */
+  /** Opens Permissions in Settings on "Screenshots and game logs"; A on the greyed switch calls it. */
   onJumpToPermission?: (capability: BonsaiCapabilityKey) => void;
 };
 

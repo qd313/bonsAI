@@ -1,5 +1,5 @@
 /**
- * Title: The lines under Update AI & models and Install Ollama
+ * Title: The lines under Update the AI and Install Ollama
  *
  * Purpose: What the "Local Ollama setup" block says under its two buttons when no run is going: the hint before any run, or the last run's result (the sentence the back end wrote, which
  * names the version now answering), the reason it failed, or that it was cancelled; and under that, always, the sites

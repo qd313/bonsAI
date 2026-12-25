@@ -7,14 +7,14 @@
  * with the back end's plain reason. Two or more say how many ("Downloading 2 models", "2 models are ready").
  *
  * Used for: ollamaSetupJob.ts (the card's title and the bar's result) and OllamaSetupStatusLine.tsx (the line under the
- * buttons on the Ollama tab). All read the same status, so the three places always agree.
+ * buttons on the AI tab). All read the same status, so the three places always agree.
  *
- * Solves: A pull must not borrow the words of "Update AI & models" ("Updating AI & models", "Update finished") when
+ * Solves: A pull must not borrow the words of "Update the AI" ("Updating the AI", "Update finished") when
  * nothing was updated, and the model's name belongs at the end of the run.
  *
  * The cancelled line says "was not kept" only when the back end reported (`still_installed`) that the name is not installed.
  *
- * Does not: draw anything. "Update AI & models", the first-time setup and "Installing Ollama" keep their words (they are
+ * Does not: draw anything. "Update the AI", the first-time setup and "Installing Ollama" keep their words (they are
  * other profiles). A very long name is cut at the end with "…" by the card's and the bar's own style (jobLook.ts).
  */
 import type { JobResult } from "../downloads/runningJobs";

@@ -1,13 +1,13 @@
 /**
  * Title: What "Up" should do at the top of a scrolled Settings section
  *
- * Purpose: On the Settings and Ollama tabs, some sections are taller than the screen and scroll.
+ * Purpose: On the Settings and AI tabs, some sections are taller than the screen and scroll.
  * When a person moving the controller's highlight upward reaches the top control in a scrolled
  * section, pressing Up should not do nothing — it should first reveal more of the section above,
  * and once there is nothing left to reveal, hand the highlight to the tab strip along the top.
  * This file is that chain of fallbacks.
  *
- * Used for: the Settings and Ollama tabs' upward D-pad handling at the top of a scrolled section.
+ * Used for: the Settings and AI tabs' upward D-pad handling at the top of a scrolled section.
  *
  * Solves: without this, reaching "up" at the top of a long scrolled section either does nothing
  * (the content above stays hidden) or jumps straight past the tab strip.

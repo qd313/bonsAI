@@ -23,7 +23,7 @@
  * again the next time a question appears. The old words stay drawn until the new ones arrive.
  *
  * Does not: Find words inside a reply (drgGlossaryTermMatch), draw them (DrgGlossaryTermChip), or
- * decide whether the "Use local knowledge base" switch is on (the back end reads it). It never
+ * decide whether the "Use the game notes" switch is on (the back end reads it). It never
  * throws and never shows an error: no words is the answer to every kind of trouble.
  */
 import { useSyncExternalStore } from "react";
@@ -178,7 +178,7 @@ export function ensureGlossaryLoaded(appId?: string | null): void {
 function subscribe(onChange: () => void): () => void {
   subscribers.add(onChange);
   // Listen to the library only while something on screen reads the words: the library signal hands
-  // an announcement nobody heard to the first listener, which the Ollama tab's section must get.
+  // an announcement nobody heard to the first listener, which the AI tab's section must get.
   if (!stopListeningToLibrary) stopListeningToLibrary = addKbLibraryListener(() => refreshAll());
   return () => {
     subscribers.delete(onChange);

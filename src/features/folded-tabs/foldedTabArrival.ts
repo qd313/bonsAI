@@ -8,7 +8,7 @@
  * Used for: useBonsaiPluginShell, which alone knows a switch from a popup closing and the tab being rebuilt.
  *
  * Solves: Steam keeps the pane that holds a tab where it was. Measured on the Deck's own screen
- * (workshop:test-evidence/plan92-P92-FOLD-KEEPS-PLACE.json): the Ollama tab scrolled 408 px down, LB then RB, came back 330 px down with its
+ * (workshop:test-evidence/plan92-P92-FOLD-KEEPS-PLACE.json): the AI tab scrolled 408 px down, LB then RB, came back 330 px down with its
  * first line off screen. With only the first section open on arrival (foldedTabsStore.closeAllFoldedSections starts
  * every tab over) the tab is short, and it should be seen from its top.
  *

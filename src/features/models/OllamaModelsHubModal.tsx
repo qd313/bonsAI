@@ -10,7 +10,7 @@
  * keeps a change to either as a draft until the person presses Done, at
  * which point every pending change is saved together.
  *
- * Used for: The Ollama tab's "Manage models" entry.
+ * Used for: The AI tab's "Manage models" entry.
  *
  * Solves: Puts the licence choice, the download catalog, and the advanced
  * switches behind one Done button instead of separate popups each with

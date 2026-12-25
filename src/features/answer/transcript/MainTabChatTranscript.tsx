@@ -320,7 +320,7 @@ export type MainTabChatTranscriptProps = {
   askMode: AskModeChoice;
   /** The open chat, from MainTabProps via the spread. */
   activeChatSlotId?: string | null;
-  /** Jumps to the Ollama tab: the "Open the Ollama tab" row under the "AI is not set up" answer. */
+  /** Jumps to the AI tab: the "Open the AI tab" row under the "AI is not set up" answer. */
   onNavigateToOllama?: () => void;
   /**
    * Starts a new Ask turn programmatically — same function preset chips and strategy branches
@@ -939,7 +939,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
         facts.spoilerConsentEffective,
       maxWidthCss: BONSAI_CHAT_AI_MAX_WIDTH_CSS,
       answerKey,
-      /* Only the newest answer carries "Ask anyway" / "Open the Ollama tab": its press acts on the newest turn. */
+      /* Only the newest answer carries "Ask anyway" / "Open the AI tab": its press acts on the newest turn. */
       isNewestAnswer: answerKey === (newestIsLive ? "live" : newestArchivedTurn?.id),
       /* Where renderStrategyChecklist draws the list: the live turn, or the newest saved one. */
       checklistDrawn: strategyChecklistReady && (answerKey === "live" || answerKey === newestArchivedTurn?.id),

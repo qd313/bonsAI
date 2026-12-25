@@ -1,10 +1,10 @@
 /**
- * Title: The Ollama tab's install or update, as a job on the job card
+ * Title: The AI tab's install or update, as a job on the job card
  *
  * Purpose: Turns the local Ollama setup run's status (the back end's `get_local_ollama_setup_status`) into the job
  * card's words (runningJobs.ts): the title ("Updating the AI", "Installing Ollama", "Setting up the AI"), what
  * it is doing now in plain words, how far and how fast, the sites, and how much of the whole run is done. While a
- * run goes and no Ollama tab is on screen to read its status (its section folded shut, another tab, a Decky box
+ * run goes and no AI tab is on screen to read its status (its section folded shut, another tab, a Decky box
  * rebuilding the tab), it reads the status itself every 1.5 seconds (several times a second after a Cancel), so the job ends when the run
  * ends wherever the person is.
  *
@@ -151,7 +151,7 @@ let kind: RunKind = "update";
 let owners = 0;
 
 /**
- * Every status the Ollama tab (or the follower below) reads comes through here. A running one publishes the card;
+ * Every status the AI tab (or the follower below) reads comes through here. A running one publishes the card;
  * anything else ends it. `engineReady` (whether Ollama answered before the press) decides "Updating" or
  * "Installing", once, as the run starts.
  */
@@ -179,13 +179,13 @@ function readStatusOnce(): void {
     .catch(() => {});
 }
 
-/** Reads the status every 1.5 seconds while a run goes and no Ollama tab reads it, several times a second after a Cancel. */
+/** Reads the status every 1.5 seconds while a run goes and no AI tab reads it, several times a second after a Cancel. */
 const follower = createPacedFollower({ job: () => runningJob(OLLAMA_SETUP_JOB), screenReads: () => owners > 0, read: readStatusOnce });
 const followWhileAway = follower.follow;
 
 /**
- * The Ollama tab says it is on screen and reading the run's status itself, for as long as it is mounted and `reading`
- * (the tab reads only while "Run AI on this Deck" is on; with it off a run that goes on is read here, for the bar).
+ * The AI tab says it is on screen and reading the run's status itself, for as long as it is mounted and `reading`
+ * (the tab reads only while "Run the AI on this Deck" is on; with it off a run that goes on is read here, for the bar).
  */
 export function useOllamaSetupStatusReader(reading = true): void {
   useEffect(() => {

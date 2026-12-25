@@ -1,8 +1,8 @@
 /**
- * Title: The "AI models" button in the Ollama tab's first section ("AI and models")
+ * Title: The "AI models" button in the AI tab's first section ("AI and models")
  *
- * Purpose: The one way into the AI models box from the Ollama tab: its name on the left, the licence level beside
- * it, an arrow on the right. With the AI on this Deck it sits under Update AI & models; with the AI on a PC it sits
+ * Purpose: The one way into the AI models box from the AI tab: its name on the left, the licence level beside
+ * it, an arrow on the right. With the AI on this Deck it sits under Update the AI; with the AI on a PC it sits
  * after the connection row.
  *
  * Used for: OllamaLocalSetupBlock.tsx (the AI on this Deck) and OllamaWhereAiRunsSection.tsx (the AI on a PC). Only

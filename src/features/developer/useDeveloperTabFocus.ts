@@ -38,7 +38,7 @@ const STOP_SELECTOR = "[tabindex], button, input";
  */
 function stopIn(host: HTMLElement | null | undefined): HTMLElement | null {
   if (!host) return null;
-  // focus-patterns-allow: element-scoped query on the row's own element, the sanctioned pattern (the Ollama tab's focusFirstStopIn does the same).
+  // focus-patterns-allow: element-scoped query on the row's own element, the sanctioned pattern (the AI tab's focusFirstStopIn does the same).
   const all = Array.from(host.querySelectorAll<HTMLElement>(STOP_SELECTOR));
   return all.find((el) => !all.some((other) => other !== el && el.contains(other))) ?? null;
 }

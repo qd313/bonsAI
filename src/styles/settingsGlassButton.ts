@@ -2,7 +2,7 @@
  * Title: The frosted-glass button look
  *
  * Purpose: The style two kinds of button share across the Settings and
- * Ollama tabs — a soft, semi-transparent gradient with a thin light border,
+ * AI tabs — a soft, semi-transparent gradient with a thin light border,
  * matching SteamOS's own look for a secondary action. There is also a red
  * variant of the same look for a destructive action. Both are plain style
  * objects, not components: whatever button uses them still owns its own

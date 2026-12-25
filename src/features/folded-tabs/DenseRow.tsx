@@ -56,7 +56,7 @@ export type DenseSwitchRowProps = {
   /**
    * Put `nav` on a Focusable around the switch instead of on the ToggleField. Steam does not take a ToggleField's
    * own handler as having claimed the press: its own move still runs after it, so a handler that sends the ring
-   * somewhere Steam's step would not go is overruled (Down from the Story spoilers switch landed on Hide more, not
+   * somewhere Steam's step would not go is overruled (Down from the Hide spoilers until I tap switch landed on Hide more, not
    * Default, on the Deck). A wrapper's handlers are honoured, the shape the first-run popup's switches use.
    */
   navOnWrapper?: boolean;

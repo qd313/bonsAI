@@ -61,6 +61,8 @@ EXPECTED_KEYS = {
     "rest_missing",
     # Plan 114: whether the finished answer is in a saved chat.
     "kept_in_chat",
+    # Plan 117: the id that answer has in its chat, or None.
+    "turn_id",
     # Plan 92 lane N2: the offer to keep the question as a note, or None.
     "note_offer",
 }

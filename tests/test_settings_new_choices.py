@@ -103,6 +103,15 @@ class NewSavedSettingsFileTests(unittest.TestCase):
         loaded = self._load()
         self.assertEqual((loaded["answer_control"], loaded["suggestion_chips"]), ("auto", "off"))
 
+    def test_a_caveman_style_becomes_the_character_once(self) -> None:
+        self._write(json.dumps(OLD_FILE))
+        loaded = self._load()
+        self.assertEqual((loaded["ai_character_enabled"], loaded["ai_character_preset_id"]), (True, "caveman"))
+        self._save({"ai_character_enabled": False})
+        again = self._load()
+        self.assertFalse(again["ai_character_enabled"])
+        self.assertEqual(again["reply_verbosity"], "caveman")
+
     def test_a_damaged_file_gives_the_defaults(self) -> None:
         defaults = _sanitize({})
         for text in ("{not json", "[1, 2, 3]", '"a sentence"', ""):

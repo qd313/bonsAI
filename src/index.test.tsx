@@ -114,8 +114,7 @@ describe("plugin root", () => {
       const ids = Array.from(container.querySelectorAll("[data-tab-id]")).map((el) =>
         el.getAttribute("data-tab-id"),
       );
-      expect(ids).toEqual(expect.arrayContaining(["main", "ollama", "settings", "permissions"]));
-      expect(ids).not.toContain("developer");
+      expect(ids).toEqual(["search", "main", "ollama", "settings"]);
     });
 
     it("lists the tabs in the strip's own order with Search first, left of Main (plan 92)", async () => {
@@ -163,7 +162,7 @@ describe("plugin root", () => {
       });
 
       // Main lays out with negative-margin full-bleed rows, so it cannot take the panel
-      // shell the other five tabs use — `--tight` sets overflow-x: hidden and would clip it.
+      // shell the other tabs use — `--tight` sets overflow-x: hidden and would clip it.
       // `display: contents` generates no box, which is what makes this anchor free.
       const main = container.querySelector('[data-bonsai-tab-panel="main"]') as HTMLElement;
       expect(main.style.display).toBe("contents");

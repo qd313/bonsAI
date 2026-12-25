@@ -66,6 +66,20 @@ describe("last-tab persistence (D15 option B)", () => {
       expect(result.current.currentTab).toBe("main");
     });
 
+    /* TABS-OLD: Permissions and About were tabs until 0.7.0, and both are sections of Settings now. */
+    it.each([
+      ["permissions", "resume"],
+      ["about", "resume"],
+      ["permissions", "resume_recent"],
+      ["about", "resume_recent"],
+    ] as const)("a last tab saved as %s opens Settings (%s)", (old, mode) => {
+      saveTabResumeMode(mode);
+      saveLastTab(old);
+      const { result } = mount();
+      expect(result.current.currentTab).toBe("settings");
+      expect(loadLastTab()).toBe("settings");
+    });
+
     it("resumes the stored tab on mount", () => {
       saveLastTab("ollama");
       const { result } = mount();
@@ -80,15 +94,15 @@ describe("last-tab persistence (D15 option B)", () => {
 
     it("a tab change survives a remount, which is the whole point", () => {
       const first = mount();
-      act(() => first.result.current.setCurrentTab("permissions"));
+      act(() => first.result.current.setCurrentTab("settings"));
       first.unmount();
 
       const second = mount();
-      expect(second.result.current.currentTab).toBe("permissions");
+      expect(second.result.current.currentTab).toBe("settings");
     });
 
     it("persists Main too, so returning to Main is remembered as a choice", () => {
-      saveLastTab("about");
+      saveLastTab("settings");
       const { result } = mount();
       act(() => result.current.setCurrentTab("main"));
       expect(loadLastTab()).toBe("main");
@@ -96,8 +110,8 @@ describe("last-tab persistence (D15 option B)", () => {
 
     it("records the tab reached through the tab strip, not just direct setState", () => {
       const { result } = mount();
-      act(() => result.current.onTabsShowTab("about"));
-      expect(loadLastTab()).toBe("about");
+      act(() => result.current.onTabsShowTab("ollama"));
+      expect(loadLastTab()).toBe("ollama");
     });
   });
 });
@@ -233,7 +247,7 @@ describe("selectTab (plan 30: a tab chosen on bonsAI's own bar)", () => {
 
   it("persists the chosen tab like any other change", () => {
     const { result } = mount();
-    act(() => result.current.selectTab("about"));
-    expect(loadLastTab()).toBe("about");
+    act(() => result.current.selectTab("ollama"));
+    expect(loadLastTab()).toBe("ollama");
   });
 });

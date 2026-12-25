@@ -42,21 +42,13 @@ describe("decky tab titles", () => {
   });
 });
 
-describe("the strip's order (plan 92, D129 call 3)", () => {
+describe("the strip's order: four tabs, five with Developer (plan 117)", () => {
   it("puts Search first, left of Main, with the Developer tab off", () => {
-    expect(mountedBonsaiTabIds(false)).toEqual(["search", "main", "ollama", "settings", "permissions", "about"]);
+    expect(mountedBonsaiTabIds(false)).toEqual(["search", "main", "ollama", "settings"]);
   });
 
-  it("puts Developer between Permissions and About when it is on, and keeps Search first", () => {
-    expect(mountedBonsaiTabIds(true)).toEqual([
-      "search",
-      "main",
-      "ollama",
-      "settings",
-      "permissions",
-      "developer",
-      "about",
-    ]);
+  it("puts Developer last when it is on, and keeps Search first", () => {
+    expect(mountedBonsaiTabIds(true)).toEqual(["search", "main", "ollama", "settings", "developer"]);
   });
 
   it("names Search as the magnifier tab", () => {

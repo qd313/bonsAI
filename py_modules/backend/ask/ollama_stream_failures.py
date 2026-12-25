@@ -142,7 +142,7 @@ def timed_out_reply(model_name: str, timeout_seconds: int) -> dict:
         "response": (
             f"Ollama did not finish within {timeout_seconds} seconds for model '{model_name}'. "
             "On Steam Deck this usually means inference is on CPU — configure Ollama to use the GPU, "
-            f"or pull a smaller model in {OLLAMA_TAB_WHERE_AI_RUNS} (e.g. qwen2.5:1.5b for Speed mode)."
+            f"or pull a smaller model in {OLLAMA_TAB_WHERE_AI_RUNS} (e.g. qwen2.5:1.5b)."
         ),
     }
 

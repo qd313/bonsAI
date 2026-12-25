@@ -17,7 +17,7 @@ import { setSessionRagCarouselCandidates } from "./composePresetSeedsWithSession
 import { nextSlotPreset, startSlotRotation } from "./presetSlotRotation";
 import type { PresetPrompt } from "./presets";
 
-/** The ready-made buttons about playing a game. "How do I use strategy mode?" is about the plugin. */
+/** The ready-made buttons about playing a game. "How do I get steps for a boss?" is about the plugin. */
 const GAME_BUTTONS = [
   "What's ahead (without spoilers)?",
   "How do I get past this part?",

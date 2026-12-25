@@ -159,7 +159,7 @@ export function nextFrozenPresetAfter(currentText: string): PresetPrompt | null 
 export const TEMP_CAROUSEL_FROZEN_TEXTS: readonly string[] = [
   "What are the best settings for 60fps?",
   "How do I fix stuttering?",
-  "When should I use Expert mode instead of Speed?",
+  "When should I pick Deep instead of Quick?",
 ] as const;
 
 /** Static seed nudging users to turn on the KB; excluded from sampling when the setting is on. */
@@ -229,21 +229,21 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },
-  { text: "When should I use Expert mode instead of Speed?", category: "general", preferAskMode: "expert" },
+  { text: "When should I pick Deep instead of Quick?", category: "general", preferAskMode: "expert" },
   { text: "How do I set up voice input on the Deck?", category: "general" },
   { text: "How do I get past this part?", category: "strategy", preferAskMode: "strategy" },
   { text: "I'm stuck — what should I try next?", category: "strategy", preferAskMode: "strategy" },
   { text: "Help me beat this boss or encounter", category: "strategy", preferAskMode: "strategy" },
-  { text: "How do I use strategy mode?", category: "strategy", preferAskMode: "strategy" },
+  { text: "How do I get steps for a boss?", category: "strategy", preferAskMode: "strategy" },
   { text: "What's ahead (without spoilers)?", category: "strategy", preferAskMode: "strategy" },
   // Chips for later features that had none yet. Ollama LAN discovery, the
   // quick-launch chord and token streaming are covered by earlier entries — see the "ollama"/"controls"
   // entries above and the beta streaming pair below. All plain informational asks about the plugin itself, so none
   // carry ragTip (that badge is a claim the knowledge base covers the running game) or
   // preferAskMode (none of these need a different Ask mode to answer well).
-  { text: "How do I turn on Thinking mode?", category: "general" },
+  { text: "How do I make it think before it answers?", category: "general" },
   { text: "What does Kids master lock do?", category: "general" },
-  { text: "What is Caveman reply style?", category: "general" },
+  { text: "How do I get Caveman to answer me?", category: "general" },
   { text: "Where do your game tips come from?", category: "general" },
   { text: "How do I start a new named chat?", category: "general" },
   { text: "How do I ask about a game that isn't running?", category: "general" },
@@ -400,7 +400,7 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
   ],
   ["controls", ["controller", "layout", "input", "button", "joystick", "trackpad", "steam input", "chord", "quick-launch"]],
   ["troubleshooting", ["crash", "stutter", "fix", "error", "bug", "buggy", "issue", "problem", "lag", "laggy", "lagging", "proton", "launch", "won't"]],
-  ["general", ["compatibility", "verified", "run on deck", "voice input", "expert mode", "token streaming", "stream in"]],
+  ["general", ["compatibility", "verified", "run on deck", "voice input", "quick or deep", "token streaming", "stream in"]],
   [
     "strategy",
     [
@@ -515,8 +515,8 @@ export const NO_TOPIC = "none";
  * The row goes on as usual from there. With notes on, the composer puts theirs in the first places.
  */
 function gameFollowUp(pool: PresetPrompt[]): PresetPrompt[] {
-  // "How do I use strategy mode?" is about the plugin, not the game.
-  const playing = pool.filter((p) => p.category === "strategy" && p.text !== "How do I use strategy mode?");
+  // "How do I get steps for a boss?" is about the plugin, not the game.
+  const playing = pool.filter((p) => p.category === "strategy" && p.text !== "How do I get steps for a boss?");
   const first = playing.splice(Math.floor(Math.random() * playing.length), 1)[0]!;
   const second = playing[Math.floor(Math.random() * playing.length)]!;
   const runs = pool.find((p) => p.text === "How well does this game run on Deck?")!;

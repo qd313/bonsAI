@@ -47,9 +47,9 @@ describe("presets", () => {
     // the exact match ever stopped firing (e.g. a wording change added a "for ..." clause, which
     // detectPromptCategory strips before comparing), these would silently reclassify as
     // "strategy" instead of failing loudly. This test is the tripwire for that.
-    expect(detectPromptCategory("How do I turn on Thinking mode?")).toBe("general");
+    expect(detectPromptCategory("How do I make it think before it answers?")).toBe("general");
     expect(detectPromptCategory("What does Kids master lock do?")).toBe("general");
-    expect(detectPromptCategory("What is Caveman reply style?")).toBe("general");
+    expect(detectPromptCategory("How do I get Caveman to answer me?")).toBe("general");
     expect(detectPromptCategory("Where do your game tips come from?")).toBe("general");
     expect(detectPromptCategory("How do I start a new named chat?")).toBe("general");
     expect(detectPromptCategory("How do I ask about a game that isn't running?")).toBe("general");

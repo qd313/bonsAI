@@ -6,7 +6,7 @@
  * list behind that screen: for every model, its Ollama download name, how
  * big the download is, when it was released, its license and license class
  * (open-source, open-weight, or neither), which group it belongs in ("Deck
- * essentials", "More models", "Expert (large)", "Specialist"), what it is
+ * essentials", "More models", "Large", "Specialist"), what it is
  * good at (chat, vision, OCR, strategy, coding), a 1-6 star Deck-fit rating,
  * and a one-line description.
  *
@@ -23,7 +23,7 @@
  * a plugin update.
  *
  * How it works: (1) the types and the four group ids come first — essentials,
- * smallest ("More models"), stretch ("Expert (large)"), specialist; (2) small
+ * smallest ("More models"), stretch ("Large"), specialist; (2) small
  * lookup helpers used by the Pull Models screen and its recommendation logic
  * (`isEmbeddingOnlyTag`, `isDeckDailyPullModel`);
  * (3) `PULL_MODEL_CATALOG` itself, the flat list of entries, grouped in the
@@ -31,7 +31,7 @@
  * re-sorts within each group, with the 22 rows of pullModelCatalogAdded.ts after them
  * (their sources are in pullModelCatalog.sources.md); (4) two comparators the screen sorts a group
  * with — `comparePullModelEntriesNewestFirst` for every group except stretch,
- * and `comparePullModelEntriesStretchOrder` for the stretch ("Expert (large)")
+ * and `comparePullModelEntriesStretchOrder` for the stretch ("Large")
  * group alone, which orders its five bake-off candidates by a fixed ranking
  * (workshop:planning/41-deck-model-survey.md § 9) instead of by release date, with
  * anything else in that group falling back to newest-first after them; (5) a
@@ -76,7 +76,7 @@ export interface PullModelEntry {
 export const PULL_MODEL_GROUP_LABELS: Record<PullModelGroup, string> = {
   essentials: "Deck essentials",
   smallest: "More models",
-  stretch: "Expert (large)",
+  stretch: "Large",
   specialist: "Specialist",
 };
 
@@ -122,7 +122,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 6,
     blurb:
-      "Small chat, screenshots, OCR, and Strategy mode in one pull. Not open source: Qwen's own card gives the 3B size the Qwen Research license (research use only), so it needs the open-weight setting.",
+      "Small chat, screenshots, OCR, and game strategy in one pull. Not open source: Qwen's own card gives the 3B size the Qwen Research license (research use only), so it needs the open-weight setting.",
   },
   {
     tag: "qwen3.5:4b",
@@ -339,7 +339,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 3,
-    blurb: "Sept 2026 bake-off's top Expert pick — best facts of the five, but the largest download and tightest RAM fit.",
+    blurb: "Sept 2026 bake-off's top large pick — best facts of the five, but the largest download and tightest RAM fit.",
   },
   {
     tag: "qwen3.5:9b",
@@ -363,7 +363,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "strategy"],
     rating: 4,
-    blurb: "Bake-off third place — no vision, but the safest RAM fit of the stronger Expert picks.",
+    blurb: "Bake-off third place — no vision, but the safest RAM fit of the stronger large picks.",
   },
   {
     tag: "gemma4:e4b-it-qat",
@@ -436,7 +436,7 @@ export function comparePullModelEntriesNewestFirst(a: PullModelEntry, b: PullMod
 }
 
 /**
- * Locked order for the Expert (large) group, strongest first: the models that beat
+ * Locked order for the Large group, strongest first: the models that beat
  * Gemma 4 on the answer test, in the maintainer's own bake-off
  * ranking (workshop:planning/41-deck-model-survey.md § 9).
  */
@@ -445,7 +445,7 @@ const PULL_MODEL_STRETCH_BAKEOFF_ORDER: readonly string[] = [
 ];
 
 /**
- * Sort the Expert (large) group by the bake-off order above. Any stretch-group entry
+ * Sort the Large group by the bake-off order above. Any stretch-group entry
  * not in that list (an older stretch pick, or one added later without a measured rank)
  * sorts after all five, newest first — the same fallback every other group uses.
  */

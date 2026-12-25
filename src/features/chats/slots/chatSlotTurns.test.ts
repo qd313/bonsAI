@@ -422,3 +422,33 @@ describe("newestSavedAnswerIsFinished", () => {
     ).toBe(true);
   });
 });
+
+describe("an answer's second part and its own id (plan 117, lane 5a for 4f)", () => {
+  const question = { id: "q1", role: "user" as const, text: "How do I beat Soul Master?" };
+  const short = { id: "a1", role: "assistant" as const, text: "Bait the lunge." };
+  const more = {
+    part: "more" as const,
+    text: "He has three attacks.",
+    status: "stopped" as const,
+    reasoning: { text: "He is a boss.", seconds: 7, tokens: 12 },
+    details: { route: "ollama", success: true, context_chips: [], overflow_skips: [] },
+  };
+
+  it("carries the second part onto the screen's turn and the exchange restored from it", () => {
+    const { collapsed } = turnsToCollapsedTurns([question, { ...short, more }]);
+    expect(collapsed[0]?.more).toEqual(more);
+    expect(lastExchangeFromSavedTurn(collapsed[0])?.more).toEqual(more);
+  });
+
+  it("keeps the question's id as the pair's id, and adds the answer's own id beside it", () => {
+    const { collapsed } = turnsToCollapsedTurns([question, short]);
+    expect(collapsed[0]?.id).toBe("q1");
+    expect(collapsed[0]?.answerId).toBe("a1");
+    expect(lastExchangeFromSavedTurn(collapsed[0])?.answerId).toBe("a1");
+  });
+
+  it("gives an answer without a second part none", () => {
+    const { collapsed } = turnsToCollapsedTurns([question, short]);
+    expect(collapsed[0]?.more).toBeUndefined();
+  });
+});

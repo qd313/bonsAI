@@ -18,7 +18,8 @@ import {
 import { Router } from "@decky/ui";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
-import { THINKING_BLURB_PLACEHOLDER } from "./thinkingSummaryText";
+import { BACKGROUND_STATUS_POLL_MS } from "./useBackgroundGameAi";
+import { receiveAnswerWait, useAnswerWait } from "../../answer/reasoning/answerWaitStore";
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
 import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import {
@@ -320,125 +321,139 @@ describe("useBonsaiAskOrchestration", () => {
     });
 
     /*
-     * Python is the only writer of thinking copy. These four pin that the client renders what it
-     * is given and never invents a replacement -- the failure they guard against is not a wrong
-     * string, it is the line changing on its own within the first second of an Ask.
+     * The screen writes no waiting line of its own. What the AI is doing is the status's `wait`, which
+     * goes beside the screen's state so that a poll that only moves the clock draws nothing again.
      */
-    it("renders the opener the backend returned, not one of its own", async () => {
-      setRpcHandler("start_background_game_ai", () => ({
-        accepted: true,
-        status: "pending",
-        request_id: 1,
-        thinking_summary: "Log spelunking for why crash on launch. Glamorous.",
-      }));
-      setRpcHandler("get_background_game_ai_status", () => ({
-        ...idleBackgroundStatusFixture(),
-        status: "pending",
-        question: "why crash on launch",
-        request_id: 1,
-      }));
-      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
-
-      await act(async () => {
-        await result.current.onAskOllama("why crash on launch");
-      });
-
-      expect(result.current.thinkingSummary).toBe(
-        "Log spelunking for why crash on launch. Glamorous.",
-      );
+    const waitingStatus = (extra: Partial<BackgroundRequestStatus> = {}) => ({
+      ...idleBackgroundStatusFixture(),
+      status: "pending" as const,
+      question: "why crash on launch",
+      request_id: 1,
+      ...extra,
     });
 
-    /*
-     * Real timers on purpose. onAskOllama waits 50ms for the field blur to settle before it
-     * touches any state, so under fake timers the blur wait and the RPC resolve in the same flush
-     * and the intermediate frame is unobservable. Gating the RPC is the only way to see the state
-     * the user actually sees during the round trip, which is the cost decision 4(a) accepted.
-     */
-    it("shows the placeholder until the backend opener arrives, then swaps it", async () => {
-      let releaseStart = () => {};
-      const gate = new Promise<void>((resolve) => {
-        releaseStart = resolve;
-      });
-      keepRequestPending(1, "why crash on launch");
-      setRpcHandler("start_background_game_ai", async () => {
-        await gate;
-        return { accepted: true, status: "pending", request_id: 1, thinking_summary: "Woven line." };
-      });
-      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
-
-      let pending: Promise<void> | undefined;
+    /** Ask with fake timers, past the box's 50 ms wait and the first status. */
+    async function askAndWaitForFirstPoll(result: { current: ReturnType<typeof useBonsaiAskOrchestration> }) {
+      let asked: Promise<void> | undefined;
       act(() => {
-        pending = result.current.onAskOllama("why crash on launch");
+        asked = result.current.onAskOllama("why crash on launch");
       });
       await act(async () => {
-        await new Promise((r) => setTimeout(r, 80));
+        await vi.advanceTimersByTimeAsync(100);
+        await asked;
       });
-      expect(result.current.thinkingSummary).toBe(THINKING_BLURB_PLACEHOLDER);
+    }
 
-      await act(async () => {
-        releaseStart();
-        await pending;
-      });
-      expect(result.current.thinkingSummary).toBe("Woven line.");
-    });
-
-    it("falls back to the placeholder when the backend returns no opener", async () => {
-      keepRequestPending(1, "why crash on launch");
-      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
-
-      await act(async () => {
-        await result.current.onAskOllama("why crash on launch");
-      });
-
-      expect(result.current.thinkingSummary).toBe(THINKING_BLURB_PLACEHOLDER);
-    });
-
-    it("keeps the current line when a poll carries no summary", async () => {
+    it("has no line of its own while a question waits", async () => {
       vi.useFakeTimers();
-      setRpcHandler("start_background_game_ai", () => ({
-        accepted: true,
-        status: "pending",
-        request_id: 1,
-        thinking_summary: "Reading crash tea leaves.",
-      }));
-      setRpcHandler("get_background_game_ai_status", () => ({
-        ...idleBackgroundStatusFixture(),
-        status: "pending",
-        question: "why crash on launch",
-        request_id: 1,
-        thinking_summary: null,
-      }));
+      keepRequestPending(1, "why crash on launch");
       const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
 
-      let pending: Promise<void> | undefined;
+      await askAndWaitForFirstPoll(result);
+
+      expect(result.current.isAsking).toBe(true);
+      expect(result.current.thinkingSummary).toBeNull();
+    });
+
+    it("hands each status's wait to the line, and empties it when the answer is done", async () => {
+      vi.useFakeTimers();
+      let elapsed = 2000;
+      let done = false;
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () =>
+        done
+          ? waitingStatus({ status: "completed", success: true, response: "Head north." })
+          : waitingStatus({ wait: { stage: "waking", expected_ms: null, elapsed_ms: elapsed } }),
+      );
+      const wait = renderHook(() => useAnswerWait());
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+
+      await askAndWaitForFirstPoll(result);
+      expect(wait.result.current?.wait).toEqual({ stage: "waking", expected_ms: null, elapsed_ms: 2000 });
+
+      elapsed = 3200;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(BACKGROUND_STATUS_POLL_MS);
+      });
+      expect(wait.result.current?.wait.elapsed_ms).toBe(3200);
+
+      done = true;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(BACKGROUND_STATUS_POLL_MS);
+      });
+      expect(wait.result.current).toBeNull();
+    });
+
+    it("does not draw the screen again for polls that only move the clock", async () => {
+      vi.useFakeTimers();
+      let elapsed = 0;
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () => {
+        elapsed += BACKGROUND_STATUS_POLL_MS;
+        return waitingStatus({ wait: { stage: "reading", expected_ms: 30000, elapsed_ms: elapsed } });
+      });
+      let draws = 0;
+      const { result } = renderHook(() => {
+        draws += 1;
+        return useBonsaiAskOrchestration(makeArgs());
+      });
+      await askAndWaitForFirstPoll(result);
+      /* Two polls in, everything the first ones settle has settled. */
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2 * BACKGROUND_STATUS_POLL_MS);
+      });
+      const before = draws;
+      const clock = elapsed;
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10000);
+      });
+
+      expect(elapsed).toBeGreaterThan(clock + 8000);
+      expect(draws).toBe(before);
+    });
+
+    it("forgets the last question's wait at the next Ask, before anything comes back", async () => {
+      vi.useFakeTimers();
+      receiveAnswerWait({ stage: "reading", expected_ms: 9000, elapsed_ms: 8000 });
+      setRpcHandler("start_background_game_ai", () => new Promise(() => {}));
+      const wait = renderHook(() => useAnswerWait());
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+
       act(() => {
-        pending = result.current.onAskOllama("why crash on launch");
+        void result.current.onAskOllama("why crash on launch");
       });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(100);
       });
-      await act(async () => {
-        await pending;
-      });
+
+      expect(result.current.isAsking).toBe(true);
+      expect(wait.result.current).toBeNull();
+    });
+
+    it("keeps the current line when a poll carries no summary", async () => {
+      vi.useFakeTimers();
+      let summary: string | null = "Summing up the chat so far · 3 s";
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () => waitingStatus({ thinking_summary: summary }));
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+      await askAndWaitForFirstPoll(result);
+
+      summary = null;
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2500);
       });
 
-      expect(result.current.thinkingSummary).toBe("Reading crash tea leaves.");
+      expect(result.current.thinkingSummary).toBe("Summing up the chat so far · 3 s");
     });
 
     it("keeps a lazy-opener summary visible rather than blanking the line", async () => {
-      setRpcHandler("start_background_game_ai", () => ({
-        accepted: true,
-        status: "pending",
-        request_id: 1,
-        thinking_summary: "Sure.",
-      }));
+      vi.useFakeTimers();
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () => waitingStatus({ thinking_summary: "Sure." }));
       const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
 
-      await act(async () => {
-        await result.current.onAskOllama("why crash on launch");
-      });
+      await askAndWaitForFirstPoll(result);
 
       expect(result.current.thinkingSummary).toBe("Sure.");
     });

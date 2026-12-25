@@ -5,7 +5,8 @@
  * used to go to the lowest thing of the newest answer, wherever the page stood: from the middle of a 22-part answer
  * the page went from 2900 to 5949 (workshop:test-evidence/plan114-B7-MENU-BACK.json).
  *
- * Used for: chatTranscriptNavHelpers.ts (Up into the turns from below them).
+ * Used for: chatTranscriptNavHelpers.ts (Up into the turns from below them) and answerBubbleReturn.ts (leaving an answer and
+ * coming back to it). `readingPlace` and `keepPartAt` are for any code that changes the page round a reader.
  *
  * Does not: Decide what a press does once the ring is in the answer (answerBubbleNavigation.ts), or remember a place.
  *
@@ -38,7 +39,7 @@ import {
 import { landOnBox } from "./answerBubbleBoxLanding";
 import { forgetUpWalk } from "./answerBubbleWordsUp";
 
-type ReadingPlace = {
+export type ReadingPlace = {
   /** The answer, by the key it was drawn with. */
   answerKey: string;
   /** The part's number in it, from 0. */
@@ -62,7 +63,7 @@ function drawnAnswers(): DrawnAnswer[] {
 }
 
 /** How far `part`'s top is under the top of the pane. */
-function topInPane(part: HTMLElement, scroll: HTMLElement): number {
+export function topInPane(part: HTMLElement, scroll: HTMLElement): number {
   return part.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
 }
 
@@ -83,7 +84,7 @@ function partShowing(parts: HTMLElement[], scroll: HTMLElement): number {
 }
 
 /** Where the person is reading, or null when no part of an answer is on screen. */
-function readingPlace(): ReadingPlace | null {
+export function readingPlace(): ReadingPlace | null {
   for (const { answerKey, scroll, parts } of drawnAnswers()) {
     const ringed = focusedAnswerStopIndex(parts);
     const index = ringed >= 0 ? ringed : partShowing(parts, scroll);
@@ -96,7 +97,7 @@ function readingPlace(): ReadingPlace | null {
 const AFTER_GLIDE_MS = [150, 300, 900];
 
 /** Set the page so `part`'s top stands where `wantedTop` says, now and after Steam's glide (point 3 above). */
-function keepPartAt(part: HTMLElement, scroll: HTMLElement, wantedTop: () => number): void {
+export function keepPartAt(part: HTMLElement, scroll: HTMLElement, wantedTop: () => number): void {
   const place = () => {
     const off = topInPane(part, scroll) - wantedTop();
     if (Math.abs(off) <= CUT_TOLERANCE_PX) return;

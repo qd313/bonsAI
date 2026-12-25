@@ -23,6 +23,8 @@ const ANSWER = Array.from({ length: PARTS }, (_, i) => `Part ${i + 1} ` + "and t
 export const [PANE_TOP, PANE_BOTTOM, STEAM_SLIDE] = [52, 765, 98];
 const [ANSWER_TOP, ANSWER_PX] = [150, 6253];
 const PAGE_PX = 6663;
+/** Where Steam left the page after LB and RB. */
+const STEAM_BACK_AT = 5717.2;
 const PART_PX = (ANSWER_PX - 18) / PARTS;
 
 const props = {
@@ -122,6 +124,15 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
     owed = null;
     await settle();
   };
+  /** Main in the page again, Steam's ring round the whole answer and the page at `slideTo`, at once. */
+  const drawMain = (slideTo = STEAM_BACK_AT) => {
+    act(() => showMain(true));
+    act(() => {
+      page.steamMove(answer());
+      scroll = slideTo;
+      (answer() as PanelNavEl).__nav?.onGamepadFocus?.();
+    });
+  };
   return {
     page,
     walk,
@@ -163,6 +174,7 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
       });
       await settle();
     },
+    drawMain,
     /** Main goes off the screen: its answer is out of the page, and the ring is on something outside the chat. */
     async leaveMain() {
       act(() => showMain(false));
@@ -171,14 +183,8 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
       await settle();
     },
     /** Main drawn anew. Steam rings the whole answer and glides it, `slideTo` read on the Deck, once more a moment later. */
-    async backOnMain(slideTo = 5717.2) {
-      act(() => showMain(true));
-      const steamsOwn = () => {
-        page.steamMove(answer());
-        scroll = slideTo;
-        (answer() as PanelNavEl).__nav?.onGamepadFocus?.();
-      };
-      act(steamsOwn);
+    async backOnMain(slideTo = STEAM_BACK_AT) {
+      drawMain(slideTo);
       await act(async () => void (await vi.advanceTimersByTimeAsync(100)));
       scroll = slideTo;
       await act(async () => void (await vi.advanceTimersByTimeAsync(1200)));

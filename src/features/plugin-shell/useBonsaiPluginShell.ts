@@ -42,7 +42,7 @@ import {
   peekModalReturnFocus,
   restoreModalReturnFocusWithRetry,
 } from "../../shared/dpad/modalReturnFocusRegistry";
-import { forgetAnswerPartLeft } from "../../shared/dpad/answerPartLeft";
+import { leaveMainWithPlace, tabShownAfterAnswer } from "../answer/bubble/answerBubbleReturn";
 import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 
 /**
@@ -189,7 +189,7 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
   // unconditionally means switching back to a resuming mode works immediately.
   useEffect(() => {
     saveLastTab(currentTab);
-    forgetAnswerPartLeft(); // the ring coming back to an answer after a tab switch is not coming back from Steam's menu
+    tabShownAfterAnswer(currentTab === "main"); // the ring coming back with Main goes to the part that was left
   }, [currentTab]);
 
   const armPostPickerTabLock = useCallback((back: string) => {
@@ -286,6 +286,7 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
    */
   const noteRealTabSwitch = useCallback((to: string, how: "bar" | "steam" | "dock") => {
     if (to === currentTabRef.current) return;
+    if (currentTabRef.current === "main") leaveMainWithPlace(); // now, while the answer is still in the page
     currentTabRef.current = to;
     /* The ring is placed after a shoulder switch: Steam's own, or the floating button's (whose ring is left on a hidden button). */
     arrivalRef.current = { tab: to, ring: how !== "bar", barIfNotFolded: how === "dock" };

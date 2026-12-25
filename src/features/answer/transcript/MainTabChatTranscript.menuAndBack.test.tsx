@@ -79,7 +79,7 @@ describe.each([
 });
 
 describe("what does not bring the ring back to an old part", () => {
-  it("the ring round the whole answer with nobody back from the menu (LB and RB): it stays, and Down goes to part 1", async () => {
+  it("the ring round the whole answer with nobody back from the menu (a redraw): it stays, and Down goes to part 1", async () => {
     const chat = drawChat();
     await chat.rightFromMenu();
     expect(chat.ring()).toBe("the whole answer");
@@ -87,7 +87,7 @@ describe("what does not bring the ring back to an old part", () => {
     expect(chat.ring()).toBe("Answer, part 1");
   });
 
-  it("the tab is switched away and back: the part is forgotten", async () => {
+  it("the tab is switched with the ring on Steam's menu: the part is forgotten", async () => {
     const chat = drawChat();
     const shell = renderHook(() => useBonsaiPluginShell({ getSessionSnapshot: () => ({}) as never }));
     chat.walk.put("Answer, part 1");
@@ -152,7 +152,7 @@ describe("Down from the whole answer, the page's focus gone and not coming back"
     expect(chat.part(PARTS).getBoundingClientRect().bottom).toBeLessThanOrEqual(PANE_BOTTOM + 4);
   });
 
-  it("the ring did follow, late: after LB and RB the next Down steps into a part again", async () => {
+  it("the ring did follow, late: round the whole answer once more, the next Down steps into a part again", async () => {
     const chat = drawChat();
     await chat.rightFromMenu();
     await chat.down();

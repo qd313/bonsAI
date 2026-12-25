@@ -1,31 +1,38 @@
 /**
- * Title: The answer part a person left for Steam's menu
+ * Title: The answer part a person left, for Steam's menu or for another tab
  *
- * Purpose: The third Left in a row at an answer's part hands the press to Steam, whose menu then takes the ring.
- * This file keeps where that was: the stop, its part's number, and where the page stood.
+ * Purpose: Two ways out of a long answer and back lose the reader's place. The third Left in a row goes to Steam, whose
+ * menu then takes the ring. LB and RB go to another tab, and the answer is out of the page meanwhile. This file keeps
+ * where that was: the answer's key, the part's number, and where the part stood on the screen.
  *
- * Used for: answerBubbleReturn.ts, which writes it at the hand-off and reads it when the ring comes back.
+ * Used for: answerBubbleReturn.ts, which writes it on the way out and reads it when the ring comes back.
  *
- * Solves: Steam's Right out of its menu gives the ring to the whole answer, which says nothing about the part.
+ * Solves: Both ways back give the ring to the whole answer, which says nothing about the part.
  *
  * Does not: Move the ring or the page.
  *
- * How it works: one note, for one way out and back. It is thrown away when the ring is back in a part, at the next Up
- * or Down inside an answer (`noteWhereRingLanded`), and when the plugin itself hands the ring into an answer
- * (`takeAnswerBubbleNavFocus`). It counts only for the way straight back, so it also goes when the tab changes
- * (useBonsaiPluginShell.ts) and when the panel is closed or opened again (its page hides or shows). An old note then never pulls the ring away from where a later press put it.
+ * How it works: one note, for one way out and back. It is thrown away when the ring is back in the part, at the next Up
+ * or Down inside an answer (`noteWhereRingLanded`), when the plugin itself hands the ring into an answer
+ * (`takeAnswerBubbleNavFocus`), and when the panel is closed or opened again (its page hides or shows). A note for Steam's
+ * menu also goes when the tab changes. One for another tab goes a second after Main is back, if the ring did not come to
+ * the answer by then. An old note then never pulls the ring away from where a later press put it.
+ *
+ * Gotcha: the answer is drawn anew when Main comes back (read on the Deck on 24 December, 3 of 3). So the note names the
+ * part by its number, and the element that held the ring is good only for the way back from Steam's menu.
  */
 import { getUiDocument } from "./uiDocument";
 
 export type AnswerPartLeft = {
-  /** The answer's own box: the note counts only for a ring that comes back onto this one. */
-  bubble: HTMLElement;
+  /** Which way out: Steam's menu beside the panel, or another tab. */
+  via: "menu" | "tab";
+  /** The answer: the note counts only for a ring that comes back onto this one. */
+  answerKey: string;
   /** What held the ring: the part, or a cover or word inside it. */
   stop: HTMLElement;
-  /** The part's place in the answer, for when a redraw replaced the element; -1 when it was in none. */
+  /** The part's number in the answer, from 0; -1 when the ring was in none. */
   index: number;
-  /** Where the page stood. */
-  scrollTop: number;
+  /** How far the part's top (the stop's, when it was in no part) was under the top of the pane. */
+  top: number;
   /** True once the way back has begun, so one return is worked on once. */
   returning: boolean;
 };

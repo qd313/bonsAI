@@ -4,17 +4,20 @@
  * Purpose: Two ways to lose it on the Deck, in its 22-part answer. Up from the row at the bottom, the page dragged to the
  * middle: 2900 to 5949, the answer's end, 10 of 10 (workshop:test-evidence/plan114-B7-MENU-BACK.json). These tests press
  * Up as Steam does, on the real transcript at the Deck's sizes, and read what a person sees: which part has the
- * highlight and where it stands on the screen.
+ * highlight and where it stands on the screen. And LB then RB: the answer is drawn anew, Steam rings the whole of it and
+ * scrolls to its end, 5717 (read on the Deck on 24 December, 3 of 3). Here through the real shell's tab switch.
  *
- * Used for: answerReadingPlace.ts and its callers in chatTranscriptNavHelpers.ts.
+ * Used for: answerReadingPlace.ts and its callers in chatTranscriptNavHelpers.ts, answerBubbleReturn.ts and
+ * answerPartLeft.ts with their calls in useBonsaiPluginShell.ts.
  *
  * Does not: Know how far Steam glides after a landing. A glide is put in by hand where it matters.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 
 import { dockChipsStop, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { drawLongAnswerChat, PANE_TOP, PARTS, type LongAnswerOptions } from "../../../test-harness/longAnswerPanel";
+import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi());
@@ -132,5 +135,88 @@ describe.each([
     await chat.up();
     expect(chat.ring()).toBe("Your question");
     expect(chat.pane.scrollTop).toBe(0);
+  });
+});
+
+describe.each([
+  ["the page has the browser's focus", true],
+  ["the page has lost the browser's focus", false],
+])("LB and RB in the middle of a long answer, %s", (_, focused) => {
+  /** The highlight on part `n`, its top `top` points down the pane, and the shell whose tabs LB and RB switch. */
+  function onPart(n: number, top: number) {
+    const chat = drawLongAnswerChat(kit, { dockTop: DOCK_TOP });
+    const shell = renderHook(() => useBonsaiPluginShell({ getSessionSnapshot: () => ({}) as never }));
+    chat.walk.put(`Answer, part ${n}`);
+    chat.pane.scrollTop += chat.part(n).getBoundingClientRect().top - PANE_TOP - top;
+    chat.page.setFocused(focused);
+    const show = (tab: string) => act(() => shell.result.current.onTabsShowTab(tab));
+    return {
+      ...chat,
+      show,
+      away: async () => (show("search"), await chat.leaveMain()),
+      back: async () => (show("main"), await chat.backOnMain()),
+      stands: () => [chat.ring(), Math.round(chat.page.ring()!.getBoundingClientRect().top - PANE_TOP) || 0],
+    };
+  }
+
+  it.each([[11, 116], [16, 300], [2, 0], [22, 200]])("part %d comes back with the highlight, at the same place", async (n, top) => {
+    const chat = onPart(n, top);
+    const before = chat.stands();
+    const old = chat.part(n);
+    await chat.away();
+    await chat.back();
+    expect(old.isConnected).toBe(false);
+    expect(chat.stands()).toEqual(before);
+  });
+
+  it("five times in a row, also through two tabs", async () => {
+    const chat = onPart(12, 116);
+    const before = chat.stands();
+    for (let i = 0; i < 5; i += 1) {
+      await chat.away();
+      if (i % 2) chat.show("ollama");
+      await chat.back();
+      expect(chat.stands()).toEqual(before);
+    }
+  });
+
+  it("LB, RB, LB, RB faster than the highlight comes back: still the same place", async () => {
+    const chat = onPart(12, 116);
+    const before = chat.stands();
+    await chat.away();
+    chat.show("main");
+    chat.drawMain();
+    chat.show("search");
+    await chat.leaveMain();
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+  });
+
+  it("then Down and Up go on from there", async () => {
+    const chat = onPart(11, 116);
+    await chat.away();
+    await chat.back();
+    await chat.down();
+    expect(chat.ring()).toBe("Answer, part 12");
+    await chat.up();
+    expect(chat.ring()).toBe("Answer, part 11");
+  });
+
+  it("the highlight on the bottom row when Main was left: a later ring round the answer is not moved", async () => {
+    const chat = onPart(11, 116);
+    dockChipsStop(chat.page, chipRowExitUp);
+    chat.walk.put(CHIPS);
+    await chat.away();
+    await chat.back();
+    expect(chat.ring()).toBe("the whole answer");
+  });
+
+  it("back on Main with the highlight elsewhere for a while: the old part is forgotten", async () => {
+    const chat = onPart(11, 116);
+    await chat.away();
+    chat.show("main");
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1500)));
+    await chat.backOnMain();
+    expect(chat.ring()).toBe("the whole answer");
   });
 });

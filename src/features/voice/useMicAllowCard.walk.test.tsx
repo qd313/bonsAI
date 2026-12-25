@@ -13,7 +13,7 @@
  */
 import { act } from "@testing-library/react";
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUESTION_BOX as BOX, drawDockUnder, transcriptPanelEachTest } from "../../test-harness/transcriptPanelWalk";
 import { chatProps, turn } from "../../test-harness/earlierListTestKit";
@@ -28,6 +28,7 @@ import { useMicAllowCard } from "./useMicAllowCard";
 vi.mock("@decky/ui", async () => (await import("../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
 const panel = transcriptPanelEachTest();
+afterEach(() => void vi.useRealTimers());
 const page = () => panel.page();
 const STAMP = ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-note-card__btn";
 
@@ -112,14 +113,17 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     const s = draw();
     await cardComes(s, focused);
     if (name === "Allow") await s.press("onMoveLeft");
+    /* A clock of the test's own: the two later presses are exactly 0.1 and 0.4 s after the first. */
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
     await s.button("onOKButton");
     for (const gapMs of [100, 300]) {
-      await wait(gapMs);
+      await pass(gapMs);
       expect(ring(s), `still on the card ${gapMs} ms on`).toBe(name);
       await s.button("onOKButton");
     }
     expect(started.mock.calls.length, "listening starts at the press, not after the card has gone").toBe(name === "Allow" ? 1 : 0);
-    await wait(500);
+    await pass(500);
     expect(ring(s)).toBe("the microphone");
     expect(started.mock.calls.length).toBe(name === "Allow" ? 1 : 0);
   });

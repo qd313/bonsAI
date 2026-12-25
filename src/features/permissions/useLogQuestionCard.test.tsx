@@ -96,6 +96,8 @@ const sent = () => calls("start_background_game_ai").map((c) => c.args[0] as { q
 const words = () => document.body.textContent ?? "";
 const button = (label: string) => [...document.querySelectorAll<HTMLElement>(".bonsai-note-card__btn")].find((b) => b.textContent === label)!;
 const settle = (ms = 80) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
+/* A pressed card stays half a second before it goes. */
+const cardGone = () => settle(700);
 
 async function ask(question: string, picture: AskAttachment | null = null) {
   act(() => {
@@ -207,7 +209,7 @@ describe("the card", () => {
       fireEvent.click(no);
     });
     await waitFor(() => expect(sent()).toHaveLength(1));
-    await settle(300);
+    await cardGone();
     expect(sent().map((s) => s.question)).toEqual([CRASH]);
     expect(setLogQuestionOff.mock.calls).toEqual([[true]]);
     expect(calls("save_settings")).toEqual([]);
@@ -221,7 +223,7 @@ describe("the card", () => {
     render(<Panel />);
     await crashCardUp(SHOT);
     act(() => void fireEvent.click(button("Allow")));
-    await settle();
+    await cardGone();
     backInTheBox();
     expect(panel.picture).toEqual(SHOT);
     expect(setCapabilities).toHaveBeenLastCalledWith(DEFAULT_CAPABILITIES);
@@ -232,7 +234,7 @@ describe("the card", () => {
     await crashCardUp();
     setPermissionBridge({ enabled: false, kidsLockActive: true, capabilities: DEFAULT_CAPABILITIES, setCapabilities, onBeforeDeckyModal: () => {}, onCompleteDeckyModalClose: (c) => c() });
     act(() => void fireEvent.click(button("Allow")));
-    await settle();
+    await cardGone();
     backInTheBox();
     expect(calls("save_settings")).toEqual([]);
   });
@@ -245,7 +247,7 @@ describe("the card", () => {
     act(() => void fireEvent.click(button("Allow")));
     act(() => panel.hook.resetLiveAskPresentation());
     await act(async () => onSaved());
-    await settle();
+    await cardGone();
     backInTheBox();
   });
 });
@@ -493,6 +495,7 @@ describe("the line under the answer", () => {
     expect(document.querySelector(".bonsai-log-line"), "not while it is answered").toBeNull();
     done = true;
     await waitFor(() => expect(panel.hook.isAsking).toBe(false), { timeout: 8000 });
+    await cardGone();
     return () => (s.rerender(<Panel made={made} />), document.querySelector(".bonsai-log-line")?.textContent);
   }
 

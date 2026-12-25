@@ -128,7 +128,7 @@ export function MainTabScreenshotBrowser({
     }
   }, [setUnifiedInput, onCloseScreenshotBrowser]);
 
-  const { asking, turnedDown, card } = useScreenshotAllowCard(mediaLibraryEnabled, loadRecentScreenshots);
+  const { asking, turnedDown, card, buttonsNav } = useScreenshotAllowCard(mediaLibraryEnabled, loadRecentScreenshots);
 
   /* Steam fills these in: the box and the grid as places the ring can be sent to. */
   const browserNav = useRef<NavRefHolder["current"]>(null);
@@ -207,7 +207,11 @@ export function MainTabScreenshotBrowser({
         position: "relative",
       }}
     >
-      <Focusable flow-children="horizontal" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <Focusable
+        flow-children="horizontal"
+        style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
+        {...({ navRef: buttonsNav } as Record<string, unknown>)}
+      >
         <Button
           onClick={closeAndHandRingOn}
           aria-label="Back"

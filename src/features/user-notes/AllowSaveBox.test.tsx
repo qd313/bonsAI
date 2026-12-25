@@ -75,9 +75,10 @@ const text = () => page.host.textContent ?? "";
 const button = (name: string) =>
   Array.from(page.host.querySelectorAll<HTMLElement>(".bonsai-note-card__btn")).find((b) => b.textContent === name)!;
 const ring = () => page.ring()?.textContent ?? "nothing";
+/* A press, and past the half second a pressed box stays. */
 async function click(name: string) {
   await act(async () => void fireEvent.click(button(name)));
-  await wait(20);
+  await wait(600);
 }
 /** Draws the newest box Steam was handed, as Steam would. */
 async function drawBox() {
@@ -105,6 +106,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   page.remove();
   setPermissionBridge(null);
   confirmGap.ms = 0;
@@ -142,6 +144,7 @@ describe("saving an answer while saving is off", () => {
     const nav = (page.ring() as PanelNavEl).__nav!;
     await act(async () => void nav.onCancelButton?.({ preventDefault: () => {} }));
     await act(async () => void nav.onCancelButton?.({ preventDefault: () => {} }));
+    await wait(600);
     expect(finalize).toHaveBeenCalledTimes(1);
     expect(saves()).toHaveLength(0);
   });
@@ -209,14 +212,17 @@ describe("saving an answer while saving is off", () => {
       const nav = (page.ring() as PanelNavEl).__nav!;
       await act(async () => void (name === "B" ? nav.onCancelButton : nav.onOKButton)?.({ preventDefault: () => {} }));
     };
+    /* A clock of the test's own: the two later presses are exactly 0.1 and 0.4 s after the first. */
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
     await press();
     for (const gapMs of [100, 300]) {
-      await wait(gapMs);
+      await pass(gapMs);
       expect(boxes.closed, `${gapMs} ms on`).toBe(0);
       expect(boxes.opened).toHaveLength(1);
       await press();
     }
-    await wait(500);
+    await pass(500);
     expect(boxes.closed).toBe(1);
     expect(boxes.opened).toHaveLength(name === "Allow" ? 2 : 1);
     expect(saves()).toHaveLength(name === "Allow" ? 1 : 0);

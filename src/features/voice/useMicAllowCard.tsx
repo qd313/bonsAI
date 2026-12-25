@@ -3,7 +3,7 @@
  *
  * Purpose: Draws the small card at the end of the chat and does what its presses say. Allow saves the switch, then
  * starts listening. Not now (and B) takes the card away and does nothing else; the next press asks again. Either way the
- * highlight goes back to the microphone button.
+ * card stays half a second, then the highlight goes back to the microphone button (pressedCard.ts).
  *
  * Used for: MainTab.tsx, which hands the card to the end of the chat (ChatEndSlot.tsx) and its press to the ask bar.
  *
@@ -14,7 +14,7 @@
  * that message away: its link leads to another tab, and B comes back to it.
  *
  * How a press is never doubled: while the card shows, the microphone button brings the highlight back to it and does
- * nothing more; a second Allow does nothing.
+ * nothing more, and once the card was pressed, nothing at all; a second Allow does nothing.
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -23,6 +23,7 @@ import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegis
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
 import { AllowCard } from "../permissions/AllowCard";
 import { allowAndSave, kidsLocked, useCardHighlight } from "../permissions/pressedAllow";
+import { handOnFromCard } from "../permissions/pressedCard";
 
 const toMic = () => {
   if (!takeNavFocus("ask-mic")) takeNavFocus("unified-input");
@@ -44,8 +45,9 @@ export function useMicAllowCard({
   onDone?: () => void;
 }): { card: ChatEndCard | null; onMicPress: () => void } {
   const notNowNav = useRef<NavRefHolder["current"]>(null);
-  const [saving, setSaving] = useState(false);
-  const shown = saving || (Boolean(asked) && !kidsLocked());
+  /* The card is on its way out: it stays up, though the question is answered and the switch may read on. */
+  const [staying, setStaying] = useState(false);
+  const shown = staying || (Boolean(asked) && !kidsLocked());
   useCardHighlight(notNowNav, shown);
 
   const answered = useRef(false);
@@ -67,29 +69,32 @@ export function useMicAllowCard({
   }, []);
 
   const onMicPress = () => {
-    if (shown) takeHolderFocus(notNowNav);
-    else onMicInput();
+    if (!shown) onMicInput();
+    else if (!answered.current) takeHolderFocus(notNowNav);
   };
   if (!shown) return { card: null, onMicPress };
 
-  const close = () => {
-    toMic();
+  const leave = async (pressedAt: number) => {
+    await handOnFromCard(pressedAt, () => here.current && toMic());
+    if (!here.current) return;
+    setStaying(false);
     doneRef.current?.();
   };
   const notNow = () => {
     if (answered.current) return;
     answered.current = true;
-    close();
+    setStaying(true);
+    void leave(performance.now());
   };
   const allow = async () => {
     if (answered.current) return;
     answered.current = true;
-    setSaving(true);
+    const pressedAt = performance.now();
+    setStaying(true);
     const saved = await allowAndSave({ microphone_access: true }, "The microphone is still off, so nothing was recorded.");
     if (!here.current) return;
-    close();
-    setSaving(false);
     if (saved) micRef.current(true);
+    await leave(pressedAt);
   };
 
   return {

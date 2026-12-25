@@ -596,6 +596,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   click do nothing until half a second after the ring reaches Not now, or, if Steam never says it did, half a second after
   the last try to hand it over (0.72 s). Not now acts at once. *Why:* Steam puts the ring on Allow first in a new box, and
   a second tap of the finger that brought a card up lands where Allow is.
+- **A pressed permission card stays half a second** (`pressedCard.ts`), so a quick second press does nothing. What the
+  press asked for starts at once. Then the ring is handed to a named place: the question box (crash question), the
+  microphone button, the screenshot list's buttons (then the newest picture after Allow); the save box closes. The card
+  goes only once the ring has left it. *Why:* the ring mark comes a moment after a transfer, and a card removed under it
+  set off the chat's own hand-over, which moved the ring to a suggestion.
 - **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
   wrong?", else a line of words (how the fight went, or the game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from

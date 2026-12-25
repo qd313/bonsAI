@@ -10,7 +10,8 @@
  * Solves: Sending the person to another tab to flip a switch, and back to ask again.
  *
  * Does not: Save anything, or decide when to show (the caller does both). Does not guard against a second press: the
- * caller's presses must do nothing the second time. Does not take the highlight: the caller hands it to `entryNav`.
+ * caller's presses must do nothing the second time, and it keeps the card up half a second after the first so the
+ * second lands here (pressedCard.ts). Does not take the highlight: the caller hands it to `entryNav`.
  *
  * Allow is deaf for half a second after the highlight reaches Not now (useConfirmGap.ts), by A, tap or click, and does
  * nothing at all then: the second tap of a finger that brought the card up, or an A while Steam still has the highlight

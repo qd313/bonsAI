@@ -95,6 +95,11 @@ async function press(el: Element) {
 }
 const pressMic = () => press(view.container.querySelector('[aria-label="Voice input"], [aria-label="Stop voice input"]')!);
 const pressButton = (name: string) => press(view.getByText(name));
+/** A pressed card stays half a second before it goes. */
+const cardGone = async () => {
+  await act(() => new Promise<void>((r) => setTimeout(r, 700)));
+  await flush();
+};
 
 beforeEach(() => {
   panel.lock = false;
@@ -107,6 +112,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   setPermissionBridge(null);
   confirmGap.ms = 0;
 });
@@ -134,6 +140,7 @@ describe("the microphone button while the microphone is off", () => {
     await draw();
     await pressMic();
     await pressButton("Not now");
+    await cardGone();
     expect(q(TITLE)).toBeNull();
     expect(saves()).toHaveLength(0);
     expect(starts()).toBe(0);
@@ -145,6 +152,7 @@ describe("the microphone button while the microphone is off", () => {
     await draw();
     await pressMic();
     await pressButton("Allow");
+    await cardGone();
     expect(q(TITLE)).toBeNull();
     expect(saves()).toHaveLength(1);
     expect(saves()[0]!.args[0]).toMatchObject({ capabilities: { microphone_access: true } });
@@ -187,14 +195,17 @@ describe("the microphone button while the microphone is off", () => {
   it("a second press of the microphone button right after Allow does not stop the recording", async () => {
     await draw();
     await pressMic();
+    /* A clock of the test's own: the two later presses are exactly 0.1 and 0.4 s after the first. */
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
     await pressButton("Allow");
     expect(starts()).toBe(1);
     for (const gapMs of [100, 300]) {
-      await act(() => new Promise<void>((r) => setTimeout(r, gapMs)));
+      await pass(gapMs);
       await pressMic();
       expect(methods(), `${gapMs} ms on`).not.toContain("stop_voice_transcription");
     }
-    await act(() => new Promise<void>((r) => setTimeout(r, 500)));
+    await pass(500);
     expect(q(TITLE)).toBeNull();
     await pressMic();
     expect(methods()).toContain("stop_voice_transcription");
@@ -207,6 +218,7 @@ describe("the microphone button while the microphone is off", () => {
     await draw();
     await pressMic();
     await pressButton("Allow");
+    await cardGone();
     expect(starts()).toBe(0);
     expect(q(TITLE)).toBeNull();
     expect(toaster.toast).toHaveBeenCalledTimes(1);

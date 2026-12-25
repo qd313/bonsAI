@@ -99,6 +99,11 @@ async function open() {
   render(<Screen />, { container: page.host });
   await click("open the list");
 }
+/** A pressed card stays half a second before it goes; the list then places the highlight once it has redrawn. */
+const cardGone = async () => {
+  await wait(500);
+  await wait(50);
+};
 async function move(key: MoveKey) {
   await act(async () => void page.press(key));
   await wait(20);
@@ -118,6 +123,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   page.remove();
   setPermissionBridge(null);
   confirmGap.ms = 0;
@@ -139,6 +145,7 @@ describe("the screenshot list while screenshots are off", () => {
   it("Not now leaves the pictures out, with the highlight on Back, and the next opening asks again", async () => {
     await open();
     await click("Not now");
+    await cardGone();
     expect(text()).not.toContain(TITLE);
     expect(text()).toContain(NONE);
     expect(text()).not.toContain("Open Permissions");
@@ -152,6 +159,7 @@ describe("the screenshot list while screenshots are off", () => {
   it("Allow saves both switches, then loads the pictures and puts the highlight on them", async () => {
     await open();
     await click("Allow");
+    await cardGone();
     expect(saves()).toHaveLength(1);
     expect(saves()[0]!.args[0]).toMatchObject({ capabilities: { media_library_access: true, steam_logs_read: true } });
     expect(methods().indexOf("save_settings")).toBeLessThan(methods().indexOf("list_recent_screenshots"));
@@ -180,6 +188,7 @@ describe("the screenshot list while screenshots are off", () => {
     });
     await open();
     await click("Allow");
+    await cardGone();
     expect(lists()).toBe(0);
     expect(text()).toContain(NONE);
     expect(toaster.toast).toHaveBeenCalledTimes(1);
@@ -244,6 +253,7 @@ describe("Allow just after the card came", () => {
     await open();
     await arrives();
     await click("Not now");
+    await cardGone();
     expect(text()).toContain(NONE);
   });
 
@@ -276,14 +286,18 @@ describe("a second press within half a second", () => {
   it.each(["Allow", "Not now"])("%s twice: the card takes both, then the highlight goes on and the list is still open", async (name) => {
     await open();
     if (name === "Allow") await move("onMoveLeft");
+    /* A clock of the test's own: the two later presses are exactly 0.1 and 0.4 s after the first. */
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
     await pressRing();
     for (const gapMs of [100, 300]) {
-      await wait(gapMs);
+      await pass(gapMs);
       expect(ring(), `still on the card ${gapMs} ms on`).toBe(name);
       expect(page.host.querySelector("img"), "no picture to attach yet").toBeNull();
       await pressRing();
     }
-    await wait(600);
+    await pass(600);
+    await pass(50);
     expect(text()).not.toContain(TITLE);
     expect(text()).toContain("Paste clipboard");
     expect(saves()).toHaveLength(name === "Allow" ? 1 : 0);

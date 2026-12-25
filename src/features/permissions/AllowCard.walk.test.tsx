@@ -14,7 +14,7 @@
  */
 import { act, cleanup } from "@testing-library/react";
 import { useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUESTION_BOX as BOX, drawDockUnder, glideEveryPress, transcriptPanelEachTest, walkOnScreen } from "../../test-harness/transcriptPanelWalk";
 import type { SteamScrollRule } from "../../test-harness/deckAnswerWalk";
@@ -31,6 +31,7 @@ import { setPermissionBridge } from "./savePermission";
 vi.mock("@decky/ui", async () => (await import("../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
 const panel = transcriptPanelEachTest();
+afterEach(() => void vi.useRealTimers());
 const page = () => panel.page();
 const STAMP = ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-note-card__btn";
 const names = (el: HTMLElement) => {
@@ -127,7 +128,7 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     const s = draw();
     await cardComes(s, focused);
     expect(await s.button(press)).toBe(true);
-    await wait(250);
+    await wait(800);
     expect(ring(s)).toBe(BOX);
     expect(box).toBe(label === "B" ? CRASH : "");
     expect(ask.mock.calls.map((c) => c[0])).toEqual(label === "B" ? [] : [CRASH]);
@@ -137,13 +138,16 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     const s = draw();
     await cardComes(s, focused);
     if (name === "Allow") await s.press("onMoveLeft");
+    /* A clock of the test's own: the two later presses are exactly 0.1 and 0.4 s after the first. */
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
     expect(await s.button("onOKButton")).toBe(true);
     for (const gapMs of [100, 300]) {
-      await wait(gapMs);
+      await pass(gapMs);
       expect(ring(s), `still on the card ${gapMs} ms on`).toBe(name);
       await s.button("onOKButton");
     }
-    await wait(500);
+    await pass(500);
     expect(ring(s)).toBe(BOX);
     expect(ask.mock.calls.map((c) => c[0])).toEqual([CRASH]);
     expect(page().host.textContent).not.toContain("May bonsAI read");

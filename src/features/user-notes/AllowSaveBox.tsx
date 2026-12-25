@@ -2,7 +2,8 @@
  * Title: "May bonsAI save files to the Desktop?", in a box of its own before the save box
  *
  * Purpose: What "Save to Desktop note" opens while saving is off. Allow saves the switch and then hands on to the box
- * that saves the answer. Not now and B close this one with nothing saved; the next press asks again.
+ * that saves the answer. Not now and B close this one with nothing saved; the next press asks again. Either way the box
+ * stays half a second, so the second press of a quick hand does nothing here or in what comes next (pressedCard.ts).
  *
  * Used for: useDesktopNoteSaveModal.tsx.
  *
@@ -22,6 +23,7 @@ import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { AllowCard } from "../permissions/AllowCard";
 import { buildAllowCardSection } from "../permissions/allowCardStyles";
 import { allowAndSave, useCardHighlight } from "../permissions/pressedAllow";
+import { stayAfterPress } from "../permissions/pressedCard";
 import { buildUserNotesSection } from "./userNotes";
 
 const hold = () => true;
@@ -34,26 +36,32 @@ const hold = () => true;
 export function AllowSaveBox({ onAllowed, onClose }: { onAllowed: () => void; onClose: () => void }) {
   const notNowNav = useRef<NavRefHolder["current"]>(null);
   useCardHighlight(notNowNav, true);
-  const pressed = useRef(false);
+  /* When Allow was pressed; and whether the box is as good as closed. */
+  const allowedAt = useRef<number | null>(null);
   const gone = useRef(false);
+  const justAllowed = () => allowedAt.current !== null && performance.now() - allowedAt.current < 500;
 
-  const close = () => {
-    if (gone.current) return;
+  const close = async () => {
+    if (gone.current || justAllowed()) return;
     gone.current = true;
+    await stayAfterPress(performance.now());
     onClose();
   };
   const allow = async () => {
-    if (pressed.current || gone.current) return;
-    pressed.current = true;
+    if (gone.current || allowedAt.current !== null) return;
+    const pressedAt = performance.now();
+    allowedAt.current = pressedAt;
     const saved = await allowAndSave({ filesystem_write: true }, "Saving to the Desktop is still off, so nothing was saved.");
+    await stayAfterPress(pressedAt);
+    /* B while a slow save was on its way has closed the box: nothing goes on. */
     if (gone.current) return;
-    if (!saved) return close();
     gone.current = true;
-    onAllowed();
+    if (saved) onAllowed();
+    else onClose();
   };
 
   return (
-    <ModalRoot onCancel={close}>
+    <ModalRoot onCancel={() => void close()}>
       <BonsaiModalScope>
         <style>{buildUserNotesSection() + buildAllowCardSection()}</style>
         <Focusable
@@ -64,8 +72,8 @@ export function AllowSaveBox({ onAllowed, onClose }: { onAllowed: () => void; on
             title="May bonsAI save files to the Desktop?"
             text="This answer goes in the folder bonsAI_logs there."
             onAllow={() => void allow()}
-            onNotNow={close}
-            onBack={close}
+            onNotNow={() => void close()}
+            onBack={() => void close()}
             entryNav={notNowNav}
           />
         </Focusable>

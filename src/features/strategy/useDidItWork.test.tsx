@@ -120,6 +120,16 @@ describe("the two buttons", () => {
     expect(marks()).toEqual([]);
   });
 
+  it.each<[string, number | undefined]>([
+    ["from last month", Date.now() / 1000 - 30 * 86400],
+    ["from the future, saved while the clock was wrong", Date.now() / 1000 + 86400],
+    ["with no time", undefined],
+  ])("do not come on a boss answer %s, and nothing is written into its chat", (_l, answeredAt) => {
+    draw(askingAboutTheBoss({ answeredAt }));
+    expect(pairShown()).toBe(false);
+    expect(marks()).toEqual([]);
+  });
+
   it("stay through a change of tab, with the mark read back from the chat", () => {
     draw();
     drawAgain(askingAboutTheBoss({ askedHowItWent: true }));

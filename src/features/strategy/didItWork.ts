@@ -12,13 +12,15 @@
  * Does not: Draw or save anything, or remember what was pressed.
  *
  * How it works: One comparison covers "not in the first five minutes" and "the panel was closed since": the panel must
- * have been opened at least five minutes after the answer was saved.
+ * have been opened at least five minutes after the answer was saved. And at most two days after it: looking at an old
+ * chat asks nothing and writes nothing into it. An answer with no time, or one from the future, is never asked about.
  */
 import type { AskThreadCollapsedTurn, StrategyChecklistState } from "../../types/bonsaiUi";
 import { strategyRouteCoveredIds, splitStrategyStepNeeds } from "./strategyChecklist";
 import { STRATEGY_FOLLOWUP_PREFIX } from "./strategyGuideFollowup";
 
 const TIME_TO_FIGHT_MS = 5 * 60_000;
+const TOO_LONG_AGO_MS = 48 * 60 * 60_000;
 
 const sameName = (a = "", b = "") => a.trim() !== "" && a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -42,7 +44,9 @@ export function bossAdviceToAskAbout(
   askingAbout: string | null,
 ): BossAdvice | null {
   const turn = turns[turns.length - 1];
-  if (!turn?.answerId || !turn.answeredAt || panelOpenedAt - turn.answeredAt * 1000 < TIME_TO_FIGHT_MS) return null;
+  if (!turn?.answerId || !turn.answeredAt) return null;
+  const since = panelOpenedAt - turn.answeredAt * 1000;
+  if (since < TIME_TO_FIGHT_MS || since > TOO_LONG_AGO_MS) return null;
   const boss = bossOf(turn);
   const askedBefore = (t: AskThreadCollapsedTurn) =>
     (t.worked || (t.askedHowItWent && t.answerId !== askingAbout)) && sameName(bossOf(t), boss);

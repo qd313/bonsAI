@@ -26,7 +26,11 @@ describe("bossAdviceToAskAbout", () => {
     expect(bossAdviceToAskAbout([other(), boss({ askedEntity: "soul master" })], at(6), null)).toEqual({ answerId: "boss-a", boss: "Soul Master" });
   });
 
-  it.each([["four minutes after", 4, false], ["five minutes after", 5, true]])("the panel opened %s the answer", (_l, minutes, asks) => {
+  it.each([
+    ["four minutes after", 4, false], ["five minutes after", 5, true], ["two days after", 48 * 60, true],
+    ["a minute more than two days after", 48 * 60 + 1, false], ["a month after", 30 * 24 * 60, false],
+    ["before (the clock was wrong)", -60, false],
+  ])("the panel opened %s the answer", (_l, minutes, asks) => {
     expect(bossAdviceToAskAbout([boss()], at(minutes), null) !== null).toBe(asks);
   });
 
@@ -38,6 +42,7 @@ describe("bossAdviceToAskAbout", () => {
     ["the question named nothing", [boss({ askedEntity: undefined })]],
     ["there are no game notes", [boss({ transparency: null })]],
     ["the answer was stopped", [boss({ outcome: "stopped" })]],
+    ["the answer has no time", [boss({ answeredAt: undefined })]],
     ["the answer is not saved yet", [boss({ answerId: undefined })]],
     ["it was asked about before", [boss({ askedHowItWent: true })]],
     ["this boss was asked about at an earlier answer", [boss({ id: "e", answerId: "e-a", askedHowItWent: true }), boss()]],

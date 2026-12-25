@@ -23,6 +23,8 @@ const ANSWER = Array.from({ length: PARTS }, (_, i) => `Part ${i + 1} ` + "and t
 export const [PANE_TOP, PANE_BOTTOM, STEAM_SLIDE] = [52, 765, 98];
 const [ANSWER_TOP, ANSWER_PX] = [150, 6253];
 const PAGE_PX = 6663;
+/** What Steam keeps free at the pane's top and bottom. */
+const [STEAM_FREE_TOP, STEAM_FREE_BOTTOM] = [116, 80];
 /** Where Steam left the page after LB and RB. */
 const STEAM_BACK_AT = 5717.2;
 const PART_PX = (ANSWER_PX - 18) / PARTS;
@@ -70,6 +72,11 @@ export type LongAnswerOptions = {
   answerTop?: number;
   /** Heights of the parts, when the test wants them unequal. The last one takes the rest. */
   partHeights?: number[];
+  /**
+   * Steam looks at a part the moment it is handed the highlight. If the part is outside the strip Steam wants (116 points
+   * free at the pane's top, 80 at its bottom) the page slides, by the shortest way, 100 ms later in one jump.
+   */
+  steamSlides?: boolean;
   /** Props of the chat over the usual ones, for a note at its end. */
   props?: Partial<MainTabChatTranscriptProps>;
 };
@@ -86,9 +93,16 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
   const dock = options.dockTop ? pane.appendChild(page.doc.createElement("div")) : null;
   if (dock) dock.className = "bonsai-main-tab-dock";
   let scroll = 0;
+  /* Every place the page was moved to, by the plugin or by Steam. */
+  const moves: number[] = [];
+  const moveTo = (v: number) => {
+    const next = Math.max(0, Math.min(PAGE_PX - PANE_BOTTOM + PANE_TOP, v));
+    if (Math.abs(next - scroll) >= 1) moves.push(next);
+    scroll = next;
+  };
   Object.defineProperty(pane, "clientHeight", { value: PANE_BOTTOM - PANE_TOP, configurable: true });
   Object.defineProperty(pane, "scrollHeight", { value: PAGE_PX, configurable: true });
-  Object.defineProperty(pane, "scrollTop", { get: () => scroll, set: (v: number) => (scroll = Math.max(0, Math.min(PAGE_PX - PANE_BOTTOM + PANE_TOP, v))), configurable: true });
+  Object.defineProperty(pane, "scrollTop", { get: () => scroll, set: moveTo, configurable: true });
   (page.doc.defaultView as unknown as { Element: typeof Element }).Element.prototype.getBoundingClientRect = function (this: Element) {
     if (this === pane) return box(PANE_TOP, PANE_BOTTOM - PANE_TOP);
     if (this === dock) return box(options.dockTop!, PANE_BOTTOM - options.dockTop!);
@@ -101,6 +115,17 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
     const after = answer() && answer().compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING;
     return box((after ? answerTop + ANSWER_PX + 20 : 109) - scroll, 28);
   };
+  if (options.steamSlides) {
+    const transferTo = page.transferTo;
+    page.transferTo = (el) => {
+      transferTo(el);
+      const r = el.getBoundingClientRect();
+      if (!pane.contains(el) || r.height > PANE_BOTTOM - PANE_TOP - STEAM_FREE_TOP - STEAM_FREE_BOTTOM) return;
+      const over = Math.min(0, r.top - PANE_TOP - STEAM_FREE_TOP) + Math.max(0, r.bottom - PANE_BOTTOM + STEAM_FREE_BOTTOM);
+      const aim = scroll + over;
+      if (Math.abs(over) >= 1) setTimeout(() => moveTo(aim), 100);
+    };
+  }
   const menu = page.doc.body.appendChild(page.doc.createElement("div"));
   menu.tabIndex = 0;
 
@@ -143,6 +168,7 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
       return answer();
     },
     pane,
+    moves,
     ring: () => (page.ring() === answer() ? "the whole answer" : page.ring() === menu ? "Steam's menu" : walk.nameOf(page.ring())),
     part: (n: number) => pane.querySelector<HTMLElement>(`[aria-label="Answer, part ${n}"]`)!,
     settle,

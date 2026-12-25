@@ -17,6 +17,7 @@ import { act, renderHook } from "@testing-library/react";
 import { Button } from "@decky/ui";
 
 import { dockChipsStop, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
+import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { drawLongAnswerChat, PANE_TOP, PARTS, type LongAnswerOptions } from "../../../test-harness/longAnswerPanel";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
@@ -92,6 +93,26 @@ describe.each([
     expect(chat.place().top).toBeCloseTo(PANE_TOP, 0);
   });
 
+  it.each([2900, 3218])("page at %d, Steam slides for a part outside its strip: the page moves once, straight to its place", async (at) => {
+    const chat = readingAt(at, focused, { steamSlides: true });
+    chat.moves.length = 0;
+    await chat.up();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+    expect(chat.moves).toEqual([chat.pane.scrollTop]);
+    expect(Math.abs(chat.place().above - chat.place().below)).toBeLessThanOrEqual(2);
+  });
+
+  it("the part grows a moment later, as when its cover opens: the page stays", async () => {
+    const heights = Array.from({ length: PARTS }, () => 245);
+    const chat = readingAt(2700, focused, { partHeights: heights });
+    act(() => void chat.page.press("onMoveUp"));
+    await act(async () => void (await vi.advanceTimersByTimeAsync(200)));
+    const placed = chat.pane.scrollTop;
+    heights[chat.partNumber() - 1] = 400;
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1000)));
+    expect(chat.pane.scrollTop).toBe(placed);
+  });
+
   it("Steam glides the page after the press: the part is back in the middle", async () => {
     const chat = readingAt(2900, focused);
     act(() => void chat.page.press("onMoveUp"));
@@ -154,6 +175,14 @@ const AT_THE_END: Array<[string, Partial<MainTabChatTranscriptProps>, RegExp]> =
   ["a card that waits for an answer", CARD, /^Look at the log$/],
   ["the chat is summed up, and a waiting card under it", { ...SUMMED_UP, ...CARD }, /^Look at the log$/],
 ];
+
+it("Steam refuses the highlight: the page is back where it was", async () => {
+  const chat = readingAt(2900, false);
+  for (let n = 1; n <= PARTS; n += 1) registerRowNav(chat.part(n), { current: { TakeFocus: () => false } });
+  await chat.up();
+  expect(chat.partNumber()).toBeNaN();
+  expect(chat.pane.scrollTop).toBe(2900);
+});
 
 describe.each([
   ["the page has the browser's focus", true],

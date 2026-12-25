@@ -16,8 +16,10 @@
  *    one that shows the most. So a sliver at an edge is never taken for the place.
  * 2. `takeWordsBeingRead()` puts the ring on that part and brings it to the middle, so that a person sees that the
  *    answer goes on both ways. A part taller than the reading area shows its start. It says false when the answer's end
- *    is on screen or above it: then what stands under the answer is the stop just above.
- * 3. `keepPartAt()` sets the page and looks again at 150, 300 and 900 ms, since Steam glides after a landing. It stops
+ *    is on screen or above it: then what stands under the answer is the stop just above. The page is placed before the
+ *    ring is handed on: Steam looks at the part at that moment and slides the page if it is outside the strip Steam
+ *    wants, so placing it afterwards moved the page there, back, and there again. Steam refusing puts the page back.
+ * 3. `keepPartAt()` sets the page to one fixed place and looks again at 150, 300 and 900 ms, since Steam glides after a landing. It stops
  *    once the ring is off the part or another press was made (`answerMoves`).
  *
  * Gotcha: a place is a part's number and not its element, because leaving the Main tab takes the answer out of the page.
@@ -96,13 +98,16 @@ export function readingPlace(): ReadingPlace | null {
 /** When Steam's own glide has finished after a landing (the dock lift's passes, useDockClearanceOnFocus.ts). */
 const AFTER_GLIDE_MS = [150, 300, 900];
 
-/** Set the page so `part`'s top stands where `wantedTop` says, now and after Steam's glide (point 3 above). */
-export function keepPartAt(part: HTMLElement, scroll: HTMLElement, wantedTop: () => number): void {
-  const place = () => {
-    const off = topInPane(part, scroll) - wantedTop();
-    if (Math.abs(off) <= CUT_TOLERANCE_PX) return;
-    scroll.scrollTop = Math.max(0, Math.min(panelScrollMax(scroll), scroll.scrollTop + off));
-  };
+/** Set the page so `part`'s top stands `top` points under the pane's top. */
+function placePart(part: HTMLElement, scroll: HTMLElement, top: number): void {
+  const off = topInPane(part, scroll) - top;
+  if (Math.abs(off) <= CUT_TOLERANCE_PX) return;
+  scroll.scrollTop = Math.max(0, Math.min(panelScrollMax(scroll), scroll.scrollTop + off));
+}
+
+/** The same, now and after Steam's glide (point 3 above). `top` is fixed: a part that grows meanwhile moves nothing. */
+export function keepPartAt(part: HTMLElement, scroll: HTMLElement, top: number): void {
+  const place = () => placePart(part, scroll, top);
   place();
   const moves = answerMoves();
   for (const ms of AFTER_GLIDE_MS) {
@@ -127,16 +132,20 @@ export function takeWordsBeingRead(): boolean {
   forgetUpWalk();
   forgetAnswerPartLeft();
   refocusPanelWindowIfLost();
+  const before = scroll.scrollTop;
+  const { top, bottom } = part.getBoundingClientRect();
+  const wanted = Math.max(0, (bandHeightOf(scroll) - (bottom - top)) / 2);
+  placePart(part, scroll, wanted);
   /* The part's own nav node: a transfer to the whole answer makes Steam glide the whole answer. */
   if (!takeRowNav(part)) takeAnswerBubbleNavFocus(place.answerKey);
-  if (!landOnBox(part)) return false;
+  if (!landOnBox(part)) {
+    scroll.scrollTop = before;
+    return false;
+  }
   /* A part that is only its shut cover has no stop of its own: the cover is the stop, as everywhere in the walk. */
   const cover = lastHiddenCoverIn(part);
   if (cover && isCoverOnly(part, cover)) focusSpoilerFence(cover);
-  keepPartAt(part, scroll, () => {
-    const { top, bottom } = part.getBoundingClientRect();
-    return Math.max(0, (bandHeightOf(scroll) - (bottom - top)) / 2);
-  });
+  keepPartAt(part, scroll, wanted);
   return true;
 }
 

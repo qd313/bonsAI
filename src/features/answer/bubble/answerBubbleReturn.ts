@@ -104,7 +104,7 @@ function look(left: AnswerPartLeft, bubble: HTMLElement, nth: number): void {
     if (back || !bubble.isConnected || nth > RETURN_LOOKS) {
       forgetAnswerPartLeft();
       const scroll = findScrollablePanel(bubble);
-      if (back && left.via === "tab" && part && scroll) keepPartAt(part, scroll, () => left.top);
+      if (back && left.via === "tab" && part && scroll) keepPartAt(part, scroll, left.top);
       return;
     }
     if (bubble.contains(ring)) handToPart(left, bubble);

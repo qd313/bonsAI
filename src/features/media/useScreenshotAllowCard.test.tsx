@@ -5,7 +5,8 @@
  * real list and the real card are drawn in the panel's page and the menu's row is pressed: a small card asks, Allow
  * saves the switch and then the pictures load, Not now leaves "No pictures. Paste clipboard still works." and the next
  * opening asks again. Under the Kids lock there is no card, only the line that was there. The card is walked with the
- * page's focus present and lost.
+ * page's focus present and lost. Allow is deaf for the half second after the highlight reaches Not now, so a second
+ * tap of the finger that opened the list allows nothing.
  *
  * Used for: useScreenshotAllowCard.tsx, MainTabScreenshotBrowser.tsx, useScreenshotBrowser.ts, and the paperclip
  * menu's row in MainTabUnifiedAskBar.tsx.
@@ -22,9 +23,10 @@ vi.mock("@decky/ui", async () => (await import("../../test-harness/transcriptPan
 import { isGreyedDeckyButton } from "../../test-harness/fakeDeckyUi";
 import { MainTabHarness, newMainTabCalls } from "../../test-harness/chatTitleTestFixtures";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
-import { mountPanelPage, type MoveKey, type PanelPage } from "../../test-harness/lostFocusPanel";
+import { mountPanelPage, type MoveKey, type PanelNavEl, type PanelPage } from "../../test-harness/lostFocusPanel";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { resetLeftEdgeForTests } from "../../shared/dpad/leftEdge";
+import { confirmGap } from "../../shared/useConfirmGap";
 import { setPermissionBridge } from "../permissions/savePermission";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 import { MainTabScreenshotBrowser } from "./MainTabScreenshotBrowser";
@@ -118,6 +120,7 @@ afterEach(() => {
   cleanup();
   page.remove();
   setPermissionBridge(null);
+  confirmGap.ms = 0;
 });
 
 describe("the screenshot list while screenshots are off", () => {
@@ -209,6 +212,58 @@ describe("the screenshot list while screenshots are off", () => {
     expect(ring()).toBe("Not now");
     await move("onMoveUp");
     expect(ring()).toBe("Back");
+  });
+});
+
+describe("Allow just after the card came", () => {
+  /** Steam says the control under the highlight has it, as it does on the Deck a moment after a hand-over. */
+  const arrives = () => act(async () => void (page.ring() as PanelNavEl).__nav!.onGamepadFocus?.());
+  const pressA = () => act(async () => void (button("Allow") as PanelNavEl).__nav!.onOKButton?.({ detail: {} }));
+  beforeEach(() => {
+    confirmGap.ms = 500;
+  });
+
+  it("does nothing by touch or by A; half a second later one press saves once", async () => {
+    await open();
+    await arrives();
+    await click("Allow");
+    await pressA();
+    expect(saves()).toHaveLength(0);
+    expect(lists()).toBe(0);
+    expect(text()).toContain(TITLE);
+    expect(toaster.toast).not.toHaveBeenCalled();
+    await wait(600);
+    await click("Allow");
+    expect(saves()).toHaveLength(1);
+    expect(lists()).toBe(1);
+  });
+
+  it("Not now works at once", async () => {
+    await open();
+    await arrives();
+    await click("Not now");
+    expect(text()).toContain(NONE);
+  });
+
+  it("counts from when the highlight reaches Not now, however late that is", async () => {
+    await open();
+    await wait(1100);
+    await arrives();
+    await click("Allow");
+    expect(saves()).toHaveLength(0);
+    await wait(600);
+    await click("Allow");
+    expect(saves()).toHaveLength(1);
+  });
+
+  it("when Steam never says where the highlight is, counts from the last try to hand it over", async () => {
+    await open();
+    await wait(400);
+    await click("Allow");
+    expect(saves(), "0.6 s after the card came, and the tries still run").toHaveLength(0);
+    await wait(700);
+    await click("Allow");
+    expect(saves()).toHaveLength(1);
   });
 });
 

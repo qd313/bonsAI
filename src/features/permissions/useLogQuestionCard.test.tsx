@@ -27,6 +27,7 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harn
 import { idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 import type { AskAttachment } from "../../types/bonsaiUi";
 import type { TransparencySnapshot } from "../../types/inputTransparency";
+import { confirmGap } from "../../shared/useConfirmGap";
 import { setPermissionBridge } from "./savePermission";
 import { useLogQuestionCard } from "./useLogQuestionCard";
 
@@ -135,6 +136,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  confirmGap.ms = 0;
   setPermissionBridge(null);
   (Router as { MainRunningApp?: unknown }).MainRunningApp = undefined;
 });
@@ -178,6 +180,22 @@ describe("the card", () => {
     expect(panel.box).toBe("and now?");
     expect(calls("check_ask_log_permission"), "it is not asked about a second time").toHaveLength(1);
     expect(setLogQuestionOff).not.toHaveBeenCalled();
+  });
+
+  it("Allow is deaf for a moment after the card comes: nothing is saved or sent, then one press saves once", async () => {
+    confirmGap.ms = 500;
+    render(<Panel />);
+    await crashCardUp();
+    act(() => void fireEvent.click(button("Allow")));
+    await settle();
+    expect(calls("save_settings")).toEqual([]);
+    expect(setCapabilities).not.toHaveBeenCalled();
+    expect(sent()).toEqual([]);
+    expect(words()).toContain(TITLE);
+    await settle(1400);
+    act(() => void fireEvent.click(button("Allow")));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(calls("save_settings")).toHaveLength(1);
   });
 
   it("Not now sends it once as it is and is remembered, and the switch stays off", async () => {

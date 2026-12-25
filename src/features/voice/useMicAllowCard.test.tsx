@@ -18,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MainTabHarness, newMainTabCalls } from "../../test-harness/chatTitleTestFixtures";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
+import { confirmGap } from "../../shared/useConfirmGap";
 import { setPermissionBridge } from "../permissions/savePermission";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 import { useVoiceAskInput } from "./useVoiceAskInput";
@@ -107,6 +108,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   setPermissionBridge(null);
+  confirmGap.ms = 0;
 });
 
 async function draw() {
@@ -149,6 +151,20 @@ describe("the microphone button while the microphone is off", () => {
     expect(methods().indexOf("save_settings")).toBeLessThan(methods().indexOf("start_voice_transcription"));
     expect(starts()).toBe(1);
     expect(view.container.querySelector('[aria-label="Stop voice input"]')).not.toBeNull();
+  });
+
+  it("Allow is deaf for a moment after the card comes, then one press saves and listens once", async () => {
+    confirmGap.ms = 500;
+    await draw();
+    await pressMic();
+    await pressButton("Allow");
+    expect(saves()).toHaveLength(0);
+    expect(starts()).toBe(0);
+    expect(q(TITLE)).not.toBeNull();
+    await act(() => new Promise<void>((r) => setTimeout(r, 1400)));
+    await pressButton("Allow");
+    expect(saves()).toHaveLength(1);
+    expect(starts()).toBe(1);
   });
 
   it("two presses on Allow save once and listen once", async () => {

@@ -191,6 +191,9 @@ describe("saving an answer while saving is off", () => {
     confirmGap.ms = 500;
     pressSave();
     await drawBox();
+    await wait(900);
+    /* Steam says Not now has the highlight only now: the half second starts here. */
+    await act(async () => void (page.ring() as PanelNavEl).__nav!.onGamepadFocus?.());
     await click("Allow");
     expect(saves()).toHaveLength(0);
     await wait(600);

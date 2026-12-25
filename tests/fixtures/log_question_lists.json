@@ -1,5 +1,5 @@
 {
- "_note": "Which questions want the running game's own log. 'crash_yes' is twelve everyday crash questions of which the older check read a log for three. 'everyday_no' is twenty questions about games, power and slow answers. Both, and the two 'kept_aside' lists, were written before the rule. The kept-aside ones were tried once when it was finished: 9 of 10 and 10 of 10. The one miss was mended, and the two 'fresh' lists were written before that mending: 8 of 10 and 10 of 10 at their first try. The 'practice' lists were used while the rule was written, so they prove nothing about new wording.",
+ "_note": "Which questions want the running game's own log. 'crash_yes' is twelve everyday crash questions of which the older check read a log for three. 'everyday_no' is twenty questions about games, power and slow answers. Both, and the two 'kept_aside' lists, were written before the rule. The kept-aside and the three 'fresh' pairs were each run once on a rule that had not seen them, and the misses were mended afterwards. First tries, crash questions then others: kept aside 9 of 10 and 10 of 10, fresh 8 and 10, second fresh (longer, harder wording) 5 and 9, third fresh 7 and 10. So about three of four newly worded crash questions get the log, and almost nothing else does. 'still_missed' holds three that were left. The 'practice' lists were used while the rule was written and prove nothing about new wording.",
  "crash_yes": [
   "Why did my game crash?",
   "why is my game crashing",
@@ -186,5 +186,59 @@
   "How do I repair a broken bridge",
   "the horse won't run",
   "why won't he open the door"
- ]
+ ],
+ "second_fresh_yes": [
+  "Terraria won't get past the loading bar",
+  "every time I fast travel the game dies",
+  "Audio keeps going but the screen is stuck and buttons do nothing",
+  "I reinstalled it twice and it still does not launch",
+  "how can I see why the game closed last time",
+  "Ori hangs on the Unity logo",
+  "cant start Skyrim after adding mods",
+  "massive frame drops in Whiterun. Is something wrong with my install?",
+  "Hollow Knight crashed right after I beat Hornet, did I lose my progress?"
+ ],
+ "second_fresh_no": [
+  "The bridge collapsed behind me. Am I locked in?",
+  "how do I stop the reactor from overheating before it explodes",
+  "I closed the valve but the water is still running",
+  "which boots stop you from freezing in the mountains",
+  "does it matter if I kill the frozen soldier",
+  "will a 15 watt limit hurt performance much",
+  "can the AI answer faster if I pick a smaller model",
+  "who crashed the wedding",
+  "I can't get the sword to load with lightning"
+ ],
+ "third_fresh_yes": [
+  "Subnautica just quit on me while I was saving, any idea why?",
+  "how come this keeps locking up in the main menu",
+  "Balatro wont boot",
+  "the frame rate falls apart in big fights",
+  "there's a white screen and then nothing",
+  "error message about vulkan when launching",
+  "it worked yesterday and today it doesn't start",
+  "Is there a way to find out what made it crash?",
+  "constant freezing since the patch"
+ ],
+ "third_fresh_no": [
+  "how do I stop my crops from freezing",
+  "the lift is stuck halfway, how do I call it",
+  "does closing the lid pause the game",
+  "what does the broken amulet do",
+  "can I run from this fight",
+  "how much battery does this game use per hour",
+  "is a quick answer less accurate",
+  "I opened the wrong door, can I go back",
+  "why did the guards kick me out of the castle",
+  "which weapon freezes enemies the longest"
+ ],
+ "still_missed": {
+  "gets_no_log": [
+   "Been playing for an hour and then poof, back at the library. What gives?",
+   "I hit play and it goes back to the play button after a second"
+  ],
+  "gets_a_log_for_nothing": [
+   "What does 'system error' written on the wall in the lab mean?"
+  ]
+ }
 }

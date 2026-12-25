@@ -30,8 +30,8 @@ LISTS = json.loads(
 
 class LogQuestionRuleTests(unittest.TestCase):
     def _check(self, ending: str, wanted: bool) -> None:
-        names = [name for name in LISTS if name.endswith(ending)]
-        self.assertEqual(len(names), 4)
+        names = [name for name in LISTS if name.endswith(f"_{ending}")]
+        self.assertEqual(len(names), 6)
         for name in names:
             for question in LISTS[name]:
                 with self.subTest(list=name, question=question):
@@ -48,6 +48,32 @@ class LogQuestionRuleTests(unittest.TestCase):
         for question in LISTS["crash_yes"]:
             with self.subTest(question=question):
                 self.assertEqual(pick_ask_mode(question).reason_key, "trouble")
+
+    def test_each_sentence_is_read_on_its_own(self) -> None:
+        for question, wanted in (
+            ("My game crashed. The boss was almost dead!", True),
+            ("The game crashes, the save is gone, what now?", True),
+            ("I opened the door. Froze. The music keeps playing.", True),
+            ("why did it crash\nThat was too long", True),
+            ("My game is Hades. The elevator won't start.", False),
+            ("I like this game. The boss crashes into me, how do I dodge?", False),
+            ("Thanks for the help with the game. Can I freeze the lake?", False),
+        ):
+            with self.subTest(question=question):
+                self.assertIs(question_wants_game_log(question), wanted)
+
+    def test_will_not_said_in_full(self) -> None:
+        for question, wanted in (
+            ("my game will not start, what do I do", True),
+            ("Celeste does not open", True),
+            ("the game has not loaded for ten minutes", True),
+            ("I can not launch the game", True),
+            ("the door will not open", False),
+            ("my horse does not run", False),
+            ("I could not open the chest", False),
+        ):
+            with self.subTest(question=question):
+                self.assertIs(question_wants_game_log(question), wanted)
 
     def test_a_game_name_and_a_choice_button_are_not_a_crash(self) -> None:
         self.assertFalse(question_wants_game_log("How do I beat Crash Bandicoot?"))

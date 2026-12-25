@@ -12,11 +12,11 @@ Does not: Choose an answer style (auto_mode_rules.py), check a permission or a r
 (ask_game_logs.py), or replace the older phrase check in ask_topic_instructions.py, which the notes
 search and the spoiler check still use. It reads no file, asks no AI and changes no word.
 
-How it works: `question_wants_game_log()` tidies the words the way Auto does (typos of crash, launch
-and freeze repaired, game names such as Crash Bandicoot taken out) and leaves at once when the
-trouble is the AI's own. Then whole phrases are tried ("black screen", "back to desktop"), and after
-them each word that Auto calls trouble is looked at once more by `_the_game_broke()`, which asks what
-the word is about: the game, or a thing inside it. "The elevator won't start" has a thing in front
+How it works: `question_wants_game_log()` tidies the words the way Auto does (typos of crash, launch and
+freeze repaired, game names such as Crash Bandicoot taken out) and leaves at once when the trouble is
+the AI's own. Then whole phrases are tried ("black screen", "back to desktop"), and after them, sentence
+by sentence, each word that Auto calls trouble is looked at once more by `_the_game_broke()`, which asks
+what the word is about: the game, or a thing inside it. "The elevator won't start" has a thing in front
 of the verb, "Hades won't start" has a name.
 """
 
@@ -61,6 +61,9 @@ _PHRASES = re.compile(
     r"|\bgame (?:just )?keeps? quit?ting\b"
     r"|\b(?:game|app|window)\s+(?:doesn'?t|doesnt|won'?t|wont|never|does not|will not)\s+(?:show up|appear|come up|display|wake|resume)\b"
     r"|\bstuck (?:on|at|in) (?:the |a |an |my )?(?:loading|load|boot|splash|startup|logo|black|blank|white)\b"
+    r"|\b(?:won'?t|wont|can'?t|cant|cannot|doesn'?t|doesnt|never|not) (?:get|gets|go|goes|make it) past (?:the )?(?:loading|load|title|logo|splash|launch|start(?:up)?|main menu)\b"
+    r"|\b(?:game|screen|picture|image) (?:is|gets|got|just) stuck\b|\bgame (?:just |always |randomly )?(?:dies|died)\b"
+    r"|\b(?:constant|random) (?:freez|crash)\w*|\bkeeps? locking up\b|\b(?:game|it|this|everything) (?:just )?(?:locks|locked) up\b"
     r"|\bstuck loading\b|\b(?:infinite|endless) loading\b|\bloading (?:forever|never ends)\b"
     r"|\b(?:never|won'?t|wont|doesn'?t|doesnt)\s+(?:finish|stops?)\s+loading\b"
     r"|\bproton (?:issues?|problems?|errors?|broke|broken|fails?|failed)\b|\btroubleshoot\w*\b.*\bproton\b"
@@ -73,6 +76,8 @@ _THE_AI = re.compile(
 )
 # "The door in this game won't open" is about the door.
 _WHERE_IT_IS = re.compile(r"\bin (?:this|the|my) game\b")
+# "My game crashed. The boss was almost dead!": what comes after the full stop is not what crashed.
+_SENTENCE_ENDS = re.compile(r"[.?!;,]+(?=\s|$)|\n")
 _GAME_WORDS = frozenset({"game", "games", "game's"})
 # What a person calls the game, or the screen it runs on, when that is what broke.
 _THE_GAME = _GAME_WORDS | {
@@ -89,6 +94,9 @@ _POINTERS = frozenset({"the", "a", "an", "this", "that", "these", "those", "my",
 _IN_BETWEEN = frozenset({
     "just", "suddenly", "randomly", "always", "sometimes", "constantly", "completely", "still",
     "also", "even", "then", "again", "keeps", "kept", "has", "is", "was", "often", "usually",
+})
+_HELPING_VERBS = frozenset({
+    "will", "would", "does", "do", "did", "can", "could", "is", "are", "was", "has", "have", "had", "should",
 })
 _SOMEBODY = frozenset({
     "i", "you", "we", "he", "she", "they", "him", "them", "character", "player", "boss", "bosses",
@@ -108,7 +116,9 @@ _HAND_OF_THE_PLAYER = frozenset({"i", "you", "we", "to", "can", "should", "which
 _JUST_STOPPED = frozenset({"stopped", "longer", "never", "not"})
 _OPENED_BY_HAND = frozenset({"door", "doors", "gate", "gates", "chest", "chests", "lock", "safe", "box", "hatch", "lid"})
 _PUZZLES = frozenset({"puzzle", "riddle", "trial", "clue", "quest", "human", "margin"})
-_STARTING_UP = frozenset({"launch", "launching", "startup", "boot", "booting", "load", "loading", "start", "startup"})
+_STARTING_UP = frozenset({"launch", "launching", "startup", "boot", "booting", "load", "loading", "start",
+    "logo", "splash",
+})
 _ABOUT_A_GAME_LOG = frozenset({
     "proton", "crash", "crashes", "error", "errors", "steam", "game", "game's", "launch", "check",
     "my", "file", "files", "debug", "system",
@@ -130,19 +140,20 @@ def _is_a_thing_in_the_game(words: list[str], known: frozenset[str] | set[str]) 
     return words[-1] in _SOMEBODY or any(w in _POINTERS for w in words[-3:-1])
 
 
-def _will_not_start(tokens: list[str], i: int) -> bool:
+def _will_not_start(tokens: list[str], i: int, all_words: list[str]) -> bool:
     """"game won't launch", "why won't it start", "I can't open the game": the game, not a door."""
     verb = tokens[i]
     no = next(j for j in range(i - 1, max(-1, i - 4), -1) if _is_negation(tokens[j]))
     between = [w for w in tokens[no + 1:i] if w not in ("to", "even", "up", "get", "properly")]
-    subject = between or tokens[max(0, no - 4):no]
+    # "My game will not start": the helping verb is not the subject.
+    subject = between or [w for w in tokens[max(0, no - 5):no] if w not in _HELPING_VERBS]
     after = tokens[i + 1:i + 5]
     if between and between[-1] in ("the", "a", "an", "my"):
         return False  # "I failed the run": a noun here, not something the game would not do.
     if verb.startswith("run") and any(w in _FRAME_WORDS for w in after):
         return False
     # "How do I open the gate, it won't open": the thing was named before the "it".
-    if subject[-1:] == ["it"] and verb.startswith("open") and any(w in _OPENED_BY_HAND for w in tokens):
+    if subject[-1:] == ["it"] and verb.startswith("open") and any(w in _OPENED_BY_HAND for w in all_words):
         return False
     known = _LOADED_BY_THE_GAME if verb in _LOAD_VERBS else _THE_GAME
     if subject and subject[-1] in ("i", "you", "we"):
@@ -185,8 +196,8 @@ def _crashed(tokens: list[str], i: int) -> bool:
     return True
 
 
-def _the_game_broke(tokens: list[str], i: int) -> bool:
-    """Word `i` is one Auto calls trouble. True when it is the game that has the trouble."""
+def _the_game_broke(tokens: list[str], i: int, all_words: list[str]) -> bool:
+    """Word `i` of a sentence is one Auto calls trouble. True when it is the game that has the trouble."""
     t = tokens[i]
     before = tokens[max(0, i - 4):i]
     after = tokens[i + 1:i + 5]
@@ -199,7 +210,7 @@ def _the_game_broke(tokens: list[str], i: int) -> bool:
             bool(after) and after[0] in ("on", "at", "when", "during") and any(w in _STARTING_UP for w in after)
         )
     if t in _NEG_VERBS and any(_is_negation(w) for w in before[-3:]):
-        return _will_not_start(tokens, i)
+        return _will_not_start(tokens, i, all_words)
     if t in _REFUSE_WORDS or t in _FAIL_WORDS:
         if after[:1] == ["to"]:
             return not _is_a_thing_in_the_game(before, _THE_GAME)
@@ -243,11 +254,19 @@ def question_wants_game_log(question: object) -> bool:
 def _wants_log(question: str) -> bool:
     if is_strategy_followup_question(question):
         return False
-    text = _repair_typos(_WHERE_IT_IS.sub(" ", _normal(_NAME_MASK.sub(" ", question))))
-    tokens = text.split()
+    sentences = [
+        _repair_typos(_WHERE_IT_IS.sub(" ", _normal(part))).split()
+        for part in _SENTENCE_ENDS.split(_NAME_MASK.sub(" ", question))
+    ]
+    all_words = [word for sentence in sentences for word in sentence]
+    text = " ".join(all_words)
     # "bonsAI, why did my game crash?" is about the game. "Why is bonsAI slow?" is not.
-    if _THE_AI.search(text) and not any(w in _GAME_WORDS for w in tokens):
+    if _THE_AI.search(text) and not any(w in _GAME_WORDS for w in all_words):
         return False
     if _PHRASES.search(text):
         return True
-    return any(_token_is_trouble(tokens, i) and _the_game_broke(tokens, i) for i in range(len(tokens)))
+    return any(
+        _token_is_trouble(sentence, i) and _the_game_broke(sentence, i, all_words)
+        for sentence in sentences
+        for i in range(len(sentence))
+    )

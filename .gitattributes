@@ -8,3 +8,5 @@ data/kb/load_order/*.json text eol=lf
 scripts/settings_list.json text eol=lf
 py_modules/backend/settings/plain_switches.py text eol=lf
 src/features/settings/plainSwitches.ts text eol=lf
+# Git Bash cannot run a script with CRLF line endings.
+scripts/land_checks.sh text eol=lf

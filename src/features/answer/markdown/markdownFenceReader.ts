@@ -19,8 +19,8 @@
  *     tildes, and closes only on a line of its own holding the same mark, at least as long as the
  *     opener, with nothing else on it. A closing mark glued to a sentence closes nothing, and the
  *     block then runs to the end of the text, hidden. The line scanner follows the same rule.
- *   - The line scanner is deliberately quicker to see an opener than the standard (any text after
- *     three backticks, any indent): it can only hold text back or keep a block whole, never show
+ *   - The line scanner is deliberately quicker to see an opener than the standard (any indent, and
+ *     a hidden block's name whatever follows it): it can only hold text back or keep a block whole, never show
  *     a block's words.
  */
 import ReactMarkdown, { type Options } from "react-markdown";
@@ -127,7 +127,9 @@ export function mayHoldFence(text: string): boolean {
 /** A fence that is open: the mark it opened with and how many of them. */
 export type OpenFence = { mark: "`" | "~"; length: number };
 
-const OPENER_RE = /^\s*(`{3,}|~{3,})([^\n]*)$/;
+/** Backticks later on the line make it code inside a sentence, which opens nothing, unless it names a hidden
+ *  block: that is held back whatever follows. */
+const OPENER_RE = /^\s*(`{3,}(?=[ \t]*bonsai-|[^`\n]*$)|~{3,})([^\n]*)$/i;
 
 /** What a line does to the fence state. `info` is the text after the opening marks. */
 export type FenceStep =
@@ -137,9 +139,9 @@ export type FenceStep =
 
 /**
  * One line's effect on a fence, given the fence open before it (null for none). Outside a fence,
- * a line starting with three or more backticks or tildes opens one. Inside, only a line holding
- * nothing but the same mark, at least as long as the opener, closes it; every other line, another
- * kind of fence marker included, is the block's own text.
+ * a line starting with three or more backticks or tildes opens one (OPENER_RE has the exception).
+ * Inside, only a line holding nothing but the same mark, at least as long as the opener, closes
+ * it; every other line, another kind of fence marker included, is the block's own text.
  */
 export function stepFence(line: string, open: OpenFence | null): FenceStep {
   if (!open) {
@@ -148,8 +150,8 @@ export function stepFence(line: string, open: OpenFence | null): FenceStep {
     const run = m[1]!;
     return { kind: "open", open: { mark: run[0] as "`" | "~", length: run.length }, info: m[2]!.trim() };
   }
-  // Quote marks and indent in front of a closer are taken off, as the panel's reader does.
-  const t = line.replace(/^[\s>]*/, "").trimEnd();
+  // An opener behind a quote mark is never seen above, so a closer behind one closes nothing either.
+  const t = line.trim();
   if (t.length >= open.length && t.split(open.mark).join("") === "") {
     return { kind: "close", open: null };
   }

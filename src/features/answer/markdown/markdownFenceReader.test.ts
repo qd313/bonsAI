@@ -68,6 +68,12 @@ describe("stepFence", () => {
     expect(stepFence(`${T}bonsai-spoiler` + String.fromCharCode(13), null)).toMatchObject({ kind: "open", info: "bonsai-spoiler" });
   });
 
+  it("does not take code inside a sentence for a block, nor a quoted mark for a closer", () => {
+    expect(stepFence(`${F}npm i${F} and restart.`, null).kind).toBe("none");
+    expect(stepFence(`${F}bonsai-spoiler: words${F}`, null).kind).toBe("open");
+    expect(stepFence(`> ${F}`, { mark: "`", length: 3 }).kind).toBe("none");
+  });
+
   it("closes only on its own kind of mark, at least as long, with nothing else on the line", () => {
     const tilde: OpenFence = { mark: "~", length: 3 };
     const four: OpenFence = { mark: "`", length: 4 };

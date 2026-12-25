@@ -6,7 +6,9 @@
  *          Developer tabs and the real links, with the page's focus present and lost; Steam's mark comes a moment after
  *          a transfer, as on the Deck. The microphone message, the screenshot list and the save box show their links under
  *          the Kids lock only (otherwise a card asks there), so those are followed with the lock on. The microphone
- *          message is the real main screen's, so what takes it away on the way out is in the walk.
+ *          message is the real main screen's, so what takes it away on the way out is in the walk. Voice input's two links
+ *          are followed with "Open sections as you walk" on too: the walk shuts their section while the ring is on the
+ *          switch, so B comes back to a link drawn anew.
  * Used for: usePermissionJump.ts, permissionLinks.ts, bonsaiSettingJump.ts, useSearchShortcut.ts (B).
  * Does not: Draw the whole main screen for the other links there: they are drawn by themselves beside a question box
  *           and the chat's name.
@@ -47,9 +49,12 @@ import { developerProps, settingsProps } from "../../test-harness/ringTestProps"
 import { resetNavFocusRegistry, registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { rememberModalReturnFocus, resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import { DeveloperTab } from "../developer/DeveloperTab";
+import { resetAutoFoldForTests } from "../folded-tabs/autoFold";
 import { isSectionOpen, openSection, resetFoldedTabsForTests } from "../folded-tabs/foldedTabsStore";
+import { publishOpenSectionsAsYouWalk, resetOpenSectionsAsYouWalkForTests } from "../settings/openSectionsAsYouWalkSignal";
 import { MainTabHarness, newMainTabCalls } from "../../test-harness/chatTitleTestFixtures";
 import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
+import { TabBodyFocusRoot } from "../plugin-shell/TabBodyFocusRoot";
 import { useBonsaiPluginShell } from "../plugin-shell/useBonsaiPluginShell";
 import { resetBonsaiSettingJump, startBonsaiSettingJump } from "../search-tab/bonsaiSettingJump";
 import { BONSAI_SETTINGS_INDEX } from "../search-tab/bonsaiSettingsIndex";
@@ -96,7 +101,7 @@ function NamedStop({ id, name }: { id: "unified-input" | "chat-name"; name: stri
 type MainLink = "mic" | "screenshots" | "askbar" | "none";
 
 /** The plugin in miniature: the real shell, jump and B listener, and one tab at a time. */
-function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }): React.ReactElement {
+function Plugin({ mainLink, noteOff, inBody }: { mainLink: MainLink; noteOff?: boolean; inBody?: boolean }): React.ReactElement {
   shell = useBonsaiPluginShell({ getSessionSnapshot: () => ({ unifiedInput: "", lastExchange: null }) as never });
   const { currentTab, selectTab, characterPickerReturnTabRef: returnTabRef } = shell;
   const [capabilities, setCapabilities] = React.useState(OFF);
@@ -118,7 +123,10 @@ function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }
     if (noteOff) publishScreenshotNotice(false, false, () => {});
   }, [noteOff]);
   if (currentTab === "settings") {
+    /* The tab body hears the ring's landings, which is what "Open sections as you walk" works from. */
+    const Body = inBody ? TabBodyFocusRoot : React.Fragment;
     return (
+      <Body {...((inBody ? { id: "settings" } : {}) as { id: "settings" })}>
       <SettingsTab
         {...settingsProps()}
         microphoneAccessEnabled={capabilities.microphone_access}
@@ -128,6 +136,7 @@ function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }
           about: settingsProps().movedSections.about,
         }}
       />
+      </Body>
     );
   }
   if (currentTab === "developer") return <DeveloperTab {...developerProps()} onJumpToPermission={jumpToPermission} />;
@@ -181,7 +190,8 @@ const openNow = () => ids.filter((id) => isSectionOpen("settings", ids, id));
 
 /** The ring onto the control called `name`, then A. */
 async function pressA(name: string): Promise<void> {
-  act(() => page.steamMove(find(name)));
+  /* The press comes after the ring's arrival has been heard, as a thumb's does. */
+  await act(async () => page.steamMove(find(name)));
   await act(async () => void fireEvent.click(find(name)));
 }
 async function pressB(): Promise<CustomEvent> {
@@ -189,8 +199,8 @@ async function pressB(): Promise<CustomEvent> {
   await act(async () => void page.doc.body.dispatchEvent(evt));
   return evt;
 }
-async function start(tab: string, section: string | null, o: { mainLink?: MainLink; noteOff?: boolean } = {}): Promise<void> {
-  render(<Plugin mainLink={o.mainLink ?? "none"} noteOff={o.noteOff} />, { container: page.host });
+async function start(tab: string, section: string | null, o: { mainLink?: MainLink; noteOff?: boolean; inBody?: boolean } = {}): Promise<void> {
+  render(<Plugin mainLink={o.mainLink ?? "none"} noteOff={o.noteOff} inBody={o.inBody} />, { container: page.host });
   if (tab !== "main") act(() => shell.selectTab(tab));
   if (section) act(() => openSection(tab, [], section));
   await wait(1000);
@@ -213,6 +223,8 @@ beforeEach(() => {
   resetBonsaiSettingJump();
   resetScreenshotNoticeForTests();
   clearBonsaiSettingRowNavs();
+  resetAutoFoldForTests();
+  resetOpenSectionsAsYouWalkForTests();
   page = mountPanelPage();
 });
 afterEach(() => {
@@ -283,6 +295,25 @@ describe.each([
     await wait(1000);
     expect(shell.currentTab).toBe("main");
     expect(nameOf(page.ring())).toBe("The chat's name");
+  });
+});
+
+describe.each([
+  ["the page has its focus", true],
+  ["the page has lost its focus", false],
+])('with "Open sections as you walk" on, %s', (_name, focused) => {
+  it.each(LINKS.filter((l) => l.section === "voiceinput"))("$link: B is back on the link, in its section", async (l) => {
+    act(() => publishOpenSectionsAsYouWalk(true, () => {}));
+    await start(l.tab, l.section, { inBody: true });
+    if (!focused) page.setFocused(false);
+    await pressA(l.press);
+    await wait(1000);
+    expectOnSwitch(l.row);
+    expect(openNow(), "the walk shut the section the link is in").not.toContain("voiceinput");
+    await pressB();
+    await wait(1000);
+    expect(nameOf(page.ring())).toBe(l.back);
+    expect(sectionOf(page.ring())).toBe("voiceinput");
   });
 });
 

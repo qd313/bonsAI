@@ -304,6 +304,14 @@
       ]
     },
     {
+      "name": "a cover on a bullet, and a mark behind a bullet in its hidden words",
+      "written": "Go left.\n\n- ```bonsai-spoiler\nPress A.\n- ```\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
       "name": "code at the start of a line above a cover",
       "written": "```noclip``` helps.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [

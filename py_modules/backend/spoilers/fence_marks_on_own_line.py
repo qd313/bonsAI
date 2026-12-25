@@ -69,14 +69,14 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     open_length = 0
     in_cover = False
     open_indent = 0
-    opened_behind: tuple[str, ...] = ()  # what stood before the open block's mark, and the same with bullets blank
+    opened_behind = ""  # what stood before the open block's mark, bullets blank: a closer may stand behind the same
     for m in _ANY_FENCE_MARKER_RE.finditer(text):
         start, length = m.start(), len(m.group(0))
         out.append(text[pos:start])
         rest_of_line = text[m.end():].split("\n", 1)[0]
         before = text[text.rfind("\n", 0, start) + 1 : start]
         # Behind a bullet, or behind a quote mark the block did not start with, a mark is the block's own text.
-        inner = open_length and not rest_of_line.strip() and _LIST_OR_QUOTE_RE.match(before) and before not in opened_behind
+        inner = open_length and not rest_of_line.strip() and _LIST_OR_QUOTE_RE.match(before) and before != opened_behind
         if start in code or inner:
             pos = start
             continue
@@ -90,7 +90,7 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
         in_cover = named or (in_cover and open_length > 0)
         if not open_length:
             open_indent = indent
-            opened_behind = (before, re.sub(r"[^\s>]", " ", before))
+            opened_behind = re.sub(r"[^\s>]", " ", before)
         if start > 0 and text[start - 1] != "\n":
             out.append("\n")
         pos = start

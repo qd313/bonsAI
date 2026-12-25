@@ -114,6 +114,14 @@ class AMarkThatLeftLettersBehind(_Checks, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.shown(state), long_line)
 
 
+    async def test_a_turkish_capital_i_before_a_mark_does_not_shift_the_cut(self) -> None:
+        # Python writes the capital I with a dot as two characters in small letters.
+        first = chr(0x130) * 8 + "leri git."
+        state = await self.ask([reply(f"{first}\n<bonsai-status>Checking</bonsai-status>\n{AFTER}")], every_letter=True)
+
+        self.assert_every_frame_is_clean()
+        self.assertIn(AFTER, self.shown(state))
+
     async def test_the_first_letters_of_a_mark_at_the_end_of_a_part_go(self) -> None:
         for cut in ("<bo", "<bon", "<BO"):
             with self.subTest(cut):

@@ -219,7 +219,8 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
 
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
     """Hide a still-streaming status tag (full open, partial `<bons…`, or broken `<bons you're…`)."""
-    lower = raw.lower()
+    # The Turkish capital I with a dot is two characters in small letters, which would shift every place found below.
+    lower = raw.replace("\u0130", "i").lower()
     # Hide from the FIRST broken mark and from a full opener that has not closed, whichever comes first: a
     # broken mark left earlier in the text would otherwise show raw. A broken opener that has not met its
     # closing tag yet hides from its own start: the later `<` of the closing tag arriving must not be read

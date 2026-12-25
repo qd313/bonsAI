@@ -1,6 +1,6 @@
 /**
  * Title: Ask bar -> the grey hint in the empty question box, every choice
- * Purpose: Pin that the empty question box shows the hint of Auto, Quick and Deep, letter for letter as board 22 drew it,
+ * Purpose: Pin that the empty question box shows the hint of Auto and Quick, letter for letter as board 22 drew it,
  *          on both drawing paths, and that typing a character removes it.
  * Used for: the placeholder and the drawn overlay in MainTabUnifiedAskBar.tsx.
  * Solves: measured on the Deck 2026-10-13: only Strategy showed a hint; Speed and Expert showed none.
@@ -49,11 +49,10 @@ describe("the grey hint in the empty question box", () => {
     document.body.innerHTML = "";
   });
 
-  it("the three hints are the drawing's words", () => {
+  it("the two hints are the drawing's words", () => {
     expect(ANSWER_CONTROL_HINTS).toEqual({
       auto: "Ask anything.",
       quick: "Ask, and get a short answer.",
-      deep: "Ask something big. It thinks first.",
     });
   });
 

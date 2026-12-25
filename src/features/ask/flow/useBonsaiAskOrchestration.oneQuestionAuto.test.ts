@@ -1,6 +1,6 @@
 /**
  * Title: A suggestion that wants steps or the full answer is asked on Auto, that once
- * Purpose: With Quick or Deep chosen, tapping such a suggestion and sending it asks on Auto; the next question, and
+ * Purpose: With Quick chosen, tapping such a suggestion and sending it asks on Auto; the next question, and
  *          changed words, go with what the person chose. The same one-time choice can be handed to the Ask.
  * Used for: useBonsaiAskOrchestration.ts, the suggestion chips and sessionRagChipCandidates.ts.
  * Does not: Test what Auto makes of the question; the back end's own tests do.
@@ -131,10 +131,10 @@ describe("a suggestion that wants steps or the full answer", () => {
   it("can be handed to the Ask for one question", async () => {
     const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs({})));
     await act(async () => {
-      await result.current.onAskOllama("Tell me about the second phase", { keepQuestionBox: true, answerControl: "deep" });
+      await result.current.onAskOllama("Tell me about the second phase", { keepQuestionBox: true, answerControl: "auto" });
     });
     const call = getRpcCallLog().find((c) => c.method === "start_background_game_ai");
-    expect((call!.args[0] as Sent).answer_control).toBe("deep");
+    expect((call!.args[0] as Sent).answer_control).toBe("auto");
   });
 
   it("is what a game-note suggestion is", async () => {

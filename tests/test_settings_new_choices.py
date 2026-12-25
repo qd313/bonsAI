@@ -75,7 +75,7 @@ class NewSavedSettingsFileTests(unittest.TestCase):
     def test_an_old_file_gives_the_new_choices_and_keeps_the_old_values(self) -> None:
         self._write(json.dumps(OLD_FILE))
         loaded = self._load()
-        self.assertEqual(loaded["answer_control"], "deep")
+        self.assertEqual(loaded["answer_control"], "auto")
         self.assertEqual(loaded["suggestion_chips"], "one")
         self.assertEqual({name: loaded[name] for name in OLD_NAMES}, {name: OLD_FILE[name] for name in OLD_NAMES})
 

@@ -1,6 +1,6 @@
 /**
  * Title: Ask-mode menu choose -> where the ring goes next
- * Purpose: Pin that choosing an entry in the Auto/Quick/Deep menu hands Steam's focus ring
+ * Purpose: Pin that choosing an entry in the Auto/Quick menu hands Steam's focus ring
  *          back to the mode chip, the same as backing out of the menu with B already does, instead
  *          of leaving nothing highlighted until the next press places it.
  * Used for: the onOKButton (A button) and onClick (tap) paths on each row in
@@ -12,7 +12,7 @@
  *         paths did not.
  * Does not: Cover the cancel (B button) path, which already worked before this fix and is
  *           unchanged here.
- * Also pins (plan 110, lane AC): the menu's three rows and their words, A on Auto saves "auto", and the
+ * Also pins (plan 110, lane AC): the menu's two rows and their words, A on Auto saves "auto", and the
  *           mode button reads "Auto".
  */
 import React from "react";
@@ -69,7 +69,7 @@ function findAllByClassName(
   return out;
 }
 
-/** The row (keyed by its id) for "auto", "quick" or "deep". */
+/** The row (keyed by its id) for "auto" or "quick". */
 function itemButton(id: AnswerControl): React.ReactElement {
   const buttons = findAllByClassName(lastTree, "bonsai-ask-mode-menu-item");
   const match = buttons.find((b) => b.key === id);
@@ -131,11 +131,11 @@ describe("Ask-mode menu choose -> where the ring goes next", () => {
 
     render(<Harness {...props} />);
 
-    const deep = itemButton("deep");
-    const onClick = (deep.props as Record<string, unknown>).onClick as () => void;
+    const auto = itemButton("auto");
+    const onClick = (auto.props as Record<string, unknown>).onClick as () => void;
     onClick();
 
-    expect(onSelect).toHaveBeenCalledWith("deep");
+    expect(onSelect).toHaveBeenCalledWith("auto");
     expect(onRequestClose).toHaveBeenCalledTimes(1);
     expect(onFocusModeChip).toHaveBeenCalledTimes(1);
   });
@@ -169,7 +169,7 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     lastTree = null;
   });
 
-  it("has the drawing's three rows, each a word with a sentence under it", () => {
+  it("has the drawing's two rows, each a word with a sentence under it", () => {
     const { container } = render(<Harness {...buildProps()} />);
     const words = Array.from(container.querySelectorAll('[role="menuitem"]')).map((row) =>
       Array.from(row.children).map((part) => part.textContent),
@@ -177,7 +177,6 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     expect(words).toEqual([
       ["Auto", "bonsAI picks what fits your question."],
       ["Quick", "Two or three sentences."],
-      ["Deep", "Thinks first and says more. Slower."],
     ]);
   });
 

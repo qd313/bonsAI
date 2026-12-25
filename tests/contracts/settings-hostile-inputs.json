@@ -769,57 +769,57 @@
     }
   },
   {
-    "name": "answer control: the old Expert mode reads as deep",
+    "name": "answer control: the old Expert mode reads as auto",
     "input": {
       "ask_mode": "expert"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {
-    "name": "answer control: the old mode saved as deep reads as deep",
+    "name": "answer control: the old mode saved as deep reads as auto",
     "input": {
       "ask_mode": "deep"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {
-    "name": "answer control: the old Detailed style reads as deep",
+    "name": "answer control: the old Detailed style reads as auto",
     "input": {
       "reply_verbosity": "detailed"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {
-    "name": "answer control: old thinking set to low reads as deep",
+    "name": "answer control: old thinking set to low reads as auto",
     "input": {
       "ask_think_effort": "low"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {
-    "name": "answer control: old thinking set to medium reads as deep",
+    "name": "answer control: old thinking set to medium reads as auto",
     "input": {
       "ask_think_effort": "medium"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {
-    "name": "answer control: old thinking set to high reads as deep",
+    "name": "answer control: old thinking set to high reads as auto",
     "input": {
       "ask_think_effort": "high"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {
@@ -865,13 +865,13 @@
     }
   },
   {
-    "name": "answer control: a saved deep is kept beside the old Terse",
+    "name": "answer control: a saved deep, gone since, reads as auto and the old Terse is not read again",
     "input": {
       "answer_control": "deep",
       "reply_verbosity": "terse"
     },
     "expected": {
-      "answer_control": "deep"
+      "answer_control": "auto"
     }
   },
   {

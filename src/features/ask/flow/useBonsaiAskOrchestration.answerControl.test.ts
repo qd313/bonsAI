@@ -68,7 +68,7 @@ describe("the answer control fields of a question", () => {
     expect(Object.keys(sent)).not.toContain("answer_control");
   });
 
-  it.each(["auto", "quick", "deep"] as const)("%s goes along, with the yes and the achievement", async (answerControl) => {
+  it.each(["auto", "quick"] as const)("%s goes along, with the yes and the achievement", async (answerControl) => {
     const achievementForQuestion = vi.fn(() => TRUE_HUNTER);
     const sent = await sentWith({ answerControl, thinkingOk: true, achievementForQuestion });
     expect(sent).toMatchObject({ answer_control: answerControl, thinking_ok: true, achievement: TRUE_HUNTER });

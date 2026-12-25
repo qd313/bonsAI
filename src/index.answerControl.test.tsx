@@ -60,16 +60,17 @@ afterEach(() => {
 describe("settings saved by the version before", () => {
   it.each([
     [{ ask_mode: "speed", reply_verbosity: "balanced", ask_think_effort: "off" }, "Auto"],
-    [{ ask_mode: "strategy", reply_verbosity: "balanced", ask_think_effort: "low" }, "Deep"],
+    [{ ask_mode: "strategy", reply_verbosity: "balanced", ask_think_effort: "low" }, "Auto"],
     [{ ask_mode: "speed", reply_verbosity: "terse", ask_think_effort: "off" }, "Quick"],
-    [{ ask_mode: "expert", reply_verbosity: "balanced", ask_think_effort: "off" }, "Deep"],
+    [{ ask_mode: "expert", reply_verbosity: "balanced", ask_think_effort: "off" }, "Auto"],
+    [{ answer_control: "deep" }, "Auto"],
   ])("%o opens on %s", async (saved, word) => {
     const { container, button } = await openWith(saved);
     expect(button().textContent).toBe(word);
     expect(container.querySelector(".bonsai-ask-mode-dot")).toBeNull();
   });
 
-  it("Expert became Deep: a pick of Quick writes that one word, and the old mode stays as it was", async () => {
+  it("Expert became Auto: a pick of Quick writes that one word, and the old mode stays as it was", async () => {
     const { container, button } = await openWith({ ask_mode: "expert", reply_verbosity: "detailed", ask_think_effort: "off" });
     fireEvent.click(button());
     const quick = Array.from(container.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((r) => r.textContent!.startsWith("Quick"))!;
@@ -92,7 +93,7 @@ describe("settings saved by the version before", () => {
   });
 
   it.each([
-    ["no yes to thinking: Deep goes along without it", null, undefined],
+    ["no yes to thinking: the old Expert goes along as Auto, without it", null, undefined],
     ["the yes was given before: it goes along", "1", true],
   ])("%s", async (_name, accepted, thinkingOk) => {
     if (accepted) window.localStorage.setItem(THINKING_NOTICE_STORAGE_KEY, accepted);
@@ -102,7 +103,7 @@ describe("settings saved by the version before", () => {
     fireEvent.click(container.querySelector<HTMLElement>('button[aria-label="Ask"]')!);
     await waitFor(() => expect(argsOf("start_background_game_ai")).toHaveLength(1));
     const sent = argsOf("start_background_game_ai")[0]!;
-    expect(sent).toMatchObject({ answer_control: "deep", ask_mode: "auto" });
+    expect(sent).toMatchObject({ answer_control: "auto", ask_mode: "auto" });
     expect(sent.thinking_ok).toBe(thinkingOk);
   });
 });

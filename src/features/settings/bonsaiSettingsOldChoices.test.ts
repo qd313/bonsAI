@@ -29,7 +29,7 @@ const NEW_DEFAULTS = {
 
 describe("the saved settings added for 0.7.0", () => {
   it("an old file gives the new choices and keeps the old values", () => {
-    expect(normalizeSettings(OLD_FILE)).toMatchObject({ ...OLD_FILE, answer_control: "deep", suggestion_chips: "one" });
+    expect(normalizeSettings(OLD_FILE)).toMatchObject({ ...OLD_FILE, answer_control: "auto", suggestion_chips: "one" });
   });
 
   it("a second clean-up changes nothing", () => {

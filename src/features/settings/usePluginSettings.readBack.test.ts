@@ -46,7 +46,7 @@ const NON_DEFAULT: Record<string, unknown> = {
   ai_character_enabled: true,
   ai_character_preset_id: "cp2077_jackie",
   ai_character_random: false,
-  answer_control: "deep",
+  answer_control: "quick",
   // "auto" (plan 110): the fourth saved choice, so a chosen Auto is still Auto after a reopen.
   ask_mode: "auto",
   ask_think_effort: "high",

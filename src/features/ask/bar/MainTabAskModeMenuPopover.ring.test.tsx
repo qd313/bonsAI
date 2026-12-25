@@ -31,7 +31,7 @@ vi.mock("@decky/ui", async () => {
 
 import { MainTabUnifiedAskBar } from "./MainTabUnifiedAskBar";
 
-const ROWS = ["auto", "quick", "deep"];
+const ROWS = ["auto", "quick"];
 const FIRST = ROWS[0]!;
 const LAST = ROWS[ROWS.length - 1]!;
 const MODE_BUTTON = "the mode button";

@@ -125,7 +125,7 @@ function accentProps(stage: Stage, over: Record<string, unknown> = {}): Record<s
   };
 }
 
-const ASK_ROWS = ["auto", "quick", "deep"];
+const ASK_ROWS = ["auto", "quick"];
 const ATTACH_ROWS = ["take_screenshot", "browse_recent"];
 const ACCENT_ROWS = ["subtle", "balanced", "heavy", "unleashed"];
 

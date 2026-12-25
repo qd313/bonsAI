@@ -1,0 +1,140 @@
+{
+  "about": "Answers as the AI wrote them, each with a cover whose marks stand in an odd place. Both sides must read the same: the hidden words stand in a cover and every word in 'shown' stands outside one (tests/test_covers_beside_broken_marks.py, src/features/spoilers/coversBesideBrokenMarks.test.tsx).",
+  "hidden": "The boss is your father.",
+  "code_block_above": [
+    {
+      "name": "a code block that is never closed, then a cover",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "a named code block that is never closed, then a cover right under it",
+      "written": "Go left.\n```bash\nPROTON_LOG=1 %command%\n```bonsai-spoiler\nThe boss is your father.\n```\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "a code block of tildes that is never closed, then a cover",
+      "written": "Go left.\n\n~~~\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "a code block that is never closed, then a cover of tildes",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n~~~bonsai-spoiler\nThe boss is your father.\n~~~\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "a code block that is never closed, words, then two covers",
+      "written": "```\nPROTON_LOG=1 %command%\n\nGo left.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.\n\n```bonsai-spoiler\nThe boss is your father.\n```",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "a code block that is never closed, then a cover on one line",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler The boss is your father.```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "a cover inside a longer code block",
+      "written": "Go left.\n\n````\nPROTON_LOG=1 %command%\n```bonsai-spoiler\nThe boss is your father.\n```\n````\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    },
+    {
+      "name": "three backticks and a longer cover on one line",
+      "written": "Go left.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Look:"
+      ]
+    },
+    {
+      "name": "three backticks alone above a cover",
+      "written": "Go left.\n\n```\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "nine backticks above a cover",
+      "written": "Go left.\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "six backticks and a word above a cover",
+      "written": "Go left.\n\n`````` x\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "five backticks above a cover",
+      "written": "Go left.\n\n`````\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    }
+  ],
+  "stays_covered": [
+    {
+      "name": "a named code block inside a cover",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n```json\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
+    {
+      "name": "a code block with a space before its name inside a cover",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` json\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
+    {
+      "name": "a heading on the closing line, which is no sentence",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` Phase two:\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
+    {
+      "name": "a longer cover with a shorter mark inside",
+      "written": "Go left.\n\n````bonsai-spoiler\nPress A.\n```\nThe boss is your father.\n````\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    }
+  ]
+}

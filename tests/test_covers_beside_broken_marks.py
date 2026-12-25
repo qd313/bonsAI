@@ -1,0 +1,83 @@
+"""Title: A broken mark beside a cover does not open it, on either side of the plugin
+
+Purpose: Read the answers of tests/contracts/covers-beside-broken-marks.json (a code block the AI forgot to close,
+three backticks on a cover's own line, a long row of backticks above one) with a protected name in play, on
+every step of the live answer and on the finished one: the hidden words are outside no cover, the rest is.
+Then ask the stand-in AI for them through the plugin.
+Used for: the back end's half of the rule. src/features/spoilers/coversBesideBrokenMarks.test.tsx draws the same answers.
+Solves: The two sides read a cover's start and end by code of their own, so they could disagree.
+Does not: Draw the answer.
+
+How it works: `_uncovered()` returns what stands outside every block labelled as a cover, read as the panel reads.
+"""
+
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
+
+from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments, cover_named_spoilers
+
+CONTRACT = json.loads(
+    (Path(__file__).parent / "contracts" / "covers-beside-broken-marks.json").read_text(encoding="utf-8")
+)
+HIDDEN = CONTRACT["hidden"]
+CASES = [case for group in CONTRACT.values() if isinstance(group, list) for case in group]
+# A name that no answer holds: the plugin then reads every mark, and adds no cover of its own.
+NAMES = ["Grey Prince"]
+
+
+def _uncovered(text: str) -> str:
+    return "".join(c for kind, c in _split_fenced_segments(text) if kind == "text" or not _fence_opener_is_spoiler(c))
+
+
+class CoversBesideBrokenMarks(unittest.TestCase):
+    def test_the_hidden_words_are_never_outside_the_cover(self) -> None:
+        for case in CASES:
+            written = case["written"]
+            with self.subTest(case["name"]):
+                for end in range(1, len(written) + 1):
+                    live = cover_named_spoilers(written[:end], NAMES, hold_back_incomplete_trailing=True)
+                    self.assertNotIn("The boss", _uncovered(live + "\n"), live)
+                finished = cover_named_spoilers(written, NAMES)
+                self.assertNotIn(HIDDEN, _uncovered(finished), finished)
+                self.assertIn(HIDDEN, finished)
+                for words in case["shown"]:
+                    self.assertIn(words, _uncovered(finished), finished)
+                self.assertEqual(cover_named_spoilers(finished, NAMES), finished, "read twice, it must stay the same")
+
+
+class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
+    """A whole Ask with a protected name in play, so the text the screen is handed is already put right."""
+
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        for name in ("resolve_turn_spoiler_protected_names", "boss_like_card_names"):
+            where = "backend.ask.ask_spoiler_rules" if name.startswith("resolve") else "backend.answer.response_verify"
+            how = patch(f"{where}.{name}", return_value=NAMES)
+            how.start()
+            self.addCleanup(how.stop)
+
+    async def test_no_hidden_word_is_readable_while_the_answer_arrives_or_at_the_end(self) -> None:
+        for case in CASES:
+            with self.subTest(case["name"]):
+                self.frames.clear()
+                shown = self.shown(await self.ask([reply(case["written"])], every_letter=True))
+                self.assertGreater(len(self.frames), 20, "the screen was not handed the answer letter by letter")
+                for text in [*self.frames, shown]:
+                    self.assertFalse(readable_outside_a_cover(text, "The boss"), repr(text))
+                self.assertIn(HIDDEN, shown)
+
+    async def test_no_hidden_word_is_readable_after_a_stop(self) -> None:
+        state = await self.ask([reply(CASES[0]["written"], then="stall")], stop=True)
+
+        self.assertEqual(state.get("status"), "cancelled", state)
+        shown = self.shown(state)
+        self.assertIn(HIDDEN, shown)
+        self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
+
+
+if __name__ == "__main__":
+    unittest.main()

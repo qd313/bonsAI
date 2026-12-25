@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from backend.spoilers.cover_ends_code_block import end_code_block_at_cover
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 
 # The model sometimes glues a fence
@@ -36,10 +37,11 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     The longer mark of a cover moves whole, with all its backticks: cut into threes, six of them opened
     a plain code block with the hidden words in view. They are not shortened to three either, since a long
     mark is what lets a block hold a ``` line. The one run that is cut is a closer with the next
-    bonsai- block's opener stuck to it, inside a block still open.
+    bonsai- block's opener stuck to it, inside a block still open. A cover that then stands inside a code
+    block ends that block (cover_ends_code_block.py).
     """
     if "```" not in text:
-        return text
+        return end_code_block_at_cover(text)
     text = repair_empty_label_marks(text)
     out: list[str] = []
     pos = 0
@@ -68,4 +70,4 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
             pos = start + open_length
             open_length = length - open_length
     out.append(text[pos:])
-    return "".join(out)
+    return end_code_block_at_cover("".join(out))

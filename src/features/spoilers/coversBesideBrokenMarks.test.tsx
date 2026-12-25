@@ -1,0 +1,94 @@
+/**
+ * The hidden words of a cover are never readable when the AI wrote a broken mark beside it: a code block it
+ * forgot to close, a mark of three backticks on the cover's own line, or a long row of backticks above it.
+ *
+ * Draws the answers of tests/contracts/covers-beside-broken-marks.json letter by letter, finished and opened,
+ * and in Copy. The back end reads the same answers in tests/test_covers_beside_broken_marks.py.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+
+import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
+import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
+import { buildAnswerCopyText } from "../answer/reply-actions/answerCopyText";
+import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
+import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
+import { repoRoot } from "../../test-harness/repoPaths";
+
+type Case = { name: string; written: string; shown: string[] };
+const contract = JSON.parse(
+  readFileSync(resolve(repoRoot(), "tests", "contracts", "covers-beside-broken-marks.json"), "utf-8")
+) as Record<string, unknown>;
+const hidden = contract.hidden as string;
+const CASES = Object.values(contract).filter(Array.isArray).flat() as Case[];
+const F = "`".repeat(3);
+const HIDDEN_START = "The boss";
+
+function draw(body: string, streaming: boolean) {
+  const el = buildAnswerBubbleElement({
+    body,
+    streaming,
+    spoilerMaskingEnabled: true,
+    maxWidthCss: "100%",
+    answerKey: "broken-marks",
+  });
+  return el ? render(el) : null;
+}
+
+function reset() {
+  cleanup();
+  resetAnswerStopRegistry();
+  resetSpoilerFenceOpenCountForTests();
+}
+
+describe("a cover beside a broken mark", () => {
+  afterEach(reset);
+
+  for (const c of CASES) {
+    it(`never shows its words while the answer arrives (${c.name})`, () => {
+      for (let end = 1; end <= c.written.length; end++) {
+        const text = draw(c.written.slice(0, end), true)?.container.textContent ?? "";
+        expect(text, c.written.slice(0, end)).not.toContain(HIDDEN_START);
+        reset();
+      }
+    });
+
+    it(`stands shut in the finished answer, with every other word there, and opens (${c.name})`, () => {
+      const { container } = draw(c.written, false)!;
+      expect(container.textContent).not.toContain(HIDDEN_START);
+      expect(container.textContent).not.toContain("bonsai-spoiler");
+      for (const words of c.shown) expect(container.textContent).toContain(words.replace(/\*\*/g, ""));
+      fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button") as HTMLElement);
+      expect(container.textContent).toContain(hidden);
+    });
+
+    it(`is still hidden in Copy (${c.name})`, () => {
+      expect(buildAnswerCopyText({ body: c.written })).not.toContain(HIDDEN_START);
+    });
+  }
+
+  it("ends a code block in a list or a quote where it stands, and drops one with nothing in it", () => {
+    const cover = `${F}bonsai-spoiler\nx\n${F}`;
+    expect(expandOneLineSpoilerFences(`- ${F}\n  code\n  ${F}bonsai-spoiler\n  x\n  ${F}`)).toBe(
+      `- ${F}\n  code\n  ${F}\n  ${F}bonsai-spoiler\n  x\n  ${F}`
+    );
+    expect(expandOneLineSpoilerFences(`> ${F}\n> code\n> ${F}bonsai-spoiler\n> x\n> ${F}`)).toBe(
+      `> ${F}\n> code\n> ${F}\n> ${F}bonsai-spoiler\n> x\n> ${F}`
+    );
+    expect(expandOneLineSpoilerFences(`${F}json\n${cover}`)).toBe(`\n${cover}`);
+  });
+
+  it("leaves an answer whose code blocks are closed exactly as it was", () => {
+    const cover = `${F}bonsai-spoiler\nx\n${F}`;
+    for (const ok of [
+      `${F}\ncode\n${F}\n\n${cover}\n\n${F}json\n{}\n${F}`,
+      `- ${F}\n  code\n\n${cover}`,
+      `Use ${F}npm i${F} now.\n${cover}`,
+      `${cover}\n\n${cover}`,
+    ]) {
+      expect(expandOneLineSpoilerFences(ok)).toBe(ok);
+    }
+  });
+});

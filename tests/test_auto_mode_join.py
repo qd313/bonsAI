@@ -152,7 +152,7 @@ class StrategyPickEndToEndTests(_RealAskHarness):
         # What Show details draws after a reopen names the answer's own mode, never Auto.
         bullets = [b for chip in saved["transparency"]["context_chips"]
                    for b in (chip.get("body") or {}).get("bullets", [])]
-        self.assertIn("Ask mode: strategy", bullets)
+        self.assertIn("Answer style: strategy", bullets)
         self.assertFalse([b for b in bullets if "auto" in b.lower()], bullets)
 
     async def test_a_quick_fact_and_a_crash_question_get_speed_and_expert(self) -> None:

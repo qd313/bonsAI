@@ -1,5 +1,5 @@
 ### nothing_but_the_always_chips
-{"id": "spoiler_risk", "rank": 1, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Ask mode: strategy", "Genres: Action", "Title profile: low_narrative", "Transparency only — does not change spoiler masking."]}}
+{"id": "spoiler_risk", "rank": 1, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Answer style: strategy", "Genres: Action", "Title profile: low_narrative", "Transparency only — does not change spoiler masking."]}}
 {"id": "developer", "rank": 999, "label": "Developer details", "short_label": "Developer", "attached": true, "tier_class": "", "body": {"title": "Full transparency snapshot", "paths": [], "bullets": ["Raw RPC snapshot JSON below"], "dev_json": {"route": null, "success": null, "app_id": null, "app_name": null, "ollama_model": null, "elapsed_seconds": null, "kb_attached": null, "user_image_count": null, "reply_verbosity": null, "note": "Enable Desktop Ask verbose logging for full prompt dump."}}}
 overflow_skips: []
 ### local_note_command_early_exit
@@ -14,7 +14,7 @@ developer: same as an earlier case
 overflow_skips: []
 ### proton_log_attached_with_notes
 {"id": "proton_logs", "rank": 1, "label": "Read Proton log tail", "short_label": "Proton log", "attached": true, "tier_class": "", "body": {"title": "Proton / Steam logs", "paths": ["/a/b.log"], "bullets": ["Excerpt attached to system prompt", "tail of 40 lines"]}}
-{"id": "spoiler_risk", "rank": 2, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Ask mode: strategy", "Genres: Action", "Title profile: low_narrative", "Transparency only — does not change spoiler masking."]}}
+{"id": "spoiler_risk", "rank": 2, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Answer style: strategy", "Genres: Action", "Title profile: low_narrative", "Transparency only — does not change spoiler masking."]}}
 developer: same as an earlier case
 overflow_skips: []
 ### proton_log_skipped_with_notes
@@ -123,7 +123,7 @@ spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### spoiler_model_tag_high
-{"id": "spoiler_risk", "rank": 1, "label": "Spoiler risk: med", "short_label": "Spoilers: medium", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: med", "Ask mode: strategy", "Genres: Action", "Title profile: low_narrative", "Model tag: high", "Transparency only — does not change spoiler masking."]}}
+{"id": "spoiler_risk", "rank": 1, "label": "Spoiler risk: med", "short_label": "Spoilers: medium", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: med", "Answer style: strategy", "Genres: Action", "Title profile: low_narrative", "Model tag: high", "Transparency only — does not change spoiler masking."]}}
 developer: same as an earlier case
 overflow_skips: []
 ### spoiler_from_final_response
@@ -131,17 +131,17 @@ spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
 ### spoiler_high_signals_and_model_tag
-{"id": "spoiler_risk", "rank": 1, "label": "Spoiler risk: med", "short_label": "Spoilers: medium", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: med", "Ask mode: expert", "Genres: Action", "Title profile: high_narrative", "KB sections: plot", "Named entity: the ending", "Model tag: med", "Transparency only — does not change spoiler masking."]}}
+{"id": "spoiler_risk", "rank": 1, "label": "Spoiler risk: med", "short_label": "Spoilers: medium", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: med", "Answer style: expert", "Genres: Action", "Title profile: high_narrative", "KB sections: plot", "Named entity: the ending", "Model tag: med", "Transparency only — does not change spoiler masking."]}}
 developer: same as an earlier case
 overflow_skips: []
 ### model_disclosure_with_tier_and_rationale
 spoiler_risk: same as an earlier case
-{"id": "model", "rank": 2, "label": "Routed gemma4:e2b-it-qat · Tier 2", "short_label": "gemma4:e2b", "attached": true, "tier_class": "open_weight", "body": {"title": "Model source policy", "paths": [], "bullets": ["Open weights, runs on the Deck."]}}
+{"id": "model", "rank": 2, "label": "Routed gemma4:e2b-it-qat", "short_label": "gemma4:e2b", "attached": true, "tier_class": "open_weight", "body": {"title": "Model source policy", "paths": [], "bullets": ["Open weights, runs on the Deck."]}}
 {"id": "developer", "rank": 999, "label": "Developer details", "short_label": "Developer", "attached": true, "tier_class": "", "body": {"title": "Full transparency snapshot", "paths": [], "bullets": ["Raw RPC snapshot JSON below"], "dev_json": {"route": null, "success": null, "app_id": null, "app_name": null, "ollama_model": "gemma4:e2b-it-qat", "elapsed_seconds": null, "kb_attached": null, "user_image_count": null, "reply_verbosity": null, "note": "Enable Desktop Ask verbose logging for full prompt dump."}}}
 overflow_skips: []
 ### model_disclosure_foss_tier_zero
 spoiler_risk: same as an earlier case
-{"id": "model", "rank": 2, "label": "Routed tiny:1b · Tier 0", "short_label": "tiny:1b", "attached": false, "tier_class": "foss", "body": {"title": "Model source policy", "paths": [], "bullets": ["Routed tiny:1b · Tier 0"]}}
+{"id": "model", "rank": 2, "label": "Routed tiny:1b", "short_label": "tiny:1b", "attached": false, "tier_class": "foss", "body": {"title": "Model source policy", "paths": [], "bullets": ["Routed tiny:1b"]}}
 developer: same as an earlier case
 overflow_skips: []
 ### model_disclosure_without_model_name
@@ -184,8 +184,8 @@ auto: same as an earlier case
 {"id": "tdp", "rank": 7, "label": "Read current TDP", "short_label": "TDP 10 W", "attached": true, "tier_class": "", "body": {"title": "Power context", "paths": [], "bullets": ["10 W cap read for this reply"]}}
 {"id": "reply_verbosity", "rank": 8, "label": "Reply style: short", "short_label": "Short", "attached": true, "tier_class": "", "body": {"title": "Reply verbosity", "paths": [], "bullets": ["Active style: short"]}}
 {"id": "reasoning", "rank": 9, "label": "Thinking: Brief · 2 s · ~50 tokens", "short_label": "Thought 2 s", "attached": true, "tier_class": "", "body": {"title": "Reasoning", "paths": [], "bullets": ["The token count is an estimate — Ollama's own count does not separate thinking from the answer."]}}
-{"id": "spoiler_risk", "rank": 10, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Ask mode: strategy", "Genres: Action", "Title profile: low_narrative", "Model tag: low", "Transparency only — does not change spoiler masking."]}}
-{"id": "model", "rank": 11, "label": "Routed gemma4:e2b-it-qat · Tier 1", "short_label": "gemma4:e2b", "attached": true, "tier_class": "open_weight", "body": {"title": "Model source policy", "paths": [], "bullets": ["Routed gemma4:e2b-it-qat · Tier 1"]}}
+{"id": "spoiler_risk", "rank": 10, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Answer style: strategy", "Genres: Action", "Title profile: low_narrative", "Model tag: low", "Transparency only — does not change spoiler masking."]}}
+{"id": "model", "rank": 11, "label": "Routed gemma4:e2b-it-qat", "short_label": "gemma4:e2b", "attached": true, "tier_class": "open_weight", "body": {"title": "Model source policy", "paths": [], "bullets": ["Routed gemma4:e2b-it-qat"]}}
 {"id": "spy", "rank": 12, "label": "Spy", "short_label": "", "attached": true, "tier_class": "", "body": {"title": "The Spy was lying", "paths": [], "bullets": ["The Spy was on", "A lie"]}}
 {"id": "developer", "rank": 999, "label": "Developer details", "short_label": "Developer", "attached": true, "tier_class": "", "body": {"title": "Full transparency snapshot", "paths": [], "bullets": ["Raw RPC snapshot JSON below", "Skipped: Skipped chip"], "dev_json": {"route": "ollama", "success": true, "app_id": "1", "app_name": "Test Game", "ollama_model": "gemma4:e2b-it-qat", "elapsed_seconds": 3.2, "kb_attached": true, "user_image_count": 1, "reply_verbosity": "short", "note": "Enable Desktop Ask verbose logging for full prompt dump."}}}
 overflow_skips: ["Skipped chip"]

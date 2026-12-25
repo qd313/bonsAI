@@ -269,7 +269,7 @@ def spoiler_risk_detail_bullets(
     """Transparency bullets for the chip body."""
     bullets = [f"Estimated band: {band}"]
     mode = str(signals.get("ask_mode") or "speed")
-    bullets.append(f"Ask mode: {mode}")
+    bullets.append(f"Answer style: {mode}")
     genres = str(signals.get("game_genres") or "").strip()
     if genres:
         bullets.append(f"Genres: {genres}")

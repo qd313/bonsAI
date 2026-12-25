@@ -145,7 +145,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: unknown",
           "Transparency only — does not change spoiler masking."
          ]
@@ -443,7 +443,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: low_narrative",
           "Named entity: Glyphid Dreadnought",
           "Transparency only — does not change spoiler masking."
@@ -781,7 +781,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Named entity: Glyphid Dreadnought",
@@ -1117,7 +1117,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -1418,7 +1418,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -1800,7 +1800,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: high",
-          "Ask mode: expert",
+          "Answer style: expert",
           "Title profile: protect_progression",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -2219,7 +2219,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: high",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: protect_progression",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -2636,7 +2636,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: high",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: protect_progression",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -3057,7 +3057,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: high",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: protect_progression",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -3411,7 +3411,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: high",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: protect_progression",
           "Transparency only — does not change spoiler masking."
          ]
@@ -3726,7 +3726,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: high",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: protect_progression",
           "Transparency only — does not change spoiler masking."
          ]
@@ -4060,7 +4060,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Named entity: Glyphid Dreadnought",
@@ -4431,7 +4431,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -4760,7 +4760,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -5103,7 +5103,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Named entity: Glyphid Dreadnought",
@@ -5474,7 +5474,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -5808,7 +5808,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "Named entity: Glyphid Dreadnought",
           "Transparency only — does not change spoiler masking."
@@ -6167,7 +6167,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Transparency only — does not change spoiler masking."
@@ -6581,7 +6581,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -6895,7 +6895,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -7223,7 +7223,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -7550,7 +7550,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -7860,7 +7860,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -8170,7 +8170,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -8504,7 +8504,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Named entity: Glyphid Dreadnought",
@@ -8737,7 +8737,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: protect_progression",
           "Named entity: mantis lords",
           "Transparency only — does not change spoiler masking."
@@ -9007,7 +9007,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "Transparency only — does not change spoiler masking."
          ]
@@ -9276,7 +9276,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "Named entity: Glyphid Dreadnought",
           "Transparency only — does not change spoiler masking."
@@ -9615,7 +9615,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: low",
-          "Ask mode: strategy",
+          "Answer style: strategy",
           "Title profile: low_narrative",
           "KB sections: boss",
           "Named entity: Glyphid Dreadnought",
@@ -9977,7 +9977,7 @@
          "paths": [],
          "bullets": [
           "Estimated band: med",
-          "Ask mode: speed",
+          "Answer style: speed",
           "Title profile: unknown",
           "Transparency only — does not change spoiler masking."
          ]

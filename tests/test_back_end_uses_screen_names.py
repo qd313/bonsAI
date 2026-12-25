@@ -17,10 +17,11 @@ import re
 import unittest
 from pathlib import Path
 
-from backend.answer.context_chip_builders import kb_coverage_detail_bullets
+from backend.answer.context_chip_builders import kb_coverage_detail_bullets, model_chip, reply_verbosity_chip
 from backend.core.capabilities import DOWNLOADS_OFF_REASON
 from backend.prompts.answer_depth_blocks import EXPERT_DEPTH_BLOCK
 from backend.prompts.ask_topic_instructions import MODEL_POLICY_TIERS_LINE, OLLAMA_BONSAI_SETUP_LINE
+from backend.spoilers.spoiler_risk_service import spoiler_risk_detail_bullets
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -140,6 +141,25 @@ class WhatTheAiIsToldAboutModesAndModels(NoOldPlaceNames):
             self.assertIn(words, MODEL_POLICY_TIERS_LINE)
         self.assertNotIn("Strategy Guide mode", MODEL_POLICY_TIERS_LINE)
         self.assertLessEqual(len(MODEL_POLICY_TIERS_LINE), 1406)
+
+
+class ShowDetails(unittest.TestCase):
+    """The lines under an answer use the words a person can pick, never the code's own."""
+
+    def test_the_short_answer_reads_quick(self) -> None:
+        chip = reply_verbosity_chip({"reply_verbosity": "glance"}, 1)
+        self.assertEqual((chip["label"], chip["short_label"]), ("Reply style: quick", "Quick"))
+        self.assertEqual(chip["body"]["bullets"], ["Active style: quick"])
+
+    def test_the_way_of_answering_has_the_developer_tabs_name(self) -> None:
+        bullets = spoiler_risk_detail_bullets("low", {"ask_mode": "strategy"})
+        self.assertIn("Answer style: strategy", bullets)
+        self.assertNotIn("Ask mode", " ".join(bullets))
+
+    def test_no_model_line_shows_a_numbered_tier(self) -> None:
+        disclosure = {"source_class": "open_weight", "model": "gemma3:4b", "tier": 2}
+        chip = model_chip({"model_policy_disclosure": disclosure, "ollama_model": "gemma3:4b"}, 1)
+        self.assertEqual(chip["label"], "Routed gemma3:4b")
 
 
 class SwitchNamesAsDrawn(unittest.TestCase):

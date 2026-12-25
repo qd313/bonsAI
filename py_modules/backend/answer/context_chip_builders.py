@@ -65,7 +65,7 @@ def kb_retrieval_detail_label(retrieval_method: str) -> str:
     return "Keyword search"
 
 
-# The same four words the Thinking row on the Ollama tab shows
+# The same four words the Thinking row on the Developer tab shows
 # (``src/features/settings/askThinkEffort.ts`` on the screen side) -- kept here as a plain copy rather than an
 # import so this backend file does not reach into ``src/``. An effort key this map does not know
 # (or "off") falls back to "Thinking" in ``reasoning_chip_label`` below.
@@ -448,6 +448,8 @@ def reply_verbosity_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[s
     reply_verbosity = str(snapshot.get("reply_verbosity") or "").strip()
     if not reply_verbosity:
         return None
+    # "glance" is the code's own name for the length a person picks as Quick.
+    reply_verbosity = "quick" if reply_verbosity == "glance" else reply_verbosity
     return {
         "id": "reply_verbosity",
         "rank": rank,
@@ -526,11 +528,8 @@ def model_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
     if isinstance(disclosure, dict):
         src_class = str(disclosure.get("source_class") or "")
         m = str(disclosure.get("model") or model_name or "").strip()
-        tier_num = disclosure.get("tier")
         label = f"Routed {m}" if m else "Model policy"
         short_model = short.model_short_label(m)
-        if tier_num is not None:
-            label += f" · Tier {tier_num}"
     elif model_name:
         label = f"Routed {model_name}"
     bullets_m: list[str] = []

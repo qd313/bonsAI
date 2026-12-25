@@ -71,6 +71,7 @@ from backend.ollama.local_ollama_setup_service import (
     recover_loopback_ollama_listening,
 )
 from backend.ollama.model_policy import disclosure_for_model
+from backend.ask.answer_plan import length_and_thinking, plan_for_request, turn_flags_with_plan
 from backend.ask.ask_payload import screen_ask_attachments
 from backend.knowledge.knowledge_base_glossary import glossary_for_prompt
 from backend.chats.chat_memory_step import add_chat_memory_to_prompt
@@ -95,7 +96,6 @@ from backend.answer.response_verify import build_live_spoiler_cover
 from backend.spoilers.ending_question_cover import ending_cover_applies
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
 from backend.ollama.ollama_memory_guard import ask_memory_warning, log_memory_after_answer
-from backend.settings.settings_service import sanitize_reply_verbosity
 from backend.prompts.reply_language_service import resolve_effective_reply_language
 from backend.ollama.ollama_routing import (
     ai_not_set_up_message,
@@ -189,7 +189,9 @@ async def run_ask_ollama(
             character_preset_id=rp_meta.resolved_preset_id,
         )
     keep_alive = effective_keep_alive(settings.get("ollama_keep_alive"), url, source="ask")  # 1m with a game on the Deck
-    reply_verbosity = sanitize_reply_verbosity(settings.get("reply_verbosity"))
+    # Length and thinking: from the plan made when the question arrived, else from the old settings.
+    answer_plan = plan_for_request(plugin_inst, token_stream_request_id)
+    reply_verbosity, think_effort = length_and_thinking(answer_plan, settings)
     reply_language = resolve_effective_reply_language(settings.get("reply_language"))
     # The Reply style slider's Terse stop (about 40 words and a menu): in every Ask mode. Decided once
     # (the rule reply_style_blocks.terse_reply_applies states; written inline here to keep this file
@@ -229,7 +231,8 @@ async def run_ask_ollama(
         reply_verbosity=reply_verbosity,
         reply_language=reply_language,
         user_notes_block=user_notes_block,
-        glossary_game_title=glossary_game_title, glossary_terms=glossary_terms, courtesy_turn=courtesy_turn, turn_flags=turn_flags,
+        glossary_game_title=glossary_game_title, glossary_terms=glossary_terms, courtesy_turn=courtesy_turn,
+        turn_flags=turn_flags_with_plan(turn_flags, answer_plan),
     )
     if ask_mode == "strategy":
         # Closes the last gap in the branch-picker chain. With this plus the
@@ -348,7 +351,7 @@ async def run_ask_ollama(
     # only acts on what comes back. See add_chat_memory_to_prompt() for the order of events.
     system_content, chat_summary_mark, summary_stopped = await add_chat_memory_to_prompt(
         plugin_inst, chat=chat, chat_turns=chat_turns, system_content=system_content,
-        question=question, ask_mode=ask_mode, think_effort=str(settings.get("ask_think_effort") or "off"),
+        question=question, ask_mode=ask_mode, think_effort=think_effort,
         ollama_base=ollama_base, model_name=models_to_try[0], url=url, keep_alive=keep_alive,
         reply_language=reply_language, active_request_id=active_request_id, app_name=app_name,
         character_enabled=bool(settings.get("ai_character_enabled")),
@@ -446,7 +449,7 @@ async def run_ask_ollama(
                         on_http_response_done=_on_http_response_done,
                         on_delta=on_delta_cb,
                         on_connection_opened=record_chat_socket(plugin_inst),
-                        think_effort=str(settings.get("ask_think_effort") or "off"),
+                        think_effort=think_effort,
                         # The Terse stop asks for a branch menu on a Speed or Expert reply, so the reply reader must
                         # read it out (it only did for Strategy). False for everything else.
                         terse_branch_menu=terse,

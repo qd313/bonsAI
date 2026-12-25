@@ -161,6 +161,7 @@ from backend.knowledge.kb_attached_notes import (
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.answer.auto_mode_chip import auto_pick_for_request
+from backend.ask.answer_plan import length_and_thinking, plan_for_request
 from backend.answer.transparency_service import (
     build_knowledge_base_transparency,
     build_ollama_route_snapshot,
@@ -657,8 +658,9 @@ async def run_game_ai_request(
         # whether it needs summing up first, is decided inside ask_ollama, not here.
         ending_cover_consent = strategy_spoiler_consent_effective or bool(spoiler_consent)
         # A Stop ends this task before the record below is built: keep what is already known for it.
+        answer_length, _thinking = length_and_thinking(plan_for_request(plugin, token_stream_request_id), settings)
         stopped_answer_details.keep_facts_for_a_stop(
-            plugin, active_rid, settings=settings, attachments=atts, kb_attached_notes=notes_for_ai.attached_notes,
+            plugin, active_rid, settings={**settings, "reply_verbosity": answer_length}, attachments=atts, kb_attached_notes=notes_for_ai.attached_notes,
             facts={**(proton_log_transparency or {}), **notes_for_ai.transparency, **kb_coverage_transparency,
                    **user_notes.record(), "ask_mode": ask_mode, "spoiler_risk_signals": spoiler_risk_signals,
                    "tdp_cap_watts": pre_cap if tdp_grounding_requested else None},

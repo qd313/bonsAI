@@ -107,6 +107,56 @@
       ]
     }
   ],
+  "words_on_the_closing_line": [
+    {
+      "name": "a sentence on the closing line",
+      "written": "Go left.\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal. Go right.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal. Go right."
+      ]
+    },
+    {
+      "name": "a sentence on the closing line of a longer cover",
+      "written": "Go left.\n\n````bonsai-spoiler\nThe boss is your father.\n```` Then heal.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ]
+    },
+    {
+      "name": "a sentence on the closing line, then another cover",
+      "written": "Go left.\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal."
+      ]
+    },
+    {
+      "name": "a sentence in bold on the closing line",
+      "written": "```bonsai-spoiler\nThe boss is your father.\n``` **Then heal.** Go on.\n\nGo left. Then rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Then heal.",
+        "Go on."
+      ]
+    },
+    {
+      "name": "all the shapes in one answer",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal. Go right.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%",
+        "Then heal. Go right.",
+        "Look:"
+      ]
+    }
+  ],
   "stays_covered": [
     {
       "name": "a named code block inside a cover",

@@ -1,7 +1,7 @@
 """Title: A broken mark beside a cover does not open it, on either side of the plugin
 
 Purpose: Read the answers of tests/contracts/covers-beside-broken-marks.json (a code block the AI forgot to close,
-three backticks on a cover's own line, a long row of backticks above one) with a protected name in play, on
+three backticks on a cover's own line, a long row of backticks above one, a sentence beside its closing mark) with a protected name in play, on
 every step of the live answer and on the finished one: the hidden words are outside no cover, the rest is.
 Then ask the stand-in AI for them through the plugin.
 Used for: the back end's half of the rule. src/features/spoilers/coversBesideBrokenMarks.test.tsx draws the same answers.
@@ -48,6 +48,10 @@ class CoversBesideBrokenMarks(unittest.TestCase):
                     self.assertIn(words, _uncovered(finished), finished)
                 self.assertEqual(cover_named_spoilers(finished, NAMES), finished, "read twice, it must stay the same")
 
+    def test_a_sentence_beside_a_second_mark_stays_hidden_when_the_cover_holds_no_words_yet(self) -> None:
+        text = f"```bonsai-spoiler\n``` {HIDDEN}\n```"
+        self.assertEqual(cover_named_spoilers(text, NAMES), text)
+
 
 class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
     """A whole Ask with a protected name in play, so the text the screen is handed is already put right."""
@@ -69,6 +73,15 @@ class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
                 for text in [*self.frames, shown]:
                     self.assertFalse(readable_outside_a_cover(text, "The boss"), repr(text))
                 self.assertIn(HIDDEN, shown)
+
+    async def test_words_beside_a_closing_mark_are_still_there_after_a_stop(self) -> None:
+        case = CONTRACT["words_on_the_closing_line"][0]
+        shown = self.shown(await self.ask([reply(case["written"], then="stall")], stop=True))
+
+        self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
+        self.assertIn(HIDDEN, shown)
+        for words in case["shown"]:
+            self.assertTrue(readable_outside_a_cover(shown, words), repr(shown))
 
     async def test_no_hidden_word_is_readable_after_a_stop(self) -> None:
         state = await self.ask([reply(CASES[0]["written"], then="stall")], stop=True)

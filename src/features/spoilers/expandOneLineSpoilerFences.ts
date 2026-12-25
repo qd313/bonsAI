@@ -28,7 +28,7 @@
  * drew both pairs of stars as plain text. The bold is closed just before the block and, if the line
  * closed it again after the block, reopened there (or dropped when nothing else follows).
  *
- * Last, a cover that stands inside a code block ends that block (setCoversApart.ts).
+ * Last, a cover inside a code block ends that block, and a sentence beside a closing mark leaves the cover (setCoversApart.ts).
  *
  * Does not: touch a block already written the usual way (the opening marker alone on its line, or
  * after only indent, quote marks or list markers), or any other kind of fenced block.

@@ -1,6 +1,7 @@
 /**
  * The hidden words of a cover are never readable when the AI wrote a broken mark beside it: a code block it
- * forgot to close, a mark of three backticks on the cover's own line, or a long row of backticks above it.
+ * forgot to close, a mark of three backticks on the cover's own line, or a long row of backticks above it. A
+ * sentence beside a cover's closing mark is no part of the cover.
  *
  * Draws the answers of tests/contracts/covers-beside-broken-marks.json letter by letter, finished and opened,
  * and in Copy. The back end reads the same answers in tests/test_covers_beside_broken_marks.py.
@@ -78,6 +79,11 @@ describe("a cover beside a broken mark", () => {
       `> ${F}\n> code\n> ${F}\n> ${F}bonsai-spoiler\n> x\n> ${F}`
     );
     expect(expandOneLineSpoilerFences(`${F}json\n${cover}`)).toBe(`\n${cover}`);
+  });
+
+  it("keeps a sentence hidden beside a second mark when the cover holds no words yet", () => {
+    const text = `${F}bonsai-spoiler\n${F} ${hidden}\n${F}`;
+    expect(expandOneLineSpoilerFences(text)).toBe(text);
   });
 
   it("leaves an answer whose code blocks are closed exactly as it was", () => {

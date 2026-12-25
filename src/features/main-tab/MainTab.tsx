@@ -44,6 +44,7 @@ import { MainTabPresetRow } from "../preset-carousel/MainTabPresetRow";
 import type { SuggestionCount } from "../preset-carousel/presetRowLayout";
 import type { SuggestionPair } from "../preset-carousel/SuggestionPairChips";
 import { MainTabUnifiedAskBar } from "../ask/bar/MainTabUnifiedAskBar";
+import { useGameNameButton } from "../achievements/useGameNameButton";
 import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { MainTabMicPermissionHintRow } from "./MainTabMicPermissionHintRow";
@@ -354,6 +355,8 @@ export function MainTab(props: MainTabProps) {
   );
 
   const gameRunning = gameIsRunning(props.ollamaContext);
+  /* The game's name in the question box is a button while it has achievements still to win. */
+  const gameButton = useGameNameButton(props.ollamaContext, props.strategySpoilerMaskingEnabled);
   /* A dependency below so the Deck's A/B switch, read on every render, takes effect mid-answer. */
   const scrambleSkipped = lighterWhileGameRuns(gameRunning).scramble;
   /* Plus whether the answer on screen was stopped: its scrambled letters then turn real at once. */
@@ -415,6 +418,7 @@ export function MainTab(props: MainTabProps) {
 
         <MainTabUnifiedAskBar
           {...props}
+          gameButton={gameButton}
           isAsking={props.isAsking || sumUpOnly}
           onCancelAsk={sumUpOnly && chatSumUp ? chatSumUp.stopSumUp : props.onCancelAsk}
           onAskOllama={onAskOllama}

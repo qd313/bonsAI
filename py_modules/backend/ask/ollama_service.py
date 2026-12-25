@@ -179,6 +179,7 @@ from backend.strategy.strategy_guide_parse import (
 from backend.strategy.unread_menu_block import take_out_unread_branch_block
 from backend.answer.no_words_answers import CHECKLIST_ALONE_TEXT, NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT
 from backend.answer.terse_bare_menu import hide_bare_branch_menu, split_trailing_bare_branch_menu
+from backend.strategy.cut_box_rest import piece_after_dropped_box, piece_finishes_cut_box
 from backend.ollama.token_accounting_service import (
     choose_window_tokens,
     estimate_tokens_from_chars,
@@ -322,8 +323,8 @@ def post_ollama_chat(
         piece = str(stopped_raw or "")
         if piece.strip() and parts:
             piece = join_continued_piece(raw_prefix, piece)
-            if prefix_before_open_fence != raw_prefix and "```" not in piece:
-                parts = [prefix_before_open_fence + piece]  # the wall cut a choice fence open; this piece is prose
+            if prefix_before_open_fence != raw_prefix and not piece_finishes_cut_box(raw_prefix, piece):
+                parts = [prefix_before_open_fence + piece_after_dropped_box(piece)]  # not the rest of the cut box
             else:
                 parts.append(piece)
         elif piece.strip() and broke_off:
@@ -445,11 +446,11 @@ def post_ollama_chat(
             )
             break
 
-        if prefix_before_open_fence != raw_prefix and "```" not in part_raw:
-            # The wall cut a choice fence open and this piece is plain prose, not the rest of the
-            # JSON. Drop the dead fence so it cannot swallow this piece (the hide helpers cut from
-            # the fence to the end of the text). A piece that carries a closing ``` is the fence
-            # being finished, so it stays whole and the final parse owns it.
+        if prefix_before_open_fence != raw_prefix and not piece_finishes_cut_box(raw_prefix, part_raw):
+            # The wall cut a choice fence open and this piece is not the rest of the JSON (plain
+            # prose, or prose with a cover or a code block of its own). Drop the dead fence so it
+            # cannot swallow this piece (the hide helpers cut from the fence to the end of the
+            # text). A piece that really finishes the fence stays whole and the final parse owns it.
             logger.info(
                 "ask_ollama: dropped a choice fence cut off by the length wall "
                 "continue_index=%d mode=%s dropped_chars=%d",
@@ -457,7 +458,7 @@ def post_ollama_chat(
                 mode,
                 len(raw_prefix) - len(prefix_before_open_fence),
             )
-            stitched_raw_parts = [prefix_before_open_fence + part_raw]
+            stitched_raw_parts = [prefix_before_open_fence + piece_after_dropped_box(part_raw)]
         else:
             stitched_raw_parts.append(part_raw)
         thinking_now, stitched_visible = _visible_from_raw(pieces_for_live_view(stitched_raw_parts))

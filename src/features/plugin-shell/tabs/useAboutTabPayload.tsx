@@ -9,16 +9,8 @@
  * Used for: The tab bar's always-present About tab.
  *
  * How it works: the reply-language list is Steam's own, and closing it makes Decky throw the whole screen
- * away and build a new one, which reads the settings file. Nothing else on the screen is opened that way
- * without first writing down what it shows, so this list would not survive its own pick (on the Deck the
- * button went back to Follow system and the file still said follow system). Two things
- * make the pick survive, the same two the Thinking pick and the downloads notice use:
- *   1. When Steam opens the list, the caller's `onReplyLanguageMenuOpened` takes the note of the screen
- *      (the shell's `captureSessionBeforeModal`).
- *   2. On a pick, the value is set, the waiting note is patched with it
- *      (`patchPendingSessionSettingsSnapshot`), and that one field goes straight to `save_settings`,
- *      because the settings hook's own 400 ms save is cancelled by the rebuild and a rebuilt screen counts
- *      what it restored as already saved.
+ * away and build a new one. What makes a pick survive that is in about/useReplyLanguagePick.ts, which About
+ * inside Settings uses too.
  *
  * Solves: Keeps the three fixed project links defined in one place
  * instead of scattered through the main plugin screen's own code.
@@ -30,9 +22,7 @@ import React, { useCallback, useMemo, useRef } from "react";
 
 import { AboutTab } from "../../about/AboutTab";
 import { GITHUB_ISSUES_URL, OLLAMA_UPSTREAM_REPO_URL } from "../../../shared/storageKeys";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../../shared/deckyCall";
-import type { ReplyLanguageId } from "../../../shared/i18n/replyLanguage";
-import { patchPendingSessionSettingsSnapshot } from "../bonsaiSessionSurvival";
+import { useReplyLanguagePick } from "../../about/useReplyLanguagePick";
 
 const GITHUB_REPO_URL = GITHUB_ISSUES_URL.replace(/\/issues$/, "");
 
@@ -42,23 +32,6 @@ export type UseAboutTabPayloadArgs = Omit<
   AboutTabProps,
   "githubRepoUrl" | "ollamaRepoUrl" | "githubIssuesUrl"
 >;
-
-/**
- * Sends just the picked language to the settings file, right now. Same direct-save shape as
- * `saveThinkingEffortNow` and `turnOnDownloads`. A failed send is only logged: the settings hook's own
- * save still diffs against the disk.
- */
-async function saveReplyLanguageNow(next: ReplyLanguageId): Promise<void> {
-  try {
-    await callDeckyWithTimeout<[{ reply_language: ReplyLanguageId }], unknown>(
-      "save_settings",
-      [{ reply_language: next }],
-      DECKY_RPC_TIMEOUT_MS
-    );
-  } catch (err) {
-    console.error("save_settings failed (reply language)", err);
-  }
-}
 
 /**
  * In: the reply-language value and its setter, the call that takes the note of the screen when Steam's
@@ -82,14 +55,7 @@ export function useAboutTabPayload({
   const handleMenuOpened = useCallback(() => {
     menuOpenedRef.current?.();
   }, []);
-  const handlePick = useCallback(
-    (next: ReplyLanguageId) => {
-      onReplyLanguageChange(next);
-      patchPendingSessionSettingsSnapshot({ replyLanguage: next });
-      void saveReplyLanguageNow(next);
-    },
-    [replyLanguage, onReplyLanguageChange]
-  );
+  const handlePick = useReplyLanguagePick(onReplyLanguageChange);
   return useMemo(
     () => (
       <AboutTab

@@ -639,7 +639,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   row going to Steam's menu. While an answer is written Ask and the paperclip rest, so the walk ends on Stop or on the X, and
   its left end is the mode button. Down from the strip is left to Steam, with the download bar's Cancel the one exception
   (section 4.1). With a screenshot attached, its row sits between the strip and the bar and is a stop (`ask-attachment-row`).
-  A or a tap on Ask asks and the ring goes to the box. Enter in the box sends through the same hand-off. Owner:
+  A or a tap on Ask asks, Steam's keyboard closes if it was up, and the ring goes to the box. Enter in the box sends through the same hand-off. Owner:
   `MainTabUnifiedAskBar.tsx`, `AskStripSendButtons.tsx`, `AskStripGameTag.tsx`, `useMainTabAskBarFocus.ts`. Pinned by
   `MainTab.askStrip.deck.test.tsx` (the strip, its ends, the walks with and without an answer being written),
   `MainTabUnifiedAskBar.boxDown.test.tsx`, `MainTabUnifiedAskBar.askUp.test.tsx`,

@@ -658,8 +658,9 @@ export function useBonsaiAskOrchestration(
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
       const stillWanted = beginAsk();
-      // The point here is to dismiss the on-screen keyboard before an Ask, and that is bound to
-      // activeElement — the gamepad ring is the wrong question, not the right one.
+      // Take the page's focus off whatever has it before an Ask, which is a question about
+      // activeElement, not about the gamepad ring. It does not close Steam's keyboard by itself when the
+      // ring goes back to the question box: useAskBarPressHandlers.ts closes that one.
       // focus-patterns-allow: blurring the DOM's focused element, not asking where the ring is.
       const active = uiActiveElement();
       if (active) {

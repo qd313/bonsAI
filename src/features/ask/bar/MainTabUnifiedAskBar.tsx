@@ -260,7 +260,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
   }, [onFocusHandlersReady, focusUnifiedTextField]);
 
   // What Ask, Stop and the mic do with the ring once pressed lives in useAskBarPressHandlers.
-  const { handleAskPress, handleStopPress, handleMicPress } = useAskBarPressHandlers({
+  const { handleAskPress, handleStopPress, handleMicPress, steamKeyboardRef } = useAskBarPressHandlers({
     isAsking, unifiedInput, onAskOllama, onCancelAsk, onMicInput, focusAskPrimary,
   });
 
@@ -348,7 +348,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         /* Down lands on the small Ask button in the strip under the box, or Stop while an answer is being
            written (useMainTabAskBarFocus.ts; docs/focus-graph.md). */
         {...unifiedInputDeckNavHandlers}
-        {...({ navRef: unifiedInputNavRef } as Record<string, unknown>)}
+        {...({ navRef: unifiedInputNavRef, refKeyboardHandle: steamKeyboardRef } as Record<string, unknown>)}
         style={{
           width: "100%",
           minHeight: unifiedInputSurfacePx,
@@ -374,8 +374,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
            * (the focus law: Steam invokes a Focusable's own move handlers directly, never a DOM
            * keydown, and never delivers a direction press through onButtonDown either). Enter
            * only has to do the one thing a physical or on-screen keyboard's Enter key means --
-           * submit the question. It sends through the Ask button's own hand-off, which puts the
-           * ring back on this box by Steam's transfer: sent straight, the blur left the ring on
+           * submit the question. It sends through the Ask button's own hand-off, which closes
+           * Steam's keyboard and puts the ring back on this box by Steam's transfer: sent straight, the blur left the ring on
            * nothing until the answer ended (seen on the Deck).
            */
           if (ev.key === "Enter") {

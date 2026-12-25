@@ -16,9 +16,9 @@
  * Does not: Decide whether a question can be sent (onAskOllama does), or draw either button.
  *
  * How it works:
- * 1. handleAskPress: ignore the press while an answer is running; fire onAskOllama; then take the
- *    ring to the question box through Steam's own transfer if there was a question, else keep it
- *    on Ask.
+ * 1. handleAskPress: ignore the press while an answer is running; fire onAskOllama; then, if there was
+ *    a question, close Steam's keyboard and take the ring to the question box through Steam's own
+ *    transfer, else keep the ring on Ask. The keyboard's Enter in the box sends through here too.
  * 2. handleStopPress: cancel, then take the ring to the question box.
  * 3. handleMicPress: remember when isAsking last went from true to false; a press within
  *    STOP_TURNS_MIC_GRACE_MS of that does what Stop does with the ring and starts nothing, a later
@@ -66,7 +66,13 @@ function ringIsUnowned(): boolean {
   return !owner || owner === doc.body;
 }
 
-/** The press handlers for the Ask button, the Stop button and the microphone that takes Stop's place. */
+/** What Steam's own text field puts in the ref given to it as `refKeyboardHandle`. Decky's types omit it. */
+type SteamKeyboardHandle = { HideVirtualKeyboard?: () => void };
+
+/**
+ * The press handlers for the Ask button, the Stop button and the microphone that takes Stop's place, and the ref
+ * the question box fills with Steam's keyboard (`refKeyboardHandle`), so a send can close it.
+ */
 export function useAskBarPressHandlers(args: {
   isAsking: boolean;
   unifiedInput: string;
@@ -92,11 +98,16 @@ export function useAskBarPressHandlers(args: {
    * sends anything, so the ring simply goes back to this same button -- a plain focus() here is
    * safe because it is not crossing a container, it is the button reclaiming itself.
    */
+  const steamKeyboardRef = useRef<SteamKeyboardHandle | null>(null);
   const handleAskPress = useCallback(() => {
     if (isAsking) return;
     const hadQuestion = unifiedInput.trim().length > 0;
     void onAskOllama();
     if (hadQuestion) {
+      /* Steam's keyboard is closed by its own call. A blur of the box only asks Steam to close it a tenth of a
+         second later, and the ring coming back to the box on the next line calls that off: the keyboard then stood
+         over the answer until B (seen on the Deck, workshop:test-evidence/plan117-B1-ENTER.json). */
+      steamKeyboardRef.current?.HideVirtualKeyboard?.();
       takeNavFocus("unified-input");
     } else {
       focusAskPrimary();
@@ -135,5 +146,5 @@ export function useAskBarPressHandlers(args: {
     onMicInput();
   }, [onMicInput]);
 
-  return { handleAskPress, handleStopPress, handleMicPress };
+  return { handleAskPress, handleStopPress, handleMicPress, steamKeyboardRef };
 }

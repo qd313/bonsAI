@@ -8,8 +8,10 @@
  * the box to close Steam's keyboard and sent, and nothing claimed the ring after; the Ask button's path hands
  * the ring to the box by Steam's own transfer. Now Enter sends through that same hand-off.
  *
- * Does not: Prove the Deck's timing or that Steam's keyboard still closes (the maintainer's check
- * P110E-BG3-HAND-01 does). Steam is modelled by the test harness's ring (steamRing.tsx): its transfer moves the
+ * And that Steam's own keyboard is gone after the send: that same hand-off put the focus back on the box, which
+ * calls off the closing the blur had asked for (Deck, 3 of 3: workshop:test-evidence/plan117-B1-ENTER.json).
+ *
+ * Does not: Prove the Deck's timing or that the real keyboard closes (the Deck's row does). Steam is modelled by the test harness's ring (steamRing.tsx): its transfer moves the
  * `gpfocus` marker and the page's focus together, and a press runs the move handlers Steam would call. One
  * thing is added here, measured on the Deck: a blur of the element Steam's ring is on, with focus going
  * nowhere, leaves the ring on nothing.
@@ -21,13 +23,39 @@ import { fireEvent, render } from "@testing-library/react";
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
 import * as navFocusRegistry from "../../../shared/dpad/navFocusRegistry";
 
+/*
+ * Steam's on-screen keyboard as its own field runs it: leaving the field asks for a close 100 ms later, focus on the
+ * field again calls that off, and the handle the field gives out (`refKeyboardHandle`) closes it at once.
+ */
+const keyboard = vi.hoisted(() => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const board = {
+    open: false,
+    givesHandle: true,
+    fieldFocused: () => clearTimeout(timer),
+    fieldLeft: () => {
+      clearTimeout(timer);
+      if (board.open) timer = setTimeout(() => void (board.open = false), 100);
+    },
+    hide: () => {
+      clearTimeout(timer);
+      board.open = false;
+    },
+  };
+  return board;
+});
+
 /* Focusables are Steam's: a transfer onto one moves the ring. The question box is Decky's TextField, a
    Focusable around a text field, carrying the box's own move handlers and its nav node. */
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../../test-harness/fakeDeckyUi");
   const { SteamRingFocusable } = await import("../../../test-harness/steamRing");
   const BoxField = React.forwardRef<HTMLDivElement, Record<string, unknown>>(function BoxField(props, ref) {
-    const { value, onChange, onKeyDown, label: _label, style: _style, ...steam } = props;
+    const { value, onChange, onKeyDown, label: _label, style: _style, refKeyboardHandle, ...steam } = props;
+    const handle = refKeyboardHandle as { current: unknown } | undefined;
+    React.useLayoutEffect(() => {
+      if (handle && keyboard.givesHandle) handle.current = { HideVirtualKeyboard: keyboard.hide };
+    }, [handle]);
     void _label;
     void _style;
     const nav: Record<string, unknown> = {};
@@ -39,6 +67,8 @@ vi.mock("@decky/ui", async () => {
           value={String(value ?? "")}
           onChange={onChange as React.ChangeEventHandler<HTMLTextAreaElement>}
           onKeyDown={onKeyDown as React.KeyboardEventHandler<HTMLTextAreaElement>}
+          onFocus={keyboard.fieldFocused}
+          onBlur={keyboard.fieldLeft}
         />
       </SteamRingFocusable>
     );
@@ -105,7 +135,7 @@ function dropRingOnBlurToNothing(ev: FocusEvent) {
  * The send as the real page does it: the bar's Enter, then onAskOllama blurs whatever has the page's focus
  * (useBonsaiAskOrchestration.ts, to close Steam's keyboard) and the answer starts being written.
  */
-function sendWithEnter() {
+function sendWithEnter(send: (box: HTMLElement) => void = (box) => void fireEvent.keyDown(box, { key: "Enter" })) {
   const fixed = refs();
   const onAskOllama = vi.fn(() => {
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -113,16 +143,19 @@ function sendWithEnter() {
   const view = render(<MainTabUnifiedAskBar {...buildProps(fixed, { onAskOllama })} />);
   const box = view.getByLabelText("Question");
   putSteamRingOn(box);
-  fireEvent.keyDown(box, { key: "Enter" });
+  send(box);
   view.rerender(<MainTabUnifiedAskBar {...buildProps(fixed, { onAskOllama, isAsking: true })} />);
   return { view, onAskOllama };
 }
 
 beforeEach(() => {
   document.addEventListener("focusout", dropRingOnBlurToNothing, true);
+  keyboard.hide();
+  keyboard.givesHandle = true;
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   document.removeEventListener("focusout", dropRingOnBlurToNothing, true);
   putSteamRingOn(null);
   (document.activeElement as HTMLElement | null)?.blur?.();
@@ -165,5 +198,45 @@ describe("the ring after a question sent with the keyboard's Enter (plan 110 lan
     fireEvent.keyDown(box, { key: "Enter" });
     expect(onAskOllama).not.toHaveBeenCalled();
     expect(steamRingHolder()).toBe(box);
+  });
+});
+
+describe("Steam's keyboard after a question is sent from it", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    keyboard.open = true;
+  });
+
+  it("Enter: the keyboard is gone within a second, the ring is on the box, and one Down reaches Stop", () => {
+    const { view } = sendWithEnter();
+    vi.advanceTimersByTime(1000);
+    expect(keyboard.open).toBe(false);
+    expect(steamRingHolder()).toBe(view.getByLabelText("Question"));
+    expect(press("onMoveDown")).toBe(true);
+    expect(document.activeElement).toBe(view.getByLabelText("Stop generation"));
+  });
+
+  it("a tap on Ask with the keyboard up closes it too", () => {
+    const { view, onAskOllama } = sendWithEnter(() => void fireEvent.click(document.querySelector(".bonsai-ask-primary")!));
+    vi.advanceTimersByTime(1000);
+    expect(onAskOllama).toHaveBeenCalledTimes(1);
+    expect(keyboard.open).toBe(false);
+    expect(steamRingHolder()).toBe(view.getByLabelText("Question"));
+  });
+
+  it("Enter on an empty box sends nothing and leaves the keyboard up", () => {
+    const view = render(<MainTabUnifiedAskBar {...buildProps(refs(), { unifiedInput: "  " })} />);
+    const box = view.getByLabelText("Question");
+    putSteamRingOn(box);
+    fireEvent.keyDown(box, { key: "Enter" });
+    vi.advanceTimersByTime(1000);
+    expect(keyboard.open).toBe(true);
+  });
+
+  it("a Steam whose field gives out no handle still sends, with the ring on the box", () => {
+    keyboard.givesHandle = false;
+    const { view, onAskOllama } = sendWithEnter();
+    expect(onAskOllama).toHaveBeenCalledTimes(1);
+    expect(steamRingHolder()).toBe(view.getByLabelText("Question"));
   });
 });

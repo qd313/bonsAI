@@ -27,7 +27,7 @@ export type SteamEntry = {
   rtUnlocked: number;
 };
 
-export const PICTURE = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/367520/";
+const PICTURE = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/367520/";
 
 export function entry(over: Partial<SteamEntry> & { strName: string }): SteamEntry {
   return {

@@ -135,7 +135,7 @@ If Windows still uses the processor after Fix A:
 ### "Not enough free memory to start the AI, and asking anyway may freeze the Deck."
 **What you see:** This sentence instead of an answer. Under it is a bar that shows how much too big the AI is for the room left, with a line such as "Too big by 1.2 GB: needs 5.7, room for 4.5." There is also an **Ask anyway** button.
 **Why:** Loading the AI would leave the Deck too little free memory, so bonsAI loaded nothing.
-- **Fix:** Close the game, pick a smaller model (**Ollama** tab → **AI models**), or use the AI on a PC. **Ask anyway** loads the AI once regardless, and the Deck may freeze.
+- **Fix:** Close the game, pick a smaller model (**Ollama** tab → **AI models**), or use the AI on a PC. **Ask anyway** loads the AI once regardless, and the Deck may freeze. It asks the same question, with its picture if it had one.
 
 ### Free the AI's memory by hand
 **Where:** **Ollama** tab → **Connection tuning**.
@@ -334,7 +334,7 @@ Notes and tips kept on the Deck for Strategy and troubleshooting Asks. It is sma
 4. Once installed, the same button reads **Update knowledge base**. It checks for a newer version ("Checking for a newer version…") and says "Already up to date" or that a newer version is downloading.
 5. **Remove** asks "Remove knowledge base?" and then deletes the library and turns the switch off.
 
-A game that has notes in the library gets suggestion chips of its own, mixed in with the usual ones.
+A game that has notes in the library gets suggestion chips of its own, mixed in with the usual ones. With **Use local knowledge base** off, none of them come from the notes.
 
 **Lowered notes:** If you tap a thumbs-down on notes, a **Lowered notes: N** row appears under the buttons. **Clear** asks first, then takes every mark back.
 

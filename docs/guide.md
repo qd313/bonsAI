@@ -78,7 +78,7 @@ game running, name the game in your question.
 Picking Speed, Strategy or Expert by hand turns Auto off again. Auto is never the starting mode.
 
 **Suggestion chips** sit above the question box. Pick one to start a question. A game that has notes
-in the knowledge library gets chips of its own. **Settings → Suggestion chips** can show one chip
+in the knowledge library gets chips of its own, while **Use local knowledge base** is on. **Settings → Suggestion chips** can show one chip
 instead of two. **Settings → Remember what I typed** keeps an unsent question when you close the menu.
 
 **Text size:** **Settings → Text size** has four buttons: **Tiny**, **Small**, **Normal** (the
@@ -91,6 +91,9 @@ height, so a long line is cut off sooner on Large. Steam's own controls may not 
 or **Attach recent screenshot**, and ask about it. This needs the **Read game & screenshot context**
 permission and a model that can see pictures (the starter model can). **Settings → Screenshot
 quality** trades memory for detail: **Save memory** (the default), **Balanced** or **Best detail**.
+
+Asking a question again, with the round arrow beside it or with **Ask anyway**, sends its picture
+along again. What is in the question box now stays there.
 
 **New screenshots:** under those buttons, **Offer to ask about new screenshots** is off to start.
 Switch it on and each Steam screenshot brings a small notice for five seconds that reads **Ask about

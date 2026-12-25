@@ -251,7 +251,7 @@ All notable changes to this project are documented in this file.
 - **An answer cut off early keeps its words.** If the connection to the AI drops, what you had read stays in the chat.
 - **You see that a chat is being summed up.** A line at the end of the chat counts the seconds, then says it is done.
 - **A model that was passed over is named, with why,** and a button takes you to the Ollama tab.
-- **The D-pad when the panel loses its focus.** Underlined words, strategy choices, the "AI models" button, the Chats menu, the help words at the bottom and Up from "Close all" work again, and the page no longer jumps there and back.
+- **The D-pad when the panel loses its focus.** Underlined words, strategy choices, the "AI models" button, the Chats menu, the help words at the bottom and Up from "Close all" work again, and the page no longer jumps there and back. The Session panel, Retry and the details can be reached again too.
 - **Smaller highlight and page fixes.** The highlight stays after Clear on the Developer tab, returns to the chat's name after the rename box, and reaching the last word of an answer no longer moves the page.
 - **A changed PC address no longer shows the old address's result,** and a late answer does not save the old one.
 - **Under the PC address** there is a shorter hint, then two buttons side by side. Words fit their buttons at large text.
@@ -262,10 +262,14 @@ All notable changes to this project are documented in this file.
 - **A stopped answer keeps "Show details"** and its notes after you change chats.
 - **Long numbered lists keep their numbers** instead of starting at 1 again part of the way down.
 - **Suggestion buttons no longer give the story away.** In a story game they name no boss, enemy or place until you have named it.
+- **After a story question,** the buttons are two about the game, then one about how well it runs on the Deck.
+- **With the game notes off,** no suggestion button comes from the notes.
+- **Asking again takes the picture along.** "Ask anyway" and the round arrow send the question's own picture, also after a restart.
+- **More questions about how a story turns out get a covered answer.** Some ways of asking are still missed.
 - **Game questions with a word like "thermal" or "battery" in them** are no longer treated as questions about the Deck's power.
 - **Game names from added games now find their notes**, such as names ending "(USA)", "Yoshi's Story" and "ThousandYear" run together.
 - **Spoiler covers and hidden marks.** Several rare cases where words vanished, or a cover opened by itself, are fixed.
-- **The D-pad.** The first Up from a fresh answer lands on your question. Right from Steam's menu comes back to the part you left. With the panel's focus lost, the Session panel, Retry and the details are reachable again.
+- **The D-pad.** The first Up from a fresh answer lands on your question. Right from Steam's menu comes back to the part you left.
 - **Menus and buttons.** The Accent intensity menu shows "Wild". The chats menu says "Save to Desktop". Greyed rows look greyed. A slider's highlight stays inside its card.
 - **The AI on a PC.** A star a PC cannot use says why. "Test connection" no longer says Ollama was started when nothing was. A refused download's line goes once downloads are allowed again.
 - **Smaller ones.** The PC address shows whole, the "Community copy" tag keeps its words inside, the "picture too big" message names a setting that exists, and the pop-up for a broken-off answer says what happened to it.

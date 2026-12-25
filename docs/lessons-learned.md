@@ -217,6 +217,9 @@ whether the run passed.
 
 **In a copy, `pnpm test:focus` tries an install and is refused.** Run `node scripts/check-focus-patterns.mjs` instead.
 
+**A change to the words of the guide or the troubleshooting page runs their tests too.** Some tests read those
+pages, so a documents-only change can turn them red. Run `test_*docs*.py` and `test_*guide*.py`.
+
 ## 3. The D-pad and Steam's focus ring
 
 Steam places and moves the ring itself. A test that calls your handler and stops can pass while the press does
@@ -735,6 +738,9 @@ have the same fingerprints (plan 114).
 
 **The PC address lives in the page's own storage, not in the settings file.** A settings comparison that finds nothing changed
 does not prove the address is back. Read the box too.
+
+**Ask a real-answer row in a chat with no stand-in answers in it.** The AI copies the test answers above it, so
+the run shows nothing about the answer.
 
 ## 7. The knowledge library
 

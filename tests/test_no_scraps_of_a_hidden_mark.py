@@ -115,6 +115,22 @@ class AStatusThatIsNeverClosed(_Checks, unittest.IsolatedAsyncioTestCase):
                 self.assert_every_frame_is_clean()
                 self.assertEqual(self.shown(state), f"{FIRST}\nThen heal.\n\n{AFTER}")
 
+    async def test_a_stop_in_the_second_line_of_a_status_leaves_no_half_status(self) -> None:
+        for so_far in ("the mantis lo", "the mantis lords</bonsai-st"):
+            with self.subTest(so_far):
+                words = f"{FIRST}\n<bonsai-status>Checking\n{so_far}"
+                state = await self.ask([reply(words, then="stall")], stop=True)
+
+                self.assertEqual(state.get("status"), "cancelled", state)
+                self.assertEqual(self.shown(state), FIRST)
+
+    async def test_a_stop_keeps_a_sentence_after_an_unclosed_status(self) -> None:
+        for sentence in ("Hit the weak po", "hit the weak point. Then he"):
+            with self.subTest(sentence):
+                state = await self.ask([reply(f"<bonsai-status>Checking the lords\n{sentence}", then="stall")], stop=True)
+
+                self.assertEqual(self.shown(state), sentence)
+
     async def test_the_next_status_does_not_take_the_opening_mark_of_a_cut_cover(self) -> None:
         parts = [reply(f"{FIRST}\n<bonsai-status>Checking one\n{F}bonsai-spoiler\nThe boss is your", reason="length"),
                  reply(f"<bonsai-status>Checking two</bonsai-status>\nThe boss is your father and blind.\n{F}\n{AFTER}")]

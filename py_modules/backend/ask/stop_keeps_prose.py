@@ -42,6 +42,8 @@ CATCH_UP_KEY = "catch_up"
 # A line that is only a mark cut off before its words came: bold, italic, code, heading, bullet, number, quote.
 _LONE_MARK_LINE = re.compile(r"(\*\*|\*|__|_|`|#{1,6}|-|>)")
 _LONE_NUMBER = re.compile(r"(\d{1,3})\.")
+# A status still being written on its second line: that line goes on in small letters and ends no sentence.
+_STATUS_CUT_ON_LINE_TWO = re.compile(r"<bonsai-status>[^<\n`~]*[^<\n`~.!?]\n[a-z][^<\n`~.!?]*(?:</?[a-z-]*)?\Z")
 _EMPHASIS_RUN = re.compile(r"\*+|_+")
 
 
@@ -158,13 +160,15 @@ def text_kept_after_stop(
     ``raw_text`` is everything the AI has written so far, status marks included. Only when a broken
     mark is in it does the result differ from what the live view already shows, so ``None`` (use the
     live text) is returned otherwise. A mark still being written at the very end, a half-read choice
-    block and a mark with nothing after it are cut the way the finished-answer cleaning cuts them.
+    block and a mark with nothing after it are cut the way the finished-answer cleaning cuts them. So is
+    a status written over two lines: only here, since after a Stop those words were never on the screen,
+    while a finished answer that looks the same may be a short real one.
     ``always`` is the Stop itself, in a later piece of a long answer: the cleaned text is wanted even
     with no broken mark, because the live view lags and would drop what the stopped piece wrote.
     """
     if not raw_text:
         return None
-    _summary, ended, cases = extract_final_bonsai_status(raw_text)
+    _summary, ended, cases = extract_final_bonsai_status(_STATUS_CUT_ON_LINE_TWO.sub("", raw_text))
     if not cases and not always:
         return None
     # A stopped answer has no Show details to put the Spy's lies in, so they only go.

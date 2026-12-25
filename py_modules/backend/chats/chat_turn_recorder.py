@@ -138,6 +138,7 @@ async def record_assistant_turn(
     chat_summary: str = "",
     outcome: str = "",
     auto_pick: Optional[dict] = None,
+    answer_plan: Optional[dict] = None,
     strategy_guide_branches: Optional[dict] = None,
     low_memory: Optional[dict] = None,
     rest_missing: Optional[str] = None,
@@ -165,6 +166,7 @@ async def record_assistant_turn(
             chat_summary=chat_summary,
             outcome=outcome,
             auto_pick=auto_pick,
+            answer_plan=answer_plan,
             strategy_guide_branches=strategy_guide_branches,
             low_memory=low_memory,
             rest_missing=rest_missing,
@@ -233,6 +235,7 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
         # An unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the
         # answer task's own save), so a reopened chat says the same thing whichever won the race.
         "auto_pick": state.get("auto_pick"),
+        "answer_plan": state.get("answer_plan"),
     }
 
 

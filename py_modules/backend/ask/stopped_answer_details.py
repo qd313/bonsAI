@@ -27,8 +27,8 @@ from backend.answer.transparency_service import (
     build_ollama_route_snapshot,
     transparency_snapshot_for_chat_slot,
 )
+from backend.ask.answer_plan import AnswerPlan, length_and_thinking
 from backend.ollama.model_policy import disclosure_for_model
-from backend.settings.settings_service import sanitize_reply_verbosity
 
 logger = decky.logger
 
@@ -44,6 +44,7 @@ def keep_facts_for_a_stop(
     attachments: list,
     facts: dict,
     kb_attached_notes: list,
+    answer_plan: Optional[AnswerPlan] = None,
     **snapshot_args: Any,
 ) -> None:
     """Keep what is settled before the AI is asked. ``facts`` are the parts of the AI's result already known;
@@ -52,7 +53,7 @@ def keep_facts_for_a_stop(
         kept = {
             "facts": {
                 **facts,
-                "reply_verbosity": sanitize_reply_verbosity(settings.get("reply_verbosity")),
+                "reply_verbosity": length_and_thinking(answer_plan, settings)[0],
                 "attachment_paths": [str(a.get("path")) for a in attachments if isinstance(a, dict) and a.get("path")],
             },
             "notes": kb_attached_notes,

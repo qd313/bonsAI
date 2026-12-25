@@ -162,6 +162,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
                         app_id=str(self._background_state.get("app_id") or ""),
                         app_name="",
                         outcome="stopped", auto_pick=self._background_state.get("auto_pick"),
+                        answer_plan=self._background_state.get("answer_plan"),
                     )
     await self._maybe_app_log("ask.abort", "background ask abort requested")
     return {"ok": True}
@@ -299,6 +300,7 @@ async def run_background_request(
                     # Helpful / Retry on half an answer or an error message.
                     outcome="stopped" if cancelled_rq else ("" if success else "failed"),
                     auto_pick=self._background_state.get("auto_pick"),
+                    answer_plan=self._background_state.get("answer_plan"),
                     low_memory=None if cancelled_rq else self._background_state.get("low_memory"),
                     rest_missing=rest_missing,
                     # The choice buttons go into the chat file with the answer, so a chat reopened

@@ -88,11 +88,34 @@ class WholeAskWithAPlanTests(WholeAskHarness):
             await self.ask_with("deep", QUICK, thinking_ok=True)
         self.assertEqual(seen, ["off", "medium"])
 
-    async def test_a_stopped_answers_details_name_the_plans_style(self) -> None:
-        with patch.object(stopped_answer_details, "_write", wraps=stopped_answer_details._write) as write:
-            await self.ask_with("deep", BOSS)
-        kept = [call.args[3] for call in write.call_args_list if call.args[2] == "facts"]
-        self.assertEqual(kept[0]["facts"]["reply_verbosity"], "balanced")
+    async def test_a_stopped_answers_details_name_the_plans_length(self) -> None:
+        for control, length in (("deep", "balanced"), ("quick", "glance")):
+            with patch.object(stopped_answer_details, "_write", wraps=stopped_answer_details._write) as write:
+                await self.ask_with(control, BOSS)
+            kept = [call.args[3] for call in write.call_args_list if call.args[2] == "facts"]
+            self.assertEqual(kept[0]["facts"]["reply_verbosity"], length)
+
+    async def test_the_plan_is_saved_with_the_answer(self) -> None:
+        chat = self.new_chat()
+        got = await self.ask_with("deep", BOSS, chat=chat, thinking_ok=True)
+        self.assertEqual(self.saved_answers(chat)[-1]["answer_plan"], got["done"]["answer_plan"])
+        # Saving the chat again (the next question does) keeps it.
+        await self.ask(QUICK, ask_mode="speed", chat=chat)
+        first, second = self.saved_answers(chat)
+        self.assertEqual(first["answer_plan"], got["done"]["answer_plan"])
+        self.assertNotIn("answer_plan", second)
+
+    async def test_a_stopped_or_cleared_answer_keeps_its_plan_too(self) -> None:
+        for clear in (False, True):
+            chat = self.new_chat()
+            body = {"question": BOSS, "PcIp": DECK, "chat_slot_id": chat, "answer_control": "quick"}
+            await self.plugin.start_background_game_ai(body)
+            if clear:
+                await self.plugin.forget_background_game_ai()
+            else:
+                await self.plugin.abort_background_game_ai()
+            saved = self.saved_answers(chat)[-1]
+            self.assertEqual((saved["outcome"], saved["answer_plan"]["length"]), ("stopped", "glance"))
 
     async def test_without_a_control_the_old_settings_count_and_no_plan_is_kept(self) -> None:
         got = await self.ask(BOSS, ask_mode="strategy", thinking_ok=False, achievement={"name": "True Hunter"})

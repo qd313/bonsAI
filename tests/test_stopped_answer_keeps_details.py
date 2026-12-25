@@ -199,7 +199,7 @@ class AStoppedAnswerKeepsItsDetails(_RealAskHarness):
 
     async def test_keeping_a_fact_that_fails_costs_neither_the_answer_nor_the_stop(self) -> None:
         # Before the AI is asked, and again as Stop is pressed (before the AI is told to stop).
-        with patch("backend.ask.stopped_answer_details.sanitize_reply_verbosity", side_effect=RuntimeError("boom")):
+        with patch("backend.ask.stopped_answer_details.length_and_thinking", side_effect=RuntimeError("boom")):
             done = await self._run(_reply("It carries you along.", "stop"), question=FIRST_QUESTION)
         self.assertEqual(done["status"], "completed")
         with patch("backend.ask.stopped_answer_details._write", side_effect=RuntimeError("boom")):

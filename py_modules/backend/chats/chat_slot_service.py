@@ -65,6 +65,7 @@ from typing import Any
 from backend.chats.chat_summary_failure import normalize_summary_mark
 from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
+from backend.ask.answer_plan import saved_answer_plan
 from backend.ask.auto_pick_saved import saved_auto_pick
 from backend.ask.low_memory_saved import saved_low_memory
 from backend.ask.ollama_stream_failures import REST_MISSING_REASONS
@@ -466,6 +467,11 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     auto_pick = saved_auto_pick(raw.get("auto_pick"))
     if role == "assistant" and auto_pick is not None:
         turn["auto_pick"] = auto_pick
+    # How the answer was made (Auto, Quick or Deep, and what came of it), for what may follow it.
+    # Only on an answer, only when every value is a known one; absent otherwise.
+    answer_plan = saved_answer_plan(raw.get("answer_plan"))
+    if role == "assistant" and answer_plan is not None:
+        turn["answer_plan"] = answer_plan
     # The answer's choice buttons, so a chat reopened after a reload can draw them again
     # (they would otherwise exist only in memory). Only on an answer, only a real set; absent otherwise.
     branches = saved_branch_menu(raw.get("strategy_guide_branches"))
@@ -803,6 +809,7 @@ def append_turn(
     chat_summary: str = "",
     outcome: str = "",
     auto_pick: dict[str, Any] | None = None,
+    answer_plan: dict[str, Any] | None = None,
     strategy_guide_branches: dict[str, Any] | None = None,
     low_memory: dict[str, Any] | None = None,
     rest_missing: str | None = None,
@@ -834,6 +841,7 @@ def append_turn(
             "chat_summary": chat_summary,
             "outcome": outcome,
             "auto_pick": auto_pick,
+            "answer_plan": answer_plan,
             "strategy_guide_branches": strategy_guide_branches,
             "low_memory": low_memory,
             "rest_missing": rest_missing,

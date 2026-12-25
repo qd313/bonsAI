@@ -45,6 +45,10 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 - ★ `[KB]` **The AI flips what two Deep Rock notes say (the Dreadnought Twins, the Witch)** — **OPEN, found 2026-12-24 (plan 117).**
   The notes are worded in a way the small AI reads backwards.
+- ★ `[KB]` **Ordinary questions answered the Speed way get no "No close match in my notes" line** — **OPEN, found 2026-12-24 (plan 117); as in 0.6.0.**
+  An answer can guess with nothing saying so. A boss without a note does get the line on Auto and Quick.
+- ★ `[KB]` **Under the right game a wrong note can still attach with no "No close match" line** — **OPEN, found 2026-12-24 (plan 117).**
+  "Grubfriend" got the nail upgrade note.
 - ★ `[KB]` **God of War typed with no game running is not known** — **OPEN, found 2026-12-24 (plan 117).**
   One word is missing from the list of other games that can be named.
 - ★ `[KB]` **No note is attached for "make my weapon hit harder" or "get armor back"** — **OPEN, found 2026-12-24 (plan 117).**

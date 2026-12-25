@@ -4913,3 +4913,16 @@ The full entries as they stood under Verify, word for word, links adjusted. All 
   On the first test build. Owes row **P117-CB-BROKEN-CHECKLIST** in [testing-plan-117.md](../testing-plan-117.md).
 - ★ `[reply]` **A cover and its words vanished after a choice box the AI never closed** — **VERIFY, fixed 2026-12-24 (plan 117, `ee40cdc07`); found and fixed on the way the same day.**
   On the first test build. Owes row **P117-CB-BROKEN-CHOICES** in [testing-plan-117.md](../testing-plan-117.md).
+
+## Closed 2026-12-24 (plan 117, Deck block 3, second sweep)
+
+The full entries as they stood under Verify, word for word, links adjusted. All four have since passed; the evidence files are in the roadmap's Done lines.
+
+- ★ `[ask]` **Words typed in the question box can be written over** — **VERIFY, fixed 2026-12-24 (plan 117 with 116, `72bdca3cb` "Stop no longer writes over what you have typed since you asked"); on the first test build; was found 2026-12-23 (plan 114).**
+  An empty box gets the question back, a box with words keeps them. Owes row **P117-BUGS-1-RA** in [testing-plan-117.md](../testing-plan-117.md).
+- ★ `[reply]` **A suggested reply that was stopped sends only its short caption on the round arrow** — **VERIFY, fixed 2026-12-24 (`c79d64468`, `b80642da3` "the round arrow ... asks the whole question"); on the first test build; was found 2026-12-23 (plan 114).**
+  Stopped or finished, the arrow now asks the question that was really sent. Owes row **P117-BUGS-1-RA** in [testing-plan-117.md](../testing-plan-117.md).
+- ★ `[focus]` **Up out of the bottom buttons from the middle of a long answer throws the page to the answer's end** — **VERIFY, fixed 2026-12-24 (`360579912` "Up from the bottom row keeps the place where you read", `32a3cc4b0`); on the first test build; was found 2026-12-23 (plan 114).**
+  Measured before the fix 2900 to 5949 points, 10 of 10, and again 3 of 3 (`workshop:test-evidence/plan117-B1-UP-BOTTOM.json`). Owes row **P117-UP-BOTTOM** in [testing-plan-117.md](../testing-plan-117.md).
+- ★ `[reply]` **An answer whose second part fails saves no details, and the live record keeps the error text as the reply** — **VERIFY, fixed 2026-12-24 (`e1b5cec90` "An answer stopped by 'Clear session' keeps its Show details in the chat"; the failed second part by `039449442`); on the first test build; was found 2026-12-23 (plan 114).**
+  An answer stopped by "Clear session" keeps its notes card and details in the chat. Owes row **P117-CLEAR-KEEPS** in [testing-plan-117.md](../testing-plan-117.md).

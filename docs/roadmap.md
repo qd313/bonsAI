@@ -67,27 +67,44 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Seen by the helper testing steps for a boss.
 - ★ `[ask]` **"Watcher knights are destroying me" is read by Auto as an ordinary question** — **OPEN, found 2026-12-24 (plan 117).**
   It is a boss question.
+- ★ `[ask]` **A second question that is refused or fails to send drops a waiting crash question** — **OPEN, found 2026-12-24 (plan 117).**
+  Nothing says so.
 - ★ `[ask]` **After Stop, a suggested reply's short words go into an empty box and are sent as such** — **OPEN, found 2026-12-24 (plan 117).**
   The full question behind the button is not what you get.
+  **2026-12-24:** seen on the Deck: "I'm at: Early in the game" stays in the box after the arrow (`workshop:test-evidence/plan117-B3-RA-REPLY.json`). A helper has it.
 - ★ `[ask]` **Stop before any words hands the question back without its picture** — **OPEN, found 2026-12-24 (plan 117).**
   The words come back to the box, the picture does not.
+- ★ `[ask]` **Words typed while a question is on its way out are cleared when it goes** — **OPEN, found 2026-12-24 (plan 117).**
+  The question is sent and the new words are gone.
 - ★ `[ask]` **Two small leftovers of the second opinion on the answer plan and saved answers** — **OPEN, found 2026-12-24 (plan 117).**
   Auto keeps one mode and kind for each chat. Strategy and Expert hand over the last reply by a second path. For the builders, what a player would see is not written down.
 - ★ `[chat]` **"What else can I try?" about a game that is not running loses that exchange** — **OPEN, found 2026-12-24 (plan 117, second opinion).**
   Noted for a later round.
 - ★ `[chat]` **A summed-up chat still hands its summary to the AI after you change game** — **OPEN, found 2026-12-24 (plan 117).**
   The summary was made about the other game.
+- ★ `[docs]` **Two pictures in the docs need replacing** — **OPEN, found 2026-12-24 (plan 117).**
+  The knowledge library picture shows two home-network addresses (already public on the 0.6.0 page). The AI models picture shows only a window's edge. New pictures at the release.
 - ★ `[focus]` **After one round of every tab nothing held the highlight on Main** — **OPEN, found 2026-12-24 (plan 117).**
-  One press Down brought it back. The second round was fine (`workshop:test-evidence/plan117-B3-OPEN.json`), first test build.
+  One press Down brought it back. The second round was fine (`workshop:test-evidence/plan117-B3-OPEN.json`), first test build. A helper has it.
 - ★ `[focus]` **An answer that finishes while you are on another tab loses your place** — **OPEN, found 2026-12-24 (plan 117).**
   Found by the helper who keeps the reading place.
+- ★ `[focus]` **Left from the question while an answer is on its way leaves bonsAI for Steam's side bar** — **OPEN, found 2026-12-24 (plan 117).**
+  Seen on the Deck (`workshop:test-evidence/plan117-B3-FO-RETRY.json`), first test build.
 - ★ `[QA]` **Five saved Deck walks are older than wanted changes** — **OPEN, found 2026-12-20 (plan 112, Deck block 1c).**
-  P86-SETTINGS-WALK, P93-M1-FOLDED-RING-SETTINGS and P93-M1-FOLDED-RING-OLLAMA (sections and a switch came and went since), P83-J1-SETTINGS-CARD (the card was removed on purpose, b6d8e9a64) and P98-ROUTE-01 (needs a chat with a route answer). Save them again or drop them.
+  P86-SETTINGS-WALK, P93-M1-FOLDED-RING-SETTINGS and -OLLAMA, P83-J1-SETTINGS-CARD and P98-ROUTE-01. Save them again or drop them.
+  **2026-12-24:** plan 117 changed the AI and Settings tabs, so the night run's two walks of them (p108e-night-settings, -ollama) need saving again too.
+  [Long notes](roadmap-details.md#five-saved-deck-walks-are-older-than-wanted-changes-moved-by-plan-117)
 - ★ `[ask]` **Five small gaps in telling a Deck question from a game question** — **OPEN, found 2026-12-23 (plan 114, lane TH).**
   "My Deck runs hot" gets no heat notes, and an older test holds it so. "Stutters" does not count for what the AI is told. "Save power" inside a game counts.
   A very short answer with a power block still shows the wattage. "My deck" in a card game counts as the Deck.
 - ★ `[reply]` **"Show reasoning · 1 s" flashes for a moment as a thinking answer ends** — **OPEN, found 2026-12-24 (plan 117).**
   About a quarter of a second, then the right time. 10 of 10 without a game (`workshop:test-evidence/plan117-B1-DEEP-WAITS.json`).
+- ★ `[reply]` **"copy the ..." counts as a backup step whatever is copied** — **OPEN, found 2026-12-24 (plan 117).**
+  So a wipe answer can lose its backup warning.
+- ★ `[reply]` **"Which of the two is harder?" is not answered** — **OPEN, found 2026-12-24 (plan 117).**
+  Both answers are in front of the AI.
+- ★ `[reply]` **"Too short" does nothing under Quick** — **OPEN, found 2026-12-24 (plan 117).**
+  It goes to the helper building "Tell me more".
 - ★ `[reply]` **A boss's name is covered on the choice buttons but not in a list's title or steps** — **OPEN, found 2026-12-24 (plan 117).**
   A gap in the spoiler covers.
 - ★ `[reply]` **A question about a mod that crashes the game is answered with the Steam overlay first** — **OPEN, found 2026-12-24 (plan 117).**
@@ -96,19 +113,14 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   It stays one D-pad stop, however long.
 - ★ `[reply]` **Advice about deleting a game's compatdata often names the wrong folder** — **OPEN, found 2026-12-24 (plan 117), in today's version too.**
   Seen in the PC's answer test.
-- ★ `[reply]` **An old saved answer with no rating row and no Show details has no row under it** — **OPEN, found 2026-12-24 (plan 117).**
-  A new button, such as "Give me steps", would have nowhere to stand.
 - ★ `[reply]` **In Quick, an answer about the Tank was backwards** — **OPEN, found 2026-12-24 (plan 117).**
   3 of 3, on this PC. Quick is new in 0.7.0.
 - ★ `[reply]` **The words about spoilers say "until the player picks a branch" in Quick** — **OPEN, found 2026-12-24 (plan 117).**
   Quick has no choice buttons.
 - ★ `[reply]` **While an answer with a broken status mark is still being written, the words after the mark show only when the answer ends** — **PARTIAL, found 2026-12-15 by the auditor of plan 111 lane NR; older than plan 111.**
-  **Still open:** the bubble stays blank until the end (then shows whole). **Known, written down, not fixed:** a status written over two lines and stopped midway leaves its second line as the answer; a short model name saved by the old star stays in the try order beside the new one. Other broken forms still wait. [Long notes](roadmap-details-2.md#while-an-answer-with-a-broken-status-mark-is-still-being-written-the-words-after-the-mark-show-only-when-the-answer-ends-moved-by-plan-114)
-  **2026-12-24:** plan 117 gave it to a helper (MK); not joined as of the evening of 24 December.
-- ★ `[reply]` **A finished answer with a broken status mark and a very long line leaves "ai-stat" on screen** — **OPEN, found 2026-12-23 (plan 114, lane SM).**
-  It takes a broken mark and a line over 240 characters.
-  **2026-12-23:** other broken-mark faults landed that day; none was checked against this one.
-  **2026-12-24:** also a helper's (MK); not joined as of the evening of 24 December.
+  **2026-12-24:** fixed: a wrong closing mark on the note's own line (`08d12d977`), and a two-line status stopped midway (`1b0d67ef3`). Owes row **P116-MK-MARKS** in [testing-plan-117.md](testing-plan-117.md).
+  **Still open:** a wrong closing mark on a later line or far away waits for the end. A short model name saved by the old star stays in the try order beside the new one.
+  [Long notes](roadmap-details.md#while-an-answer-with-a-broken-status-mark-is-still-being-written-moved-by-plan-117)
 - ★ `[ui]` **The wait line says "the first time takes a minute or two" whenever it has no time on file** — **OPEN, found 2026-12-24 (plan 117).**
   Also after the first time, such as beside a game or with another AI. It should say that only when nothing at all is on file.
 - ★ `[ui]` **With the AI on a PC, the hint "Close your game" likely does not help** — **OPEN, found 2026-12-23 (plan 114, lane WD).**
@@ -117,20 +129,19 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   One picture from a capture try is left in the Deck's library (20261223-080419.jpg).
 - ★ `[focus]` **The mode menu and the paperclip's menu could lose the highlight if they are placed late** — **OPEN, noted 2026-12-23 (plan 114, lane MN), by reading only.**
   Same weakness the Accent menu had: the first choice is asked for the highlight while still hidden.
-  **2026-12-24:** the mode menu is cured (`1463b696c`, on no test build). The paperclip's menu has the same two faults: late placing, and stuck with the panel's focus lost.
+  **2026-12-24:** the mode menu is cured (`1463b696c`, on the second test build). The paperclip's menu has the same two faults: late placing, and stuck with the panel's focus lost.
 - ★ `[ui]` **The chats menu's highlight is weak on a greyed row** — **OPEN, noted 2026-12-23 (plan 114, lane WC).**
   The greyed bin beside the chat's name does the same (by reading, 24 December).
-- ★ `[reply]` **Three rare leftovers of broken status marks** — **OPEN, found 2026-12-23 (plan 114, second opinion on lane SM).**
-  A capital I with a dot shows letters of a mark. A part ending "<bo" leaves "<bo" on screen. Words after a spoiler cover in the same paragraph make the cover and the earlier words leave the live screen.
-  A spoiler cover stuck to a word with five backticks opened.
-  **2026-12-23:** the capital I case (`07574d416`) and the five backticks (`312a4c33f`, `88b5433f0`) are fixed and landed. The other two are still open.
-  **2026-12-24:** also a helper's (MK); not joined as of the evening of 24 December.
+- ★ `[reply]` **Three rare leftovers of broken status marks** — **PARTIAL, found 2026-12-23 (plan 114, second opinion on lane SM).**
+  **2026-12-24:** the capital I (`0640adfde`), the "<bo" left on screen (`ff660f729`, `fe665d97c`) and the five backticks are fixed.
+  **Still open:** words after a spoiler cover in the same paragraph make the cover and the earlier words leave the live screen.
+  [Long notes](roadmap-details.md#three-rare-leftovers-of-broken-status-marks-moved-by-plan-117)
 - ★ `[QA]` **Some back-end tests use this PC's real Ollama or a one or two second limit** — **OPEN, noted 2026-12-23 (plan 114, lane GH).**
   Six files list models on the real Ollama (read only). Sixteen hold limits of 1 to 2 seconds that a busy PC could miss. [The file names](roadmap-details-2.md#back-end-tests-that-use-the-real-ollama-or-a-short-time-limit)
   The one that failed on GitHub for this is fixed (`a228a9266`).
 - ★ `[focus]` **Two places where landing on a suggestion can still move the answer** — **OPEN, noted 2026-12-23 (plan 114, lane DK).**
   A full-height question box with a screenshot on the Deck's own screen moves it 29 points. The fallback step into the box lets the browser scroll to the cursor (273 points on the monitor).
-  **2026-12-24:** the fallback step no longer scrolls (`964781f08`, on no test build). The 29 points on the Deck's own screen are still to be measured.
+  **2026-12-24:** the fallback step no longer scrolls (`964781f08`, on the second test build). The 29 points on the Deck's own screen are still to be measured.
 - ★ `[repo]` **Leftovers of the D-pad clean-up: spots the check cannot see and more unused code** — **OPEN, noted 2026-12-23 (plan 114, lane UC).**
   Also a 2 August decision that kept the preview power code is out of date (the preview was retired on 24 October). [The list](roadmap-details-2.md#leftovers-of-lane-ucs-clean-up)
 - ★ `[focus]` **With the panel's focus lost, a short hint and "tap to hide" may be skipped** — **PARTIAL, found 2026-12-23 (plan 114); underlined words are stops again (`workshop:test-evidence/plan114-B7-LW-WORD-2.json`, fourth test build `a24f75596f0b`).**
@@ -140,9 +151,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   It does not return to where you were.
 - ★ `[ollama]` **The connection line stays green while Ollama is stopped and being started** — ****OPEN, found 2026-12-23 (plan 114).**
   The line says connected when it is not.
-- ★ `[reply]` **A line that starts with three backticks and also holds a longer cover can be read** — ****OPEN, found 2026-12-23 (plan 114, the second opinion on lane SM).**
-  The hidden words show.
-  **2026-12-24:** plan 117 gave it to a helper (CV); not joined as of the evening of 24 December.
 - ★ `[ui]` **"Clear session cache?" says "from RAM", but the chat's remembered subject on disk is emptied too** — ****OPEN, found 2026-12-23 (plan 114).**
   Meant to empty it. The words are not exact.
 - ★ `[ui]` **The word "Tier" still shows where a player reads it** — **PARTIAL, to draw, plan 117; found 2026-12-23.**
@@ -153,9 +161,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Right brings it back. Not known whether new or old.
 - ★ `[focus]` **The hand-over to a whole answer can silently do nothing after some redraws** — **OPEN, found 2026-12-24 (plan 114); seen in tests only.**
   Nothing happens on that press.
-- ★ `[reply]` **Nine backticks, or six with a word, above a normal spoiler cover can go wrong** — **OPEN, found 2026-12-24 (planning 116, run on the code alone).**
-  [Why](planning/assets/116-bug-facts.md#lane-cv-covers-that-open-or-eat-words).
-  **2026-12-24:** plan 117 gave it to a helper (CV); not joined as of the evening of 24 December.
 - ★ `[reply]` **An answer that is too long to keep still throws away the words** — **OPEN, found 2026-12-24 (plan 114, lane CW).**
   The fix for a cut connection does not cover this case.
 - ★ `[reply]` **The waiting line may say "trying another model" while that model is already writing** — **OPEN, found 2026-12-24 (plan 114, lane CW), by reading only.**
@@ -207,14 +212,14 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   It can read "Too big by 0.1 GB: needs 4.0, room for 4.0." (`workshop:test-evidence/plan114-B7J-AA-PICTURE-HEAVY.json`, eleventh test build `35e537e3b6f6`).
 - ★ `[ui]` **With the character on Random, a different character is picked for every answer** — **OPEN, found 2026-12-24 (plan 117).**
   Seen by the helper building the long part.
-- ★★ `[chat]` `[reply]` **Asked in the same chat, the small AI gives an older answer again** — **PARTIAL, older answers about another game or the same question are now left out (plan 117); found 2026-12-24 (plan 114).**
-  `be5c23a4b`, `2a323702b`, `ce450cacf`. The last two are on no test build. On this PC, Hades answers repeating over 8 words in a row fell from 4 of 20 to 0.
-  **Still open:** the same game, another question. Seen on the Deck before the fix: the second boss answer began with two sentences of the first (`workshop:test-evidence/plan117-B1-BESIDE.json`, build `35e537e3b6f6`).
-  Owes row **P117-COPIED** in [testing-plan-117.md](testing-plan-117.md). [Long notes](roadmap-details-3.md#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117)
 - ★★ `[docs]` **Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second** — **OPEN, asked 2026-10-17.**
   Today's clips were filmed at the recorder's default setting (at most 45 frames a second, smeared colours), and the GIFs are cut further. Refilm with the full-quality setting and the AI on the PC; animated WebP looked best. Still owed: the missing films, and the maintainer's yes to replace the old clips. [Long notes](roadmap-details-3.md#maintainers-ask-the-readme-clips-look-choppy-and-blotchy-refilm-them-at-60-to-90-frames-a-second-plan-112-third-pass)
 - ★★ `[platform]` **Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it** — **OPEN, one try of the released 0.6.0 left; found 2026-12-19 (plan 111 block O).**
   Left: try the released 0.6.0 once on the new Steam and Loader (plan 114's wipe block). Row **P111-O-STEAM-UPDATE** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-2.md#players-whose-steam-has-the-december-2026-update-need-decky-loader-400-and-nothing-tells-them-the-released-060-has-not-been-tried-on-it-moved-by-plan-114)
+- ★★ `[reply]` **A cover holding a code mark such as "noclip" between three backticks ends too early** — **OPEN, found 2026-12-24 (plan 117).**
+  On questions with protected names the words after the mark can be read. A helper has it next.
+- ★★ `[reply]` **A misspelled closing mark with no opening mark stays readable** — **OPEN, found 2026-12-24 (plan 117).**
+  It is left on screen.
 - ★★ `[reply]` **A question about how a story turns out can still get the answer in plain view** — **PARTIAL, the list of phrases widened 2026-12-24 (plan 114, `59a5ab260`, `6174dac15`).**
   On 25 fresh ways of asking, 1 was caught before and 11 are now. 2 of 38 ordinary questions are covered for nothing, one of them before too.
   A list of phrases catches about half of what people think of, so a better way is wanted (to draw, plan 117). On the Deck two story questions were covered from the first words (`workshop:test-evidence/plan114-B7J-EC-HADES-3.json`, eleventh test build `35e537e3b6f6`).
@@ -246,9 +251,6 @@ replace it with a specific issue when one exists.
   [Detail](roadmap-details.md#first-run-ghost-new-chat-label).
 - ★★ `[layout]` **Give the room under Steam's button-hint bar to bonsAI** — **OPEN, an idea, filed 2026-11-29 by the maintainer; the Deck test ran 2026-12-20: a style rule alone gives no room back; nothing built.**
   The same test showed that the controller rig does not cause the bar: with the rig unplugged and the panel opened by hand, the bar is still there and the panel is the same height. [Long notes](roadmap-details-2.md#give-the-room-under-steams-button-hint-bar-to-bonsai-moved-by-plan-114)
-- ★★ `[perms]` **Ask for a permission in the chat, where it is needed** — **PARTIAL: the card for a crash question and the game's log is built (plan 117, `6c31725f7` "A crash question asks for the game's log in the chat, and waits for the answer"); not yet on a test build.**
-  The same small card for the microphone, the screenshot list and saving is not joined yet. Picked on [board 22](demos/mockup-board-22/README.md). It never turns anything on by itself and never offers Allow under the Kids lock.
-  Owes rows **P117-PERM-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[platform]` **Mods for games launched through Heroic** (GOG, Epic, Amazon) — **OPEN, filed 2026-10-27; built and tested in plan 101 beside the Steam look.** Heroic keeps its own list of installed games and their folders; the look reads it to find the game, since on the Deck such a game runs as a Steam shortcut with a made-up number. Marked "suspected" until seen on a real machine. [Plan 101](planning/101-deep-mod-ai-hints.md).
 - ★★ `[platform]` **Mods for games launched through Lutris** — **OPEN, filed 2026-10-27; built and tested in plan 101 beside the Steam look.** Lutris keeps a small database of its games and their folders; the look reads it the same way. Marked "suspected" until seen on a real machine. [Plan 101](planning/101-deep-mod-ai-hints.md).
 - ★★ `[platform]` **Mods for games from Windows launchers** (GOG Galaxy, the Epic Games Launcher) — **OPEN, filed 2026-10-27; plan 101 attempts it on the maintainer's Windows PC if one of them is installed there, else it stays open.** Each keeps its own list of installed games and their folders. [Plan 101](planning/101-deep-mod-ai-hints.md).
@@ -262,9 +264,9 @@ replace it with a specific issue when one exists.
   When a spoken answer reaches a hidden spoiler it says so and waits; "go on" unhides and reads it, anything else skips it. It needed the spoken answers of Read aloud, which were removed on 2026-10-16, so it waits for a call on whether it stands. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Long notes](roadmap-details-2.md#spoilers-by-voice).
 - ★★ `[voice]` **Voice follow-ups** — **OPEN, filed 2026-09-08; Read answers aloud shipped 2026-09-12.**
   For a few seconds after a spoken answer ends, the mic listens for four words: again, go on, stop, next. Read aloud and the setting this hung off were removed on 2026-10-16, so it waits for a call on a new home or a retirement. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Second look § 3](../../bonsAI-workshop/planning/52-frame-features-second-look.md#3-voice-follow-ups-a-sound-a-short-listen-a-few-words) · [Long notes](roadmap-details-2.md#voice-follow-ups).
-- ★★★ `[ask]` **One control for answers: Auto, Quick or Deep** — **PARTIAL: the menu with three choices and the old controls on the Developer tab are built (plan 117, `9b6e08ffe` "one control for answers", `369df6462`); on no test build.**
-  Picked on [board 22](demos/mockup-board-22/README.md). Tests missed: Auto answers stay as long as today (the maintainer may overrule, D154), and a boss still shows the buttons first. "Give me steps" is dropped. "Tell me more" and Caveman are not joined.
-  Owes rows **P117-MENU**, **-TUNING**, **-ANSWER-*** and **-MORE-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★★★ `[ask]` **One control for answers: Auto, Quick or Deep** — **PARTIAL: built (plan 117, `9b6e08ffe`, `369df6462`); "Tell me more" is not built, and whether Deep stays is open.**
+  Picked on [board 22](demos/mockup-board-22/README.md). Test T1 missed both ways, so board 23 asks about Deep. Auto answers stay as long as today (you may overrule, D154). "Give me steps" is dropped.
+  Caveman is now a character (`03e90da2b`). Owes rows **P117-MENU**, **-TUNING**, **-ANSWER-*** and **-MORE-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★★ `[ollama]` **How fast is this model on this Deck** — **OPEN, planned 2026-09-06, six calls open ([D75](audit/maintainer-decisions-locked.md#d75--open-raised-2026-09-06--the-model-speed-readout-six-calls-before-anything-is-built)).**
   Next to each installed model: how fast it answered on this Deck last time, and a button to time it now with one fixed question. A last-ten record per model, a badge in the picker, a plain line under Show details; nothing is reordered. [Plan](../../bonsAI-workshop/planning/43-model-speed-readout.md).
 - ★★★ `[ollama]` **Per-mode latency timeouts** — **OPEN, weighed and deliberately not built 2026-09-05.** Separate warning and
@@ -275,18 +277,9 @@ replace it with a specific issue when one exists.
 - ★★★ `[platform]` **bonsAI's own icon in the Quick Access Menu** — **OPEN, re-planned 2026-09-23, was ★★★★★★.**
   The free plugin Quick Tab already pins any Decky plugin as its own menu icon, so the wait on Decky's team is over. Left: a Deck test, then small fixes.
   Read from the code, not yet seen: in its own tab the reply-ready notice pops up while you look at the answer, and tapping it opens Decky instead. [Plan 66](planning/66-quick-tab-own-menu-icon.md).
-- ★★★ `[reply]` **"Did it work?"** — **PARTIAL: what gets saved is built (plan 117, `a71442293`, `cd9b4369f`, `61778f1c2` "'Still stuck' can get a different answer: the AI is told what you tried"); the two buttons are not.**
-  The next time the panel opens after boss advice, it asks once, in place of the two suggestions. "Still stuck" asks which step goes wrong and leaves out what was already tried. Picked on [board 22](demos/mockup-board-22/README.md).
-  Owes rows **P117-WORK-*** in [testing-plan-117.md](testing-plan-117.md).
-- ★★★ `[reply]` **Long answers fold into headings** — **PARTIAL: headings are out (the test missed for good, 24 December); "Show the rest" is not joined yet.**
-  Headings came in 55 of 55 long answers, but the answers seemed thinner and a fair count would need about 1,100 of them. Every long answer is to fold as "Show the rest". Asked of the maintainer: headings in 0.7.1?
-  Picked on [board 22](demos/mockup-board-22/README.md). Owes rows **P117-FOLD-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★★ `[reply]` **The Spy opens as somebody else** — **OPEN, split off 2026-09-15 ([D105](audit/maintainer-decisions-locked.md#d105--locked-2026-09-15--the-fourth-feature-session-two-features-drawn-instead-of-built-the-spys-reveal-the-lighter-clear-and-the-wipe)).**
   On a random chance his first message introduces him as a different character from the list and he keeps it up. A character has no first message today, so this needs a greeting feature first.
   Decide before building: how often, whether the picker still shows Spy, and how the reveal reads.
-- ★★★ `[ui]` **Achievement helper** — **PARTIAL: the list and the game's name that opens it are built (plan 117, `ea1a44136` "The running game's name opens the list of achievements you still miss"), on the first test build; asking about one is not joined yet.**
-  Picked on [board 22](demos/mockup-board-22/README.md): behind the game's name, hidden ones covered. Steam gives the whole list on the Deck (`workshop:test-evidence/plan117-B1-ACH.json`).
-  Owes rows **P117-ACH-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★★ `[ui]` **Search density** — **OPEN.** Tighter, more scannable results with highlighted match tokens.
   [Detail](roadmap-details.md#focus--deck-ui-items-with-short-entries-as-filed).
 - ★★★ `[voice]` **Headset mode** — **OPEN, filed 2026-09-08; waits on Wake-word listening and the Frame.**
@@ -315,9 +308,6 @@ replace it with a specific issue when one exists.
   In a headset, park the answer on a wall or table so it stays there while you play. The pretend headset can show it fixed in the room; a real headset judges whether it reads. No headset is being bought for now ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3); this waits for the Frame. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
 - ★★★★ `[reply]` **A wrist panel** — **OPEN, filed 2026-09-08; needs the floating panel first.**
   In a headset, a small panel rides on one controller: turn your wrist, read, drop your hand and it is gone. Only testable with a real headset and tracked controllers. This waits for the Frame ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3). [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
-- ★★★★ `[tabs]` **Fewer tabs and plainer names, a middle ground** — **PARTIAL: Permissions and About can stand inside Settings (plan 117, `c7adc2523` "Settings can now show the four permissions", `bedc251d5`), still hidden behind a switch and on no test build; four tabs and the plain names are not built.**
-  Picked on [board 22](demos/mockup-board-22/README.md). One thing changes already: the permissions link in the save-chat box now opens the Permissions tab.
-  Owes rows **P117-TABS-*** and **-NAMES-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★★★ `[ui]` **SteamOS spin hint card** — **OPEN, not started.** Notice a locked-down SteamOS variant and show a card that links to the right troubleshooting.
 - ★★★★★ `[ollama]` **On-Deck model benchmark** — **OPEN, cut down on 2026-09-06; the call to retire it is open.**
   The idea: rank installed models by measured speed and offer that as the try order. If timings do not hold still it shrinks to a one-time readout, which is now its own three-star entry, [plan 43](../../bonsAI-workshop/planning/43-model-speed-readout.md). Desk study of this quarter's models: [plan 41](../../bonsAI-workshop/planning/41-deck-model-survey.md). [Long notes](roadmap-details-2.md#on-deck-model-benchmark).
@@ -366,19 +356,15 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 [testing.md](testing.md) / [testing-manual.md](testing-manual.md). Once a Deck run confirms one, move it in the same commit: a line into
 [Done](#done-after-v060), the full entry into the matching archive file, drop it from here.
 
-**Plan 117 fixes (24 December, evening)** sit in the session's joint copy and not yet on `experimental`. The first test build on the Deck is `ea1a44136`. Three checks of block 3 have passed; the rest are owed.
+**Plan 117 fixes (24 December, evening)** sit in the session's joint copy and not yet on `experimental`. Deck block 3 ran on the first test build (`ea1a44136`); the second build (`1b1360c50`) is on the Deck since 23:05. Rows in [testing-plan-117.md](testing-plan-117.md) say what passed and what is owed.
 
 ### Bugs that need verification
-- ★ `[ask]` **Words typed in the question box can be written over** — **VERIFY, fixed 2026-12-24 (plan 117 with 116, `72bdca3cb` "Stop no longer writes over what you have typed since you asked"); on the first test build; was found 2026-12-23 (plan 114).**
-  An empty box gets the question back, a box with words keeps them. Owes row **P117-BUGS-1-RA** in [testing-plan-117.md](testing-plan-117.md).
-- ★ `[focus]` **LB then RB from the middle of an answer can leave the page near the answer's end** — **VERIFY, fixed 2026-12-24 (`f6fcb9538` "LB and RB bring you back to the same part"); on the first test build; was found 2026-12-23 (plan 114).**
-  Before the fix the page went to the answer's end 3 of 3 (`workshop:test-evidence/plan117-B1-PLACE.json`). Owes row **P117-PLACE** in [testing-plan-117.md](testing-plan-117.md).
-  Also owes the recording **P117-RP-RECORD**, on a later build with three more corrections.
-- ★ `[focus]` **Three small highlight faults round the answer being written** — **VERIFY, fixed 2026-12-24 (`75cc56d7d`, `2b0d9a2c5`, `bf0d6f291`); on the first test build; was noted 2026-12-23 (plan 114).**
-  The part being written and the question on Retry stay under the title, and one Up from a whole answer no longer scrolls on top.
-  Owes rows **P116-FO-PART-STAYS** and **P116-FO-RETRY-STAYS** in [testing-plan-117.md](testing-plan-117.md). The third has its test only so far.
-- ★ `[focus]` **Up out of the bottom buttons from the middle of a long answer throws the page to the answer's end** — **VERIFY, fixed 2026-12-24 (`360579912` "Up from the bottom row keeps the place where you read", `32a3cc4b0`); on the first test build; was found 2026-12-23 (plan 114).**
-  Measured before the fix 2900 to 5949 points, 10 of 10, and again 3 of 3 (`workshop:test-evidence/plan117-B1-UP-BOTTOM.json`). Owes row **P117-UP-BOTTOM** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[focus]` **LB then RB from the middle of an answer can leave the page near the answer's end** — **VERIFY, fixed 2026-12-24 (`f6fcb9538`); passed on the Deck, the recording is still owed.**
+  Row **P117-PLACE** passed 6 of 6, 0 points (`workshop:test-evidence/plan117-B3-PLACE.json`), first test build. Before the fix it went to the end 3 of 3.
+  **Still owed:** the recording **P117-RP-RECORD** in [testing-plan-117.md](testing-plan-117.md), on a build with three later corrections.
+- ★ `[focus]` **Three small highlight faults round the answer being written** — **VERIFY, fixed 2026-12-24 (`75cc56d7d`, `2b0d9a2c5`, `bf0d6f291`); one case FAILED on the Deck.**
+  Row **P116-FO-PART-STAYS** passed (`workshop:test-evidence/plan117-B3-FO-PART.json`). **P116-FO-RETRY-STAYS** failed for a four-line question: the sum-up line came in and hid its first line (`workshop:test-evidence/plan117-B3-FO-RETRY.json`); three lines passed. A helper has it.
+  The third fault has its test only. Rows in [testing-plan-117.md](testing-plan-117.md).
 - ★ `[QA]` `[ui]` **Every tab once on the Deck's own screen, after the clean-up** — **VERIFY, by eye, for the maintainer; raised 2026-12-20 (plan 112).**
   Plan 112 compared old and new on the outside monitor only. With the cable out, open each tab once and look for cut text, overlaps and a highlight nobody can see. There is no measurement from before on that screen, so this is a look and not a comparison.
 - ★ `[KB]` **Remove on the knowledge library showed nothing until the answer was back** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round).**
@@ -395,14 +381,18 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   After the wipe the log folder was empty, and still empty about 20 minutes later, although the plugin went on working (`workshop:test-evidence/plan111-P111-W22-WIPE-01.json`, `workshop:test-evidence/plan111-P111-W26-FIRST-ANSWER.json`). The wipe deleted the log file the running log still held open. Now the wipe closes that file, deletes every log, opens it again, and nothing about the log can stop the wipe. **Still owed:** one more wipe on the Deck, then a look at the log folder: it should hold a log with new lines. Row **P111-LOG-AFTER-WIPE** in [testing-plan-111.md](testing-plan-111.md).
 - ★ `[platform]` **An unused X-sign style is left in `jobLook.ts`** — **VERIFY, fixed 2026-12-01 (plan 109 lane X1, `7e603f49e`); was OPEN, found 2026-11-20 (plan 107 lane X2's second opinion).**
   The unused X-sign style is deleted; a tidy-up, nothing should look different. [Dated notes](roadmap-details-3.md#an-unused-x-sign-style-is-left-in-joblookts). **Still owed:** your eye on the two pictures, that they look the same, row **P109-X1-DEAD-STYLE-01** in [testing-plan-109.md](testing-plan-109.md).
-- ★ `[reply]` **A paragraph split across two parts of a long answer shows a line break that is not in the text** — **VERIFY, fixed 2026-12-24 (`9070709bd`, `7e331b9b1` "A long answer no longer shows a line break a few words into a paragraph"); on the first test build; was found 2026-12-24 (plan 114).**
-  Parts may now be longer. The Copy button is cured with it. Owes row **P117-PB** in [testing-plan-117.md](testing-plan-117.md).
-- ★ `[reply]` **A suggested reply that was stopped sends only its short caption on the round arrow** — **VERIFY, fixed 2026-12-24 (`c79d64468`, `b80642da3` "the round arrow ... asks the whole question"); on the first test build; was found 2026-12-23 (plan 114).**
-  Stopped or finished, the arrow now asks the question that was really sent. Owes row **P117-BUGS-1-RA** in [testing-plan-117.md](testing-plan-117.md).
-- ★ `[reply]` **An answer whose second part fails saves no details, and the live record keeps the error text as the reply** — **VERIFY, fixed 2026-12-24 (`e1b5cec90` "An answer stopped by 'Clear session' keeps its Show details in the chat"; the failed second part by `039449442`); on the first test build; was found 2026-12-23 (plan 114).**
-  An answer stopped by "Clear session" keeps its notes card and details in the chat. Owes row **P117-CLEAR-KEEPS** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[reply]` **A button had nowhere to stand under an old answer with no rating row and no details** — **VERIFY, fixed 2026-12-24 (`4a55ac577`).**
+  Nothing is offered there yet, so it has no Deck row of its own.
+- ★ `[reply]` **Two more ways broken backticks could leave covered words readable** — **VERIFY, fixed 2026-12-24 (`c82658507`); on the second test build, not yet tried.**
+  A line with three backticks and a longer cover, and nine backticks above a cover. Owes row **P117-CV-COVERS** in [testing-plan-117.md](testing-plan-117.md).
+  [Long notes](roadmap-details.md#two-more-ways-broken-backticks-could-leave-covered-words-readable-moved-by-plan-117)
+- ★ `[reply]` **A broken status mark before a very long line left "ai-stat" on screen** — **VERIFY, fixed 2026-12-24 (`97cb3e345`); not yet tried.**
+  Owes row **P116-MK-MARKS** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[reply]` **A paragraph split across two parts of a long answer shows a line break that is not in the text** — **VERIFY, fixed 2026-12-24 (`9070709bd`, `7e331b9b1`); unclear on the Deck.**
+  No new line, two parts of the AI's words, and a third stop that is bonsAI's own line (`workshop:test-evidence/plan117-B3-PB-PARTS.json`). The session ruled it a pass; the evidence says unclear.
+  Owes row **P117-PB** in [testing-plan-117.md](testing-plan-117.md); a game running was not tried.
 - ★ `[reply]` **The list of steps showed as code while the AI wrote it** — **VERIFY, fixed 2026-12-24 (plan 117, `d0e572640`); found and fixed on the way.**
-  Braces and quotes stood in a code box until the answer ended. On the Deck's first test build, which lacks the fix, a scrap was readable for 2.6 s (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`).
+  On the first test build, which lacks the fix, a scrap was readable for 2.6 s (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`). The fix is on the second build.
   Owes row **P117-LIST-BRACES** in [testing-plan-117.md](testing-plan-117.md).
 - ★ `[ui]` **On the Search tab, the game filter chips touch the edge of the panel** — **VERIFY, fixed 2026-12-01 (plan 109 lane G2, `5d0373da8`, test `1b0ead435`; the maintainer's pick, board 8 tab 2, A); was OPEN, found 2026-11-20 on the Deck (plan 107 block A1a).**
   A soft fade shows at the right edge while more chips wait that way; it goes at the end of the row, never shows when every chip fits, and takes no ring or press. Proven by tests only. The two Deck looks of 2026-12-01 and 2026-12-02 are in [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0): the fade passed, one-or-two games closed on tests only (the maintainer's word of 2026-12-01), and the look probe still flags the row. **Still owed:** that, row **P109-G2-SEARCH-FADE-01** in [testing-plan-109.md](testing-plan-109.md). On the checks page for your yes or no (2026-12-16).
@@ -414,11 +404,17 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   The box was drawn with an empty label and the words "PC address" above it as plain text. It now carries those words as its name, on the Ollama tab and in the first-run popup. Nothing on screen changes. [Dated notes](roadmap-details-3.md#the-pc-address-box-has-no-name-a-screen-reader-can-read). **Still owed:** the first-run popup's copy of the box (not seen). Row **P111-PC-ADDRESS-LABEL** in [testing-plan-111.md](testing-plan-111.md).
 - ★ `[ollama]` **On the Ollama tab, Update can come back for about 1.5 seconds after a yes** — **VERIFY, fixed 2026-12-23 (plan 114, `46ad5b7a5`); was found 2026-12-23 (plan 114, lane FN).**
   The guard is lost when the tab is drawn afresh. Deck row **P113-UPDATE-BOX-YES** in [testing-plan-113.md](testing-plan-113.md) decides if it shows.
-- ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stays open over the answer until B** — **VERIFY, fixed 2026-12-24 (plan 117, `984aa1e76` "Steam's keyboard closes when a question is sent from it"); was found the same day.**
-  Seen before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`): the box got the highlight again 18 to 65 ms after Enter. A tap on Ask with the keyboard up is cured too. On no test build yet.
-  Owes row **P117-KE-ENTER** in [testing-plan-117.md](testing-plan-117.md). A second opinion is still owed.
+- ★ `[reply]` **A list of steps showed under another chat's answer, with its ticks** — **VERIFY, fixed 2026-12-24 (`7e8ae013b`, `ca6e3d7fa`); not yet tried.**
+  One saved list per game was drawn under any chat's newest Strategy answer. Owes row **P117-LIST-OF-CHAT** in [testing-plan-117.md](testing-plan-117.md).
+- ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stays open over the answer until B** — **VERIFY, fixed 2026-12-24 (plan 117, `984aa1e76`); on the second test build, not yet tried.**
+  Before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`). A tap on Ask with the keyboard up is cured too.
+  Owes row **P117-KE-ENTER** in [testing-plan-117.md](testing-plan-117.md). A second opinion said go.
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **VERIFY, fixed 2026-12-24 (`21c981349` "bonsAI reads the game's log for an everyday crash question", `4e38d9613`); on the first test build; was found 2026-12-22.**
   A new crash check, its own list of questions first. Questions that are not about a crash no longer have a log read. Owes row **P117-LOGS-ASKED** in [testing-plan-117.md](testing-plan-117.md).
+- ★★ `[reply]` **Asked in the same chat, the small AI gives an older answer again** — **VERIFY, fixed 2026-12-24 (`be5c23a4b`, `1fd10c680`, `587f2c6f8`); was found the same day (plan 114).**
+  Another game, the same question, and another boss. On the Deck nothing was copied, but one needless sum-up was written (`workshop:test-evidence/plan117-B3-COPIED.json`), cured after the build.
+  Owes rows **P117-COPIED** and **-COPIED-BOSS** in [testing-plan-117.md](testing-plan-117.md). A name the rule does not see is as before.
+  [Long notes](roadmap-details.md#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117-second-sweep)
 - ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111 lane XF, `c14f015d7`, `0facc51af`; tests only); seen once on the Deck 2026-12-14 (plan 111 block M, the test chat of M7).**
   **Still owed:** the half with the page's focus lost cannot be made by the rig; it is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). Row **P111-XD-LONG-ANSWER-TRAP**. [Long notes](roadmap-details-2.md#down-can-get-stuck-inside-a-very-long-answer-and-frees-only-after-quick-access-is-closed-and-reopened-moved-by-plan-114)
 - ★★ `[ollama]` `[ui]` **In Browse models, "Type a model name by hand": the D-pad cannot reach the text field** — **VERIFY, fixed 2026-11-19 (plan 107).**
@@ -451,10 +447,13 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   The dimmed star's three reasons passed on the Deck. This half was not tried.
 - ★★ `[ask]` **Say what the wait is for** — **VERIFY, built 2026-12-24 (plan 117, `6275d9805` "While you wait, one line names the step and how long is left"); on the first test build.**
   One line under the question: the step, then about how many seconds are left, from this Deck's own last waits. Picked on [board 22](demos/mockup-board-22/README.md).
-  No line at all while a PC does not answer. Rows in [testing-plan-117.md](testing-plan-117.md): **P117-WAIT-STAGES**, **-TIME**, **-LATE**, **-FRAMES**.
-- ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **VERIFY, built 2026-12-24 (plan 117, `1cd04fdec` "The suggestion buttons above the question box can be Two, One or Off"); on the first test build.**
-  One row in Settings, picked on [board 22](demos/mockup-board-22/README.md). "Show details" keeps its place, so the answer gets no extra room. The help button and the screenshot offer still show.
-  Owes row **P117-CHIPS-OFF** in [testing-plan-117.md](testing-plan-117.md). Its help words were not drawn, for your eye.
+  No line at all while a PC does not answer. **P117-WAIT-STAGES**, **-TIME**, **-LATE** and **-MOTION** passed on the Deck (`workshop:test-evidence/plan117-B3-WAIT-STAGES.json` and its neighbours); **-FRAMES** is still owed.
+- ★★ `[perms]` **Ask for a permission in the chat, where it is needed** — **VERIFY, built 2026-12-24 (plan 117, `6c31725f7`, `cce4e2072`, `649b89fd8`, `139cf27fe`); on the second test build.**
+  A small card for a crash question's log, the microphone, the screenshot list and saving. It never offers Allow under the Kids lock. Picked on [board 22](demos/mockup-board-22/README.md).
+  Owes rows **P117-PERM-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **VERIFY, built 2026-12-24 (plan 117, `1cd04fdec`); two things FAILED on the Deck and are cured since.**
+  Two, One or Off in Settings, from [board 22](demos/mockup-board-22/README.md). On the first build the empty row was 16.8 points, not 28, and One crashed the panel (`workshop:test-evidence/plan117-B3-CHIPS-OFF.json`); the rest passed.
+  Owes row **P117-CHIPS-OFF** again, in [testing-plan-117.md](testing-plan-117.md). Its help words were not drawn, for your eye.
 - ★★ `[chips]` **Make the preset chips look more like chips** — **VERIFY, shipped 2026-09-17 under plan 60.**
   Chips look raised, sit closer together, and the chip the controller is on shows a soft blue fill (the maintainer's pick, 2026-10-02). Passed on the Deck by measurement (the agent chip's blue fill on 2026-11-17, `workshop:test-evidence/plan106-CHIP-BUTTON-06.json`). **Still owed: your eye** on the chip pictures (row **CHIP-BUTTON-05**) and on the agent chip (row **CHIP-BUTTON-06**). [Plan](../../bonsAI-workshop/archive/60-chip-button-restyle.md) · [Long notes](roadmap-details-2.md#make-the-preset-chips-look-more-like-chips).
 - ★★ `[reply]` **The streamed answer's own redraws were costing most of the panel's frame rate** — **VERIFY, fixed 2026-09-25.**
@@ -477,10 +476,22 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   The starter set comes first, as one checklist with tick boxes. The whole first-time setup passed on the Deck 2026-11-20 (row **P105-FIRST-RUN-STEPS-01**). [Dated notes](roadmap-details-3.md#first-time-setup-bring-back-the-starter-set-and-make-it-simpler). **Still owed:** the second language (not made: reading the code shows no translated words, and the Deck's language was never switched) and the offer itself, when the knowledge base is used. [Long notes](roadmap-details-2.md#first-time-setup-bring-back-the-starter-set-and-make-it-simpler).
 - ★★★ `[ollama]` `[ui]` **The memory bar shows what is using the memory** — **VERIFY, built 2026-12-11 (plan 110c lanes MA and MB; `455224d43`, `e9856dab4`, `23fc19731`); passed on the Deck 2026-12-12 except what is listed.**
   The Ollama tab's bar now reads "Memory: X of Y GB in use" and splits the Deck's memory into bonsAI's AI, everything else and free. The game is counted in "Everything else" (your answer to c7, [D147](audit/maintainer-decisions-locked.md)). **Still owed:** P110C-HAND-01 (your hands: a finger tap, an evening of play). [Long notes](roadmap-details-3.md#the-memory-bar-shows-what-is-using-the-memory-plan-112-third-pass)
+- ★★★ `[reply]` **"Did it work?"** — **VERIFY, built 2026-12-24 (plan 117, `d3f2dfe9b`, `fd0842de2`); on the second test build.**
+  Five minutes after boss advice, "I beat ..." and "Still stuck" stand where the suggestions were. With no list of steps, "Still stuck" sends the question at once. Picked on [board 22](demos/mockup-board-22/README.md).
+  Owes rows **P117-WORK-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★★★ `[reply]` **Long answers show their start and "Show the rest"** — **VERIFY, built 2026-12-24 (plan 117, `5499564d4`); on the second test build.**
+  A finished long answer folds one second after your next press, not by itself. Folded headings are out (the test missed); the maintainer is asked about them for 0.7.1.
+  Owes rows **P117-FOLD-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★★★ `[ui]` **Achievement helper** — **VERIFY, built 2026-12-24 (plan 117, `ea1a44136`, `44725196d`); the list passed on the Deck, asking is not tried.**
+  The game's name opens the achievements you still miss, hidden ones covered; A on one asks bonsAI how to get it. Rows **P117-ACH-BUTTON**, **-LIST**, **-HIDDEN**, **-BACK** and **-NONE** passed (`workshop:test-evidence/plan117-B3-ACH-LIST.json` and its neighbours).
+  **Still owed:** **P117-ACH-ASK** in [testing-plan-117.md](testing-plan-117.md), and a Steam game with no list (could not be run).
 - ★★★ `[perms]` **Kids master lock** — **VERIFY.** Shipped 2026-08-09.
   When Steam says parental controls are locked, bonsAI turns the high-impact permissions off and greys their switches. With no lock set it passed on the Deck 2026-09-17 (**KIDS-REGRESS-01**). Still owed, needs a child account: **KIDS-LOCK-01**, **KIDS-FOCUS-01**, **KIDS-LOCK-02** and the live Steam check (the maintainer skipped them on 2026-10-18 for that reason). [Long notes](roadmap-details-2.md#kids-master-lock).
 - ★★★★ `[ask]` `[ollama]` **Auto mode: bonsAI picks the mode and the model for you** — **VERIFY, version one built 2026-12-11 (plan 110b; the rules `067d8a281` to `3afa49697`, the pick at the start `17f60b3e1`, the screen following each answer's mode `db59bd0a6`, Show details `1e1909d4c`, the menu's first line `928f0c438`; the rules reworked `6d928b261`; the choice buttons after a restart `275c3f3df`); the small-model half was dropped 2026-12-10 ([D147](audit/maintainer-decisions-locked.md), section 2b).**
   Auto is the first line of the mode menu. A question asked as Auto runs in Speed, Strategy or Expert, picked from its words in about 2 ms, and a mode picked by hand always wins. **Still owed:** your hand checks P110B-HAND-01 and P110B-TOUCH-01 (the Auto line). [Long notes](roadmap-details-3.md#auto-mode-bonsai-picks-the-mode-and-the-model-for-you-plan-112-third-pass)
+- ★★★★ `[tabs]` **Fewer tabs and plainer names** — **VERIFY, built 2026-12-24 (plan 117, `bcee0a0cf`, `b4c971b19`, `767c26dc1`); on the second test build.**
+  Four tabs: Search, bonsAI, AI and Settings (Developer last, when on). Permissions and About are sections of Settings. Picked on [board 22](demos/mockup-board-22/README.md).
+  Owes rows **P117-TABS-*** and **-NAMES-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★★★ `[chat]` `[tabs]` **Search in bonsAI: a Search tab that also holds your notes** — **BUILT 2026-10-12, passed on the Deck except the checks listed as owed: [plan 90](../../bonsAI-workshop/planning/90-search-tab-and-your-notes.md), built under [plan 92](../../bonsAI-workshop/planning/92-feature-night-search-notes-models-tabs.md).**
   A Search tab left of Main finds words in your chats, the settings bonsAI can open, your notes and the game notes, with word buttons so the D-pad needs no typing. Before a word is picked it lists every note you have kept, with on and off switches. What plan 92 built and which checks passed are linked from the long notes. [Long notes](roadmap-details-2.md#search-in-bonsai-a-search-tab-that-also-holds-your-notes).
 
@@ -507,6 +518,10 @@ Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
 
+- ★ `[ask]` **Words typed in the question box could be written over** — **DONE 2026-12-24** (plan 117). New words stay after Stop, also with the panel closed and opened (`workshop:test-evidence/plan117-B3-RA-TYPED.json`), first test build `ea1a44136`.
+- ★ `[reply]` **The round arrow on a suggested reply sent only its short caption** — **DONE 2026-12-24** (plan 117). It asks the whole question, stopped or finished (`workshop:test-evidence/plan117-B3-RA-REPLY.json`), first test build `ea1a44136`.
+- ★ `[focus]` **Up out of the bottom buttons threw a long answer to its end** — **DONE 2026-12-24** (plan 117). Five of five: the part on screen, the page moving 13 points where it moved 3,049 (`workshop:test-evidence/plan117-B3-UP-BOTTOM.json`), first test build `ea1a44136`. The later corrections owe the recording P117-RP-RECORD.
+- ★ `[reply]` **An answer stopped by "Clear session" lost its Show details** — **DONE 2026-12-24** (plan 117). The words, the stopped mark and the details are there (`workshop:test-evidence/plan117-B3-CLEAR-KEEPS.json`), first test build `ea1a44136`. The failed-later-part half rests on its test only.
 - ★★ `[reply]` **Words can vanish from an answer after a cut choice box** — **DONE 2026-12-24** (plan 117). All the words and the cover stay, also after Stop or a drop (`workshop:test-evidence/plan117-B3-CB-CUT.json`), first test build `ea1a44136`, stand-in AI.
 - ★ `[reply]` **Covered words showed as plain text after a checklist the AI never closed** — **DONE 2026-12-24** (plan 117). The hidden sentence showed on no frame (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`), first test build `ea1a44136`, stand-in AI.
 - ★ `[reply]` **A cover and its words vanished after a choice box the AI never closed** — **DONE 2026-12-24** (plan 117). The cover is there, shut, and opens (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`), first test build `ea1a44136`, stand-in AI.

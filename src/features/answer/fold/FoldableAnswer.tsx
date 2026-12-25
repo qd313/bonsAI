@@ -2,7 +2,7 @@
  * Title: An answer's words, whole or folded, and the button under them
  *
  * Purpose: A finished answer taller than its room shows its start and "Show the rest". One press brings the rest back,
- * with "Show less" at its end.
+ * with "Show less" at its end. A Quick answer that fits its room can have "Tell me more" in the button's place.
  *
  *     ┌─ the bubble ─────────────────────┐
  *     │  the start            <- a stop  │
@@ -18,11 +18,13 @@
  *
  * Focus graph: the button is one stop with its own Steam node, "answer-fold" (answerFoldButton.ts).
  *   Up: the answer's last words. Down: what is under the answer. Right: Copy. Left: holds twice, the third goes to Steam's
- *   menu, as from any part. It is the same element folded and open, so the highlight never loses it.
+ *   menu, as from any part. It is the same element folded and open, so the highlight never loses it. "Tell me more" is that
+ *   same stop. When it goes away under the highlight, the highlight goes down.
  */
 import React, { useEffect, useMemo, useRef } from "react";
 import { Focusable } from "@decky/ui";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
 import { leftFromPart } from "../bubble/answerBubbleReturn";
 import { focusLastAnswerWords } from "../bubble/answerBubbleNavigation";
 import { closedSectionBodies } from "../bubble/buildAnswerSections";
@@ -42,6 +44,8 @@ type FoldableAnswerProps = {
   children: React.ReactNode;
   /** Draws other parts of it the same way. */
   drawParts: (bodies: Bodies) => React.ReactNode;
+  /** "Tell me more"'s press, when this answer offers it. */
+  onTellMore?: () => void;
   /** Down and Right from the button: past the answer, and onto Copy. */
   onMoveDown: () => boolean;
   onMoveRight: () => boolean;
@@ -57,7 +61,12 @@ export function FoldableAnswer(p: FoldableAnswerProps) {
   const drawn = fold && state !== "whole" ? fold : null;
   const open = state === "open";
 
-  useEffect(() => (drawn ? registerAnswerFoldButton(button.current, navRef) : undefined), [Boolean(drawn)]);
+  /* "Show the rest" comes first: an answer long enough to fold is not a short one. So never two buttons that touch. */
+  const tellMore = drawn ? undefined : p.onTellMore;
+  const hasButton = Boolean(drawn || tellMore);
+  const handOnWhenGone = useHandRingOnGone(() => void p.onMoveDown());
+
+  useEffect(() => (hasButton ? registerAnswerFoldButton(button.current, navRef) : undefined), [Boolean(drawn), hasButton]);
 
   const parts = !drawn ? [] : open ? [...start, ...cutAnswerSections(drawn.rest)] : cutAnswerSections(`${drawn.start}\n\n${drawn.foot}`);
   return (
@@ -65,9 +74,10 @@ export function FoldableAnswer(p: FoldableAnswerProps) {
       <div ref={words} className="bonsai-ai-response-stack bonsai-ai-response-stack--in-bubble">
         {drawn ? p.drawParts(closedSectionBodies(p.finishedText!, parts)) : p.children}
       </div>
-      {drawn ? (
+      {hasButton ? (
         <Focusable
           className="bonsai-answer-fold"
+          ref={handOnWhenGone}
           {...({
             navRef,
             onMoveUp: () => focusLastAnswerWords(p.answerKey) || true,
@@ -78,13 +88,13 @@ export function FoldableAnswer(p: FoldableAnswerProps) {
         >
           <BonsaiChatSecondaryButton
             className="bonsai-answer-fold__button"
-            aria-expanded={open}
-            onClick={press}
+            aria-expanded={drawn ? open : undefined}
+            onClick={tellMore ?? press}
             elRef={(el) => {
               button.current = el;
             }}
           >
-            {open ? "Show less ▾" : "Show the rest ▸"}
+            {tellMore ? "Tell me more" : open ? "Show less ▾" : "Show the rest ▸"}
           </BonsaiChatSecondaryButton>
         </Focusable>
       ) : null}

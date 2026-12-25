@@ -494,6 +494,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   question box's Up does not ask for the button: the suggestion chips are nearer. Owner: `src/features/answer/fold/`, with `takeAnswerFootButton` and `focusLastAnswerChunk` as the ways
   in. Pinned by `MainTabChatTranscript.answerFold.test.tsx` (every walk under three scroll rules, the page's focus gone
   too).
+- **"Tell me more"** (the same one stop, `answer-fold`, at the foot of the newest Quick answer). Every way in and out is that
+  of "Show the rest", and the two never show together: an answer long enough to fold has "Show the rest" alone. A asks the
+  question once more, however often it is pressed, and the answer folds away with the button, so the ring goes to the
+  question box by transfer (`unified-input`), as after the arrow beside the question. When the button goes away under the
+  ring for another reason, the ring goes on as Down would. "Did it work?" is no neighbour: its pair stands above the
+  question box. Owner: `tellMeMore.ts` and `FoldableAnswer.tsx`. Pinned by `MainTabChatTranscript.tellMeMore.test.tsx`
+  (three scroll rules, the page's focus gone too).
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the

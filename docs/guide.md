@@ -92,7 +92,8 @@ gets a fuller answer. Anything else gets an ordinary one. **Show details** says 
 why.
 
 **Quick** gives two or three short sentences, with the thing to do first. It gives no list of steps and
-no choices. It still warns you when something would delete your files.
+no choices. It still warns you when something would delete your files. Want more of one answer? Press
+**Tell me more** under it. bonsAI asks the same question again on Auto, this once.
 
 A suggestion chip that needs steps is asked on Auto that one time, whatever you picked.
 

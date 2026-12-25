@@ -427,7 +427,7 @@ The words appear as the AI writes them. There is no switch for it. A spoiler sec
 ### How long answers are
 **Where:** the button beside the microphone on the question box.
 - **Auto** (the starting choice) picks what fits your question.
-- **Quick** gives two or three short sentences. It gives no list of steps and no choices. If you want more, switch to **Auto** and ask again.
+- **Quick** gives two or three short sentences. It gives no list of steps and no choices. If you want more, press **Tell me more** under the answer. It asks the same question again on **Auto**, this once. The button is only under your newest answer. It is not there when the answer is long enough to have **Show the rest**, or was stopped.
 
 For finer control, turn on the Developer tab. Under **Answer tuning** there are **Answer style**, **Length** (**Auto**, **Terse**, **Balanced** or **Detailed**) and **Thinking**. Each one that is not on **Auto** wins over the button. Turning the Developer tab off puts them back to **Auto**.
 

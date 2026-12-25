@@ -120,6 +120,8 @@ export type BuildAnswerBubbleElementArgs = {
   answerKey: string;
   /** The newest answer in the chat: only there does a warning carry its button. */
   isNewestAnswer?: boolean;
+  /** "Tell me more"'s press, on the newest answer when it offers it (tellMeMore.ts). */
+  onTellMore?: () => void;
   /** This turn's Strategy checklist is drawn under the answer: an answer that is only that checklist then has no bubble. */
   checklistDrawn?: boolean;
   /** The low-memory warning's four numbers, when this answer is that warning: the room bar is drawn from them. */
@@ -258,6 +260,7 @@ export function buildAnswerBubbleElement(
     maxWidthCss,
     answerKey,
     isNewestAnswer = false,
+    onTellMore,
     checklistDrawn = false,
     lowMemory = null,
     worked = false,
@@ -525,6 +528,7 @@ export function buildAnswerBubbleElement(
           finishedText={streaming || isLowMemoryAnswer(body) || offersOllamaTab(body) ? null : displayBody}
           onMoveDown={() => moveDownPastBubble()}
           onMoveRight={() => rightIntoCorner()}
+          onTellMore={streaming ? undefined : onTellMore}
           drawParts={drawParts}
         >
           {drawParts(bodies)}

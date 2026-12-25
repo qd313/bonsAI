@@ -74,7 +74,8 @@ export function PluginQuickStartInstructionsBody() {
       </li>
       <li style={itemStyle}>
         <strong>Auto / Quick</strong>, beside the microphone, set how you are answered. <strong>Auto</strong> picks
-        what fits your question, <strong>Quick</strong> gives a few sentences.
+        what fits your question, <strong>Quick</strong> gives a few sentences,
+        with <strong>Tell me more</strong> under them.
       </li>
       <li style={itemStyle}>
         <strong>Suggestion chips</strong> above the bar suggest common prompts. Tap one to fill the bar (game context is added when

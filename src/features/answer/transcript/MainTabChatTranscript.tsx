@@ -160,6 +160,7 @@ import { ChatLatencyNotices } from "../notices/ChatLatencyNotices";
 import { ChatTranscriptHintRows } from "./ChatTranscriptHintRows";
 import { offersOllamaTab } from "./noAiSetUpNotice";
 import { askAnyway, isLowMemoryAnswer } from "./lowMemoryNotice";
+import { tellMeMore } from "./tellMeMore";
 import { buildRestMissingLine } from "./restMissingLine";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
@@ -580,6 +581,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   // read it is the newest archived turn, not the live one (on the Deck the row never drew when only the live turn was read).
   const newestArchivedTurn = askThreadCollapsed[askThreadCollapsed.length - 1];
   const newestIsLive = expandedTurnKey === "live" && showLiveResponse;
+  const newestAnswerKey = newestIsLive ? "live" : newestArchivedTurn?.id;
   const newestShownAnswer = newestIsLive ? liveResponseBody : newestArchivedTurn?.answer;
   // The question the low-memory warning answered, for "Ask anyway" to send again.
   const warnedQuestion = (newestIsLive ? lastExchange?.question || liveQuestion : newestArchivedTurn?.question) ?? "";
@@ -869,6 +871,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     !checklistIsOfAnotherChat(strategyChecklist!, activeChatSlotId) &&
     Boolean(onStrategyChecklistToggle);
 
+  const tellMore = tellMeMore({
+    exchange: newestIsLive ? lastExchange : null,
+    turn: showLiveTurn ? undefined : newestArchivedTurn,
+    blocked: isAsking || Boolean(askStopped) || strategyBranchesReady,
+    ask: onAskOllama,
+  });
+
   /* The live turn's row and its saved twin are one element (useLiveTurnTwin.ts). */
   const twin = useLiveTurnTwin(showLiveTurn, askThreadCollapsed.map((t) => t.id), activeChatSlotId);
   useEffect(() => {
@@ -940,7 +949,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       maxWidthCss: BONSAI_CHAT_AI_MAX_WIDTH_CSS,
       answerKey,
       /* Only the newest answer carries "Ask anyway" / "Open the AI tab": its press acts on the newest turn. */
-      isNewestAnswer: answerKey === (newestIsLive ? "live" : newestArchivedTurn?.id),
+      isNewestAnswer: answerKey === newestAnswerKey,
+      onTellMore: answerKey === newestAnswerKey ? tellMore : undefined,
       /* Where renderStrategyChecklist draws the list: the live turn, or the newest saved one. */
       checklistDrawn: strategyChecklistReady && (answerKey === "live" || answerKey === newestArchivedTurn?.id),
       /* The warning's four numbers: the live turn's came with the finished status, a saved turn's with its record. */

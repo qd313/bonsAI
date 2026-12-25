@@ -68,14 +68,13 @@ function buildProps(overrides: Partial<MainTabUnifiedAskBarProps> = {}): MainTab
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: false,
     mediaError: "",
-    askMode: "strategy",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
     ...overrides,
   };
 }
 
 const PAPERCLIP = "Attach screenshot to Ask";
-const MODE = "Inference mode: Strategy. Open to change.";
+const MODE = "Inference mode: Auto. Open to change.";
 const MIC = "Voice input";
 const STOP = "Stop generation";
 const CLEAR = "Clear";

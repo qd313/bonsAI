@@ -176,7 +176,6 @@ export const TAB_BAR_SWITCH_FADE_MS = 120;
 export const DECK_MENU_GAP_PX = 6;
 export const DECK_MENU_ROW_PAD_X_PX = 10;
 export const DECK_MENU_ROW_PAD_Y_PX = 8;
-export const DECK_MENU_PANEL_MIN_WIDTH_PX = 88;
 export const DECK_MENU_PANEL_BG = "rgb(28, 36, 44)";
 export const DECK_MENU_ROW_SELECTED_BG = "rgb(40, 50, 62)";
 export const DECK_MENU_FONT_PX = 13;

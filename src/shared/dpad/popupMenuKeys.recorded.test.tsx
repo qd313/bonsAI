@@ -83,7 +83,7 @@ function askProps(stage: Stage, over: Record<string, unknown> = {}): Record<stri
     anchorRef: { current: place(738, 758, 56, 76) },
     hostRef: { current: place(691, 759, 48, 348) },
     currentRowRef: { current: null },
-    selectedId: "speed",
+    selectedId: "quick",
     onSelect: (mode: string) => stage.log.push(`onSelect(${mode})`),
     onRequestClose: () => stage.log.push("onRequestClose()"),
     onFocusModeChip: () => {
@@ -125,14 +125,14 @@ function accentProps(stage: Stage, over: Record<string, unknown> = {}): Record<s
   };
 }
 
-const ASK_ROWS = ["auto", "speed", "strategy", "expert"];
+const ASK_ROWS = ["auto", "quick", "deep"];
 const ATTACH_ROWS = ["take_screenshot", "browse_recent"];
 const ACCENT_ROWS = ["subtle", "balanced", "heavy", "unleashed"];
 
 const CASES: MenuCase[] = [
-  { menu: "mode menu", state: "closed", props: (s) => askProps(s, { open: false }), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item-btn", rowNames: ASK_ROWS, markupOnly: true },
+  { menu: "mode menu", state: "closed", props: (s) => askProps(s, { open: false }), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item", rowNames: ASK_ROWS, markupOnly: true },
   ...ASK_ROWS.map(
-    (selected): MenuCase => ({ menu: "mode menu", state: `open, ${selected} chosen`, props: (s) => askProps(s, { selectedId: selected }), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item-btn", rowNames: ASK_ROWS, markupOnly: selected !== "speed" }),
+    (selected): MenuCase => ({ menu: "mode menu", state: `open, ${selected} chosen`, props: (s) => askProps(s, { selectedId: selected }), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item", rowNames: ASK_ROWS, markupOnly: selected !== "quick" }),
   ),
   { menu: "paperclip menu", state: "closed", props: (s) => attachProps(s, { open: false }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS, markupOnly: true },
   { menu: "paperclip menu", state: "open, both rows usable", props: (s) => attachProps(s), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS },
@@ -147,7 +147,7 @@ const CASES: MenuCase[] = [
 
 /** The menus with no height measured yet: the two floating ones stay hidden, and the markup shows it. */
 const UNMEASURED: MenuCase[] = [
-  { menu: "mode menu", state: "open, height not measured yet", props: (s) => askProps(s), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item-btn", rowNames: ASK_ROWS, markupOnly: true },
+  { menu: "mode menu", state: "open, height not measured yet", props: (s) => askProps(s), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item", rowNames: ASK_ROWS, markupOnly: true },
   { menu: "paperclip menu", state: "open, height not measured yet", props: (s) => attachProps(s), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS, markupOnly: true },
 ];
 

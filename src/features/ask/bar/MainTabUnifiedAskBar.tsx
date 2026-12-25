@@ -112,14 +112,15 @@ import { CharacterRoleplayEmoticon } from "../../characters/CharacterRoleplayEmo
 import { AskStripGameTag, type AskStripGameButton } from "./AskStripGameTag";
 import { AskStripSendButtons, focusOwnRef, StripNavStop } from "./AskStripSendButtons";
 import {
-  ASK_MODE_ACCENT,
-  ASK_MODE_ACCENT_BREATHE_HIGH,
-  ASK_MODE_ACCENT_BREATHE_LOW,
-  ASK_MODE_ACCENT_GLOW_HIGH,
-  ASK_MODE_ACCENT_GLOW_LOW,
-  ASK_MODE_FILL,
-  ASK_MODE_LABELS,
-} from "./askMode";
+  ANSWER_CONTROL_ACCENT,
+  ANSWER_CONTROL_ACCENT_BREATHE_HIGH,
+  ANSWER_CONTROL_ACCENT_BREATHE_LOW,
+  ANSWER_CONTROL_ACCENT_GLOW_HIGH,
+  ANSWER_CONTROL_ACCENT_GLOW_LOW,
+  ANSWER_CONTROL_FILL,
+  ANSWER_CONTROL_HINTS,
+  ANSWER_CONTROL_LABELS,
+} from "./answerControlLook";
 import { MainTabAskModeMenuPopover, type MenuRow } from "./MainTabAskModeMenuPopover";
 import { MainTabAttachMenuPopover } from "./MainTabAttachMenuPopover";
 import { PermissionDenyAction } from "../../permissions/PermissionDenyAction";
@@ -133,8 +134,12 @@ import {
   unregisterNavFocus,
   type NavRefHolder,
 } from "../../../shared/dpad/navFocusRegistry";
+import { registerModalReturnFocusOwner } from "../../../shared/dpad/modalReturnFocusRegistry";
 import { textPx } from "../../../styles/textPx";
-import { ASK_MODE_HINTS } from "./askModeHints";
+
+/** The mode button takes the ring back when the thinking notice it opened closes (useAnswerControlChoice.ts). */
+const registerModeButtonReturn = (el: HTMLElement | null) =>
+  registerModalReturnFocusOwner("ask-mode", el, () => takeNavFocus("ask-mode"));
 
 // The prop type lives in MainTabUnifiedAskBar.types.ts; re-exported here so nothing
 // that imports it from this file (tests included) needs to change.
@@ -197,8 +202,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
     aiCharacterAvatarBadgeLetter = null,
     onOpenCharacterPicker,
     aiCharacterDebugLine = null,
-    askMode,
-    onAskModeChange,
+    answerMenu,
     onFocusHandlersReady,
     onNavigateToPermissions,
     ollamaContext,
@@ -335,7 +339,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         value={unifiedInput}
         spellCheck={false}
         {...({ multiline: true, rows: 3 } as unknown as Record<string, unknown>)}
-        {...({ placeholder: ASK_MODE_HINTS[askMode] } as Record<string, unknown>)}
+        {...({ placeholder: ANSWER_CONTROL_HINTS[answerMenu.control] } as Record<string, unknown>)}
         /* Down lands on the small Ask button in the strip under the box, or Stop while an answer is being
            written (useMainTabAskBarFocus.ts; docs/focus-graph.md). */
         {...unifiedInputDeckNavHandlers}
@@ -401,7 +405,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                 <span className="bonsai-unified-input-fake-caret bonsai-unified-input-fake-caret--before-hint" aria-hidden />
               )}
               <span className="bonsai-unified-input-strategy-placeholder">
-                {ASK_MODE_HINTS[askMode]}
+                {ANSWER_CONTROL_HINTS[answerMenu.control]}
               </span>
             </>
           ) : (
@@ -436,12 +440,12 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
     }
     style={{
       ...fullBleedRowStyle,
-      "--bonsai-ask-mode-accent": ASK_MODE_ACCENT[askMode],
-      "--bonsai-ask-mode-fill": ASK_MODE_FILL[askMode],
-      "--bonsai-ask-breathe-low": ASK_MODE_ACCENT_BREATHE_LOW[askMode],
-      "--bonsai-ask-breathe-high": ASK_MODE_ACCENT_BREATHE_HIGH[askMode],
-      "--bonsai-ask-glow-low": ASK_MODE_ACCENT_GLOW_LOW[askMode],
-      "--bonsai-ask-glow-high": ASK_MODE_ACCENT_GLOW_HIGH[askMode],
+      "--bonsai-ask-mode-accent": ANSWER_CONTROL_ACCENT[answerMenu.control],
+      "--bonsai-ask-mode-fill": ANSWER_CONTROL_FILL[answerMenu.control],
+      "--bonsai-ask-breathe-low": ANSWER_CONTROL_ACCENT_BREATHE_LOW[answerMenu.control],
+      "--bonsai-ask-breathe-high": ANSWER_CONTROL_ACCENT_BREATHE_HIGH[answerMenu.control],
+      "--bonsai-ask-glow-low": ANSWER_CONTROL_ACCENT_GLOW_LOW[answerMenu.control],
+      "--bonsai-ask-glow-high": ANSWER_CONTROL_ACCENT_GLOW_HIGH[answerMenu.control],
     } as React.CSSProperties}
   >
     <div
@@ -728,10 +732,11 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                   toggleAskModeMenu();
                 },
               } as Record<string, unknown>)}
+              ref={registerModeButtonReturn}
               onClick={toggleAskModeMenu}
               aria-expanded={askModeMenuOpen}
               aria-haspopup="menu"
-              aria-label={`Inference mode: ${ASK_MODE_LABELS[askMode]}. Open to change.`}
+              aria-label={`Inference mode: ${ANSWER_CONTROL_LABELS[answerMenu.control]}. Open to change.`}
               style={{
                 minHeight: 20,
                 height: 20,
@@ -752,7 +757,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                 boxSizing: "border-box",
               }}
             >
-              {ASK_MODE_LABELS[askMode]}
+              {ANSWER_CONTROL_LABELS[answerMenu.control]}
             </Button>
             </StripNavStop>
             </div>
@@ -863,8 +868,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         anchorRef={askModeMenuAnchorRef}
         hostRef={unifiedInputHostRef as React.RefObject<HTMLElement | null>}
         currentRowRef={askModeMenuCurrentRowRef}
-        selectedId={askMode}
-        onSelect={onAskModeChange}
+        selectedId={answerMenu.control}
+        onSelect={answerMenu.onPick}
         onRequestClose={closeAskModeMenu}
         onFocusModeChip={focusAskModeButton}
       />

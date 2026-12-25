@@ -45,6 +45,7 @@ import type { SuggestionCount } from "../preset-carousel/presetRowLayout";
 import type { SuggestionPair } from "../preset-carousel/SuggestionPairChips";
 import { MainTabUnifiedAskBar } from "../ask/bar/MainTabUnifiedAskBar";
 import { useGameNameButton } from "../achievements/useGameNameButton";
+import type { AnswerMenu } from "../ask/bar/MainTabUnifiedAskBar.types";
 import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { MainTabMicPermissionHintRow } from "./MainTabMicPermissionHintRow";
@@ -144,7 +145,7 @@ export type MainTabProps = {
   transparencySnapshot?: TransparencySnapshot | null;
   onRunOriginalAsk?: (rawQuestion: string) => void;
   askMode: AskModeChoice;
-  onAskModeChange: (mode: AskModeChoice) => void;
+  answerMenu: AnswerMenu;
   strategyGuideBranches?: StrategyGuideBranchesPayload | null;
   onStrategyBranchPick?: (opt: { id: string; label: string }) => void;
   strategyChecklist?: StrategyChecklistState | null;

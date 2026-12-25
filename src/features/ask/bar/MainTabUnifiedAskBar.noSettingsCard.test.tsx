@@ -43,8 +43,7 @@ function buildProps(overrides: Record<string, unknown> = {}): MainTabUnifiedAskB
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: false,
     mediaError: "",
-    askMode: "speed",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
     ...overrides,
   } as unknown as MainTabUnifiedAskBarProps;
 }

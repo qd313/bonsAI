@@ -45,6 +45,7 @@ import {
   resolveMainTabAvatarPresetId,
 } from "../../characters/characterCatalog";
 import type { AiCharacterAccentIntensityId } from "../../characters/aiCharacterAccentIntensity";
+import { useAnswerControlChoice } from "../../ask/bar/useAnswerControlChoice";
 import type { BonsaiSettingsSnapshotInput } from "../../settings/bonsaiSettingsSchema";
 
 const FULL_BLEED_ROW_STYLE: React.CSSProperties = {
@@ -90,6 +91,8 @@ export type UseMainTabPayloadArgs = Omit<
   | "onOpenCharacterPicker"
   | "suggestionCount"
   | "setLogQuestionOff"
+  | "askMode"
+  | "answerMenu"
 > & {
   aiCharacterEnabled: boolean;
   aiCharacterRandom: boolean;
@@ -228,8 +231,6 @@ export function useMainTabPayload({
     desktopNoteSaveEnabled,
     transparencySnapshot,
     onRunOriginalAsk,
-    askMode,
-    onAskModeChange,
     strategyGuideBranches,
     strategyChecklist,
     onStrategyChecklistToggle,
@@ -266,7 +267,9 @@ export function useMainTabPayload({
     generatingSlotId,
     unreadSlotIds,
   } = props;
-  const { suggestionChips } = savedChoices;
+  const { suggestionChips, answerControl, setAnswerControl, tuneMode } = savedChoices;
+
+  const pickAnswerControl = useAnswerControlChoice(setAnswerControl, onBeforeNestedDeckyModal, onCompleteNestedDeckyModalClose);
 
   // Dependency list preserved from index.tsx, with the names it depended on translated to the
   // prop that derives from them (`pluginHelpDismissed` -> `showPluginHelpChip`,
@@ -347,8 +350,8 @@ export function useMainTabPayload({
         aiCharacterDebugLine={aiCharacterDebugLineForMainTab}
         transparencySnapshot={transparencySnapshot}
         onRunOriginalAsk={onRunOriginalAsk}
-        askMode={askMode}
-        onAskModeChange={onAskModeChange}
+        askMode={tuneMode}
+        answerMenu={{ control: answerControl, onPick: pickAnswerControl }}
         strategyGuideBranches={strategyGuideBranches}
         strategyChecklist={strategyChecklist}
         onStrategyChecklistToggle={onStrategyChecklistToggle}
@@ -435,7 +438,9 @@ export function useMainTabPayload({
       // strategySpoilerAutoRevealAfterConsent among them) are already missing from this
       // hand-maintained list despite being destructured and rendered above — pre-existing and out
       // of scope here.
-      askMode,
+      tuneMode,
+      answerControl,
+      pickAnswerControl,
       strategyGuideBranches,
       strategyChecklist,
       askThreadCollapsed,

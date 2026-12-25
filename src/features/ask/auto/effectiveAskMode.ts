@@ -5,10 +5,10 @@
  * says which one the moment it accepts the question. The Strategy parts of the screen (the checklist, the
  * choice buttons, the "start a new list" rule) have to follow that answer's own mode, not the word "auto".
  * This file holds those small decisions as plain functions, so the Ask hook, the transcript, the checklist
- * session and the suggestion chips all read one rule.
+ * session all read one rule.
  *
  * Used for: useBonsaiAskOrchestration, MainTabChatTranscript, useStrategyChecklistSession,
- * useTabAndModeGuardEffects and the suggestion chips wired in index.tsx.
+ * and useTabAndModeGuardEffects.
  *
  * Solves: Strategy's extras kept working only when the panel itself said "strategy", so an Auto question the
  * back end answered in Strategy showed no checklist and its choice buttons sent no ticks.
@@ -62,17 +62,4 @@ export function modeChangeClearsChecklist(prev: AskModeChoice, next: AskModeChoi
 /** Whether the choice buttons under an answer stay when the panel's mode is this one. */
 export function modeKeepsChoiceButtons(choice: string): boolean {
   return choice === "strategy" || choice === "auto";
-}
-
-/**
- * What tapping a suggestion chip does to the panel's mode. A chip that prefers a mode switches to it, except
- * under Auto, where the person has already let the back end choose: Auto stays on.
- */
-export function chipModeHandler(
-  choice: AskModeChoice,
-  setMode: (mode: AskModeId) => void,
-): (mode: AskModeId) => void {
-  return (mode) => {
-    if (choice !== "auto") setMode(mode);
-  };
 }

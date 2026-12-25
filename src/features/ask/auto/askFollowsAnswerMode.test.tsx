@@ -2,12 +2,12 @@
  * How it works: with the panel on Auto, the screen follows each answer's own mode (plan 110b, lane AK).
  *
  * The back end picks Speed, Strategy or Expert for an Auto question and names the pick in its accept reply
- * and its status. These tests mount the real Ask hook, the real transcript, the real checklist session and
- * the real suggestion chips on the fake Decky, and check what a person sees: the checklist painted under a
+ * and its status. These tests mount the real Ask hook, the real transcript and the real checklist
+ * session on the fake Decky, and check what a person sees: the checklist painted under a
  * Strategy answer, the choice buttons' question carrying the ticks, a new Strategy question clearing the old
- * list, and a chip never turning Auto off. The panel's saved mode is "auto" in every test.
+ * list. The panel's own mode is "auto" in every test.
  */
-import { act, fireEvent, render, renderHook } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   useBonsaiAskOrchestration,
@@ -16,8 +16,6 @@ import {
 import { useStrategyChecklistSession } from "../../strategy/useStrategyChecklistSession";
 import { useTabAndModeGuardEffects } from "../../plugin-shell/useTabAndModeGuardEffects";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../../answer/transcript/MainTabChatTranscript";
-import { MainTabPresetAnimatedChips } from "../../preset-carousel/MainTabPresetAnimatedChips";
-import { chipModeHandler } from "./effectiveAskMode";
 import { lastExchangeFromSavedTurn, turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
@@ -303,37 +301,5 @@ describe("moving the panel between Strategy and Auto", () => {
     expect(setBranches).not.toHaveBeenCalled();
     rerender({ mode: "speed" });
     expect(setBranches).toHaveBeenCalledWith(null);
-  });
-});
-
-describe("a suggestion chip that prefers Strategy", () => {
-  beforeEach(() => {
-    resetFakeDeckyRpc();
-  });
-
-  function tapChip(panelMode: AskModeChoice) {
-    const setMode = vi.fn();
-    const { getByText } = render(
-      <MainTabPresetAnimatedChips
-        seeds={[
-          { text: "How do I beat boss number 1?", category: "strategy", preferAskMode: "strategy" },
-          { text: "bravo", category: "general" },
-          { text: "charlie", category: "general" },
-        ]}
-        setUnifiedInput={vi.fn()}
-        animationMode="static"
-        onPreferAskMode={chipModeHandler(panelMode, setMode)}
-      />,
-    );
-    fireEvent.click(getByText("How do I beat boss number 1?"));
-    return setMode;
-  }
-
-  it("leaves the saved mode on Auto", () => {
-    expect(tapChip("auto")).not.toHaveBeenCalled();
-  });
-
-  it("still switches Speed to Strategy, as it always did", () => {
-    expect(tapChip("speed")).toHaveBeenCalledWith("strategy");
   });
 });

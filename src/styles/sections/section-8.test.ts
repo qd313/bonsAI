@@ -10,6 +10,7 @@
  *           section-4.test.ts and section-5.test.ts do. The width is checked on the Deck.
  */
 import { describe, expect, it } from "vitest";
+import { buildBonsaiScopeStylesheet } from "../bonsaiScopeStylesheet";
 import { buildSection8Section } from "./section-8";
 
 describe("the Ask pill's width (plan 96 F25)", () => {
@@ -34,5 +35,13 @@ describe("the game's name as a button (plan 117, lane 7b)", () => {
   it("resting, it reads like the plain name: no fill, no edge, not dimmed", () => {
     for (const line of ["border-color: transparent", "background: transparent", "color: #8fa8c4", "opacity: 1"])
       expect(rule("bonsai-ask-strip-game--resting")).toContain(line);
+  });
+});
+
+describe("the mode menu's chosen row (plan 117, lane 4c)", () => {
+  it("has its lighter fill on a selector that beats the one which darkens every stop in the menu", () => {
+    /* `.bonsai-ask-mode-menu-floater .Panel.Focusable` outweighs the row's class alone (seen in a browser). */
+    const rule = buildBonsaiScopeStylesheet().match(/\.bonsai-ask-mode-menu-floater \.bonsai-ask-mode-menu-item--selected\.Panel\.Focusable\s*\{([^}]*)\}/);
+    expect(rule?.[1]).toContain("background-color: rgb(50, 64, 78) !important");
   });
 });

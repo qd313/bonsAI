@@ -206,7 +206,7 @@ function Harness({ asking = false, prompts, live, helpChip = false }: { asking?:
     isUnifiedInputFocused: false, ollamaIp: "127.0.0.1",
     onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
     setSelectedAttachment: () => {}, clearUnifiedInput: () => {}, showSearchClearButton: false, mediaError: "",
-    onAskModeChange: () => {}, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
+    answerMenu: { control: "auto", onPick: () => {} }, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
     unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
     unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
     askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },

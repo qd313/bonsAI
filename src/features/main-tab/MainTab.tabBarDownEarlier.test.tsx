@@ -136,6 +136,7 @@ function renderMainTab(turns: AskThreadCollapsedTurn[], open: string) {
     canSaveDesktopNote: false,
     onOpenDesktopNoteSave: () => {},
     askMode: "strategy",
+    answerMenu: { control: "auto", onPick: vi.fn() },
     askThreadCollapsed: turns,
     expandedTurnKey: open,
     askThreadDisplayQuestion: "",

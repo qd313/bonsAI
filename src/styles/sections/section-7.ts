@@ -66,13 +66,13 @@ export function buildSection7Section(): string {
           backdrop-filter: none !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item--selected.Panel.Focusable > div {
-          background-color: rgb(40, 50, 62) !important;
+          background-color: rgb(50, 64, 78) !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface div {
           background-color: rgb(28, 36, 44) !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item--selected div {
-          background-color: rgb(40, 50, 62) !important;
+          background-color: rgb(50, 64, 78) !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface,
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface > .Panel.Focusable {
@@ -81,30 +81,13 @@ export function buildSection7Section(): string {
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item {
           background-color: rgb(28, 36, 44) !important;
         }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item--selected {
-          background-color: rgb(40, 50, 62) !important;
+        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item--selected.Panel.Focusable {
+          background-color: rgb(50, 64, 78) !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item,
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-item.Panel.Focusable {
           border-top: none !important;
           border-bottom: none !important;
-        }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater button.bonsai-ask-mode-menu-item-btn,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater button.bonsai-ask-mode-menu-item-btn.DialogButton,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater button.bonsai-ask-mode-menu-item-btn > div,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater button.bonsai-ask-mode-menu-item-btn > span {
-          background-color: rgb(28, 36, 44) !important;
-          background-image: none !important;
-          box-shadow: none !important;
-          opacity: 1 !important;
-          mix-blend-mode: normal !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          box-sizing: border-box !important;
-        }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater button.bonsai-ask-mode-menu-item-btn.bonsai-ask-mode-menu-item--selected,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater button.bonsai-ask-mode-menu-item-btn.bonsai-ask-mode-menu-item--selected > div {
-          background-color: rgb(40, 50, 62) !important;
         }
 
         /* Attach menu: same solid-stack paint model as ask-mode (opens upward above the paperclip). */

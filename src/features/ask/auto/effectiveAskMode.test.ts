@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  chipModeHandler,
   effectiveModeForTurn,
   modeChangeClearsChecklist,
   modeKeepsChoiceButtons,
@@ -60,16 +59,5 @@ describe("modeChangeClearsChecklist and modeKeepsChoiceButtons", () => {
     expect(modeKeepsChoiceButtons("strategy")).toBe(true);
     expect(modeKeepsChoiceButtons("auto")).toBe(true);
     expect(modeKeepsChoiceButtons("speed")).toBe(false);
-  });
-});
-
-describe("chipModeHandler", () => {
-  it("passes the chip's mode on, except under Auto", () => {
-    const set = vi.fn();
-    chipModeHandler("speed", set)("strategy");
-    expect(set).toHaveBeenCalledWith("strategy");
-    set.mockClear();
-    chipModeHandler("auto", set)("strategy");
-    expect(set).not.toHaveBeenCalled();
   });
 });

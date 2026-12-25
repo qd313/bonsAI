@@ -81,8 +81,7 @@ function buildProps(fixed: ReturnType<typeof refs>, overrides: Partial<MainTabUn
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: true,
     mediaError: "",
-    askMode: "speed",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
     ...overrides,
   };
 }

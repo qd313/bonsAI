@@ -151,7 +151,7 @@ import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
 import { useQuestionBoxForHeldQuestion } from "./features/ask/flow/heldLogQuestion";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
-import { chipModeHandler } from "./features/ask/auto/effectiveAskMode";
+import { hasAcceptedThinkingNotice } from "./features/ai-connection/useThinkingNoticeGate";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
 import { useAskAtChatLimit } from "./features/chats/slots/useAskAtChatLimit";
 import { useDisclaimerAndLocalRuntimeGates } from "./features/plugin-shell/useDisclaimerAndLocalRuntimeGates";
@@ -313,8 +313,6 @@ const Content: React.FC = () => {
     setTuneThinking,
     logQuestionOff,
     setLogQuestionOff,
-    askMode,
-    setAskMode,
     ollamaKeepAlive,
     setOllamaKeepAlive,
     replyVerbosity,
@@ -498,7 +496,10 @@ const Content: React.FC = () => {
     desktopDebugNoteAutoSave,
     filesystemWrite: gatedCapabilities.filesystem_write,
     strategySpoilerMaskingEnabled,
-    askMode,
+    /* The mode the screen itself works in: "auto" unless the Developer tab's tuning names one. Never saved. */
+    askMode: tuneMode,
+    answerControl,
+    thinkingOk: hasAcceptedThinkingNotice(),
     unifiedInput,
     setUnifiedInput,
     unifiedInputPersistenceMode,
@@ -628,7 +629,7 @@ const Content: React.FC = () => {
     showDeveloperTab,
     currentTab,
     setCurrentTab,
-    askMode,
+    askMode: tuneMode,
     setStrategyGuideBranches,
   });
 
@@ -786,8 +787,6 @@ const Content: React.FC = () => {
     finalizeShowModalAndRestoreActiveTab,
   });
 
-  // A suggestion chip's preferred mode never turns Auto off.
-  const onPresetPreferAskMode = useMemo(() => chipModeHandler(askMode, setAskMode), [askMode, setAskMode]);
   const tryOrderHost = useMemo(
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
     [ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks],
@@ -901,13 +900,10 @@ const Content: React.FC = () => {
         persistSearchQuery(text);
       }
     },
-    askMode,
-    onAskModeChange: setAskMode,
     strategyGuideBranches,
     strategyChecklist,
     onStrategyChecklistToggle,
     onStrategyBranchPick,
-    onPresetPreferAskMode,
     askThreadCollapsed,
     askThreadDisplayQuestion,
     expandedTurnKey,

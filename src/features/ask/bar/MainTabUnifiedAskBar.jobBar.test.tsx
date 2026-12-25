@@ -49,7 +49,7 @@ import { JobCard } from "../../downloads/JobCard";
 import { endJob, noteJobCardSeen, publishJob, resetRunningJobsForTests, runningJob } from "../../downloads/runningJobs";
 
 const PAPERCLIP = "Attach screenshot to Ask";
-const MODE = "Inference mode: Strategy. Open to change.";
+const MODE = "Inference mode: Auto. Open to change.";
 const MIC = "Voice input";
 const STOP = "Stop generation";
 const CLEAR = "Clear";
@@ -99,7 +99,7 @@ function buildProps(over: Partial<MainTabUnifiedAskBarProps> = {}): MainTabUnifi
     setUnifiedInput: vi.fn(), isAsking: false, ollamaIp: "192.168.1.50", onAskOllama: vi.fn(),
     onOpenScreenshotBrowser: vi.fn(), onTakeScreenshot: vi.fn(), onCancelAsk: vi.fn(), onMicInput: vi.fn(),
     selectedAttachment: null, setSelectedAttachment: vi.fn(), clearUnifiedInput: vi.fn(), showSearchClearButton: false,
-    mediaError: "", askMode: "strategy", onAskModeChange: vi.fn(),
+    mediaError: "", answerMenu: { control: "auto", onPick: vi.fn() },
     ...over,
   };
 }

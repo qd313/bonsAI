@@ -18,8 +18,14 @@
 import React from "react";
 
 import type { AskAttachment, OllamaContextUi } from "../../../types/bonsaiUi";
-import type { AskModeChoice } from "./askMode";
+import type { AnswerControl } from "../../settings/bonsaiSettingsSchema";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
+
+/** The mode button and its menu: what is chosen now, and what a pick does. */
+export type AnswerMenu = {
+  control: AnswerControl;
+  onPick: (choice: AnswerControl) => void;
+};
 
 export type MainTabUnifiedAskBarProps = {
   fullBleedRowStyle: React.CSSProperties;
@@ -56,8 +62,7 @@ export type MainTabUnifiedAskBarProps = {
   aiCharacterAvatarBadgeLetter?: string | null;
   onOpenCharacterPicker?: () => void;
   aiCharacterDebugLine?: string | null;
-  askMode: AskModeChoice;
-  onAskModeChange: (mode: AskModeChoice) => void;
+  answerMenu: AnswerMenu;
   onFocusHandlersReady?: (handlers: { focusUnifiedTextField: () => boolean }) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
   /** The running game, for the game tag in the box's strip (AskStripGameTag.tsx). */

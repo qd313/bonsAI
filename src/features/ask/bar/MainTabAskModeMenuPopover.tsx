@@ -1,9 +1,9 @@
 /**
- * Title: The Auto / Speed / Strategy / Expert menu
+ * Title: The Auto / Quick / Deep menu
  *
  * Purpose: The small pop-up list that opens when someone taps the mode chip
- * next to the Ask bar, letting them pick how the AI should answer: Auto
- * (bonsAI picks for each question), Speed, Strategy, or Expert.
+ * next to the Ask bar, letting them pick how the AI should answer: Auto, Quick
+ * or Deep, each with a sentence under it that says what you get.
  * It draws itself just above that chip, sized to fit
  * its own text, and once it is placed it puts the D-pad ring on the row that is chosen now.
  *
@@ -16,8 +16,8 @@
  * on-screen position, means it never has to squeeze inside that row or rely
  * on Steam's own menu positioning, which did not fit reliably.
  *
- * Does not: Remember the chosen mode, or send anything to the AI. It only
- * reports back which mode was picked; the caller decides what to do with
+ * Does not: Remember the choice, or send anything to the AI. It only
+ * reports back which one was picked; the caller decides what to do with
  * that and where the choice is saved.
  *
  * Gotchas: The math that places the menu is worked out by hand from the
@@ -32,8 +32,9 @@
  */
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
-import { ASK_LABEL_COLOR, DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG, DECK_MENU_PANEL_MIN_WIDTH_PX, DECK_MENU_ROW_PAD_X_PX, DECK_MENU_ROW_PAD_Y_PX, DECK_MENU_ROW_SELECTED_BG } from "../../../shared/constants";
-import { ASK_MODE_LABELS, ASK_MODE_MENU_IDS, type AskModeChoice } from "./askMode";
+import { DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG } from "../../../shared/constants";
+import { ANSWER_CONTROL_OPTIONS, type AnswerControl } from "../../settings/bonsaiSettingsSchema";
+import { ANSWER_CONTROL_LABELS, ANSWER_CONTROL_SAYS } from "./answerControlLook";
 import { textPx } from "../../../styles/textPx";
 import { takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
@@ -60,8 +61,8 @@ export type MainTabAskModeMenuPopoverProps = {
   hostRef: React.RefObject<HTMLElement | null>;
   /** Filled with the chosen row, for Down on the mode button while the menu is open. */
   currentRowRef: React.MutableRefObject<MenuRow | null>;
-  selectedId: AskModeChoice;
-  onSelect: (mode: AskModeChoice) => void;
+  selectedId: AnswerControl;
+  onSelect: (choice: AnswerControl) => void;
   onRequestClose: () => void;
   onFocusModeChip: () => boolean;
 };
@@ -69,8 +70,12 @@ export type MainTabAskModeMenuPopoverProps = {
 type MenuPosition = {
   left: number;
   top: number;
-  minWidth: number;
 };
+
+/** The menu's width on Text size Normal. It grows and shrinks with the words, so they break the same way. */
+const MENU_WIDTH_PX = 206;
+/** The chosen row's fill. Section 7 and 8 of the stylesheet force the same one. */
+const CHOSEN_ROW_BG = "rgb(50, 64, 78)";
 
 /**
  * Painted on the unified input host (not inside the 24px icon strip) with explicit left/top
@@ -88,8 +93,8 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
     onFocusModeChip,
   } = props;
 
-  const [rows] = useState(() => ASK_MODE_MENU_IDS.map(makeRow));
-  const currentRow = rows[ASK_MODE_MENU_IDS.indexOf(selectedId)] ?? rows[0]!;
+  const [rows] = useState(() => ANSWER_CONTROL_OPTIONS.map(makeRow));
+  const currentRow = rows[ANSWER_CONTROL_OPTIONS.indexOf(selectedId)] ?? rows[0]!;
   currentRowRef.current = currentRow;
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
@@ -98,6 +103,11 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
   const handRingBack = () => {
     onRequestClose();
     onFocusModeChip();
+  };
+  /** The ring goes back first: picking Deep may open the thinking notice, which then takes the ring itself. */
+  const pick = (choice: AnswerControl) => {
+    handRingBack();
+    onSelect(choice);
   };
 
   useLayoutEffect(() => {
@@ -116,7 +126,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
       if (!anchor || !host) return false;
       const a = anchor.getBoundingClientRect();
       const h = host.getBoundingClientRect();
-      const menuW = Math.max(DECK_MENU_PANEL_MIN_WIDTH_PX, a.width, surface?.offsetWidth ?? 0);
+      const menuW = surface?.offsetWidth ?? 0;
       const menuH = surface?.offsetHeight ?? 0;
       /* Stay hidden until the surface has a height, otherwise the first paint lands at the wrong top for one frame. */
       if (menuH === 0) return false;
@@ -128,7 +138,6 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
          * host, overlapping the text area and sliding under the Ask row (shown by a geometry log).
          */
         top: a.top - h.top - menuH - DECK_MENU_GAP_PX,
-        minWidth: menuW,
       };
       setMenuPos(nextPos);
       return true;
@@ -176,8 +185,8 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
         left: menuPos?.left ?? 0,
         top: menuPos?.top ?? 0,
         right: "auto",
-        minWidth: menuPos?.minWidth ?? DECK_MENU_PANEL_MIN_WIDTH_PX,
-        width: "max-content",
+        width: textPx(MENU_WIDTH_PX),
+        maxWidth: "100%",
         zIndex: 200,
         pointerEvents: "auto",
         isolation: "isolate",
@@ -190,7 +199,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
         className="bonsai-ask-mode-menu-surface"
         style={{
           backgroundColor: DECK_MENU_PANEL_BG,
-          border: "1px solid rgba(255, 255, 255, 0.08)",
+          border: "1px solid rgba(255, 255, 255, 0.2)",
           borderRadius: 6,
           boxShadow: "0 8px 22px rgba(0,0,0,0.55)",
           boxSizing: "border-box",
@@ -201,28 +210,25 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
         <div
           className="bonsai-ask-mode-menu-list"
           role="menu"
-          aria-label="Inference mode"
+          aria-label="How bonsAI answers"
           style={{
             width: "100%",
             margin: 0,
-            padding: 0,
+            padding: 4,
             backgroundColor: DECK_MENU_PANEL_BG,
             display: "flex",
             flexDirection: "column",
-            gap: 0,
+            gap: 2,
             boxSizing: "border-box",
           }}
         >
-          {ASK_MODE_MENU_IDS.map((id, i) => {
+          {ANSWER_CONTROL_OPTIONS.map((id, i) => {
             const isSelected = selectedId === id;
             return (
               <Focusable
                 key={id}
                 role="menuitem"
-                className={
-                  "bonsai-ask-mode-menu-item-btn bonsai-ask-mode-menu-item" +
-                  (isSelected ? " bonsai-ask-mode-menu-item--selected" : "")
-                }
+                className={"bonsai-ask-mode-menu-item" + (isSelected ? " bonsai-ask-mode-menu-item--selected" : "")}
                 ref={(el: HTMLElement | null) => {
                   rows[i]!.el = el;
                 }}
@@ -231,44 +237,35 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
                   ...menuRowMoves(i, rows.length, { current: rows }, handRingBack),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     evt.stopPropagation();
-                    onSelect(id);
-                    onRequestClose();
-                    onFocusModeChip();
+                    pick(id);
                   },
                   onCancelButton: () => {
                     handRingBack();
                     return true;
                   },
                 } as Record<string, unknown>)}
-                onClick={() => {
-                  onSelect(id);
-                  onRequestClose();
-                  onFocusModeChip();
-                }}
+                onClick={() => pick(id)}
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-start",
+                  flexDirection: "column",
                   width: "100%",
                   minHeight: 0,
                   margin: 0,
-                  padding: `${DECK_MENU_ROW_PAD_Y_PX}px ${DECK_MENU_ROW_PAD_X_PX}px`,
+                  padding: "6px 10px",
                   fontSize: textPx(DECK_MENU_FONT_PX),
-                  fontWeight: isSelected ? 700 : 500,
-                  fontVariant: "small-caps",
-                  textTransform: "lowercase",
-                  letterSpacing: "0.03em",
-                  lineHeight: 1.5,
-                  borderRadius: 0,
+                  fontWeight: 700,
+                  lineHeight: 1.35,
+                  borderRadius: 4,
                   border: "none",
-                  backgroundColor: isSelected ? DECK_MENU_ROW_SELECTED_BG : DECK_MENU_PANEL_BG,
-                  color: ASK_LABEL_COLOR,
+                  backgroundColor: isSelected ? CHOSEN_ROW_BG : DECK_MENU_PANEL_BG,
+                  color: "#f0f4f8",
                   cursor: "pointer",
                   boxSizing: "border-box",
                   textAlign: "left",
                 }}
               >
-                {ASK_MODE_LABELS[id].toLowerCase()}
+                <span>{ANSWER_CONTROL_LABELS[id]}</span>
+                <span style={{ marginTop: 1, fontSize: textPx(11), fontWeight: 400, color: "#a9b8c7" }}>{ANSWER_CONTROL_SAYS[id]}</span>
               </Focusable>
             );
           })}

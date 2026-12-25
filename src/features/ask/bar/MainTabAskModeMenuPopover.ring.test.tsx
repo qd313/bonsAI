@@ -31,7 +31,7 @@ vi.mock("@decky/ui", async () => {
 
 import { MainTabUnifiedAskBar } from "./MainTabUnifiedAskBar";
 
-const ROWS = ["auto", "speed", "strategy", "expert"];
+const ROWS = ["auto", "quick", "deep"];
 const FIRST = ROWS[0]!;
 const LAST = ROWS[ROWS.length - 1]!;
 const MODE_BUTTON = "the mode button";
@@ -50,7 +50,7 @@ function mount(chosen: string) {
     setUnifiedInput: () => {}, isAsking: false, ollamaIp: "192.168.1.50", onAskOllama: () => {},
     onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
     selectedAttachment: null, setSelectedAttachment: () => {}, clearUnifiedInput: () => {}, showSearchClearButton: false,
-    mediaError: "", askMode: chosen, onAskModeChange: onPick,
+    mediaError: "", answerMenu: { control: chosen, onPick },
   } as unknown as React.ComponentProps<typeof MainTabUnifiedAskBar>;
   const host = { current: null as HTMLDivElement | null };
   render(<MainTabUnifiedAskBar {...props} unifiedInputHostRef={host} />, { container: page.host });

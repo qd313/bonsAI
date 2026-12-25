@@ -7,6 +7,7 @@
  */
 import { createElement } from "react";
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
+import { Router } from "@decky/ui";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "./useBonsaiAskOrchestration";
 import { MainTabPresetAnimatedChips } from "../../preset-carousel/MainTabPresetAnimatedChips";
@@ -96,6 +97,35 @@ describe("a suggestion that wants steps or the full answer", () => {
     const holdAskAtChatLimit = vi.fn(() => true);
     await sent(tap("static", true), undefined, { holdAskAtChatLimit });
     expect(holdAskAtChatLimit).toHaveBeenCalledWith(expect.any(String), { answerControl: "auto" });
+  });
+
+  it("keeps Auto when that list is closed again, and is an ordinary question once it went out from there", async () => {
+    const words = tap("static", true);
+    await sent(words, undefined, { holdAskAtChatLimit: () => true });
+    expect((await sent(words)).answer_control).toBe("auto");
+    const next = tap("static", true);
+    await sent(next, undefined, { holdAskAtChatLimit: () => true });
+    const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs({})));
+    await act(async () => void (await result.current.onAskOllama(next, { answerControl: "auto" })));
+    expect((await sent(next)).answer_control).toBe("quick");
+  });
+
+  it("keeps Auto when Ask is pressed twice while the back end is asked about the game's log", async () => {
+    (Router as { MainRunningApp?: unknown }).MainRunningApp = { appid: 367520, display_name: "Hollow Knight" };
+    const answers: Array<() => void> = [];
+    setRpcHandler("check_ask_log_permission", () => new Promise((r) => answers.push(() => r({ ask: false }))));
+    const words = tap("static", true);
+    const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs({ unifiedInput: words })));
+    const press = () => act(async () => {
+      void result.current.onAskOllama();
+      await new Promise((r) => setTimeout(r, 80));
+    });
+    await press();
+    await press();
+    await act(async () => answers.forEach((say) => say()));
+    (Router as { MainRunningApp?: unknown }).MainRunningApp = undefined;
+    const out = getRpcCallLog().filter((c) => c.method === "start_background_game_ai");
+    expect(out.map((c) => (c.args[0] as Sent).answer_control)).toEqual(["auto"]);
   });
 
   it("can be handed to the Ask for one question", async () => {

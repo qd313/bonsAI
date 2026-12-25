@@ -91,10 +91,18 @@ import { Router } from "@decky/ui";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
-import { takeAutoMark } from "../../preset-carousel/autoForThisOne";
+import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
 import { picturesAskedWith } from "./picturesAskedWith";
 import { wordsAskedWith } from "./wordsAskedWith";
-import { beginAsk, cancelAskOnItsWay, holdLogQuestion, picturesInTheBox, putHeldLogQuestionBack, shouldAskForLogs } from "./heldLogQuestion";
+import {
+  beginAsk,
+  cancelAskOnItsWay,
+  holdLogQuestion,
+  picturesInTheBox,
+  putHeldLogQuestionBack,
+  shouldAskForLogs,
+  takeHeldLogQuestion,
+} from "./heldLogQuestion";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -697,7 +705,7 @@ export function useBonsaiAskOrchestration(
         : null;
       /* A tapped suggestion that wants steps or the full answer is asked on Auto, this once. A question held back
          below keeps that with it. */
-      const thisOne = opts?.answerControl ?? (overrideQuestion === undefined && takeAutoMark(q) ? "auto" : undefined);
+      const thisOne = opts?.answerControl ?? (overrideQuestion === undefined && isMarkedForAuto(q) ? "auto" : undefined);
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
@@ -709,13 +717,6 @@ export function useBonsaiAskOrchestration(
        */
       if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...kept, attachments: ownPictures } : kept)) return;
 
-      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left the box. */
-      const waiting = putHeldLogQuestionBack();
-      const emptyTheBox = () => {
-        const back = waiting && waiting.question !== q ? waiting : null;
-        args.setUnifiedInput(back?.question ?? "");
-        args.setSelectedAttachment(back?.picture ?? null);
-      };
       /*
        * A newly typed crash question beside a game: may bonsAI read the log? The question then waits on that card
        * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
@@ -723,14 +724,28 @@ export function useBonsaiAskOrchestration(
        */
       const typed = !followUpPending && !opts?.keepQuestionBox && !opts?.threadQuestionDisplay;
       const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
+      let mustWait = false;
       if (typed && gameId) {
-        const ask = await shouldAskForLogs(q, gameId);
+        mustWait = await shouldAskForLogs(q, gameId);
         if (!stillWanted()) return;
-        if (ask) {
-          holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
-          emptyTheBox();
-          return;
-        }
+      }
+      /*
+       * From here on this question goes ahead. What a press uses up is taken only now: a press given up during the
+       * wait above would take it along, and the newer press would not find it.
+       */
+      if (overrideQuestion === undefined || isMarkedForAuto(q)) dropAutoMark();
+      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left
+         the box. When this one takes over the card, the older one must leave it, with the panel closed too. */
+      const waiting = mustWait ? takeHeldLogQuestion() : putHeldLogQuestionBack();
+      const emptyTheBox = () => {
+        const back = waiting && waiting.question !== q ? waiting : null;
+        args.setUnifiedInput(back?.question ?? "");
+        args.setSelectedAttachment(back?.picture ?? null);
+      };
+      if (mustWait) {
+        holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
+        emptyTheBox();
+        return;
       }
 
       const arch = pendingArchiveTurnRef.current;

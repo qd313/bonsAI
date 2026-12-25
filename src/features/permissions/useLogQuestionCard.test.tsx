@@ -294,6 +294,49 @@ describe("the words come back and nothing is sent", () => {
     expect(panel.box).toBe(CRASH);
   });
 
+  it("when a second question is asked twice while the back end is silent: it goes once, the first is back in the box", async () => {
+    render(<Panel />);
+    await crashCardUp(SHOT);
+    setRpcHandler("check_ask_log_permission", () => new Promise(() => {}));
+    await ask("Where is the key?");
+    await settle(300);
+    expect(words(), "nothing is lost while it waits").toContain(TITLE);
+    await act(async () => void panel.hook.onAskOllama());
+    await waitFor(() => expect(sent()).toHaveLength(1), { timeout: 2000 });
+    await settle(300);
+    expect(sent().map((s) => s.question)).toEqual(["Where is the key?"]);
+    expect(words()).not.toContain(TITLE);
+    expect(panel.box).toBe(CRASH);
+    expect(panel.picture).toEqual(SHOT);
+  });
+
+  it("when Allow is pressed on the first while a second is on its way: the first goes, the second stays in the box", async () => {
+    render(<Panel />);
+    await crashCardUp();
+    setRpcHandler("check_ask_log_permission", () => new Promise(() => {}));
+    await ask("Where is the key?");
+    await settle(200);
+    act(() => void fireEvent.click(button("Allow")));
+    await settle(1300);
+    expect(sent().map((s) => s.question)).toEqual([CRASH]);
+    expect(panel.box).toBe("Where is the key?");
+  });
+
+  it("when a second crash question is asked and the panel closes under it", async () => {
+    render(<Panel />);
+    await crashCardUp();
+    let answer = () => {};
+    setRpcHandler("check_ask_log_permission", () => new Promise((r) => (answer = () => r({ ask: true }))));
+    await ask("It crash again");
+    await settle();
+    act(() => panel.show(false));
+    await act(async () => answer());
+    await settle();
+    expect(document.querySelector(".bonsai-held-question")!.textContent).toBe("It crash again");
+    expect(panel.box).toBe(CRASH);
+    expect(sent()).toEqual([]);
+  });
+
   it("when a button under an answer is pressed instead", async () => {
     render(<Panel />);
     await crashCardUp();

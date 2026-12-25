@@ -6,7 +6,7 @@
  * and sent on Auto whatever the person has chosen.
  *
  * Used for: the chip buttons (presetChipButton.tsx, presetDecodeChipButton.tsx) mark the words;
- * useBonsaiAskOrchestration.ts takes the mark when the question box is sent.
+ * useBonsaiAskOrchestration.ts reads the mark when Ask is pressed, and drops it once that question goes on.
  *
  * Solves: The mark has to outlast the chip, which is redrawn or replaced before the person presses Ask.
  *
@@ -20,9 +20,11 @@ export function markForAuto(words: string): void {
   marked = words.trim();
 }
 
-/** Whether these are the marked words, unchanged. Whatever the answer, the mark is gone afterwards. */
-export function takeAutoMark(question: string): boolean {
-  const mine = marked !== "" && marked === question.trim();
+/** Whether these are the marked words, unchanged. The mark stays: this press may still be given up for a newer one. */
+export function isMarkedForAuto(question: string): boolean {
+  return marked !== "" && marked === question.trim();
+}
+
+export function dropAutoMark(): void {
   marked = "";
-  return mine;
 }

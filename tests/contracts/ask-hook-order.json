@@ -59,6 +59,7 @@
     "[askStopped, setAskStopped]:useState",
     "[isForeignPendingAsk, setIsForeignPendingAsk]:useState",
     "stopRequestedRef:useRef",
+    "boxNowRef:useRef",
     "ollamaResponseRef:useRef",
     "askThreadDisplayQuestionRef:useRef",
     "syncOllamaContextFromRunningApp:useCallback",

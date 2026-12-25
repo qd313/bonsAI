@@ -117,20 +117,34 @@ const RING_TRIES = 20;
 const RING_BEAT_MS = 50;
 let ringTimer: number | undefined;
 
-function ringToGameName(left: number): void {
+function ringTo(stop: "ask-game" | "unified-input", left: number): void {
   ringTimer = window.setTimeout(() => {
-    if (takeNavFocus("ask-game")) return;
-    if (left > 1) ringToGameName(left - 1);
-    else takeNavFocus("unified-input");
+    if (takeNavFocus(stop)) return;
+    if (left > 1) ringTo(stop, left - 1);
+    else if (stop !== "unified-input") takeNavFocus("unified-input");
   }, RING_BEAT_MS);
+}
+
+function showMain(stop: "ask-game" | "unified-input"): void {
+  closeAchievements();
+  if (!switchToTab("main")) return;
+  window.clearTimeout(ringTimer);
+  ringTo(stop, RING_TRIES);
 }
 
 /** B on the list: close it, show Main, and put the highlight on the game's name, else on the question box. */
 export function backFromAchievements(): void {
-  closeAchievements();
-  if (!switchToTab("main")) return;
-  window.clearTimeout(ringTimer);
-  ringToGameName(RING_TRIES);
+  showMain("ask-game");
+}
+
+/** A row was pressed to ask about it: close the list and show Main with the highlight on the question box. */
+export function showMainToAsk(): void {
+  showMain("unified-input");
+}
+
+/** The missing achievements Steam last answered for a game; none when it has not been read. */
+export function missingOf(appId: string): readonly Achievement[] {
+  return known.get(appId)?.list ?? NONE.list;
 }
 
 /** Back to a fresh store; for the tests. */

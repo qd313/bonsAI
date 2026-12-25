@@ -125,6 +125,7 @@ import { useOllamaConnectionState } from "./features/ai-connection/useOllamaConn
 import { useDeveloperTabPayload } from "./features/plugin-shell/tabs/useDeveloperTabPayload";
 import { useAboutTabPayload } from "./features/plugin-shell/tabs/useAboutTabPayload";
 import { useSearchTabPayload } from "./features/plugin-shell/tabs/useSearchTabPayload";
+import { achievementForQuestion, useAskAboutAchievement } from "./features/achievements/askedAchievement";
 import { usePermissionsTabPayload } from "./features/plugin-shell/tabs/usePermissionsTabPayload";
 import { useSettingsTabPayload } from "./features/plugin-shell/tabs/useSettingsTabPayload";
 import { useOllamaTabPayload } from "./features/plugin-shell/tabs/useOllamaTabPayload";
@@ -520,6 +521,7 @@ const Content: React.FC = () => {
     devForceSessionRagChips,
     spoilerSetting: `${spoilerTier} ${strategySpoilerMaskingEnabled}`,
     saveSettingsNow: persistChangedSettingsNow,
+    achievementForQuestion,
     activeSlotIdRef,
     ensureActiveSlotForAsk: (question) =>
       ensureActiveSlotForAskRef.current?.(question) ?? Promise.resolve(null),
@@ -1077,6 +1079,7 @@ const Content: React.FC = () => {
     t: uiT,
   });
 
+  const onAskAchievement = useAskAboutAchievement(onAskOllama, isAsking);
   const searchTab = useSearchTabPayload({
     active: currentTab === "search",
     isAsking,
@@ -1085,6 +1088,7 @@ const Content: React.FC = () => {
     currentTab,
     selectTab,
     selectSlot: chatSlots.selectSlot,
+    onAskAchievement,
   });
 
   const deckyTabs = useDeckyTabs({

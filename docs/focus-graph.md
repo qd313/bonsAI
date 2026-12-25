@@ -690,7 +690,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   then, when some are hidden, the "N hidden ones" line and, once opened, one covered row each). The game's name in the
   strip opens it. The ring goes to the first row. One stop to a row, so Up and Down go row by row, Left and Right hold, Up
   from the first row goes to the tab bar and Down from the last holds, or goes to the download bar's Cancel while it shows. A
-  on the hidden line opens or closes it. A on a covered row uncovers that one on the same control, so the ring stays. B
+  on the hidden line opens or closes it. A on a covered row uncovers that one on the same control, so the ring stays. A
+  on an open or uncovered row closes the list, shows Main with the ring on the question box (tried for a second) and asks
+  how to get that one. B
   closes the list, shows Main and puts the ring on the game's name (`ask-game`, tried for a second, then the question box).
   LB and RB change tabs, and any other tab showing closes the list. Owner: `AchievementsView.tsx`, `achievementsStore.ts`,
   the stops in `useSearchNav.ts`. Pinned by `AchievementsView.walk.test.tsx` (63 entries down and back under three scroll

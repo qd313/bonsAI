@@ -52,11 +52,12 @@ def summing_up_line(seconds: float) -> str:
 
 # A status and its closing mark. A wrong closing mark counts too ("</status>", "</bonsai-stat>"), but only on the
 # status's own line, no further away than a status is long, and with no sign of a cover between the two: a cover
-# must never lose its opening mark to a status. Neither kind runs over a second opening mark: a status the model
+# must never lose its opening mark to a status. For the same reason a correct closing mark, which may come lines
+# later, does not count past three backticks or tildes. Neither kind runs over a second opening mark: a status the model
 # never closed would take every sentence, and any cover's opening mark, up to the next status with it.
 _BONSAI_STATUS_RE = re.compile(
     r"<bonsai-status>(?:((?:(?!spoiler)[^<\n`~]){0,240})</(?:status|bons(?:ai(?:-st[a-z-]*)?)?)>"
-    r"|((?:(?!<bons).)*?)</bonsai-status>)",
+    r"|((?:(?!<bons|`{3}|~{3}).)*?)</bonsai-status>)",
     re.IGNORECASE | re.DOTALL,
 )
 _BONSAI_STATUS_OPEN = "<bonsai-status>"
@@ -93,7 +94,7 @@ def sanitize_thinking_summary(text: str) -> str:
 _BROKEN_OPEN_RE = re.compile(r"<bons(?:ai-status)?(?:[^<>\n]*>)?", re.IGNORECASE)
 # The rest of a half-typed name after its "<bons". Letters of the other case are a word stuck to it.
 _NAME_REST_RE = re.compile(r"ai[a-z-]*|AI[A-Z-]*|[aA]\b")
-_BROKEN_PAIR_RE = re.compile(r"<bons(?!ai-status>)[^<\n]*</bonsai-status>", re.IGNORECASE)
+_BROKEN_PAIR_RE = re.compile(r"<bons(?!ai-status>)(?:(?!`{3}|~{3})[^<\n])*</bonsai-status>", re.IGNORECASE)
 _STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
 # The Spy's confession (spy_confession_service.py), to its closing mark or, with none, to the end.
 _SPY_LIES_BLOCK_RE = re.compile(r"<bonsai-spy-lies>(?:.*?</bonsai-spy-lies>|.*\Z)", re.IGNORECASE | re.DOTALL)

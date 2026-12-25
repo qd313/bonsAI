@@ -35,8 +35,9 @@ class _Checks(StandInAsk):
         self.assert_covered(shown)
 
     def assert_covered(self, shown: str) -> None:
-        # The screen gives words on a cover's own line a line below it (expandOneLineSpoilerFences.ts).
-        drawn = re.sub(r"(`{3}bonsai-spoiler)[ \t]+(?=[^\s`])", r"\1\n", shown)
+        # The screen gives words on a cover's own line a line below it (expandOneLineSpoilerFences.ts); after
+        # tildes it never shows them.
+        drawn = re.sub(r"((?:`{3}|~{3})bonsai-spoiler)[ \t]+(?=[^\s`])", r"\1\n", shown)
         drawn = re.sub(r"(?<=[^\s`])(`{3})(?=\n|\Z)", r"\n\1", drawn)
         for hidden in ("father", "blind"):
             self.assertFalse(readable_outside_a_cover(drawn, hidden), repr(shown))
@@ -114,6 +115,35 @@ class AStatusThatIsNeverClosed(_Checks, unittest.IsolatedAsyncioTestCase):
 
                 self.assert_every_frame_is_clean()
                 self.assertEqual(self.shown(state), f"{FIRST}\nThen heal.\n\n{AFTER}")
+
+    async def test_a_closing_mark_inside_a_cover_does_not_take_the_covers_opening_mark(self) -> None:
+        for fence in (F, "~" * 3):
+            for start in ("<bonsai-status>Checking\n", "<bonsai-status>Checking ", "<bonsai-stat Checking "):
+                # After a misspelled opening mark only a closing mark on the same line ever counted.
+                gap = " " if start.startswith("<bonsai-stat ") else "\n"
+                with self.subTest(fence=fence, start=start):
+                    self.frames.clear()
+                    words = f"{FIRST}\n{start}{fence}bonsai-spoiler{gap}The boss</bonsai-status> is your father\nand blind\n{fence}\n{AFTER}"
+                    state = await self.ask([reply(words)], every_letter=True)
+
+                    self.assert_every_frame_is_clean()
+                    shown = self.shown(state)
+                    self.assert_clean(shown)
+                    for part in (FIRST, fence + "bonsai-spoiler", "is your father\nand blind", AFTER):
+                        self.assertIn(part, shown)
+
+    async def test_a_correct_status_over_one_or_two_lines_leaves_the_steps_as_they_are(self) -> None:
+        steps = f'{F}bonsai-strategy-checklist\n{{"title":"Reach it","items":[{{"id":"1","label":"Take the lift"}},' \
+                f'{{"id":"2","label":"Cross the bridge"}}]}}\n{F}'
+        plain = await self.ask([reply(f"{FIRST}\n\n{steps}\n\n{AFTER}")])
+        for status in ("Checking the lords", "Checking\nthe lords"):
+            with self.subTest(status):
+                words = f"<bonsai-status>{status}</bonsai-status>\n{FIRST}\n\n{steps}\n\n{AFTER}"
+                state = await self.ask([reply(words)], every_letter=True)
+
+                self.assertIn("Go", self.frames, "the first word waited for more of the answer")
+                self.assertEqual(self.shown(state), plain["response"])
+                self.assertEqual(state["strategy_checklist"]["items"], plain["strategy_checklist"]["items"])
 
     async def test_a_stop_in_the_second_line_of_a_status_leaves_no_half_status(self) -> None:
         for so_far in ("the mantis lo", "the mantis lords</bonsai-st"):

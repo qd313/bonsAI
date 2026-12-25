@@ -87,6 +87,13 @@ describe("a cover beside a broken mark", () => {
     expect(expandOneLineSpoilerFences(text)).toBe(text);
   });
 
+  it("leaves covers written well in a list exactly as they were", () => {
+    const list = [1, 2, 3].map((n) => `${n}. Boss:\n   ${F}bonsai-spoiler\n   x\n   ${F}`).join("\n");
+    expect(expandOneLineSpoilerFences(list)).toBe(list);
+    const bullets = `- ${F}bonsai-spoiler\n  x\n  ${F}\n`.repeat(3);
+    expect(expandOneLineSpoilerFences(bullets)).toBe(bullets);
+  });
+
   it("leaves an answer whose code blocks are closed exactly as it was", () => {
     const cover = `${F}bonsai-spoiler\nx\n${F}`;
     for (const ok of [

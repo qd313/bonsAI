@@ -49,13 +49,21 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     out: list[str] = []
     pos = 0
     open_length = 0
+    open_indent = 0
     for m in _ANY_FENCE_MARKER_RE.finditer(text):
         start, length = m.start(), len(m.group(0))
         out.append(text[pos:start])
+        rest_of_line = text[m.end():].split("\n", 1)[0]
+        before = text[text.rfind("\n", 0, start) + 1 : start]
+        indent = 0 if before.strip() else len(before)
+        if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
+            continue
+        if not open_length:
+            open_indent = indent
         if start > 0 and text[start - 1] != "\n":
             out.append("\n")
         pos = start
-        rest_of_line = text[m.end():].split("\n", 1)[0]
         if not open_length and length >= 6 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
             # No cover starts here: read as marks of three side by side, which open and close in turn. Whole, the
             # run opened a block that only as long a run closes, and the next cover's words stood in it in view.

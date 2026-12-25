@@ -144,6 +144,17 @@
         "Then heal.",
         "Go on."
       ]
+    },
+    {
+      "name": "all the shapes in one answer",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal. Go right.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\n```bonsai-spoiler: The boss is your father.```\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%",
+        "Then heal. Go right.",
+        "Look:"
+      ]
     }
   ],
   "cover_in_a_list": [
@@ -207,6 +218,25 @@
       ]
     }
   ],
+  "mark_four_spaces_in": [
+    {
+      "name": "a mark four spaces in above a cover",
+      "written": "Go left.\n\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a code block closed four spaces in, then a cover",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n    ```\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "PROTON_LOG=1 %command%"
+      ]
+    }
+  ],
   "stays_covered": [
     {
       "name": "a named code block inside a cover",
@@ -225,6 +255,13 @@
     {
       "name": "a heading on the closing line, which is no sentence",
       "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n``` Phase two:\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left."
+      ]
+    },
+    {
+      "name": "a mark four spaces in inside a cover, under a code block that is never closed",
+      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n```bonsai-spoiler\n    ```\nThe boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [
         "Go left."
       ]

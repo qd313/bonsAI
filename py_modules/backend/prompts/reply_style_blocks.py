@@ -3,7 +3,8 @@
 Purpose: Two of the player's own settings change how a reply reads rather than what it says
 -- reply verbosity (Caveman terse, Detailed, or the balanced default) and reply language.
 This file writes the instruction blocks for both, plus the one phrase-heuristic that lets a
-player override Caveman's terseness for a single question by asking for real depth.
+player override Caveman's terseness for a single question by asking for real depth. It also
+writes the block for the Quick answer (length ``glance``): two or three sentences and nothing else.
 
 Used for: Called from ollama_prompts.build_system_prompt on every turn to add these blocks
 near the end of the instructions, after the topic call-outs and spoiler policy are decided.
@@ -220,6 +221,58 @@ def build_terse_reply_block(
         "Do NOT write a ```bonsai-strategy-checklist block.\n"
         f"{followup}"
         f"{menu}"
+    )
+
+
+def glance_reply_applies(reply_verbosity: object) -> bool:
+    """True when this turn's length is ``glance``, the Quick answer.
+
+    It is not a stop on the Reply style slider and it is not ``short`` (the settings read that word as
+    Caveman). Only the exact id counts, so a stray value cannot shorten anyone's answers.
+    """
+    return reply_verbosity == "glance"
+
+
+def build_glance_reply_block(
+    question: str, *, character_roleplay_on: bool = False, ask_mode: str = "speed"
+) -> str:
+    """The Quick answer: two or three short sentences, the thing to do first, and nothing else.
+
+    Wording only, like the Terse block: nothing counts sentences or trims a reply. Unlike Terse it
+    asks for no menu of choices and no list, and words like "step by step" do not loosen it: Quick is
+    what was chosen, and the longer answer is a different length. A warning about losing files is
+    kept even when it makes one sentence more.
+    """
+    mode = ask_mode if ask_mode in ("strategy", "expert") else "speed"
+    voice = ""
+    if character_roleplay_on:
+        voice = (
+            "A character voice is active: keep the character's words and manner, but the limit above "
+            "still applies. The character does not get extra sentences.\n"
+        )
+    followup = ""
+    if (question or "").lstrip().startswith(STRATEGY_FOLLOWUP_PREFIX):
+        followup = (
+            "This message is a menu choice: answer about exactly the topic the player picked. Ignore anything "
+            "in the message that asks for a cheat section, a longer coaching answer or a checklist.\n"
+        )
+    return (
+        f"\n\nQUICK ANSWER ({mode.capitalize()}):\n"
+        "Write two or three short sentences in total, then stop. The first sentence is the one thing the player "
+        "should do first, or the direct answer to what they asked. No greeting, no recap, and no sentence about "
+        "what you are doing or about to do. Keep each sentence under 20 words.\n"
+        "Plain sentences only: no list, no numbered or bulleted steps, no checklist, no title or heading, "
+        "no menu of choices, no offer to help further.\n"
+        "This limits what you WRITE, not how hard you think: read any screenshot as carefully as you need.\n"
+        "It overrides the REPLY STYLE setting and any other wording about length, thoroughness, sections "
+        "or labelled card lines.\n"
+        f"{voice}"
+        f"{followup}"
+        "Not counted as sentences: a ```json TDP block, ```bonsai-cite```, ```bonsai-spoiler```, code blocks "
+        "and file paths.\n"
+        "Auto-clarity: if anything you suggest would delete or overwrite the player's saves or other files "
+        "(delete, wipe, format, remove a prefix or compatdata folder), warn about that in its own plain "
+        "sentence. Never leave that warning out to stay short.\n"
     )
 
 

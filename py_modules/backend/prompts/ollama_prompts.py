@@ -134,6 +134,8 @@ from backend.prompts.reply_style_blocks import (
     build_reply_verbosity_block,
     build_terse_reply_block,
     terse_reply_applies,
+    build_glance_reply_block,
+    glance_reply_applies,
 )
 from backend.prompts.answer_depth_blocks import build_answer_depth_blocks
 from backend.prompts.reply_followup_blocks import (
@@ -798,12 +800,18 @@ def build_system_prompt(
         "and omit this JSON block."
     )
 
+    # The Quick answer asks for two or three sentences and nothing else, so every order that wants more
+    # (the menu, the headline line, the fuller Expert answer, the three screen sizes) is left out below.
+    glance = glance_reply_applies(reply_verbosity)
+    headline_block = "" if glance else headline_block
+    depth_style = "terse" if glance else reply_verbosity
+
     if ask_mode != "strategy":
         ollama_q = user_asks_ollama_bonsai_host_or_latency(question)
         model_policy_q = _user_asks_model_policy_tiers_explainer(question)
         sweet = _user_asks_sweet_spot_tuning(question)
         gfx = ""
-        if _user_asks_resolution_relevant_performance(question):
+        if not glance and _user_asks_resolution_relevant_performance(question):
             gfx = GRAPHICS_RESOLUTION_EXPERT if ask_mode == "expert" else GRAPHICS_RESOLUTION_SPEED
         troubleshoot = (
             app_name.strip()
@@ -828,7 +836,11 @@ def build_system_prompt(
             tail = hardware_tdp_appendix
         else:
             tail = hardware_tdp_appendix
-        if terse:
+        if glance:
+            verbosity_block = build_glance_reply_block(
+                question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
+            )
+        elif terse:
             verbosity_block = build_terse_reply_block(
                 question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
             )
@@ -850,7 +862,7 @@ def build_system_prompt(
                 title_profile=strategy_title_profile,
                 terse_branch_menu=terse,
             )
-        middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
+        middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=depth_style)
         return _assemble(
             dynamic_block + general_block + glossary_block,
             middle + language_block + headline_block + verbosity_block,
@@ -869,16 +881,19 @@ def build_system_prompt(
         app_id=app_id,
         app_name=app_name,
         title_profile=strategy_title_profile,
+        include_strategy_ui_fences=not glance,
     )
-    if followup and terse:
-        # The Terse rule at the end of the prompt sets the length and ends the reply with a fresh menu,
-        # so the orders below that fight it (no menu, a checklist, a cheat section) are not sent.
+    if followup and (terse or glance):
+        # The Terse or Quick rule at the end of the prompt sets the length (Terse also asks for a fresh menu),
+        # so the orders below that fight it (a checklist, a cheat section) are not sent.
+        length_rule = "QUICK ANSWER" if glance else "TERSE REPLY MODE"
+        ends_it = "how long the reply is" if glance else "how long the reply is and what ends it"
         strategy_block = (
             "\n\nSTRATEGY GUIDE MODE (active — follow-up turn):\n"
             f"{spoiler_policy}"
             "The user's message begins with the plugin's branch selection prefix. They already chose where they are stuck.\n"
             "Give direct, controller-first coaching for that exact beat on a Steam Deck (gamepad; short steps; pause-friendly; no PC keyboard assumptions).\n"
-            "The TERSE REPLY MODE section at the end of this message sets how long the reply is and what ends it.\n"
+            f"The {length_rule} section at the end of this message sets {ends_it}.\n"
         )
     elif followup:
         strategy_block = (
@@ -903,6 +918,14 @@ def build_system_prompt(
             "when relevant. Do not hand-wave with 'look up cheats online'; each bullet must be actionable. "
             "Do not encourage cheating in multiplayer, competitive, or anti-cheat contexts; no piracy or illegal ROM talk.\n"
             "The **If you want to cheat…** heading and its bullets must be the last characters of your reply — nothing after them.\n"
+        )
+    elif glance:
+        strategy_block = (
+            "\n\nSTRATEGY GUIDE MODE (active — first turn):\n"
+            f"{spoiler_policy}"
+            "You are a patient coach for someone playing on a Steam Deck (assume gamepad). Use plain spoken language; avoid jargon unless you explain it.\n"
+            "Infer game title and rough progress from the user's text and any screenshots; state uncertainty honestly.\n"
+            "Lead with the note's tactics in plain text — skip the orientation. No menu of choices and no checklist on this reply.\n"
         )
     else:
         strategy_block = (
@@ -953,7 +976,8 @@ def build_system_prompt(
             strategy_tdp_prose = (
                 "\n\nDECK POWER / TDP (strategy first turn): The user did not ask about performance, FPS, TDP, watts, "
                 "GPU clock, battery tuning, or thermal limits. Do not open with hardware or power talk. "
-                "Do not output the ```json TDP/GPU recommendation block on this reply. Focus on gameplay coaching and the branch fence.\n"
+                "Do not output the ```json TDP/GPU recommendation block on this reply. Focus on gameplay coaching"
+                + (".\n" if glance else " and the branch fence.\n")
             )
 
     middle = strategy_block + strategy_tdp_prose
@@ -962,7 +986,7 @@ def build_system_prompt(
         if progress_block:
             middle += progress_block
 
-    if ask_mode == "strategy" and _user_asks_resolution_relevant_performance(question):
+    if ask_mode == "strategy" and not glance and _user_asks_resolution_relevant_performance(question):
         middle += GRAPHICS_RESOLUTION_STRATEGY
     if _user_asks_sweet_spot_tuning(question):
         middle += SWEET_SPOT_QAM_LINE
@@ -974,6 +998,7 @@ def build_system_prompt(
         middle += MODEL_POLICY_TIERS_LINE
     if (
         not followup
+        and not glance
         and not app_name.strip()
         and not app_id
         # "performance overlay" holds the word "performance" but is a question about the overlay,
@@ -983,20 +1008,24 @@ def build_system_prompt(
         and _user_asks_about_deck_itself(question)
     ):
         middle += DECK_ITSELF_NO_GAME_MENU_LINE
-    middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
+    middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=depth_style)
 
     tail = ""
     if followup and power_topic:
         tail = "\n\n" + hardware_tdp_appendix
     elif not followup and power_topic:
-        tail = (
+        tail = "\n\n" if glance else (
             "\n\nTDP JSON ON THIS FIRST STRATEGY TURN: The user asked about performance or power. "
             "If you recommend TDP/GPU changes, output the required ```json ... ``` block on its own lines immediately above "
             "the opening ```bonsai-strategy-branches line. The branch fence remains last; no characters after its closing ```.\n\n"
         )
         tail += hardware_tdp_appendix
 
-    if terse:
+    if glance:
+        verbosity_block = build_glance_reply_block(
+            question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
+        )
+    elif terse:
         verbosity_block = build_terse_reply_block(
             question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
         )

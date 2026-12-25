@@ -149,6 +149,7 @@ import { useOllamaModelsHubModal } from "./features/models/useOllamaModelsHubMod
 import { useCharacterPickerModal } from "./features/characters/useCharacterPickerModal";
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
+import { useQuestionBoxForHeldQuestion } from "./features/ask/flow/heldLogQuestion";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
 import { chipModeHandler } from "./features/ask/auto/effectiveAskMode";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
@@ -751,6 +752,13 @@ const Content: React.FC = () => {
     onAskOllama,
   });
 
+  /* Closing the panel puts a crash question that still waits on its card back into the box. After everything that fills the box. */
+  useQuestionBoxForHeldQuestion(
+    { words: unifiedInput, setWords: setUnifiedInput, setPicture: setSelectedAttachment },
+    settingsLoaded,
+    quickAccessVisible,
+  );
+
   const showSearchClearButton = Boolean(unifiedInput.trim());
 
   const openDesktopNoteSaveModal = useDesktopNoteSaveModal({
@@ -874,7 +882,6 @@ const Content: React.FC = () => {
     canSaveDesktopNote: desktopNoteExchangeFor(lastExchange, askThreadCollapsed) !== null,
     onOpenDesktopNoteSave: openDesktopNoteSaveModal,
     mediaLibraryEnabled: gatedCapabilities.media_library_access,
-    gameContextReadEnabled: gatedCapabilities.media_library_access && gatedCapabilities.steam_logs_read,
     onNavigateToPermissions: jumpToPermission,
     onNavigateToOllama: goToOllamaTab,
     micPermissionDenied,

@@ -70,6 +70,9 @@ import {
 } from "../answer/stream/streamScrambleContext";
 import { gameIsRunning, lighterWhileGameRuns } from "../answer/stream/lighterWhileGameRuns";
 import { textPx } from "../../styles/textPx";
+import { useLogQuestionCard } from "../permissions/useLogQuestionCard";
+import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
+import { leaveHeldLogQuestion } from "../ask/flow/heldLogQuestion";
 import { useUserNotesBridge } from "../user-notes/useUserNotesBridge";
 
 export type MainTabProps = {
@@ -103,7 +106,7 @@ export type MainTabProps = {
   isUnifiedInputFocused: boolean;
   isAsking: boolean;
   ollamaIp: string;
-  onAskOllama: (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => void | Promise<void>;
+  onAskOllama: (overrideQuestion?: string, opts?: AskOllamaOpts) => void | Promise<void>;
   onOpenScreenshotBrowser: () => void | Promise<void>;
   onTakeScreenshot: () => void | Promise<void>;
   onCancelAsk: () => void;
@@ -172,7 +175,8 @@ export type MainTabProps = {
   desktopAskVerboseLogging?: boolean;
   lastRequestId?: number | null;
   lastExchange?: LastExchangeSnapshot | null;
-  gameContextReadEnabled?: boolean;
+  /** "Not now" on the card that asks for the game's log: do not ask about it again. */
+  setLogQuestionOff?: (off: boolean) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
   /** Jumps to the Ollama tab (the "Open the Ollama tab" row under the "AI is not set up" answer). */
   onNavigateToOllama?: () => void;
@@ -345,7 +349,7 @@ export function MainTab(props: MainTabProps) {
    */
   const { onAskOllama: submitAsk, onChatSlotCreate } = props;
   const onAskOllama = useCallback(
-    async (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => {
+    async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
       if (atNewChatSpot && onChatSlotCreate) {
         await onChatSlotCreate();
       }
@@ -353,6 +357,12 @@ export function MainTab(props: MainTabProps) {
     },
     [atNewChatSpot, onChatSlotCreate, submitAsk],
   );
+
+  /* The card that asks for the game's log before a crash question is sent; the new-chat spot is another chat. */
+  const logQuestionCard = useLogQuestionCard(onAskOllama, props.setLogQuestionOff);
+  useEffect(() => {
+    if (atNewChatSpot) leaveHeldLogQuestion();
+  }, [atNewChatSpot]);
 
   const gameRunning = gameIsRunning(props.ollamaContext);
   /* The game's name in the question box is a button while it has achievements still to win. */
@@ -371,7 +381,7 @@ export function MainTab(props: MainTabProps) {
       <PanelSection>
         <div ref={columnRef} className={mainTabColumnClassName(gameRunning, props.isAsking)}>
         <StreamScrambleContext.Provider value={streamScrambleContextValue}>
-          <MainTabChatTranscript {...props} showEmptySlotPreview={atNewChatSpot} chatSumUp={chatSumUp} />
+          <MainTabChatTranscript {...props} showEmptySlotPreview={atNewChatSpot} chatSumUp={chatSumUp} chatEndCards={{ heldQuestion: logQuestionCard }} />
         </StreamScrambleContext.Provider>
         <div className={mainTabDockClassName(props.isStreamingPreview, props.streamDisplayText)}>
         {chatsMenuOpen && titleChat ? (

@@ -37,6 +37,7 @@ import { persistSearchQuery } from "../plugin-shell/pluginStorage";
 import type { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestration";
 import type { useChatSlots } from "../chats/slots/useChatSlots";
 import type { useIntentPacks } from "../search-tab/useIntentPacks";
+import { leaveHeldLogQuestion, takeHeldLogQuestion } from "../ask/flow/heldLogQuestion";
 import type { useReplyLanguage } from "../../shared/i18n/useReplyLanguage";
 import type { useScreenshotBrowser } from "../media/useScreenshotBrowser";
 import type { useDisclaimerAndLocalRuntimeGates } from "../plugin-shell/useDisclaimerAndLocalRuntimeGates";
@@ -182,6 +183,8 @@ export function useSessionResetActions({
     setUnifiedInput("");
     setNavigationMessage("");
     setSelectedAttachment(null);
+    /* After the box was emptied: a crash question still waiting on its card was never sent, so its words come back. */
+    leaveHeldLogQuestion();
     void reseedSuggestedPrompts("random", undefined, true);
   }, [chatSlots.setActiveSlot, resetAskSessionSlice, reseedSuggestedPrompts]);
 
@@ -212,6 +215,7 @@ export function useSessionResetActions({
       localRuntimeBetaPromptIssuedRef.current = false;
       ollamaLocalOnDeckPrevRef.current = null;
       resetPluginHelpDismissed();
+      takeHeldLogQuestion(); // everything goes, a question still waiting on its card too
       clearSessionState();
       await intentPacks.refresh();
       showDisclaimerModalAgain();

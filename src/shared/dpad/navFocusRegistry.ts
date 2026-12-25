@@ -73,7 +73,7 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   | "ask-mic"
   /** An attached screenshot's row under the box: the stop between the strip and the download bar. */
   | "ask-attachment-row"
-  /** The troubleshooting Ask hint row below the transcript — see
+  /** The card at the end of the chat (ChatEndSlot.tsx), in the place of an old hint about troubleshooting — see
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"
   /** The same row's node while it holds the button under a refusal (ChatTranscriptHintRows.tsx): "Ask anyway" under

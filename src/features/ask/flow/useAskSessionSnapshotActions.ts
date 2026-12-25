@@ -39,6 +39,7 @@ import type {
   ReplyFollowUpPending,
 } from "../../../types/backgroundAsk";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
+import { leaveHeldLogQuestion } from "./heldLogQuestion";
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
 
 export type UseAskSessionSnapshotActionsArgs = {
@@ -194,9 +195,11 @@ export function useAskSessionSnapshotActions(
    *    request is still assembling for the chat you left has to survive so it archives correctly
    *    once that answer completes.
    *  - the ask bar itself (unifiedInput, selectedAttachment): switching chats is
-   *    not the same gesture as clearing the question box.
+   *    not the same gesture as clearing the question box. A crash question still waiting on its card
+   *    is the exception: its words go back into the box, unsent.
    */
   const resetLiveAskPresentation = useCallback(() => {
+    leaveHeldLogQuestion();
     a.setOllamaResponse("");
     a.setIsStreamingPreview(false);
     a.setIsStreamSettling(false);

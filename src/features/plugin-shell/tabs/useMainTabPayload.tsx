@@ -89,6 +89,7 @@ export type UseMainTabPayloadArgs = Omit<
   | "aiCharacterDebugLine"
   | "onOpenCharacterPicker"
   | "suggestionCount"
+  | "setLogQuestionOff"
 > & {
   aiCharacterEnabled: boolean;
   aiCharacterRandom: boolean;
@@ -131,6 +132,7 @@ export function useMainTabPayload({
   aiCharacterCustomText,
   aiCharacterAccentIntensity,
   openCharacterPickerModal,
+  savedChoices,
   ...props
 }: UseMainTabPayloadArgs): React.ReactElement {
   const mainTabAvatarPresetId = aiCharacterEnabled
@@ -219,7 +221,6 @@ export function useMainTabPayload({
     canSaveDesktopNote,
     onOpenDesktopNoteSave,
     mediaLibraryEnabled,
-    gameContextReadEnabled,
     onNavigateToPermissions,
     onNavigateToOllama,
     micPermissionDenied,
@@ -265,7 +266,7 @@ export function useMainTabPayload({
     generatingSlotId,
     unreadSlotIds,
   } = props;
-  const { suggestionChips } = props.savedChoices;
+  const { suggestionChips } = savedChoices;
 
   // Dependency list preserved from index.tsx, with the names it depended on translated to the
   // prop that derives from them (`pluginHelpDismissed` -> `showPluginHelpChip`,
@@ -333,7 +334,7 @@ export function useMainTabPayload({
         canSaveDesktopNote={canSaveDesktopNote}
         onOpenDesktopNoteSave={onOpenDesktopNoteSave}
         mediaLibraryEnabled={mediaLibraryEnabled}
-        gameContextReadEnabled={gameContextReadEnabled}
+        setLogQuestionOff={savedChoices.setLogQuestionOff}
         onNavigateToPermissions={onNavigateToPermissions}
         onNavigateToOllama={onNavigateToOllama}
         micPermissionDenied={micPermissionDenied}
@@ -419,7 +420,6 @@ export function useMainTabPayload({
       ollamaContext,
       lastExchange,
       mediaLibraryEnabled,
-      gameContextReadEnabled,
       onNavigateToPermissions,
       onNavigateToOllama,
       micPermissionDenied,

@@ -1,12 +1,12 @@
 /**
  * Title: The place for one card at the end of the chat
  *
- * Purpose: Pin that with no card the troubleshooting note stands there and walks as it always did, that a stand-in card
+ * Purpose: Pin that with no card nothing stands there, also with a crash question in the box, that a stand-in card
  * is met once going Down and once going Up, with the panel's page in the browser's focus and out of it, under Steam's
  * scroll three ways, that one card shows at a time in the agreed order, and that the highlight is not lost when a card
  * goes away or gives way to another.
  *
- * Used for: ChatEndSlot.tsx, usePermHintNavTargets.ts, MainTabChatTranscript.tsx.
+ * Used for: ChatEndSlot.tsx, useChatEndCardNode.ts, MainTabChatTranscript.tsx.
  *
  * Does not: Draw the real cards (plan 117's permission card and "Which step goes wrong?"), or measure real pixels.
  */
@@ -44,8 +44,7 @@ const card = (...labels: string[]): ChatEndCard => ({
 });
 const HELD = "Stand-in held";
 const STEP = "Stand-in step";
-const NOTE = "Troubleshooting Ask detected";
-const WITH_NOTE: Partial<MainTabChatTranscriptProps> = { unifiedInput: "why is my game crashing", onNavigateToPermissions: () => {} };
+const CRASH_TYPED: Partial<MainTabChatTranscriptProps> = { unifiedInput: "why is my game crashing" };
 
 let set: (over: Partial<MainTabChatTranscriptProps>) => void = () => {};
 function draw(over: Partial<MainTabChatTranscriptProps>) {
@@ -63,13 +62,13 @@ const words = () => page().host.textContent ?? "";
 const ringName = (s: ReturnType<typeof draw>) => s.nameOf(page().ring());
 
 describe("with no card in it", () => {
-  it.each([["a chat with nothing under it", {}], ["the troubleshooting note", WITH_NOTE]])("%s: drawn exactly as before", (_l, over) => {
+  it.each([["a chat with nothing under it", {}], ["a crash question in the box", CRASH_TYPED]])("%s: nothing is drawn", (_l, over) => {
     draw(over);
     const before = page().host.innerHTML;
     set({ chatEndCards: { heldQuestion: null } });
     expect(page().host.innerHTML).toBe(before);
     expect(slot()).toBeNull();
-    expect(words().includes(NOTE)).toBe(over === WITH_NOTE);
+    expect(words()).not.toContain("Troubleshooting");
   });
 });
 
@@ -83,7 +82,7 @@ const SHAPES: Array<[string, Partial<MainTabChatTranscriptProps>, string]> = [
   ["the summed-up note", { chatSumUp: DONE }, "summed up"],
   ["an older question open", { expandedTurnKey: "a" }, "question b"],
   ["every question closed", { expandedTurnKey: null }, "question b"],
-  ["a troubleshooting question in the box", WITH_NOTE, "Show details"],
+  ["a crash question in the box", CRASH_TYPED, "Show details"],
 ];
 
 describe.each(SHAPES)("the walk to a card under %s", (_label, over, above) => {
@@ -104,16 +103,13 @@ describe.each(SHAPES)("the walk to a card under %s", (_label, over, above) => {
 });
 
 describe("one card at a time", () => {
-  it("shows the held question before the steps, the steps before the note", () => {
-    draw({ ...WITH_NOTE, chatEndCards: { heldQuestion: card(HELD), whichStep: card(STEP) } });
+  it("shows the held question before the steps", () => {
+    draw({ chatEndCards: { heldQuestion: card(HELD), whichStep: card(STEP) } });
     expect(slot()!.textContent).toBe(HELD);
-    expect(words()).not.toContain(NOTE);
     set({ chatEndCards: { whichStep: card(STEP) } });
     expect(slot()!.textContent).toBe(STEP);
-    expect(words()).not.toContain(NOTE);
     set({ chatEndCards: undefined });
     expect(slot()).toBeNull();
-    expect(words()).toContain(NOTE);
   });
 
   it("leaves the line about no game and the button inside a warning's own bubble alone", () => {
@@ -139,16 +135,12 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     }
   };
 
-  it("goes down to the chips when the card goes away under it, also when the note comes back", async () => {
-    for (const over of [{}, WITH_NOTE]) {
-      const s = draw({ ...over, chatEndCards: { heldQuestion: card(HELD) } });
-      s.put(HELD);
-      page().setFocused(focused);
-      await after({ chatEndCards: undefined });
-      expect(ringName(s)).toBe("suggestion chips");
-      page().host.innerHTML = "";
-      page().setFocused(true);
-    }
+  it("goes down to the chips when the card goes away under it", async () => {
+    const s = draw({ chatEndCards: { heldQuestion: card(HELD) } });
+    s.put(HELD);
+    page().setFocused(focused);
+    await after({ chatEndCards: undefined });
+    expect(ringName(s)).toBe("suggestion chips");
   });
 
   it("goes onto the card that takes its place", async () => {

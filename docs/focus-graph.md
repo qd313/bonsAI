@@ -180,7 +180,7 @@ whatever Down from the utility row already reached (the chip grid, a permission 
   target and replaces nothing.
 - **Up from anything below the block must reach it too.** The first Deck rows found the block reachable going Down from
   Show details but skipped on the way Up from the session context strip. It is inserted ahead of the old fallback at
-  every call site: the chip grid's `onMoveUpFromLadder` (archived and live), the permission-hint row's `onMoveUp`, and the
+  every call site: the chip grid's `onMoveUpFromLadder` (archived and live), the
   session strip's `onMoveUp`. Each mirrors its Down path, same target and opposite direction.
 - **Use the turn that is really open, never `"live"`.** A finished reply is not live by the time a person sits on the
   session strip: the reload after Ask moves `expandedTurnKey` onto the newly archived turn's id, and the block
@@ -556,23 +556,25 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   glide it back and the two would fight. A box too tall to show with its chip shows its end on the first Down (the ring
   stays on the chip) and the second Down moves on. The scroll code is tested by the three scroll rules, and The 116 points are `STEAM_TOP_MARGIN_PX` in `chipLadderPlacement.ts`.
 - **The "From the notes" block** (see section 2). Pinned by `MainTabChatTranscript.kbNotesBlock.test.tsx`.
-- **A permission-hint row** (the troubleshooting hint: Open Permissions, Dismiss. The microphone hint: the same two).
-  Right from Open Permissions lands on Dismiss, Left comes back, both hold at their ends. Down goes to the slot above the
-  question box (its line while it holds the line). Up from a suggestion chip reaches the troubleshooting hint when it is
-  the only permission row. Dismiss hands the ring to the next row down, and for the microphone hint to the question box.
-  Owner: `troubleshootHintRowNavHandlers` in `chatTranscriptNavHelpers.ts`, `ChatEndSlot.tsx`,
-  `MainTabMicPermissionHintRow.tsx`. Pinned by `permHintRowNav.test.ts` (the troubleshooting row)
-  and `MainTabMicPermissionHintRow.test.tsx` (the microphone row), and the chain by
-  `MainTabChatTranscript.navClaims.test.ts`. *Why each new row must be added to every neighbour's Up and Down
+- **The microphone hint row** (Open Permissions, Dismiss). Right from Open Permissions lands on Dismiss, Left comes back,
+  both hold at their ends. Dismiss hands the ring to the question box. Owner: `MainTabMicPermissionHintRow.tsx`. Pinned by
+  `MainTabMicPermissionHintRow.test.tsx`. *Why each new row must be added to every neighbour's Up and Down
   chain, lowest first:* a row of two buttons that relied on `flow-children` alone was hopped over by the stops around it.
-- **A card at the end of the chat** (`ChatEndSlot.tsx`, in the troubleshooting hint's place. No card is made yet, so no
-  stop). One shows at a time: a question held back, else "Which step goes wrong?", else the troubleshooting hint. A
-  card answers to the hint's own nav target (`chat-perm-hint-troubleshoot`), so Down from the chat's last stop and Up from
+- **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: a question held back, else "Which step goes
+  wrong?" (not made yet), else the line about the game's log, which is words and no stop. A
+  card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
   picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
   else the box. Right holds, and Left holds twice and the third goes to Steam's menu. A card moves the ring between its own
   buttons by itself. When it goes away under the ring, the ring goes to the card in its place, else down. Pinned by
-  `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone).
+  `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone), and the chain by
+  `permHintRowNav.test.ts` and `MainTabChatTranscript.navClaims.test.ts`.
+- **"May bonsAI read this game's log and screenshots?"** (two stops, Allow and Not now, in the place above). When it comes,
+  the plugin hands the ring to Not now, once, so an A pressed by habit allows nothing. Left goes to Allow, Right back, by
+  transfer. Up, Down, Left on Allow and Right on Not now are the place's own (the entry above). B puts the question back
+  into the question box. After A on either, and after B, the ring is on the question box. Owner: `AllowCard.tsx`
+  (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
+  page's focus present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
   last section lands on it, Up from it goes to the last section, Down from it goes past the answer by the same chain the last
@@ -879,7 +881,7 @@ a dead end (bonsAI holds Left, nothing moves)
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,
   choice rows, the About dropdown, plain buttons, Decky's back arrow) nothing changed. The tab bar keeps wrapping and never counts.
-- **Left out of the count, for now:** the thumbs, the troubleshooting and microphone hint rows and About's QR still hold Left in
+- **Left out of the count, for now:** the thumbs, the microphone hint row and About's QR still hold Left in
   the code, yet the Deck let Left out of them on the first press, so the next Deck block reads three Lefts there.
 - **A Left that moves never counts:** along a row, the question box onto the paperclip, a slider's step. The "N earlier" line about
   two or more games is the exception, because Left flips the list there, so the first and second Left flip (the list ends as it was)

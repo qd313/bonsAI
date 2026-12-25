@@ -149,11 +149,10 @@ const SHAPES: Array<[string, () => ReturnType<typeof draw>, (s: ReturnType<typeo
   ["a stopped answer", () => draw(DONE, [saved("a"), saved("b", { outcome: "stopped" })], "b", { lastExchange: null, askStopped: true }), async () => {}],
   ["the newest question closed, an older one open", () => draw(DONE, undefined, "a"), async () => {}],
   ["every question closed", () => draw(DONE, undefined, null), async () => {}],
-  ["the troubleshooting hint under it", () => draw(DONE, undefined, "b", { unifiedInput: "why is my game crashing", onNavigateToPermissions: () => {} }), async () => {}],
   ["a live answer not saved yet", () => draw(DONE, [saved("a")], "live", { ollamaResponse: "Run on the gel.", askThreadDisplayQuestion: "live one", transparencySnapshot: saved("x").transparency as MainTabChatTranscriptProps["transparencySnapshot"] }), async () => {}],
 ];
 
-describe.each(SHAPES)("the walk with %s", (label, make, open) => {
+describe.each(SHAPES)("the walk with %s", (_label, make, open) => {
   /* The late looks an opened panel takes (up to 900 ms) run before the walk, never in the middle of it on a busy PC. */
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
@@ -171,9 +170,8 @@ describe.each(SHAPES)("the walk with %s", (label, make, open) => {
       const up = await walkOnScreen(page(), s, "onMoveUp", s.nameOf(top), onScreen);
       expect(down.at(-1)).toBe(BOX);
       for (const trail of [down, up]) expect(trail.filter((n) => n === "note"), trail.join(" > ")).toHaveLength(1);
-      const under = label.startsWith("the troubleshooting") ? /Open Permissions|Dismiss/ : /^suggestion chips$/;
-      expect(down[down.indexOf("note") + 1], down.join(" > ")).toMatch(under);
-      expect(up[up.indexOf("note") - 1], up.join(" > ")).toMatch(under);
+      expect(down[down.indexOf("note") + 1], down.join(" > ")).toBe("suggestion chips");
+      expect(up[up.indexOf("note") - 1], up.join(" > ")).toBe("suggestion chips");
     });
   });
 });

@@ -1,22 +1,21 @@
 /**
  * Title: Small buttons and hints around a finished answer
  *
- * Purpose: Pin what the transcript hands a finished answer: the Suggest as a tip button, a troubleshooting hint that
- * stays dismissed for its chat, the hint row's nav registration, and the plugin's own sentence for an answer with no
+ * Purpose: Pin what the transcript hands a finished answer: the Suggest as a tip button, the nav
+ * registration of the place at the end of the chat, and the plugin's own sentence for an answer with no
  * words. Each block below is one old test file, with its own header above it.
  *
- * Used for: MainTabChatTranscript.tsx, useReplySuggestTip.ts, troubleshootHintDismissals.ts and noWordsAnswer.ts.
+ * Used for: MainTabChatTranscript.tsx, useReplySuggestTip.ts, useChatEndCardNode.ts and noWordsAnswer.ts.
  *
  * Does not: prove real pixels (the Deck pictures do). The topic is loose: these files are grouped for what each
  * reads from the transcript.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import { type AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { getRpcCallLog } from "../../../test-harness/fakeDeckyRpc";
 import { resetRememberedReplySuggestTipForTests } from "../reply-actions/useReplySuggestTip";
-import { resetTroubleshootHintDismissalsForTests } from "./troubleshootHintDismissals";
 import { type KbAttachedNote, type TransparencySnapshot } from "../../../types/inputTransparency";
 import * as navFocusRegistry from "../../../shared/dpad/navFocusRegistry";
 import { readFileSync } from "node:fs";
@@ -116,75 +115,8 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
   });
 }
 
-// Title: A dismissed troubleshooting hint stays dismissed, for that chat
-// Purpose: Pin that Dismiss on the "Troubleshooting Ask detected" hint survives the panel being
-//          rebuilt (Quick Access closed and reopened) and belongs to the chat it was pressed in.
-// Used for: MainTabChatTranscript.tsx's troubleshooting hint, troubleshootHintDismissals.ts.
-// Solves: Roadmap "A dismissed troubleshooting hint comes back once Quick Access is closed and
-//         reopened" -- the dismissal was plain screen state, lost on every rebuild
-//         (workshop:test-evidence/plan70-L6-AFTER-DISMISS.json), and shared by every chat.
-// Does not: Prove the ring's hand-off after Dismiss (handRingOnWhenGone.test.ts does).
-{
-
-  const HINT = /Troubleshooting Ask detected/;
-
-  function props(overrides: Partial<MainTabChatTranscriptProps> = {}): MainTabChatTranscriptProps {
-    return {
-      fullBleedRowStyle: {},
-      isAsking: false,
-      selectedAttachment: null,
-      ollamaContext: {} as MainTabChatTranscriptProps["ollamaContext"],
-      unifiedInput: "why is my game crashing on launch",
-      showSlowWarning: false,
-      latencyWarningSeconds: 30,
-      ollamaResponse: "",
-      elapsedSeconds: null,
-      lastApplied: null,
-      canSaveDesktopNote: false,
-      onOpenDesktopNoteSave: () => {},
-      askMode: "speed",
-      askThreadCollapsed: [],
-      expandedTurnKey: "live",
-      askThreadDisplayQuestion: "",
-      lastExchange: null,
-      gameContextReadEnabled: false,
-      onNavigateToPermissions: () => {},
-      activeChatSlotId: "chat-a",
-      ...overrides,
-    };
-  }
-
-  describe("the troubleshooting hint's Dismiss", () => {
-    beforeEach(() => resetTroubleshootHintDismissalsForTests());
-    afterEach(() => resetTroubleshootHintDismissalsForTests());
-
-    it("stays dismissed after the panel is rebuilt (Quick Access closed and reopened)", () => {
-      const first = render(<MainTabChatTranscript {...props()} />);
-      expect(screen.queryByText(HINT)).not.toBeNull();
-      fireEvent.click(screen.getByText("Dismiss"));
-      expect(screen.queryByText(HINT)).toBeNull();
-      first.unmount();
-
-      render(<MainTabChatTranscript {...props()} />);
-      expect(screen.queryByText(HINT)).toBeNull();
-    });
-
-    it("belongs to the chat it was pressed in: another chat still shows the hint", () => {
-      const { rerender } = render(<MainTabChatTranscript {...props()} />);
-      fireEvent.click(screen.getByText("Dismiss"));
-      expect(screen.queryByText(HINT)).toBeNull();
-
-      rerender(<MainTabChatTranscript {...props({ activeChatSlotId: "chat-b" })} />);
-      expect(screen.queryByText(HINT)).not.toBeNull();
-
-      rerender(<MainTabChatTranscript {...props()} />);
-      expect(screen.queryByText(HINT)).toBeNull();
-    });
-  });
-}
-
-// Title: Permission-hint row nav registration tests
-// Purpose: Pin that the troubleshooting Ask hint row registers a Steam nav holder when mounted
+// Title: The nav registration of the place at the end of the chat
+// Purpose: Pin that the place for a card registers a Steam nav holder when mounted
 //          and clears it when unmounted.
 // Used for: MainTabChatTranscript.tsx — the half that registers the row when it is drawn and clears it when it goes.
 // Solves: The first fix (a registered button handle plus `focusDeckOwner`) measured wrong on device
@@ -222,7 +154,7 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
     return render(<MainTabChatTranscript {...props} />);
   }
 
-  describe("troubleshooting hint row nav registration", () => {
+  describe("the place at the end of the chat", () => {
     afterEach(() => {
       navFocusRegistry.resetNavFocusRegistry();
     });
@@ -230,11 +162,7 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
     it("registers a nav holder under chat-perm-hint-troubleshoot on mount and clears it on unmount", () => {
       const spy = vi.spyOn(navFocusRegistry, "registerNavFocus");
 
-      const { unmount } = renderTranscript({
-        unifiedInput: "why is my game crashing",
-        gameContextReadEnabled: false,
-        onNavigateToPermissions: () => {},
-      });
+      const { unmount } = renderTranscript();
 
       const registerCalls = spy.mock.calls.filter(([id]) => id === "chat-perm-hint-troubleshoot");
       expect(registerCalls.length).toBeGreaterThan(0);

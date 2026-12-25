@@ -93,6 +93,7 @@ import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { picturesAskedWith } from "./picturesAskedWith";
 import { wordsAskedWith } from "./wordsAskedWith";
+import { beginAsk, cancelAskOnItsWay, holdLogQuestion, picturesInTheBox, putHeldLogQuestionBack, shouldAskForLogs } from "./heldLogQuestion";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -585,6 +586,7 @@ export function useBonsaiAskOrchestration(
          "Was this helpful?" row under the answer reads it. */
       setLastExchange(null);
     }
+    cancelAskOnItsWay();
     args.setUnifiedInput("");
     args.setNavigationMessage("");
     setOllamaResponse("");
@@ -655,6 +657,7 @@ export function useBonsaiAskOrchestration(
 
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
+      const stillWanted = beginAsk();
       // The point here is to dismiss the on-screen keyboard before an Ask, and that is bound to
       // activeElement — the gamepad ring is the wrong question, not the right one.
       // focus-patterns-allow: blurring the DOM's focused element, not asking where the ring is.
@@ -699,6 +702,30 @@ export function useBonsaiAskOrchestration(
        * answer already running, and the "busy" reply to a send that already happened.
        */
       if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...opts, attachments: ownPictures } : opts)) return;
+
+      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left the box. */
+      const waiting = putHeldLogQuestionBack();
+      const emptyTheBox = () => {
+        const back = waiting && waiting.question !== q ? waiting : null;
+        args.setUnifiedInput(back?.question ?? "");
+        args.setSelectedAttachment(back?.picture ?? null);
+      };
+      /*
+       * A newly typed crash question beside a game: may bonsAI read the log? The question then waits on that card
+       * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
+       * button under an answer or a question asked again. Like the hold above, nothing in the chat was touched yet.
+       */
+      const typed = !followUpPending && !opts?.keepQuestionBox && !opts?.threadQuestionDisplay;
+      const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
+      if (typed && gameId) {
+        const ask = await shouldAskForLogs(q, gameId);
+        if (!stillWanted()) return;
+        if (ask) {
+          holdLogQuestion({ question: q, opts, picture: args.selectedAttachment });
+          emptyTheBox();
+          return;
+        }
+      }
 
       const arch = pendingArchiveTurnRef.current;
       /*
@@ -780,16 +807,7 @@ export function useBonsaiAskOrchestration(
         ? ownPictures
         : followUpPending?.attachments?.length
           ? followUpPending.attachments
-          : args.selectedAttachment
-            ? [
-                {
-                  path: args.selectedAttachment.path,
-                  name: args.selectedAttachment.name,
-                  source: args.selectedAttachment.source,
-                  app_id: args.selectedAttachment.app_id ?? "",
-                },
-              ]
-            : [];
+          : picturesInTheBox(args.selectedAttachment);
 
       const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
@@ -955,10 +973,7 @@ export function useBonsaiAskOrchestration(
 
         startAskCompletionWatch();
 
-        if (!opts?.keepQuestionBox) {
-          args.setUnifiedInput("");
-          args.setSelectedAttachment(null);
-        }
+        if (!opts?.keepQuestionBox) emptyTheBox();
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {

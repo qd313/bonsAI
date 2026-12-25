@@ -42,6 +42,7 @@ import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../types/bac
 import type { ReplyMicroActionId } from "../answer/reply-actions/replyMicroActions";
 import { MainTabPresetRow } from "../preset-carousel/MainTabPresetRow";
 import type { SuggestionCount } from "../preset-carousel/presetRowLayout";
+import type { SuggestionPair } from "../preset-carousel/SuggestionPairChips";
 import { MainTabUnifiedAskBar } from "../ask/bar/MainTabUnifiedAskBar";
 import { MainTabScreenshotBrowser } from "../media/MainTabScreenshotBrowser";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
@@ -77,10 +78,10 @@ export type MainTabProps = {
   showPluginHelpChip: boolean;
   useLocalKnowledgeBase?: boolean;
   onOpenPluginHelp: () => void;
-  /** "One suggestion chip" setting: the row shows one chip with the whole column. Off by default. */
-  presetSingleChip?: boolean;
-  /** How many suggestions the row above the question box shows; left out, `presetSingleChip` decides. */
+  /** How many suggestions the row above the question box shows. Two by default. */
   suggestionCount?: SuggestionCount;
+  /** Two buttons in place of the suggestions, whatever their count. */
+  suggestionPair?: SuggestionPair | null;
   onRetryLastResponse?: () => void;
   liveReplyFeedbackRating?: "up" | "down" | null;
   onReplyFeedback?: (rating: "up" | "down") => void;
@@ -394,7 +395,8 @@ export function MainTab(props: MainTabProps) {
           showPluginHelpChip={props.showPluginHelpChip}
           useLocalKnowledgeBase={props.useLocalKnowledgeBase}
           onOpenPluginHelp={props.onOpenPluginHelp}
-          suggestionCount={props.suggestionCount ?? (props.presetSingleChip ? 1 : 2)}
+          suggestionCount={props.suggestionCount}
+          pair={props.suggestionPair}
           /* As the transcript has it: another chat's question on its way leaves this one empty. */
           chatEmpty={atNewChatSpot || (transcriptEmpty && !(props.isAsking && !props.isForeignPendingAsk))}
           setUnifiedInput={props.setUnifiedInput}

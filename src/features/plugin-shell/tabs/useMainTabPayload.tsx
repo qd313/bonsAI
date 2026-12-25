@@ -88,7 +88,10 @@ export type UseMainTabPayloadArgs = Omit<
   | "aiCharacterAvatarBadgeLetter"
   | "aiCharacterDebugLine"
   | "onOpenCharacterPicker"
+  | "suggestionCount"
 > & {
+  /** The "one suggestion chip" switch; the tab gets the count worked out from it. */
+  presetSingleChip?: boolean;
   aiCharacterEnabled: boolean;
   aiCharacterRandom: boolean;
   aiCharacterPresetId: string;
@@ -281,8 +284,8 @@ export function useMainTabPayload({
         showPluginHelpChip={showPluginHelpChip}
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         onOpenPluginHelp={onOpenPluginHelp}
-        presetSingleChip={presetSingleChip}
-        suggestionCount={props.suggestionCount}
+        suggestionCount={presetSingleChip ? 1 : 2}
+        suggestionPair={props.suggestionPair}
         onRetryLastResponse={onRetryLastResponse}
         liveReplyFeedbackRating={liveReplyFeedbackRating}
         onReplyFeedback={onReplyFeedback}
@@ -395,7 +398,7 @@ export function useMainTabPayload({
       showPluginHelpChip,
       useLocalKnowledgeBase,
       presetSingleChip,
-      props.suggestionCount,
+      props.suggestionPair,
       unifiedInput,
       unifiedInputSurfacePx,
       usesNativeMultilineField,

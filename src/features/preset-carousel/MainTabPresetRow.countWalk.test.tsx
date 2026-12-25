@@ -1,10 +1,10 @@
 /**
- * Title: The row above the question box with two suggestions, one, or none, walked with the D-pad
+ * Title: The row above the question box with two suggestions, one, none, or a pair of buttons, walked with the D-pad
  * Purpose: Pin what the Deck check reads: from the answer down to the question box and back up, every stop is met
  *          once each way, whatever the row holds. With no suggestions the row is a blank strip, and both ways past it
  *          were dead ends: nothing claimed Up from the box, and Down from the answer was left to Steam, whose own step
  *          reads no CSS and lands on the hidden copy of the Show details line.
- * Used for: MainTabPresetRow.tsx (`suggestionCount`), DetailsSlot.tsx and detailsSlotStore.ts (the slot),
+ * Used for: MainTabPresetRow.tsx (`suggestionCount`, `pair`), DetailsSlot.tsx and detailsSlotStore.ts (the slot),
  *           useMainTabAskBarFocus.ts (Up from the box), rendered together in the real MainTab.
  * Solves: The real Main tab is drawn into the panel's page (lostFocusPanel.tsx), so each walk runs with the page
  *         holding the browser's focus and without it, and with Steam's scroll-into-view after every press
@@ -101,10 +101,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const PAIR = {
+  left: { label: "I beat Soul Master", onPress: () => {} },
+  right: { label: "Still stuck", onPress: () => {} },
+};
 const ROWS: Array<[string, Partial<MainTabProps>, string[]]> = [
   ["two suggestions", { suggestionCount: 2 }, ["a chip"]],
   ["one suggestion", { suggestionCount: 1 }, ["a chip"]],
   ["no suggestions", { suggestionCount: 0 }, []],
+  ["a pair with the suggestions off", { suggestionCount: 0, suggestionPair: PAIR }, ["a chip"]],
+  ["a pair in place of two suggestions", { suggestionCount: 2, suggestionPair: PAIR }, ["a chip"]],
 ];
 const FOCUS: Array<[string, boolean]> = [["with the page's focus", true], ["with the page's focus gone", false]];
 
@@ -132,6 +138,29 @@ describe.each(FOCUS)("the walk between the answer and the question box, %s", (_f
       expect(await go("onMoveUp", LINE)).toEqual([BOX, ...row, LINE].filter((x, i, all) => all.indexOf(x) === i));
       expect(await go("onMoveDown", BOX)).toEqual([LINE, ...row, BOX]);
     });
+  });
+});
+
+describe.each(FOCUS)("the pair, %s", (_f, focused) => {
+  it("Up from the box lands on the left button, Right on the right one and no further, Left back, Down on the box", async () => {
+    const { s } = await open({ askThreadCollapsed: [], suggestionCount: 0, suggestionPair: PAIR }, "top");
+    s.put(BOX);
+    page().setFocused(focused);
+    const words = () => page().ring()?.getAttribute("aria-label");
+    await s.press("onMoveUp");
+    expect(words()).toBe("I beat Soul Master");
+    /* Without the page's focus a hop between the two is Steam's own step (its row, left to right). */
+    const sideways = async (key: "onMoveLeft" | "onMoveRight", to: string) => {
+      await act(async () => void page().press(key, () => s.stops().find((el) => el.getAttribute("aria-label") === to) ?? null));
+      expect(words()).toBe(to);
+      expect(page().active()).toBe(page().ring());
+    };
+    await sideways("onMoveRight", "Still stuck");
+    expect(page().press("onMoveRight")).toBe("claimed");
+    expect(words()).toBe("Still stuck");
+    await sideways("onMoveLeft", "I beat Soul Master");
+    await s.press("onMoveDown");
+    expect(s.nameOf(page().ring())).toBe(BOX);
   });
 });
 

@@ -13,6 +13,8 @@
  * offer still show; an empty chat then has no row at all, and from the first
  * question on the row is a blank strip that only the answer's Show details
  * line fills, so the dock never changes height while a person scrolls.
+ * Another feature can hand in a `pair` of buttons, which takes the
+ * suggestions' place whatever their count (SuggestionPairChips.tsx).
  *
  * Used for: MainTab, in the row directly above the Ask bar.
  *
@@ -34,9 +36,10 @@ import { useChipsHeldUnderRing } from "./useChipsHeldUnderRing";
 import { DetailsSlot } from "../answer/details/DetailsSlot";
 import { PRESET_CHIP_HEIGHT_PX, PRESET_VISIBLE_SLOTS, type SuggestionCount } from "./presetRowLayout";
 import { chipRowExitUp } from "./presetRowFocusNav";
+import { SuggestionPairChips, type SuggestionPair } from "./SuggestionPairChips";
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
-import { takeDetailsSlotLineFocus } from "../answer/details/detailsSlotStore";
+import { takeChipSlotFocus, takeDetailsSlotLineFocus } from "../answer/details/detailsSlotStore";
 import { registerInjectChipNav, takeInjectChipFocus, unregisterInjectChipNav } from "./injectChipNav";
 import { joinPresetWithRunningGame } from "./joinPresetWithRunningGame";
 import {
@@ -129,6 +132,8 @@ export type MainTabPresetRowProps = {
   useLocalKnowledgeBase?: boolean;
   /** How many suggestions the row shows; 0 also drops the AI's own extra suggestion. Two by default. */
   suggestionCount?: SuggestionCount;
+  /** Two buttons in place of the suggestions, whatever their count; both always show. */
+  pair?: SuggestionPair | null;
   /** The open chat has no question yet: with nothing to show, the row is then not there at all. */
   chatEmpty?: boolean;
   /** The screenshot just taken. Left out: nothing is looked for and nothing is offered. */
@@ -160,6 +165,7 @@ export type MainTabPresetRowProps = {
  *    suggestions and how they arrive, inside DetailsSlot(), which swaps in
  *    the answer's Show details line while that line is out of sight.
  *    With no suggestions DetailsSlot() is drawn empty: its line keeps the height.
+ *    A pair takes the suggestions' place inside it, once the ring is not on the row.
  * 4. After that: an extra chip if the game handed one in, a same-sized blank
  *    placeholder while one is expected but not here yet, or nothing. Neither
  *    comes when the suggestions are off.
@@ -178,6 +184,7 @@ export function MainTabPresetRow({
   presetCarouselHostRef,
   useLocalKnowledgeBase = false,
   suggestionCount = PRESET_VISIBLE_SLOTS,
+  pair = null,
   chatEmpty = false,
   screenshotOffer = NO_SCREENSHOT_OFFER,
 }: MainTabPresetRowProps) {
@@ -223,6 +230,9 @@ export function MainTabPresetRow({
      person is standing on (useChipsHeldUnderRing.ts). */
   const newestChips = useMemo(() => ({ seeds: suggestedPrompts, token: askRestartToken }), [suggestedPrompts, askRestartToken]);
   const chips = useChipsHeldUnderRing(presetCarouselHostRef, newestChips);
+  /* A pair that arrives while the ring is on a suggestion waits the same way. */
+  const pairMayShow = useChipsHeldUnderRing(presetCarouselHostRef, pair !== null);
+  const shownPair = pairMayShow ? pair : null;
   /* The screenshot just taken: looked for when the panel opens, only with the permission on.
      It does not run out while the ring rests on it (FreshScreenshotChip.tsx, point 2). */
   const offerChipRef = useRef<HTMLDivElement | null>(null);
@@ -236,8 +246,8 @@ export function MainTabPresetRow({
     showPluginHelpChip,
   );
 
-  /* The slot is there for the suggestions, and from the first question on for the Show details line. */
-  const slotShown = suggestionCount > 0 || !chatEmpty;
+  /* The slot is there for the suggestions or a pair, and from the first question on for the Show details line. */
+  const slotShown = suggestionCount > 0 || shownPair !== null || !chatEmpty;
   if (!showPluginHelpChip && !shownOffer && !slotShown) {
     return <div ref={presetCarouselHostRef} style={{ display: "none" }} />;
   }
@@ -279,7 +289,9 @@ export function MainTabPresetRow({
           {slotShown && (!shownOffer || overChips) ? (
             /* While an answer's own Show details line is out of sight, it takes the chips' place. */
             <DetailsSlot focusUnifiedTextField={leaveRowDown}>
-              {suggestionCount > 0 ? (
+              {shownPair ? (
+                <SuggestionPairChips pair={shownPair} onExitDown={leaveRowDown} handRingOn={() => void takeChipSlotFocus()} />
+              ) : suggestionCount > 0 ? (
                 <MainTabPresetAnimatedChips
                   seeds={chips.seeds}
                   setUnifiedInput={setUnifiedInput}

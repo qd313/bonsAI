@@ -589,6 +589,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   box). A copy that gives way under the ring hands it to the box. The help chip and the screenshot offer are stops as
   ever. Owner: `MainTabPresetRow.tsx`, `DetailsSlot.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` (two, one and
   none, with the page's focus and without).
+- **A pair of buttons in place of the suggestions** (two stops side by side, whatever the suggestion count). The same
+  moves as two suggestion chips, and Up from the box lands on the left one. A pair waits to come until the ring has left
+  the row. When it goes from under the ring (its own press, a new answer), the ring is handed on to what the slot then
+  holds, or to the box, unless something has taken it already. The Show details copy takes the pair's place as it takes
+  the chips'. Owner: `SuggestionPairChips.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` and
+  `MainTabPresetRow.count.test.tsx`.
 - **The suggestion chips** (a row of chips, one stop each). Left and Right walk the chips and hold at the ends, Up leaves
   upward (`chipRowExitUp`) and Down lands on the question box. Left on the first chip: two hold, the third goes to Steam's
   menu. Owner: `MainTabPresetRow.tsx`, `presetRowNav.ts`. Pinned by `presetRow.lostFocus.test.tsx` (the walk with the page's

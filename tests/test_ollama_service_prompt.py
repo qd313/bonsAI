@@ -26,7 +26,7 @@ class OllamaServicePromptTests(OllamaServiceHelpers, unittest.TestCase):
             attachment_errors=["too large"],
         )
         self.assertNotIn("AttachDebug", output)
-        self.assertIn("[Attachment errors: too large]", output)
+        self.assertEqual(output, "Base response\n\ntoo large")
 
     def test_format_ai_response_never_shows_the_attach_debug_line_with_no_errors(self):
         output = format_ai_response(

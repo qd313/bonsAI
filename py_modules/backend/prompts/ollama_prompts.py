@@ -1016,7 +1016,7 @@ def format_ai_response(
     prepared_images: list,
     attachment_errors: list,
 ) -> str:
-    """Append an attachment error suffix so a real problem is preserved for UI rendering.
+    """Add what went wrong with a picture under the answer, as plain sentences, so a real problem is shown.
 
     A debug line of attachment counts is never added to the reply -- a caller that wants the
     counts logs them itself (verbose app log only), rather than showing them to the person
@@ -1025,6 +1025,6 @@ def format_ai_response(
     """
     response_text = text or "No response text."
     if attachment_errors:
-        response_text += "\n\n[Attachment errors: " + "; ".join(attachment_errors) + "]"
+        response_text += "\n\n" + " ".join(attachment_errors)
     return response_text
 

@@ -110,7 +110,7 @@ class OnlyAChecklist(unittest.TestCase):
 
     def test_an_attachment_error_is_still_said(self) -> None:
         out = _model(_CHECKLIST, attachment_errors=["too big"])
-        self.assertEqual(out["response"], "[Attachment errors: too big]")
+        self.assertEqual(out["response"], "too big")
 
     def test_the_ai_is_told_it_gave_a_checklist_and_never_the_mark_or_a_step(self) -> None:
         turns = [{"role": "user", "text": "Give me the steps."}, {"role": "assistant", "text": CHECKLIST_ALONE}]

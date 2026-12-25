@@ -211,7 +211,7 @@ def prepare_image_attachment(attachment: dict, attachment_preset: str) -> dict:
     if not path:
         return {"ok": False, "error": "Attachment path is empty."}
     if not os.path.isfile(path):
-        return {"ok": False, "error": f"Attachment file not found: {path}"}
+        return {"ok": False, "error": "The picture could not be found, so it was not sent."}  # no path: a person reads it
     ext = os.path.splitext(path)[1].lower()
     if ext not in SUPPORTED_IMAGE_EXTENSIONS:
         return {"ok": False, "error": f"Unsupported image type '{ext}'."}

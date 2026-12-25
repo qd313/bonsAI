@@ -62,6 +62,7 @@ from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from backend.ask.live_answer_feed import LiveAnswerFeed
 from backend.ask.ollama_stream_failures import (
     REST_ERROR,
+    _is_thinking_unsupported_error,
     REST_LOST,
     REST_TOO_SLOW,
     broke_off,
@@ -109,22 +110,6 @@ OLLAMA_DELTA_PARSE_INTERVAL_S = 0.1
 # REASONING_LIVE_CHARS is how much of the thinking the live status line carries while the answer
 # is still pending (newest text only, so a long think does not balloon every poll).
 REASONING_LIVE_CHARS = 600
-
-
-def _is_thinking_unsupported_error(status: Any, body: str) -> bool:
-    """True when Ollama rejected the request because the model cannot think.
-
-    Matched loosely on purpose: the wording is not a stable API surface, and the cost of a
-    miss is only that the graceful fallback does not fire (the Ask still fails with the
-    plain HTTP error it would have failed with anyway), never a wrong answer. The 400 body
-    is logged by the caller so the real string can be confirmed on-device.
-    """
-    if status != 400:
-        return False
-    text = (body or "").lower()
-    if "think" not in text:
-        return False
-    return "not support" in text or "unsupported" in text or "does not accept" in text
 
 
 def _stream_ollama_chat_once(

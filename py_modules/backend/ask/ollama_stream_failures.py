@@ -56,6 +56,22 @@ def broke_off(reply: dict, why: str, deltas: list[str]) -> dict:
     return {**reply, "broke_off": why, "stopped_raw": "".join(deltas)}
 
 
+def _is_thinking_unsupported_error(status: Any, body: str) -> bool:
+    """True when Ollama rejected the request because the model cannot think.
+
+    Matched loosely on purpose: the wording is not a stable API surface, and the cost of a
+    miss is only that the graceful fallback does not fire (the Ask still fails with the
+    plain HTTP error it would have failed with anyway), never a wrong answer. The 400 body
+    is logged by the caller so the real string can be confirmed on-device.
+    """
+    if status != 400:
+        return False
+    text = (body or "").lower()
+    if "think" not in text:
+        return False
+    return "not support" in text or "unsupported" in text or "does not accept" in text
+
+
 def streamed_error_reply(model_name: str, error_text: str) -> dict:
     """The reply for an error the AI sent inside its own stream."""
     return {

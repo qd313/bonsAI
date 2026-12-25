@@ -27,7 +27,8 @@ const [LINE_PX, LINE_LETTERS, COVER_PX, GAP_PX] = [18, 44, 55, 8];
 const COVER = ".bonsai-spoiler-reveal-target";
 const ROWS =
   ".bonsai-chat-earlier-pill-row, .bonsai-chat-turn-row-header, .bonsai-answer-stop, .bonsai-answer-fold, .bonsai-strategy-branch-btn, " +
-  ".bonsai-strategy-checklist-panel button, .bonsai-chat-reply-actions-row, .bonsai-chat-details-divider";
+  ".bonsai-strategy-checklist-panel button, .bonsai-chat-reply-actions-row, .bonsai-chat-details-divider, .bonsai-chat-end-card";
+const COLUMN = ".bonsai-chat-main-column";
 const STAMP = ".bonsai-answer-stop, .bonsai-spoiler-reveal-target, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider";
 
 const names = (el: HTMLElement) => {
@@ -81,17 +82,22 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
   const pane = () => page.host.querySelector<HTMLElement>(".TabContentsScroll");
   const flow = () => {
     let y = options.above ?? 0;
+    let column = -1;
+    const floor = parseFloat(pane()?.querySelector<HTMLElement>(COLUMN)?.style.minHeight || "0");
+    /* The card at the chat's end stands under the column, not in it, so a floor of the column pushes it down. */
+    const endColumn = () => (column = y = Math.max(y, floor));
     const at = new Map<Element, [number, number]>();
     for (const row of pane()?.querySelectorAll(ROWS) ?? []) {
       if (row.parentElement?.closest(ROWS)) continue;
+      if (column < 0 && !row.closest(COLUMN)) endColumn();
       const height = rowPx(row);
       at.set(row, [y, height]);
       y += height + GAP_PX;
     }
-    const floor = parseFloat(pane()?.querySelector<HTMLElement>(".bonsai-chat-main-column")?.style.minHeight || "0");
-    return { at, column: Math.max(y, floor) };
+    if (column < 0) endColumn();
+    return { at, column, page: y };
   };
-  const max = () => Math.max(0, flow().column + (PANE_BOTTOM - DOCK_TOP) - (PANE_BOTTOM - PANE_TOP));
+  const max = () => Math.max(0, flow().page + (PANE_BOTTOM - DOCK_TOP) - (PANE_BOTTOM - PANE_TOP));
   /* The browser's own clamp: a page that got shorter is pulled back. */
   const top = () => (scroll = Math.min(scroll, max()));
   const rectOf = (el: Element): DOMRect => {
@@ -99,7 +105,7 @@ export async function drawFoldingChat(kit: ReturnType<typeof transcriptPanelEach
     if (el.closest(".bonsai-main-tab-dock") || !pane()?.contains(el)) return box(DOCK_TOP, PANE_BOTTOM - DOCK_TOP);
     const { at, column } = flow();
     const zero = PANE_TOP - top();
-    if (el.matches(".bonsai-chat-main-column")) return box(zero, column);
+    if (el.matches(COLUMN)) return box(zero, column);
     const row = [...at.keys()].find((r) => r.contains(el));
     if (row) {
       const [y, height] = at.get(row)!;

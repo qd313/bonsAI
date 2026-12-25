@@ -19,8 +19,8 @@
  * 3. "Show the rest" and "Show less" switch between folded and open. What a person chose is remembered by the answer's
  *    key, because leaving the Main tab takes the answer out of the page.
  * 4. Folding moves the page at most once, in the same frame (`holdPage`). With the answer's top on screen the top stays.
- *    With the top above the screen the lines under the answer stay while the highlight is on them. With the highlight in
- *    the row at the bottom, as after an answer that has just been written, the start comes to the top of the screen.
+ *    With the top above the screen the lines under the answer stay while the highlight is anywhere on the page, also on the
+ *    card at the chat's end. With the highlight in the row at the bottom the start comes to the top of the screen.
  *
  * Gotchas:
  * - The RESTS_MS wait is past the last lift of a landing (useDockClearanceOnFocus.ts, 900 ms), so the fold is never one of
@@ -87,7 +87,10 @@ function holdPage(bubble: HTMLElement): () => void {
     if (column) column.style.minHeight = `${Math.max(0, column.getBoundingClientRect().height - below)}px`;
     return () => {};
   }
-  const readsBelow = box.bottom < pane.top || Boolean(columnOf(bubble)?.contains(uiGamepadFocusElement()));
+  const ring = uiGamepadFocusElement();
+  /* Anywhere on the page: the card at the chat's end stands outside the chat's column. */
+  const ringOnPage = scroll.contains(ring) && !ring?.closest(".bonsai-main-tab-dock");
+  const readsBelow = box.bottom < pane.top || ringOnPage;
   return () => {
     const height = bubble.getBoundingClientRect().height;
     const bottom = readsBelow ? box.bottom : Math.max(box.bottom, pane.top + SECTION_TOP_PAD_PX + height);

@@ -9,6 +9,7 @@
  *
  * Does not: Say where an answer is cut (whereAnswerFolds.test.ts), or measure real pixels.
  */
+import { Button } from "@decky/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DOCK_TOP, PANE_TOP, drawFoldingChat } from "../../../test-harness/foldedAnswerPanel";
@@ -318,6 +319,22 @@ describe("an answer that has just been written", () => {
       expect(chat.moves.length).toBeLessThanOrEqual(1);
     },
   );
+
+  it.each([["the card at the chat's end", 0], ["the same, the page not at its end", 30]])("keeps %s still while the highlight is on it", async (_l, more) => {
+    const chat = await writing(LONG, 900);
+    chat.finish();
+    chat.show({ chatEndCards: { heldQuestion: { element: <Button>Not now</Button> } } });
+    await chat.later(2000);
+    chat.walk.put("Not now");
+    chat.pane.scrollTop = 9999;
+    chat.pane.scrollTop -= more;
+    const at = chat.topOf(chat.page.ring()!);
+    expect(at).toBeGreaterThan(PANE_TOP);
+    chat.pressY();
+    await chat.later(1100);
+    expect(folded(chat)).toBe(true);
+    expect(Math.abs(chat.topOf(chat.page.ring()!) - at)).toBeLessThanOrEqual(1);
+  });
 
   it("does not fold while a place in it is kept for the way back, or while the page stands in its middle", async () => {
     const chat = await writing();

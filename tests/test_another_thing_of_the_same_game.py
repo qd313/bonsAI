@@ -45,6 +45,11 @@ class AnotherThing(unittest.TestCase):
                     self.assertIn(MEMORY_QUESTIONS_ONLY_HEADER, prompt)
                     self.assertIn(MASTER, prompt)
 
+    def test_a_boss_of_another_game_behaves_the_same(self) -> None:
+        questions, answers = ("How do I beat Megaera in Hades?",), ("Punish her recovery windows.",)
+        self.assertNotIn(answers[0], _after("How do I beat the Bone Hydra in Hades?", questions, answers))
+        self.assertIn(answers[0], _after("more tips please", questions, answers))
+
     def test_a_question_that_names_one_of_them_gets_that_answer_alone(self) -> None:
         for question in ("How do I beat Nosk and Soul Master in Hollow Knight?", "is Nosk harder than Soul Master",
                          "how do I beat Soul Master without magic"):
@@ -73,6 +78,11 @@ class AFollowUp(unittest.TestCase):
             "what about his second phase", "and with fewer charms?", "which of the two is harder?", "how do I heal in the fight",
             "I can't beat the boss, what else can I try", "where do I find the armour for that", "how do I beat him with a nail build",
             "how do I get to the second phase", "how do I dodge projectiles in this game", "tell me more", "Was ist mit seiner zweiten Phase?",
+            # As typed with a controller: a pointing word, a number or a complaint is no name.
+            "more tips please", "this boss is too hard, any ideas?", "how do I get there?", "any tips for phase two?",
+            "any other tips", "his fight is so long", "some strategy pls", "how do i get back up", "stuck in phase 2 again",
+            "still dying any tips", "not working, better strategy?", "how do i dodge the big jump thing", "how to avoid the slam",
+            "too hard help me beat it", "where do i go", "how do I fight without healing", "where is that again", "cant find the stairs anywhere",
         ):
             with self.subTest(question):
                 prompt = _after(question)
@@ -89,7 +99,7 @@ class WhatCountsAsAName(unittest.TestCase):
         for question, words in {
             NOSK: {"nosk"}, "where is the City of Tears": {"city", "tears"}, "stuck at the crystal peak": {"crystal", "peak"},
             "Watcher Knights tips": {"watcher", "knights"}, "how do I beat the final boss": set(), "": set(), "???": set(),
-            "HOW DO I BEAT IT": set(),
+            "HOW DO I BEAT IT": set(), "Dung Defender fight": {"dung", "defender"}, "how do i beat the 2 watcher knights": {"watcher", "knights"},
         }.items():
             with self.subTest(question):
                 self.assertEqual(named_words(question, HK), words)

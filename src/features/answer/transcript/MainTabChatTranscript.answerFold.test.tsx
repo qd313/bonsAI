@@ -44,8 +44,8 @@ beforeEach(() => (id = `turn-${(count += 1)}`));
 
 type Props = Partial<MainTabChatTranscriptProps>;
 /** A saved answer, open on the screen. */
-const saved = (answer: string, over: Props = {}, rule?: SteamScrollRule) =>
-  drawFoldingChat(kit, chatProps({ liveReplyFeedbackRating: null, ...over }, [{ ...turn(id, "how do I beat him"), answer }], id), { rule });
+const saved = (answer: string, over: Props = {}, rule?: SteamScrollRule, above = 0) =>
+  drawFoldingChat(kit, chatProps({ liveReplyFeedbackRating: null, ...over }, [{ ...turn(id, "how do I beat him"), answer }], id), { rule, above });
 
 const LIVE: Props = { askThreadCollapsed: [], expandedTurnKey: "live", askThreadDisplayQuestion: "how do I beat him", liveReplyFeedbackRating: null };
 /** The answer still being written, all its words there, the page following its end. */
@@ -70,6 +70,17 @@ describe("a saved answer that is opened", () => {
     expect(chat.atFirst).toBe(START + MORE);
     expect(words(chat)).toBe(START + MORE);
     expect(chat.moves).toEqual([]);
+  });
+
+  it("is folded in its first frame when the chat is switched with the page far down", async () => {
+    const chat = await saved(LONG, {}, undefined, 800);
+    chat.walk.put(MORE);
+    await chat.pressA();
+    chat.pane.scrollTop = 900;
+    const other = `${id}-other`;
+    /* Whole, this answer would begin over the screen and end under it. */
+    chat.show({ askThreadCollapsed: [{ ...turn(other, "q"), answer: LONG }], expandedTurnKey: other });
+    expect(folded(chat)).toBe(true);
   });
 
   it("comes back with one press, the highlight on the first new words, and folds again with the next", async () => {

@@ -13,9 +13,9 @@
  *    a count of RESTS_MS, and the look comes at its end. Every further press begins it anew. So does the page moving or a
  *    finger, but those never begin one. The answer's end begins none either, nor a move of the highlight that bonsAI makes
  *    itself. So somebody who reads along without pressing keeps the page. Closing the panel ends the count.
- * 2. The look (`mayFoldNow`) folds it when it is taller than the room above the question box, but not while somebody is
- *    reading it: the highlight in it or on its Copy, a place in it kept for the way back from Steam's menu or from
- *    another tab, or the page standing in its middle, as a finger leaves it.
+ * 2. The look folds it when it is taller than the room above the question box, but not while somebody is reading it:
+ *    the highlight in it or on its Copy, or a place in it kept for the way back from Steam's menu or from another tab
+ *    (`mayFold`). After a press also not while the page stands in its middle, as a finger leaves it (`pageStandsIn`).
  * 3. "Show the rest" and "Show less" switch between folded and open. What a person chose is remembered by the answer's
  *    key, because leaving the Main tab takes the answer out of the page.
  * 4. Folding moves the page at most once, in the same frame (`holdPage`). With the answer's top on screen the top stays.
@@ -58,16 +58,21 @@ const remembered = new Map<string, "folded" | "open">();
 const bubbleOf = (words: HTMLElement | null) => words?.closest<HTMLElement>(".bonsai-chat-ai-bubble") ?? null;
 const columnOf = (bubble: HTMLElement) => bubble.closest<HTMLElement>(".bonsai-chat-main-column");
 
-/** Whether this whole answer is taller than its room and nobody is reading it (point 2 above). */
-function mayFoldNow(bubble: HTMLElement | null, answerKey: string): boolean {
+/** Whether this whole answer is taller than its room and the highlight has no business in it (point 2 above). */
+function mayFold(bubble: HTMLElement | null, answerKey: string): boolean {
   const scroll = bubble && findScrollablePanel(bubble);
   if (!scroll) return false;
   const { top, bottom } = bubble.getBoundingClientRect();
   if (bottom - top <= bandHeightOf(scroll)) return false;
   /* The page's own focus too: it stays in the answer while the ring is on its way, or in Steam's menu beside the panel. */
   const inIt = (el: HTMLElement | null) => elementHasGamepadFocus(el) || elementHasFocus(el);
-  if (inIt(bubble) || inIt(getReplyStop("copy")) || answerPartLeft()?.answerKey === answerKey) return false;
-  return !(chunkHasContentAboveViewport(bubble, scroll) && chunkHasContentBelowViewport(bubble, scroll));
+  return !inIt(bubble) && !inIt(getReplyStop("copy")) && answerPartLeft()?.answerKey !== answerKey;
+}
+
+/** Whether the page stands in the answer's middle, with neither end on screen. */
+function pageStandsIn(bubble: HTMLElement): boolean {
+  const scroll = findScrollablePanel(bubble);
+  return Boolean(scroll && chunkHasContentAboveViewport(bubble, scroll) && chunkHasContentBelowViewport(bubble, scroll));
 }
 
 /** Called just before the answer folds. Out: what to do right after, in the same frame (point 4 above). */
@@ -129,9 +134,9 @@ export function useAnswerFold({ answerKey, canFold, words, button, restAt }: Ans
     if (state !== "whole" && answerKey !== "live") remembered.set(answerKey, state);
   }, [state, answerKey]);
 
-  /* A saved answer that is just being opened: before it is painted, so nothing moves. */
+  /* A saved answer that is just being opened: before it is painted, so nothing moves, wherever the page stands. */
   useLayoutEffect(() => {
-    if (state === "whole" && canFold && answerKey !== "live" && mayFoldNow(bubbleOf(words.current), answerKey)) setState("folded");
+    if (state === "whole" && canFold && answerKey !== "live" && mayFold(bubbleOf(words.current), answerKey)) setState("folded");
     // Only as it is mounted: from then on the timer below looks.
   }, []);
 
@@ -148,7 +153,8 @@ export function useAnswerFold({ answerKey, canFold, words, button, restAt }: Ans
       stop();
       timer = window.setTimeout(() => {
         timer = 0;
-        if (mayFoldNow(bubbleOf(words.current), keyNow.current)) fold();
+        const bubble = bubbleOf(words.current);
+        if (bubble && mayFold(bubble, keyNow.current) && !pageStandsIn(bubble)) fold();
       }, RESTS_MS);
     };
     const countAgain = () => {

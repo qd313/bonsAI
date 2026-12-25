@@ -16,6 +16,7 @@ from typing import Any, Callable, Optional
 
 import decky
 
+from backend.ask.live_lines_above import publish_lines_above
 from backend.chats.chat_memory_service import apply_chat_memory_to_prompt
 from backend.chats.chat_summary_service import decide_and_write_chat_summary
 from backend.ollama.token_accounting_service import choose_window_tokens, known_window_tokens
@@ -103,6 +104,7 @@ async def add_chat_memory_to_prompt(
     )
     if stopped:
         return system_content, mark, True
+    publish_lines_above(plugin, active_request_id, chat_summary=mark or None)  # the screen says so before the first word
     system_content = apply_chat_memory_to_prompt(
         system_content=system_content,
         question=question,

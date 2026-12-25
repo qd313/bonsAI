@@ -227,6 +227,9 @@ def new_partial_stream_snapshot(request_id: Optional[int]) -> dict[str, Any]:
         # write happens directly on this snapshot rather than through a named Plugin method, and
         # on the one line still needed in main.py's own merge step to carry this into a poll.
         "kb_attached_notes": [],
+        # What the lines between the question and the answer say, known before the first word
+        # (backend.ask.live_lines_above); a pending status carries each under its own name.
+        "lines_above_answer": {},
         # Which phase key last published `thinking_summary`, stashed alongside it
         # so the status poll can single out "summing_up" (which counts up on its own and is never
         # escalated) without re-parsing the line's own text. `None` until the first phase key

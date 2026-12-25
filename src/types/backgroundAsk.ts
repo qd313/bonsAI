@@ -192,10 +192,9 @@ export type BackgroundRequestStatus = {
    */
   kb_attached_notes?: KbAttachedNote[];
   /**
-   * Whether the answer that just finished summed the chat up first, so the
-   * screen can paint the note or the warning line before it reloads the chat. `null` on a
-   * stopped request and on any answer that did not need to sum up; absent on a build before this
-   * existed.
+   * Whether the chat was summed up before this answer. On a pending status from the moment it is
+   * known, which is before the first word, so the note or the warning line stands above the answer
+   * from the start. `null` when nothing was due and on an answer stopped before any words.
    */
   chat_summary?: ChatSummaryMark | null;
   /**

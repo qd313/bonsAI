@@ -471,7 +471,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`focusSummaryRowAboveAnswer`, named, not Steam's guess: on the old layout Steam's own Up from the first section went to
   Retry). A opens Show details on the Session chip, and B is Steam's. Nothing under the answer leads back up to it.
   `focusIntoAnswerFromAbove` is the one way into an answer from above. Owner: `liveTurnFocusGraph.ts`,
-  `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNote.test.tsx`.
+  `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNote.test.tsx`. While the answer is written the
+  same line already stands there and is no stop: Show details, which A opens, comes with the end
+  (`MainTabChatTranscript.linesAbove.test.tsx`).
 - **The summing-up line** (one stop, `sum-up-note`): the last stop of the chat, above the hint row and the suggestion
   buttons. Owner: `ChatSumUpEnd.tsx`.
 - **The answer's sections** (one stop per section of the answer bubble. Underlined words and covers are stops inside a section). Down and Up walk the sections, Right on the last section goes to Copy. **Down from the end of an answer never

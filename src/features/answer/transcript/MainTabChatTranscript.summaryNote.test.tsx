@@ -255,7 +255,7 @@ ${LONG("Then two at once in the second phase.")}`;
   });
 
   describe("an answer still writing", () => {
-    it("draws no summed-up row: the row comes only on a saved answer", () => {
+    it("draws no summed-up row for a question whose chat was not summed up, though the one before was", () => {
       drawScreen({
         turns: [summed("t1")],
         open: "live",

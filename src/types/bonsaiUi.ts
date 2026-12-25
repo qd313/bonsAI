@@ -76,6 +76,8 @@ export type OllamaContextUi =
       low_memory?: LowMemoryMarker;
       /** Why the rest of the answer on screen did not arrive, from the finished status; absent otherwise. */
       rest_missing?: RestMissing;
+      /** How summing the chat up before this answer went, from the first poll that knows it to the last status. */
+      chat_summary?: ChatSummaryMark;
     }
   | null;
 

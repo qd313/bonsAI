@@ -60,6 +60,7 @@ from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
 from backend.ask.background_request_state import pending_background_state
 from backend.ask.ollama_service import close_stopped_chat_connection
+from backend.ask.live_lines_above import summary_mark_of_a_stopped_answer
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats import chat_turn_recorder
 from backend.commands.ask_local_commands import detect_local_ask_commands
@@ -138,6 +139,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
             cancel_response = words or "Request cancelled."
             # Before the screen can read "cancelled", so its "Show details" read gets this answer's own.
             details = details_of_a_stopped_answer(self, rid, words)
+            summed_up = summary_mark_of_a_stopped_answer(self, rid, words)
             self._background_state = {
                 **self._background_state,
                 "status": "cancelled",
@@ -147,6 +149,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
                 "completed_at": time.time(),
                 "partial_response": None,
                 "streaming": False,
+                "chat_summary": summed_up or None,
             }
             if isinstance(rid, int):
                 slot_id = self._chat_slot_by_request.pop(rid, None)
@@ -163,6 +166,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
                         app_name="",
                         outcome="stopped", auto_pick=self._background_state.get("auto_pick"),
                         answer_plan=self._background_state.get("answer_plan"),
+                        chat_summary=summed_up,
                     )
     await self._maybe_app_log("ask.abort", "background ask abort requested")
     return {"ok": True}
@@ -217,6 +221,7 @@ async def run_background_request(
         success = bool(result.get("success", False)) and not cancelled_rq
         response_text = str(result.get("response", "") or "No response text.")
         transparency = None if cancelled_rq else result.get("transparency")
+        summed_up = str(result.get("chat_summary") or "")
         if cancelled_rq:
             terminal = "cancelled"
             # The executor returns a transport message ("Request stopped (connection closed).")
@@ -225,6 +230,7 @@ async def run_background_request(
             words = self._cancelled_response_text(request_id, "")
             response_text = words or "Request cancelled."
             transparency = details_of_a_stopped_answer(self, request_id, words)  # a Stop, or a break
+            summed_up = summary_mark_of_a_stopped_answer(self, request_id, words)
         elif success:
             terminal = "completed"
         else:
@@ -261,9 +267,8 @@ async def run_background_request(
             "reasoning_tokens": int(result.get("reasoning_tokens") or 0),
             # Whether this answer summed the chat up first, so the screen can
             # paint the note or the warning line from the state before it reloads the chat.
-            # None on a stopped request, the same as ``reasoning`` above is dropped for one --
-            # a stopped answer gets no mark.
-            "chat_summary": None if cancelled_rq else result.get("chat_summary"),
+            # A stopped answer that kept words keeps it too, so its line does not go at the Stop.
+            "chat_summary": summed_up or None,
             # The offer to keep a note, worked out from the question before the AI answered.
             "note_offer": result.get("note_offer"),
             "low_memory": result.get("low_memory"),  # a refusal's four numbers, else None
@@ -295,7 +300,7 @@ async def run_background_request(
                     asked_entity=result.get("strategy_spoiler_asked_entity") or "",
                     spoiler_consent=result.get("strategy_spoiler_consent_effective") is True,
                     reasoning=None if cancelled_rq else chat_turn_recorder.reasoning_payload_for_chat_slot(result),
-                    chat_summary="" if cancelled_rq else str(result.get("chat_summary") or ""),
+                    chat_summary=summed_up,
                     # Marked when it is not a finished answer, so a chat reopened later does not offer
                     # Helpful / Retry on half an answer or an error message.
                     outcome="stopped" if cancelled_rq else ("" if success else "failed"),

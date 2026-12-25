@@ -658,6 +658,7 @@ class Plugin:
             # `[]` (new_partial_stream_snapshot) and should read as "nothing attached yet", not
             # keep whatever the previous turn showed.
             out["kb_attached_notes"] = snap.get("kb_attached_notes") or []
+            out.update(snap.get("lines_above_answer") or {})
             thinking = snap.get("thinking_summary")
             out["thinking_summary"] = thinking if isinstance(thinking, str) and thinking.strip() else None
             if out["thinking_summary"] and snap.get("thinking_phase_key") == "summing_up":

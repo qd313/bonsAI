@@ -186,6 +186,7 @@ import { transparencyUiAvailable } from "../details/contextChipsFromSnapshot";
 import type {
   AppliedResult,
   AskThreadCollapsedTurn,
+  ChatSummaryMark,
   TurnReasoning,
   AskThreadExpandedTurnKey,
   OllamaContextUi,
@@ -674,6 +675,21 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       onMoveDown: () => focusIntoAnswerFromAbove(turnKey),
     });
   };
+  /** The line saying the chat summed itself up before this answer, the live turn's and its saved twin's alike. */
+  const renderSummaryNote = (turnKey: string, chatSummary: ChatSummaryMark | undefined, isNewest: boolean) =>
+    buildChatSummaryNoteElement({
+      turnKey,
+      chatSummary,
+      isNewest,
+      writing: turnKey === "live" && isAsking,
+      onOpen: openSessionTabFromNote,
+      /* Up: the stop drawn over it, all in this turn's own column, the reasoning fold's own way up. */
+      onMoveUp: () =>
+        focusReplyShowReasoning(queryTurnSlot(turnKey)) ||
+        focusReplyNotesLine(queryTurnSlot(turnKey)) ||
+        focusOpenQuestionText(turnKey) ||
+        focusDeckOwner(turnHeaderElRefs.current[turnKey] ?? null),
+    });
   /*
    * The response alone is not enough to justify a live turn.
    *
@@ -1315,18 +1331,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 turnPiece("fold", renderReasoningFold(turn.id, turn.reasoning)),
                 /* The row sits right above the answer it speaks of,
                    touching it, after the notes line and the Show reasoning line. */
-                turnPiece("summary-note", buildChatSummaryNoteElement({
-                  turnKey: turn.id,
-                  chatSummary: turn.chatSummary,
-                  isNewest: isNewestArchivedTurn,
-                  onOpen: openSessionTabFromNote,
-                  /* Up: the stop drawn over it, all in this turn's own column, the reasoning fold's own way up. */
-                  onMoveUp: () =>
-                    focusReplyShowReasoning(queryTurnSlot(turn.id)) ||
-                    focusReplyNotesLine(queryTurnSlot(turn.id)) ||
-                    focusOpenQuestionText(turn.id) ||
-                    focusDeckOwner(turnHeaderElRefs.current[turn.id] ?? null),
-                })),
+                turnPiece("summary-note", renderSummaryNote(turn.id, turn.chatSummary, isNewestArchivedTurn)),
                 turnPiece("bubble", renderAnswerBubble(turn.answer, false, turn.id, archivedSpoilerFacts(turn, turnIndex), turnGlossaryKeys[turnIndex],
                   () => earlier.downBelowRow(turn, nextTurn, (id) => headerRingProps(id).headerNavRef))),
                 turnPiece("rest-missing", buildRestMissingLine(turn.restMissing, isNewestArchivedTurn)),
@@ -1512,6 +1517,24 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 : expandedTurnKey === "live" ? onRetryLastResponse : undefined,
               retryDisabled: isAsking,
             })),
+            turnPiece("stopped", expandedTurnKey === "live" && askStopped && !liveRestMissing ? (
+              /*
+               * A status, not an answer. The drafted text stays in the bubble below — replacing it
+               * with a cancel literal would throw the draft away.
+               */
+              buildStoppedLine(showLiveResponse)
+            ) : null),
+            turnPiece("summary-warning", expandedTurnKey === "live" && !liveStoppedNoWords
+              ? buildChatSummaryWarningElement(ollamaContext?.chat_summary)
+              : null),
+            turnPiece("fold", expandedTurnKey === "live" && showLiveResponse
+              ? renderReasoningFold("live", liveTurnReasoning)
+              : null),
+            /* The two lines about summing up stand where the saved turn has them, and over the wait, which the
+               answer replaces: known before the first word, they are there before it and nothing moves later. */
+            turnPiece("summary-note", expandedTurnKey === "live" && !liveStoppedNoWords
+              ? renderSummaryNote("live", ollamaContext?.chat_summary, true)
+              : null),
             turnPiece("reasoning-live", showLiveReasoningBlock && liveSteps.length > 0 ? (
               /*
                * The titles of the model's thinking steps, where the stock waiting phrase would be:
@@ -1533,16 +1556,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                */
               <AnswerWaitLine summary={liveThinking?.summary ?? null} hasNotes={liveKbNotes.length > 0} spoilerMaskingEnabled={strategySpoilerMaskingEnabled} />
             ) : null),
-            turnPiece("stopped", expandedTurnKey === "live" && askStopped && !liveRestMissing ? (
-              /*
-               * A status, not an answer. The drafted text stays in the bubble below — replacing it
-               * with a cancel literal would throw the draft away.
-               */
-              buildStoppedLine(showLiveResponse)
-            ) : null),
-            turnPiece("fold", expandedTurnKey === "live" && showLiveResponse
-              ? renderReasoningFold("live", liveTurnReasoning)
-              : null),
             turnPiece("bubble", expandedTurnKey === "live" && showLiveResponse
               ? renderAnswerBubble(
                   liveResponseBody,

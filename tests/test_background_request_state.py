@@ -314,6 +314,8 @@ class TestPartialStreamSnapshot(unittest.TestCase):
                 "reasoning_seconds",
                 # Plan 58 phase 1: published before the model call, same reason as asked_entity.
                 "kb_attached_notes",
+                # Plan 117: what the lines between the question and the answer say, before the first word.
+                "lines_above_answer",
                 # Plan 68 step 4: which phase key last published thinking_summary.
                 "thinking_phase_key",
             },

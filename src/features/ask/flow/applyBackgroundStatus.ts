@@ -276,6 +276,8 @@ export function applyBackgroundStatus(
       // The same fact the finished status carries, known from the first poll so the live
       // bubble never covers a hidden block the person said they were fine seeing.
       spoiler_consent: status.strategy_spoiler_consent_effective === true,
+      // Known before the first word, so its line stands above the answer from the start.
+      ...(status.chat_summary && { chat_summary: status.chat_summary }),
     }));
     setIsAsking(true);
     setIsForeignPendingAsk(paintsForeignSlot);
@@ -390,6 +392,7 @@ export function applyBackgroundStatus(
       ...statusGame,
       asked_entity: status.strategy_spoiler_asked_entity ?? "",
       rest_missing: restMissing,
+      ...(status.chat_summary && { chat_summary: status.chat_summary }),
     });
     setIsAsking(false);
     setShortcutSetupVariant(null);
@@ -421,6 +424,7 @@ export function applyBackgroundStatus(
       ...statusGame,
       asked_entity: status.strategy_spoiler_asked_entity ?? "",
       low_memory: paintsForeignSlot ? undefined : normalizeLowMemory(status.low_memory), // the warning's room bar
+      ...(!paintsForeignSlot && status.chat_summary && { chat_summary: status.chat_summary }),
     });
     setIsAsking(false);
     setIsForeignPendingAsk(false);

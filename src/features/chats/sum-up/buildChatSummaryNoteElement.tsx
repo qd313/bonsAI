@@ -40,8 +40,11 @@
  * onto it (`focusRegisteredReplyStop`) is Steam's transfer first. Without one only a plain focus() reached
  * it, and with the panel's page out of the browser's focus that moved the page's focus and not Steam's
  * ring: Down from the answer, Up from Helpful and Up from the first choice claimed a press that moved nothing.
- * The element is the same Focusable while the answer is newest, before and after a reload; an answer still
- * being written draws no row (only a saved answer carries `chatSummary`).
+ * The element is the same Focusable while the answer is newest, before and after a reload.
+ *
+ * While the answer is still being written the line already stands there, so nothing on screen moves when the
+ * answer ends, but it is no stop: Show details, which A opens, is there only once the answer has ended. The
+ * words about pressing are then left unseen and keep their room, or the line would grow by a row at the end.
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
@@ -52,7 +55,9 @@ import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../../share
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { focusSumUpButton } from "./SessionSumUpSection";
 
-const NOTE_NEWEST = "The chat summed itself up before this answer. Press to read what it kept.";
+const NOTE_SAYS = "The chat summed itself up before this answer.";
+const NOTE_PRESS = " Press to read what it kept.";
+const NOTE_NEWEST = NOTE_SAYS + NOTE_PRESS;
 const NOTE_OLDER = "The chat summed itself up here.";
 const WARNING_AFTER = "so this answer only knows the newest turns. It will try again on your next question.";
 const WARNING_FAILED = `Couldn't sum up the chat this time, ${WARNING_AFTER}`;
@@ -153,13 +158,26 @@ export function buildChatSummaryNoteElement(args: {
   chatSummary: string | null | undefined;
   /** Only the newest answer's note is a stop that opens anything. */
   isNewest: boolean;
+  /** The answer is still being written: the same line in the same room, with nothing to press yet. */
+  writing?: boolean;
   /** Opens Show details on the Session tab for this turn. */
   onOpen: () => void;
   /** Up off the note: the stop drawn over it in this turn (the transcript knows the question's own parts). */
   onMoveUp: () => boolean;
 }): React.ReactElement | null {
-  const { turnKey, chatSummary, isNewest, onOpen, onMoveUp } = args;
+  const { turnKey, chatSummary, isNewest, writing = false, onOpen, onMoveUp } = args;
   if (chatSummary !== "written") return null;
+  if (writing) {
+    return (
+      <div className="bonsai-chat-summary-note bonsai-chat-summary-note--older">
+        <SqueezeIcon />
+        <span>
+          {NOTE_SAYS}
+          <span aria-hidden="true" style={{ visibility: "hidden" }}>{NOTE_PRESS}</span>
+        </span>
+      </div>
+    );
+  }
   if (!isNewest) {
     return (
       <div className="bonsai-chat-summary-note bonsai-chat-summary-note--older">

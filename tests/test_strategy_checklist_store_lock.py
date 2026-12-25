@@ -111,6 +111,18 @@ class StrategyChecklistStoreLockTests(unittest.IsolatedAsyncioTestCase):
         await self.plugin.clear_strategy_checklist_session("570")
         self.assertIsNone(await self.plugin.get_strategy_checklist_session("570"))
 
+    async def test_the_screen_saves_and_loads_the_link_to_the_answer(self) -> None:
+        link = {"chat_slot_id": "chat-1", "turn_id": "answer-1"}
+        await self.plugin.save_strategy_checklist_session(_checklist_payload("570", "Route", **link))
+        loaded = await self.plugin.get_strategy_checklist_session("570")
+        self.assertEqual({k: loaded[k] for k in link}, link)
+
+    async def test_a_list_saved_without_a_link_loads_with_none(self) -> None:
+        await self.plugin.save_strategy_checklist_session(_checklist_payload("570", "Route"))
+        loaded = await self.plugin.get_strategy_checklist_session("570")
+        self.assertNotIn("chat_slot_id", loaded)
+        self.assertNotIn("turn_id", loaded)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -126,3 +126,36 @@ describe("the route's hand-shown steps travel with the checklist state (plan 100
     expect(mergeStrategyChecklistState(null, incoming).revealedIds).toEqual([]);
   });
 });
+
+describe("which chat and which answer a list came with (plan 117)", () => {
+  const raw = { title: "T", items: [{ id: "1", label: "x" }, { id: "2", label: "y" }] };
+  const linked = { chatSlotId: "c1", turnId: "a1" };
+
+  it("takes the link from the finished status, only when both ids are there", () => {
+    expect(normalizeStrategyChecklist(raw, { chat_slot_id: "c1", turn_id: "a1" })).toMatchObject(linked);
+    for (const half of [{ chat_slot_id: "c1" }, { turn_id: "a1" }, { chat_slot_id: "c1", turn_id: null }]) {
+      expect(normalizeStrategyChecklist(raw, half)).toEqual(raw);
+    }
+  });
+
+  it("a saved entry without a link loads with none, and is saved as it always was", () => {
+    const state = normalizeStrategyChecklistStateFromSession(raw)!;
+    expect(state.chatSlotId).toBeUndefined();
+    expect(state.turnId).toBeUndefined();
+    expect(Object.keys(strategyChecklistToSavePayload(state)).sort()).toEqual(
+      ["app_id", "app_name", "checked_ids", "items", "revealed", "title"],
+    );
+  });
+
+  it("a saved link comes back and is saved again", () => {
+    const state = normalizeStrategyChecklistStateFromSession({ ...raw, chat_slot_id: "c1", turn_id: "a1" })!;
+    expect(state).toMatchObject(linked);
+    expect(strategyChecklistToSavePayload(state)).toMatchObject({ chat_slot_id: "c1", turn_id: "a1" });
+  });
+
+  it("a new answer's list takes its own link and never keeps the old one", () => {
+    const prev = { ...raw, checkedIds: ["1"], ...linked };
+    expect(mergeStrategyChecklistState(prev, { ...raw, chatSlotId: "c2", turnId: "a2" })).toMatchObject({ turnId: "a2" });
+    expect(mergeStrategyChecklistState(prev, raw).turnId).toBeUndefined();
+  });
+});

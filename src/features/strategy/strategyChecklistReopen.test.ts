@@ -28,7 +28,14 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harn
 import { idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 import type { BackgroundRequestStatus } from "../../types/backgroundAsk";
 
-type SavedEntry = { title: string; items: { id: string; label: string }[]; checked_ids: string[]; revealed?: string[] };
+type SavedEntry = {
+  title: string;
+  items: { id: string; label: string }[];
+  checked_ids: string[];
+  revealed?: string[];
+  chat_slot_id?: string;
+  turn_id?: string;
+};
 
 const CHECKLIST = {
   title: "Managing Heat and Weapon Choice",
@@ -50,7 +57,8 @@ function installFakeFile(initial: Record<string, SavedEntry> = {}, diskReadDelay
   });
   setRpcHandler("save_strategy_checklist_session", (payload: unknown) => {
     const p = payload as { app_id?: string } & SavedEntry;
-    file[key(p.app_id)] = { title: p.title, items: p.items, checked_ids: p.checked_ids, revealed: p.revealed };
+    const { app_id: _appId, ...entry } = p;
+    file[key(p.app_id)] = entry;
     return { ok: true };
   });
   setRpcHandler("clear_strategy_checklist_session", (appId: unknown) => {
@@ -151,6 +159,23 @@ describe("the Strategy checklist after the panel is closed and opened again (pla
 
     expect(second.result.current.strategyChecklist?.checkedIds).toEqual(["1"]);
     expect(file["1145360"]?.checked_ids).toEqual(["1"]);
+  });
+
+  it("saves which chat and which answer the list came with, and reads them back (plan 117)", async () => {
+    runningNow(undefined);
+    const file = installFakeFile({}, 80);
+    setRpcHandler("get_background_game_ai_status", () => ({ ...finishedStatus("", ""), chat_slot_id: "c1", turn_id: "a1" }));
+
+    const first = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+    await wait(600);
+    await waitFor(() => expect(file["__none__"]).toMatchObject({ chat_slot_id: "c1", turn_id: "a1" }));
+    first.unmount();
+
+    // Reopened after a plugin reload: there is no finished answer to read, only the saved list.
+    setRpcHandler("get_background_game_ai_status", () => idleBackgroundStatusFixture());
+    const second = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+    await wait(600);
+    expect(second.result.current.strategyChecklist).toMatchObject({ chatSlotId: "c1", turnId: "a1" });
   });
 
   it("still draws the list from the last answer when nothing was saved for it", async () => {

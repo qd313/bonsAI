@@ -117,6 +117,35 @@ class StrategyChecklistSessionServiceTests(unittest.TestCase):
             frag = rpc_entry_to_store_payload({"title": "T", "items": items, key: ids or ["9"]})
             self.assertEqual(frag["revealed"], ids)
 
+    def test_the_chat_and_the_answer_a_list_came_with_are_kept(self):
+        link = {"chat_slot_id": "chat-1", "turn_id": "answer-1"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "strategy_checklist_session.json")
+            save_session_store(path, _route_store(**link), settings_dir=tmp)
+            entry = get_session_entry(load_session_store(path), "1")
+        self.assertEqual({k: entry[k] for k in link}, link)
+        items = entry["items"]
+        frag = rpc_entry_to_store_payload({"title": "T", "items": items, **link})
+        self.assertEqual({k: frag[k] for k in link}, link)
+
+    def test_half_a_link_is_no_link(self):
+        for half in ({"chat_slot_id": "chat-1"}, {"turn_id": "answer-1"}, {"chat_slot_id": " ", "turn_id": "answer-1"}):
+            entry = get_session_entry(_route_store(**half), "1")
+            self.assertNotIn("chat_slot_id", entry, half)
+            self.assertNotIn("turn_id", entry, half)
+
+    def test_a_list_saved_before_the_link_is_written_back_byte_for_byte(self):
+        old_entry = {"app_name": "", "checked_ids": ["1"], "items": [{"id": "1", "label": "x"}, {"id": "2", "label": "y"}],
+                     "revealed": [], "title": "T", "updated_at": 1}
+        old = json.dumps({"by_app_id": {"1": old_entry}, "version": 1}, indent=2, sort_keys=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "strategy_checklist_session.json")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(old)
+            save_session_store(path, load_session_store(path), settings_dir=tmp)
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), old)
+
 
 if __name__ == "__main__":
     unittest.main()

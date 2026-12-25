@@ -73,7 +73,7 @@ export function useDeveloperTabPayload({
   showDeveloperTab,
   onJumpToPermission,
 }: UseDeveloperTabPayloadArgs): React.ReactElement {
-  const { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking } = tuning;
+  const { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking, boxHooks } = tuning;
 
   /* With the tab hidden nobody can see or undo a tuning value, so none may go on overruling the answer control.
      Until the settings load, all three are Auto already. */
@@ -134,6 +134,9 @@ export function useDeveloperTabPayload({
       tuneMode,
       tuneLength,
       tuneThinking,
+      // The box hooks remember the tab to come back to, so a stale pair would come back to the wrong one.
+      boxHooks?.onBeforeDeckyModal,
+      boxHooks?.onCompleteDeckyModalClose,
       installSeedKnowledgeBase,
       showDeveloperTab,
       onJumpToPermission,

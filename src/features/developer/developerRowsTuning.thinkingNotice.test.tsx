@@ -1,0 +1,174 @@
+/**
+ * Title: The Developer tab's Thinking row asks before it first turns thinking on
+ * Purpose: Thinking is not checked for spoilers, so without an earlier yes on this Deck, Brief, Balanced or Deep opens
+ *          the notice and saves nothing before "Show thinking". That saves the level and the yes, in the rebuilt screen
+ *          and in the settings file, only `tune_thinking`. "Keep it off" (B is the same answer) leaves the row as it
+ *          was and the notice comes back next time. Off and Auto never open it. The highlight comes back to the row.
+ * Used for: developerRowsTuning.tsx and the shared box in useThinkingNoticeGate.tsx.
+ * Does not: Open a real Steam box. The stand-in keeps the element, and the test presses its two buttons.
+ */
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { call } from "@decky/api";
+
+const hoisted = vi.hoisted(() => ({ modal: null as { props: Record<string, () => void> } | null }));
+vi.mock("@decky/ui", async () => {
+  const stubs = await import("../../test-harness/fakeDeckyUi");
+  const { withPanelNav } = await import("../../test-harness/lostFocusPanel");
+  return {
+    ...stubs,
+    Focusable: withPanelNav(stubs.Focusable),
+    Button: withPanelNav(stubs.Button),
+    showModal: (content: unknown) => {
+      hoisted.modal = content as typeof hoisted.modal;
+      return { Close: () => {} };
+    },
+  };
+});
+
+import { DeveloperTab } from "./DeveloperTab";
+import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS } from "./developerTabFolds";
+import { resetFoldedTabsForTests, setAllSections, toggleSection } from "../folded-tabs/foldedTabsStore";
+import { developerProps } from "../../test-harness/ringTestProps";
+import { mountPanelPage } from "../../test-harness/lostFocusPanel";
+import { dispatchFakeRpc, getRpcCallLog, resetFakeDeckyRpc } from "../../test-harness/fakeDeckyRpc";
+import { THINKING_NOTICE_STORAGE_KEY } from "../plugin-shell/useDisclaimerAndLocalRuntimeGates";
+import {
+  captureBonsaiSessionForModal,
+  clearBonsaiSessionSurvival,
+  consumeBonsaiSessionAfterRemount,
+  type BonsaiSessionSurvivalSnapshot,
+} from "../plugin-shell/bonsaiSessionSurvival";
+import {
+  peekModalReturnFocus,
+  resetModalReturnFocusRegistry,
+  restoreModalReturnFocus,
+} from "../../shared/dpad/modalReturnFocusRegistry";
+import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
+import type { TuneThinking } from "../settings/bonsaiSettingsSchema";
+
+const set = vi.fn();
+/** The two hooks the plugin hands every box: the session is copied before it opens, with the row still on Auto. */
+const boxHooks = {
+  onBeforeDeckyModal: () =>
+    captureBonsaiSessionForModal({
+      currentTab: "developer",
+      settingsSnapshot: { tuneThinking: "auto" },
+    } as unknown as BonsaiSessionSurvivalSnapshot),
+  onCompleteDeckyModalClose: (close: () => void) => close(),
+};
+
+/** The tab holding its own tuned level, as the settings do. */
+function Tab({ saved = "auto" }: { saved?: TuneThinking }) {
+  const [tuneThinking, setTuneThinking] = useState<TuneThinking>(saved);
+  const base = developerProps();
+  return (
+    <DeveloperTab
+      {...base}
+      tuning={{
+        ...base.tuning,
+        tuneThinking,
+        setTuneThinking: (v) => {
+          set(v);
+          setTuneThinking(v);
+        },
+        boxHooks,
+      }}
+    />
+  );
+}
+
+const button = (root: ParentNode, name: string) => root.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+const written = () => getRpcCallLog().filter((c) => c.method === "save_settings").map((c) => c.args[0]);
+const press = (root: ParentNode, name: string) => act(() => void fireEvent.click(button(root, name)));
+const answer = (which: "onAction" | "onCancel") => act(() => hoisted.modal!.props[which]!());
+
+beforeEach(() => {
+  set.mockReset();
+  hoisted.modal = null;
+  window.localStorage.clear();
+  clearBonsaiSessionSurvival();
+  resetModalReturnFocusRegistry();
+  resetNavFocusRegistry();
+  resetFakeDeckyRpc();
+  vi.mocked(call).mockImplementation((method: string, ...args: unknown[]) => dispatchFakeRpc(method, args) as ReturnType<typeof call>);
+  resetFoldedTabsForTests();
+  const ids = DEVELOPER_SECTIONS.map((s) => s.id as string);
+  setAllSections(DEVELOPER_FOLD_TAB, ids, false);
+  toggleSection(DEVELOPER_FOLD_TAB, ids, "tune");
+});
+afterEach(() => cleanup());
+
+describe("the Thinking row without an earlier yes", () => {
+  it.each(["Brief", "Balanced", "Deep"])("%s opens the notice and changes nothing yet", (name) => {
+    const { container } = render(<Tab />);
+    press(container, `Thinking: ${name}`);
+    expect(hoisted.modal?.props.body).toBe("Thinking shows on screen as it happens and is not checked for spoilers. Show it?");
+    expect(hoisted.modal?.props.actionLabel).toBe("Show thinking");
+    expect(hoisted.modal?.props.cancelLabel).toBe("Keep it off");
+    expect(set).not.toHaveBeenCalled();
+    expect(written()).toEqual([]);
+    expect(peekModalReturnFocus()).toBe("developer-tune-thinking");
+  });
+
+  it("Show thinking saves the level and the yes, in the rebuilt screen and in the file, and nothing else", () => {
+    const { container } = render(<Tab />);
+    press(container, "Thinking: Deep");
+    answer("onAction");
+    expect(set.mock.calls).toEqual([["high"]]);
+    expect(written()).toEqual([{ tune_thinking: "high" }]);
+    expect(consumeBonsaiSessionAfterRemount()?.settingsSnapshot.tuneThinking).toBe("high");
+    expect(window.localStorage.getItem(THINKING_NOTICE_STORAGE_KEY)).toBe("1");
+
+    hoisted.modal = null;
+    press(container, "Thinking: Brief");
+    expect(hoisted.modal).toBeNull();
+    expect(set).toHaveBeenLastCalledWith("low");
+  });
+
+  it("Keep it off, and B with it, leaves the row as it was, and the notice comes back next time", () => {
+    const { container } = render(<Tab saved="off" />);
+    press(container, "Thinking: Balanced");
+    answer("onCancel");
+    expect(set).not.toHaveBeenCalled();
+    expect(written()).toEqual([]);
+    expect(consumeBonsaiSessionAfterRemount()?.settingsSnapshot.tuneThinking).toBe("auto");
+    expect(window.localStorage.getItem(THINKING_NOTICE_STORAGE_KEY)).toBeNull();
+    expect(button(container, "Thinking: Off").getAttribute("aria-pressed")).toBe("true");
+
+    hoisted.modal = null;
+    press(container, "Thinking: Balanced");
+    expect(hoisted.modal).not.toBeNull();
+  });
+
+  it("Off and Auto never open it", () => {
+    const { container } = render(<Tab />);
+    press(container, "Thinking: Off");
+    press(container, "Thinking: Auto");
+    expect(hoisted.modal).toBeNull();
+    expect(set.mock.calls).toEqual([["off"], ["auto"]]);
+  });
+});
+
+describe.each([
+  ["with the page's focus", true],
+  ["with the page's focus gone", false],
+])("after the box closes and the screen is drawn anew, %s", (_name, focused) => {
+  it.each(["onAction", "onCancel"] as const)("the highlight is on the Thinking row again (%s)", (which) => {
+    const page = mountPanelPage();
+    try {
+      render(<Tab />, { container: page.host });
+      press(page.host, "Thinking: Deep");
+      answer(which);
+      cleanup();
+      render(<Tab />, { container: page.host });
+      page.setFocused(focused);
+      act(() => void restoreModalReturnFocus());
+      expect(page.ring()).toBe(button(page.host, "Thinking: Auto"));
+    } finally {
+      cleanup();
+      page.remove();
+    }
+  });
+});

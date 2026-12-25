@@ -91,6 +91,8 @@ describe("the Answer tuning section, in the drawing's words", () => {
 
   it("a press hands the new value to its own setter, and only that one", () => {
     const set = { setTuneMode: vi.fn(), setTuneLength: vi.fn(), setTuneThinking: vi.fn() };
+    /* Thinking asks before its first yes (developerRowsTuning.thinkingNotice.test.tsx). */
+    window.localStorage.setItem("bonsai:thinking-notice-accepted-v1", "1");
     const { container } = render(<DeveloperTab {...props(set)} />);
     fireEvent.click(button(container, "Answer style: Strategy"));
     fireEvent.click(button(container, "Length: Detailed"));

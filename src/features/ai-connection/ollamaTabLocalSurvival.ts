@@ -21,7 +21,7 @@
  * How it works: `createTabLocalSurvival()` does the actual remembering; this file only gives it
  * the Ollama tab's own snapshot shape and exports tab-specific names for it.
  */
-import type { DeveloperConnectionStatus } from "../developer/DeveloperTab";
+import type { DeveloperConnectionStatus } from "./developerConnectionStatus";
 import { createTabLocalSurvival } from "../../shared/createTabLocalSurvival";
 
 export type OllamaTabLocalSnapshot = {

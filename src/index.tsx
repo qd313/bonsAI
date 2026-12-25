@@ -1039,7 +1039,7 @@ const Content: React.FC = () => {
   });
 
   const developerTab = useDeveloperTabPayload({
-    tuning: { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking },
+    tuning: { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking, boxHooks: { onBeforeDeckyModal: captureSessionBeforeModal, onCompleteDeckyModalClose: finalizeShowModalAndRestoreActiveTab } },
     capturedErrors,
     setCapturedErrors,
     onSteamInputPhase1Jump,

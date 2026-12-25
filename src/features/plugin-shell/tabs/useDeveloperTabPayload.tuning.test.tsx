@@ -58,6 +58,26 @@ function sent(): Record<string, unknown> {
   return out;
 }
 
+describe("the box hooks handed to the Developer tab", () => {
+  /* They remember which tab to come back to as a box closes, so an old pair would come back to the wrong one. */
+  it("are the newest ones, though nothing else on the tab has changed", () => {
+    const hooks = () => ({ onBeforeDeckyModal: () => {}, onCompleteDeckyModalClose: () => {} });
+    const none = () => {};
+    const { result, rerender } = renderHook(
+      (boxHooks) =>
+        useDeveloperTabPayload({
+          showDeveloperTab: true,
+          tuning: { tuneMode: "auto", tuneLength: "auto", tuneThinking: "auto", setTuneMode: none, setTuneLength: none, setTuneThinking: none, boxHooks },
+        } as unknown as UseDeveloperTabPayloadArgs),
+      { initialProps: hooks() },
+    );
+    const newer = hooks();
+    rerender(newer);
+    const drawn = result.current.props as { tuning: { boxHooks: unknown } };
+    expect(drawn.tuning.boxHooks).toBe(newer);
+  });
+});
+
 const ALL_AUTO = { tune_mode: "auto", tune_length: "auto", tune_thinking: "auto" };
 
 beforeEach(() => {

@@ -114,6 +114,8 @@ export type ModalReturnFocusId =
   /** The Thinking row's one-time notice: its own container, since any of the
    *  row's four buttons can be the one that opened the popup. */
   | "ollama-thinking-effort"
+  /** The Developer tab's Thinking row, whose first turning on opens the thinking notice. */
+  | "developer-tune-thinking"
   /** The question box's mode button: picking Deep can open the same notice. */
   | "ask-mode";
 

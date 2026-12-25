@@ -16,7 +16,7 @@
  */
 import type React from "react";
 import type { NamedOllamaHost } from "../settings/bonsaiSettingsSchema";
-import type { DeveloperConnectionStatus } from "../developer/DeveloperTab";
+import type { DeveloperConnectionStatus } from "./developerConnectionStatus";
 import type { ModelPolicyTierId } from "../models/modelPolicy";
 import type { OllamaModelsButtonHandle } from "./OllamaModelsButton";
 

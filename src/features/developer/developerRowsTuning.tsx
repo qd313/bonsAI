@@ -4,12 +4,17 @@
  * Purpose: The three rows of the first Developer section: the answer style, the length and how much the AI thinks.
  * Each starts on Auto, which leaves the choice to the control beside the microphone; any other value wins over it.
  *
+ * Thinking is not checked for spoilers, so without an earlier yes on this Deck, picking a level of it opens the
+ * thinking notice first. "Show thinking" saves the level; "Keep it off" leaves the row as it was.
+ *
  * Used for: DeveloperTab.tsx.
  *
  * Does not: Put the rows back on Auto when the tab is hidden (useDeveloperTabPayload.tsx does), decide what a value
  * does to an answer (the back end's answer plan does), or wire a D-pad move between rows (SectionRows hands the
  * section's two edges theirs).
  */
+import type React from "react";
+
 import {
   TUNE_LENGTH_OPTIONS,
   TUNE_MODE_OPTIONS,
@@ -18,11 +23,16 @@ import {
   type TuneMode,
   type TuneThinking,
 } from "../settings/bonsaiSettingsSchema";
+import { hasAcceptedThinkingNotice, keepChoiceFromNotice, showThinkingNotice } from "../ai-connection/useThinkingNoticeGate";
+import type { DeckyModalSurvivalHooks } from "../plugin-shell/useDisclaimerAndLocalRuntimeGates";
+import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { DeveloperOptionRow } from "./DeveloperOptionRow";
 import type { DevRow } from "./developerRows";
 import { DEVELOPER_ROW_LABELS, tuneLengthLabel, tuneModeLabel, tuneThinkingLabel } from "./developerTabFolds";
 
-/** The three saved tuning values and their setters, handed to the tab as one thing. */
+/** The three saved tuning values, their setters and the plugin's two box hooks, handed to the tab as one thing. */
 export type AnswerTuning = {
   tuneMode: TuneMode;
   setTuneMode: (v: TuneMode) => void;
@@ -30,7 +40,35 @@ export type AnswerTuning = {
   setTuneLength: (v: TuneLength) => void;
   tuneThinking: TuneThinking;
   setTuneThinking: (v: TuneThinking) => void;
+  /** What a box that rebuilds the screen needs done before it opens and as it closes. */
+  boxHooks?: DeckyModalSurvivalHooks;
 };
+
+/** The Thinking row's buttons: the highlight goes back to them when the notice closes. */
+const thinkingRowNav: NavRefHolder = { current: null };
+const registerThinkingReturn = (el: HTMLDivElement | null) =>
+  registerModalReturnFocusOwner(
+    "developer-tune-thinking",
+    el,
+    // focus-patterns-allow: element-scoped query on the row's own element, for the control Steam's transfer lands on.
+    el ? () => takeStopInTabBody(thinkingRowNav, el.querySelector("button") ?? el, el) : undefined,
+  );
+
+/** A level of thinking is saved at once only after the notice's yes. Auto and Off make nobody's answer think. */
+function pickThinking(t: AnswerTuning, next: TuneThinking): void {
+  if (next === "auto" || next === "off" || hasAcceptedThinkingNotice()) {
+    t.setTuneThinking(next);
+    return;
+  }
+  showThinkingNotice({
+    hooks: t.boxHooks,
+    returnTo: "developer-tune-thinking",
+    onShow: () => {
+      t.setTuneThinking(next);
+      keepChoiceFromNotice({ tuneThinking: next }, { tune_thinking: next });
+    },
+  });
+}
 
 function choiceRow<T extends string>(
   title: string,
@@ -38,6 +76,8 @@ function choiceRow<T extends string>(
   labels: Record<T, string>,
   value: T,
   onSelect: (v: T) => void,
+  /** For a row whose pick opens a box, so that the highlight can be handed back to it. */
+  comeBack?: { hostRef: React.Ref<HTMLDivElement>; navRef: NavRefHolder },
 ): DevRow {
   return {
     key: title,
@@ -49,6 +89,7 @@ function choiceRow<T extends string>(
         activeValue={value}
         onSelect={onSelect}
         nav={nav}
+        {...comeBack}
       />
     ),
   };
@@ -59,6 +100,13 @@ export function tuningRows(t: AnswerTuning): DevRow[] {
   return [
     choiceRow(DEVELOPER_ROW_LABELS.answerStyle, TUNE_MODE_OPTIONS, tuneModeLabel, t.tuneMode, t.setTuneMode),
     choiceRow(DEVELOPER_ROW_LABELS.answerLength, TUNE_LENGTH_OPTIONS, tuneLengthLabel, t.tuneLength, t.setTuneLength),
-    choiceRow(DEVELOPER_ROW_LABELS.thinking, TUNE_THINKING_OPTIONS, tuneThinkingLabel, t.tuneThinking, t.setTuneThinking),
+    choiceRow(
+      DEVELOPER_ROW_LABELS.thinking,
+      TUNE_THINKING_OPTIONS,
+      tuneThinkingLabel,
+      t.tuneThinking,
+      (next) => pickThinking(t, next),
+      { hostRef: registerThinkingReturn, navRef: thinkingRowNav },
+    ),
   ];
 }

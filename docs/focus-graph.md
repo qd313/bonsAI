@@ -791,7 +791,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `SettingsTab.voiceJobWalk.test.tsx`.
 - **The Developer tab** (five sections: Answer tuning, Knowledge base, drawn only when a seed install was passed in,
   Diagnostics, Navigation, Logging & exports). Answer tuning is three button rows (Answer style, Length, Thinking), each one
-  stop from above and below; Left and Right walk a row's own buttons by Steam's step. Stops: the section lines, the floating button, and inside an open section every switch,
+  stop from above and below; Left and Right walk a row's own buttons by Steam's step. A level of thinking picked before
+  this Deck's yes opens the thinking notice, and on closing it the highlight goes back to the Thinking row by transfer
+  (`developer-tune-thinking`, pinned by `developerRowsTuning.thinkingNotice.test.tsx`). Stops: the section lines, the floating button, and inside an open section every switch,
   button, option strip's first button, each captured error, and the Frozen test chips line (a read-only stop). Only the
   section lines and the two edges of each open section are hand-written: the first stop gets `onMoveUp` to its own line
   (`takeFoldLine`) and the last gets `onMoveDown` to the next line (`foldLineBelow`), whatever those stops are that day.

@@ -37,6 +37,7 @@ import { DenseRow } from "../folded-tabs/DenseRow";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { EdgeNav } from "./developerRows";
 
 type DeveloperOptionRowOption<T extends string | number> = {
@@ -60,6 +61,10 @@ export type DeveloperOptionRowProps<T extends string | number> = {
   optionHelp?: (value: T) => string | undefined;
   /** The section-edge hand-offs, when this row is the first or the last stop of its section. */
   nav?: EdgeNav;
+  /** The row's own element, for a row the highlight has to be handed back to. */
+  hostRef?: React.Ref<HTMLDivElement>;
+  /** Filled by Steam with the button strip's node, for that hand-over. */
+  navRef?: NavRefHolder;
 };
 
 /**
@@ -77,18 +82,20 @@ export function DeveloperOptionRow<T extends string | number>({
   onSelect,
   optionHelp,
   nav,
+  hostRef,
+  navRef,
 }: DeveloperOptionRowProps<T>): React.ReactElement {
   const many = options.length >= 4;
   const most = options.length >= 5;
   return (
     <PanelSectionRow>
       <DenseRow kind="choice" label={title} help={description}>
-        <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
+        <div ref={hostRef} className="bonsai-settings-bleed" style={{ width: "100%" }}>
           <div style={{ color: "#dcdedf", fontWeight: 600, fontSize: textPx(12), marginBottom: 3 }}>{title}</div>
           <Focusable
             flow-children="horizontal"
             style={{ display: "flex", gap: most ? 4 : 6, width: "100%" }}
-            {...((nav ?? {}) as Record<string, unknown>)}
+            {...({ navRef, ...nav } as Record<string, unknown>)}
           >
             {options.map((option) => {
               const active = option.value === activeValue;

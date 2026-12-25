@@ -169,6 +169,9 @@ export function withPanelNav(Base: React.ElementType) {
             },
           };
         }
+      } else if (navRef) {
+        /* Steam empties a node's holder when the node goes. */
+        navRef.current = null;
       }
       if (typeof ref === "function") ref(el);
       else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = el;

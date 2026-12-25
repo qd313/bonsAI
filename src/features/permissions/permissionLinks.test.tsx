@@ -246,13 +246,13 @@ const underKidsLock = () =>
     onCompleteDeckyModalClose: (close) => close(),
   });
 
-/** Each link: where it is, what is pressed, the switch it is about, and where B ends (page's focus lost: `lostBack`). */
-const LINKS: Array<{ link: string; tab: string; section: string | null; mainLink?: MainLink; noteOff?: boolean; kids?: boolean; press: string; row: string; back: string; lostBack?: string }> = [
+/** Each link: where it is, what is pressed, the switch it is about, and where B ends. */
+const LINKS: Array<{ link: string; tab: string; section: string | null; mainLink?: MainLink; noteOff?: boolean; kids?: boolean; press: string; row: string; back: string }> = [
   { link: "the microphone message under the question box", tab: "main", section: null, mainLink: "mic", kids: true, press: "Open Permissions", row: "Microphone", back: "Open Permissions" },
   { link: "the screenshot picker's message", tab: "main", section: null, mainLink: "screenshots", kids: true, press: "Open Permissions", row: "Screenshots and game logs", back: "Back" },
   { link: "the message under the question box about a screenshot", tab: "main", section: null, mainLink: "askbar", press: "Open Permissions", row: "Screenshots and game logs", back: "The question box" },
-  { link: "Voice input's Open Permissions", tab: "settings", section: "voiceinput", press: "Open Permissions", row: "Microphone", back: "Open Permissions", lostBack: "tiny.en (faster, less accurate)" },
-  { link: "Voice input's install button", tab: "settings", section: "voiceinput", press: "Reinstall voice engine", row: "Microphone", back: "Reinstall voice engine", lostBack: "tiny.en (faster, less accurate)" },
+  { link: "Voice input's Open Permissions", tab: "settings", section: "voiceinput", press: "Open Permissions", row: "Microphone", back: "Open Permissions" },
+  { link: "Voice input's install button", tab: "settings", section: "voiceinput", press: "Reinstall voice engine", row: "Microphone", back: "Reinstall voice engine" },
   { link: "the greyed screenshot notice switch", tab: "settings", section: "screenshot", noteOff: true, press: "Offer to ask about new screenshots", row: "Screenshots and game logs", back: "Offer to ask about new screenshots" },
   { link: "the Developer tab's Open Permissions", tab: "developer", section: "logging", press: "Open Permissions", row: "Save files to Desktop", back: "Open Permissions" },
 ];
@@ -273,7 +273,7 @@ describe.each([
     expect(b.defaultPrevented, "B is the plugin's, not Steam's").toBe(true);
     await wait(1000);
     expect(shell.currentTab).toBe(l.tab);
-    expect(nameOf(page.ring())).toBe(focused ? l.back : (l.lostBack ?? l.back));
+    expect(nameOf(page.ring())).toBe(l.back);
     if (l.section) expect(sectionOf(page.ring())).toBe(l.section);
   });
 

@@ -43,6 +43,7 @@ import {
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { confirmDownload } from "../downloads/downloadNotice";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
@@ -150,12 +151,14 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
   useLayoutEffect(() => {
     if (voiceInstallMarkerActive() && !runningJob(VOICE_INSTALL_JOB)) resumeVoiceInstallJob();
   }, []);
-  const installNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
-  const cancelNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+  /* Kept outside this component, as the permission link's is below: B from a permission's switch finds its link again
+     by these after the section was shut and drawn anew (permissionLinks.ts). */
+  const installNavRef = bonsaiSettingRowNav("voice-install");
+  const cancelNavRef = useRef<NavRefHolder["current"]>(null);
   const installBtnRef = useRef<HTMLButtonElement | null>(null);
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
   /** The ring onto a stop of this row: Steam's transfer first, then the button's own focus if that did not land it. */
-  const take = (node: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null }, el: HTMLElement | null): void => {
+  const take = (node: NavRefHolder, el: HTMLElement | null): void => {
     if (!el) return;
     if (!takeStopInTabBody(node, el)) focusInTabBody(el);
   };
@@ -343,9 +346,13 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
     <PanelSection>
       {permissionRowShown ? (
         <PanelSectionRow>
-          <Focusable {...({ onMoveUp: onMoveUpFromFirst } as Record<string, unknown>)}>
-            <PermissionDenyAction capability="microphone_access" onJump={onJumpToPermission!} compact />
-          </Focusable>
+          <div data-bonsai-link="voice-open-permissions">
+            <Focusable
+              {...({ onMoveUp: onMoveUpFromFirst, navRef: bonsaiSettingRowNav("voice-open-permissions") } as Record<string, unknown>)}
+            >
+              <PermissionDenyAction capability="microphone_access" onJump={onJumpToPermission!} compact />
+            </Focusable>
+          </div>
         </PanelSectionRow>
       ) : null}
       <PanelSectionRow>
@@ -433,7 +440,7 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
             help={helpAttributes(job.face.title, "Cancel stops the install. A half-downloaded speech model is not kept.")}
           />
         ) : (
-          <div ref={installRowRef} className="bonsai-settings-focus-btn-host">
+          <div ref={installRowRef} className="bonsai-settings-focus-btn-host" data-bonsai-link="voice-install">
             <Focusable
               className={FOCUS_RING_WRAP_CLASS}
               onOKButton={() => void onDownloadModel()}

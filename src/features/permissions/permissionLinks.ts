@@ -9,7 +9,9 @@
  *
  * Solves: A tab is thrown away when another one shows, so the link's own button cannot be remembered across the jump.
  * What can be is the stop registered for that place, and the tab and the permission say which one it is. A link in
- * Settings itself is still on the page, so there the very control that was pressed takes the highlight back.
+ * Settings itself is still on the page, so there the very control that was pressed takes the highlight back. When it
+ * has been drawn anew meanwhile ("Open sections as you walk" shuts its section), or the page lacks the browser's focus,
+ * a link that names itself (`data-bonsai-link`) is found again by the node kept under that name.
  *
  * Does not: Go to the switch or hear B (bonsaiSettingJump.ts and useSearchShortcut.ts do).
  *
@@ -56,13 +58,16 @@ const LINKS: Readonly<Record<string, Partial<Record<BonsaiCapabilityKey, LinkPla
 export function wayBackToLink(tab: string, capability: BonsaiCapabilityKey): () => boolean {
   const { section, takeRow } = LINKS[tab]?.[capability] ?? onMain();
   const pressed = tab === PERMISSIONS_PLACE.tab ? uiGamepadFocusElement() : null;
+  const name = pressed?.closest("[data-bonsai-link]")?.getAttribute("data-bonsai-link");
   return () => {
     showPlace({ tab, section }, PERMISSIONS_PLACE.tab);
     ringOnto({
       tab,
       section,
       takeRow: () => {
-        if (!pressed?.isConnected || panelLacksFocus()) return takeRow();
+        if (!pressed?.isConnected || panelLacksFocus()) {
+          return (name ? takeHolderFocus(bonsaiSettingRowNav(name)) : false) || takeRow();
+        }
         focusInTabBody(pressed);
         return true;
       },

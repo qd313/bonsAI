@@ -129,6 +129,16 @@ async function answered() {
   expect(screen.hook.isAsking).toBe(false);
 }
 
+/** A panel opened again learns that an answer is being written from its one read of the status. */
+async function answering() {
+  for (let i = 0; i < 160 && !screen.hook.isAsking; i += 1) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+  }
+  expect(screen.hook.isAsking).toBe(true);
+}
+
 async function stop() {
   await act(async () => {
     screen.hook.onCancelAsk();
@@ -230,6 +240,37 @@ describe("the arrow beside a question and the words in the box", () => {
     await pressArrow();
     await started(2);
     expect(asked()[1]).toBe(FIRST);
+  });
+});
+
+describe("Stop before any words, after new words were typed", () => {
+  it("leaves the new words in the box, and the arrow still asks the stopped question", async () => {
+    backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    act(() => screen.type(TYPED));
+    await stop();
+    expect(screen.box, "what was typed stays").toBe(TYPED);
+
+    await pressArrow();
+    await started(2);
+    expect(asked()[1]).toBe(FIRST);
+    expect(screen.box).toBe(TYPED);
+  });
+
+  it("does the same after the panel was closed and opened again while the answer was being written", async () => {
+    backEnd();
+    const first = render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    first.unmount();
+
+    render(<Screen />);
+    await answering();
+    act(() => screen.type(TYPED));
+    await stop();
+    expect(screen.box).toBe(TYPED);
   });
 });
 

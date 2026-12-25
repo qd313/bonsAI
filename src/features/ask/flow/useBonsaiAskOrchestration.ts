@@ -601,9 +601,6 @@ export function useBonsaiAskOrchestration(
     setLiveReasoning(null);
   }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
 
-  /** True while the latest ask came from the arrow beside a question, which leaves the question box alone. */
-  const keepQuestionBoxRef = useRef(false);
-
   const onCancelAsk = useCallback(() => {
     void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
       /* best-effort RPC */
@@ -643,10 +640,8 @@ export function useBonsaiAskOrchestration(
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      /* Asked by the arrow beside a question: the words in the box are the person's own and stay. An empty box
-         still gets the question, to edit and send again. */
-      const keepTyped = keepQuestionBoxRef.current && args.unifiedInput.trim();
-      if (pendingQuestion && !keepTyped) args.setUnifiedInput(pendingQuestion);
+      /* Words already in the box are the person's own and stay. Only an empty box gets the question back. */
+      if (pendingQuestion && !args.unifiedInput.trim()) args.setUnifiedInput(pendingQuestion);
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
@@ -772,7 +767,6 @@ export function useBonsaiAskOrchestration(
       setExpandedTurnKey("live");
       setAskStopped(false);
       stopRequestedRef.current = false;
-      keepQuestionBoxRef.current = opts?.keepQuestionBox === true;
       pendingThreadQuestionDisplayRef.current = opts?.threadQuestionDisplay?.trim() || null;
       setAskThreadDisplayQuestion(pendingThreadQuestionDisplayRef.current ?? q);
 

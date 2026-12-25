@@ -10,7 +10,8 @@
  * Solves: Sending the person to another tab to flip a switch, and back to press the button again.
  *
  * Does not: Start the microphone by itself. The one press that starts it is Allow, after its save, while the tab that
- * showed the card is still there. Does not show under the Kids lock (MainTabMicPermissionHintRow.tsx does).
+ * showed the card is still there. Does not show under the Kids lock (MainTabMicPermissionHintRow.tsx does), nor take
+ * that message away: its link leads to another tab, and B comes back to it.
  *
  * How a press is never doubled: while the card shows, the microphone button brings the highlight back to it and does
  * nothing more; a second Allow does nothing.
@@ -54,13 +55,14 @@ export function useMicAllowCard({
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
-  /* Another tab takes the card with it, and a save still on its way then starts nothing. */
+  /* Another tab takes the card with it, and a save still on its way then starts nothing. The Kids lock's message
+     stays: B from its link comes back to it. */
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
     return () => {
       here.current = false;
-      doneRef.current?.();
+      if (!kidsLocked()) doneRef.current?.();
     };
   }, []);
 

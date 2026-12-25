@@ -129,6 +129,7 @@ from backend.ask.ask_answer_cleanup import (
     take_out_power_suggestion_and_cover_ending,
 )
 from backend.ask.ask_power_facts import power_facts_of_this_turn
+from backend.ask.asked_achievement import achievement_block, achievement_for_request, achievement_search_words
 from backend.ask.ask_spoiler_rules import spoiler_rules_for_turn, what_the_question_names
 from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess, stopped_answer_details
@@ -477,6 +478,11 @@ async def run_game_ai_request(
                 GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), chat_id,
             )
         )
+        # A press on a missing achievement: a new subject of its own, searched by what Steam says it asks for.
+        achievement = achievement_for_request(plugin, token_stream_request_id)
+        if achievement:
+            question_for_kb_search = achievement_search_words(achievement)
+            followup_subject_for_prompt = finish3_prev_turn_block = ""
 
         # With the switch on, a Strategy picture turn asks the picture model what it sees first; its words join the search words only (picture_guess.py).
         question_for_kb_search, picture_guess_stopped = await picture_guess.add_picture_guess_words(plugin, settings, atts, pc_ip, preferred_model, ask_mode, question_for_kb_search, should_kb, kb_domain)
@@ -584,17 +590,21 @@ async def run_game_ai_request(
         # Off unless HELD_BACK_CARRY_ON (kb_followup_memory.py) is turned on: a bare follow-up after a
         # held-back turn is treated like it. Judged after the search, so a follow-up that names a found
         # note's thing is not carried.
-        carried_hold_back = kb_memory_eligible and kb_domain == "strategy" and kb_followup_memory.held_back_carries_on(
+        carried_hold_back = kb_memory_eligible and kb_domain == "strategy" and not achievement and kb_followup_memory.held_back_carries_on(
             question_for_retrieval, app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title,
             chat_id=chat_id, names_a_thing=bool(extract_strategy_asked_entity(
                 question_for_retrieval, known_entities=kb_card_names(kb_text), game_name=app_name or text_resolved_title)))
-        notes_turn_flags = prompt_turn_flags(ask_mode, kb_transparency, kb_coverage_transparency, text_resolved_title,
+        # "Not in my notes" shows for an achievement in Speed too: its answer is a guess without a note.
+        notes_line_mode = "strategy" if achievement else ask_mode
+        notes_turn_flags = prompt_turn_flags(notes_line_mode, kb_transparency, kb_coverage_transparency, text_resolved_title,
                                              question_for_kb_search, kb_attached_notes, question_is_courtesy_or_junk,
                                              carried_hold_back)
         notes_for_ai = notes_for_the_ai(notes_turn_flags, proton_text=proton_attachment_text,
                                         context=early_context_combined, kb_transparency=kb_transparency,
                                         kb_attached_notes=kb_attached_notes)
         early_context_combined = notes_for_ai.context
+        if achievement:  # Steam's words, marked off as words from outside
+            early_context_combined = f"{early_context_combined}\n\n{achievement_block(achievement)}".strip()
 
         read_tdp, tdp_grounding_requested, pre_cap = await power_facts_of_this_turn(
             plugin, settings, question_for_model, app_name, ask_mode, active_rid, rp_meta, logger
@@ -603,7 +613,8 @@ async def run_game_ai_request(
         strategy_spoiler_consent_effective = False
         strategy_spoiler_asked_entity, strategy_spoiler_kb_entity_match, strategy_spoiler_game_genres = (
             what_the_question_names(
-                plugin, settings, question_for_model, kb_text, app_id, app_name, text_resolved_title, active_rid
+                plugin, settings, question_for_model, kb_text, app_id, app_name, text_resolved_title, active_rid,
+                asked_about=achievement["name"] if achievement else "",
             )
         )
         await _remember_what_this_turn_was_about(
@@ -620,8 +631,10 @@ async def run_game_ai_request(
                 question_for_model
             )
 
+        # What Steam's words name is on the row the person pressed, so it is no surprise to them.
+        named_by_the_person = f"{question}\n{achievement['description']}" if achievement else question
         strategy_title_profile, spoiler_protected_names_for_turn = spoiler_rules_for_turn(
-            settings, ask_mode, question, question_for_retrieval, kb_text,
+            settings, ask_mode, named_by_the_person, question_for_retrieval, kb_text,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
             strategy_spoiler_consent_effective, strategy_domain_guidance,
         )
@@ -744,7 +757,7 @@ async def run_game_ai_request(
         # decided in kb_notes_footers.py.
         if ollama_result.get("success"):
             response_text = append_kb_notes_footers(
-                response_text, ask_mode=ask_mode, kb_transparency=kb_transparency,
+                response_text, ask_mode=notes_line_mode, kb_transparency=kb_transparency,
                 kb_coverage_transparency=kb_coverage_transparency, text_resolved_title=text_resolved_title,
                 question_for_kb_search=question_for_kb_search, kb_attached_notes=kb_attached_notes,
                 courtesy_turn=question_is_courtesy_or_junk, notes_held_back=notes_for_ai.held_back,

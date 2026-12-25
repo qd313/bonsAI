@@ -50,8 +50,11 @@ def what_the_question_names(
     app_name: str,
     text_resolved_title: str,
     active_rid: Any,
+    asked_about: str = "",
 ) -> NamedThing:
     """The thing the question names, whether the notes cover it, and the game's genres.
+
+    ``asked_about``: a name already known to be what is asked about (an achievement), used as it is.
 
     Needs the notes text (empty when nothing attached) and the question before the remembered
     previous turn is added to it, so that turn's own boss name is never read as if the person had
@@ -61,7 +64,7 @@ def what_the_question_names(
     # Card titles from the attached block are a gazetteer, so a question that names one is
     # resolved as a fact rather than guessed from phrasing. Empty when nothing attached,
     # which just falls the extractor back to its patterns.
-    strategy_spoiler_asked_entity = extract_strategy_asked_entity(
+    strategy_spoiler_asked_entity = asked_about or extract_strategy_asked_entity(
         question_for_model,
         known_entities=kb_card_names(kb_text),
         # A game whose own name doubles as one of its own entities' names (Hollow Knight is

@@ -55,7 +55,7 @@ from typing import Any, Optional
 import decky
 
 from backend.answer.transparency_service import build_sanitizer_block_snapshot
-from backend.ask.ask_payload import parse_ask_payload
+from backend.ask.ask_payload import parse_answer_options, parse_ask_payload
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
 from backend.ask.background_request_state import pending_background_state
@@ -505,6 +505,8 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         )
         if answer_plan is not None:  # for the screen, the chat file and the next follow-up
             self._background_state["answer_plan"] = answer_plan.as_dict()
+        if achievement := parse_answer_options(question).achievement:  # read back by the question function
+            self._background_state["achievement"] = achievement
         # The same friendly caption the saved turn header already shows
         # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it
         # actually sends) -- read once here and handed to the background task too, so the

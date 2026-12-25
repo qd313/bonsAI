@@ -48,6 +48,8 @@ async def get_strategy_checklist_session(self, app_id: str = ""):
         "checked_ids": entry.get("checked_ids") or [],
         "revealed": entry.get("revealed") or [],
         "updated_at": entry.get("updated_at"),
+        # The chat and the answer the list came with; neither key on a list saved without them.
+        **{key: entry[key] for key in ("chat_slot_id", "turn_id") if key in entry},
     }
 
 
@@ -71,6 +73,8 @@ async def save_strategy_checklist_session(self, payload: Any = None):
             items=frag["items"],
             checked_ids=frag.get("checked_ids"),
             revealed=frag.get("revealed"),
+            chat_slot_id=frag.get("chat_slot_id", ""),
+            turn_id=frag.get("turn_id", ""),
         )
         save_session_store(
             self._strategy_checklist_session_path(),

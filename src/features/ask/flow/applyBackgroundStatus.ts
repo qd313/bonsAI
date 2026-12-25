@@ -546,7 +546,7 @@ export function applyBackgroundStatus(
           strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
         }
         setStrategyGuideBranches(branchesForThisSlot);
-        const checklistPayload = normalizeStrategyChecklist(status.strategy_checklist);
+        const checklistPayload = normalizeStrategyChecklist(status.strategy_checklist, status);
         /*
          * The mode the REQUEST ran under, not the mode the panel is showing now.
          *

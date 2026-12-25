@@ -18,6 +18,8 @@ it was given have been ticked.
 The steps a person uncovered by hand on a route are kept in the same entry under
 `revealed`, beside `checked_ids`, so a route comes back with the same steps open as ticked, and clearing a game's
 entry takes both away together.
+A list also keeps which chat and which answer in it it came with (`chat_slot_id`, `turn_id`), so a
+press on the list's own buttons can lead back to the question. A list saved without the two has neither key.
 Gotchas: only the 32 most recently updated games are kept; once a 33rd game
 gets a checklist, the oldest saved one is silently dropped to make room. A
 checklist with fewer than two items is never saved at all -- it is treated
@@ -38,6 +40,7 @@ MAX_ITEMS = 12
 MAX_TITLE_LEN = 120
 MAX_LABEL_LEN = 200
 MAX_APP_BUCKETS = 32
+MAX_LINK_ID_LEN = 64
 
 
 def session_path(settings_dir: str) -> str:
@@ -84,6 +87,14 @@ def _normalize_checked_ids(raw: Any, valid_ids: set[str]) -> list[str]:
     return out
 
 
+def _link_fields(raw: dict[str, Any]) -> dict[str, str]:
+    """Which chat and which answer in it a list came with. Both or neither, so a list saved before this, or
+    one whose answer is in no chat, is written exactly as before."""
+    slot_id = str(raw.get("chat_slot_id") or "").strip()[:MAX_LINK_ID_LEN]
+    turn_id = str(raw.get("turn_id") or "").strip()[:MAX_LINK_ID_LEN]
+    return {"chat_slot_id": slot_id, "turn_id": turn_id} if slot_id and turn_id else {}
+
+
 def sanitize_session_entry(raw: Any) -> dict[str, Any] | None:
     if not isinstance(raw, dict):
         return None
@@ -104,6 +115,7 @@ def sanitize_session_entry(raw: Any) -> dict[str, Any] | None:
         "checked_ids": checked_ids,
         "revealed": revealed,
         "updated_at": int(raw.get("updated_at") or time.time()),
+        **_link_fields(raw),
     }
 
 
@@ -171,6 +183,8 @@ def upsert_session_entry(
     items: list[dict[str, str]],
     checked_ids: list[str] | None = None,
     revealed: list[str] | None = None,
+    chat_slot_id: str = "",
+    turn_id: str = "",
 ) -> dict[str, Any]:
     base = sanitize_session_store(store)
     bucket = _normalize_app_id(app_id)
@@ -187,6 +201,7 @@ def upsert_session_entry(
         "checked_ids": checked,
         "revealed": shown,
         "updated_at": int(time.time()),
+        **_link_fields({"chat_slot_id": chat_slot_id, "turn_id": turn_id}),
     }
     by_app = dict(base.get("by_app_id") or {})
     by_app[bucket] = entry
@@ -240,6 +255,7 @@ def rpc_entry_to_store_payload(payload: dict[str, Any]) -> dict[str, Any] | None
         "checked_ids": checked,
         "revealed": revealed,
         "updated_at": int(time.time()),
+        **_link_fields(payload),
     }
 
 

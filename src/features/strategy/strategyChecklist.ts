@@ -32,8 +32,19 @@
  */
 import type { StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
 
-/** Coerce RPC `strategy_checklist` into a typed payload or null. */
-export function normalizeStrategyChecklist(raw: unknown): StrategyChecklistPayload | null {
+/** The chat and the answer a list came with, off a finished status or a saved list. Both or neither. */
+function checklistLink(from: unknown): Pick<StrategyChecklistPayload, "chatSlotId" | "turnId"> {
+  const o = (from ?? {}) as Record<string, unknown>;
+  const chatSlotId = typeof o.chat_slot_id === "string" ? o.chat_slot_id.trim() : "";
+  const turnId = typeof o.turn_id === "string" ? o.turn_id.trim() : "";
+  return chatSlotId && turnId ? { chatSlotId, turnId } : {};
+}
+
+/**
+ * Coerce RPC `strategy_checklist` into a typed payload or null. `link` is what names the chat and the answer:
+ * the finished status for a new list; a saved list names them itself.
+ */
+export function normalizeStrategyChecklist(raw: unknown, link: unknown = raw): StrategyChecklistPayload | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const title = o.title;
@@ -50,7 +61,7 @@ export function normalizeStrategyChecklist(raw: unknown): StrategyChecklistPaylo
     out.push({ id: id || String(out.length + 1), label });
   }
   if (out.length < 2) return null;
-  return { title: title.trim(), items: out };
+  return { title: title.trim(), items: out, ...checklistLink(link) };
 }
 
 export function normalizeStrategyChecklistStateFromSession(raw: unknown): StrategyChecklistState | null {
@@ -141,6 +152,7 @@ export function strategyChecklistToSavePayload(state: StrategyChecklistState) {
     revealed: state.revealedIds ?? [],
     app_id: state.appId ?? "",
     app_name: state.appName ?? "",
+    ...(state.chatSlotId && state.turnId ? { chat_slot_id: state.chatSlotId, turn_id: state.turnId } : {}),
   };
 }
 

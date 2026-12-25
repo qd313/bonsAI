@@ -89,6 +89,9 @@ export type StrategyGuideBranchesPayload = {
 export type StrategyChecklistPayload = {
   title: string;
   items: { id: string; label: string }[];
+  /** The saved chat and the answer in it the list came with. Both or neither; neither on an older saved list. */
+  chatSlotId?: string;
+  turnId?: string;
 };
 
 export type StrategyChecklistState = StrategyChecklistPayload & {

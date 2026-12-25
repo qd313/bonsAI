@@ -4,7 +4,7 @@ Written 2026-12-22 by the planning chat (Opus 5.6), from [roadmap.md](../roadmap
 commit `1274f328b` (the bug count again at `241ca4952`), three read-only lookups of the code and the evidence, GitHub's own test runs, and the maintainer's answers in
 the chat. Plain language on purpose: this file is for the maintainer first.
 
-**Status: STARTED 2026-12-23, 07:17.** The maintainer's answers, the picks on board 13 and the go are decision
+**Status: FINISHED 2026-12-24, 20:10.** The report is [section 16](#16-the-report). Started 2026-12-23, 07:17. The maintainer's answers, the picks on board 13 and the go are decision
 [D153](../audit/maintainer-decisions-locked.md). Pushing is off in this session. Mock-up board 13 and the row prefix `P114-` are this plan's.
 Its rows are in [testing-plan-114.md](../testing-plan-114.md).
 
@@ -548,9 +548,128 @@ Times are local.
 - **18:48, block 7I is done on the tenth build:** 13 rows, all pass.
 - **18:18, the checks page has a round "Plan 114"** with six cards for the phone.
 - **19:22, the last block, 6B, has started:** the test library, number 10, and the put-back.
+- **19:51 to 19:58, number 10 passes,** the last of the 26: in a clean chat the mod's own rule was told, 8 of 9 names. In the chat with an older general answer the small AI repeated that one. The switch
+  is off again.
+- **19:36, Yoshi's Story finds its notes,** with the game running and Steam offline for ten minutes. "Gunner or scout" finds the class note with the test library.
+- **20:01, the maintainer's library is back,** version 2026.11.10, every file equal. **20:08, the Deck is put back:** eight chats unchanged, 0 of 46 settings different, Steam online.
+- **20:10, plan 114 is finished.** Six cards wait on the checks page. Plan 117 takes over.
 
 ## 16. The report
 
-Empty until the end. It leads with what needs you, then what was fixed and seen working, what landed with its check still owed, what failed or
-stayed unclear and why, what was found, the 26 checks in two lists ("passed" and "closed on your word"), and what is left. With it, as
-[AGENTS.md](../../AGENTS.md) asks: the summary of the code work and a plain guide to how the plan landed in the code.
+**24 December 2026, 20:10.** Written by the one that ran the session (Opus 5.6). Plain words first, the technical part at the end.
+
+### 16.1 What needs you
+
+| What | How long | If you do nothing |
+|---|---|---|
+| **The last upload.** One command, in the chat | 1 minute | GitHub stays at your last upload |
+| **Publish the new notes library.** Your Deck still has the one of 10 November. Until then Hades' button "Heat and the Pact of Punishment" stays, and the new notes and class names are not used | 5 minutes, after your two samples of ten | The old library stays |
+| **Six cards on [your checks page](https://claude.ai/code/artifact/3e5ec678-b219-439d-b952-139d75ff2db4),** round "Plan 114". Yes or no, from the phone | about 9 minutes | They stay open |
+| **Your "go" for plan 117.** Its nine features are picked, and what is left here is on its list | 1 minute, in a new chat | Nothing starts |
+
+**Small things that look different and that you did not pick:** on Settings "Clear cache..." and "Clear all data..." are the same width now. "Sum up this chat" after a
+long answer shows its line far below what you see: that is card A as drawn, but it looks different on the real Deck than on a board. Say so if you want it to move.
+
+**Small traces on the Deck:** Yoshi's Story stands on top of the recent games in Steam and in RetroArch. Its start made an empty save, which was removed (there was none before). One test picture of
+23 December is still in Steam's screenshots. Some files of much older plans (77 to 110) lie in the Deck's home folder, and about 7.5 GB of backups of this plan on the PC. Say the word and they go.
+
+### 16.2 In numbers
+
+- **The 26 checks nobody could make: 23 passed, 3 closed, none open.** The list is in 16.6.
+- About 110 changes a person can notice, in three days. Eleven test builds went on your Deck, and 171 result files came back.
+- **Bugs, the honest count.** At the start both lists held 28. Of those 23 are done or closed and 5 are left: three wait for you or for a new film (the README clips, the released 0.6.0 on the new Decky
+  Loader, five old recorded walks), two are partly done. **On the way 64 new ones were found:** 59 of the smallest kind, 5 one step up, none bigger. So 69 are known today. "Toward zero" came true for
+  the old bugs and not for the list. The Deck was looked at more closely than ever before, and most of the new ones are a cut word or a highlight in a rare case.
+- **Checks still owed:** 40, from 58. Many of them need your hands, your eyes or the Deck's own screen.
+- **GitHub's own tests are green again, for the first time since 14 November.** They had been red on ten uploads in a row. All 15 failures were mistakes in the tests.
+- **Your things:** 0 of 46 settings differ, the PC address is yours again, your library is back file by file, your eight chats are unchanged, Steam is online.
+
+### 16.3 What works now, seen on your Deck
+
+**Answers.** An answer that breaks off keeps the words you had read, also when it breaks at the start. Stop loses no letters and keeps Show details. A long numbered list keeps
+its numbers. A broken hidden mark never shows, and never opens a cover (16 of 16, on nearly 2,000 pictures of the screen). An opened cover stays open.
+
+**Asking again.** "Ask anyway" and the round arrow take your picture along. **You were right that pictures fail beside God of War. It was neither the memory nor the AI: bonsAI left the
+picture behind.** Words you have typed stay when you press the round arrow. Seen on the Deck: beside the game the AI read all six words of the menu from the picture. On one try the Deck's spare memory fell to zero, without a freeze.
+
+**God of War.** The AI answers beside it: first word after 39 seconds, done after 45, the game kept 26 to 31 frames, no freeze. **The game stood at its main menu.** Real play may need more
+memory, so the warning stays.
+
+**The question box.** It stays above Steam's keyboard. The answer behind it no longer jumps when you walk its row.
+
+**The AI models box.** With the AI silent it says "no answer" and offers "Try again", in place of "0 installed". A model of your own can be used, with a switch. A star that cannot work says why.
+
+**When the panel has lost its focus.** That happens after typing, closing Quick Access and opening it. Buttons were dead or skipped in some fifteen places. They work: the chats menu,
+renaming, Show details, underlined words, the Session panel, strategy choices, "AI models", "Close all", the help words at the bottom.
+
+**Your picks** from boards 13 to 20 are built, and all but the ones named in 16.4 were seen.
+
+### 16.4 Landed, but the check is still owed
+
+- **Suggestion buttons that name nobody before you do:** built, but one mark lives in the notes library, so it needs the new library. With the test library in, no button named anybody, and "Heat" was gone.
+- **The question box above Steam's keyboard:** seen on the monitor. The rest of its list and three looks need the Deck's own screen, with the cable out.
+- **Class names in Deep Rock Galactic: Survivor** ("gunner or scout?") and the other new notes were found with the test library. You get them with the new library.
+- **Games added from a file,** with "(USA)" in the name: no such name is on the Deck. Yoshi's Story itself finds its notes now, seen with the game running.
+
+### 16.5 Failed or unclear, and why
+
+- **A question about how a story ends can still slip past the cover.** Hades showed it. The rule is a list of phrases. It caught 1 of 25 fresh ways of asking before, and catches 11 now. A list
+  cannot do much better, so the entry stays open. The two questions from Hades are covered from their first word now.
+- **In one chat, a question about a new game can get the old game's answer,** nearly word for word. The small AI copies what stands in the chat. New, and the most important one handed on.
+- **The pop-up cuts a long first sentence** after about 80 letters, sometimes before its point.
+- **After renaming a chat** the highlight needs about 1.7 seconds to come back (2 before), and a Down in that time does nothing.
+
+### 16.6 The 26 checks
+
+**Passed (23):** 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26. **Closed without the Deck, with the reason (3):** 12 (it is on no screen, a test holds
+it), 14 (both sides were seen on 15 and 16 December), 18 (there is no second language). **Accepted on your word: none. Open: none.**
+
+Two of them carry a limit. **24, God of War:** the game stood at its main menu. **10, load order:** the help for mods works when it is switched on, but it is switched **off** in what you have. It told
+the right rule in one clean chat, for one mod, and left out one of nine names. Whether to turn it on is a decision of its own.
+
+### 16.7 Handed on to plan 117
+
+Six wordings and calls that need a drawing first (a raw timeout line, "Install Ollama" while the AI is silent, "model policy tiers" on a suggestion, "Ollama request failed", a pop-up that is cut
+short, where the summing-up line stands). Should a button offer to beat somebody you only asked about? Should the Kids lock cover the model switches? A question's bubble does not show that it
+carried a picture, and a strategy choice loses it. The wipe, the films, and every entry the last sweep left open.
+
+### 16.8 The code work, for the technical reader
+
+About 245 commits since the plan. Product files: 206 changed, +4,593 and -1,446 lines. With tests and scripts: 398 files, +17,528 and -1,971.
+
+- **Lost page focus** (`src/shared/dpad/`). Steam's ring walks on while the page has no focus, but a bare `element.focus()` moves nothing visible. Each hop is now Steam's own transfer onto a
+  registered nav node in that state: `lostFocusHop.ts`, `takeStopInTabBody.ts` (one helper for six buttons), `ringArrival.ts` (the ring's arrival counts as the landing), `ChatsMenu.tsx`.
+- **Steam draws its mark a moment after the transfer** (17 ms with focus). Code that read the ring at once said "no" and passed the press on. `src/test-harness/steamMark.ts` makes all stand-ins late,
+  434 test files, and showed two more skips before anybody met them.
+- **Asking** (`src/features/ask/flow/`, `py_modules/backend/ask/`). A first-piece break keeps its words (`ollama_attempt_outcome.py`, `another_model_takes_over`). `picturesAskedWith.ts` finds a
+  question's own pictures, from the panel or the saved chat.
+- **Connection results belong to their address** (`testedConnection.ts`), one note for each screen, so the first-time setup and the tab behind it cannot overwrite each other.
+- **Spoilers** (`py_modules/backend/spoilers/ending_question_cover.py`): phrases, a person's fate, reveals. `chip_name_rule.py` and the library's `comes_late` mark hold names back from buttons.
+- **A stand-in AI** (`scripts/deck/stand_in_ai.py`) makes looping, stalled, cut and broken answers on purpose. Most of the 26 checks became possible through it.
+
+**Unexpected, and what we did**
+
+1. The usage limit stopped everything on 23 December at 16:45, and the PC slept until 21:35. Nothing was lost. One command keeps the PC awake now.
+2. Board 19 was almost unusable on a phone. The boards share a phone layout now and are looked at one phone screen at a time.
+3. A repair for the help words fought with Steam over the page and flickered. It had not landed, because the Deck looked first.
+4. A helper's own numbers were too kind (73 of 80 on its own list, 10 of 25 on a fresh one). Rules are counted on questions their maker has not seen.
+5. The AI copied a made-up test answer out of our test chat. Real answers are only judged in a chat without test answers now.
+6. The PC address in the box was once left on a test address while the note said "all back". It is not in the settings file. The box itself is read now.
+
+**What would have made it easier**
+
+- The monitor cable out for five minutes once: three rows need the Deck's own screen.
+- Steam offline for the games from the first day. It took one press and no password.
+- Fewer, bigger uploads are fine. Two of today's showed test faults that only GitHub's slower machine has.
+
+### 16.9 How the plan became code, a short guide
+
+1. **A fault is measured first.** A driver writes an evidence file on the Deck: what was pressed, what was seen, frame by frame where it moves.
+2. **One lane, one copy.** A helper gets the evidence, the places to look and what must hold. It writes the test first and shows that it fails like the Deck did.
+3. **Two pairs of eyes.** The one running the session reads every change, the auditor asks what else could break. Six changes went back that way today.
+4. **Landing.** All checks run on the joined main line: types, screen tests, back-end tests in 41 groups at once, the D-pad check, sizes, headers, links.
+5. **The Deck again,** on a build that is equal, file by file, to what has landed.
+6. **Books last.** An entry closes only with an evidence file. "Accepted" means your word, never "passed".
+
+**Where to look when something is wrong:** a dead or skipped button in `src/shared/dpad/` and `docs/focus-graph.md`; a lost word in `py_modules/backend/ask/`; a spoiler in `py_modules/backend/spoilers/`; a
+suggestion button in `src/features/preset-carousel/` and `knowledge/chip_name_rule.py`.

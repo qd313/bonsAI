@@ -6,15 +6,15 @@
  * remembers the yes in this device's own storage, and no box shows again. "Keep it off" (B is the same answer)
  * remembers nothing, so the next such choice asks again.
  *
- * Used for: the Developer tab's Thinking row (developerRowsTuning.tsx) and picking Deep in the mode menu
- * (useAnswerControlChoice.ts). The yes is also read for each question (`thinking_ok`).
+ * Used for: the Developer tab's Thinking row (developerRowsTuning.tsx). The yes is also read for each
+ * question (`thinking_ok`).
  *
  * Solves: Without it a person turns thinking on with no warning that the reasoning appears on screen live and
  * unmasked, including in Strategy mode, where it can describe how a fight or a story ends before they have a chance
  * to say they would rather not see that. The yes is kept the way the beta notice and the on-Deck AI notice are
  * (useDisclaimerAndLocalRuntimeGates.tsx), so all the "seen it once" flags work and live the same way.
  *
- * Does not: Decide what a choice does in either case, or which choices ask: each caller does. Does not decide what
+ * Does not: Decide what a choice does in either case, or which choices ask: the caller does. Does not decide what
  * a level asks the model to do.
  *
  * Two things here depend on Decky rebuilding the plugin's whole screen when this kind of box closes:
@@ -77,7 +77,7 @@ export function keepChoiceFromNotice(
 }
 
 /**
- * In: the plugin's two box hooks, the stop that gets the ring back, and what each button does. B and "Keep it
+ * In: the plugin's two box hooks, the stop that gets the ring back, and what "Show thinking" does. B and "Keep it
  *     off" are the same answer.
  * Out: nothing; the box is open. "Show thinking" is remembered on this device before `onShow` runs.
  */
@@ -85,7 +85,6 @@ export function showThinkingNotice(a: {
   hooks: DeckyModalSurvivalHooks | undefined;
   returnTo: ModalReturnFocusId;
   onShow: () => void;
-  onKeepOff?: () => void;
 }): void {
   a.hooks?.onBeforeDeckyModal();
   // Remembered before the popup opens, same as every other opener (modalReturnFocusRegistry.ts):
@@ -103,10 +102,7 @@ export function showThinkingNotice(a: {
         a.onShow();
         close();
       }}
-      onCancel={() => {
-        a.onKeepOff?.();
-        close();
-      }}
+      onCancel={close}
     />,
   );
 }

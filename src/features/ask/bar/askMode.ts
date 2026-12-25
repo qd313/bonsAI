@@ -6,7 +6,7 @@
  *
  * Used for: The files that ask which mode an answer had, and the settings clean-up that reads the older saved mode.
  *
- * Does not: Name what the person picks. That is Auto, Quick or Deep (`AnswerControl` in bonsaiSettingsSchema.ts,
+ * Does not: Name what the person picks. That is Auto or Quick (`AnswerControl` in bonsaiSettingsSchema.ts,
  * its looks in answerControlLook.ts), and the back end picks the mode from it (answer_plan.py).
  */
 export type AskModeId = "speed" | "strategy" | "expert";

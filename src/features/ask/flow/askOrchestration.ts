@@ -64,8 +64,8 @@ export type AskOllamaOpts = {
   attachments?: AskAttachmentSnapshot[];
   /** A button's own words with nothing else shown for them: a Stop does not put them into the question box. */
   buttonsWords?: boolean;
-  /** Auto, Quick or Deep for this one question, in place of the person's choice, which does not change. */
-  answerControl?: "auto" | "quick" | "deep";
+  /** Auto or Quick for this one question, in place of the person's choice, which does not change. */
+  answerControl?: "auto" | "quick";
 };
 
 /**

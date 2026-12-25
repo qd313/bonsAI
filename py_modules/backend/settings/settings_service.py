@@ -306,23 +306,19 @@ _ollama_keep_alive_field = _enum(OLLAMA_KEEP_ALIVE_OPTIONS, DEFAULT_OLLAMA_KEEP_
 _VALID_TUNE_MODES = frozenset({"auto", "speed", "strategy", "expert"})
 _VALID_TUNE_LENGTHS = frozenset({"auto", "terse", "balanced", "detailed"})
 _VALID_TUNE_THINKING = frozenset({"auto", "off", "low", "medium", "high"})
-_answer_control_field = _enum(frozenset({"auto", "quick", "deep"}), "auto", strip=True)
+_answer_control_field = _enum(frozenset({"auto", "quick"}), "auto", strip=True)
 _suggestion_chips_field = _enum(frozenset({"two", "one", "off"}), "two", strip=True)
 
 
-def answer_control_from(raw: dict, ask_mode: str, reply_verbosity: str, think_effort: str) -> str:
-    """Auto, Quick or Deep. While none is saved, it is read from the three older settings.
+def answer_control_from(raw: dict, reply_verbosity: str) -> str:
+    """Auto or Quick. While none is saved, the old Terse style (passed in already cleaned up) is Quick.
 
-    The three are passed in already cleaned up: Terse is Quick, else Expert, Detailed or thinking on
-    is Deep. Only a missing key is filled from them; a key that is there but unusable is ``auto``.
+    Everything else is Auto: the old Expert, Detailed and thinking, and a saved ``deep``, a third choice
+    the plugin had for a few days. A key that is there but unusable does not make the old style count.
     """
     if "answer_control" in raw:
         return _answer_control_field(raw["answer_control"])
-    if reply_verbosity == "terse":
-        return "quick"
-    if ask_mode == "expert" or reply_verbosity == "detailed" or think_effort != "off":
-        return "deep"
-    return "auto"
+    return "quick" if reply_verbosity == "terse" else "auto"
 
 
 def suggestion_chips_from(raw: dict) -> str:
@@ -457,7 +453,7 @@ _SIMPLE_FIELDS: dict[str, Any] = {
     "tab_resume_mode": _enum(_VALID_TAB_RESUME_MODES, DEFAULT_TAB_RESUME_MODE, strip=True),
     "ask_think_effort": _enum(_VALID_ASK_THINK_EFFORTS, DEFAULT_ASK_THINK_EFFORT, strip=True),
     "ollama_keep_alive": _ollama_keep_alive_field,
-    # Never read from an older setting: ``auto`` leaves the Auto / Quick / Deep choice alone.
+    # Never read from an older setting: ``auto`` leaves the Auto / Quick choice alone.
     "tune_mode": _enum(_VALID_TUNE_MODES, "auto", strip=True),
     "tune_length": _enum(_VALID_TUNE_LENGTHS, "auto", strip=True),
     "tune_thinking": _enum(_VALID_TUNE_THINKING, "auto", strip=True),
@@ -562,9 +558,7 @@ def sanitize_settings(
         }
     )
     # Read from what was just cleaned up: the older settings above stay in the file beside these.
-    out["answer_control"] = answer_control_from(
-        raw, out["ask_mode"], out["reply_verbosity"], out["ask_think_effort"]
-    )
+    out["answer_control"] = answer_control_from(raw, out["reply_verbosity"])
     out["suggestion_chips"] = suggestion_chips_from(raw)
     out.update(caveman_character_from(raw, out["reply_verbosity"]))
     # "Not now" on the offer to read the game's log only counts while that permission is off.

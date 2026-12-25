@@ -1,9 +1,9 @@
 /**
- * Title: The Auto / Quick / Deep menu
+ * Title: The Auto / Quick menu
  *
  * Purpose: The small pop-up list that opens when someone taps the mode chip
- * next to the Ask bar, letting them pick how the AI should answer: Auto, Quick
- * or Deep, each with a sentence under it that says what you get.
+ * next to the Ask bar, letting them pick how the AI should answer: Auto or
+ * Quick, each with a sentence under it that says what you get.
  * It draws itself just above that chip, sized to fit
  * its own text, and once it is placed it puts the D-pad ring on the row that is chosen now.
  *
@@ -104,7 +104,6 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
     onRequestClose();
     onFocusModeChip();
   };
-  /** The ring goes back first: picking Deep may open the thinking notice, which then takes the ring itself. */
   const pick = (choice: AnswerControl) => {
     handRingBack();
     onSelect(choice);

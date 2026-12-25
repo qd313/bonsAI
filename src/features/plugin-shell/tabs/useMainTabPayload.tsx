@@ -45,7 +45,6 @@ import {
   resolveMainTabAvatarPresetId,
 } from "../../characters/characterCatalog";
 import type { AiCharacterAccentIntensityId } from "../../characters/aiCharacterAccentIntensity";
-import { useAnswerControlChoice } from "../../ask/bar/useAnswerControlChoice";
 import type { BonsaiSettingsSnapshotInput } from "../../settings/bonsaiSettingsSchema";
 
 const FULL_BLEED_ROW_STYLE: React.CSSProperties = {
@@ -268,7 +267,6 @@ export function useMainTabPayload({
   } = props;
   const { suggestionChips, answerControl, setAnswerControl, tuneMode, tuneLength, tuneThinking } = savedChoices;
 
-  const pickAnswerControl = useAnswerControlChoice(setAnswerControl, onBeforeNestedDeckyModal, onCompleteNestedDeckyModalClose, tuneThinking === "off");
   /* As the back end reads them (answer_plan.py): any one that is not "auto" wins over the choice. */
   const answerOverruled = [tuneMode, tuneLength, tuneThinking].some((tuned) => tuned !== "auto");
 
@@ -351,7 +349,7 @@ export function useMainTabPayload({
         transparencySnapshot={transparencySnapshot}
         onRunOriginalAsk={onRunOriginalAsk}
         askMode={tuneMode}
-        answerMenu={{ control: answerControl, onPick: pickAnswerControl, overruled: answerOverruled }}
+        answerMenu={{ control: answerControl, onPick: setAnswerControl, overruled: answerOverruled }}
         strategyGuideBranches={strategyGuideBranches}
         strategyChecklist={strategyChecklist}
         onStrategyChecklistToggle={onStrategyChecklistToggle}
@@ -438,7 +436,7 @@ export function useMainTabPayload({
       // of scope here.
       tuneMode,
       answerControl,
-      pickAnswerControl,
+      setAnswerControl,
       answerOverruled,
       strategyGuideBranches,
       strategyChecklist,

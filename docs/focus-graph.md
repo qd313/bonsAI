@@ -710,11 +710,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Lefts Steam's own steps cross the name and the paperclip before its menu. When it stops being a button under the ring,
   the ring goes to the question box. Owner: `AskStripGameTag.tsx`, `focusGameNameOr` in `useMainTabAskBarFocus.ts`. Pinned
   by `MainTabUnifiedAskBar.gameButton.test.tsx` (the page's focus present and gone, Steam's scroll three ways).
-- **The mode menu** (rows: Auto, Quick, Deep). Opens upward with the ring on the row that is
+- **The mode menu** (rows: Auto, Quick). Opens upward with the ring on the row that is
   chosen now, asked for only once the menu is placed. Up and Down walk the rows, Down on the last holds, Up from the first,
   B, or A on a row closes the menu and hands the ring back to the mode button, and Left and Right do nothing. Each row is a
-  `Focusable` with its own nav node, so every hop is Steam's transfer (rules 3 and 21). The first Deep opens the thinking
-  notice, and the mode button gets the ring back when that closes (`ask-mode`, `useAnswerControlChoice.ts`). Pinned by
+  `Focusable` with its own nav node, so every hop is Steam's transfer (rules 3 and 21). Pinned by
   `MainTabAskModeMenuPopover.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
 - **The paperclip's menu** opens upward with the ring on its first row that can be used. Up from the first row or B closes
   it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. Pinned by

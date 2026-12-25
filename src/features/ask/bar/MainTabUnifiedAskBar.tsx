@@ -135,12 +135,7 @@ import {
   unregisterNavFocus,
   type NavRefHolder,
 } from "../../../shared/dpad/navFocusRegistry";
-import { registerModalReturnFocusOwner } from "../../../shared/dpad/modalReturnFocusRegistry";
 import { textPx } from "../../../styles/textPx";
-
-/** The mode button takes the ring back when the thinking notice it opened closes (useAnswerControlChoice.ts). */
-const registerModeButtonReturn = (el: HTMLElement | null) =>
-  registerModalReturnFocusOwner("ask-mode", el, () => takeNavFocus("ask-mode"));
 
 /** The dot on the mode button's corner. */
 const OVERRULED_DOT_STYLE: React.CSSProperties = {
@@ -738,7 +733,6 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                   toggleAskModeMenu();
                 },
               } as Record<string, unknown>)}
-              ref={registerModeButtonReturn}
               onClick={toggleAskModeMenu}
               aria-expanded={askModeMenuOpen}
               aria-haspopup="menu"

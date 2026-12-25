@@ -2,7 +2,7 @@
  * Title: A suggestion that is asked on Auto, that once
  *
  * Purpose: Some suggested questions want a boss's steps, or the full answer for being stuck. Auto gives those;
- * Quick and Deep would not in the same way. So the words such a suggestion puts in the question box are remembered,
+ * Quick does not. So the words such a suggestion puts in the question box are remembered,
  * and sent on Auto whatever the person has chosen.
  *
  * Used for: the chip buttons (presetChipButton.tsx, presetDecodeChipButton.tsx) mark the words;

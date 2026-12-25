@@ -533,7 +533,7 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
     ask_mode: askMode,
     reply_verbosity: replyVerbosity,
     // Choices that took over from older settings, which stay in the file.
-    answer_control: readAnswerControl(raw.answer_control, askMode, replyVerbosity, simple.ask_think_effort),
+    answer_control: readAnswerControl(raw.answer_control, replyVerbosity),
     suggestion_chips: readSuggestionChips(raw.suggestion_chips, raw.preset_single_chip),
     log_question_off: readLogQuestionOff(raw.log_question_off, capabilities),
     ...readCavemanCharacter(raw.answer_control, replyVerbosity, raw.ai_character_enabled),

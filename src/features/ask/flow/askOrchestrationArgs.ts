@@ -28,8 +28,8 @@ export type UseBonsaiAskOrchestrationArgs = {
   filesystemWrite: boolean;
   strategySpoilerMaskingEnabled: boolean;
   askMode: AskModeChoice;
-  /** Auto, Quick or Deep. Left out: the question is sent the older way, with only its mode. */
-  answerControl?: "auto" | "quick" | "deep";
+  /** Auto or Quick. Left out: the question is sent the older way, with only its mode. */
+  answerControl?: "auto" | "quick";
   /** The person once said yes to the notice that thinking is not checked for spoilers. */
   thinkingOk?: boolean;
   /**

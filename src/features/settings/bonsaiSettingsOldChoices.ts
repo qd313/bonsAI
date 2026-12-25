@@ -2,7 +2,7 @@
  * Title: Choices that took over from older settings
  *
  * Purpose: Some saved settings replace, or depend on, something an older version already saved.
- * `answer_control` (Auto, Quick, Deep) takes over from the Ask mode, the reply style and the
+ * `answer_control` (Auto, Quick) takes over from the Ask mode, the reply style and the
  * thinking level. `suggestion_chips` (two, one, off) takes over from the one-button switch.
  * `log_question_off` only means something while the logs permission is off. The Caveman reply style
  * is the Caveman character now.
@@ -19,8 +19,6 @@
  * Gotchas: settings_service.py holds the same rules and decides what reaches disk. The cases
  * in tests/contracts/settings-hostile-inputs.json run against both.
  */
-import type { AskModeChoice } from "../ask/bar/askMode";
-import type { AskThinkEffortId } from "./askThinkEffort";
 import type { ReplyVerbosityId } from "./replyVerbosity";
 import {
   ANSWER_CONTROL_OPTIONS,
@@ -39,20 +37,13 @@ function oneOf<T extends string>(value: unknown, options: readonly T[], fallback
 }
 
 /**
- * `saved` is what the file holds under `answer_control`; `undefined` means it holds nothing, and
- * only then are the three old settings (already cleaned up) read: Terse is Quick, else Expert,
- * Detailed or thinking on is Deep.
+ * `saved` is what the file holds under `answer_control`; `undefined` means it holds nothing, and only
+ * then is the old reply style (already cleaned up) read: Terse is Quick. Everything else is Auto: the
+ * old Expert, Detailed and thinking, and a saved "deep", a third choice the plugin had for a few days.
  */
-export function readAnswerControl(
-  saved: unknown,
-  askMode: AskModeChoice,
-  replyVerbosity: ReplyVerbosityId,
-  thinkEffort: AskThinkEffortId,
-): AnswerControl {
+export function readAnswerControl(saved: unknown, replyVerbosity: ReplyVerbosityId): AnswerControl {
   if (saved !== undefined) return oneOf(saved, ANSWER_CONTROL_OPTIONS, "auto");
-  if (replyVerbosity === "terse") return "quick";
-  if (askMode === "expert" || replyVerbosity === "detailed" || thinkEffort !== "off") return "deep";
-  return "auto";
+  return replyVerbosity === "terse" ? "quick" : "auto";
 }
 
 /** `saved` is what the file holds under `suggestion_chips`; while missing, the old one-button switch decides. */

@@ -81,7 +81,7 @@ export type DesktopAppLogLevel = "off" | "default" | "verbose";
  */
 export type TabResumeMode = "always_main" | "resume" | "resume_recent";
 /** How long and how hard the AI answers: the one choice that takes over from Ask mode and Reply style. */
-export type AnswerControl = "auto" | "quick" | "deep";
+export type AnswerControl = "auto" | "quick";
 /** The Developer tab's three tuning rows; anything but `auto` wins over what `AnswerControl` would pick. */
 export type TuneMode = "auto" | "speed" | "strategy" | "expert";
 export type TuneLength = "auto" | "terse" | "balanced" | "detailed";
@@ -157,8 +157,8 @@ export type BonsaiSettings = {
   /** Hidden model reasoning before the reply; `off` sends `think: false`. Off by default. */
   ask_think_effort: AskThinkEffortId;
   /**
-   * Auto, Quick or Deep. While none is saved it is read from `ask_mode`, `reply_verbosity` and
-   * `ask_think_effort`, which stay in the file so that going back to an older version loses nothing.
+   * Auto or Quick. While none is saved, an old `reply_verbosity` of Terse reads as Quick. The older values
+   * stay in the file, so that going back to an older version loses nothing.
    */
   answer_control: AnswerControl;
   tune_mode: TuneMode;
@@ -280,7 +280,7 @@ export const TAB_RESUME_MODE_OPTIONS: TabResumeMode[] = ["always_main", "resume"
  * mid-task, short enough that tomorrow's first open is a fresh start on Main.
  */
 export const TAB_RESUME_RECENT_WINDOW_MS = 5 * 60 * 1000;
-export const ANSWER_CONTROL_OPTIONS: AnswerControl[] = ["auto", "quick", "deep"];
+export const ANSWER_CONTROL_OPTIONS: AnswerControl[] = ["auto", "quick"];
 export const TUNE_MODE_OPTIONS: TuneMode[] = ["auto", "speed", "strategy", "expert"];
 export const TUNE_LENGTH_OPTIONS: TuneLength[] = ["auto", "terse", "balanced", "detailed"];
 export const TUNE_THINKING_OPTIONS: TuneThinking[] = ["auto", "off", "low", "medium", "high"];

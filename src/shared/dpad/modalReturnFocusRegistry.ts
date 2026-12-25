@@ -112,9 +112,7 @@ export type ModalReturnFocusId =
   | "ollama-text-try-order"
   | "ollama-vision-try-order"
   /** The Developer tab's Thinking row, whose first turning on opens the thinking notice. */
-  | "developer-tune-thinking"
-  /** The question box's mode button: picking Deep can open the same notice. */
-  | "ask-mode";
+  | "developer-tune-thinking";
 
 /**
  * Steam's own transfer onto a return target that sits in another Steam container, where a plain

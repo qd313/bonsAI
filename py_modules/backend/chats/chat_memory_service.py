@@ -22,8 +22,7 @@ How it works:
     exchanges are the ones a follow-up is usually about.
  2. Keeps each question whole -- they are short, and they are the person's own
     words. Shortens each answer to its opening, which is where the substance
-    of game advice sits. An answer's second part is told after it, in the
-    letters the answer left over, when there is room for both. A stopped answer
+    of game advice sits. A stopped answer
     ("Request cancelled.") is skipped outright: it is not something anybody
     said, only a placeholder for a question that never got a reply. So is an
     answer that holds only the plugin's own words ("No response text.", no_words_answers.py). A turn the
@@ -104,10 +103,6 @@ CANCELLED_ANSWER_TEXT = "Request cancelled."
 # How much of one remembered answer is kept. Enough for the substance of a piece of game advice,
 # short enough that one long reply cannot use up a whole chat's allowance on its own.
 MAX_REMEMBERED_ANSWER_CHARS = 400
-
-# An answer's second part gets what its first part left of that. Less than this would be a scrap of a sentence,
-# so then it is left out.
-MIN_REMEMBERED_SECOND_PART_CHARS = 40
 
 # The same for a question. Questions are short; this only catches a pasted wall of text.
 MAX_REMEMBERED_QUESTION_CHARS = 200
@@ -308,7 +303,7 @@ def turns_not_for_this_question(
             same_question = same_words and (fuller_now or not wants_more)
             shown = str(turn.get("display_text") or turn.get("text") or "")
             reply = rows[i + 1] if i + 1 < len(rows) else {}
-            answer = f"{reply.get('text') or ''} {_second_part_text(reply)}"
+            answer = str(reply.get("text") or "")
             something_else = about_something_else(asking, named, shown, answer, new_game)
             if new_game:
                 game = _turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
@@ -350,16 +345,10 @@ def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> 
     return rows
 
 
-def _remembered_answer(text: str, limit: int = MAX_REMEMBERED_ANSWER_CHARS) -> tuple[str, int]:
+def _remembered_answer(text: str) -> tuple[str, int]:
     """An answer's words as the AI is told them (hidden notes out, cut to its opening), and how many notes went."""
     cleaned, removed = strip_fenced_blocks(said_to_the_ai(text))
-    return _shorten(cleaned, limit), removed
-
-
-def _second_part_text(turn: dict) -> str:
-    """The words of an answer's second part, "" when it has none."""
-    more = turn.get("more")
-    return str(more.get("text") or "") if isinstance(more, dict) else ""
+    return _shorten(cleaned, MAX_REMEMBERED_ANSWER_CHARS), removed
 
 
 def build_memory_lines(
@@ -384,9 +373,6 @@ def build_memory_lines(
     the original list at the same point the walk stopped want ``turns_scanned``, not
     ``turns_carried``.
 
-    An answer with a second part is one turn and one entry: the two share the letters of one answer. When only
-    the answer itself still fits, it is carried without the second part.
-
     ``leave_out`` are positions in ``turns`` to pass over, like a stopped answer (``turns_not_for_this_question``).
     """
     allowance = max(0, int(allowance_tokens or 0))
@@ -405,7 +391,6 @@ def build_memory_lines(
         turn = rows[position]
         role = str(turn.get("role") or "").strip().lower()
         text = str(turn.get("text") or "")
-        rest, rest_removed = "", 0
         if position in passed_over:
             scanned += 1  # reached and skipped on purpose, like a stopped answer: not left out for lack of room
             continue
@@ -418,9 +403,6 @@ def build_memory_lines(
                 scanned += 1
                 continue
             body, removed = _remembered_answer(text)
-            room_left = MAX_REMEMBERED_ANSWER_CHARS - len(body)
-            if room_left >= MIN_REMEMBERED_SECOND_PART_CHARS:
-                rest, rest_removed = _remembered_answer(_second_part_text(turn), room_left)
             if not body:
                 scanned += 1
                 continue
@@ -429,11 +411,6 @@ def build_memory_lines(
             continue
 
         cost = estimate_tokens_from_chars(len(line) + 1, model_name)
-        if rest:
-            whole = f"{line}\n  It went on: {rest}"
-            whole_cost = estimate_tokens_from_chars(len(whole) + 1, model_name)
-            if used + whole_cost <= allowance:
-                line, cost, removed = whole, whole_cost, removed + rest_removed
         if used + cost > allowance:
             break
         lines.append(line)
@@ -584,8 +561,8 @@ def plan_and_build_chat_memory(
     # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
     # with less of it would sum up a chat that has not grown.
     wanted_chars = sum(
-        min(len(str(t.get("text") or "")) + len(_second_part_text(t)), MAX_REMEMBERED_ANSWER_CHARS)
-        + MEMORY_PER_TURN_OVERHEAD_CHARS * (2 if _second_part_text(t) else 1)
+        min(len(str(t.get("text") or "")), MAX_REMEMBERED_ANSWER_CHARS)
+        + MEMORY_PER_TURN_OVERHEAD_CHARS
         for t in rows
     )
     memory_wanted = (

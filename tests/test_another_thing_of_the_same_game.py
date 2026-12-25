@@ -63,7 +63,7 @@ class AnotherThing(unittest.TestCase):
         self.assertIn(MASTER_ANSWER, _after("how do I dodge the orbs"))
         turns = _chat((MASTER,), (MASTER_ANSWER,), "", "where do I find the shaman stone", "")
         self.assertNotIn(MASTER_ANSWER, _prompt(turns, "where do I find the shaman stone"))
-        turns[1]["more"] = {"part": "more", "text": "The Shaman Stone helps a lot.", "status": "done"}
+        turns[1]["text"] = f"{MASTER_ANSWER} The Shaman Stone helps a lot."
         self.assertIn(MASTER_ANSWER, _prompt(turns, "where do I find the shaman stone"))
 
     def test_the_games_name_in_the_question_is_not_the_boss_that_shares_a_word_with_it(self) -> None:

@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { getRandomPresets, TEMP_CAROUSEL_FROZEN_TEXTS } from "./presets";
 
-const OLD_NAMES = /\bspeed\b|strategy mode|\bexpert\b|thinking mode|reply style/i;
+const OLD_NAMES = /\bspeed\b|strategy mode|\bexpert\b|thinking mode|reply style|ollama tab|knowledge base|policy tiers?/i;
 const texts = () => getRandomPresets(1000).map((p) => p.text);
 
 describe("suggested questions", () => {

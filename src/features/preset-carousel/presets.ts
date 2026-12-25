@@ -163,7 +163,7 @@ export const TEMP_CAROUSEL_FROZEN_TEXTS: readonly string[] = [
 
 /** Static seed nudging users to turn on the KB; excluded from sampling when the setting is on. */
 export const LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT =
-  "Enable local knowledge base for better game tips";
+  "Turn on the game notes for better game tips";
 
 export type PresetSamplerOptions = {
   /**
@@ -217,14 +217,14 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Game won't launch, what should I check?", category: "troubleshooting" },
   { text: "Diagnose a slow Ollama response", category: "ollama" },
   { text: "How do I find Ollama on my LAN?", category: "ollama", beta: true },
-  { text: "How do I use Find LAN on the Ollama tab?", category: "ollama", beta: true },
+  { text: "How do I use Find LAN to reach Ollama?", category: "ollama", beta: true },
   { text: "Why can't bonsAI reach my PC Ollama host?", category: "ollama" },
   { text: "What should I do if Ask times out?", category: "ollama" },
   { text: "What settings should I use?", category: "general" },
   { text: "Any known issues running this on Deck?", category: "general" },
   { text: "How well does this game run on Deck?", category: "general" },
   { text: "Describe what you see in this screenshot", category: "general" },
-  { text: "What do the model policy tiers mean?", category: "general" },
+  { text: "What does my model policy allow?", category: "general" },
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },

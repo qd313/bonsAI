@@ -64,8 +64,9 @@ describe("settings saved by the version before", () => {
     [{ ask_mode: "speed", reply_verbosity: "terse", ask_think_effort: "off" }, "Quick"],
     [{ ask_mode: "expert", reply_verbosity: "balanced", ask_think_effort: "off" }, "Deep"],
   ])("%o opens on %s", async (saved, word) => {
-    const { button } = await openWith(saved);
+    const { container, button } = await openWith(saved);
     expect(button().textContent).toBe(word);
+    expect(container.querySelector(".bonsai-ask-mode-dot")).toBeNull();
   });
 
   it("Expert became Deep: a pick of Quick writes that one word, and the old mode stays as it was", async () => {
@@ -80,6 +81,13 @@ describe("settings saved by the version before", () => {
     for (const patch of written) {
       for (const old of ["ask_mode", "reply_verbosity", "ask_think_effort"]) expect(Object.keys(patch)).not.toContain(old);
     }
+  });
+
+  it.each(["tune_mode", "tune_length", "tune_thinking"])("%s overrules the choice: the button carries the dot", async (tuning) => {
+    const value = { tune_mode: "expert", tune_length: "terse", tune_thinking: "low" }[tuning];
+    const { container, button } = await openWith({ answer_control: "auto", [tuning]: value });
+    expect(button().textContent).toBe("Auto");
+    expect(container.querySelector(".bonsai-ask-mode-dot")).not.toBeNull();
   });
 
   it.each([

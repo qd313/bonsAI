@@ -25,6 +25,8 @@ import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 export type AnswerMenu = {
   control: AnswerControl;
   onPick: (choice: AnswerControl) => void;
+  /** Something in the Developer tab's tuning wins over the choice: the button carries a dot. */
+  overruled?: boolean;
 };
 
 export type MainTabUnifiedAskBarProps = {

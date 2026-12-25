@@ -253,6 +253,18 @@ describe("the mode button with Auto saved (plan 110 AC, pick b2-B)", () => {
     };
   }
 
+  it("carries a dot only while the Developer tab's tuning overrules the choice", () => {
+    const dot = (over: Partial<MainTabUnifiedAskBarProps["answerMenu"]>) => {
+      const { container, unmount } = render(<MainTabUnifiedAskBar {...barProps({ answerMenu: { control: "auto", onPick: vi.fn(), ...over } })} />);
+      const found = container.querySelector<HTMLElement>(".bonsai-ask-mode-dot");
+      const words = container.querySelector(".bonsai-ask-mode-trigger")?.textContent;
+      unmount();
+      return { color: found?.style.backgroundColor, words };
+    };
+    expect(dot({})).toEqual({ color: undefined, words: "Auto" });
+    expect(dot({ overruled: true })).toEqual({ color: "rgb(245, 185, 66)", words: "Auto" });
+  });
+
   it("reads Auto in the soft violet, with Auto's grey hint, and Auto picked in the menu reaches the saved mode", () => {
     const onPick = vi.fn();
     const { container } = render(<MainTabUnifiedAskBar {...barProps({ answerMenu: { control: "auto", onPick } })} />);

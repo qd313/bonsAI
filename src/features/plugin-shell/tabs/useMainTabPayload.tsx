@@ -267,9 +267,11 @@ export function useMainTabPayload({
     generatingSlotId,
     unreadSlotIds,
   } = props;
-  const { suggestionChips, answerControl, setAnswerControl, tuneMode } = savedChoices;
+  const { suggestionChips, answerControl, setAnswerControl, tuneMode, tuneLength, tuneThinking } = savedChoices;
 
   const pickAnswerControl = useAnswerControlChoice(setAnswerControl, onBeforeNestedDeckyModal, onCompleteNestedDeckyModalClose);
+  /* As the back end reads them (answer_plan.py): any one that is not "auto" wins over the choice. */
+  const answerOverruled = [tuneMode, tuneLength, tuneThinking].some((tuned) => tuned !== "auto");
 
   // Dependency list preserved from index.tsx, with the names it depended on translated to the
   // prop that derives from them (`pluginHelpDismissed` -> `showPluginHelpChip`,
@@ -351,7 +353,7 @@ export function useMainTabPayload({
         transparencySnapshot={transparencySnapshot}
         onRunOriginalAsk={onRunOriginalAsk}
         askMode={tuneMode}
-        answerMenu={{ control: answerControl, onPick: pickAnswerControl }}
+        answerMenu={{ control: answerControl, onPick: pickAnswerControl, overruled: answerOverruled }}
         strategyGuideBranches={strategyGuideBranches}
         strategyChecklist={strategyChecklist}
         onStrategyChecklistToggle={onStrategyChecklistToggle}
@@ -441,6 +443,7 @@ export function useMainTabPayload({
       tuneMode,
       answerControl,
       pickAnswerControl,
+      answerOverruled,
       strategyGuideBranches,
       strategyChecklist,
       askThreadCollapsed,

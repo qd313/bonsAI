@@ -141,6 +141,11 @@ import { textPx } from "../../../styles/textPx";
 const registerModeButtonReturn = (el: HTMLElement | null) =>
   registerModalReturnFocusOwner("ask-mode", el, () => takeNavFocus("ask-mode"));
 
+/** The dot on the mode button's corner. */
+const OVERRULED_DOT_STYLE: React.CSSProperties = {
+  position: "absolute", right: -2, top: -2, width: 8, height: 8, borderRadius: "50%", backgroundColor: "#f5b942", pointerEvents: "none",
+};
+
 // The prop type lives in MainTabUnifiedAskBar.types.ts; re-exported here so nothing
 // that imports it from this file (tests included) needs to change.
 export type { MainTabUnifiedAskBarProps };
@@ -760,6 +765,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
               {ANSWER_CONTROL_LABELS[answerMenu.control]}
             </Button>
             </StripNavStop>
+            {answerMenu.overruled ? <span className="bonsai-ask-mode-dot" aria-hidden style={OVERRULED_DOT_STYLE} /> : null}
             </div>
             {/* Its own node too: Up from the download bar's Cancel comes back to the mic or Stop. */}
             <StripNavStop id="ask-mic" downToBar={stripDownToBar}>

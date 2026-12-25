@@ -304,6 +304,14 @@
       ]
     },
     {
+      "name": "a quoted mark in the hidden words",
+      "written": "Go left.\n\n```bonsai-spoiler\n> ```\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
       "name": "a cover on a bullet, and a mark behind a bullet in its hidden words",
       "written": "Go left.\n\n- ```bonsai-spoiler\nPress A.\n- ```\nThe boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [

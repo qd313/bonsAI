@@ -74,29 +74,13 @@ from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
 from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
-from backend.spoilers.code_in_a_sentence import without_code_marks
-from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
+from backend.answer.response_verify import _fence_opener, _split_fenced_segments
+from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
-# Every block the plugin fences off with three backticks and a bonsai- name. A spoiler is the one
-# that matters; the others are instructions for the screen rather than anything a person said.
-# An answer can be saved with its hidden block's markers written twice -- the opening marker twice,
-# then the text, then the closing marker twice. A pattern that stopped at the second opening marker
-# would let the hidden text itself through as plain words, and the screen would still draw one closed
-# block, so nobody could see it happen. So repeated opening markers are part of the opening, the
-# block ends only at a bare closing marker (one not followed by a name, nor behind a bullet), and
-# repeated closing markers go with it. When in doubt this hides more, never less.
-_FENCED_BLOCK = re.compile(
-    r"```bonsai-[a-z-]+\b"  # the opening marker
-    r"(?:\s*```bonsai-[a-z-]+\b)*"  # the same marker written again
-    r".*?"  # what the block hides
-    r"(?:(?<![-*+] )```(?![a-z-])(?:[ \t]*\n?[ \t]*```(?![a-z-]))*|\Z)",  # the closing marker, and any repeat
-    re.DOTALL | re.IGNORECASE,
-)
-
-# The same for a cover fenced with tildes, which the screen hides as it hides a backtick one:
+# A tilde cover that does not start its line, which the reader of blocks below does not see:
 # the opener may have a space before its name, the closer is a bare run of tildes not followed by a name, and a
-# block left open runs to the end. Hides more rather than less, like the one above.
+# block left open runs to the end. Hides more rather than less.
 _TILDE_FENCED_BLOCK = re.compile(
     r"~{3,}[ \t]*bonsai-[a-z-]+\b"
     r"(?:\s*~{3,}[ \t]*bonsai-[a-z-]+\b)*"
@@ -104,6 +88,8 @@ _TILDE_FENCED_BLOCK = re.compile(
     r"(?:~{3,}(?![ \t]*bonsai-)(?![a-z-])(?:[ \t]*\n?[ \t]*~{3,}(?![ \t]*bonsai-)(?![a-z-]))*|\Z)",
     re.DOTALL | re.IGNORECASE,
 )
+
+_REPEATED_CLOSER = re.compile(r"(?:\n[ \t]*(?:`{3,}|~{3,})[ \t]*(?=\n))+")
 
 # What is left where a hidden note was, so the conversation still reads sensibly and the AI is
 # not told the thing the person chose not to see.
@@ -187,26 +173,34 @@ class ChatMemory:
 
 
 def strip_fenced_blocks(text: str) -> tuple[str, int]:
-    """Remove every ```bonsai-… (or ~~~bonsai-…) fenced block, leaving a short note. Returns (text, how many)."""
+    """Remove every ```bonsai-… (or ~~~bonsai-…) fenced block, leaving a short note. Returns (text, how many).
+
+    A block starts and ends where the covers of an answer do, read by the same code. An answer can be saved with a
+    closing marker written twice; the second one goes too, or the rest would read as a code block."""
     raw = str(text or "")
-    low = raw.lower()
-    ticks = "```bonsai-" in low
-    if not ticks and "~~~" not in low:
+    if "bonsai-" not in raw.lower():
         return raw, 0
     removed = 0
-
-    def _replace(_match: "re.Match[str]") -> str:
-        nonlocal removed
+    kept: list[str] = []
+    rest = move_midline_fence_openers_to_line_start(raw) + "\n"
+    while rest:
+        kind, chunk = _split_fenced_segments(rest)[0]
+        rest = rest[len(chunk) :]
+        opener = _fence_opener(chunk.split("\n", 1)[0]) if kind == "fence" else None
+        if opener is None or not opener[2].lower().startswith("bonsai-"):
+            kept.append(chunk)
+            continue
+        kept.append(HIDDEN_NOTE_PLACEHOLDER)
         removed += 1
-        return HIDDEN_NOTE_PLACEHOLDER
-
-    cleaned = _FENCED_BLOCK.sub(_replace, without_code_marks(repair_empty_label_marks(raw))) if ticks else raw
-    cleaned = _TILDE_FENCED_BLOCK.sub(_replace, cleaned)
-    if not ticks and not removed:
-        return raw, 0  # tildes with no cover among them: the text is exactly as it was
+        repeated = _REPEATED_CLOSER.match(rest)
+        if repeated:
+            rest = move_midline_fence_openers_to_line_start(rest[repeated.end() :])
+    cleaned, of_tildes = _TILDE_FENCED_BLOCK.subn(HIDDEN_NOTE_PLACEHOLDER, "".join(kept))
+    removed += of_tildes
+    if not removed:
+        return raw, 0
     # Collapse the blank lines the removal leaves behind.
-    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
-    return cleaned, removed
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), removed
 
 
 def _shorten(text: str, limit: int) -> str:

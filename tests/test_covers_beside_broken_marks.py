@@ -19,7 +19,13 @@ from unittest.mock import patch
 from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
 
 from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments, cover_named_spoilers
-from backend.chats.chat_memory_service import strip_fenced_blocks
+from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
+from backend.chats.chat_memory_service import (
+    HIDDEN_NOTE_PLACEHOLDER,
+    build_chat_memory,
+    build_memory_lines,
+    strip_fenced_blocks,
+)
 from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 
 CONTRACT = json.loads(
@@ -57,9 +63,22 @@ class CoversBesideBrokenMarks(unittest.TestCase):
         self.assertEqual(cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES), text)
 
     def test_the_next_question_does_not_carry_the_hidden_words(self) -> None:
-        for case in CONTRACT["code_inside_a_cover"]:
-            with self.subTest(case["name"]):
-                self.assertNotIn("The boss", strip_fenced_blocks(case["written"])[0])
+        """Not in the chat's memory and not in the text its summary is made from, for a whole answer as it is saved
+        and for one stopped inside the hidden words; every other word is told."""
+        for case in CASES:
+            written = case["written"]
+            half = written[: written.index("The boss") + 12]
+            for saved in (written, case.get("finished", written), end_cut_answer_cleanly(half)):
+                with self.subTest(case["name"], saved=saved):
+                    turns = [{"role": "user", "text": "q"}, {"role": "assistant", "text": saved}]
+                    told = build_chat_memory(turns, 5000).text
+                    lines, *_rest = build_memory_lines(turns, 10**9)
+                    for text in (told, "\n".join(lines)):
+                        self.assertNotIn("The boss", text)
+                        self.assertIn(HIDDEN_NOTE_PLACEHOLDER, text)
+            told = strip_fenced_blocks(case.get("finished", written))[0]
+            for words in case["shown"]:
+                self.assertIn(words, told)
 
 
 class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):

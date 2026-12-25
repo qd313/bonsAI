@@ -207,9 +207,10 @@ def _unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
 
 # Fences are read the way the panel reads them (src/features/answer/markdown/markdownFenceReader.ts, ``stepFence``):
 # a line starting with three or more backticks OR tildes opens one; only a line holding nothing
-# but the same mark, at least as long as the opener, closes it (quote marks and indent in front
-# of a closer are ignored); every other line, another kind of marker included, is the block's own
-# text. A block with no closer runs to the end of the reply. Both kinds count, so a ``~~~``
+# but the same mark, at least as long as the opener, closes it (indent in front of a closer is
+# ignored; a mark behind a quote mark closes nothing, since no opener is read behind one); every
+# other line, another kind of marker included, is the block's own text. A block with no closer runs
+# to the end of the reply. Both kinds count, so a ``~~~``
 # hidden block is seen as a block too. An opener is only
 # recognised at the very start of a line (up to three spaces of indent, as the markdown standard
 # has it) and only once its line has ended -- a line still being typed is held back separately.
@@ -234,7 +235,7 @@ def _fence_opener(line: str) -> "tuple[str, int, str] | None":
 
 def _fence_closes(line: str, mark: str, length: int) -> bool:
     """True when ``line`` closes a fence opened with ``length`` of ``mark``."""
-    t = line.lstrip(" \t\r\n>").rstrip()
+    t = line.strip()
     return len(t) >= length and t.strip(mark) == ""
 
 

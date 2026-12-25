@@ -6,7 +6,7 @@ is an empty block, twice, and the sentence between the two stays in plain view. 
 mark into what it stands for: outside a hidden block it opens one, inside it closes it, each on its
 own line. The screen does the same in src/features/spoilers/expandOneLineSpoilerFences.ts.
 Used for: fence_marks_on_own_line.move_midline_fence_openers_to_line_start (the live and finished
-spoiler coverers) and chat_memory_service.strip_fenced_blocks (the chat's memory and its summary).
+spoiler coverers, the chat's memory and its summary).
 Solves: The Deck (Speed mode, Hades) saved a reply whose marks were written this way; the page drew
 no cover, and a saved summary or the next question's memory would have carried the sentence along.
 Does not: touch an ordinary block, a longer fence mark, or any other kind of fence. Text with no such

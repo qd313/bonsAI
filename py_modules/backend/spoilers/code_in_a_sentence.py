@@ -2,8 +2,8 @@
 
 Purpose: Tells the marks in "Use ```noclip``` to walk through walls." from the marks that open and close a block.
 A mark with a partner of the same length on its line is code. It opens and closes nothing.
-Used for: fence_marks_on_own_line.py (the live and the finished covers) and chat_memory_service.py (what the AI is
-told of earlier answers).
+Used for: fence_marks_on_own_line.py, which reads the live and the finished covers and the covers the chat's memory
+leaves out.
 Solves: Such code inside a cover was read as the cover's end, and the hidden words after it could be read.
 Does not: Pair a mark that carries a bonsai- name, or reach past one: those always open a block. The screen reads a
 cover written on one line the same way in src/features/spoilers/expandOneLineSpoilerFences.ts.
@@ -31,9 +31,3 @@ def code_marks(text: str) -> set[int]:
                 waiting[length] = at + mark.start()
         at += len(line) + 1
     return paired
-
-
-def without_code_marks(text: str) -> str:
-    """``text`` with such code between single backticks, so only the marks of blocks are left."""
-    paired = code_marks(text)
-    return re.sub(r"`{3,}", lambda mark: "`" if mark.start() in paired else mark.group(0), text)

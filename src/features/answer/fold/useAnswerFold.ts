@@ -1,0 +1,177 @@
+/**
+ * Title: When a long answer folds, and what the page does then
+ *
+ * Purpose: Keeps one answer whole, folded or open, and keeps the page still when that changes.
+ *
+ * Used for: FoldableAnswer.tsx.
+ *
+ * Does not: Say where the answer is cut (whereAnswerFolds.ts), or draw it.
+ *
+ * How it works:
+ * 1. An answer starts "whole": drawn as always, with no button. A saved answer that is opened later is looked at before
+ *    it is drawn, so it comes folded. An answer that was just written is looked at once everything has been still for
+ *    RESTS_MS, counted again from the finish and from every move of the highlight.
+ * 2. The look (`mayFoldNow`) folds it when it is taller than the room above the question box, but not while somebody is
+ *    reading it: the highlight in it or on its Copy, a place in it kept for the way back from Steam's menu or from
+ *    another tab, or the page standing in its middle, as a finger leaves it.
+ * 3. "Show the rest" and "Show less" switch between folded and open. What a person chose is remembered by the answer's
+ *    key, because leaving the Main tab takes the answer out of the page.
+ * 4. Folding moves the page at most once, in the same frame (`holdPage`). With the answer's top on screen the top stays.
+ *    With the top above the screen the lines under the answer stay while the highlight is on them. With the highlight in
+ *    the row at the bottom, as after an answer that has just been written, the start comes to the top of the screen.
+ *
+ * Gotchas:
+ * - The RESTS_MS wait is past the last lift of a landing (useDockClearanceOnFocus.ts, 900 ms) and past the chat's reload
+ *   after an answer, so the fold is never one of two moves of the page.
+ * - A page at the end of its range is pulled back by the browser when it gets shorter. The column gets a floor for that,
+ *   the way a writing answer has one (followFloor.ts). It is empty room under the chat's last line.
+ */
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { answerPartLeft } from "../../../shared/dpad/answerPartLeft";
+import { orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
+import {
+  chunkHasContentAboveViewport, chunkHasContentBelowViewport, findScrollablePanel, panelScrollMax,
+} from "../../../shared/dpad/chatPanelScroll";
+import { takeRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry";
+import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { onRingArrivalWithoutFocus } from "../../../shared/dpad/ringArrival";
+import { elementHasFocus, elementHasGamepadFocus, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
+import { CUT_TOLERANCE_PX, SECTION_TOP_PAD_PX, bandHeightOf } from "../bubble/answerBubbleBandGeometry";
+import { landGoingDownInto } from "../bubble/answerBubbleNavigation";
+import { releaseFollowFloor } from "../stream/followFloor";
+import { marginForExactStep } from "../stream/questionStaysReadable";
+
+type FoldState = "whole" | "folded" | "open";
+
+/** How long nothing may have moved before a finished answer folds. */
+const RESTS_MS = 1000;
+
+/** Folded or open, by the answer's key. Never "live": the next answer has that key too. */
+const remembered = new Map<string, "folded" | "open">();
+
+const bubbleOf = (words: HTMLElement | null) => words?.closest<HTMLElement>(".bonsai-chat-ai-bubble") ?? null;
+const columnOf = (bubble: HTMLElement) => bubble.closest<HTMLElement>(".bonsai-chat-main-column");
+
+/** Whether this whole answer is taller than its room and nobody is reading it (point 2 above). */
+function mayFoldNow(bubble: HTMLElement | null, answerKey: string): boolean {
+  const scroll = bubble && findScrollablePanel(bubble);
+  if (!scroll) return false;
+  const { top, bottom } = bubble.getBoundingClientRect();
+  if (bottom - top <= bandHeightOf(scroll)) return false;
+  /* The page's own focus too: it stays in the answer while the ring is on its way, or in Steam's menu beside the panel. */
+  const inIt = (el: HTMLElement | null) => elementHasGamepadFocus(el) || elementHasFocus(el);
+  if (inIt(bubble) || inIt(getReplyStop("copy")) || answerPartLeft()?.answerKey === answerKey) return false;
+  return !(chunkHasContentAboveViewport(bubble, scroll) && chunkHasContentBelowViewport(bubble, scroll));
+}
+
+/** Called just before the answer folds. Out: what to do right after, in the same frame (point 4 above). */
+function holdPage(bubble: HTMLElement): () => void {
+  const scroll = findScrollablePanel(bubble);
+  if (!scroll) return () => {};
+  const pane = scroll.getBoundingClientRect();
+  const box = bubble.getBoundingClientRect();
+  if (box.top >= pane.top - CUT_TOLERANCE_PX) {
+    const column = columnOf(bubble);
+    const below = panelScrollMax(scroll) - scroll.scrollTop;
+    if (column) column.style.minHeight = `${Math.max(0, column.getBoundingClientRect().height - below)}px`;
+    return () => {};
+  }
+  const readsBelow = box.bottom < pane.top || Boolean(columnOf(bubble)?.contains(uiGamepadFocusElement()));
+  return () => {
+    const height = bubble.getBoundingClientRect().height;
+    const bottom = readsBelow ? box.bottom : Math.max(box.bottom, pane.top + SECTION_TOP_PAD_PX + height);
+    /* Steam's scroller takes `scrollIntoView` in the middle of a redraw and may undo a plain write (useStreamScrollPin.ts). */
+    bubble.style.scrollMarginBottom = marginForExactStep(scroll, pane.bottom - bottom, 0);
+    bubble.scrollIntoView({ block: "end", behavior: "auto" });
+    bubble.style.scrollMarginBottom = "";
+    const off = bubble.getBoundingClientRect().bottom - bottom;
+    if (Math.abs(off) > CUT_TOLERANCE_PX) scroll.scrollTop = Math.max(0, Math.min(panelScrollMax(scroll), scroll.scrollTop + off));
+  };
+}
+
+type AnswerFoldArgs = {
+  answerKey: string;
+  /** False while the answer is written, and when there is nothing to hide. */
+  canFold: boolean;
+  /** The answer's words in the page. */
+  words: RefObject<HTMLElement | null>;
+  /** The button at the foot. */
+  button: RefObject<HTMLElement | null>;
+  /** The number of the first part that "Show the rest" brings back. */
+  restAt: number;
+};
+
+/* Out: how the answer is drawn now, and the button's press. */
+export function useAnswerFold({ answerKey, canFold, words, button, restAt }: AnswerFoldArgs) {
+  const [state, setState] = useState<FoldState>(() => remembered.get(answerKey) ?? "whole");
+  const afterFold = useRef<(() => void) | null>(null);
+  const ringToRest = useRef(false);
+
+  const fold = () => {
+    const bubble = bubbleOf(words.current);
+    if (bubble) afterFold.current = holdPage(bubble);
+    setState("folded");
+  };
+
+  /* The next answer under the same key ("live") starts whole. */
+  if (!canFold && state !== "whole") setState("whole");
+
+  useLayoutEffect(() => {
+    if (state !== "whole" && answerKey !== "live") remembered.set(answerKey, state);
+  }, [state, answerKey]);
+
+  /* A saved answer that is just being opened: before it is painted, so nothing moves. */
+  useLayoutEffect(() => {
+    if (state === "whole" && canFold && answerKey !== "live" && mayFoldNow(bubbleOf(words.current), answerKey)) setState("folded");
+    // Only as it is mounted: from then on the timer below looks.
+  }, []);
+
+  useEffect(() => {
+    const doc = words.current?.ownerDocument;
+    if (state !== "whole" || !canFold || !doc) return;
+    let timer = 0;
+    const lookLater = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => mayFoldNow(bubbleOf(words.current), answerKey) && fold(), RESTS_MS);
+    };
+    lookLater();
+    doc.addEventListener("focusin", lookLater);
+    const stopHearingRing = onRingArrivalWithoutFocus(doc, lookLater);
+    return () => {
+      window.clearTimeout(timer);
+      doc.removeEventListener("focusin", lookLater);
+      stopHearingRing();
+    };
+  }, [state, canFold, answerKey]);
+
+  useLayoutEffect(() => {
+    const bubble = bubbleOf(words.current);
+    if (state !== "folded" || !bubble) return;
+    afterFold.current?.();
+    afterFold.current = null;
+    const column = columnOf(bubble);
+    return () => releaseFollowFloor(column);
+  }, [state]);
+
+  /* The rest is drawn: the highlight goes from the button onto its first words, as Down would land there. */
+  useEffect(() => {
+    const bubble = bubbleOf(words.current);
+    if (state !== "open" || !ringToRest.current || !bubble) return;
+    ringToRest.current = false;
+    const part = orderedAnswerStops(answerKey, bubble)[restAt];
+    if (!part) return;
+    refocusPanelWindowIfLost();
+    takeRowNav(part);
+    landGoingDownInto(part, findScrollablePanel(bubble));
+  }, [state]);
+
+  const press = () => {
+    if (state === "open") return fold();
+    /* Not after a tap: the highlight is somewhere else then. */
+    ringToRest.current = elementHasGamepadFocus(button.current);
+    setState("open");
+  };
+
+  return { state, press };
+}

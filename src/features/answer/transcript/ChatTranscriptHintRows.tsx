@@ -25,6 +25,7 @@
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { PanelSectionRow, Button, Focusable } from "@decky/ui";
+import { takeAnswerFoldButton } from "../fold/answerFoldButton";
 import { isLowMemoryAnswer, useAskAnywayPressed } from "./lowMemoryNotice";
 import { offersOllamaTab } from "./noAiSetUpNotice";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
@@ -118,10 +119,12 @@ function useAnswerFootKind(): AnswerFootKind | null {
 
 /*
  * In: the bubble the ring is moving into or leaving (its last section's Down, the reply row's Up).
- * Out: true when this bubble holds the button and Steam's transfer put the ring on it; false otherwise, so the
- * press goes on as before (past the answer, or into its words).
+ * Out: true when this bubble holds a button at its foot and Steam's transfer put the ring on it: a warning's, or a long
+ * answer's "Show the rest" (a warning never folds, so it is one or the other). False otherwise, so the press goes on as
+ * before (past the answer, or into its words).
  */
 export function takeAnswerFootButton(bubble: HTMLElement | null): boolean {
+  if (takeAnswerFoldButton(bubble)) return true;
   if (!footEl?.isConnected || !bubble?.contains(footEl)) return false;
   return takeNavFocus("answer-row-button");
 }

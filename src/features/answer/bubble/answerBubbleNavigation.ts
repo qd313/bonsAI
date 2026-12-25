@@ -161,6 +161,7 @@ import {
 
 import { focusedAnswerStopIndex, orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
 
+import { takeAnswerFoldButton } from "../fold/answerFoldButton";
 import { focusQuestionTextRightAbove } from "../transcript/questionTextStop";
 import { handRingToBox, landOnBox, noteWhereRingLanded } from "./answerBubbleBoxLanding";
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
@@ -275,6 +276,36 @@ function focusPanelEl(el: HTMLElement): boolean {
 }
 
 /**
+ * The ring into `section` from outside the walk, landing where a walk Down would: Down from the question
+ * (`focusFirstAnswerChunk`), and "Show the rest" (useAnswerFold.ts).
+ *
+ * A masked spoiler wins over the section only when it is at the head of it (`isCoverAtHead`). Grabbing any spoiler in
+ * the answer would skip every paragraph ahead of it: Down from the question would go straight to a hidden block and
+ * never stop on the paragraphs before it. A spoiler further down is reached in its own turn, by the per-press walk in
+ * handleAnswerBubbleMoveDown below. A cover 383 px into a 446 px section took the ring straight from the line before it,
+ * its opening never on screen (workshop:test-evidence/plan78-P78-TALL-SECTION-LOOP-BEFORE.json). Once a cover at the head
+ * is OPEN, its "tap to hide" line takes the ring, never the box around it.
+ *
+ * The box is placed the way Down's own landing places a section: its bottom just above the dock (one taller than the band
+ * keeps its top edge). Left where it was, mostly behind the dock, it would be placed by the plugin's lift off the dock,
+ * whose scroll ends 86 px above the dock: on the Deck that put a 180 px first section at y 24 to 204, its top 64 px above
+ * the panel (workshop:test-evidence/plan78-P78-DOWN-SHORT-SECTION.json).
+ */
+export function landGoingDownInto(section: HTMLElement, scroll: HTMLElement | null): boolean {
+  forgetWalk();
+  if (landOnHideLineGoingDown(section, scroll)) return true;
+  const cover = section.querySelector<HTMLElement>(".bonsai-spoiler-reveal-target");
+  if (cover && (!scroll || isCoverAtHead(section, cover, scroll)) && focusPanelEl(cover)) return true;
+  if (!landOnBox(section)) return false;
+  boxLandedIn = section; // as Down's own landing on a section: a cover deep in it does not send the ring back here
+  if (scroll) {
+    revealBelowDock(section, scroll);
+    revealSectionInBand(section, scroll);
+  }
+  return true;
+}
+
+/**
  * Hand the ring into this bubble from outside it (the turn header's Down, or the bubble's own Up
  * when parked on a spoiler fence going back to the top) and land on its first section, not the
  * bare bubble.
@@ -288,8 +319,8 @@ function focusPanelEl(el: HTMLElement): boolean {
  *
  * The fallback must not focus the bubble itself (`el`), which is a stop of its own: Down from the header would
  * park there, and only a second Down would descend into `.bonsai-answer-stop`, one wasted press per reply.
- * A masked spoiler can still win over the first section, but only one at the head of that section (see the
- * comment in the body).
+ * A masked spoiler can still win over the first section, but only one at the head of that section
+ * (`landGoingDownInto`).
  */
 export function focusFirstAnswerChunk(answerKey: string): boolean {
   forgetWalk();
@@ -302,49 +333,7 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
   takeAnswerBubbleNavFocus(answerKey);
   // Registered handles, not a page query — same registry the section walk itself reads.
   const stops = orderedAnswerStops(answerKey, el);
-  /*
-   * A masked spoiler wins over the first section only when it sits inside that first section (or
-   * there is no section list yet to compare it against). Grabbing ANY spoiler in the bubble
-   * regardless of position would skip every paragraph ahead of a spoiler that
-   * renders as a LATER section: Down from the question would go
-   * straight to a hidden spoiler block and never stop on either paragraph before it. A spoiler
-   * further down is still reached in its own turn, by the ordinary per-press walk in
-   * handleAnswerBubbleMoveDown below. And only when it is at the head of that section (`isCoverAtHead`):
-   * a cover 383 px into a 446 px section took the ring straight from the line before it, its opening never on
-   * screen (workshop:test-evidence/plan78-P78-TALL-SECTION-LOOP-BEFORE.json). The section is entered instead
-   * and read down to it.
-   */
-  const scroll = findScrollablePanel(el);
-  const spoiler = el.querySelector<HTMLElement>(".bonsai-spoiler-reveal-target");
-  const first = stops[0];
-  /*
-   * The same head of the first section once its cover is OPEN: its "tap to hide" line, never the box around it
-   * (without this, Down from the question lands on the box around it).
-   */
-  if (first && landOnHideLineGoingDown(first, scroll)) return true;
-  if (
-    spoiler &&
-    (!first || (first.contains(spoiler) && (!scroll || isCoverAtHead(first, spoiler, scroll)))) &&
-    focusPanelEl(spoiler)
-  ) {
-    return true;
-  }
-  if (first && landOnBox(first)) {
-    boxLandedIn = first; // as Down's own landing on a section: a cover deep in it does not send the ring back here
-    /*
-     * Placed the way Down's own landing places a section: its bottom just above the dock (one taller
-     * than the band keeps its top edge). Left where it was, mostly behind the dock, the section would be
-     * placed by the plugin's lift off the dock, whose scroll ends 86 px above the dock: on the Deck that put a
-     * 180 px first section at y 24 to 204, its top 64 px above the panel
-     * (workshop:test-evidence/plan78-P78-DOWN-SHORT-SECTION.json). Coming in from below already does this.
-     */
-    if (scroll) {
-      revealBelowDock(first, scroll);
-      revealSectionInBand(first, scroll);
-    }
-    return true;
-  }
-  return focusPanelEl(el);
+  return landGoingDownInto(stops[0] ?? el, findScrollablePanel(el)) || focusPanelEl(el);
 }
 
 /**
@@ -377,6 +366,11 @@ export function handleUpFromSpoilerCover(
  * Same TakeFocus-then-focus shape; see `focusFirstAnswerChunk`'s comment for why the transfer is needed.
  */
 export function focusLastAnswerChunk(answerKey: string): boolean {
+  return takeAnswerFoldButton(getRegisteredAnswerBubble(answerKey)) || focusLastAnswerWords(answerKey);
+}
+
+/** The same past the button at the answer's foot ("Show the rest", "Show less"): that button's own Up. */
+export function focusLastAnswerWords(answerKey: string): boolean {
   forgetWalk();
   const el =
     resolveFocusedAnswerBubble() ??

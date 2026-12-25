@@ -167,6 +167,19 @@ export function cutAnswerSections(text: string, final = true): string[] {
   return sections;
 }
 
+/**
+ * Where to cut `paragraph` so that about `letters` of it come before the cut: the nearest sentence end with no bold, code
+ * or link mark left open. The whole paragraph when it has no better place.
+ */
+export function sentenceEndNear(paragraph: string, letters: number): number {
+  let best = paragraph.length;
+  for (const m of paragraph.matchAll(SENTENCE_END)) {
+    const at = m.index! + m[0].length;
+    if (Math.abs(at - letters) < Math.abs(best - letters) && inlineClosed(paragraph.slice(0, at))) best = at;
+  }
+  return best;
+}
+
 /** The sections of a finished answer (see cutAnswerSections). */
 export function splitResponseIntoChunks(text: string): string[] {
   return cutAnswerSections(text, true);

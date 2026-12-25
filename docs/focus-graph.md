@@ -478,6 +478,15 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   question, the answer, Retry for ever. Owner: `answerBubbleNavigation.ts`, `focusDownFromLiveAnswerBubble` in
   `liveTurnFocusGraph.ts`. Pinned by `MainTabChatTranscript.upWalk.test.tsx` (Up visits every row Down visits) and
   `MainTabChatTranscript.stoppedAnswer.test.tsx` (the Down from a stopped answer's end).
+- **"Show the rest" and "Show less"** (one stop, `answer-fold`, at the foot of a finished answer that is taller than its
+  room). Down from the answer's last section lands on it, and Down from it goes on as from that section. Up from anything
+  under the answer lands on it, and Up from it goes to the last section. Right is Copy, and Copy's Left and Up come back.
+  Left holds as at a section. A on "Show the rest" brings the rest and puts the ring on its first section, as Down would
+  land there. A on "Show less" keeps the ring: it is the same element. The answer never folds while the ring is in it or on
+  Copy, or while a place in it is kept (`answerPartLeft.ts`). The question box's Up does not ask for it: the suggestion
+  chips are nearer. Owner: `src/features/answer/fold/`, with `takeAnswerFootButton` and `focusLastAnswerChunk` as the ways
+  in. Pinned by `MainTabChatTranscript.answerFold.test.tsx` (every walk under three scroll rules, the page's focus gone
+  too).
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the

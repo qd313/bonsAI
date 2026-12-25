@@ -144,6 +144,10 @@ const AnswerSection = memo(
     sameBody(a.body, b.body)
 );
 
+/** `sections`, cut from `text`, as finished section bodies. Each is drawn on its own, so a "1." list that crosses a cut is counted on. */
+export const closedSectionBodies = (text: string, sections: string[]): SectionBody[] =>
+  continueListNumbers(text, sections).map((s) => ({ kind: "text", text: s, live: false }));
+
 /** The section bodies of `text`: every section closed when finished, the last one live while not. */
 export function answerSectionBodies(
   text: string,
@@ -154,13 +158,12 @@ export function answerSectionBodies(
      the Strategy choice menu only once its opener names it, and the box drawn for it before then
      makes the answer jump 48.6 px taller near the end (undecidedFenceOpener.ts). */
   const shown = streaming ? withoutUndecidedFenceOpener(text) : text;
-  /* Each section is drawn on its own, so a "1." list that crosses a cut is counted on. */
-  const sections = continueListNumbers(shown, cutAnswerSections(shown, !streaming));
-  const bodies: SectionBody[] = sections.map((s) => ({ kind: "text", text: s, live: false }));
-  if (!streaming || sections.length === 0) return bodies;
+  const bodies = closedSectionBodies(shown, cutAnswerSections(shown, !streaming));
+  const growing = bodies[bodies.length - 1];
+  if (!streaming || growing?.kind !== "text") return bodies;
   /* The last section is still filling: a half-written block waits behind its chip, and open bold or
      code marks are closed for drawing (streamMarkdownPrepare), exactly as the live tail always was. */
-  const last = prepareStreamMarkdown(sections[sections.length - 1]!, { unwrapOpenSpoilerFence });
+  const last = prepareStreamMarkdown(growing.text, { unwrapOpenSpoilerFence });
   const tail: SectionBody | null = last.waitChip
     ? { kind: "wait", label: last.waitChip.label, waitKind: last.waitChip.kind }
     : last.liveTail

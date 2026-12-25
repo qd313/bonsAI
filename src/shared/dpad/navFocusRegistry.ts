@@ -80,6 +80,9 @@ export type NavFocusId = "preset-carousel" | "unified-input"
    *  the low-memory warning, or "Open the Ollama tab" under "The AI is not set up". The question box's Up asks for
    *  it before the chips, so that button is one press away. */
   | "answer-row-button"
+  /** "Show the rest" and "Show less" at the foot of a long answer (answer/fold/answerFoldButton.ts). Not in the
+   *  question box's own Up: the suggestion chips are nearer. */
+  | "answer-fold"
   /** The mic hint row under the question box (MainTabMicPermissionHintRow.tsx): Open Permissions and
    *  Dismiss side by side; Up and Dismiss hand the ring to the question box. */
   | "chat-perm-hint-mic"

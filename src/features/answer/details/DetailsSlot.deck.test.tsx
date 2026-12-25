@@ -75,6 +75,9 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, Focusable: withNav(stubs.Focusable), TextField: withNav(stubs.TextField) };
 });
 
+/* These walks read a long answer whole; folding has its own (MainTabChatTranscript.answerFold.test.tsx). */
+vi.mock("../fold/whereAnswerFolds", () => ({ whereAnswerFolds: () => null }));
+
 /* ---------- the Deck's numbers ---------- */
 const DOCK_TOP = 290;
 const PANE_BOTTOM = 366;

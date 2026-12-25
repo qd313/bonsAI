@@ -218,6 +218,26 @@ export function buildAnswerBubbleSection(): string {
           outline: 2px solid rgba(255, 255, 255, 0.5) !important;
           outline-offset: 2px !important;
         }
+        /* "Show the rest" and "Show less" at a long answer's foot: as wide as the words, less the corner where Copy sits. */
+        .bonsai-scope .bonsai-answer-fold {
+          margin-top: 8px !important;
+          padding-right: 20px !important;
+        }
+        .bonsai-scope button.bonsai-chat-secondary-btn.bonsai-answer-fold__button,
+        .bonsai-scope button.bonsai-chat-secondary-btn.bonsai-answer-fold__button.DialogButton {
+          width: 100% !important;
+          padding: 7px 9px !important;
+          justify-content: center !important;
+          border: 1px solid rgba(255, 255, 255, 0.2) !important;
+          border-radius: 5px !important;
+          background: none !important;
+          color: #fff !important;
+          font-weight: 700 !important;
+        }
+        /* Only at rest: the ring's own shadow must win while the D-pad is on it. */
+        .bonsai-scope button.bonsai-chat-secondary-btn.bonsai-answer-fold__button:not(.gpfocus):not(:focus-visible) {
+          box-shadow: none !important;
+        }
         .bonsai-scope .bonsai-spoiler-reveal-target {
           background: #0a0a0a !important;
           border-color: rgba(80, 80, 80, 0.55) !important;

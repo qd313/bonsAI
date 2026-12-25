@@ -79,6 +79,9 @@ import {
 import { lookIfRingLeft, ringLeftWhole } from "./answerBubbleDownFromWhole";
 import { leftFromPart, ringBackOnAnswer } from "./answerBubbleReturn";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
+import { FoldableAnswer } from "../fold/FoldableAnswer";
+import { isLowMemoryAnswer } from "../transcript/lowMemoryNotice";
+import { offersOllamaTab } from "../transcript/noAiSetUpNotice";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
 import { showRestMissingLine } from "../transcript/restMissingLine";
@@ -450,6 +453,36 @@ export function buildAnswerBubbleElement(
     },
   } as Record<string, unknown>;
 
+  /* The parts of the answer, or of the half of it that is on screen when it is folded (FoldableAnswer.tsx). */
+  const drawParts = (parts: typeof bodies) =>
+    buildAnswerSections({
+      answerKey,
+      bodies: parts,
+      nav: stopNav,
+      /* Only the last section of a finished answer offers Right into the corner icons: they
+         are pinned to the bottom of the bubble, so anywhere else the ring would jump past
+         text. onMoveLeft is left to stopNav's own "hold still", right for the last section
+         too (there is nothing to its left). */
+      lastNav:
+        showCornerCopy
+          ? {
+              ...stopNav,
+              onMoveRight: () => rightIntoCorner(),
+              onButtonDown: (button: unknown) => {
+                if (isDeckDirectionRightEvent(button)) return rightIntoCorner();
+                if (isDeckDirectionLeftEvent(button)) return true;
+                if (isDownDeckButtonEvent(button)) return moveDown();
+                if (isUpDeckButtonEvent(button)) return moveUp();
+                return false;
+              },
+            }
+          : undefined,
+      spoilerMaskingEnabled,
+      spoilerDefaultExpanded,
+      appId,
+      onDrgGlossaryExplainFurther,
+    });
+
   const bubble = (
     <Focusable
       /* Not the answer's key: when the chat reload turns the live answer into its saved twin, the
@@ -486,35 +519,16 @@ export function buildAnswerBubbleElement(
         data-bonsai-answer-bubble="true"
         data-bonsai-answer-key={answerKey}
       >
-        <div className="bonsai-ai-response-stack bonsai-ai-response-stack--in-bubble">
-          {buildAnswerSections({
-            answerKey,
-            bodies,
-            nav: stopNav,
-            /* Only the last section of a finished answer offers Right into the corner icons: they
-               are pinned to the bottom of the bubble, so anywhere else the ring would jump past
-               text. onMoveLeft is left to stopNav's own "hold still", right for the last section
-               too (there is nothing to its left). */
-            lastNav:
-              showCornerCopy
-                ? {
-                    ...stopNav,
-                    onMoveRight: () => rightIntoCorner(),
-                    onButtonDown: (button: unknown) => {
-                      if (isDeckDirectionRightEvent(button)) return rightIntoCorner();
-                      if (isDeckDirectionLeftEvent(button)) return true;
-                      if (isDownDeckButtonEvent(button)) return moveDown();
-                      if (isUpDeckButtonEvent(button)) return moveUp();
-                      return false;
-                    },
-                  }
-                : undefined,
-            spoilerMaskingEnabled,
-            spoilerDefaultExpanded,
-            appId,
-            onDrgGlossaryExplainFurther,
-          })}
-        </div>
+        <FoldableAnswer
+          answerKey={answerKey}
+          /* A warning carries a button of its own at the foot, so it never folds. */
+          finishedText={streaming || isLowMemoryAnswer(body) || offersOllamaTab(body) ? null : displayBody}
+          onMoveDown={() => moveDownPastBubble()}
+          onMoveRight={() => rightIntoCorner()}
+          drawParts={drawParts}
+        >
+          {drawParts(bodies)}
+        </FoldableAnswer>
         {/* The room bar under the low-memory warning's words; not a stop. */}
         {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
         {worked ? <div className="bonsai-worked">✓ Worked for you</div> : null}

@@ -27,7 +27,8 @@ vi.mock("@decky/ui", async () => {
   });
   const Lost = withPanelNav(Plain);
   const Ring = kit.Focusable as React.ElementType;
-  return { ...kit, Focusable: React.forwardRef((p: Record<string, unknown>, ref) => (mode.lost ? <Lost {...p} ref={ref} /> : <Ring {...p} ref={ref} />)) };
+  const Either = React.forwardRef<HTMLElement, Record<string, unknown>>((p, ref) => (mode.lost ? <Lost {...p} ref={ref} /> : <Ring {...p} ref={ref} />));
+  return { ...kit, Focusable: Either };
 });
 
 import { hollowKnightAnswer, removeSteamAchievements, stubSteamAchievements } from "./achievementsTestKit";

@@ -681,6 +681,16 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `searchNav.test.ts`. **Not pinned, and a known hazard:** Steam's keyboard on the typed path. A on a plain Steam text field opens Steam's keyboard, and after it closes the field can leave the D-pad dead until
   the panel is closed and reopened (deck-driver rule 1). The word buttons are the first path for that reason, and the
   question box's two-layer field (an invisible native field under a drawn copy) was not reused.
+- **The list of missing achievements** (in the Search tab, in place of its own rows, while open: one stop per achievement,
+  then, when some are hidden, the "N hidden ones" line and, once opened, one covered row each). The game's name in the
+  strip opens it. The ring goes to the first row. One stop to a row, so Up and Down go row by row, Left and Right hold, Up
+  from the first row goes to the tab bar and Down from the last holds, or goes to the download bar's Cancel while it shows. A
+  on the hidden line opens or closes it. A on a covered row uncovers that one on the same control, so the ring stays. B
+  closes the list, shows Main and puts the ring on the game's name (`ask-game`, tried for a second, then the question box).
+  LB and RB change tabs, and any other tab showing closes the list. Owner: `AchievementsView.tsx`, `achievementsStore.ts`,
+  the stops in `useSearchNav.ts`. Pinned by `AchievementsView.walk.test.tsx` (63 entries down and back under three scroll
+  rules, and with the page's focus gone) and `AchievementsView.test.tsx`. **Not pinned:** Steam's own move of the ring
+  after B switches to Main; the Deck row is the check.
 - **A folded tab** (the Ollama, Settings and Developer tabs: one line per section, the rows of an open section, the floating
   Open all button). A on a line opens or closes its section, and several can be open. Down on a line goes into the open
   section's first control, else to the next line. Up goes to the previous section's last control when it is open, else to its

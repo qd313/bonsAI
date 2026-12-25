@@ -6,7 +6,6 @@
  *          back to the game's name, and another tab showing (LB, RB) closes the list.
  * Used for: AchievementsView.tsx, SearchTab.tsx, useSearchTabPayload.tsx.
  */
-import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -100,7 +99,10 @@ describe("the list", () => {
     expect(coveredRows()).toHaveLength(24);
     expect(coveredRows()[0].textContent).toBe("?HiddenTap to uncover this one30%");
     expect(page(view.container)).not.toMatch(/Secret|Hidden words/);
-    press(coveredRows()[2]);
+    const pressed = coveredRows()[2];
+    press(pressed);
+    /* The same control, so the ring stays on it. */
+    expect(pressed.getAttribute("aria-label")).toMatch(/^Secret 03,/);
     expect(coveredRows()).toHaveLength(23);
     expect(page(view.container)).toContain("Secret 03");
     expect(page(view.container).match(/Secret \d\d/g)!.every((n) => n === "Secret 03")).toBe(true);

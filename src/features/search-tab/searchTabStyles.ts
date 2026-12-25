@@ -4,7 +4,8 @@
  * Purpose: The stylesheet for the Search tab: the tab's heading, the
  * game row (rounded buttons, the picked one gold), the find box with its magnifier, the word buttons (two rows
  * of four with a small count), the "N matches" line with Clear, the group headings, the match rows with the
- * picked word lit in cyan, the notes with their on/off switch, and the game note sheet. The white inset ring
+ * picked word lit in cyan, the notes with their on/off switch, the game note sheet, and the rows of the missing
+ * achievements. The white inset ring
  * that marks the stop Steam's ring is on follows the chats menu's (design-tokens.md, "Focus rings"). Every
  * letter size goes through `textPx`, so the tab follows the Text size setting; boxes are plain pixels.
  * SearchTab.tsx draws it in a `<style>` of its own, under `.bonsai-scope`.
@@ -329,5 +330,59 @@ ${T} .bonsai-search__sheet-text {
   color: #d4dde6;
   white-space: pre-wrap;
   word-break: break-word;
+}
+${T} .bonsai-search__achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+${T} .bonsai-search__ach {
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #18212b;
+  color: ${INK};
+  font-size: ${textPx(12)};
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+${T} .bonsai-search__ach i {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-style: normal;
+  font-size: ${textPx(14)};
+  background: linear-gradient(135deg, #4b6480, #27384a);
+  color: #dcebfa;
+}
+${T} .bonsai-search__ach img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+${T} .bonsai-search__ach small,
+${T} .bonsai-search__ach em {
+  font-size: ${textPx(11)};
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #9fb0c0;
+}
+${T} .bonsai-search__ach small {
+  display: block;
+}
+${T} .bonsai-search__ach--hid i {
+  background: #2a313a;
+  color: #8b97a3;
 }
 `;

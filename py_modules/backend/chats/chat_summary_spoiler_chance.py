@@ -15,8 +15,7 @@ anywhere -- the reasons are codes from a fixed list. Never raises, whatever it i
 
 How it works:
  1. ``rate_summary_spoiler_chance()`` counts only finished answers (not stopped, failed or
-    cancelled ones) among the covered turns, each paired with the nearest earlier question. An
-    answer's second part is read by the same checks, and the two together are one answer.
+    cancelled ones) among the covered turns, each paired with the nearest earlier question.
  2. Five checks run over those answers: an ending asked about and answered in the open, a
     protected boss note's name in the summary that the person never typed, answers given with
     spoilers allowed, two or more risky answers left uncovered, and (only when switched on) hidden
@@ -92,28 +91,17 @@ def _is_counted_answer(turn: dict) -> bool:
     )
 
 
-def _parts(turn: dict) -> list[dict]:
-    """The answer, and its second part as an answer of the same turn: its own words and its own details."""
-    more = turn.get("more")
-    text = _words(more.get("text")) if isinstance(more, dict) else ""
-    if not isinstance(more, dict) or not text.strip():
-        return [turn]
-    return [turn, {**turn, "text": text, "transparency": more.get("details") or turn.get("transparency")}]
-
-
-def _counted_answers(covered_turns: Any) -> list[tuple[dict, str, int, int]]:
-    """Each part of each finished answer, with its nearest earlier question, how many hidden blocks it holds
-    and the answer's place in the chat (the same for both its parts)."""
-    answers: list[tuple[dict, str, int, int]] = []
+def _counted_answers(covered_turns: Any) -> list[tuple[dict, str, int]]:
+    """Each finished answer with its nearest earlier question and how many hidden blocks it holds."""
+    answers: list[tuple[dict, str, int]] = []
     question = ""
-    for place, turn in enumerate(covered_turns if isinstance(covered_turns, list) else []):
+    for turn in covered_turns if isinstance(covered_turns, list) else []:
         if not isinstance(turn, dict):
             continue
         if turn.get("role") == "user":
             question = _question_of(turn)
         elif _is_counted_answer(turn):
-            for part in _parts(turn):
-                answers.append((part, question, strip_fenced_blocks(_words(part.get("text")))[1], place))
+            answers.append((turn, question, strip_fenced_blocks(_words(turn.get("text")))[1]))
     return answers
 
 
@@ -126,9 +114,9 @@ def _saved_band(turn: dict) -> Optional[str]:
     return None
 
 
-def _protected_names(answers: list[tuple[dict, str, int, int]]) -> list[str]:
+def _protected_names(answers: list[tuple[dict, str, int]]) -> list[str]:
     names: list[str] = []
-    for turn, *_rest in answers:
+    for turn, _question, _hidden in answers:
         transparency = turn.get("transparency")
         notes = transparency.get("kb_attached_notes") if isinstance(transparency, dict) else None
         for note in notes if isinstance(notes, list) else []:
@@ -200,22 +188,22 @@ def rate_summary_spoiler_chance(
     summary = _words(summary_text)
     true_reasons: set[str] = set()
 
-    if any(hidden == 0 and question_asks_for_the_ending(question) for _t, question, hidden, _place in answers):
+    if any(hidden == 0 and question_asks_for_the_ending(question) for _t, question, hidden in answers):
         true_reasons.add("ending_in_the_open")
     if _names_a_hidden_boss(answers, summary, chat_turns, covered_turns):
         true_reasons.add("names_a_hidden_boss")
-    if any(turn.get("spoiler_consent") is True for turn, *_rest in answers):
+    if any(turn.get("spoiler_consent") is True for turn, _question, _hidden in answers):
         true_reasons.add("answers_with_spoilers_on")
-    risky = {
-        place
-        for turn, _question, hidden, place in answers
+    risky = [
+        1
+        for turn, _question, hidden in answers
         if hidden == 0 and turn.get("spoiler_consent") is not True and _saved_band(turn) == "high"
-    }
+    ]
     if len(risky) >= _RISKY_ANSWERS_NEEDED:
         true_reasons.add("risky_answers_uncovered")
     older = previous if isinstance(previous, dict) else {}
     if count_hidden_notes and (
-        any(hidden > 0 for _t, _q, hidden, _place in answers) or _whole_number(older.get("hidden_notes_left_out")) > 0
+        any(hidden > 0 for _t, _q, hidden in answers) or _whole_number(older.get("hidden_notes_left_out")) > 0
     ):
         true_reasons.add("hidden_notes")
 

@@ -242,48 +242,6 @@ class RiskyAnswersUncoveredTests(unittest.TestCase):
         self.assertEqual(_rate(self._two(outcome="stopped"))["reasons"], [])
 
 
-class SecondPartTests(unittest.TestCase):
-    """The sum-up reads an answer's second part, so what the part says counts as the answer does."""
-
-    def _chat(self, question: str, part: str, *, answer: str = "Bait the lunge.", band: str = "", part_band: str = "",
-              notes: list | None = None, **answer_extra) -> list:
-        details = _a("x", band=part_band, notes=notes).get("transparency")
-        more = {"part": "more", "text": part, "status": "stopped", "details": details}
-        return _turns(_q(question), _a(answer, band=band, more=more, **answer_extra))
-
-    def test_an_ending_told_in_the_open_there_is_high(self):
-        turns = self._chat("How does the story end?", OPEN_ANSWER, answer=COVERED_ANSWER)
-        self.assertEqual(_rate(turns), {"level": "high", "reasons": ["ending_in_the_open"]})
-
-    def test_an_ending_covered_in_both_parts_is_low(self):
-        turns = self._chat("How does the story end?", COVERED_ANSWER, answer=COVERED_ANSWER)
-        self.assertEqual(_rate(turns), {"level": "low", "reasons": []})
-
-    def test_a_cover_only_there_is_a_hidden_note(self):
-        turns = self._chat("Where next?", COVERED_ANSWER)
-        self.assertEqual(_rate(turns, count_hidden_notes=True), {"level": "med", "reasons": ["hidden_notes"]})
-
-    def test_a_protected_boss_note_only_it_was_given_counts(self):
-        turns = self._chat("Who is next?", "He teleports.", notes=[_boss_note()])
-        self.assertEqual(_rate(turns, "They fought Soul Master.")["reasons"], ["names_a_hidden_boss"])
-
-    def test_two_risky_parts_are_one_risky_answer(self):
-        one = self._chat("Tell me about the castle", OPEN_ANSWER, answer=OPEN_ANSWER, band="high", part_band="high")
-        self.assertEqual(_rate(one)["reasons"], [])
-        two = [*one, *self._chat("And the garden?", OPEN_ANSWER, part_band="high")]
-        self.assertEqual(_rate(two)["reasons"], ["risky_answers_uncovered"])
-
-    def test_spoilers_allowed_for_the_answer_were_allowed_for_its_second_part(self):
-        turns = self._chat("Tell me", OPEN_ANSWER, band="high", part_band="high", consent=True)
-        self.assertEqual(_rate([*turns, *turns])["reasons"], ["answers_with_spoilers_on"])
-
-    def test_an_unreadable_second_part_is_skipped(self):
-        turns = _turns(_q("How does the story end?"), _a(COVERED_ANSWER))
-        for more in ("x", 3, [], {}, {"text": None}, {"text": ["a"]}, {"text": " "}):
-            with self.subTest(more):
-                self.assertEqual(_rate([turns[0], {**turns[1], "more": more}])["reasons"], [])
-
-
 class HiddenNotesTests(unittest.TestCase):
     def _chat(self):
         return _turns(_q("Where next?"), _a(COVERED_ANSWER))

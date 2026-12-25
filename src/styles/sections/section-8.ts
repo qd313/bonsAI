@@ -377,6 +377,29 @@ export function buildSection8Section(): string {
           left: -4px !important;
           background: transparent !important;
         }
+        /*
+          The running game's name while it is a button (AskStripGameTag.tsx): 22 points high, a dark blue fill and
+          edge. It may shrink to its icon in a full strip; the name inside is cut with "...".
+        */
+        .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-strip-game--button {
+          height: 22px !important; min-height: 22px !important; max-width: 100% !important;
+          padding: 0 7px !important; margin: 0 6px 0 7px !important;
+          border: 1px solid rgba(120, 155, 198, 0.4) !important;
+          border-radius: 4px !important;
+          background: #1a2531 !important;
+          display: inline-flex !important; align-items: center !important; justify-content: flex-start !important;
+          gap: 5px !important; box-sizing: border-box !important; overflow: hidden !important;
+          font-size: ${textPx(10)} !important; font-weight: 400 !important; font-style: italic !important;
+          line-height: 1.2 !important; white-space: nowrap !important;
+          color: #e4ecf4 !important;
+        }
+        /* While an answer is being written it rests: the plain name's look in the same room, so nothing moves. */
+        .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-strip-game--resting {
+          border-color: transparent !important;
+          background: transparent !important;
+          color: #8fa8c4 !important;
+          opacity: 1 !important;
+        }
         .bonsai-scope .bonsai-askbar-target { transition: background-color 120ms ease, box-shadow 120ms ease; border: none !important; }
         .bonsai-scope .bonsai-askbar-target:focus-visible {
           background: rgba(160, 189, 220, 0.16) !important; box-shadow: inset 0 0 0 1px rgba(200, 223, 245, 0.8);

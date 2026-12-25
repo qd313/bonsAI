@@ -34,7 +34,7 @@
  * Does not: Wire up the D-pad's own move handlers on each control — callers
  * take these functions and connect them to their own onMoveUp/onMoveDown/etc.
  */
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { takeDetailsSlotLineFocus } from "../../answer/details/detailsSlotStore";
@@ -85,6 +85,7 @@ export type MainTabAskBarFocusRefs = {
  * itself instead of the press dying.
  * 6. focusMicOrStop() — the mic / stop button in the input's other corner.
  * 7. focusAskModeButton() — the button that opens the Ask-mode picker.
+ *    focusGameNameOr() — the running game's name while it is a button.
  * 8. Bundle the question box's four directions and the avatar's two
  *    directions into the two handler objects this hook returns, so a caller
  *    can wire a whole control's D-pad moves in one step.
@@ -243,6 +244,15 @@ export function useMainTabAskBarFocus(
     return plainDockHop(btn, "to-mode");
   }, [refs.attachActionHostRef]);
 
+  /* The game's name, between the paperclip and the mode button, while it is a button; `next` when it is plain
+     words. A hop that declined stays declined and never runs `next`, which would jump over the name. */
+  const gameNameRef = useRef<HTMLElement | null>(null);
+  const focusGameNameOr = useCallback((next: () => boolean): boolean => {
+    const btn = gameNameRef.current;
+    if (!btn) return next();
+    return transferHop("ask-game", "to-game", () => btn) || plainDockHop(btn, "to-game");
+  }, []);
+
   const unifiedInputDeckNavHandlers = useMemo(
     () =>
       ({
@@ -307,6 +317,8 @@ export function useMainTabAskBarFocus(
     focusAskPrimary,
     focusMicOrStop,
     focusAskModeButton,
+    focusGameNameOr,
+    gameNameRef,
     unifiedInputDeckNavHandlers,
     avatarDeckNavHandlers,
   };

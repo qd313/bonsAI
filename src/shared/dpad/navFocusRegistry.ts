@@ -66,6 +66,9 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   | "ask-primary" | "ask-strip-clear"
   /** The paperclip and the mode button in the same strip: Left and Right from the question box. */
   | "ask-paperclip" | "ask-mode"
+  /** The running game's name in the same strip, while it is a button (AskStripGameTag.tsx): the strip's own Left and
+   *  Right, and the way back from the list of missing achievements. */
+  | "ask-game"
   /** The mic, or Stop in its place, in the same strip: the way back Up from the download bar's Cancel. */
   | "ask-mic"
   /** An attached screenshot's row under the box: the stop between the strip and the download bar. */

@@ -595,7 +595,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 ### 4.3 The question box and its strip
 
 - **The question box and the strip** (the box, then the paperclip, mode button, mic or Stop, X only while the box has words,
-  and the small Ask. The game tag is a label, not a stop). Down from the box lands on Ask, or on Stop while an answer is
+  and the small Ask. The game tag is a label, not a stop, until the game has an achievement missing: next entry). Down from the box lands on Ask, or on Stop while an answer is
   being written (Ask rests then). Up from the mode button, the mic or Stop, the X and Ask lands on the box by transfer. Up from the paperclip goes to the character picture when it shows, else it is Steam's own step onto the box (the test pins the case with no character). Right walks
   paperclip, mode, mic or Stop, X, Ask and holds on Ask, and Left walks back and holds on the paperclip, the third Left in a
   row going to Steam's menu. While an answer is written Ask and the paperclip rest, so the walk ends on Stop or on the X, and
@@ -610,6 +610,15 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Decky Button does not forward Up or Down (rule 3). Down from the box is the box's own handler, and the hops between the
   strip's buttons are a plain `focus()` through each button's own ref inside one row. **A container's last stop that claims
   Down dead-ends there** (rule 5), which is why Down from the strip is not claimed.
+- **The game's name in the strip, while it is a button** (one stop between the paperclip and the mode button, only while the
+  running game has an achievement missing, else plain words and no stop). Right from the paperclip and Left from the mode
+  button land on it, its own Left goes to the paperclip and its Right to the mode button, all by transfer (`ask-game`). Up
+  goes to the question box. All its moves sit on the button's wrapper (rule 3). Down is the
+  strip's: the download bar's Cancel while that shows, else Steam's own. A or a tap opens the list. While an answer is
+  written it rests, greyed, like the paperclip: no route of the plugin lands on it, and after the mode button's two held
+  Lefts Steam's own steps cross the name and the paperclip before its menu. When it stops being a button under the ring,
+  the ring goes to the question box. Owner: `AskStripGameTag.tsx`, `focusGameNameOr` in `useMainTabAskBarFocus.ts`. Pinned
+  by `MainTabUnifiedAskBar.gameButton.test.tsx` (the page's focus present and gone, Steam's scroll three ways).
 - **The mode menu** (rows: Auto, Speed, Strategy, Expert). Opens upward with the ring on its first row. Up and Down walk the
   rows, Down on Expert holds, Up from Auto, B, or A on a row closes the menu and hands the ring back to the mode button, and
   Left and Right do nothing. Pinned by `MainTabAskModeMenuPopover.test.tsx`.

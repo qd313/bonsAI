@@ -86,7 +86,8 @@ const NAV_WRAP_STYLE: React.CSSProperties = { display: "flex", flexShrink: 0 };
 /**
  * One strip button inside a Focusable of its own whose nav node is registered under `id` while it is drawn,
  * so a hop onto the button can be Steam's transfer (`transferHop(id, ...)`). Used for ASK and the X here, and
- * for the paperclip, the mode button and the mic (or Stop) in MainTabUnifiedAskBar.tsx: Left and Right from
+ * for the paperclip, the mode button and the mic (or Stop) in MainTabUnifiedAskBar.tsx and the game's name in
+ * AskStripGameTag.tsx (outside the strip's right-hand group, so it hands in its own `moves`): Left and Right from
  * the question box cross out of the box's own container onto them, and with the panel's page out of the
  * browser's focus a plain focus() there left the ring behind; the declined Left then took Steam's own way out
  * to the side column (workshop:test-evidence/plan97-P97-L14-FREEZE.json).
@@ -105,6 +106,8 @@ export function StripNavStop(props: {
   children: React.ReactNode;
   downToBar?: boolean;
   resting?: boolean;
+  /** Up, Left and Right for a stop that keeps them here and not on its button. */
+  moves?: Partial<Record<"onMoveUp" | "onMoveLeft" | "onMoveRight", () => boolean>>;
   /** A row of buttons in place of one button: Steam walks its children left and right. */
   row?: boolean;
   style?: React.CSSProperties;
@@ -112,11 +115,11 @@ export function StripNavStop(props: {
   const nav = useStripNavNode(props.id);
   const resting = useRef(false);
   resting.current = props.resting === true;
-  const { id, downToBar, row, style } = props;
+  const { id, downToBar, moves, row, style } = props;
   const onMoveDown = () => downToBar === true && takeJobBar(id, () => !resting.current);
   const flow = row ? { "flow-children": "horizontal" } : {};
   return (
-    <Focusable style={style ?? NAV_WRAP_STYLE} {...({ navRef: nav, onMoveDown, ...flow } as Record<string, unknown>)}>
+    <Focusable style={style ?? NAV_WRAP_STYLE} {...({ navRef: nav, ...moves, onMoveDown, ...flow } as Record<string, unknown>)}>
       {props.children}
     </Focusable>
   );

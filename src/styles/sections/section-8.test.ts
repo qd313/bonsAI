@@ -4,7 +4,8 @@
  *          the letter-spacing after the last small-caps letter); by eye nothing was cut, but the look
  *          check and the eye disagreed. The pill now takes at least its content's width. Evidence:
  *          workshop:test-evidence/plan96-P96-F25-ASK-PILL.json.
- * Used for: the `.bonsai-ask-pill` rule in section-8.ts.
+ *          Also the look of the running game's name while it is a button (plan 117, lane 7b), as board 22 drew it.
+ * Used for: the `.bonsai-ask-pill` and `.bonsai-ask-strip-game--button` rules in section-8.ts.
  * Does not: Measure the pill; jsdom has no layout engine. Reads the generated CSS text, as
  *           section-4.test.ts and section-5.test.ts do. The width is checked on the Deck.
  */
@@ -18,5 +19,20 @@ describe("the Ask pill's width (plan 96 F25)", () => {
     expect(match, "no rule for the Ask pill").toBeTruthy();
     expect(match![1]).toContain("min-width: max-content");
     expect(match![1]).not.toMatch(/min-width:\s*0\b/);
+  });
+});
+
+describe("the game's name as a button (plan 117, lane 7b)", () => {
+  const rule = (cls: string) => buildSection8Section().match(new RegExp(`\\.bonsai-askbar-target\\.${cls}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+
+  it("has the drawing's look, and may shrink so a long name pushes nothing out of the strip", () => {
+    for (const line of ["height: 22px", "padding: 0 7px", "border-radius: 4px", "border: 1px solid rgba(120, 155, 198, 0.4)", "background: #1a2531", "color: #e4ecf4"])
+      expect(rule("bonsai-ask-strip-game--button")).toContain(line);
+    expect(rule("bonsai-ask-strip-game--button")).not.toContain("max-content");
+  });
+
+  it("resting, it reads like the plain name: no fill, no edge, not dimmed", () => {
+    for (const line of ["border-color: transparent", "background: transparent", "color: #8fa8c4", "opacity: 1"])
+      expect(rule("bonsai-ask-strip-game--resting")).toContain(line);
   });
 });

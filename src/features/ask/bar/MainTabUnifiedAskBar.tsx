@@ -3,8 +3,9 @@
  *
  * Purpose: The box a person types their question into, and every button
  * along its bottom strip: the paperclip that attaches a screenshot, the tag
- * naming the game bonsAI thinks is running (AskStripGameTag.tsx, a label, not
- * a button), the button that picks which AI mode to ask in, the microphone
+ * naming the game bonsAI thinks is running (AskStripGameTag.tsx, a label, and
+ * a button while that game has an achievement still missing), the button that
+ * picks which AI mode to ask in, the microphone
  * (which turns into a Stop button while a recording or an answer is running),
  * the X that empties the box (only while it has words) and the small Ask
  * button at the strip's right end (both AskStripSendButtons.tsx).
@@ -108,7 +109,7 @@ import {
   ImageAttachmentIcon,
 } from "../../../shared/icons/icons";
 import { CharacterRoleplayEmoticon } from "../../characters/CharacterRoleplayEmoticon";
-import { AskStripGameTag } from "./AskStripGameTag";
+import { AskStripGameTag, type AskStripGameButton } from "./AskStripGameTag";
 import { AskStripSendButtons, focusOwnRef, StripNavStop } from "./AskStripSendButtons";
 import {
   ASK_MODE_ACCENT,
@@ -160,7 +161,7 @@ export type { MainTabUnifiedAskBarProps };
  * 6. Render the bar, its menus, its status rows, and the settings-search
  *    results list.
  */
-export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
+export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameButton?: AskStripGameButton }) {
   const {
     fullBleedRowStyle,
     presetCarouselHostRef,
@@ -201,6 +202,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
     onFocusHandlersReady,
     onNavigateToPermissions,
     ollamaContext,
+    gameButton,
   } = props;
 
   const askModeMenuAnchorRef = useRef<HTMLDivElement | null>(null);
@@ -229,6 +231,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
     focusAskPrimary,
     focusMicOrStop,
     focusAskModeButton,
+    focusGameNameOr,
+    gameNameRef,
     unifiedInputDeckNavHandlers,
     avatarDeckNavHandlers,
   } = useMainTabAskBarFocus(
@@ -260,6 +264,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
   /* Down from a strip stop may go to the download bar's Cancel (StripNavStop), but not while a menu of
      the strip is open, nor past an attached screenshot's row, which sits between the strip and the bar. */
   const stripDownToBar = !askModeMenuOpen && !attachMenuOpen && !selectedAttachment;
+  const upFromStrip = () => !askModeMenuOpen && !attachMenuOpen && focusUnifiedTextField();
   /* The X vanishes once the box is empty, so the ring goes to the box (seen on the Deck: nothing owned it). */
   const onClearPress = () => {
     clearUnifiedInput();
@@ -589,7 +594,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
                */
               onMoveLeft: (evt: unknown) => (isAsking ? false : leftAtEdge("ask-paperclip", evt)),
               onButtonDown: (button: unknown) => (isDeckDirectionLeftEvent(button) ? true : false),
-              onMoveRight: () => focusAskModeButton(),
+              /* Resting, it hands Right past the game's name, which rests too. */
+              onMoveRight: () => (isAsking ? focusAskModeButton() : focusGameNameOr(focusAskModeButton)),
               ...(showAiCharacterChrome ? { onMoveUp: () => focusAiCharacterAvatar() } : {}),
               ...(attachMenuOpen
                 ? {
@@ -659,10 +665,25 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             </span>
           </Button>
           </StripNavStop>
-          {/* The game tag: the running game's name, or "No game". A label, not a stop. */}
-          <AskStripGameTag context={ollamaContext} />
           {/*
-            Up from the mode button, the mic or Stop, the X and Ask: back to the box by Steam's transfer,
+            The game tag: the running game's name, or "No game". A label, not a stop, until the game has an
+            achievement missing. Resting, its Left is Steam's own step, as the paperclip's is.
+          */}
+          <AskStripGameTag
+            context={ollamaContext}
+            missing={gameButton?.missing}
+            onOpen={gameButton?.onOpen}
+            buttonRef={gameNameRef}
+            resting={isAsking}
+            downToBar={stripDownToBar}
+            moves={{
+              onMoveUp: upFromStrip,
+              onMoveLeft: () => !isAsking && focusAttachPaperclip(),
+              onMoveRight: focusAskModeButton,
+            }}
+          />
+          {/*
+            Up from the mode button, the mic or Stop, the X and Ask (upFromStrip): back to the box by Steam's transfer,
             the mirror of the box's Down. On this group, not the buttons: a Decky Button does not forward Up.
             While a menu is open Up is left to Steam.
           */}
@@ -670,7 +691,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             className="bonsai-unified-input-actions-right"
             flow-children="horizontal"
             {...({
-              onMoveUp: () => !askModeMenuOpen && !attachMenuOpen && focusUnifiedTextField(),
+              onMoveUp: upFromStrip,
             } as Record<string, unknown>)}
             style={{
               display: "flex",
@@ -692,7 +713,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
                 /* The paperclip rests during an answer but would still take the ring (measured on the Deck):
                    decided by our own state, so the mode button is the strip's left end then,
                    a dead end whose third Left in a row goes to Steam (leftEdge.ts). */
-                onMoveLeft: (evt: unknown) => (isAsking ? leftAtEdge("ask-mode", evt) : focusAttachPaperclip()),
+                onMoveLeft: (evt: unknown) => (isAsking ? leftAtEdge("ask-mode", evt) : focusGameNameOr(focusAttachPaperclip)),
                 onMoveRight: () => focusMicOrStop(),
                 ...(askModeMenuOpen
                   ? {

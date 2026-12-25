@@ -26,7 +26,6 @@ const capabilities: BonsaiCapabilities = {
 /* Stable across draws, as the plugin's own are: only what a test changes is new. */
 const base = settingsProps();
 const setCapabilities = () => {};
-const onReturnFromPermissionJump = () => {};
 const onReplyLanguageChange = () => {};
 const t: Moved["about"]["t"] = (key) => key;
 
@@ -36,8 +35,6 @@ function moved(o: { permissions?: Partial<Moved["permissions"]>; about?: Partial
     permissions: {
       capabilities,
       setCapabilities,
-      permissionJumpReturnTab: null,
-      onReturnFromPermissionJump,
       kidsLockActive: false,
       ...o.permissions,
     },
@@ -69,7 +66,6 @@ describe("what the Settings tab is handed for Permissions and About", () => {
   it.each([
     ["a permission turned on", moved({ permissions: { capabilities: { ...capabilities, internet_downloads: true } } })],
     ["the Kids lock", moved({ permissions: { kidsLockActive: true } })],
-    ["a jump to come back from", moved({ permissions: { permissionJumpReturnTab: "main" } })],
     ["the reply language", moved({ about: { replyLanguage: "german" } })],
     ["the language in use", moved({ about: { effectiveLang: "de" } })],
     ["Steam's own language name", moved({ about: { steamClientLanguageLabel: "Deutsch" } })],

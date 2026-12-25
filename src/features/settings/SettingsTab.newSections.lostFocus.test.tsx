@@ -1,7 +1,7 @@
 /**
  * Title: Settings' two new sections while the panel's page has lost the browser's focus (plan 117, lane G3)
  * Purpose: With the switch for Permissions and About turned on and the page's focus gone (lostFocusPanel.tsx), the
- *          D-pad must still move the ring past both sections while they are empty, and Up from the floating button
+ *          D-pad must still walk through the Permissions switches, and Up from the floating button
  *          must land on About's last row, not stop on its line (the trap plan 114 fixed for the reset section).
  * Used for: useSettingsTabFocus.ts (About's last-row node), sections/AboutSection.tsx (ABOUT_LAST_STOP).
  * Does not: Model the pane's scroll (SettingsTab.newSections.test.tsx walks with it).
@@ -116,17 +116,21 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("the two empty open sections with the page's focus gone", () => {
+const PERMISSIONS = ["Screenshots and game logs", "Save files to Desktop", "Microphone", "Internet downloads"];
+
+describe("the open Permissions section with the page's focus gone", () => {
   it.each([
-    ["onMoveDown", "permissions", "Data"],
-    ["onMoveUp", "data", "Permissions"],
-  ] as const)("%s from the %s line moves the ring on, the page's focus with it", (key, from, to) => {
+    ["onMoveDown", "permissions", [...PERMISSIONS, "Data"]],
+    ["onMoveUp", "data", [...PERMISSIONS].reverse().concat("Permissions")],
+  ] as const)("%s from the %s line meets every switch once, the page's focus with the ring", (key, from, stops) => {
     mount();
     act(() => page.steamMove(line(from)));
     page.setFocused(false);
-    press(key);
-    expect(nameOf(page.ring())).toBe(to);
-    expect(page.active()).toBe(page.ring());
+    for (const stop of stops) {
+      press(key);
+      expect(nameOf(page.ring())).toBe(stop);
+      expect(page.active()).toBe(page.ring());
+    }
   });
 });
 

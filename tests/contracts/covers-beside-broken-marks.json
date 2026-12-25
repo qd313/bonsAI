@@ -181,6 +181,32 @@
       ]
     }
   ],
+  "colon_after_the_name": [
+    {
+      "name": "a colon after the cover's name, all on one line",
+      "written": "Go left.\n\n```bonsai-spoiler: The boss is your father.```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a colon after the cover's name, the words below it",
+      "written": "Go left.\n\n```bonsai-spoiler:\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a colon after the cover's name on a bullet",
+      "written": "Go left.\n\n- ```bonsai-spoiler: The boss is your father.```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    }
+  ],
   "stays_covered": [
     {
       "name": "a named code block inside a cover",

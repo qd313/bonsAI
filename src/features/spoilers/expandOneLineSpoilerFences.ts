@@ -121,7 +121,11 @@ function closeBoldBeforeBlock(line: string): string {
   return `${before}\n${closer[0]}${after}`;
 }
 
-export function expandOneLineSpoilerFences(text: string): string {
+/** A cover's name with a colon stuck to it, which makes it another name to Markdown. */
+const NAME_WITH_COLON_RE = /((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):/gi;
+
+export function expandOneLineSpoilerFences(written: string): string {
+  const text = written.replace(NAME_WITH_COLON_RE, "$1 ");
   if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   const ownLines = repairEmptyLabelMarks(closed)

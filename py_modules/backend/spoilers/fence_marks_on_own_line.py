@@ -24,6 +24,8 @@ from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 # instead of closing the intended one. This fixes that at the text level,
 # shared by response_verify.py's live and finished-reply coverers alike.
 _ANY_FENCE_MARKER_RE = re.compile(r"`{3,}")
+# A cover's name with a colon stuck to it, which makes it another name to Markdown.
+_NAME_WITH_COLON_RE = re.compile(r"((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):", re.IGNORECASE)
 
 
 def move_midline_fence_openers_to_line_start(text: str) -> str:
@@ -40,6 +42,7 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     bonsai- block's opener stuck to it, inside a block still open. A cover that then stands inside a code
     block ends that block (set_covers_apart.py).
     """
+    text = _NAME_WITH_COLON_RE.sub(r"\1 ", text)
     if "```" not in text:
         return set_covers_apart(text)
     text = repair_empty_label_marks(text)

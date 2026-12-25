@@ -115,7 +115,7 @@ All notable changes to this project are documented in this file.
 
 - **One choice for answers: Auto or Quick.** It takes the place of Speed, Strategy, Expert, the reply style and the thinking level. Auto reads each question and decides how to answer. A boss gets a list of steps, a crash gets help with the trouble, and a short follow-up stays on the subject. Quick gives two or three sentences.
 - **Four tabs with plain names: Search, bonsAI, AI and Settings.** AI was the Ollama tab. It has "AI and models", "Game notes" and "Waiting and memory". Permissions and About are now inside Settings.
-- **A long answer shows its start and "Show the rest".** It folds a moment after your next button press, never while you are reading it. A warning never folds.
+- **A long answer shows its start and "Show the rest".** It folds a moment after your next button press, never while you are reading it. bonsAI's own warnings stay in sight.
 - **Suggestion buttons:** Two, One or the new Off. After an answer they lead with game notes about what you just asked.
 - **Caveman is a character,** no longer a reply style.
 - **The back-up warning also shows when your question is about wiping something:** saves, a Proton folder, a drive or the whole Deck. It also stands under a stopped or broken-off answer. An answer that already says to back up gets no second warning.
@@ -160,6 +160,7 @@ All notable changes to this project are documented in this file.
 
 ### Known limits
 
+- Steam's parental lock was tried with a stand-in for the lock, not on a real child account.
 - The memory warning is no promise against a freeze. An AI that is already loaded is not checked again.
 - A Quick answer is short. In tests, so short an answer sometimes left out a warning about losing files.
 - The AI can still be wrong, repeat earlier wording, or invent details about a boss it has no notes on. Some ways of asking how a story ends are still not covered.

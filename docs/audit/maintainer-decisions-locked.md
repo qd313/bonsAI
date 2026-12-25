@@ -3536,3 +3536,12 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 **The old working copies.** "Yes make that list" (24 December) is a yes to **the list only**. Nothing is removed. The list was sent with the question whether to pack the notes of its second group and remove its first two groups. That is **still unanswered**.
 
 **Open, not answered: whether to overrule the test that says no short-then-long answer.** Test T2 (is the Quick answer short and still right?) missed on its second and last try. By the plan's own rule, ordinary answers in Auto stay as long as today and no long part starts by itself. "Tell me more" becomes a press under Quick answers, and it is a whole new answer. The maintainer was told and may overrule it. Until they answer, Auto stays as it is today.
+
+**Added 24 December, about 23:15: what the session decided that evening.** These are the session's own calls, not the maintainer's words.
+
+- **Test T1 (is Deep worth its wait?) missed both ways.** Deep with thinking got 91 of 100 facts, without it 92, today's Auto 85. Answers with something wrong: 22, 19 and 13 of 60. Whether Deep stays is asked on mock-up board 23. **OPEN.**
+- **Test T5 passed:** 18 of 20 answers about the right thing, one contradiction, cured. About 6 of 20 say more than the row does. The maintainer was told this.
+- **A finished long answer folds one second after your next press, not by itself.** Board 22 said "when it is done". Changed after the second opinion, because the page would have jumped under somebody reading along.
+- **Another boss of the same game:** the older answer no longer goes along when the question names a thing of its own. It missed the bar for unseen pairs by one case (3 missed, 2 allowed; 1 wrong, 1 allowed) and was taken anyway: a missed one is today's behaviour.
+- **"Did it work?":** with no list of steps "Still stuck" sends the question at once. A covered step reads "Step 3" on the card.
+- **Lists of steps:** within one chat a list stays under a later answer. Only another chat's list is held back.

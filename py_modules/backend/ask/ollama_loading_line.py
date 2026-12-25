@@ -122,8 +122,8 @@ def wait_of(plugin: Any, request_id: int) -> Optional[AnswerWait]:
 class ModelCall:
     """What one model attempt reports while it streams."""
 
-    def __init__(self, wait: Optional[AnswerWait], base: str, model: str, kind: Optional[str]) -> None:
-        self.wait, self.base, self.model, self.kind = wait, base, model, kind
+    def __init__(self, wait: Optional[AnswerWait], base: str, model: str) -> None:
+        self.wait, self.base, self.model = wait, base, model
         self.asked_kind = "quick"
         self.loaded_at_start: Optional[bool] = None
         self.finished = False
@@ -159,7 +159,7 @@ class ModelCall:
         loaded = self.load_ms < AWAKE_LOAD_MS if self.load_ms is not None else self.loaded_at_start is True
         add_wait(
             _folder(), model=self.model, base=self.base, game=wait.game, loaded=loaded,
-            kind=self.kind or self.asked_kind, first_ms=wait.first_ms, load_ms=self.load_ms, read_ms=self.read_ms,
+            kind=self.asked_kind, first_ms=wait.first_ms, load_ms=self.load_ms, read_ms=self.read_ms,
         )
 
 
@@ -216,18 +216,13 @@ class _Watch:
         self.call.file_it()
 
 
-def watch_model_load(
-    wait: Optional[AnswerWait], *, base: str, model: str, kind: Optional[str] = None
-) -> Optional[_Watch]:
-    """Listen to the model attempt about to be made for this wait. Call ``cancel`` when it is over.
-
-    ``kind`` names the estimate the answer is filed under; left out, it follows from what the AI is asked.
-    """
+def watch_model_load(wait: Optional[AnswerWait], *, base: str, model: str) -> Optional[_Watch]:
+    """Listen to the model attempt about to be made for this wait. Call ``cancel`` when it is over."""
     global _listening
     if wait is None:
         return None
     wait.watched = True
-    _listening = ModelCall(wait, base, model, kind)
+    _listening = ModelCall(wait, base, model)
     return _Watch(_listening)
 
 

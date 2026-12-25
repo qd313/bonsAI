@@ -93,7 +93,7 @@ class AStatusWithTheWrongClosingMark(_Checks, unittest.IsolatedAsyncioTestCase):
     def test_the_wait_for_the_first_word_ends_with_the_mark(self) -> None:
         for status in ("Checking", ""):
             wait = AnswerWait(game=False)
-            call = ModelCall(wait, "http://127.0.0.1:9", "m", None)
+            call = ModelCall(wait, "http://127.0.0.1:9", "m")
             mark = f"<bonsai-status>{status}</status>"
             for end in range(1, len(mark)):
                 call.heard(False, [mark[:end]])

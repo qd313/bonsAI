@@ -103,27 +103,32 @@ describe("a crash question that still waits on its card", () => {
   /** The question box and the clear buttons, as index.tsx holds them. */
   function useBoxAndClear() {
     const [box, setBox] = useState("");
-    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture: vi.fn() }, true, true);
+    const [shows, setShows] = useState(true);
+    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture: vi.fn() }, true, shows);
     const [args] = useState(() => ({ ...makeArgs(), setUnifiedInput: setBox }));
-    return { box, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
+    return { box, setShows, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
   }
   beforeEach(() => {
     resetHeldLogQuestionForTests();
     setRpcHandler("forget_background_game_ai", () => ({ ok: true }));
   });
 
-  it("is back in the box after Clear session, which empties the box first", () => {
+  it("is back in the box after Clear session, which empties the box while its pop-up has the panel closed", () => {
     const { result } = renderHook(useBoxAndClear);
     act(() => holdLogQuestion({ question: "Why did my game crash?", picture: null }));
     expect(result.current.waits).toBe(true);
+    act(() => result.current.setShows(false));
     act(() => result.current.resetPluginSession());
+    act(() => result.current.setShows(true));
     expect(result.current).toMatchObject({ box: "Why did my game crash?", waits: false });
   });
 
-  it("goes with everything else after Clear all plugin data", async () => {
+  it.each([true, false])("goes with everything else after Clear all plugin data (panel open: %s)", async (open) => {
     const { result } = renderHook(useBoxAndClear);
     act(() => holdLogQuestion({ question: "Why did my game crash?", picture: null }));
+    act(() => result.current.setShows(open));
     await act(async () => void (await result.current.onClearAllPluginData()));
+    act(() => result.current.setShows(true));
     expect(result.current).toMatchObject({ box: "", waits: false });
   });
 });

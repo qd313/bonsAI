@@ -137,13 +137,14 @@ export function leaveHeldLogQuestion(): void {
 /**
  * Called once in the plugin's root, after everything that fills or empties the box as the panel opens.
  * In: the box, whether the settings have loaded (that can still empty it), and whether the panel shows. A question
- * still waiting when the panel opens or closes goes back into the box.
+ * still waiting when the panel opens goes back into the box. Not as it closes: that screen may be about to be thrown
+ * away, and what the box held was noted before a pop-up opened, so the words would go with it.
  */
 export function useQuestionBoxForHeldQuestion(now: QuestionBox, ready: boolean, panelShows: boolean): void {
   const mine = useRef(now);
   mine.current = now;
   useEffect(() => {
-    if (!ready) return undefined;
+    if (!ready || !panelShows) return undefined;
     box = mine;
     putHeldLogQuestionBack();
     return () => {

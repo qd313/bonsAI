@@ -752,7 +752,7 @@ const Content: React.FC = () => {
     onAskOllama,
   });
 
-  /* Closing the panel puts a crash question that still waits on its card back into the box. After everything that fills the box. */
+  /* A crash question that still waits on its card is put back into the box as the panel opens. After everything that fills the box. */
   useQuestionBoxForHeldQuestion(
     { words: unifiedInput, setWords: setUnifiedInput, setPicture: setSelectedAttachment },
     settingsLoaded,

@@ -243,10 +243,25 @@ describe("the words come back and nothing is sent", () => {
     expect(panel.picture).toEqual(SHOT);
   });
 
-  it("when the panel is closed and its screen stays", async () => {
+  it("when the panel says it is closed before its screen is taken apart", async () => {
+    const first = render(<Panel />);
+    await crashCardUp(SHOT);
+    act(() => panel.show(false));
+    await settle();
+    first.unmount();
+    render(<Panel />);
+    await settle();
+    backInTheBox();
+    expect(panel.picture).toEqual(SHOT);
+  });
+
+  it("when the panel is closed and its screen stays: once it is open again", async () => {
     render(<Panel />);
     await crashCardUp();
     act(() => panel.show(false));
+    await settle();
+    expect(panel.box).toBe("");
+    act(() => panel.show(true));
     await settle();
     backInTheBox();
   });

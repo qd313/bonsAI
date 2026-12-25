@@ -70,7 +70,7 @@ describe("what the Settings tab is handed for Permissions and About", () => {
     ["a permission turned on", moved({ permissions: { capabilities: { ...capabilities, internet_downloads: true } } })],
     ["the Kids lock", moved({ permissions: { kidsLockActive: true } })],
     ["a jump to come back from", moved({ permissions: { permissionJumpReturnTab: "main" } })],
-    ["the reply language", moved({ about: { replyLanguage: "de" } })],
+    ["the reply language", moved({ about: { replyLanguage: "german" } })],
     ["the language in use", moved({ about: { effectiveLang: "de" } })],
     ["Steam's own language name", moved({ about: { steamClientLanguageLabel: "Deutsch" } })],
   ] as const)("is redrawn for %s", (_what, next) => {

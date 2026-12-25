@@ -13,11 +13,14 @@
  * Does not: Own any setting or save it — those live elsewhere and are
  * only passed through here to display and change.
  */
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 
 import { SettingsTab } from "../../settings/SettingsTab";
 
-export type UseSettingsTabPayloadArgs = React.ComponentProps<typeof SettingsTab>;
+type SettingsTabProps = React.ComponentProps<typeof SettingsTab>;
+
+/* The tab's own props, with the moved-in sections' bundle required: the plugin must always pass it. */
+export type UseSettingsTabPayloadArgs = SettingsTabProps & Required<Pick<SettingsTabProps, "movedSections">>;
 
 /**
  * In: around thirty separate values and their setters — every setting
@@ -26,7 +29,9 @@ export type UseSettingsTabPayloadArgs = React.ComponentProps<typeof SettingsTab>
  * listed values changes.
  * Can go wrong: the rebuild list at the bottom of this function is written
  * by hand; a value added above that is not also added there will not fail
- * any check, it will just quietly stop updating on screen.
+ * any check, it will just quietly stop updating on screen. The values inside
+ * `movedSections` are the exception: every one of them is on the list by
+ * itself, so a value added to either section redraws the tab unasked.
  */
 export function useSettingsTabPayload({
   screenshotAttachmentPreset,
@@ -57,7 +62,15 @@ export function useSettingsTabPayload({
   onJumpToPermission,
   presetSingleChip,
   setPresetSingleChip,
+  movedSections,
 }: UseSettingsTabPayloadArgs): React.ReactElement {
+  const { permissions, about } = movedSections;
+  // The call made when Steam's language list opens changes as the screen changes: kept in a ref, so that alone
+  // does not redraw the tab and the newest one is still the one called (as useAboutTabPayload does).
+  const menuOpenedRef = useRef(about.onReplyLanguageMenuOpened);
+  menuOpenedRef.current = about.onReplyLanguageMenuOpened;
+  const onReplyLanguageMenuOpened = useCallback(() => menuOpenedRef.current?.(), []);
+  const steadyAbout = { ...about, onReplyLanguageMenuOpened };
   // Dependency list preserved verbatim from index.tsx: the settings setters are stable
   // identities from usePluginSettings and were deliberately left out.
   return useMemo(
@@ -91,6 +104,7 @@ export function useSettingsTabPayload({
         onJumpToPermission={onJumpToPermission}
         presetSingleChip={presetSingleChip}
         setPresetSingleChip={setPresetSingleChip}
+        movedSections={{ permissions, about: steadyAbout }}
       />
     ),
     [
@@ -114,6 +128,8 @@ export function useSettingsTabPayload({
       onClearAllPluginData,
       onJumpToPermission,
       presetSingleChip,
+      ...Object.values(permissions),
+      ...Object.values(steadyAbout),
     ]
   );
 }

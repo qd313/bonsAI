@@ -979,6 +979,23 @@ const Content: React.FC = () => {
     onClearAllPluginData,
     presetSingleChip,
     setPresetSingleChip,
+    movedSections: {
+      permissions: {
+        capabilities,
+        setCapabilities,
+        permissionJumpReturnTab,
+        onReturnFromPermissionJump: returnFromPermissionJump,
+        kidsLockActive,
+      },
+      about: {
+        replyLanguage,
+        onReplyLanguageChange: setReplyLanguage,
+        onReplyLanguageMenuOpened: captureSessionBeforeModal,
+        effectiveLang,
+        steamClientLanguageLabel,
+        t: uiT,
+      },
+    },
   });
 
   const ollamaTab = useOllamaTabPayload({

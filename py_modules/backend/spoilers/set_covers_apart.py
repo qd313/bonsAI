@@ -6,7 +6,7 @@ code block in front of the cover, so the cover is a cover.
 Used for: fence_marks_on_own_line.move_midline_fence_openers_to_line_start, once every mark has its own line.
 Solves: Hidden words in plain view inside a code box.
 Does not: Decide what is a spoiler, look inside a cover, or touch a code block with no cover in it. The screen has
-the same rule in src/features/spoilers/coverEndsCodeBlock.ts, and tests/contracts/covers-beside-broken-marks.json
+the same rule in src/features/spoilers/setCoversApart.ts, and tests/contracts/covers-beside-broken-marks.json
 holds the two together.
 
 How it works: the lines are read one by one with the block that is open. A cover's opening mark inside a code block
@@ -22,7 +22,7 @@ _MARK_LINE_RE = re.compile(r"^([ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*)(`{3,}
 _LANGUAGE_RE = re.compile(r"^[\w+#.-]*\s*$")
 
 
-def end_code_block_at_cover(text: str) -> str:
+def set_covers_apart(text: str) -> str:
     """``text`` with every cover standing outside any code block."""
     if "bonsai-spoiler" not in text.lower():
         return text

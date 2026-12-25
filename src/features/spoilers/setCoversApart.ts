@@ -10,7 +10,7 @@
  * Solves: hidden words in plain view inside a code box.
  *
  * Does not: decide what is a spoiler, look inside a cover, or touch a code block with no cover in it. The back end
- * has the same rule in py_modules/backend/spoilers/cover_ends_code_block.py, and
+ * has the same rule in py_modules/backend/spoilers/set_covers_apart.py, and
  * tests/contracts/covers-beside-broken-marks.json holds the two together.
  *
  * How it works: the panel's own markdown reader says which code blocks there are, so quotes and lists are read
@@ -65,7 +65,7 @@ function takeOneOut(text: string): string | null {
   return null;
 }
 
-export function endCodeBlockAtCover(text: string): string {
+export function setCoversApart(text: string): string {
   if (!/bonsai-spoiler/i.test(text) || onlyOrdinaryCovers(text)) return text;
   let out = text;
   for (let next: string | null = out; next !== null; next = takeOneOut(out)) out = next;

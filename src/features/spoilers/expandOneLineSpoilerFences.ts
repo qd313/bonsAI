@@ -28,12 +28,12 @@
  * drew both pairs of stars as plain text. The bold is closed just before the block and, if the line
  * closed it again after the block, reopened there (or dropped when nothing else follows).
  *
- * Last, a cover that stands inside a code block ends that block (coverEndsCodeBlock.ts).
+ * Last, a cover that stands inside a code block ends that block (setCoversApart.ts).
  *
  * Does not: touch a block already written the usual way (the opening marker alone on its line, or
  * after only indent, quote marks or list markers), or any other kind of fenced block.
  */
-import { endCodeBlockAtCover } from "./coverEndsCodeBlock";
+import { setCoversApart } from "./setCoversApart";
 
 /** A whole one-line block: opening marker, a space, its text, closing marker, on one line. */
 const ONE_LINE_BLOCK_RE = /(`{3,})bonsai-spoiler[ \t]+([^\n`][^\n]*?)`{3,}/g;
@@ -122,7 +122,7 @@ function closeBoldBeforeBlock(line: string): string {
 }
 
 export function expandOneLineSpoilerFences(text: string): string {
-  if (!text.includes("```bonsai-spoiler")) return endCodeBlockAtCover(text);
+  if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   const ownLines = repairEmptyLabelMarks(closed)
     .replace(ONE_LINE_BLOCK_RE, (_m, marks: string, body: string) => `\n${marks}bonsai-spoiler\n${body}\n${marks}\n`)
@@ -130,5 +130,5 @@ export function expandOneLineSpoilerFences(text: string): string {
     .replace(OPENER_ANYWHERE_RE, (whole, before: string, marks: string) =>
       LINE_START_ONLY_RE.test(before) ? whole : `${before}\n${marks}bonsai-spoiler`
     );
-  return endCodeBlockAtCover(ownLines);
+  return setCoversApart(ownLines);
 }

@@ -25,7 +25,8 @@
  *   - a paragraph break (a blank line);
  *   - a line break that is safe to cut at: not before an indented line (a list item's next
  *     paragraph, indented code), not inside a table, not before a heading's underline, not between
- *     a list item and plain text that continues it;
+ *     a list item and plain text that continues it, and not between two lines of prose while their
+ *     paragraph is still short (the screen draws that break as a space);
  *   - a sentence end inside a plain line of prose (not a list item, heading, quote or table row),
  *     where no bold, code or link mark is left open, once the paragraph already holds
  *     LONG_PARAGRAPH_CHARS letters before it: a short paragraph is waited out, so no part ends a
@@ -120,7 +121,14 @@ export function cutAnswerSections(text: string, final = true): string[] {
     const step = stepFence(line, null);
     const opensFence = step.kind === "open";
     const full = sectionLength(lineStart) >= SECTION_FULL_CHARS;
+    /* A single line break between two lines of prose is drawn as a space: a cut there breaks the paragraph. */
+    const inShortParagraph =
+      prev !== null &&
+      isProse(prev) &&
+      isProse(line) &&
+      text.slice(paragraphStart, lineStart).trim().length < LONG_PARAGRAPH_CHARS;
     const safeLineBreak =
+      !inShortParagraph &&
       !INDENTED.test(line) &&
       !(prev !== null && TABLE_ROW.test(prev) && TABLE_ROW.test(line)) &&
       !SETEXT_UNDERLINE.test(line) &&

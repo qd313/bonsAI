@@ -11,9 +11,25 @@ import { cleanup, render } from "@testing-library/react";
 import { buildAnswerBubbleElement } from "./buildAnswerBubbleElement";
 import { orderedAnswerStops, resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry";
 import { registerAnswerBubbleEl } from "../../../shared/dpad/answerBubbleElRegistry";
+import { SECTION_FULL_CHARS } from "../markdown/splitResponseIntoChunks";
 import { PORTAL_FUNNEL_ANSWER, PORTAL_FUNNEL_PARAGRAPHS } from "../../../test-harness/portalFunnelAnswer";
 
 const ANSWER_KEY = "live";
+
+/** The words of each part of the finished answer, as drawn. */
+function drawnParts(body: string): string[] {
+  const { container } = render(
+    buildAnswerBubbleElement({
+      body,
+      streaming: false,
+      spoilerMaskingEnabled: true,
+      maxWidthCss: "100%",
+      answerKey: ANSWER_KEY,
+    })!
+  );
+  const bubble = container.querySelector<HTMLElement>(".bonsai-chat-ai-bubble")!;
+  return orderedAnswerStops(ANSWER_KEY, bubble).map((stop) => stop.textContent ?? "");
+}
 
 describe("a long answer's parts on screen", () => {
   beforeEach(() => {
@@ -24,21 +40,23 @@ describe("a long answer's parts on screen", () => {
   afterEach(cleanup);
 
   it("keeps every paragraph of the 24 December answer whole inside one part", () => {
-    const { container } = render(
-      buildAnswerBubbleElement({
-        body: PORTAL_FUNNEL_ANSWER,
-        streaming: false,
-        spoilerMaskingEnabled: true,
-        maxWidthCss: "100%",
-        answerKey: ANSWER_KEY,
-      })!
-    );
-    const bubble = container.querySelector<HTMLElement>(".bonsai-chat-ai-bubble")!;
-    const parts = orderedAnswerStops(ANSWER_KEY, bubble).map((stop) => stop.textContent ?? "");
+    const parts = drawnParts(PORTAL_FUNNEL_ANSWER);
 
     expect(parts.length).toBeGreaterThan(1);
     for (const paragraph of PORTAL_FUNNEL_PARAGRAPHS) {
       expect(parts.filter((part) => part.includes(paragraph)), paragraph.slice(0, 40)).toHaveLength(1);
     }
+  });
+
+  /* The screen draws a single line break as a space, so the two lines are one paragraph there. */
+  it("keeps a short paragraph written over two lines inside one part", () => {
+    const lead = PORTAL_FUNNEL_PARAGRAPHS.slice(0, 2).join("\n\n");
+    const first = "Timing matters less than placement, so look for the white wall first.";
+    const second = "Then wait a moment before stepping in.";
+    expect(lead.length + first.length).toBeGreaterThan(SECTION_FULL_CHARS);
+
+    const parts = drawnParts(`${lead}\n\n${first}\n${second}`);
+
+    expect(parts.filter((part) => part.includes(first) && part.includes(second))).toHaveLength(1);
   });
 });

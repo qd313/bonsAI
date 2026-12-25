@@ -229,6 +229,11 @@ describe("splitResponseIntoChunks: no break in the middle of a paragraph", () =>
     }
   });
 
+  it("does not cut at a single line break inside a short paragraph, which is drawn as a space", () => {
+    const text = `${NEARLY_FULL}\n\n${sentences(1)}\n${sentences(1)}`;
+    expect(splitResponseIntoChunks(text)).toEqual([text]);
+  });
+
   it("counts a paragraph written over several lines as one paragraph", () => {
     /* The lead fills half a part; the long paragraph's second line is where the part becomes full,
        fewer than LONG_PARAGRAPH_CHARS into that line but not into the paragraph. */

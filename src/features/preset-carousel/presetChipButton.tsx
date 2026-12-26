@@ -38,6 +38,7 @@ import type { ChipScrollListener } from "./presetChipStay";
 import type { ChipNeedListener } from "./usePresetChipWiden";
 import { PRESET_DECODE_CHAR_MS, type DecodeTextParts } from "./presetChipDecodeText";
 import { joinPresetWithRunningGame } from "./joinPresetWithRunningGame";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import { markForAuto } from "./autoForThisOne";
 import { textPx } from "../../styles/textPx";
 
@@ -451,7 +452,7 @@ export function PresetChipButton(props: {
       focusable
       onClick={() => {
         const words = joinPresetWithRunningGame(p.text);
-        setUnifiedInput(words);
+        fillQuestionBox(setUnifiedInput, words);
         if (p.wantsAuto) markForAuto(words);
       }}
       style={{

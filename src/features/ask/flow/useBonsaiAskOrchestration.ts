@@ -275,6 +275,10 @@ export function useBonsaiAskOrchestration(
   };
   const lastStrategyAskQuestionRef = useRef<string>("");
   const pendingReplyFollowUpRef = useRef<ReplyFollowUpPending | null>(null);
+  /* An emptied box ends a follow-up that was never sent: what stands there next is a question of its own. */
+  useEffect(() => {
+    if (!args.unifiedInput.trim()) pendingReplyFollowUpRef.current = null;
+  }, [args.unifiedInput]);
   /*
    * What THIS open of the panel pressed Ask with. Both stay null until Ask is pressed here: on a
    * fresh open (Quick Access closed and reopened) nothing in this hook knows what the question on

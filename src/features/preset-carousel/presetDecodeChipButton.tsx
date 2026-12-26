@@ -23,6 +23,7 @@ import type { DecodeTextParts } from "./presetChipDecodeText";
 import type { ChipScrollListener } from "./presetChipStay";
 import type { ChipNeedListener } from "./usePresetChipWiden";
 import { joinPresetWithRunningGame } from "./joinPresetWithRunningGame";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import { markForAuto } from "./autoForThisOne";
 import { textPx } from "../../styles/textPx";
 
@@ -89,7 +90,7 @@ export function DecodePresetChipButton(props: {
         // Always the real prompt, never whatever is mid-churn on screen — the text is known from
         // frame 0, so there is no "partial" to accidentally submit.
         const words = joinPresetWithRunningGame(p.text);
-        setUnifiedInput(words);
+        fillQuestionBox(setUnifiedInput, words);
         if (p.wantsAuto) markForAuto(words);
       }}
       style={{

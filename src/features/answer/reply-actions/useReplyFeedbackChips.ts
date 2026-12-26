@@ -27,6 +27,7 @@ import {
   type ReplyMicroActionId,
 } from "./replyMicroActions";
 import type { LastExchangeSnapshot, ReplyFollowUpPending } from "../../../types/backgroundAsk";
+import { fillQuestionBox } from "../../ask/flow/questionBox";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
 
 export type UseReplyFeedbackChipsArgs = {
@@ -205,7 +206,7 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
       setLiveReplyChipUsed(true);
       remember(feedbackKey(lastExchange, lastRequestId), { chipUsed: true });
       setLiveReplyChipError(null);
-      setUnifiedInput(composeChipAutofillPrefix(action, originalQ));
+      fillQuestionBox(setUnifiedInput, composeChipAutofillPrefix(action, originalQ));
 
       try {
         await callDeckyWithTimeout<[string, number, number, boolean, string], { ok?: boolean }>(

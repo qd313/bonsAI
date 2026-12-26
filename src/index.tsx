@@ -149,6 +149,7 @@ import { useCharacterPickerModal } from "./features/characters/useCharacterPicke
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
 import { useQuestionBoxForHeldQuestion } from "./features/ask/flow/heldLogQuestion";
+import { fillQuestionBox } from "./features/ask/flow/questionBox";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
 import { hasAcceptedThinkingNotice } from "./features/ai-connection/useThinkingNoticeGate";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
@@ -749,7 +750,7 @@ const Content: React.FC = () => {
 
   /* A crash question that still waits on its card is put back into the box as the panel opens. After everything that fills the box. */
   useQuestionBoxForHeldQuestion(
-    { words: unifiedInput, setWords: setUnifiedInput, setPicture: setSelectedAttachment },
+    { words: unifiedInput, setWords: setUnifiedInput, picture: selectedAttachment, setPicture: setSelectedAttachment },
     settingsLoaded,
     quickAccessVisible,
   );
@@ -889,7 +890,7 @@ const Content: React.FC = () => {
     openCharacterPickerModal,
     transparencySnapshot: lastTransparency,
     onRunOriginalAsk: (text) => {
-      setUnifiedInput(text);
+      fillQuestionBox(setUnifiedInput, text);
       if (unifiedInputPersistenceMode === "persist_all") {
         persistSearchQuery(text);
       }

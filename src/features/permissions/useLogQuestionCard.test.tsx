@@ -70,7 +70,7 @@ function Panel({ made = null, mayAskForLogs }: { made?: Partial<TransparencySnap
     useLocalKnowledgeBase: false,
   }));
   const hook = useBonsaiAskOrchestration({ ...args, mayAskForLogs, unifiedInput: box, selectedAttachment: picture });
-  useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture }, true, shows);
+  useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, picture, setPicture }, true, shows);
   const heldQuestion = useLogQuestionCard(hook.onAskOllama, setLogQuestionOff);
   Object.assign(panel, { hook, box, picture, type: setBox, attach: setPicture, show: setShows });
   return (

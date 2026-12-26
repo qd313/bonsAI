@@ -27,6 +27,7 @@ import {
 import { scheduleStrategyChecklistSessionSave } from "./strategyChecklistPersistence";
 import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 import { wayToKeep } from "../ask/flow/answerWay";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import type { LastExchangeSnapshot, PendingArchiveTurn } from "../../types/backgroundAsk";
 import type {
@@ -83,7 +84,7 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
     (opt: { id: string; label: string }) => {
       if (isStrategyCustomResolutionBranch(opt)) {
         setStrategyGuideBranches(null);
-        setUnifiedInput(CUSTOM_RESOLUTION_INPUT_PREFIX);
+        fillQuestionBox(setUnifiedInput, CUSTOM_RESOLUTION_INPUT_PREFIX);
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             const root = unifiedInputFieldLayerRef.current ?? unifiedInputHostRef.current;

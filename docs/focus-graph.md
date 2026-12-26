@@ -504,7 +504,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the
-  line, and A or B there shuts the cover. B on a word is the word's own. Only the line has no nav node of its own, so with
+  line, and A or B there shuts the cover. When other words take the opened cover's place while an answer is written, it
+  shuts by itself, and the ring goes to the shut cover if it stood on this one (`openedCoverWords.ts`). B on a word is the word's own. Only the line has no nav node of its own, so with
   the page's focus gone Steam may ring the box instead, and the press still moves. Pinned by
   `answerBubbleNavigation.openCovers.test.ts` and
   `MainTabChatTranscript.coveredEndingChoice.test.tsx`.

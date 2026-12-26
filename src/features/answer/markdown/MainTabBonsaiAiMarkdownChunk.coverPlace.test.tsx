@@ -25,12 +25,44 @@ describe("an opened cover", () => {
     expect(container.querySelectorAll(".bonsai-spoiler-reveal-target")).toHaveLength(2);
   });
 
-  it("stays open while its own words grow, and when the last word is taken back", () => {
+  it("stays open while its own sentence grows, and when the last word is taken back", () => {
     const { container, rerender } = render(chunk(cover("The Hollow Knight tu")));
     fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button")!);
-    for (const words of ["The Hollow Knight turns.", "The Hollow Knight", "The Hollow Knight turns. Run."]) {
+    for (const words of ["The Hollow Knight turns", "The Hollow Knight", "The Hollow Knight turns on you."]) {
       rerender(chunk(cover(words)));
       expect(container.textContent).toContain(words);
+    }
+  });
+
+  /* Each list is one place on the page, drawing after drawing; the cover is opened on the first. */
+  it.each([
+    ["another sentence that began with the same word", ["The Radiance is the true boss", "The", "The Hollow Knight dies"]],
+    ["another sentence, one drawing later", ["The Radiance is the true boss", "The Hollow Knight dies"]],
+    ["another sentence with a few letters in common", ["The Ho", "The Hornet returns"]],
+    ["the rest after more than one word was taken back", ["The Radiance is the true boss", "The Radiance is the"]],
+  ])("is shut again for %s", (_name, drawings) => {
+    const { container, rerender } = render(chunk(cover(drawings[0]!)));
+    fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button")!);
+    for (const words of drawings.slice(1)) rerender(chunk(cover(words)));
+    expect(container.querySelector(".bonsai-spoiler-expanded")).toBeNull();
+    expect(container.textContent).not.toContain(drawings[drawings.length - 1]!);
+  });
+
+  it("keeps the highlight when it shuts by itself, and leaves it alone when it is elsewhere", () => {
+    for (const inside of [true, false]) {
+      const { container, rerender, unmount } = render(chunk(cover("The Soul Master teleports.")));
+      fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button")!);
+      const hide = container.querySelector<HTMLElement>(".bonsai-spoiler-collapse-target")!;
+      if (inside) hide.classList.add("gpfocus"); // where Steam says its ring is
+      const taken: Element[] = [];
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (this: HTMLElement) {
+        taken.push(this);
+      };
+      rerender(chunk(cover("The Traitor Lord waits in the garden.")));
+      HTMLElement.prototype.focus = focus;
+      expect(taken).toEqual(inside ? [container.querySelector(".bonsai-spoiler-reveal-target")] : []);
+      unmount();
     }
   });
 });

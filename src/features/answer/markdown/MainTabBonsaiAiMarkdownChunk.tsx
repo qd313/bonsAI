@@ -61,6 +61,7 @@ import { isValidElement, memo, useCallback, useEffect, useMemo, useRef, useState
 import ReactMarkdown from "react-markdown";
 import { Focusable } from "@decky/ui";
 
+import { mayStayOpen } from "../../spoilers/openedCoverWords";
 import { focusSpoilerFence, registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { isOkDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import {
@@ -434,15 +435,12 @@ function BonsaiSpoilerFence(props: {
 }) {
   const { body, defaultExpanded, innerComponents, innerPlugins } = props;
   const [open, setOpen] = useState(defaultExpanded);
-  /*
-   * React keeps this cover by its place, and while an answer is written the back end may cover an earlier sentence:
-   * that new cover then stands in this place and would open by itself. Opening counts for the words it was pressed
-   * on, which may grow or lose their last word, and for no others.
-   */
-  const lastBodyRef = useRef(body);
-  const sameWords = body.startsWith(lastBodyRef.current) || lastBodyRef.current.startsWith(body);
-  lastBodyRef.current = body;
-  if (open && !defaultExpanded && !sameWords) setOpen(false);
+  /** The words the reader pressed on, or null: opening counts for them (openedCoverWords.ts), not for this place. */
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const reveal = () => {
+    setOpenedOn(body);
+    setOpen(true);
+  };
   // Stable per-mount id so this fence can be registered and de-registered without a DOM lookup.
   const fenceIdRef = useRef<string>("");
   if (!fenceIdRef.current) {
@@ -491,12 +489,19 @@ function BonsaiSpoilerFence(props: {
   const gamepadReveal = () => {
     restoreRingRef.current = true;
     registerSpoilerFence(fenceIdRef.current, null);
-    setOpen(true);
+    reveal();
   };
   const gamepadCollapse = () => {
     restoreRingRef.current = true;
     setOpen(false);
   };
+  /* Shut in the same drawing that brings the other words, so they are never on the page. The ring goes along only
+     when it stood on this cover: the reader may be anywhere else. */
+  if (open && !defaultExpanded && openedOn !== null && !mayStayOpen(openedOn, body)) {
+    const drawn = collapseElRef.current?.parentElement;
+    restoreRingRef.current = Boolean(drawn && (drawn.querySelector(".gpfocus") || drawn.contains(drawn.ownerDocument.activeElement)));
+    setOpen(false);
+  }
 
   if (!open) {
     // Mirror ContextChipLadder: Deck Focusable owns A / D-pad; native button is click-only.
@@ -531,7 +536,7 @@ function BonsaiSpoilerFence(props: {
       >
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={reveal}
           style={{
             background: "none",
             border: "none",

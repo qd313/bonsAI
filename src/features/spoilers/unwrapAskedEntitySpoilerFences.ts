@@ -7,6 +7,7 @@
  */
 
 import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
+import { coverNamesWhatWasAsked } from "./askedNameInCover";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import type { KbAttachedNote } from "../../types/inputTransparency";
@@ -28,16 +29,6 @@ export function extractAskedBeatEntity(question: string): string {
     if (entity.length >= 3) return entity;
   }
   return "";
-}
-
-function entityMentioned(haystack: string, entity: string): boolean {
-  const h = haystack.toLowerCase();
-  const e = entity.toLowerCase();
-  if (e && h.includes(e)) return true;
-  const tokens = e.split(/[\s\-_/]+/).filter((t) => t.length >= 4);
-  if (!tokens.length) return false;
-  const hits = tokens.filter((t) => h.includes(t)).length;
-  return hits >= Math.max(1, tokens.length - 1);
 }
 
 export type UnwrapSpoilerOpts = {
@@ -134,7 +125,7 @@ function noStoryRuleOpensEverything(opts: UnwrapSpoilerOpts): boolean {
 /**
  * True when a single ```bonsai-spoiler fence (opener + body, closed or still open) should
  * render as plain prose for this turn: the user consented, the title profile is
- * low-narrative (routine boss/tactics), or the fence mentions the asked beat entity.
+ * low-narrative (routine boss/tactics), or the fence names the thing asked about (askedNameInCover.ts).
  * Shared by the closed-fence unwrap below and the mid-stream open-fence check in
  * prepareStreamMarkdown, so the two never drift on what "qualifies" means.
  */
@@ -146,7 +137,7 @@ export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerO
   if (noStoryRuleOpensEverything(opts)) return true;
   const entity = askedEntityFor(opts);
   if (!entity) return false;
-  return entityMentioned(fenceText, entity);
+  return coverNamesWhatWasAsked(fenceText, entity, opts.appName || "");
 }
 
 /** The turn's facts under the names the unwrap rules read them by. */
@@ -180,7 +171,7 @@ export function answerKeepsAShutCover(body: string, maskingEnabled: boolean, opt
  * Convert ```bonsai-spoiler fences into plain prose when:
  * - the user consented to spoilers for this turn,
  * - the title profile is low-narrative (routine boss/tactics), or
- * - the fence body mentions the asked beat entity.
+ * - the fence body names the thing asked about.
  */
 export function unwrapAskedEntitySpoilerFences(
   text: string,

@@ -33,7 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from backend.ask.auto_mode_play_shapes import BOSS_ON_ME
+from backend.ask.auto_mode_play_shapes import BOSS_ON_ME, PLACE_TO_PLACE
 from backend.knowledge.compat_topic_router import question_targets_compat_corpus
 from backend.knowledge.kb_followup_memory import is_courtesy_or_junk_phrase, looks_like_followup
 from backend.prompts.ask_topic_instructions import (
@@ -449,6 +449,7 @@ _STRATEGY_KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bpuzzles?\b|\bwhere do i go\b|\bwhat'?s ahead\b|\bwhat is ahead\b"
             r"|\bahead\b.*\bspoilers?\b|\btips? for\b"
             r"|\bwhere (?:should|do|can|to) (?:i )?(?:go|head|look)(?: next)?\b|\bwhere next\b"
+            r"|" + PLACE_TO_PLACE
         ),
     ),
 )

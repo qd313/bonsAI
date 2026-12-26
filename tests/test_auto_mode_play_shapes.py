@@ -52,5 +52,33 @@ class BossOnMeTests(unittest.TestCase):
                 self.assertEqual(pick_ask_mode(question).reason_key, "quick")
 
 
+class TheWayBetweenPlacesTests(unittest.TestCase):
+    def test_the_way_from_one_place_to_another_is_a_place_question(self) -> None:
+        for question in (
+            "How do I get from Greenpath to Fungal Wastes?",
+            "how do I get from the Forgotten Crossroads to the City of Tears",
+            "how do I get to the City of Tears from here",
+            "what's the way from Limgrave to Liurnia",
+            "how to get from the Hub back to Nexus",
+            "How do I reach the Fungal Wastes from Greenpath?",
+        ):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question)
+                self.assertEqual((pick.mode, pick.reason_key), ("strategy", "place"))
+
+    def test_the_way_about_the_deck_or_a_number_is_not_a_place_in_the_game(self) -> None:
+        for question in (
+            "how do I get from game mode to desktop mode",
+            "how do I get from 40 to 60 fps",
+            "how do I get from my PC to the Deck",
+            "how do I get to the settings menu from here",
+            "how do I get from level 20 to level 30",
+            "how do I get files from my SD card to my folder",
+            "how do I get to 100% from here",
+        ):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).mode, "strategy")
+
+
 if __name__ == "__main__":
     unittest.main()

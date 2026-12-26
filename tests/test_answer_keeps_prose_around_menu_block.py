@@ -115,6 +115,58 @@ class AnAwkwardBlockUncoversNothing(unittest.TestCase):
         self.assertEqual(response, PROSE + "\n\n" + item + "\n  " + AFTER)
 
 
+class AListShortOfOneBracketStillGivesItsButtons(unittest.TestCase):
+    """The Deck's model sometimes leaves out one closing bracket at the end of the list. All choices were lost."""
+
+    LIST = ('{"question":"Where are you at in Hollow Knight?","options":[{"id":"a","label":"Starting out"},'
+            '{"id":"b","label":"Fighting the False Knight"}')  # then "]}" should follow
+
+    def test_the_buttons_come_and_the_cover_after_the_list_stays_shut(self) -> None:
+        for name, block in (
+            ("the list's bracket left out", _fence("bonsai-strategy-branches", self.LIST + "}")),
+            ("the block never closed", _fence("bonsai-strategy-branches", self.LIST + "}", close=False) + "\n"),
+            ("the last choice's brace left out", _fence("bonsai-strategy-branches", self.LIST[:-1] + "]}")),
+        ):
+            with self.subTest(name):
+                out = _ask(PROSE + "\n\n" + block + "\n\n" + COVER + "\n\n" + AFTER)
+                options = (out.get("strategy_guide_branches") or {}).get("options") or []
+                self.assertEqual([o["label"] for o in options], ["Starting out", "Fighting the False Knight"])
+                self.assertEqual(out["response"], PROSE + "\n\n" + COVER + "\n\n" + AFTER)
+
+    def test_it_is_left_as_it_is_when_another_list_or_checklist_stands_beside_it(self) -> None:
+        # With the first list mended, only it was taken out and the second one's words were shown.
+        short = _fence("bonsai-strategy-branches", self.LIST + "}")
+        for name, other in (
+            ("a second list that does not read", _fence("bonsai-strategy-branches", BAD_MENU)),
+            ("a second list as plain code", _fence("json", BAD_MENU)),
+            ("a checklist", _fence("bonsai-strategy-checklist", '{"title":"Reach","items":[{"label":"The Vasha"}]}')),
+        ):
+            with self.subTest(name):
+                out = _ask(PROSE + "\n\n" + short + "\n\n" + other)
+                self.assertIsNone(out.get("strategy_guide_branches"))
+                self.assertNotIn("Vasha", out["response"])
+
+    def test_pieces_of_a_list_closed_early_and_short_of_a_bracket_are_never_shown(self) -> None:
+        start = _fence("bonsai-strategy-branches", '{"question":"Where?","options":[{"id":"a","label":')
+        for name, rest in (("two braces", '"The Vasha ending"}}'), ("bracket and brace", '"The Vasha ending"]}')):
+            for way in ("speed", "strategy"):
+                with self.subTest(name, way=way):
+                    out = _ask(PROSE + "\n\n" + start + "\n" + rest + "\n\n" + AFTER, mode=way)
+                    self.assertEqual(out["response"], PROSE)
+
+    def test_nothing_else_odd_is_mended(self) -> None:
+        for name, body in (
+            ("a comma too many as well", self.LIST.replace('out"}', 'out",}') + "}"),
+            ("a quote missing as well", self.LIST.replace('out"}', "out}") + "}"),
+            ("a brace missing in the middle", self.LIST.replace('out"}', 'out"') + "]}"),
+            ("words after the last brace", self.LIST + "} done"),
+            ("a bracket too many", self.LIST + "]]}"),
+        ):
+            with self.subTest(name):
+                out = _ask(PROSE + "\n" + _fence("bonsai-strategy-branches", body))
+                self.assertIsNone(out.get("strategy_guide_branches"))
+
+
 class APlainAnswerPutsNothingBackWhenACoverIsAtRisk(unittest.TestCase):
     """A plain question hid everything from the list on. That comes back only when every cover stays a cover."""
 

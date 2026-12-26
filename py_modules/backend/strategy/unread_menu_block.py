@@ -51,7 +51,7 @@ _MOST_BLOCKS = 4
 # Matched from the menu's name: the line under it opens a ```json block that holds the list.
 _SECOND_BLOCK_RE = re.compile(r"[\w-]*[ \t]*\n\s*```json[ \t]*(?=\n)", re.IGNORECASE)
 # What is left of a list that was closed before its end: a choice's key, or the end of the choices.
-_LIST_PIECES_RE = re.compile(r'"(?:options|label)"\s*:|"\s*\}\s*,?\s*[\]{]')
+_LIST_PIECES_RE = re.compile(r'"(?:options|label)"\s*:|"\s*[\]}]\s*,?\s*[\]{}]')
 # What may stand on a line before a block's opening mark and belongs to it: a quote or list marker.
 _LINE_MARKER_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,2}[.)])[ \t]+)?")
 # A line that is one opening or closing mark: at its start, no second run of marks behind it.

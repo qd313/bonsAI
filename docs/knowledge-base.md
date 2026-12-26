@@ -52,10 +52,10 @@ load-order tables were added without changing it.
 - **The source folder `data/kb/`:** 38 games with notes, 932 notes, 111 aliases, 185 tips in 28 topics, 351 glossary
   words. A game holds between 11 and 64 notes. Notes by kind: item 289, enemy 258, mechanic 169, boss 103, area 46,
   versus 29, starting_out 28, callout 6, and one each of quest, dungeon, survival and realism.
-- **The published library** (read from the Hugging Face manifest on 2026-12-19): version `2026.11.10`, 891 notes, 185
-  tips, 351 glossary words, schema 4, 3,677,424 bytes to download and 5,857,280 bytes unpacked, every note and tip
-  with its meaning vector. The source holds 41 more notes than that. Nothing is built into a player's copy until the
-  maintainer publishes. How many games the published file holds was not checked.
+- **The published library** (public since 2026-12-26, with 0.7.0): version `2026.12.25`, 38 games, 932 notes, 185 tips,
+  351 glossary words, 4,034,698 bytes to download and 7,217,152 bytes unpacked, every note and tip with its
+  meaning vector. Against the one before (`2026.11.10`): 42 notes added, one taken out, 216 changed. A player gets it
+  by pressing Update.
 
 **Two names, one feature.** Everything a player reads says "knowledge base" (the strings, this file,
 `KnowledgeBaseSection.tsx`, `knowledge_base_service.py`). Everything machine-facing says `rag_corpus`: every method

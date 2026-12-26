@@ -10,11 +10,7 @@ network -- the detector is a fixed list of well-known titles.
 
 import unittest
 
-from backend.knowledge.kb_other_game_named import (
-    other_game_besides,
-    other_game_meant_in,
-    other_game_named_in,
-)
+from backend.knowledge.kb_other_game_named import other_game_besides, other_game_named_in
 
 
 class OtherGameNamedTests(unittest.TestCase):
@@ -60,35 +56,6 @@ class GodOfWarTests(unittest.TestCase):
     def test_a_library_games_chat_skips_its_own_game_for_it(self):
         self.assertEqual(other_game_besides("tips for the troll in God of War", "Hollow Knight"), "god of war")
         self.assertEqual(other_game_besides("tips for the troll in God of War", "God of War Ragnarok"), "")
-
-
-class OtherGameMeantInTests(unittest.TestCase):
-    """Only "in <name>" says which game is meant while a game runs."""
-
-    def test_in_and_the_name_gives_the_name_as_typed(self):
-        cases = {
-            "How do I beat the first troll in God of War?": "God of War",
-            "how do i parry in sekiro": "sekiro",
-            "Best early weapon in Baldur's Gate?": "Baldur's Gate",
-            "What do I do first in The Witcher 3": "The Witcher 3",
-            "Is there fast travel in the Binding of Isaac": "Binding of Isaac",
-        }
-        for question, name in cases.items():
-            self.assertEqual(other_game_meant_in(question), name, question)
-
-    def test_a_name_without_in_a_comparison_and_a_manner_name_none(self):
-        for question in (
-            "Elden Ring tips please",
-            "Is this boss harder than Elden Ring?",
-            "Is there a parry here like in Dark Souls?",
-            "A healing item like the one in Minecraft?",
-            "Can I roll as far as in Elden Ring?",
-            "How do I play this in Dark Souls style?",
-            "Is there a bonfire in this game, like you do in Bloodborne",
-            "What is in the Metroid room",
-            "the god of war fight",
-        ):
-            self.assertEqual(other_game_meant_in(question), "", question)
 
 
 class OtherGameBesidesTests(unittest.TestCase):

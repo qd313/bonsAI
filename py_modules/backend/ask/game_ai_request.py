@@ -131,7 +131,6 @@ from backend.ask.ask_answer_cleanup import (
 from backend.ask.ask_power_facts import power_facts_of_this_turn
 from backend.ask.asked_achievement import achievement_block, achievement_for_request, achievement_search_words
 from backend.ask.ask_spoiler_rules import spoiler_rules_for_turn, what_the_question_names
-from backend.ask.question_about_another_game import another_game_of_this_turn, running_games_notes, which_game_block
 from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess, stopped_answer_details
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -405,12 +404,6 @@ async def run_game_ai_request(
         active_rid, request_chat, app_id, app_name, named_story_game, title_text = chat_and_game_of_this_turn(
             plugin, question_for_retrieval, reply_followup, app_id, app_name, logger
         )
-        # "... in God of War" beside Hollow Knight: nothing below reads the running game's notes, logs or name.
-        other_game = another_game_of_this_turn(
-            settings, app_id, app_name, question_for_retrieval, reply_followup, request_chat, logger
-        )
-        if other_game.name:
-            app_id, app_name = "", ""
         app_context = "active" if app_id else "none"
 
         question_for_model, preferred_model, chat_id, rp_meta = follow_up_and_character_of_this_turn(
@@ -421,7 +414,7 @@ async def run_game_ai_request(
             plugin, settings, question_for_model, app_id, app_name, ask_mode, active_rid, rp_meta
         )
 
-        shortcut_name = "" if other_game.name else shortcut_name_from_pictures(atts)
+        shortcut_name = shortcut_name_from_pictures(atts)
 
         # With nothing running, a title the question names is the only way into the
         # strategy corpus. Resolved only when Steam gives us neither an AppID nor a name, so a
@@ -431,8 +424,8 @@ async def run_game_ai_request(
         # lines can never fire for the one case where a person is most likely leaning on the
         # model's own memory instead of a real note -- see summarize_kb_coverage's own comment
         # on why "nothing running" and "a game only named in the question" are different facts.
-        text_resolved_title = other_game.name
-        if not str(app_id or "").strip() and not str(app_name or "").strip() and not text_resolved_title:
+        text_resolved_title = ""
+        if not str(app_id or "").strip() and not str(app_name or "").strip():
             # The title the question names, else the chat's own game; the rule
             # and its log lines live in chat_own_game_title.py. Still loses to a running game.
             text_resolved_title = text_resolved_title_for_turn(
@@ -483,12 +476,10 @@ async def run_game_ai_request(
         # next real follow-up still means the boss asked about before.
         question_is_courtesy_or_junk = kb_followup_memory.is_courtesy_or_junk_phrase(question_for_retrieval)
         should_kb = should_kb and not question_is_courtesy_or_junk
-        # A turn about another game stores and recalls nothing, so the next follow-up is about the running game.
-        no_memory = question_is_courtesy_or_junk or bool(other_game.name)
 
         kb_memory_eligible, question_for_kb_search, followup_subject_for_prompt, finish3_prev_turn_block = (
             await _follow_up_memory_before_the_search(
-                plugin, settings, ask_mode, kb_domain, no_memory, question_for_retrieval,
+                plugin, settings, ask_mode, kb_domain, question_is_courtesy_or_junk, question_for_retrieval,
                 GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), chat_id,
             )
         )
@@ -620,8 +611,6 @@ async def run_game_ai_request(
         early_context_combined = notes_for_ai.context
         if achievement:  # Steam's words, marked off as words from outside
             early_context_combined = f"{early_context_combined}\n\n{achievement_block(achievement)}".strip()
-        if other_game.name:
-            early_context_combined = f"{early_context_combined}\n\n{which_game_block(other_game.name)}".strip()
         if question_is_about_proton_data(effective_display_question):
             proton_facts = proton_data_fact_block(effective_display_question)
             early_context_combined = f"{early_context_combined}\n\n{proton_facts}".strip()
@@ -639,13 +628,13 @@ async def run_game_ai_request(
         )
         await _remember_what_this_turn_was_about(
             plugin, GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), chat_id, kb_domain,
-            no_memory, kb_memory_eligible, strategy_spoiler_asked_entity, kb_text,
+            question_is_courtesy_or_junk, kb_memory_eligible, strategy_spoiler_asked_entity, kb_text,
             notes_for_ai.held_back or carried_hold_back,
         )
         kb_survived = kb_result is not None and kb_result.attached and stacked.knowledge_attached
         strategy_domain_guidance = ask_mode == "strategy" or (
             kb_domain == "strategy" and kb_survived
-        ) or (bool(other_game.name) and kb_domain != "compat" and not question_is_courtesy_or_junk)
+        )
         if strategy_domain_guidance:
             strategy_spoiler_consent_effective = bool(spoiler_consent) or user_consents_strategy_spoilers(
                 question_for_model
@@ -657,7 +646,6 @@ async def run_game_ai_request(
             settings, ask_mode, named_by_the_person, question_for_retrieval, kb_text,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
             strategy_spoiler_consent_effective, strategy_domain_guidance,
-            await running_games_notes(settings, other_game, ask_mode, question_for_retrieval, pc_ip),
         )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)

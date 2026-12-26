@@ -251,8 +251,8 @@ A box lists where each download comes from and its size before anything starts. 
 bonsAI sorts models by family name. Where the licence depends on size, it also reads the size in the tag. It goes by the name only. This is a guide, not legal advice. Families were checked on 2026-09-29 against each model's Ollama page and its maker's model card on Hugging Face. The exact tags in the table's last notes were checked on 2026-11-17.
 
 The three levels:
-- **Open source only (recommended)**. It is the default.
-- **Also try open-weight models**.
+- **Open source only**. It is the default, and the recommended one.
+- **Also open-weight models**.
 - **Any installed model**: every model you have installed, also ones bonsAI does not know. Turn on **Use models bonsAI does not know** under **Advanced**. That turns **Open source only** off.
 
 In the AI models box, the **Open source only** switch moves between the first two levels. A model outside your level is dimmed, never hidden. **Advanced** has a **Read model policy (README)…** button that opens the guide's [AI models and licences](guide.md#ai-models-and-licences) section.
@@ -287,7 +287,7 @@ In the AI models box, the **Open source only** switch moves between the first tw
 
 **Why:** Ollama needs the **exact tag**. A tag such as `gemma4:4b` is not in Ollama's public library. These tags are: `gemma4:e2b-it-qat` (the starter model), `gemma4:e2b` (used when the QAT tag is missing from the registry), `gemma4:e4b-it-qat`, `gemma4:12b-it-qat` and `gemma4:latest` (the same as `gemma4:e4b`, and bigger).
 
-**Fix:** Pull the model from the AI models box. Pick it from the list, or use **Type a name** and give the exact tag. Gemma 4 tags work at **Open source only**. Gemma 3 and older need **Also try open-weight models**.
+**Fix:** Pull the model from the AI models box. Pick it from the list, or use **Type a name** and give the exact tag. Gemma 4 tags work at **Open source only**. Gemma 3 and older need **Also open-weight models**.
 
 **Checks:**
 1. List what is installed: `curl -s http://127.0.0.1:11434/api/tags` (or your PC's address).

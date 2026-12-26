@@ -138,7 +138,7 @@ export function communityCopyDownloadBox(tag: string): DownloadBoxOptions | null
   const otherServers = host ? ` ${host} may fetch its files from other servers.` : "";
   const levels =
     kind === "known"
-      ? "bonsAI will not use it at “Open source only”. “Also try open-weight models” and “Any installed model” will use it."
+      ? "bonsAI will not use it at “Open source only”. “Also open-weight models” and “Any installed model” will use it."
       : "bonsAI does not know this model, and will use it only if you allow that under Advanced.";
   return {
     always: true,

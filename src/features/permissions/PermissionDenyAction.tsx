@@ -31,7 +31,7 @@ import { Button } from "@decky/ui";
 
 import type { BonsaiCapabilityKey } from "./permissionDeepLink";
 import { PERMISSION_DENY_MESSAGES } from "./permissionDeepLink";
-import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
+import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
 export type PermissionDenyActionProps = {
@@ -84,7 +84,8 @@ export function PermissionDenyAction({
           focusable
           className={FOCUS_RING_BTN_CLASS}
           onClick={() => onJump(capability)}
-          style={{ fontSize: textPx(11), padding: compact ? "4px 10px" : "6px 12px", minHeight: 34 }}
+          /* Gray like the plugin's other buttons: Steam's own white fill read as "picked" (board 24, tab 2). */
+          style={{ ...SETTINGS_GLASS_BTN, width: "fit-content" }}
         >
           {buttonLabel}
         </Button>

@@ -1,5 +1,5 @@
 /**
- * Title: Remove on the knowledge library reacts at once: "Removing the library…", and a second Remove is ignored
+ * Title: Remove on the knowledge library reacts at once: "Removing the knowledge base…", and a second Remove is ignored
  *
  * Purpose: After Remove was confirmed the box closed and the row kept showing the library as installed, with Update and
  * Remove, until the back end answered (seconds); Remove could be opened and confirmed again meanwhile. Read the way a
@@ -28,7 +28,7 @@ import { resetKbRemovalForTests } from "./kbRemoval";
 import { drawConfirmBox } from "../../test-harness/confirmBoxProbe";
 import { getRpcCallLog, ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 
-const REMOVING = "Removing the library…";
+const REMOVING = "Removing the knowledge base…";
 const section = () => (
   <KnowledgeBaseSection
     useLocalKnowledgeBase={true}
@@ -118,7 +118,7 @@ describe("Remove on the knowledge library", () => {
     await act(async () => finish({ ok: true }));
     await waitFor(() => expect(screen.queryByText(REMOVING)).toBeNull());
     await waitFor(() => expect(screen.queryByText("Remove")).toBeNull());
-    expect(toasts.map((t) => t.title)).toContain("Game notes removed");
+    expect(toasts.map((t) => t.title)).toContain("Knowledge base removed");
   });
 
   it("the buttons drop Remove in the same update the line goes, before the status read answers", async () => {
@@ -143,15 +143,15 @@ describe("Remove on the knowledge library", () => {
     await waitFor(() => expect(hoisted.boxes).toBe(boxesBefore + 1));
   });
 
-  it("the Library ready line goes once the library is removed, though the last download left the phase at done", async () => {
+  it("the Knowledge base ready line goes once the library is removed, though the last download left the phase at done", async () => {
     // Plan 107 lane D3: the status still says the last download finished ("done") after the library is removed.
     setRpcHandler("get_rag_corpus_status", () => ragCorpusStatusFixture({ phase: "done", installed: true, corpus_version: "1.0.0" }));
     render(section());
-    expect(await screen.findByText(/Library ready\./)).toBeTruthy();
+    expect(await screen.findByText(/Knowledge base ready\./)).toBeTruthy();
     await confirmRemove();
     // Hold back the status read the removal starts, so only the removal itself has reached the screen.
     setRpcHandler("get_rag_corpus_status", () => new Promise(() => {}));
     await act(async () => finish({ ok: true }));
-    expect(screen.queryByText(/Library ready\./)).toBeNull();
+    expect(screen.queryByText(/Knowledge base ready\./)).toBeNull();
   });
 });

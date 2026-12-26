@@ -1,4 +1,4 @@
-# Knowledge base (the offline notes library)
+# Knowledge base
 
 For people who build or change the library or the search that reads it. The setup a player follows is
 [troubleshooting.md](troubleshooting.md), "Knowledge base". The test rows are in [testing.md](testing.md). What is

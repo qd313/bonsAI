@@ -67,7 +67,7 @@ describe("both downloads at once", () => {
   it("A on the chip switches to the library and the chip stays; again switches back", async () => {
     await startBoth();
     fireEvent.click(screen.getByLabelText("Show the other running job"));
-    expect(bar()!.textContent).toContain("Updating the library");
+    expect(bar()!.textContent).toContain("Updating the knowledge base");
     // The job reads its own status every 1.5 seconds with no section on screen; until then it has the starting words.
     await waitFor(() => expect(bar()!.textContent).toContain("30% · 62 of 210 MB"), { timeout: 4000 });
     expect(screen.getByLabelText("Show the other running job")).toBeTruthy();
@@ -84,7 +84,7 @@ describe("both downloads at once", () => {
     fireEvent.click(screen.getByLabelText("Show the other running job"));
     // A press just after the shown job changes is held back for half a second (JobBar.shownJobChanges.test.tsx).
     await wait(520);
-    fireEvent.click(screen.getByLabelText("Cancel: Updating the library"));
+    fireEvent.click(screen.getByLabelText("Cancel: Updating the knowledge base"));
     await waitFor(() => expect(calls("cancel_rag_corpus_download")).toBe(1));
     expect(calls("cancel_voice_install")).toBe(1);
   });
@@ -93,8 +93,8 @@ describe("both downloads at once", () => {
     await startBoth();
     voice = "done";
     await waitFor(() => expect(screen.queryByLabelText("Show the other running job")).toBeNull(), { timeout: 4000 });
-    expect(bar()!.textContent).toContain("Updating the library");
+    expect(bar()!.textContent).toContain("Updating the knowledge base");
     kb = "done";
-    await waitFor(() => expect(bar()?.textContent).toContain("Library download finished"), { timeout: 4000 });
+    await waitFor(() => expect(bar()?.textContent).toContain("Knowledge base download finished"), { timeout: 4000 });
   });
 });

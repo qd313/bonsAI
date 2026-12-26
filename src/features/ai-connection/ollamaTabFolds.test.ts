@@ -17,7 +17,8 @@ describe("the AI tab's sections", () => {
     const list = board.slice(board.indexOf("const fAi"), board.indexOf("const F_NAMES"));
     const drawnTitles = Array.from(list.matchAll(/^ {2}\{ t: "([^"]+)"/gm)).map((m) => m[1]);
     expect(drawnTitles).toHaveLength(3);
-    expect(OLLAMA_SECTIONS.map((s) => s.title)).toEqual(drawnTitles);
+    /* Board 24 is newer than that drawing: the second section is called Knowledge base again. */
+    expect(OLLAMA_SECTIONS.map((s) => s.title)).toEqual(drawnTitles.map((t) => (t === "Game notes" ? "Knowledge base" : t)));
     expect(OLLAMA_SECTIONS.map((s) => s.id)).toEqual(["where", "kb", "tuning"]);
     expect(OLLAMA_FOLD_TAB).toBe("ollama");
   });

@@ -4951,3 +4951,80 @@ Entries as they stood, then what closed them.
   Before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`). A tap on Ask with the keyboard up is cured too.
   Owes row **P117-KE-ENTER** in [testing-plan-117.md](../testing-plan-117.md). A second opinion said go.
   **Closed 2026-12-25:** `workshop:test-evidence/plan117-B4-KE-ENTER.json` (6 of 6) and `plan117-B4-KE-CARD.json`.
+
+## Closed by the Deck rounds of test builds 4 to 8 (2026-12-25, plan 117)
+
+- ★ `[focus]` **Three small highlight faults round the answer being written** — **VERIFY, fixed 2026-12-24 (`75cc56d7d`, `2b0d9a2c5`, `bf0d6f291`); one case FAILED on the Deck, cured since.**
+  **P116-FO-PART-STAYS** passed (`workshop:test-evidence/plan117-B3-FO-PART.json`). **P116-FO-RETRY-STAYS** failed for a four-line question (`workshop:test-evidence/plan117-B3-FO-RETRY.json`).
+  Cured by `26a1b49e0` and `985652808`: the sum-up and notes lines now stand there before the first word. Owes row **P117-SUMMED-JUMP** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-SUMMED-JUMP.json`.
+- ★ `[reply]` **Two more ways broken backticks could leave covered words readable** — **VERIFY, fixed 2026-12-24 (`c82658507`); on the second test build, not yet tried.**
+  A line with three backticks and a longer cover, and nine backticks above a cover. Owes row **P117-CV-COVERS** in [testing-plan-117.md](../testing-plan-117.md).
+  [Long notes](../roadmap-details.md#two-more-ways-broken-backticks-could-leave-covered-words-readable-moved-by-plan-117)
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-CV-COVERS.json`.
+- ★★ `[reply]` **A cover holding a code mark such as "noclip" between three backticks ended too early** — **VERIFY, fixed 2026-12-24 (`74d133237`); not yet tried.**
+  Owes row **P117-CV-COVERS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-CV-COVERS.json`.
+- ★★ `[reply]` **More shapes of a spoiler cover showed hidden words, or lost the rest of an answer** — **VERIFY, fixed 2026-12-24 (`0bbed3dca`, `bf7d08c3b`, `e10f08edc`, `9865d6512`, `8075dcc09`); not yet tried.**
+  Bullets, odd closing marks, a cover never closed in a list, and what the AI is told of an earlier answer. Owes row **P117-CV-COVERS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-CV-COVERS.json`.
+- ★ `[reply]` **A broken status mark before a very long line left "ai-stat" on screen** — **VERIFY, fixed 2026-12-24 (`97cb3e345`); not yet tried.**
+  Owes row **P116-MK-MARKS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-MK-MARKS.json`.
+- ★ `[reply]` **The list of steps showed as code while the AI wrote it** — **VERIFY, fixed 2026-12-24 (plan 117, `d0e572640`); found and fixed on the way.**
+  On the first test build, which lacks the fix, a scrap was readable for 2.6 s (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`). The fix is on the second build.
+  Owes row **P117-LIST-BRACES** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-LIST-NO-CODE.json`.
+- ★ `[reply]` **A list of steps showed under another chat's answer, with its ticks** — **VERIFY, fixed 2026-12-24 (`7e8ae013b`, `ca6e3d7fa`); not yet tried.**
+  One saved list per game was drawn under any chat's newest Strategy answer. Owes row **P117-LIST-OF-CHAT** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-LIST-OF-CHAT.json` (first half failed, cured by `a0bc749d6`) and `workshop:test-evidence/plan117-C6-LIST-BACK.json`.
+- ★ `[ask]` **After Stop, a button's short words stayed in the question box** — **VERIFY, fixed 2026-12-24 (`b3677086b`); not yet tried.**
+  Seen before the fix on the Deck (`workshop:test-evidence/plan117-B3-RA-REPLY.json`). Owes row **P117-STOP-WORDS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-STOP-WORDS.json`.
+- ★ `[ask]` **Words typed in the question box vanished when something else was asked** — **VERIFY, fixed 2026-12-24 (`26bdf25f5`); not yet tried.**
+  Also words typed while a question was on its way out, and words at an early Stop. Owes row **P117-WORDS-STAY** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-WORDS-STAY.json`, `workshop:test-evidence/plan117-C4-EXPLAIN.json`, `workshop:test-evidence/plan117-C5-CHOICE-LIT.json`.
+- ★ `[reply]` **"Too short" did nothing under Quick** — **VERIFY, fixed 2026-12-24 (`0b3aca118`); not yet tried.**
+  It is now asked as Auto, this once. Owes row **P117-TOO-SHORT** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-TOO-SHORT.json`.
+- ★ `[reply]` **Advice about deleting a game's compatdata often names the wrong folder** — **OPEN, found 2026-12-24 (plan 117), in today's version too.**
+  Seen in the PC's answer test.
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-DL-LINE.json`.
+- ★ `[reply]` **The waiting line may say "trying another model" while that model is already writing** — **OPEN, found 2026-12-24 (plan 114, lane CW), by reading only.**
+  Not seen on the Deck.
+  **Closed 2026-12-25:** on paper, the line is gone since `3e1fa1f4a`. No Deck check.
+- ★ `[ui]` **With the character on Random, a different character is picked for every answer** — **OPEN, found 2026-12-24 (plan 117).**
+  Seen by the helper building the long part.
+  **Closed 2026-12-25:** as designed. No change.
+
+## Closed by plan 117's Deck checks, moved 2026-12-26
+
+Each closed on 2026-12-25; the evidence is in its one line under Done in [roadmap.md](../roadmap.md#done-after-v060). The entries as they stood:
+
+- ★ `[platform]` **After Clear all data the plugin wrote no log until it was started again** — **VERIFY, fixed 2026-12-16 (plan 111, `499cedfc3`, `3a0dac548`; tests only); was OPEN, seen on the Deck 2026-12-16 (blocks Wb2 and Wc2).**
+  After the wipe the log folder was empty, and still empty about 20 minutes later, although the plugin went on working (`workshop:test-evidence/plan111-P111-W22-WIPE-01.json`, `workshop:test-evidence/plan111-P111-W26-FIRST-ANSWER.json`). The wipe deleted the log file the running log still held open. Now the wipe closes that file, deletes every log, opens it again, and nothing about the log can stop the wipe. **Still owed:** one more wipe on the Deck, then a look at the log folder: it should hold a log with new lines. Row **P111-LOG-AFTER-WIPE** in [testing-plan-111.md](testing-plan-111.md).
+- ★ `[ollama]` `[ui]` **On a Deck with no AI model, the one "Suggested" model was dimmed as "Research only" while "Open source only" was on** — **VERIFY, fixed 2026-12-15 (plan 111 lane TL, `c26a33950`); was OPEN, found by the drawer of board 11.**
+  With the switch on, only an open-source model is suggested (today `qwen3.5:4b`); with nothing left, "Suggested" is not drawn. Owes row **P111-TL-SUGGESTED-FOSS** in [testing-plan-111.md](testing-plan-111.md) (the Deck).
+- ★ `[ollama]` `[ui]` **The PC address box has no name a screen reader can read** — **VERIFY, fixed 2026-12-15 (`1a917b8f6`, `d99a38b13`); was OPEN, seen by the look check 2026-12-15 (block 2b).**
+  The box was drawn with an empty label and the words "PC address" above it as plain text. It now carries those words as its name, on the Ollama tab and in the first-run popup. Nothing on screen changes. [Dated notes](roadmap-details-3.md#the-pc-address-box-has-no-name-a-screen-reader-can-read). **Still owed:** the first-run popup's copy of the box (not seen). Row **P111-PC-ADDRESS-LABEL** in [testing-plan-111.md](testing-plan-111.md).
+- ★ `[chat]` **A half-ticked list of steps from 0.6.0 was gone after the update** — **VERIFY, fixed 2026-12-24 (`4e7643b22`); not yet tried.**
+  Owes row **P117-LIST-UPDATE** in [testing-plan-117.md](testing-plan-117.md).
+
+## Closed by plan 117's height block, moved 2026-12-26
+
+Each closed on 2026-12-26; the evidence is in its one line under Done in [roadmap.md](../roadmap.md#done-after-v060). The entries as they stood:
+
+- ★ `[layout]` **The question box stood 39 points too high over an empty strip after a game was closed** — **VERIFY, fixed 2026-12-25 (`76a4303fd`); new in 0.7.0, never released. Deck check tonight.**
+  Seen on the Deck's own screen, 2 of 2 (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME.json`); gone on test build 8 (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). Rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★★★ `[layout]` **bonsAI was empty, only the tab bar, after a game ended while it was open** — **VERIFY, fixed 2026-12-25 (`165b814f2`, `7ac7034fa`); new in 0.7.0, never released. Deck check tonight.**
+  On test build 8, 1 of 4 times (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). The check is 16 game ends, rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[layout]` **Beside a game, with the keyboard open, Steam's lower bar covered the Ask row** — **VERIFY, fixed 2026-12-25 (`165b814f2`). Deck check tonight.**
+  Rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[docs]` **Two pictures in the docs need replacing** — **OPEN, found 2026-12-24 (plan 117).**
+  The knowledge library picture shows two home-network addresses (already public on the 0.6.0 page). The AI models picture shows only a window's edge. New pictures at the release.
+
+Found and closed in the same round, so it never stood in the open lists:
+
+- ★★★ `[layout]` **bonsAI was empty when Quick Access opened on another page** — **found 2026-12-25 on the Deck, fixed 2026-12-26 (`db538c9c5`, joined as `0f3349450`, and `c388ab055`).**
+  The panel showed only the tab bar and the chat name. Before the fix: empty 3 of 3 without a game and 13 of 13 beside one
+  (`workshop:test-evidence/plan117-PIC-EMPTY-NO-GAME.json`, `workshop:test-evidence/plan117-H-H9-PERF-CHAIN.json`). Whether 0.6.0 does it is not known.

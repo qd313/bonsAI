@@ -276,7 +276,9 @@ _FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 # the one shape the plain _FENCE_RE skip above can never remove, so it needs its own pattern:
 # a fence (with or without a language tag) whose entire content, once trimmed, is nothing but
 # the power block. A box holding real code -- or the power block plus anything else -- does not
-# match this and is left untouched by design.
+# match this and is left untouched by design. Only ever tried on a whole box that _FENCE_RE found, box after
+# box from the top: tried on the text itself, the closing mark of one box counted as the opening mark of the
+# next, and a cover behind a bare power line lost its opening mark, so the hidden words could be read.
 _FENCED_TDP_ONLY_RE = re.compile(
     r'```[ \t]*[A-Za-z0-9_+-]*[ \t]*\r?\n\s*(\{\s*"tdp_watts"\s*:\s*\d+[^}]*\})\s*```',
     re.DOTALL,
@@ -301,10 +303,12 @@ def strip_tdp_recommendation_block(text: str) -> str:
 
     def _replace_fenced_tdp_only(match: "re.Match[str]") -> str:
         nonlocal changed
+        if not _FENCED_TDP_ONLY_RE.fullmatch(match.group(0)):
+            return match.group(0)
         changed = True
         return ""
 
-    text = _FENCED_TDP_ONLY_RE.sub(_replace_fenced_tdp_only, text)
+    text = _FENCE_RE.sub(_replace_fenced_tdp_only, text)
 
     fenced_spans = [m.span() for m in _FENCE_RE.finditer(text)]
 

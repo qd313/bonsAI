@@ -556,7 +556,7 @@ describe("All of them with one call failing", () => {
       "Noted — these notes will rank lower for questions like this.",
     );
     expect(m.holder.querySelector(".bonsai-kb-demote-error")?.textContent).toBe(
-      "Could not mark every note: the library did not keep it",
+      "Could not mark every note: the knowledge base did not keep it",
     );
     expect(m.ring()).toBe("Undo");
     await m.pressA();

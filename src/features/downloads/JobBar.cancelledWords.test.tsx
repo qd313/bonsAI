@@ -20,7 +20,7 @@ const pass = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
 /** The bar on Main as a running job ends with `tone`. */
 function end(tone: JobResult["tone"]): void {
-  publishJob("job", { title: "Downloading the library", stoppingTitle: "Stopping the download", line1: "", line2: "", sites: "", fraction: 0.4 }, () => {});
+  publishJob("job", { title: "Downloading the knowledge base", stoppingTitle: "Stopping the download", line1: "", line2: "", sites: "", fraction: 0.4 }, () => {});
   render(<JobBar activeTab="main" />);
   act(() => endJob("job", { tone, title: "How it ended", sentence: "The reason." }));
 }

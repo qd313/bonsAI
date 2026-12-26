@@ -2246,3 +2246,25 @@ Entries as they stood, then what closed them.
   Two, One or Off in Settings, from [board 22](../demos/mockup-board-22/README.md). On the first build the empty row was 16.8 points, not 28, and One crashed the panel (`workshop:test-evidence/plan117-B3-CHIPS-OFF.json`); the rest passed.
   Owes row **P117-CHIPS-OFF** again, in [testing-plan-117.md](../testing-plan-117.md). Its help words were not drawn, for your eye.
   **Closed 2026-12-25:** `workshop:test-evidence/plan117-B4-CHIPS-LIVE.json` and `plan117-B4-CHIPS-ONE.json`.
+
+## Closed by the Deck rounds of test builds 4 to 8 (2026-12-25, plan 117)
+
+- ★★ `[perms]` **Ask for a permission in the chat, where it is needed** — **VERIFY, built 2026-12-24 (plan 117, `6c31725f7`, `cce4e2072`, `649b89fd8`, `139cf27fe`); most of it passed on the Deck.**
+  Passed: **P117-PERM-ALLOW**, **-NOT-NOW**, **-HELD**, **-TWICE**, **-NO-GAME**, **-DOUBLE**, **-PRESSED** (`workshop:test-evidence/plan117-B4-PERM-DOUBLE.json` and its neighbours). Since then Allow is deaf for half a second, a pressed card takes a second press, and the whole card stands above the box.
+  Still owed: **P117-PERM-KIDS**, **-WHOLE**, **-BACK** (the Kids lock half) and **P117-NOT-NOW-FAST** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-PERM-WHOLE.json`, `workshop:test-evidence/plan117-C4-STILL-STUCK.json`, `workshop:test-evidence/plan117-C4-NOT-NOW-FAST.json`, `workshop:test-evidence/plan117-C4-LOCK-TABS-PERM-KIDS.json` (pretend lock; the real one needs a child account, filed under Bugs).
+- ★★★ `[reply]` **"Did it work?"** — **VERIFY, built 2026-12-24 (plan 117, `d3f2dfe9b`, `fd0842de2`); on the second test build.**
+  Five minutes after boss advice, "I beat ..." and "Still stuck" stand where the suggestions were. With no list of steps, "Still stuck" sends the question at once. Picked on [board 22](../demos/mockup-board-22/README.md).
+  Owes rows **P117-WORK-*** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-WORK-ASKS.json`, `workshop:test-evidence/plan117-C5-WORK-STUCK.json`, `workshop:test-evidence/plan117-C5-WORK-BEAT.json`, `workshop:test-evidence/plan117-C5-WORK-QUIET.json`, `workshop:test-evidence/plan117-C6-TICK.json`.
+
+### Closed 2026-12-25 (plan 117): two features and one call
+
+Closed on 2026-12-25; the results are under Done in [roadmap.md](../roadmap.md#done-after-v060). The entries as they stood:
+
+- ★ `[KB]` `[ui]` **What should the notes be called on screen?** — **OPEN, a call for you, 2026-12-25 (plan 117).**
+  "Game notes" sounds like video games only, and they cover Linux and Steam too. Drawn three ways on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j).
+- ★ `[repo]` **Install bonsAI once from the README's address, as a new person would** — **VERIFY, owed since the 0.6.0 release (plan 99, step 9); no list carried it until now.**
+  The release was published, but nobody has yet installed it from the address the README gives and used it from a clean start. For the maintainer's hands, or a Deck block that may wipe nothing. [Plan 99](planning/99-merge-to-main-and-the-0-6-0-release.md) stays in `docs/planning` until it is done.
+- ★ `[platform]` **Two small build-setup tidy-ups left, deferred on purpose in 2026-08** — **VERIFY, built 2026-12-24 (plan 117, `15614ee27` "GitHub now builds with one pnpm and one Node", `3aa12a417` the release robot makes a draft); owes one run on GitHub.**
+  Nothing a person would notice. Carried from plan 24. If the zip run fails, `15614ee27` alone is taken back. [Plan § 5](../../bonsAI-workshop/archive/24-track-a-ci-baseline.md) · [Long notes](roadmap-details-2.md#two-small-build-setup-tidy-ups-left-deferred-on-purpose-in-2026-08).

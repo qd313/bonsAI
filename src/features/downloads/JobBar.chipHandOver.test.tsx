@@ -39,7 +39,7 @@ function drawBar() {
 beforeEach(() => {
   resetRunningJobsForTests();
   resetNavFocusRegistry();
-  publishJob("older", face("Updating the library"), () => {}, Date.now() - 5000);
+  publishJob("older", face("Updating the knowledge base"), () => {}, Date.now() - 5000);
   publishJob("newer", face("Voice engine install"), () => {}, Date.now() - 2000);
 });
 afterEach(() => cleanup());

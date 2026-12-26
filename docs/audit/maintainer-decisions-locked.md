@@ -3546,6 +3546,8 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 - **"Did it work?":** with no list of steps "Still stuck" sends the question at once. A covered step reads "Step 3" on the card.
 - **Lists of steps:** within one chat a list stays under a later answer. Only another chat's list is held back.
 
+**Changed 2026-12-25:** the plain name "Game notes" from plan 115 is gone. The library is "Knowledge base" again (mock-up board 24, pick B; see D158).
+
 ### D155 — LOCKED 2026-12-24 (raised 2026-12-24) — Only Auto and Quick: Deep goes (mock-up board 23, way A)
 
 **The maintainer's words,** 24 December, about 23:40, in chat: "Go with your lean, only Auto and Quick". That is board 23, way A.
@@ -3562,3 +3564,41 @@ The pick answers the Deep question only, no other open question. D154's lines ab
 - The round arrow, "Ask anyway", choice buttons and "Still stuck" follow the choice of now, unless the way was picked for that one question.
 - The missing white frame beside a game is Steam's way: Steam's own Quick Access pages carry none either until the first press (`workshop:test-evidence/plan117-B4-RING-STEAM.json`, `workshop:test-evidence/plan117-B4-RING-BESIDE-GAME.json`). Nothing is built.
 - The finish rule for covers stays, made stricter: any later mark that does not open a cover counts as a possible end.
+
+### D156 — LOCKED 2026-12-25 (raised 2026-12-25) — Deep stands in the menu in gray and cannot be chosen
+
+**The maintainer's words,** 25 December, about 18:50, in chat: "tonight works, put deep back in but gray it out while we work on it".
+
+It changes what D155 and D154 said about the menu: the menu beside the microphone shows three rows, Auto, Quick and a gray "Deep / Still being worked on". The gray row is words only: no stop for the D-pad, nothing to press, never saved or sent. Nothing else of Deep comes back. A saved Expert, Detailed, thinking or "deep" still reads as Auto.
+
+### D157 — LOCKED 2026-12-25 (raised 2026-12-25) — The new notes library is published together with 0.7.0, not before
+
+**The maintainer's words,** 25 December, about 16:30, in chat: "yes publish new notes library".
+
+It was the answer to "May I publish the new notes library together with 0.7.0?". So it goes out with 0.7.0, not earlier. It is built anew from the release commit and tried on the Deck first.
+
+### D158 — LOCKED 2026-12-25 (raised 2026-12-25) — The looks and words of 0.7.0, but for the name "Game notes"
+
+All 14 looks of 0.7.0 were marked as passed on the checks page on 25 December, the menu with the gray Deep among them, and the words passed too, but for one. **Open, on mock-up board 24:** "Why did we change from knowledge base to game notes? Don't we store more than just info on video games like Linux and steam information".
+
+**Changed 2026-12-25:** picked on board 24, B. The name is "Knowledge base" again, with the gray line "Notes on 38 games, and tips for Steam, Linux and Proton." Built: `ebf81a945`, `0ed5ff117`.
+
+### D159 — LOCKED 2026-12-25 (raised 2026-12-25) — Five small looks: go with the leans, mock-ups first
+
+**The maintainer's words,** 25 December: "Go with your leans and fix these. Show me mockups before you implement".
+
+The five: "Open Permissions" is white, the highlight after "Show thinking", the blue Speech model, cut words on the AI tab and "ready 5 min" missing at Large. The drawings are [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j) (branch `refactor/p117-b24`). Nothing is built before their pick.
+
+**2026-12-25, picked:** all five are "build it" ("ready 5 min" confirmed in chat: "yes, move ready 5 min to a second line"). Plan 118 builds them.
+
+### D160 — LOCKED 2026-12-25 (raised 2026-12-25) — The Deck checks are split between this session and plan 118, nothing twice
+
+**The maintainer's words,** 25 December: "No use doing the same checks twice".
+
+Checks are split between the 0.7.0 session and plan 118 so none is run twice. Most of the clips for the README move to plan 118.
+
+### D161 — LOCKED 2026-12-25 (raised 2026-12-25) — Chats and notes may be set aside for the pictures, and the new library tried under 0.6.0
+
+**The maintainer's words,** 25 December, 22:46: "Yes go ahead".
+
+It was the yes to two things: their chats and own notes set aside on the Deck while the pictures are taken and put back after, and the new notes library (the 2026.12.25 trial build) tried under 0.6.0 for ten minutes.

@@ -132,10 +132,10 @@ const SAVE = "Save current PC address as quick host";
 const ADDRESS = "PC address";
 const RUN = "Run the AI on this Deck";
 const START = "Start the AI with the Deck";
-/** The stops of the first section in a walk: everything before the Game notes line. */
-const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Game notes"));
-/** The first section's stops on the way up: everything after the Game notes line. */
-const firstSectionUp = (back: string[]) => back.slice(back.findIndex((n) => lineName(n) === "Game notes") + 1);
+/** The stops of the first section in a walk: everything before the Knowledge base line. */
+const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Knowledge base"));
+/** The first section's stops on the way up: everything after the Knowledge base line. */
+const firstSectionUp = (back: string[]) => back.slice(back.findIndex((n) => lineName(n) === "Knowledge base") + 1);
 
 /** The tab drawn as it comes back after a rebuild with PCs found on the network (the tab's own survival snapshot). */
 function withFoundPcs() {
@@ -156,7 +156,7 @@ describe("the Ollama tab's sections", () => {
   it("are three, the first called AI and models; Reply style moved to the Developer tab and the AI models line is gone", () => {
     expect(OLLAMA_SECTIONS.map((s) => s.title)).toEqual([
       "AI and models",
-      "Game notes",
+      "Knowledge base",
       "Waiting and memory",
     ]);
   });
@@ -203,7 +203,7 @@ describe("the Ollama tab walked with the D-pad", () => {
         expect(repeats(down), order.join(" | ")).toBe(0);
         expect(lineName(order[0]!)).toBe("AI and models");
         const at = order.indexOf(MODELS);
-        const kbLine = order.findIndex((n) => lineName(n) === "Game notes");
+        const kbLine = order.findIndex((n) => lineName(n) === "Knowledge base");
         expect(at, order.join(" | ")).toBeGreaterThan(2);
         expect(at, order.join(" | ")).toBeLessThan(kbLine);
         expect(order.filter((n) => n === MODELS)).toHaveLength(1);
@@ -233,7 +233,7 @@ describe("the Ollama tab walked with the D-pad", () => {
          * (Deck, plan 109 block P, P109-PC1-PC-DOWN-WALK-01): now Down names them too, in the order on screen.
          */
         const downFirst = order.slice(0, kbLine);
-        const kbUp = back.findIndex((n) => lineName(n) === "Game notes");
+        const kbUp = back.findIndex((n) => lineName(n) === "Knowledge base");
         const upFirst = back.slice(kbUp + 1);
         if (!s.over.ollamaLocalOnDeck) expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, SAVE, ADDRESS, TEST, MODELS]);
         expect(upFirst).toEqual([...downFirst].reverse());
@@ -246,10 +246,10 @@ describe("the Ollama tab walked with the D-pad", () => {
       setAllSections(OLLAMA_FOLD_TAB, ALL, false);
       const w = walk("centerIfHidden", s.over);
       const down = [w.enter(), ...w.walk("down")];
-      expect(names(down).map(lineName)).toEqual(["AI and models", "Game notes", "Waiting and memory", "Open all"]);
+      expect(names(down).map(lineName)).toEqual(["AI and models", "Knowledge base", "Waiting and memory", "Open all"]);
       expect(repeats(down)).toBe(0);
       const up = w.walk("up");
-      expect(names(up).map(lineName)).toEqual(["Waiting and memory", "Game notes", "AI and models"]);
+      expect(names(up).map(lineName)).toEqual(["Waiting and memory", "Knowledge base", "AI and models"]);
       w.unmount();
     });
 
@@ -261,7 +261,7 @@ describe("the Ollama tab walked with the D-pad", () => {
       const order = names(down);
       expect(repeats(down), order.join(" | ")).toBe(0);
       expect(order).toContain(MODELS);
-      expect(order.slice(-3).map(lineName)).toEqual(["Game notes", "Waiting and memory", "Open all"]);
+      expect(order.slice(-3).map(lineName)).toEqual(["Knowledge base", "Waiting and memory", "Open all"]);
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);

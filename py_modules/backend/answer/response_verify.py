@@ -538,12 +538,17 @@ def build_live_spoiler_cover(
     title_profile: str = "",
     question: str,
     system_content: str,
+    names_to_cover: Sequence[str] = (),
 ) -> LiveSpoilerCover:
     """One call, at turn setup, folding the whole spoiler-cover policy lookup (was a cover promised
     this turn, and on which names) plus the two coverers themselves behind a pair of functions
     the caller runs every flushed chunk through -- so ``ollama_ask_service.py``'s own `_on_delta`
     needs only this call plus one line per flush for the answer and one for the thinking, not
     the policy lookup inlined there too.
+
+    ``names_to_cover``: the names the finished answer will be covered by, worked out from the notes
+    found. They count beside the names in ``system_content``, since notes held back from the AI are
+    not in there and the AI can still name their boss from its own knowledge.
     """
     cover_needed = spoiler_cover_required(
         consent,
@@ -553,6 +558,8 @@ def build_live_spoiler_cover(
         title_profile=title_profile,
     )
     names = protected_spoiler_names(question, boss_like_card_names(system_content)) if cover_needed else []
+    names += [name for name in names_to_cover if name not in names]
+    cover_needed = cover_needed or bool(names)
 
     def _answer(text: str, done: bool) -> str:
         if not cover_needed or not text:

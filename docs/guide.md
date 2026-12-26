@@ -8,7 +8,7 @@ The shoulder buttons switch tabs, as they do elsewhere in Steam. **B** steps bac
 
 - [The tabs](#the-tabs)
 - [Asking questions](#asking-questions)
-- [The knowledge library](#the-knowledge-library)
+- [The knowledge base](#the-knowledge-base)
 - [Spoilers](#spoilers)
 - [Saved chats](#saved-chats)
 - [Voice input](#voice-input)
@@ -37,7 +37,7 @@ The shoulder buttons switch tabs, as they do elsewhere in Steam. **B** steps bac
   - [Under each answer](#under-each-answer)
   - [Answer language](#answer-language)
   - [Extra answer controls](#extra-answer-controls)
-- [The knowledge library](#the-knowledge-library)
+- [The knowledge base](#the-knowledge-base)
 - [Spoilers](#spoilers)
 - [Saved chats](#saved-chats)
 - [Voice input](#voice-input)
@@ -56,9 +56,9 @@ The shoulder buttons switch tabs, as they do elsewhere in Steam. **B** steps bac
 
 | Tab | What's on it |
 |---|---|
-| **Search** | One find box for your chats, your own notes, bonsAI's settings, Steam's settings and the game notes. It sits to the left of the bonsAI tab. The list of achievements you are missing opens here too |
+| **Search** | One find box for your chats, your own notes, bonsAI's settings, Steam's settings and the knowledge base. It sits to the left of the bonsAI tab. The list of achievements you are missing opens here too |
 | **bonsAI** | Your chats, suggestion chips, answers and the question box |
-| **AI** | Where the AI runs, the AI models, the game notes, how long bonsAI waits and how much memory the AI holds |
+| **AI** | Where the AI runs, the AI models, the knowledge base, how long bonsAI waits and how much memory the AI holds |
 | **Settings** | Text size, spoilers, characters, screenshots, voice, permissions, clearing data, and About |
 | **Developer** | Logs, exports and extra controls. It stays hidden until you switch on **Show Developer tab** (in Settings, under **Reset and developer**). You can ignore it |
 
@@ -68,7 +68,7 @@ button in the bottom corner opens every section, and then reads **Close all**. A
 explains the setting you are on.
 
 Settings has these sections: **Chat**, **Spoilers**, **Characters**, **Screenshots**, **Voice input**,
-**Permissions**, **Reset and developer** and **About**. The AI tab has **AI and models**, **Game notes**
+**Permissions**, **Reset and developer** and **About**. The AI tab has **AI and models**, **Knowledge base**
 and **Waiting and memory**.
 
 Older versions had a Permissions tab and an About tab. Both are sections in Settings now.
@@ -85,8 +85,8 @@ game running, name the game in your question.
 The button beside the microphone on the question box says how bonsAI answers. Press it to pick.
 
 **Auto** is the starting choice. bonsAI picks what fits your question. It goes by your words, not by
-asking the AI. Ask about a boss, a place or being stuck, and the answer ends by asking where you are
-in the game. Press a choice and you get steps you can tick off, saved for each game. The steps can end
+asking the AI. Ask about a boss, a place or being stuck, and the answer can end by asking where you are
+in the game (a small AI does not always do it). Press a choice and you get steps you can tick off, saved for each game. The steps can end
 with an **If you want to cheat…** part for single-player games. A crash, a game log or "every detail"
 gets a fuller answer. Anything else gets an ordinary one. **Show details** says which way it picked and
 why.
@@ -109,7 +109,7 @@ The older controls (answer style, length and thinking) are on the Developer tab 
 ### Suggestions, text size and typed words
 
 **Suggestion chips** sit above the question box. Pick one to start a question. A game that has notes
-gets chips of its own, while **Use the game notes** is on. In Settings, under **Chat**, **Suggestion
+gets chips of its own, while **Use the knowledge base** is on. In Settings, under **Chat**, **Suggestion
 chips** is **Two**, **One** or **Off**. Off takes the suggestions away, but not the help button, the
 screenshot offer or the **Did it work?** buttons.
 
@@ -146,7 +146,7 @@ suggestion chips. Press **A** on it to attach the picture. It also needs **Scree
 can set yourself in the Deck's Performance menu — a power limit in watts, a frame cap, a refresh
 rate. bonsAI never changes these for you.
 
-**Search:** the **Search** tab has one find box for your chats, the game notes, your own notes,
+**Search:** the **Search** tab has one find box for your chats, the knowledge base, your own notes,
 bonsAI's own settings and Steam's own settings. Type a few words, like "brightness", and pick a
 setting to jump straight to it. The game row at the top narrows everything to one game. Before you
 pick a word, the tab lists the notes you kept, each with an on and off switch. No AI is needed for
@@ -154,7 +154,7 @@ this.
 
 ### While you wait
 
-Before the first words arrive, one line says what bonsAI is doing: **Looking in your game notes**,
+Before the first words arrive, one line says what bonsAI is doing: **Looking in the knowledge base**,
 **Reading the log**, **Waking the AI**, **Reading the notes** or **Reading your question**. Where it can,
 it adds how long is left, such as "about 17 s left", from how long your earlier questions took. When it
 takes longer than that, it says "longer than usual". The very first time there is nothing to go by, and
@@ -181,7 +181,7 @@ boss's name) and **Still stuck**.
 - **Still stuck** asks which step goes wrong, if the answer had steps, and then asks the AI for another
   way past it.
 
-It only asks when the answer used a boss note from the game notes. Without the notes it never asks.
+It only asks when the answer used a boss note from the knowledge base. Without it, bonsAI never asks.
 
 ### What am I missing?
 
@@ -199,10 +199,10 @@ downloads** is on. Otherwise you see a small trophy.
 - **Helpful** / **Not really** — saved in a small file on your Deck and never sent anywhere.
   **Not really** also asks **What went wrong?** with five choices: **Bad info**, **Wrong game or
   topic**, **Spoiled it**, **Too long** and **Too short**. Pick one and bonsAI asks again with that
-  fix. If the answer used a library note, three more choices follow: **Wrong tip**, **Outdated**
+  fix. If the answer used a note from the knowledge base, three more choices follow: **Wrong tip**, **Outdated**
   and **Wrong edition**. They make that note rank lower for similar questions later. **Undo** takes
   it back.
-- **Suggest as a tip** — turns a good answer into a proposed library note. It saves a small file in
+- **Suggest as a tip** — turns a good answer into a proposed note for the knowledge base. It saves a small file in
   the `bonsAI_logs` folder on your Desktop and shows a link for sending it in. It needs the **Save
   files to Desktop** permission. Nothing is sent from the Deck.
 - **Copy** (in the answer's bottom-right corner), and **retry** on your question to ask it again.
@@ -213,7 +213,7 @@ downloads** is on. Otherwise you see a small trophy.
 answer, the first time one of them shows up, it is underlined. Press **A** on it for what it means.
 Press **A** again and bonsAI sends a new question asking the AI to explain it further. **B** closes
 it. On a touch screen, a tap shows a short meaning and a second tap shows the full one. The words
-come from the knowledge library, so you need it installed, and a game it covers.
+come from the knowledge base, so you need it installed, and a game it covers.
 
 **Your own notes:** say something like "no spoilers for later biomes", or start with "remember",
 and a card under the answer asks **Keep this as a note?** with **Keep**, **Edit** and **Not now**.
@@ -233,19 +233,17 @@ Each starts on **Auto**, which leaves it to the button beside the microphone. Se
 that button. Turning the Developer tab off puts all three back to **Auto**. Thinking still asks for your
 yes first. You do not need these for everyday use.
 
-## The knowledge library
+## The knowledge base
 
-AI models know a little about a lot of games, and often get details wrong. The knowledge library is a
+AI models know a little about a lot of games, and often get details wrong. The knowledge base is a
 set of notes from community wikis — bosses, areas, items, enemies — for 38 games so far, plus Deck
 tips for common problems. When a question matches a note, the answer uses it and says where it came
 from.
 
-<img src="../assets/readme/knowledge-library.png" alt="The Knowledge base (offline) section of the Ollama tab" width="300">
-
-On screen this library is called **Game notes**.
+<img src="../assets/readme/knowledge-library.png" alt="The Knowledge base section of the AI tab" width="300">
 
 **To set it up:** switch on **Internet downloads** (in Settings, under **Permissions**). Then open the
-**AI** tab, open **Game notes** and press the download button. **Use the game notes** switches itself on.
+**AI** tab, open **Knowledge base** and press the download button. **Use the knowledge base** switches itself on.
 It's a small download, and after that it works offline. Press **Update** now and then to get new games.
 
 After it installs, bonsAI offers a second, optional download (about 270 MB) that helps it find the
@@ -411,13 +409,13 @@ The middle level also uses **community copies**: models someone put on Ollama's 
 licence it has, and that licence may differ from the original model's. **Open source only** never uses a community copy.
 A copy whose name does not start like a model bonsAI knows is used only at **Any installed model**.
 
-The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two small Qwen models are not: Qwen 2.5 VL 3B and Qwen 2.5 3B carry the Qwen Research license (research use only), so neither is open source and **Open source only** neither lists nor tries them; they show up once you allow open-weight models. These labels were checked on
+The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two small Qwen models are not: Qwen 2.5 VL 3B and Qwen 2.5 3B carry the Qwen Research license (research use only), so neither is open source. **Open source only** dims them in the list and never uses them. Allow open-weight models to use them. These labels were checked on
 2026-09-29; they're a guide, not legal advice. The full list is in
 [troubleshooting](troubleshooting.md#model-licenses-and-the-levels).
 
 ## Permissions
 
-<img src="../assets/readme/permissions.png" alt="The Permissions tab, top half" width="300"> <img src="../assets/readme/permissions-2.png" alt="The Permissions tab, bottom half" width="300">
+<img src="../assets/readme/permissions.png" alt="The Permissions section of Settings" width="300">
 
 Everything that reaches outside the chat is off until you switch it on. The switches are in Settings,
 under **Permissions**. Questions to an AI on a PC on your home network are not blocked by them.
@@ -427,7 +425,7 @@ under **Permissions**. Questions to an AI on a PC on your home network are not b
 | **Screenshots and game logs** | One switch for two things: attaching screenshots, and adding bits of the game's logs to troubleshooting questions |
 | **Save files to Desktop** | Saving chats, notes and logs to a `bonsAI_logs` folder on the Desktop |
 | **Microphone** | Using the mic button |
-| **Internet downloads** | Installing Ollama, AI models, the game notes and the voice engine. bonsAI tells you where each download comes from before it starts |
+| **Internet downloads** | Installing Ollama, AI models, the knowledge base and the voice engine. bonsAI tells you where each download comes from before it starts |
 
 **The card that asks on the spot:** you do not have to go looking for a switch. When something needs one,
 a small card asks there and then. **Allow** turns the switch on and carries on with what you were doing.

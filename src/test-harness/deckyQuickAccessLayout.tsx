@@ -22,6 +22,27 @@ import React from "react";
 const SCREEN_W = 300;
 const SCREEN_H = 454;
 
+/**
+ * Beside a game Steam keeps a bar above the panel and one below it (40 each on the Deck), and none without. The
+ * lower one stays, above the keyboard, while that is open.
+ */
+let steamBar = 0;
+
+/** Draws or takes away Steam's two bars. The page hears nothing of it: the window's height is a change of its own. */
+export function setSteamBars(px: number): void {
+  steamBar = px;
+}
+
+/**
+ * Steam does not draw Decky's page (`display: none`): the menu is put away, or another Quick Access page is in
+ * front. Every box in it reads 0.
+ */
+let menuHidden = false;
+
+export function setQuickAccessHidden(hidden: boolean): void {
+  menuHidden = hidden;
+}
+
 /** Gives the page's window another height and tells it so, as the browser does. */
 export function setQuickAccessHeight(px: number): void {
   Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: px });
@@ -77,11 +98,12 @@ function layout(el: Element): Rect | null {
   const title = byAttr(doc, '[data-decky="title"]');
   const gap = byAttr(doc, '[data-decky="gap"]');
   if (!steam || !page || !title || !gap) return null;
+  if (menuHidden) return { top: 0, height: 0, left: 0, width: 0 };
   const steamPad = px(computed(steam, "padding-top")) ?? 0;
   const pageShift = computed(page, "position") === "relative" ? (px(page.style.top) ?? 0) : 0;
-  const pageTop = steamPad + pageShift;
+  const pageTop = steamBar + steamPad + pageShift;
   const screenH = doc.defaultView!.innerHeight;
-  const pageH = Math.min(px(page.style.height) ?? Math.max(0, screenH - steamPad), fit(page, "--bonsai-page-fit"));
+  const pageH = Math.min(px(page.style.height) ?? Math.max(0, screenH - steamPad - 2 * steamBar), fit(page, "--bonsai-page-fit"));
   const titlePad = px(computed(title, "padding-top")) ?? 0;
   const arrow = title.firstElementChild?.tagName === "BUTTON" ? (title.firstElementChild as HTMLElement) : null;
   const rowShown =
@@ -95,7 +117,7 @@ function layout(el: Element): Rect | null {
   const scopeH = Math.min(lock ?? pageTop + pageH - scopeTop, fit(scope, "--bonsai-qam-lock-fit"));
   const full = (top: number, height: number): Rect => ({ top, height, left: 0, width: SCREEN_W });
 
-  if (el === steam) return full(0, screenH);
+  if (el === steam) return full(steamBar, screenH - 2 * steamBar);
   if (el === page) return full(pageTop, pageH);
   if (el === page.firstElementChild || el === title.parentElement) return full(pageTop, Math.min(px((el as HTMLElement).style.height) ?? pageH, fit(el as HTMLElement, "--bonsai-page-fit")));
   if (el === title) return full(pageTop, titleH);
@@ -111,12 +133,72 @@ function layout(el: Element): Rect | null {
     return { top: rowTop, height: 28, left: 66, width: 218 };
   }
   if (cls.contains("bonsai-chat-title")) return { top: rowTop, height: rowShown ? 28 : 0, left: 66, width: 218 };
-  if (cls.contains("bonsai-decky-tabs-root")) {
+  const pane = cls.contains("Tabs_TabContentsScroll");
+  if (pane || cls.contains("bonsai-decky-tabs-root")) {
     const barInBox = !!scope?.querySelector(":scope > .bonsai-tab-bar");
     const top = scopeTop + (barInBox ? 20 : 0);
-    return full(top, scopeTop + scopeH - top);
+    const room = scopeTop + scopeH - top;
+    /* A tab's scrolling part has the height the plugin wrote for it (section-3.ts), once it has. */
+    const written = pane ? px(scope?.style.getPropertyValue("--bonsai-tab-body-height")) : null;
+    return full(top, written === null ? room : Math.min(written, fit(scope, "--bonsai-tab-body-fit")));
   }
   return null;
+}
+
+/**
+ * The panel page's own size observer, the only one that reports on the Deck. A test has one window for both pages,
+ * so the document hands out a second face of it that differs in the observer alone. The plugin page's stays
+ * setup.ts's stub, which never reports. `report` is what the browser does once in every frame: tells each watcher whose element has
+ * another size than it was last told, starting from 0 by 0. It returns how many watchers it told.
+ */
+export function installPanelSizeObserver(): { report: () => number; stop: () => void } {
+  const watchers = new Set<{ seen: Map<Element, string>; tell: () => void }>();
+  const PanelObserver = class implements ResizeObserver {
+    private readonly mine: { seen: Map<Element, string>; tell: () => void };
+    constructor(tell: ResizeObserverCallback) {
+      this.mine = { seen: new Map(), tell: () => tell([], this) };
+      watchers.add(this.mine);
+    }
+    observe(el: Element) {
+      this.mine.seen.set(el, "0x0");
+    }
+    unobserve(el: Element) {
+      this.mine.seen.delete(el);
+    }
+    disconnect() {
+      watchers.delete(this.mine);
+    }
+  };
+  const win = document.defaultView!;
+  const panelWindow = new Proxy(win, {
+    get: (target, name) => {
+      if (name === "ResizeObserver") return PanelObserver;
+      const value = Reflect.get(target, name) as unknown;
+      /* The window's own methods work on the window only. A class is left as it is. */
+      return typeof value === "function" && /^[a-z]/.test(String(name)) ? value.bind(target) : value;
+    },
+  });
+  Object.defineProperty(document, "defaultView", { configurable: true, get: () => panelWindow });
+  return {
+    report: () => {
+      let told = 0;
+      for (const { seen, tell } of [...watchers]) {
+        let changed = false;
+        for (const [el, was] of seen) {
+          const { width, height } = el.getBoundingClientRect();
+          if (`${width}x${height}` === was) continue;
+          seen.set(el, `${width}x${height}`);
+          changed = true;
+        }
+        if (changed) tell();
+        if (changed) told += 1;
+      }
+      return told;
+    },
+    stop: () => {
+      Object.defineProperty(document, "defaultView", { configurable: true, get: () => win });
+    },
+  };
 }
 
 /** Where the tab's own content starts: the tabs root's top plus its reserve under the bar. */
@@ -129,6 +211,8 @@ export function bodyTop(doc: Document = document): number {
 /** Lays the page out until the returned function is called. */
 export function installQuickAccessLayout(): () => void {
   const windowHeight = window.innerHeight;
+  setSteamBars(0);
+  setQuickAccessHidden(false);
   setQuickAccessHeight(SCREEN_H);
   const proto = HTMLElement.prototype;
   const originalRect = proto.getBoundingClientRect;

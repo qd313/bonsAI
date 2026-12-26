@@ -25,11 +25,11 @@ describe("a folded section's summary, as the drawing writes it", () => {
   it("Knowledge base (offline): one switch", () => {
     expect(
       summarizeSection("Knowledge base (offline)", [
-        { kind: "switch", label: "Use the game notes", on: true },
+        { kind: "switch", label: "Use the knowledge base", on: true },
         { kind: "button", label: "Update" },
         { kind: "button", label: "Remove" },
       ]),
-    ).toBe("Use the game notes on");
+    ).toBe("Use the knowledge base on");
   });
 
   it("Reply style: the slider named after its section shows its value alone; the choice before the switch", () => {

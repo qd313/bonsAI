@@ -72,7 +72,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Install Ollama", words: ["install", "update", "setup", "set up", "engine", "update ai", "update ai & models", "update the ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
   { label: "Test connection to Ollama", words: ["test", "connection", "reachable", "ping", "ollama"], tab: "ollama", section: "where", row: "test-connection" },
   { label: "Find Ollama on your network", words: ["find", "lan", "network", "mdns", "discover", "address", "host", "home pc", "wifi", "ollama"], tab: "ollama", section: "where", row: "find-on-lan" },
-  { label: "Use the game notes", words: ["use local knowledge base", "knowledge base", "game notes", "knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
+  { label: "Use the knowledge base", words: ["use local knowledge base", "knowledge base (offline)", "download knowledge base", "update knowledge base", "use the game notes", "game notes", "notes library", "knowledge library", "knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
   { label: "Set my own wait limits", words: ["custom timeouts", "waiting and memory", "connection tuning", "timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
   { label: "Keep the AI ready", words: ["keep models loaded", "keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
   /* The memory bar under that slider, drawn only with the AI on this Deck; with the AI on a PC the jump lands on the section's line. */
@@ -97,7 +97,7 @@ export function bonsaiSectionIds(tab: BonsaiSettingTab): string[] {
   return SECTIONS_OF[tab].map((s) => s.id);
 }
 
-/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", "AI tab > Game notes". */
+/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", "AI tab > Knowledge base". */
 export function bonsaiSettingCrumb(entry: BonsaiSettingEntry): string {
   const title = SECTIONS_OF[entry.tab].find((s) => s.id === entry.section)?.title;
   return `${TAB_NAME[entry.tab]} > ${title}`;

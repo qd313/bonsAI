@@ -11,9 +11,9 @@ bonsAI lives in the Deck's **Quick Access Menu**, the panel the **`...`** button
 mid-game, ask how to beat a boss or why the game stutters and keep playing.
 
 <p align="center">
-  <img src="assets/readme/top-answer.png" alt="bonsAI's Main tab on a Steam Deck, answering how to beat a Hollow Knight boss" width="300">
+  <img src="assets/readme/top-answer.png" alt="The bonsAI tab on a Steam Deck beside Deep Rock Galactic: Survivor: a two-sentence answer about a boss, with Tell me more under it" width="300">
   &nbsp;
-  <img src="assets/readme/top-details.png" alt="Show details under that answer: the wiki note it used and what was behind it" width="300">
+  <img src="assets/readme/top-details.png" alt="The fuller answer to the same question, with the note it used under it" width="300">
 </p>
 
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
@@ -36,7 +36,7 @@ mid-game, ask how to beat a boss or why the game stutters and keep playing.
 
 - **Installing Ollama** (the program that runs the AI) **and its models**: from **ollama.com**, which
   hands the program itself over from **GitHub** and the model files from **Cloudflare's storage**.
-- **The knowledge library**: from **Hugging Face**, with **GitHub** as backup.
+- **The knowledge base**: from **Hugging Face**, with **GitHub** as backup.
 - **Voice input**: the speech engine from **GitHub**, the tools to build it from **Ubuntu's servers**
   and the speech model from **Hugging Face**.
 - **Achievement pictures**: from **Steam's** own picture servers, when you look at the achievements you
@@ -60,8 +60,9 @@ each cut fades to black; nothing is sped up.
 Ask about a boss, a level or a puzzle, by typing or with a suggestion chip. The button beside the
 microphone sets how it answers: **Auto** picks what fits your question, and **Quick** gives a few
 sentences. **Deep** is gray there for now, it is still being worked on.
+**Tell me more** under a Quick answer gets you a fuller one.
 
-<img src="assets/readme/ask-about-your-game.gif" alt="Picking a mode, asking about a boss, the thinking steps and the answer streaming in, then keeping a note and scrolling back to the answer" width="360">
+<img src="assets/readme/ask-about-your-game.gif" alt="Picking Quick, asking about a boss, the short answer, then Tell me more and the fuller answer with the note it used" width="360">
 
 </details>
 
@@ -69,7 +70,7 @@ sentences. **Deep** is gray there for now, it is still being worked on.
 <summary><b>Wiki notes</b> — <i>notes from fan wikis for 38 games, offline</i></summary>
 <br>
 
-The knowledge library is a one-time download. An answer that uses a note says where it came from,
+The knowledge base is a one-time download. An answer that uses a note says where it came from,
 and you can open the note under the answer.
 
 <img src="assets/readme/wiki-notes.gif" alt="A Speed answer from the AI on the Deck that uses a wiki note, then the note opening under the answer" width="360">
@@ -114,9 +115,9 @@ Tick off steps as you go. Progress is saved for each game.
 <summary><b>Screenshots</b> — <i>ask about what's on screen</i></summary>
 <br>
 
-Press the paperclip and pick **Close menu & take screenshot**. Reopen the menu, press the paperclip
-again and pick **Attach recent screenshot**. This needs a model that can see pictures; the starter
-model can.
+Press the paperclip and pick **Close menu & take screenshot**. Reopen the menu, press **Up** and then
+**A** to attach the picture you just took. (The paperclip's **Attach recent screenshot** has older
+ones.) This needs a model that can see pictures; the starter model can.
 
 <img src="assets/readme/ask-about-a-screenshot.gif" alt="Taking a screenshot from the paperclip menu, attaching it and asking what is on screen" width="640">
 
@@ -183,7 +184,7 @@ this chat**.
 There's more:
 
 - A list of the **achievements you are missing**, behind the game's name. Press one to ask how to get it.
-- After a boss, bonsAI asks **did it work?** once, if the answer used the game notes.
+- After a boss, bonsAI asks **did it work?** once, if the answer used the knowledge base.
 - Long answers fold to their start, with **Show the rest**.
 - While you wait, one line says what the AI is doing and, where it can, how long is left.
 - A small card asks for a permission at the moment you need it.
@@ -248,8 +249,8 @@ Pressed **Not now**? The same choices are on the **AI** tab.
 
 Open the **bonsAI** tab, pick a suggestion chip or type a question and press **Ask**.
 
-**Then get the game notes.** On its own, the AI on the Deck knows little about any one game. On the
-**AI** tab, open **Game notes** and press the download button. The notes switch themselves on. Answers
+**Then get the knowledge base.** On its own, the AI on the Deck knows little about any one game. On the
+**AI** tab, open **Knowledge base** and press the download button. It switches itself on. Answers
 about a game it has notes for then use them, offline.
 
 ## Getting help
@@ -263,13 +264,13 @@ about a game it has notes for then use them, offline.
 ## Help build it
 
 Want to help? [How to help](docs/how-to-help.md) covers reporting a bug and suggesting a game for
-the knowledge library. To build it yourself, start with the [development guide](docs/development.md).
+the knowledge base. To build it yourself, start with the [development guide](docs/development.md).
 
 ## License
 
 - **The code** is [Apache-2.0](LICENSE). A little of it comes from the Decky plugin template, under
   its own BSD license; [NOTICE](NOTICE) has the details.
-- **The game notes** and the **knowledge library** are CC BY-SA 4.0. Many notes are reworded from fan
+- **The knowledge base** (its game notes and tips) is CC BY-SA 4.0. Many notes are reworded from fan
   wikis, and each keeps a link to its source and that wiki's license; see
   [data/kb/NOTICE.md](data/kb/NOTICE.md).
 - **Other people's code** that bonsAI uses keeps its own license. The download carries all of them in

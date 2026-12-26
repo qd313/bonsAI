@@ -23,7 +23,7 @@
  * again the next time a question appears. The old words stay drawn until the new ones arrive.
  *
  * Does not: Find words inside a reply (drgGlossaryTermMatch), draw them (DrgGlossaryTermChip), or
- * decide whether the "Use the game notes" switch is on (the back end reads it). It never
+ * decide whether the "Use the knowledge base" switch is on (the back end reads it). It never
  * throws and never shows an error: no words is the answer to every kind of trouble.
  */
 import { useSyncExternalStore } from "react";

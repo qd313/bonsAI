@@ -35,7 +35,7 @@ WIDTH = {"panel": 360, "full": 640, "crop": 600}
 
 # clip name -> (shape, stretches in seconds of that shape's video, each (start, end[, hold]))
 CLIPS: dict[str, tuple[str, list[tuple[float, ...]]]] = {
-    "ask-about-your-game": ("panel", [(10.5, 30.5), (38.5, 59.3, 2.5)]),
+    "ask-about-your-game": ("panel", [(5, 13.5), (15.5, 27), (35, 38.0, 2.5), (47, 67)]),
     "wiki-notes": ("panel", [(1.5, 5), (24, 44)]),
     "your-notes": ("full", [(2.5, 17.5), (25, 38), (48, 58)]),
     "spoiler": ("panel", [(3.5, 31)]),

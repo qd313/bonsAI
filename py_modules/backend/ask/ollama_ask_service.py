@@ -137,6 +137,7 @@ async def run_ask_ollama(
     user_notes_block: str = "",
     courtesy_turn: bool = False, turn_flags: Collection[str] = (),
     answer_plan: Optional[AnswerPlan] = None,
+    names_to_cover: Collection[str] = (),
 ) -> dict[str, Any]:
     """Orchestrate attachment prep, prompt assembly, and model fallback request execution.
 
@@ -154,6 +155,9 @@ async def run_ask_ollama(
 
     ``answer_plan``: the length, the thinking and the steps of this answer (answer_plan.py). None: the
     saved style and thinking settings count.
+
+    ``names_to_cover``: the names the live answer and thinking are covered by beside those in the text sent
+    (``build_live_spoiler_cover``). They never go to the AI.
 
     ``question_for_display``: the person's own words, exactly as the sanitizer passed them along,
     before the caller may have added a reply_followup chip header or a bare follow-up's own
@@ -263,6 +267,7 @@ async def run_ask_ollama(
         consent=strategy_spoiler_consent, app_id=app_id, app_name=app_name,
         strategy_domain=strategy_domain_guidance or ask_mode == "strategy",
         title_profile=strategy_title_profile, question=display_question, system_content=system_content,
+        names_to_cover=tuple(names_to_cover),
     )
 
     # An ending question ("How does Hollow Knight end?") gets its WHOLE answer inside one

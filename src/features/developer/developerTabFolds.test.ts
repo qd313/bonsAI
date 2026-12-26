@@ -50,12 +50,8 @@ type BoardItem = { t: string; label: string; desc?: string; descs?: string[]; se
 /** The board's data file, evaluated: its Developer rows, as the code had them on 2026-10-11. */
 /** The boards are older than the plain names (board 22, tab "names"): these are the only words that moved since. */
 const RENAMED: Array<[string, string]> = [
-  ["Knowledge base", "Game notes"],
-  ["Install seed knowledge base", "Install seed game notes"],
-  ["Use local knowledge base", "Use the game notes"],
+  ["Use local knowledge base", "Use the knowledge base"],
   ["the Ollama tab", "the AI tab"],
-  ["the knowledge base ranks cards", "the game notes rank cards"],
-  ["Off, it uses", "Off, they use"],
 ];
 const renamed = (words: string) => RENAMED.reduce((w, [was, now]) => w.split(was).join(now), words);
 
@@ -88,7 +84,7 @@ describe("the Developer tab's section list", () => {
   it("names Answer tuning, then the four sections of the density drawing, less its Animations section (plan 105)", () => {
     expect(DEVELOPER_SECTIONS.map((s) => s.title)).toEqual([
       "Answer tuning",
-      "Game notes",
+      "Knowledge base",
       "Diagnostics",
       "Navigation",
       "Logging & exports",

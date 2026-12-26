@@ -223,6 +223,9 @@ pages, so a documents-only change can turn them red. Run `test_*docs*.py` and `t
 **Open every value of a setting once with the real plugin and the default look, not only with the look that stands still.**
 The new "One" for the suggestions killed the panel on every opening and 9,000 tests did not see it, because the one test that went from two to one used the still row. Enforced by: `src/index.oneSuggestion.test.tsx`. Story: plan 117, 24 December 2026.
 
+**A rule that opens a cover must need the whole name, never a share of its words.**
+"first" in a question matched "the first real fight" and the covered paragraph stood open (`workshop:test-evidence/plan117-C6-COVER-OPEN.json`). Story: plan 117, 25 December 2026.
+
 ## 3. The D-pad and Steam's focus ring
 
 Steam places and moves the ring itself. A test that calls your handler and stops can pass while the press does
@@ -471,6 +474,9 @@ In one night it found a page that would have jumped under every reader, a double
 
 ## 5. Layout and look
 
+**A piece drawn while it is hidden measures nothing.** bonsAI was empty when Quick Access opened on another page,
+because its height was never set. Tell the piece when it comes into view, and start both sides from "not drawn".
+
 **The drawing is the design.** [major-redesign.md](archive/major-redesign.md) is the agreed look, and work built
 from a written description has been wrong ("one line" was built as one chip, and the drawing showed three side
 by side). Story: “the drawing is the design”.
@@ -590,6 +596,9 @@ run.** The thinking box changing 6 to 7 times a second held 59 to 60 frames a se
 moving every frame held about 20. Two timers that touch the screen cost twice the redraws of one, so run the
 second inside the first's render. Placeholder letters of a different width force a re-wrap that wakes the chat's
 size-watching code, so draw each placeholder over its real letter. Story: “frames while streaming”.
+
+**Look at every frame of a film that shows random letters, not one a second.** The scramble effect spelled a real
+word for a tenth of a second.
 
 **Measure speed on the Deck with the game running, and compare ideas inside one answer.** A run swings about 5
 frames a second alone, so split one answer into alternating 2.5-second segments with one setting each. A saving
@@ -725,6 +734,11 @@ official installer, fixed it with no change to bonsAI's code. Story: “the Stea
 **Make the lost page focus on the Deck to check a dead press.** With Steam's keyboard open on the question box,
 close Quick Access and open it again: the page no longer has the browser's focus, and one more close and open cures
 it. Nothing on the page can prevent it, so each fault it causes is repaired on its own (plan 114).
+
+**Check a layout repair at the moment a game ENDS, not only before and after it.** A fix for the gap after a game
+made bonsAI come back empty 1 time in 4, and every earlier step passed (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). Story: plan 117, 25 December 2026.
+
+**A fault seen 1 time in 4 needs 16 clean runs before it is called fixed, not 8.** Story: plan 117, 25 December 2026.
 
 **Before a Steam game is started, look for a game on the PC.** With the same account, Steam on the Deck asks
 "already playing on another computer". Press Cancel, never Continue, which ends the game on the PC (plan 114).

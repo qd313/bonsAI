@@ -5,7 +5,7 @@
  * how it decides which model to use, and how the connection behaves.
  * Top to bottom it holds: AI and models (its own section,
  * OllamaWhereAiRunsSection: where the AI runs, and the one "AI models" button into the AI models box, which holds
- * browsing, the licence filter and the try order), the game notes toggle,
+ * browsing, the licence filter and the try order), the knowledge base toggle,
  * and Waiting and memory (how long to wait before a warning or a
  * timeout, how long to keep a model loaded in memory, and, with the AI on this
  * Deck, a bar showing how much memory it holds now, which A frees). This file also owns handing the D-pad between

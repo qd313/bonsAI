@@ -774,9 +774,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   button sit beside the scroll pane:* a focusable button at the very bottom of the pane lies outside Steam's band (116 points
   at the top, 80 at the bottom) and Steam would scroll the pane to bring it in. The strip shows the ringed row's longer
   words from its `data-bonsai-help` and `data-bonsai-help-label`.
-- **The AI tab** (its id is `ollama`; three sections: AI and models, Game notes, Waiting and memory). AI and models
+- **The AI tab** (its id is `ollama`; three sections: AI and models, Knowledge base, Waiting and memory). AI and models
   enters at "Run AI on this Deck" and is entered from below at its last control: with the AI on this Deck the connection line,
-  with the AI on a PC the AI models button. Game notes enters at its switch and its Cancel, Download or Remove.
+  with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove.
   Waiting and memory enters at Custom
   timeouts, and its last control is the Keep models loaded knob, then, with the AI on this Deck, the memory bar, then Open all.
   The chain is `chain` in `useOllamaTabFocus.ts`. Owner: `OllamaTab.tsx`, `ollamaTabFolds.ts`,
@@ -798,7 +798,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `OllamaWhereAiRunsSection.updateBoxRebuild.test.tsx` (yes on "Update Ollama?" with the tab rebuilt behind the box ends on
   Cancel; under the parental lock no box opens, a message says why, and the ring stays on Update). The shell hands the ring
   back to whichever owns `ollama-local-setup`. **Not pinned:** whether Steam's real ring follows as the box closes.
-- **The knowledge library's download card** (while it downloads, one job card stands in for the Download or Update and Remove
+- **The knowledge base's download card** (while it downloads, one job card stands in for the Download or Update and Remove
   row, with its Cancel top right). Down from the switch lands on Cancel by transfer and Up from the next section lands on
   it, Down from it is Steam's own, Right holds, Left is Steam's own (out to its menu on the first press). A on Update puts
   the ring on Cancel on the same press, and when the download ends a ring on Cancel goes to Update. Owner:

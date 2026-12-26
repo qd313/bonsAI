@@ -12,7 +12,7 @@
  * Solves: After Remove was confirmed the row kept showing the library as installed, with Update and Remove, until the
  * delete answered, and Remove could be confirmed again meanwhile.
  *
- * Does not: draw anything, ask "Remove the game notes?" (the section's box does), or decide what a removed library
+ * Does not: draw anything, ask "Remove the knowledge base?" (the section's box does), or decide what a removed library
  * looks like (kbLibrarySignal.ts tells the screen).
  */
 import { toaster } from "@decky/api";
@@ -44,7 +44,7 @@ export function removeKbLibrary(): void {
     .then(() => {
       // The copy that pressed the button may be gone (the box closing rebuilt the tab): tell whichever copy is on screen.
       announceKbLibraryChange({ installed: false });
-      toaster.toast({ title: "Game notes removed", body: "Deleted from disk.", duration: 3000 });
+      toaster.toast({ title: "Knowledge base removed", body: "Deleted from disk.", duration: 3000 });
     })
     .catch((e) => toaster.toast({ title: "Remove failed", body: formatDeckyRpcError(e), duration: 5000 }))
     .finally(() => setRemoving(false));

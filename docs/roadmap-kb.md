@@ -43,8 +43,6 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 ## Bugs
 
-- ★ `[KB]` **The AI flips what two Deep Rock notes say (the Dreadnought Twins, the Witch)** — **OPEN, found 2026-12-24 (plan 117).**
-  The notes are worded in a way the small AI reads backwards.
 - ★ `[KB]` **Ordinary questions answered the Speed way get no "No close match in my notes" line** — **OPEN, found 2026-12-24 (plan 117); as in 0.6.0.**
   An answer can guess with nothing saying so. A boss without a note does get the line on Auto and Quick.
 - ★ `[KB]` **Under the right game a wrong note can still attach with no "No close match" line** — **OPEN, found 2026-12-24 (plan 117).**
@@ -59,16 +57,30 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   Both gels need their full names as other forms. Players see it with the next published library.
 - ★ `[KB]` **One wording in three with loose notes gets no honesty line** — **OPEN, found 2026-12-23 (plan 114, Deck block 2).**
   Two of three wordings were marked and opened with "I have no specific notes on ..." (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`).
+- ★ `[KB]` **A question about a game that will not start got a tip about crackling sound** — **OPEN, found 2026-12-25 (plan 117).**
+  "My game will not start under Proton, what should I try first", 0.6.0 with the trial library 2026.12.25 (`workshop:test-evidence/plan117-C10-ASKFIRST-A.json`). Nobody has judged whether the answer itself was right.
 - ★ `[KB]` **A question about who a Portal 2 name is gets a wrong answer, with the notes on and off** — **OPEN, found 2026-12-24 (plan 114).**
   A note is missing or is not used (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`).
 - ★ `[KB]` **The AI mixes up one of Portal 2's gels** — **OPEN, found 2026-12-24 (plan 114).**
   Seen in an answer about the gels (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`).
+- ★ `[KB]` **Note cards show "Desktop_mode" and "Steam_input" with the underscore** — **OPEN, found 2026-12-25 (plan 117).**
+  Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`).
+- ★ `[KB]` **With the notes off, an answer put a place of another game into Hollow Knight** — **OPEN, found 2026-12-25 (plan 117).**
+  Nothing said it was not from the notes (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`).
+- ★★ `[KB]` `[reply]` **"How do I free up space on my SD card?" says to move games onto the card** — **OPEN, found 2026-12-26 (plan 117).**
+  AI on the Deck, once. The right advice, removing games you do not play, stands third. The answer keeps saying "the local knowledge base", and the question was taken for a crash or log question (`workshop:test-evidence/plan117-H12-ANSWER-AUTO.json`).
+- ★ `[KB]` **Hollow Knight: no note on Grubs, so the AI calls them enemies** — **OPEN, found 2026-12-26 (plan 117).** Same file.
+- ★ `[KB]` `[reply]` **"How to beat the False Knight without taking a hit?" got no good answer in three tries** — **OPEN, found 2026-12-26 (plan 117).**
+  AI on the Deck. One leaves out hitting his head when he topples, one says to hit right after the slam, one is two thin sentences with no note
+  (`workshop:test-evidence/plan117-PIC-TOP-ANSWER.json`).
 - ★★ `[KB]` **Four small gaps found by lane KC and not fixed** — **PARTIAL, found 2026-11-20 (plan 107 lane KC's report); three of four fixed 2026-12-01 (plan 109).** **Still open:** (4) a bare follow-up can still be handed loose notes (lane KF1 is built with its switch OFF; see the Deck check list). **Fixed:** (1) Headline first, see the Deck-check list (lane KH1). [Long notes](roadmap-kb-details.md#four-small-gaps-found-by-lane-kc-and-not-fixed-plan-112-third-pass)
 
 ## Deck check owed
 
 **2026-11-16: Deck blocks D0a to D2c of plan 104 have run.** A row no block reached stays owed, named in its entry. The rest of this paragraph (what did not run, and the one unclear sighting) is [here](roadmap-kb-details.md#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02); the earlier full text is in [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16).
 
+- ★ `[KB]` **The AI flips what two Deep Rock notes say (the Dreadnought Twins, the Witch)** — **VERIFY, fixed 2026-12-25 in the new notes library (`57068a9bf`); not yet published.**
+  Six notes now word a warning as a warning (PC: none of 24 Quick answers turned round). Check on the Deck with the new library, before it is published with 0.7.0.
 - ★ `[KB]` **A game whose name carries file tags, such as "(USA)", gets no notes** — **VERIFY, fixed 2026-12-23 (plan 114, `3a2f33bcb`, `296be7344`, `f8dee7102`, `b3c89eb0b`, `5bb32c93e`); was found 2026-12-23 (plan 114, lane YS2).**
   Built with three neighbouring cases (a spoiler one, your own notes, a name ending ", The").
   Owes row **P114-YS2** in [testing-plan-114.md](testing-plan-114.md).

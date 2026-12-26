@@ -345,7 +345,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
           ) : (
             <>
               <p className="bonsai-search__hint">
-                One box for your chats, the settings bonsAI can open, your own notes and its game notes. Pick a word, or a game first.
+                One box for your chats, the settings bonsAI can open, your own notes and the knowledge base. Pick a word, or a game first.
               </p>
               <SearchNotesList nav={nav} notes={shownNotes} onCount={notes.filter((n) => n.on).length} onToggle={toggleNote} />
             </>

@@ -1,6 +1,6 @@
 """Title: Where a question is while the person waits for its first word
 
-Purpose: Keep, for one question, what the AI is doing now (looking in the game notes, reading the log,
+Purpose: Keep, for one question, what the AI is doing now (looking in the knowledge base, reading the log,
     waking, reading), how long this wait usually takes and how long it has been; follow a model that is
     loading; and file the wait once the answer is whole. Also builds the arguments every thinking phase
     is published with, so the Ask path keeps one line for each.

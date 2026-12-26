@@ -32,7 +32,7 @@ beforeEach(() => {
   older.mockClear();
   newer.mockClear();
   // Both jobs are old enough to be past their own start guard.
-  publishJob("older", face("Updating the library"), older, Date.now() - 5000);
+  publishJob("older", face("Updating the knowledge base"), older, Date.now() - 5000);
   publishJob("newer", face("Voice engine install"), newer, Date.now() - 2000);
 });
 afterEach(() => cleanup());
@@ -48,12 +48,12 @@ describe("a Cancel press on the bar just after the shown job changes", () => {
     act(() => putSteamRingOn(cancelOn("Voice engine install")));
     act(() => endJob("newer"));
     // The ring is still on the same button; it now means the library download.
-    fireEvent.click(cancelOn("Updating the library"));
+    fireEvent.click(cancelOn("Updating the knowledge base"));
     expect(older).not.toHaveBeenCalled();
     expect(newer).not.toHaveBeenCalled();
     expect(runningJob("older")!.stopping).toBe(false);
     await wait(520);
-    fireEvent.click(cancelOn("Updating the library"));
+    fireEvent.click(cancelOn("Updating the knowledge base"));
     expect(older).toHaveBeenCalledTimes(1);
     expect(newer).not.toHaveBeenCalled();
   });
@@ -66,10 +66,10 @@ describe("a Cancel press on the bar just after the shown job changes", () => {
     );
     await wait(520);
     fireEvent.click(screen.getByLabelText("Show the other running job"));
-    fireEvent.click(cancelOn("Updating the library"));
+    fireEvent.click(cancelOn("Updating the knowledge base"));
     expect(older).not.toHaveBeenCalled();
     await wait(520);
-    fireEvent.click(cancelOn("Updating the library"));
+    fireEvent.click(cancelOn("Updating the knowledge base"));
     expect(older).toHaveBeenCalledTimes(1);
   });
 

@@ -33,7 +33,7 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "developer", TabGeomet
       [285, 36, "Update AI engine and installed mod"],
       [329, 36, "Browse and pull Ollama models"],
       [425, 38, "Test connection to Ollama"],
-      [570, 22, "Use the game notes"],
+      [570, 22, "Use the knowledge base"],
       [705, 44, "Update"],
       [907, 27, "Reply style: Balanced"],
       [962, 22, "Terse mode"],
@@ -70,7 +70,7 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "developer", TabGeomet
   developer: {
     contentHeight: 2592,
     stops: [
-      [144, 40, "Install seed game notes"],
+      [144, 40, "Install seed knowledge base"],
       [204, 22, "Hybrid retrieval (meaning search)"],
       [475, 22, "On-screen debug HUD"],
       [598, 22, "Warm the Ask model at boot"],

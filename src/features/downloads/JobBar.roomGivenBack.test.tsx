@@ -202,7 +202,7 @@ describe.each(PLACES)("on %s, what stands above the download bar", (tab, what, w
     expect(page.topOf(what)).toBe(withBar);
     act(() => endJob("pull"));
     expect(page.topOf(what)).toBe(without);
-    act(() => publishJob("library", face("Updating the library"), async () => ({})));
+    act(() => publishJob("library", face("Updating the knowledge base"), async () => ({})));
     expect(page.topOf(what)).toBe(withBar);
     act(() => endJob("library"));
     expect(page.topOf(what)).toBe(without);

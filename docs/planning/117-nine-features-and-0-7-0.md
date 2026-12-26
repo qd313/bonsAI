@@ -281,7 +281,50 @@ Times are local. Every line stands on its own.
 - **2026-12-25, joined since the second test build:** Auto and Quick only, "Tell me more", choice buttons and the arrow following the choice of now, more cover shapes, the permission cards and their half second, the plain names, and typed words staying in the box.
 - **2026-12-25, test builds 3 and 4.** Build 3 is `096f64791`. Build 4, the release candidate, is `4a00d3574`. Full check 8 was all green at `7fcf3ff16`. Check 9 was green at `efd17a4b1` but for one recorded list, repaired in `4a00d3574`.
 - **2026-12-24 and 25, Deck block 4, part one** (builds 2 and 3, outside monitor): no row failed. The permission cards, Enter, the suggestion chips, search, the jumps to permissions, Caveman and asking about an achievement passed. Some rows passed in part. Rows in [testing-plan-117.md](../testing-plan-117.md). The missing white frame beside a game is Steam's way.
+- **2026-12-25, 23:15, board 24 picked.** The library is called "Knowledge base" again, with a gray line under it. The other five small looks were picked too and go to plan 118.
+- **2026-12-25, 23:17, the first day with 0.7.0 passed** from GitHub's own zip, and your chats, notes and settings were put back and checked (`workshop:test-evidence/plan117-C10-PUTBACK.json`).
+- **2026-12-25, GitHub's zip run was green** (run 51883898366), so the build-setup tidy-ups are closed.
+- **2026-12-26, the empty panel.** Opened on another Quick Access page, bonsAI showed only its tab bar. Cured in two steps (`0f3349450`, `c388ab055`).
+- **2026-12-26, test build 12 on the Deck's own screen:** whole every time. From another page 7 of 7 and 9 of 9, fast switching 5 of 5, game endings 16 of 16, ending behind another page 2 of 2 (`workshop:test-evidence/plan117-H12-END-OPEN.json` and the files beside it).
+- **2026-12-26, left as known:** 1 point low after a game, one empty frame of 0.1 s, and the page starting at its top after closing and opening.
+- **2026-12-26, README pictures made** (`63694cc24`): five pictures and one clip. The other clips are plan 118's.
 
 ## 14. The report
 
-Empty until the end. It leads with what needs you.
+Written 2026-12-26. How each piece works in the code stands in [the developer guide](assets/117-developer-guide.md).
+
+### What needs you
+
+1. **Press Publish** on the draft page of 0.7.0. The new notes library goes out in the same minutes.
+2. **Titles inside long answers:** do you still want them in 0.7.1? They came in 55 of 55 answers, but the answers held slightly more wrong facts (38 against 34).
+3. **About 486 old working copies** on this PC hold about 48 GB. Nothing is removed without your yes.
+4. **On the Deck** a folder with your data from before the wipe is still there. It goes once you have opened bonsAI yourself and all is right.
+
+### What 0.7.0 brings
+
+Auto and Quick in place of three settings, "Tell me more", folded long answers, a waiting line with a time, "What am I missing?", "Did it work?", small permission cards, four tabs with plain names, Two, One or no suggestion buttons, and Caveman as a character. "Knowledge base" is the library's name again.
+
+### What the Deck showed
+
+- **101 checks passed, 9 failed, 6 are open** when this was written ([the rows](../testing-plan-117.md)). The failures: the page steps back once while a long answer is written, finished words vanish for a moment while a power block arrives, waiting times are far too short beside a very heavy game, the page starts at its top after closing and opening (two rows), the start and end flash when you come back to the bonsAI tab, one label reads "KB: off", Auto as said below, and one Down goes to the paperclip after the focus was lost. No words are lost for good, no hidden spoiler opens. Each was accepted for 0.7.0.
+- **The first day with 0.7.0** passed on a wiped Deck: installing 0.6.0 as the README says, 0.7.0 over it, and starting fresh. Your chats, notes and settings came back equal, file by file.
+- **The new library works under 0.6.0 too:** 5 of 5 questions got a note, one of them a poor match.
+- **Ten questions to the AI on the Deck, each asked once.** Quick kept its promise 5 of 5: at most three sentences. Auto did not fully: choices came for 1 of 3 boss and place questions, and "Show details" still says Speed, Strategy or Expert. Of the six answers a note could judge, four were right (one of them with a wrong sentence), one left out the main point, and one was wrong: to free up an SD card it says to move games onto it.
+- **"How do I beat the False Knight without taking a hit?"** got no good answer in three tries. Asked on Quick in simpler words, it was right.
+
+### What went wrong, and what it cost
+
+- **The panel's height took the last day.** It had four faults in a row, each found on the Deck and not by the tests: a gap after a game, an empty panel after a game, the lower bar over the Ask row, and an empty panel when the menu opened on another page. The last one would have met nearly everybody. The keyboard repair that started it is worth keeping: long questions stay readable now.
+- **Four ideas failed their test and were left out:** the two-part answer, steps at once, titles, and Deep. The pass line stood before the result each time.
+- **I told you once that GitHub's test zip was not affected by the empty panel, without having checked.** It was. I corrected it the same evening.
+
+### The code work
+
+- **About 340 commits** since your go, in 785 files of code, scripts and tests. About two thirds of the new lines are tests. The full set of tests is green on the release version. Some test versions went on the Deck while their full set was still running, to save time.
+- **Where the big pieces live:** the plan of an answer in `py_modules/backend/ask/answer_plan.py`, folding in `src/features/answer/fold/`, achievements in `src/features/achievements/`, the permission cards in `src/features/permissions/`, "Did it work?" in `src/features/strategy/`, and the panel's height in `src/features/plugin-shell/useQamPanelHeightGuard.ts`.
+- **What was unexpected:** Steam draws bonsAI hidden while another page of the menu is in front, and puts the whole menu away when a game ends. A size read in those moments is wrong and stayed. The tests now play both, in random order.
+- **What would make the next one easier:** a Deck check of "open, close, start a game, end a game, come from another page" after every change of the panel's height, and not only at the end. For you: nothing. Your quick picks kept it moving.
+
+### Left for plan 118
+
+The small faults on [the roadmap](../roadmap.md) (124 there and 16 about the notes), ten README clips, five small looks from board 24, and Deep.

@@ -1,5 +1,5 @@
 /**
- * Title: Game notes button label
+ * Title: Knowledge base button label
  *
  * Purpose: The small icon-then-words content inside the knowledge-base section's action buttons
  * ("Update", "Remove"), spaced the same way on each.

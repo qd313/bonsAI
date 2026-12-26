@@ -18,7 +18,7 @@ const words = (stage: "notes" | "log" | "waking" | "reading", expected: number |
 
 describe("the words of the wait", () => {
   it("names each stage", () => {
-    expect(words("notes", 20000, 3000)).toBe("Looking in your game notes · about 17 s left");
+    expect(words("notes", 20000, 3000)).toBe("Looking in the knowledge base · about 17 s left");
     expect(words("log", 20000, 3000)).toBe("Reading the log · about 17 s left");
     expect(words("waking", 20000, 3000)).toBe("Waking the AI · about 17 s left");
     expect(words("reading", 20000, 3000)).toBe("Reading the notes · about 17 s left");
@@ -33,7 +33,7 @@ describe("the words of the wait", () => {
   });
 
   it("shows the stage alone with nothing to go by", () => {
-    expect(words("notes", null, 3000)).toBe("Looking in your game notes");
+    expect(words("notes", null, 3000)).toBe("Looking in the knowledge base");
     expect(words("log", null, 3000)).toBe("Reading the log");
     expect(words("reading", null, 3000)).toBe("Reading the notes");
   });

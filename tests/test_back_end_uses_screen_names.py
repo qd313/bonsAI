@@ -99,30 +99,30 @@ class WhatTheAiIsToldAboutControls(unittest.TestCase):
         self.assertLessEqual(len(OLLAMA_BONSAI_SETUP_LINE), 1268)
 
 
-class TheGameNotes(NoOldPlaceNames):
-    """The section is called Game notes now, so what a person reads about it says so too."""
+class TheKnowledgeBase(NoOldPlaceNames):
+    """The section is called Knowledge base, so what a person reads about it says so too."""
 
-    def test_no_sentence_calls_them_by_an_old_name(self) -> None:
+    def test_no_sentence_calls_it_by_another_name(self) -> None:
         self.assert_no_sentence_says(
-            "Local knowledge base is",
-            "Knowledge base (skipped)",
-            "Knowledge base coverage",
-            "Knowledge base download already",
-            "Knowledge base install path",
-            "This knowledge base",
-            "the knowledge base again",
-            "the knowledge base manifest",
+            "Game notes are",
+            "Game notes (skipped)",
+            "Game notes coverage",
+            "Use the game notes",
+            "No game notes",
+            "The game notes",
+            "These game notes",
+            "the game notes again",
+            "the game notes'",
             "knowledge library is",
             "knowledge library has",
             "knowledge library could",
             "knowledge library's",
-            "The knowledge base offers",
         )
 
-    def test_show_details_says_where_to_turn_them_on(self) -> None:
+    def test_show_details_says_where_to_turn_it_on(self) -> None:
         self.assertEqual(
             kb_coverage_detail_bullets(status="kb_off"),
-            ["Game notes are off. Turn on Use the game notes on the AI tab."],
+            ["The knowledge base is off. Turn on Use the knowledge base on the AI tab."],
         )
 
 

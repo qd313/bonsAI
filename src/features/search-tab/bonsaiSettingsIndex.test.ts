@@ -60,7 +60,7 @@ describe("the table", () => {
     const internet = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Internet downloads")!;
     expect(bonsaiSettingCrumb(internet)).toBe("bonsAI Settings > Permissions");
     const notes = BONSAI_SETTINGS_INDEX.find((e) => e.row === "use-kb")!;
-    expect(bonsaiSettingCrumb(notes)).toBe("AI tab > Game notes");
+    expect(bonsaiSettingCrumb(notes)).toBe("AI tab > Knowledge base");
   });
 });
 
@@ -106,8 +106,15 @@ describe("matching a typed word", () => {
     ["stt model", "Voice input"],
     ["speech model", "Voice input"],
     ["ollama", "AI models"],
-    ["knowledge base", "Use the game notes"],
-    ["game notes", "Use the game notes"],
+    ["knowledge base", "Use the knowledge base"],
+    ["game notes", "Use the knowledge base"],
+    ["notes library", "Use the knowledge base"],
+    ["library", "Use the knowledge base"],
+    ["use the game notes", "Use the knowledge base"],
+    ["use local knowledge base", "Use the knowledge base"],
+    ["knowledge base (offline)", "Use the knowledge base"],
+    ["download knowledge base", "Use the knowledge base"],
+    ["update knowledge base", "Use the knowledge base"],
     ["connection tuning", "Set my own wait limits"],
     ["waiting and memory", "Set my own wait limits"],
     ["ai & models", "Run the AI on this Deck"],

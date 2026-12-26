@@ -119,7 +119,7 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     renderInstalled();
     await pressUpdate();
     expect(
-      await screen.findByText("You have 2026.10.17. The published library is 2026.09.26. Nothing to do."),
+      await screen.findByText("You have 2026.10.17. The published knowledge base is 2026.09.26. Nothing to do."),
     ).toBeTruthy();
     expect(screen.queryByText(/Already up to date/)).toBeNull();
     expect(screen.queryByText("Downloading…")).toBeNull();
@@ -142,14 +142,14 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     renderInstalled();
     await pressUpdate();
     // The card says it (the row's own "found — downloading…" note would only repeat it).
-    expect(await screen.findByText("Updating the library")).toBeTruthy();
+    expect(await screen.findByText("Updating the knowledge base")).toBeTruthy();
     expect(screen.queryByText("Newer version 2026.09.30 found — downloading…")).toBeNull();
 
     // Once the download ends the note goes; the Installed line carries the new version.
     setRpcHandler("get_rag_corpus_status", () =>
       ragCorpusStatusFixture({ phase: "done", done: true, installed: true, corpus_version: "2026.09.30" }),
     );
-    await waitFor(() => expect(screen.queryByText("Updating the library")).toBeNull(), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText("Updating the knowledge base")).toBeNull(), { timeout: 4000 });
     expect(await screen.findByText(/version 2026\.09\.30/, undefined, { timeout: 4000 })).toBeTruthy();
   });
 

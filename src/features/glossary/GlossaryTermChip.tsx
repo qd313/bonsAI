@@ -48,6 +48,7 @@ import {
 } from "../../shared/dpad/focusNavigation";
 import { registerDrgGlossaryTermChip } from "../../shared/dpad/glossaryTermRegistry";
 import { registerRowNav } from "../../shared/dpad/focusPerTurnRow";
+import { highlightCalls } from "../../shared/dpad/highlightCalls";
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { findTabContentsScroll, readableBottomOf } from "../../shared/dpad/chatPanelScroll";
 import {
@@ -289,12 +290,17 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
         registerRowNav(el, navRef);
       }}
       {...({ navRef } as Record<string, unknown>)}
-      onFocus={() => {
-        // Gamepad arrival takes over any tap-opened popup: kill its timer, keep what is showing.
-        clearDismissTimer();
-        setState((s) => (s === "idle" ? "peek" : s));
-      }}
-      onBlur={() => setChipState("idle")}
+      /* Steam's call and the page's event are one arrival: the page is silent without its focus, and a second
+         arrival after a tap would stop the timer that closes the tap's hint. */
+      {...highlightCalls(
+        () => chipElRef.current,
+        () => {
+          // Gamepad arrival takes over any tap-opened popup: kill its timer, keep what is showing.
+          clearDismissTimer();
+          setState((s) => (s === "idle" ? "peek" : s));
+        },
+        () => setChipState("idle"),
+      )}
       onActivate={activate}
       {...(state !== "idle"
         ? ({

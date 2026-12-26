@@ -3,6 +3,7 @@
  * Purpose: Pin what the Deck read with the page's focus gone (workshop:test-evidence/plan114-B7-LP-LOST.json): the
  *          underlined word was never a stop. Up went from Helpful straight to the answer's box, Down the same way
  *          back. With the page's focus the word is met both ways.
+ *          The word's short hint opens as the highlight reaches it, in both states.
  * Used for: GlossaryTermChip.tsx (the word's own Steam nav node), through the real transcript.
  * Solves: The same presses must give the same stops in both states: one word, two in one part, words in two parts.
  *         A last part without a word is a stop on the way up too. A word under a shut cover is never a stop. Walked still and under Steam's three scroll rules.
@@ -35,7 +36,7 @@ vi.mock("@decky/ui", async () => {
   return { ...ui, Focusable };
 });
 
-const panel = transcriptPanelEachTest();
+const panel = transcriptPanelEachTest({ steamCalls: true });
 
 const STAMP =
   ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-details-divider, .bonsai-drg-glossary-term, .bonsai-spoiler-reveal-target";
@@ -112,6 +113,20 @@ describe.each([
     expect(at()).toBe("part 1");
     await walk.press("onMoveDown");
     expect(at()).toBe("kiting");
+  });
+
+  it("the word shows its short hint while the highlight is on it, coming from above and from below", async () => {
+    const { page, walk, at } = drawOnHelpful(ANSWERS[0]![1], focused);
+    const hint = () => page.doc.querySelector(".bonsai-drg-glossary-tooltip");
+    for (const [key, next] of [["onMoveUp", "part 1"], ["onMoveDown", HELPFUL]] as const) {
+      await walk.press(key);
+      expect(at()).toBe("kiting");
+      expect(hint()?.textContent, `the hint after ${key}`).toBeTruthy();
+      expect(hint()!.textContent).not.toContain("A again");
+      await walk.press(key);
+      expect(at()).toBe(next);
+      expect(hint()).toBeNull();
+    }
   });
 
   /* Content places from the Deck's long answer: its last word 677.9 to 692.9, the answer's end 761.8. */

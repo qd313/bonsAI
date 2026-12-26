@@ -266,6 +266,16 @@ class ACoverWrittenWithASpaceKeepsItsOpeningMark(unittest.TestCase):
                     self.assertIn(PROSE, response)
                     self.assertRegex(response, r"```[ \t]*(?i:bonsai[-_]spoiler)\n[ \t]*The boss is your father")
 
+    def test_falling_back_to_the_words_before_never_shows_an_earlier_list(self) -> None:
+        # The cover's name in the prose makes it "not sure". Then a list as a plain code block, then a named one.
+        said = (PROSE + "\n\nThe word bonsai-spoiler stands here.\n\n" + _fence("json", BAD_MENU) + "\n\n"
+                + _fence("bonsai-strategy-branches", BAD_MENU) + "\n\n" + COVER)
+        for way, terse in (("strategy", False), ("speed", True)):
+            with self.subTest(way=way, terse=terse):
+                response = _ask(said, mode=way, terse_branch_menu=terse)["response"]
+                self.assertIn(PROSE, response)
+                self.assertNotIn("Vasha", response)
+
     def test_the_covers_name_outside_a_box_is_not_sure(self) -> None:
         self.assertFalse(covers_stay_covers("Go left.\n\nbonsai-spoiler\nThe boss is your father.\n```"))
         self.assertTrue(covers_stay_covers("Go left.\n\n``` bonsai-spoiler\nThe boss is your father.\n```"))

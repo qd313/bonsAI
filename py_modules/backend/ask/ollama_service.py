@@ -613,7 +613,8 @@ def post_ollama_chat(
             # to the user as raw JSON. Take the block out for display only -- the diagnosis above has
             # already been logged from the text that still had it. The sentences around it stay.
             text, prose_before, prose_after = take_out_unread_branch_block(text)
-            text = text if covers_stay_covers(text) else visible_raw.strip()  # not sure: only what stood before
+            # Not sure of a cover: only what stood before. Hidden once more, for an earlier list as plain code.
+            text = text if covers_stay_covers(text) else hide_incomplete_strategy_branch_fence(visible_raw).strip()
             logger.info(
                 "ask_ollama: unread menu block removed, prose before=%s after=%s", prose_before, prose_after
             )

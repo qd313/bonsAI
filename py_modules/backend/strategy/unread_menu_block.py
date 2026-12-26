@@ -23,16 +23,19 @@ everything after it. Whatever is left then goes through
 
 Some models write the list as a second block inside the block, ```json and its own closing mark. The outer
 block's closing mark then goes with the list: left behind it would open a code box, and a cover in a code
-box is read in plain view. Two signs say the cut went wrong, and then only the words before the first list
-are handed back: what is kept still holds pieces of a list (a list closed too early), or a cover in it
-would be drawn as code.
+box is read in plain view. When what is kept still holds pieces of a list (a list closed too early), only
+the words before the first list are handed back.
+
+A plain question used to hide everything from the list on, so there `covers_stay_covers()` is asked as
+well: a strict reading of the marks, line by line. Unless every cover is sure to stay a cover, the words
+after the list stay hidden as before.
 """
 
 from __future__ import annotations
 
 import re
 
-from backend.strategy.broken_box_close import close_broken_box, cover_inside_code
+from backend.strategy.broken_box_close import close_broken_box
 from backend.strategy.strategy_guide_parse import (
     find_branch_fence_name,
     hide_incomplete_strategy_branch_fence,
@@ -48,7 +51,15 @@ _MOST_BLOCKS = 4
 # Matched from the menu's name: the line under it opens a ```json block that holds the list.
 _SECOND_BLOCK_RE = re.compile(r"[\w-]*[ \t]*\n\s*```json[ \t]*(?=\n)", re.IGNORECASE)
 # What is left of a list that was closed before its end: a choice's key, or the end of the choices.
-_LIST_PIECES_RE = re.compile(r'"(?:options|label)"\s*:|"\s*\}\s*\]')
+_LIST_PIECES_RE = re.compile(r'"(?:options|label)"\s*:|"\s*\}\s*,?\s*[\]{]')
+# What may stand on a line before a block's opening mark and belongs to it: a quote or list marker.
+_LINE_MARKER_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,2}[.)])[ \t]+)?")
+# A line that is one opening or closing mark: at its start, no second run of marks behind it.
+_MARK_LINE_RE = re.compile(
+    r"[ \t]{0,3}(?:>[ \t]?)*(?:(?:[-*+]|\d{1,2}[.)])[ \t]+)?(`{3,}|~{3,})((?:(?!```|~~~).)*)"
+)
+_ONE_LINE_COVER_RE = re.compile(r"[ \t]{0,3}(?:(?:[-*+>]|\d{1,2}[.)])[ \t]+)?```bonsai-spoiler[^`]*```[^`~]*")
+_COVER_NAME_RE = re.compile(r"[ \t]*bonsai[-_]spoiler", re.IGNORECASE)
 
 
 def _after_the_list(raw: str, name_at: int) -> str:
@@ -56,8 +67,9 @@ def _after_the_list(raw: str, name_at: int) -> str:
     second = _SECOND_BLOCK_RE.match(raw, name_at)
     if second:
         mark = raw.find("```", second.end())
-        if mark >= 0 and not _FENCE_CLOSE_RE.match(raw, mark):
-            return raw[mark:].strip()  # the list was cut off and the next block starts here
+        if mark >= 0 and not _FENCE_CLOSE_RE.match(raw, mark):  # cut off: the next block starts here
+            line = raw.rfind("\n", 0, mark) + 1
+            return raw[line if _LINE_MARKER_RE.fullmatch(raw, line, mark) else mark :].strip()
     close = _FENCE_CLOSE_RE.search(raw, second.end() if second else name_at + _SHORTEST_NAME)
     after = raw[close.end():].strip() if close else ""
     if second and _FENCE_CLOSE_RE.match(after) and after[3:].count("```") % 2 == 0:
@@ -85,6 +97,38 @@ def take_out_unread_branch_block(text: str) -> tuple[str, bool, bool]:
             first_before, first_after = bool(before), bool(after)
         raw = (before + "\n\n" + after).strip() if (before and after) else (before or after)
     kept = hide_incomplete_strategy_branch_fence(raw)
-    if head is not None and (_LIST_PIECES_RE.search(kept) or cover_inside_code(kept.replace("~~~", "```"))):
+    if head is not None and _LIST_PIECES_RE.search(kept):
         kept = hide_incomplete_strategy_branch_fence(head)
     return kept, first_before, first_after
+
+
+def covers_stay_covers(text: str) -> bool:
+    """False when a cover in ``text`` might be drawn as code, where its words can be read.
+
+    Anything unusual about the marks counts against it: a mark in the middle of a line, a code box whose
+    closing mark has words behind it. A cover's own closing mark may have them, the screen puts that right.
+    """
+    if "spoiler" not in text.lower():
+        return True
+    box, cover = "", False  # the mark that opened the box we are in, and whether that box is a cover
+    for line in text.split("\n"):
+        mark = _MARK_LINE_RE.fullmatch(line)
+        if not mark:
+            if "```" in line or "~~~" in line:
+                if box or not _ONE_LINE_COVER_RE.fullmatch(line):
+                    return False
+            elif box and not cover and "bonsai-spoiler" in line.lower():
+                return False
+            continue
+        run, rest = mark[1], mark[2]
+        if run[0] == "`" and "`" in rest:
+            return False
+        if not box:
+            box, cover = run, _COVER_NAME_RE.match(rest) is not None
+            if not cover and "spoiler" in rest.lower():
+                return False
+        elif run.startswith(box) and (not rest.strip() or (cover and rest[0] in " \t" and "bonsai" not in rest)):
+            box = ""
+        elif "spoiler" in rest.lower():
+            return False
+    return True

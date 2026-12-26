@@ -177,7 +177,7 @@ from backend.strategy.strategy_guide_parse import (
     hide_incomplete_strategy_branch_fence,
     hide_incomplete_strategy_checklist_fence,
 )
-from backend.strategy.unread_menu_block import take_out_unread_branch_block
+from backend.strategy.unread_menu_block import covers_stay_covers, take_out_unread_branch_block
 from backend.answer.no_words_answers import CHECKLIST_ALONE_TEXT, NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT
 from backend.answer.terse_bare_menu import hide_bare_branch_menu, split_trailing_bare_branch_menu
 from backend.strategy.cut_box_rest import piece_after_dropped_box, piece_finishes_cut_box
@@ -632,9 +632,11 @@ def post_ollama_chat(
             text = CHECKLIST_ALONE_TEXT  # the screen draws the checklist and no answer bubble
     elif find_branch_fence_name(ended_visible) >= 0:
         # A plain question draws no buttons: the list comes out and the words around it stay.
-        text, before, after = take_out_unread_branch_block(strip_soft_continue_cue(ended_visible).strip())
-        logger.info("ask_ollama: menu block removed from a plain answer, prose before=%s after=%s", before, after)
-        if not end_cut_answer_cleanly(text).strip():
+        kept, before, after = take_out_unread_branch_block(strip_soft_continue_cue(ended_visible).strip())
+        sure = covers_stay_covers(kept)
+        text = kept if sure else text  # not sure: only the words before the list, as it was
+        logger.info("ask_ollama: menu out of a plain answer, before=%s after=%s put_back=%s", before, after, sure)
+        if text == NO_RESPONSE_TEXT or not end_cut_answer_cleanly(text).strip():
             text = UNREAD_CHOICES_TEXT  # only a list was written: "No response text." would be untrue
     if ended_whole:
         text = end_covers_of_a_finished_answer(text)

@@ -101,12 +101,44 @@ class AnAwkwardBlockUncoversNothing(unittest.TestCase):
                 block = _fence("bonsai-strategy-branches", '{"question":"Where?",') + "\n" + rest
                 self.assertEqual(self._shown(block), PROSE)
 
-    def test_a_cover_that_would_be_drawn_as_code_is_left_out_instead(self) -> None:
-        # The code box before the list was never closed: only the list's closing mark ended it. With the list
-        # gone the cover would sit inside the code box, where it is read in plain view.
-        response = self._shown("```\nsteam -console\n\n" + _fence("bonsai-strategy-branches", BAD_MENU))
-        self.assertIn(PROSE, response)
-        self.assertNotIn("your father", response)
+    def test_choices_left_over_from_inside_a_label_are_never_shown(self) -> None:
+        said = _fence("bonsai-strategy-branches", '{"question":"Where?","options":[{"id":"a","label":"')
+        for way in ("speed", "strategy"):
+            with self.subTest(way):
+                out = _ask(PROSE + "\n\n" + said + '\nThe Vasha ending"},]\n' + AFTER, mode=way)
+                self.assertEqual(out["response"], PROSE)
+
+    def test_a_cover_in_a_list_item_behind_a_cut_off_block_keeps_its_item(self) -> None:
+        item = "- ```bonsai-spoiler\n  The boss is your father.\n  ```"
+        said = '```bonsai-strategy-branches\n```json\n{"question":"Wh\n\n' + item
+        response = _ask(PROSE + "\n\n" + said + " " + AFTER)["response"]
+        self.assertEqual(response, PROSE + "\n\n" + item + "\n  " + AFTER)
+
+
+class APlainAnswerPutsNothingBackWhenACoverIsAtRisk(unittest.TestCase):
+    """A plain question hid everything from the list on. That comes back only when every cover stays a cover."""
+
+    def test_a_code_box_that_never_closes_leaves_the_rest_hidden_as_before(self) -> None:
+        menu = _fence("bonsai-strategy-branches", BAD_MENU)
+        cover = "The boss is your father."
+        for name, said in (
+            ("left open before the list", "```\nsteam -console\n\n" + menu + "\n\n" + COVER),
+            ("closing mark with words behind it", menu + "\n~~~\ntext\n~~~ and more\n\n" + COVER),
+            ("a code block's closing mark with words", menu + '\n```json\n{"a":1}\n``` and more\n\n' + COVER),
+            ("cover written behind a loose mark", menu + "\n``` ~~~bonsai-spoiler\n" + cover + "\n~~~"),
+        ):
+            with self.subTest(name):
+                response = _ask(PROSE + "\n\n" + said, mode="speed")["response"]
+                self.assertIn(PROSE, response)
+                self.assertNotIn(cover, response)
+
+    def test_an_ordinary_code_box_and_a_one_line_cover_still_come_back(self) -> None:
+        said = "```\nnpm i\n```\n\n```bonsai-spoiler The boss is your father.```\n\n" + AFTER
+        response = _ask(PROSE + "\n\n" + _fence("bonsai-strategy-branches", BAD_MENU) + "\n\n" + said,
+                        mode="speed")["response"]
+        self.assertIn("npm i", response)
+        self.assertIn("The boss is your father.", response)
+        self.assertIn(AFTER, response)
 
 
 # A list cut off before its end, and the ways of answering: the two plain ones ask for no list, Strategy does.

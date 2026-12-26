@@ -57,6 +57,16 @@ _POWER_TUNING_ASK_RE = re.compile(
 )
 
 
+# "Save power for the boss" is a meter or a move in the game, not the Deck's battery. Only the words
+# up to the thing in the game are cut out, so "... so my battery lasts" further on still counts, and
+# "save power for a long flight" is left alone.
+_POWER_SAVED_FOR_A_GAME_THING_RE = re.compile(
+    r"\b(?:save|saving|reduce|lower|cut)\s+(?:some\s+)?power\s+(?:for|until|till|before|against)\s+"
+    r"(?:[\w']+\s+){0,3}?(?:boss(?:es)?|fight|battle|finale|phase|wave|round|enem(?:y|ies)|raid|duel|ultimate|attack|combo)\b",
+    re.IGNORECASE,
+)
+
+
 def _user_asks_sweet_spot_tuning(question: str) -> bool:
     """True when the user asks for power / battery tuning or an efficiency sweet spot.
 
@@ -69,7 +79,7 @@ def _user_asks_sweet_spot_tuning(question: str) -> bool:
         return False
     if question_asks_power_sweet_spot(s) or question_asks_about_watts(s):
         return True
-    return bool(_POWER_TUNING_ASK_RE.search(without_game_senses(s)))
+    return bool(_POWER_TUNING_ASK_RE.search(_POWER_SAVED_FOR_A_GAME_THING_RE.sub(" ", without_game_senses(s))))
 
 
 SWEET_SPOT_QAM_LINE = (

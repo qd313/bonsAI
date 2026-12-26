@@ -5,9 +5,10 @@
  * Solves: Deck-safe anchored menu without breaking Steam compositing on dark glass backgrounds.
  *         It opens with the ring on the choice that is set, placed first (useMenuUnderButton.ts), and each row has a nav
  *         node of its own, so the ring moves even while the panel's page lacks the browser's focus.
- * Does not: Build system prompts — intensity ids sync to backend ai_character_service. Does not scroll the page: when
- *           the row is so high in the pane that the menu's rows are above its top, the ring landing on one of them
- *           slides the page down (useTabBodyFocusScroll.ts, then Steam's own scroll-into-view).
+ * Does not: Build system prompts — intensity ids sync to backend ai_character_service.
+ * Page: a row above the band Steam keeps clear at the pane's top has to come down into it, or Steam puts it in the middle
+ *       of the pane. The page is turned by just that much before the ring goes there (`nudgeTabBodyTo`), so the menu
+ *       opens where the person is looking. A plain focus() here sent the page to its top.
  * Gotchas: The menu always opens upward, placed the way the mode menu and the paperclip's menu are: hidden until its
  *          height is known, then a negative top with no lower clamp. Below its row there is often no room: with the
  *          Data section shut the page is at its end, and the last choice lay under the bar with Open all.
@@ -29,6 +30,7 @@ import {
 } from "./aiCharacterAccentIntensity";
 import { textPx } from "../../styles/textPx";
 import { menuRowMoves } from "../../shared/dpad/menuRowMoves";
+import { nudgeTabBodyTo } from "../../shared/dpad/useTabBodyFocusScroll";
 import { useMenuUnderButton, type MenuRow } from "../../shared/dpad/useMenuUnderButton";
 
 export type SettingsTabAccentIntensityMenuPopoverProps = {
@@ -64,6 +66,7 @@ export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIn
     startRow,
     place: (surface) => (surface.offsetHeight > 0 ? -surface.offsetHeight - DECK_MENU_GAP_PX : null),
     onRequestClose,
+    beforeFocus: nudgeTabBodyTo,
   });
   currentRowRef.current = rows[startRow]!;
 

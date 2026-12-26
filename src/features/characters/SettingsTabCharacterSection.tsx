@@ -35,7 +35,7 @@ import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../s
 import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import type { MenuRow } from "../../shared/dpad/useMenuUnderButton";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
-import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
+import { focusInTabBody, nudgeTabBodyTo } from "../../shared/dpad/useTabBodyFocusScroll";
 import { ASK_LABEL_COLOR_50 } from "../../shared/constants";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
@@ -132,7 +132,8 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
     if (!btn) return false;
     // The menu's rows are removed with the ring on one of them (a pick, or B), so nothing would own
     // the ring. Steam's own transfer to the control first, its own focus if that
-    // did not land it.
+    // did not land it. The page turns by no more than it takes to show the control, so it stays where it was.
+    nudgeTabBodyTo(btn);
     if (!takeStopInTabBody(accentTriggerNavRef, btn, btn.parentElement ?? btn)) focusInTabBody(btn);
     return true;
   }, []);

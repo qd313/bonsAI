@@ -3,7 +3,8 @@
  * Purpose: Open the menu on the real Characters section, in the boxes the Deck measured on 2026-12-26
  *          (workshop:test-evidence/plan118-B0-LOST-MENUS.json): the panel's pane, the accent row's place in the page, and
  *          the page at 137.3 or 233.3 points. The highlight starts on the choice that is set, Up and Down meet each choice
- *          once, and Up from the first, B and a pick give it back to the accent control.
+ *          once, and Up from the first, B and a pick give it back to the accent control. The page turns by no more than
+ *          it takes to bring the lit choice into view, where it used to go to its top on the frame the menu appeared.
  * Used for: SettingsTabAccentIntensityMenuPopover.tsx and focusAccentIntensityTrigger in SettingsTabCharacterSection.tsx.
  * Solves: The page is lostFocusPanel.tsx's, with its browser's focus present and gone. A focus() without `preventScroll`,
  *         and Steam's transfer, scroll the pane by Steam's own rule (three of them) when the control is outside the band.
@@ -170,6 +171,21 @@ describe.each(CASES)("the page's focus $focus, Steam's scroll $rule", ({ focused
     act(() => void (page.ring() as PanelNavEl).__nav!.onOKButton!({ stopPropagation: () => {} }));
     await settle();
     expect([items().length, ringOn(), control().textContent]).toEqual([0, CONTROL_NAME, "Strong▾"]);
+  });
+
+  it("the page never turns further than the lit choice needs, and every choice lands in view", async () => {
+    await openMenu("balanced", focused);
+    /* "Default" stands at 256.7 here with the page at its top (257.3 on the Deck): at 114.7 it is just inside the band. */
+    expect(new Set(places.map((at) => at.toFixed(1)))).toEqual(new Set([focused ? "137.3" : "233.3", "114.7"]));
+    for (const key of ["onMoveDown", "onMoveDown", "onMoveUp", "onMoveUp", "onMoveUp", "onMoveUp"] as const) {
+      const before = pane.scrollTop;
+      places = [];
+      const on = await press(key);
+      const lit = page.ring()!.getBoundingClientRect();
+      expect([lit.top >= BAND.top, lit.bottom <= BAND.bottom], on).toEqual([true, true]);
+      for (const at of places) expect(Math.abs(at - before), `${on}: the page went to ${at} from ${before}`).toBeLessThan(75);
+    }
+    expect(ringOn()).toBe(CONTROL_NAME);
   });
 
   it("open with the ring still on the accent control: Down goes into it", async () => {

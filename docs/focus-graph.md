@@ -825,7 +825,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   **The accent menu** (Characters, "Accent intensity") opens upward with the ring on the choice that is set. Up and Down walk
   the four, Down on the last holds, Up from the first, B or a pick closes it and hands the ring back to the accent control,
   and Down from that control goes into the menu while it is open. Built on `useMenuUnderButton.ts`, as the question box's
-  menus are. Pinned by `accentMenu.ring.test.tsx` (the page's focus present and gone, three scroll rules).
+  menus are. The page turns only as far as the lit choice needs (`nudgeTabBodyTo`). Pinned by `accentMenu.ring.test.tsx` (the page's focus present and gone, three scroll rules).
   **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
   but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
   download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:

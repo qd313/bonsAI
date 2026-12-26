@@ -60,7 +60,10 @@ export type AskOllamaOpts = {
    * picture attached there, also after a Stop, and neither is sent along.
    */
   keepQuestionBox?: boolean;
-  /** With keepQuestionBox: the pictures the question was first asked with. Absent: the Ask code looks them up. */
+  /**
+   * With keepQuestionBox: the pictures the question was first asked with. With other words shown for it (a choice under
+   * an answer, "Explain"): the ones of the answer it stands under. Absent: the Ask code looks them up.
+   */
   attachments?: AskAttachmentSnapshot[];
   /** A button's own words with nothing else shown for them: a Stop does not put them into the question box. */
   buttonsWords?: boolean;

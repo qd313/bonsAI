@@ -485,6 +485,7 @@ describe("a Stop before any words, on a question a button asked", () => {
 describe("words typed in the box, when something else is asked or stopped", () => {
   const SHOT: AskAttachment = { path: "/shots/a.jpg", name: "a.jpg", source: "recent", app_id: "" };
   const NEWER: AskAttachment = { ...SHOT, path: "/shots/b.jpg", name: "b.jpg" };
+  const settled = () => act(async () => void (await new Promise((r) => setTimeout(r, 60))));
   const waitForBox = (words: string) => act(async () => void (await vi.waitFor(() => expect(screen.box).toBe(words))));
   const TERM = { term: "Overclock", gameTitle: "Deep Rock Galactic" } as DrgGlossaryTerm;
 
@@ -515,12 +516,65 @@ describe("words typed in the box, when something else is asked or stopped", () =
     expect(screen.box).toBe(TYPED);
   });
 
-  it("with no words in the box, the picture that went along with a choice button leaves it", async () => {
+  it("a picture in the box stays there after a choice button, and does not go along", async () => {
     backEnd();
     render(<Screen />);
     act(() => screen.attach(SHOT));
     await pickTheSuggestedReply(1);
-    expect(screen.picture).toBeNull();
+    await settled();
+    expect(sent()[0]!.attachments).toEqual([]);
+    expect(screen.picture).toEqual(SHOT);
+    expect(screen.box).toBe("");
+  });
+
+  const explain = () =>
+    act(async () => {
+      void screen.hook.onAskOllama(composeDrgGlossaryExplainFurtherQuestion(TERM), {
+        threadQuestionDisplay: drgGlossaryExplainFurtherThreadDisplay(TERM),
+      });
+    });
+
+  it.each([
+    ["a choice button", () => pickTheSuggestedReply(2)],
+    ["a tapped word's Explain", explain],
+  ])("%s sends its own question's picture, not the newer one in the box", async (_what, press) => {
+    const server = backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+    act(() => (screen.type(TYPED), screen.attach(NEWER)));
+    await press();
+    await started(2);
+    await settled();
+    expect(sent()[1]!.attachments.map((a) => a.path)).toEqual([SHOT.path]);
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toEqual(NEWER);
+  });
+
+  it("Explain in an earlier answer sends that answer's picture", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+    await askFromTheBox(TYPED);
+    await started(2);
+    server.finish();
+    await answered();
+    await explain();
+    await started(3);
+    expect(sent()[2]!.attachments, "the newest answer had none").toEqual([]);
+    server.finish();
+    await answered();
+    act(() => screen.hook.setExpandedTurnKey(screen.hook.askThreadCollapsed[0]!.id));
+    await explain();
+    await started(4);
+    expect(sent()[3]!.attachments.map((a) => a.path)).toEqual([SHOT.path]);
   });
 
   /** Asks FIRST from the box, and holds the back end's first reply until the returned function is called. */

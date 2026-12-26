@@ -93,7 +93,7 @@ import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
 import { wayAskedWith } from "./answerWay";
-import { picturesAskedWith } from "./picturesAskedWith";
+import { picturesAskedWith, picturesUnderTheAnswer } from "./picturesAskedWith";
 import {
   isUntouchedFollowUp,
   mayGoBackIntoTheBox,
@@ -722,10 +722,15 @@ export function useBonsaiAskOrchestration(
         toaster.toast({ title: "PC IP required", body: "Set your Ollama PC IP before asking.", duration: 4000 });
         return;
       }
+      /* A choice under an answer, or a tapped word's "Explain": its words are not from the box either. */
+      const underAnAnswer = overrideQuestion !== undefined && Boolean(opts?.threadQuestionDisplay) && !opts?.keepQuestionBox;
+      const boxStays = opts?.keepQuestionBox === true || underAnAnswer;
       /* Asked again: the question takes its own pictures along, and the one in the box stays for the next question. */
       const ownPictures = opts?.keepQuestionBox
         ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
-        : null;
+        : underAnAnswer
+          ? opts?.attachments ?? picturesUnderTheAnswer(expandedTurnKey, lastExchange, lastAskContextRef.current, askThreadCollapsed)
+          : null;
       /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped
          suggestion that wants steps or the full answer, and "Too short" (Quick's own length would win over it), are
          asked on Auto, this once. With Auto chosen anyway nothing was picked for this one alone, so a later switch to
@@ -752,7 +757,7 @@ export function useBonsaiAskOrchestration(
        * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
        * button under an answer or a question asked again. Like the hold above, nothing in the chat was touched yet.
        */
-      const typed = !followUpPending && !opts?.keepQuestionBox && !opts?.threadQuestionDisplay;
+      const typed = !followUpPending && !boxStays && !opts?.threadQuestionDisplay;
       const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
       let mustWait = false;
       if (typed && gameId) {
@@ -768,8 +773,7 @@ export function useBonsaiAskOrchestration(
          and its card does when this one was turned down, failed, or was stopped before that.
          When this one takes over the card, the older one must leave it, with the panel closed too. */
       const waiting = mustWait || questionBoxOnScreen() ? takeHeldLogQuestion() : null;
-      /* Only the question that was sent leaves the box, with its picture. Other words there are the person's own: typed
-         before a button under an answer was pressed, or since. */
+      /* Only the question that was sent leaves the box, with its picture. Other words there were typed since. */
       const emptyTheBox = () => {
         const inBox = boxNowRef.current.trim();
         if (inBox === q) {
@@ -779,9 +783,6 @@ export function useBonsaiAskOrchestration(
           if (back) noteQuestionPutBack(back.question);
         } else if (waiting) {
           giveBackLogQuestion(waiting);
-        } else if (!inBox) {
-          /* A picture alone in the box went along with the button's question. */
-          args.setSelectedAttachment(null);
         }
       };
       if (mustWait) {
@@ -1051,7 +1052,7 @@ export function useBonsaiAskOrchestration(
            to be changed and sent again. */
         if (!stopRequestedRef.current && data.status !== "busy") {
           onItsWay = true;
-          if (!opts?.keepQuestionBox) emptyTheBox();
+          if (!boxStays) emptyTheBox();
           else if (waiting) giveBackLogQuestion(waiting);
         }
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
@@ -1152,6 +1153,8 @@ export function useBonsaiAskOrchestration(
       args,
       askThreadCollapsed,
       askThreadDisplayQuestion,
+      expandedTurnKey,
+      lastExchange,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,

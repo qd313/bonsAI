@@ -60,6 +60,9 @@ _MARK_LINE_RE = re.compile(
 )
 _ONE_LINE_COVER_RE = re.compile(r"[ \t]{0,3}(?:(?:[-*+>]|\d{1,2}[.)])[ \t]+)?```bonsai-spoiler[^`]*```[^`~]*")
 _COVER_NAME_RE = re.compile(r"[ \t]*bonsai[-_]spoiler", re.IGNORECASE)
+# The one spelling the screen draws as a cover (markdownFenceReader.ts). With an underscore it draws a code
+# box, and the words in it are read.
+_DRAWN_COVER_RE = re.compile(r"[ \t]*bonsai-spoiler(?=\s|$)", re.IGNORECASE)
 
 
 def _after_the_list(raw: str, name_at: int) -> str:
@@ -124,7 +127,7 @@ def covers_stay_covers(text: str) -> bool:
         if run[0] == "`" and "`" in rest:
             return False
         if not box:
-            box, cover = run, _COVER_NAME_RE.match(rest) is not None
+            box, cover = run, _DRAWN_COVER_RE.match(rest) is not None
             if not cover and "spoiler" in rest.lower():
                 return False
         elif run.startswith(box) and (not rest.strip() or (cover and rest[0] in " \t" and "bonsai" not in rest)):

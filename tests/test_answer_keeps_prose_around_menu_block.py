@@ -181,6 +181,8 @@ class APlainAnswerPutsNothingBackWhenACoverIsAtRisk(unittest.TestCase):
             ("closing mark with words behind it", menu + "\n~~~\ntext\n~~~ and more\n\n" + COVER),
             ("a code block's closing mark with words", menu + '\n```json\n{"a":1}\n``` and more\n\n' + COVER),
             ("cover written behind a loose mark", menu + "\n``` ~~~bonsai-spoiler\n" + cover + "\n~~~"),
+            # The screen draws a cover for the hyphen only: with an underscore the words stand in a box.
+            ("cover's name with an underscore", menu + "\n\n``` bonsai_spoiler\n" + cover + "\n```"),
         ):
             for way, terse in EVERY_WAY:
                 with self.subTest(name, way=way, terse=terse):
@@ -254,7 +256,7 @@ class ACoverWrittenWithASpaceKeepsItsOpeningMark(unittest.TestCase):
         outer_open = "```bonsai-strategy-branches\n" + _fence("json", BAD_MENU)
         for name, block, cover in (
             ("cut off, cover closed", cut_off, "``` bonsai-spoiler\nThe boss is your father.\n```"),
-            ("cut off, cover in a list item", cut_off, "- ``` Bonsai_Spoiler\n  The boss is your father.\n  ```"),
+            ("cut off, cover in a list item", cut_off, "- ``` Bonsai-Spoiler\n  The boss is your father.\n  ```"),
             ("outer mark missing, cover never closed", outer_open, "``` bonsai-spoiler\nThe boss is your father."),
         ):
             for way, terse in EVERY_WAY:

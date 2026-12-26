@@ -61,7 +61,8 @@ describe("a cover beside a broken mark", () => {
     it(`stands shut in the finished answer, with every other word there, and opens (${c.name})`, () => {
       const { container } = draw(c.finished ?? c.written, false)!;
       expect(container.textContent).not.toContain(HIDDEN_START);
-      expect(container.textContent).not.toContain("bonsai-spoiler");
+      // A stray closing tag the AI wrote is words like any other; the cover's own label never shows.
+      expect(container.textContent!.split("</bonsai-spoiler>").join("")).not.toContain("bonsai-spoiler");
       for (const words of c.shown) expect(container.textContent).toContain(words.replace(/\*\*/g, ""));
       fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button") as HTMLElement);
       expect(container.textContent).toContain(hidden);

@@ -18,7 +18,7 @@ Other chats take numbers too, so check all three at go.
 - **A crash question asks you in the chat** whether bonsAI may read the game's log. Allow, and the question goes on by itself.
 - **The microphone, screenshots and saving to the Desktop ask the same way.** No more trips to another tab.
 - **Four tabs: Search, bonsAI, AI, Settings.** Permissions and About are lines in Settings.
-- **Plain names.** "Knowledge base (offline)" reads "Game notes". The full list is in section 7.
+- **Plain names.** "Knowledge base (offline)" reads "Game notes" (back to Knowledge base on 2026-12-25). The full list is in section 7.
 
 **What does not change:** spoiler covers, your saved chats, your notes, the models you have, and what the Kids lock keeps off.
 
@@ -151,7 +151,7 @@ None of these changes what a screen looks like.
 | Today | New |
 |---|---|
 | Ollama (the tab) | AI |
-| Knowledge base (offline) · Use local knowledge base | Game notes · Use the game notes |
+| Knowledge base (offline) · Use local knowledge base | Game notes · Use the game notes (back to Knowledge base on 2026-12-25) |
 | Connection tuning · Custom timeouts · Keep models loaded | Waiting and memory · Set my own wait limits · Keep the AI ready |
 | Story spoilers (Strategy mode) | Spoilers |
 | STT model | Speech model |

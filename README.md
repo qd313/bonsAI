@@ -11,7 +11,7 @@ bonsAI lives in the Deck's **Quick Access Menu**, the panel the **`...`** button
 mid-game, ask how to beat a boss or why the game stutters and keep playing.
 
 <p align="center">
-  <img src="assets/readme/top-answer.png" alt="bonsAI's Main tab on a Steam Deck, answering how to beat a Hollow Knight boss" width="300">
+  <img src="assets/readme/top-answer.png" alt="The bonsAI tab on a Steam Deck, answering how to beat a Hollow Knight boss" width="300">
   &nbsp;
   <img src="assets/readme/top-details.png" alt="Show details under that answer: the wiki note it used and what was behind it" width="300">
 </p>
@@ -60,6 +60,7 @@ each cut fades to black; nothing is sped up.
 Ask about a boss, a level or a puzzle, by typing or with a suggestion chip. The button beside the
 microphone sets how it answers: **Auto** picks what fits your question, and **Quick** gives a few
 sentences. **Deep** is gray there for now, it is still being worked on.
+**Tell me more** under a Quick answer gets you a fuller one.
 
 <img src="assets/readme/ask-about-your-game.gif" alt="Picking a mode, asking about a boss, the thinking steps and the answer streaming in, then keeping a note and scrolling back to the answer" width="360">
 
@@ -114,9 +115,9 @@ Tick off steps as you go. Progress is saved for each game.
 <summary><b>Screenshots</b> — <i>ask about what's on screen</i></summary>
 <br>
 
-Press the paperclip and pick **Close menu & take screenshot**. Reopen the menu, press the paperclip
-again and pick **Attach recent screenshot**. This needs a model that can see pictures; the starter
-model can.
+Press the paperclip and pick **Close menu & take screenshot**. Reopen the menu, press **Up** and then
+**A** to attach the picture you just took. (The paperclip's **Attach recent screenshot** has older
+ones.) This needs a model that can see pictures; the starter model can.
 
 <img src="assets/readme/ask-about-a-screenshot.gif" alt="Taking a screenshot from the paperclip menu, attaching it and asking what is on screen" width="640">
 
@@ -269,7 +270,7 @@ the knowledge base. To build it yourself, start with the [development guide](doc
 
 - **The code** is [Apache-2.0](LICENSE). A little of it comes from the Decky plugin template, under
   its own BSD license; [NOTICE](NOTICE) has the details.
-- **The game notes** and the **knowledge base** are CC BY-SA 4.0. Many notes are reworded from fan
+- **The knowledge base** (its game notes and tips) is CC BY-SA 4.0. Many notes are reworded from fan
   wikis, and each keeps a link to its source and that wiki's license; see
   [data/kb/NOTICE.md](data/kb/NOTICE.md).
 - **Other people's code** that bonsAI uses keeps its own license. The download carries all of them in

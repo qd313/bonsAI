@@ -3546,6 +3546,8 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 - **"Did it work?":** with no list of steps "Still stuck" sends the question at once. A covered step reads "Step 3" on the card.
 - **Lists of steps:** within one chat a list stays under a later answer. Only another chat's list is held back.
 
+**Changed 2026-12-25:** the plain name "Game notes" from plan 115 is gone. The library is "Knowledge base" again (mock-up board 24, pick B; see D158).
+
 ### D155 — LOCKED 2026-12-24 (raised 2026-12-24) — Only Auto and Quick: Deep goes (mock-up board 23, way A)
 
 **The maintainer's words,** 24 December, about 23:40, in chat: "Go with your lean, only Auto and Quick". That is board 23, way A.
@@ -3579,11 +3581,15 @@ It was the answer to "May I publish the new notes library together with 0.7.0?".
 
 All 14 looks of 0.7.0 were marked as passed on the checks page on 25 December, the menu with the gray Deep among them, and the words passed too, but for one. **Open, on mock-up board 24:** "Why did we change from knowledge base to game notes? Don't we store more than just info on video games like Linux and steam information".
 
+**Changed 2026-12-25:** picked on board 24, B. The name is "Knowledge base" again, with the gray line "Notes on 38 games, and tips for Steam, Linux and Proton." Built: `ebf81a945`, `0ed5ff117`.
+
 ### D159 — LOCKED 2026-12-25 (raised 2026-12-25) — Five small looks: go with the leans, mock-ups first
 
 **The maintainer's words,** 25 December: "Go with your leans and fix these. Show me mockups before you implement".
 
 The five: "Open Permissions" is white, the highlight after "Show thinking", the blue Speech model, cut words on the AI tab and "ready 5 min" missing at Large. The drawings are [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j) (branch `refactor/p117-b24`). Nothing is built before their pick.
+
+**2026-12-25, picked:** all five are "build it" ("ready 5 min" confirmed in chat: "yes, move ready 5 min to a second line"). Plan 118 builds them.
 
 ### D160 — LOCKED 2026-12-25 (raised 2026-12-25) — The Deck checks are split between this session and plan 118, nothing twice
 

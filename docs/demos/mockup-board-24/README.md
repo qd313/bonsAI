@@ -1,6 +1,6 @@
 # Mock-up board 24: a name and five small looks
 
-Made on 2026-12-25 for plan 117, to be read on a phone. Six short tabs. **Not picked yet.** The page, private to the maintainer:
+Made on 2026-12-25 for plan 117, to be read on a phone. Six short tabs. **Picked 2026-12-25:** tab 1 is B ("Knowledge base", built), tabs 2 to 6 are "build it" (plan 118 builds them; "ready 5 min" confirmed in chat: "yes, move ready 5 min to a second line"). The page, private to the maintainer:
 https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j (slug `2956aa4d-ccaf-446f-ac14-859b05bb5282`)
 
 | Tab | Question | Pick ids | Suggested |

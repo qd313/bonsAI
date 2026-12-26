@@ -131,7 +131,8 @@ Agreed between the two chats on 25 December.
 
 ## 9. For the one running the session
 
-- **At go:** read the 0.7.0 chat's last state, its report, `results-4.md`, `STATE.md` (lines with FILE), `books-3.md` and `.scratch/p118/finds-from-117.md`. Add what is new to `.scratch/p118/make_list.py` and run it with `write`. Read the picks of boards 24 and 25. Take the next free decision number for them.
+- **At go:** read the 0.7.0 chat's last state, its report, `results-4.md`, `STATE.md` (lines with FILE), `books-3.md` and `.scratch/p118/finds-from-117.md`. Add what is new to `.scratch/p118/make_list.py` and run it with `write`. Read the picks of boards 24 and 25. Decision numbers start at D162.
+  **Bring this branch over only when `.scratch/p117/STATE.md` says "0.7.0 MERGED".** Look there for "CV6" too: if the 0.7.0 chat cured the names of held-back notes, strike that entry from package 6. The finds of builds 4 to 8 are on the roadmap by then (126 open bugs on 25 December), and `docs/roadmap.md` stood at 96.4 of its 100 KB, so make room before filing more.
   Check every file and line of the packages at the new tip (one lookup helper for each part of the facts page, only the lines that moved).
 - **The second opinion has read the work packages** (25 December, Opus 5.6 max): "go after changes". All fifteen are in. At go it reads only what 0.7.0 changed since, and the packages it took as they stood (the page names them).
 - **The way of working is plan 117's** ([its section 10](117-nine-features-and-0-7-0.md)): three copies (`p118-all` to join, `p118-gate` for full checks, `p118-deck` for the build on the Deck), landing is moving straight ahead to a green commit, a journey in place of single checks. `experimental` is moved only by this session.

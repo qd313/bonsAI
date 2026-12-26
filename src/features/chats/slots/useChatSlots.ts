@@ -42,6 +42,7 @@ import {
 } from "../sum-up/chatSumUpModel";
 import { useChatSumUpJob } from "../sum-up/useChatSumUpJob";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
+import { chatListToStartWith, keepChatList } from "./keptChatList";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
 import { registerChatListRefresh } from "../title/chatTitleStore";
@@ -148,12 +149,12 @@ export function useChatSlots({
   isAskInFlight,
   ollamaPcIp = "",
 }: UseChatSlotsArgs) {
-  const [summaries, setSummaries] = useState<ChatSlotSummary[]>([]);
+  const [summaries, setSummaries] = useState<ChatSlotSummary[]>(chatListToStartWith);
   const [activeSlotId, setActiveSlotIdState] = useState<string | null>(
     initialActiveSlotId ?? activeSlotIdRef.current,
   );
   /** Mirror of `summaries` for callbacks that must not re-close over the list on every refresh. */
-  const summariesRef = useRef<ChatSlotSummary[]>([]);
+  const summariesRef = useRef<ChatSlotSummary[]>(summaries);
   /** Turns on screen for the active slot; -1 until a transcript has been applied. */
   const activeSlotTurnCountRef = useRef(-1);
   /**
@@ -245,6 +246,7 @@ export function useChatSlots({
   const refreshSummaries = useCallback(async () => {
     const rows = await listChatSlots();
     summariesRef.current = rows;
+    keepChatList(rows);
     setSummaries(rows);
     return rows;
   }, []);

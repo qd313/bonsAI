@@ -434,6 +434,15 @@ function BonsaiSpoilerFence(props: {
 }) {
   const { body, defaultExpanded, innerComponents, innerPlugins } = props;
   const [open, setOpen] = useState(defaultExpanded);
+  /*
+   * React keeps this cover by its place, and while an answer is written the back end may cover an earlier sentence:
+   * that new cover then stands in this place and would open by itself. Opening counts for the words it was pressed
+   * on, which may grow or lose their last word, and for no others.
+   */
+  const lastBodyRef = useRef(body);
+  const sameWords = body.startsWith(lastBodyRef.current) || lastBodyRef.current.startsWith(body);
+  lastBodyRef.current = body;
+  if (open && !defaultExpanded && !sameWords) setOpen(false);
   // Stable per-mount id so this fence can be registered and de-registered without a DOM lookup.
   const fenceIdRef = useRef<string>("");
   if (!fenceIdRef.current) {

@@ -188,6 +188,7 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         # A protected boss note's name stays hidden on reopening a saved chat.
         # Kept only when truly true, so every other note keeps the shape it was saved in.
         **({"spoiler_protected": True} if raw.get("spoiler_protected") is True else {}),
+        **({"spoiler_short_name": str(raw["spoiler_short_name"])[:80]} if raw.get("spoiler_short_name") else {}),
     }
 
 

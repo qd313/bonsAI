@@ -28,7 +28,7 @@ class ModelPolicyDocsTests(unittest.TestCase):
         guide = _read("docs/guide.md")
         self.assertNotIn("such as the Gemma family", guide)
         open_source = next(line for line in guide.splitlines() if line.startswith("| **Open source only**"))
-        open_weight = next(line for line in guide.splitlines() if line.startswith("| **Also try open-weight models**"))
+        open_weight = next(line for line in guide.splitlines() if line.startswith("| **Also open-weight models**"))
         self.assertIn("Gemma 4", open_source)
         self.assertIn("Gemma 3", open_weight)
 

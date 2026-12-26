@@ -175,7 +175,7 @@ describe("pressing Pull on a community copy asks the download box first", () => 
     expect(options?.body).toBe(
       "This model, on hf.co, may not come from its maker. bonsAI cannot check who made it, what is inside it, or what licence it has. " +
         "The licence may not be the original model's. hf.co may fetch its files from other servers. " +
-        "bonsAI will not use it at “Open source only”. “Also try open-weight models” and “Any installed model” will use it.",
+        "bonsAI will not use it at “Open source only”. “Also open-weight models” and “Any installed model” will use it.",
     );
     expect(String(options?.body)).not.toContain("someone other than");
     expect(String(options?.body)).not.toContain("put it on");

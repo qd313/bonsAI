@@ -3,7 +3,7 @@
  *
  * Purpose: A community copy is a model whose name has a part before the slash (someone/qwen3:8b, or with a site in
  * front, hf.co/someone/qwen3-4b-gguf). bonsAI never counts one as open source, so "Open source only" passes it over; from
- * "Also try open-weight models" up it is used when its name belongs to a model family the licence list knows, and only
+ * "Also open-weight models" up it is used when its name belongs to a model family the licence list knows, and only
  * with "Any installed model" (the Advanced switch "Use models bonsAI does not know") when it does not. This file works out, from the name and the licence level, whether a copy
  * is passed over and the plain words that say so: the line under the name box, and the sentence under the list.
  *
@@ -94,6 +94,6 @@ export function communityCopyBoxLine(kind: CommunityCopyKind): string {
 export function communityCopyListNote(kind: CommunityCopyKind): string {
   const notChecked = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
   return kind === "known"
-    ? `${notChecked} “Open source only” passes it over. “Also try open-weight models” and “Any installed model” use it.`
+    ? `${notChecked} “Open source only” passes it over. “Also open-weight models” and “Any installed model” use it.`
     : `${notChecked} bonsAI does not know this model, and uses it only if you allow that under Advanced.`;
 }

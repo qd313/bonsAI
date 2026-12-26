@@ -85,7 +85,7 @@ const DECK_PANE = 430;
 const RULES: SteamFocusScroll[] = ["nearest", "centerIfHidden", "center"];
 const TAIL = 120;
 const MODELS = "AI models";
-const LEVEL = "Open source only (recommended)";
+const LEVEL = "Open source only";
 /* Every section, by id, whichever list the tab has: the store closes or opens them all. */
 const ALL = ["where", "kb", "reply", "tuning", "models"];
 
@@ -187,7 +187,7 @@ describe("the Ollama tab's sections", () => {
   it("the button follows the chosen licence", () => {
     setAllSections(OLLAMA_FOLD_TAB, ALL, true);
     const w = walk("nearest", { modelPolicyTier: "open_weight" });
-    expect(modelsButtons(w.container)[0]!.textContent).toBe(`${MODELS}Also try open-weight models›`);
+    expect(modelsButtons(w.container)[0]!.textContent).toBe(`${MODELS}Also open-weight models›`);
     w.unmount();
   });
 });

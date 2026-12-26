@@ -24,7 +24,7 @@ import type { PullModelEntry } from "./pullModelCatalog";
  *   it FOSS; the size note in brackets is left off, as the pill is narrow. No catalog row is in this
  *   situation today, but the rule stays honest.
  * - Open-weight class: "Research only" when the label says Research (the Qwen 3B sizes), otherwise
- *   "Open weight" (the maker's own terms; the same words as the "Also try open-weight models" filter).
+ *   "Open weight" (the maker's own terms; the same words as the "Also open-weight models" filter).
  * - "non_foss" class: "Not open".
  * - Unknown class: "Unknown".
  *

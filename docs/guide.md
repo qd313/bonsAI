@@ -401,7 +401,7 @@ The model policy decides which licenses are allowed:
 | Policy | What it allows |
 |---|---|
 | **Open source only** | Models under open source licenses (Apache 2.0 or MIT), such as Qwen 3, Gemma 4, Granite and gpt-oss. The default, and the recommended one |
-| **Also try open-weight models** | Also models whose weights are public but whose license is the maker's own, such as Llama, Gemma 3 and older |
+| **Also open-weight models** | Also models whose weights are public but whose license is the maker's own, such as Llama, Gemma 3 and older |
 | **Any installed model** | Every model you have installed, also ones bonsAI does not know. Turn on **Use models bonsAI does not know** under **Advanced**. That turns **Open source only** off. |
 
 The middle level also uses **community copies**: models someone put on Ollama's site or on hf.co under their own name, such as

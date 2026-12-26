@@ -37,7 +37,8 @@ import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
-import { MODEL_POLICY_TIER_LABELS_PLAIN, type ModelPolicyTierId } from "../models/modelPolicy";
+import { MODEL_POLICY_TIER_HELP, MODEL_POLICY_TIER_LABELS_PLAIN, type ModelPolicyTierId } from "../models/modelPolicy";
+import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 
 /**
@@ -127,6 +128,7 @@ export function OllamaModelsButton({
         }}
         style={BUTTON_STYLE}
         aria-label="AI models"
+        {...helpAttributes("AI models", modelPolicyTier ? MODEL_POLICY_TIER_HELP[modelPolicyTier] : undefined)}
       >
         <span style={{ flex: "none" }}>AI models</span>
         {modelPolicyTier ? <span style={LEVEL_STYLE}>{MODEL_POLICY_TIER_LABELS_PLAIN[modelPolicyTier]}</span> : null}

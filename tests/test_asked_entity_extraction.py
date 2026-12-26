@@ -429,6 +429,12 @@ class EverydayWordsAreNotNames(unittest.TestCase):
         ):
             self.assertEqual(extract_strategy_asked_entity(question), "", question)
 
+    def test_a_place_alone_is_not_what_was_fought(self):
+        for question in ("How do I survive in Greenpath?", "how to survive in the Fog Canyon", "how do I fight in here"):
+            self.assertEqual(extract_strategy_asked_entity(question), "", question)
+        self.assertEqual(extract_strategy_asked_entity("how do I beat Hornet in Greenpath?"), "Hornet in Greenpath")
+        self.assertEqual(extract_strategy_asked_entity("how do I beat Infected Vessel?"), "Infected Vessel")
+
     def test_a_name_beside_an_everyday_word_still_counts(self):
         for question, name in (
             ("how do I fight Megaera better?", "Megaera better"),

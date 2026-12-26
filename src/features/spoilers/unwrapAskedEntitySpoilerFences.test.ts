@@ -8,6 +8,13 @@ import {
 } from "./unwrapAskedEntitySpoilerFences";
 
 describe("unwrapAskedEntitySpoilerFences", () => {
+  it("does not take a place alone for the thing asked about", () => {
+    expect(extractAskedBeatEntity("How do I survive in Greenpath?")).toBe("");
+    const hidden = "```bonsai-spoiler\nHornet waits in Greenpath.\n```";
+    expect(unwrapAskedEntitySpoilerFences(hidden, { question: "How do I survive in Greenpath?", askedEntity: "" })).toBe(hidden);
+    expect(extractAskedBeatEntity("How do I beat Hornet in Greenpath?")).toBe("Hornet in Greenpath");
+  });
+
   it("extracts Glyphid Dreadnought from beat phrasing", () => {
     expect(extractAskedBeatEntity("How do I beat Glyphid Dreadnought?")).toBe(
       "Glyphid Dreadnought"

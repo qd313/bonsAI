@@ -26,7 +26,8 @@ export function extractAskedBeatEntity(question: string): string {
     const match = raw.match(pat);
     if (!match?.[1]) continue;
     const entity = match[1].trim().replace(/[?.!]+$/, "").trim();
-    if (entity.length >= 3) return entity;
+    /* "Survive in Greenpath" names a place and nobody in it (the back end reads it the same way). */
+    if (entity.length >= 3 && !/^in\s/i.test(entity)) return entity;
   }
   return "";
 }

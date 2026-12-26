@@ -188,7 +188,8 @@ def _clean_asked_entity(raw: str, *, entity_first: bool) -> str:
     lowered = entity.lower()
     # "The boss in Greenpath" names a place, not a boss, so only what stands before the place is judged.
     before_place = lowered.replace("\u2019", "'").split(" in ")[0]
-    if len(entity) < 3 or before_place in _ENTITY_FILLER:
+    # "Survive in Greenpath": nothing stands before the place, so nothing was named.
+    if len(entity) < 3 or lowered.startswith("in ") or before_place in _ENTITY_FILLER:
         return ""
     if all(word.strip("?.!,;:") in _ENTITY_EVERYDAY_WORDS | _ENTITY_FILLER for word in before_place.split()):
         return ""

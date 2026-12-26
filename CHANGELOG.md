@@ -91,33 +91,33 @@ All notable changes to this project are documented in this file.
 - Speed, Strategy, Expert, Detailed and thinking now read Auto. Terse reads Quick. The Caveman reply style is now the Caveman character, unless you already had a character on.
 - The hidden Developer tab has the finer controls, including thinking. Turn it on in Settings, under Reset and developer. bonsAI first warns you that thinking is not checked for spoilers.
 - Permissions and About are now sections inside Settings.
-- Nothing has to be set up again. For newer game notes, open the AI tab, go to Game notes and press Update.
+- Nothing has to be set up again. For newer notes, open the AI tab, go to Knowledge base and press Update.
 
 ### Added
 
 - **"Tell me more" under a Quick answer.** It asks the same question again as Auto, so you get a new, fuller answer.
 - **A line that says what you are waiting for,** such as waking the AI or reading the notes. It says about how long is left.
 - **What am I missing?** While a game runs and you still miss an achievement, the game's name in the question box is a button. It opens the list, with hidden ones covered. Press one and bonsAI says how to get it. The pictures come from Steam's servers, and only with Internet downloads on.
-- **"Did it work?"** After boss advice from the game notes, "I beat ..." and "Still stuck" take the place of the suggestions when you open bonsAI five minutes or more later. "Still stuck" asks which step goes wrong. bonsAI asks only once.
+- **"Did it work?"** After boss advice from the knowledge base, "I beat ..." and "Still stuck" take the place of the suggestions when you open bonsAI five minutes or more later. "Still stuck" asks which step goes wrong. bonsAI asks only once.
 - **A small card asks for a permission where you need it:** for the game's log on a crash question, the microphone, the screenshot list and saving an answer. Allow turns it on and goes on. Not now leaves it off.
 - **A warning before the AI loads into too little memory.** Beside a heavy game, bonsAI now warns you instead of loading the AI, and says that asking anyway may freeze the Deck. A bar shows how much room there is, counting graphics memory too. "Ask anyway" goes ahead. It is never highlighted by itself, so a stray press cannot send it. "Sum up this chat" also says when there is no memory for it.
 - **Starting a game frees the AI's memory.** Beside a game, the AI is let go about a minute after each answer. A new bar on the AI tab shows what holds the Deck's memory and what is free. Press A on it to free the AI.
 - **The screenshot you just took is offered by the question box.** Press Up, then A, to attach it. It shows for two minutes, once per picture, with "Screenshots and game logs" on.
 - **A notice after a Steam screenshot.** Turn on "Offer to ask about new screenshots" in Settings, under Screenshots. It starts off and needs "Screenshots and game logs". Tap the notice, press A on bonsAI in Decky's list, and the picture is attached. It stays quiet while bonsAI is open, and under Steam's parental lock the switch is off.
 - **bonsAI is clearer about what its notes cover.** It says "No notes for this game" for a game the library does not know. On boss and place questions, "No close match in my notes" shows when you name something the attached notes do not. For an unknown boss, the answer now says so first.
-- **A thumbs-down stops a wrong note coming back.** After "Not really", pick Wrong tip, Outdated or Wrong edition. The note then ranks last, and after three marks it stops coming back. Undo takes a mark back. Game notes on the AI tab counts lowered notes and can clear them.
+- **A thumbs-down stops a wrong note coming back.** After "Not really", pick Wrong tip, Outdated or Wrong edition. The note then ranks last, and after three marks it stops coming back. Undo takes a mark back. Knowledge base on the AI tab counts lowered notes and can clear them.
 - **"How much to hide" for story spoilers:** Hide more, Default or Hide less. Hide more also covers bosses, endings and chapters in every game. Hide less covers nothing. Naming a boss in your question still shows that one.
 - **A step list drawn as a line of dots.** With three steps or more, the next step is open and later ones are covered. A shows the next, and what you opened is saved with your ticks.
 - **"Suggest as a tip"** under an answer saves a note file to your Desktop and shows a link for sending it in. It needs "Save files to Desktop".
 - **A spoiler chance on a chat's summary:** low, medium or high, with a short reason at medium and high. Older summaries show it once they are summed up again.
 - **Community copies of models can be downloaded by name,** from Ollama, hf.co or huggingface.co. bonsAI asks first and names the site. A copy is tagged "Community copy", and its replies say bonsAI did not check who made it or its licence. It is never used under "Open source only", and "Update the AI" skips it.
-- **One download bar at the foot of the panel.** The AI, the game notes and the voice engine show the same card with Cancel. The bar follows you to other tabs, and the D-pad reaches its Cancel.
+- **One download bar at the foot of the panel.** The AI, the knowledge base and the voice engine show the same card with Cancel. The bar follows you to other tabs, and the D-pad reaches its Cancel.
 - **More game notes** (library 2026.11.10). Enemy and item notes for most games in the library, Left 4 Dead 2 versus notes, tap-to-define words for every game, and tips about mods, TV sound and menus, and finding your PC.
 
 ### Changed
 
 - **One choice for answers: Auto or Quick.** It takes the place of Speed, Strategy, Expert, the reply style and the thinking level. Auto reads each question and decides how to answer. A boss gets a list of steps, a crash gets help with the trouble, and a short follow-up stays on the subject. Quick gives two or three sentences.
-- **Four tabs with plain names: Search, bonsAI, AI and Settings.** AI was the Ollama tab. It has "AI and models", "Game notes" and "Waiting and memory". Permissions and About are now inside Settings.
+- **Four tabs with plain names: Search, bonsAI, AI and Settings.** AI was the Ollama tab. It has "AI and models", "Knowledge base" and "Waiting and memory". Permissions and About are now inside Settings.
 - **A long answer shows its start and "Show the rest".** It folds a moment after your next button press, never while you are reading it. bonsAI's own warnings stay in sight.
 - **Suggestion buttons:** Two, One or the new Off. After an answer they lead with game notes about what you just asked.
 - **Caveman is a character,** no longer a reply style.
@@ -150,13 +150,13 @@ All notable changes to this project are documented in this file.
 - **bonsAI's own messages,** such as a connection error, are no longer handed to the AI as its own words.
 - **Less repeating of old advice.** A new boss no longer gets the last boss's advice word for word, and a thank-you, greeting or time question gets a short reply of its own.
 - **Better spoiler covers.** An ending answer sits inside one cover, more ways of asking how a story ends are covered, and follow-ups no longer repeat covered words. Suggestion buttons in story games name no boss, enemy or place until you have. After a story question they offer two about the game and one about how it runs. Games with no story, such as Brotato, open their covers. A covered answer says that notes were used. A cover opens by itself only when it names just what you asked about, not when it shares an ordinary word with your question.
-- **The right notes more often.** Slips in names, added games (such as "(USA)" titles) and names like "GTA San Andreas" now find their notes. A made-up boss no longer borrows another's advice. A game without notes no longer gets another genre's card. With game notes off, no suggestion comes from them.
+- **The right notes more often.** Slips in names, added games (such as "(USA)" titles) and names like "GTA San Andreas" now find their notes. A made-up boss no longer borrows another's advice. A game without notes no longer gets another genre's card. With the knowledge base off, no suggestion comes from it.
 - **The right tips.** Plain problem sentences reach the troubleshooting tips, including games that close or will not open. "Storage" items and words like "thermal" in a game question no longer count as Deck trouble.
 - **The D-pad** gets stuck far less: very long answers, stopped answers, underlined words, choices, the Chats menu and "Show details", also after the panel lost focus. It steps through an answer in order, and Right from Steam's menu brings you back where you were.
 - **Things stay where you left them and in view.** Your place in a long answer survives LB and RB, and the answer stays put as you move along the row under the question box. The page no longer jumps back and forth at the end of some answers. The paperclip's menu, the "What the AI remembers" card and highlights no longer hide off screen. A jump from Search always shows its target.
 - **The AI on a PC.** A changed address no longer shows the old result, a star a PC cannot use says why, "Test connection" no longer claims it started Ollama, and the address shows whole and has a name for screen readers.
 - **Setup and the AI tab.** A first install no longer blames downloads that are on. No false "setup complete" notice. A model that was passed over is named, with why, and a button takes you to the AI tab. A model download says it is downloading, not updating. When the Deck's AI does not answer, the box says so instead of "nothing installed". A model is counted once, and the version shown is the one running.
-- **A crash while reading the game notes is fixed.** It could show as "Install Ollama timed out".
+- **A crash while reading the knowledge base is fixed.** It could show as "Install Ollama timed out".
 - **The starter models box and the quick start box fit the Deck's screen.** The quick start begins with running the AI on the Deck.
 - **A chat summary that fails says why.**
 - **"Clear all data"** no longer stops the plugin's log, and also removes the kept old copy of Ollama.

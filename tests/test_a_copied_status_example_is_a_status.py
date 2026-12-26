@@ -61,6 +61,15 @@ class ACopiedExample(StandInAsk, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.shown(state), "Go left to the br")
 
 
+    async def test_a_stop_on_the_sentences_last_letter_shows_no_raw_mark(self) -> None:
+        # The opening mark has been put in front by then, and its closing mark is still held back.
+        for words in (COPY, f"{OWN}\n{COPY}", f"<bonsai-status>{COPY}"):
+            with self.subTest(words):
+                state = await self.ask([reply(words, then="stall")], stop=True)
+
+                self.assertNotIn("<bonsai-status>", self.shown(state))
+                self.assertNotIn("Checking", self.shown(state))
+
 class TheSentenceItself(unittest.TestCase):
     def _fed(self, answer: str, question: str, game: str = "Hollow Knight", **more) -> str:
         sheet = build_bonsai_status_stream_instruction(game, "expert", question_snippet=question, **more)

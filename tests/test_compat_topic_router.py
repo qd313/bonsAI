@@ -165,8 +165,10 @@ class CompatTopicRouterTests(unittest.TestCase):
         )
 
     def test_deck_stays_weak_even_with_no_game_in_context(self):
-        """"deck" is excluded from the no-game exception -- it is too ordinary a word."""
-        self.assertFalse(question_targets_compat_corpus("my deck gets really hot", game_in_context=False))
+        """"deck" is excluded from the no-game exception -- it is too ordinary a word.
+
+        Heat is the one thing that says which deck is meant: see test_deck_runs_hot.py."""
+        self.assertFalse(question_targets_compat_corpus("what should I cut from my deck", game_in_context=False))
 
     def test_question_targets_compat_corpus_default_matches_old_behaviour(self):
         """No caller has to pass the new argument for existing behaviour to hold."""

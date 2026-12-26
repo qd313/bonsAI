@@ -37,7 +37,7 @@ import { useSyncExternalStore } from "react";
 
 import { bonsaiDebugLog } from "../../developer/bonsaiDebugIngest";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
-import { forgetPageFit, pageFitIsStale, pinHeightInPage } from "../../../shared/pageFit";
+import { forgetPageFit, pageFitIsStale, panelIsShown, pinHeightInPage } from "../../../shared/pageFit";
 
 import { deckyHeaderParts, type DeckyHeaderParts } from "./deckyTitleParts";
 import {
@@ -66,12 +66,15 @@ type Saved = {
 type Applied = {
   parts: DeckyHeaderParts;
   saved: Saved;
-  /** Where the page's top was when its limit was written (pageFit.ts). A game starting or closing moves it. */
-  fitTop: number;
+  /** What the page's limit took off the window's height when it was written: its top and Steam's lower bar. */
+  fitFor: number;
   arrowHidden: boolean;
   /** Watches the hidden arrow for Steam's ring marker while it is hidden. */
   arrowTrap: MutationObserver | null;
 };
+
+/** Steam's bars are 40 points. Anything taller below the panel is not a bar. */
+const TALLEST_BAR_PX = 100;
 
 let applied: Applied | null = null;
 const listeners = new Set<() => void>();
@@ -132,7 +135,7 @@ function shapeAsExpected(parts: DeckyHeaderParts): boolean {
   const position = positionOf(win, parts.page);
   if (position !== "static" && position !== "relative") return false;
   if (parts.page.style.top !== "") return false;
-  return parts.page.getBoundingClientRect().height > 0;
+  return panelIsShown(parts.page) && parts.page.getBoundingClientRect().height > 0;
 }
 
 function apply(parts: DeckyHeaderParts): void {
@@ -153,6 +156,7 @@ function apply(parts: DeckyHeaderParts): void {
   /* Read before anything is written. */
   const pageRect = page.getBoundingClientRect();
   const pageHeight = Math.round(pageRect.height);
+  const below = barBelow(page);
   const titleStatic = positionOf(win, title) === "static";
   const pageStatic = positionOf(win, page) === "static";
 
@@ -165,9 +169,9 @@ function apply(parts: DeckyHeaderParts): void {
   page.style.top = px(-STEAM_STRIP_PX);
   /* The 14 points the move leaves empty at the bottom, given back: pinned, so a flex parent cannot shrink it.
      Steam's keyboard still can: it shortens the whole page, and this stays inside that. */
-  const fitTop = pageRect.top - STEAM_STRIP_PX;
-  pinHeightInPage(page, pageHeight + STEAM_STRIP_PX, fitTop);
-  applied = { parts, saved, fitTop, arrowHidden: false, arrowTrap: null };
+  const fitFor = pageRect.top - STEAM_STRIP_PX + below;
+  pinHeightInPage(page, pageHeight + STEAM_STRIP_PX, fitFor);
+  applied = { parts, saved, fitFor, arrowHidden: false, arrowTrap: null };
 }
 
 function undo(): void {
@@ -189,34 +193,65 @@ function undo(): void {
 }
 
 /**
+ * Steam's bar below the panel: 40 points beside a game, 0 without one. Steam's own box round the page ends above
+ * it, and is not bonsAI's to size: it follows the screen, the bars and the keyboard by itself.
+ */
+function barBelow(page: HTMLElement): number {
+  const around = page.parentElement;
+  const win = page.ownerDocument.defaultView;
+  if (!around || !win || !panelIsShown(page)) return 0;
+  const below = win.innerHeight - around.getBoundingClientRect().bottom;
+  return below > 0 && below < TALLEST_BAR_PX ? below : 0;
+}
+
+/** The same, for every box the height guard limits; 0 while nothing is reshaped. */
+export function barBelowPanel(): number {
+  return applied ? barBelow(applied.parts.page) : 0;
+}
+
+/** True when the page ends above its place, by more than the 1 point its limit and two fractions can make. */
+export function deckyPageIsShort(): boolean {
+  const page = applied?.parts.page;
+  if (!page?.parentElement || !panelIsShown(page)) return false;
+  return page.parentElement.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom > 2;
+}
+
+/**
  * The page's window is taller than the page as pinned: bonsAI was first drawn with Steam's keyboard open, or
  * the picture went from the Deck's own screen to a monitor. Let the page take its own height for one reading,
- * and pin that. The keyboard closing never gets here: the pinned height was the full one.
+ * and pin that. The keyboard closing never gets here: the pinned height was the full one. Never a shorter
+ * height than before, and nothing at all while Steam has the menu put away: it does that by itself when a game
+ * ends, and a height of 0 read then left bonsAI 14 points high until the plugin was reloaded.
  */
 export function regrowDeckyPage(): void {
-  if (!applied) return;
+  if (!applied || !panelIsShown(applied.parts.page)) return;
   const { parts, saved } = applied;
   const { page } = parts;
+  const pinned = parseFloat(page.style.height);
   forgetPageFit(page);
   page.style.height = saved.pageHeight;
   page.style.minHeight = saved.pageMinHeight;
   page.style.maxHeight = saved.pageMaxHeight;
   const rect = page.getBoundingClientRect();
-  pinHeightInPage(page, Math.round(rect.height) + STEAM_STRIP_PX, rect.top);
-  applied.fitTop = rect.top;
+  applied.fitFor = rect.top + barBelow(page);
+  pinHeightInPage(page, Math.max(pinned, Math.round(rect.height) + STEAM_STRIP_PX), applied.fitFor);
 }
 
 /**
- * A game started or closed: Steam's bar above the panel came or went, and the page's top with it. Decky keeps
- * its title bar, and so this page's limit, while Quick Access is closed, so nothing else writes the limit
- * again. The height stays the pinned one: it is the same beside a game, and it is the full one.
+ * A game started or closed: Steam's bars came or went, and the page's top with them. Decky keeps its title bar,
+ * and so this page's limit, while Quick Access is closed, so nothing else writes the limit again. The pinned
+ * height stays: it is the same beside a game. Only a page that still ends too high has its height read again,
+ * so a height that came out wrong lasts until the next look, not until a reload.
  */
 export function refitDeckyPage(): void {
   if (!applied) return;
   const { page } = applied.parts;
-  if (!pageFitIsStale(page, applied.fitTop)) return;
-  applied.fitTop = page.getBoundingClientRect().top;
-  pinHeightInPage(page, parseFloat(page.style.height), applied.fitTop);
+  const below = barBelow(page);
+  if (pageFitIsStale(page, below, applied.fitFor)) {
+    applied.fitFor = page.getBoundingClientRect().top + below;
+    pinHeightInPage(page, parseFloat(page.style.height), applied.fitFor);
+  }
+  if (deckyPageIsShort()) regrowDeckyPage();
 }
 
 /** The hidden arrow holds Steam's ring: hand it to the tab bar. */

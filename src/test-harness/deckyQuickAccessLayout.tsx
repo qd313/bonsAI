@@ -22,12 +22,22 @@ import React from "react";
 const SCREEN_W = 300;
 const SCREEN_H = 454;
 
-/** Beside a game Steam keeps a bar this high above the panel and one below it (40 on the Deck), and none without. */
+/**
+ * Beside a game Steam keeps a bar above the panel and one below it (40 each on the Deck), and none without. The
+ * lower one stays, above the keyboard, while that is open.
+ */
 let steamBar = 0;
 
 /** Draws or takes away Steam's two bars. The page hears nothing of it: the window's height is a change of its own. */
 export function setSteamBars(px: number): void {
   steamBar = px;
+}
+
+/** Steam has put the whole Quick Access menu away (`display: none`): every box in it reads 0. */
+let menuHidden = false;
+
+export function setQuickAccessHidden(hidden: boolean): void {
+  menuHidden = hidden;
 }
 
 /** Gives the page's window another height and tells it so, as the browser does. */
@@ -85,6 +95,7 @@ function layout(el: Element): Rect | null {
   const title = byAttr(doc, '[data-decky="title"]');
   const gap = byAttr(doc, '[data-decky="gap"]');
   if (!steam || !page || !title || !gap) return null;
+  if (menuHidden) return { top: 0, height: 0, left: 0, width: 0 };
   const steamPad = px(computed(steam, "padding-top")) ?? 0;
   const pageShift = computed(page, "position") === "relative" ? (px(page.style.top) ?? 0) : 0;
   const pageTop = steamBar + steamPad + pageShift;
@@ -138,6 +149,7 @@ export function bodyTop(doc: Document = document): number {
 export function installQuickAccessLayout(): () => void {
   const windowHeight = window.innerHeight;
   setSteamBars(0);
+  setQuickAccessHidden(false);
   setQuickAccessHeight(SCREEN_H);
   const proto = HTMLElement.prototype;
   const originalRect = proto.getBoundingClientRect;

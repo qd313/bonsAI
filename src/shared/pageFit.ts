@@ -6,8 +6,9 @@
  * kept its full height and the question box at its bottom sat behind the keyboard. This writes, beside each
  * pinned height, the most that height may be: the distance from the element's own top to the bottom of the
  * page as it is now. The browser works that out itself on every layout, so nothing listens for the keyboard
- * and nothing has to be undone when it closes. The element's own top is a number in that sum, so it has to be
- * written again when Steam moves the panel: beside a game its bar stands above the panel, 40 points high.
+ * and nothing has to be undone when it closes. Beside a game Steam draws two bars, 40 points each: one above
+ * the panel, and one below it that stays there above the keyboard. Both are numbers in that sum, so it has to be
+ * written again when they come or go.
  *
  * Used for: deckyHeaderShape.ts (Decky's page), useQamPanelHeightGuard.ts (every box from there down to
  * bonsAI's own) and tabBodyViewport.ts (the scrolling part of a tab).
@@ -26,18 +27,18 @@ const ROUNDING_PX = 1;
 const PAGE_FIT_VAR = "--bonsai-page-fit";
 
 /**
- * In: a pinned height and the element's top, in points from the top of the page. Out: a CSS length, that
- * height or the room down to the page's bottom, whichever is less. On a page too short to be open, the last
- * term is huge and the pinned height stands.
+ * In: a pinned height, and the points of the window that are not the element's to use: those above its top, plus
+ * Steam's bar below the panel. Out: a CSS length, that height or the room that is left, whichever is less. On a
+ * page too short to be open, the last term is huge and the pinned height stands.
  */
-export function upToPageBottom(px: number, top: number): string {
-  const lift = Math.round(top) - ROUNDING_PX;
+export function upToPageBottom(px: number, notOurs: number): string {
+  const lift = Math.round(notOurs) - ROUNDING_PX;
   return `min(${px}px, max(100vh - ${lift}px, (${SMALLEST_OPEN_PAGE_PX}px - 100vh) * 9999))`;
 }
 
 /** Pins an element's height, but never past the bottom of the page. */
-export function pinHeightInPage(el: HTMLElement, px: number, top: number): void {
-  el.style.setProperty(PAGE_FIT_VAR, upToPageBottom(px, top));
+export function pinHeightInPage(el: HTMLElement, px: number, notOurs: number): void {
+  el.style.setProperty(PAGE_FIT_VAR, upToPageBottom(px, notOurs));
   el.style.height = `${px}px`;
   el.style.minHeight = `var(${PAGE_FIT_VAR})`;
   el.style.maxHeight = `var(${PAGE_FIT_VAR})`;
@@ -54,12 +55,21 @@ export function pageGrewPast(el: HTMLElement, bottom: number): boolean {
 }
 
 /**
- * True when this element's top is not where it was when its limit was written, so the limit is off by as much.
- * Never on the closed page, which says nothing about where the panel will be.
+ * False while Quick Access is put away: its page is 1 point high, or Steam does not draw it at all and every box
+ * in it reads 0. Nothing read then says anything about the panel, so nothing may be written from it.
  */
-export function pageFitIsStale(el: HTMLElement, writtenFor: number): boolean {
+export function panelIsShown(el: HTMLElement): boolean {
   if ((el.ownerDocument.defaultView?.innerHeight ?? 0) < SMALLEST_OPEN_PAGE_PX) return false;
-  return Math.abs(el.getBoundingClientRect().top - writtenFor) > ROUNDING_PX;
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 || rect.height > 0;
+}
+
+/**
+ * True when the limit was written for other bars than Steam draws now. In: what the limit took off the window's
+ * height then, and Steam's lower bar now. Never while the panel is put away.
+ */
+export function pageFitIsStale(el: HTMLElement, lowerBar: number, writtenFor: number): boolean {
+  return panelIsShown(el) && Math.abs(el.getBoundingClientRect().top + lowerBar - writtenFor) > ROUNDING_PX;
 }
 
 /** True while the page ends above the place where an element of this top and full height would. */

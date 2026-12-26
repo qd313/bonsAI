@@ -5,7 +5,8 @@
  * Solves: Flex-only layouts that fail to constrain Decky Tabs subtree scroll range.
  * Does not: Reserve LB/RB strip space — see useTabStripBodyOffset.
  */
-import { cutByKeyboard, upToPageBottom } from "../../shared/pageFit";
+import { cutByKeyboard, panelIsShown, upToPageBottom } from "../../shared/pageFit";
+import { barBelowPanel } from "../chats/title/deckyHeaderShape";
 
 const MIN_BODY_PX = 120;
 const CRUSHED_SCOPE_MAX_PX = 160;
@@ -15,10 +16,11 @@ const CRUSHED_SCOPE_MAX_PX = 160;
  * Flex alone does not constrain Decky's Tabs subtree on gamescope.
  */
 export function syncTabBodyViewportHeight(scope: HTMLElement): boolean {
+  if (!panelIsShown(scope)) return false;
   const scopeRect = scope.getBoundingClientRect();
   /* While Steam's keyboard cuts the panel short, the height to size the pane from is the locked one. */
   const lockedH = parseFloat(scope.style.getPropertyValue("--bonsai-qam-lock-height"));
-  const scopeH = cutByKeyboard(scope, scopeRect.top, lockedH) ? lockedH : scopeRect.height;
+  const scopeH = cutByKeyboard(scope, scopeRect.top + barBelowPanel(), lockedH) ? lockedH : scopeRect.height;
   if (scopeH < CRUSHED_SCOPE_MAX_PX) return false;
 
   const tabContents = scope.querySelector<HTMLElement>(
@@ -35,7 +37,7 @@ export function syncTabBodyViewportHeight(scope: HTMLElement): boolean {
   if (scope.style.getPropertyValue("--bonsai-tab-body-height") !== next) {
     scope.style.setProperty("--bonsai-tab-body-height", next);
   }
-  const fit = upToPageBottom(bodyH, paneTop);
+  const fit = upToPageBottom(bodyH, paneTop + barBelowPanel());
   if (scope.style.getPropertyValue("--bonsai-tab-body-fit") !== fit) {
     scope.style.setProperty("--bonsai-tab-body-fit", fit);
   }

@@ -33,6 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from backend.ask.auto_mode_play_shapes import BOSS_ON_ME
 from backend.knowledge.compat_topic_router import question_targets_compat_corpus
 from backend.knowledge.kb_followup_memory import is_courtesy_or_junk_phrase, looks_like_followup
 from backend.prompts.ask_topic_instructions import (
@@ -418,6 +419,7 @@ _STRATEGY_KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bboss(?:es)?\b|\bbeat(?:ing)?\b|\bencounter\b|\bkeep dying\b|\bdying to\b"
             r"|\bwaves?\b|\bstages?\b|\b(?:defeat|defeating|slay|slaying)\b"
             r"|\b(?:kill|killing|take down|taking down)\s+(?:the|a|an|this|that|him|her|it|them)\b"
+            r"|" + BOSS_ON_ME
         ),
     ),
     (

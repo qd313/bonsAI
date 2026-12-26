@@ -50,6 +50,12 @@ def _drop_misspelled_closers(text: str) -> str:
     return _MISSPELLED_CLOSE_RE.sub(drop, text)
 
 
+def drop_plain_closers(text: str) -> str:
+    """``text`` without ``</status>`` and the right spelling only, as before misspelled ones went. For an answer being
+    written that may hold a cover: what the screen shows there must not change by a moment."""
+    return WRONG_CLOSE_RE.sub("", STRAY_CLOSE_RE.sub("", text))
+
+
 def drop_stray_closers(text: str) -> Tuple[str, bool]:
     """``text`` without the closing marks that close nothing (``</status>``, misspelled, spelled right), and whether
     there was one."""

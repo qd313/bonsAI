@@ -123,6 +123,13 @@ class BossTitledWithAPlace(PluginSettingsFileMixin, library.SmallLibraryAskSetup
             if name in notes:
                 self.assertIs(notes[name].get("spoiler_protected"), True, name)
 
+    async def test_an_everyday_word_is_not_told_to_the_ai_as_a_name(self) -> None:
+        _polls, result, sent = await self._ask("how do I fight better in Greenpath?")
+
+        self.assertEqual(result["strategy_spoiler_asked_entity"], "")
+        self.assertNotIn("the user named", sent)
+        self.assertNotIn("Hornet", _text_outside_spoiler_fences(str(result["response"])))
+
 
 if __name__ == "__main__":
     unittest.main()

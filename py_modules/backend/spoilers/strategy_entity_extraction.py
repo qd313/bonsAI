@@ -103,6 +103,15 @@ _ENTITY_TRAILING_ADVERBS = frozenset(
      "here", "there", "safely", "solo", "alone", "properly", "cheaply", "reliably"}
 )
 
+# A capture made of nothing but these names nobody: "how do I fight better?" named a boss called
+# "better", which relaxed the spoiler rule and dropped the boss the chat was about. "First" is left
+# out on purpose, so "the first boss" is read as it always was.
+_ENTITY_EVERYDAY_WORDS = (_ENTITY_TRAILING_ADVERBS - {"first"}) | {
+    "better", "best", "well", "harder", "faster", "smarter", "stronger", "longer", "more", "less",
+    "stuck", "still", "lost", "losing", "dying", "i", "i'm", "im", "am", "please", "myself",
+    "everything", "everyone", "anything", "something", "things", "stuff",
+}
+
 # Head nouns too generic to stand in for a card title. "Water Temple Boss" must not be reachable
 # by typing "boss" -- that is a whole category, not a name, and matching it would unfence
 # arbitrary content on a story title. Only consulted for the shortened-name fallback in
@@ -177,8 +186,11 @@ def _clean_asked_entity(raw: str, *, entity_first: bool) -> str:
         tokens.pop()
     entity = " ".join(tokens)
     lowered = entity.lower()
-    # "The boss in Greenpath" names a place, not a boss.
-    if len(entity) < 3 or lowered.split(" in ")[0] in _ENTITY_FILLER:
+    # "The boss in Greenpath" names a place, not a boss, so only what stands before the place is judged.
+    before_place = lowered.replace("\u2019", "'").split(" in ")[0]
+    if len(entity) < 3 or before_place in _ENTITY_FILLER:
+        return ""
+    if all(word.strip("?.!,;:") in _ENTITY_EVERYDAY_WORDS | _ENTITY_FILLER for word in before_place.split()):
         return ""
     tokens = entity.split()
     if len(tokens) > _ENTITY_MAX_TOKENS:

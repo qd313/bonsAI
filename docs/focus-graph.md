@@ -47,7 +47,7 @@ it lands, so it does not replace reading this page first.
    (`DeckFocusSlider.tsx`).** *Why:* stepping the value from `onButtonDown` let Steam's own move carry the same press out
    to the Quick Access rail, because `onButtonDown`'s return value does not consume a direction (ONBUTTONDOWN-AUDIT-01,
    2026-09-03). The knob draws its own ring and Steam's is switched off, because Steam places its ring once and the knob
-   moves after it (2026-10-07).
+   moves after it (2026-10-07). It hears of the ring through `highlightCalls` (rule 21), so its frame also shows with the page's focus gone.
 5. **A handler that returns `true` claims the press, and one that returns `false` hands it to Steam. Never claim a press
    that moved nothing, and never let a handler throw.** *Why:* a throw hands the press back to Steam, which then steps
    along its own order (the Search tab, build 649daecc). A container's last stop that claims Down unconditionally
@@ -127,6 +127,9 @@ it lands, so it does not replace reading this page first.
     page's focus present and gone (`uiWindowMissingFocus`). *Why:* a plain step claimed the press and left the ring behind
     (the chip grid, the answer's sections, the suggestion chips), and Down was stuck in a long answer until the panel was
     closed and opened again.
+    **Whatever a control does when the ring lands on it hangs on `highlightCalls` (`highlightCalls.ts`), never on `onFocus`
+    alone.** *Why:* the page's focus event does not come then, Steam's own call (`onGamepadFocus`) does, 12 of 12 times, 4 to
+    29 ms after the button. With the focus present both come, and `highlightCalls` makes them one landing.
 22. **A dead end holds Left and Right, and the third Left in a row goes out to Steam's menu.** An unclaimed Left carries the
     ring into Steam's Quick Access rail, and an unclaimed Right at the last control carries it out of the plugin. So a
     stop with nothing to its side claims the press. Since plan 105 the third Left in a row at such a stop is declined on

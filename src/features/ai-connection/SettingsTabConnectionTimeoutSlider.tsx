@@ -164,12 +164,13 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
     [draggingThumb],
   );
 
-  const onThumbBlur = useCallback((ev: React.FocusEvent) => {
-    const rt = ev.relatedTarget as Node | null;
-    if (rt && (warningWrapRef.current?.contains(rt) || timeoutWrapRef.current?.contains(rt))) return;
-    if (!rt) return;
-    setFocusedThumb(null);
-    setEditingThumb(null);
+  const onThumbBlur = useCallback((thumb: ThumbKind, ev?: React.FocusEvent) => {
+    const rt = ev?.relatedTarget as Node | null;
+    const wrap = thumb === "warning" ? warningWrapRef.current : timeoutWrapRef.current;
+    if (ev && (!rt || wrap?.contains(rt))) return;
+    /* This knob's only: the other one may already have said that it has the highlight. */
+    setFocusedThumb((now) => (now === thumb ? null : now));
+    setEditingThumb((now) => (now === thumb ? null : now));
   }, []);
 
   const handleThumbDirection = useCallback(
@@ -314,7 +315,7 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
             focused={focusedThumb === "warning"}
             editing={editingThumb === "warning"}
             onFocus={() => setFocusedThumb("warning")}
-            onBlur={onThumbBlur}
+            onBlur={(ev) => onThumbBlur("warning", ev)}
             onActivate={() => setEditingThumb((prev) => (prev === "warning" ? null : "warning"))}
             nav={{
               onMoveLeft: () => handleThumbDirection("warning", "left"),
@@ -331,7 +332,7 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
             focused={focusedThumb === "timeout"}
             editing={editingThumb === "timeout"}
             onFocus={() => setFocusedThumb("timeout")}
-            onBlur={onThumbBlur}
+            onBlur={(ev) => onThumbBlur("timeout", ev)}
             onActivate={() => setEditingThumb((prev) => (prev === "timeout" ? null : "timeout"))}
             nav={{
               onMoveLeft: () => handleThumbDirection("timeout", "left"),

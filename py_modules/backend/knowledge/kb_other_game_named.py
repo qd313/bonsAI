@@ -15,8 +15,9 @@ library knows -- the library's own alias match wins before this is asked. The li
 deliberate short set of well-known titles, not every game on Steam; a title outside it behaves
 as it did before (the chat's own game is used). Titles a player could type as ordinary words or a
 common phrase in a question about another game (Rust, Ark, Control, Inside, Raft, "Satisfactory",
-"Don't Starve", "Like a Dragon", "Overwatch", "Call of Duty", "God of War", ...) are left out on
-purpose, because a false match would drop the chat's own game's good notes.
+"Don't Starve", "Like a Dragon", "Overwatch", "Call of Duty", ...) are left out on
+purpose, because a false match would drop the chat's own game's good notes. "God of War" is the
+one exception: it counts, unless "the" or "a" stands before it (a story's own god of war).
 """
 
 from __future__ import annotations
@@ -63,8 +64,11 @@ _WELL_KNOWN_OTHER_GAMES = (
     "xcom", "europa universalis",
     "divinity original sin", "pillars of eternity", "alan wake",
     "metro exodus", "ori and the blind forest", "hi-fi rush",
-    "monster train",
+    "monster train", "god of war",
 )
+
+# Names that are also what a story may call a person or a thing: not a game after "the" or "a".
+_NOT_A_GAME_AFTER_AN_ARTICLE = frozenset({"god of war"})
 
 
 def _build_pattern() -> "re.Pattern[str]":
@@ -81,10 +85,12 @@ def other_game_named_in(question: str) -> str:
     Longest title wins ("dark souls 3" over "dark souls"), on whole words only.
     """
     text = normalize_alias(question)
-    if not text:
-        return ""
-    match = _PATTERN.search(text)
-    return match.group(1) if match else ""
+    for match in _PATTERN.finditer(text):
+        name = match.group(1)
+        if name in _NOT_A_GAME_AFTER_AN_ARTICLE and text[: match.start()].split()[-1:] in (["the"], ["a"]):
+            continue
+        return name
+    return ""
 
 
 def other_game_besides(question: str, own_title: str) -> str:

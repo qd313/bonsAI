@@ -223,8 +223,8 @@ Each had a pass line fixed before anybody saw a result (section 5 of the plan, n
 - **After a game ends with bonsAI in front, everything sits 1 point low** until the plugin is loaded again. No eye sees
   it. It is on the roadmap.
 - **Owed rows** are marked OWED in [the Deck rows](../../testing-plan-117.md).
-- **Known limits a player can meet:** a Quick answer can leave out a warning about losing files. Newer notes are not
-  in the downloadable library yet. The parental lock was tried only with a stand-in. See the changelog.
+- **Known limits a player can meet:** a Quick answer can leave out a warning about losing files. The parental
+  lock was tried only with a stand-in. See the changelog.
 - **Smaller faults found on the way** are on [the roadmap](../../roadmap.md), many marked "plan 117". Some wait for a
   drawing you pick.
 - **Deep** waits for more work. Titles in long answers are a question for you for 0.7.1 (the plan's log).

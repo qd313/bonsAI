@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
-- [\[0.7.0\] - 2026-12-25](#070---2026-12-25)
+- [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
   - [What you will notice first](#what-you-will-notice-first)
   - [If you update](#if-you-update)
   - [Added](#added)
@@ -71,7 +71,7 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-12-25
+## [0.7.0] - 2026-12-26
 
 ### What you will notice first
 
@@ -112,7 +112,7 @@ All notable changes to this project are documented in this file.
 - **A spoiler chance on a chat's summary:** low, medium or high, with a short reason at medium and high. Older summaries show it once they are summed up again.
 - **Community copies of models can be downloaded by name,** from Ollama, hf.co or huggingface.co. bonsAI asks first and names the site. A copy is tagged "Community copy", and its replies say bonsAI did not check who made it or its licence. It is never used under "Open source only", and "Update the AI" skips it.
 - **One download bar at the foot of the panel.** The AI, the knowledge base and the voice engine show the same card with Cancel. The bar follows you to other tabs, and the D-pad reaches its Cancel.
-- **More game notes** (library 2026.11.10). Enemy and item notes for most games in the library, Left 4 Dead 2 versus notes, tap-to-define words for every game, and tips about mods, TV sound and menus, and finding your PC.
+- **More game notes** (library 2026.12.25, press Update to get it). Enemy and item notes for most games in the library, Half-Life 2, Black Mesa and Left 4 Dead 2 versus notes, tap-to-define words for every game, and tips about mods, TV sound and menus, and finding your PC. Over two hundred notes are corrected or worded more clearly.
 
 ### Changed
 
@@ -169,7 +169,6 @@ All notable changes to this project are documented in this file.
 - The memory warning is no promise against a freeze. An AI that is already loaded is not checked again.
 - A Quick answer is short. In tests, so short an answer sometimes left out a warning about losing files.
 - The AI can still be wrong, repeat earlier wording, or invent details about a boss it has no notes on. Some ways of asking how a story ends are still not covered.
-- The newest note work is not in the library you can download (2026.11.10): Half-Life 2 and Black Mesa notes, more Left 4 Dead 2 versus notes and many corrections. Its "Fallen Survivor" note is still there until then.
 
 ## [0.6.0] - 2026-10-23
 

@@ -79,6 +79,20 @@ describe("splitResponseIntoChunks", () => {
       expect(splitResponseIntoChunks(text)).toEqual([text]);
     });
 
+    /* A line that opens with bold or italics is prose, not a list: a list mark has a space after it. */
+    it.each(["**Boss tips:**", "*Careful:*", "+5 damage helps."])("cuts a long paragraph that starts with %s", (opening) => {
+      const text = `${opening} ${FILLER.repeat(4)}they walk right in and go BOOM. The trick is to keep your distance${TAIL}`;
+      const chunks = splitResponseIntoChunks(text);
+
+      expect(chunks).toHaveLength(2);
+      expect(chunks[1]!.startsWith("The trick")).toBe(true);
+    });
+
+    it.each(["- ", "* ", "+ "])('still leaves a list item starting "%s" uncut', (mark) => {
+      const text = `${mark}${FILLER.repeat(4)}they go BOOM. The trick is to keep your distance${TAIL}`;
+      expect(splitResponseIntoChunks(text)).toEqual([text]);
+    });
+
     it("does not cut where a bold or code mark is still open", () => {
       const text = `${FILLER.repeat(4)}**they go BOOM. The trick** is to keep away. Then dash${TAIL}`;
       const chunks = splitResponseIntoChunks(text);

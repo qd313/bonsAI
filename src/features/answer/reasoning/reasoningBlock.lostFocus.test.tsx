@@ -1,8 +1,8 @@
 /**
- * Title: Into the opened reasoning and through it, with the panel's page in and out of the browser's focus
+ * Title: Into the opened reasoning, through it and out again, with the panel's page in and out of the browser's focus
  * Purpose: The opened reasoning puts itself in the readable band when the highlight lands on it, and it heard of that by
  *          the page's focus event alone. With the page's focus lost it stayed where it was, partly behind the question
- *          box.
+ *          box, and Up or B out of it moved the page's focus while Steam's highlight stayed: a dead press.
  * Used for: buildReasoningFoldElement.tsx and reasoningBlockReading.ts, in the Deck's numbers of plan 82 (M5), with
  *           Steam's own scroll after every press.
  * Does not: Know what Steam's glide does while the block places itself; that is the Deck's row.
@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 
-import { mountPanelPage, type MoveKey, type PanelPage } from "../../../test-harness/lostFocusPanel";
+import { mountPanelPage, type MoveKey, type PanelNavEl, type PanelPage } from "../../../test-harness/lostFocusPanel";
 import { steamGlide, WALK_RULES, type Box, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { takeNavFocus, registerNavFocus, resetNavFocusRegistry, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
@@ -112,7 +112,7 @@ function draw(rule: SteamScrollRule | undefined, focused: boolean) {
 const FOCUS = [["present", true], ["lost", false]] as const;
 describe.each(FOCUS)("the page's focus %s", (_name, focused) => {
   describe.each(WALK_RULES.map((rule) => [rule ?? "no scroll", rule] as const))("Steam's scroll: %s", (_rule, rule) => {
-    it("the reasoning starts under the header coming down, ends on the box coming up", () => {
+    it("the reasoning starts under the header coming down, ends on the box coming up, and Up leaves it for its line", () => {
       const f = draw(rule, focused);
       expect(f.walk("onMoveDown", "block")).toEqual(["line", "block"]);
       expect(Math.round(f.top("block"))).toBeGreaterThanOrEqual(PANE.top);
@@ -120,6 +120,8 @@ describe.each(FOCUS)("the page's focus %s", (_name, focused) => {
       expect(f.walk("onMoveDown", "answer")).toEqual(["block", "answer"]);
       expect(f.walk("onMoveUp", "block")).toEqual(["answer", "block"]);
       expect(Math.round(f.bottom("block"))).toBe(PANE.dockTop);
+      expect(f.walk("onMoveUp", "line")).toEqual(["block", "line"]);
+      expect(f.top("line")).toBeGreaterThanOrEqual(PANE.top);
     });
   });
 
@@ -128,5 +130,16 @@ describe.each(FOCUS)("the page's focus %s", (_name, focused) => {
     f.writes.length = 0;
     f.walk("onMoveDown", "block");
     expect(f.writes).toHaveLength(1);
+  });
+
+  it("B half way down closes it with the highlight on the line, on screen", () => {
+    const f = draw(undefined, focused);
+    f.walk("onMoveDown", "block");
+    act(() => void page.press("onMoveDown"));
+    act(() => void (f.els.block as PanelNavEl).__nav!.onCancelButton!({ preventDefault: () => {} }));
+    f.afterwards();
+    expect(f.at()).toBe("line");
+    expect(f.top("line")).toBeGreaterThanOrEqual(PANE.top);
+    expect(toggled).toBe(1);
   });
 });

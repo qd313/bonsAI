@@ -44,7 +44,7 @@ export function buildReplyRatingChoicesSection(): string {
           color: #b4c6dc !important;
         }
         /*
-         * Greyed Helpful and Not really: only the words and the icon (it takes their colour) fade, since fading the button
+         * Greyed Helpful, Not really, used-up choices and "Suggest as a tip": only the words and the icon (it takes their colour) fade, since fading the button
          * would fade its ring too. The mark is ours: Steam greys a button with a class of its own and sets no disabled
          * attribute, so a :disabled rule never matches on the Deck.
          */

@@ -11,13 +11,19 @@
  *         panel ended 14 points short on the Deck, and did not notice a tab switch. While Steam's keyboard
  *         is open the whole chain ends at the page's shorter bottom (pageFit.ts), and what is measured
  *         here is still the full height, so nothing short is left over when it closes.
- *         The one change it listens for is the page growing past the pinned height (a monitor plugged in, or
- *         bonsAI first drawn under the keyboard), where a limit cannot help and it measures again.
+ *         Two changes make it measure again: the page growing past the pinned height (a monitor plugged in, or
+ *         bonsAI first drawn under the keyboard), and the panel's top moving (Steam's bar above it comes and
+ *         goes with a game), which would leave every limit off by the bar's 40 points.
  * Does not: Measure tab strip reserve — see useTabStripBodyOffset and tabBodyViewport.
  */
 import { useLayoutEffect, useRef } from "react";
-import { cutByKeyboard, pageGrewPast, pinHeightInPage, upToPageBottom } from "../../shared/pageFit";
-import { deckyPageWhileReshaped, regrowDeckyPage, subscribeDeckyHeader } from "../chats/title/deckyHeaderShape";
+import { cutByKeyboard, pageFitIsStale, pageGrewPast, pinHeightInPage, upToPageBottom } from "../../shared/pageFit";
+import {
+  deckyPageWhileReshaped,
+  refitDeckyPage,
+  regrowDeckyPage,
+  subscribeDeckyHeader,
+} from "../chats/title/deckyHeaderShape";
 import { syncTabBodyViewportHeight } from "./tabBodyViewport";
 
 const QAM_HOST_MIN_PX = 320;
@@ -140,12 +146,16 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
      Sag has to be judged against this and not against the host height, or the scope reads as
      permanently sagged and the guard re-pins on every pointer move. */
   const fittedHeightRef = useRef(0);
+  /* Where the scope's top was when that was pinned. */
+  const fittedTopRef = useRef(0);
 
   useLayoutEffect(() => {
     const scope = scopeRef.current;
     if (!scope) return;
 
     const applyLock = () => {
+      /* First: the page's height, read below, is only right while its limit is. */
+      refitDeckyPage();
       const scopeH = scope.getBoundingClientRect().height;
       /* Decky's page while it is moved up for the tab bar in Steam's strip: found by structure, never
          guessed, and its bottom is the screen's. */
@@ -175,6 +185,7 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
          would run up to the page's root, through Steam's own containers (this happens when
          the reshape is undone as bonsAI closes and the lock measures once more). */
       if (host && lockPx >= QAM_HOST_MIN_PX && (needsLock || layoutStable)) {
+        fittedTopRef.current = scope.getBoundingClientRect().top;
         fittedHeightRef.current = pinScopeChain(scope, host, lockPx);
       }
       syncTabBodyViewportHeight(scope);
@@ -261,12 +272,28 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
     scope.addEventListener("pointerenter", onPointer);
     scope.addEventListener("pointermove", onPointer, { passive: true });
     const view = scope.ownerDocument.defaultView;
-    const onPageResize = () => {
-      /* Nothing pinned yet (0) counts as grown: under the keyboard the Deck's page is below the lock's floor. */
+    /* Out: whether the page's height was read again. In: whether that was done for this same page just now,
+       and then only a panel that has moved since is a reason to read it once more. */
+    const followPage = (readJustNow: boolean): boolean => {
       const pinned = fittedHeightRef.current;
-      if (pinned && !pageGrewPast(scope, scope.getBoundingClientRect().top + pinned)) return;
-      regrowDeckyPage();
+      const top = scope.getBoundingClientRect().top;
+      const moved = pageFitIsStale(scope, fittedTopRef.current);
+      /* Nothing pinned yet (0) counts as grown: under the keyboard the Deck's page is below the lock's floor. */
+      const grew = readJustNow ? moved : !pinned || pageGrewPast(scope, top + pinned);
+      if (grew) regrowDeckyPage();
+      /* The keyboard moves nothing, so a page it cuts is left alone. */
+      else if (!moved || cutByKeyboard(scope, top, pinned)) return false;
       applyLock();
+      return grew;
+    };
+    let lateRaf = 0;
+    const onPageResize = () => {
+      const grew = followPage(false);
+      /* Once more when Steam has settled: its bar may come or go after the page has its new height. */
+      cancelAnimationFrame(lateRaf);
+      lateRaf = requestAnimationFrame(() => {
+        lateRaf = requestAnimationFrame(() => followPage(grew));
+      });
     };
     view?.addEventListener("resize", onPageResize);
     /* Decky's bar changed shape: measure again now, and once more after it settles. */
@@ -281,6 +308,7 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
       view?.removeEventListener("resize", onPageResize);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(settleRaf);
+      cancelAnimationFrame(lateRaf);
       cancelAnimationFrame(syncRaf);
       ro.disconnect();
       structureObserver.disconnect();

@@ -4,6 +4,7 @@
  *          a monitor). The question box sits at the bottom of bonsAI's box, so the box must end where the page
  *          now ends, and go back exactly when the keyboard closes. Decky's real-shaped page
  *          (test-harness/deckyQuickAccessLayout.tsx) with bonsAI's real title view and its real height lock.
+ *          Also a game started or closed: Steam's bar comes and goes above the panel, and its top moves by 40.
  * Used for: the Verify row on the question box under Steam's keyboard.
  * Does not: Lay out the inside of a tab. A real browser and the Deck do that.
  */
@@ -20,10 +21,11 @@ vi.mock("@decky/ui", async () => {
 import { TabIndicatorBar } from "../../plugin-shell/TabIndicatorBar";
 import type { BonsaiTabId } from "../../plugin-shell/tabTitles";
 import { useQamPanelHeightGuard } from "../../plugin-shell/useQamPanelHeightGuard";
-import { DeckyQuickAccessPage, installQuickAccessLayout, setQuickAccessHeight } from "../../../test-harness/deckyQuickAccessLayout";
+import { DeckyQuickAccessPage, installQuickAccessLayout, setQuickAccessHeight, setSteamBars } from "../../../test-harness/deckyQuickAccessLayout";
 import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
+import { upToPageBottom } from "../../../shared/pageFit";
 import { ChatTitleView } from "./ChatTitleView";
 import { resetChatNameNav } from "./chatNameNav";
 import { resetChatTitleStore } from "./chatTitleStore";
@@ -46,15 +48,18 @@ function BonsaiRoot() {
   return (
     <div className="bonsai-scope" ref={scopeRef}>
       {barInStrip ? null : <TabIndicatorBar tabIds={TABS} currentTab={tab} selectTab={setTab} exitDown={exitDown} />}
-      <div className="bonsai-decky-tabs-root" />
+      <div className="bonsai-decky-tabs-root">
+        <div className="Tabs_TabContentsScroll" />
+      </div>
     </div>
   );
 }
 
-function Page({ open = true }: { open?: boolean }) {
+/** `showing` false is Quick Access closed: Decky takes bonsAI's box away and keeps its title bar as it is. */
+function Page({ open = true, showing = true }: { open?: boolean; showing?: boolean }) {
   return (
     <DeckyQuickAccessPage title={open ? <ChatTitleView /> : <span>Decky</span>}>
-      {open ? <BonsaiRoot /> : null}
+      {open && showing ? <BonsaiRoot /> : null}
     </DeckyQuickAccessPage>
   );
 }
@@ -194,5 +199,129 @@ describe("bonsAI's panel when the picture changes screen", () => {
     settle();
     setPageHeight(DECK - KEYBOARD);
     for (const bottom of bottoms()) expect(Math.abs(bottom - (DECK - KEYBOARD))).toBeLessThanOrEqual(1);
+  });
+});
+
+/** Steam's bar above the panel, and the one below it, beside a game (measured: 454 becomes 534, 766 becomes 845). */
+const BAR = 40;
+
+describe.each([
+  ["the Deck's own screen", DECK],
+  ["a monitor", MONITOR],
+])("bonsAI's panel when a game starts or closes, on %s", (_name, full) => {
+  type View = ReturnType<typeof render>;
+  type Change = (view: View, bar: number) => void;
+  const windowBeside = (bar: number) => full + 2 * bar;
+  const begin = (bar: number) => {
+    setSteamBars(bar);
+    setPageHeight(windowBeside(bar));
+    const view = render(<Page />);
+    settle();
+    expectWhole(bar);
+    return view;
+  };
+  /** Every box ends at the panel's bottom, and every limit was made from where its own box is now. */
+  const expectWhole = (bar: number) => {
+    expect(bottoms()).toEqual([bar + full, bar + full, bar + full]);
+    expect(page().getBoundingClientRect().top).toBe(bar);
+    expect(page().style.getPropertyValue("--bonsai-page-fit")).toBe(upToPageBottom(full, bar));
+    expect(scope().style.getPropertyValue("--bonsai-qam-lock-fit")).toBe(upToPageBottom(full - 52, bar + 52));
+    expect(scope().style.getPropertyValue("--bonsai-tab-body-fit")).toBe(upToPageBottom(full - 52, bar + 52));
+  };
+  const reopen = (view: View) => {
+    view.rerender(<Page />);
+    settle();
+  };
+
+  const changes: [string, Change][] = [
+    ["while Quick Access is closed", (view, bar) => {
+      view.rerender(<Page showing={false} />);
+      setSteamBars(bar);
+      setPageHeight(windowBeside(bar));
+      reopen(view);
+    }],
+    ["and the page changes just after Quick Access opens", (view, bar) => {
+      view.rerender(<Page showing={false} />);
+      reopen(view);
+      setSteamBars(bar);
+      setPageHeight(windowBeside(bar));
+    }],
+    ["and the closed page is one point high in between", (view, bar) => {
+      view.rerender(<Page showing={false} />);
+      setPageHeight(1);
+      setSteamBars(bar);
+      view.rerender(<Page />);
+      setPageHeight(windowBeside(bar));
+      settle();
+    }],
+    ["with bonsAI showing all the time", (_view, bar) => {
+      setSteamBars(bar);
+      setPageHeight(windowBeside(bar));
+    }],
+  ];
+
+  it.each(changes)("a game closes %s: the panel reaches the bottom", (_when, change) => {
+    const view = begin(BAR);
+    change(view, 0);
+    expectWhole(0);
+  });
+
+  it.each(changes)("a game starts %s: the panel ends above Steam's lower bar", (_when, change) => {
+    const view = begin(0);
+    change(view, BAR);
+    expectWhole(BAR);
+  });
+
+  it.each([
+    ["goes", BAR, 0],
+    ["comes", 0, BAR],
+  ])("Steam's bar %s a moment after the page has its new height: the panel still fits", (_what, was, is) => {
+    begin(was);
+    setPageHeight(windowBeside(is));
+    setSteamBars(is);
+    settle();
+    expectWhole(is);
+  });
+
+  it.each([
+    ["closed", BAR, 0],
+    ["started", 0, BAR],
+  ])("the keyboard after a game has %s: the panel ends above it, and is whole again when it closes", (_what, was, is) => {
+    const view = begin(was);
+    changes[0][1](view, is);
+    const cut = windowBeside(is) - KEYBOARD;
+    for (let times = 0; times < 2; times++) {
+      setPageHeight(cut);
+      for (const bottom of bottoms()) expect(Math.abs(bottom - cut)).toBeLessThanOrEqual(1);
+      fireEvent.pointerMove(scope());
+      settle();
+      setPageHeight(windowBeside(is));
+      settle();
+      expectWhole(is);
+    }
+  });
+
+  it("a game closes with the keyboard open: whole again once the keyboard is gone", () => {
+    begin(BAR);
+    setPageHeight(windowBeside(BAR) - KEYBOARD);
+    setSteamBars(0);
+    setPageHeight(full - KEYBOARD);
+    settle();
+    setPageHeight(full);
+    expectWhole(0);
+  });
+
+  it("writes the page's limit once for a move, and not again while nothing moves", () => {
+    const view = begin(BAR);
+    view.rerender(<Page showing={false} />);
+    setSteamBars(0);
+    setPageHeight(full);
+    const write = vi.spyOn(page().style, "setProperty");
+    reopen(view);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.pointerMove(scope());
+      settle();
+    }
+    expect(write).toHaveBeenCalledTimes(1);
   });
 });

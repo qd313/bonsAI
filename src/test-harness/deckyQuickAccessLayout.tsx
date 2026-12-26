@@ -22,6 +22,14 @@ import React from "react";
 const SCREEN_W = 300;
 const SCREEN_H = 454;
 
+/** Beside a game Steam keeps a bar this high above the panel and one below it (40 on the Deck), and none without. */
+let steamBar = 0;
+
+/** Draws or takes away Steam's two bars. The page hears nothing of it: the window's height is a change of its own. */
+export function setSteamBars(px: number): void {
+  steamBar = px;
+}
+
 /** Gives the page's window another height and tells it so, as the browser does. */
 export function setQuickAccessHeight(px: number): void {
   Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: px });
@@ -79,9 +87,9 @@ function layout(el: Element): Rect | null {
   if (!steam || !page || !title || !gap) return null;
   const steamPad = px(computed(steam, "padding-top")) ?? 0;
   const pageShift = computed(page, "position") === "relative" ? (px(page.style.top) ?? 0) : 0;
-  const pageTop = steamPad + pageShift;
+  const pageTop = steamBar + steamPad + pageShift;
   const screenH = doc.defaultView!.innerHeight;
-  const pageH = Math.min(px(page.style.height) ?? Math.max(0, screenH - steamPad), fit(page, "--bonsai-page-fit"));
+  const pageH = Math.min(px(page.style.height) ?? Math.max(0, screenH - steamPad - 2 * steamBar), fit(page, "--bonsai-page-fit"));
   const titlePad = px(computed(title, "padding-top")) ?? 0;
   const arrow = title.firstElementChild?.tagName === "BUTTON" ? (title.firstElementChild as HTMLElement) : null;
   const rowShown =
@@ -95,7 +103,7 @@ function layout(el: Element): Rect | null {
   const scopeH = Math.min(lock ?? pageTop + pageH - scopeTop, fit(scope, "--bonsai-qam-lock-fit"));
   const full = (top: number, height: number): Rect => ({ top, height, left: 0, width: SCREEN_W });
 
-  if (el === steam) return full(0, screenH);
+  if (el === steam) return full(steamBar, screenH - 2 * steamBar);
   if (el === page) return full(pageTop, pageH);
   if (el === page.firstElementChild || el === title.parentElement) return full(pageTop, Math.min(px((el as HTMLElement).style.height) ?? pageH, fit(el as HTMLElement, "--bonsai-page-fit")));
   if (el === title) return full(pageTop, titleH);
@@ -111,7 +119,7 @@ function layout(el: Element): Rect | null {
     return { top: rowTop, height: 28, left: 66, width: 218 };
   }
   if (cls.contains("bonsai-chat-title")) return { top: rowTop, height: rowShown ? 28 : 0, left: 66, width: 218 };
-  if (cls.contains("bonsai-decky-tabs-root")) {
+  if (cls.contains("bonsai-decky-tabs-root") || cls.contains("Tabs_TabContentsScroll")) {
     const barInBox = !!scope?.querySelector(":scope > .bonsai-tab-bar");
     const top = scopeTop + (barInBox ? 20 : 0);
     return full(top, scopeTop + scopeH - top);
@@ -129,6 +137,7 @@ export function bodyTop(doc: Document = document): number {
 /** Lays the page out until the returned function is called. */
 export function installQuickAccessLayout(): () => void {
   const windowHeight = window.innerHeight;
+  setSteamBars(0);
   setQuickAccessHeight(SCREEN_H);
   const proto = HTMLElement.prototype;
   const originalRect = proto.getBoundingClientRect;

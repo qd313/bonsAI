@@ -37,7 +37,7 @@ import { useSyncExternalStore } from "react";
 
 import { bonsaiDebugLog } from "../../developer/bonsaiDebugIngest";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
-import { forgetPageFit, pinHeightInPage } from "../../../shared/pageFit";
+import { forgetPageFit, pageFitIsStale, pinHeightInPage } from "../../../shared/pageFit";
 
 import { deckyHeaderParts, type DeckyHeaderParts } from "./deckyTitleParts";
 import {
@@ -66,6 +66,8 @@ type Saved = {
 type Applied = {
   parts: DeckyHeaderParts;
   saved: Saved;
+  /** Where the page's top was when its limit was written (pageFit.ts). A game starting or closing moves it. */
+  fitTop: number;
   arrowHidden: boolean;
   /** Watches the hidden arrow for Steam's ring marker while it is hidden. */
   arrowTrap: MutationObserver | null;
@@ -163,8 +165,9 @@ function apply(parts: DeckyHeaderParts): void {
   page.style.top = px(-STEAM_STRIP_PX);
   /* The 14 points the move leaves empty at the bottom, given back: pinned, so a flex parent cannot shrink it.
      Steam's keyboard still can: it shortens the whole page, and this stays inside that. */
-  pinHeightInPage(page, pageHeight + STEAM_STRIP_PX, pageRect.top - STEAM_STRIP_PX);
-  applied = { parts, saved, arrowHidden: false, arrowTrap: null };
+  const fitTop = pageRect.top - STEAM_STRIP_PX;
+  pinHeightInPage(page, pageHeight + STEAM_STRIP_PX, fitTop);
+  applied = { parts, saved, fitTop, arrowHidden: false, arrowTrap: null };
 }
 
 function undo(): void {
@@ -200,6 +203,20 @@ export function regrowDeckyPage(): void {
   page.style.maxHeight = saved.pageMaxHeight;
   const rect = page.getBoundingClientRect();
   pinHeightInPage(page, Math.round(rect.height) + STEAM_STRIP_PX, rect.top);
+  applied.fitTop = rect.top;
+}
+
+/**
+ * A game started or closed: Steam's bar above the panel came or went, and the page's top with it. Decky keeps
+ * its title bar, and so this page's limit, while Quick Access is closed, so nothing else writes the limit
+ * again. The height stays the pinned one: it is the same beside a game, and it is the full one.
+ */
+export function refitDeckyPage(): void {
+  if (!applied) return;
+  const { page } = applied.parts;
+  if (!pageFitIsStale(page, applied.fitTop)) return;
+  applied.fitTop = page.getBoundingClientRect().top;
+  pinHeightInPage(page, parseFloat(page.style.height), applied.fitTop);
 }
 
 /** The hidden arrow holds Steam's ring: hand it to the tab bar. */

@@ -6,7 +6,8 @@
  * kept its full height and the question box at its bottom sat behind the keyboard. This writes, beside each
  * pinned height, the most that height may be: the distance from the element's own top to the bottom of the
  * page as it is now. The browser works that out itself on every layout, so nothing listens for the keyboard
- * and nothing has to be undone when it closes.
+ * and nothing has to be undone when it closes. The element's own top is a number in that sum, so it has to be
+ * written again when Steam moves the panel: beside a game its bar stands above the panel, 40 points high.
  *
  * Used for: deckyHeaderShape.ts (Decky's page), useQamPanelHeightGuard.ts (every box from there down to
  * bonsAI's own) and tabBodyViewport.ts (the scrolling part of a tab).
@@ -50,6 +51,15 @@ export function forgetPageFit(el: HTMLElement): void {
 /** True when the page now goes on below this place, by more than rounding. */
 export function pageGrewPast(el: HTMLElement, bottom: number): boolean {
   return (el.ownerDocument.defaultView?.innerHeight ?? 0) > bottom + ROUNDING_PX;
+}
+
+/**
+ * True when this element's top is not where it was when its limit was written, so the limit is off by as much.
+ * Never on the closed page, which says nothing about where the panel will be.
+ */
+export function pageFitIsStale(el: HTMLElement, writtenFor: number): boolean {
+  if ((el.ownerDocument.defaultView?.innerHeight ?? 0) < SMALLEST_OPEN_PAGE_PX) return false;
+  return Math.abs(el.getBoundingClientRect().top - writtenFor) > ROUNDING_PX;
 }
 
 /** True while the page ends above the place where an element of this top and full height would. */

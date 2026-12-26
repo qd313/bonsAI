@@ -4,7 +4,7 @@
  * Purpose: Lays the real menu out in the boxes the Deck measured on 2026-12-23 (a 766 point pane, the bar with Open all
  *          from 678 down, the four rows' heights at Text size Normal and Large) and checks that every choice lies
  *          between the pane's top and that bar. It used to hang below its row, with "Wild" under the bar. Also the case
- *          where the row is so high in the pane that there is no room above it: the ring landing on the first choice
+ *          where the row is so high in the pane that there is no room above it: the ring landing on the choice that is set
  *          has to slide the page down, through the plugin's own tab scroll.
  *
  * Does not: Prove what Steam adds on the Deck. jsdom lays nothing out, so the boxes are worked out here from the style
@@ -121,10 +121,10 @@ describe.each(Object.entries(SIZES))("the Accent intensity menu at Text size %s"
     expect(outOfSight(items)).toEqual([]);
     expect(items[3]!.getBoundingClientRect().bottom).toBeLessThan(size.rowTop);
     expect(floater.style.visibility).toBe("visible");
-    expect(document.activeElement).toBe(items[0]);
+    expect(document.activeElement).toBe(items[1]);
   });
 
-  it.each([1, 3])("its height reads 0 the first %i times: it is placed later, and the highlight still ends on Light", async (times) => {
+  it.each([1, 3])("its height reads 0 the first %i times: it is placed later, and the highlight still ends on the choice that is set", async (times) => {
     /* A browser ignores focus() on anything under visibility: hidden; jsdom does not, so the rule is added here. */
     const focus = HTMLElement.prototype.focus;
     vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
@@ -136,10 +136,10 @@ describe.each(Object.entries(SIZES))("the Accent intensity menu at Text size %s"
     for (let frame = 0; frame <= times + 1; frame++) await nextFrame();
     expect(floater.style.visibility).toBe("visible");
     expect(outOfSight(items)).toEqual([]);
-    expect(document.activeElement).toBe(items[0]);
+    expect(document.activeElement).toBe(items[1]);
   });
 
-  it("the row high in the pane, no room above it: the page slides down as the ring lands on the first choice", async () => {
+  it("the row high in the pane, no room above it: the page slides down as the ring lands on the choice that is set", async () => {
     const stop = watchTabBodyLandings("settings", () => HELP_STRIP_PX);
     try {
       /* The row's place in the page (421 with every other section shut), scrolled up as far as the D-pad can leave it. */

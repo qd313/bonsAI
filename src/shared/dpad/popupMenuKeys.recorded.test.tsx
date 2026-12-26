@@ -113,7 +113,7 @@ function attachProps(stage: Stage, over: Record<string, unknown> = {}): Record<s
 function accentProps(stage: Stage, over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     open: true,
-    firstMenuItemRef: { current: null },
+    currentRowRef: { current: null },
     selectedId: "balanced",
     onSelect: (id: string) => stage.log.push(`onSelect(${id})`),
     onRequestClose: () => stage.log.push("onRequestClose()"),

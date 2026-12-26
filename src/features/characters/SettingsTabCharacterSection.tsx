@@ -33,6 +33,7 @@ import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { accentIntensityHelp, SETTINGS_ROW_HELP } from "../settings/settingsTabFolds";
 import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
 import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
+import type { MenuRow } from "../../shared/dpad/useMenuUnderButton";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { ASK_LABEL_COLOR_50 } from "../../shared/constants";
@@ -95,7 +96,7 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
     () => peekSettingsTabLocalPending()?.accentIntensityMenuOpen ?? false,
   );
   const accentIntensityMenuAnchorRef = useRef<HTMLDivElement>(null);
-  const accentIntensityMenuFirstItemRef = useRef<HTMLDivElement>(null);
+  const accentIntensityMenuCurrentRowRef = useRef<MenuRow | null>(null);
   const accentIntensityMenuToggleOnceRef = useRef(false);
   /** Steam's nav node for the wrapper around the accent control: the approved way to move the ring onto it. */
   /* It is also the Search tab's "accent-intensity" holder. */
@@ -216,7 +217,13 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
                       className={FOCUS_RING_WRAP_CLASS}
                       style={{ display: "flex", flexShrink: 0 }}
                       onOKButton={toggleAccentIntensityMenu}
-                      {...({ navRef: accentTriggerNavRef, onMoveDown: onMoveDownFromLast } as Record<string, unknown>)}
+                      {...({
+                        navRef: accentTriggerNavRef,
+                        /* With the menu open, Down goes into it and not past it to the next section. */
+                        onMoveDown: accentIntensityMenuOpen
+                          ? () => accentIntensityMenuCurrentRowRef.current?.focus() ?? false
+                          : onMoveDownFromLast,
+                      } as Record<string, unknown>)}
                     >
                       <Button
                         className={`bonsai-accent-intensity-trigger ${FOCUS_RING_BTN_CLASS} ${FOCUS_RING_INSET_CLASS}`}
@@ -258,7 +265,7 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
                     </Focusable>
                     <SettingsTabAccentIntensityMenuPopover
                       open={accentIntensityMenuOpen}
-                      firstMenuItemRef={accentIntensityMenuFirstItemRef}
+                      currentRowRef={accentIntensityMenuCurrentRowRef}
                       selectedId={aiCharacterAccentIntensity}
                       onSelect={(id) => setAiCharacterAccentIntensity(id)}
                       onRequestClose={closeAccentIntensityMenu}

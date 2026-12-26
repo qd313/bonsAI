@@ -1,8 +1,8 @@
 """Title: A boss whose note says where she is, "Hornet in Greenpath", is covered by her name
 
 Purpose: Ask through the real ask path beside a note titled by a name and a place. Asking about the place must not
-name the boss: she stays covered in the answer on its way, the thinking, the finished answer, the choice buttons and
-the note's own line. Asking for her by name opens her.
+name the boss: she stays covered in the answer on its way, the thinking, the finished answer, the choice buttons, the
+step list and the note's own line. Asking for her by name opens her.
 Used for: name_in_place_titles.py, by way of game_ai_request.py and build_live_spoiler_cover.
 Solves: Only the whole title was looked for. An answer never writes "Hornet in Greenpath", so "Hornet" stood there
 plainly, and the place alone told the AI that the person had named her.
@@ -41,6 +41,9 @@ MENU = (
     '\n\n```bonsai-strategy-branches\n{"question":"Are you at Hornet yet?","options":['
     '{"id":"a","label":"Just before Hornet"},{"id":"b","label":"In the moss rooms"}]}\n```'
 )
+STEPS = {"title": "Beat Hornet", "items": [
+    {"id": "1", "label": "Heal before Hornet"}, {"id": "2", "label": "Take the moss path"},
+]}
 THINKING = "Greenpath is the green area. Hornet is the boss there. I explain the way."
 
 
@@ -69,7 +72,8 @@ class BossTitledWithAPlace(PluginSettingsFileMixin, library.SmallLibraryAskSetup
                 polls.append(self.plugin._merge_partial_into_background_status(pending))
             prose, menu = extract_strategy_guide_branches(self.reply)
             return {"success": True, "status": 200, "model": "gemma4:e2b-it-qat", "response": prose,
-                    "assistant_raw": self.reply, "reasoning_text": THINKING, "strategy_guide_branches": menu}
+                    "assistant_raw": self.reply, "reasoning_text": THINKING, "strategy_guide_branches": menu,
+                    "strategy_checklist": STEPS}
 
         service = "backend.ask.ollama_ask_service"
         with (
@@ -129,6 +133,18 @@ class BossTitledWithAPlace(PluginSettingsFileMixin, library.SmallLibraryAskSetup
         self.assertEqual(result["strategy_spoiler_asked_entity"], "")
         self.assertNotIn("the user named", sent)
         self.assertNotIn("Hornet", _text_outside_spoiler_fences(str(result["response"])))
+
+    async def test_the_step_list_does_not_name_her_either(self) -> None:
+        for question, named in (("where do I go in Greenpath?", False), ("how do I beat Hornet?", True)):
+            _polls, result, _sent = await self._ask(question)
+            steps = result["strategy_checklist"]
+            shown = [steps["title"], *(step["label"] for step in steps["items"])]
+            if named:
+                self.assertEqual(shown, ["Beat Hornet", "Heal before Hornet", "Take the moss path"])
+                self.assertFalse(any("before" in step for step in steps["items"]))
+            else:
+                self.assertEqual(shown, ["Beat this boss", "Heal before this boss", "Take the moss path"])
+                self.assertEqual([step.get("before") for step in steps["items"]], ["Heal before Hornet", None])
 
 
 if __name__ == "__main__":

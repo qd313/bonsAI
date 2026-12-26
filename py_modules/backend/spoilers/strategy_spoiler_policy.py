@@ -566,6 +566,19 @@ def _neutralizing_pattern(name: str) -> "re.Pattern[str]":
     return pat
 
 
+def words_without_protected_names(text: str, protected_names: Sequence[str]) -> str:
+    """``text`` with each protected name replaced by a neutral phrase ("this boss"/"the boss")."""
+
+    def _replace(m: "re.Match[str]") -> str:
+        article = (m.group(1) or "").lower()
+        return "the boss" if article == "the" else _NEUTRAL_BOSS_PHRASE
+
+    for name in protected_names:
+        if name.strip():
+            text = _neutralizing_pattern(name.strip()).sub(_replace, text)
+    return text
+
+
 def neutralize_protected_names_in_branch_menu(
     branches: Optional[dict[str, Any]], protected_names: Sequence[str]
 ) -> Optional[dict[str, Any]]:
@@ -579,21 +592,11 @@ def neutralize_protected_names_in_branch_menu(
     if not names:
         return branches
 
-    def _replace(m: "re.Match[str]") -> str:
-        article = (m.group(1) or "").lower()
-        return "the boss" if article == "the" else _NEUTRAL_BOSS_PHRASE
-
-    def _neutralize(text: str) -> str:
-        out = text
-        for name in names:
-            out = _neutralizing_pattern(name).sub(_replace, out)
-        return out
-
     changed = False
     question = branches.get("question")
     new_question = question
     if isinstance(question, str):
-        new_question = _neutralize(question)
+        new_question = words_without_protected_names(question, names)
         changed = changed or new_question != question
 
     options = branches.get("options")
@@ -602,7 +605,7 @@ def neutralize_protected_names_in_branch_menu(
         rebuilt = []
         for opt in options:
             if isinstance(opt, dict) and isinstance(opt.get("label"), str):
-                new_label = _neutralize(opt["label"])
+                new_label = words_without_protected_names(opt["label"], names)
                 if new_label != opt["label"]:
                     opt = {**opt, "label": new_label}
                     changed = True

@@ -143,6 +143,7 @@ from backend.answer.response_verify import (
 )
 from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.strategy.strategy_guide_parse import is_strategy_followup_question
+from backend.spoilers.step_list_names import step_list_without_protected_names
 from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
 from backend.knowledge.knowledge_base_service import (
     kb_coverage_to_transparency,
@@ -884,7 +885,9 @@ async def run_game_ai_request(
             "applied": applied,
             "elapsed_seconds": elapsed,
             "strategy_guide_branches": covered_strategy_guide_branches,
-            "strategy_checklist": ollama_result.get("strategy_checklist"),
+            "strategy_checklist": step_list_without_protected_names(
+                ollama_result.get("strategy_checklist"), spoiler_protected_names_for_turn
+            ),
             "model_policy_disclosure": ollama_result.get("model_policy_disclosure"),
             "strategy_spoiler_consent_effective": bool(
                 ollama_result.get("strategy_spoiler_consent_effective", False)

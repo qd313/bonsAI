@@ -14,7 +14,7 @@
  * apart: the next one to come up puts the words back.
  *
  * Does not: Decide which question is about a crash (the back end does), save a permission, or draw the card. Words the
- * person has typed since are never written over: the held words are then dropped.
+ * person has typed since are never written over: the held words then come back after them.
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
@@ -22,7 +22,15 @@ import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 import type { AskAttachmentSnapshot } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts } from "./askOrchestration";
-import { dropKeptWords, putUnsentQuestionBack, questionBoxOnScreen, showQuestionBox, useKeptWordsComeBack, type QuestionBox } from "./questionBox";
+import {
+  dropKeptWords,
+  keepQuestion,
+  putQuestionBack,
+  questionBoxOnScreen,
+  showQuestionBox,
+  useKeptWordsComeBack,
+  type QuestionBox,
+} from "./questionBox";
 
 export type HeldQuestion = {
   question: string;
@@ -99,27 +107,23 @@ export function takeHeldLogQuestion(): HeldQuestion | null {
 }
 
 /**
- * Puts the waiting question back into the question box, unsent. A box that holds words keeps them. With no box on
- * screen (the panel is closed) it goes on waiting, and the next box takes it.
- * Out: the question that no longer waits, or null.
+ * Puts the waiting question back into the question box, unsent. Words typed there since stay, and the question comes
+ * after them (`putQuestionBack`). With no box on screen (the panel is closed) it goes on waiting, and the next box
+ * takes it.
  */
-export function putHeldLogQuestionBack(): HeldQuestion | null {
-  const box = questionBoxOnScreen();
-  if (!box) return null;
-  const back = takeHeldLogQuestion();
-  const { words, setWords, setPicture } = box;
-  if (back && !words.trim()) {
-    setWords((now) => (now.trim() ? now : back.question));
-    setPicture((now) => now ?? back.picture);
-  }
-  return back;
+export function putHeldLogQuestionBack(): void {
+  const back = questionBoxOnScreen() ? takeHeldLogQuestion() : null;
+  if (back) putQuestionBack(back.question, back.picture);
 }
 
-/** A question that was taken and cannot be sent after all goes back into the box, unless a newer one waits by now. */
-export function giveBackLogQuestion(taken: HeldQuestion): void {
-  if (held || putUnsentQuestionBack(taken.question, taken.picture)) return;
-  setHeld(taken);
-  putHeldLogQuestionBack();
+/**
+ * A question that was taken off its card and not sent goes back into the box, and never over a newer one that waits.
+ * `first`: before words typed meanwhile, because a message says that it is there.
+ */
+export function giveBackLogQuestion(taken: HeldQuestion, first = false): void {
+  if (putQuestionBack(taken.question, taken.picture, first)) return;
+  if (held) keepQuestion(taken.question, taken.picture);
+  else setHeld(taken);
 }
 
 /** The person left the chat: nothing on its way there is sent, and a waiting question goes back into the box. */

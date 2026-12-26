@@ -17,7 +17,7 @@ import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react
 import { Router } from "@decky/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { holdLogQuestion, resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "../ask/flow/heldLogQuestion";
+import { holdLogQuestion, putHeldLogQuestionBack, resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "../ask/flow/heldLogQuestion";
 import { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestration";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
@@ -35,6 +35,7 @@ import { useLogQuestionCard } from "./useLogQuestionCard";
 const CRASH = "Why did my game crash?";
 const TITLE = "May bonsAI read this game’s log and screenshots?";
 const SHOT: AskAttachment = { path: "/shots/a.jpg", name: "a.jpg", source: "recent", app_id: "" };
+const SECOND_SHOT: AskAttachment = { path: "/shots/b.jpg", name: "b.jpg", source: "recent", app_id: "" };
 
 type Hook = ReturnType<typeof useBonsaiAskOrchestration>;
 const panel = {
@@ -347,7 +348,7 @@ describe("the words come back and nothing is sent", () => {
     backInTheBox();
   });
 
-  it("but never over words typed since", async () => {
+  it("after words typed since: those stay, and it is there once they are gone", async () => {
     render(<Panel />);
     await crashCardUp(SHOT);
     act(() => panel.type("something else"));
@@ -355,6 +356,10 @@ describe("the words come back and nothing is sent", () => {
     expect(panel.box).toBe("something else");
     expect(panel.picture).toBeNull();
     expect(sent()).toEqual([]);
+    act(() => panel.type(""));
+    await settle();
+    expect(panel.box).toBe(CRASH);
+    expect(panel.picture).toEqual(SHOT);
   });
 
   it("when a second question is asked: that one goes, the first is back in the box", async () => {
@@ -430,6 +435,28 @@ describe("the words come back and nothing is sent", () => {
     act(() => void fireEvent.click(button("Not now")));
     await waitFor(() => expect(sent()).toHaveLength(1));
     expect(sent()[0]!.question).toBe("It crash again");
+  });
+
+  it.each([
+    /* What B calls: AllowCard.walk.test.tsx presses it for real. */
+    ["B on its card", () => putHeldLogQuestionBack()],
+    ["another chat", () => panel.hook.resetLiveAskPresentation()],
+  ])("of two crash questions neither is lost: after %s the second is in the box, then the first", async (_how, leave) => {
+    render(<Panel />);
+    await crashCardUp(SHOT);
+    await ask("It crash again", SECOND_SHOT);
+    await waitFor(() => expect(document.querySelector(".bonsai-held-question")!.textContent).toBe("It crash again"));
+    expect(panel.box).toBe(CRASH);
+    act(leave);
+    await settle();
+    expect(words()).not.toContain(TITLE);
+    expect(panel.box).toBe("It crash again");
+    expect(panel.picture).toEqual(SECOND_SHOT);
+    act(() => panel.hook.clearUnifiedInput());
+    await settle();
+    expect(panel.box).toBe(CRASH);
+    expect(panel.picture).toEqual(SHOT);
+    expect(sent()).toEqual([]);
   });
 });
 

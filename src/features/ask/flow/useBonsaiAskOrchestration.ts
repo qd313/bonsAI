@@ -99,12 +99,13 @@ import { wordsAskedWith } from "./wordsAskedWith";
 import {
   beginAsk,
   cancelAskOnItsWay,
+  giveBackLogQuestion,
   holdLogQuestion,
   picturesInTheBox,
-  putHeldLogQuestionBack,
   shouldAskForLogs,
   takeHeldLogQuestion,
 } from "./heldLogQuestion";
+import { noteQuestionPutBack, questionBoxOnScreen } from "./questionBox";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -751,9 +752,9 @@ export function useBonsaiAskOrchestration(
        * wait above would take it along, and the newer press would not find it.
        */
       if (overrideQuestion === undefined || isMarkedForAuto(q)) dropAutoMark();
-      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left
-         the box. When this one takes over the card, the older one must leave it, with the panel closed too. */
-      const waiting = mustWait ? takeHeldLogQuestion() : putHeldLogQuestionBack();
+      /* A crash question that still waits on its card is not sent: its words come back once this one is on its way.
+         When this one takes over the card, the older one must leave it, with the panel closed too. */
+      const waiting = mustWait || questionBoxOnScreen() ? takeHeldLogQuestion() : null;
       /* Only the question that was sent leaves the box, with its picture. Other words there are the person's own: typed
          before a button under an answer was pressed, or since. */
       const emptyTheBox = () => {
@@ -762,7 +763,10 @@ export function useBonsaiAskOrchestration(
           const back = waiting && waiting.question !== q ? waiting : null;
           args.setUnifiedInput(back?.question ?? "");
           args.setSelectedAttachment(back?.picture ?? null);
-        } else if (!inBox && !waiting) {
+          if (back) noteQuestionPutBack(back.question);
+        } else if (waiting) {
+          giveBackLogQuestion(waiting);
+        } else if (!inBox) {
           /* A picture alone in the box went along with the button's question. */
           args.setSelectedAttachment(null);
         }
@@ -1029,7 +1033,9 @@ export function useBonsaiAskOrchestration(
         startAskCompletionWatch();
 
         /* Stopped before it was accepted: the question stays in the box, to be changed and sent again. */
-        if (!opts?.keepQuestionBox && !stopRequestedRef.current) emptyTheBox();
+        if (opts?.keepQuestionBox) {
+          if (waiting) giveBackLogQuestion(waiting);
+        } else if (!stopRequestedRef.current) emptyTheBox();
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {

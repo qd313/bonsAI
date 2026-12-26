@@ -16,12 +16,15 @@ describe("suggested questions", () => {
     expect([...texts(), ...TEMP_CAROUSEL_FROZEN_TEXTS].filter((t) => OLD_NAMES.test(t))).toEqual([]);
   });
 
-  it("ask about Quick and Auto, steps for a boss, thinking and Caveman", () => {
+  it("do not ask how to make it think: that is switched on the Developer tab only", () => {
+    expect(texts().filter((t) => /make it think/i.test(t))).toEqual([]);
+  });
+
+  it("ask about Quick and Auto, steps for a boss and Caveman", () => {
     expect(texts()).toEqual(
       expect.arrayContaining([
         "When is Quick better than Auto?",
         "How do I get steps for a boss?",
-        "How do I make it think before it answers?",
         "How do I get Caveman to answer me?",
       ]),
     );

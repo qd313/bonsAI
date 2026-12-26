@@ -240,7 +240,6 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   // entries above and the beta streaming pair below. All plain informational asks about the plugin itself, so none
   // carry ragTip (that badge is a claim the knowledge base covers the running game) or
   // wantsAuto (none of these need steps or the full answer).
-  { text: "How do I make it think before it answers?", category: "general" },
   { text: "What does Kids master lock do?", category: "general" },
   { text: "How do I get Caveman to answer me?", category: "general" },
   { text: "Where do your game tips come from?", category: "general" },

@@ -26,8 +26,9 @@ from backend.spoilers.stuck_closing_mark import mark_leaves_cover_open
 # instead of closing the intended one. This fixes that at the text level,
 # shared by response_verify.py's live and finished-reply coverers alike.
 _ANY_FENCE_MARKER_RE = re.compile(r"`{3,}")
-# A cover's name with a colon stuck to it, which makes it another name to Markdown.
-_NAME_WITH_COLON_RE = re.compile(r"((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):", re.IGNORECASE)
+# A cover's opening mark in any spelling that is taken for one (tests/contracts/cover-name-spellings.json), and a
+# colon stuck to the name, which makes it another name to Markdown.
+_COVER_NAME_RE = re.compile(r"(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler(:?)", re.IGNORECASE)
 
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$")
@@ -44,6 +45,12 @@ def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
     if "`" not in words[:closer]:
         return found.group(0)
     return found.group(1) + "\n" + (words[:closer] + "\n" + words[closer:] if closer < len(words) else words)
+
+
+def spell_cover_names(text: str) -> str:
+    """``text`` with every cover's opening mark spelled the one way every reader knows. The screen does the same in
+    expandOneLineSpoilerFences.ts."""
+    return _COVER_NAME_RE.sub(lambda m: m.group(1) + "bonsai-spoiler" + (" " if m.group(2) else ""), text)
 
 
 def move_midline_fence_openers_to_line_start(
@@ -68,7 +75,7 @@ def move_midline_fence_openers_to_line_start(
     a quote mark the screen does see it as the cover's end: from there no mark alone ends that cover, so the rest of
     the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
     """
-    text = _NAME_WITH_COLON_RE.sub(r"\1 ", text)
+    text = spell_cover_names(text)
     if "```" not in text:
         return set_covers_apart(text)
     text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))

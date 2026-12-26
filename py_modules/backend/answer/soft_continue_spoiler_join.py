@@ -31,7 +31,7 @@ from backend.answer.response_verify import (
     _fence_opener_is_spoiler,
     _split_fenced_segments,
 )
-from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
+from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start, spell_cover_names
 
 # The piece's first words: optional blank space and status lines, then a hidden block's opening
 # marker alone on its line, or with the block's text after it on the same line. The status line
@@ -54,6 +54,7 @@ _HALF_TYPED_OPENER_TAIL_RE = re.compile(r"(?<!`)(```b[a-z-]{0,13})\Z", re.IGNORE
 
 def _ends_inside_hidden_block(text: str, answer_is_whole: bool = True, every_mark_ends: bool = True) -> bool:
     """True when ``text`` ends inside a hidden block that has no closing marker yet."""
+    text = spell_cover_names(text)
     if "bonsai-spoiler" not in text:
         return False
     # The answer so far is read the way the finished-answer cover reads it (an opener glued to a
@@ -106,7 +107,8 @@ def end_cut_answer_cleanly(text: str, answer_is_whole: bool = False) -> str:
     words back, so a Stop leaves only the marker), and closed when words were written inside it,
     so those words stay inside the cover and never show as plain text.
     """
-    if not text or "```" not in text:
+    text = spell_cover_names(text or "")
+    if "```" not in text:
         return text
     half = _HALF_TYPED_OPENER_TAIL_RE.search(text)
     if half and _SPOILER_OPENER.startswith(half.group(1).lower()) and half.group(1).lower() != _SPOILER_OPENER:

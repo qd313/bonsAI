@@ -39,6 +39,15 @@ HANDED_ON = json.loads(
 )["cases"]
 CASES = [case for group in CONTRACT.values() if isinstance(group, list) for case in group] + HANDED_ON
 F = "`" * 3
+# The cover's name in every spelling that is taken for it, around the same hidden words.
+SPELLED = []
+for opener in json.loads(
+    (Path(__file__).parent / "contracts" / "cover-name-spellings.json").read_text(encoding="utf-8")
+)["openers"]:
+    mark = opener[: len(opener) - len(opener.lstrip(opener[0]))]
+    written = f"Go left.\n\n{opener}\n{HIDDEN}\n{mark}\n\nThen rest at the bench."
+    SPELLED.append({"name": repr(opener), "written": written, "shown": ["Go left.", "Then rest at the bench."],
+                    "finished": written.replace(opener, mark + "bonsai-spoiler" + (" " if opener.endswith(":") else ""))})
 # A stuck mark with no mark alone below it.
 STUCK_AT_THE_END = f"{F}bonsai-spoiler\nPress A.{F}\nThen rest at the bench."
 # A name that no answer holds: the plugin then reads every mark, and adds no cover of its own.
@@ -65,6 +74,18 @@ class CoversBesideBrokenMarks(unittest.TestCase):
                 for words in case["shown"]:
                     self.assertIn(words, _uncovered(finished), finished)
                 self.assertEqual(cover_named_spoilers(finished, NAMES), finished, "read twice, it must stay the same")
+
+    def test_every_spelling_of_the_cover_name_is_a_cover(self) -> None:
+        for case in SPELLED:
+            written = case["written"]
+            with self.subTest(case["name"]):
+                for end in range(1, len(written) + 1):
+                    live = cover_named_spoilers(written[:end], NAMES, hold_back_incomplete_trailing=True)
+                    self.assertFalse(readable_outside_a_cover(live, "The boss"), repr(live))
+                whole = end_cut_answer_cleanly(end_covers_of_a_finished_answer(written), answer_is_whole=True)
+                self.assertEqual(whole, case["finished"])
+                self.assertEqual(end_cut_answer_cleanly(written), case["finished"], "a stopped answer is spelled too")
+                self.assertFalse(readable_outside_a_cover(cover_named_spoilers(whole, NAMES), "The boss"))
 
     def test_the_screen_is_handed_the_written_text(self) -> None:
         for case in HANDED_ON:
@@ -108,7 +129,7 @@ class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
             self.addCleanup(how.stop)
 
     async def test_no_hidden_word_is_readable_while_the_answer_arrives_or_at_the_end(self) -> None:
-        for case in CASES:
+        for case in [*CASES, SPELLED[0]]:
             with self.subTest(case["name"]):
                 self.frames.clear()
                 shown = self.shown(await self.ask([reply(case["written"])], every_letter=True))

@@ -4,9 +4,9 @@
  * Purpose: `useVoiceAskInput` plus the one piece of glue that connects it to the Ask flow: pressing
  * Ask while the mic is still listening (or while Stop is still reading the whole recording) waits
  * for the final text, writes it into the box, and only then asks, so the last words said are never
- * cut off.
+ * cut off. A button under an answer goes the same way: the recording ends first, and what was said stays in the box.
  *
- * Used for: `index.tsx`, wherever a person presses the mic or presses Ask on dictated text.
+ * Used for: `index.tsx`, wherever a person presses the mic, presses Ask on dictated text, or presses a button that asks.
  *
  * Solves: Keeps this callback, one feature's state plus its effect, out of `Content` in index.tsx.
  *
@@ -14,6 +14,7 @@
  */
 import { useCallback, useRef } from "react";
 
+import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 import { useVoiceAskInput } from "./useVoiceAskInput";
 import type { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestration";
 import type { useReplyLanguage } from "../../shared/i18n/useReplyLanguage";
@@ -102,7 +103,11 @@ export function useVoiceAskWithReadAloud({
         } finally {
           askWaitingForTextRef.current = false;
         }
-        return latest.current.onAskOllama(overrideQuestion, opts);
+        const sent = latest.current.onAskOllama(overrideQuestion, opts);
+        /* The press put the highlight on the question box, and the send, which begins only now, takes the page's focus
+           off whatever has it. So it goes there once more. */
+        takeNavFocus("unified-input");
+        return sent;
       }
       return onAskOllama(overrideQuestion, opts);
     },

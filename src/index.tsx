@@ -232,6 +232,8 @@ const Content: React.FC = () => {
   const pendingSessionRestoreFinalizeRef = useRef(false);
   /* Ten chats and none open: the Ask asks which chat to delete first (useAskAtChatLimit, filled in below). */
   const holdAskAtChatLimitRef = useRef<((question: string, opts?: { threadQuestionDisplay?: string }) => boolean) | null>(null);
+  /* What an Ask goes through while the microphone listens; filled in below. */
+  const askAfterVoiceRef = useRef<ReturnType<typeof useBonsaiAskOrchestration>["onAskOllama"] | null>(null);
   const pluginDataClearSeenRef = useRef(getPluginDataClearedGeneration());
 
   // --- Unified input/search state ---
@@ -523,6 +525,7 @@ const Content: React.FC = () => {
     saveSettingsNow: persistChangedSettingsNow,
     achievementForQuestion,
     activeSlotIdRef,
+    askAfterVoiceRef,
     ensureActiveSlotForAsk: (question) =>
       ensureActiveSlotForAskRef.current?.(question) ?? Promise.resolve(null),
     holdAskAtChatLimit: (question, opts) => holdAskAtChatLimitRef.current?.(question, opts) ?? false,
@@ -747,6 +750,8 @@ const Content: React.FC = () => {
     uiT,
     onAskOllama,
   });
+
+  askAfterVoiceRef.current = onAskOllamaWithReadAloud;
 
   /* A crash question that still waits on its card is put back into the box as the panel opens. After everything that fills the box. */
   useQuestionBoxForHeldQuestion(
@@ -1059,7 +1064,7 @@ const Content: React.FC = () => {
     showDeveloperTab,
   });
 
-  const onAskAchievement = useAskAboutAchievement(onAskOllama, isAsking);
+  const onAskAchievement = useAskAboutAchievement(onAskOllamaWithReadAloud, isAsking);
   const searchTab = useSearchTabPayload({
     active: currentTab === "search",
     isAsking,

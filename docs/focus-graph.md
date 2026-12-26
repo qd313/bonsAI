@@ -501,6 +501,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   ring for another reason, the ring goes on as Down would. "Did it work?" is no neighbour: its pair stands above the
   question box. Owner: `tellMeMore.ts` and `FoldableAnswer.tsx`. Pinned by `MainTabChatTranscript.tellMeMore.test.tsx`
   (three scroll rules, the page's focus gone too).
+- **Any button that asks, while the microphone still listens.** The recording ends and is read first, and the question goes
+  out after that. The ring goes to the question box at the press, as always, and once more by transfer when the question
+  really goes out, because the send takes the page's focus off whatever has it. Owner: `useVoiceAskWithReadAloud.ts`.
+  Pinned by `buttonsWhileRecording.test.tsx` (the page's focus gone too).
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the

@@ -1170,6 +1170,11 @@ export function useBonsaiAskOrchestration(
     ],
   );
 
+  /* For the buttons this hook makes itself: a recording that still runs is stopped and read first. A plain function,
+     so it adds nothing to the hook order. */
+  const askAfterVoice: BonsaiAskOrchestration["onAskOllama"] = (question, opts) =>
+    (args.askAfterVoiceRef?.current ?? onAskOllama)(question, opts);
+
   // --- Strategy branches + checklist toggles ---
   // Lives in useStrategyBranchActions. It must stay at exactly this point in the list,
   // after onAskOllama is declared above: React matches hooks by the order they run, not by
@@ -1185,7 +1190,7 @@ export function useBonsaiAskOrchestration(
     lastFlushedExchangeQuestionRef,
     pendingArchiveTurnRef,
     lastStrategyAskQuestionRef,
-    onAskOllama,
+    onAskOllama: askAfterVoice,
   });
 
   // --- Retry the last reply (rating and the chips live in useReplyFeedbackChips) ---
@@ -1203,7 +1208,7 @@ export function useBonsaiAskOrchestration(
       });
       return;
     }
-    void onAskOllama(q, {
+    void askAfterVoice(q, {
       threadQuestionDisplay: lastExchange?.question?.trim() || q,
       keepQuestionBox: true,
       attachments: lastExchange?.question ? lastExchange.attachments : undefined,

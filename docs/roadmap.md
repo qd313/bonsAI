@@ -155,7 +155,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   The answer that comes late saves it.
 - ★ `[ui]` **Show details prints code words** — **OPEN, found 2026-12-24 (planning 116).**
   "wiki_no_patch" and "Embed: 12 ms" read as they stand.
-  **2026-12-25:** with the game notes off it says "KB: off", not "Game notes (skipped)" (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`). Row **P117-NOTES-WORDS** failed on this.
+  **2026-12-25:** with the game notes off it says "KB: off", not "Knowledge base (skipped)" (the screen said "Game notes" then) (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`). Row **P117-NOTES-WORDS** failed on this.
 - ★ `[ask]` **A boss named in the chat you came from still counts after a chat change** — **OPEN, small, found 2026-12-24 (planning 116).**
   It can lift a cover or a button name in the new chat.
 - ★ `[ollama]` **While the Deck's AI is silent the Ollama tab's button reads "Install Ollama"** — **OPEN, to draw, plan 117; found 2026-12-24.**
@@ -204,9 +204,9 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[focus]` **A second fast press after the round arrow or "Tell me more" may open the keyboard** — **OPEN, found 2026-12-25 (plan 117).**
   Also at "Still stuck", and a second fast press after a Stop (`workshop:test-evidence/plan117-C4-MORE.json`, `workshop:test-evidence/plan117-C5-WORK-STUCK.json`).
 - ★ `[voice]` **With a voice recording still running, "Tell me more" or the round arrow highlights late** — **OPEN, found 2026-12-25 (plan 117).**
-- ★ `[focus]` **On the Search tab, "Use the game notes" lands on the section line, not on the switch** — **OPEN, found 2026-12-25 (plan 117).**
+- ★ `[focus]` **On the Search tab, "Use the knowledge base" lands on the section line, not on the switch** — **OPEN, found 2026-12-25 (plan 117).**
   Seen on the Deck (`workshop:test-evidence/plan117-B4-NAMES-SEARCH.json`), third test build.
-- ★ `[ui]` **"Open Permissions" is a white button although nothing is on it** — **OPEN, found 2026-12-25 (plan 117); drawn, waits for your pick on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j).**
+- ★ `[ui]` **"Open Permissions" is a white button although nothing is on it** — **OPEN, found 2026-12-25 (plan 117); drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j); picked 2026-12-25, built by plan 118.**
   In Voice input and the three other places that share the button (the screenshot list, the question box, saving a note). On the Developer tab it is fine (`workshop:test-evidence/plan117-B4-TABS-JUMP.json`).
 - ★ `[ui]` **Once, after a plugin reload, bonsAI opened on Settings** — **OPEN, found 2026-12-24 (plan 117); seen once.**
   The seven openings after it were right (`workshop:test-evidence/plan117-B4-OLD-SETTINGS.json`), second test build.
@@ -220,7 +220,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[reply]` **Asked how to change the language or where the microphone is, bonsAI sends you to Steam's settings** — **OPEN, found 2026-12-25 (plan 117).**
   The AI knows nothing of bonsAI's own pages.
 - ★ `[reply]` **The heading over the notes the AI reads still says "Local knowledge base"** — **OPEN, found 2026-12-25 (plan 117).**
-  One answer repeated it. The screen calls them "game notes".
+  One answer repeated it. The screen calls it "Knowledge base".
 - ★ `[QA]` **No test holds that a chat is trimmed to its newest 200 entries** — **OPEN, found 2026-12-25 (plan 117).**
 - ★ `[QA]` **The app has only been tried with a stand-in for the Kids lock** — **OPEN, found 2026-12-25 (plan 117).**
   The real one needs a child account.
@@ -252,15 +252,15 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Not to Stop. An ordinary question does the same (`workshop:test-evidence/plan117-C4-MORE-FOCUS-LOST-COMPARE.json`).
 - ★ `[ui]` **Words are cut short on the AI tab** — **OPEN, found 2026-12-25 (plan 117).**
   "Open source only (recommen...", the Speech model row, and "Also try open-weight models" at Large (`workshop:test-evidence/plan117-C4-NAMES-LOOK.json`).
-  Drawn, waits for your pick on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j).
+  Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j); picked 2026-12-25, built by plan 118.
 - ★ `[ui]` **Two more lines are cut short outside the AI tab** — **OPEN, found 2026-12-25 (plan 117).**
   "Well done." is half hidden behind the suggestions (`workshop:test-evidence/plan117-C5-WORK-BEAT.json`); the crash card's first step ends in dots (`workshop:test-evidence/plan117-N-CARD-SMALL.json`).
 - ★ `[ui]` **At Text size Large "ready 5 min" is missing from the Waiting and memory line** — **OPEN, found 2026-12-25 (plan 117).**
-  (`workshop:test-evidence/plan117-C4-NAMES-LOOK.json`). Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j), waits for your pick.
+  (`workshop:test-evidence/plan117-C4-NAMES-LOOK.json`). Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j); picked 2026-12-25, built by plan 118.
 - ★ `[ui]` **The chosen Speech model is another colour than every other choice** — **OPEN, found 2026-12-25 (plan 117).**
-  Blue (`workshop:test-evidence/plan117-C4-NAMES-LOOK.json`). Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j), waits for your pick.
+  Blue (`workshop:test-evidence/plan117-C4-NAMES-LOOK.json`). Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j); picked 2026-12-25, built by plan 118.
 - ★ `[focus]` **After "Show thinking" the highlight is not on what you chose** — **OPEN, found 2026-12-25 (plan 117).**
-  It stands on Auto (`workshop:test-evidence/plan117-B4-TUNING.json`). Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j), waits for your pick.
+  It stands on Auto (`workshop:test-evidence/plan117-B4-TUNING.json`). Drawn on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j); picked 2026-12-25, built by plan 118.
 - ★ `[ui]` **The button "Clear cache..." opens a box titled "Clear this session?"** — **OPEN, found 2026-12-25 (plan 117).**
   Two names for one thing (`workshop:test-evidence/plan117-C5-NAMES-LOOK.json`). The words are board 21's.
 - ★ `[chips]` **The suggestion "How do I make it think" still shows** — **OPEN, found 2026-12-25 (plan 117).**
@@ -322,8 +322,6 @@ replace it with a specific issue when one exists.
 - ★★ `[chat]` **First-run ghost "New chat" label at the create position** — **OPEN, parked by decision.** The create position is the
   literal `[+]` (re-confirmed on board 8f; no decision heading of its own). Reopen that decision before building it.
   [Detail](roadmap-details.md#first-run-ghost-new-chat-label).
-- ★ `[KB]` `[ui]` **What should the notes be called on screen?** — **OPEN, a call for you, 2026-12-25 (plan 117).**
-  "Game notes" sounds like video games only, and they cover Linux and Steam too. Drawn three ways on [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j).
 - ★★ `[layout]` **Give the room under Steam's button-hint bar to bonsAI** — **OPEN, an idea, filed 2026-11-29 by the maintainer; the Deck test ran 2026-12-20: a style rule alone gives no room back; nothing built.**
   The same test showed that the controller rig does not cause the bar: with the rig unplugged and the panel opened by hand, the bar is still there and the panel is the same height. [Long notes](roadmap-details-2.md#give-the-room-under-steams-button-hint-bar-to-bonsai-moved-by-plan-114)
 - ★★ `[platform]` **Mods for games launched through Heroic** (GOG, Epic, Amazon) — **OPEN, filed 2026-10-27; built and tested in plan 101 beside the Steam look.** Heroic keeps its own list of installed games and their folders; the look reads it to find the game, since on the Deck such a game runs as a Steam shortcut with a made-up number. Marked "suspected" until seen on a real machine. [Plan 101](planning/101-deep-mod-ai-hints.md).
@@ -447,8 +445,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[ollama]` **The model licence rule now counts community copies as "unknown" under "Open source only"** — **VERIFY, built 2026-11-20 (plan 107).**
   A model name with a slash can now be typed from a few named sites; such a model is tagged "Community copy", asks first, and is never used at "Open source only". **For the maintainer, not changed:** a copy counts as a known family when its name only starts like one. Unit-tested only. Owes row **P107-M1-COMMUNITY-COPY-01** in [the plan 107 test list](testing-plan-107.md), by a person's hand (the rig cannot type into the name box). [Long notes](roadmap-details-2.md#the-model-licence-rule-now-counts-community-copies-as-unknown-under-open-source-only).
   **2026-12-23:** a copy is tagged, never asked at "Open source only" and asked at the middle level (`workshop:test-evidence/plan114-B46-COMMUNITY-COPY.json`). Typing a name by hand is **still owed**.
-- ★ `[platform]` **After Clear all data the plugin wrote no log until it was started again** — **VERIFY, fixed 2026-12-16 (plan 111, `499cedfc3`, `3a0dac548`; tests only); was OPEN, seen on the Deck 2026-12-16 (blocks Wb2 and Wc2).**
-  After the wipe the log folder was empty, and still empty about 20 minutes later, although the plugin went on working (`workshop:test-evidence/plan111-P111-W22-WIPE-01.json`, `workshop:test-evidence/plan111-P111-W26-FIRST-ANSWER.json`). The wipe deleted the log file the running log still held open. Now the wipe closes that file, deletes every log, opens it again, and nothing about the log can stop the wipe. **Still owed:** one more wipe on the Deck, then a look at the log folder: it should hold a log with new lines. Row **P111-LOG-AFTER-WIPE** in [testing-plan-111.md](testing-plan-111.md).
 - ★ `[reply]` **A button had nowhere to stand under an old answer with no rating row and no details** — **VERIFY, fixed 2026-12-24 (`4a55ac577`).**
   Nothing is offered there yet, so it has no Deck row of its own.
 - ★ `[reply]` **A paragraph split across two parts of a long answer shows a line break that is not in the text** — **VERIFY, fixed 2026-12-24 (`9070709bd`, `7e331b9b1`); unclear on the Deck.**
@@ -458,10 +454,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   A soft fade shows at the right edge while more chips wait that way; it goes at the end of the row, never shows when every chip fits, and takes no ring or press. Proven by tests only. The two Deck looks of 2026-12-01 and 2026-12-02 are in [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0): the fade passed, one-or-two games closed on tests only (the maintainer's word of 2026-12-01), and the look probe still flags the row. **Still owed:** that, row **P109-G2-SEARCH-FADE-01** in [testing-plan-109.md](testing-plan-109.md). On the checks page for your yes or no (2026-12-16).
 - ★ `[ui]` **Under the Kids lock, the new Settings switch "Offer to ask about new screenshots" still looks usable** — **VERIFY, fixed 2026-12-14 (plan 111 lane KL, `e169a289b`, `0cdb9cae4`); was OPEN, noted 2026-12-11 (plan 110).**
   With the lock on, the switch is greyed and shows off, with the line "Parental controls keep screenshot notices off." under it, and A on it changes nothing; the saved choice comes back when the lock ends. The back end has heard the lock from load since 2026-12-12 (`8beee6fd0`, `fb3116cfe`). Tests only: **only your Kids-lock account can show it**, row **P111-KL-KIDS-SWITCH-01**.
-- ★ `[ollama]` `[ui]` **On a Deck with no AI model, the one "Suggested" model was dimmed as "Research only" while "Open source only" was on** — **VERIFY, fixed 2026-12-15 (plan 111 lane TL, `c26a33950`); was OPEN, found by the drawer of board 11.**
-  With the switch on, only an open-source model is suggested (today `qwen3.5:4b`); with nothing left, "Suggested" is not drawn. Owes row **P111-TL-SUGGESTED-FOSS** in [testing-plan-111.md](testing-plan-111.md) (the Deck).
-- ★ `[ollama]` `[ui]` **The PC address box has no name a screen reader can read** — **VERIFY, fixed 2026-12-15 (`1a917b8f6`, `d99a38b13`); was OPEN, seen by the look check 2026-12-15 (block 2b).**
-  The box was drawn with an empty label and the words "PC address" above it as plain text. It now carries those words as its name, on the Ollama tab and in the first-run popup. Nothing on screen changes. [Dated notes](roadmap-details-3.md#the-pc-address-box-has-no-name-a-screen-reader-can-read). **Still owed:** the first-run popup's copy of the box (not seen). Row **P111-PC-ADDRESS-LABEL** in [testing-plan-111.md](testing-plan-111.md).
 - ★ `[ollama]` **On the Ollama tab, Update can come back for about 1.5 seconds after a yes** — **VERIFY, fixed 2026-12-23 (plan 114, `46ad5b7a5`); was found 2026-12-23 (plan 114, lane FN).**
   The guard is lost when the tab is drawn afresh. Deck row **P113-UPDATE-BOX-YES** in [testing-plan-113.md](testing-plan-113.md) decides if it shows.
 - ★ `[ui]` **The word "Tier" still showed where a player reads it** — **VERIFY, fixed 2026-12-24 (`40ae61230`, `4baecc8bb`, `6957c7a44`); not yet tried.**
@@ -470,8 +462,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[ui]` **"Clear session cache?" said "from RAM" and was not exact** — **VERIFY, fixed 2026-12-24 (`bd5a195cc`); not yet tried.**
   It now says in two sentences what goes, and that saved chats stay. Owes row **P117-NAMES-LOOK** in [testing-plan-117.md](testing-plan-117.md).
   **2026-12-25:** nothing cut in the box, whose title reads "Clear this session?" (`workshop:test-evidence/plan117-C5-NAMES-LOOK.json`).
-- ★ `[chat]` **A half-ticked list of steps from 0.6.0 was gone after the update** — **VERIFY, fixed 2026-12-24 (`4e7643b22`); not yet tried.**
-  Owes row **P117-LIST-UPDATE** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **VERIFY, fixed 2026-12-24 (`21c981349` "bonsAI reads the game's log for an everyday crash question", `4e38d9613`); on the first test build; was found 2026-12-22.**
   A new crash check, its own list of questions first. Questions that are not about a crash no longer have a log read. Owes row **P117-LOGS-ASKED** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111 lane XF, `c14f015d7`, `0facc51af`; tests only); seen once on the Deck 2026-12-14 (plan 111 block M, the test chat of M7).**
@@ -506,10 +496,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 
 ### Features that need verification
 
-- ★ `[platform]` **Two small build-setup tidy-ups left, deferred on purpose in 2026-08** — **VERIFY, built 2026-12-24 (plan 117, `15614ee27` "GitHub now builds with one pnpm and one Node", `3aa12a417` the release robot makes a draft); owes one run on GitHub.**
-  Nothing a person would notice. Carried from plan 24. If the zip run fails, `15614ee27` alone is taken back. [Plan § 5](../../bonsAI-workshop/archive/24-track-a-ci-baseline.md) · [Long notes](roadmap-details-2.md#two-small-build-setup-tidy-ups-left-deferred-on-purpose-in-2026-08).
-- ★ `[repo]` **Install bonsAI once from the README's address, as a new person would** — **VERIFY, owed since the 0.6.0 release (plan 99, step 9); no list carried it until now.**
-  The release was published, but nobody has yet installed it from the address the README gives and used it from a clean start. For the maintainer's hands, or a Deck block that may wipe nothing. [Plan 99](planning/99-merge-to-main-and-the-0-6-0-release.md) stays in `docs/planning` until it is done.
 - ★ `[ollama]` **A model the PC has can still be starred** — **VERIFY, still owed (row P114-ST).**
   The dimmed star's three reasons passed on the Deck. This half was not tried.
 - ★★ `[ask]` **Say what the wait is for** — **VERIFY, built 2026-12-24 (plan 117, `6275d9805` "While you wait, one line names the step and how long is left"); on the first test build.**
@@ -579,6 +565,13 @@ Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
 
+- ★ `[KB]` `[ui]` **What should the notes be called on screen?** — **DONE 2026-12-25** (plan 117, `ebf81a945`, `0ed5ff117`). Picked on board 24: "Knowledge base" again, with a gray line saying it holds notes on 38 games and tips for Steam, Linux and Proton.
+- ★ `[platform]` **Two small build-setup tidy-ups** — **DONE 2026-12-25** (plan 117, `15614ee27`, `3aa12a417`). The zip run on GitHub was green (run 51883898366 at `4db30ed26`).
+- ★ `[repo]` **bonsAI installed once from the README's address, as a new person would** — **DONE 2026-12-25** (`workshop:test-evidence/plan117-C10-README-INSTALL.json`), the released 0.6.0 on a wiped Deck. The link was written into the box by script.
+- ★ `[chat]` **A half-ticked list of steps from 0.6.0 was gone after the update** — **DONE 2026-12-25** (plan 117, `4e7643b22`; row P117-LIST-UPDATE, `workshop:test-evidence/plan117-C10-LIST-UPDATE.json`).
+- ★ `[platform]` **After Clear all data the plugin wrote no log until it was started again** — **DONE 2026-12-25** (row P111-LOG-AFTER-WIPE, `workshop:test-evidence/plan117-C10-P111-LOG-AFTER-WIPE.json`).
+- ★ `[ollama]` `[ui]` **On a Deck with no AI model, the one "Suggested" model was dimmed as "Research only"** — **DONE 2026-12-25** (row P111-TL-SUGGESTED-FOSS, `workshop:test-evidence/plan117-C10-P111-TL-SUGGESTED-FOSS.json`).
+- ★ `[ollama]` `[ui]` **The PC address box has no name a screen reader can read** — **DONE 2026-12-25** (row P111-PC-ADDRESS-LABEL, the popup's copy: `workshop:test-evidence/plan117-C10-P111-PC-ADDRESS-LABEL.json`).
 - ★★ `[reply]` **A covered paragraph stood open because the question held an ordinary word of it** — **DONE 2026-12-25** (plan 117, `afe0297cc`; old, 0.6.0 too). The same question shows 4 covers in 3 runs, all shut (`workshop:test-evidence/plan117-N-COVER-ASKED.json`).
 - ★ `[focus]` **Three small highlight faults round the answer being written** — **DONE 2026-12-25** (plan 117). The question keeps its place at the end, with the sum-up and note lines there from the start (`workshop:test-evidence/plan117-C5-SUMMED-JUMP.json`, `workshop:test-evidence/plan117-B3-FO-PART.json`). A step back while words arrive is filed on its own under Bugs.
 - ★ `[reply]` **Two more ways broken backticks could leave covered words readable** — **DONE 2026-12-25** (plan 117). No hidden word in 2730 frames, stand-in AI (`workshop:test-evidence/plan117-C5-CV-COVERS.json`).

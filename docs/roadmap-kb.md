@@ -57,6 +57,8 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   Both gels need their full names as other forms. Players see it with the next published library.
 - ★ `[KB]` **One wording in three with loose notes gets no honesty line** — **OPEN, found 2026-12-23 (plan 114, Deck block 2).**
   Two of three wordings were marked and opened with "I have no specific notes on ..." (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`).
+- ★ `[KB]` **A question about a game that will not start got a tip about crackling sound** — **OPEN, found 2026-12-25 (plan 117).**
+  "My game will not start under Proton, what should I try first", 0.6.0 with the trial library 2026.12.25 (`workshop:test-evidence/plan117-C10-ASKFIRST-A.json`). The answer itself was fine.
 - ★ `[KB]` **A question about who a Portal 2 name is gets a wrong answer, with the notes on and off** — **OPEN, found 2026-12-24 (plan 114).**
   A note is missing or is not used (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`).
 - ★ `[KB]` **The AI mixes up one of Portal 2's gels** — **OPEN, found 2026-12-24 (plan 114).**

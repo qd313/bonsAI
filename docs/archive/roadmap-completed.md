@@ -2246,3 +2246,14 @@ Entries as they stood, then what closed them.
   Two, One or Off in Settings, from [board 22](../demos/mockup-board-22/README.md). On the first build the empty row was 16.8 points, not 28, and One crashed the panel (`workshop:test-evidence/plan117-B3-CHIPS-OFF.json`); the rest passed.
   Owes row **P117-CHIPS-OFF** again, in [testing-plan-117.md](../testing-plan-117.md). Its help words were not drawn, for your eye.
   **Closed 2026-12-25:** `workshop:test-evidence/plan117-B4-CHIPS-LIVE.json` and `plan117-B4-CHIPS-ONE.json`.
+
+## Closed by the Deck rounds of test builds 4 to 8 (2026-12-25, plan 117)
+
+- ★★ `[perms]` **Ask for a permission in the chat, where it is needed** — **VERIFY, built 2026-12-24 (plan 117, `6c31725f7`, `cce4e2072`, `649b89fd8`, `139cf27fe`); most of it passed on the Deck.**
+  Passed: **P117-PERM-ALLOW**, **-NOT-NOW**, **-HELD**, **-TWICE**, **-NO-GAME**, **-DOUBLE**, **-PRESSED** (`workshop:test-evidence/plan117-B4-PERM-DOUBLE.json` and its neighbours). Since then Allow is deaf for half a second, a pressed card takes a second press, and the whole card stands above the box.
+  Still owed: **P117-PERM-KIDS**, **-WHOLE**, **-BACK** (the Kids lock half) and **P117-NOT-NOW-FAST** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-PERM-WHOLE.json`, `workshop:test-evidence/plan117-C4-STILL-STUCK.json`, `workshop:test-evidence/plan117-C4-NOT-NOW-FAST.json`, `workshop:test-evidence/plan117-C4-LOCK-TABS-PERM-KIDS.json` (pretend lock; the real one needs a child account, filed under Bugs).
+- ★★★ `[reply]` **"Did it work?"** — **VERIFY, built 2026-12-24 (plan 117, `d3f2dfe9b`, `fd0842de2`); on the second test build.**
+  Five minutes after boss advice, "I beat ..." and "Still stuck" stand where the suggestions were. With no list of steps, "Still stuck" sends the question at once. Picked on [board 22](../demos/mockup-board-22/README.md).
+  Owes rows **P117-WORK-*** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-WORK-ASKS.json`, `workshop:test-evidence/plan117-C5-WORK-STUCK.json`, `workshop:test-evidence/plan117-C5-WORK-BEAT.json`, `workshop:test-evidence/plan117-C5-WORK-QUIET.json`, `workshop:test-evidence/plan117-C6-TICK.json`.

@@ -4951,3 +4951,48 @@ Entries as they stood, then what closed them.
   Before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`). A tap on Ask with the keyboard up is cured too.
   Owes row **P117-KE-ENTER** in [testing-plan-117.md](../testing-plan-117.md). A second opinion said go.
   **Closed 2026-12-25:** `workshop:test-evidence/plan117-B4-KE-ENTER.json` (6 of 6) and `plan117-B4-KE-CARD.json`.
+
+## Closed by the Deck rounds of test builds 4 to 8 (2026-12-25, plan 117)
+
+- ★ `[focus]` **Three small highlight faults round the answer being written** — **VERIFY, fixed 2026-12-24 (`75cc56d7d`, `2b0d9a2c5`, `bf0d6f291`); one case FAILED on the Deck, cured since.**
+  **P116-FO-PART-STAYS** passed (`workshop:test-evidence/plan117-B3-FO-PART.json`). **P116-FO-RETRY-STAYS** failed for a four-line question (`workshop:test-evidence/plan117-B3-FO-RETRY.json`).
+  Cured by `26a1b49e0` and `985652808`: the sum-up and notes lines now stand there before the first word. Owes row **P117-SUMMED-JUMP** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-SUMMED-JUMP.json`.
+- ★ `[reply]` **Two more ways broken backticks could leave covered words readable** — **VERIFY, fixed 2026-12-24 (`c82658507`); on the second test build, not yet tried.**
+  A line with three backticks and a longer cover, and nine backticks above a cover. Owes row **P117-CV-COVERS** in [testing-plan-117.md](../testing-plan-117.md).
+  [Long notes](../roadmap-details.md#two-more-ways-broken-backticks-could-leave-covered-words-readable-moved-by-plan-117)
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-CV-COVERS.json`.
+- ★★ `[reply]` **A cover holding a code mark such as "noclip" between three backticks ended too early** — **VERIFY, fixed 2026-12-24 (`74d133237`); not yet tried.**
+  Owes row **P117-CV-COVERS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-CV-COVERS.json`.
+- ★★ `[reply]` **More shapes of a spoiler cover showed hidden words, or lost the rest of an answer** — **VERIFY, fixed 2026-12-24 (`0bbed3dca`, `bf7d08c3b`, `e10f08edc`, `9865d6512`, `8075dcc09`); not yet tried.**
+  Bullets, odd closing marks, a cover never closed in a list, and what the AI is told of an earlier answer. Owes row **P117-CV-COVERS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-CV-COVERS.json`.
+- ★ `[reply]` **A broken status mark before a very long line left "ai-stat" on screen** — **VERIFY, fixed 2026-12-24 (`97cb3e345`); not yet tried.**
+  Owes row **P116-MK-MARKS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-MK-MARKS.json`.
+- ★ `[reply]` **The list of steps showed as code while the AI wrote it** — **VERIFY, fixed 2026-12-24 (plan 117, `d0e572640`); found and fixed on the way.**
+  On the first test build, which lacks the fix, a scrap was readable for 2.6 s (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`). The fix is on the second build.
+  Owes row **P117-LIST-BRACES** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-LIST-NO-CODE.json`.
+- ★ `[reply]` **A list of steps showed under another chat's answer, with its ticks** — **VERIFY, fixed 2026-12-24 (`7e8ae013b`, `ca6e3d7fa`); not yet tried.**
+  One saved list per game was drawn under any chat's newest Strategy answer. Owes row **P117-LIST-OF-CHAT** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-LIST-OF-CHAT.json` (first half failed, cured by `a0bc749d6`) and `workshop:test-evidence/plan117-C6-LIST-BACK.json`.
+- ★ `[ask]` **After Stop, a button's short words stayed in the question box** — **VERIFY, fixed 2026-12-24 (`b3677086b`); not yet tried.**
+  Seen before the fix on the Deck (`workshop:test-evidence/plan117-B3-RA-REPLY.json`). Owes row **P117-STOP-WORDS** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-STOP-WORDS.json`.
+- ★ `[ask]` **Words typed in the question box vanished when something else was asked** — **VERIFY, fixed 2026-12-24 (`26bdf25f5`); not yet tried.**
+  Also words typed while a question was on its way out, and words at an early Stop. Owes row **P117-WORDS-STAY** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-WORDS-STAY.json`, `workshop:test-evidence/plan117-C4-EXPLAIN.json`, `workshop:test-evidence/plan117-C5-CHOICE-LIT.json`.
+- ★ `[reply]` **"Too short" did nothing under Quick** — **VERIFY, fixed 2026-12-24 (`0b3aca118`); not yet tried.**
+  It is now asked as Auto, this once. Owes row **P117-TOO-SHORT** in [testing-plan-117.md](../testing-plan-117.md).
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C4-TOO-SHORT.json`.
+- ★ `[reply]` **Advice about deleting a game's compatdata often names the wrong folder** — **OPEN, found 2026-12-24 (plan 117), in today's version too.**
+  Seen in the PC's answer test.
+  **Closed 2026-12-25:** `workshop:test-evidence/plan117-C5-DL-LINE.json`.
+- ★ `[reply]` **The waiting line may say "trying another model" while that model is already writing** — **OPEN, found 2026-12-24 (plan 114, lane CW), by reading only.**
+  Not seen on the Deck.
+  **Closed 2026-12-25:** on paper, the line is gone since `3e1fa1f4a`. No Deck check.
+- ★ `[ui]` **With the character on Random, a different character is picked for every answer** — **OPEN, found 2026-12-24 (plan 117).**
+  Seen by the helper building the long part.
+  **Closed 2026-12-25:** as designed. No change.

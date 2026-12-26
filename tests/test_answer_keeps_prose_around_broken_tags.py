@@ -216,6 +216,26 @@ class AMisspelledClosingMarkGoesToo(unittest.TestCase):
             with self.subTest(junk):
                 self.assertIn("</bonsai-stauts>", _ask(junk + cover)["response"])
 
+    def test_one_that_must_stay_is_never_left_half_eaten(self) -> None:
+        # The rule for the right spelling took the head of "</bonsai-statuss>" and left "s>".
+        cover = f"{'`' * 3}bonsai-spoiler\nThe boss is your father\n{'`' * 3}"
+        for answer in (f"{cover}</bonsai-statuss>\n{PROSE}", f"{PROSE}</bonsai-statuss> `x`"):
+            with self.subTest(answer):
+                self.assertTrue(_ask(answer)["response"].startswith(answer))  # an open box is closed after it
+
+    def test_a_long_one_alone_above_a_cover_is_not_left_to_swallow_it(self) -> None:
+        # Whole and alone on its line, a tag is raw markup to the panel, and the cover under it is read as part of
+        # it. There, as before, only its head goes.
+        cover = f"{'`' * 3}bonsai-spoiler\nThe boss is your father\n{'`' * 3}"
+        for junk, left in (("</bonsai-statuss>\n</bonsai-spoiler>\n", "s>\n</bonsai-spoiler>\n"),
+                           ("> </bonsai-statuss>\n</stats>\n", "> s>\n</stats>\n")):
+            with self.subTest(junk):
+                self.assertEqual(_ask(junk + cover)["response"], left + cover)
+        # Backticks behind it get a line of their own later, in the cover step, which leaves it alone just the same.
+        for junk in ("</bonsai-statuss> ``` Then heal.\n", "</bonsai-statuss>```\n"):
+            with self.subTest(junk):
+                self.assertTrue(_ask(junk + cover)["response"].startswith("s>"), junk)
+
     def test_it_stays_where_taking_it_out_could_end_a_cover(self) -> None:
         for fence in ("`" * 3, "~" * 3):
             cover = f"{fence}bonsai-spoiler\nThe boss is your father\n"

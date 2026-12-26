@@ -134,17 +134,23 @@ class ArticleLastTests(_CorpusCase):
                 self.assertIsNone(self.found_id(name))
 
 
+def made_up_library(test: unittest.TestCase, games: list) -> sqlite3.Connection:
+    """A library holding only ``games`` (id and title), for one test."""
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    test.addCleanup(conn.close)
+    conn.execute("CREATE TABLE games (game_id INTEGER, app_id TEXT, canonical_title TEXT)")
+    conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
+    conn.executemany("INSERT INTO games VALUES (?, NULL, ?)", games)
+    return conn
+
+
 class FullNameFirstTests(unittest.TestCase):
     """A made-up library holding two games told apart only by what is in the brackets."""
 
     def setUp(self):
-        self.conn = sqlite3.connect(":memory:")
-        self.conn.row_factory = sqlite3.Row
-        self.addCleanup(self.conn.close)
-        self.conn.execute("CREATE TABLE games (game_id INTEGER, app_id TEXT, canonical_title TEXT)")
-        self.conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
-        self.conn.executemany(
-            "INSERT INTO games VALUES (?, NULL, ?)",
+        self.conn = made_up_library(
+            self,
             [(1, "Resident Evil 4"), (2, "Resident Evil 4 (2005)"), (3, "Sonic (Europe)"), (4, "Sonic"),
              (5, "Thing, The"), (6, "The Thing")],
         )
@@ -174,15 +180,7 @@ class NumberedGamesThatShareAPlainName(unittest.TestCase):
     the plain names. A library note for the plain name must not reach them."""
 
     def setUp(self):
-        self.conn = sqlite3.connect(":memory:")
-        self.conn.row_factory = sqlite3.Row
-        self.addCleanup(self.conn.close)
-        self.conn.execute("CREATE TABLE games (game_id INTEGER, app_id TEXT, canonical_title TEXT)")
-        self.conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
-        self.conn.executemany(
-            "INSERT INTO games VALUES (?, NULL, ?)",
-            [(1, "Final Fantasy III"), (2, "Final Fantasy II"), (3, "Super Mario Bros. 2")],
-        )
+        self.conn = made_up_library(self, [(1, "Final Fantasy III"), (2, "Final Fantasy II"), (3, "Super Mario Bros. 2")])
 
     def found_id(self, app_name: str):
         return _resolve_game_id(self.conn, app_id="", app_name=app_name, shortcut_name="")[0]

@@ -2,7 +2,7 @@
 
 Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that now". Sections 1 to 8 are for you. The rest is for the one running the session.
 
-**Status: PLANNED, all drawings picked** ([board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j), [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t)). **It waits for two things:** 0.7.0 is out, and your go.
+**Status: PLANNED, one small drawing open** (tab 6 of board 25: [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j), [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t)). **0.7.0 is merged. It waits for your go.**
 
 **Its pages:** [the one list](assets/118-bug-list.md) of every bug, [the work packages](assets/118-lane-briefs.md), [the first Deck block](assets/118-runbook-block-0.md), [what was read in the code](assets/118-bug-facts.md), [the facts for the new feature](assets/118-settings-facts.md), [the texts the drawings were made from](assets/118-mockup-briefs.md).
 
@@ -10,20 +10,21 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 ## 1. What you get
 
-**Every open bug was checked against today's code before this was written.** With what the last test builds showed and what the checking itself found, the list has 157 entries (26 December).
+**Every open bug was checked against today's code before this was written.** With what the last test builds showed and what the checking itself found, the list has 161 entries (26 December, after 0.7.0 was merged).
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known or picked | 109 |
+| Build, the cause is known or picked | 112 |
+| Build after your pick on a drawing | 1 |
 | The Deck looks first, then build | 19 |
-| A test decides, no promise | 7 |
-| Close on paper, already fixed or not a fault | 8 |
+| A test decides, no promise | 8 |
+| Close on paper, already fixed or not a fault | 7 |
 | Leave as it is: eight are my suggestion, one is your pick | 9 |
 | The 0.7.0 chat does it, or has done it | 4 |
 | Only you can check it | 1 |
 
-**That is 135 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 68, mostly small.
-**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 50 of the other 68 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
+**That is 140 to work on, in two halves.** The first half has 68: what people notice, and every place where hidden story words can be read. The second has 72, mostly small.
+**I expect about 50 of the first 68 to be finished and seen on the Deck, and about 50 of the other 72 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
 
 **One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". It changes at once, a line says what it is now, and "Undo" puts it back (your pick). Ask where the microphone is, and a card takes you there.
 It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
@@ -132,7 +133,7 @@ Agreed between the two chats on 25 December.
 ## 9. For the one running the session
 
 - **At go:** read the 0.7.0 chat's last state, its report, `results-4.md`, `STATE.md` (lines with FILE), `books-3.md` and `.scratch/p118/finds-from-117.md`. Add what is new to `.scratch/p118/make_list.py` and run it with `write`. Read the picks of boards 24 and 25. Decision numbers start at D162.
-  **Bring this branch over only when `.scratch/p117/STATE.md` says "0.7.0 MERGED".** The finds of builds 4 to 8 are on the roadmap by then (126 open bugs on 25 December), and `docs/roadmap.md` stood at 96.4 of its 100 KB, so make room before filing more.
+  **0.7.0 is merged (26 December, 16:29) and is in this branch (`02debee4c`). At go this branch moves `experimental` straight ahead.** The finds of builds 4 to 8 are on the roadmap by then (126 open bugs on 25 December), and `docs/roadmap.md` stood at 96.4 of its 100 KB, so make room before filing more.
   Check every file and line of the packages at the new tip (one lookup helper for each part of the facts page, only the lines that moved).
 - **The second opinion has read the work packages** (25 December, Opus 5.6 max): "go after changes". All fifteen are in. At go it reads only what 0.7.0 changed since, and the packages it took as they stood (the page names them).
 - **The way of working is plan 117's** ([its section 10](117-nine-features-and-0-7-0.md)): three copies (`p118-all` to join, `p118-gate` for full checks, `p118-deck` for the build on the Deck), landing is moving straight ahead to a green commit, a journey in place of single checks. `experimental` is moved only by this session.
@@ -168,3 +169,5 @@ Agreed between the two chats on 25 December.
 - **23:40, your answer on errors:** "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both." It holds for every failure. Two ways of showing both are on tab 2.
 - **26 December, 15:55, your last three picks on board 25:** after "Undo" only the line, plain words on top of the error, the picture sign on the corner. All drawings are picked.
 - **The same hour, the 0.7.0 chat's notes read again:** twelve new entries: four to build, two for the Deck to look at first, one for a test, one for paper, four to leave. This branch goes onto its branch without a clash.
+- **26 December, 16:29: 0.7.0 is merged.** This branch stands on it. The code under the facts changed in few places: 24 files that the facts name, most by a line or two. The four files of the panel's height changed more, and no package may touch those.
+- **Four new finds** came with it, and one old one came back: an answer keeps speaking of "the local knowledge base". One needs a small drawing: "Show details" still names Speed, Strategy and Expert (board 25, tab 6).

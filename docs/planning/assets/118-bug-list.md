@@ -2,21 +2,22 @@
 
 Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) by a script, so that the numbers are counted. Causes: [the facts](118-bug-facts.md). How each is built: [the work packages](118-lane-briefs.md).
 
-**157 entries:** 91 from the main roadmap, 11 from the notes roadmap, 42 seen on the last test builds of 0.7.0, 13 found while checking.
+**161 entries:** 91 from the main roadmap, 13 from the notes roadmap, 44 seen on the last test builds of 0.7.0, 13 found while checking.
 
 | What happens | How many |
 |---|---|
-| Build | 109 |
+| Build | 112 |
+| Build after your pick | 1 |
 | The Deck looks first | 19 |
-| A test decides | 7 |
-| Close on paper | 8 |
+| A test decides | 8 |
+| Close on paper | 7 |
 | Leave as it is | 9 |
 | Only you | 1 |
 | The 0.7.0 chat | 4 |
 
 **Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 12, N found on 25 December while checking.
 
-**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (68).
+**The first half** (68 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (72).
 
 ## 1. The power line
 
@@ -86,6 +87,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 |---|---|---|
 | "Hollow Knight closed by itself" is not seen as a crash | M | Build |
 | "Watcher knights are destroying me" gets an ordinary answer | M | Build |
+| Boss and place questions often come without "Where are you at?" (1 of 3) | F | A test decides |
 
 ## 9. Deck or game
 
@@ -108,6 +110,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | What a person notices | From | What happens |
 |---|---|---|
 | "Where is the key?" is answered about the plugin's own screen | M | Build |
+| The AI reads "Local knowledge base" over the notes, and answers keep saying it | M | Build |
 | "copy the ..." counts as a backup, whatever is copied | M | Build |
 | The Deck's power range leaks into game answers | M | Build |
 | A kept note ("never use spells") is read and ignored | F | A test decides |
@@ -190,6 +193,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | Show details prints code words | M | Build |
 | "KB: off" in Show details | F | Build |
 | "Desktop_mode" and "Steam_input" on note cards | F | Build |
+| "Show details" still names Speed, Strategy and Expert | F | Build after your pick |
 
 ## 20. Small looks
 
@@ -270,6 +274,8 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | "Propulsion Gel" is underlined on "Gel" only | K | Build |
 | "Who is ..." in Portal 2 gets a wrong answer | K | Build |
 | The AI mixes up Portal 2's gels | K | Build |
+| "How do I free up space on my SD card?" says to move games onto the card | K | Build |
+| Hollow Knight has no note on Grubs, so the AI calls them enemies | K | Build |
 | The False Knight without taking a hit: 3 of 3 answers on the Deck were poor | F | A test decides |
 
 ## 29. Story endings
@@ -340,7 +346,6 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | Taking the power line out of an answer can open a cover (cured the same evening) | N | The 0.7.0 chat |
 | When the notes are held back from the AI, a boss's name can be read while the answer is written (cured the same evening) | N | The 0.7.0 chat |
 | Harmless words readable for 0.75 s before their cover | F | Leave as it is |
-| The AI reads "Local knowledge base" over the notes (the screen says Knowledge base again) | M | Close on paper |
 | With the notes off, nothing says the answer is from memory | F | Leave as it is |
 | One wording in three gets no honesty line | K | Leave as it is |
 | A description you typed is erased by the Caveman change | M | Leave as it is |

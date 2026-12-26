@@ -31,6 +31,24 @@ const s6Tab = () => vPanel({ high: 250 }, vTabs(2, V_FOUR), h("div", { class: "v
   h("div", { class: "v-strip2" }, h("b", {}, "Use the knowledge base"), "Answers lean on notes saved on this Deck. No internet needed."));
 
 const s6Ach = (line) => s6Panel("How do I get “Obses…", "How do I get “Obsession”?", 392, "To get the Obsession achievement, you need to defeat the Collector. I do not have specific notes on the exact steps for this achievement. Generally, this implies you need to find and defeat the Collector within the game world.", s6Line(line));
+/* ---------- round three, 26 December: "Show details" still says Speed, Strategy or Expert, though the menu only knows Auto and Quick (seen on the Deck under 5 of 5 answers,
+   workshop:test-evidence/plan117-H12-ANSWER-AUTO.json, the look from plan117-H12-LOGS-ASKED-2.png). The reasons are Auto's own (auto_mode_rules.py, AUTO_REASONS). ---------- */
+const S6_KIND = {
+  crash: { mode: "Expert", short: "crash or log", why: "This reads like a crash or log question.", rest: ["Proton log", "KB search", "gemma4:e2b", "Session · 1"] },
+  boss: { mode: "Strategy", short: "boss", why: "This reads like a boss question.", rest: ["KB search", "Gruz Mother", "gemma4:e2b", "Session · 2"] },
+  plain: { mode: "Speed", short: "quick question", why: "This reads like a quick question.", rest: ["KB search", "gemma4:e2b", "Session · 3"] },
+};
+const s6Row = (labels, on) => h("div", { class: "s6-chips" }, ...labels.map((l, i) => h("span", { class: i === on ? "on" : "" }, l)));
+const s6Box = (title, ...bullets) => h("div", { class: "s6-box" }, h("b", {}, title), h("ul", {}, ...bullets.map((b) => h("li", {}, b))));
+function s6Auto(way, kind) {
+  const K = S6_KIND[kind], chip = way === "today" ? `Auto · ${K.mode}` : way === "A" ? `Auto · ${K.short}` : "Auto";
+  const box = way === "today" ? s6Box(`Auto picked ${K.mode}`, K.why) : way === "A" ? s6Box(`Auto · ${K.short}`, K.why, `Mode: ${K.mode}`) : s6Box("Auto", K.why);
+  return vPanel({}, vChat(vRate(), h("div", { class: "v-det" }, "Hide details ↑"), s6Row([chip, ...K.rest], 0), box));
+}
+const s6Log = (way) => vPanel({}, vChat(vRate(), h("div", { class: "v-det" }, "Hide details ↑"), s6Row([way === "today" ? "Auto · Expert" : way === "A" ? "Auto · crash or log" : "Auto", ...S6_KIND.crash.rest], 1),
+  s6Box("Proton / Steam logs", way === "today" ? "Excerpt attached to system prompt" : "The last lines of this log went to the AI with your question.")));
+const s6AutoViews = (way) => t22Views([["A crash", () => s6Auto(way, "crash")], ["A boss", () => s6Auto(way, "boss")], ["A plain question", () => s6Auto(way, "plain")], ["The log", () => s6Log(way)]]);
+
 TABS.push({
   id: "b25-t6", n: 6, name: "Game", stars: 2, title: "Which game, and where the answer comes from", today: [], deciding: [], howto: "",
   controls: () => t22Lead("Three times an answer does not say where it comes from."),
@@ -50,5 +68,8 @@ TABS.push({
       build: () => [t22Line("But “defeat the Collector” came from Steam."), s6Ach("Not in my notes — this answer is from the model's own knowledge."), t22Cap("Word for word from your Deck, 25 December.")] },
     { id: "c6-A", group: "c6", label: "A", sug: true, title: "The line says which half is which", desc: "",
       build: () => [t22Line("You know what is certain and what is a guess.", true), s6Ach("Not in my notes. What it asks for comes from Steam. How to get it is from the model's own knowledge.")] },
+    { id: "d6-today", group: "d6", groupTitle: "New: “Show details” under an Auto answer", today: true, label: "Today", title: "It names modes that are gone", desc: "", build: () => [t22Line("Expert, Strategy and Speed. The menu knows only Auto and Quick now."), ...s6AutoViews("today")] },
+    { id: "d6-A", group: "d6", label: "A", sug: true, title: "How it read your question", desc: "", build: () => [t22Line("Plain words first. The old name stays in the box, for people who want it.", true), ...s6AutoViews("A")] },
+    { id: "d6-B", group: "d6", label: "B", title: "Only “Auto”", desc: "", build: () => [t22Line("Shorter. The box still says why. The old name is only on the Developer tab."), ...s6AutoViews("B")] },
   ],
 });

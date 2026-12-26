@@ -1,6 +1,6 @@
 # Mock-up board 25: change settings by asking, and small picks
 
-Made on 2026-12-25 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Nine tabs. **All nineteen questions are picked** (25 and 26 December). The page, private to the maintainer:
+Made on 2026-12-25 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Nine tabs. **Nineteen questions are picked** (25 and 26 December), one of a third round is open. The page, private to the maintainer:
 https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t (slug `88f1cd67-c8ab-45ac-bcd7-e04fe23918e3`)
 
 | Tab | Question | Ways drawn (★ = suggested) | **Pick, 25 December** |
@@ -17,6 +17,7 @@ https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t (slug `88f1cd67-c8ab-45ac-bcd7
 | 5 | The button after you name somebody (`a5`) | today, A ★ "What should I know about ...?", B new words only for marked notes | **A** |
 | | A question about how a story turns out (`b5`) | today, A ★ compared with example questions, B the AI is asked first | **B** |
 | 6 | Another game than the one running (`a6`), the notes are off (`b6`), an achievement (`c6`) | today and A ★ for each, for the notes also B leave it | **A, B, A** |
+| | Round three, 26 December: "Show details" under an Auto answer (`d6`) | today, A ★ how it read your question, with the old name in the box, B only "Auto" | open |
 | 7 | The exact Proton folder (`a7`) | today, A ★ it asks first, B leave it | **A** |
 | 8 | Kids lock and two model switches (`a8`) | today, A ★ both gray, and a line says why | **A** |
 | 9 | Where you are after "Sum up this chat" (`a9`) | today, A ★ the chat moves down to the line, B the button says it | **B** |

@@ -45,6 +45,7 @@ import React from "react";
 import { Focusable } from "@decky/ui";
 
 import { reasoningFoldLabel, tidyReasoningText, type LiveStepLine } from "./reasoningDisplay";
+import { highlightCalls } from "../../../shared/dpad/highlightCalls";
 import { registerReplyStop, replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
@@ -217,9 +218,10 @@ export function buildReasoningOpenBlock(
       ref={(el: HTMLElement | null) => {
         blockEl.current = el;
       }}
-      onFocus={() => {
+      /* Placed once a landing, whichever of the page and Steam speaks first (the page is silent without its focus). */
+      {...highlightCalls(() => blockEl.current, () => {
         if (blockEl.current) placeReasoningBlockOnLanding(blockEl.current);
-      }}
+      })}
       {...({
         /*
          * Marks the block as a stop. Steam treats a Focusable as a container unless something does, and

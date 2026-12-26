@@ -1,0 +1,46 @@
+<style>
+/* Board 24, what the pieces of board 22 did not have yet. Every name starts with w (inside a drawing) or t24 (around it).
+   Colours and sizes are the plugin's own, from the files named in 74-names.js and 75-small-looks.js. */
+.t24-tag { display: inline-block; margin: 6px 0 -4px; justify-self: start; padding: 3px 11px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--card-line); color: var(--ink); }
+.t24-tag.new { background: var(--leaf); color: var(--leaf-ink); }
+.t24-big { overflow: hidden; border-radius: 6px; background: #131b24; border: 1px solid #1f2833; padding: 12px; }
+.t24-big > div { zoom: 1.7; font-size: 12px; }
+.v .w-status { font-size: calc(11px * var(--s)); line-height: 1.4; color: #9fb7d5; }
+.w-status b { color: #7dcea0; font-weight: 600; }
+.w-status span { display: block; margin-top: 4px; color: #8fa0b4; }
+.w-row { display: flex; gap: 8px; }
+.w-glass { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; font-size: calc(11px * var(--s)); font-weight: 600; }
+.w-glass i { flex: none; width: 12px; height: 12px; }
+.w-glass.up { flex: 1.6 1 0; } .w-glass.rm { flex: 1 1 0; justify-content: center; border-color: rgba(214,96,96,.5); background: linear-gradient(180deg, rgba(150,52,52,.3), rgba(110,36,36,.18)); color: #f0b4b4; }
+.w-glass.fit { width: fit-content; }
+.v .w-from { font-size: calc(10px * var(--s)); color: #66758a; }
+.w-white { width: fit-content; min-height: 34px; display: flex; align-items: center; padding: 4px 10px; background: #f3f1f3; color: #1d2126; font-size: calc(11px * var(--s)); border-radius: 2px; }
+.w-lit { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; }
+.v .w-need { font-size: calc(11px * var(--s)); line-height: 1.4; color: #f09a8d; }
+.w-pick { display: flex; gap: 6px; }
+.w-pick span { flex: 1 1 0; min-width: 0; min-height: 30px; display: grid; place-items: center; border-radius: 4px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #9fb0c0; font-size: calc(12px * var(--s)); font-weight: 600; padding: 3px 4px; line-height: 1.25; text-align: center; }
+.w-pick span.on { border-color: rgba(255,255,255,.45); background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.1)); color: #f0f4f8; }
+.w-pick.blue span { font-weight: 400; color: #e8eef5; } .w-pick.blue span.on { border-color: rgba(156,231,255,.55); background: rgba(56,189,248,.16); color: #e8eef5; }
+.v-body > * { min-width: 0; } .w-pick.dev { gap: 4px; } .w-pick.dev span { padding: 4px 2px; white-space: nowrap; } .w-pick.dev span { min-height: 32px; font-size: calc(10.5px * var(--s)); }
+.w-pick.dev.four span { font-size: calc(11px * var(--s)); }
+.w-pick.dev span.on { border-color: rgba(56,189,248,.55); background: linear-gradient(180deg, rgba(56,189,248,.22), rgba(14,116,144,.35)); color: #e0f2fe; }
+.v .w-name { font-size: calc(12px * var(--s)); font-weight: 600; color: #dcdedf; margin: 2px 0 -3px; }
+.w-models { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; font-size: calc(11px * var(--s)); font-weight: 600; }
+.w-models span { flex: none; } .w-models em { flex: 1 1 auto; min-width: 0; text-align: right; font-style: normal; font-weight: 400; color: #9fb7d5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-models i { flex: none; font-style: normal; color: #9ce7ff; }
+.w-teal { min-height: 36px; display: grid; place-items: center; border-radius: 4px; border: 1px solid rgba(56,189,248,.5); background: linear-gradient(180deg, #1d4a5c, #14323f); color: #eaf6fc; font-size: calc(11px * var(--s)); font-weight: 600; }
+/* a section's closed line with the plugin's own sums: the value is not drawn when it cannot have 56 points */
+.w-line { display: flex; align-items: center; margin: 5px 6px 0; min-height: 34px; padding: 4px 12px; border-radius: 4px; background: #1b2531; }
+.w-line b { flex: 0 1 auto; font-size: calc(13px * var(--s)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #d7dadd; }
+.w-line > span { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; height: 1.3em; line-height: 1.3em; overflow: hidden; font-size: calc(11px * var(--s)); color: #8b929a; }
+.w-line > span::before { content: ""; flex: 0 0 0; height: 100%; }
+.w-line u { flex: 1 1 56px; max-width: max-content; min-width: 0; margin-left: 6px; text-decoration: none; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-line i { flex: none; width: 10px; margin-left: 6px; font-style: normal; font-size: calc(11px * var(--s)); color: #9ce7ff; }
+.w-line.two { flex-wrap: wrap; position: relative; padding-right: 28px; }
+.w-line.two > span { flex: 1 1 62px; min-width: max-content; }
+.w-line.two i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+.w-res { margin: 0 6px 8px; display: grid; gap: 4px; }
+.v .w-res h6 { margin: 6px 2px 0; font-size: 11px; font-weight: 700; color: #b7c2cd; }
+.w-res div { padding: 6px 10px; border-radius: 4px; background: #18212b; color: #e8eef5; }
+.w-res small { display: block; font-size: 11px; color: #9fb0c0; }
+</style>

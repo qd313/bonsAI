@@ -101,6 +101,7 @@ import {
   cancelAskOnItsWay,
   giveBackLogQuestion,
   holdLogQuestion,
+  holdLogQuestionAgain,
   picturesInTheBox,
   shouldAskForLogs,
   takeHeldLogQuestion,
@@ -752,7 +753,8 @@ export function useBonsaiAskOrchestration(
        * wait above would take it along, and the newer press would not find it.
        */
       if (overrideQuestion === undefined || isMarkedForAuto(q)) dropAutoMark();
-      /* A crash question that still waits on its card is not sent: its words come back once this one is on its way.
+      /* A crash question that still waits on its card is not sent: its words come back once this one is on its way,
+         and its card does when this one was turned down, failed, or was stopped before that.
          When this one takes over the card, the older one must leave it, with the panel closed too. */
       const waiting = mustWait || questionBoxOnScreen() ? takeHeldLogQuestion() : null;
       /* Only the question that was sent leaves the box, with its picture. Other words there are the person's own: typed
@@ -933,6 +935,7 @@ export function useBonsaiAskOrchestration(
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
+      let onItsWay = false;
       try {
         const data = await callDeckyWithTimeout<
           [
@@ -1033,9 +1036,11 @@ export function useBonsaiAskOrchestration(
         startAskCompletionWatch();
 
         /* Stopped before it was accepted: the question stays in the box, to be changed and sent again. */
-        if (opts?.keepQuestionBox) {
-          if (waiting) giveBackLogQuestion(waiting);
-        } else if (!stopRequestedRef.current) emptyTheBox();
+        if (!stopRequestedRef.current) {
+          onItsWay = true;
+          if (!opts?.keepQuestionBox) emptyTheBox();
+          else if (waiting) giveBackLogQuestion(waiting);
+        }
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {
@@ -1125,6 +1130,9 @@ export function useBonsaiAskOrchestration(
         syncOllamaContextFromRunningApp();
         setStrategyGuideBranches(null);
         pendingThreadQuestionDisplayRef.current = null;
+      } finally {
+        /* With the request given up for good (another chat, the panel's end) there is no card to go back to. */
+        if (waiting && !onItsWay) (isRequestActive(seq) ? holdLogQuestionAgain : giveBackLogQuestion)(waiting);
       }
     },
     [

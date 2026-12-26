@@ -426,6 +426,55 @@ describe("the words come back and nothing is sent", () => {
     expect(panel.box).toBe(CRASH);
   });
 
+  it.each([
+    ["is turned down", () => ({ status: "blocked", response: "That input was not sent." })],
+    ["is not valid", () => ({ status: "invalid", response: "Request is invalid." })],
+    ["fails to send", () => Promise.reject(new Error("no answer"))],
+  ])("no: a second question that %s leaves the first one on its card", async (_what, reply) => {
+    render(<Panel />);
+    await crashCardUp(SHOT);
+    setRpcHandler("start_background_game_ai", reply);
+    await ask("Where is the key?");
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    await settle();
+    expect(words()).toContain(TITLE);
+    expect(document.querySelector(".bonsai-held-question")!.textContent).toBe(CRASH);
+    expect(panel.box, "the second one is still there to be changed").toBe("Where is the key?");
+    setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 2 }));
+    act(() => void fireEvent.click(button("Not now")));
+    await waitFor(() => expect(sent()).toHaveLength(2));
+    expect(sent()[1]).toMatchObject({ question: CRASH, attachments: [{ path: SHOT.path }] });
+  });
+
+  it.each(["the question box", "a button under an answer"])("no: a Stop before a question from %s was accepted leaves the first one on its card", async (from) => {
+    render(<Panel />);
+    await crashCardUp();
+    let accept = () => {};
+    setRpcHandler("start_background_game_ai", () => new Promise((r) => (accept = () => r({ accepted: true, status: "pending", request_id: 2 }))));
+    if (from === "the question box") await ask("Where is the key?");
+    else await act(async () => void panel.hook.onAskOllama("Where is the key?", { keepQuestionBox: true }));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    act(() => panel.hook.onCancelAsk());
+    await act(async () => accept());
+    await settle();
+    expect(document.querySelector(".bonsai-held-question")?.textContent).toBe(CRASH);
+    expect(panel.box).toBe("Where is the key?");
+  });
+
+  it("no: another chat opened before a second question was accepted has the first one in the box", async () => {
+    render(<Panel />);
+    await crashCardUp();
+    let accept = () => {};
+    setRpcHandler("start_background_game_ai", () => new Promise((r) => (accept = () => r({ accepted: true, status: "pending", request_id: 2 }))));
+    await act(async () => void panel.hook.onAskOllama("Where is the key?", { keepQuestionBox: true }));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    act(() => (panel.hook.resetLiveAskPresentation(), panel.hook.invalidateRequests()));
+    await act(async () => accept());
+    await settle();
+    expect(words()).not.toContain(TITLE);
+    expect(panel.box).toBe(CRASH);
+  });
+
   it("and a second crash question takes the card", async () => {
     render(<Panel />);
     await crashCardUp();

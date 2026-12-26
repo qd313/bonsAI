@@ -126,6 +126,12 @@ export function giveBackLogQuestion(taken: HeldQuestion, first = false): void {
   else setHeld(taken);
 }
 
+/** The question that went past this one was not sent: this one waits on its card again, unless a newer one does. */
+export function holdLogQuestionAgain(taken: HeldQuestion): void {
+  if (held) giveBackLogQuestion(taken);
+  else setHeld(taken);
+}
+
 /** The person left the chat: nothing on its way there is sent, and a waiting question goes back into the box. */
 export function leaveHeldLogQuestion(): void {
   cancelAskOnItsWay();

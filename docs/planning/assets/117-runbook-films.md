@@ -4,6 +4,9 @@ For the Deck driver that films, and for the one who runs the session. Written 20
 [117-release.md](117-release.md). Written from the code and from today's pictures. **Nothing in it has been
 tried on a Deck.** Where a screen is not as written here, say so in the log and film what is really there.
 
+**Made on 26 December:** `knowledge-library.png`, `ai-models.png`, `permissions.png`, `top-answer.png`, `top-details.png`
+(cut from the film) and `ask-about-your-game.gif` (`63694cc24`). The other clips are filmed in plan 118.
+
 **What it makes:** 11 clips and 7 pictures. A twelfth clip, `first-run`, is filmed in the block "first day with
 0.7.0" (`117-runbook-first-day.md`) and is only named here.
 

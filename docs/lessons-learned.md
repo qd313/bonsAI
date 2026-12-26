@@ -474,6 +474,9 @@ In one night it found a page that would have jumped under every reader, a double
 
 ## 5. Layout and look
 
+**A piece drawn while it is hidden measures nothing.** bonsAI was empty when Quick Access opened on another page,
+because its height was never set. Tell the piece when it comes into view, and start both sides from "not drawn".
+
 **The drawing is the design.** [major-redesign.md](archive/major-redesign.md) is the agreed look, and work built
 from a written description has been wrong ("one line" was built as one chip, and the drawing showed three side
 by side). Story: “the drawing is the design”.
@@ -593,6 +596,9 @@ run.** The thinking box changing 6 to 7 times a second held 59 to 60 frames a se
 moving every frame held about 20. Two timers that touch the screen cost twice the redraws of one, so run the
 second inside the first's render. Placeholder letters of a different width force a re-wrap that wakes the chat's
 size-watching code, so draw each placeholder over its real letter. Story: “frames while streaming”.
+
+**Look at every frame of a film that shows random letters, not one a second.** The scramble effect spelled a real
+word for a tenth of a second.
 
 **Measure speed on the Deck with the game running, and compare ideas inside one answer.** A run swings about 5
 frames a second alone, so split one answer into alternating 2.5-second segments with one setting each. A saving

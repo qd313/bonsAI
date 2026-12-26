@@ -281,6 +281,13 @@ Times are local. Every line stands on its own.
 - **2026-12-25, joined since the second test build:** Auto and Quick only, "Tell me more", choice buttons and the arrow following the choice of now, more cover shapes, the permission cards and their half second, the plain names, and typed words staying in the box.
 - **2026-12-25, test builds 3 and 4.** Build 3 is `096f64791`. Build 4, the release candidate, is `4a00d3574`. Full check 8 was all green at `7fcf3ff16`. Check 9 was green at `efd17a4b1` but for one recorded list, repaired in `4a00d3574`.
 - **2026-12-24 and 25, Deck block 4, part one** (builds 2 and 3, outside monitor): no row failed. The permission cards, Enter, the suggestion chips, search, the jumps to permissions, Caveman and asking about an achievement passed. Some rows passed in part. Rows in [testing-plan-117.md](../testing-plan-117.md). The missing white frame beside a game is Steam's way.
+- **2026-12-25, 23:15, board 24 picked.** The library is called "Knowledge base" again, with a gray line under it. The other five small looks were picked too and go to plan 118.
+- **2026-12-25, 23:17, the first day with 0.7.0 passed** from GitHub's own zip, and your chats, notes and settings were put back and checked (`workshop:test-evidence/plan117-C10-PUTBACK.json`).
+- **2026-12-25, GitHub's zip run was green** (run 51883898366), so the build-setup tidy-ups are closed.
+- **2026-12-26, the empty panel.** Opened on another Quick Access page, bonsAI showed only its tab bar. Cured in two steps (`0f3349450`, `c388ab055`).
+- **2026-12-26, test build 12 on the Deck's own screen:** whole every time. From another page 7 of 7 and 9 of 9, fast switching 5 of 5, game endings 16 of 16, ending behind another page 2 of 2 (`workshop:test-evidence/plan117-H12-END-OPEN.json` and the files beside it).
+- **2026-12-26, left as known:** 1 point low after a game, one empty frame of 0.1 s, and the page starting at its top after closing and opening.
+- **2026-12-26, README pictures made** (`63694cc24`): five pictures and one clip. The other clips are plan 118's.
 
 ## 14. The report
 

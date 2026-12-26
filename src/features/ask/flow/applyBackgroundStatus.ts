@@ -102,7 +102,16 @@ export type LastAskContext = {
   shownAs: string;
   /** Auto or Quick when it was picked for this question alone; absent when the saved choice went along. */
   control?: AnswerWay["control"];
+  /** The chat it was asked in; null while none is open. */
+  slotId: string | null;
 };
+
+export const NOTHING_ASKED: LastAskContext = { attachments: null, askMode: null, rawQuestion: "", shownAs: "", slotId: null };
+
+/** The last question, for the chat that is open: another chat's is not looked at, the same words or not. */
+export function lastAskIn(last: LastAskContext, slotId: string | null | undefined): LastAskContext {
+  return last.slotId === (slotId ?? null) ? last : NOTHING_ASKED;
+}
 
 /**
  * What the two desktop-note switches were when the hook last looked, and a finished answer that is waiting
@@ -541,7 +550,7 @@ export function applyBackgroundStatus(
               disc && typeof disc === "object" && typeof (disc as ModelPolicyDisclosurePayload).model === "string"
                 ? (disc as ModelPolicyDisclosurePayload).model
                 : null,
-            attachments: lastAskContextRef.current.attachments ?? undefined,
+            attachments: lastAskIn(lastAskContextRef.current, args.activeSlotIdRef?.current).attachments ?? undefined,
             spoilerConsentEffective: status.strategy_spoiler_consent_effective ?? false,
             askMode: requestAskMode,
             appName: status.app_name ?? "",

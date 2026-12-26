@@ -163,7 +163,7 @@ import { useInputTransparencyRefresh } from "../../answer/details/useInputTransp
 import { useAskMountRestore } from "./useAskMountRestore";
 import { useStrategyBranchActions } from "../../strategy/useStrategyBranchActions";
 import { useAskSessionSnapshotActions } from "./useAskSessionSnapshotActions";
-import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext } from "./applyBackgroundStatus";
+import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext, lastAskIn, NOTHING_ASKED } from "./applyBackgroundStatus";
 
 /**
  * How long Stop keeps polling for the `cancelled` status that carries the kept draft, before
@@ -293,7 +293,7 @@ export function useBonsaiAskOrchestration(
    * screen was asked with, and a made-up "Speed, no screenshots" there is worse than "unknown" --
    * it drops the Strategy checklist and sends refine chips out in the wrong mode.
    */
-  const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "", shownAs: "" });
+  const lastAskContextRef = useRef<LastAskContext>(NOTHING_ASKED);
 
   // --- Ask thread archive refs ---
   // The shape is PendingArchiveTurn in src/types/backgroundAsk.ts, so it can be shared
@@ -705,9 +705,11 @@ export function useBonsaiAskOrchestration(
       }
 
       const followUpPending = pendingReplyFollowUpRef.current;
+      const askedBefore = lastAskContextRef.current;
+      const lastAsk = lastAskIn(askedBefore, args.activeSlotIdRef?.current);
       /* Asked again, a suggested reply's short words stand for a longer question, and that one goes out. */
       const words = (overrideQuestion ?? args.unifiedInput).trim();
-      const asked = opts?.keepQuestionBox ? wordsAskedWith(words, lastAskContextRef.current, askThreadCollapsed) : null;
+      const asked = opts?.keepQuestionBox ? wordsAskedWith(words, lastAsk, askThreadCollapsed) : null;
       const q = asked?.question ?? words;
       const ip = args.effectiveOllamaPcIp;
       if (!q) {
@@ -727,9 +729,9 @@ export function useBonsaiAskOrchestration(
       const boxStays = opts?.keepQuestionBox === true || underAnAnswer;
       /* Asked again: the question takes its own pictures along, and the one in the box stays for the next question. */
       const ownPictures = opts?.keepQuestionBox
-        ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
+        ? opts.attachments ?? picturesAskedWith(q, lastAsk, askThreadCollapsed)
         : underAnAnswer
-          ? opts?.attachments ?? picturesUnderTheAnswer(expandedTurnKey, lastExchange, lastAskContextRef.current, askThreadCollapsed)
+          ? opts?.attachments ?? picturesUnderTheAnswer(expandedTurnKey, lastExchange, lastAsk, askThreadCollapsed)
           : null;
       /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped
          suggestion that wants steps or the full answer, and "Too short" (Quick's own length would win over it), are
@@ -738,7 +740,7 @@ export function useBonsaiAskOrchestration(
       const wantsMore = followUpPending?.chipId === "too_short" || (overrideQuestion === undefined && isMarkedForAuto(q));
       const picked =
         opts?.answerControl ??
-        (opts?.keepQuestionBox ? wayAskedWith(q, lastAskContextRef.current, askThreadCollapsed) : wantsMore ? "auto" : undefined);
+        (opts?.keepQuestionBox ? wayAskedWith(q, lastAsk, askThreadCollapsed) : wantsMore ? "auto" : undefined);
       const thisOne = picked === args.answerControl ? undefined : picked;
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
@@ -876,14 +878,15 @@ export function useBonsaiAskOrchestration(
       const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
 
-      lastAskContextRef.current = {
+      const thisAsk: LastAskContext = (lastAskContextRef.current = {
         attachments: [...attachments],
         // Only a real answer mode is remembered: "auto" is never an answer's own mode.
         askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
         shownAs: pendingThreadQuestionDisplayRef.current ?? q,
         control: thisOne,
-      };
+        slotId: args.activeSlotIdRef?.current ?? null,
+      });
       noteQuestionSent({
         sent: q,
         shown: lastAskContextRef.current.shownAs,
@@ -948,6 +951,7 @@ export function useBonsaiAskOrchestration(
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
+      thisAsk.slotId = chatSlotIdForRequest;
       let onItsWay = false;
       try {
         const data = await callDeckyWithTimeout<
@@ -1117,6 +1121,8 @@ export function useBonsaiAskOrchestration(
         }
 
         if (data.status === "busy") {
+          /* The answer on its way belongs to the question before. */
+          lastAskContextRef.current = askedBefore;
           setIsAsking(true);
           setOllamaResponse(data.response ?? "A request is already in progress.");
         }

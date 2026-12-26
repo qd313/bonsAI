@@ -108,6 +108,7 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
           pendingArchiveTurnRef.current = {
             question: lastExchange.question,
             answer: lastExchange.answer,
+            attachments: lastExchange.attachments,
             slotId: activeSlotIdRef?.current ?? null,
           };
         }

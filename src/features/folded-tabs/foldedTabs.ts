@@ -47,13 +47,13 @@ const BLOCK_EDGE_OPEN = "#26313e";
 
 /**
  * A section line's sums (measured on the Deck: at Large a long section name pushed its arrow to 3 px
- * from the edge, and at Normal its summary showed as a 25 px "Hi..."). With W the line's width (300 on the Deck),
- * P the side padding, G the gap, C the arrow's box, S the summary's least width and n the name's width:
- *   the arrow's right edge is always W - P (12 px from the edge): the name may take W - 2P - G - C (260) at most,
- *     and a longer name wraps onto a second line instead of pushing the arrow;
- *   the summary is drawn only when W - 2P - n - G - C >= G + S, so for n <= 198 here; below that it is not drawn
- *     at all (its words drop to a second row of its one-line box, which clips them); above it, it ends in an
- *     ellipsis when it is longer than its room.
+ * from the edge, and at Normal its summary showed as a 25 px "Hi..."). With W the line's width, P the side
+ * padding, G the gap, C the arrow's box, S the summary's least width and n the name's width:
+ *   the arrow is pinned P in from the right edge, centred, and the line keeps P + C + G of padding clear for it, so
+ *     no name can push it; a name longer than what is left wraps its own text;
+ *   the summary shares the name's line while W - 2P - G - C - n >= G + S; below that it takes a second line, the
+ *     line's full width, where it used to be left out ("ready 5 min" at Large, board 24 tab 6). On either line it
+ *     ends in an ellipsis when it is longer than its room.
  * Widths in pixels, not measured on the page: foldLineFit.test.ts reads each one back out of these rules.
  */
 const FOLD_LINE_GAP_PX = 6;
@@ -122,11 +122,13 @@ export function buildFoldedTabsSection(): string {
           margin-bottom: ${FOLD_BLOCK_END_PX}px;
         }
         .bonsai-scope .bonsai-fold-line {
+          position: relative;
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           width: 100%;
           min-height: ${FOLD_LINE_MIN_HEIGHT_PX}px;
-          padding: 4px ${FOLD_ROW_SIDE_PAD_PX}px;
+          padding: 4px ${FOLD_ROW_SIDE_PAD_PX + FOLD_CHEVRON_W_PX + FOLD_LINE_GAP_PX}px 4px ${FOLD_ROW_SIDE_PAD_PX}px;
           box-sizing: border-box;
           border-bottom: 0;
           /* The block's own corners, so the ring on the line is never cut at the block's edge; square underneath while open. */
@@ -153,26 +155,19 @@ export function buildFoldedTabsSection(): string {
           color: #ffffff;
         }
         .bonsai-scope .bonsai-fold-line__summary {
-          /* What the name leaves; one line tall, so words that drop to its second row are never drawn. */
-          flex: 1 1 0;
+          /* What the name leaves; with less than the words' least width there, it moves to a line of its own. */
+          flex: 1 1 ${FOLD_SUMMARY_LEAST_PX + FOLD_LINE_GAP_PX}px;
           min-width: 0;
           display: flex;
-          flex-wrap: wrap;
           justify-content: flex-end;
           font-size: ${textPx(11)};
-          height: 1.3em;
           line-height: 1.3em;
           overflow: hidden;
           color: #8b929a;
         }
-        /*
-         * An empty first item, the box's full height: the words go to the second row, below the clip, when they cannot
-         * have their least width beside it. Without the height the first row is 0 tall and the second is drawn.
-         */
-        .bonsai-scope .bonsai-fold-line__summary::before {
-          content: "";
-          flex: 0 0 0;
-          height: 100%;
+        /* A line with nothing to say must not grow a second line for it. */
+        .bonsai-scope .bonsai-fold-line__summary:has(> .bonsai-fold-line__summary-text:empty) {
+          flex-basis: 0;
         }
         .bonsai-scope .bonsai-fold-line__summary-text {
           flex: 1 1 ${FOLD_SUMMARY_LEAST_PX}px;
@@ -185,9 +180,12 @@ export function buildFoldedTabsSection(): string {
           text-overflow: ellipsis;
         }
         .bonsai-scope .bonsai-fold-line__chevron {
+          position: absolute;
+          right: ${FOLD_ROW_SIDE_PAD_PX}px;
+          top: 50%;
+          transform: translateY(-50%);
           flex: none;
           width: ${FOLD_CHEVRON_W_PX}px;
-          margin-left: ${FOLD_LINE_GAP_PX}px;
           font-size: ${textPx(11)};
           color: #9ce7ff;
         }

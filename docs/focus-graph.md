@@ -517,8 +517,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`answerBubbleBoxLanding.ts`). Pinned by `answerBubbleNavigation.ringFollowsScroll.test.ts`. Steam also puts the ring round
   the whole answer when LB and RB leave the Main tab and come back, or when a redraw takes the section that held it. After
   LB and RB the ring is handed on to the section that was left, which stands where it stood (`leaveMainWithPlace`,
-  `ringBackOnAnswer`, `answerBubbleReturn.ts`, pinned by `MainTabChatTranscript.readingPlace.test.tsx`). An answer that
-  ended meanwhile keeps its place under its new key (`renameAnswer`), pinned by `MainTabChatTranscript.backOnMain.test.tsx`. Otherwise the
+  `ringBackOnAnswer`, `answerBubbleReturn.ts`, pinned by `MainTabChatTranscript.readingPlace.test.tsx`). The page stands
+  there from the first picture on, before the ring is back (`holdPlaceOnReturn.ts`), and an answer that ended meanwhile keeps
+  its place under its new key (`renameAnswer`). Both pinned by `MainTabChatTranscript.backOnMain.test.tsx`. Otherwise the
   bubble is no stop, so one press leaves it. Down puts the ring on the uppermost section showing. Up puts it on the topmost
   section that is whole on screen, or with none whole, on the one showing the most (`stepIntoPartFromWhole`,
   `answerBubbleUpFromWhole.ts`). With the answer's top on screen, Up leaves the answer at once. Pinned by

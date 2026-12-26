@@ -5,7 +5,8 @@
  * menu then takes the ring. LB and RB go to another tab, and the answer is out of the page meanwhile. This file keeps
  * where that was: the answer's key, the part's number, and where the part stood on the screen.
  *
- * Used for: answerBubbleReturn.ts, which writes it on the way out and reads it when the ring comes back.
+ * Used for: answerBubbleReturn.ts, which writes it on the way out and reads it when the ring comes back. holdPlaceOnReturn.ts,
+ * which keeps the page there meanwhile.
  *
  * Solves: Both ways back give the ring to the whole answer, which says nothing about the part.
  *
@@ -63,6 +64,11 @@ export function rememberAnswerPartLeft(note: AnswerPartLeft): void {
 
 export function answerPartLeft(): AnswerPartLeft | null {
   return left;
+}
+
+/** A place is kept for the way back from another tab. Whoever else would move the page of a chat just drawn holds still. */
+export function placeWaitsForMain(): boolean {
+  return left?.via === "tab";
 }
 
 /** The answer drawn under the key `from` is drawn under `to` now: the note goes with it (answerBubbleElRegistry.ts). */

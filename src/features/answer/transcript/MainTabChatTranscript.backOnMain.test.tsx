@@ -6,14 +6,14 @@
  * 350 ms) and its very end (about 70 ms), 4 of 4. These tests look at the page before each picture, as the Deck draws it:
  * Main first, Steam's highlight 340 ms later on the whole answer with the page scrolled to its end.
  *
- * Used for: useLiveTurnTwin.ts, answerBubbleElRegistry.ts and answerBubbleReturn.ts together.
+ * Used for: holdPlaceOnReturn.ts, useLiveTurnTwin.ts, answerBubbleElRegistry.ts and answerBubbleReturn.ts together.
  *
  * Does not: Know whether Steam moves the page after bonsAI's own look and before the picture. Only the Deck shows that.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
-import { transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
+import { dockChipsStop, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { ANSWER, drawLongAnswerChat, PANE_TOP } from "../../../test-harness/longAnswerPanel";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
@@ -87,17 +87,49 @@ describe.each([
     };
   }
 
+  it.each([[2, 0], [11, 116], [22, 200]])("an old answer, part %d: the same place in every picture", async (n, top) => {
+    const chat = onPart(n, top, SAVED);
+    const [before, at] = [chat.stands(), chat.pane.scrollTop];
+    await chat.away();
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+    expect(chat.pictures.filter((st) => Math.abs(st - at) > 1)).toEqual([]);
+  });
+
   it.each([[2, 0], [11, 116]])("the answer ended meanwhile, part %d: open, the same part, the same place", async (n, top) => {
     const chat = onPart(n, top, WRITING);
-    const before = chat.stands();
+    const [before, at] = [chat.stands(), chat.pane.scrollTop];
     await chat.away();
     chat.change(SAVED);
     await chat.back();
     expect(chat.pane.textContent).not.toContain("Show the rest");
     expect(chat.stands()).toEqual(before);
+    expect(chat.pictures.filter((st) => Math.abs(st - at) > 1)).toEqual([]);
     /* Later nothing folds it away either while the highlight is in it. */
     await chat.watch(2500);
     expect(chat.stands()).toEqual(before);
+  });
+
+  it("still being written: the same place in every picture, not the newest line", async () => {
+    const chat = onPart(11, 116, WRITING);
+    const [before, at] = [chat.stands(), chat.pane.scrollTop];
+    await chat.away();
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+    expect(chat.pictures.filter((st) => Math.abs(st - at) > 1)).toEqual([]);
+  });
+
+  it("the question's own row is not brought on screen over the place", async () => {
+    const chat = onPart(11, 116, SAVED);
+    const brought: (string | null)[] = [];
+    (chat.page.doc.defaultView as unknown as { Element: typeof Element }).Element.prototype.scrollIntoView = function (this: Element) {
+      brought.push(this.getAttribute("data-bonsai-turn-id"));
+    };
+    await chat.watch(100);
+    brought.length = 0;
+    await chat.away();
+    await chat.back();
+    expect(brought.filter(Boolean)).toEqual([]);
   });
 
   it("the answer ends just after the way back: the place stays", async () => {
@@ -130,9 +162,39 @@ describe.each([
     chat.change({ ...SAVED, activeChatSlotId: "chat-2" });
     chat.show("main");
     chat.drawMainOnly();
+    expect(chat.pane.scrollTop).toBe(0);
     chat.steamRingsAnswer();
     await chat.watch(1200);
     expect(chat.ring()).toBe("the whole answer");
+  });
+
+  it("a finger before the highlight is back: the page is the finger's", async () => {
+    const chat = onPart(11, 116, SAVED);
+    await chat.away();
+    chat.show("main");
+    chat.drawMainOnly();
+    await chat.watch(50);
+    act(() => void chat.pane.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    chat.pane.scrollTop = 1000;
+    await chat.watch(200);
+    expect(chat.pane.scrollTop).toBe(1000);
+  });
+
+  it("Steam gives the highlight to the bottom row instead: it stays there, and the page is let go", async () => {
+    const chat = onPart(11, 116, SAVED);
+    await chat.away();
+    chat.show("main");
+    chat.drawMainOnly();
+    await chat.watch(50);
+    dockChipsStop(chat.page, () => true);
+    const chips = chat.walk.byName("suggestion chips")!;
+    chat.pane.appendChild(chips);
+    act(() => chat.page.steamMove(chips));
+    await chat.watch(50);
+    chat.pane.scrollTop = 1000;
+    await chat.watch(1200);
+    expect(chat.ring()).toBe("suggestion chips");
+    expect(chat.pane.scrollTop).toBe(1000);
   });
 
   it("after the way back, Down and Up walk on, no part twice, and nothing pulls the page", async () => {

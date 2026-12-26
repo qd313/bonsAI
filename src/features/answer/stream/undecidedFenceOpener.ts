@@ -4,8 +4,8 @@
  * Purpose: Cuts off the end of a still-arriving answer when that end is the start of a fenced
  * block that cannot be told yet: a last line that is only fence marks so far ("`", "``", "```",
  * "~~~") or marks and a word still being typed ("```bon", "```bonsai-strategy-bra"), or a plain or
- * "json" block whose body has not reached its first key. The answer is drawn without it until the
- * line or the first key says what it is.
+ * "json" block whose body has not reached its first key. The same for marks behind words on the last line
+ * ("Look: ```bonsai-sp"). The answer is drawn without it until the line or the first key says what it is.
  *
  * Used for: buildAnswerSections.tsx (answerSectionBodies), on the live text of an answer that is
  * still writing, before it is cut into sections.
@@ -28,6 +28,14 @@ import { stepFence, type OpenFence } from "../markdown/markdownFenceReader";
 
 /** A last line that may still become a fence opener: marks, then at most one word so far. */
 const UNFINISHED_OPENER = /^ {0,3}(`+|~+)[^\s`~]*$/;
+/**
+ * Marks at the end of the last line with a word beside them, or alone when no other backtick stands before them on
+ * the line (then they may close code in a sentence). The back end gives a cover's mark a line of its own.
+ */
+const MARKS_AND_WORD_AT_END = /[ \t]*(?:`{3,}|~{3,})[ \t]*([a-z][\w-]*)$/i;
+const FIRST_MARKS_AT_END = /^[^`]*?\S([ \t]*`+)$/;
+/** The start of a cover's name, and of the names of the other blocks the back end takes out. */
+const HIDDEN_BLOCK_NAME = "bonsai-";
 /** The two names the back end's choice menu is written under when it is not named outright. */
 const MENU_LIKE_INFO = /^(json)?$/i;
 /** A json body that has not reached the end of its first key yet. */
@@ -55,6 +63,16 @@ export function withoutUndecidedFenceOpener(text: string): string {
   const lastBreak = text.lastIndexOf("\n");
   if (!closedByLastLine && UNFINISHED_OPENER.test(text.slice(lastBreak + 1))) {
     return text.slice(0, lastBreak + 1).trimEnd();
+  }
+  if (!open && !closedByLastLine) {
+    const lastLine = text.slice(lastBreak + 1);
+    const word = MARKS_AND_WORD_AT_END.exec(lastLine);
+    const name = (word?.[1] ?? "").toLowerCase();
+    if (word && (HIDDEN_BLOCK_NAME.startsWith(name) || name.startsWith(HIDDEN_BLOCK_NAME))) {
+      return text.slice(0, lastBreak + 1 + word.index);
+    }
+    const bare = FIRST_MARKS_AT_END.exec(lastLine);
+    if (bare) return text.slice(0, text.length - bare[1]!.length);
   }
   if (open && MENU_LIKE_INFO.test(open.info) && BODY_BEFORE_FIRST_KEY.test(text.slice(open.bodyStart).trim())) {
     return text.slice(0, open.start).trimEnd();

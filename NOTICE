@@ -53,13 +53,13 @@ dist/assets/bonsai-logo-*.svg) is the maintainer's own work.
 
 ---------------------------------------------------------------------------
 
-Game notes and the knowledge library — separate licence
+Knowledge base — separate licence
 
 The bonsAI *plugin* (this package / release zip) is Apache-2.0 and ships **no**
 knowledge-base content: no game notes, no `corpus.db`, no compressed corpus chunk, no
 `corpus-manifest.json`, and no corpus `ATTRIBUTIONS.md`.
 
-The optional offline knowledge library is a **separate download** (Hugging Face primary,
+The optional offline knowledge base is a **separate download** (Hugging Face primary,
 GitHub Releases mirror), installed at runtime under the user's knowledge-base path. The
 published library as a whole is shared under **CC BY-SA 4.0**. Notes that adapt fan-wiki
 material keep their source link and licence (CC BY-SA 4.0, 3.0 or 2.5, or CC BY 4.0),

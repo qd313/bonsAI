@@ -12,6 +12,9 @@
  * Solves: without this, the carousel could either break on an unexpected shape from the back
  * end, or show duplicate or blank chips when the notes for a game overlap or are incomplete.
  *
+ * The chat that is open goes with the request, because what the person said in it decides which
+ * names may stand on a button.
+ *
  * Does not: decide which chips actually get shown or in what order — that is
  * `sessionRagComposer`'s own mixing logic. This file only fetches and cleans the list of
  * candidates it chooses from.
@@ -25,6 +28,7 @@
  *     falls back to its fixed set of chips.
  */
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { loadActiveChatSlotId } from "../plugin-shell/pluginStorage";
 import type { SessionRagChipCandidate } from "./sessionRagComposer";
 
 type SessionRagChipCandidatesRpcResult = {
@@ -68,11 +72,12 @@ export async function fetchSessionRagChipCandidates(args: {
 }): Promise<SessionRagChipCandidate[]> {
   try {
     const result = await callDeckyWithTimeout<
-      [string, string, string],
+      [string, string, string, string],
       SessionRagChipCandidatesRpcResult
     >(
       "get_session_rag_chip_candidates",
-      [args.appId, args.appName, args.shortcutName ?? ""],
+      // The open chat: a boss named there may have its button, one named in another chat may not.
+      [args.appId, args.appName, args.shortcutName ?? "", loadActiveChatSlotId() ?? ""],
       DECKY_RPC_TIMEOUT_MS,
     );
     if (!result?.ok || !Array.isArray(result.candidates)) {

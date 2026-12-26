@@ -1130,10 +1130,11 @@ class Plugin:
         app_id: str = "",
         app_name: str = "",
         shortcut_name: str = "",
+        chat_slot_id: Any = None,
     ):
         """Preset-chip prompts drawn from the offline KB for the running game."""
         return await rag_corpus_rpc.get_session_rag_chip_candidates(
-            self, app_id, app_name, shortcut_name
+            self, app_id, app_name, shortcut_name, chat_slot_id
         )
 
     async def search_rag_corpus_notes(self, word: str = "", game_title: str = ""):

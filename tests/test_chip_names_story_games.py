@@ -89,11 +89,14 @@ class StoryGameButtonBase(unittest.IsolatedAsyncioTestCase):
             )
         ]
 
-    async def _buttons(self, game: tuple[str, str], **settings) -> list[str]:
-        """The game's own buttons as the screen receives them."""
+    async def _buttons(self, game: tuple[str, str], *, open_chat: str | None = None, **settings) -> list[str]:
+        """The game's own buttons as the screen receives them. ``open_chat``: the chat the screen says is open."""
         with open(os.path.join(self.home.name, "settings.json"), "w", encoding="utf-8") as handle:
             json.dump({"use_local_knowledge_base": True, **settings}, handle)
-        out = await self.plugin.get_session_rag_chip_candidates(*game)
+        if open_chat is None:
+            out = await self.plugin.get_session_rag_chip_candidates(*game)
+        else:
+            out = await self.plugin.get_session_rag_chip_candidates(*game, chat_slot_id=open_chat)
         self.assertTrue(out["ok"], out)
         self.closest = [c["text"] for c in out["candidates"][: out["closest_count"]]]
         return [c["text"] for c in out["candidates"] if c["domain"] == "strategy"]
@@ -215,6 +218,32 @@ class StoryGameButtonTests(StoryGameButtonBase):
         chips.remember_last_question(self.game_id, "what about the second phase", [1.0, 0.0])
         await self._buttons(HADES)
         self.assertEqual(self.closest[0], f"How do I beat {named}?")
+
+    def _new_chat(self) -> str:
+        return chat_slot_service.create_slot(self.home.name)["id"]
+
+    async def test_a_boss_named_in_the_chat_you_came_from_does_not_count_in_a_new_one(self) -> None:
+        named = self._names(HADES, ("boss",))[0]
+        self._asked(("user", f"how do i beat {named.lower()}"), ("assistant", "Dodge."))
+        self.assertEqual(self._naming(await self._buttons(HADES, open_chat=self._new_chat()), HADES), [])
+        self.assertEqual(self._naming(await self._buttons(HADES, open_chat=""), HADES), [])
+
+    async def test_the_open_chat_counts_even_when_the_last_question_was_asked_elsewhere(self) -> None:
+        named = self._names(HADES, ("boss",))[0]
+        self._asked(("user", f"how do i beat {named.lower()}"), ("assistant", "Dodge."))
+        older = self.plugin._background_state["chat_slot_id"]
+        self._asked(("user", "how do i save battery"))
+        got = self._naming(await self._buttons(HADES, open_chat=older), HADES)
+        self.assertEqual(got, [f"How do I beat {named}?"])
+
+    async def test_the_last_question_of_another_chat_neither_names_nor_leads(self) -> None:
+        named = self._names(HADES, ("boss",))[-1]
+        self._library_with_close_notes([named])
+        self._asked(("user", f"how do i beat {named}"))
+        chips.remember_last_question(self.game_id, f"how do i beat {named}", [1.0, 0.0])
+        got = await self._buttons(HADES, open_chat=self._new_chat())
+        self.assertEqual(self._naming(got, HADES), [])
+        self.assertEqual(self.closest, [])
 
 
 class ComesLateMarkTests(StoryGameButtonBase):

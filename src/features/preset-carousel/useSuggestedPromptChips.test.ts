@@ -18,6 +18,7 @@ import { useSuggestedPromptChips, type UseSuggestedPromptChipsArgs } from "./use
 import { LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, setFrozenTestChips } from "./presets";
 import { fetchSessionRagChipCandidates } from "./sessionRagChipCandidates";
 import { getSessionRagCarouselCandidates, setSessionRagCarouselCandidates } from "./composePresetSeedsWithSessionRag";
+import { saveActiveChatSlotId } from "../plugin-shell/pluginStorage";
 
 vi.mock("./sessionRagChipCandidates", () => ({
   fetchSessionRagChipCandidates: vi.fn(async () => []),
@@ -235,5 +236,63 @@ describe("useSuggestedPromptChips: notes off, another game, notes back on", () =
     });
     await act(async () => rerender({ ...base, useLocalKnowledgeBase: true, settingsLoaded: true }));
     expect(fetches).toBe(1);
+  });
+});
+
+describe("useSuggestedPromptChips: another chat is opened", () => {
+  afterEach(() => {
+    saveActiveChatSlotId(null);
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => []);
+    setSessionRagCarouselCandidates([]);
+  });
+
+  const open = async (id: string | null) => act(async () => saveActiveChatSlotId(id));
+  const mountWith = async (fetch: () => Promise<ReturnType<typeof bossOf>[]>) => {
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(fetch);
+    const view = renderHook(() =>
+      useSuggestedPromptChips({ ...base, useLocalKnowledgeBase: true, settingsLoaded: true }),
+    );
+    await act(async () => {});
+    return view;
+  };
+
+  it("asks again, and the new chat's buttons take the place of the old ones", async () => {
+    saveActiveChatSlotId("first");
+    let name = "First";
+    await mountWith(async () => [bossOf(name)]);
+    expect(published()).toEqual([bossOf("First").text]);
+    name = "Second";
+    await open("second");
+    expect(published()).toEqual([bossOf("Second").text]);
+    name = "None";
+    await open(null);
+    expect(published()).toEqual([bossOf("None").text]);
+  });
+
+  it("does not ask when a question makes its own chat: the row stays as it is", async () => {
+    let fetches = 0;
+    const { result } = await mountWith(async () => {
+      fetches += 1;
+      return [];
+    });
+    const row = result.current.suggestedPrompts;
+    await open("made-by-the-question");
+    expect(fetches).toBe(1);
+    expect(result.current.suggestedPrompts).toBe(row);
+  });
+
+  it("drops a late reply for the chat that was left", async () => {
+    saveActiveChatSlotId("first");
+    let answerLate: (v: ReturnType<typeof bossOf>[]) => void = () => undefined;
+    let calls = 0;
+    await mountWith(() => {
+      calls += 1;
+      return calls === 1
+        ? new Promise((resolve) => (answerLate = resolve))
+        : Promise.resolve([bossOf("Second")]);
+    });
+    await open("second");
+    await act(async () => answerLate([bossOf("First")]));
+    expect(published()).toEqual([bossOf("Second").text]);
   });
 });

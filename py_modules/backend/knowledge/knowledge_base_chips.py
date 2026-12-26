@@ -115,6 +115,12 @@ def remember_last_question(
         _LAST_QUESTIONS[int(game_id)] = (stamp, LastQuestion(text=text, vector=list(vector)))
 
 
+def forget_last_questions() -> None:
+    """Drop every kept question: a chat other than the one it was asked in is open."""
+    with _LAST_QUESTIONS_LOCK:
+        _LAST_QUESTIONS.clear()
+
+
 def _take_last_question(game_id: int, *, now: Optional[float] = None) -> Optional[LastQuestion]:
     """The game's remembered question if it is fresh, and forget it either way."""
     stamp = time.monotonic() if now is None else now

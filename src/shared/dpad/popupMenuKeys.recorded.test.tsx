@@ -99,7 +99,7 @@ function attachProps(stage: Stage, over: Record<string, unknown> = {}): Record<s
     open: true,
     anchorRef: { current: place(738, 758, 56, 76) },
     hostRef: { current: place(691, 759, 48, 348) },
-    firstMenuItemRef: { current: null },
+    startRowRef: { current: null },
     onSelect: (action: string) => stage.log.push(`onSelect(${action})`),
     onRequestClose: () => stage.log.push("onRequestClose()"),
     onFocusPaperclip: () => {
@@ -134,11 +134,11 @@ const CASES: MenuCase[] = [
   ...ASK_ROWS.map(
     (selected): MenuCase => ({ menu: "mode menu", state: `open, ${selected} chosen`, props: (s) => askProps(s, { selectedId: selected }), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item", rowNames: ASK_ROWS, markupOnly: selected !== "quick" }),
   ),
-  { menu: "paperclip menu", state: "closed", props: (s) => attachProps(s, { open: false }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS, markupOnly: true },
-  { menu: "paperclip menu", state: "open, both rows usable", props: (s) => attachProps(s), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS },
-  { menu: "paperclip menu", state: "open, screenshot row greyed", props: (s) => attachProps(s, { takeScreenshotDisabled: true }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS },
-  { menu: "paperclip menu", state: "open, recent row greyed", props: (s) => attachProps(s, { browseDisabled: true }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS },
-  { menu: "paperclip menu", state: "open, both rows greyed", props: (s) => attachProps(s, { takeScreenshotDisabled: true, browseDisabled: true }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS },
+  { menu: "paperclip menu", state: "closed", props: (s) => attachProps(s, { open: false }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item", rowNames: ATTACH_ROWS, markupOnly: true },
+  { menu: "paperclip menu", state: "open, both rows usable", props: (s) => attachProps(s), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item", rowNames: ATTACH_ROWS },
+  { menu: "paperclip menu", state: "open, screenshot row greyed", props: (s) => attachProps(s, { takeScreenshotDisabled: true }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item", rowNames: ATTACH_ROWS },
+  { menu: "paperclip menu", state: "open, recent row greyed", props: (s) => attachProps(s, { browseDisabled: true }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item", rowNames: ATTACH_ROWS },
+  { menu: "paperclip menu", state: "open, both rows greyed", props: (s) => attachProps(s, { takeScreenshotDisabled: true, browseDisabled: true }), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item", rowNames: ATTACH_ROWS },
   { menu: "accent menu", state: "closed", props: (s) => accentProps(s, { open: false }), Menu: SettingsTabAccentIntensityMenuPopover as MenuCase["Menu"], rowClass: "bonsai-accent-intensity-menu-item", rowNames: ACCENT_ROWS, markupOnly: true },
   ...ACCENT_ROWS.map(
     (selected): MenuCase => ({ menu: "accent menu", state: `open, ${selected} chosen`, props: (s) => accentProps(s, { selectedId: selected }), Menu: SettingsTabAccentIntensityMenuPopover as MenuCase["Menu"], rowClass: "bonsai-accent-intensity-menu-item", rowNames: ACCENT_ROWS, markupOnly: selected !== "balanced" }),
@@ -148,7 +148,7 @@ const CASES: MenuCase[] = [
 /** The menus with no height measured yet: the two floating ones stay hidden, and the markup shows it. */
 const UNMEASURED: MenuCase[] = [
   { menu: "mode menu", state: "open, height not measured yet", props: (s) => askProps(s), Menu: MainTabAskModeMenuPopover as MenuCase["Menu"], rowClass: "bonsai-ask-mode-menu-item", rowNames: ASK_ROWS, markupOnly: true },
-  { menu: "paperclip menu", state: "open, height not measured yet", props: (s) => attachProps(s), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item-btn", rowNames: ATTACH_ROWS, markupOnly: true },
+  { menu: "paperclip menu", state: "open, height not measured yet", props: (s) => attachProps(s), Menu: MainTabAttachMenuPopover as MenuCase["Menu"], rowClass: "bonsai-attach-menu-item", rowNames: ATTACH_ROWS, markupOnly: true },
 ];
 
 function show(value: unknown): string {

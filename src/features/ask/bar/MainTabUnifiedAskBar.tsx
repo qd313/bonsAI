@@ -121,7 +121,8 @@ import {
   ANSWER_CONTROL_HINTS,
   ANSWER_CONTROL_LABELS,
 } from "./answerControlLook";
-import { MainTabAskModeMenuPopover, type MenuRow } from "./MainTabAskModeMenuPopover";
+import { MainTabAskModeMenuPopover } from "./MainTabAskModeMenuPopover";
+import type { MenuRow } from "../../../shared/dpad/useMenuUnderButton";
 import { MainTabAttachMenuPopover } from "./MainTabAttachMenuPopover";
 import { PermissionDenyAction } from "../../permissions/PermissionDenyAction";
 import { kidsLocked } from "../../permissions/pressedAllow";
@@ -213,7 +214,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
   const askModeMenuAnchorRef = useRef<HTMLDivElement | null>(null);
   const askModeMenuCurrentRowRef = useRef<MenuRow | null>(null);
   const attachMenuAnchorRef = useRef<HTMLDivElement | null>(null);
-  const attachMenuFirstItemRef = useRef<HTMLElement | null>(null);
+  const attachMenuStartRowRef = useRef<MenuRow | null>(null);
   const [askModeMenuOpen, setAskModeMenuOpen] = useState(false);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const askModeToggleOnceRef = useRef(false);
@@ -577,9 +578,12 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
           }}
         >
           {/* Its own nav node: the box's Left reaches it by Steam's transfer, focus or no focus. */}
-          {/* Up sits here and not on the button: a Decky Button does not hand Up on (docs/focus-graph.md, rule 3). */}
+          {/* Up and Down sit here and not on the button: a Decky Button does not hand them on (docs/focus-graph.md, rule 3). */}
           <StripNavStop id="ask-paperclip" downToBar={stripDownToBar} resting={isAsking}
-            moves={showAiCharacterChrome ? { onMoveUp: focusAiCharacterAvatar } : undefined}>
+            moves={{
+              ...(showAiCharacterChrome ? { onMoveUp: focusAiCharacterAvatar } : {}),
+              ...(attachMenuOpen ? { onMoveDown: () => attachMenuStartRowRef.current?.focus() ?? false } : {}),
+            }}>
           <Button
             ref={attachMenuAnchorRef}
             className="bonsai-askbar-target bonsai-unified-input-corner-left"
@@ -604,14 +608,6 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
               onButtonDown: (button: unknown) => (isDeckDirectionLeftEvent(button) ? true : false),
               /* Resting, it hands Right past the game's name, which rests too. */
               onMoveRight: () => (isAsking ? focusAskModeButton() : focusGameNameOr(focusAskModeButton)),
-              ...(attachMenuOpen
-                ? {
-                    onMoveDown: () => {
-                      attachMenuFirstItemRef.current?.focus();
-                      return true;
-                    },
-                  }
-                : {}),
               onOKButton: (evt: { stopPropagation: () => void }) => {
                 evt.stopPropagation();
                 toggleAttachMenu();
@@ -713,7 +709,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
             }}
           >
             <div ref={askModeMenuAnchorRef} style={{ display: "inline-flex", flexShrink: 0, position: "relative" }}>
-            <StripNavStop id="ask-mode" downToBar={stripDownToBar}>
+            <StripNavStop id="ask-mode" downToBar={stripDownToBar}
+              moves={askModeMenuOpen ? { onMoveDown: () => askModeMenuCurrentRowRef.current?.focus() ?? false } : undefined}>
             <Button
               className="bonsai-askbar-target bonsai-ask-mode-trigger"
               {...({
@@ -722,14 +719,6 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                    a dead end whose third Left in a row goes to Steam (leftEdge.ts). */
                 onMoveLeft: (evt: unknown) => (isAsking ? leftAtEdge("ask-mode", evt) : focusGameNameOr(focusAttachPaperclip)),
                 onMoveRight: () => focusMicOrStop(),
-                ...(askModeMenuOpen
-                  ? {
-                      onMoveDown: () => {
-                        askModeMenuCurrentRowRef.current?.focus();
-                        return true;
-                      },
-                    }
-                  : {}),
                 onOKButton: (evt: { stopPropagation: () => void }) => {
                   evt.stopPropagation();
                   toggleAskModeMenu();
@@ -880,7 +869,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         open={attachMenuOpen}
         anchorRef={attachMenuAnchorRef}
         hostRef={unifiedInputHostRef as React.RefObject<HTMLElement | null>}
-        firstMenuItemRef={attachMenuFirstItemRef}
+        startRowRef={attachMenuStartRowRef}
         onSelect={onAttachMenuSelect}
         onRequestClose={closeAttachMenu}
         onFocusPaperclip={focusAttachPaperclip}

@@ -726,11 +726,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   chosen now, asked for only once the menu is placed. Up and Down walk the rows, Down on the last holds, Up from the first,
   B, or A on a row closes the menu and hands the ring back to the mode button, and Left and Right do nothing. Each row is a
   `Focusable` with its own nav node, so every hop is Steam's transfer (rules 3 and 21). Pinned by
-  `MainTabAskModeMenuPopover.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
+  `askBarMenus.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
 - **The paperclip's menu** opens upward with the ring on its first row that can be used. Up from the first row or B closes
-  it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. Pinned by
-  `MainTabAttachMenuPopover.test.tsx` (standing wholly above the paperclip, its keys, and the row it asks for: the first
-  that can be used, or the first when both are greyed). **Not pinned:** that Steam's ring follows to that row.
+  it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. A greyed
+  row stays a stop. Its rows are built as the mode menu's, on the shared `useMenuUnderButton.ts`. Pinned by
+  `askBarMenus.ring.test.tsx` (the same walk, the page's focus present and gone) and `MainTabAttachMenuPopover.test.tsx`
+  (standing wholly above the paperclip, its keys, and the row it asks for: the first that can be used, or the first when both are greyed).
 
 ### 4.4 The other tabs
 

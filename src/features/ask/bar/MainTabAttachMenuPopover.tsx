@@ -4,8 +4,8 @@
  * Purpose: The small pop-up list that opens when someone taps the paperclip
  * next to the Ask bar. It offers two things: close the menu and take a new
  * screenshot, or attach a screenshot already on the system. It draws itself
- * just above the paperclip and moves the D-pad ring onto its first row —
- * skipping whichever one is greyed out — the moment it opens.
+ * just above the paperclip, and once it is placed the D-pad ring goes onto its first row,
+ * skipping whichever one is greyed out (useMenuUnderButton.ts).
  *
  * Used for: The unified Ask bar, wherever the paperclip sits, on both the
  * Steam Deck and desktop.
@@ -21,9 +21,13 @@
  * Does not: Take the screenshot or open the screenshot browser itself, and
  * does not talk to the backend at all. It only reports which of the two
  * actions was picked; the caller does the actual work.
+ *
+ * Gotchas: Each row is a Focusable with its own nav node, not a Decky Button: a Button does not forward Up and
+ * Down, and Steam's own transfer moves the ring even while the panel's page lacks the browser's focus
+ * (docs/focus-graph.md, rules 3 and 21). A greyed row stays a stop, and A or a tap on it does nothing.
  */
-import React, { useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@decky/ui";
+import React, { useLayoutEffect } from "react";
+import { Focusable } from "@decky/ui";
 import {
   ASK_LABEL_COLOR,
   ASK_LABEL_COLOR_50,
@@ -36,6 +40,7 @@ import {
 import { textPx } from "../../../styles/textPx";
 import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
+import { useMenuUnderButton, type MenuRow } from "../../../shared/dpad/useMenuUnderButton";
 
 export type AttachMenuActionId = "take_screenshot" | "browse_recent";
 
@@ -43,7 +48,8 @@ export type MainTabAttachMenuPopoverProps = {
   open: boolean;
   anchorRef: React.RefObject<HTMLElement | null>;
   hostRef: React.RefObject<HTMLElement | null>;
-  firstMenuItemRef: React.MutableRefObject<HTMLElement | null>;
+  /** Filled with the row the menu opens on, for Down on the paperclip while the menu is open. */
+  startRowRef: React.MutableRefObject<MenuRow | null>;
   onSelect: (action: AttachMenuActionId) => void;
   onRequestClose: () => void;
   onFocusPaperclip: () => boolean;
@@ -73,19 +79,13 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
     open,
     anchorRef,
     hostRef,
-    firstMenuItemRef,
+    startRowRef,
     onSelect,
     onRequestClose,
     onFocusPaperclip,
     takeScreenshotDisabled = false,
     browseDisabled = false,
   } = props;
-
-  const itemRefs = useRef<(HTMLElement | null)[]>([]);
-  const surfaceRef = useRef<HTMLDivElement | null>(null);
-  /** True once this opening has put the ring on a row. */
-  const ringPlacedRef = useRef(false);
-  const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
 
   /** Up from the first row and B both close the menu and give the ring back to the paperclip. */
   const handRingBack = () => {
@@ -96,58 +96,33 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
   const isItemDisabled = (id: AttachMenuActionId) =>
     id === "take_screenshot" ? takeScreenshotDisabled : browseDisabled;
 
-  useLayoutEffect(() => {
-    if (!open) {
-      ringPlacedRef.current = false;
-      setMenuPos(null);
-      return;
-    }
-    const measure = () => {
-      const anchor = anchorRef.current;
-      const host = hostRef.current;
-      const surface = surfaceRef.current;
-      if (!anchor || !host) return;
-      const a = anchor.getBoundingClientRect();
-      const h = host.getBoundingClientRect();
-      const menuW = Math.max(ATTACH_MENU_PANEL_MIN_WIDTH_PX, a.width, surface?.offsetWidth ?? 0);
-      const menuH = surface?.offsetHeight ?? 0;
-      if (menuH === 0) return;
-      const nextPos: MenuPosition = {
-        left: Math.max(0, a.left - h.left),
-        top: a.top - h.top - menuH - DECK_MENU_GAP_PX, // upward, like the mode menu: negative, over the box
-        minWidth: menuW,
-      };
-      setMenuPos(nextPos);
+  const place = (surface: HTMLElement): MenuPosition | null => {
+    const a = anchorRef.current?.getBoundingClientRect();
+    const h = hostRef.current?.getBoundingClientRect();
+    if (!a || !h || surface.offsetHeight === 0) return null;
+    return {
+      left: Math.max(0, a.left - h.left),
+      top: a.top - h.top - surface.offsetHeight - DECK_MENU_GAP_PX, // upward, like the mode menu: negative, over the box
+      minWidth: Math.max(ATTACH_MENU_PANEL_MIN_WIDTH_PX, a.width, surface.offsetWidth),
     };
-    measure();
+  };
+  const firstUsable = ATTACH_MENU_ITEMS.findIndex((item) => !isItemDisabled(item.id));
+  const startRow = Math.max(0, firstUsable);
+  const { rows, surfaceRef, position: menuPos } = useMenuUnderButton({
+    open, rowCount: ATTACH_MENU_ITEMS.length, startRow, place, onRequestClose,
+  });
+  startRowRef.current = rows[startRow]!;
+
+  /* A row greyed while the menu is open (a screenshot being taken): the ring moves only off that row, and only if another
+     can be used. */
+  useLayoutEffect(() => {
+    if (!open || firstUsable < 0) return;
     const id = requestAnimationFrame(() => {
-      measure();
-      const firstEnabled = ATTACH_MENU_ITEMS.findIndex((item) => !isItemDisabled(item.id));
-      /* This runs again when a row is greyed or ungreyed (a screenshot finishing). The ring then moves only off a row that
-         can no longer be used, and only if another can. */
-      if (ringPlacedRef.current) {
-        const onUsableRow = ATTACH_MENU_ITEMS.some((item, i) => !isItemDisabled(item.id) && elementHasGamepadFocus(itemRefs.current[i]));
-        if (onUsableRow || firstEnabled < 0) return;
-      }
-      ringPlacedRef.current = true;
-      const idx = firstEnabled >= 0 ? firstEnabled : 0;
-      itemRefs.current[idx]?.focus();
+      const on = rows.findIndex((row) => elementHasGamepadFocus(row.el));
+      if (on >= 0 && isItemDisabled(ATTACH_MENU_ITEMS[on]!.id)) rows[firstUsable]!.focus();
     });
     return () => cancelAnimationFrame(id);
-  }, [open, anchorRef, hostRef, takeScreenshotDisabled, browseDisabled]);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onRequestClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onRequestClose]);
+  }, [open, takeScreenshotDisabled, browseDisabled]);
 
   if (!open) return null;
 
@@ -179,6 +154,9 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
           boxSizing: "border-box",
           overflow: "hidden",
           mixBlendMode: "normal",
+          /* The stylesheet draws the rows' own padding from these (section-8.ts). */
+          ["--bonsai-attach-menu-pad-x" as string]: `${DECK_MENU_ROW_PAD_X_PX}px`,
+          ["--bonsai-attach-menu-pad-y" as string]: `${DECK_MENU_ROW_PAD_Y_PX}px`,
         }}
       >
         <div
@@ -199,16 +177,17 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
           {ATTACH_MENU_ITEMS.map((item, i) => {
             const disabled = isItemDisabled(item.id);
             return (
-              <Button
+              <Focusable
                 key={item.id}
-                className="bonsai-attach-menu-item-btn bonsai-attach-menu-item"
-                disabled={disabled}
-                ref={(el) => {
-                  itemRefs.current[i] = el;
-                  if (i === 0) firstMenuItemRef.current = el;
+                role="menuitem"
+                aria-disabled={disabled || undefined}
+                className="bonsai-attach-menu-item"
+                ref={(el: HTMLElement | null) => {
+                  rows[i]!.el = el;
                 }}
                 {...({
-                  ...menuRowMoves(i, ATTACH_MENU_ITEMS.length, itemRefs, handRingBack),
+                  navRef: rows[i]!.nav,
+                  ...menuRowMoves(i, rows.length, { current: rows }, handRingBack),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     if (disabled) return;
                     evt.stopPropagation();
@@ -247,7 +226,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                 }}
               >
                 {item.label}
-              </Button>
+              </Focusable>
             );
           })}
         </div>

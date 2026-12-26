@@ -233,7 +233,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -532,7 +533,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -887,7 +889,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -1209,7 +1212,8 @@
         "named_thing_not_in_notes",
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -1508,7 +1512,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -1916,7 +1921,11 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": [
+        "Soul Master",
+        "Soul Tyrant"
+       ]
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -2333,7 +2342,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -2752,7 +2762,11 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": [
+        "Soul Master",
+        "Soul Tyrant"
+       ]
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -3173,7 +3187,11 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": [
+        "Soul Master",
+        "Soul Tyrant"
+       ]
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -3501,7 +3519,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -3816,7 +3835,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -4173,7 +4193,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -4542,7 +4563,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -4859,7 +4881,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -5216,7 +5239,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -5585,7 +5609,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -5899,7 +5924,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -6286,7 +6312,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -6674,7 +6701,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -6983,7 +7011,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -7311,7 +7340,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -7638,7 +7668,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -7948,7 +7979,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -8260,7 +8292,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -8608,7 +8641,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -8812,7 +8846,8 @@
        "turn_flags": [
         "notes_do_not_cover"
        ],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -9095,7 +9130,8 @@
        "user_notes_block": "",
        "courtesy_turn": true,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -9374,7 +9410,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -9735,7 +9772,8 @@
        "user_notes_block": "",
        "courtesy_turn": false,
        "turn_flags": [],
-       "answer_plan": null
+       "answer_plan": null,
+       "names_to_cover": []
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,

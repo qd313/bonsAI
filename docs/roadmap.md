@@ -77,8 +77,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Noted for a later round.
 - ★ `[chat]` **A summed-up chat still hands its summary to the AI after you change game** — **OPEN, found 2026-12-24 (plan 117).**
   The summary was made about the other game.
-- ★ `[docs]` **Two pictures in the docs need replacing** — **OPEN, found 2026-12-24 (plan 117).**
-  The knowledge library picture shows two home-network addresses (already public on the 0.6.0 page). The AI models picture shows only a window's edge. New pictures at the release.
 - ★ `[focus]` **After one round of every tab nothing held the highlight on Main** — **OPEN, found 2026-12-24 (plan 117).**
   One press Down brought it back. The second round was fine (`workshop:test-evidence/plan117-B3-OPEN.json`), first test build.
 - ★ `[focus]` **An answer that finishes while you are on another tab loses your place** — **OPEN, found 2026-12-24 (plan 117).**
@@ -275,6 +273,25 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   534 instead of 494 points. Old, read from the code only, not seen.
 - ★ `[reply]` **Advice about a game's Proton folder does not name the folder** — **OPEN, found 2026-12-25 (plan 117); built and held.**
   Branch p117-dl-exact names it. It needs a permission question of its own first.
+- ★ `[focus]` **Beside a game, no highlight shows after closing and opening until the first press** — **OPEN, found 2026-12-26 (plan 117).**
+  Not compared with an older build, so old or new is not known (`workshop:test-evidence/plan117-H12-WALK.json`).
+- ★ `[layout]` **After a game ends with bonsAI in front, everything sits 1 point low** — **OPEN, found 2026-12-26 (plan 117).**
+  14 of 16 endings. A plugin reload puts it right (`workshop:test-evidence/plan117-H12-END-OPEN.json`). Accepted by the session for 0.7.0.
+- ★ `[layout]` **Coming from another Quick Access page, an empty panel can be seen for one frame** — **OPEN, found 2026-12-26 (plan 117).**
+  About 0.1 s (`workshop:test-evidence/plan117-H12-OTHER-PAGE.json`).
+- ★ `[layout]` **After a reload the question box moves once by 20 points** — **OPEN, found 2026-12-26 (plan 117).**
+  Seen on the first opening (`workshop:test-evidence/plan117-H12-FIRST-HIDDEN.json`).
+- ★ `[layout]` **Six small things the height work may have left** — **OPEN, noted 2026-12-26 (plan 117), not checked.**
+  A question box with several unsent lines, the side margins, the chat name's centring, long chips, the question bubble's width,
+  and the "seen" mark of a download.
+- ★ `[platform]` **The plugin page's own size watcher does nothing on the Deck** — **OPEN, found 2026-12-26 (plan 117).**
+  Nothing a person would notice. A tidy-up for after 0.7.0.
+- ★ `[ui]` **The scramble effect's random letters can spell real words** — **OPEN, found 2026-12-26 (plan 117).**
+  "sex" was seen in one frame of the README clip, for 0.1 s. Cure: no vowels among the random letters.
+- ★ `[ui]` **The suggestion "What does my model policy allow?" still says "model policy"** — **OPEN, found 2026-12-26 (plan 117).**
+  The setting it means is called "Open source only".
+- ★ `[ui]` **In the Knowledge base section, the highlight on Update touches the lines above and below** — **OPEN, found 2026-12-26 (plan 117).**
+  Its white ring meets both (`workshop:test-evidence/plan117-PIC-KB-SECTION.json`). To look at.
 - ★★ `[docs]` **Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second** — **OPEN, asked 2026-10-17.**
   Today's clips were filmed at the recorder's default setting (at most 45 frames a second, smeared colours), and the GIFs are cut further. Refilm with the full-quality setting and the AI on the PC; animated WebP looked best. Still owed: the missing films, and the maintainer's yes to replace the old clips. [Long notes](roadmap-details-3.md#maintainers-ask-the-readme-clips-look-choppy-and-blotchy-refilm-them-at-60-to-90-frames-a-second-plan-112-third-pass)
 - ★★ `[platform]` **Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it** — **OPEN, one try of the released 0.6.0 left; found 2026-12-19 (plan 111 block O).**
@@ -427,7 +444,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 [testing.md](testing.md) / [testing-manual.md](testing-manual.md). Once a Deck run confirms one, move it in the same commit: a line into
 [Done](#done-after-v060), the full entry into the matching archive file, drop it from here.
 
-**Plan 117 fixes (24 and 25 December):** Deck results of test builds 2 to 8 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are not on `experimental` yet.
+**Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are not on `experimental` yet.
 
 ### Bugs that need verification
 - ★ `[focus]` **LB then RB from the middle of an answer can leave the page near the answer's end** — **VERIFY, fixed 2026-12-24 (`f6fcb9538`); passed on the Deck, the recording is still owed.**
@@ -485,12 +502,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   [Long notes](roadmap-details-2.md#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it-moved-by-plan-114)
 - ★ `[reply]` **In Quick, an answer about the Tank was backwards** — **VERIFY, fixed in the new notes library (`57068a9bf`); not yet published or tried on the Deck.**
   On this PC 6 of 6 backwards before, 0 after. It reaches players only when the library is published with 0.7.0.
-- ★ `[layout]` **The question box stood 39 points too high over an empty strip after a game was closed** — **VERIFY, fixed 2026-12-25 (`76a4303fd`); new in 0.7.0, never released. Deck check tonight.**
-  Seen on the Deck's own screen, 2 of 2 (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME.json`); gone on test build 8 (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). Rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
-- ★★★ `[layout]` **bonsAI was empty, only the tab bar, after a game ended while it was open** — **VERIFY, fixed 2026-12-25 (`165b814f2`, `7ac7034fa`); new in 0.7.0, never released. Deck check tonight.**
-  On test build 8, 1 of 4 times (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). The check is 16 game ends, rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
-- ★ `[layout]` **Beside a game, with the keyboard open, Steam's lower bar covered the Ask row** — **VERIFY, fixed 2026-12-25 (`165b814f2`). Deck check tonight.**
-  Rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[reply]` **A power line behind a code box could open a spoiler cover** — **VERIFY, fixed 2026-12-25 (`15f163da8`); tests on the PC only, not on the Deck.**
   The plugin takes the power line out of the answer and the cover came open with it. No Deck row yet.
 
@@ -565,6 +576,11 @@ Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
 
+- ★ `[layout]` **The question box stood 39 points too high over an empty strip after a game** — **DONE 2026-12-26** (plan 117, `76a4303fd`; rows P117-GAP-AFTER-GAME and P117-H9-GAP, `workshop:test-evidence/plan117-H12-GAP.json`). New in 0.7.0, never released.
+- ★★★ `[layout]` **bonsAI was empty, only the tab bar, after a game ended while it was open** — **DONE 2026-12-26** (plan 117, `165b814f2`, `7ac7034fa`; whole 16 of 16, `workshop:test-evidence/plan117-H12-END-OPEN.json`). New in 0.7.0, never released.
+- ★ `[layout]` **Beside a game, with the keyboard open, Steam's lower bar covered the Ask row** — **DONE 2026-12-26** (plan 117, `165b814f2`; `workshop:test-evidence/plan117-H12-LONG.json`).
+- ★★★ `[layout]` **bonsAI was empty when Quick Access opened on another page** — **DONE 2026-12-26** (plan 117, found 2026-12-25, `db538c9c5`, `c388ab055`; 7 of 7 and 9 of 9 whole, `workshop:test-evidence/plan117-H12-OTHER-PAGE.json`, `workshop:test-evidence/plan117-H12-OTHER-PAGE-GAME.json`). 0.6.0: not known.
+- ★ `[docs]` **Two pictures in the docs need replacing** — **DONE 2026-12-26** (plan 117, `63694cc24`): new knowledge library and AI models pictures, filmed on the Deck.
 - ★ `[KB]` `[ui]` **What should the notes be called on screen?** — **DONE 2026-12-25** (plan 117, `ebf81a945`, `0ed5ff117`). Picked on board 24: "Knowledge base" again, with a gray line saying it holds notes on 38 games and tips for Steam, Linux and Proton.
 - ★ `[platform]` **Two small build-setup tidy-ups** — **DONE 2026-12-25** (plan 117, `15614ee27`, `3aa12a417`). The zip run on GitHub was green (run 51883898366 at `4db30ed26`).
 - ★ `[repo]` **bonsAI installed once from the README's address, as a new person would** — **DONE 2026-12-25** (`workshop:test-evidence/plan117-C10-README-INSTALL.json`), the released 0.6.0 on a wiped Deck. The link was written into the box by script.

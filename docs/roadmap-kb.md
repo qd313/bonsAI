@@ -67,6 +67,9 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`).
 - ★ `[KB]` **With the notes off, an answer put a place of another game into Hollow Knight** — **OPEN, found 2026-12-25 (plan 117).**
   Nothing said it was not from the notes (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`).
+- ★ `[KB]` `[reply]` **"How to beat the False Knight without taking a hit?" got no good answer in three tries** — **OPEN, found 2026-12-26 (plan 117).**
+  AI on the Deck. One leaves out hitting his head when he topples, one says to hit right after the slam, one is two thin sentences with no note
+  (`workshop:test-evidence/plan117-PIC-TOP-ANSWER.json`).
 - ★★ `[KB]` **Four small gaps found by lane KC and not fixed** — **PARTIAL, found 2026-11-20 (plan 107 lane KC's report); three of four fixed 2026-12-01 (plan 109).** **Still open:** (4) a bare follow-up can still be handed loose notes (lane KF1 is built with its switch OFF; see the Deck check list). **Fixed:** (1) Headline first, see the Deck-check list (lane KH1). [Long notes](roadmap-kb-details.md#four-small-gaps-found-by-lane-kc-and-not-fixed-plan-112-third-pass)
 
 ## Deck check owed

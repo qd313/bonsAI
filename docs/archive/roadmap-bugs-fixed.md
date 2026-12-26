@@ -5009,3 +5009,22 @@ Each closed on 2026-12-25; the evidence is in its one line under Done in [roadma
   The box was drawn with an empty label and the words "PC address" above it as plain text. It now carries those words as its name, on the Ollama tab and in the first-run popup. Nothing on screen changes. [Dated notes](roadmap-details-3.md#the-pc-address-box-has-no-name-a-screen-reader-can-read). **Still owed:** the first-run popup's copy of the box (not seen). Row **P111-PC-ADDRESS-LABEL** in [testing-plan-111.md](testing-plan-111.md).
 - ★ `[chat]` **A half-ticked list of steps from 0.6.0 was gone after the update** — **VERIFY, fixed 2026-12-24 (`4e7643b22`); not yet tried.**
   Owes row **P117-LIST-UPDATE** in [testing-plan-117.md](testing-plan-117.md).
+
+## Closed by plan 117's height block, moved 2026-12-26
+
+Each closed on 2026-12-26; the evidence is in its one line under Done in [roadmap.md](../roadmap.md#done-after-v060). The entries as they stood:
+
+- ★ `[layout]` **The question box stood 39 points too high over an empty strip after a game was closed** — **VERIFY, fixed 2026-12-25 (`76a4303fd`); new in 0.7.0, never released. Deck check tonight.**
+  Seen on the Deck's own screen, 2 of 2 (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME.json`); gone on test build 8 (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). Rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★★★ `[layout]` **bonsAI was empty, only the tab bar, after a game ended while it was open** — **VERIFY, fixed 2026-12-25 (`165b814f2`, `7ac7034fa`); new in 0.7.0, never released. Deck check tonight.**
+  On test build 8, 1 of 4 times (`workshop:test-evidence/plan117-N-GAP-AFTER-GAME-B8.json`). The check is 16 game ends, rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[layout]` **Beside a game, with the keyboard open, Steam's lower bar covered the Ask row** — **VERIFY, fixed 2026-12-25 (`165b814f2`). Deck check tonight.**
+  Rows **P117-H9-*** in [testing-plan-117.md](testing-plan-117.md).
+- ★ `[docs]` **Two pictures in the docs need replacing** — **OPEN, found 2026-12-24 (plan 117).**
+  The knowledge library picture shows two home-network addresses (already public on the 0.6.0 page). The AI models picture shows only a window's edge. New pictures at the release.
+
+Found and closed in the same round, so it never stood in the open lists:
+
+- ★★★ `[layout]` **bonsAI was empty when Quick Access opened on another page** — **found 2026-12-25 on the Deck, fixed 2026-12-26 (`db538c9c5`, joined as `0f3349450`, and `c388ab055`).**
+  The panel showed only the tab bar and the chat name. Before the fix: empty 3 of 3 without a game and 13 of 13 beside one
+  (`workshop:test-evidence/plan117-PIC-EMPTY-NO-GAME.json`, `workshop:test-evidence/plan117-H-H9-PERF-CHAIN.json`). Whether 0.6.0 does it is not known.

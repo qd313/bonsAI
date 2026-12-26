@@ -672,7 +672,7 @@ class Plugin:
             out["streaming"] = False
             out["thinking_summary"] = None
             out["reasoning_partial"] = None
-            out["reasoning_seconds"] = None
+            out.setdefault("reasoning_seconds", None)  # a finished answer's own, for the fold row
         return out
 
     def _desktop_app_log_level_allows(settings: dict, event_level: str) -> bool:

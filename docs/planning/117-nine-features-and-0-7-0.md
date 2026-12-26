@@ -298,7 +298,7 @@ Written 2026-12-26. How each piece works in the code stands in [the developer gu
 
 1. **Done: 0.7.0 is public** since 2026-12-26, 17:18, by your press. The new notes library went out the same afternoon.
 2. **Answered 26 December: titles inside long answers stay on the roadmap,** without a version. They came in 55 of 55 answers, but the answers held slightly more wrong facts (38 against 34).
-3. **About 486 old working copies** on this PC hold about 48 GB. Nothing is removed without your yes.
+3. **Done with your yes: 486 old working copies** are gone from this PC, about 49 GB. Each was checked again first, and the notes in them are saved with the private backups.
 4. **Done: you looked at 0.7.0 on the Deck** and found it fine, and the folder with your data from before the wipe is gone from it. A copy stays on this PC.
 
 ### What 0.7.0 brings

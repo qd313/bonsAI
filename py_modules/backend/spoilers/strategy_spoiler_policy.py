@@ -27,6 +27,7 @@ strategy_entity_extraction.py and spoiler_title_profiles.py respectively.
 import re
 from typing import Any, Iterable, Optional, Sequence
 
+from backend.spoilers.name_in_place_titles import names_of_title
 from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict_tier_wording
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
@@ -48,11 +49,13 @@ def _name_pattern(name: str) -> "re.Pattern[str]":
 
 
 def name_appears_in_text(haystack: str, name: str) -> bool:
-    """True when ``name`` (case-insensitive, plural-tolerant) shows up in ``haystack``."""
+    """True when ``name`` (case-insensitive, plural-tolerant) shows up in ``haystack``. For a note titled
+    by a name and a place the name alone is enough ("Hornet" for "Hornet in Greenpath"), the place never is."""
     n = (name or "").strip()
     if not n:
         return False
-    return bool(_name_pattern(n).search((haystack or "").lower()))
+    low = (haystack or "").lower()
+    return any(_name_pattern(one).search(low) for one in names_of_title(n))
 
 
 def user_consents_strategy_spoilers(question: str) -> bool:
@@ -441,6 +444,9 @@ def protected_spoiler_names(question: str, kb_card_titles: Iterable[str]) -> lis
     player already chose to know about (the "NAMED-ENTITY CONSENT" carve-out above covers that
     one on purpose); every other attached boss or enemy is "protected" for the safety net,
     whether or not the model remembers to fence it.
+
+    A note titled by a name and a place is protected under both: the title marks the note, and the
+    name alone is what an answer writes, so it is what gets covered (name_in_place_titles.py).
     """
     out: list[str] = []
     for title in kb_card_titles or ():
@@ -449,7 +455,7 @@ def protected_spoiler_names(question: str, kb_card_titles: Iterable[str]) -> lis
             continue
         if name_appears_in_text(question, name):
             continue
-        out.append(name)
+        out += [one for one in names_of_title(name) if one not in out]
     return out
 
 

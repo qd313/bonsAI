@@ -24,6 +24,7 @@ as an input.
 import re
 
 from backend.knowledge.game_file_names import without_file_tags
+from backend.spoilers.name_in_place_titles import names_of_title, place_begins_at
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
 
 # A real entity name is short. Anything longer is a sentence that happened to follow a verb.
@@ -176,7 +177,8 @@ def _clean_asked_entity(raw: str, *, entity_first: bool) -> str:
         tokens.pop()
     entity = " ".join(tokens)
     lowered = entity.lower()
-    if len(entity) < 3 or lowered in _ENTITY_FILLER:
+    # "The boss in Greenpath" names a place, not a boss.
+    if len(entity) < 3 or lowered.split(" in ")[0] in _ENTITY_FILLER:
         return ""
     tokens = entity.split()
     if len(tokens) > _ENTITY_MAX_TOKENS:
@@ -238,6 +240,10 @@ def _match_known_entity(question: str, known_entities, *, game_name: str = "") -
     characters. The returned value is still the *card's* full title, so the prompt names the thing
     the corpus knows about rather than echoing the user's abbreviation back at them.
 
+    A title that says where ("Hornet in Greenpath") is never matched by its place: "where do I go in
+    Greenpath?" named Hornet, and unfenced her. When it is a name and a place, the name alone matches
+    and is what comes back (name_in_place_titles.py).
+
     ``game_name`` -- the resolved game's own name, when known -- is stripped from the question
     before either pass runs; see ``_strip_game_name`` for why.
     """
@@ -248,8 +254,7 @@ def _match_known_entity(question: str, known_entities, *, game_name: str = "") -
         return bool(re.search(rf"(?<![a-z0-9]){re.escape(text.lower())}s?(?![a-z0-9])", haystack))
 
     best = ""
-    for candidate in known_entities or ():
-        name = str(candidate or "").strip()
+    for name in (one for title in known_entities or () for one in names_of_title(str(title or "").strip())):
         if len(name) < 3 or len(name) <= len(best) or _is_generic_starting_out_title(name):
             continue
         if _appears(name):
@@ -264,7 +269,7 @@ def _match_known_entity(question: str, known_entities, *, game_name: str = "") -
         words = name.split()
         if len(words) < 2 or len(name) <= len(best):
             continue
-        for start in range(1, len(words)):
+        for start in range(1, place_begins_at(words)):
             tail = " ".join(words[start:])
             lowered = tail.lower()
             if len(tail) < 4 or lowered in _ENTITY_GENERIC_HEADS or lowered in _ENTITY_FILLER:

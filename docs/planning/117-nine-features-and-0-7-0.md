@@ -297,9 +297,9 @@ Written 2026-12-26. How each piece works in the code stands in [the developer gu
 ### What needs you
 
 1. **Done: 0.7.0 is public** since 2026-12-26, 17:18, by your press. The new notes library went out the same afternoon.
-2. **Titles inside long answers:** do you still want them in 0.7.1? They came in 55 of 55 answers, but the answers held slightly more wrong facts (38 against 34).
+2. **Answered 26 December: titles inside long answers stay on the roadmap,** without a version. They came in 55 of 55 answers, but the answers held slightly more wrong facts (38 against 34).
 3. **About 486 old working copies** on this PC hold about 48 GB. Nothing is removed without your yes.
-4. **On the Deck** a folder with your data from before the wipe is still there. It goes once you have opened bonsAI yourself and all is right.
+4. **Done: you looked at 0.7.0 on the Deck** and found it fine, and the folder with your data from before the wipe is gone from it. A copy stays on this PC.
 
 ### What 0.7.0 brings
 

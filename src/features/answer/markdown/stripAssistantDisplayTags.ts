@@ -9,6 +9,7 @@
  * including a tag that is still only half-written because the reply was cut off mid-stream.
  * It also hides the Spy character's closing confession block (`<bonsai-spy-lies>`), which the back
  * end reads and removes from a finished reply, so it never shows as raw text while it streams in.
+ * And it turns an arrow written as math code into a real arrow.
  *
  * Used for: `buildAnswerBubbleElement` and transcript rendering, as a last check before text
  * reaches the screen.
@@ -38,6 +39,8 @@ const BONSAI_STRATEGY_BRACKET_RE = /\[bonsai-strategy-branches\]\s*\([^)]*\)/gi;
  */
 const SPY_LIES_CLOSED_RE = /<bonsai-spy-lies>[\s\S]*?(?:<\/bonsai-spy-lies>|<\/bonsai-spy-lies\s*$)/gi;
 const SPY_LIES_OPEN = "<bonsai-spy-lies>";
+/* An arrow the model wrote as math code ("$\rightarrow$"): the screen draws no math, so it would show as typed. */
+const MATH_ARROW_RE = /\$[ \t]*\\rightarrow[ \t]*\$/g;
 
 function stripSpyLiesOpen(text: string): string {
   const openIdx = text.toLowerCase().indexOf(SPY_LIES_OPEN);
@@ -80,6 +83,6 @@ function stripIncompleteBonsaiStatusOpen(text: string): string {
 export function stripAssistantDisplayTags(text: string): string {
   let out = stripSpyLiesOpen((text || "").replace(SPY_LIES_CLOSED_RE, "")).replace(BONSAI_STATUS_RE, "");
   out = stripIncompleteBonsaiStatusOpen(out);
-  out = out.replace(BONSAI_STRATEGY_BRACKET_RE, "");
+  out = out.replace(BONSAI_STRATEGY_BRACKET_RE, "").replace(MATH_ARROW_RE, "\u2192");
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }

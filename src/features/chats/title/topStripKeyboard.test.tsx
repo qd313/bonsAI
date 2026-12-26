@@ -403,6 +403,16 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
     }
   });
 
+  it("a page whose height somebody else took off gets it back at the next opening", () => {
+    const view = render(<Page />);
+    settle();
+    view.rerender(<Page showing={false} />);
+    for (const name of ["height", "min-height", "max-height", "--bonsai-page-fit"]) page().style.removeProperty(name);
+    view.rerender(<Page />);
+    settle();
+    wholeAt(0, DECK);
+  });
+
   /**
    * Everything Steam and a person can do to the panel, in random order and at random moments, one long life of the
    * page for many rounds (PANEL_ROUNDS and PANEL_SEED play more of them). Each round ends with the menu open and no keyboard, and the panel must be whole.

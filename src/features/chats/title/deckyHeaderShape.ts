@@ -227,7 +227,7 @@ export function regrowDeckyPage(): void {
   if (!applied || !panelIsShown(applied.parts.page)) return;
   const { parts, saved } = applied;
   const { page } = parts;
-  const pinned = parseFloat(page.style.height);
+  const pinned = parseFloat(page.style.height) || 0; /* 0: somebody else took the height off */
   forgetPageFit(page);
   page.style.height = saved.pageHeight;
   page.style.minHeight = saved.pageMinHeight;

@@ -484,6 +484,8 @@ describe("a Stop before any words, on a question a button asked", () => {
 
 describe("words typed in the box, when something else is asked or stopped", () => {
   const SHOT: AskAttachment = { path: "/shots/a.jpg", name: "a.jpg", source: "recent", app_id: "" };
+  const NEWER: AskAttachment = { ...SHOT, path: "/shots/b.jpg", name: "b.jpg" };
+  const waitForBox = (words: string) => act(async () => void (await vi.waitFor(() => expect(screen.box).toBe(words))));
   const TERM = { term: "Overclock", gameTitle: "Deep Rock Galactic" } as DrgGlossaryTerm;
 
   it("stay after a choice button, with their picture, during its answer and after it", async () => {
@@ -563,6 +565,74 @@ describe("words typed in the box, when something else is asked or stopped", () =
     expect(sent()[2]).toMatchObject({ question: TYPED, attachments: [{ path: SHOT.path }] });
     await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
     expect(screen.box).toBe("");
+  });
+
+  it("after a Stop before any words the question is back with its picture, and goes out with it again", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    await waitForBox("");
+    expect(screen.picture).toBeNull();
+    await stop();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(SHOT);
+    await act(async () => void screen.hook.onAskOllama());
+    await started(2);
+    expect(sent()[1]).toMatchObject({ question: FIRST, attachments: [{ path: SHOT.path }] });
+  });
+
+  it("the same with the panel closed and opened again while the answer was being written", async () => {
+    backEnd();
+    const first = render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    first.unmount();
+    render(<Screen />);
+    await answering();
+    await stop();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(SHOT);
+  });
+
+  it("a Stop never brings the picture back without its question, nor over a newer one", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    await waitForBox("");
+    act(() => screen.type(TYPED));
+    await stop();
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toBeNull();
+
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(2);
+    await waitForBox("");
+    act(() => screen.attach(NEWER));
+    await stop();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(NEWER);
+  });
+
+  it("a Stop on a button's question brings no picture into the box", async () => {
+    backEnd();
+    render(<Screen />);
+    await act(async () => {
+      void screen.hook.onAskOllama("[Strategy follow-up] I'm at: The vault.", {
+        threadQuestionDisplay: SHOWN,
+        keepQuestionBox: true,
+        attachments: [{ path: SHOT.path, name: SHOT.name, source: "recent", app_id: "" }],
+      });
+    });
+    await started(1);
+    await stop();
+    expect(screen.box).toBe("");
+    expect(screen.picture).toBeNull();
   });
 
   it("typed over the question before the back end took it, they stay", async () => {

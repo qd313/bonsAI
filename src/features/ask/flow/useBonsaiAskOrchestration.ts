@@ -94,7 +94,13 @@ import { answerControlFields, type AnswerControlFields } from "./answerControlFi
 import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
 import { wayAskedWith } from "./answerWay";
 import { picturesAskedWith } from "./picturesAskedWith";
-import { isUntouchedFollowUp, mayGoBackIntoTheBox, noteQuestionSent } from "./whoseWords";
+import {
+  isUntouchedFollowUp,
+  mayGoBackIntoTheBox,
+  notePictureInTheBox,
+  noteQuestionSent,
+  pictureAskedWithOwn,
+} from "./whoseWords";
 import { wordsAskedWith } from "./wordsAskedWith";
 import {
   beginAsk,
@@ -666,8 +672,12 @@ export function useBonsaiAskOrchestration(
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      /* Words already in the box are the person's own and stay. Only an empty box gets the question back, and never a button's. */
-      if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) args.setUnifiedInput(pendingQuestion);
+      /* Words already in the box are the person's own and stay. Only an empty box gets the question back, and never a
+         button's. Its picture comes with it, unless one was attached since. */
+      if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) {
+        args.setUnifiedInput(pendingQuestion);
+        args.setSelectedAttachment((there) => there ?? pictureAskedWithOwn(pendingQuestion));
+      }
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
@@ -736,6 +746,7 @@ export function useBonsaiAskOrchestration(
        */
       if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...kept, attachments: ownPictures } : kept)) return;
 
+      notePictureInTheBox(args.selectedAttachment);
       /*
        * A newly typed crash question beside a game: may bonsAI read the log? The question then waits on that card
        * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
@@ -877,6 +888,7 @@ export function useBonsaiAskOrchestration(
         shown: lastAskContextRef.current.shownAs,
         fromBox: overrideQuestion === undefined,
         button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
+        pictures: followUpPending?.attachments?.length ? [] : attachments,
       });
 
       if (followUpPending) {

@@ -527,7 +527,7 @@ def _chip_candidates_for(
                     conn, game_id, todays, question, limit=_GAME_CHIP_POOL_SIZE, rule=rule
                 )
             for section_type, name in todays:
-                text = _curtail_section_to_chip(section_type, name, game_title=game_title)
+                text = _curtail_section_to_chip(rule.worded_as(section_type, name), name, game_title=game_title)
                 if not text or text in seen:
                     continue
                 seen.add(text)

@@ -31,6 +31,7 @@ from main import Plugin  # noqa: E402
 from script_loader import load_script  # noqa: E402
 
 HADES = ("1145360", "Hades")
+PORTAL_2 = ("620", "Portal 2")
 NO_STORY = ("2321470", "Deep Rock Galactic: Survivor")
 NAMING_KINDS = ("boss", "enemy", "area", "dungeon", "quest")
 SHORTER_ROWS = {  # the games with fewer than ten notes that give nothing away
@@ -184,7 +185,7 @@ class StoryGameButtonTests(StoryGameButtonBase):
     async def test_a_question_outside_a_saved_chat_counts_too(self) -> None:
         named = self._names(HADES, ("boss",))[0]
         self.plugin._background_state.update(chat_slot_id=None, question=f"{named} help")
-        self.assertEqual(self._naming(await self._buttons(HADES), HADES), [f"How do I beat {named}?"])
+        self.assertEqual(self._naming(await self._buttons(HADES), HADES), [f"What should I know about {named}?"])
 
     def _library_with_close_notes(self, close: list[str]) -> None:
         """This test's own copy of the library, with these Hades notes close to the question's vector."""
@@ -218,6 +219,55 @@ class StoryGameButtonTests(StoryGameButtonBase):
         chips.remember_last_question(self.game_id, "what about the second phase", [1.0, 0.0])
         await self._buttons(HADES)
         self.assertEqual(self.closest[0], f"How do I beat {named}?")
+
+    async def _wheatley(self, *questions: str) -> list[str]:
+        """Portal 2's buttons about Wheatley after these questions in one chat."""
+        self._asked(*[("user", question) for question in questions])
+        return [b for b in await self._buttons(PORTAL_2) if "Wheatley" in b]
+
+    async def test_asking_who_somebody_is_does_not_bring_a_button_that_says_to_beat_him(self) -> None:
+        self.assertEqual(await self._wheatley("Who is Wheatley?"), ["What should I know about Wheatley?"])
+
+    async def test_once_asked_how_to_beat_him_the_button_says_beat_even_a_question_later(self) -> None:
+        got = await self._wheatley("How do I beat Wheatley?", "how do i save battery")
+        self.assertEqual(got, ["How do I beat Wheatley?"])
+
+    async def test_the_ways_of_asking_how_to_beat_somebody(self) -> None:
+        for question in (
+            "how can i defeat wheatley",
+            "what is the best way to beat Wheatley",
+            "help me beat wheatley",
+            "any tips for beating Wheatley?",
+            "I can't beat Wheatley",
+            "Wheatley keeps killing me",
+            "stuck on wheatley",
+            "how do i get past Wheatley",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(await self._wheatley(question), ["How do I beat Wheatley?"])
+
+    async def test_a_story_question_about_him_is_not_asking_how_to_beat_him(self) -> None:
+        for question in (
+            "what happens to wheatley",
+            "does wheatley die",
+            "how does wheatley kill the others",
+            "did Wheatley beat anyone",
+            "will wheatley help me kill time",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(await self._wheatley(question), ["What should I know about Wheatley?"])
+
+    async def test_asking_how_to_beat_one_boss_gives_no_other_the_word(self) -> None:
+        first, last = self._names(HADES, ("boss",))[0], self._names(HADES, ("boss",))[-1]
+        self._asked(("user", f"who is {last}"), ("user", f"how do i beat {first}"))
+        got = self._naming(await self._buttons(HADES), HADES)
+        self.assertIn(f"How do I beat {first}?", got)
+        self.assertIn(f"What should I know about {last}?", got)
+
+    async def test_with_covers_off_a_boss_button_says_beat_as_before(self) -> None:
+        self._asked(("user", "Who is Wheatley?"))
+        got = await self._buttons(PORTAL_2, strategy_spoiler_masking_enabled=False)
+        self.assertIn("How do I beat Wheatley?", got)
 
     def _new_chat(self) -> str:
         return chat_slot_service.create_slot(self.home.name)["id"]

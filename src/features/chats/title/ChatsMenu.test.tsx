@@ -327,7 +327,7 @@ describe("every action does what the saved-chats row did", () => {
     const onOpenDesktopNoteSave = vi.fn();
     const { title, main } = mount({ canSaveDesktopNote: true, onOpenDesktopNoteSave });
     await openMenu(title);
-    expect(action(main, "save").classList.contains("bonsai-chats-menu__action--off")).toBe(false);
+    expect(action(main, "save").getAttribute("data-off")).toBeNull();
     await pressA(action(main, "save"));
     expect(onOpenDesktopNoteSave).toHaveBeenCalledTimes(1);
     expect(peekModalReturnFocus()).toBe("desktop-note-save");
@@ -342,7 +342,7 @@ describe("every action does what the saved-chats row did", () => {
     const canSave = desktopNoteExchangeFor(null, older) !== null;
     const { title, main } = mount({ canSaveDesktopNote: canSave, onOpenDesktopNoteSave });
     await openMenu(title);
-    expect(action(main, "save").classList.contains("bonsai-chats-menu__action--off")).toBe(false);
+    expect(action(main, "save").getAttribute("data-off")).toBeNull();
     await pressA(action(main, "save"));
     expect(onOpenDesktopNoteSave).toHaveBeenCalledTimes(1);
   });
@@ -351,7 +351,7 @@ describe("every action does what the saved-chats row did", () => {
     const onOpenDesktopNoteSave = vi.fn();
     const { title, main } = mount({ canSaveDesktopNote: false, onOpenDesktopNoteSave });
     await openMenu(title);
-    expect(action(main, "save").classList.contains("bonsai-chats-menu__action--off")).toBe(true);
+    expect(action(main, "save").getAttribute("data-off")).toBe("true");
     await pressA(action(main, "save"));
     expect(onOpenDesktopNoteSave).not.toHaveBeenCalled();
     expect(menu(main)).not.toBeNull();
@@ -361,7 +361,7 @@ describe("every action does what the saved-chats row did", () => {
     const onOpenDesktopNoteSave = vi.fn();
     const { title, main } = mount({ canSaveDesktopNote: true, desktopNoteSaveEnabled: false, onOpenDesktopNoteSave });
     await openMenu(title);
-    expect(action(main, "save").classList.contains("bonsai-chats-menu__action--off")).toBe(true);
+    expect(action(main, "save").getAttribute("data-off")).toBe("true");
     await pressA(action(main, "save"));
     expect(onOpenDesktopNoteSave).toHaveBeenCalledTimes(1);
   });
@@ -374,7 +374,7 @@ describe("every action does what the saved-chats row did", () => {
     await openMenu(title);
     await pressA(action(main, "sumup"));
     expect(state.startSumUp).toHaveBeenCalledTimes(1);
-    expect(menu(main)).toBeNull();
+    expect(menu(main), "board 25, tab 9, B: the menu stays open (ChatsMenu.sumUp.test.tsx)").not.toBeNull();
   });
 
   it("Sum up is greyed and does nothing when the Session tab's button would be (nothing to sum up yet)", async () => {
@@ -383,7 +383,7 @@ describe("every action does what the saved-chats row did", () => {
       chatSlotSummaries: FIVE_CHATS.map((c) => (c.id === "b" ? { ...c, sumUp: state } : c)),
     });
     await openMenu(title);
-    expect(action(main, "sumup").classList.contains("bonsai-chats-menu__action--off")).toBe(true);
+    expect(action(main, "sumup").getAttribute("data-off")).toBe("true");
     await pressA(action(main, "sumup"));
     expect(state.startSumUp).not.toHaveBeenCalled();
   });
@@ -416,7 +416,7 @@ describe("every action does what the saved-chats row did", () => {
     const { title, main } = mount({ canSaveDesktopNote: true, onOpenDesktopNoteSave }, null);
     await openMenu(title);
     for (const id of ["rename", "delete", "save"]) {
-      expect(action(main, id).classList.contains("bonsai-chats-menu__action--off")).toBe(true);
+      expect(action(main, id).getAttribute("data-off")).toBe("true");
       await pressA(action(main, id));
     }
     expect(hoisted.modals).toEqual([]);

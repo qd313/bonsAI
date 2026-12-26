@@ -380,8 +380,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Save to Desktop note, Delete chat). A or a tap on the name opens it and hands the ring to the open chat's row by
   transfer, retried for 0.6 seconds. Up and Down walk the chats, Left and Right cross a row of actions and hold at its
   ends, and Left and Right on a chat hold. The moves are plain `focus()` calls, and Steam's transfer onto the stop's own
-  nav node while the page lacks the browser's focus (`ChatsMenu.lostFocus.test.tsx`), with the row scrolled into view. Up from the first chat, B on any stop, and every action put the ring back on the
-  name first (`takeChatNameFocus`), then close the menu. A greyed action is still a stop and A on it does nothing. A box
+  nav node while the page lacks the browser's focus (`ChatsMenu.lostFocus.test.tsx`), with the row scrolled into view. Up from the first chat, B on any stop, and every action but Sum up put the ring back on the
+  name first (`takeChatNameFocus`), then close the menu. Sum up leaves the menu open with the ring on its button, which
+  reads "Summing up" and then "Summed up" and stays a stop (`ChatsMenu.sumUp.test.tsx`). Its looks, and every greyed
+  action's, are `data-` attributes, so Steam's mark on the button is never wiped. A greyed action is still a stop and A on it does nothing. A box
   opened from it (rename, delete, save) gives the ring back to the name by transfer through the box-return registry,
   because Rename then B once left the ring on Decky's back arrow, where one A closes bonsAI. The new screen draws the
   name at once, from the chat list kept while the box was open (`keptChatList.ts`), so the ring has somewhere to go before

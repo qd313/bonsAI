@@ -74,5 +74,39 @@ class UnreadMenuBlockKeepsTheProse(unittest.TestCase):
         self.assertEqual(len(out["strategy_guide_branches"]["options"]), 2)
 
 
+# A cover as the AI writes it.
+COVER = "```bonsai-spoiler\nThe boss is your father.\n```"
+
+
+class AnAwkwardBlockUncoversNothing(unittest.TestCase):
+    """Shapes where taking the block out used to leave a loose mark or the block's own words behind."""
+
+    def _shown(self, block: str) -> str:
+        return _ask(PROSE + "\n\n" + block + "\n\n" + COVER + "\n\n" + AFTER)["response"]
+
+    def test_a_list_written_as_a_block_inside_a_block_leaves_the_cover_shut(self) -> None:
+        inner = _fence("json", BAD_MENU)
+        for name, block in (("outer closed", _fence("bonsai-strategy-branches", inner)),
+                            ("outer closed after a blank line", _fence("bonsai-strategy-branches", inner + "\n")),
+                            ("outer never closed", _fence("bonsai-strategy-branches", inner, close=False)),
+                            ("inner cut off", "```bonsai-strategy-branches\n```json\n{\"question\":\"Wh")):
+            with self.subTest(name):
+                self.assertEqual(self._shown(block), PROSE + "\n\n" + COVER + "\n\n" + AFTER)
+
+    def test_a_list_closed_too_early_never_shows_its_choices(self) -> None:
+        for name, rest in (("keys left over", '"options":[{"id":"a","label":"The Vasha ending"}]}'),
+                           ("only the tail left over", 'The Vasha ending"}]}')):
+            with self.subTest(name):
+                block = _fence("bonsai-strategy-branches", '{"question":"Where?",') + "\n" + rest
+                self.assertEqual(self._shown(block), PROSE)
+
+    def test_a_cover_that_would_be_drawn_as_code_is_left_out_instead(self) -> None:
+        # The code box before the list was never closed: only the list's closing mark ended it. With the list
+        # gone the cover would sit inside the code box, where it is read in plain view.
+        response = self._shown("```\nsteam -console\n\n" + _fence("bonsai-strategy-branches", BAD_MENU))
+        self.assertIn(PROSE, response)
+        self.assertNotIn("your father", response)
+
+
 if __name__ == "__main__":
     unittest.main()

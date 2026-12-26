@@ -224,7 +224,7 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Any known issues running this on Deck?", category: "general" },
   { text: "How well does this game run on Deck?", category: "general" },
   { text: "Describe what you see in this screenshot", category: "general" },
-  { text: "What does my model policy allow?", category: "general" },
+  { text: "What does “Open source only” allow?", category: "general" },
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },

@@ -237,6 +237,8 @@ def _user_asks_model_policy_tiers_explainer(question: str) -> bool:
         return True
     if "what does my model policy" in s:
         return True
+    if "open source only" in s:  # the switch in the AI models box, and the suggestion button that asks about it
+        return True
     if "model policy" in s and (
         "tier" in s
         or "foss" in s

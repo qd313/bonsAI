@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { getRandomPresets, TEMP_CAROUSEL_FROZEN_TEXTS } from "./presets";
 
-const OLD_NAMES = /\bspeed\b|strategy mode|\bexpert\b|thinking mode|reply style|ollama tab|game notes|policy tiers?|\bdeep\b/i;
+const OLD_NAMES = /\bspeed\b|strategy mode|\bexpert\b|thinking mode|reply style|ollama tab|game notes|model policy|policy tiers?|\bdeep\b/i;
 const texts = () => getRandomPresets(1000).map((p) => p.text);
 
 describe("suggested questions", () => {
@@ -26,6 +26,7 @@ describe("suggested questions", () => {
         "When is Quick better than Auto?",
         "How do I get steps for a boss?",
         "How do I get Caveman to answer me?",
+        "What does “Open source only” allow?",
       ]),
     );
   });

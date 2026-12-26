@@ -11,8 +11,9 @@
  *         from the pool that still holds the "Enable local knowledge base" chip. These tests hold
  *         an early copy the same way.
  */
+import { Router } from "@decky/ui";
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSuggestedPromptChips, type UseSuggestedPromptChipsArgs } from "./useSuggestedPromptChips";
 import { LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, setFrozenTestChips } from "./presets";
 import { fetchSessionRagChipCandidates } from "./sessionRagChipCandidates";
@@ -173,5 +174,66 @@ describe("useSuggestedPromptChips: the closest notes lead only the row drawn rig
     } finally {
       setSessionRagCarouselCandidates([]);
     }
+  });
+});
+
+/* The running game is read off Steam's router, as the hook itself reads it. */
+const router = Router as unknown as { MainRunningApp: unknown };
+const originalApp = router.MainRunningApp;
+const run = (appid: number, name: string) => (router.MainRunningApp = { appid, display_name: name });
+const bossOf = (appName: string) => ({ text: `How do I use ${appName} Relic?`, category: "strategy", domain: "strategy" });
+const published = () => getSessionRagCarouselCandidates().map((c) => c.text);
+
+describe("useSuggestedPromptChips: notes off, another game, notes back on", () => {
+  afterEach(() => {
+    router.MainRunningApp = originalApp;
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => []);
+    setSessionRagCarouselCandidates([]);
+    setFrozenTestChips([]);
+  });
+
+  it("keeps no button of the old game, and asks again once the notes are saved as on", async () => {
+    const steps: string[] = [];
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async ({ appName }) => {
+      steps.push(`fetch ${appName}`);
+      return [bossOf(appName)];
+    });
+    const args = {
+      ...base,
+      settingsLoaded: true,
+      useLocalKnowledgeBase: true,
+      trackedRunningAppId: "1",
+      saveSettingsNow: async () => {
+        steps.push("save");
+      },
+    };
+    run(1, "Hades");
+    const { rerender } = renderHook((p: UseSuggestedPromptChipsArgs) => useSuggestedPromptChips(p), {
+      initialProps: args,
+    });
+    await act(async () => {});
+    expect(published()).toEqual([bossOf("Hades").text]);
+
+    await act(async () => rerender({ ...args, useLocalKnowledgeBase: false }));
+    run(2, "Portal 2");
+    await act(async () => rerender({ ...args, useLocalKnowledgeBase: false, trackedRunningAppId: "2" }));
+    expect(published()).toEqual([]);
+
+    await act(async () => rerender({ ...args, trackedRunningAppId: "2" }));
+    expect(steps).toEqual(["fetch Hades", "save", "fetch Portal 2"]);
+    expect(published()).toEqual([bossOf("Portal 2").text]);
+  });
+
+  it("does not ask twice when the saved setting simply arrives", async () => {
+    let fetches = 0;
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => {
+      fetches += 1;
+      return [];
+    });
+    const { rerender } = renderHook((p: UseSuggestedPromptChipsArgs) => useSuggestedPromptChips(p), {
+      initialProps: base,
+    });
+    await act(async () => rerender({ ...base, useLocalKnowledgeBase: true, settingsLoaded: true }));
+    expect(fetches).toBe(1);
   });
 });

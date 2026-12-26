@@ -25,6 +25,7 @@ import {
   type PresetPrompt,
 } from "./presets";
 import { fetchSessionRagChipCandidates } from "./sessionRagChipCandidates";
+import { useChipReaskTriggers } from "./useChipReaskTriggers";
 import type { BonsaiSessionSurvivalSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
 import type { AppliedResult } from "../../types/bonsaiUi";
 
@@ -57,8 +58,9 @@ export interface SuggestedPromptChips {
 /**
  * Own the three chips and re-roll them when something makes them stale.
  *
- * Five things cause a re-roll, and they are not interchangeable: the first open once
+ * Six things cause a re-roll, and they are not interchangeable: the first open once
  * settings have loaded, the running game changing, a spoiler setting changing, the developer override being flipped,
+ * the game notes being switched back on (useChipReaskTriggers.ts),
  * and the Ask code asking for a contextual set after a reply. Each has its own guard,
  * because overlapping guards would keep chips drawn from the
  * knowledge base from ever appearing.
@@ -169,6 +171,8 @@ export function useSuggestedPromptChips(
           ? getContextualPresets(category, 3, { ...samplerOptions, gameRunning: appId !== "" })
           : getRandomPresets(3, samplerOptions);
       if (!a.useLocalKnowledgeBase) {
+        // Empties the kept and published note buttons, so another game's cannot come back with the notes.
+        void loadSessionRagCandidates(appId, appName);
         setSuggestedPrompts(staticSeeds);
         return;
       }
@@ -257,6 +261,13 @@ export function useSuggestedPromptChips(
     }
     void Promise.resolve(saveSettingsNow?.()).then(() => reseedSuggestedPrompts("random", undefined, true));
   }, [spoilerSetting, saveSettingsNow, settingsLoaded, reseedSuggestedPrompts]);
+
+  useChipReaskTriggers({
+    notesOn: a.useLocalKnowledgeBase === true,
+    settingsLoaded,
+    saveSettingsNow,
+    reask: () => void reseedSuggestedPrompts("random", undefined, true),
+  });
 
   return {
     lastApplied,

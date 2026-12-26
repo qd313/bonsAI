@@ -44,14 +44,25 @@ export type AnswerTuning = {
   boxHooks?: DeckyModalSurvivalHooks;
 };
 
-/** The Thinking row's buttons: the highlight goes back to them when the notice closes. */
-const thinkingRowNav: NavRefHolder = { current: null };
+/*
+ * The Thinking row's buttons, one Steam node each, in the options' order. When the notice closes the highlight
+ * goes back to the level that is now set. Handed to the row as a whole it came back on Auto, and one more press
+ * of A undid the choice (seen on the Deck).
+ */
+const thinkingNavs: NavRefHolder[] = TUNE_THINKING_OPTIONS.map(() => ({ current: null }));
 const registerThinkingReturn = (el: HTMLDivElement | null) =>
   registerModalReturnFocusOwner(
     "developer-tune-thinking",
     el,
-    // focus-patterns-allow: element-scoped query on the row's own element, for the control Steam's transfer lands on.
-    el ? () => takeStopInTabBody(thinkingRowNav, el.querySelector("button") ?? el, el) : undefined,
+    el
+      ? () => {
+          // focus-patterns-allow: element-scoped query on the row's own element, for the control Steam's transfer lands on.
+          const buttons = Array.from(el.querySelectorAll("button"));
+          const at = Math.max(0, buttons.findIndex((b) => b.getAttribute("aria-pressed") === "true"));
+          const chosen = buttons[at];
+          return takeStopInTabBody(thinkingNavs[at], chosen ?? el, chosen?.parentElement ?? el);
+        }
+      : undefined,
   );
 
 /** A level of thinking is saved at once only after the notice's yes. Auto and Off make nobody's answer think. */
@@ -77,7 +88,7 @@ function choiceRow<T extends string>(
   value: T,
   onSelect: (v: T) => void,
   /** For a row whose pick opens a box, so that the highlight can be handed back to it. */
-  comeBack?: { hostRef: React.Ref<HTMLDivElement>; navRef: NavRefHolder },
+  comeBack?: { hostRef: React.Ref<HTMLDivElement>; optionNavs: NavRefHolder[] },
 ): DevRow {
   return {
     key: title,
@@ -106,7 +117,7 @@ export function tuningRows(t: AnswerTuning): DevRow[] {
       tuneThinkingLabel,
       t.tuneThinking,
       (next) => pickThinking(t, next),
-      { hostRef: registerThinkingReturn, navRef: thinkingRowNav },
+      { hostRef: registerThinkingReturn, optionNavs: thinkingNavs },
     ),
   ];
 }

@@ -1,19 +1,19 @@
 # Mock-up board 25: change settings by asking, and small picks
 
-Made on 2026-12-25 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Nine tabs. **Sixteen questions are picked, three of a second round are open.** The page, private to the maintainer:
+Made on 2026-12-25 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Nine tabs. **All nineteen questions are picked** (25 and 26 December). The page, private to the maintainer:
 https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t (slug `88f1cd67-c8ab-45ac-bcd7-e04fe23918e3`)
 
 | Tab | Question | Ways drawn (★ = suggested) | **Pick, 25 December** |
 |---|---|---|---|
 | 1 | You ask for a change. What do you see? (`a1`) | today, A ★ a small card asks first, B it changes at once | **B** |
 | | You ask where something is (`b1`) | today, A ★ a card that takes you there | **A** |
-| | Round two: after "Undo" (`c1`) | A ★ "Ask the AI instead" stands there, B only the line | open |
+| | Round two: after "Undo" (`c1`) | A ★ "Ask the AI instead" stands there, B only the line | **B** |
 | 2 | The AI on the Deck is silent. What does the button say? (`a2`) | today, A ★ "Repair the AI", B "Update the AI" | **A** |
 | | Nothing of an answer arrived. What does the chat say? (`b2`) | today, A ★ plain words and "Ask again", B plain words, no button | **today**, then in chat: "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both" |
-| | Round two: plain words and the real error together (`c2`) | A ★ plain words on top, B the error on top | open |
+| | Round two: plain words and the real error together (`c2`) | A ★ plain words on top, B the error on top | **A** |
 | 3 | The "?" pop-up (`a3`), a community copy on the PC (`b3`), a long name (`c3`) | today and A ★ for each, for the long name also B smaller letters | **A, A, A** |
 | 4 | A question had a screenshot (`a4`) | today, A ★ a small picture sign, B "1 screenshot" in gray | **A**, with the note below |
-| | Round two: where the sign stands (`b4`) | A ★ beside the round arrow, B on the corner, C after your words | open |
+| | Round two: where the sign stands (`b4`) | A ★ beside the round arrow, B on the corner, C after your words | **B** |
 | 5 | The button after you name somebody (`a5`) | today, A ★ "What should I know about ...?", B new words only for marked notes | **A** |
 | | A question about how a story turns out (`b5`) | today, A ★ compared with example questions, B the AI is asked first | **B** |
 | 6 | Another game than the one running (`a6`), the notes are off (`b6`), an achievement (`c6`) | today and A ★ for each, for the notes also B leave it | **A, B, A** |

@@ -2,7 +2,7 @@
 
 Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that now". Sections 1 to 8 are for you. The rest is for the one running the session.
 
-**Status: PLANNED. It waits for three things:** 0.7.0 is out, your picks on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) (and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j)), and your go.
+**Status: PLANNED, all drawings picked** ([board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j), [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t)). **It waits for two things:** 0.7.0 is out, and your go.
 
 **Its pages:** [the one list](assets/118-bug-list.md) of every bug, [the work packages](assets/118-lane-briefs.md), [the first Deck block](assets/118-runbook-block-0.md), [what was read in the code](assets/118-bug-facts.md), [the facts for the new feature](assets/118-settings-facts.md), [the texts the drawings were made from](assets/118-mockup-briefs.md).
 
@@ -10,21 +10,20 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 ## 1. What you get
 
-**Every open bug was checked against today's code before this was written.** With what the last test builds showed and what the checking itself found, the list has 145 entries.
+**Every open bug was checked against today's code before this was written.** With what the last test builds showed and what the checking itself found, the list has 157 entries (26 December).
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known or picked | 104 |
-| Build after your pick on a drawing | 1 |
-| The Deck looks first, then build | 17 |
-| A test decides, no promise | 6 |
-| Close on paper, already fixed or not a fault | 7 |
-| Leave as it is: four are my suggestion, one is your pick | 5 |
+| Build, the cause is known or picked | 109 |
+| The Deck looks first, then build | 19 |
+| A test decides, no promise | 7 |
+| Close on paper, already fixed or not a fault | 8 |
+| Leave as it is: eight are my suggestion, one is your pick | 9 |
 | The 0.7.0 chat does it, or has done it | 4 |
 | Only you can check it | 1 |
 
-**That is 128 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 61, mostly small.
-**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 45 of the other 61 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
+**That is 135 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 68, mostly small.
+**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 50 of the other 68 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
 
 **One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". It changes at once, a line says what it is now, and "Undo" puts it back (your pick). Ask where the microphone is, and a card takes you there.
 It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
@@ -44,10 +43,10 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 
 **Before go**
 
-- **Board 25: sixteen picks are in** (25 December). Three short questions came out of them: what stands there after "Undo" (tab 1), plain words or the error on top (tab 2), and where the picture sign goes (tab 4).
+- **Board 25: sixteen picks are in** (25 December). The three short questions that came out of them are picked too (26 December).
 - **Board 24: picked on 25 December.** "Knowledge base" comes back and goes into 0.7.0. All five small looks are built here.
 
-**Four things to leave as they are, unless you say no**
+**Things to leave as they are, unless you say no**
 
 | What | Why |
 |---|---|
@@ -55,6 +54,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 | An answer of more than eight million letters loses its words | It protects the Deck's memory |
 | A character description you typed is erased if you had the old Caveman style | It happens once, at the update |
 | One way of asking about an ending gets no "not in my notes" line | Each cure would put the line over good notes |
+| Four tiny things around the panel's height: 1 point low after a game, one empty frame of 0.1 seconds, one move of 20 points after a reload, and a watcher in the code that does nothing | They need the code that 0.7.0 repaired four times. Touching it means sixteen ended games on the Deck again |
 
 **While it runs:** the monitor's cable out once for the films, in again after. Nothing else has to wait for you. A question goes on a list, with the safest choice taken meanwhile.
 **At the end:** read the report, and read the new notes on Portal 2's people. They reach players only when you publish the library.
@@ -166,3 +166,5 @@ Agreed between the two chats on 25 December.
 - **22:42, your word in the 0.7.0 chat:** no check twice. Ten films, the P84 rows on the own screen and the check with the monitor plugged in come here.
 - **23:15 to 23:30, your sixteen picks on board 25,** in its table. Five differ from my suggestion: a setting changes at once, the chat shows the error when no answer arrives, the AI is asked first about story endings, no line when the notes are off, the button says that it sums up. One note, on the picture sign: "We should put the screenshot logo elsewhere in the prompt block". Three places are drawn.
 - **23:40, your answer on errors:** "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both." It holds for every failure. Two ways of showing both are on tab 2.
+- **26 December, 15:55, your last three picks on board 25:** after "Undo" only the line, plain words on top of the error, the picture sign on the corner. All drawings are picked.
+- **The same hour, the 0.7.0 chat's notes read again:** twelve new entries: four to build, two for the Deck to look at first, one for a test, one for paper, four to leave. This branch goes onto its branch without a clash.

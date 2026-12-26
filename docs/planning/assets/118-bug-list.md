@@ -2,22 +2,21 @@
 
 Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) by a script, so that the numbers are counted. Causes: [the facts](118-bug-facts.md). How each is built: [the work packages](118-lane-briefs.md).
 
-**145 entries:** 91 from the main roadmap, 11 from the notes roadmap, 30 seen on the last test builds of 0.7.0 and not filed yet, 13 found while checking.
+**157 entries:** 91 from the main roadmap, 11 from the notes roadmap, 42 seen on the last test builds of 0.7.0, 13 found while checking.
 
 | What happens | How many |
 |---|---|
-| Build | 104 |
-| Build after your pick | 1 |
-| The Deck looks first | 17 |
-| A test decides | 6 |
-| Close on paper | 7 |
-| Leave as it is | 5 |
+| Build | 109 |
+| The Deck looks first | 19 |
+| A test decides | 7 |
+| Close on paper | 8 |
+| Leave as it is | 9 |
 | Only you | 1 |
 | The 0.7.0 chat | 4 |
 
-**Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 8, N found on 25 December while checking.
+**Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 12, N found on 25 December while checking.
 
-**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (61).
+**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (68).
 
 ## 1. The power line
 
@@ -204,6 +203,11 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | Raw "$\rightarrow$" in an answer | F | Build |
 | "Well done." is half hidden, and a step ends in dots | F | Build |
 | "Clear cache..." opens a box with another name | F | Build |
+| The scramble effect's random letters can spell real words | F | Build |
+| The highlight on Update touches the lines above and below | F | Build |
+| A license heading still says "Game notes and the knowledge library" | F | Build |
+| The title of the library's download card may be cut | F | The Deck looks first |
+| Six small measures may be taken while bonsAI is hidden (margins, long chips, the box with old words) | F | The Deck looks first |
 
 ## 21. Waiting times
 
@@ -222,12 +226,13 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | A suggestion asks how to make it think | F | Build |
 | A suggestion asks about "token streaming", which has no switch | N | Build |
 | "How do I beat ...?" can give a story away | M | Build |
+| The suggestion "What does my model policy allow?" uses an old name | F | Build |
 
 ## 23. Pictures
 
 | What a person notices | From | What happens |
 |---|---|---|
-| A question's bubble never shows that it carried a picture | M | Build after your pick |
+| A question's bubble never shows that it carried a picture | M | Build |
 | The low-memory warning adds nothing for a picture | M | The Deck looks first |
 | With no game running, a screenshot lands in the last game's folder | M | The Deck looks first |
 | With the AI on a PC, "Close your game" does not help | M | Build |
@@ -265,6 +270,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | "Propulsion Gel" is underlined on "Gel" only | K | Build |
 | "Who is ..." in Portal 2 gets a wrong answer | K | Build |
 | The AI mixes up Portal 2's gels | K | Build |
+| The False Knight without taking a hit: 3 of 3 answers on the Deck were poor | F | A test decides |
 
 ## 29. Story endings
 
@@ -339,6 +345,11 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | One wording in three gets no honesty line | K | Leave as it is |
 | A description you typed is erased by the Caveman change | M | Leave as it is |
 | An answer over 8 million letters loses its words | M | Leave as it is |
+| After a game ends with bonsAI in front, everything sits 1 point low | F | Leave as it is |
+| Coming from another Quick Access page, one empty frame can be seen (0.1 s) | F | Leave as it is |
+| After a reload the question box moves once by 20 points | F | Leave as it is |
+| The page's own size watcher does nothing on the Deck (nobody sees it) | F | Leave as it is |
+| Beside a game, no highlight shows until the first press (Steam's own pages do the same) | F | Close on paper |
 | The wrong Proton folder in advice about deleting | M | Close on paper |
 | The Tank answer was backwards | M | Close on paper |
 | "Trying another model" while it is writing | M | Close on paper |

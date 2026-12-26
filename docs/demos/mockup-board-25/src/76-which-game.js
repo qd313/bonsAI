@@ -32,7 +32,7 @@ const s6Tab = () => vPanel({ high: 250 }, vTabs(2, V_FOUR), h("div", { class: "v
 
 const s6Ach = (line) => s6Panel("How do I get “Obses…", "How do I get “Obsession”?", 392, "To get the Obsession achievement, you need to defeat the Collector. I do not have specific notes on the exact steps for this achievement. Generally, this implies you need to find and defeat the Collector within the game world.", s6Line(line));
 TABS.push({
-  id: "b25-t6", n: 6, name: "Which game", stars: 2, title: "Which game, and where the answer comes from", today: [], deciding: [], howto: "",
+  id: "b25-t6", n: 6, name: "Game", stars: 2, title: "Which game, and where the answer comes from", today: [], deciding: [], howto: "",
   controls: () => t22Lead("Three times an answer does not say where it comes from."),
   settled: ["Your question must say “in” and the game’s name, as in “in God of War”. A word that only sounds like a game changes nothing.", "bonsAI keeps a list of well-known games for this. A game that is not on the list is still missed.", "The next question without a game’s name is about the running game again.",
     "The new lines look like the ones bonsAI already puts under answers.", "The line about switched-off notes stays away from questions about the Deck itself."],
@@ -45,7 +45,7 @@ TABS.push({
       build: () => [t22Line("The answer comes from the AI’s memory. You cannot see that."), s6Charm(false)] },
     { id: "b6-A", group: "b6", label: "A", sug: true, title: "One line under the answer", desc: "",
       build: () => [t22Line("It stands only under questions about a game.", true), ...t22Views([["About a game", () => s6Charm(true)], ["About the Deck", s6Battery]])] },
-    { id: "b6-B", group: "b6", label: "B", title: "Leave it as it is", desc: "", build: () => [t22Line("You switched them off yourself. The AI tab is the place that says so."), s6Tab()] },
+    { id: "b6-B", group: "b6", label: "B", title: "Leave it as it is", desc: "", build: () => [t22Line("You switched it off yourself. The AI tab is the place that says so."), s6Tab()] },
     { id: "c6-today", group: "c6", groupTitle: "You ask how to get an achievement", today: true, label: "Today", title: "The line says it is all the AI’s own", desc: "",
       build: () => [t22Line("But “defeat the Collector” came from Steam."), s6Ach("Not in my notes — this answer is from the model's own knowledge."), t22Cap("Word for word from your Deck, 25 December.")] },
     { id: "c6-A", group: "c6", label: "A", sug: true, title: "The line says which half is which", desc: "",

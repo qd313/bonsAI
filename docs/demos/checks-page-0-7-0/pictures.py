@@ -15,7 +15,7 @@ L, R = 1534, 1919  # the bonsAI panel's left and right edge on a 1920 x 1080 scr
 
 # picture name: list of (screenshot, left, top, right, bottom). Several are put under one another.
 CUTS = {
-    "v070-menu": [("plan117-C4-MENU", L, 832, R, 1040)],
+    "v070-menu": [("plan117-N-MENU-3", 832, 440, 1280, 739)],
     "v070-more": [("plan117-C4-MORE-4", L, 176, R, 428)],
     "v070-ask": [("plan117-C4-PERM-WHOLE", L, 680, R, 1040)],
     "v070-ask-list": [("plan117-B4-PERM-DOUBLE", L, 630, R, 945)],

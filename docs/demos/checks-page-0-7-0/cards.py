@@ -13,7 +13,7 @@ def N(new, old=None, note=None):
 
 
 LOOKS = [
-    ("v070-look-menu", "Auto or Quick", "One menu beside the microphone sets how you are answered. It has two rows. Deep is gone, as you decided on 24 December.",
+    ("v070-look-menu", "Auto or Quick", "One menu beside the microphone sets how you are answered. You can choose Auto or Quick. Deep stands below them in gray, as you asked, because it is still being worked on.",
      [("v070-menu", "deck", "The menu, open.")]),
     ("v070-look-more", "“Tell me more” under a Quick answer", "A Quick answer is short. Press the button and bonsAI asks again for the longer one.",
      [("v070-more", "deck", "The button is lit. The small copy sign sits beside it.")]),

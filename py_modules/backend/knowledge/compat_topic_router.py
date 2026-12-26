@@ -481,6 +481,19 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
     ),
 }
 
+# The Deck itself running hot. The heat word has to sit right beside the machine's name: "deck" and
+# "hot" merely somewhere in one sentence would send a lava level or a winning hand of cards to the
+# tips. "hot streak" and "hot garbage" are card talk. The tips it reaches are the "performance" ones.
+_MACHINE = r"(?:steam ?deck|deck|handheld)s?"
+_DECK_RUNS_HOT_RE = re.compile(
+    rf"(?<![a-z0-9])(?:{_MACHINE} "
+    r"(?:(?:is|was|gets?|got|getting|runs?|running|feels?|feeling|becom(?:es?|ing)|keeps?|starts?|has been|to|"
+    r"supposed to get|normally|usually|always|still|suddenly) )*"
+    r"(?:(?:really|very|so|too|super|extremely|pretty|quite|burning|this|that|kinda|kind of|a bit|a little) )*"
+    r"(?:(?:hot|warm)(?![a-z0-9\-])(?! (?:streak|garbage|trash|mess))|heat(?:s|ing)? up|burning up)"
+    rf"|how (?:hot|warm) (?:does|should|can|will|is) (?:the |my |a )?{_MACHINE})"
+)
+
 # Topics whose rules are broad enough to fire on ordinary questions. A match on one of these
 # alone is not enough to route -- "deck" appears in plenty of strategy asks, and "crash" is a
 # thing bosses do to you. They confirm a routing decision another topic already made.
@@ -535,8 +548,9 @@ def match_compat_corpus_topics(question: str) -> list[str]:
         return []
     strong: list[str] = []
     weak: list[str] = []
+    runs_hot = _DECK_RUNS_HOT_RE.search(haystack) is not None
     for topic, rules in _TOPIC_RULES.items():
-        if any(_rule_matches(haystack, rule) for rule in rules):
+        if any(_rule_matches(haystack, rule) for rule in rules) or (topic == "performance" and runs_hot):
             (weak if topic in _WEAK_TOPICS else strong).append(topic)
     return strong + weak
 

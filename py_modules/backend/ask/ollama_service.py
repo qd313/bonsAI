@@ -634,7 +634,8 @@ def post_ollama_chat(
         # A plain question draws no buttons: the list comes out and the words around it stay.
         text, before, after = take_out_unread_branch_block(strip_soft_continue_cue(ended_visible).strip())
         logger.info("ask_ollama: menu block removed from a plain answer, prose before=%s after=%s", before, after)
-        text = text or NO_RESPONSE_TEXT
+        if not end_cut_answer_cleanly(text).strip():
+            text = UNREAD_CHOICES_TEXT  # only a list was written: "No response text." would be untrue
     if ended_whole:
         text = end_covers_of_a_finished_answer(text)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.

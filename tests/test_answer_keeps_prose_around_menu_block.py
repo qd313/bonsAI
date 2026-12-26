@@ -15,6 +15,7 @@ How it works: each test streams one made-up AI reply through the fake stream and
 import unittest
 from unittest.mock import MagicMock
 
+from backend.answer.no_words_answers import UNREAD_CHOICES_TEXT
 from backend.answer.response_verify import cover_named_spoilers
 from fake_ollama_stream import ask_with_fake_pieces as _ask
 
@@ -142,6 +143,15 @@ class ABrokenListSwallowsNothing(unittest.TestCase):
         out = _ask(PROSE + "\n" + _fence("bonsai-strategy-branches", GOOD_MENU) + "\n" + AFTER, mode="speed")
         self.assertEqual(out["response"], PROSE + "\n\n" + AFTER)
         self.assertIsNone(out.get("strategy_guide_branches"))
+
+    def test_a_plain_answer_that_is_only_a_list_says_so_and_not_that_nothing_came(self) -> None:
+        # The last one is the Deck stand-in "mark-on-choice-line": a broken status mark, then a list just begun.
+        begun = _fence("bonsai-strategy-branches", '{"question":"Wh', close=False)
+        for name, said in (("cut off", _fence("bonsai-strategy-branches", CUT_MENU, close=False)),
+                           ("reads", _fence("bonsai-strategy-branches", GOOD_MENU)),
+                           ("after a broken status mark", "<bonsai-status>Checking the ending" + begun)):
+            with self.subTest(name):
+                self.assertEqual(_ask(said, mode="speed")["response"], UNREAD_CHOICES_TEXT)
 
 
 if __name__ == "__main__":

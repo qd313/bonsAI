@@ -376,7 +376,9 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
     setQuickAccessHidden(true);
     if (hiddenAt !== DECK) setPageHeight(hiddenAt);
     frames(4);
-    expect(page().style.height).toBe(`${DECK}px`);
+    /* Never a shorter one. Taller is right: bonsAI had just been opened, so it was still following Steam's moves
+       and saw the high window without bars. The limit cuts that to the page. */
+    expect(parseFloat(page().style.height)).toBeGreaterThanOrEqual(DECK);
     view.rerender(<Page showing={false} />);
     frames(40);
     setQuickAccessHidden(false);
@@ -470,6 +472,19 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
       setQuickAccessHidden(false);
       frames(40);
       expect(document.querySelector(".bonsai-tab-bar--strip")).not.toBeNull();
+      wholeAt(bar, DECK);
+    });
+
+    it("drawn as the menu opens and hidden before one frame was drawn: whole when its page comes to the front", () => {
+      setPageHeight(1); /* the menu's window while it is still put away */
+      render(<Page />);
+      setQuickAccessHidden(true);
+      steam();
+      frames(80);
+      expect(locked()).toBe(false);
+      setQuickAccessHidden(false);
+      frames(40);
+      expect(locked()).toBe(true);
       wholeAt(bar, DECK);
     });
 

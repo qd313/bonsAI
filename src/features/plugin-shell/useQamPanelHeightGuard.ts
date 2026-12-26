@@ -327,7 +327,9 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
        from not drawn (0 wide) to drawn, so nothing written here can set it off again, and it stays quiet while an
        answer is written. The height does not count: unlocked, this box is 0 high in full view. */
     const isDrawn = () => scope.getBoundingClientRect().width > 0;
-    let drawn = isDrawn();
+    /* The watcher starts from 0 by 0 as well. Read here instead, a page hidden again before its first frame
+       would count as drawn, and the one report that matters would be thrown away. */
+    let drawn = false;
     let shownRaf = 0;
     const onShown = () => {
       /* Decky's bar cannot be reshaped while it is not drawn, if that was the first time. */

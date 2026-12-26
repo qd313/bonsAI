@@ -63,14 +63,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Callable, Collection, Optional
+from typing import Any, Collection, Optional
 
 from backend.answer.no_words_answers import said_to_the_ai
-from backend.knowledge.kb_other_game_named import other_game_named_in
-from backend.knowledge.knowledge_base_schema import normalize_alias
 from backend.ask.answer_plan import GLANCE
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
+from backend.chats.chat_turn_game import GameNamedIn, same_game, turn_game
 from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
 from backend.answer.response_verify import _fence_opener, _split_fenced_segments
@@ -207,43 +206,6 @@ def _shorten(text: str, limit: int) -> str:
     return cut + "…"
 
 
-# Names the game a piece of text is about -- the notes library's own title lookup (its titles and
-# nicknames), or "" when it names none. Handed in by the caller, which owns the settings.
-GameNamedIn = Callable[[str], str]
-
-
-def _game_named(text: str, library_title: Optional[GameNamedIn]) -> str:
-    """The game ``text`` names: the library's title for it, else a well-known game from the short
-    list the library-miss check uses, else "". Never raises -- a library that cannot be read is a
-    text that names nothing, which keeps the answers."""
-    if library_title is not None:
-        try:
-            title = str(library_title(text) or "").strip()
-        except Exception:  # noqa: BLE001 -- a library hiccup must never cost the question
-            title = ""
-        if title:
-            return title
-    return other_game_named_in(text)
-
-
-def _same_game(a: str, b: str) -> bool:
-    """Either way round, so "Deep Rock Galactic" and "Deep Rock Galactic: Survivor" are one."""
-    na, nb = normalize_alias(a), normalize_alias(b)
-    return bool(na and nb and (na in nb or nb in na))
-
-
-def _turn_game(question: str, app_name: str, library_title: Optional[GameNamedIn]) -> str:
-    """The game one turn was about: the game its question names, and when it names none, the game
-    that was running when it was asked. "" when neither can be told.
-
-    The saved turn keeps the running game's own name even when the spoiler exception set that game
-    aside for the turn (a no-story game running, a protected story game named -- that happens
-    inside the ask, after the turn is saved), so the named game is looked at FIRST: a Hollow Knight
-    question asked with Deep Rock running was about Hollow Knight, not Deep Rock.
-    """
-    return _game_named(question, library_title) or str(app_name or "").strip()
-
-
 # "What else can I try?" asked twice wants something new each time, so the AI must see what it said before.
 _ASKS_FOR_MORE = {"else", "more", "next", "now", "then"}
 _FEWEST_WORDS_OF_A_QUESTION = 3  # "go on", "why?": fewer than this only points at what was said
@@ -283,7 +245,7 @@ def turns_not_for_this_question(
     When rules 2 and 3 leave no answer at all, those questions stay, without their answers (the second
     value is False), so the AI still knows what has been talked about.
     """
-    new_game = _turn_game(question, running_game, library_title)
+    new_game = turn_game(question, running_game, library_title)
     words_now = question_words(asked_now or question)
     wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
@@ -306,12 +268,12 @@ def turns_not_for_this_question(
             answer = str(reply.get("text") or "")
             something_else = about_something_else(asking, named, shown, answer, new_game)
             if new_game:
-                game = _turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
+                game = turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
         else:
             answers.add(i)
         if same_question:
             asked_again.add(i)
-        elif new_game and game and not _same_game(new_game, game):
+        elif new_game and game and not same_game(new_game, game):
             other_game.add(i)
         elif something_else:
             other_thing.add(i)

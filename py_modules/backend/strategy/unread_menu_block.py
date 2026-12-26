@@ -35,15 +35,15 @@ from __future__ import annotations
 
 import re
 
-from backend.strategy.broken_box_close import close_broken_box
+from backend.strategy.broken_box_close import FENCE_OPENER_RE, close_broken_box
 from backend.strategy.strategy_guide_parse import (
     find_branch_fence_name,
     hide_incomplete_strategy_branch_fence,
 )
 
-# A closing fence: three backticks with a space, a line end or the text's end after them. Three backticks
-# followed at once by a word open the next block instead.
-_FENCE_CLOSE_RE = re.compile(r"```(?=\s|$)")
+# A closing fence: three backticks with a space, a line end or the text's end after them. Marks that open a
+# block close nothing: a word right behind them, or a cover's name, with a space before it too.
+_FENCE_CLOSE_RE = re.compile(rf"(?!(?i:{FENCE_OPENER_RE.pattern}))```(?=\s|$)")
 # The shortest the menu's name can be ("bonsai-branches"): the closing fence is looked for after it, so a
 # block written all on one line ("```bonsai-branches {...}```") still closes.
 _SHORTEST_NAME = len("bonsai-branches")
@@ -117,7 +117,7 @@ def covers_stay_covers(text: str) -> bool:
             if "```" in line or "~~~" in line:
                 if box or not _ONE_LINE_COVER_RE.fullmatch(line):
                     return False
-            elif box and not cover and "bonsai-spoiler" in line.lower():
+            elif not (box and cover) and _COVER_NAME_RE.search(line):  # its opening mark may be lost
                 return False
             continue
         run, rest = mark[1], mark[2]

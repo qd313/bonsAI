@@ -17,6 +17,7 @@ from unittest.mock import MagicMock
 
 from backend.answer.no_words_answers import UNREAD_CHOICES_TEXT
 from backend.answer.response_verify import cover_named_spoilers
+from backend.strategy.unread_menu_block import covers_stay_covers
 from fake_ollama_stream import ask_with_fake_pieces as _ask
 
 PROSE = "Hit the weak point on the head twice, then back off and heal."
@@ -179,10 +180,11 @@ class APlainAnswerPutsNothingBackWhenACoverIsAtRisk(unittest.TestCase):
             ("a code block's closing mark with words", menu + '\n```json\n{"a":1}\n``` and more\n\n' + COVER),
             ("cover written behind a loose mark", menu + "\n``` ~~~bonsai-spoiler\n" + cover + "\n~~~"),
         ):
-            with self.subTest(name):
-                response = _ask(PROSE + "\n\n" + said, mode="speed")["response"]
-                self.assertIn(PROSE, response)
-                self.assertNotIn(cover, response)
+            for way, terse in EVERY_WAY:
+                with self.subTest(name, way=way, terse=terse):
+                    response = _ask(PROSE + "\n\n" + said, mode=way, terse_branch_menu=terse)["response"]
+                    self.assertIn(PROSE, response)
+                    self.assertNotIn(cover, response)
 
     def test_an_ordinary_code_box_and_a_one_line_cover_still_come_back(self) -> None:
         said = "```\nnpm i\n```\n\n```bonsai-spoiler The boss is your father.```\n\n" + AFTER
@@ -236,6 +238,33 @@ class ABrokenListSwallowsNothing(unittest.TestCase):
                            ("after a broken status mark", "<bonsai-status>Checking the ending" + begun)):
             with self.subTest(name):
                 self.assertEqual(_ask(said, mode="speed")["response"], UNREAD_CHOICES_TEXT)
+
+
+# Every way of answering, the short-reply one too (a plain question that is asked to end with a list).
+EVERY_WAY = (("speed", False), ("expert", False), ("strategy", False), ("speed", True))
+
+
+class ACoverWrittenWithASpaceKeepsItsOpeningMark(unittest.TestCase):
+    """``` bonsai-spoiler, with a space, was read as the list's closing mark and the cover's words were shown."""
+
+    def test_behind_a_list_in_a_second_block(self) -> None:
+        cut_off = '```bonsai-strategy-branches\n```json\n{"question":"Wh'
+        outer_open = "```bonsai-strategy-branches\n" + _fence("json", BAD_MENU)
+        for name, block, cover in (
+            ("cut off, cover closed", cut_off, "``` bonsai-spoiler\nThe boss is your father.\n```"),
+            ("cut off, cover in a list item", cut_off, "- ``` Bonsai_Spoiler\n  The boss is your father.\n  ```"),
+            ("outer mark missing, cover never closed", outer_open, "``` bonsai-spoiler\nThe boss is your father."),
+        ):
+            for way, terse in EVERY_WAY:
+                with self.subTest(name, way=way, terse=terse):
+                    said = PROSE + "\n\n" + block + "\n\n" + cover
+                    response = _ask(said, mode=way, terse_branch_menu=terse)["response"]
+                    self.assertIn(PROSE, response)
+                    self.assertRegex(response, r"```[ \t]*(?i:bonsai[-_]spoiler)\n[ \t]*The boss is your father")
+
+    def test_the_covers_name_outside_a_box_is_not_sure(self) -> None:
+        self.assertFalse(covers_stay_covers("Go left.\n\nbonsai-spoiler\nThe boss is your father.\n```"))
+        self.assertTrue(covers_stay_covers("Go left.\n\n``` bonsai-spoiler\nThe boss is your father.\n```"))
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@ def one_line_reply(text: str):
     return ndjson_response([json.dumps({"message": {"role": "assistant", "content": text}, "done": True})])
 
 
-def ask_with_fake_pieces(*pieces: str, logger=None, mode: str = "strategy", on_delta=None, chunk: int = 0, attachment_errors: list | None = None) -> dict:
+def ask_with_fake_pieces(*pieces: str, logger=None, mode: str = "strategy", on_delta=None, chunk: int = 0, attachment_errors: list | None = None, terse_branch_menu: bool = False) -> dict:
     """What post_ollama_chat hands back when the model streams ``pieces``, one reply each.
 
     Every piece but the last ends on the length limit, so the soft continue asks for the next one;
@@ -86,5 +86,5 @@ def ask_with_fake_pieces(*pieces: str, logger=None, mode: str = "strategy", on_d
         return post_ollama_chat(
             "http://127.0.0.1:11434/api/chat", "qwen2.5:1.5b", [{"role": "user", "content": "q"}],
             60, [], [], [], attachment_errors or [], logger or MagicMock(), mode, "5m",
-            cancel_requested=lambda: False, think_effort="off", on_delta=on_delta,
+            cancel_requested=lambda: False, think_effort="off", on_delta=on_delta, terse_branch_menu=terse_branch_menu,
         )

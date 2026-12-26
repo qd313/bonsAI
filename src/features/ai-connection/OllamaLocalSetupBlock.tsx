@@ -43,6 +43,7 @@ import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 import { OllamaSetupStatusLine } from "./OllamaSetupStatusLine";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
 import type { ConnectionStatus, LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 
 /** The object Steam puts in a Focusable's `navRef` once its node is mounted. */
 type SteamNode = { TakeFocus?: (gamepad?: boolean) => unknown } | null;
@@ -109,7 +110,7 @@ export function OllamaLocalSetupBlock({
   const job = useRunningJob(OLLAMA_SETUP_JOB);
   const card = localSetupBusy && job !== null;
 
-  const updateNavRef = React.useRef<SteamNode>(null);
+  const updateNavRef = bonsaiSettingRowNav("install-ollama") as { current: SteamNode };
   const cancelNavRef = React.useRef<SteamNode>(null);
   const updateBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const cancelBtnRef = React.useRef<HTMLButtonElement | null>(null);

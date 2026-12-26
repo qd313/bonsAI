@@ -30,7 +30,6 @@ import { useCallback, useMemo, useRef } from "react";
 
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
-import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { MEMORY_BAR_ROW } from "./OllamaMemoryBar";
 import type { OllamaModelsButtonHandle } from "./OllamaModelsButton";
@@ -83,7 +82,7 @@ export function useOllamaTabFocus() {
   const latencyWarningThumbHostRef = useRef<HTMLDivElement>(null);
   const ollamaKeepAliveThumbHostRef = useRef<HTMLDivElement>(null);
   /* The knob's Steam node: with the AI on a PC it is the tab's last stop (`lastNav`). */
-  const keepAliveNavRef = useRef<NavRefHolder["current"]>(null);
+  const keepAliveNavRef = bonsaiSettingRowNav("keep-alive");
   const kbToggleHostRef = useRef<HTMLDivElement>(null);
   const kbDownloadBtnRef = useRef<HTMLButtonElement>(null);
   const kbRemoveBtnRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +101,7 @@ export function useOllamaTabFocus() {
    * The hops below are "find, then hop"; the walk's rule (autoFold.ts) uses the finders alone.
    */
   const findOllamaKeepAliveThumb = useCallback(() => firstStopIn(ollamaKeepAliveThumbHostRef.current, KNOB), []);
-  const findKbToggle = useCallback(() => firstStopIn(kbToggleHostRef.current, ANY_STOP), []);
+  const findKbToggle = useCallback(() => firstStopIn(kbToggleHostRef.current, ANY_STOP, true), []);
   /*
    * The knowledge base's last control, for Up from the Waiting and memory line. Cancel is checked before the two buttons
    * because it only exists while a download runs, and during one both of them are disabled — focusing either would
@@ -128,7 +127,7 @@ export function useOllamaTabFocus() {
   }, []);
   /* AI and models' first control (Run the AI on this Deck), for Down from its line. */
   const findWhereFirst = useCallback(() => firstStopIn(whereBodyRef.current, "[tabindex], button:not([disabled]), input", true), []);
-  const findCustomTimeoutsToggle = useCallback(() => firstStopIn(customTimeoutsHostRef.current, ANY_STOP), []);
+  const findCustomTimeoutsToggle = useCallback(() => firstStopIn(customTimeoutsHostRef.current, ANY_STOP, true), []);
   const findMemoryBar = useCallback(() => firstStopIn(memoryBarHostRef.current, "button"), []);
   /* Waiting and memory's last control: the memory bar while it is drawn, else the Keep the AI ready knob. */
   const findTuningLast = useCallback(() => findMemoryBar() ?? findOllamaKeepAliveThumb(), [findMemoryBar, findOllamaKeepAliveThumb]);

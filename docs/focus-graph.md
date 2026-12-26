@@ -738,7 +738,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the download bar's Cancel while the bar shows. Up from the top row goes to the tab bar. A on a word puts the word in the box
   and the ring on the first match, A on Clear puts the ring on the find box, A on a chat match opens that chat, on a note its
   switch, on a setting opens it in Steam, on a game note its sheet. B anywhere goes back to the tab the person came from.
-  Every hop is a transfer (`takeHolderFocus`), and a plain `focus()` is only the fallback. Owner: `SearchTab.tsx`,
+  Every hop is a transfer (`takeHolderFocus`), and a plain `focus()` is only the fallback.
+  **A on a bonsAI setting** ends on the setting's own control: every row in `bonsaiSettingsIndex.ts` hands Steam a node
+  (`bonsaiSettingRowNav.ts`, the control's `navRef`; a switch or a Decky Button does it through a `Focusable` around it),
+  except "Permissions" and "About", which name no control and end on their section's line. A row added to the index without
+  a node fails `SearchTab.bonsaiRows.test.tsx`. A section finder that asks for "the first stop" must take the innermost one,
+  or it finds that wrapper instead of the switch. Owner: `SearchTab.tsx`,
   `searchNav.ts`, `useSearchNav.ts`, `SearchStop.tsx`, `searchTabStore.ts`, `searchJumpStore.ts`. Pinned by
   `SearchTab.walk.test.tsx` (the real tab walked Down and Up under three scroll rules, every stop carrying and claiming all
   four moves, the Deck's own walk of build 649daecc), `SearchTab.typing.test.tsx` (every control on screen reached Down

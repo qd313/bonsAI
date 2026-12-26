@@ -33,8 +33,10 @@ export type BonsaiSettingEntry = {
   /** The folded section's id in that tab's fold table. */
   section: string;
   /**
-   * The row inside the section. A row whose control registers itself with bonsaiSettingRowNav (bonsaiSettingJump.ts)
-   * gets the ring; any other row gets it on its section's line. For a permission this is the switch's focus id.
+   * The row inside the section. The row's control must register itself with bonsaiSettingRowNav (bonsaiSettingJump.ts
+   * sends the ring there; SearchTab.bonsaiRows.test.tsx fails for a row that does not). "permissions-line" and
+   * "about-line" name no control on purpose: the ring goes onto the section's line. A row that is not drawn just now
+   * (Find LAN with the AI on this Deck) gets the line too. For a permission this is the switch's focus id.
    */
   row: string;
 };

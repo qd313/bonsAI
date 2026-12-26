@@ -90,6 +90,14 @@ export function loadActiveChatSlotId(): string | null {
   }
 }
 
+const openChatListeners = new Set<() => void>();
+
+/** Hear the open chat change. Every change goes through `saveActiveChatSlotId` below. */
+export function subscribeActiveChatSlotId(listener: () => void): () => void {
+  openChatListeners.add(listener);
+  return () => void openChatListeners.delete(listener);
+}
+
 /**
  * Record the active saved chat, or clear it when `id` is null.
  *
@@ -105,6 +113,7 @@ export function saveActiveChatSlotId(id: string | null): void {
     if (next) window.localStorage.setItem(ACTIVE_CHAT_SLOT_STORAGE_KEY, next);
     else window.localStorage.removeItem(ACTIVE_CHAT_SLOT_STORAGE_KEY);
   } catch {}
+  openChatListeners.forEach((listener) => listener());
 }
 
 /**

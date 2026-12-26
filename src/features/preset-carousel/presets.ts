@@ -224,7 +224,7 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Any known issues running this on Deck?", category: "general" },
   { text: "How well does this game run on Deck?", category: "general" },
   { text: "Describe what you see in this screenshot", category: "general" },
-  { text: "What does my model policy allow?", category: "general" },
+  { text: "What does “Open source only” allow?", category: "general" },
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },
@@ -235,19 +235,17 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Help me beat this boss or encounter", category: "strategy", wantsAuto: true },
   { text: "How do I get steps for a boss?", category: "strategy" },
   { text: "What's ahead (without spoilers)?", category: "strategy", wantsAuto: true },
-  // Chips for later features that had none yet. Ollama LAN discovery, the
-  // quick-launch chord and token streaming are covered by earlier entries — see the "ollama"/"controls"
-  // entries above and the beta streaming pair below. All plain informational asks about the plugin itself, so none
+  // Chips for later features that had none yet. Ollama LAN discovery and the
+  // quick-launch chord are covered by earlier entries — see the "ollama"/"controls"
+  // entries above. All plain informational asks about the plugin itself, so none
   // carry ragTip (that badge is a claim the knowledge base covers the running game) or
   // wantsAuto (none of these need steps or the full answer).
-  { text: "How do I make it think before it answers?", category: "general" },
   { text: "What does Kids master lock do?", category: "general" },
   { text: "How do I get Caveman to answer me?", category: "general" },
   { text: "Where do your game tips come from?", category: "general" },
   { text: "How do I start a new named chat?", category: "general" },
   { text: "How do I ask about a game that isn't running?", category: "general" },
   // Roadmap previews (honest beta; click only fills input).
-  { text: "How do I enable token streaming?", category: "general", beta: true },
   { text: "What should I expect while answers stream in?", category: "general", beta: true },
   { text: "Can you set a quiet fan profile?", category: "thermal", beta: true },
   { text: "What does my Proton log say about the last crash?", category: "troubleshooting", beta: true },

@@ -155,6 +155,20 @@ class TheCoverShape(unittest.TestCase):
         out = cover_whole_answer(raw, done=True)
         self.assertEqual(out, "```bonsai-spoiler\nIt ends.\n~~~python\nx = 1\n~~~\nDone.\n```")
 
+    def test_marks_inside_a_cover_drawn_with_tildes_cannot_end_the_outer_one(self) -> None:
+        for said in (
+            "~~~bonsai-spoiler\n> ```\n```npm``` (it was cursed). He dies.\n~~~",
+            "~~~bonsai-spoiler\nPress A.\n```\nHe dies.\n~~~",
+            "~~~bonsai-spoiler\n- ```\nHe dies.\n~~~",
+        ):
+            for end in range(len("~~~bonsai-spoiler\n") + 1, len(said) + 1):
+                live = cover_whole_answer(said[:end], done=False)
+                self.assertEqual(_outside_the_cover(live), "", live)
+            finished = cover_whole_answer(said, done=True)
+            self.assertEqual(_outside_the_cover(finished), "", finished)
+            self.assertIn("He dies.", finished)
+            self.assertEqual(cover_whole_answer(finished, done=True), finished)
+
     def test_an_empty_answer_is_left_alone(self) -> None:
         self.assertEqual(cover_whole_answer("", done=True), "")
         self.assertEqual(cover_whole_answer("  \n", done=False), "  \n")

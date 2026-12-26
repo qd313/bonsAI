@@ -311,6 +311,19 @@ def _inner_fence_lines(chunk: str, opener_info: str) -> list[str]:
     return out
 
 
+# A line that starts with a run of backticks, behind any indent, quote or list marks.
+_LINE_STARTS_WITH_TICKS = re.compile(r"^([ \t>*+-]*)(`{3,})(.*)$", re.MULTILINE)
+
+
+def _tame_line_start_ticks(line: "re.Match[str]") -> str:
+    """The same line with nothing in it that could end the outer cover: code in a sentence keeps its words
+    between single backticks, and a fence mark becomes tildes."""
+    before, ticks, rest = line.groups()
+    if ticks in rest:
+        return before + "`" + rest.replace(ticks, "`")
+    return before + "~" * len(ticks) + rest
+
+
 def cover_whole_answer(text: str, *, done: bool) -> str:
     """Put ``text`` (the whole answer so far) inside one ```bonsai-spoiler``` cover.
 
@@ -335,6 +348,8 @@ def cover_whole_answer(text: str, *, done: bool) -> str:
         tail = partial_fence_tail_match(body)
         if tail:
             body = body[: tail.start()]
+    # Marks inside a cover the model drew with tildes came through the loop as they were.
+    body = _LINE_STARTS_WITH_TICKS.sub(_tame_line_start_ticks, body)
     body = (body.rstrip() if done else body).strip("\n")
     if not body.strip():
         return text

@@ -81,6 +81,25 @@ class StripTdpRecommendationBlockTests(unittest.TestCase):
         )
         self.assertEqual(strip_tdp_recommendation_block(text), text)
 
+    def test_a_cover_after_a_code_box_and_a_bare_power_line_stays_a_cover(self):
+        power = '{"tdp_watts": 8, "gpu_clock_mhz": 800}'
+        code = "```ini\nfps=40\n```"
+        cover = "```bonsai-spoiler\nThe king is the last boss.\n```"
+        box = f"```json\n{power}\n```"
+        for parts in (
+            [code, power, cover],
+            [cover, power, cover],
+            [power, cover],
+            [cover, power],
+            [code, box, cover],
+            [cover, box, cover],
+            [cover, box, power, code, cover],
+        ):
+            with self.subTest(parts=[p.split("\n")[0] for p in parts]):
+                kept = [p for p in parts if p not in (power, box)]
+                result = strip_tdp_recommendation_block("\n\n".join(["Set this:", *parts, "The end."]))
+                self.assertEqual(result, "\n\n".join(["Set this:", *kept, "The end."]))
+
     def test_empty_text_is_returned_unchanged(self):
         self.assertEqual(strip_tdp_recommendation_block(""), "")
 

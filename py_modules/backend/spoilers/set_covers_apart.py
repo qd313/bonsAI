@@ -45,6 +45,8 @@ def set_covers_apart(text: str) -> str:
                 if mark[0] == "~" or "`" not in after:  # backticks later on the line make it code inside a sentence
                     block = (lead, mark, after, cover, len(out))
             elif mark.startswith(block[1]) and not after.strip():
-                block = None
+                # Behind a bullet or a quote mark a cover did not start with, a mark is the cover's own text.
+                if not (block[3] and lead.strip()) or lead == re.sub(r"[^\s>]", " ", block[0]):
+                    block = None
         out.append(line)
     return "\n".join(out)

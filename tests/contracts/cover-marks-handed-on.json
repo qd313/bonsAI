@@ -1,0 +1,24 @@
+{
+  "about": "Answers whose closing mark is stuck to a word, with more hidden words below it. 'handed_on' is what the back end gives the screen with protected names in play (tests/test_covers_beside_broken_marks.py). The screen draws it with the hidden words shut and every word in 'shown' outside the cover (src/features/spoilers/coverMarksHandedOn.test.tsx).",
+  "hidden": "The boss is your father.",
+  "cases": [
+    {
+      "name": "a mark stuck to a word, more hidden words, then a mark alone",
+      "written": "Go left.\n\n```bonsai-spoiler\nPress A.```\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "handed_on": "Go left.\n\n```bonsai-spoiler\nPress A.\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": ["Go left.", "Then rest at the bench."]
+    },
+    {
+      "name": "the same in a longer cover",
+      "written": "Go left.\n\n````bonsai-spoiler\nPress A.````\nThe boss is your father.\n````\n\nThen rest at the bench.",
+      "handed_on": "Go left.\n\n````bonsai-spoiler\nPress A.\nThe boss is your father.\n````\n\nThen rest at the bench.",
+      "shown": ["Go left.", "Then rest at the bench."]
+    },
+    {
+      "name": "the same in a cover on a bullet",
+      "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.```\n  The boss is your father.\n  ```\n\nThen rest at the bench.",
+      "handed_on": "Go left.\n\n- \n```bonsai-spoiler\n  Press A.\n  The boss is your father.\n  \n```\n\nThen rest at the bench.",
+      "shown": ["Go left.", "Then rest at the bench."]
+    }
+  ]
+}

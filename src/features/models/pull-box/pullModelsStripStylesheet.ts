@@ -117,6 +117,10 @@ export function buildPullModelsStripStylesheet(): string {
           border: 1px solid rgba(255,255,255,0.14) !important;
           border-radius: 4px !important;
         }
+        /* Under the Kids lock: greyed, still a stop (board 25, tab 8). */
+        .bonsai-scope .bonsai-pullmodels-switch[data-bonsai-kids-locked="true"] {
+          opacity: 0.45;
+        }
         .bonsai-scope .bonsai-pullmodels-switch-knob {
           position: relative;
           display: inline-block;

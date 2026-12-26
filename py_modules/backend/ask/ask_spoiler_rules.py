@@ -18,7 +18,7 @@ read the person's consent from the screen (the consent arrives as a value).
 
 from __future__ import annotations
 
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Optional
 
 from backend.ask.ask_turn_facts import GameOfTurn
 from backend.knowledge.knowledge_base_service import lookup_game_genres
@@ -106,12 +106,18 @@ def spoiler_rules_for_turn(
     game: GameOfTurn,
     strategy_spoiler_consent_effective: bool,
     strategy_domain_guidance: bool,
+    running_notes: Optional[str] = None,
 ) -> SpoilerRules:
     """The game's spoiler profile for this turn, and the names to protect in the answer.
 
     Needs the person's spoiler setting, the notes text and whether this turn carries spoiler guidance
     and consent. Decided once, before the AI is asked, so the prompt, the cover check and the chip
     all follow the same profile.
+
+    ``running_notes``: not None on a turn about another game than the one running
+    (question_about_another_game.py). The turn then counts as one about a story game, whatever runs or
+    is named ("Hide less" still wins), and the names in these notes, the running game's, are covered
+    too. The notes themselves reach neither the AI nor the screen.
     """
     # A title recognised from the question gets that title's spoiler profile, so asking about
     # Ocarina of Time by name is fenced like Ocarina of Time even with nothing running.
@@ -127,11 +133,13 @@ def spoiler_rules_for_turn(
     # The spoiler tiers setting: Hide more and Hide less replace this profile for the turn,
     # so the prompt, the cover check and the chip all follow the person's pick.
     strategy_title_profile = apply_spoiler_tier(
-        resolve_turn_title_spoiler_profile(
+        "protect_progression" if running_notes is not None else resolve_turn_title_spoiler_profile(
             game.app_id, game.app_name or game.text_resolved_title or game.named_story_game, question_for_retrieval
         ),
         settings.get("spoiler_tier"),
     )
+    if running_notes:
+        kb_text = f"{kb_text}\n{running_notes}"
     # This turn's protected names, decided once, here, before the model is called -- the
     # attached notes are marked with them before they are published live, so the "From
     # the notes" block never names a protected note in plain text. Reused later, by

@@ -6,7 +6,8 @@ knowledge-base search falls back on the chat's own game when a question names no
 fallback is right for "what about the fourth one" and wrong for "any tips for the early nights
 in Valheim" asked in a Half-Life 2 chat, which would get Half-Life 2's notes.
 Used for: game_ai_request.py, asked only once nothing is running and the library's own title
-match found nothing, right before it would fall back on the chat's own game.
+match found nothing, right before it would fall back on the chat's own game; and, through
+``other_game_meant_in``, question_about_another_game.py while a game runs.
 Solves: A question about a different game, one the library has no notes on, was answered with
 the chat's own game's notes attached. A Valheim question in a Half-Life 2 chat did exactly
 that on a Deck.
@@ -70,6 +71,16 @@ _WELL_KNOWN_OTHER_GAMES = (
 # Names that are also what a story may call a person or a thing: not a game after "the" or "a".
 _NOT_A_GAME_AFTER_AN_ARTICLE = frozenset({"god of war"})
 
+# "in the Binding of Isaac": the "The" belongs to these names, so it may stand between "in" and them.
+_NAMES_WRITTEN_WITH_THE = frozenset({"binding of isaac", "master chief collection", "sons of the forest"})
+
+# "like in Dark Souls", "than the one in Dark Souls": the other game is only what this one is compared with.
+_COMPARES = re.compile(
+    r"\b(?:like|as|than|unlike)(?: (?:the|a|an))?(?: (?:one|ones|that|those|there is|it is|it does|you (?:can|do|would)))?$"
+)
+# "in Dark Souls style": a way of doing something, not the game asked about.
+_A_MANNER_WORD = frozenset({"style", "styles", "fashion", "mode", "like"})
+
 
 def _build_pattern() -> "re.Pattern[str]":
     names = sorted({normalize_alias(n) for n in _WELL_KNOWN_OTHER_GAMES}, key=len, reverse=True)
@@ -90,6 +101,28 @@ def other_game_named_in(question: str) -> str:
         if name in _NOT_A_GAME_AFTER_AN_ARTICLE and text[: match.start()].split()[-1:] in (["the"], ["a"]):
             continue
         return name
+    return ""
+
+
+def other_game_meant_in(question: str) -> str:
+    """The well-known game a question says it means with "in <name>", in the words typed, or "" when it
+    says so of none. Stricter than ``other_game_named_in``: it sets aside the running game's notes, so a
+    comparison ("like in ...", "in ... style") and a question about "this game" say it of none.
+    """
+    text = normalize_alias(question)
+    if re.search(r"\bthis game\b", text):
+        return ""
+    for match in _PATTERN.finditer(text):
+        name = match.group(1)
+        before = text[: match.start()].split()
+        if name in _NAMES_WRITTEN_WITH_THE and before[-1:] == ["the"]:
+            before = before[:-1]
+        if before[-1:] != ["in"] or _COMPARES.search(" ".join(before[:-1])):
+            continue
+        if _A_MANNER_WORD.intersection(text[match.end() :].split()[:1]):
+            continue
+        as_typed = re.search(r"[\W_]*".join(map(re.escape, name.split())), question, re.IGNORECASE)
+        return as_typed.group(0) if as_typed else name
     return ""
 
 

@@ -39,14 +39,16 @@ vi.mock("@decky/ui", async () => {
 const panel = transcriptPanelEachTest({ steamCalls: true });
 
 const STAMP =
-  ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-details-divider, .bonsai-drg-glossary-term, .bonsai-spoiler-reveal-target";
+  ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-details-divider, .bonsai-drg-glossary-term, .bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target";
 /** A game with no spoiler profile of its own here, so a cover in the answer stays shut. */
 const GAME = "367520";
 const HELPFUL = "Mark reply helpful";
 const COVER = "cover";
+const HIDE = "tap to hide";
 const names = (el: HTMLElement) =>
   el.classList.contains("bonsai-answer-stop") ? `part ${Number(el.getAttribute("data-bonsai-chunk-index")) + 1}`
   : el.closest(".bonsai-spoiler-reveal-target") ? COVER
+  : el.closest(".bonsai-spoiler-collapse-target") ? HIDE
   : null;
 
 /** Long enough to be a part of its own (splitResponseIntoChunks.ts). A word is underlined at its first mention only. */
@@ -180,9 +182,40 @@ describe.each([
     expect(page.host.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
     const up = await walk.walk("onMoveUp", "part 1");
     const down = await walk.walk("onMoveDown", HELPFUL);
-    /* With the page's focus gone the part round the cover takes the ring in its place, and A there opens it. */
-    const cover = focused ? COVER : "part 2";
-    expect(up).toEqual([HELPFUL, cover, "kiting", "part 1"]);
-    expect(down).toEqual(["part 1", "kiting", cover, HELPFUL]);
+    expect(up).toEqual([HELPFUL, COVER, "kiting", "part 1"]);
+    expect(down).toEqual(["part 1", "kiting", COVER, HELPFUL]);
   });
+
+  it.each(WALK_RULES.map((rule) => [rule ?? "no scroll", rule] as const))(
+    "A on a cover puts the highlight on tap to hide, which is a stop both ways, and B shuts it with the highlight on it (%s)",
+    async (_rule, rule) => {
+      const answer = `${part("Go home first.")}\n\n\`\`\`bonsai-spoiler\nThe door is behind the statue.\n\`\`\``;
+      const { page, walk, at } = drawOnHelpful(answer, focused);
+      const { scrolled } = rule ? glideEveryPress(page, rule) : { scrolled: () => 0 };
+      expect(await walk.walk("onMoveUp", "part 1")).toEqual([HELPFUL, COVER, "part 1"]);
+      await walk.press("onMoveDown");
+      expect(at()).toBe(COVER);
+      const press = async (kind: "onActivate" | "onCancelButton") => {
+        /* The highlight may stand on the button inside the stop. */
+        const stop = page.ring()!.closest<PanelNavEl>(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target")!;
+        await act(async () => void stop.__nav![kind]!({ preventDefault: () => {} }));
+      };
+      await press("onActivate");
+      expect(at()).toBe(HIDE);
+      expect(await walk.walk("onMoveDown", HELPFUL)).toEqual([HIDE, HELPFUL]);
+      /* A press on the way up may read the answer on by scrolling, with the highlight where it is. */
+      const up = [at()];
+      for (let i = 0; i < 6 && at() !== "part 1"; i += 1) {
+        const before = `${at()} ${scrolled()}`;
+        await walk.press("onMoveUp");
+        expect(`${at()} ${scrolled()}`, "a press that did nothing").not.toBe(before);
+        if (at() !== up[up.length - 1]) up.push(at());
+      }
+      expect(up).toEqual([HELPFUL, HIDE, "part 1"]);
+      await walk.press("onMoveDown");
+      expect(at()).toBe(HIDE);
+      await press("onCancelButton");
+      expect(at()).toBe(COVER);
+    },
+  );
 });

@@ -511,9 +511,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the
-  line, and A or B there shuts the cover. B on a word is the word's own. Only the line has no nav node of its own, so with
-  the page's focus gone Steam may ring the box instead, and the press still moves. Pinned by
-  `answerBubbleNavigation.openCovers.test.ts` and
+  line, and A or B there shuts the cover. B on a word is the word's own. The cover and the line each have a nav node of their
+  own, so both are the same stops with the page's focus gone, and `coverRing.ts` carries the ring from one to the other.
+  Pinned by `MainTabChatTranscript.wordsLostFocus.test.tsx`, `answerBubbleNavigation.openCovers.test.ts` and
   `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
 - **The ring on a word inside a section, or round the whole answer.** With the page's focus gone, Steam may keep the ring
   on a section's first underlined word, and Down and Up then scroll on past it and never bring the panel back

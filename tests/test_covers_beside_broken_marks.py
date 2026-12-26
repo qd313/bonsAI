@@ -33,7 +33,7 @@ CONTRACT = json.loads(
     (Path(__file__).parent / "contracts" / "covers-beside-broken-marks.json").read_text(encoding="utf-8")
 )
 HIDDEN = CONTRACT["hidden"]
-# A closing mark stuck to a word, with more hidden words below it.
+# A mark that does not end its cover: stuck to a word, or thrown away under a bullet.
 HANDED_ON = json.loads(
     (Path(__file__).parent / "contracts" / "cover-marks-handed-on.json").read_text(encoding="utf-8")
 )["cases"]
@@ -69,7 +69,8 @@ class CoversBesideBrokenMarks(unittest.TestCase):
     def test_the_screen_is_handed_the_written_text(self) -> None:
         for case in HANDED_ON:
             with self.subTest(case["name"]):
-                handed = cover_named_spoilers(end_covers_of_a_finished_answer(case["written"]), NAMES)
+                whole = end_cut_answer_cleanly(end_covers_of_a_finished_answer(case["written"]), answer_is_whole=True)
+                handed = cover_named_spoilers(whole, NAMES)
                 self.assertEqual(handed, case["handed_on"])
 
     def test_a_sentence_beside_a_second_mark_stays_hidden_when_the_cover_holds_no_words_yet(self) -> None:

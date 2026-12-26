@@ -52,13 +52,14 @@ _SPOILER_OPENER_AT_START_RE = re.compile(r"\A\s*```bonsai-spoiler", re.IGNORECAS
 _HALF_TYPED_OPENER_TAIL_RE = re.compile(r"(?<!`)(```b[a-z-]{0,13})\Z", re.IGNORECASE)
 
 
-def _ends_inside_hidden_block(text: str, answer_is_whole: bool = True) -> bool:
+def _ends_inside_hidden_block(text: str, answer_is_whole: bool = True, every_mark_ends: bool = True) -> bool:
     """True when ``text`` ends inside a hidden block that has no closing marker yet."""
     if "bonsai-spoiler" not in text:
         return False
     # The answer so far is read the way the finished-answer cover reads it (an opener glued to a
     # word counts as on its own line), and its last line as finished: the next piece starts after it.
-    segments = _split_fenced_segments(move_midline_fence_openers_to_line_start(text, answer_is_whole) + "\n")
+    read = move_midline_fence_openers_to_line_start(text, answer_is_whole, every_mark_ends)
+    segments = _split_fenced_segments(read + "\n")
     if not segments:
         return False
     kind, chunk = segments[-1]
@@ -111,10 +112,13 @@ def end_cut_answer_cleanly(text: str, answer_is_whole: bool = False) -> str:
     if half and _SPOILER_OPENER.startswith(half.group(1).lower()) and half.group(1).lower() != _SPOILER_OPENER:
         text = text[: half.start()].rstrip()
     if not _ends_inside_hidden_block(text):
-        if answer_is_whole or not _ends_inside_hidden_block(text, answer_is_whole):
+        # Open, at most, because of a mark that does not end its cover. Read anew, other words of it could leave a
+        # cover they are in on screen, so it is kept as it stands. A mark stuck to a word ends its cover once an
+        # answer is taken as finished: the closing mark added here says this one is not.
+        if answer_is_whole or _ends_inside_hidden_block(text, True, every_mark_ends=False):
             return text
-        # Open only because a mark is stuck to a word: closed as it stands. Read anew, other words of it could
-        # leave a cover they are in on screen.
+        if not _ends_inside_hidden_block(text, False, every_mark_ends=False):
+            return text
         return text.rstrip() + "\n" + max(_COVER_MARKS_RE.findall(text), key=len)
     # Read the way the covers read it: an opener glued to a word counts as on its own line.
     segments = _split_fenced_segments(move_midline_fence_openers_to_line_start(text, answer_is_whole) + "\n")

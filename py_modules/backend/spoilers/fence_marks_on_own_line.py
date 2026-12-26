@@ -46,7 +46,9 @@ def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
     return found.group(1) + "\n" + (words[:closer] + "\n" + words[closer:] if closer < len(words) else words)
 
 
-def move_midline_fence_openers_to_line_start(text: str, answer_is_whole: bool = False) -> str:
+def move_midline_fence_openers_to_line_start(
+    text: str, answer_is_whole: bool = False, every_mark_ends: bool = False
+) -> str:
     """Give every ``` a line of its own, wherever the model glued one to running prose.
 
     Fixes three things at once: the marker stops showing as raw backtick text, a real
@@ -62,7 +64,9 @@ def move_midline_fence_openers_to_line_start(text: str, answer_is_whole: bool = 
 
     A mark with a partner on its line is code in a sentence and stays where it is (code_in_a_sentence.py).
     A mark stuck to a word may not end its cover (stuck_closing_mark.py): it goes then. ``answer_is_whole`` is True
-    only when no more of the answer can arrive.
+    only when no more of the answer can arrive. A mark too far in to close its block goes too, and behind a bullet or
+    a quote mark the screen does see it as the cover's end: from there no mark alone ends that cover, so the rest of
+    the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
     """
     text = _NAME_WITH_COLON_RE.sub(r"\1 ", text)
     if "```" not in text:
@@ -75,6 +79,8 @@ def move_midline_fence_openers_to_line_start(text: str, answer_is_whole: bool = 
     in_cover = False
     open_indent = 0
     opened_at = 0  # where the line of the open block's mark starts
+    on_list = False  # that mark stood behind a bullet, a number or a quote mark
+    held = False  # a mark of that cover was thrown away as too far in: no mark alone ends it any more
     opened_behind = ""  # what stood before the open block's mark, bullets blank: a closer may stand behind the same
     for m in _ANY_FENCE_MARKER_RE.finditer(text):
         start, length = m.start(), len(m.group(0))
@@ -88,6 +94,7 @@ def move_midline_fence_openers_to_line_start(text: str, answer_is_whole: bool = 
             continue
         indent = 0 if before.strip() else len(before)
         if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            held = held or (in_cover and on_list)
             pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
             continue
         named = rest_of_line.lstrip().lower().startswith("bonsai-spoiler")
@@ -96,11 +103,13 @@ def move_midline_fence_openers_to_line_start(text: str, answer_is_whole: bool = 
         in_cover = named or (in_cover and open_length > 0)
         if in_cover and open_length and length >= open_length and not rest_of_line.strip():
             stuck = before.strip() and not _LIST_OR_QUOTE_RE.match(before)
-            if stuck and mark_leaves_cover_open(text, (opened_at, open_indent, open_length), m, answer_is_whole):
+            cover = (opened_at, open_indent, open_length)
+            stays = held or (stuck and mark_leaves_cover_open(text, cover, m, answer_is_whole))
+            if stays and not every_mark_ends:
                 pos = m.end()  # the mark goes, and the words below it stay hidden
                 continue
         if not open_length:
-            opened_at = start - len(before)
+            opened_at, on_list, held = start - len(before), bool(_LIST_OR_QUOTE_RE.match(before)), False
             open_indent = indent
             opened_behind = re.sub(r"[^\s>]", " ", before)
         if start > 0 and text[start - 1] != "\n":
@@ -122,6 +131,6 @@ def move_midline_fence_openers_to_line_start(text: str, answer_is_whole: bool = 
             out.append("`" * open_length + "\n")
             pos = start + open_length
             open_length = length - open_length
-            opened_at = start - len(before)
+            opened_at, on_list, held = start - len(before), False, False
     out.append(text[pos:])
     return set_covers_apart("".join(out))

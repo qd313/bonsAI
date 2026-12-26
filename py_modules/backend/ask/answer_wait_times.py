@@ -4,8 +4,8 @@ Purpose: Keep a few of this machine's own waits for an answer in ``answer_waits.
     settings, and say from them how long the next one usually takes.
 Used for: The waiting line's time (backend.ask.ollama_loading_line).
 Solves: A wait of 25 seconds with nothing said about it reads as a hang. How long it will be depends on the
-    machine, the AI, a running game and whether the AI is already loaded, so only waits of the same sort
-    are ever put together.
+    machine, the AI, which game is running and whether the AI is already loaded, so only waits of the same
+    sort are ever put together. A heavy game slows the AI far more than a light one.
 Does not: Time anything itself, or decide what the screen shows.
 
 The screen may say how long is left -- the maintainer decided it. The number is only ever this
@@ -14,8 +14,9 @@ With nothing to go by, no time is given.
 
 How it works:
 1. A wait is one line: what kind of answer, how long to the first thought or word, and what the AI said
-   about loading and reading. It is filed under the AI's name, where it runs, game or no game, and loaded
-   or not.
+   about loading and reading. It is filed under the AI's name, where it runs, the running game's name or
+   no game, and loaded or not. A game never timed has no time. An older file says only "game" for every
+   game, so those waits speak for none and drop out as newer sorts push them out.
 2. Ten of each kind are kept for each of those. The usual time is the middle of the last five.
 3. ``model_is_loaded`` asks Ollama what it holds. Ollama lists a model once it has finished loading and
    not before, so the answer also says when a load is over.
@@ -41,8 +42,8 @@ WAITS_FILENAME = "answer_waits.json"
 KINDS = ("quick", "steps", "deep")
 KEEP_PER_KIND = 10
 MIDDLE_OF_LAST = 5
-# More sorts than one person meets; past it the one used longest ago goes.
-MAX_SORTS = 40
+# Each game is its own sorts; past this the one used longest ago goes.
+MAX_SORTS = 100
 PS_TIMEOUT_SECONDS = 2.0
 
 # An opener of its own: a plain read of what is loaded, apart from the calls that carry a question.
@@ -55,8 +56,10 @@ def _name(model: str) -> str:
     return model if not model or ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
 
 
-def bucket_key(model: str, base: str, game: bool, loaded: bool) -> str:
-    return "|".join((_name(model), str(base or ""), "game" if game else "no game", "loaded" if loaded else "not loaded"))
+def bucket_key(model: str, base: str, game: str, loaded: bool) -> str:
+    """The sort of a wait. ``game`` is the running game's name, "" for none."""
+    where = f"game: {game}" if game else "no game"
+    return "|".join((_name(model), str(base or ""), where, "loaded" if loaded else "not loaded"))
 
 
 def answer_kind(ask_mode: str, think: Any) -> str:
@@ -93,7 +96,7 @@ def add_wait(
     *,
     model: str,
     base: str,
-    game: bool,
+    game: str,
     loaded: bool,
     kind: str,
     first_ms: int,
@@ -132,16 +135,16 @@ def _middle(values: list[int]) -> Optional[int]:
     return int(statistics.median(values[-MIDDLE_OF_LAST:])) if values else None
 
 
-def _rows(folder: str, model: str, base: str, game: bool, loaded: bool) -> list[dict]:
+def _rows(folder: str, model: str, base: str, game: str, loaded: bool) -> list[dict]:
     return _read(folder)["waits"].get(bucket_key(model, base, game, loaded), []) if folder else []
 
 
-def usual_first_ms(folder: str, model: str, base: str, game: bool, loaded: bool) -> Optional[int]:
+def usual_first_ms(folder: str, model: str, base: str, game: str, loaded: bool) -> Optional[int]:
     """How long the first thought or word usually takes from the Ask; None with nothing to go by."""
     return _middle([r["first_ms"] for r in _rows(folder, model, base, game, loaded)])
 
 
-def usual_load_ms(folder: str, model: str, base: str, game: bool) -> Optional[int]:
+def usual_load_ms(folder: str, model: str, base: str, game: str) -> Optional[int]:
     """How long this AI usually takes to load, from the waits that had to load it."""
     return _middle([r["load_ms"] for r in _rows(folder, model, base, game, False) if type(r.get("load_ms")) is int])
 

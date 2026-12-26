@@ -563,7 +563,7 @@ class Plugin:
         from backend.characters.ai_character_service import build_roleplay_system_suffix_meta
 
         cfg = settings if isinstance(settings, dict) else {}
-        start_wait(self, request_id, game=bool(app_name))
+        start_wait(self, request_id, game=app_name)
         return "", build_roleplay_system_suffix_meta(cfg, ask_mode)
 
     def _publish_asked_entity(self, request_id: int, entity: str) -> None:

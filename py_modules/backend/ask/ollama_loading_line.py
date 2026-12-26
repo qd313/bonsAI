@@ -54,8 +54,8 @@ def _folder() -> str:
 class AnswerWait:
     """One question's wait, from the moment it is accepted to its first thought or word."""
 
-    def __init__(self, *, game: bool) -> None:
-        self.game = bool(game)
+    def __init__(self, *, game: str) -> None:
+        self.game = str(game or "").strip()  # the running game's name, "" for none
         self.started = time.monotonic()
         self.stage: Optional[str] = None
         self.expected_ms: Optional[int] = None
@@ -93,7 +93,7 @@ async def _guess_the_time(wait: AnswerWait, base: str, model: str) -> None:
         wait.expected_ms = usual_first_ms(_folder(), model, base, wait.game, loaded is True)
 
 
-def start_wait(plugin: Any, request_id: int, *, game: bool) -> None:
+def start_wait(plugin: Any, request_id: int, *, game: str) -> None:
     """Start the clock for an accepted question."""
     wait = AnswerWait(game=game)
     with plugin._partial_response_lock:

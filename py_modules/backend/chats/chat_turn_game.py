@@ -1,6 +1,7 @@
 """Title: Which game a question in a chat is about
 
-Purpose: Tell the game of one question: the game it names, else the game that was running when it was asked.
+Purpose: Tell the game of one question: the game it names, else the game that was running when it was asked. One
+that only points back ("What else can I try?") is about the game of the question before it.
 Used for: chat_memory_service, to leave out earlier answers about another game, and chat_summary_service, whose
 summary check asks the notes library for a game's name the same way.
 Solves: Both need the same answer. Two copies of the library lookup could drift apart.
@@ -11,12 +12,36 @@ from __future__ import annotations
 
 from typing import Any, Callable, Optional
 
+from backend.chats.plugin_worded_turns import question_words
 from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
 
 # Names the game a piece of text is about -- the notes library's own title lookup (its titles and
 # nicknames), or "" when it names none. Handed in by the caller, which owns the settings.
 GameNamedIn = Callable[[str], str]
+
+# A question only points back when it holds a word that leans on what was said, and every other word is one of the
+# small ones around it. A word outside these lists ("room", "weapon", "game", "boss") is something of its own, which
+# is about the game on the screen. So are "this", "next" and "now" alone: "how do I dodge this", "what do I do next".
+_LEANS_ON_WHAT_WAS_SAID = frozenset(
+    "else more then that it why again another other others continue instead further elaborate still same".split()
+)
+_LEANS_ON_SOMEBODY = frozenset("he him his she her hers they them their".split())
+_SMALL_WORDS = frozenset(
+    "what how when where which who s t m re ve ll d is are was were be do does did don doesn didn can could will would "
+    "should i you me my we us to a an the any some and but or so of for about with on in please ok okay just really "
+    "anything something there this these those thing things stuff way ways one ones try tried trying do work works "
+    "worked working help helps tip tips idea ideas advice option options tell say said mean explain detail details "
+    "give get got have need want know stuck now next yes no not".split()
+)
+# Only beside a "him" or "her": "how do I beat him", "what about her second phase".
+_PARTS_OF_A_FIGHT = frozenset(
+    "beat kill defeat fight dodge avoid hit phase phases attack attacks weak spot weakness first second third last final".split()
+)
+_WHOLE_QUESTIONS = frozenset(
+    ("go on", "keep going", "carry on", "and", "so", "how", "how so", "how come", "really", "what now", "now what", "and now",
+     "and what now")
+)
 
 
 async def library_title_lookup(plugin: Any) -> Optional[GameNamedIn]:
@@ -71,3 +96,34 @@ def turn_game(question: str, app_name: str, library_title: Optional[GameNamedIn]
     question asked with Deep Rock running was about Hollow Knight, not Deep Rock.
     """
     return game_named(question, library_title) or str(app_name or "").strip()
+
+
+def only_points_back(question: str) -> bool:
+    """True for a question with nothing of its own: "What else can I try?", "Why?", "go on". English only; when in
+    doubt it says no, and the question is about the running game."""
+    said = question_words(question)
+    if said in _WHOLE_QUESTIONS:
+        return True
+    words = set(said.split())
+    small = _SMALL_WORDS | _LEANS_ON_WHAT_WAS_SAID
+    if words & _LEANS_ON_SOMEBODY:
+        return words <= small | _LEANS_ON_SOMEBODY | _PARTS_OF_A_FIGHT
+    return bool(words & _LEANS_ON_WHAT_WAS_SAID) and words <= small
+
+
+def game_after(question: str, app_name: str, library_title: Optional[GameNamedIn], before: str) -> str:
+    """The game a question is about when the one before it was about ``before`` ("" when that is not known)."""
+    if before and only_points_back(question):
+        return game_named(question, library_title) or before
+    return turn_game(question, app_name, library_title) or before
+
+
+def games_of(turns: list, library_title: Optional[GameNamedIn], before: str = "") -> list[str]:
+    """The game of every turn, an answer's being its question's. "" until the first one that can be told."""
+    games: list[str] = []
+    for turn in turns:
+        if str(turn.get("role") or "").strip().lower() == "user":
+            shown = str(turn.get("display_text") or turn.get("text") or "")
+            before = game_after(shown, str(turn.get("app_name") or ""), library_title, before)
+        games.append(before)
+    return games

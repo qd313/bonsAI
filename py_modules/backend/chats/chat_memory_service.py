@@ -56,7 +56,8 @@ How it works:
     thing of the same game (new_named_thing.py): "How do I beat Nosk" got the Soul Master answer of
     four questions before, 64 words of 64. With no answer left, the person's earlier
     questions are carried alone. Every other follow-up, however it is worded, keeps its answers. If
-    no game can be told on either side, or the library cannot be read, they are kept.
+    no game can be told on either side, or the library cannot be read, they are kept. A question with nothing of
+    its own ("What else can I try?") is about the game of the question before it, also while another game runs.
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ from backend.answer.no_words_answers import said_to_the_ai
 from backend.ask.answer_plan import GLANCE
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
-from backend.chats.chat_turn_game import GameNamedIn, same_game, turn_game
+from backend.chats.chat_turn_game import GameNamedIn, games_of, only_points_back, same_game, turn_game
 from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
 from backend.answer.response_verify import _fence_opener, _split_fenced_segments
@@ -234,10 +235,10 @@ def turns_not_for_this_question(
        out whatever the words are. The chat's other Quick answers then go too, as examples of a short answer. Their
        questions stay, and a question that asks for more keeps them, because it leans on them.
     2. An exchange about another game. The game of this question is the one it names, else ``running_game``
-       (the game running for it). An earlier question's is read the same way from its own text and
-       ``app_name``, and one with neither carries on with the game of the question before it. Only two games
-       that can both be told, and differ, count: "what else can I try" and every other follow-up, however it
-       is worded, keeps the answers before it.
+       (the game running for it). One that only points back ("What else can I try?", "Why?") is about the game of
+       the question before it, whatever is running. An earlier question's is read the same way from its own text
+       and ``app_name``, and one with neither carries on with the game of the question before it. Only two games
+       that can both be told, and differ, count.
 
     3. An exchange about another thing of the same game: this question names a thing of its own (Nosk) that the
        exchange has nothing to do with (new_named_thing.py). One that names nothing keeps them all.
@@ -245,7 +246,11 @@ def turns_not_for_this_question(
     When rules 2 and 3 leave no answer at all, those questions stay, without their answers (the second
     value is False), so the AI still knows what has been talked about.
     """
-    new_game = turn_game(question, running_game, library_title)
+    points_back = only_points_back(asked_now or question)
+    new_game = turn_game(question, "" if points_back else running_game, library_title)
+    games = games_of(rows, library_title) if new_game or points_back else [""] * len(rows)
+    if points_back:
+        new_game = new_game or (games[-1] if games else "") or running_game
     words_now = question_words(asked_now or question)
     wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
@@ -254,7 +259,7 @@ def turns_not_for_this_question(
     other_game: set[int] = set()
     other_thing: set[int] = set()
     answers: set[int] = set()
-    game, same_question, something_else = "", False, False
+    same_question, something_else = False, False
     asking = asked_now or question
     named = named_words(asking, new_game)
     for i, turn in enumerate(rows):
@@ -267,13 +272,11 @@ def turns_not_for_this_question(
             reply = rows[i + 1] if i + 1 < len(rows) else {}
             answer = str(reply.get("text") or "")
             something_else = about_something_else(asking, named, shown, answer, new_game)
-            if new_game:
-                game = turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
         else:
             answers.add(i)
         if same_question:
             asked_again.add(i)
-        elif new_game and game and not same_game(new_game, game):
+        elif new_game and games[i] and not same_game(new_game, games[i]):
             other_game.add(i)
         elif something_else:
             other_thing.add(i)

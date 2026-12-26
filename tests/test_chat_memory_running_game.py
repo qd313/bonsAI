@@ -232,6 +232,48 @@ class TheSameQuestionAgainTests(unittest.TestCase):
         self.assertIn(DRG_ANSWERS[0], _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, question, DRG), question))
 
 
+class AQuestionThatOnlyPointsBackTests(unittest.TestCase):
+    """"What else can I try?" is about the game of the question before it, whatever is running."""
+
+    POINTS_BACK = ("What else can I try?", "Why?", "go on", "Any more tips for this?", "that didn't work", "And then?",
+                   "I'm still stuck", "What about his second phase?", "how do I beat him", "Tell me more about that")
+
+    def test_the_answers_before_it_go_along_while_another_game_runs(self):
+        for question in self.POINTS_BACK:
+            with self.subTest(question):
+                prompt = _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question)
+                for answer in HK_ANSWERS:
+                    self.assertIn(answer, prompt)
+                self.assertIn(MEMORY_HEADER, prompt)
+
+    def test_two_in_a_row_stay_with_the_same_game(self):
+        questions = (HK_QUESTIONS[0], "What else can I try?")
+        prompt = _prompt(_chat(questions, HK_ANSWERS[:2], DRG, "Why?", DRG), "Why?")
+        self.assertIn(HK_ANSWERS[0], prompt)
+        self.assertIn(HK_ANSWERS[1], prompt)
+
+    def test_the_answers_of_the_running_game_stay_out_when_the_last_question_was_about_another(self):
+        turns = _chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, "", "")[:-1]
+        turns += _chat(HK_QUESTIONS[:1], HK_ANSWERS[:1], DRG, "what else can I try", DRG)
+        prompt = _prompt(turns, "what else can I try")
+        self.assertIn(HK_ANSWERS[0], prompt)
+        for answer in DRG_ANSWERS:
+            self.assertNotIn(answer, prompt)
+
+    def test_a_question_with_something_of_its_own_is_still_about_the_running_game(self):
+        for question in (BARE, "how do I dodge this", "how do I survive the first room", "what do I do next",
+                         "what is the best weapon", "any tips", "why does this game stutter", "how do I beat this boss",
+                         "what else can I craft in this game"):
+            with self.subTest(question):
+                prompt = _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question)
+                for answer in HK_ANSWERS:
+                    self.assertNotIn(answer, prompt)
+
+    def test_one_that_names_the_running_game_is_about_it(self):
+        question = "what else can I try in Deep Rock Galactic"
+        self.assertNotIn(HK_ANSWERS[0], _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question))
+
+
 class AnExchangeLeftOutMakesNoSumUpDueTests(unittest.TestCase):
     """The chat is no longer than it was, so it has not outgrown its room."""
 

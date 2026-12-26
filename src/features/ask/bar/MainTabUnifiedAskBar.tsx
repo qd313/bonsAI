@@ -110,7 +110,7 @@ import {
 } from "../../../shared/icons/icons";
 import { CharacterRoleplayEmoticon } from "../../characters/CharacterRoleplayEmoticon";
 import { AskStripGameTag, type AskStripGameButton } from "./AskStripGameTag";
-import { AskStripSendButtons, focusOwnRef, StripNavStop } from "./AskStripSendButtons";
+import { AskStripSendButtons, focusOwnRef, StripNavStop, useStripNavNode } from "./AskStripSendButtons";
 import {
   ANSWER_CONTROL_ACCENT,
   ANSWER_CONTROL_ACCENT_BREATHE_HIGH,
@@ -218,6 +218,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const askModeToggleOnceRef = useRef(false);
   const attachMenuToggleOnceRef = useRef(false);
+  const characterNav = useStripNavNode("ask-character");
 
   const showAiCharacterChrome = Boolean(onOpenCharacterPicker && aiCharacterPadClass);
   const askLooksReady = unifiedInput.trim().length > 0 && !isAsking;
@@ -481,7 +482,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                   ? `Choose AI character, ${aiCharacterAvatarBadgeLetter}`
                   : "Choose AI character"
               }
-              {...avatarDeckNavHandlers}
+              {...({ navRef: characterNav, ...avatarDeckNavHandlers } as Record<string, unknown>)}
               onClick={() => onOpenCharacterPicker?.()}
               onActivate={() => {
                 onOpenCharacterPicker?.();
@@ -576,7 +577,9 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
           }}
         >
           {/* Its own nav node: the box's Left reaches it by Steam's transfer, focus or no focus. */}
-          <StripNavStop id="ask-paperclip" downToBar={stripDownToBar} resting={isAsking}>
+          {/* Up sits here and not on the button: a Decky Button does not hand Up on (docs/focus-graph.md, rule 3). */}
+          <StripNavStop id="ask-paperclip" downToBar={stripDownToBar} resting={isAsking}
+            moves={showAiCharacterChrome ? { onMoveUp: focusAiCharacterAvatar } : undefined}>
           <Button
             ref={attachMenuAnchorRef}
             className="bonsai-askbar-target bonsai-unified-input-corner-left"
@@ -601,7 +604,6 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
               onButtonDown: (button: unknown) => (isDeckDirectionLeftEvent(button) ? true : false),
               /* Resting, it hands Right past the game's name, which rests too. */
               onMoveRight: () => (isAsking ? focusAskModeButton() : focusGameNameOr(focusAskModeButton)),
-              ...(showAiCharacterChrome ? { onMoveUp: () => focusAiCharacterAvatar() } : {}),
               ...(attachMenuOpen
                 ? {
                     onMoveDown: () => {

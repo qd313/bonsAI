@@ -71,7 +71,7 @@ export function focusOwnRef(ref: ElementRef): boolean {
 }
 
 /** A nav node registered under `id` while the caller is drawn: the holder Steam fills through `navRef`. */
-function useStripNavNode(id: NavFocusId): NavRefHolder {
+export function useStripNavNode(id: NavFocusId): NavRefHolder {
   const holder = useRef<NavRefHolder["current"]>(null);
   useEffect(() => {
     registerNavFocus(id, holder);
@@ -106,8 +106,8 @@ export function StripNavStop(props: {
   children: React.ReactNode;
   downToBar?: boolean;
   resting?: boolean;
-  /** Up, Left and Right for a stop that keeps them here and not on its button. */
-  moves?: Partial<Record<"onMoveUp" | "onMoveLeft" | "onMoveRight", () => boolean>>;
+  /** Moves for a stop that keeps them here and not on its button. A Down given here takes the place of the bar's. */
+  moves?: Partial<Record<"onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight", () => boolean>>;
   /** A row of buttons in place of one button: Steam walks its children left and right. */
   row?: boolean;
   style?: React.CSSProperties;
@@ -119,7 +119,7 @@ export function StripNavStop(props: {
   const onMoveDown = () => downToBar === true && takeJobBar(id, () => !resting.current);
   const flow = row ? { "flow-children": "horizontal" } : {};
   return (
-    <Focusable style={style ?? NAV_WRAP_STYLE} {...({ navRef: nav, ...moves, onMoveDown, ...flow } as Record<string, unknown>)}>
+    <Focusable style={style ?? NAV_WRAP_STYLE} {...({ navRef: nav, onMoveDown, ...moves, ...flow } as Record<string, unknown>)}>
       {props.children}
     </Focusable>
   );

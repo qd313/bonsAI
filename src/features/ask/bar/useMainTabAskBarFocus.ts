@@ -70,7 +70,7 @@ export type MainTabAskBarFocusRefs = {
  *    not the first choice.
  * 2. focusAttachPaperclip() — the paperclip button in the corner of the
  *    input.
- * 3. focusAiCharacterAvatar() — the character picture, when it is showing.
+ * 3. focusAiCharacterAvatar() — the character picture, when it is showing, by Steam's transfer onto its node.
  * 4. focusFirstPresetChip() — up into the suggestion row above the Ask bar:
  *    the still-open help chip if there is one, else the screenshot offer
  *    while it holds the row, otherwise the first suggestion
@@ -85,7 +85,7 @@ export type MainTabAskBarFocusRefs = {
  * ring (workshop:test-evidence/plan97-P97-B-FREEZE-2.json), so
  * the hop reports false and the press is declined, and Steam moves the ring
  * itself instead of the press dying.
- * The four that do not (steps 1, 3 and 4) ask for no scroll too: their targets sit in the bottom dock, so the
+ * Those that do not (steps 1 and 4) ask for no scroll too: their targets sit in the bottom dock, so the
  * browser would only slide the answer behind it.
  * 6. focusMicOrStop() — the mic / stop button in the input's other corner, by Steam's transfer onto the node the two
  *    share ("ask-mic") first.
@@ -156,8 +156,8 @@ export function useMainTabAskBarFocus(
         : null;
     const avatar = layer?.querySelector<HTMLElement>(".bonsai-ai-character-avatar");
     if (!avatar) return false;
-    avatar.focus({ preventScroll: true });
-    return true;
+    /* Steam's transfer onto its own node first: the box and the strip under it are containers of their own. */
+    return transferHop("ask-character", "to-character", () => avatar) || plainDockHop(avatar, "to-character");
   }, [showAiCharacterChrome, refs.unifiedInputFieldLayerRef]);
 
   /**

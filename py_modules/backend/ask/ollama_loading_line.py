@@ -60,6 +60,7 @@ class AnswerWait:
         self.stage: Optional[str] = None
         self.expected_ms: Optional[int] = None
         self.first_ms: Optional[int] = None
+        self.first_ever = False  # True while nothing at all is on file
         self.ordinary = True  # False once this wait is not like the next one
         self.watched = False  # True once the model for this question is known
         self.guess: Optional[asyncio.Task] = None
@@ -83,7 +84,10 @@ class AnswerWait:
         """The status poll's ``wait``, or None when there is nothing to say."""
         if self.stage is None or self.first_ms is not None:
             return None
-        return {"stage": self.stage, "expected_ms": self.expected_ms, "elapsed_ms": self.elapsed_ms()}
+        return {
+            "stage": self.stage, "expected_ms": self.expected_ms,
+            "elapsed_ms": self.elapsed_ms(), "first_ever": self.first_ever,
+        }
 
 
 async def _guess_the_time(wait: AnswerWait, base: str, model: str) -> None:
@@ -101,7 +105,8 @@ def start_wait(plugin: Any, request_id: int, *, game: str) -> None:
         if snap.get("request_id") != request_id:
             return
         snap["wait"] = wait
-    last = last_used(_folder())
+    last = last_used(_folder())  # written with every filed wait
+    wait.first_ever = last is None
     if last:
         try:
             model, base = last

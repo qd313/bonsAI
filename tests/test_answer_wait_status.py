@@ -226,6 +226,15 @@ class TheWaitInTheStatusPoll(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
                     self.ollama.speak.set()
                     await asked
 
+    async def test_it_is_the_first_time_only_while_nothing_at_all_is_on_file(self) -> None:
+        self.accept()
+        self.phase("searching_kb")
+        self.assertIs(self.wait_now()["first_ever"], True)
+        await self.ask_to_the_end()
+        self.accept(game="God of War")  # never timed, but not the first time
+        self.phase("searching_kb")
+        self.assertIs(self.wait_now()["first_ever"], False)
+
     async def test_reading_the_log(self) -> None:
         self.accept()
         self.phase("proton_logs")

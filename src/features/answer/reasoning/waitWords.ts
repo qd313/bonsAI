@@ -33,7 +33,8 @@ export function waitLineWords(
   elapsedMs: number,
   hasNotes: boolean,
 ): { stage: string; after: string | null } {
-  const firstTime = wait.stage === "waking" && wait.expected_ms === null;
+  // No time on file also means a game not timed yet, so only the back end can say "first".
+  const firstTime = wait.stage === "waking" && wait.expected_ms === null && wait.first_ever === true;
   return {
     stage: stageWords(wait.stage, hasNotes),
     after: firstTime ? "the first time takes a minute or two" : timeLeftWords(wait.expected_ms, elapsedMs),

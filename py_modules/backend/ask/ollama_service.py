@@ -630,6 +630,11 @@ def post_ollama_chat(
             text = hide_incomplete_strategy_checklist_fence(text)
         if strategy_checklist is not None and not end_cut_answer_cleanly(text).strip():
             text = CHECKLIST_ALONE_TEXT  # the screen draws the checklist and no answer bubble
+    elif find_branch_fence_name(ended_visible) >= 0:
+        # A plain question draws no buttons: the list comes out and the words around it stay.
+        text, before, after = take_out_unread_branch_block(strip_soft_continue_cue(ended_visible).strip())
+        logger.info("ask_ollama: menu block removed from a plain answer, prose before=%s after=%s", before, after)
+        text = text or NO_RESPONSE_TEXT
     if ended_whole:
         text = end_covers_of_a_finished_answer(text)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.

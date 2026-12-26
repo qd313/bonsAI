@@ -108,5 +108,41 @@ class AnAwkwardBlockUncoversNothing(unittest.TestCase):
         self.assertNotIn("your father", response)
 
 
+# A list cut off before its end, and the ways of answering: the two plain ones ask for no list, Strategy does.
+CUT_MENU = '{"question":"Where are you stuck?","opt'
+WAYS = ("speed", "expert", "strategy")
+# Every broken shape of a list the AI writes. A cover and a sentence follow each.
+BROKEN_LISTS = {
+    "cut off, never closed": _fence("bonsai-strategy-branches", CUT_MENU, close=False) + "\n",
+    "one choice only": _fence("bonsai-strategy-branches", BAD_MENU),
+    "underscore name": _fence("bonsai_strategy_branches", BAD_MENU),
+    "short name, all on one line": "```bonsai-branches " + BAD_MENU + "```",
+    "a block inside a block": _fence("bonsai-strategy-branches", _fence("json", BAD_MENU)),
+    "two lists": _fence("bonsai-strategy-branches", BAD_MENU) + "\n" + _fence("bonsai-branches", CUT_MENU),
+}
+
+
+class ABrokenListSwallowsNothing(unittest.TestCase):
+    """Found on the Deck 2026-12-25: in a plain question the cover and the last sentence were gone."""
+
+    def test_the_words_and_the_shut_cover_after_a_broken_list_are_there_however_it_was_asked(self) -> None:
+        for name, menu in BROKEN_LISTS.items():
+            for way in WAYS:
+                with self.subTest(shape=name, way=way):
+                    response = _ask(PROSE + "\n\n" + menu + "\n" + COVER + "\n\n" + AFTER, mode=way)["response"]
+                    self.assertEqual(response, PROSE + "\n\n" + COVER + "\n\n" + AFTER)
+
+    def test_the_stand_in_answer_the_deck_check_uses(self) -> None:
+        start, end = "Choice case. Go left to the bridge, then cross it.", "Then rest at the bench."
+        said = start + '\n\n```bonsai-strategy-branches\n{"question":"Where are you stuck?","opt\n\n' + COVER
+        response = _ask(said + "\n\n" + end, mode="speed", chunk=4)["response"]
+        self.assertEqual(response, start + "\n\n" + COVER + "\n\n" + end)
+
+    def test_a_list_that_reads_is_taken_out_of_a_plain_answer_too_and_gives_no_buttons(self) -> None:
+        out = _ask(PROSE + "\n" + _fence("bonsai-strategy-branches", GOOD_MENU) + "\n" + AFTER, mode="speed")
+        self.assertEqual(out["response"], PROSE + "\n\n" + AFTER)
+        self.assertIsNone(out.get("strategy_guide_branches"))
+
+
 if __name__ == "__main__":
     unittest.main()

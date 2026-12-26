@@ -4,8 +4,9 @@ Purpose: When the AI writes a choice block (the "where are you stuck" buttons) t
 -- cut off, one option, wrong shape -- the block must not be shown, but the sentences the AI wrote
 before it or after it are the answer and must be. This file takes the block out and hands the rest
 back.
-Used for: ollama_service.post_ollama_chat, once the choice reader has refused the block, so the
-answer a person reads, and the spoiler covers that run on it afterwards, see the same text as any
+Used for: ollama_service.post_ollama_chat: in a Strategy answer once the choice reader has refused the
+block, and in a plain question for any choice block, readable or not, since no buttons are drawn there.
+The answer a person reads, and the spoiler covers that run on it afterwards, see the same text as any
 other answer.
 Solves: Before this, the whole text from the block on was cut away, so a block followed by real
 sentences left the bubble empty ("No response text.").

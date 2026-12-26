@@ -53,7 +53,7 @@ const chipTexts = (c: HTMLElement) => [...c.querySelectorAll(".bonsai-chip-ladde
 describe("Auto's chip in Show details", () => {
   it("is first in the row of a reopened chat, with the other chips after it", () => {
     const c = reopened([...OTHER_CHIPS, AUTO_CHIP], { mode: "strategy", reason_key: "boss", reason: "this reads like a boss question." });
-    expect(chipTexts(c).slice(0, 3)).toEqual(["Auto · Strategy", "KB search", "gemma4:e2b"]);
+    expect(chipTexts(c).slice(0, 3)).toEqual(["Auto · Strategy", "Knowledge base", "gemma4:e2b"]);
   });
 
   it("opens on a box that says which mode Auto picked and why, with no grey line repeating the title", () => {

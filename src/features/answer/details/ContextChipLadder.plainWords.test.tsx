@@ -142,3 +142,31 @@ describe("Show details, the other boxes", () => {
     expect(JSON.stringify(saved)).toBe(before);
   });
 });
+
+describe("Show details with the notes off (find 5)", () => {
+  it.each([
+    ["KB: off", "Knowledge base: off"],
+    ["KB: no corpus", "Knowledge base: not installed"],
+    ["KB: no game running", "Knowledge base: no game running"],
+    ["KB: none for this game", "Knowledge base: nothing for this game"],
+  ])("the chip saved as %s reads %s", (saved, words) => {
+    expect(drawn(chip("kb_coverage", saved, "Knowledge base coverage", [])).onChip).toBe(words);
+  });
+
+  it("writes the knowledge base chips' short names in words", () => {
+    expect(drawn(chip("kb", "Keyword search", "Knowledge base", [], "KB search")).onChip).toBe("Knowledge base");
+    expect(drawn(chip("kb", "Knowledge base (skipped)", "Knowledge base", [], "KB skipped")).onChip).toBe("Knowledge base skipped");
+    expect(drawn(chip("kb_coverage", "KB: 14 sections", "Knowledge base coverage", [], "14 sections")).onChip).toBe("14 sections");
+  });
+
+  it("never says corpus, and gives a library that will not open its real error too", () => {
+    const sections = chip("kb_coverage", "KB: 2 sections", "Knowledge base coverage", ["2 strategy sections in corpus for this game."], "2 sections");
+    expect(boxLines(sections)).toEqual(["The knowledge base has 2 strategy sections for this game."]);
+    expect(boxLines(chip("kb_coverage", "KB: none for this game", "Knowledge base coverage", ["Corpus has no strategy sections for this game."]))).toEqual([
+      "The knowledge base has no strategy notes for this game.",
+    ]);
+    expect(boxLines(chip("kb_coverage", "KB: unreadable", "Knowledge base coverage", ["file is not a database"]))).toEqual([
+      "The knowledge base could not be read: file is not a database",
+    ]);
+  });
+});

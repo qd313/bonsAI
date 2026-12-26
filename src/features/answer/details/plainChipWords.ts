@@ -95,6 +95,45 @@ const LABEL_WORDS: Record<string, string> = {
 
 const TITLE_WORDS: Record<string, string> = { "Reply verbosity": "Reply style" };
 
+const SHORT_LABEL_WORDS: Record<string, string> = {
+  "KB search": "Knowledge base",
+  "KB skipped": "Knowledge base skipped",
+};
+
+/** The coverage chip's "KB: ..." names, written out. */
+const COVERAGE_LABEL_WORDS: Record<string, string> = {
+  "KB: off": "Knowledge base: off",
+  "KB: no corpus": "Knowledge base: not installed",
+  "KB: no game running": "Knowledge base: no game running",
+  "KB: none for this game": "Knowledge base: nothing for this game",
+  "KB: unreadable": "Knowledge base: could not be read",
+  "KB: ?": "Knowledge base",
+};
+
+function coverageLabel(label: string): string {
+  const counted = /^KB: (\d+ sections?)$/.exec(label);
+  return counted ? `Knowledge base: ${counted[1]}` : (COVERAGE_LABEL_WORDS[label] ?? label);
+}
+
+const COVERAGE_RULES: LineRule[] = [
+  exact({
+    "Running game could not be matched to corpus entries.": "The running game could not be found in the knowledge base.",
+    "Corpus has no strategy sections for this game.": "The knowledge base has no strategy notes for this game.",
+    "Corpus could not be read.": "The knowledge base could not be read.",
+  }),
+  (line) => {
+    const counted = /^(\d+) strategy (sections?) in corpus for this game\.$/.exec(line);
+    return counted ? `The knowledge base has ${counted[1]} strategy ${counted[2]} for this game.` : undefined;
+  },
+];
+
+/** A library that could not be read says so in plain words, and then the real error. */
+function coverageBullets(label: string, lines: string[]): string[] {
+  const out = plainLines(lines, COVERAGE_RULES);
+  if (label !== "KB: unreadable") return out;
+  return out.map((line) => (line.startsWith("The knowledge base") ? line : `The knowledge base could not be read: ${line}`));
+}
+
 function plainLines(lines: string[], rules: LineRule[]): string[] {
   const out: string[] = [];
   for (const line of lines) {
@@ -115,13 +154,14 @@ function plainLines(lines: string[], rules: LineRule[]): string[] {
 export function plainChip(chip: ContextChip): ContextChip {
   const rules = BULLET_RULES[chip.id];
   const body = chip.body;
+  const coverage = chip.id === "kb_coverage";
+  let bullets = body?.bullets;
+  if (body && coverage) bullets = coverageBullets(chip.label, body.bullets ?? []);
+  else if (body && rules) bullets = plainLines(body.bullets ?? [], rules);
   return {
     ...chip,
-    label: LABEL_WORDS[chip.label] ?? chip.label,
-    body: body && {
-      ...body,
-      title: TITLE_WORDS[body.title] ?? body.title,
-      bullets: rules ? plainLines(body.bullets ?? [], rules) : body.bullets,
-    },
+    label: coverage ? coverageLabel(chip.label) : (LABEL_WORDS[chip.label] ?? chip.label),
+    short_label: chip.id === "kb" && chip.short_label ? (SHORT_LABEL_WORDS[chip.short_label] ?? chip.short_label) : chip.short_label,
+    body: body && { ...body, title: TITLE_WORDS[body.title] ?? body.title, bullets: bullets as string[] },
   };
 }

@@ -13,12 +13,14 @@ How it works: each test streams one made-up AI reply through the fake stream and
 """
 
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from backend.answer.no_words_answers import UNREAD_CHOICES_TEXT
 from backend.answer.response_verify import cover_named_spoilers
 from backend.strategy.unread_menu_block import covers_stay_covers
 from fake_ollama_stream import ask_with_fake_pieces as _ask
+from stand_in_ask_harness import StandInAsk, reply
+from backend.ask import game_ai_request  # after the harness, which stands in for decky
 
 PROSE = "Hit the weak point on the head twice, then back off and heal."
 AFTER = "Afterwards rest at the bench and try the Vasha strike again."
@@ -265,6 +267,25 @@ class ACoverWrittenWithASpaceKeepsItsOpeningMark(unittest.TestCase):
     def test_the_covers_name_outside_a_box_is_not_sure(self) -> None:
         self.assertFalse(covers_stay_covers("Go left.\n\nbonsai-spoiler\nThe boss is your father.\n```"))
         self.assertTrue(covers_stay_covers("Go left.\n\n``` bonsai-spoiler\nThe boss is your father.\n```"))
+
+
+class AMendedListKeepsTheBossNameOffItsButtons(StandInAsk, unittest.IsolatedAsyncioTestCase):
+    """The mend turns words that were thrown away into buttons, so the buttons' name swap must reach them."""
+
+    async def test_the_button_says_this_boss(self) -> None:
+        real = game_ai_request.spoiler_rules_for_turn  # the boss a game's notes would protect
+        protected = patch.object(game_ai_request, "spoiler_rules_for_turn", lambda *a: (real(*a)[0], ["False Knight"]))
+        protected.start()
+        self.addCleanup(protected.stop)
+        short = ('{"question":"Where are you with the False Knight?","options":[{"id":"a","label":"Not there yet"},'
+                 '{"id":"b","label":"Stuck on False Knight"}}')
+
+        state = await self.ask([reply(PROSE + "\n\n" + _fence("bonsai-strategy-branches", short))])
+
+        menu = state["strategy_guide_branches"]
+        self.assertEqual(menu["question"], "Where are you with the boss?")
+        self.assertEqual([o["label"] for o in menu["options"]], ["Not there yet", "Stuck on this boss"])
+        self.assertEqual(self.shown(state), PROSE)
 
 
 if __name__ == "__main__":

@@ -411,7 +411,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   there from: any stop of the ask strip on Main (the paperclip, mode, mic or Stop, X, Ask), the floating Open all
   button on a folded tab, and Search's last stop. Up and B go back to the stop the ring came
   from, and when that is gone, to the tab's first stop, then the tab bar, never to nothing. Down and Right hold on Cancel. Left holds twice and the third goes to Steam's menu, and with two jobs Left from Cancel goes to "2 jobs" first. The bar keeps its way back
-  only for the tab the ring came from, because the bar stays put across LB and RB. **X stops nothing** anywhere, and only
+  only for the tab the ring came from, because the bar stays put across LB and RB. From Search it keeps only the row and column it
+  came from, so a panel closed and opened again with the ring on Cancel still returns there. **X stops nothing** anywhere, and only
   A or a tap on a Cancel stops a job. The first-time setup's card on Main wins over the bar for the same run. Owner:
   `downloads/JobBar.tsx`, `runningJobs.ts`, `StripNavStop` in `AskStripSendButtons.tsx`. Pinned by
   `MainTabUnifiedAskBar.jobBar.test.tsx` (Main), `OllamaTab.jobBar.test.tsx` (the folded tabs), `SearchTab.jobBar.test.tsx`

@@ -6,8 +6,8 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What happens | How many |
 |---|---|
-| Build | 91 |
-| Build after your pick | 15 |
+| Build | 92 |
+| Build after your pick | 14 |
 | The Deck looks first | 17 |
 | A test decides | 6 |
 | Close on paper | 7 |
@@ -281,7 +281,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | After "Show thinking" the highlight is on the wrong level | F | Build |
 | The chosen Speech model is blue, not grey | F | Build |
 | "Open source only (recommen..." is cut | F | Build |
-| "ready 5 min" is missing at Large | F | Build after your pick |
+| "ready 5 min" is missing at Large | F | Build |
 
 ## 33. Tests: the PC's own AI
 

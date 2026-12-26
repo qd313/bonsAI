@@ -14,8 +14,8 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known | 91 |
-| Build after your pick on a drawing | 15 |
+| Build, the cause is known | 92 |
+| Build after your pick on a drawing | 14 |
 | The Deck looks first, then build | 17 |
 | A test decides, no promise | 6 |
 | Close on paper, already fixed or not a fault | 7 |
@@ -45,7 +45,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 **Before go**
 
 - **Board 25: your picks.** Nine tabs, the first is the feature. The star is what I would take.
-- **Board 24: picked on 25 December.** "Knowledge base" comes back and goes into 0.7.0. Four of the five small looks are built here. The fifth is shown to you again.
+- **Board 24: picked on 25 December.** "Knowledge base" comes back and goes into 0.7.0. All five small looks are built here.
 
 **Four things to leave as they are, unless you say no**
 
@@ -161,5 +161,5 @@ Agreed between the two chats on 25 December.
 - **22:31 to 22:43.** Seven read-only helpers checked every open bug and the feature. The paper was behind on six, 12 new ones found.
 - **22:41.** One of the new ones checked by hand (the power line and the cover): true. Given to the 0.7.0 chat, which cured it within minutes (`15f163da8`).
 - **22:59, the second opinion** (Opus 5.6 max, 11 minutes): "go after changes", fifteen of them. The biggest: two packages would have left story names readable, because a note that is not sent takes its cover away while the answer is written. Checked in the code: true. The new feature lost its back-end part and writes nothing into the chat. The test for Deep now also asks whether the question was answered.
-- **23:14, your picks on board 24:** the name "Knowledge base" and four looks. By then the 0.7.0 chat had cured the names of held-back notes too (`fb0c81137`).
+- **23:14, your picks on board 24:** the name "Knowledge base" and all five looks, the last one in the 0.7.0 chat. By then the 0.7.0 chat had cured the names of held-back notes too (`fb0c81137`).
 - **22:42, your word in the 0.7.0 chat:** no check twice. Ten films, the P84 rows on the own screen and the check with the monitor plugged in come here.

@@ -104,7 +104,7 @@ A miss gets one more try with the second opinion, then it stays out. Deck: five 
 
 **17 (its rows) before 37.** See the second half.
 
-**32. Board 24's looks. S-h. At go.** Tabs 2 to 5 are picked as drawn. Tab 6 ("ready 5 min") is open: the maintainer did not see the difference, the 0.7.0 chat shows it again. Read the pick first: slug `2956aa4d-ccaf-446f-ac14-859b05bb5282`. The white button is one component used in four places. Deck: a look at Normal and Large.
+**32. Board 24's looks. S-h. At go.** Tabs 2 to 6 are all picked as drawn (25 December). Tab 6, in the 0.7.0 chat: "yes, move ready 5 min to a second line". The white button is one component used in four places. Deck: a look at Normal and Large.
 
 **37. Settings by asking. Two builders. After the pick on board 25, tab 1, after 7, and after the rows of 17.** Cut down by the second opinion: no back-end part, nothing written into the chat.
 

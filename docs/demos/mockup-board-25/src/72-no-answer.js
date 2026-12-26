@@ -73,10 +73,39 @@ function s2Chat(kind, where) {
 }
 const s2Lost = (kind) => t22Views([["AI on the Deck", () => s2Chat(kind, "deck")], ["AI on a PC", () => s2Chat(kind, "pc")], ...(kind === "today" ? [["Raw words", () => s2Chat(kind, "raw")]] : [])]);
 
+/* ---------- round two, after "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both": plain words and the
+   real error together. Today the real one is only in the log (ollama_stream_failures.py, request_failed_reply and http_error_reply). The errors here are the ones Linux and Ollama
+   write in such a case; the address is an example. first: "plain" or "error", which of the two stands on top. ---------- */
+const S2_FAIL = {
+  deck: ["No answer arrived. The connection to the AI was lost.", "ConnectionResetError: [Errno 104] Connection reset by peer · gemma4:e2b-it-qat"],
+  pc: ["No answer arrived. bonsAI could not reach your PC.", "URLError: [Errno 113] No route to host · 192.168.1.20:11434 · qwen3.6:27b"],
+  own: ["No answer arrived. The AI stopped with an error.", "HTTP 500: model runner has unexpectedly stopped, this may be due to resource limitations or an internal error · gemma4:e2b-it-qat"],
+};
+function s2Fail(first, which) {
+  const hold = h("div", { class: "t22-stage" }), again = h("button", { type: "button", class: "t22-go again", onclick: () => draw("lost") }, "Start again");
+  const ask = () => { draw("wait"); setTimeout(() => { if (hold.dataset.at === "wait") draw("done"); }, 1700); };
+  function draw(at) {
+    hold.dataset.at = at;
+    const [plain, error] = S2_FAIL[which], P = h("p", {}, plain), E = h("p", { class: "s2-err" + (first === "error" ? " top" : "") }, error);
+    const btn = h("button", { type: "button", class: "s2-ask v-ring", onclick: ask }, "Ask again");
+    const under = at === "wait" ? [vWait("<b>Waking the AI</b> · about 20 s left")] : at === "done" ? [vA("Hit him <b>from below while he makes orbs</b>. That is his open moment."), vRate()] : [vA(...(first === "error" ? [E, P] : [P, E]), btn), vDet()];
+    hold.replaceChildren(vPanel({ high: 330 }, vChat(vQ(V_BOSS), ...under), vDock({ hint: "Ask anything." })), again);
+    again.style.visibility = at === "lost" ? "hidden" : "";
+  }
+  draw("lost");
+  return hold;
+}
+/* The same pair in the AI models box, where today only the raw one stands (useTryOrderPlaces.ts). */
+const s2ListFail = (first) => {
+  const plain = h("p", {}, "Could not list models. The PC did not answer."), error = h("p", { class: "s2-err" + (first === "error" ? " top" : "") }, "RPC timeout after 13000ms: test_ollama_connection");
+  return vPanel({}, h("div", { class: "s2-list" }, h("h5", {}, "AI models"), h("div", { class: "s2-row" }, h("span", { class: "v-btn fit" }, "Try again"), h("div", {}, ...(first === "error" ? [error, plain] : [plain, error])))));
+};
+const s2FailViews = (first) => t22Views([["AI on the Deck", () => s2Fail(first, "deck")], ["AI on a PC", () => s2Fail(first, "pc")], ["The AI’s own error", () => s2Fail(first, "own")], ["AI models box", () => s2ListFail(first)]]);
+
 TABS.push({
   id: "b25-t2", n: 2, name: "Silent", stars: 2, title: "When the AI is silent", today: [], deciding: [], howto: "",
   controls: () => t22Lead("Sometimes the AI is installed, but it does not answer. bonsAI then says the wrong things."),
-  settled: ["“Install Ollama” stays for a Deck that has no AI yet.", "The red line no longer sends you to “Starter setup”. That place is gone.", "Raw words such as “RPC timeout after 13000ms” become plain words everywhere. The AI models box then says “Could not list models. The PC did not answer.”",
+  settled: ["“Install Ollama” stays for a Deck that has no AI yet.", "The red line no longer sends you to “Starter setup”. That place is gone.", "Wherever something fails, you get both: plain words, and the real error with them. On the AI tab the error stands in the help line while the highlight is on the red line.", "The error takes four lines at most. The whole text is in the log.", "“Copy” takes the error along, so that you can search for it or send it to somebody.",
     "The gray lines about installing are gone while the button says “Repair the AI”.", "An AI that answers with an error is called broken, not silent.", "While bonsAI restarts the AI, the light is amber. You picked that on board 21.", "When a part of the answer did arrive, it stays, with the line it has today."],
   options: [
     { id: "a2-today", group: "a2", groupTitle: "The AI on your Deck does not answer. What does the button say?", today: true, label: "Today", title: "“Install Ollama”", desc: "",
@@ -87,5 +116,7 @@ TABS.push({
     { id: "b2-today", group: "b2", groupTitle: "Nothing of an answer arrived. What does the chat say?", today: true, label: "Today", title: "Words for a programmer", desc: "", build: () => [t22Line("Hard to read, and nothing to press."), ...s2Lost("today")] },
     { id: "b2-A", group: "b2", label: "A", sug: true, title: "Plain words and “Ask again”", desc: "", build: () => [t22Line("One press asks the same question again.", true), ...s2Lost("A")] },
     { id: "b2-B", group: "b2", label: "B", title: "Plain words, no button", desc: "", build: () => [t22Line("You go up to your question and press the round arrow. Tap it here."), ...s2Lost("B")] },
+    { id: "c2-A", group: "c2", groupTitle: "New: plain words and the real error. Which one stands on top?", label: "A", sug: true, title: "Plain words on top", desc: "", build: () => [t22Line("New people read the first line. The real error is right below, always there.", true), ...s2FailViews("plain")] },
+    { id: "c2-B", group: "c2", label: "B", title: "The error on top", desc: "", build: () => [t22Line("You see the cause at once. The plain words explain it."), ...s2FailViews("error")] },
   ],
 });

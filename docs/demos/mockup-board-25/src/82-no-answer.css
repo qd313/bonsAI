@@ -26,5 +26,9 @@
 .s2-arrow::after { content: ""; position: absolute; inset: -14px; }
 .s2-arrow.hot { color: #fff !important; }
 .s2-ask { display: block; margin: 8px 0 1px -7px; min-height: 28px; padding: 5px 12px; border-radius: 7px; border: 1px solid rgba(120,155,198,.45); background: #15222e; color: #e8eef5; font-weight: 600 !important; cursor: pointer; }
+/* round two: plain words and the error. The error has even letters, as in a log */
+.v .v-a p.s2-err, .v .s2-list p.s2-err { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; font-size: 10px; line-height: 1.4; color: #9fb0ab; overflow-wrap: anywhere; }
+.v .v-a p.s2-err.top, .v .s2-list p.s2-err.top { font-size: 11px; color: #f0c0b8; }
+.s2-list { padding: 10px; display: grid; gap: 8px; } .s2-list h5 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; } .s2-row { display: flex; align-items: center; gap: 9px; } .s2-row > div { min-width: 0; display: grid; gap: 2px; } .v .s2-row p { font-size: 11px; line-height: 1.35; color: #c3d0dd; }
 @media (prefers-reduced-motion: reduce) { .s2-job u { animation: none; } }
 </style>

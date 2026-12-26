@@ -1,6 +1,6 @@
 # Mock-up board 25: change settings by asking, and small picks
 
-Made on 2026-12-25 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Nine tabs. **Sixteen questions are picked, two of a second round are open.** The page, private to the maintainer:
+Made on 2026-12-25 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Nine tabs. **Sixteen questions are picked, three of a second round are open.** The page, private to the maintainer:
 https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t (slug `88f1cd67-c8ab-45ac-bcd7-e04fe23918e3`)
 
 | Tab | Question | Ways drawn (★ = suggested) | **Pick, 25 December** |
@@ -9,7 +9,8 @@ https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t (slug `88f1cd67-c8ab-45ac-bcd7
 | | You ask where something is (`b1`) | today, A ★ a card that takes you there | **A** |
 | | Round two: after "Undo" (`c1`) | A ★ "Ask the AI instead" stands there, B only the line | open |
 | 2 | The AI on the Deck is silent. What does the button say? (`a2`) | today, A ★ "Repair the AI", B "Update the AI" | **A** |
-| | Nothing of an answer arrived. What does the chat say? (`b2`) | today, A ★ plain words and "Ask again", B plain words, no button | **today** (asked again in chat) |
+| | Nothing of an answer arrived. What does the chat say? (`b2`) | today, A ★ plain words and "Ask again", B plain words, no button | **today**, then in chat: "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both" |
+| | Round two: plain words and the real error together (`c2`) | A ★ plain words on top, B the error on top | open |
 | 3 | The "?" pop-up (`a3`), a community copy on the PC (`b3`), a long name (`c3`) | today and A ★ for each, for the long name also B smaller letters | **A, A, A** |
 | 4 | A question had a screenshot (`a4`) | today, A ★ a small picture sign, B "1 screenshot" in gray | **A**, with the note below |
 | | Round two: where the sign stands (`b4`) | A ★ beside the round arrow, B on the corner, C after your words | open |
@@ -31,6 +32,7 @@ Each tab lists what was decided for the maintainer (the `settled` field). The bu
   spoilers is never changed by the card.
 - **Tab 2.** Today's words are the code's. "Repair the AI" is the same press as today: it downloads the program again, starts it and deletes no model. It also updates the models, and today it first offers about 6.9 GB of starter models, because
   no answer counts as "no models". That has to be mended with it. An AI that hangs is stopped only when it runs as a start-up service.
+- **Tab 2, round two.** Today the real error is only in the log. The errors drawn are the ones Linux and Ollama write in such a case, the address is an example.
 - **Tab 3.** Measured on the page: with two-line names a row stays 34.7 points and five whole rows fit. The pop-up's new text takes about 93 percent of Steam's line, scaled from a Deck picture. On a TV names are cut at Normal too.
 - **Tab 4.** The answers are examples. No small copy of a picture is kept, so none is drawn.
 - **Tab 5.** Only five notes in the library are marked as late in a story, and Wheatley's is not. bonsAI's one note about him is about the fight, so a press on A can still lead there. "Lantern Vale" is a made-up game. Its questions were

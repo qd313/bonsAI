@@ -14,17 +14,17 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known or picked | 103 |
+| Build, the cause is known or picked | 104 |
 | Build after your pick on a drawing | 1 |
 | The Deck looks first, then build | 17 |
 | A test decides, no promise | 6 |
 | Close on paper, already fixed or not a fault | 7 |
-| Leave as it is: four are my suggestion, two are your picks | 6 |
+| Leave as it is: four are my suggestion, one is your pick | 5 |
 | The 0.7.0 chat does it, or has done it | 4 |
 | Only you can check it | 1 |
 
-**That is 127 to work on, in two halves.** The first half has 66: what people notice, and every place where hidden story words can be read. The second has 61, mostly small.
-**I expect about 50 of the first 66 to be finished and seen on the Deck, and about 45 of the other 61 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
+**That is 128 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 61, mostly small.
+**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 45 of the other 61 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
 
 **One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". It changes at once, a line says what it is now, and "Undo" puts it back (your pick). Ask where the microphone is, and a card takes you there.
 It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
@@ -36,7 +36,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 1. **Hidden words.** Five ways they can still be read. One was found tonight: asking about a place counts as naming its boss. (Two more, also found tonight, the 0.7.0 chat has cured already.)
 2. **Answers while they are written.** Words that vanish, a raw line of power settings, a rest that is swallowed.
 3. **What you typed.** Buttons that write over it, pictures that go along with the wrong question.
-4. **When the AI is silent.** "Install Ollama" for an AI that is installed, raw error texts.
+4. **When something fails.** "Install Ollama" for an AI that is installed. And from now on you always get both: plain words, and the real error (your rule of 25 December). Today the real one is only in the log.
 5. **The highlight** in the places you use most.
 6. **The new feature.**
 
@@ -44,7 +44,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 
 **Before go**
 
-- **Board 25: sixteen picks are in** (25 December). Two short questions came out of them: what stands there after "Undo" (tab 1), and where the picture sign goes (tab 4).
+- **Board 25: sixteen picks are in** (25 December). Three short questions came out of them: what stands there after "Undo" (tab 1), plain words or the error on top (tab 2), and where the picture sign goes (tab 4).
 - **Board 24: picked on 25 December.** "Knowledge base" comes back and goes into 0.7.0. All five small looks are built here.
 
 **Four things to leave as they are, unless you say no**
@@ -164,4 +164,5 @@ Agreed between the two chats on 25 December.
 - **22:59, the second opinion** (Opus 5.6 max, 11 minutes): "go after changes", fifteen of them. The biggest: two packages would have left story names readable, because a note that is not sent takes its cover away while the answer is written. Checked in the code: true. The new feature lost its back-end part and writes nothing into the chat. The test for Deep now also asks whether the question was answered.
 - **23:14, your picks on board 24:** the name "Knowledge base" and all five looks, the last one in the 0.7.0 chat. By then the 0.7.0 chat had cured the names of held-back notes too (`fb0c81137`).
 - **22:42, your word in the 0.7.0 chat:** no check twice. Ten films, the P84 rows on the own screen and the check with the monitor plugged in come here.
-- **23:15 to 23:30, your sixteen picks on board 25,** in its table. Five differ from my suggestion: a setting changes at once, the chat keeps today's words when no answer arrives, the AI is asked first about story endings, no line when the notes are off, the button says that it sums up. One note, on the picture sign: "We should put the screenshot logo elsewhere in the prompt block". Three places are drawn.
+- **23:15 to 23:30, your sixteen picks on board 25,** in its table. Five differ from my suggestion: a setting changes at once, the chat shows the error when no answer arrives, the AI is asked first about story endings, no line when the notes are off, the button says that it sums up. One note, on the picture sign: "We should put the screenshot logo elsewhere in the prompt block". Three places are drawn.
+- **23:40, your answer on errors:** "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both." It holds for every failure. Two ways of showing both are on tab 2.

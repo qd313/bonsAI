@@ -6,18 +6,18 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What happens | How many |
 |---|---|
-| Build | 103 |
+| Build | 104 |
 | Build after your pick | 1 |
 | The Deck looks first | 17 |
 | A test decides | 6 |
 | Close on paper | 7 |
-| Leave as it is | 6 |
+| Leave as it is | 5 |
 | Only you | 1 |
 | The 0.7.0 chat | 4 |
 
 **Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 8, N found on 25 December while checking.
 
-**The first half** (66 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (61).
+**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (61).
 
 ## 1. The power line
 
@@ -174,6 +174,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 |---|---|---|
 | While the AI is silent the button reads "Install Ollama" | M | Build |
 | A broken AI reads "no answer" for good | M | Build |
+| "Ollama request failed for model ..." in the chat | M | Build |
 | A raw timeout text in the AI models box and elsewhere | M | Build |
 | The "?" pop-up in the AI models box is cut | M | Build |
 | A community copy in the PC's list has no tag | M | Build |
@@ -336,7 +337,6 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | The AI reads "Local knowledge base" over the notes (the screen says Knowledge base again) | M | Close on paper |
 | With the notes off, nothing says the answer is from memory | F | Leave as it is |
 | One wording in three gets no honesty line | K | Leave as it is |
-| "Ollama request failed for model ..." in the chat | M | Leave as it is |
 | A description you typed is erased by the Caveman change | M | Leave as it is |
 | An answer over 8 million letters loses its words | M | Leave as it is |
 | The wrong Proton folder in advice about deleting | M | Close on paper |

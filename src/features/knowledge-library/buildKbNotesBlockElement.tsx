@@ -33,6 +33,7 @@ import type { ChatSlotTurnTransparency, KbAttachedNote, TransparencySnapshot } f
 import { anySpoilerFenceOpen } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
 import { answerKeepsAShutCover, spoilerOptsFromFacts, type TurnSpoilerFacts } from "../spoilers/unwrapAskedEntitySpoilerFences";
 import { kbNotesUsedByAnswer } from "./kbNoteUsedByAnswer";
+import { tipProperName } from "./tipProperNames";
 import { BONSAI_CHAT_AI_MAX_WIDTH_CSS } from "../../shared/constants";
 import { CREDITS_SHOWN, type CreditsView } from "../answer/details/contextChipsFromSnapshot";
 import { textPx } from "../../styles/textPx";
@@ -94,7 +95,10 @@ export function kbNoteDisplayName(note: KbAttachedNote, open = false): string {
   if (note.spoiler_protected && !open) return kbNoteNeutralTitle(note);
   const raw = note.name.trim();
   if (!raw) return "Note";
-  return raw.charAt(0).toUpperCase() + raw.slice(1);
+  // A tip's name is its topic word, so it can carry underscores; a game note's name is a title already.
+  const tip = note.domain === "compat";
+  const words = tip ? (tipProperName(raw) ?? raw.replace(/_/g, " ")) : raw;
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**

@@ -429,6 +429,7 @@ describe("the words come back and nothing is sent", () => {
   it.each([
     ["is turned down", () => ({ status: "blocked", response: "That input was not sent." })],
     ["is not valid", () => ({ status: "invalid", response: "Request is invalid." })],
+    ["comes while an answer is written", () => ({ accepted: false, status: "busy", request_id: 1 })],
     ["fails to send", () => Promise.reject(new Error("no answer"))],
   ])("no: a second question that %s leaves the first one on its card", async (_what, reply) => {
     render(<Panel />);

@@ -292,7 +292,7 @@ const SHOWN = "I'm at: The vault";
 const sent = () =>
   getRpcCallLog()
     .filter((c) => c.method === "start_background_game_ai")
-    .map((c) => c.args[0] as { question: string; display_question?: string });
+    .map((c) => c.args[0] as { question: string; display_question?: string; attachments: AskAttachment[] });
 
 async function pickTheSuggestedReply(count: number) {
   await act(async () => {
@@ -539,6 +539,30 @@ describe("words typed in the box, when something else is asked or stopped", () =
     await accept();
     expect(screen.box).toBe(FIRST);
     expect(screen.picture).toEqual(SHOT);
+  });
+
+  it("stay with their picture when an answer is still being written, and can be sent once it is there", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    const start = "start_background_game_ai";
+    setRpcHandler(start, () => ({ accepted: false, status: "busy", request_id: 1, response: "A request is already in progress." }));
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(TYPED);
+    await started(2);
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toEqual(SHOT);
+    server.finish();
+    await answered();
+    expect(screen.box).toBe(TYPED);
+    setRpcHandler(start, () => ({ accepted: true, status: "pending", request_id: 2 }));
+    await act(async () => void screen.hook.onAskOllama());
+    await started(3);
+    expect(sent()[2]).toMatchObject({ question: TYPED, attachments: [{ path: SHOT.path }] });
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(screen.box).toBe("");
   });
 
   it("typed over the question before the back end took it, they stay", async () => {

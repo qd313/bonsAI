@@ -1035,8 +1035,9 @@ export function useBonsaiAskOrchestration(
 
         startAskCompletionWatch();
 
-        /* Stopped before it was accepted: the question stays in the box, to be changed and sent again. */
-        if (!stopRequestedRef.current) {
+        /* Stopped before it was accepted, or turned away while another answer is written: the question stays in the box,
+           to be changed and sent again. */
+        if (!stopRequestedRef.current && data.status !== "busy") {
           onItsWay = true;
           if (!opts?.keepQuestionBox) emptyTheBox();
           else if (waiting) giveBackLogQuestion(waiting);

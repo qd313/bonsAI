@@ -274,6 +274,57 @@ class AQuestionThatOnlyPointsBackTests(unittest.TestCase):
         self.assertNotIn(HK_ANSWERS[0], _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question))
 
 
+class ASummaryOfAnotherGameTests(unittest.TestCase):
+    """The chat's own summary goes along only when it speaks of the new question's game."""
+
+    TEXT = "The player learned to dodge the Soul Master's dive."
+
+    def _summed_up(self, question: str, running: str, games: object = ("Hollow Knight",), later=(), cover="a2") -> str:
+        turns = _chat(HK_QUESTIONS, HK_ANSWERS, "Hollow Knight", "", "")[:-1]
+        for q, a, app in later:
+            turns += [{"id": q, "role": "user", "text": q, "app_name": app}, {"id": a, "role": "assistant", "text": a}]
+        turns.append({"id": "live", "role": "user", "text": question, "app_name": running})
+        summary = {"text": self.TEXT, "covers_through_turn_id": cover, "turns_covered": 6}
+        if games is not None:
+            summary["games"] = list(games)
+        return apply_chat_memory_to_prompt(
+            system_content="THE RULES", question=question, chat_turns=turns, ask_mode="speed", think_effort="off",
+            room_tokens=16384, attached_chars=0, logger=_Log(), library_title=_library_title, summary=summary,
+        )
+
+    def test_it_stays_out_after_a_change_of_game_and_so_do_the_turns_it_covers(self):
+        prompt = self._summed_up(DRG_QUESTIONS[0], DRG)
+        self.assertEqual(prompt, "THE RULES")
+
+    def test_the_new_games_own_turns_after_it_still_go_along(self):
+        prompt = self._summed_up(DRG_QUESTIONS[1], DRG, later=[(DRG_QUESTIONS[0], DRG_ANSWERS[0], DRG)])
+        self.assertNotIn(self.TEXT, prompt)
+        self.assertNotIn(HK_ANSWERS[0], prompt)
+        self.assertIn(DRG_ANSWERS[0], prompt)
+        self.assertIn(MEMORY_HEADER, prompt)
+
+    def test_it_stays_out_too_when_the_turns_it_covers_are_no_longer_in_the_chat(self):
+        prompt = self._summed_up(DRG_QUESTIONS[1], DRG, cover="long gone", later=[(DRG_QUESTIONS[0], DRG_ANSWERS[0], DRG)])
+        self.assertNotIn(self.TEXT, prompt)
+        self.assertIn(DRG_ANSWERS[0], prompt)
+
+    def test_it_goes_along_for_a_game_it_covers(self):
+        self.assertIn(self.TEXT, self._summed_up("how do I get more soul", "Hollow Knight"))
+        self.assertIn(self.TEXT, self._summed_up(DRG_QUESTIONS[0], DRG, games=(DRG, "Hollow Knight")))
+        self.assertIn(self.TEXT, self._summed_up("in Hollow Knight how do I get more soul", DRG))
+
+    def test_it_goes_along_when_no_game_can_be_told(self):
+        self.assertIn(self.TEXT, self._summed_up("how do I get more soul", ""))
+        self.assertIn(self.TEXT, self._summed_up(DRG_QUESTIONS[0], DRG, games=()))
+
+    def test_an_old_summary_that_names_no_games_goes_along_as_before(self):
+        self.assertIn(self.TEXT, self._summed_up(DRG_QUESTIONS[0], DRG, games=None))
+
+    def test_what_else_right_after_a_sum_up_is_about_the_last_game_it_covers(self):
+        prompt = self._summed_up("What else can I try?", DRG, games=("Hades", "Hollow Knight"))
+        self.assertIn(self.TEXT, prompt)
+
+
 class AnExchangeLeftOutMakesNoSumUpDueTests(unittest.TestCase):
     """The chat is no longer than it was, so it has not outgrown its room."""
 

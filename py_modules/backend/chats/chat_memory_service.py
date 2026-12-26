@@ -58,19 +58,23 @@ How it works:
     questions are carried alone. Every other follow-up, however it is worded, keeps its answers. If
     no game can be told on either side, or the library cannot be read, they are kept. A question with nothing of
     its own ("What else can I try?") is about the game of the question before it, also while another game runs.
+ 8. A summary says which games it speaks of (``games``, saved when it is written). It stays out, with the turns it
+    covers, when the new question is about none of them. One saved without that goes along as before.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Collection, Optional
+from typing import Any, Collection, Optional, Sequence
 
 from backend.answer.no_words_answers import said_to_the_ai
 from backend.ask.answer_plan import GLANCE
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
-from backend.chats.chat_turn_game import GameNamedIn, games_of, only_points_back, same_game, turn_game
+from backend.chats.chat_turn_game import (
+    GameNamedIn, games_of, only_points_back, same_game, summary_of_another_game, turn_game,
+)
 from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
 from backend.answer.response_verify import _fence_opener, _split_fenced_segments
@@ -225,9 +229,11 @@ def turns_not_for_this_question(
     running_game: str = "",
     asked_now: str = "",
     full_answer: bool = False,
-) -> tuple[set[int], bool, str]:
+    summed_up_games: Sequence[str] = (),
+) -> tuple[set[int], bool, str, str]:
     """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
-    ``(positions in rows to leave out, whether the answers of the others are told, why, for the log)``.
+    ``(positions in rows to leave out, whether the answers of the others are told, why, for the log, the game
+    of this question or "")``. ``summed_up_games`` are the games of the turns before ``rows``, the last one last.
 
     1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
        unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words). When that answer was a
@@ -248,9 +254,10 @@ def turns_not_for_this_question(
     """
     points_back = only_points_back(asked_now or question)
     new_game = turn_game(question, "" if points_back else running_game, library_title)
-    games = games_of(rows, library_title) if new_game or points_back else [""] * len(rows)
+    last_summed_up = summed_up_games[-1] if summed_up_games else ""
+    games = games_of(rows, library_title, last_summed_up) if new_game or points_back else [""] * len(rows)
     if points_back:
-        new_game = new_game or (games[-1] if games else "") or running_game
+        new_game = new_game or (games[-1] if games else last_summed_up) or running_game
     words_now = question_words(asked_now or question)
     wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
@@ -286,8 +293,8 @@ def turns_not_for_this_question(
     why = ", ".join(reason for reason, positions in reasons if positions)
     not_about_this = other_game | other_thing
     if not_about_this and not answers - asked_again - not_about_this:
-        return asked_again, False, why
-    return asked_again | not_about_this, True, why
+        return asked_again, False, why, new_game
+    return asked_again | not_about_this, True, why, new_game
 
 
 def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> list:
@@ -519,8 +526,9 @@ def plan_and_build_chat_memory(
     # An answer about another game, or to this same question, does not go along: a small model copies it. Only
     # the turns no summary speaks for yet are looked at, because no others are told.
     summed_up = len(rows) - len(turns_not_yet_summarized(rows, summary))
-    left_out, with_answers, why = turns_not_for_this_question(
-        question, rows[summed_up:], library_title, running_game, asked_now, full_answer
+    left_out, with_answers, why, new_game = turns_not_for_this_question(
+        question, rows[summed_up:], library_title, running_game, asked_now, full_answer,
+        (summary or {}).get("games") or (),
     )
     leave_out = {position + summed_up for position in left_out}
     # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
@@ -535,6 +543,10 @@ def plan_and_build_chat_memory(
         if rows
         else 0
     )
+    if summary_of_another_game(summary, new_game):
+        # It would be told under a heading that says "the same game". The turns it speaks for stay out with it.
+        rows, leave_out, summary = rows[summed_up:], left_out, None
+        why = ", ".join(filter(None, (why, "a summary of another game")))
     plan = plan_prompt_budget(
         room_tokens=int(room_tokens or 0),
         rules_tokens=estimate_tokens_from_chars(len(str(system_content or "")), model_name),

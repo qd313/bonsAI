@@ -77,7 +77,7 @@ from backend.chats.chat_summary_title import (
     title_instruction,
     title_to_second_guess,
 )
-from backend.chats.chat_turn_game import library_title_lookup as _library_title_lookup
+from backend.chats.chat_turn_game import games_summed_up, library_title_lookup as _library_title_lookup
 from backend.ask.ollama_chat_stream import _stream_ollama_chat_once
 from backend.ask.ollama_stop_service import close_chat_response_without_waiting, record_chat_socket
 from backend.core.abort_blocked_read import shut_socket
@@ -403,6 +403,12 @@ async def write_chat_summary(
         "model": str(model_name or ""),
         "spoiler_chance": chance,
     }
+    # Read now, while the turns are still in the chat, off the main thread: a question costs one look in the library.
+    games = await asyncio.to_thread(
+        games_summed_up, plan.covered_turns, await _library_title_lookup(plugin), plan.previous
+    )
+    if games is not None:
+        summary["games"] = games
     if suggested_title:
         summary["suggested_title"] = suggested_title
     logger.info(

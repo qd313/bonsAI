@@ -127,3 +127,22 @@ def games_of(turns: list, library_title: Optional[GameNamedIn], before: str = ""
             before = game_after(shown, str(turn.get("app_name") or ""), library_title, before)
         games.append(before)
     return games
+
+
+def games_summed_up(covered: list, library_title: Optional[GameNamedIn], previous: Optional[dict]) -> Optional[list[str]]:
+    """The games a new summary of ``covered`` speaks of, the last one asked about last. The summary folds ``previous``
+    in, so its games count too, and None (not said) when ``previous`` was saved without them."""
+    before = previous.get("games") if previous else []
+    if not isinstance(before, list):
+        return None
+    games: list[str] = []
+    for game in [*before, *games_of(covered, library_title, before[-1] if before else "")]:
+        if game:
+            games = [*(known for known in games if not same_game(known, game)), game]
+    return games
+
+
+def summary_of_another_game(summary: Optional[dict], new_game: str) -> bool:
+    """Whether ``summary`` says which games it covers, and ``new_game`` is none of them."""
+    games = summary.get("games") if isinstance(summary, dict) else None
+    return bool(new_game and games) and not any(same_game(new_game, game) for game in games)

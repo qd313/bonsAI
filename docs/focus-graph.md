@@ -383,9 +383,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   nav node while the page lacks the browser's focus (`ChatsMenu.lostFocus.test.tsx`), with the row scrolled into view. Up from the first chat, B on any stop, and every action put the ring back on the
   name first (`takeChatNameFocus`), then close the menu. A greyed action is still a stop and A on it does nothing. A box
   opened from it (rename, delete, save) gives the ring back to the name by transfer through the box-return registry,
-  because Rename then B once left the ring on Decky's back arrow, where one A closes bonsAI. For a second after, a
-  landing on the arrow is taken back to the name. Owner: `ChatsMenu.tsx`, `chatsMenuModel.ts`. Pinned by
-  `ChatsMenu.test.tsx` (open and close, every action, a bounded walk visiting every chat and action once) and `chatsMenuBoxReturn.test.tsx` (the ring after each box, and the catch of a landing on the back arrow). 
+  because Rename then B once left the ring on Decky's back arrow, where one A closes bonsAI. The new screen draws the
+  name at once, from the chat list kept while the box was open (`keptChatList.ts`), so the ring has somewhere to go before
+  the chats are read again. For a second after, a ring that leaves the name with no press heard is put back, because Steam
+  also places it on the new tab heading, sometimes after the return. Owner: `ChatsMenu.tsx`, `chatsMenuModel.ts`. Pinned by
+  `ChatsMenu.test.tsx` (open and close, every action, a bounded walk visiting every chat and action once) `chatsMenuBoxReturn.test.tsx` (the ring after each box, and the catch of a landing on the back arrow)
+  and `renameBoxReturn.test.tsx` (the ring on the name within half a second while the chats are still being read).
 - **New chat at ten chats: the picker** (`ChatSlotPickerModal.tsx`: the ten chats, newest first, then Cancel). It has no
   move handlers of its own, so Steam's own Up and Down walk the rows, and the ring opens on the first (the newest). A on a
   chat opens the Delete chat? box and deletes nothing. B anywhere keeps all ten chats, and from the box it closes the box and
@@ -872,9 +875,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   GitHub is left to Steam, which passes out of the column to the list. The remembered height lives in a module store
   (`rememberAboutLinkButton`), because closing a Decky popup rebuilds the tab. The moves sit on a `Focusable` around each
   `Button` (rule 3). The list's hint is drawn under the row while it holds the ring (`onGamepadFocus` and `onFocus`)
-  and nothing is remembered. A on a link opens it, and A on the QR opens the support page. Owner: `sections/AboutSection.tsx`,
+  and nothing is remembered. A on the list opens Steam's own list over the whole screen. When it closes, by a pick or by
+  B, Steam leaves the ring on the Settings tab, so the row takes it back by transfer once the page shows again
+  (`languageRowReturn.ts`), unless a press comes first. A on a link opens it, and A on the QR opens the support page. Owner: `sections/AboutSection.tsx`,
   `AboutLinks.tsx`, `ReplyLanguagePicker.tsx`. Pinned by `SettingsTab.aboutSection.walk.test.tsx`,
-  `SettingsTab.aboutSection.lostFocus.test.tsx` and `AboutLinks.test.tsx`.
+  `SettingsTab.aboutSection.lostFocus.test.tsx` (also the ring after Steam's list) and `AboutLinks.test.tsx`.
 - **Page turns on the plain tabs are drawn.** On Search, the AI tab, Settings and Developer, a D-pad
   press that turns the page is drawn as a short hop and then a 180 ms slide (`tabTurnMotion.ts`, called by
   `useTabBodyFocusScroll.ts`). The page's real place never changes: `scrollTop` is written once, at the same press and to

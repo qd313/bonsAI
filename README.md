@@ -11,9 +11,9 @@ bonsAI lives in the Deck's **Quick Access Menu**, the panel the **`...`** button
 mid-game, ask how to beat a boss or why the game stutters and keep playing.
 
 <p align="center">
-  <img src="assets/readme/top-answer.png" alt="The bonsAI tab on a Steam Deck, answering how to beat a Hollow Knight boss" width="300">
+  <img src="assets/readme/top-answer.png" alt="The bonsAI tab on a Steam Deck beside Deep Rock Galactic: Survivor: a two-sentence answer about a boss, with Tell me more under it" width="300">
   &nbsp;
-  <img src="assets/readme/top-details.png" alt="Show details under that answer: the wiki note it used and what was behind it" width="300">
+  <img src="assets/readme/top-details.png" alt="The fuller answer to the same question, with the note it used under it" width="300">
 </p>
 
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
@@ -62,7 +62,7 @@ microphone sets how it answers: **Auto** picks what fits your question, and **Qu
 sentences. **Deep** is gray there for now, it is still being worked on.
 **Tell me more** under a Quick answer gets you a fuller one.
 
-<img src="assets/readme/ask-about-your-game.gif" alt="Picking a mode, asking about a boss, the thinking steps and the answer streaming in, then keeping a note and scrolling back to the answer" width="360">
+<img src="assets/readme/ask-about-your-game.gif" alt="Picking Quick, asking about a boss, the short answer, then Tell me more and the fuller answer with the note it used" width="360">
 
 </details>
 

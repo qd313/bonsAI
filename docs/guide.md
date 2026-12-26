@@ -409,13 +409,13 @@ The middle level also uses **community copies**: models someone put on Ollama's 
 licence it has, and that licence may differ from the original model's. **Open source only** never uses a community copy.
 A copy whose name does not start like a model bonsAI knows is used only at **Any installed model**.
 
-The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two small Qwen models are not: Qwen 2.5 VL 3B and Qwen 2.5 3B carry the Qwen Research license (research use only), so neither is open source and **Open source only** neither lists nor tries them; they show up once you allow open-weight models. These labels were checked on
+The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two small Qwen models are not: Qwen 2.5 VL 3B and Qwen 2.5 3B carry the Qwen Research license (research use only), so neither is open source. **Open source only** dims them in the list and never uses them. Allow open-weight models to use them. These labels were checked on
 2026-09-29; they're a guide, not legal advice. The full list is in
 [troubleshooting](troubleshooting.md#model-licenses-and-the-levels).
 
 ## Permissions
 
-<img src="../assets/readme/permissions.png" alt="The Permissions tab, top half" width="300"> <img src="../assets/readme/permissions-2.png" alt="The Permissions tab, bottom half" width="300">
+<img src="../assets/readme/permissions.png" alt="The Permissions section of Settings" width="300">
 
 Everything that reaches outside the chat is off until you switch it on. The switches are in Settings,
 under **Permissions**. Questions to an AI on a PC on your home network are not blocked by them.

@@ -16,8 +16,10 @@
  * `NOUNS` holds the names a question may use. In a pattern, `{the}` is an optional "the", "your" or "my";
  * `{text}` is the chat's text or font; `{sugg}` is the suggestions by any of their names, `{chips}` also "chips";
  * `{change}`, `{on}` and `{off}` are the verbs; `{covers}` is the spoiler covers. Left out on purpose, because a
- * game sentence could say it: "change the language", "turn on the microphone", "turn off spoilers", "switch to auto
- * mode", "best picture quality", "save memory", "make it smaller", "change character", "give me more suggestions".
+ * game sentence could say it: "change the language", "where is the language", "turn on the microphone", "turn off
+ * spoilers", "switch to auto mode", "best picture quality", "save memory", "make it smaller", "change character",
+ * "give me more suggestions". "Spoilers are okay" and the like are left out too: the back end already reads them
+ * as permission for that one answer.
  */
 import { ASK_SETTINGS, type AskSettingValue } from "./askSettingsList";
 
@@ -152,10 +154,6 @@ const spoilers: AskWording[] = [
     "(?:see|reveal|uncover|unhide) (?:all )?{the}spoilers",
     "stop (?:hiding|covering) (?:all )?{the}spoilers",
     "(?:dont|do not) (?:hide|cover) (?:any )?{the}spoilers",
-    "(?:i want|i would like)(?: to see)? (?:all )?{the}spoilers",
-    "(?:i )?(?:dont|do not) (?:mind|care about) spoilers",
-    "spoilers (?:are )?(?:fine|ok|okay|allowed)(?: with me)?",
-    "allow spoilers",
     "show (?:me )?more spoilers",
   ]),
   ...lines("spoilerTier", "show-more", ["(?:hide|cover) (?:less|fewer) spoilers"]),
@@ -338,7 +336,8 @@ export const NOUNS: ReadonlyArray<readonly [setting: string, noun: string]> = [
   ["character", "character (?:settings?|options?)"],
   ["accentIntensity", "accent intensity"],
   ["pictureQuality", "screenshot quality"],
-  ["answerLanguage", "(?:(?:answer|reply|response) )?language(?: settings?)?"],
+  ["answerLanguage", "(?:answer|reply|response) language(?: settings?)?"],
+  ["answerLanguage", "(?:your|bonsais) language(?: settings?)?"],
   ["rememberTyped", "remember what i typed"],
   ["characterPick", "character picker"],
   ["screenshotNotice", "screenshot (?:notice|offer)"],

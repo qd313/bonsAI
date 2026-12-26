@@ -5,8 +5,11 @@
  * Used for: askSettingsMatch.ts and askSettingsWordings.ts (plan 118, package 37a).
  * Does not: Cover the line, the card or Undo (they are drawn and wired elsewhere).
  */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { repoRoot } from "../../test-harness/repoPaths";
 import { ASK_SETTINGS, askSetting } from "./askSettingsList";
 import { matchSettingsAsk, type AskSettingsMoment, type AskSettingsNow } from "./askSettingsMatch";
 
@@ -93,7 +96,7 @@ describe("spoilers are only ever hidden more", () => {
   it.each([
     "show me the spoilers",
     "stop hiding spoilers",
-    "spoilers are fine",
+    "show spoilers",
     "turn off spoiler covers",
     "turn off hide spoilers until I tap",
     "hide less spoilers",
@@ -114,7 +117,8 @@ describe("spoilers are only ever hidden more", () => {
 describe("a question or a setting that is never changed takes you there", () => {
   it.each([
     ["where is the microphone?", go("speechModel", "where")],
-    ["how do I change the language?", go("answerLanguage", "where")],
+    ["how do I change your language?", go("answerLanguage", "where")],
+    ["where is the answer language", go("answerLanguage", "where")],
     ["where do I change the text size", go("textSize", "where")],
     ["how do I turn off suggestions?", go("suggestionChips", "where")],
     ["can I make the text bigger?", go("textSize", "where")],
@@ -162,6 +166,49 @@ describe("anything about a game, or two things at once, gives nothing", () => {
     "where is quick mode", "how do I turn on quick mode", "quick mode", "stop role playing",
   ])("%j", (words) => {
     expect(ask(words)).toBeNull();
+  });
+});
+
+/** The phrases the back end already reads as "spoilers are fine for this answer": they stay the AI's. */
+function consentPhrases(): string[] {
+  const policy = readFileSync(path.join(repoRoot(), "py_modules/backend/spoilers/strategy_spoiler_policy.py"), "utf8");
+  const tuple = /def user_consents_strategy_spoilers[\s\S]*?needles = \(([\s\S]*?)\)/.exec(policy)![1];
+  return Array.from(tuple.matchAll(/"([^"]+)"/g), (m) => m[1]);
+}
+
+/** Every sentence in the project's test lists (tests/fixtures), the game questions among them. */
+function fixtureSentences(): string[] {
+  const out: string[] = [];
+  const walk = (v: unknown): void => {
+    if (typeof v === "string") out.push(v);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  const dir = path.join(repoRoot(), "tests/fixtures");
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf8" })) {
+    if (file.endsWith(".json")) walk(JSON.parse(readFileSync(path.join(dir, file), "utf8")));
+  }
+  return out;
+}
+
+describe("sentences that already mean something else", () => {
+  it("leaves every phrase that allows spoilers for one answer to the AI", () => {
+    const phrases = consentPhrases();
+    expect(phrases.length).toBeGreaterThan(5);
+    for (const words of [...phrases, "i want spoilers", "I don't mind spoilers", "allow spoilers"]) {
+      expect(ask(words), words).toBeNull();
+    }
+  });
+
+  it("leaves a question about the game's language to the AI", () => {
+    for (const words of ["How do I change the language?", "where is the language", "where is the language setting"]) {
+      expect(ask(words), words).toBeNull();
+    }
+  });
+
+  it("changes nothing and brings no card for any sentence in the project's test lists", () => {
+    const sentences = fixtureSentences();
+    expect(sentences).toContain("How do I change the language?");
+    expect(sentences.filter((words) => ask(words) !== null)).toEqual([]);
   });
 });
 

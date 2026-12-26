@@ -422,6 +422,18 @@ describe("every action does what the saved-chats row did", () => {
     expect(hoisted.modals).toEqual([]);
     expect(onOpenDesktopNoteSave).not.toHaveBeenCalled();
   });
+
+  it("a greyed entry fades its words and picture, not the button, so the highlight stays bright", async () => {
+    const { title, main } = mount({}, null);
+    main.classList.add("bonsai-scope");
+    await openMenu(title);
+    const rename = action(main, "rename");
+    rename.classList.add("gpfocus");
+    expect(getComputedStyle(rename.querySelector("span")!).opacity).toBe("0.45");
+    expect(getComputedStyle(rename.querySelector("svg")!).opacity).toBe("0.45");
+    expect(getComputedStyle(rename).opacity).not.toBe("0.45");
+    expect(getComputedStyle(rename).outline).toContain("255, 255, 255");
+  });
 });
 
 describe("walking the menu with the D-pad", () => {

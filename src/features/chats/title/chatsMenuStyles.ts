@@ -133,8 +133,9 @@ ${M} .bonsai-chats-menu__action--danger,
 ${M} .bonsai-chats-menu__action--danger svg {
   color: #f16a5a;
 }
-/* Greyed: still a stop, A does nothing (or, for Save without the permission, A asks for it). */
-${M} .bonsai-chats-menu__action--off {
+/* Greyed: still a stop, A does nothing (or, for Save without the permission, A asks for it). Only the words and
+   icon fade: fading the button would fade its highlight too. */
+${M} .bonsai-chats-menu__action--off > * {
   opacity: 0.45;
 }
 ${M} .bonsai-chats-menu__chat.gpfocus,

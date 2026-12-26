@@ -3,6 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { useSmoothStreamReveal, FENCE_BURST_RATE_MULTIPLIER } from "./useSmoothStreamReveal";
 import { STREAM_BEAT_MS } from "./streamBeat";
 import { prepareStreamMarkdown } from "./streamMarkdownPrepare";
+import { replaceSpoilerFences } from "../markdown/markdownFenceReader";
 import { setAiRunsOnPc } from "./streamPace";
 
 /** Beats of the reveal, each its own act() so React renders between them the way the page does. */
@@ -185,8 +186,7 @@ describe("useSmoothStreamReveal", () => {
     const check = () => {
       const drawn = prepareStreamMarkdown(result.current);
       expect(drawn.waitChip).toBeNull();
-      const plain = [...drawn.closedBlocks.filter((b) => !b.startsWith("```bonsai-spoiler")), drawn.liveTail ?? ""];
-      expect(plain.join("\n")).not.toContain("Soul Master");
+      expect(replaceSpoilerFences(drawn.shown, "")).not.toContain("Soul Master");
     };
     for (const snap of snapshots) {
       rerender({ target: snap });

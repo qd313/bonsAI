@@ -21,8 +21,9 @@
  *     to the page, never through React -- the decode chips' own trick;
  *   - one timer, for the beats the reveal does not bring (a pause in the text, and the finish).
  *
- * Does not: Decide when an answer streams or ends -- it is told. Scramble code boxes, hidden
- * spoilers, the waiting chips or the thinking lines: those never reach it as the live tail. Hold
+ * Does not: Decide when an answer streams or ends -- it is told. Scramble code boxes or hidden
+ * spoilers: a text may hold them, and the scramble starts after the last one (endOfLastFence), so a
+ * covered word is never among the churning letters. Draw the waiting chips or the thinking lines. Hold
  * the Copy button back itself -- the stylesheet hides it while this component's slot exists
  * (answerBubble.ts), so it appears when the last letter settles.
  *
@@ -40,6 +41,8 @@
  *    across the chat's reload that redraws the answer as a saved turn moments later.
  * 5. Stop: a stopped answer's sections ignore the handed-over settle point, so every letter is
  *    real at once.
+ * 6. A section that was live keeps being drawn piece by piece after it closes: the other renderer
+ *    would build every element again, and shut a cover the reader has opened in it.
  */
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -58,6 +61,7 @@ import {
   settlePointAfterMoment,
 } from "./streamScrambleMath";
 import { freshCells, syncChurnCells, type ChurnCells } from "./churnCells";
+import { endOfLastFence } from "./streamMarkdownPrepare";
 import { beginFinish, continuesShownAnswer, pendingFinish, rememberLiveText } from "./liveScrambleMemo";
 
 export type ScrambledAnswerTextProps = Omit<MainTabBonsaiAiMarkdownChunkProps, "source" | "scrambleSlotRef"> & {
@@ -105,11 +109,17 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
   const scramble = useContext(StreamScrambleContext);
   const on = scramble.enabled && !prefersReducedMotion();
 
+  const wasEverLiveRef = useRef(streaming);
+  if (streaming) wasEverLiveRef.current = true;
+  /* Everything up to the end of the last block is drawn as it is, never scrambled. */
+  const floor = endOfLastFence(raw);
+
   /* Streaming: how far the markdown has been handed the settled text (null = plain). Set on the
      first render already, so a streaming section never shows one frame of plain text first. */
-  const [markdownSettled, setMarkdownSettled] = useState<number | null>(() =>
+  const [settledSoFar, setMarkdownSettled] = useState<number | null>(() =>
     on && streaming ? (continuesShownAnswer(raw) ? raw.length : 0) : null
   );
+  const markdownSettled = settledSoFar == null ? null : Math.max(settledSoFar, floor);
   /* Finished: the stretch still settling, or null when this section is plain. */
   const [finish, setFinish] = useState<Finish | null>(null);
 
@@ -264,9 +274,10 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
     rawRef.current = raw;
     rememberLiveText(raw);
     /* This render is the reveal's beat. The timer only takes a beat the reveal is late for. */
+    settledRef.current = Math.max(settledRef.current, floor);
     if (tick()) armTimer(SCRAMBLE_CHURN_MS + BEAT_SLACK_MS);
     else stopTimer();
-  }, [on, streaming, raw, tick, armTimer, stopTimer]);
+  }, [on, streaming, raw, floor, tick, armTimer, stopTimer]);
 
   /* The streaming stopped on this same section: hand over, then let the finished branch take it. */
   useLayoutEffect(() => {
@@ -282,7 +293,8 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
     if (streaming) return;
     rawRef.current = raw;
     const pending = on && !scramble.stopped ? pendingFinish(performance.now()) : null;
-    const start = pending ? locateSettlePoint(raw, pending) : -1;
+    const found = pending ? locateSettlePoint(raw, pending) : -1;
+    const start = found < 0 ? found : Math.max(found, floor);
     if (!pending || start < 0 || start >= raw.length) {
       if (finishRef.current) {
         stopTimer();
@@ -296,7 +308,7 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
       setFinish({ start, startedAt: pending.startedAt });
     }
     if (timerRef.current == null) armTimer(SCRAMBLE_CHURN_MS);
-  }, [streaming, raw, on, scramble.stopped, armTimer, stopTimer]);
+  }, [streaming, raw, floor, on, scramble.stopped, armTimer, stopTimer]);
 
   /* Every render: the span's letters follow the text and the markdown's new catch-up point, with the
      reshuffle a beat left for this render. */
@@ -314,27 +326,28 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
     [stopTimer, handOverFinish]
   );
 
-  if (on && streaming && markdownSettled != null) {
+  const Renderer = wasEverLiveRef.current ? StreamMarkdownPieces : MainTabBonsaiAiMarkdownChunk;
+  /* Ends in a block: there is no letter to scramble, and a slot mark beside the closing mark would undo it. */
+  if (on && streaming && markdownSettled != null && floor < raw.length) {
     /* Piece by piece: the slot mark ends the text, so only the last piece is parsed per beat. */
     return (
       <StreamMarkdownPieces
         {...markdownProps}
-        source={settledMarkdownWithSlot(raw, markdownSettled)}
+        source={settledMarkdownWithSlot(raw, markdownSettled, floor)}
         scrambleSlotRef={slotRefCallback}
       />
     );
   }
   if (on && !streaming && finish) {
     return (
-      <MainTabBonsaiAiMarkdownChunk
+      <Renderer
         {...markdownProps}
-        source={settledMarkdownWithSlot(raw, finish.handed ?? finish.start)}
+        source={settledMarkdownWithSlot(raw, finish.handed ?? finish.start, floor)}
         scrambleSlotRef={slotRefCallback}
       />
     );
   }
   /* A live tail with no scramble: piece by piece, so an update parses only its growing end
      (otherwise the whole answer is re-parsed on every update, and the panel slows as it grows). */
-  if (streaming) return <StreamMarkdownPieces {...markdownProps} source={plain} />;
-  return <MainTabBonsaiAiMarkdownChunk {...markdownProps} source={plain} />;
+  return <Renderer {...markdownProps} source={plain} />;
 });

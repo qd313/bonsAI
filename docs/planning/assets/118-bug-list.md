@@ -6,18 +6,18 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What happens | How many |
 |---|---|
-| Build | 92 |
-| Build after your pick | 14 |
+| Build | 103 |
+| Build after your pick | 1 |
 | The Deck looks first | 17 |
 | A test decides | 6 |
 | Close on paper | 7 |
-| Leave as it is | 4 |
+| Leave as it is | 6 |
 | Only you | 1 |
 | The 0.7.0 chat | 4 |
 
 **Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 8, N found on 25 December while checking.
 
-**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (62).
+**The first half** (66 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (61).
 
 ## 1. The power line
 
@@ -172,13 +172,12 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What a person notices | From | What happens |
 |---|---|---|
-| While the AI is silent the button reads "Install Ollama" | M | Build after your pick |
-| A broken AI reads "no answer" for good | M | Build after your pick |
-| "Ollama request failed for model ..." in the chat | M | Build after your pick |
-| A raw timeout text in the AI models box and elsewhere | M | Build after your pick |
-| The "?" pop-up in the AI models box is cut | M | Build after your pick |
-| A community copy in the PC's list has no tag | M | Build after your pick |
-| At Large the AI models box cuts a long name | M | Build after your pick |
+| While the AI is silent the button reads "Install Ollama" | M | Build |
+| A broken AI reads "no answer" for good | M | Build |
+| A raw timeout text in the AI models box and elsewhere | M | Build |
+| The "?" pop-up in the AI models box is cut | M | Build |
+| A community copy in the PC's list has no tag | M | Build |
+| At Large the AI models box cuts a long name | M | Build |
 | The light stays green while the AI is restarted | M | Build |
 | An AI on the Deck that answers partly is told "Check PC IP" | N | Build |
 | A message names "Starter setup", which no longer exists | N | Build |
@@ -221,7 +220,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | A boss named in the last chat still counts in a new one | M | Build |
 | A suggestion asks how to make it think | F | Build |
 | A suggestion asks about "token streaming", which has no switch | N | Build |
-| "How do I beat ...?" can give a story away | M | Build after your pick |
+| "How do I beat ...?" can give a story away | M | Build |
 
 ## 23. Pictures
 
@@ -244,8 +243,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What a person notices | From | What happens |
 |---|---|---|
-| An achievement answer hides that Steam gave the fact | M | Build after your pick |
-| With the notes off, nothing says the answer is from memory | F | Build after your pick |
+| An achievement answer hides that Steam gave the fact | M | Build |
 | Ordinary questions get no "No close match" line | K | A test decides |
 | "Grubfriend" gets the note about the nail | K | Build |
 | A bare follow-up after "I have no notes" gets loose notes | K | A test decides |
@@ -254,7 +252,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What a person notices | From | What happens |
 |---|---|---|
-| A question about another game gets the running game's boss | F | Build after your pick |
+| A question about another game gets the running game's boss | F | Build |
 | God of War typed with no game running is not known | K | Build |
 | Two numbered games would be taken for their plain names | K | Build |
 
@@ -271,7 +269,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What a person notices | From | What happens |
 |---|---|---|
-| A question about how a story turns out can get the answer in plain view | M | Build after your pick |
+| A question about how a story turns out can get the answer in plain view | M | Build |
 
 ## 32. Board 24's looks
 
@@ -313,7 +311,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What a person notices | From | What happens |
 |---|---|---|
-| Asked where the language or the microphone is, you are sent to Steam | M | Build after your pick |
+| Asked where the language or the microphone is, you are sent to Steam | M | Build |
 
 ## 39. Saved Deck walks
 
@@ -336,7 +334,9 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | When the notes are held back from the AI, a boss's name can be read while the answer is written (cured the same evening) | N | The 0.7.0 chat |
 | Harmless words readable for 0.75 s before their cover | F | Leave as it is |
 | The AI reads "Local knowledge base" over the notes (the screen says Knowledge base again) | M | Close on paper |
+| With the notes off, nothing says the answer is from memory | F | Leave as it is |
 | One wording in three gets no honesty line | K | Leave as it is |
+| "Ollama request failed for model ..." in the chat | M | Leave as it is |
 | A description you typed is erased by the Caveman change | M | Leave as it is |
 | An answer over 8 million letters loses its words | M | Leave as it is |
 | The wrong Proton folder in advice about deleting | M | Close on paper |

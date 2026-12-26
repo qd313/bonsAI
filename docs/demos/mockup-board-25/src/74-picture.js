@@ -17,6 +17,18 @@ const s4List = (way) => vPanel({}, vChat(h("div", { class: "s4-day" }, h("span",
   s4Old(way, "How do I make money fast?", "Stardew Valley", 0), s4Old(way, "Is this a good place for a barn?", "Stardew Valley", 2))));
 const s4Views = (way) => t22Views([["Newest", () => [s4New(way, S4_ONE, 1), s4New(way, S4_THREE, 1)]], ["Older", () => [t22Cap("Two of these four had a screenshot."), s4List(way)]],
   ["Two pictures", () => [s4New(way, "Which of these two ways is safer?", 2, "The first picture shows spikes on the floor. The second one has none that I can see."), s4New(way, S4_THREE, 2)]]]);
+/* Round two, after the note "We should put the screenshot logo elsewhere in the prompt block": the same sign at three places. An older question has no
+   round arrow, there the sign of way A stands beside the small tag. */
+const s4At = (place, text, n, answer) => {
+  const words = h("span", {}, text, place === "end" ? s4Sign(n) : null), arrow = vIcon(ICONS2.redo);
+  const left = place === "arrow" ? h("span", { class: "s4-left" + (text.length > 40 ? " tall" : "") }, s4Sign(n), arrow) : arrow;
+  return vPanel({}, vChat(h("div", { class: "v-q s4-at " + place }, left, words, place === "corner" ? h("span", { class: "s4-badge" }, s4Sign(n)) : null), vA(answer || S4_SAYS)));
+};
+const s4OldAt = (place, text, tag, n) => h("div", { class: "s4-old s4-at " + place }, h("div", {}, h("span", { class: "s4-line" }, text), n && place !== "corner" ? s4Sign(n) : null, h("em", {}, tag)), n && place === "corner" ? h("span", { class: "s4-badge" }, s4Sign(n)) : null);
+const s4ListAt = (place) => vPanel({}, vChat(h("div", { class: "s4-day" }, h("span", {}, "Today · 4")), h("div", { class: "s4-olds" }, s4OldAt(place, "Which charm should I buy first?", "Hollow Knight", 0), s4OldAt(place, "What does this sign on the wall mean?", "Hollow Knight", 1),
+  s4OldAt(place, "How do I make money fast?", "Stardew Valley", 0), s4OldAt(place, "Is this a good place for a barn?", "Stardew Valley", 2))));
+const s4PlaceViews = (place) => t22Views([["Newest", () => [s4At(place, S4_ONE, 1), s4At(place, S4_THREE, 1)]], ["Older", () => [t22Cap("Two of these four had a screenshot."), s4ListAt(place)]],
+  ["Two pictures", () => [s4At(place, "Which of these two ways is safer?", 2, "The first picture shows spikes on the floor. The second one has none that I can see."), s4At(place, S4_THREE, 2)]]]);
 TABS.push({
   id: "b25-t4", n: 4, name: "Picture", stars: 1, title: "Your question had a screenshot", today: [], deciding: [], howto: "",
   controls: () => t22Lead("You send a screenshot with a question. Later you cannot see that there was one."),
@@ -25,5 +37,8 @@ TABS.push({
     { id: "a4-today", group: "a4", groupTitle: "How do you see that a question had a picture?", today: true, label: "Today", title: "You do not", desc: "", build: () => [t22Line("Nothing tells you which questions had a screenshot."), ...s4Views("today")] },
     { id: "a4-A", group: "a4", label: "A", sug: true, title: "A small picture sign", desc: "", build: () => [t22Line("It stands before your words and takes no extra line.", true), ...s4Views("A")] },
     { id: "a4-B", group: "a4", label: "B", title: "“1 screenshot” in gray", desc: "", build: () => [t22Line("Clearer in words, but each of these questions gets a line taller."), ...s4Views("B")] },
+    { id: "b4-A", group: "b4", groupTitle: "New: where should the sign stand?", label: "A", sug: true, title: "Beside the round arrow", desc: "", build: () => [t22Line("Both small signs stand in one corner, and your words stay together.", true), ...s4PlaceViews("arrow")] },
+    { id: "b4-B", group: "b4", label: "B", title: "On the corner", desc: "", build: () => [t22Line("It sits on the edge, outside your words. Easy to see when you look down a list."), ...s4PlaceViews("corner")] },
+    { id: "b4-C", group: "b4", label: "C", title: "After your words", desc: "", build: () => [t22Line("It stands at the end of the last line, so its place changes with every question."), ...s4PlaceViews("end")] },
   ],
 });

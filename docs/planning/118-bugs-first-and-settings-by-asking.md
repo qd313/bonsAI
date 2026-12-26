@@ -14,19 +14,19 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known | 92 |
-| Build after your pick on a drawing | 14 |
+| Build, the cause is known or picked | 103 |
+| Build after your pick on a drawing | 1 |
 | The Deck looks first, then build | 17 |
 | A test decides, no promise | 6 |
 | Close on paper, already fixed or not a fault | 7 |
-| Leave as it is, my suggestion | 4 |
+| Leave as it is: four are my suggestion, two are your picks | 6 |
 | The 0.7.0 chat does it, or has done it | 4 |
 | Only you can check it | 1 |
 
-**That is 129 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 62, mostly small.
-**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 45 of the other 62 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
+**That is 127 to work on, in two halves.** The first half has 66: what people notice, and every place where hidden story words can be read. The second has 61, mostly small.
+**I expect about 50 of the first 66 to be finished and seen on the Deck, and about 45 of the other 61 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
 
-**One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". A small card names the setting, what it is and what it becomes. Nothing changes until you press yes, and "Undo" puts it back. Ask where the microphone is, and it takes you there.
+**One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". It changes at once, a line says what it is now, and "Undo" puts it back (your pick). Ask where the microphone is, and a card takes you there.
 It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
 
 **One test: is there a better Deep?** Nothing is built. It stays grey until a way passes.
@@ -44,7 +44,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 
 **Before go**
 
-- **Board 25: your picks.** Nine tabs, the first is the feature. The star is what I would take.
+- **Board 25: sixteen picks are in** (25 December). Two short questions came out of them: what stands there after "Undo" (tab 1), and where the picture sign goes (tab 4).
 - **Board 24: picked on 25 December.** "Knowledge base" comes back and goes into 0.7.0. All five small looks are built here.
 
 **Four things to leave as they are, unless you say no**
@@ -141,15 +141,16 @@ Agreed between the two chats on 25 December.
   Count the 0.7.0 session's two missing numbers from its log on the first day, before any own number is known.
 - **Usage:** read it before every batch. Tonight a reading helper took 300,000 to 430,000 tokens at extra-high, two to three times its limit of 150,000. Say the limit in every start and look at the size after ten minutes.
 - **Nothing is called done before the Deck has shown it,** unless the facts say that tests are enough. A miss gets one repair, a second with the second opinion, then it stays open.
-- **If time runs short,** these go first: 35, 36, 33, 9, 12, the trials of 10 and 26, the test for Deep. **Never cut:** the hidden-words comparison, the 60 game sentences of the feature, the put-back.
+- **If time runs short,** these go first: 35, 36, 33, 9, 12, the trials of 10 and 26, the test for Deep. **Never cut:** the hidden-words comparison, the 120 game sentences of the feature, the put-back.
 
 ## 10. What could go wrong
 
 | What | What stops it |
 |---|---|
 | A cover fix opens another cover | A change may only shut covers. Compared on every old answer and 3,000 made-up ones, and read by the second opinion |
-| The card comes up for a question about a game | Sixty game sentences by somebody else, none may bring it. "Ask the AI instead" is on the card |
-| A setting changes behind somebody's back | It starts on the button that changes nothing, and never touches permissions, downloads, clearing or the Kids lock |
+| A question about a game changes a setting | It changes at once now, so the test is stricter: two sets of sixty game sentences by two writers, and not one may do it. "Undo" stays until the next question |
+| A setting changes behind somebody's back | A line always says what changed. It never touches permissions, downloads, clearing or the Kids lock, and never shows more spoilers |
+| Asking the AI first about story endings makes every story game slower | At most 3 seconds more, 5 beside a game, measured on the Deck. Else it stays out |
 | A change in what the AI is told makes other answers worse | One change at a time, measured blind, with the bar written here first |
 | Thirty-five packages share files | The order in the work packages, and one joined build from the first hour |
 | 0.7.0 is not out for days | The plan keeps. Only the lines in the facts are read again |
@@ -163,3 +164,4 @@ Agreed between the two chats on 25 December.
 - **22:59, the second opinion** (Opus 5.6 max, 11 minutes): "go after changes", fifteen of them. The biggest: two packages would have left story names readable, because a note that is not sent takes its cover away while the answer is written. Checked in the code: true. The new feature lost its back-end part and writes nothing into the chat. The test for Deep now also asks whether the question was answered.
 - **23:14, your picks on board 24:** the name "Knowledge base" and all five looks, the last one in the 0.7.0 chat. By then the 0.7.0 chat had cured the names of held-back notes too (`fb0c81137`).
 - **22:42, your word in the 0.7.0 chat:** no check twice. Ten films, the P84 rows on the own screen and the check with the monitor plugged in come here.
+- **23:15 to 23:30, your sixteen picks on board 25,** in its table. Five differ from my suggestion: a setting changes at once, the chat keeps today's words when no answer arrives, the AI is asked first about story endings, no line when the notes are off, the button says that it sums up. One note, on the picture sign: "We should put the screenshot logo elsewhere in the prompt block". Three places are drawn.

@@ -122,15 +122,31 @@ function s1AtOnce() {
   })];
 }
 
+/* Round two, after the pick "It changes at once": bonsAI got you wrong and you press "Undo". ask: "Ask the AI instead" stands there then. */
+function s1Wrong(ask) {
+  const q = "best picture quality", hold = h("div", { class: "t22-stage" });
+  const again = h("button", { type: "button", class: "t22-go again", onclick: () => start() }, "Start again");
+  let p;
+  const back = "<b>Picture quality</b> is <b>Save memory</b> again.";
+  const send = () => { const mine = p; p.sent(q, vWait(S1_WAIT)); setTimeout(() => { if (mine === p) p.sent(q, vA("That depends on your game. Look in its own settings, under Graphics. Tell me which game you mean, and I can say more.")); }, 1500); };
+  function start() {
+    p = s1Panel({ q });
+    p.onScreen(s1Said("<b>Picture quality</b> is now <b>Best detail</b>. It counts from your next question.", () => p.onScreen(ask ? s1Card(h("p", { html: back }), s1Quiet(send)) : s1Said(back))));
+    hold.replaceChildren(p.fit, again);
+  }
+  start();
+  return hold;
+}
+
 TABS.push({
   id: "b25-t1", n: 1, name: "Settings", stars: 3, title: "Change settings by asking", today: [], deciding: [], howto: "",
   controls: () => t22Lead("You type “make the text bigger”, and bonsAI can do it. It knows the common sentences by itself, without the AI."),
-  settled: ["The highlight starts on “Leave it”, so a press by habit changes nothing. When you only ask where something is, it starts on “Take me there”.",
+  settled: ["It changes at once, as you picked. “Undo” stays until your next question. Nothing is written into the chat.",
     "You can change these by asking: Text size, Suggestion chips, both spoiler settings, Auto or Quick, Answer as a character, Picture quality and Answer language.",
     "Spoilers can only be hidden more this way, never shown. One press would open every cover in the chat, and what you have read cannot be undone.",
-    "Permissions, downloads, clearing, the Kids lock and the PC’s address are never changed this way. The card only takes you there.", "Under the Kids lock the card offers nothing the lock forbids.",
-    "The card comes only when your whole sentence is the request. “Turn off the lights in the reactor” still goes to the AI.", "If your words could mean two settings, your question goes to the AI as today.",
-    "“No spoilers please” gets this card: it switches the covers on, or offers “Hide more” if they are on already. Today it gets the card that offers to keep a note.", "The line and “Undo” stay until your next question. Nothing is written into the chat.", "It understands only English at first.", "It works while the AI is off."],
+    "Permissions, downloads, clearing, the Kids lock and the PC’s address are never changed this way. A card only takes you there.", "Under the Kids lock nothing changes that the lock forbids.",
+    "It changes something only when your whole sentence is the request. “Turn off the lights in the reactor” still goes to the AI.", "If your words could mean two settings, your question goes to the AI as today.",
+    "“No spoilers please” switches the covers on, or sets “Hide more” if they are on already. Today it gets the card that offers to keep a note.", "It understands only English at first.", "It works while the AI is off."],
   options: [
     { id: "a1-today", group: "a1", groupTitle: "You ask for a change. What do you see?", today: true, label: "Today", title: "The AI answers, and nothing changes", desc: "",
       build: () => [t22Line("You read an answer. The text stays as small as it was."), s1Today("make the text bigger", ...S1_AI_TEXT), t22Cap("The answer is an example.")] },
@@ -143,5 +159,8 @@ TABS.push({
     { id: "b1-A", group: "b1", label: "A", sug: true, title: "A card that takes you there", desc: "",
       build: () => [t22Line("One press opens the right place, with the highlight on it.", true), ...t22Views([["Microphone", () => s1Live({ q: "where is the microphone?", ai: ["Press the <b>Steam button</b> and open <b>Settings</b>. Under <b>Audio</b> you can see which microphone is in use."], card: s1Where("Voice input is on the Settings tab.", "voice") })],
         ["Language", () => s1Live({ q: "how do I change the language?", ai: ["Press the <b>Steam button</b> and open <b>Settings</b>. Steam’s own language is in that list."], card: s1Where("Answer language is on the Settings tab, under About.", "language") })]])] },
+    { id: "c1-A", group: "c1", groupTitle: "New: bonsAI got you wrong, and you press “Undo”. What then?", label: "A", sug: true, title: "“Ask the AI instead” stands there", desc: "",
+      build: () => [t22Line("You meant your game’s graphics. One more press sends your words to the AI.", true), t22Cap("Press “Undo”."), s1Wrong(true), t22Cap("The answer is an example.")] },
+    { id: "c1-B", group: "c1", label: "B", title: "Only the line", desc: "", build: () => [t22Line("Shorter. To ask the AI you type your words again."), t22Cap("Press “Undo”."), s1Wrong(false)] },
   ],
 });

@@ -88,6 +88,7 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
           checked={showDeveloperTab}
           onChange={(checked) => setShowDeveloperTab(checked)}
           nav={{ onMoveUp: onMoveUpFromFirst }}
+          navRef={bonsaiSettingRowNav("developer-tab")}
         />
       </div>
     </PanelSectionRow>

@@ -133,6 +133,7 @@ import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { OLLAMA_ROW_HELP } from "../ai-connection/ollamaTabFolds";
 import { countLoweredNotes } from "./demoteNoteApi";
 import { KbLoweredNotesRow, onLoweredNotesCleared, openClearLoweredNotesBox } from "./KbLoweredNotesRow";
@@ -854,6 +855,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             label="Use the knowledge base"
             help={OLLAMA_ROW_HELP.useKnowledgeBase}
             hostRef={toggleHost}
+            navRef={bonsaiSettingRowNav("use-kb")}
             checked={useLocalKnowledgeBase}
             onChange={(checked) => setUseLocalKnowledgeBase(checked)}
             nav={deckNav({

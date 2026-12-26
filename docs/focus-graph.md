@@ -414,7 +414,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   there from: any stop of the ask strip on Main (the paperclip, mode, mic or Stop, X, Ask), the floating Open all
   button on a folded tab, and Search's last stop. Up and B go back to the stop the ring came
   from, and when that is gone, to the tab's first stop, then the tab bar, never to nothing. Down and Right hold on Cancel. Left holds twice and the third goes to Steam's menu, and with two jobs Left from Cancel goes to "2 jobs" first. The bar keeps its way back
-  only for the tab the ring came from, because the bar stays put across LB and RB. **X stops nothing** anywhere, and only
+  only for the tab the ring came from, because the bar stays put across LB and RB. From Search it keeps only the row and column it
+  came from, so a panel closed and opened again with the ring on Cancel still returns there. **X stops nothing** anywhere, and only
   A or a tap on a Cancel stops a job. The first-time setup's card on Main wins over the bar for the same run. Owner:
   `downloads/JobBar.tsx`, `runningJobs.ts`, `StripNavStop` in `AskStripSendButtons.tsx`. Pinned by
   `MainTabUnifiedAskBar.jobBar.test.tsx` (Main), `OllamaTab.jobBar.test.tsx` (the folded tabs), `SearchTab.jobBar.test.tsx`
@@ -741,7 +742,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the download bar's Cancel while the bar shows. Up from the top row goes to the tab bar. A on a word puts the word in the box
   and the ring on the first match, A on Clear puts the ring on the find box, A on a chat match opens that chat, on a note its
   switch, on a setting opens it in Steam, on a game note its sheet. B anywhere goes back to the tab the person came from.
-  Every hop is a transfer (`takeHolderFocus`), and a plain `focus()` is only the fallback. Owner: `SearchTab.tsx`,
+  Every hop is a transfer (`takeHolderFocus`), and a plain `focus()` is only the fallback.
+  **A on a bonsAI setting** ends on the setting's own control: every row in `bonsaiSettingsIndex.ts` hands Steam a node
+  (`bonsaiSettingRowNav.ts`, the control's `navRef`; a switch or a Decky Button does it through a `Focusable` around it),
+  except "Permissions" and "About", which name no control and end on their section's line. A row added to the index without
+  a node fails `SearchTab.bonsaiRows.test.tsx`. A section finder that asks for "the first stop" must take the innermost one,
+  or it finds that wrapper instead of the switch. Owner: `SearchTab.tsx`,
   `searchNav.ts`, `useSearchNav.ts`, `SearchStop.tsx`, `searchTabStore.ts`, `searchJumpStore.ts`. Pinned by
   `SearchTab.walk.test.tsx` (the real tab walked Down and Up under three scroll rules, every stop carrying and claiming all
   four moves, the Deck's own walk of build 649daecc), `SearchTab.typing.test.tsx` (every control on screen reached Down

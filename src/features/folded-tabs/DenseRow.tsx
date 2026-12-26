@@ -22,6 +22,7 @@ import React from "react";
 import { Focusable, ToggleField } from "@decky/ui";
 
 import { scaledSteamWords } from "../../shared/text-size/scaledSteamWords";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { helpAttributes } from "./useHelpStrip";
 
 type DenseRowKind = "switch" | "choice" | "slider" | "button";
@@ -60,6 +61,8 @@ export type DenseSwitchRowProps = {
    * Default, on the Deck). A wrapper's handlers are honoured, the shape the first-run popup's switches use.
    */
   navOnWrapper?: boolean;
+  /** Filled by Steam with a node around the switch, so the ring can be sent to it (the Search tab's jump). */
+  navRef?: NavRefHolder;
   hostRef?: React.Ref<HTMLDivElement>;
   /** A live status line under the switch (not help text), e.g. "Set up and answering questions." */
   children?: React.ReactNode;
@@ -77,6 +80,7 @@ export function DenseSwitchRow({
   disabled,
   nav,
   navOnWrapper,
+  navRef,
   hostRef,
   children,
 }: DenseSwitchRowProps): React.ReactElement {
@@ -91,8 +95,11 @@ export function DenseSwitchRow({
   );
   return (
     <DenseRow kind="switch" label={label} help={help} hostRef={hostRef}>
-      {navOnWrapper ? (
-        <Focusable data-bonsai-switch-moves="true" {...(nav ?? {})}>
+      {navOnWrapper || navRef ? (
+        <Focusable
+          {...(navOnWrapper ? { "data-bonsai-switch-moves": "true", ...nav } : {})}
+          {...((navRef ? { navRef } : {}) as Record<string, unknown>)}
+        >
           {toggle}
         </Focusable>
       ) : (

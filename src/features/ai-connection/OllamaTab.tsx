@@ -51,6 +51,7 @@ import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../fol
 import { FoldAllButton } from "../folded-tabs/FoldAllButton";
 import { TabHelpStrip } from "../folded-tabs/TabHelpStrip";
 import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import {
   OLLAMA_FOLD_TAB,
   OLLAMA_FOLD_TAIL_PX,
@@ -257,6 +258,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
                   checked={latencyTimeoutsCustomEnabled}
                   onChange={(c) => setLatencyTimeoutsCustomEnabled(c)}
                   nav={{ onMoveUp: () => takeFoldLine(OLLAMA_FOLD_TAB, "tuning") }}
+                  navRef={bonsaiSettingRowNav("custom-timeouts")}
                 >
                   {!latencyTimeoutsCustomEnabled ? (
                     <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#cdd9e6", lineHeight: 1.4 }}>

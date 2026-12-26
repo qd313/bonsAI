@@ -33,6 +33,7 @@ import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { accentIntensityHelp, SETTINGS_ROW_HELP } from "../settings/settingsTabFolds";
 import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
 import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { ASK_LABEL_COLOR_50 } from "../../shared/constants";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
@@ -97,7 +98,10 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
   const accentIntensityMenuFirstItemRef = useRef<HTMLDivElement>(null);
   const accentIntensityMenuToggleOnceRef = useRef(false);
   /** Steam's nav node for the wrapper around the accent control: the approved way to move the ring onto it. */
-  const accentTriggerNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+  /* It is also the Search tab's "accent-intensity" holder. */
+  const accentTriggerNavRef = bonsaiSettingRowNav("accent-intensity") as {
+    current: { TakeFocus?: (gamepad?: boolean) => unknown } | null;
+  };
 
   useLayoutEffect(() => {
     const local = consumeSettingsTabLocalPending();
@@ -145,6 +149,7 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
           <DenseSwitchRow
             label="Answer as a character"
             help={SETTINGS_ROW_HELP.character}
+            navRef={bonsaiSettingRowNav("ai-personality")}
             checked={aiCharacterEnabled}
             onChange={(checked) => setAiCharacterEnabled(checked)}
             nav={{
@@ -156,34 +161,37 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
           {aiCharacterEnabled && (
             <>
               <DenseRow kind="button" label="Character">
-                <Button
-                  className={`bonsai-ai-character-picker-open ${FOCUS_RING_BTN_CLASS}`}
-                  ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("character-picker-settings", el)}
-                  onClick={() => {
-                    rememberModalReturnFocus("character-picker-settings");
-                    onOpenCharacterPicker();
-                  }}
-                  style={{
-                    width: "100%",
-                    marginTop: 6,
-                    minHeight: 32,
-                    fontSize: textPx(12),
-                    fontWeight: 600,
-                    padding: "4px 10px",
-                    borderRadius: 4,
-                    border: "1px solid rgba(255,255,255,0.18)",
-                    background: "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)",
-                    color: "#e8eef5",
-                    textAlign: "left",
-                  }}
-                >
-                  Character:{" "}
-                  {formatAiCharacterSelectionLine({
-                    random: aiCharacterRandom,
-                    presetId: aiCharacterPresetId,
-                    customText: aiCharacterCustomText,
-                  })}
-                </Button>
+                {/* A Decky Button gives no Steam node: this one is for the Search tab's jump. */}
+                <Focusable {...({ navRef: bonsaiSettingRowNav("character-picker") } as Record<string, unknown>)}>
+                  <Button
+                    className={`bonsai-ai-character-picker-open ${FOCUS_RING_BTN_CLASS}`}
+                    ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("character-picker-settings", el)}
+                    onClick={() => {
+                      rememberModalReturnFocus("character-picker-settings");
+                      onOpenCharacterPicker();
+                    }}
+                    style={{
+                      width: "100%",
+                      marginTop: 6,
+                      minHeight: 32,
+                      fontSize: textPx(12),
+                      fontWeight: 600,
+                      padding: "4px 10px",
+                      borderRadius: 4,
+                      border: "1px solid rgba(255,255,255,0.18)",
+                      background: "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)",
+                      color: "#e8eef5",
+                      textAlign: "left",
+                    }}
+                  >
+                    Character:{" "}
+                    {formatAiCharacterSelectionLine({
+                      random: aiCharacterRandom,
+                      presetId: aiCharacterPresetId,
+                      customText: aiCharacterCustomText,
+                    })}
+                  </Button>
+                </Focusable>
               </DenseRow>
               <DenseRow kind="choice" label="Accent intensity" help={accentIntensityHelp(aiCharacterAccentIntensity)}>
                 <div

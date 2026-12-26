@@ -2,13 +2,13 @@
 
 Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) by a script, so that the numbers are counted. Causes: [the facts](118-bug-facts.md). How each is built: [the work packages](118-lane-briefs.md).
 
-**143 entries:** 91 from the main roadmap, 11 from the notes roadmap, 29 seen on the last test builds of 0.7.0 and not filed yet, 12 found while checking.
+**145 entries:** 91 from the main roadmap, 11 from the notes roadmap, 30 seen on the last test builds of 0.7.0 and not filed yet, 13 found while checking.
 
 | What happens | How many |
 |---|---|
-| Build | 88 |
+| Build | 89 |
 | Build after your pick | 19 |
-| The Deck looks first | 16 |
+| The Deck looks first | 17 |
 | A test decides | 6 |
 | Close on paper | 6 |
 | Leave as it is | 4 |
@@ -17,7 +17,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 **Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 8, N found on 25 December while checking.
 
-**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (62).
+**The first half** (68 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (63).
 
 ## 1. The power line
 
@@ -62,6 +62,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | What a person notices | From | What happens |
 |---|---|---|
 | Asking about a place counts as naming its boss | N | Build |
+| When the notes are held back from the AI, a boss's name can be read while the answer is written | N | Build |
 | "Hornet" does not match "Hornet in Greenpath" | M | Build |
 | "Stuck" and "better" are taken for names | M | Build |
 | A boss's name is covered on the buttons but not in a list's title or steps | M | Build |
@@ -327,6 +328,7 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | What a person notices | From | What happens |
 |---|---|---|
 | The README clips look choppy (ten clips, moved here on 25 December) | M | Build |
+| A panel first opened on a monitor may run too far down on the own screen beside a game | F | The Deck looks first |
 
 ## No package
 

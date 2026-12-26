@@ -2,7 +2,7 @@
 
 Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that now". Sections 1 to 8 are for you. The rest is for the one running the session.
 
-**Status: PLANNED. It waits for three things:** 0.7.0 is out, your picks on board 25 (and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j)), and your go.
+**Status: PLANNED. It waits for three things:** 0.7.0 is out, your picks on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) (and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j)), and your go.
 
 **Its pages:** [the one list](assets/118-bug-list.md) of every bug, [the work packages](assets/118-lane-briefs.md), [the first Deck block](assets/118-runbook-block-0.md), [what was read in the code](assets/118-bug-facts.md), [the facts for the new feature](assets/118-settings-facts.md), [the texts the drawings were made from](assets/118-mockup-briefs.md).
 
@@ -10,30 +10,30 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 ## 1. What you get
 
-**Every open bug was checked against today's code before this was written.** With what the last test builds showed and what the checking itself found, the list has 143 entries.
+**Every open bug was checked against today's code before this was written.** With what the last test builds showed and what the checking itself found, the list has 145 entries.
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known | 88 |
+| Build, the cause is known | 89 |
 | Build after your pick on a drawing | 19 |
-| The Deck looks first, then build | 16 |
+| The Deck looks first, then build | 17 |
 | A test decides, no promise | 6 |
 | Close on paper, already fixed or not a fault | 6 |
 | Leave as it is, my suggestion | 4 |
 | The 0.7.0 chat does it | 3 |
 | Only you can check it | 1 |
 
-**That is 129 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 62, mostly small.
-**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 45 of the other 62 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
+**That is 131 to work on, in two halves.** The first half has 68: what people notice, and every place where hidden story words can be read. The second has 63, mostly small.
+**I expect about 50 of the first 68 to be finished and seen on the Deck, and about 45 of the other 63 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
 
 **One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". A small card names the setting, what it is and what it becomes. Nothing changes until you press yes, and "Undo" puts it back. Ask where the microphone is, and it takes you there.
-It works with the AI off. Only plain, common wordings at first.
+It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
 
 **One test: is there a better Deep?** Nothing is built. It stays grey until a way passes.
 
 ## 2. What comes first
 
-1. **Hidden words.** Five ways they can still be read. One was found tonight: asking about a place counts as naming its boss. (A sixth, found tonight too, the 0.7.0 chat has cured already.)
+1. **Hidden words.** Six ways they can still be read. Two were found tonight: asking about a place counts as naming its boss, and a name can show while an answer is written if bonsAI kept its notes back from the AI. (A seventh, also found tonight, the 0.7.0 chat has cured already.)
 2. **Answers while they are written.** Words that vanish, a raw line of power settings, a rest that is swallowed.
 3. **What you typed.** Buttons that write over it, pictures that go along with the wrong question.
 4. **When the AI is silent.** "Install Ollama" for an AI that is installed, raw error texts.
@@ -94,7 +94,7 @@ You asked for this. Every helper runs one effort step above our usual table, onl
 | Usage for each finished piece | counted from its log at the start | at most half as much again |
 
 **It is not a clean test.** The work is different: smaller pieces, with their causes already known. That alone should make things go better. So a small gain says little, and a clear one is worth a second session. If nothing gets better, we go back to the usual table.
-**The first sign, from tonight:** the seven who checked the bugs took four to twelve minutes each. They found twelve faults nobody had listed, and one of them I tried myself and it was true. They also read about twice as much as I had allowed. Whether the usual setting would have found the same, nobody knows.
+**The first sign, from tonight:** the seven who checked the bugs took four to twelve minutes each. They found twelve faults nobody had listed. One I tried myself, and it was true. The second opinion found a thirteenth. They also read about twice as much as I had allowed. Whether the usual setting would have found the same, nobody knows.
 
 ## 6. How long it takes
 
@@ -118,6 +118,7 @@ Agreed between the two chats on 25 December.
 - **The 0.7.0 chat:** the panel that comes up too short or empty after a game, the library's name, the pictures that are wrong today, the release, and writing its finds onto the roadmap.
 - **This session:** everything else, also what 0.7.0 held back, and since tonight ten of the films and two leftover Deck checks (your word in the other chat: no check twice).
 - **What the 0.7.0 chat still finds comes in here.** Its lists are read twice more: before this plan is final, and right before go. New entries go into the list with a package, and the numbers above are counted again.
+- **Not checked twice:** installing 0.6.0, the update to 0.7.0, the first start as a new person, the wipe and the put-back, and the panel's height. The 0.7.0 chat does those tonight. They run again only if this session changes the code under them.
 - **No fix starts before 0.7.0 is out,** so that both do not change the same lines.
 
 ## 8. Worth knowing
@@ -132,7 +133,7 @@ Agreed between the two chats on 25 December.
 
 - **At go:** read the 0.7.0 chat's last state, its report, `results-4.md`, `STATE.md` (lines with FILE), `books-3.md` and `.scratch/p118/finds-from-117.md`. Add what is new to `.scratch/p118/make_list.py` and run it with `write`. Read the picks of boards 24 and 25. Take the next free decision number for them.
   Check every file and line of the packages at the new tip (one lookup helper for each part of the facts page, only the lines that moved).
-- **The second opinion reads the work packages before go,** against the code of that day. It has not read them yet.
+- **The second opinion has read the work packages** (25 December, Opus 5.6 max): "go after changes". All fifteen are in. At go it reads only what 0.7.0 changed since, and the packages it took as they stood (the page names them).
 - **The way of working is plan 117's** ([its section 10](117-nine-features-and-0-7-0.md)): three copies (`p118-all` to join, `p118-gate` for full checks, `p118-deck` for the build on the Deck), landing is moving straight ahead to a green commit, a journey in place of single checks. `experimental` is moved only by this session.
 - **Order on the Deck:** block 0, then packages 1 to 6 together with one stand-in run, 7 and 8, 21 and 27, 14 to 16 as one walk, 18, 32, 37, then one round through every tab on both screens. The second half after that.
 - **The effort trial:** the effort is given at each start (`effort` on the Agent call). The files under `.claude/agents/` stay as they are. Each run gets its row in [plan 33](33-model-routing.md), section 4b, with tokens, minutes, sent back or not, Deck first try or not.
@@ -158,4 +159,5 @@ Agreed between the two chats on 25 December.
 - **By 22:35.** The split agreed with the 0.7.0 chat, in writing on both sides.
 - **22:31 to 22:43.** Seven read-only helpers checked every open bug and the feature. The paper was behind on six, 12 new ones found.
 - **22:41.** One of the new ones checked by hand (the power line and the cover): true. Given to the 0.7.0 chat, which cured it within minutes (`15f163da8`).
+- **22:59, the second opinion** (Opus 5.6 max, 11 minutes): "go after changes", fifteen of them. The biggest: two packages would have left story names readable, because a note that is not sent takes its cover away while the answer is written. Checked in the code: true. The new feature lost its back-end part and writes nothing into the chat. The test for Deep now also asks whether the question was answered.
 - **22:42, your word in the 0.7.0 chat:** no check twice. Ten films, the P84 rows on the own screen and the check with the monitor plugged in come here.

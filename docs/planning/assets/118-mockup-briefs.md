@@ -1,6 +1,7 @@
 # Plan 118: the briefs the drawings on board 25 are made from
 
-Written 2026-12-25 by the planning chat. Board 25 lives in `docs/demos/mockup-board-25/`. (Board 24 belongs to plan 117.)
+Written 2026-12-25 by the planning chat. **The drawings went on from here: where they differ, they and the [board's page](../../demos/mockup-board-25/README.md) are right.** Three things of tab 1 changed after the second opinion:
+nothing is written into the chat, showing more spoilers only takes you there, and no card comes when two settings fit. Board 25 lives in `docs/demos/mockup-board-25/`. (Board 24 belongs to plan 117.)
 The rules for every tab are the ones in [111-mockup-briefs.md](111-mockup-briefs.md), "Rules for every tab": true size, Steam's font,
 works by tap on a phone, "Today" is the first card, the difference is shown and not told. Those below come on top.
 

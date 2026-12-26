@@ -1,0 +1,22 @@
+<style>
+/* Board 25, tab 7. Every name starts with s7. */
+.v .s7-steps { margin: 0; padding: 0 0 0 16px; } .s7-steps li { margin: 0 0 5px; padding-left: 2px; }
+.v .v-a p.s7-line { margin-top: 8px; }
+.s7-line code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.35; padding: 1px 4px; border-radius: 3px; background: #0c1512; color: #bfe9d2; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.s7-line code b { color: #fff; }
+.s7-card { gap: 3px; } .s7-card .v-btns { margin-top: 6px; }
+.v .s7-card h5 { font-size: 17px; line-height: 1.2; margin: 0 0 3px; }
+.v .v-chat.roll > .s7-card, .v .v-chat.roll > .v-wait { margin-top: 9px; margin-bottom: 4px; }
+.s7-steam { display: grid; grid-template-columns: 112px 1fr; min-height: 128px; }
+.s7-steam ul { margin: 0; padding: 8px 0; list-style: none; background: #2c2e33; }
+.s7-steam li { margin: 0; padding: 4px 10px; color: #b4b8bd; } .s7-steam li.game { font-weight: 700; color: #fff; }
+.s7-steam li.on { background: linear-gradient(90deg, #235a86, transparent); box-shadow: inset 2px 0 #1a9fff; color: #fff; }
+.s7-steam > div { padding: 10px 12px; background: #1b1c21; display: grid; gap: 7px; align-content: start; }
+.s7-steam i { height: 18px; border-radius: 2px; background: #33353c; }
+.s7-steam span { font-size: 13px; color: #dcdedf; } .s7-steam mark { padding: 1px 4px; border-radius: 3px; background: #f2cf84; color: #1c1505; font-weight: 700; }
+.s7-files { padding: 10px 12px 12px; background: #1d2329; } .v .s7-files p { margin: 0 0 9px; color: #9fb0c0; }
+.s7-files div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.s7-files span { display: grid; justify-items: center; gap: 4px; padding: 6px 0; border-radius: 4px; font-size: 11.5px; color: #cfd8e1; }
+.s7-files span.on { background: #f2cf84; color: #1c1505; font-weight: 700; }
+.s7-files i { width: 34px; height: 24px; border-radius: 2px 4px 3px 3px; background: linear-gradient(#5aa9e6, #3b84bf); }
+</style>

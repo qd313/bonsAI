@@ -25,6 +25,7 @@ import type {
   ContextChip,
   ContextChipAttribution
 } from "../../../types/inputTransparency";
+import { plainChip } from "./plainChipWords";
 
 /** Everything these helpers actually read off a snapshot — satisfied by a live-session
  *  TransparencySnapshot and by the trimmed ChatSlotTurnTransparency a restored slot turn carries. */
@@ -34,7 +35,7 @@ export function chipsFromSnapshot(
   snapshot: TransparencySnapshot | ChatSlotTurnTransparency | ChipSource | null | undefined,
 ): ContextChip[] {
   if (!snapshot?.context_chips?.length) return [];
-  return [...snapshot.context_chips].sort((a, b) => a.rank - b.rank);
+  return snapshot.context_chips.map(plainChip).sort((a, b) => a.rank - b.rank);
 }
 
 /** True when transparency entry points (Show details, session strip, inline hint) should render. */

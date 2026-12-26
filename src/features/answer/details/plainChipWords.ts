@@ -1,0 +1,127 @@
+/**
+ * Title: The plain words a "Show details" chip is drawn with
+ *
+ * Purpose: The back end saves each chip with the names the code knows it by ("wiki_no_patch", "app_id:367520",
+ * "Embed: 12 ms", "corpus"). This turns a chip into the one that is drawn: plain words, or no line at all.
+ * Used for: `chipsFromSnapshot`, so the row under an answer, the Session row and every chat already saved are drawn
+ * with the same words.
+ * Solves: Code words under an answer, without rewriting saved chats or what other code reads from them (the list
+ * from 0.6.0 is told apart by its saved "Ask mode" line, and the chat summary reads the saved "Spoiler risk" label).
+ * Does not: Change the saved chip, add or remove a chip, or touch the Developer details chip.
+ */
+import type { ContextChip } from "../../../types/inputTransparency";
+
+/** A line's plain words; null drops the line; undefined means this rule is not for it. */
+type LineRule = (line: string) => string | null | undefined;
+
+const BAND_WORDS: Record<string, string> = { low: "low", med: "medium", medium: "medium", high: "high" };
+const band = (word: string): string => BAND_WORDS[word] ?? word;
+
+const exact = (table: Record<string, string | null>): LineRule => (line) =>
+  Object.prototype.hasOwnProperty.call(table, line) ? table[line] : undefined;
+
+const starts = (prefix: string, words: (rest: string) => string | null): LineRule => (line) =>
+  line.startsWith(prefix) ? words(line.slice(prefix.length).trim()) : undefined;
+
+const matches = (pattern: RegExp, words: string | null): LineRule => (line) => (pattern.test(line) ? words : undefined);
+
+const KB_RULES: LineRule[] = [
+  exact({
+    "Retrieval: Keyword + meaning": "Found by words and meaning",
+    "Retrieval: Keyword search (embed unavailable)": "Found by words only. The search by meaning was not available.",
+    "Retrieval: Keyword search (hybrid disabled)": "Found by words only. The search by meaning is switched off.",
+    "Retrieval: Keyword search": "Found by words only",
+    "Trust tier: wiki_verified": "From a wiki",
+    "Trust tier: wiki_no_patch": "From a wiki. The game version is not noted.",
+    "Trust tier: fallback_no_source": "At least one note has no source page",
+    compat_tips: null,
+    unresolved: "The game could not be found in the knowledge base",
+    dropped_by_context_budget: "Left out: there was no room for it this time",
+    corpus_missing: "The knowledge base is not installed.",
+    "Not attached": "Not used for this answer",
+  }),
+  starts("Trust tier:", () => null),
+  matches(/^(Embed|Re-rank): [\d.]+ ms$/, null),
+  starts("text:", (game) => `Game named in your question: ${game}`),
+  matches(/^(app_id|title|alias):/, null),
+  matches(/^(no_hit|routed_nothing_fit)\b/, "Nothing in it matched this question"),
+  starts("corpus_error:", (error) => `The knowledge base could not be read: ${error}`),
+];
+
+const SPOILER_RULES: LineRule[] = [
+  starts("Estimated band:", (word) => `Estimate: ${band(word)}`),
+  // The answer mode's internal name; the menu only knows Auto and Quick.
+  matches(/^(Answer style|Ask mode): /, null),
+  // Profiles with a setting behind them are already saved as "Spoiler setting: ...".
+  matches(/^Title profile: /, null),
+  starts("KB sections:", (list) => `Notes used: ${list.replace(/_/g, " ")}`),
+  starts("Named entity:", (name) => `Named in your question: ${name}`),
+  exact({
+    "KB covers asked entity": "The knowledge base has a note about it",
+    "Transparency only — does not change spoiler masking.": "This is only shown here. It does not change what gets covered.",
+  }),
+  starts("Model tag:", (word) => `The AI's own estimate: ${band(word)}`),
+];
+
+/** Sentences inside the one line that says why a log was not read. */
+const LOG_NOTE_WORDS: [RegExp, string][] = [
+  [/Proton log excerpts skipped: not Linux\./g, "No log was read, because this computer does not run Linux."],
+  [/Proton log excerpts skipped: no numeric Steam AppID\./g, "No log was read, because Steam has no number for this game."],
+  [/Skipped path outside allowlist:/g, "One file was not read, because it is in a folder bonsAI may not read:"],
+  [
+    /No Proton\/Steam log files found for this AppID\. Enable PROTON_LOG=1 for steam-<appid>\.log in your home directory\./g,
+    "No log file was found for this game. To make one, add PROTON_LOG=1 %command% to the game's launch options.",
+  ],
+];
+
+const LOG_RULES: LineRule[] = [
+  exact({
+    "Excerpt attached to system prompt": "The last lines of this log went to the AI with your question.",
+    "No excerpt attached": "No log went to the AI.",
+  }),
+  (line) => LOG_NOTE_WORDS.reduce((words, [from, to]) => words.replace(from, to), line),
+];
+
+const BULLET_RULES: Record<string, LineRule[]> = {
+  kb: KB_RULES,
+  spoiler_risk: SPOILER_RULES,
+  proton_logs: LOG_RULES,
+};
+
+const LABEL_WORDS: Record<string, string> = {
+  "Spoiler risk: med": "Spoiler risk: medium",
+  "Read Proton log tail": "Read the end of the Proton log",
+};
+
+const TITLE_WORDS: Record<string, string> = { "Reply verbosity": "Reply style" };
+
+function plainLines(lines: string[], rules: LineRule[]): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    let words: string | null = line;
+    for (const rule of rules) {
+      const said = rule(line);
+      if (said !== undefined) {
+        words = said;
+        break;
+      }
+    }
+    if (words !== null) out.push(words);
+  }
+  return out;
+}
+
+/** The chip as it is drawn. The saved chip is left as it is. */
+export function plainChip(chip: ContextChip): ContextChip {
+  const rules = BULLET_RULES[chip.id];
+  const body = chip.body;
+  return {
+    ...chip,
+    label: LABEL_WORDS[chip.label] ?? chip.label,
+    body: body && {
+      ...body,
+      title: TITLE_WORDS[body.title] ?? body.title,
+      bullets: rules ? plainLines(body.bullets ?? [], rules) : body.bullets,
+    },
+  };
+}

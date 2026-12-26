@@ -12,38 +12,17 @@ them in the right order and hands back what the caller needs.
 """
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 import decky
 
 from backend.ask.live_lines_above import publish_lines_above
 from backend.chats.chat_memory_service import apply_chat_memory_to_prompt
 from backend.chats.chat_summary_service import decide_and_write_chat_summary
+from backend.chats.chat_turn_game import library_title_lookup as _library_title_lookup
 from backend.ollama.token_accounting_service import choose_window_tokens, known_window_tokens
 
 logger = decky.logger
-
-
-async def _library_title_lookup(plugin: Any) -> Optional[Callable[[str], str]]:
-    """A function that names the game the notes library knows in a piece of text (its titles and
-    nicknames), or None when the settings or the library cannot be read -- the memory then keeps
-    every earlier answer. Never raises."""
-    loader = getattr(plugin, "load_settings", None)
-    if loader is None:
-        return None
-    try:
-        settings = await loader()
-    except Exception:  # noqa: BLE001 -- a settings hiccup must never cost the question
-        return None
-    if not isinstance(settings, dict):
-        return None
-
-    def _lookup(text: str) -> str:
-        from backend.knowledge.knowledge_base_game_match import resolve_title_from_question
-
-        return resolve_title_from_question(settings, text)
-
-    return _lookup
 
 
 async def add_chat_memory_to_prompt(

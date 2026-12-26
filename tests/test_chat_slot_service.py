@@ -787,6 +787,18 @@ class ChatSlotServiceTests(unittest.TestCase):
             seconds=4.5, model="qwen2.5:7b", **extra,
         )
 
+    def test_the_games_a_summary_covers_survive_save_and_load(self):
+        sid = create_slot(self.settings_dir, label="games of a summary")["id"]
+        for games in (["Hades", "Hollow Knight"], []):
+            summary = self._summary_with(games=games)
+            self.assertEqual(save_slot_summary(self.settings_dir, sid, summary)["summary"], summary)
+            self.assertEqual(load_slot(self.settings_dir, sid)["summary"]["games"], games)
+        # Anything but a list of names is as good as not said, like in a summary saved before games were.
+        saved = save_slot_summary(self.settings_dir, sid, self._summary_with(games="Hades"))
+        self.assertNotIn("games", saved["summary"])
+        saved = save_slot_summary(self.settings_dir, sid, self._summary_with(games=[None, " Hades ", 7, "x" * 900]))
+        self.assertEqual(saved["summary"]["games"], ["Hades", "x" * 120])
+
     def test_a_valid_spoiler_chance_survives_save_and_load(self):
         slot = create_slot(self.settings_dir, label="rated summary")
         sid = slot["id"]

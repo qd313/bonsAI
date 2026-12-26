@@ -116,7 +116,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
-- **One choice for answers: Auto or Quick.** It takes the place of Speed, Strategy, Expert, the reply style and the thinking level. Auto reads each question and decides how to answer. A boss gets a list of steps, a crash gets help with the trouble, and a short follow-up stays on the subject. Quick gives two or three sentences.
+- **One choice for answers: Auto or Quick.** It takes the place of Speed, Strategy, Expert, the reply style and the thinking level. Auto reads each question and decides how to answer. On a boss it can ask where you are in the game, and your pick brings a list of steps. A crash gets help with the trouble, and a short follow-up stays on the subject. Quick gives two or three sentences.
 - **Four tabs with plain names: Search, bonsAI, AI and Settings.** AI was the Ollama tab. It has "AI and models", "Knowledge base" and "Waiting and memory". Permissions and About are now inside Settings.
 - **A long answer shows its start and "Show the rest".** It folds a moment after your next button press, never while you are reading it. bonsAI's own warnings stay in sight.
 - **Suggestion buttons:** Two, One or the new Off. After an answer they lead with game notes about what you just asked.

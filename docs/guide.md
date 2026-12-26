@@ -85,8 +85,8 @@ game running, name the game in your question.
 The button beside the microphone on the question box says how bonsAI answers. Press it to pick.
 
 **Auto** is the starting choice. bonsAI picks what fits your question. It goes by your words, not by
-asking the AI. Ask about a boss, a place or being stuck, and the answer ends by asking where you are
-in the game. Press a choice and you get steps you can tick off, saved for each game. The steps can end
+asking the AI. Ask about a boss, a place or being stuck, and the answer can end by asking where you are
+in the game (a small AI does not always do it). Press a choice and you get steps you can tick off, saved for each game. The steps can end
 with an **If you want to cheat…** part for single-player games. A crash, a game log or "every detail"
 gets a fuller answer. Anything else gets an ordinary one. **Show details** says which way it picked and
 why.

@@ -288,6 +288,10 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Nothing a person would notice. A tidy-up for after 0.7.0.
 - ★ `[ui]` **The scramble effect's random letters can spell real words** — **OPEN, found 2026-12-26 (plan 117).**
   "sex" was seen in one frame of the README clip, for 0.1 s. Cure: no vowels among the random letters.
+- ★ `[ui]` **"Show details" still says Speed, Strategy or Expert** — **OPEN, found 2026-12-26 (plan 117).**
+  A small button "Auto · Speed" and "Auto picked Speed" under it, 5 of 5 (`workshop:test-evidence/plan117-H12-ANSWER-AUTO.json`). Beside a crash answer it says "Excerpt attached to system prompt".
+- ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **OPEN, found 2026-12-26 (plan 117).**
+  1 of 3 with the AI on the Deck: Gruz Mother yes, "I keep dying to Hornet" and the way to Fungal Wastes no. The way was taken for a plain question (same file).
 - ★ `[ui]` **The suggestion "What does my model policy allow?" still says "model policy"** — **OPEN, found 2026-12-26 (plan 117).**
   The setting it means is called "Open source only".
 - ★ `[ui]` **In the Knowledge base section, the highlight on Update touches the lines above and below** — **OPEN, found 2026-12-26 (plan 117).**

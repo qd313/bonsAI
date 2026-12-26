@@ -218,8 +218,7 @@ Each had a pass line fixed before anybody saw a result (section 5 of the plan, n
 
 ## 5. What is not done, and where it is written down
 
-- **0.7.0 is not out yet.** When this was written, main was still at 0.6.0 and had no 0.7.0 tag. The steps are in
-  [how 0.7.0 goes out](117-release.md). You press Publish.
+- **The release** goes out as [how 0.7.0 goes out](117-release.md) says. You press Publish.
 - **After a game ends with bonsAI in front, everything sits 1 point low** until the plugin is loaded again. No eye sees
   it. It is on the roadmap.
 - **Owed rows** are marked OWED in [the Deck rows](../../testing-plan-117.md).

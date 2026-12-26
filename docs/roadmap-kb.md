@@ -67,6 +67,9 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`).
 - ★ `[KB]` **With the notes off, an answer put a place of another game into Hollow Knight** — **OPEN, found 2026-12-25 (plan 117).**
   Nothing said it was not from the notes (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`).
+- ★★ `[KB]` `[reply]` **"How do I free up space on my SD card?" says to move games onto the card** — **OPEN, found 2026-12-26 (plan 117).**
+  AI on the Deck, once. The right advice, removing games you do not play, stands third. The answer keeps saying "the local knowledge base", and the question was taken for a crash or log question (`workshop:test-evidence/plan117-H12-ANSWER-AUTO.json`).
+- ★ `[KB]` **Hollow Knight: no note on Grubs, so the AI calls them enemies** — **OPEN, found 2026-12-26 (plan 117).** Same file.
 - ★ `[KB]` `[reply]` **"How to beat the False Knight without taking a hit?" got no good answer in three tries** — **OPEN, found 2026-12-26 (plan 117).**
   AI on the Deck. One leaves out hitting his head when he topples, one says to hit right after the slam, one is two thin sentences with no note
   (`workshop:test-evidence/plan117-PIC-TOP-ANSWER.json`).

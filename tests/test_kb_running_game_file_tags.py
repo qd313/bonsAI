@@ -169,5 +169,37 @@ class FullNameFirstTests(unittest.TestCase):
         self.assertEqual(self.found_id("Sonic (USA)", shortcut_name="Sonic (Europe)"), 3)
 
 
+class NumberedGamesThatShareAPlainName(unittest.TestCase):
+    """The US "Final Fantasy III" and "II" and the Japanese "Super Mario Bros. 2" are other games than
+    the plain names. A library note for the plain name must not reach them."""
+
+    def setUp(self):
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.row_factory = sqlite3.Row
+        self.addCleanup(self.conn.close)
+        self.conn.execute("CREATE TABLE games (game_id INTEGER, app_id TEXT, canonical_title TEXT)")
+        self.conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
+        self.conn.executemany(
+            "INSERT INTO games VALUES (?, NULL, ?)",
+            [(1, "Final Fantasy III"), (2, "Final Fantasy II"), (3, "Super Mario Bros. 2")],
+        )
+
+    def found_id(self, app_name: str):
+        return _resolve_game_id(self.conn, app_id="", app_name=app_name, shortcut_name="")[0]
+
+    def test_the_three_keep_their_tag_and_get_no_note_of_the_plain_name(self):
+        for name in ("Final Fantasy III (USA)", "Final Fantasy III (U) [!]", "Final Fantasy III (USA) (Rev 1)",
+                     "Final Fantasy II (USA)", "Super Mario Bros. 2 (Japan)", "Super Mario Bros. 2 (J) (V1.0)"):
+            with self.subTest(name=name):
+                self.assertIsNone(self.found_id(name))
+
+    def test_the_same_tag_of_another_country_still_comes_off(self):
+        for name, own_id in (("Final Fantasy III (Japan)", 1), ("Final Fantasy II (Japan)", 2),
+                             ("Super Mario Bros. 2 (USA)", 3), ("Final Fantasy III", 1),
+                             ("Final Fantasy III (Rev 1)", 1)):
+            with self.subTest(name=name):
+                self.assertEqual(self.found_id(name), own_id)
+
+
 if __name__ == "__main__":
     unittest.main()

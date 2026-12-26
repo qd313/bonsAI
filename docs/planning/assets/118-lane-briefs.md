@@ -168,6 +168,8 @@ The P84 rows for the Deck's own screen (search P84 in the testing pages, the tou
 
 ## The test for Deep (on this PC, no building)
 
+**26 December: not run by plan 118. Do not build or run it.** Another chat of the maintainer does it, as plan 119 on branch `refactor/deep-b26`. What follows is how it was planned here.
+
 Deep stands grey in the menu. Plan 117's test: 91 of 100 facts with thinking and 92 without, against 85 for Auto, but 22 and 19 answers of 60 with something wrong, against 13. Two things were wrong with that test. The bar was 15 more facts, which 85 made impossible. And the questions were easy enough for Auto.
 
 - **Questions:** 30 new ones that need two notes or more ("which of these two builds suits a beginner", "what should I do between these two bosses"), with five known facts each, written from the notes by a helper who builds nothing. Another ten to try things on, which do not count.

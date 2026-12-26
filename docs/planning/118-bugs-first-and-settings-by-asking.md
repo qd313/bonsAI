@@ -2,7 +2,7 @@
 
 Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that now". Sections 1 to 8 are for you. The rest is for the one running the session.
 
-**Status: PLANNED. 0.7.0 is merged, so it waits only for your go.** The drawings are on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j). All are picked but one small one on tab 6 of board 25.
+**Status: RUNNING since 26 December, 16:40, your go ([D162](../audit/maintainer-decisions-locked.md)).** The drawings are on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j). All are picked but one small one on tab 6 of board 25.
 
 **Its pages:** [the one list](assets/118-bug-list.md) of every bug, [the work packages](assets/118-lane-briefs.md), [the first Deck block](assets/118-runbook-block-0.md), [what was read in the code](assets/118-bug-facts.md), [the facts for the new feature](assets/118-settings-facts.md), [the texts the drawings were made from](assets/118-mockup-briefs.md).
 
@@ -30,6 +30,7 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
 
 **One test: is there a better Deep?** Nothing is built. It stays grey until a way passes.
+**26 December: this session does not run that test.** Another of your chats does it, as plan 119 (branch `refactor/deep-b26`).
 
 ## 2. What comes first
 
@@ -91,8 +92,11 @@ You asked for this. Every helper runs one effort step above our usual table, onl
 | Number | The 0.7.0 session | Worth keeping if |
 |---|---|---|
 | Deck checks that miss at the first try | about 1 in 7 | 1 in 10 or better |
-| Pieces sent back for a repair | counted from its log at the start | a third fewer |
-| Usage for each finished piece | counted from its log at the start | at most half as much again |
+| Pieces sent back for a repair | 15 of 50 builder runs, 30 in 100 | a third fewer: 20 in 100 or less |
+| Usage for each finished piece, at list price | middle 4.2 dollars, average 6.1 (Sonnet middle 3.0, Opus middle 7.1) | at most half as much again: average 9.1 dollars or less |
+
+The last two rows were counted on 26 December from the 91 helper logs of that session, before any number of this one was known.
+Sent back means the session, the second opinion or the Deck asked a helper to repair its own piece, and the usage includes those repairs.
 
 **It is not a clean test.** The work is different: smaller pieces, with their causes already known. That alone should make things go better. So a small gain says little, and a clear one is worth a second session. If nothing gets better, we go back to the usual table.
 **The first sign, from tonight:** the seven who checked the bugs took four to twelve minutes each. They found twelve faults nobody had listed. One I tried myself, and it was true. The second opinion found a thirteenth. They also read about twice as much as I had allowed. Whether the usual setting would have found the same, nobody knows.
@@ -142,7 +146,7 @@ Agreed between the two chats on 25 December.
   Count the 0.7.0 session's two missing numbers from its log on the first day, before any own number is known.
 - **Usage:** read it before every batch. Tonight a reading helper took 300,000 to 430,000 tokens at extra-high, two to three times its limit of 150,000. Say the limit in every start and look at the size after ten minutes.
 - **Nothing is called done before the Deck has shown it,** unless the facts say that tests are enough. A miss gets one repair, a second with the second opinion, then it stays open.
-- **If time runs short,** these go first: 35, 36, 33, 9, 12, the trials of 10 and 26, the test for Deep. **Never cut:** the hidden-words comparison, the 120 game sentences of the feature, the put-back.
+- **If time runs short,** these go first: 35, 36, 33, 9, 12, the trials of 10 and 26, the test for Deep (26 December: not run here, see the log). **Never cut:** the hidden-words comparison, the 120 game sentences of the feature, the put-back.
 
 ## 10. What could go wrong
 
@@ -171,3 +175,9 @@ Agreed between the two chats on 25 December.
 - **The same hour, the 0.7.0 chat's notes read again:** twelve new entries: four to build, two for the Deck to look at first, one for a test, one for paper, four to leave. This branch goes onto its branch without a clash.
 - **26 December, 16:29: 0.7.0 is merged.** This branch stands on it. The code under the facts changed in few places: 24 files that the facts name, most by a line or two. The four files of the panel's height changed more, and no package may touch those.
 - **Four new finds** came with it, and one old one came back: an answer keeps speaking of "the local knowledge base". One needs a small drawing: "Show details" still names Speed, Strategy and Expert (board 25, tab 6).
+- **26 December, 16:40.** Your go, in your words: "go, start plan 118 in a new chat. Spawn the first set of workers immediately" ([D162](../audit/maintainer-decisions-locked.md)).
+- **16:44.** The helpers' copies were ready.
+- **16:45 to 17:00.** No helper was started. The PC had too little memory free, because another chat was measuring AI models.
+- **17:00.** Fifteen builders running: packages 5, 2, 3, 4, 6, 7, 8, 9, 10, 17, 21, 22, 28, 29 and 32.
+- **About 17:03.** Deck block 0 started.
+- **The test for Deep is not run here.** Another of your chats does it, as plan 119 on branch `refactor/deep-b26`.

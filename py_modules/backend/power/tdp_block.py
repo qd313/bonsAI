@@ -1,17 +1,21 @@
-"""Title: Taking the AI's power block out of a finished answer
+"""Title: Taking the AI's power block out of an answer, finished or still being written
 
 Purpose: The AI is taught to suggest a power setting as a small block of data, {"tdp_watts": 8, ...},
 bare on a line or alone in a code box. The plugin reads it; a person should never see it. This takes
-it out of the words of a finished answer.
-Used for: tdp_intent.strip_tdp_recommendation_block.
-Solves: A block with no number in it stayed in the answer as a code box.
+it out of the words on screen: in a finished answer, at every moment while an answer is written, and
+in what Stop keeps.
+Used for: tdp_intent.strip_tdp_recommendation_block (the finished answer), ollama_stream_delta (every
+text the screen is handed while the AI writes) and stop_keeps_prose (what Stop keeps).
+Solves: The line could be read while the answer was written, for 11 to 19 seconds on the Deck, and a
+block with no number in it stayed as a code box.
 Does not: Read the suggestion (tdp_intent.parse_tdp_recommendation does), apply a power setting, or
 decide what is a spoiler.
 
 How it works: the marks are read in order, box after box from the top, as the cover reader does. A
 block goes only when it stands outside every box on its own lines (or at the end of a sentence with no
 mark on that line), or when a box opens and holds nothing else. Every removal is then checked with the
-cover reader: if a person could read any word that was not readable before, the block stays.
+cover reader: if a person could read any word that was not readable before, the block stays. While the
+answer is written the end of the text is also held back for as long as it may still become a block.
 """
 from __future__ import annotations
 
@@ -23,6 +27,8 @@ from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_
 
 # The block: braces holding the key, with a number or nothing for it. No box mark fits inside.
 _BLOCK_RE = re.compile(r'\{\s*"tdp_watts"\s*:\s*(?:\d+|null)(?:(?!~~~)[^{}`])*\}')
+_KEY_START = '{"tdp_watts":'
+_AFTER_KEY_RE = re.compile(r"(?:\d[^{}`]*\}?|n(?:u(?:l(?:l[^{}`]*\}?)?)?)?)?")
 # A box mark at the start of a line, after nothing but indent, quote marks and list marks.
 _LEAD = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+[ \t>]*)*"
 _MARK_RE = re.compile(rf"^({_LEAD})(`{{3,}}|~{{3,}})(.*)$")
@@ -33,6 +39,10 @@ _LIST_ITEM_RE = re.compile(r"[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)")
 # A block with the closing mark of its box stuck behind it.
 _GLUED_CLOSER_RE = re.compile(rf"[ \t>]*(?:{_BLOCK_RE.pattern})[ \t]*(`{{3,}}|~{{3,}})[ \t]*")
 _PLAIN_WORD_RE = re.compile(r"[A-Za-z0-9_+-]*")
+_BOX_LANGUAGES = ("", "json", "jsonc", "json5")
+# The first marks of a box that may turn out to hold the block: "`", "```", "```js".
+_HALF_OPENER_RE = re.compile(r"[ \t]{0,3}(?:`{1,3}|~{1,3}|(?:```|~~~)j(?:s(?:o(?:n)?)?)?)[ \t]*")
+_HALF_CLOSER_RE = re.compile(r"\n[ \t>]*(?:`{1,2}|~{1,2})[ \t]*\Z")
 
 
 class _Box(NamedTuple):
@@ -189,3 +199,43 @@ def take_out_power_block(text: str) -> str:
     if out == text:
         return text
     return re.sub(r"\A(?:[ \t]*\n)+", "", out).rstrip()
+
+
+def _may_become_block(words: str) -> bool:
+    """True when ``words`` are a power block as far as they go, finished or not."""
+    compact = "".join(words.split())
+    if not compact:
+        return False
+    if len(compact) <= len(_KEY_START):
+        return _KEY_START.startswith(compact)
+    return compact.startswith(_KEY_START) and _AFTER_KEY_RE.fullmatch(compact[len(_KEY_START) :]) is not None
+
+
+def _held_back_from(text: str) -> int:
+    """Where the end of ``text`` may still grow into a power block; ``len(text)`` when it cannot."""
+    boxes = _boxes(text)
+    last = boxes[-1] if boxes else None
+    line_start = text.rfind("\n") + 1
+    if last and last.end is None and last.start < line_start:  # inside a box still being written
+        if last.info.lower().startswith("bonsai"):
+            return len(text)
+        body = _HALF_CLOSER_RE.sub("", "\n" + _body(text, last)).strip()
+        waiting = _may_become_block(body) if body else last.info.lower() in _BOX_LANGUAGES
+        return last.start if waiting else len(text)
+    outside = 0 if last is None else len(text) if last.end is None else last.end
+    if _HALF_OPENER_RE.fullmatch(text, line_start) and (last is None or last.start == line_start or line_start >= outside):
+        return line_start
+    at = text.rfind("\n{", max(outside, 0)) + 1  # a bare block, perhaps over several lines
+    if at >= outside and _may_become_block(text[at:]):
+        return at
+    brace = text.rfind("{", max(outside, line_start))  # glued to the end of a sentence
+    if brace >= 0 and "```" not in text[line_start:] and _may_become_block(text[brace:]):
+        return brace
+    return len(text)
+
+
+def hide_power_block_while_writing(text: str) -> str:
+    """The text the screen is handed while the AI writes: no power block, whole or half written."""
+    if not text or ("{" not in text and "`" not in text and "~" not in text):
+        return text
+    return take_out_power_block(text[: _held_back_from(text)])

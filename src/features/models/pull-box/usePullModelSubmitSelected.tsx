@@ -33,6 +33,7 @@ import type { CatalogMetadataResponse } from "./PullModelsModal.types";
 import { confirmDownload } from "../../downloads/downloadNotice";
 import { modelPullNotice } from "../../downloads/downloadSites";
 import { textPx } from "../../../styles/textPx";
+import { kidsLocked } from "../../permissions/pressedAllow";
 
 /** "about N GB" from the bundled catalog, or null when any of the models has no size there. */
 function catalogSizeText(tags: readonly string[], catalog: readonly PullModelEntry[]): string | null {
@@ -142,7 +143,8 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
       }
     };
 
-    if (modelPolicyTier === "open_source_only") {
+    /* Under the parental lock no box offers to turn "Open source only" off; runPull is refused by the download box. */
+    if (modelPolicyTier === "open_source_only" && !kidsLocked()) {
       const openWeightTags = [...selectedTags].filter((tag) => {
         const entry = mergedCatalog.find((e) => e.tag === tag);
         return entry?.licenseClass === "open_weight";

@@ -933,6 +933,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `PullModelsModal.listRoom.test.tsx` (the walk with a try-order host, on the Deck and on a PC, on every Text size, five whole
   rows at the top and never under four), `pullModelsStripMove.test.ts` (the pure choice), `pullModelWords.test.ts` and
   `pullModelsListLayout.test.ts`.
+  **Under the Kids lock** "Open source only" is greyed (a `data-` mark, never `disabled`) and stays a stop; A on it changes
+  nothing and says why. On the Advanced screen "Use models bonsAI does not know" is greyed as the Permissions switches are,
+  inside a `Focusable` that answers A (drawn only while locked), and Up and Down there stay Steam's own
+  (`PullModelsFiltersStrip.kidsLock.test.tsx`, `OllamaModelsHubModal.kidsLock.test.tsx`).
   **Try again:** the try-order row's only stop while the Deck's AI is silent. The row carries its Up and Down.
 
 ### 4.6 Left out to Steam's menu

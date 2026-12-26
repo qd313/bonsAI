@@ -24,6 +24,7 @@
  * this file only hosts and asks to save on Done.
  *
  * Gotchas:
+ * - Under Steam's parental lock neither licence switch moves, by any road: the lock is read at the press.
  * - While the Browse screen is open with nothing queued to pull, Done
  *   means "save the licence pick and close", not "pull" — see handleDone.
  *   PullModelsModal reports back through onFooterStateChange whether
@@ -58,6 +59,8 @@ import { peekModalReturnFocus, rememberModalReturnFocus } from "../../shared/dpa
 import type { TryOrderHost } from "./useTryOrderPlaces";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { handRingTo } from "./pull-box/pullModelsBoxMemory";
+import { kidsLocked } from "../permissions/pressedAllow";
+import { sayKidsLockKeepsSwitch } from "./kidsLockSwitches";
 
 export type OllamaModelsHubSection = "policy" | "browse" | "advanced";
 
@@ -148,6 +151,8 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   const tierBeforeUnknownRef = useRef<ModelPolicyTierId>(DEFAULT_MODEL_POLICY_TIER);
   const setUseUnknownModels = useCallback(
     (on: boolean) => {
+      // The switch is drawn greyed under the lock; this covers a lock that came on since it was drawn.
+      if (kidsLocked()) return sayKidsLockKeepsSwitch();
       if (on && draftTierRef.current !== "non_foss") tierBeforeUnknownRef.current = draftTierRef.current;
       setDraft(on ? "non_foss" : tierBeforeUnknownRef.current);
     },
@@ -278,6 +283,8 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
    * screen drawing itself for as long as it was open (OllamaModelsHubModal.renderLoop.test.tsx).
    */
   const applyTier2FromBrowse = useCallback(async () => {
+    // "Allow this model?" turns "Open source only" off, which the lock does not let happen.
+    if (kidsLocked()) return sayKidsLockKeepsSwitch();
     setDraft("open_weight");
     await onApplyTier2MultimodalPolicy?.();
   }, [setDraft, onApplyTier2MultimodalPolicy]);

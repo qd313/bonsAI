@@ -40,6 +40,8 @@ describe("an opened cover", () => {
     ["another sentence, one drawing later", ["The Radiance is the true boss", "The Hollow Knight dies"]],
     ["another sentence with a few letters in common", ["The Ho", "The Hornet returns"]],
     ["the rest after more than one word was taken back", ["The Radiance is the true boss", "The Radiance is the"]],
+    ["the next sentence, in a cover of two", ["The Soul Master teleports.", "The Soul Master teleports. The Traitor"]],
+    ["the next line, in a cover of two", ["The Soul Master teleports", "The Soul Master teleports\nThe Traitor"]],
   ])("is shut again for %s", (_name, drawings) => {
     const { container, rerender } = render(chunk(cover(drawings[0]!)));
     fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button")!);

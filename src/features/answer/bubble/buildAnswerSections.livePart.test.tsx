@@ -170,6 +170,34 @@ it("does not open a cover the back end puts in the place of one the reader opene
   expect(words(container)).not.toContain("Hornet");
 });
 
+describe("two protected names in two sentences, the first cover opened while the second is written", () => {
+  /* What the back end's live cover sends (response_verify.py, cover_named_spoilers), letter group by letter group:
+     neighbouring sentences share one cover, sentences with other words between them get one each. */
+  const FIRST = "The Soul Master teleports behind you.";
+  const SECOND = "The Traitor Lord waits in the garden after that.";
+  const cover = (words: string) => `\n\`\`\`bonsai-spoiler\n${words}\n\`\`\`\n`;
+  const parts = [16, 26, 40, SECOND.length].map((end) => SECOND.slice(0, end));
+  it.each([
+    ["side by side", (second: string) => `Keep moving. ${cover(`${FIRST} ${second}`)}`],
+    ["with a sentence between", (second: string) => `Keep moving. ${cover(FIRST)}Jump first. ${cover(second)}`],
+    ["in two paragraphs", (second: string) => `Keep moving.\n\n${cover(FIRST)}\n${cover(second)}`],
+  ])("%s: the second stays shut", (_name, bodyWith) => {
+    for (const scramble of [SCRAMBLE_ON, SCRAMBLE_OFF]) {
+      const { container, rerender, unmount } = render(bubble(`Keep moving. ${cover(FIRST)}`, scramble));
+      fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button")!);
+      expect(words(container)).toContain(FIRST);
+      const drawings = [...parts.map((p) => [bodyWith(p), true] as const), [`${bodyWith(SECOND)}Then rest.`, false] as const];
+      for (const [body, streaming] of drawings) {
+        act(() => rerender(bubble(body, scramble, streaming)));
+        expect(container.innerHTML).not.toContain("Traitor");
+        act(() => vi.advanceTimersByTime(700));
+        expect(container.innerHTML).not.toContain("Traitor");
+      }
+      unmount();
+    }
+  });
+});
+
 it("keeps the scramble's letters out of a cover that arrives with the end of the answer", () => {
   const { container, rerender } = render(bubble("Walk to the left of the arena", SCRAMBLE_ON));
   const end = "Walk to the left of the arena first.\n```bonsai-spoiler\nThe Hollow Knight turns.\n```\nThen heal.";

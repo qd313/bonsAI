@@ -51,6 +51,7 @@ import {
 } from "../../../shared/dpad/chatPanelScroll";
 import { isDownDeckButtonEvent, isUpDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { highlightCalls } from "../../../shared/dpad/highlightCalls";
 import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import {
@@ -361,7 +362,9 @@ export function SessionSumUpSection(props: {
         onOKButton={press}
         onClick={press}
         /* The dock lift clears the button only; keep its reason line clear too. */
-        onFocus={() => sumUpReasonEl && revealBelowKeepingAsItSettles(sumUpReasonEl, () => sumUpButtonEl)}
+        {...highlightCalls(() => sumUpButtonEl, () => {
+          if (sumUpReasonEl) revealBelowKeepingAsItSettles(sumUpReasonEl, () => sumUpButtonEl);
+        })}
         {...(directionHandlers(() => sumUpButtonEl, onMoveUpFromButton, downFromButton) as Record<string, unknown>)}
       >
         {view.busy ? <ThinkingSpinnerIcon size={14} className="bonsai-thinking-spinner" /> : null}
@@ -396,10 +399,10 @@ export function SessionSumUpSection(props: {
            * above it, so without this, Down from Sum up again would put the ring on the card a third
            * behind the question box. Scrolls only.
            */
-          onFocus={() => {
+          {...highlightCalls(() => summaryCardEl, () => {
             cardText.read();
             if (summaryCardEl) showWholeCard(summaryCardEl);
-          }}
+          })}
           {...(cardMoves as Record<string, unknown>)}
         >
           <div className="bonsai-sumup-card-head">

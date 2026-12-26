@@ -860,6 +860,7 @@ def build_system_prompt(
                 app_name=app_name,
                 title_profile=strategy_title_profile,
                 terse_branch_menu=terse,
+                quick_answer=glance,
             )
         middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
         return _assemble(
@@ -881,6 +882,7 @@ def build_system_prompt(
         app_name=app_name,
         title_profile=strategy_title_profile,
         include_strategy_ui_fences=not glance,
+        quick_answer=glance,
     )
     if followup and (terse or glance):
         # The Terse or Quick rule at the end of the prompt sets the length (Terse also asks for a fresh menu),

@@ -157,5 +157,29 @@ class QuickWithNotesAndACharacter(unittest.TestCase):
         self.assertIn(SENTENCES, p)
 
 
+class NoWordsAboutButtonsThatNeverCome(unittest.TestCase):
+    """Plan 118: the spoiler rule said "until the player picks a branch", and Quick has no choice buttons."""
+
+    HOLLOW_KNIGHT = ("367520", "Hollow Knight")
+
+    def _rule(self, length, **more):
+        return _prompt("where do i go in greenpath", length=length, game=self.HOLLOW_KNIGHT, strategy_domain_guidance=True, **more)
+
+    def test_quick_makes_no_exception_for_a_menu_and_still_asks_to_hide(self):
+        for mode in ("speed", "expert", "strategy"):
+            for profile in ("protect_progression", "strict_tier", "low_narrative"):
+                for named in ("", "Hornet"):
+                    p = self._rule("glance", ask_mode=mode, strategy_title_profile=profile, strategy_spoiler_asked_entity=named)
+                    where = (mode, profile, named)
+                    self.assertNotIn("picks a branch", p, where)
+                    self.assertNotIn("essential for branching", p, where)
+                    self.assertRegex(p, r"Avoid story (endings|events), [^\n]* in plain text\.\n", where)
+
+    def test_the_answers_with_buttons_keep_the_words(self):
+        for length in ("balanced", "terse"):
+            p = self._rule(length, ask_mode="strategy", strategy_title_profile="protect_progression")
+            self.assertIn("prefer vague labels until the player picks a branch.", p, length)
+
+
 if __name__ == "__main__":
     unittest.main()

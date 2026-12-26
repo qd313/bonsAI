@@ -170,7 +170,8 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         return None
     name = str(raw.get("name") or "").strip()
     card = str(raw.get("card") or "")
-    if not name or not card.strip():
+    names_only = raw.get("names_only") is True  # a held-back note's name, never drawn (names_only_notes)
+    if not name or not (card.strip() or names_only):
         return None
     return {
         "name": name[:MAX_KB_NOTE_NAME_LEN],
@@ -189,6 +190,7 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         # Kept only when truly true, so every other note keeps the shape it was saved in.
         **({"spoiler_protected": True} if raw.get("spoiler_protected") is True else {}),
         **({"spoiler_short_name": str(raw["spoiler_short_name"])[:80]} if raw.get("spoiler_short_name") else {}),
+        **({"names_only": True} if names_only else {}),
     }
 
 

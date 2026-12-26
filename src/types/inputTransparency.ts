@@ -62,6 +62,8 @@ export type KbAttachedNote = {
   /** Beside `spoiler_protected`, on a note titled by a name and a place ("Hornet in Greenpath"): the name
    * alone, which is what an answer writes. */
   spoiler_short_name?: string;
+  /** A held-back note's protected name and nothing else: for the covers, never drawn. */
+  names_only?: boolean;
 };
 
 /** One credit line: a licensed source, plus the cards from it that reached the model. */

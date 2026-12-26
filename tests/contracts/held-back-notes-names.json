@@ -1,0 +1,7 @@
+{
+  "about": "What the screen is handed about the notes of a turn whose notes were held back from the AI: names and nothing else. The back end's test makes these from a real ask, the screen's test (heldBackNotesNames.test.ts) reads them.",
+  "notes": [
+    { "name": "Soul Master", "kind": "", "card": "", "names_only": true, "spoiler_protected": true },
+    { "name": "Soul Tyrant", "kind": "", "card": "", "names_only": true, "spoiler_protected": true }
+  ]
+}

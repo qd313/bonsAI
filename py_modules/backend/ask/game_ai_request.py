@@ -162,6 +162,7 @@ from backend.knowledge.kb_attached_notes import (
     _publish_kb_attached_notes_live,
     kb_choice_log_line,
     mark_spoiler_protected_notes,
+    names_only_notes,
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.answer.auto_mode_chip import auto_pick_for_request
@@ -648,6 +649,8 @@ async def run_game_ai_request(
             strategy_spoiler_consent_effective, strategy_domain_guidance,
         )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
+        if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names
+            notes_for_ai.attached_notes.extend(names_only_notes(spoiler_protected_names_for_turn))
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)
 
         spoiler_risk_signals = build_spoiler_risk_signals(

@@ -208,6 +208,17 @@ def mark_spoiler_protected_notes(notes: list[dict[str, Any]], protected_names: l
                 note["spoiler_short_name"] = short
 
 
+def names_only_notes(protected_names: list[str]) -> list[dict[str, Any]]:
+    """Entries holding a protected name and nothing else, for a turn whose notes were held back from the AI.
+
+    The screen lists no note on such a turn, so it had no names either and opened a cover that named the thing
+    asked about together with a hidden boss. It draws nothing for these (kbNoteUsedByAnswer.ts), and a saved
+    chat keeps them (chat_slot_service.py)."""
+    notes = [{"name": name, "kind": "", "card": "", "names_only": True} for name in protected_names]
+    mark_spoiler_protected_notes(notes, list(protected_names))
+    return notes
+
+
 def _kb_search_log_fields(
     kb_result: Any, *, kb_domain: str, app_name: str, kb_survived: bool, starved: bool
 ) -> dict[str, Any]:

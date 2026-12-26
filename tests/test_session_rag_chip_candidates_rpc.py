@@ -73,7 +73,7 @@ class SessionRagChipCandidatesRpcTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(main.rag_corpus_rpc, "suggest_chip_candidates", side_effect=fake):
             await self.plugin.get_session_rag_chip_candidates()
 
-        self.assertEqual(captured, {"app_id": "", "app_name": "", "shortcut_name": ""})
+        self.assertEqual(captured, {"app_id": "", "app_name": "", "shortcut_name": "", "player_words": ""})
 
     async def test_candidates_are_serialized_for_rpc(self) -> None:
         result = SessionRagChipCandidatesResult(

@@ -1,5 +1,6 @@
 import unittest
 
+from backend.ask.ollama_ask_extras import resolve_ask_model_routing
 from backend.ollama.ollama_routing import (
     build_host_fallback_tail,
     build_initial_routing_order,
@@ -88,6 +89,35 @@ class ModelRoutingOrderTests(unittest.TestCase):
         self.assertLessEqual(len(tail), 5)
         if "tinyllama" in tail:
             self.assertGreater(tail.index("tinyllama"), 0)
+
+    def test_five_passed_over_models_do_not_hide_an_allowed_sixth(self):
+        """The five-name limit on the fallback was taken before asking which names are allowed."""
+        copies = [f"someone/qwen3:{n}b" for n in (1, 2, 4, 8, 14)]
+        installed = copies + ["granite4:3b"]
+        for label, requires_vision, settings in (
+            ("an order saved by hand that names neither", False, {"text_model_routing_order": ["gemma4:e2b"]}),
+            ("a picture question, whose own order leaves text models out", True, {}),
+        ):
+            with self.subTest(label):
+                self.assertEqual(_models_to_try(installed, requires_vision, settings), ["granite4:3b"])
+
+    def test_the_fallback_is_as_it_was_where_every_model_is_allowed(self):
+        installed = ["tinyllama", "granite4:1b", "granite4:3b", "granite4:8b", "qwen3:4b", "qwen3:8b"]
+        got = _models_to_try(installed, False, {"text_model_routing_order": ["gemma4:e2b"]})
+        self.assertEqual(got, ["granite4:1b", "granite4:3b", "granite4:8b", "qwen3:4b", "qwen3:8b"])
+
+
+def _models_to_try(installed: list[str], requires_vision: bool, settings: dict) -> list[str]:
+    """What an ask would try, under the default "Open source only" level."""
+    return resolve_ask_model_routing(
+        requires_vision=requires_vision,
+        settings=settings,
+        installed_tags=installed,
+        preferred_model=None,
+        attachment_warnings=[],
+        attachment_errors=[],
+        prepared_image_count=0,
+    )[0]
 
 
 if __name__ == "__main__":

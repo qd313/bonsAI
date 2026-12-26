@@ -30,18 +30,21 @@
  *
  * How it works: Most settings are declared as one row in the `SIMPLE_FIELDS` table near the
  * bottom, built from one of a handful of shared field-kind functions near the top of the file
- * (`boolDefaultFalse`, `enumOf`, `clampedWholeNumber`, and the rest) — mirroring
- * `_SIMPLE_FIELDS` in settings_service.py row for row. `normalizeSettings()` runs every row
- * through its coercer, then layers the handful of settings that need something a table row
- * cannot express — a legacy key, another field's value, or a nested structure — on top by
- * calling their own named function directly.
+ * (`boolDefaultFalse`, `enumOf`, and the rest) — mirroring
+ * `_SIMPLE_FIELDS` in settings_service.py. The plain on/off switches are not written here: their
+ * names and starting values are in plainSwitches.ts, which a script writes from
+ * scripts/settings_list.json, and `plainSwitchRows()` turns each into a row. `normalizeSettings()`
+ * runs every row through its coercer, then layers the handful of settings that need something a
+ * table row cannot express — a legacy key, another field's value, or a nested structure — on top
+ * by calling their own named function directly. A choice that took over from an older setting is
+ * read in bonsaiSettingsOldChoices.ts.
  */
 import {
   AI_CHARACTER_ACCENT_INTENSITY_IDS,
   DEFAULT_AI_CHARACTER_ACCENT_INTENSITY,
   type AiCharacterAccentIntensityId,
 } from "../characters/aiCharacterAccentIntensity";
-import { ASK_MODE_IDS, type AskModeId } from "../ask/bar/askMode";
+import { ASK_MODE_CHOICES, type AskModeChoice } from "../ask/bar/askMode";
 import {
   ASK_THINK_EFFORT_IDS,
   DEFAULT_ASK_THINK_EFFORT,
@@ -70,15 +73,13 @@ import {
   DEFAULT_ASK_MODE,
   DEFAULT_DESKTOP_APP_LOG_LEVEL,
   DEFAULT_LATENCY_WARNING_SECONDS,
-  DEFAULT_PRESET_CHIP_ANIMATION,
   DEFAULT_REQUEST_TIMEOUT_SECONDS,
   DEFAULT_SCREENSHOT_ATTACHMENT_PRESET,
-  DEFAULT_STREAM_SCRAMBLE_COLOR,
-  DEFAULT_STREAM_SCRAMBLE_SETTLE_MS,
-  DEFAULT_STREAM_SCRAMBLE_STYLE,
   DEFAULT_UNIFIED_INPUT_PERSISTENCE_MODE,
   DEFAULT_CHAT_TEXT_SIZE,
   CHAT_TEXT_SIZE_OPTIONS,
+  DEFAULT_SPOILER_TIER,
+  SPOILER_TIER_OPTIONS,
   DEFAULT_VOICE_STT_MODEL,
   LATENCY_WARNING_STEP_SECONDS,
   MAX_LATENCY_WARNING_SECONDS,
@@ -88,28 +89,34 @@ import {
   MAX_REQUEST_TIMEOUT_SECONDS,
   MIN_LATENCY_WARNING_SECONDS,
   MIN_REQUEST_TIMEOUT_SECONDS,
-  PRESET_CHIP_ANIMATION_OPTIONS,
   REQUEST_TIMEOUT_STEP_SECONDS,
-  STREAM_SCRAMBLE_COLOR_OPTIONS,
-  STREAM_SCRAMBLE_SETTLE_MS_MAX,
-  STREAM_SCRAMBLE_SETTLE_MS_MIN,
-  STREAM_SCRAMBLE_STYLE_OPTIONS,
   TAB_RESUME_MODE_OPTIONS,
   DEFAULT_TAB_RESUME_MODE,
   VOICE_STT_MODEL_OPTIONS,
+  TUNE_MODE_OPTIONS,
+  TUNE_LENGTH_OPTIONS,
+  TUNE_THINKING_OPTIONS,
+  type TuneMode,
+  type TuneLength,
+  type TuneThinking,
   type BonsaiCapabilities,
   type BonsaiSettings,
   type DesktopAppLogLevel,
   type NamedOllamaHost,
-  type PresetChipAnimation,
   type ScreenshotAttachmentPreset,
-  type StreamScrambleColor,
-  type StreamScrambleStyle,
   type TabResumeMode,
   type UnifiedInputPersistenceMode,
   type ChatTextSize,
+  type SpoilerTier,
   type VoiceSttModelId,
 } from "./bonsaiSettingsSchema";
+import { PLAIN_SWITCHES } from "./plainSwitches";
+import {
+  readAnswerControl,
+  readCavemanCharacter,
+  readLogQuestionOff,
+  readSuggestionChips,
+} from "./bonsaiSettingsOldChoices";
 
 /** Tier ``non_foss`` without explicit unlock collapses to ``open_weight`` so we never persist an illegal pair. */
 function reconcileModelPolicySettings(
@@ -233,6 +240,21 @@ function boolDefaultTrue(value: unknown): boolean {
   return value !== false;
 }
 
+/**
+ * One table row for each plain on/off switch in plainSwitches.ts: a switch that starts on stays on unless
+ * saved as exactly `false`, and one that starts off stays off unless saved as exactly `true`. A name that
+ * `BonsaiSettings` does not have is a type error on that name (its type here is `never`).
+ */
+function plainSwitchRows<S extends Record<string, boolean>>(
+  switches: S & { [N in Exclude<keyof S, keyof BonsaiSettings>]: never },
+): { [N in keyof S]: (value: unknown) => boolean } {
+  const rows = {} as { [N in keyof S]: (value: unknown) => boolean };
+  for (const name of Object.keys(switches) as (keyof S)[]) {
+    rows[name] = switches[name] ? boolDefaultTrue : boolDefaultFalse;
+  }
+  return rows;
+}
+
 /** Membership in `options` or the default. `trim` normalizes first; matching stays case-sensitive. */
 function enumOf<T extends string>(
   options: readonly T[],
@@ -261,27 +283,9 @@ function normalizeUnifiedInputPersistenceMode(value: unknown): UnifiedInputPersi
 }
 
 /**
- * A whole number clamped to `[minimum, maximum]`, or `fallback` for anything that is not a
- * finite number. Mirrors Python's `_clamped_whole_number` in settings_service.py: a non-whole
- * number is cut to its whole part with `Math.trunc` (matching Python's `int()` truncation
- * towards zero), and `Number.isFinite` rejects `NaN` and the infinities before that runs.
- */
-function clampedWholeNumber(
-  fallback: number,
-  minimum: number,
-  maximum: number,
-): (value: unknown) => number {
-  return (value: unknown): number => {
-    if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-    const whole = Math.trunc(value);
-    return Math.max(minimum, Math.min(maximum, whole));
-  };
-}
-
-/**
  * QA-only: exact questions pinned into the preset carousel, in order. Mirrors Python's
- * `sanitize_frozen_test_chips`. Free text by design — the older compile-time freeze resolved
- * entries against the built-in preset list, which is why it could never hold a real QA question.
+ * `sanitize_frozen_test_chips`. Free text by design — resolving
+ * entries against the built-in preset list would leave it unable to hold a real QA question.
  */
 function normalizeFrozenTestChips(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -329,29 +333,12 @@ function coerceScalarToTrimmedString(value: unknown): string {
   return "";
 }
 
-/** D13: matches Python, which rejects traversal outright rather than storing it. */
+/** Matches Python, which rejects traversal outright rather than storing it. */
 function normalizeRagCorpusPath(value: unknown): string {
   const raw = coerceScalarToTrimmedString(value);
   if (!raw) return "";
   if (raw.replace(/\\/g, "/").includes("..")) return "";
   return raw.slice(0, 512);
-}
-
-function normalizePresetChipAnimation(
-  value: unknown,
-  legacyFadeEnabled: unknown,
-): PresetChipAnimation {
-  if (typeof value === "string") {
-    const t = value.trim();
-    // Migrated away in the Ghost in the Shell chip-decode rewrite: a Deck whose settings.json
-    // still holds the retired `stream` mode maps forward to its replacement rather than falling
-    // through to the `fade` default below, which would read as "the setting reset itself."
-    // Mirrors `sanitize_preset_chip_animation` in settings_service.py (Python is authoritative, D13).
-    if (t === "stream") return "decode";
-    if (PRESET_CHIP_ANIMATION_OPTIONS.includes(t as PresetChipAnimation)) return t as PresetChipAnimation;
-  }
-  if (legacyFadeEnabled === false) return "static";
-  return DEFAULT_PRESET_CHIP_ANIMATION;
 }
 
 function normalizeShowDeveloperTab(value: unknown, legacyShowDebugTab?: unknown): boolean {
@@ -360,14 +347,14 @@ function normalizeShowDeveloperTab(value: unknown, legacyShowDebugTab?: unknown)
   return false;
 }
 
-const _askModeSet = new Set<string>(ASK_MODE_IDS);
+const _askModeSet = new Set<string>(ASK_MODE_CHOICES);
 
-function normalizeAskMode(value: unknown): AskModeId {
+function normalizeAskMode(value: unknown): AskModeChoice {
   if (value === "deep") {
     return "expert";
   }
   if (typeof value === "string" && _askModeSet.has(value)) {
-    return value as AskModeId;
+    return value as AskModeChoice;
   }
   return DEFAULT_ASK_MODE;
 }
@@ -381,13 +368,19 @@ function normalizeOllamaKeepAlive(value: unknown): OllamaKeepAliveDuration {
 
 function normalizeReplyVerbosity(value: unknown): ReplyVerbosityId {
   if (typeof value === "string") {
-    // Legacy Short (pre-Caveman rename) → caveman.
+    // The older name "Short" reads as caveman.
     const raw = value.trim().toLowerCase() === "short" ? "caveman" : value;
     if (isReplyVerbosityId(raw)) {
       return raw;
     }
   }
   return DEFAULT_REPLY_VERBOSITY;
+}
+
+/** Mirrors Python's `sanitize_ai_character_random`: on unless `false` or a word that means off. */
+function normalizeAiCharacterRandom(value: unknown): boolean {
+  if (value === false) return false;
+  return typeof value !== "string" || !["false", "0", "no", "off", ""].includes(value.trim().toLowerCase());
 }
 
 export function normalizeAiCharacterPresetId(value: unknown): string {
@@ -436,40 +429,39 @@ function normalizeModelRoutingOrder(raw: unknown): string[] {
 
 // --- the field table ---------------------------------------------------------
 // One row per setting whose rule is a plain shape, mirroring `_SIMPLE_FIELDS` in
-// settings_service.py. Adding such a setting is one row here plus one there;
+// settings_service.py. The plain on/off switches are not written here: their names and starting
+// values are in plainSwitches.ts, written by scripts/settings_list.py from scripts/settings_list.json,
+// and `plainSwitchRows` turns each into a row. Every other row is written by hand, here and there;
 // tests/contracts/settings-defaults.json and settings-hostile-inputs.json fail if the two
 // disagree. Anything needing a legacy key, another field's value, or a nested structure is
-// deliberately absent — see the functions above and `normalizeSettings` below.
+// deliberately absent — see the functions above and `normalizeSettings` below. A name must not be in
+// both the list and the special rules below: those are laid over the table afterwards, so its row
+// would do nothing. `scripts/settings_list.py --check` finds the usual shapes (a name at the start of
+// a line from this table onward); `plainSwitches.test.ts` sends every listed name through
+// `normalizeSettings` and finds any other shape.
 //
 // A few rows delegate to a named function rather than a kind, because the rule's option list
 // lives in that field's own module.
 const SIMPLE_FIELDS = {
-  // Developer and Desktop logging opt-ins.
-  desktop_debug_note_auto_save: boolDefaultFalse,
-  desktop_ask_verbose_logging: boolDefaultFalse,
-  show_onscreen_debug_hud: boolDefaultFalse,
-  dev_force_session_rag_chips: boolDefaultFalse,
-  dev_preload_ask_model: boolDefaultFalse,
-  preset_single_chip: boolDefaultFalse,
-  // Trimmed before matching so a hand-edited `" verbose "` reads the same as in Python (D13).
+  ...plainSwitchRows(PLAIN_SWITCHES),
+  // Trimmed before matching so a hand-edited `" verbose "` reads the same as in Python.
   desktop_app_log_level: enumOf<DesktopAppLogLevel>(
     ["off", "default", "verbose"],
     DEFAULT_DESKTOP_APP_LOG_LEVEL,
     { trim: true },
   ),
-  // Defaults to `resume` rather than off, because D15 option B is the locked behavior and this
-  // control exists to compare the alternatives, not to gate the feature.
+  // Defaults to `resume` rather than off, because resuming the tab you left is the intended behavior and
+  // this control exists to compare the alternatives, not to gate the feature.
   tab_resume_mode: enumOf<TabResumeMode>(TAB_RESUME_MODE_OPTIONS, DEFAULT_TAB_RESUME_MODE, {
     trim: true,
   }),
-  // Ask behavior.
-  input_sanitizer_user_disabled: boolDefaultFalse,
-  latency_timeouts_custom_enabled: boolDefaultFalse,
-  // One on/off switch now: `persist_all` is on, everything else is off. The old "Search" name is
-  // still read from an older settings file, but it loads as off (the maintainer's call, plan 79).
+  // One on/off switch: `persist_all` is on, everything else is off. The old "Search" name is
+  // still read from an older settings file, but it loads as off.
   unified_input_persistence_mode: normalizeUnifiedInputPersistenceMode,
   // Normal unless the person picks another; an old settings file with no value reads as Normal.
   chat_text_size: enumOf<ChatTextSize>(CHAT_TEXT_SIZE_OPTIONS, DEFAULT_CHAT_TEXT_SIZE, { trim: true }),
+  // Default unless the person picks another; an old settings file with no value, or an unknown one, reads as Default.
+  spoiler_tier: enumOf<SpoilerTier>(SPOILER_TIER_OPTIONS, DEFAULT_SPOILER_TIER, { trim: true }),
   // Trimmed before matching, case-sensitive, and an unknown value falls back to `off` —
   // an unrecognised effort must not silently turn thinking on.
   ask_think_effort: enumOf<AskThinkEffortId>(
@@ -477,19 +469,15 @@ const SIMPLE_FIELDS = {
     DEFAULT_ASK_THINK_EFFORT,
     { trim: true },
   ),
+  // The Developer tab's tuning rows. Never read from an older setting: `auto` leaves the choice alone.
+  tune_mode: enumOf<TuneMode>(TUNE_MODE_OPTIONS, "auto", { trim: true }),
+  tune_length: enumOf<TuneLength>(TUNE_LENGTH_OPTIONS, "auto", { trim: true }),
+  tune_thinking: enumOf<TuneThinking>(TUNE_THINKING_OPTIONS, "auto", { trim: true }),
   reply_language: normalizeReplyLanguage,
   ollama_keep_alive: normalizeOllamaKeepAlive,
-  // On for a fresh install (plan 93): a missing value takes the default; a saved `false` stays off.
-  ollama_local_on_deck: boolDefaultTrue,
-  // Off unless the person turns it on — it changes how the Deck starts.
-  ollama_local_autostart: boolDefaultFalse,
-  model_allow_high_vram_fallbacks: boolDefaultFalse,
-  // Presentation, defaulting on: only an explicit `false` turns these off.
-  strategy_spoiler_masking_enabled: boolDefaultTrue,
-  strategy_spoiler_auto_reveal_after_consent: boolDefaultFalse,
   // Character.
   ai_character_enabled: boolDefaultFalse,
-  ai_character_random: boolDefaultTrue,
+  ai_character_random: normalizeAiCharacterRandom,
   ai_character_preset_id: normalizeAiCharacterPresetId,
   ai_character_custom_text: normalizeAiCharacterCustomText,
   ai_character_accent_intensity: enumOf<AiCharacterAccentIntensityId>(
@@ -497,33 +485,11 @@ const SIMPLE_FIELDS = {
     DEFAULT_AI_CHARACTER_ACCENT_INTENSITY,
     { trim: true },
   ),
-  // Knowledge base.
-  use_local_knowledge_base: boolDefaultFalse,
-  // Defaults on: only an explicit `false` drops retrieval back to keyword-only.
-  rag_hybrid_retrieval_enabled: boolDefaultTrue,
   rag_corpus_version: (value: unknown) => coerceScalarToTrimmedString(value).slice(0, 64),
   // Voice and credentials.
   voice_stt_model: enumOf<VoiceSttModelId>(VOICE_STT_MODEL_OPTIONS, DEFAULT_VOICE_STT_MODEL, {
     trim: true,
   }),
-  // Developer-tab switch: a streaming answer's newest text scrambles before settling. Off by
-  // default (plan 69).
-  stream_scramble_enabled: boolDefaultFalse,
-  stream_scramble_style: enumOf<StreamScrambleStyle>(
-    STREAM_SCRAMBLE_STYLE_OPTIONS,
-    DEFAULT_STREAM_SCRAMBLE_STYLE,
-    { trim: true },
-  ),
-  stream_scramble_color: enumOf<StreamScrambleColor>(
-    STREAM_SCRAMBLE_COLOR_OPTIONS,
-    DEFAULT_STREAM_SCRAMBLE_COLOR,
-    { trim: true },
-  ),
-  stream_scramble_settle_ms: clampedWholeNumber(
-    DEFAULT_STREAM_SCRAMBLE_SETTLE_MS,
-    STREAM_SCRAMBLE_SETTLE_MS_MIN,
-    STREAM_SCRAMBLE_SETTLE_MS_MAX,
-  ),
 } as const satisfies { [K in keyof BonsaiSettings]?: (value: unknown) => BonsaiSettings[K] };
 
 type SimpleFieldKey = keyof typeof SIMPLE_FIELDS;
@@ -546,12 +512,13 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
     raw.request_timeout_seconds ?? DEFAULT_REQUEST_TIMEOUT_SECONDS,
   );
   const modelPolicy = reconcileModelPolicySettings(raw.model_policy_tier, raw.model_policy_non_foss_unlocked);
-  const presetChipAnimation = normalizePresetChipAnimation(
-    raw.preset_chip_animation,
-    raw.preset_chip_fade_animation_enabled,
-  );
-
   const showDeveloperTab = normalizeShowDeveloperTab(raw.show_developer_tab, rawRecord?.show_debug_tab);
+  const capabilities = normalizeCapabilities(raw.capabilities);
+  const askMode = normalizeAskMode(raw.ask_mode);
+  // An older file's Terse switch (`terse_mode`) is read once: a saved true is the slider's
+  // Terse stop, whatever style was saved; anything else leaves the slider where it was. The key
+  // itself is not in the result, so the next save does not write it again.
+  const replyVerbosity = rawRecord?.terse_mode === true ? "terse" : normalizeReplyVerbosity(raw.reply_verbosity);
 
   return {
     ...simple,
@@ -563,18 +530,16 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
     model_policy_non_foss_unlocked: modelPolicy.model_policy_non_foss_unlocked,
     // Read a legacy key as well as their own.
     screenshot_attachment_preset: normalizeScreenshotAttachmentPreset(rawRecord),
-    ask_mode: normalizeAskMode(raw.ask_mode),
-    // The old Terse switch (`terse_mode`, before plan 93) is read once: a saved true is the slider's
-    // Terse stop, whatever style was saved; anything else leaves the slider where it was. The key
-    // itself is not in the result, so the next save does not write it again.
-    reply_verbosity: rawRecord?.terse_mode === true ? "terse" : normalizeReplyVerbosity(raw.reply_verbosity),
+    ask_mode: askMode,
+    reply_verbosity: replyVerbosity,
+    // Choices that took over from older settings, which stay in the file.
+    answer_control: readAnswerControl(raw.answer_control, replyVerbosity),
+    suggestion_chips: readSuggestionChips(raw.suggestion_chips, raw.preset_single_chip),
+    log_question_off: readLogQuestionOff(raw.log_question_off, capabilities),
+    ...readCavemanCharacter(raw.answer_control, replyVerbosity, raw.ai_character_enabled),
     show_developer_tab: showDeveloperTab,
-    preset_chip_animation: presetChipAnimation,
-    // Deprecated, and derived from the live field rather than read independently — Python
-    // matches this since D13, because reading it on its own can contradict the animation.
-    preset_chip_fade_animation_enabled: presetChipAnimation === "fade",
     // Structured or list-valued.
-    capabilities: normalizeCapabilities(raw.capabilities),
+    capabilities,
     named_ollama_hosts: normalizeNamedOllamaHosts(raw.named_ollama_hosts),
     dev_frozen_test_chips: normalizeFrozenTestChips(raw.dev_frozen_test_chips),
     text_model_routing_order: normalizeModelRoutingOrder(raw.text_model_routing_order),

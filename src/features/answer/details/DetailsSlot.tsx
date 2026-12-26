@@ -3,10 +3,9 @@
  *
  * Purpose: While a person reads an answer whose own Show details line is out of sight, that line
  * sits in the suggestion chip's place above the question box; when the real line is on screen, or
- * the person has scrolled past that answer, the chip is back (plan 79, drawn in
- * details-line-swap.html; the maintainer picked way 2, the 120 ms cross-fade).
+ * the person has scrolled past that answer, the chip is back (a 120 ms cross-fade).
  *
- * Used for: MainTabPresetRow.tsx wraps the suggestion chips in `DetailsSlot`.
+ * Used for: MainTabPresetRow.tsx wraps the suggestion chips, or nothing when they are off, in `DetailsSlot`.
  *
  * How it works:
  * 1. `useDetailsSlotFace()` measures on every scroll of the panel (one capturing listener on the
@@ -16,11 +15,11 @@
  * 2. Both faces are always drawn, stacked in one grid cell, so the dock never changes height and the
  *    chips keep their own fade cycle underneath. The face going away fades out over the tab bar's
  *    120 ms and is then hidden (visibility). That hides it from a person but NOT from Steam: Steam's
- *    own step reads no CSS, and on the Deck (plan81-QA-FREE-PLAY-01-NOGAME.json) Down from the answer's
+ *    own step reads no CSS, and on the Deck Down from the answer's
  *    Show details landed on the hidden chip. So every Down that enters the slot is claimed
  *    and handed in through Steam's transfer (detailsSlotStore's slot helpers), never left to Steam's own
  *    step. With reduced motion the swap
- *    is instant (styles/sections/detailsSlot.ts).
+ *    is instant (detailsSlotStyles.ts).
  * 3. The line is its own Focusable with a registered stop ("details-slot-line"). A runs the real
  *    line's handler (detailsSlotStore's `pressDetailsSlotLine()`); Up leaves the way Up from a chip
  *    does (`chipRowExitUp()`); Down goes to the question box; Left and Right are claimed so Steam
@@ -28,14 +27,14 @@
  * 4. Never both lines at once: while the slot holds the line, the answer's own line carries
  *    `data-slot-holds-line` and is faded out (120 ms, instant with reduced motion; it keeps its space).
  *    With the ring on the answer's own line the slot's 8 px of holding on is off, so that line, once
- *    wholly inside the reading area, is the drawn one and the slot shows the chips (the Deck,
- *    plan82-M6-TWO-DETAILS-LINES.json: both drawn at once with the ring on the real line).
+ *    wholly inside the reading area, is the drawn one and the slot shows the chips (without
+ *    this both were drawn at once with the ring on the real line).
  * 5. A swap while the ring is in the slot keeps the ring in the slot: it is handed, through Steam's
  *    own transfer, to whichever face replaces the one it was on.
- * 6. Up and Down meet the same stops (plan83-QA-FREE-PLAY-01.json). Up from the box stops on the
+ * 6. Up and Down meet the same stops. Up from the box stops on the
  *    slot's line, then on the answer's own line; Steam scrolls that line on screen, point 4 makes the
- *    slot draw the chips for it, and Down from the line used to land on a chip: another stop than the
- *    one Up met (and the next Up from the box, with the line now on screen, met a chip too). So the
+ *    slot draw the chips for it, and Down from the line would land on a chip: another stop than the
+ *    one Up met (and the next Up from the box, with the line now on screen, would meet a chip too). So the
  *    hook remembers, for a stay in the answer (the ring in the answer's turn or in the dock), which
  *    face the ring last stood on, or met on the way in. While that memory says line, a Down from the
  *    answer to the slot, and an Up from the box, go to the slot's line even if the slot draws the
@@ -44,8 +43,20 @@
  *    dock, when another answer takes over, or when the answer is out of the reading area.
  * 7. An answer finishing with the ring on a chip is not a swap: its line arrives out of sight, but
  *    the slot keeps the chips until the ring leaves them (or a finger scrolls the chat). Handing the
- *    ring to the line at that moment moved it off the chip by itself and the page jumped about 215 px
- *    (plan93-P93-M4-ANSWER-FINISH-after-try2.json, run B); nothing in the dock changes under the ring.
+ *    ring to the line at that moment would move it off the chip by itself and the page would jump about 215 px
+ *    (workshop:test-evidence/plan93-P93-M4-ANSWER-FINISH-after-try2.json, run B); nothing in the dock changes under the ring.
+ * 8. The ring is never left on the line's copy while it is hidden. Point 5 moves it only
+ *    at a swap; a ring that reaches the copy while it is already hidden (Steam's own step reads no CSS)
+ *    would stay on a stop nobody could see. Every measure, the regular tick too, and also when there is no
+ *    live line to stand in for, hands such a ring to the chips, else to the question box.
+ *
+ * 9. With the suggestions off the slot has no chips: the line, drawn or hidden, keeps the slot's height, so the dock
+ *    stays as it is while a person scrolls. Wherever a point above hands the ring to the chips, it goes to the
+ *    question box instead.
+ *
+ * 10. A pair of buttons that asks something ("I beat ...", "Still stuck") wins over the line's copy: a long answer
+ *    would else hide it exactly when it is asked. While it shows, the slot is measured as if there were no line. The
+ *    answer's own line is not faded, and is met on the way to and from the answer.
  *
  * Does not: Open the details itself (the real line's own handler does, in the chat under that
  * line), and B is left to Steam on the slot, as it is on a chip.
@@ -56,6 +67,8 @@ import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import { findScrollablePanel, readableBottomOf } from "../../../shared/dpad/chatPanelScroll";
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
+import { leftAtEdge } from "../../../shared/dpad/leftEdge";
+import { onRingArrivalWithoutFocus } from "../../../shared/dpad/ringArrival";
 import {
   clearLineForcedOnRing,
   currentDetailsLine,
@@ -133,6 +146,7 @@ function measureFace(host: HTMLElement | null, showingNow: boolean): Measured {
     turnBottom: line.open ? turnBox.bottom : lineBox.bottom,
     lineTop: lineBox.top,
     lineBottom: lineBox.bottom,
+    paneAtEnd: pane.scrollHeight > pane.clientHeight && pane.scrollHeight - pane.scrollTop - pane.clientHeight <= 1,
   };
   return {
     showLine: slotShouldShowLine(geometry, showingNow && !ringOnLine),
@@ -159,8 +173,26 @@ function nextWalkMemory(before: boolean | null, seen: Measured): boolean | null 
   return before ?? seen.entryLine;
 }
 
+/**
+ * Point 8: with the copy hidden, a ring on it goes to the chips (Steam's transfer onto their own node), else the
+ * question box. Asked of the ring itself, not of the measurement, so it holds when there is no live line at all.
+ * Only once the copy has really lost its shown mark: at a swap the measure runs before the redraw, and acting then
+ * handed the ring to a chip still hidden at that instant. Point 5's hand-over, after the redraw, does that move.
+ */
+function moveRingOffHiddenCopy(host: HTMLElement | null): void {
+  const ring = uiGamepadFocusElement();
+  const copy = ring?.closest<HTMLElement>(".bonsai-details-slot__line");
+  if (!ring || !copy || !host?.contains(ring) || copy.classList.contains("bonsai-details-slot__line--shown")) return;
+  takeChipsOrBox();
+}
+
+/** Steam's transfer onto the chips, else (the suggestions are off) onto the question box under them. */
+function takeChipsOrBox(): void {
+  if (!takeNavFocus("preset-carousel")) takeNavFocus("unified-input");
+}
+
 /** The face the slot holds, re-measured on scroll, focus, the real line's changes and a slow tick. */
-function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotFace {
+function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>, pairShown: boolean): SlotFace {
   const [face, setFace] = useState<SlotFace>({ showLine: false, open: false });
   const showingRef = useRef(false);
   const heldRef = useRef<HTMLElement | null>(null);
@@ -174,7 +206,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const seen = measureFace(hostRef.current, showingRef.current);
+      const seen = pairShown ? NOTHING : measureFace(hostRef.current, showingRef.current);
       if (seen.available && !availableRef.current && seen.onChip) ringKeepsChipsRef.current = true;
       if (!seen.onChip) ringKeepsChipsRef.current = false;
       availableRef.current = seen.available;
@@ -189,6 +221,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
       setSlotShowsLine(next.showLine);
       heldRef.current = markRealLine(heldRef.current, next.showLine);
       setFace((prev) => (prev.showLine === next.showLine && prev.open === next.open ? prev : next));
+      if (!next.showLine) moveRingOffHiddenCopy(hostRef.current);
     };
     const soon = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -211,12 +244,14 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
     doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
     /* The ring landing on the answer's own line changes the rule, so re-measure when focus moves. */
     doc.addEventListener("focusin", onFocusIn, true);
+    const stopHearingRing = onRingArrivalWithoutFocus(doc, onFocusIn);
     const unsubscribe = subscribeDetailsLine(soon);
     const tick = window.setInterval(measure, DETAILS_SLOT_TICK_MS);
     measure();
     return () => {
       doc.removeEventListener("scroll", onScroll, { capture: true });
       doc.removeEventListener("focusin", onFocusIn, true);
+      stopHearingRing();
       markRealLine(heldRef.current, false);
       setWalkHoldsLine(false);
       clearLineForcedOnRing();
@@ -225,7 +260,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
       if (frame) cancelAnimationFrame(frame);
       setSlotShowsLine(false);
     };
-  }, [hostRef]);
+  }, [hostRef, pairShown]);
   return face;
 }
 
@@ -252,7 +287,8 @@ function DetailsSlotLine(props: { shown: boolean; open: boolean; onMoveDown: () 
         navRef,
         onMoveUp: () => chipRowExitUp(),
         onMoveDown: () => props.onMoveDown() === true,
-        onMoveLeft: () => true,
+        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
+        onMoveLeft: (evt: unknown) => leftAtEdge("details-slot-line", evt),
         onMoveRight: () => true,
       } as Record<string, unknown>)}
     >
@@ -264,14 +300,15 @@ function DetailsSlotLine(props: { shown: boolean; open: boolean; onMoveDown: () 
 }
 
 /**
- * In: the chips (children) and the Ask field's focus handover for Down.
+ * In: the chips (children; null when the suggestions are off), the Ask field's focus handover for Down, and whether the
+ *     children are a pair of buttons that asks something (point 10).
  * Out: the slot, holding the chips or this answer's Show details line.
  */
-export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedTextField: () => unknown }) {
+export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedTextField: () => unknown; pairShown?: boolean }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const chipsRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
-  const { showLine, open } = useDetailsSlotFace(rootRef);
+  const { showLine, open } = useDetailsSlotFace(rootRef, props.pairShown === true);
 
   /* The ring never stays on a face that is going away: hand it to the one replacing it. */
   const shownBefore = useRef(showLine);
@@ -281,7 +318,8 @@ export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedText
     const ring = uiGamepadFocusElement();
     const leaving = showLine ? chipsRef.current : lineRef.current;
     if (!ring || !leaving?.contains(ring)) return;
-    takeNavFocus(showLine ? "details-slot-line" : "preset-carousel");
+    if (showLine) takeNavFocus("details-slot-line");
+    else takeChipsOrBox();
   }, [showLine]);
 
   return (

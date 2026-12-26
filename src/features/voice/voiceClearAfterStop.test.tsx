@@ -20,10 +20,9 @@ import type { ReactElement } from "react";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture, idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return { ...stubs, showModal: () => ({ Close: () => {} }) };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(),
+);
 
 const SPOKEN = "how do I beat the first boss";
 

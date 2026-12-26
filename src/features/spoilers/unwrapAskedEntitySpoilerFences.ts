@@ -7,7 +7,11 @@
  */
 
 import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
+import { coverNamesWhatWasAsked } from "./askedNameInCover";
+import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
+import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import type { KbAttachedNote } from "../../types/inputTransparency";
+import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 
 const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
 
@@ -27,28 +31,18 @@ export function extractAskedBeatEntity(question: string): string {
   return "";
 }
 
-function entityMentioned(haystack: string, entity: string): boolean {
-  const h = haystack.toLowerCase();
-  const e = entity.toLowerCase();
-  if (e && h.includes(e)) return true;
-  const tokens = e.split(/[\s\-_/]+/).filter((t) => t.length >= 4);
-  if (!tokens.length) return false;
-  const hits = tokens.filter((t) => h.includes(t)).length;
-  return hits >= Math.max(1, tokens.length - 1);
-}
-
 export type UnwrapSpoilerOpts = {
   question?: string;
   appId?: string | null;
   /**
    * The game's display name, for a title reachable only by name — an emulator shortcut with no
-   * Steam AppID (plan 54 gap 1). Passed straight through to `turnProfileIsLowNarrative`, which
+   * Steam AppID. Passed straight through to `turnProfileIsLowNarrative`, which
    * already checks the AppID first and only falls back to the name.
    */
   appName?: string | null;
   /**
    * The thing the backend worked out the question named — a card title such as "Wheatley" or
-   * "Dreadnought Twins" (plan 54 gap 2). The backend recognises far more ways of naming a boss
+   * "Dreadnought Twins". The backend recognises far more ways of naming a boss
    * than the local regex below does ("wheatley fight", "deal with the exploders", a knowledge-base
    * card's own title). When set, it wins outright; `extractAskedBeatEntity(question)` is only the
    * fallback, kept for turns saved before this field existed.
@@ -57,11 +51,19 @@ export type UnwrapSpoilerOpts = {
   /** When true, unwrap every spoiler fence for this turn (explicit consent). */
   spoilerConsentEffective?: boolean;
   /**
-   * This turn's protected names (D112 #7, plan 70): boss or enemy notes the question did not
+   * This turn's protected names: boss or enemy notes the question did not
    * name, on a turn whose spoilers are covered -- read off the notes the back end marked
    * (`protectedNamesFromNotes`). A cover naming one is never opened by the asked-about rules.
    */
   protectedNames?: readonly string[] | null;
+  /**
+   * Settings -> "How much to hide". Under "strict" (Hide more) a game on the
+   * no-story list no longer opens every cover on its own, which is what the back end already
+   * assumes when it asks for those covers. Everything else -- "default", "open", missing --
+   * leaves that rule as it is. A cover naming what the question asked about, consent, and the
+   * protected-note rule are not touched by it.
+   */
+  spoilerTier?: SpoilerTier | null;
 };
 
 /** One turn's facts every spoiler un-hide reads, in the answer builders' own field names. */
@@ -72,6 +74,7 @@ export type TurnSpoilerFacts = {
   askedEntity: string | null;
   spoilerConsentEffective: boolean;
   protectedNames: string[];
+  spoilerTier?: SpoilerTier | null;
 };
 
 /** The protected names of one turn, from its attached notes' own marks (see buildKbNotesBlockElement). */
@@ -101,7 +104,7 @@ function namesInText(text: string, name: string): boolean {
 /**
  * The thing this turn asked about: the back end's own reading, but only when the question really
  * contained it -- a back-end name the person never typed is exactly what the cover exists to
- * hide (plan 70) -- otherwise the local reading of the question.
+ * hide -- otherwise the local reading of the question.
  */
 function askedEntityFor(opts: UnwrapSpoilerOpts): string {
   const question = opts.question || "";
@@ -111,30 +114,64 @@ function askedEntityFor(opts: UnwrapSpoilerOpts): string {
 }
 
 /**
+ * Whether the "this game has no story, open every cover" rule applies to this turn: the game is on
+ * the no-story list, and the person has not asked for Hide more.
+ */
+function noStoryRuleOpensEverything(opts: UnwrapSpoilerOpts): boolean {
+  if (opts.spoilerTier === "strict") return false;
+  return turnProfileIsLowNarrative(String(opts.appId || "").trim(), opts.appName || "", opts.question);
+}
+
+/**
  * True when a single ```bonsai-spoiler fence (opener + body, closed or still open) should
  * render as plain prose for this turn: the user consented, the title profile is
- * low-narrative (routine boss/tactics), or the fence mentions the asked beat entity.
+ * low-narrative (routine boss/tactics), or the fence names the thing asked about (askedNameInCover.ts).
  * Shared by the closed-fence unwrap below and the mid-stream open-fence check in
  * prepareStreamMarkdown, so the two never drift on what "qualifies" means.
  */
 export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerOpts): boolean {
   /* Never, whatever else holds: this cover names a protected thing the person did not type. */
   if ((opts.protectedNames ?? []).some((name) => namesInText(fenceText, name))) return false;
-  const appId = String(opts.appId || "").trim();
-  const appName = opts.appName || "";
   const consent = opts.spoilerConsentEffective === true;
   if (consent) return true;
-  if (turnProfileIsLowNarrative(appId, appName, opts.question)) return true;
+  if (noStoryRuleOpensEverything(opts)) return true;
   const entity = askedEntityFor(opts);
   if (!entity) return false;
-  return entityMentioned(fenceText, entity);
+  return coverNamesWhatWasAsked(fenceText, entity, opts.appName || "");
+}
+
+/** The turn's facts under the names the unwrap rules read them by. */
+export function spoilerOptsFromFacts(facts: TurnSpoilerFacts): UnwrapSpoilerOpts {
+  const { askQuestion, ...rest } = facts;
+  return { question: askQuestion, ...rest };
+}
+
+/**
+ * Whether the answer, as the screen draws it for this turn, still has a spoiler cover to tap: a
+ * fence the rules above do not open. Mirrors buildAnswerBubbleElement step for step (the same tag
+ * clean-up, the same eligibility, the same unwrap, and for a fence still arriving the same open-fence
+ * rule), so the notes line waits for a cover only when one is really drawn -- a fence the screen
+ * opened by itself (a no-story game, the person's consent) leaves nothing to tap.
+ */
+export function answerKeepsAShutCover(body: string, maskingEnabled: boolean, opts: UnwrapSpoilerOpts): boolean {
+  if (!maskingEnabled) return false;
+  const eligible =
+    opts.spoilerConsentEffective === true ||
+    Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
+  let text = expandOneLineSpoilerFences(stripAssistantDisplayTags(body || ""));
+  if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts);
+  if (!/```bonsai-spoiler/i.test(text)) return false;
+  /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */
+  if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text)) return true;
+  const openAt = text.search(/```bonsai-spoiler/i);
+  return !(eligible && shouldUnwrapSpoilerFence(text.slice(openAt), opts));
 }
 
 /**
  * Convert ```bonsai-spoiler fences into plain prose when:
  * - the user consented to spoilers for this turn,
  * - the title profile is low-narrative (routine boss/tactics), or
- * - the fence body mentions the asked beat entity.
+ * - the fence body names the thing asked about.
  */
 export function unwrapAskedEntitySpoilerFences(
   text: string,
@@ -142,10 +179,8 @@ export function unwrapAskedEntitySpoilerFences(
 ): string {
   const opts: UnwrapSpoilerOpts =
     typeof questionOrOpts === "string" ? { question: questionOrOpts } : questionOrOpts;
-  const appId = String(opts.appId || "").trim();
-  const appName = opts.appName || "";
   const consent = opts.spoilerConsentEffective === true;
-  const lowNarrativeTitle = turnProfileIsLowNarrative(appId, appName, opts.question);
+  const lowNarrativeTitle = noStoryRuleOpensEverything(opts);
   const entity = askedEntityFor(opts);
   if (!text) return text;
   if (!consent && !lowNarrativeTitle && !entity) return text;

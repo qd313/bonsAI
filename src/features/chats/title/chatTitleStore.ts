@@ -8,13 +8,13 @@
  * its place among the saved chats, whether it is a new chat not saved yet, the unread and
  * still-writing marks, whether an answer is being written, and the actions: previous chat, next
  * chat, the ring onto the chat's first stop), the plugin root writes which tab is showing, the
- * character's lit accent colour and what the tab bar needs (plan 84 step 6 draws the bar in Decky's
+ * character's lit accent colour and what the tab bar needs (the bar is drawn in Decky's
  * bar too: the tabs, the switch, and Down into a tab), and the name row reads all of it. Whether the
  * chats menu is open lives here too, because both sides need it: the name opens it, the Main tab
  * draws it.
  *
  * Used for: the chat's name in Decky's bar (it reads), the Main tab (it writes the chat) and the
- * plugin root (it writes the tab and the lit colour), plan 84 step 5.
+ * plugin root (it writes the tab and the lit colour).
  *
  * Solves: Either side can mount first, and either can go away on its own. A name row that mounts
  * before the Main tab shows the plain wordmark until the chat arrives; a Main tab that goes away
@@ -22,7 +22,9 @@
  *
  * Does not: Load, switch, rename or delete a chat itself. The actions it holds are the Main tab's
  * own, handed in; this file only keeps them where the name row can reach them. Does not move
- * Steam's ring either.
+ * Steam's ring either. Does not read the saved chats: the chat list hook hands in its own re-read
+ * (`registerChatListRefresh`) and opening the chats menu calls it, so the menu and the counter are
+ * right after a chat was added or removed behind the plugin's back.
  *
  * Gotchas:
  * - A publish carries an owner (any object, one per Main tab copy). Clearing only clears when the
@@ -55,9 +57,11 @@ export type ChatTitleChatRow = {
 export type ChatTitleChat = {
   /** The words in Decky's bar: the open chat's name, or "New chat". */
   name: string;
-  /** Where the open chat sits among the saved chats, newest first, from 1; 0 at the new-chat spot. */
+  /** Where the open chat sits in the menu's list, newest first, from 1; 0 at the new-chat spot. */
   place: number;
-  /** How many saved chats there are. */
+  /** The number "chat N of M" shows: the open chat's spot among the chats with a question in them; 0 when it has none. */
+  savedPlace?: number;
+  /** How many chats hold a question: an empty chat is never counted. */
   count: number;
   /** A new chat nothing has been asked in yet: the small line reads "not saved yet". */
   unsaved: boolean;
@@ -69,7 +73,7 @@ export type ChatTitleChat = {
 
 /** What the name row and the plugin root can ask the Main tab to do. */
 export type ChatTitleActions = {
-  /** LT: the chat before this one in the old row's order (towards the newest, then the new-chat spot). */
+  /** LT: the chat before this one (towards the newest, then the new-chat spot). */
   previous: () => void | Promise<void>;
   /** RT: the chat after this one (towards the oldest). */
   next: () => void | Promise<void>;
@@ -77,7 +81,7 @@ export type ChatTitleActions = {
   takeFirstStop: () => boolean;
 };
 
-/** What the tab bar needs, from the plugin root, to be drawn in Decky's bar (plan 84 step 6). */
+/** What the tab bar needs, from the plugin root, to be drawn in Decky's bar. */
 export type ChatTitleTabBar = {
   /** The mounted tabs in the bar's order. */
   tabIds: readonly BonsaiTabId[];
@@ -117,6 +121,8 @@ const INITIAL: ChatTitleState = {
 let state: ChatTitleState = INITIAL;
 let owner: object | null = null;
 let tabBarOwner: object | null = null;
+/** The chat list's own re-read, handed in by the chat list hook (see `registerChatListRefresh`). */
+let chatListRefresh: { owner: object; run: () => unknown } | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: ChatTitleState): void {
@@ -159,6 +165,7 @@ function sameChat(a: ChatTitleChat | null, b: ChatTitleChat | null): boolean {
   return (
     a.name === b.name &&
     a.place === b.place &&
+    a.savedPlace === b.savedPlace &&
     a.count === b.count &&
     a.unsaved === b.unsaved &&
     a.answerInFlight === b.answerInFlight &&
@@ -180,7 +187,7 @@ export function setChatTitleLitColor(litColor: string | null): void {
 
 /**
  * The plugin root: the Text size step, so the chat's name and the tab bar here, which Decky draws outside
- * bonsAI's box, follow the setting like every other word (plan 89).
+ * bonsAI's box, follow the setting like every other word.
  */
 export function setChatTitleTextScale(textScale: string | null): void {
   if (textScale === state.textScale) return;
@@ -224,11 +231,31 @@ export function clearTabBar(who: object): void {
   set({ ...state, tabBar: null });
 }
 
-/** Open or close the chats menu. Opens only on the Main tab, with a chat to show. */
+/**
+ * The chat list hook: its re-read of the saved chats, so the menu can ask for a fresh list each time it
+ * opens. The list is otherwise only re-read after the screen's own create, rename, delete
+ * or answer, so a chat added or removed behind the plugin's back (a script, a restore) was missed until a
+ * reload. `who` names the hook copy; only that copy's own clean-up (the returned function) clears it.
+ */
+export function registerChatListRefresh(who: object, run: () => unknown): () => void {
+  chatListRefresh = { owner: who, run };
+  return () => {
+    if (chatListRefresh?.owner === who) chatListRefresh = null;
+  };
+}
+
+/** Open or close the chats menu. Opens only on the Main tab, with a chat to show; each opening re-reads the list. */
 export function setChatsMenuOpen(open: boolean): void {
   const next = open && state.tab === "main" && state.chat !== null;
   if (next === state.menuOpen) return;
   set({ ...state, menuOpen: next });
+  if (next) {
+    try {
+      void Promise.resolve(chatListRefresh?.run()).catch(() => undefined);
+    } catch {
+      /* A failed re-read leaves the list as it was; the menu still opens. */
+    }
+  }
 }
 
 /**
@@ -255,5 +282,6 @@ export function resetChatTitleStore(): void {
   state = INITIAL;
   owner = null;
   tabBarOwner = null;
+  chatListRefresh = null;
   listeners.clear();
 }

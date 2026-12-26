@@ -1,10 +1,7 @@
 {
   "note": "Known focus-pattern violations, per file per rule. The check fails only when a count goes UP. Regenerate with: node scripts/check-focus-patterns.mjs --update",
-  "total": 75,
+  "total": 82,
   "counts": {
-    "src/features/ai-connection/OllamaWhereAiRunsSection.tsx": {
-      "page-search": 1
-    },
     "src/features/ai-connection/SettingsTabConnectionTimeoutSlider.tsx": {
       "page-search": 1
     },
@@ -18,9 +15,6 @@
     "src/features/ask/bar/AskStripSendButtons.tsx": {
       "move-props-on-button": 2
     },
-    "src/features/ask/bar/MainTabAskModeMenuPopover.tsx": {
-      "move-props-on-button": 1
-    },
     "src/features/ask/bar/MainTabAttachMenuPopover.tsx": {
       "move-props-on-button": 1
     },
@@ -29,28 +23,33 @@
       "ring-question": 1
     },
     "src/features/ask/bar/useMainTabAskBarFocus.ts": {
-      "page-search": 8
+      "page-search": 7
     },
     "src/features/characters/CharacterPickerModal.tsx": {
       "page-search": 2,
       "move-props-on-button": 2
     },
-    "src/features/models/OllamaModelsHubModal.tsx": {
+    "src/features/models/ModelsHubTitleTools.tsx": {
       "move-props-on-button": 1
     },
     "src/features/models/pull-box/PullModelsCustomTagEntry.tsx": {
       "move-props-on-button": 1
     },
+    "src/features/models/pull-box/PullModelsFiltersStrip.tsx": {
+      "move-props-on-button": 5
+    },
     "src/features/models/pull-box/PullModelsModal.tsx": {
-      "tabindex-removal": 1
+      "tabindex-removal": 1,
+      "move-props-on-button": 5
     },
     "src/features/models/pull-box/PullModelsTryOrder.tsx": {
-      "move-props-on-button": 1
+      "move-props-on-button": 3
     },
     "src/shared/dpad/answerBubbleElRegistry.ts": {
       "page-search": 1
     },
     "src/shared/dpad/focusNavigation.ts": {
+      "keydown-dpad": 2,
       "page-search": 3
     },
     "src/shared/dpad/focusPerTurnRow.ts": {
@@ -58,7 +57,7 @@
       "tabindex-removal": 1
     },
     "src/shared/dpad/liveTurnFocusGraph.ts": {
-      "page-search": 22,
+      "page-search": 18,
       "tabindex-removal": 1
     },
     "src/shared/dpad/modalReturnFocusRegistry.ts": {
@@ -82,9 +81,6 @@
     "src/features/ask/bar/AskStripSendButtons.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
     },
-    "src/features/ask/bar/MainTabAskModeMenuPopover.tsx": {
-      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
-    },
     "src/features/ask/bar/MainTabAttachMenuPopover.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
     },
@@ -94,14 +90,23 @@
     "src/features/characters/CharacterPickerModal.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
     },
-    "src/features/models/OllamaModelsHubModal.tsx": {
-      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
+    "src/features/models/ModelsHubTitleTools.tsx": {
+      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable. Moved here from OllamaModelsHubModal.tsx with the Advanced link (plan 111)."
     },
     "src/features/models/pull-box/PullModelsCustomTagEntry.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
     },
+    "src/features/models/pull-box/PullModelsFiltersStrip.tsx": {
+      "move-props-on-button": "Found when the check began following helpers kept inside one file (plan 114). Nothing is known to be wrong, and the strip's walk is built on these handlers; the owner of this file decides whether they move onto a Focusable."
+    },
+    "src/features/models/pull-box/PullModelsModal.tsx": {
+      "move-props-on-button": "Found when the check began following helpers kept inside one file (plan 114). Nothing is known to be wrong, and the table's walk is built on these handlers; the owner of this file decides whether they move onto a Focusable."
+    },
     "src/features/models/pull-box/PullModelsTryOrder.tsx": {
-      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
+      "move-props-on-button": "Three spreads. The table cell's Left/Right one was found by the spread check of plan 93 lane B10 (2026-10-14). The two on the try-order bar (Up/Down, through a helper kept in the file) were found when the check began following such helpers (plan 114). Nothing is known to be wrong; the owner of this file decides whether they move onto a Focusable."
+    },
+    "src/shared/dpad/focusNavigation.ts": {
+      "keydown-dpad": "The two lines of the one list of direction spellings. The string-only onButtonDown checks compare a name against it, deliberately, beside onMoveUp/onMoveDown (see the file). Nothing here listens for a key press, and a Deck press does not arrive under these names."
     }
   }
 }

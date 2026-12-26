@@ -10,6 +10,7 @@
  * Does not: Start windows (useAskBarInitialRingClaim's tests do that).
  */
 import { act } from "@testing-library/react";
+import { markLate } from "../../../test-harness/steamMark";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRingWatch } from "./askBarRingWatch";
@@ -75,7 +76,7 @@ describe("the ring watch and bonsAI's title view in Decky's bar", () => {
     resetUiDocument();
     clearModalReturnFocus();
     takeFocus = vi.fn(() => {
-      lastPanel?.putRingOn(lastPanel.questionBox);
+      if (lastPanel) markLate(lastPanel.questionBox.ownerDocument, lastPanel.questionBox);
       return true;
     });
     registerNavFocus("unified-input", { current: { TakeFocus: takeFocus } });

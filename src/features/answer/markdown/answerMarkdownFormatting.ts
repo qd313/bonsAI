@@ -18,9 +18,8 @@ import { textPx } from "../../../styles/textPx";
 
 /**
  * The answer's line spacing, as a multiple of its 12px text: 15px from one line to the next.
- * Was 1.4 (16.8px, measured on the Deck 2026-09-25) until the maintainer asked for tighter lines
- * the same night -- "we're fighting for space" -- which gives a 20-line answer back about two
- * lines of room. Shared with answerBubble.ts, whose rules set it again inside the bubble.
+ * Tight on purpose, because room in the panel is short: against 1.4 (16.8px) it gives a 20-line
+ * answer back about two lines of room. Shared with answerBubble.ts, whose rules set it again inside the bubble.
  */
 export const ANSWER_LINE_HEIGHT = 1.25;
 
@@ -38,6 +37,13 @@ export function buildAnswerMarkdownFormattingSection(): string {
           color: #dadde3;
           border-radius: 4px;
           overflow: hidden;
+        }
+        /* Inside a bubble the wrapper must not clip: the sections sit flush against it and the frame
+           around the section holding the ring is drawn 2 px outside it (answerBubble.ts), so a clip
+           here cut off its sides. The bubble around it still clips, with 8 px
+           above and below and 10 px at the sides; wide code scrolls inside its own block. */
+        .bonsai-scope .bonsai-ai-response-stack.bonsai-ai-response-stack--in-bubble {
+          overflow: visible !important;
         }
 
         .bonsai-scope .bonsai-ai-response-stack .bonsai-ai-response-chunk {

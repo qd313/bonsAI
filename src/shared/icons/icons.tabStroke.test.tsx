@@ -6,15 +6,15 @@
  * must have a thick line at those sizes, and the line icons must look about equally heavy. Reads
  * the width off the drawn SVG, which is what a person's eye sees.
  *
- * Used for: Guarding the Search, Main (tree), Settings, Permissions and Developer icons; the
- * filled icons (logo, Ollama, About) must stay filled shapes with no outline added.
+ * Used for: Guarding the Search, Main (tree), Settings and Developer icons; the
+ * filled icons (logo, Ollama) must stay filled shapes with no outline added.
  *
  * Does not: Check icon size or position; other tests cover those.
  */
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BugIcon, BonsaiTreeTabIcon, GearIcon, LockIcon, SearchTabIcon } from "./icons";
-import { BonsaiLogoIcon, OllamaTabIcon, AboutTabTitleIcon } from "./icons";
+import { BugIcon, BonsaiTreeTabIcon, GearIcon, SearchTabIcon } from "./icons";
+import { BonsaiLogoIcon, OllamaTabIcon } from "./icons";
 import { TAB_BAR_CURRENT_ICON_PX, TAB_BAR_SIDE_ICON_PX } from "../constants";
 
 const MIN_STROKE = 2.6;
@@ -37,7 +37,6 @@ const LINE_ICONS: Array<[string, React.FC<{ size?: number }>]> = [
   ["Search", SearchTabIcon],
   ["Main tree", BonsaiTreeTabIcon],
   ["Settings", GearIcon],
-  ["Permissions", LockIcon],
   ["Developer", BugIcon],
 ];
 
@@ -59,7 +58,6 @@ describe("tab bar icons draw thick lines at the tab bar's sizes", () => {
     for (const [name, Icon] of [
       ["Main logo", BonsaiLogoIcon],
       ["Ollama", OllamaTabIcon],
-      ["About", AboutTabTitleIcon],
     ] as const) {
       const { container, unmount } = render(<Icon size={TAB_BAR_SIDE_ICON_PX} />);
       const svg = container.querySelector("svg") as SVGSVGElement;

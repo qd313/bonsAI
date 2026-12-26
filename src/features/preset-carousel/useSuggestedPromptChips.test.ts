@@ -15,6 +15,8 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSuggestedPromptChips, type UseSuggestedPromptChipsArgs } from "./useSuggestedPromptChips";
 import { LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, setFrozenTestChips } from "./presets";
+import { fetchSessionRagChipCandidates } from "./sessionRagChipCandidates";
+import { getSessionRagCarouselCandidates, setSessionRagCarouselCandidates } from "./composePresetSeedsWithSessionRag";
 
 vi.mock("./sessionRagChipCandidates", () => ({
   fetchSessionRagChipCandidates: vi.fn(async () => []),
@@ -69,5 +71,107 @@ describe("useSuggestedPromptChips: no 'Enable local knowledge base' chip while i
       }),
     );
     expect(kbChipShown(result.current.suggestedPrompts.map((p) => p.text))).toBe(false);
+  });
+});
+
+describe("useSuggestedPromptChips: a changed spoiler setting asks for the game's chips again", () => {
+  it("saves first, then draws the row from the new list; settings loading is not a change", async () => {
+    const boss = { text: "How do I beat Boss1?", category: "strategy", domain: "strategy" };
+    const item = { ...boss, text: "How do I use Item4?" };
+    const steps: string[] = [];
+    let covered = false;
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => {
+      steps.push("fetch");
+      return [covered ? item : boss];
+    });
+    const args = {
+      ...base,
+      useLocalKnowledgeBase: true,
+      saveSettingsNow: async () => {
+        steps.push("save");
+        covered = true;
+      },
+    };
+    const { result, rerender } = renderHook((p: UseSuggestedPromptChipsArgs) => useSuggestedPromptChips(p), {
+      initialProps: { ...args, spoilerSetting: "default" },
+    });
+    const show = (spoilerSetting: string, settingsLoaded: boolean) =>
+      act(async () => rerender({ ...args, spoilerSetting, settingsLoaded }));
+    try {
+      await show("open", false);
+      expect(steps).toEqual([]);
+      await show("open", true);
+      expect(steps).toEqual(["fetch"]);
+      expect(result.current.suggestedPrompts.map((p) => p.text)).toContain(boss.text);
+      await show("default", true);
+      expect(steps).toEqual(["fetch", "save", "fetch"]);
+      const texts = result.current.suggestedPrompts.map((p) => p.text);
+      expect(texts).toContain(item.text);
+      expect(texts).not.toContain(boss.text);
+    } finally {
+      vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => []);
+      setSessionRagCarouselCandidates([]);
+    }
+  });
+});
+
+describe("useSuggestedPromptChips: the closest notes lead only the row drawn right after an answer", () => {
+  const game = (text: string, closest?: true) => ({
+    text,
+    category: "strategy",
+    domain: "strategy",
+    ...(closest ? { closest } : {}),
+  });
+
+  it("an after-answer reseed opens on the two closest chips; a later reseed of the cached list does not", async () => {
+    vi.mocked(fetchSessionRagChipCandidates).mockResolvedValueOnce([
+      game("How do I beat Boss1?", true),
+      game("How do I use Item4?", true),
+      game("How do I deal with Enemy0?"),
+    ]);
+    const { result } = renderHook(() =>
+      // Settings not yet "loaded", so the cold-open reseed does not take the one prepared answer first.
+      useSuggestedPromptChips({ ...base, useLocalKnowledgeBase: true, settingsLoaded: false }),
+    );
+    await act(async () => {
+      await result.current.reseedSuggestedPrompts("contextual", "strategy", true);
+    });
+    expect(result.current.suggestedPrompts.slice(0, 2).map((p) => p.text)).toEqual([
+      "How do I beat Boss1?",
+      "How do I use Item4?",
+    ]);
+    // Nothing new was asked: the same game's list comes from the cache, and the closest are spent.
+    // Every per-slot roll loses (0.99), so only the closest marks could put two game chips in front.
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.99);
+    try {
+      await act(async () => {
+        await result.current.reseedSuggestedPrompts("random");
+      });
+    } finally {
+      dice.mockRestore();
+    }
+    const texts = result.current.suggestedPrompts.slice(0, 2).map((p) => p.text);
+    expect(texts).not.toEqual(["How do I beat Boss1?", "How do I use Item4?"]);
+    expect(result.current.suggestedPrompts.filter((p) => p.ragTip === true)).toHaveLength(1);
+  });
+
+  it("the list the rotation draws from carries the marks after an answer and loses them on a cached reseed", async () => {
+    vi.mocked(fetchSessionRagChipCandidates).mockResolvedValueOnce([game("C1", true), game("C2", true), game("C3")]);
+    const { result } = renderHook(() =>
+      useSuggestedPromptChips({ ...base, useLocalKnowledgeBase: true, settingsLoaded: false }),
+    );
+    try {
+      await act(async () => {
+        await result.current.reseedSuggestedPrompts("contextual", "strategy", true);
+      });
+      expect(getSessionRagCarouselCandidates().filter((c) => c.closest).map((c) => c.text)).toEqual(["C1", "C2"]);
+      await act(async () => {
+        await result.current.reseedSuggestedPrompts("random");
+      });
+      expect(getSessionRagCarouselCandidates().some((c) => c.closest)).toBe(false);
+      expect(getSessionRagCarouselCandidates().map((c) => c.text)).toEqual(["C1", "C2", "C3"]);
+    } finally {
+      setSessionRagCarouselCandidates([]);
+    }
   });
 });

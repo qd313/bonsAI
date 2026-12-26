@@ -237,7 +237,7 @@ describe("what the menu lists", () => {
       "New chat",
       "Rename chat",
       "Sum up this chat",
-      "Save to Desktop note",
+      "Save to Desktop",
       "Delete chat",
     ]);
     expect(actions[4]!.classList.contains("bonsai-chats-menu__action--danger")).toBe(true);
@@ -257,6 +257,24 @@ describe("every action does what the saved-chats row did", () => {
     expect(menu(main)).toBeNull();
     expect(nameRow(title)).toBe("Ollama on PC · chat 4 of 5");
     expect(ringOn()).toBe(nameEl(title));
+  });
+
+  it("A on a chat whose opening throws leaves no unhandled rejection behind", async () => {
+    const unhandled: unknown[] = [];
+    const seen = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", seen);
+    try {
+      const { title, main } = mount({ onChatSlotSelect: () => Promise.reject(new Error("RPC timeout after 15000ms")) });
+      await openMenu(title);
+      pressDir("Down");
+      pressDir("Down");
+      await pressA(ringOn()!);
+      await act(async () => new Promise((r) => setTimeout(r, 20)));
+      expect(menu(main)).toBeNull();
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", seen);
+    }
   });
 
   it("A on the open chat just closes the menu", async () => {
@@ -305,7 +323,7 @@ describe("every action does what the saved-chats row did", () => {
     expect(calls.deleted).toEqual(["b"]);
   });
 
-  it("Save to Desktop note opens the save window when the chat has an answer", async () => {
+  it("Save to Desktop opens the save window when the chat has an answer", async () => {
     const onOpenDesktopNoteSave = vi.fn();
     const { title, main } = mount({ canSaveDesktopNote: true, onOpenDesktopNoteSave });
     await openMenu(title);

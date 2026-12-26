@@ -1,0 +1,177 @@
+{
+  "games": [],
+  "aliases": [
+    {"alias": "gta san andreas", "game_id": 9},
+    {"alias": "gta sa", "game_id": 9},
+    {"alias": "san andreas", "game_id": 9},
+    {"alias": "grand theft auto san andreas", "game_id": 9}
+  ],
+  "sections": [
+    {
+      "section_id": 1100,
+      "game_id": 9,
+      "section_type": "item",
+      "name": "Body Armor",
+      "card": "Summary: A blue-vest pickup that pads your health against gunfire, explosions and fire; in San Andreas it is shown as a bar rather than as hit points.\nUses: Armor works as padding on top of your health, but in San Andreas it gives no protection from falls.\nWhere to get it: Ammu-Nation sells it for 200 once the mission Doberman is done, it also lies as a pickup in set places, and climbing into a police or SWAT Enforcer van gives you some.",
+      "source_url": "https://gta.fandom.com/wiki/Body_Armor",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083689",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1101,
+      "game_id": 9,
+      "section_type": "item",
+      "name": "Health pickups",
+      "card": "Summary: A heart-shaped pickup that spins and fills your health to the maximum. In San Andreas you find them during gang wars and in most missions where there is a lot of shooting.\nUses: Other ways to heal in San Andreas: eat food, step into an Ambulance for up to 20% or a Hotdog van for up to 40%, or save the game at a save point.\nTips: Your maximum health can be raised by paramedic side missions and by exercising: sprinting, swimming or going to a gym. If your health runs out you are wasted, taken to the nearest hospital, charged a fee and stripped of your weapons, and any mission in progress fails.",
+      "source_url": "https://gta.fandom.com/wiki/Health",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2063152",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1102,
+      "game_id": 9,
+      "section_type": "item",
+      "name": "Safehouses and save points",
+      "card": "Summary: Outside a mission you save by collecting the floppy diskette pickup at an available safehouse; saving also restores your full health and skips six in-game hours. The Johnson House is the save point you start with.\nUses: Safehouses can have a garage for up to four vehicles, a wardrobe for the clothes you have bought, rewards for collectibles, and some pay a daily asset income.\nTips: To buy one, collect the green house pickup and press the Action button; a blue house pickup is not unlocked yet. If a car will not fit, park a car in the garage door's way so it cannot close, then park the one you want inside. All 37 save points are needed for 100% completion and cost $879,000 in total.",
+      "source_url": "https://gta.fandom.com/wiki/Save_Points_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2086140",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1103,
+      "game_id": 9,
+      "section_type": "item",
+      "name": "Police bribes",
+      "card": "Summary: A spinning star-shaped police badge pickup; each one you collect takes one star off your wanted level.\nUses: Other ways to lose a wanted level in San Andreas: change clothes at a safehouse or clothing shop, respray at a Pay 'n' Spray, modify a car at a Mod Garage, start the Freight Train Challenge or a vehicle school lesson, buy a plane ticket to another city, or finish a mission.\nTips: Bribes are scarce, so it helps to memorise where they lie; some sit at a slight height and need a jump in a vehicle. Higher-level police already chasing you, such as the military, SWAT or the FBI, keep coming after a bribe, though no new law enforcement vehicles appear. The exception is the Police Maverick, which gives up at three stars and drops you to two.",
+      "source_url": "https://gta.fandom.com/wiki/Police_Bribes",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2079729",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1104,
+      "game_id": 9,
+      "section_type": "item",
+      "name": "Jetpack",
+      "comes_late": true,
+      "card": "Summary: A one-person jetpack that lies on the ground like a weapon pickup and switches on the moment you walk into it; it is dropped when you press the vehicle exit button.\nUses: It makes you invulnerable to falling, crashing into walls or moving vehicles, and landing on a moving helicopter. Only one-handed weapons work while you fly it: Pistol, Tec-9, Micro SMG and Sawn-off Shotgun.\nTips: After the mission Green Goo it waits at Verdant Meadows Airfield beside the asset collectible, and it is a great choice for collecting horseshoes around Las Venturas. It has a much lower altitude limit than aircraft and is not ideal for scaling taller buildings.",
+      "source_url": "https://gta.fandom.com/wiki/Jetpack",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2076108",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1105,
+      "game_id": 9,
+      "section_type": "item",
+      "name": "Heat-Seeking Rocket Launcher",
+      "card": "Summary: A shoulder-fired homing launcher. It picks the nearest target itself: the marker is green on a vehicle and turns red after 3 to 5 seconds, which means the missile is locked on.\nUses: It is useful for taking out air vehicles such as Police Mavericks, and the missile flies much faster at aircraft. It can destroy any vehicle instantly.\nTips: Fired with no target, the rocket explodes after 100 to 200 meters, and you cannot sprint, jump or crouch while holding it. It lies at Easter Bay Airport in San Fierro, at Mike Toreno's ranch after Vertical Bird, beside an abandoned house in Aldea Malvada, and on a parking lot roof near Pilson Intersection in Las Venturas.",
+      "source_url": "https://gta.fandom.com/wiki/Heat-Seeking_Rocket_Launcher",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2007852",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1106,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Wanted level one and two stars (police)",
+      "card": "Summary: One star brings an officer on foot, one or two police cars and, in towns, HPV1000 motorbikes. Two stars brings three officers on foot and, on water, Predator boats.\nWeak points: At one star only one officer at a time chases you, with a nightstick, and the police eventually lose interest and the star fades on its own, unless you are in a police vehicle.\nTips: From two stars officers shoot even if you are unarmed or holding a melee weapon, and police cars may appear at intersections to block you. Being busted fails any mission, strips your weapons and costs $100 at one star or $200 at two.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082835",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1107,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Wanted level three and four stars (SWAT, Police Maverick)",
+      "card": "Summary: At three stars a Police Maverick helicopter arrives and drops SWAT members armed with Micro SMGs, and police occasionally set up armed roadblocks. At four stars SWAT chase in Enforcer vans and a News Chopper joins the Maverick.\nDanger: Four-star roadblocks are made of the heavier Enforcer vans, which are harder to ram through. Shooting down the News Chopper only gets it replaced by another Police Maverick, so two police helicopters chase you.\nTips: From three stars police motorcycles give way to cars and officers start to appear on the sidewalks when you are on foot. Entering a region or city you have not unlocked gives four stars at once. Being busted costs $400 at three stars or $600 at four.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082835",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1108,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Wanted level five stars (FBI)",
+      "card": "Summary: At five stars the FBI takes over most of the chase: eight officers on foot (regular, SWAT and FBI), three FBI Ranchers or police cars, Predator boats on water, one or two Police Mavericks, and two Hydra jets if you are in the air.\nWeak points: Their Rancher roadblocks are relatively easier to ram through, but the agents can make short work of your vehicle and drive very aggressively, which makes it easy to crash and lose control.\nTips: The agents carry fast-firing SMGs. Entering or flying over Area 69 or Easter Basin Naval Station gives five stars at once, but the areas around them only give four stars before they are unlocked. Being busted costs $900.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082835",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1109,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Wanted level six stars (army)",
+      "card": "Summary: At six stars Military soldiers with M4s chase you in Barracks OL trucks and Rhino tanks, alongside officers, Predator boats on water, Police Mavericks, and three Hydra jets if you are in the air.\nDanger: The soldiers have very high precision and fire rate, the tanks may try to crush you, and the roadblocks are Barracks OL trucks with troops, which are very hard to ram through. That makes it nearly impossible to survive for long on foot.\nWeak points: The tanks only chase and never fire their cannons. A car that hits a tank is only set on fire, not blown up at once, which gives you a chance to get out and keep escaping.\nTips: Six stars is not handed out instantly without cheats, which makes it very hard to reach; the level opens up after Yay Ka-Boom-Boom and in practice can be reached after Learning to Fly. Being busted costs $1,500.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082835",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1110,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Enemy Hydra jets (wanted level)",
+      "card": "Summary: From four stars, if you are in an aircraft or a Vortex, two Hydra jets chase you and try to shoot you down with heat-seeking missiles.\nWeak points: They are poor pilots: they drift in slow loops, rarely drop flares against missiles, and over a city they often smash into buildings.\nTips: Flying a commercial AT-400 or a cargo Andromada brings none. If you fly a Hydra yourself, dropping its white flares can steer their missiles away, but a flare dropped too early or too late may not work.",
+      "source_url": "https://gta.fandom.com/wiki/Hydra",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2070353",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1111,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Ballas",
+      "card": "Summary: Los Santos's biggest and strongest gang, and the bitter enemy of the Grove Street Families. Purple is their colour, and they split into four sets: Front Yard, Rollin' Heights, Kilo Tray and Temple Drive.\nWeapons: Normally they carry nothing, or a Micro SMG or 9mm pistol. In a gang war against them expect baseball bats, shotguns, SMGs, Micro SMGs, 9mm pistols and AK47s, and Tec-9s in some missions.\nTips: To start a gang war, kill three of them on foot inside the area you want. The area blinks red on the radar and three waves come at you. Before you begin, load up on health, armor and ammo; watch the radar to see where they come from, and, if you can, fight from a distance or from a rooftop.",
+      "source_url": "https://gta.fandom.com/wiki/Gangs_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2070195",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1112,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Los Santos Vagos",
+      "card": "Summary: A big, powerful Mexican gang that holds most of the far north and east of Los Santos (Las Colinas, East Beach and Los Flores). Members wear yellow bandanas and usually come at you in numbers.\nWeapons: They are unarmed or carry 9mm pistols; in a gang war they also have Micro SMGs, SMGs, AK47s, shotguns and baseball bats, and in some missions Tec-9s and M4s.\nTips: They are sworn enemies of the Varrios Los Aztecas and also enemies of Grove Street and the Ballas. A gang war against them comes in three waves, so have health, armor and ammo ready first.",
+      "source_url": "https://gta.fandom.com/wiki/Gangs_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2070195",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1113,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "Varrios Los Aztecas",
+      "card": "Summary: A small-time Mexican gang based in El Corona, Little Mexico and Unity Station, recognised by turquoise bandanas.\nWeapons: They are unarmed or carry 9mm pistols and Micro SMGs.\nTips: Cesar Vialpando, a gang veteran, is a friend of CJ, but the gang is hostile and may attack CJ and his gang unprovoked. The San Fierro Rifa also wear turquoise bandanas, so do not mix the two up: the gangs are violent rivals.",
+      "source_url": "https://gta.fandom.com/wiki/Gangs_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2070195",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1114,
+      "game_id": 9,
+      "section_type": "enemy",
+      "name": "San Fierro Rifa",
+      "card": "Summary: A Mexican/Hispanic San Fierro gang that holds Garcia, Doherty, King's and Battery Point and is led by T-Bone Mendez.\nDanger: The least harmful gang in the game: they are unarmed or carry just 9mm pistols, and they are known for running away from CJ when they feel threatened.\nTips: They will often ask CJ about his gangbanging status, and if you answer positively they will attack. They wear turquoise bandanas like the Varrios Los Aztecas but are strong rivals of them.",
+      "source_url": "https://gta.fandom.com/wiki/Gangs_in_GTA_San_Andreas",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2070195",
+      "crawled_at": "2026-10-25"
+    }
+  ]
+}

@@ -11,8 +11,11 @@
  *                         Steam will not focus.
  *
  *   move-props-on-button  Rule 17. onMoveUp/onMoveDown on a Decky Button. These
- *                         are SteamUI Focusable props; Decky's Button does not
- *                         forward them, so the handler never runs. This is
+ *                         are SteamUI Focusable props; Decky's Button was thought
+ *                         not to forward them. The Deck (2026-11-17,
+ *                         P105-M-PAPERCLIP-LEFT and P105-M-DECKY-BUTTON-LEFT) showed
+ *                         Left handlers on Decky buttons did run and held the ring;
+ *                         Up and Down were not measured. The rule is unchanged. This is
  *                         ABOUT-LINKS-01 -- all four About links unreachable --
  *                         and half of REPLY-DOWN-01.
  *
@@ -105,23 +108,18 @@ const RING_QUESTION_CALLS = new Set(["uiActiveElement"]);
 const RING_QUESTION_EXEMPT = new Set(["src/shared/dpad/uiDocument.ts"]);
 
 /**
- * KeyboardEvent-shaped Up/Down predicates. These exist to interpret DOM keyboard
- * events — and a controller D-pad press dispatches none into the plugin (measured
- * on device 2026-08-27: capture-phase logger on `document`, real bridge press,
- * empty log). Any call is therefore D-pad routing on a channel Steam never uses:
- * the code runs under vitest, which dispatches real KeyboardEvents, and is dead
- * on hardware. That split is SPOILER-DPAD-01's recurrence engine — the
- * header→bubble edge and the fence diversion lived behind one such listener
- * through three shipped fixes. Route directions through Focusable
+ * The names a keyboard gives the Up and Down arrows. Code that waits for one is waiting for a DOM keyboard
+ * event — and a controller D-pad press dispatches none into the plugin (measured on the Deck: a capture-phase
+ * logger on `document`, a real bridge press, an empty log). Such code is therefore D-pad routing on a channel
+ * Steam never uses: it runs under vitest, which dispatches real KeyboardEvents, and is dead on hardware. That
+ * split kept one spoiler-cover bug coming back: the header-to-answer edge and the cover's own diversion lived
+ * behind such a listener through three shipped fixes. Route directions through Focusable
  * `onMoveUp`/`onMoveDown` instead.
  *
- * Left/Right are deliberately NOT flagged: a focused text input does receive real
- * key events, and the ask bar legitimately reads Left/Right there for the caret.
+ * Left/Right are deliberately NOT flagged: a focused text input does receive real key events, and the ask bar
+ * legitimately reads Left/Right there for the caret.
  */
-const KEYDOWN_DPAD_CALLS = new Set(["isDownNavigationEvent", "isUpNavigationEvent"]);
-
-/** The predicates' own home. */
-const KEYDOWN_DPAD_EXEMPT = new Set(["src/shared/dpad/focusNavigation.ts"]);
+const KEYBOARD_UP_DOWN = new Set(["ArrowUp", "ArrowDown"]);
 
 const RULES = {
   "page-search": {
@@ -141,7 +139,7 @@ const RULES = {
     fix: "use elementHasGamepadFocus / uiGamepadFocusElement, which read .gpfocus",
   },
   "keydown-dpad": {
-    title: "D-pad routing via a KeyboardEvent predicate — the Deck dispatches no key events for the D-pad",
+    title: "ArrowUp/ArrowDown key name — the Deck sends no key events for the D-pad",
     fix: "wire the direction through Focusable onMoveUp/onMoveDown; keydown code is dead on device",
   },
 };
@@ -184,6 +182,147 @@ function nameOf(node) {
 }
 
 // ---------------------------------------------------------------- checks
+
+/** Unwraps `( ... )`, `x as T` and `<T>x` around an expression. */
+function unwrapExpression(expr) {
+  let e = expr;
+  while (e && (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isTypeAssertionExpression(e))) e = e.expression;
+  return e;
+}
+
+/** True when `fn` hands back an object literal that has a move-handler key of its own. */
+function returnsMoveHandlers(fn) {
+  const hasMoveKey = (expr) => {
+    const obj = unwrapExpression(expr);
+    return (
+      obj &&
+      ts.isObjectLiteralExpression(obj) &&
+      obj.properties.some((p) => p.name && MOVE_PROP.test(p.name.getText()))
+    );
+  };
+  if (fn.body && !ts.isBlock(fn.body)) return hasMoveKey(fn.body);
+  let found = false;
+  const visit = (n) => {
+    if (found) return;
+    // A return inside a nested function belongs to that function.
+    if (n !== fn && ts.isFunctionLike(n)) return;
+    if (ts.isReturnStatement(n) && n.expression && hasMoveKey(n.expression)) found = true;
+    else ts.forEachChild(n, visit);
+  };
+  if (fn.body) ts.forEachChild(fn.body, visit);
+  return found;
+}
+
+/** True when a parameter or a `const` pattern introduces `name`. */
+function bindsName(pattern, name) {
+  if (ts.isIdentifier(pattern)) return pattern.text === name;
+  return pattern.elements.some((e) => !ts.isOmittedExpression(e) && bindsName(e.name, name));
+}
+
+/**
+ * What `name` stands for where `from` uses it, looking only inside this file: a `function` declaration, or the value a
+ * `const` was given. Null when it comes from outside (a parameter, a value unpacked from one, an import, a global),
+ * so a button handed its settings by a caller is never judged by a helper that merely shares the name.
+ */
+function localMeaning(name, from) {
+  for (let scope = from.parent; scope; scope = scope.parent) {
+    if (ts.isFunctionLike(scope) && scope.parameters.some((p) => bindsName(p.name, name))) return null;
+    if (!(ts.isSourceFile(scope) || ts.isBlock(scope) || ts.isModuleBlock(scope) || ts.isCaseOrDefaultClause(scope))) continue;
+    for (const statement of scope.statements) {
+      if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) return statement;
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const decl of statement.declarationList.declarations) {
+        if (bindsName(decl.name, name)) return ts.isIdentifier(decl.name) ? (decl.initializer ?? null) : null;
+      }
+    }
+  }
+  return null;
+}
+
+/** Every expression `fn` can hand back; a return inside a nested function belongs to that function. */
+function returnedExpressions(fn) {
+  if (!fn.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found = [];
+  const visit = (n) => {
+    if (ts.isFunctionLike(n)) return;
+    if (ts.isReturnStatement(n) && n.expression) found.push(n.expression);
+    else ts.forEachChild(n, visit);
+  };
+  ts.forEachChild(fn.body, visit);
+  return found;
+}
+
+/** `useCallback` or `useMemo` when `expr` is a call to one of them, however React was imported; else "". */
+function memoHook(expr) {
+  if (!expr || !ts.isCallExpression(expr)) return "";
+  const callee = expr.expression;
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isIdentifier(callee) ? callee.text : "";
+  return (name === "useCallback" || name === "useMemo") && expr.arguments.length > 0 ? name : "";
+}
+
+/**
+ * The names of the helpers kept in this file whose move handlers reach a spread of `expr`: a call to the helper spread
+ * straight onto the button, spread into an object, on either side of a choice, or kept in a `const` first. Only
+ * places whose value ends up in the spread are followed, so a helper called inside a handler's body is not. One name
+ * per helper that hands out an onMove key, written `name()`.
+ */
+function localHelpersIn(expr, seen = new Set()) {
+  const e = unwrapExpression(expr);
+  if (!e) return [];
+  const follow = (inner) => localHelpersIn(inner, seen);
+  if (ts.isConditionalExpression(e)) return [...follow(e.whenTrue), ...follow(e.whenFalse)];
+  if (ts.isBinaryExpression(e)) return [...follow(e.left), ...follow(e.right)];
+  if (ts.isObjectLiteralExpression(e)) {
+    return e.properties.flatMap((p) => (ts.isSpreadAssignment(p) ? follow(p.expression) : []));
+  }
+  if (ts.isIdentifier(e)) {
+    const value = localMeaning(e.text, e);
+    if (!value || seen.has(value) || !ts.isExpression(value)) return [];
+    seen.add(value);
+    const kept = unwrapExpression(value);
+    if (memoHook(kept) !== "useMemo") return follow(value);
+    const make = kept.arguments[0];
+    if (!ts.isFunctionLike(make)) return [];
+    const own = returnsMoveHandlers(make) ? [e.text] : [];
+    return [...own, ...returnedExpressions(make).flatMap(follow)];
+  }
+  if (!ts.isCallExpression(e) || !ts.isIdentifier(e.expression)) return [];
+  const meaning = localMeaning(e.expression.text, e);
+  let helper = meaning && !ts.isFunctionDeclaration(meaning) ? unwrapExpression(meaning) : meaning;
+  if (memoHook(helper) === "useCallback") helper = unwrapExpression(helper.arguments[0]);
+  if (!helper || !ts.isFunctionLike(helper) || seen.has(helper)) return [];
+  seen.add(helper);
+  const found = returnsMoveHandlers(helper) ? [`${e.expression.text}()`] : [];
+  return [...found, ...returnedExpressions(helper).flatMap(follow)];
+}
+
+/**
+ * The names of the functions in src/ that return an object with onMoveUp, onMoveDown, onMoveLeft or onMoveRight in it
+ * (menuRowMoves is one) and that other files can import. Spreading a call to one of them onto a Decky Button hands the
+ * Button move handlers that the letter-by-letter check cannot see, so `moveKeysIn` counts such a call the way it counts
+ * a written-out key. Found by bare name, so two functions with one name share a verdict. A helper kept inside one file
+ * is followed where it is used instead (`localHelpersIn`).
+ */
+function collectMoveHandlerFunctions(paths) {
+  const names = new Set();
+  for (const absPath of paths) {
+    const text = fs.readFileSync(absPath, "utf8");
+    if (!/onMove(Up|Down|Left|Right)/.test(text)) continue;
+    const sf = ts.createSourceFile(absPath, text, ts.ScriptTarget.Latest, true, /\.(tsx|jsx)$/.test(absPath) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const isExported = (n) => (ts.getCombinedModifierFlags(n) & ts.ModifierFlags.Export) !== 0;
+    const visit = (n) => {
+      if (ts.isFunctionDeclaration(n) && n.name && isExported(n) && returnsMoveHandlers(n)) names.add(n.name.text);
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && isExported(n)) {
+        const init = unwrapExpression(n.initializer);
+        if (init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) && returnsMoveHandlers(init)) names.add(n.name.text);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return names;
+}
 
 function checkFile(absPath) {
   const text = fs.readFileSync(absPath, "utf8");
@@ -231,10 +370,16 @@ function checkFile(absPath) {
   // unrelated querySelector elsewhere in the app is not this check's business.
   const fileIsFocusLogic = /focus|navigation/i.test(relPath);
 
-  /** Move-handler keys written inside `expr`, following a bare name to its same-file object literal (one step). */
+  /**
+   * Move-handler keys written inside `expr`, following a bare name to its same-file object literal (one step).
+   * A call to a function that hands out move handlers (see `moveHandlerFunctions`) counts as one, named `fn()`.
+   */
   const moveKeysIn = (expr, sourceFile) => {
     const found = [];
     const scan = (n, depth) => {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && moveHandlerFunctions.has(n.expression.text)) {
+        found.push(`${n.expression.text}()`);
+      }
       if (
         (ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n) || ts.isMethodDeclaration(n)) &&
         n.name &&
@@ -285,7 +430,7 @@ function checkFile(absPath) {
           // A spread carries them too: {...({ onMoveDown: ... } as Record<string, unknown>)}, or a
           // same-file object the spread names. The named-attribute check above never saw these.
           if (ts.isJsxSpreadAttribute(prop)) {
-            for (const name of moveKeysIn(prop.expression, sf)) {
+            for (const name of [...moveKeysIn(prop.expression, sf), ...localHelpersIn(prop.expression)]) {
               add("move-props-on-button", lineOf(prop, sf), `${name} spread on <${tag}>`);
             }
           }
@@ -360,20 +505,17 @@ function checkFile(absPath) {
     }
 
     /*
-     * --- keydown D-pad routing --------------------------------------------
+     * --- keyboard Up/Down key names ---------------------------------------
      *
-     * Like ring-question, not gated on focus context: the Up/Down KeyboardEvent
-     * predicates have exactly one purpose, so every call is direction routing by
-     * construction. See KEYDOWN_DPAD_CALLS above for the measurement behind this.
+     * Not gated on focus context: the two names mean one thing wherever they are written. A written-out string
+     * counts, and so does the name of an entry in a table of keys; a comment does not. See KEYBOARD_UP_DOWN.
      */
-    if (
-      !KEYDOWN_DPAD_EXEMPT.has(relPath) &&
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      KEYDOWN_DPAD_CALLS.has(node.expression.text)
-    ) {
-      add("keydown-dpad", lineOf(node, sf), `${node.expression.text}()`);
-    }
+    const keyName = ts.isStringLiteralLike(node)
+      ? node.text
+      : (ts.isPropertyAssignment(node) || ts.isMethodDeclaration(node)) && ts.isIdentifier(node.name)
+        ? node.name.text
+        : "";
+    if (KEYBOARD_UP_DOWN.has(keyName)) add("keydown-dpad", lineOf(node, sf), `"${keyName}"`);
 
     ts.forEachChild(node, (child) => visit(child, focus));
   };
@@ -430,6 +572,7 @@ function writeBaseline(counts, reasons = {}) {
 // ---------------------------------------------------------------- main
 
 const files = sourceFiles(SRC);
+const moveHandlerFunctions = collectMoveHandlerFunctions(files);
 const findings = files.flatMap(checkFile);
 const counts = tally(findings);
 

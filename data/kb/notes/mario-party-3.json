@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 3000,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Boo",
+      "card": "Summary: A ghost found on every board that robs another player of coins or a Star. The Boo Bell item lets a player summon one, and a Boo can also serve as a Duel Mode partner.\nWeak points: If you hold a Boo Repellant, a Boo that tries to rob you of coins or a Star sets it off automatically and runs away empty-handed. As a duel partner, a Boo that gets attacked hits back with the same amount of damage before vanishing, but it does not strike back at a Thwomp, and strikes back at a Chain Chomp only when it stands directly in front.\nTips: On Waluigi's Island a Boo gives you a choice of two paths instead, though one is rigged and returns you to the start. When you ring a Boo up with the Boo Bell, he asks who the target is and what to take. In Duel Mode, Yoshi begins with a Boo as his partner.",
+      "source_url": "https://www.mariowiki.com/Boo",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5532404",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3001,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Bowser and the Bowser Space",
+      "card": "Summary: When you land on a Bowser Space, Bowser shows up. Most often he goes after your coins, but he may also give out items or put a curse on all the players.\nWeak points: In Mario Party 3 the roulette is not left to chance. It stops on whatever event the pointer is over at the moment you press the button, so careful timing lets you choose. A player with no coins is spared: Bowser pays you instead, 30 coins, or 40 or 50 depending on where you rank, no event takes place and no Stars are lost.\nLooks like: Bowser flashes a color when an event starts: purple for Bowser's Curse, green for Bowser's Reverse Curse, yellow for Bowser Shuffle and red for Bowser Revolution.\nTips: Bowser's Curse forces all four players, on their following turn, to move just 1 to 3 spaces, as a Poison Mushroom would. Bowser's Reverse Curse sends them backwards instead, as a Reverse Mushroom would. Either curse can be cancelled by an item that counters it. Bowser Shuffle mixes up where the four players stand, and he can also give you a free Bowser Phone (very rarely two) or a free Bowser Suit.",
+      "source_url": "https://www.mariowiki.com/Mario_Party_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5520638",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3002,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Game Guy and the Game Guy Space",
+      "card": "Summary: A game-show host who takes all your coins when you land on his space, then runs a luck-based minigame in which you either get them back doubled (or more) or lose them all. Game Guy Spaces turn up in both Party Mode and Duel Mode.\nLooks like: A Shy Guy with a yellowish mask and a bowtie.\nTips: The Lucky Charm item sends a chosen player, even yourself, to a Game Guy minigame without landing on his space. In Game Guy's Room you play his games one after another: you start with 10 coins, may bet up to 100, and aim to reach 1,000, and winning earns you Mario's Puzzle Party Pro, a rare minigame. The room itself only opens once Story Mode has been finished with eight or more S rankings.",
+      "source_url": "https://www.mariowiki.com/Game_Guy_Space",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5411750",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3003,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Evil Woody",
+      "card": "Summary: Woody's unfriendly counterpart on the Woody Woods board. If you stop on a Happening Space by Evil Woody, you must take one of two costly fruits: a Reverse Block Fruit (you roll, but move backwards) or a Minus Coin Fruit (you lose five coins).\nWeak points: You choose one of the two fruits yourself, but if you pick neither Evil Woody always gives you the Reverse Block Fruit, so the only way to avoid the backwards move is to choose the Minus Coin Fruit.\nLooks like: A tree whose color palette is the inverse of Woody's, blue with purple leaves, with a perpetually angry expression.\nTips: Three ? Spaces ring Evil Woody. The friendly Woody on the same board offers good fruits instead: a Plus Block Fruit that gives a second dice roll, or a Plus Coin Fruit worth five coins. If you choose neither, he gives you the extra Dice Block.",
+      "source_url": "https://www.mariowiki.com/Evil_Woody",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5466203",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3004,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Deep Bloober Sea's torpedo and anglerfish traps",
+      "card": "Summary: Creatures in Deep Bloober Sea can shift you across the board: a Sushi in a submarine can fire you onto the other path, a giant vacuum anglerfish can pull you in and spit you out again, and a giant Blooper Baby calls for its mother, whose tentacle carries you over to the far side.\nWeak points: At the submarine junction you press one of four buttons: three are harmless and one sends a torpedo that knocks you onto the opposite path. The button layout stays fixed until someone presses the wrong one, and now and then the Sushi simply does not see you and lets you through. Against the anglerfish, keep tapping the button to struggle against the pull, or it swallows you.\nLooks like: A Sushi (a shark) in a submarine looking over the main junction, a giant vacuum anglerfish with an arrow on it that spins, and a giant Blooper Baby.\nTips: The anglerfish's spinning arrow settles pointing down, to the front or to the right. A player it swallows ends up close to a Sushi, close to Boo, or at the starting point. The board has 93 spaces in all, 5 of them Bowser Spaces and 2 Game Guy Spaces.",
+      "source_url": "https://www.mariowiki.com/Deep_Bloober_Sea",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5162335",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3005,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Waluigi's Island's dynamite and rigged path",
+      "card": "Summary: An unlockable board full of traps. Every landing on a Happening Space on the dynamite island lowers a counter that begins at 5; at 0 the dynamite goes off, and every player caught in the blast forfeits all their coins.\nWeak points: To leave the dynamite island you hit the gear at the middle of the board in the Action Time. Whichever arrow is lit as you land shows the path you have to follow; if it stops on the down arrow, or you act too slowly, you are stuck on the island. On the road to Boo there are two paths, and one is booby-trapped and returns you to the start.\nLooks like: An island of dynamite with a counter in the middle of the explosives that begins at five, and a gear at the board's center with four arrows that light up one after another, clockwise.\nTips: On the dynamite island the Happening Spaces are the ones to fear. On the island in the upper left every space turns into a different type each turn, apart from the Bank Space, and on the upper sides of the board the red pipes always carry you to the green pipe by the start.",
+      "source_url": "https://www.mariowiki.com/Waluigi%27s_Island",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5402589",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3006,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Chain Chomp (duel partner)",
+      "card": "Summary: A chainless Chain Chomp that can be a Duel Mode partner; its attack hits the opponent and all their partners at once. Its attack is 1, its stamina 2 and its salary six coins.\nWeak points: A Boo partner counterattacks against a Chain Chomp's multi-hit only when it stands right in front of that Chain Chomp.\nLooks like: Chain Chomps are black or dark blue balls with large round eyes and a wide open mouth full of razor-sharp teeth; the Duel Mode partner comes without a chain.\nTips: No character begins with a Chain Chomp; you win one from the partner lottery. A powered-up Chain Chomp swells to Shark Chomp size, leaps and slams down on every opponent.",
+      "source_url": "https://www.mariowiki.com/Mario_Party_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5520638",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3007,
+      "game_id": 28,
+      "section_type": "enemy",
+      "name": "Thwomp (duel partner)",
+      "card": "Summary: A Duel Mode partner whose attack is 0, yet it flattens any of the enemy's partners in one go and leaves the enemy player untouched. It has 2 stamina and a salary of four coins.\nLooks like: A blue, cube-shaped block of stone with the up-to-date Thwomp face on it; the colour and the shape are the original ones.\nTips: No character begins with a Thwomp, so one can only turn up through the partner roulette. With two Thwomps, the Millennium Star reduces their salaries by one rather than raising their attack. The instruction booklet states an attack of 2 by mistake.",
+      "source_url": "https://www.mariowiki.com/Mario_Party_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5520638",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3008,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Boo Repellant",
+      "card": "Summary: A spray can that makes Boo flee without stealing from you. Toad sells it for 10 coins, and the manual spells it Boo Repellent.\nUses: While you hold it, it sets itself off the moment Boo moves to take your coins or a Star, and Boo runs off with nothing. A can can be used only once.\nTips: At the start of your turn you may discard one to free up space, and that counts as your item use for the turn. Other players are put off trying a Boo steal on you, so its effect often lasts a long time, but computer players ignore it and go ahead regardless, Stars included.",
+      "source_url": "https://www.mariowiki.com/Boo_Repellant",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5499703",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3009,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Boo Bell",
+      "card": "Summary: Rings up Boo to steal coins or a Star from an opponent. Baby Bowser sells it for 15 coins.\nUses: Using it calls up Boo, who asks you to name the victim and the loot. From the target he takes either coins or a Star.\nTips: Anyone carrying a Boo Repellant sends Boo away and loses nothing. Baby Bowser's shop, which mainly sells items for hindering opponents, is where the Boo Bell is sold.",
+      "source_url": "https://www.mariowiki.com/Mario_Party_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5520638",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3010,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Plunder Chest",
+      "card": "Summary: A treasure chest that takes an item from an opponent of your choosing. Only Baby Bowser's shop sells it, for 10 coins, and Princess Peach likes it best of all items.\nUses: You choose the opponent to rob; if they hold several items, which one is taken is left to chance. You cannot use the loot until after you have rolled.\nTips: The Barter Box is similar, but the Plunder Chest takes just one item, whereas the Barter Box trades over all of them. When Peach is computer-controlled she goes for it ahead of other items if she can.",
+      "source_url": "https://www.mariowiki.com/Plunder_Chest",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5473170",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3011,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Lucky Lamp",
+      "card": "Summary: A lamp that holds Mushroom Jeanie, who moves the Star to a different space. Baby Bowser's shop sells it for 10 coins, and it is the counterpart of the Magic Lamp.\nUses: Mushroom Jeanie appears at the Star Space when it is used and relocates the Star elsewhere on the board, rather than carrying you to it as the Magic Lamp does.\nTips: On Spiny Desert, which has a mirage Millennium Star, she always heads for the real one. Baby Bowser's shop sells the Lucky Lamp, and an item minigame can award it too.",
+      "source_url": "https://www.mariowiki.com/Mario_Party_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5520638",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3012,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Bowser Phone",
+      "card": "Summary: Rings Bowser up so that he runs one of his events on a player of your choice, just as if that player had stepped on a Bowser Space. It is sold at Baby Bowser's shop for 10 coins.\nUses: You pick an opponent, or yourself, to be on the receiving end of one of Bowser's events, and you may look over the board first. There is also an option that leaves the choice to Bowser, who then picks a random player.\nTips: The player you choose really does go to see Bowser, at the castle spot the Bowser Space uses. You can also be given a Bowser Phone free of charge by a Bowser Space.",
+      "source_url": "https://www.mariowiki.com/Mario_Party_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5520638",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3013,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Lucky Charm",
+      "card": "Summary: A rare coin bearing Game Guy's picture on one side. Using it makes a chosen player stake all their coins on a Game Guy minigame. Neither shop sells it.\nUses: Using it calls Game Guy, who collects every one of the target's coins and starts a Game Guy minigame. The target may be another player or yourself.\nTips: Toad can hand you one when you land on an Item Space, a hidden block rarely holds one, and so can an Item Bag bought at Baby Bowser's Joint.",
+      "source_url": "https://www.mariowiki.com/Lucky_Charm",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5432235",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 3014,
+      "game_id": 28,
+      "section_type": "item",
+      "name": "Wacky Watch",
+      "card": "Summary: A rare item that moves the game straight to five turns from the finish. No Item Shop sells it.\nUses: Using it sets the game to the point where five turns are left, so it can cut a game very short, or stretch it out if used when fewer than five turns remain.\nTips: Toad can give you one on an Item Space, and a Hidden Block can hold one too. It is unique among this game's items in never being sold in a shop or found in an Item Bag. If you use it on what would have been the last turn, the remainder of that turn still counts as the last, so the Item Shops stay shut.",
+      "source_url": "https://www.mariowiki.com/Wacky_Watch",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5403128",
+      "crawled_at": "2026-11-09"
+    }
+  ]
+}

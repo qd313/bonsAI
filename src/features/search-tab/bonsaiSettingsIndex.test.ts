@@ -2,8 +2,8 @@
  * Title: The index of bonsAI's own settings
  * Purpose: Pin the table the Search tab reads to find bonsAI's own settings: every entry's tab and section exist
  *          in the fold tables the tabs are drawn from (a renamed or removed section fails here, not on the Deck),
- *          every section of the Settings and Ollama tabs has at least one entry, every Permissions entry is a real
- *          switch with its drawn name, and the words a person types find the right row ("mic", "spoiler",
+ *          every section of the Settings and AI tabs has at least one entry, every permission is found under its drawn
+ *          name and still under its old one, and the words a person types find the right row ("mic", "spoiler",
  *          "text size") and nothing for a Steam-only word ("brightness").
  * Used for: bonsaiSettingsIndex.ts (plan 96, lane N2).
  * Does not: Draw the results or jump anywhere (SearchTab.bonsaiSettings.test.tsx, bonsaiSettingJump.test.ts).
@@ -23,15 +23,11 @@ const SECTIONS_BY_TAB = {
 describe("the table", () => {
   it("names a tab and a section that exist in the fold tables for every entry", () => {
     for (const entry of BONSAI_SETTINGS_INDEX) {
-      if (entry.tab === "permissions") {
-        expect(entry.section, entry.label).toBeNull();
-      } else {
-        expect(SECTIONS_BY_TAB[entry.tab], `${entry.label}: section ${entry.section}`).toContain(entry.section);
-      }
+      expect(SECTIONS_BY_TAB[entry.tab], `${entry.label}: section ${entry.section}`).toContain(entry.section);
     }
   });
 
-  it("covers every section of the Settings tab and of the Ollama tab", () => {
+  it("covers every section of the Settings tab and of the AI tab", () => {
     for (const tab of ["settings", "ollama"] as const) {
       for (const section of SECTIONS_BY_TAB[tab]) {
         const found = BONSAI_SETTINGS_INDEX.some((e) => e.tab === tab && e.section === section);
@@ -40,11 +36,10 @@ describe("the table", () => {
     }
   });
 
-  it("gives every Permissions entry a real switch, with the name the tab draws", () => {
-    const entries = BONSAI_SETTINGS_INDEX.filter((e) => e.tab === "permissions");
-    expect(entries.map((e) => e.row).sort()).toEqual(Object.keys(PERMISSION_TOGGLE_LABELS).sort());
-    for (const entry of entries) {
-      expect(entry.label).toBe(PERMISSION_TOGGLE_LABELS[entry.row as keyof typeof PERMISSION_TOGGLE_LABELS]);
+  it("has each permission in the Permissions section, under the name it is drawn with", () => {
+    for (const [row, label] of Object.entries(PERMISSION_TOGGLE_LABELS)) {
+      const entry = BONSAI_SETTINGS_INDEX.find((e) => e.label === label)!;
+      expect(entry).toMatchObject({ tab: "settings", section: "permissions", row });
     }
   });
 
@@ -63,7 +58,9 @@ describe("the table", () => {
     const voice = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Voice input")!;
     expect(bonsaiSettingCrumb(voice)).toBe("bonsAI Settings > Voice input");
     const internet = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Internet downloads")!;
-    expect(bonsaiSettingCrumb(internet)).toBe("bonsAI Permissions");
+    expect(bonsaiSettingCrumb(internet)).toBe("bonsAI Settings > Permissions");
+    const notes = BONSAI_SETTINGS_INDEX.find((e) => e.row === "use-kb")!;
+    expect(bonsaiSettingCrumb(notes)).toBe("AI tab > Knowledge base");
   });
 });
 
@@ -76,8 +73,15 @@ describe("matching a typed word", () => {
     expect(labels("VOICE")).toContain("Voice input");
   });
 
-  it("finds Story spoilers for spoiler", () => {
-    expect(labels("spoiler")).toEqual(["Story spoilers"]);
+  it("finds no Reply style or Thinking row: they moved to the hidden Developer tab, which the search does not list", () => {
+    expect(labels("reply style")).toEqual([]);
+    expect(labels("thinking")).toEqual([]);
+  });
+
+  it("finds Spoilers and How much to hide for spoiler, and Spoilers by its old name", () => {
+    expect(labels("spoiler")).toEqual(["Spoilers", "How much to hide"]);
+    expect(labels("story spoilers")).toEqual(["Spoilers"]);
+    expect(labels("how much")).toEqual(["How much to hide"]);
   });
 
   it("finds Text size for 'text size' and for text, size and font", () => {
@@ -85,8 +89,42 @@ describe("matching a typed word", () => {
     for (const w of ["text", "size", "font"]) expect(labels(w)).toContain("Text size");
   });
 
-  it("finds a Permissions switch by its own name", () => {
+  it("finds a permission by its own name", () => {
     expect(labels("internet")).toEqual(["Internet downloads"]);
+  });
+
+  it.each([
+    ["permissions", "Permissions"],
+    ["read game & screenshot context", "Screenshots and game logs"],
+    ["voice input (microphone)", "Microphone"],
+    ["about", "About"],
+    ["bugs and requests", "About"],
+    ["reply language", "Answer language"],
+    ["ai voice & personality", "Characters"],
+    ["caveman", "Characters"],
+    ["screenshot quality", "Picture quality"],
+    ["stt model", "Voice input"],
+    ["speech model", "Voice input"],
+    ["ollama", "AI models"],
+    ["knowledge base", "Use the knowledge base"],
+    ["game notes", "Use the knowledge base"],
+    ["notes library", "Use the knowledge base"],
+    ["library", "Use the knowledge base"],
+    ["use the game notes", "Use the knowledge base"],
+    ["use local knowledge base", "Use the knowledge base"],
+    ["knowledge base (offline)", "Use the knowledge base"],
+    ["download knowledge base", "Use the knowledge base"],
+    ["update knowledge base", "Use the knowledge base"],
+    ["connection tuning", "Set my own wait limits"],
+    ["waiting and memory", "Set my own wait limits"],
+    ["ai & models", "Run the AI on this Deck"],
+  ])("%s finds %s, the old names among them", (word, label) => {
+    expect(labels(word)).toContain(label);
+  });
+
+  it("finds the memory bar, AI in memory, for 'free memory', and Keep the AI ready beside it for 'memory' (plan 108b)", () => {
+    expect(labels("free memory")).toEqual(["AI in memory"]);
+    expect(labels("memory")).toEqual(expect.arrayContaining(["Keep the AI ready", "AI in memory"]));
   });
 
   it("finds nothing for a word only Steam knows, or for one letter", () => {

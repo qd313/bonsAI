@@ -3075,7 +3075,7 @@ only one effect was visible. Both cues live in the same few pixels at the bubble
 goes fully see-through there, so it rubbed the dots out. A on its own is the only option that adds nothing and
 shifts nothing. 4 (a), ring only.
 
-The drawings are kept at [docs/demos/question-bubble-cue-mockups.html](../demos/question-bubble-cue-mockups.html) —
+The drawings are kept at [docs/demos/question-bubble-cue-mockups.html](../../../bonsAI-workshop/demos/question-bubble-cue-mockups.html) —
 open it in a browser. It carries the four options, the wrong pairing, and two pairings that do work, so nobody
 has to re-draw them to understand why A won.
 

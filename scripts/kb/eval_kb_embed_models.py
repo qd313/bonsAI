@@ -29,6 +29,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import random
 import sqlite3
@@ -40,7 +41,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Iterator, Literal
 
 # Nearest folder above this file that holds main.py: no count of folders to break when the script moves.
 REPO_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "main.py").is_file())
@@ -81,6 +82,9 @@ _WORKSHOP_LIB = str(REPO_ROOT / "scripts" / "lib")
 if _WORKSHOP_LIB not in sys.path:
     sys.path.insert(0, _WORKSHOP_LIB)
 import workshop  # noqa: E402
+
+# The questions are read by one shared reader: the main file plus every file in tests/fixtures/kb_eval/.
+import kb_eval_fixture  # noqa: E402
 
 from backend.knowledge.knowledge_base_service import (  # noqa: E402
     HYBRID_FTS_SHORTLIST_K,
@@ -219,7 +223,16 @@ def _gate_verdict(
 
 
 def _load_fixture(path: Path, suite: str) -> list[QueryCase]:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    """The cases of one fixture file (the older v0 file, the Spanish probe)."""
+    return _cases_from_data(json.loads(path.read_text(encoding="utf-8")), suite)
+
+
+def _load_v2_cases() -> list[QueryCase]:
+    """Every English question: the main file's, then each file's in tests/fixtures/kb_eval/."""
+    return _cases_from_data(kb_eval_fixture.load_eval_fixture(FIXTURES), "kb_eval_v2")
+
+
+def _cases_from_data(data: dict[str, Any], suite: str) -> list[QueryCase]:
     default_split: Split = data.get("default_split") if data.get("default_split") in ("tune", "holdout") else "tune"
     out: list[QueryCase] = []
     for row in data.get("queries", []):
@@ -264,19 +277,38 @@ def _load_fixture(path: Path, suite: str) -> list[QueryCase]:
     return out
 
 
-# The three inputs that decide whether the eval's saved copy of the library is still current:
-# the two data files the corpus is built from, and the builder itself (a script change can
-# change what a rebuild would produce even with the same data files).
+# The inputs that decide whether the eval's saved copy of the library is still current: the data
+# files the corpus is built from (the seed, the tips, the glossary, and every file in the notes and
+# glossary folders, which the builder reads the same way) and the builder itself (a script change
+# can change what a rebuild would produce even with the same data files).
 CORPUS_STALE_CHECK_RELPATHS = (
     Path("data") / "kb" / "strategy_seed.json",
     Path("data") / "kb" / "compat_patterns.json",
+    Path("data") / "kb" / "glossary_terms.json",
+)
+CORPUS_STALE_CHECK_FOLDERS = (
+    Path("data") / "kb" / "notes",
+    Path("data") / "kb" / "glossary",
 )
 # The builder sits next to this script, so it is found by name beside __file__, not by a folder path.
 BUILDER_SCRIPT = Path(__file__).resolve().parent / "build_rag_db.py"
 
 
-def _default_stale_check_paths() -> list[Path]:
-    return [*(REPO_ROOT / rel for rel in CORPUS_STALE_CHECK_RELPATHS), BUILDER_SCRIPT]
+def _default_stale_check_paths(repo_root: Path | None = None) -> list[Path]:
+    """Every file whose change makes the saved copy out of date, a new notes file included.
+
+    A ``*.sources.json`` file is a note of where rows came from, not library content, and the
+    builder skips it, so it is not watched either.
+    """
+    root = repo_root or REPO_ROOT
+    folder_files = [
+        path
+        for rel in CORPUS_STALE_CHECK_FOLDERS
+        if (root / rel).is_dir()
+        for path in sorted((root / rel).glob("*.json"))
+        if not path.name.endswith(".sources.json")
+    ]
+    return [*(root / rel for rel in CORPUS_STALE_CHECK_RELPATHS), *folder_files, BUILDER_SCRIPT]
 
 
 def _corpus_is_stale(db_mtime: float, input_mtimes: list[float]) -> bool:
@@ -284,8 +316,8 @@ def _corpus_is_stale(db_mtime: float, input_mtimes: list[float]) -> bool:
 
     Pure: takes modification times, not paths, so the rebuild rule is pinned by a test without
     touching a filesystem or Ollama. ``_ensure_seed_db`` is the only caller that stats real
-    files -- the notes (``strategy_seed.json``, ``compat_patterns.json``) and the builder itself
-    (``build_rag_db.py``). A copy that predates any of the three is void: this project spent
+    files -- the library's data (the seed, the tips, the glossary, the notes and glossary
+    folders) and the builder itself (``build_rag_db.py``). A copy that predates any of them is void: this project spent
     weeks quoting search numbers from a copy of the library that had gone stale unnoticed.
     """
     return any(t > db_mtime for t in input_mtimes)
@@ -507,7 +539,32 @@ def _keyword_retrieve(
         app_name="",
         shortcut_name=case.shortcut,
     )
+    # A game it cannot place gets no note, as in the plugin: searching without one would search
+    # every game's notes and score a hit no player gets.
+    if game_id is None:
+        return []
     return _search_sections(conn, game_id=game_id, query=expanded, top_k=min(fts_k, top_k))
+
+
+@contextlib.contextmanager
+def _recall_reads_run_vectors(run_vectors: dict[int, list[float]]) -> Iterator[None]:
+    """For the length of the block, the recall pass loads note vectors from ``run_vectors``.
+
+    Production's recall function reads the vectors baked into the corpus through the module's
+    ``_load_section_vectors``. Those are the baseline model's, whatever model a sweep is testing,
+    so the name is pointed at this run's own vectors and put back afterwards, the same
+    write-through-the-module way the weight sweep sets ``RRF_W_FTS``.
+    """
+
+    def _from_run(_conn: sqlite3.Connection, section_ids: list[int]) -> dict[int, list[float]]:
+        return {sid: run_vectors[sid] for sid in section_ids if run_vectors.get(sid)}
+
+    stock = kb_service._load_section_vectors
+    kb_service._load_section_vectors = _from_run
+    try:
+        yield
+    finally:
+        kb_service._load_section_vectors = stock
 
 
 def _hybrid_retrieve(
@@ -526,12 +583,14 @@ def _hybrid_retrieve(
     candidates only, and nothing at all when FTS came up empty. It is kept as an arm because a
     measurement that cannot show what the recall pass bought cannot show when it stops paying.
 
-    **The recall pass reads the vectors baked into the corpus**, not the ``vectors_by_id`` the
-    caller embedded for this run. Those agree only because the arms run always uses
-    BASELINE_MODEL with production's document prefix -- the same model and prefix the corpus
-    was baked with, and embeddings are deterministic. Run the arms at another model and this
-    arm silently mixes two vector spaces; that is why ``_run_retrieval_arms`` is not given a
-    model parameter to vary.
+    **The recall pass reads this run's vectors**, the ``vectors_by_id`` the caller embedded, not
+    the ones baked into the corpus. Production's recall function loads the baked ones (always
+    BASELINE_MODEL's), so until 2026-12-06 a model sweep compared every other model's question
+    vector with nomic's note vectors: two unrelated spaces, and a re-rank by noise. That made
+    EmbeddingGemma 2 score 71.7% in the first three where a like-for-like run gives 93.6%, and
+    made a model of another dimension fail outright. ``_recall_reads_run_vectors`` swaps the
+    loader for the length of the call. At BASELINE_MODEL the two sets are the same numbers, so
+    the shipping measurement does not move.
     """
     expanded = _expand_query(case.query, "")
     recall_cards: list[KnowledgeCard] = []
@@ -547,16 +606,22 @@ def _hybrid_retrieve(
             app_name="",
             shortcut_name=case.shortcut,
         )
-        cards = _search_sections(conn, game_id=game_id, query=expanded, top_k=fts_k)
+        # No placed game, no search at all -- the same rule as _keyword_retrieve.
+        cards = (
+            _search_sections(conn, game_id=game_id, query=expanded, top_k=fts_k)
+            if game_id is not None
+            else []
+        )
         if with_recall and game_id is not None:
-            recall_cards, vectors = _vector_recall_sections(
-                conn,
-                game_id=game_id,
-                query_vector=query_vector,
-                top_k=VECTOR_RECALL_K,
-                min_similarity=VECTOR_RECALL_FLOOR,
-                exclude_ids={c.section_id for c in cards},
-            )
+            with _recall_reads_run_vectors(vectors):
+                recall_cards, vectors = _vector_recall_sections(
+                    conn,
+                    game_id=game_id,
+                    query_vector=query_vector,
+                    top_k=VECTOR_RECALL_K,
+                    min_similarity=VECTOR_RECALL_FLOOR,
+                    exclude_ids={c.section_id for c in cards},
+                )
     if not cards and not recall_cards:
         return []
     return _fuse_cards_by_rrf(
@@ -565,6 +630,9 @@ def _hybrid_retrieve(
         vectors,
         top_k=top_k,
         recall_cards=recall_cards,
+        # The question rides along so the blend can do what the plugin does with it (a game-mode
+        # note does not lead a question that never asked for the mode).
+        question=case.query,
     )
 
 
@@ -1689,6 +1757,38 @@ def _write_report(
     report_path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def _save_bakeoff_files(
+    payload: dict[str, Any],
+    *,
+    research_dir: Path,
+    suffix: str,
+    write_report: bool,
+    winner: str,
+    recommendation: str,
+) -> None:
+    """Write the bake-off's JSON and markdown into the research folder, or write neither.
+
+    With --no-write-report nothing is written, so a hand run cannot overwrite the session's
+    dated report. The payload's json_path names the file only when that file exists.
+    """
+    if not write_report:
+        payload["json_path"] = ""
+        print(
+            "Report files not written: --no-write-report is set, so the research folder is unchanged.",
+            file=sys.stderr,
+        )
+        return
+    today = payload["date"]
+    json_path = research_dir / f"kb-embed-bakeoff-{today}{suffix}.json"
+    payload["json_path"] = "workshop:" + json_path.relative_to(research_dir.parents[1]).as_posix()
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    report_path = research_dir / f"kb-embed-bakeoff-{today}{suffix}.md"
+    _write_report(report_path, payload=payload, recommendation=recommendation, winner=winner)
+    print(f"Wrote {report_path}", file=sys.stderr)
+    print(f"Wrote {json_path}", file=sys.stderr)
+
+
 def run_bakeoff(
     *,
     ollama_base: str,
@@ -1709,7 +1809,7 @@ def run_bakeoff(
 
     # PR2 ship gate: v2 intents + deepened seed. Legacy v0/paraphrase stay available for
     # historical comparison but no longer drive the arm verdict or model recommendation.
-    english_cases = _load_fixture(FIXTURES / "kb_eval_v2.json", "kb_eval_v2")
+    english_cases = _load_v2_cases()
     labeled_cases = [c for c in english_cases if _case_is_labeled(c)]
     spanish_cases = _load_fixture(FIXTURES / "kb_eval_es_probe_v0.json", "spanish_probe")
 
@@ -1844,7 +1944,6 @@ def run_bakeoff(
     # An arms-only run is a partial. Naming it like the full bake-off leaves a dated file in
     # the research folder that reads as the real thing and is missing the model sweep.
     suffix = "-arms" if arms_only else ""
-    json_path = research_dir / f"kb-embed-bakeoff-{today}{suffix}.json"
 
     corpus_manifest = _read_corpus_manifest(out_dir)
     payload: dict[str, Any] = {
@@ -1863,18 +1962,15 @@ def run_bakeoff(
         "spanish_probe": spanish_probe,
         "winner": winner,
         "recommendation": recommendation,
-        "json_path": "workshop:" + json_path.relative_to(research_dir.parents[1]).as_posix(),
     }
-
-    json_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-
-    if write_report:
-        report_path = research_dir / f"kb-embed-bakeoff-{today}{suffix}.md"
-        _write_report(report_path, payload=payload, recommendation=recommendation, winner=winner)
-        print(f"Wrote {report_path}", file=sys.stderr)
-
-    print(f"Wrote {json_path}", file=sys.stderr)
+    _save_bakeoff_files(
+        payload,
+        research_dir=research_dir,
+        suffix=suffix,
+        write_report=write_report,
+        winner=winner,
+        recommendation=recommendation,
+    )
     print(recommendation, file=sys.stderr)
     return payload
 
@@ -1941,7 +2037,7 @@ def main() -> int:
             conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
             conn.row_factory = sqlite3.Row
             docs = _load_corpus_docs(conn)
-            cases = _load_fixture(FIXTURES / "kb_eval_v2.json", "kb_eval_v2")
+            cases = _load_v2_cases()
             print(f"Embedding corpus for {BASELINE_MODEL}...", file=sys.stderr)
             vectors_by_id = _build_vectors(args.ollama, BASELINE_MODEL, docs, "prompted")
 

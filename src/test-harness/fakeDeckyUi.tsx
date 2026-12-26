@@ -29,6 +29,7 @@ const STEAM_NAV_PROPS = new Set([
   "onSecondaryButton",
   "onShowTab",
   "navRef",
+  "refKeyboardHandle",
 ]);
 
 function withoutSteamNavProps(props: StubProps): StubProps {

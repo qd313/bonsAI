@@ -7,7 +7,7 @@
  * Used for: StrategyChecklistPanel.tsx (each step's wrapper hands its holder to Steam as `navRef`) and
  * liveTurnFocusGraph.ts (`focusStrategyChecklistToggle` takes a step through it first).
  *
- * Solves: Plan 96 block D (workshop:test-evidence/plan96-P96-F4-TICK.json): once the steps became buttons,
+ * Solves: Once the steps are buttons,
  * the chain's plain focus() onto the first one moved the page's focus while Steam's ring stayed on the
  * answer, so no step could ever be reached or ticked with the controller. Same cure as the strategy
  * choice buttons and the About links: a transfer onto the step's own node.

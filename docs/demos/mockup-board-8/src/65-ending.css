@@ -1,0 +1,37 @@
+<style>
+/* ============================================================
+   Board 8, tab 5 (plan 109): a covered ending and its follow-up choice.
+   The cover and the open cover copy the plugin's own look (MainTabBonsaiAiMarkdownChunk.tsx, the spoiler fence);
+   the follow-up choice copies renderStrategyBranchPicker (MainTabChatTranscript.tsx). Every class starts .b8t5.
+   ============================================================ */
+
+/* the closed cover: padding 10 12, 8 round, 12 px title, 11 px line under it */
+.b8t5-cover { display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%; margin: 8px 0; padding: 10px 12px;
+  border-radius: 8px; border: 1px solid rgba(150,187,223,.45); background: rgba(24,40,58,.55); color: inherit; font: inherit; }
+.b8t5-cover-t { font-size: 12px; font-weight: 600; line-height: 1.35; color: rgba(220,232,245,.92); }
+.b8t5-cover-s { font-size: 11px; line-height: 1.25; color: rgba(190,205,220,.75); margin-top: 4px; }
+
+/* the open cover: padding 8 10, its "tap to hide" line on top */
+.b8t5-open { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(120,160,200,.35); background: rgba(20,36,52,.42); }
+.b8t5-hide { display: inline-block; background: none; border: 0; padding: 0; margin-bottom: 8px; font-size: 11px; font-weight: 600; color: rgba(170,200,230,.85); }
+.b8t5-open p { margin: 0; }
+.b8t5-open p + p { margin-top: 6px; }
+.b8t5-sample { font-style: italic; color: rgba(238,241,244,.8); }
+.b8t5-ans > .b8t5-cover:first-child, .b8t5-ans > .b8t5-open:first-child { margin-top: 0; }
+
+/* the follow-up choice: a glass panel, the AI's question, then one full-width button per answer */
+.b8t5-pick { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid rgba(150,187,223,.45); background: linear-gradient(180deg, rgba(64,93,124,.42) 0%, rgba(48,71,95,.42) 100%); }
+.b8t5-pick-q { font-size: 12px; font-weight: 600; color: #dce8f4; }
+.b8t5-pick button { width: 100%; min-height: 36px; padding: 4px 10px; font-size: 12px; font-weight: 600; color: #e8eef4; text-align: left;
+  border-radius: 4px; border: 1px solid rgba(150,187,223,.35); background: rgba(36,52,70,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.b8t5 .k2-turn { margin: 0 6px 8px 0; }
+
+/* the words around each panel */
+.b8t5-seen { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.b8t5-seen b { color: var(--ink); }
+.b8t5-ctl { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.b8t5-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line);
+  background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.b8t5-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+</style>

@@ -278,12 +278,72 @@ describe("turnsToCollapsedTurns", () => {
     expect(collapsed[0]?.chatSummary).toBe("failed");
   });
 
+  it("carries the reason a chat_summary failed onto the collapsed turn", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "and what about that" },
+      { id: "a1", role: "assistant", text: "answer", chat_summary: "failed:timed_out" },
+    ]);
+    expect(collapsed[0]?.chatSummary).toBe("failed:timed_out");
+  });
+
   it("leaves chat_summary unset for a turn that never summed the chat up", () => {
     const { collapsed } = turnsToCollapsedTurns([
       { id: "u1", role: "user", text: "q" },
       { id: "a1", role: "assistant", text: "answer" },
     ]);
     expect(collapsed[0]?.chatSummary).toBeUndefined();
+  });
+
+  it("carries Auto's saved pick onto the reopened turn (plan 110b), so Show details can say why", () => {
+    const pick = { mode: "strategy" as const, reason_key: "boss", reason: "this reads like a boss question." };
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "How do I beat the Dreadnought?" },
+      { id: "a1", role: "assistant", text: "Hit the weak spot.", auto_pick: pick },
+    ]);
+    expect(collapsed[0]?.autoPick).toEqual(pick);
+  });
+
+  it("leaves autoPick unset for an answer whose mode was picked by hand", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q" },
+      { id: "a1", role: "assistant", text: "answer" },
+    ]);
+    expect(collapsed[0]?.autoPick).toBeUndefined();
+  });
+
+  it("carries why the rest of an answer did not arrive onto the reopened turn (plan 111), and drops an unknown word", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q1" },
+      { id: "a1", role: "assistant", text: "Half.", outcome: "stopped", rest_missing: "lost" },
+      { id: "u2", role: "user", text: "q2" },
+      { id: "a2", role: "assistant", text: "Half.", outcome: "stopped", rest_missing: "oops" as never },
+    ]);
+    expect(collapsed.map((t) => t.restMissing)).toEqual(["lost", undefined]);
+  });
+
+  it("carries how a saved answer ended onto the reopened turn (plan 111), so a stopped one can say so", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q1" },
+      { id: "a1", role: "assistant", text: "Half.", outcome: "stopped" },
+      { id: "u2", role: "user", text: "q2" },
+      { id: "a2", role: "assistant", text: "Boom.", outcome: "failed" },
+      { id: "u3", role: "user", text: "q3" },
+      { id: "a3", role: "assistant", text: "Whole." },
+    ]);
+    expect(collapsed.map((t) => t.outcome)).toEqual(["stopped", "failed", undefined]);
+  });
+
+  it("carries the low-memory warning's four saved numbers onto the reopened turn (plan 111), and drops a wrong set", () => {
+    const marker = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q1" },
+      { id: "a1", role: "assistant", text: "Too little room.", low_memory: marker },
+      { id: "u2", role: "user", text: "q2" },
+      { id: "a2", role: "assistant", text: "Too little room.", low_memory: { ...marker, left_mb: 1 } },
+      { id: "u3", role: "user", text: "q3" },
+      { id: "a3", role: "assistant", text: "A normal answer." },
+    ]);
+    expect(collapsed.map((t) => t.lowMemory)).toEqual([marker, undefined, undefined]);
   });
 });
 
@@ -311,6 +371,18 @@ describe("lastExchangeFromSavedTurn", () => {
     expect(ex!.appName).toBe("Hades");
     expect(ex!.askedEntity).toBe("Megaera");
     expect(ex!.spoilerConsentEffective).toBe(false);
+  });
+
+  it("carries the mode Auto picked for the answer, and none for an answer picked by hand", () => {
+    const pick = { mode: "strategy" as const, reason_key: "boss", reason: "A boss question." };
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "How do I beat the Dreadnought?" },
+      { id: "a1", role: "assistant", text: "Hit the weak spot.", auto_pick: pick },
+      { id: "u2", role: "user", text: "And then?" },
+      { id: "a2", role: "assistant", text: "Run." },
+    ]);
+    expect(lastExchangeFromSavedTurn(collapsed[0]!)!.askMode).toBe("strategy");
+    expect(lastExchangeFromSavedTurn(collapsed[1]!)!.askMode).toBeUndefined();
   });
 
   it("gives nothing for a blank answer or the back end's stop placeholder", () => {
@@ -348,5 +420,17 @@ describe("newestSavedAnswerIsFinished", () => {
         { id: "a2", role: "assistant", text: "whole" },
       ]),
     ).toBe(true);
+  });
+});
+
+describe("a saved answer's own id", () => {
+  const question = { id: "q1", role: "user" as const, text: "How do I beat Soul Master?" };
+  const short = { id: "a1", role: "assistant" as const, text: "Bait the lunge." };
+
+  it("keeps the question's id as the pair's id, and adds the answer's own id beside it", () => {
+    const { collapsed } = turnsToCollapsedTurns([question, short]);
+    expect(collapsed[0]?.id).toBe("q1");
+    expect(collapsed[0]?.answerId).toBe("a1");
+    expect(lastExchangeFromSavedTurn(collapsed[0])?.answerId).toBe("a1");
   });
 });

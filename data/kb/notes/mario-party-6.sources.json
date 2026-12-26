@@ -1,0 +1,1069 @@
+{
+  "wiki": "Super Mario Wiki (https://www.mariowiki.com/api.php)",
+  "licence_printed_by_fetcher": "Super Mario Wiki (MediaWiki 1.43.11) licence: Attribution-ShareAlike 4.0 International https://creativecommons.org/licenses/by-sa/4.0/",
+  "licence_stored": "CC-BY-SA-4.0 (the fetcher prints 'Attribution-ShareAlike 4.0 International'; the library stores the versioned form, and data/kb/NOTICE.md lists Super Mario Wiki as CC-BY-SA-4.0)",
+  "game_id": 29,
+  "game": "Mario Party 6",
+  "read_on": "2026-11-09",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py logic (page text as rendered by the wiki, link markup removed), asked by page title: the wiki answered HTTP 403 to the reader's render call by revision number tonight, so a small wrapper used the reader's own functions and asked for the render by page title, and checked the revision the wiki rendered equals the revision the reader resolved. Every quoted sentence below was checked, by script, to appear word for word (whitespace collapsed) in the page text read at the revision named. A table row is quoted as its cells joined by ' || ' (a description cell closes with a double quote). Several pages describe a recurring item or character across the whole series; a line states a Mario Party 6 fact only where the page says so for Mario Party 6.",
+  "sections": [
+    {
+      "section_id": 3100,
+      "name": "Bowser Space",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Bowser_Space",
+      "main_revision": "5532948",
+      "lines": [
+        {
+          "line": "Summary: At night in Party Mode the Donkey Kong Spaces of the day turn into Bowser Spaces, and landing on one makes Bowser hold a mini-game or a Bowser Bonus that can cost you coins, Orbs or a Star.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Space",
+              "revision": "5532948",
+              "quoted": [
+                "Bowser Spaces appear only during the night in Party Mode, replaced by DK Spaces during the day.",
+                "Bowser takes the coins or Orbs of any player who loses.",
+                "Bowser now hits a special Dice Block in this event, displaying a certain number of coins or Stars. Bowser then steals the number of coins and Stars indicated from the player."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "These replace DK Spaces during the night."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Win the Bowser mini-game: only the players who lose pay him, in coins or Orbs, and the winners keep theirs. Landing with no coins is harmless: he hands you 10 coins and runs neither a mini-game nor a Bonus.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "He'll take either half or all of the losers' coins, or all of their Orbs while sparing the winners'."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bowser_Space",
+              "revision": "5532948",
+              "quoted": [
+                "Bowser takes the coins or Orbs of any player who loses.",
+                "If a player does not have any coins when landing on a Bowser Space, Bowser gives them 10 coins and does not start a Bowser minigame or Bowser Bonus."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In the Bowser Bonus he strikes a special Dice Block that can land on 5, 10, 20 or 30 coins, or a Star, and whoever stopped there loses that amount. A Star result costs nothing if you hold no Star. Clockwork Castle has no Bowser Spaces.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "The Bowser Bonus may also occur, allowing him to roll a Dice Block to steal either five, 10, 20, 30 coins or even a Star from the player that landed on the space."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bowser_Space",
+              "revision": "5532948",
+              "quoted": [
+                "Bowser then steals the number of coins and Stars indicated from the player.",
+                "If Bowser hits a Star and the player does not have any, Bowser does not steal anything.",
+                "There are no Bowser Spaces or DK Spaces in Clockwork Castle."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3101,
+      "name": "DK Space",
+      "kind": "mechanic",
+      "main_page": "https://www.mariowiki.com/DK_Space",
+      "main_revision": "5412851",
+      "lines": [
+        {
+          "line": "Summary: By day, the Donkey Kong Spaces on a Party Mode board bring Donkey Kong in for an event: a mini-game where players trade bananas for coins, or a DK Bonus for the player who landed.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "These spaces appear only during the day. Donkey Kong appears and causes an event, such as minigames where players can trade in bananas for coins. The DK Bonus may also occur, allowing the player to roll a DK Barrel to earn either five, 10, 20, 30 coins or even a Star."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A yellow-orange space showing Donkey Kong's face. No other game colours these spaces yellow-orange; elsewhere they are blue.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/DK_Space",
+              "revision": "5412851",
+              "quoted": [
+                "this is the only game where DK Spaces are yellow-orange instead of blue and the last one to use DK's face as the space's emblem."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The DK Bonus here rolls a barrel-shaped Dice Block worth 5, 10, 20 or 30 coins, or a Star. Night swaps every DK Space for a Bowser Space. Clockwork Castle has none, because Donkey Kong and Bowser both turn up on that board.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/DK_Space",
+              "revision": "5412851",
+              "quoted": [
+                "they are only around during the day, as they are replaced with Bowser Spaces at night.",
+                "The DK Bonus now involves a Dice Block shaped like a barrel",
+                "There are no DK Spaces or Bowser Spaces in Clockwork Castle due to Donkey Kong and Bowser appearing on the board."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "allowing the player to roll a DK Barrel to earn either five, 10, 20, 30 coins or even a Star."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3102,
+      "name": "Chain Chomp",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Snowflake_Lake",
+      "main_revision": "5388531",
+      "lines": [
+        {
+          "line": "Summary: On Snowflake Lake, Chain Chomps live in the board's four doghouses, and a player who pays to ride one steals a Star from every rival it passes. Stars cannot be bought on this board.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "Unlike other boards in the Mario Party series, players must win by stealing Stars from other players by riding Chain Chomps, found in the four doghouses throughout the board.",
+                "When a player reaches a doghouse, they can pay coins to ride a Chain Chomp.",
+                "Since this board lacks Star Spaces, there are no means of buying Stars."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Chain_Chomp",
+              "revision": "5536195",
+              "quoted": [
+                "The Chain Chomp steals Stars from any player it passes, unless that player has a Snack Orb."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: A Snack Orb stops a Chain Chomp's theft: you toss a bone, the Chomp leaps over your space to fetch it and keeps moving, and anyone sharing your space is spared as well. Team games have one catch: teammates share Orbs and cannot trap each other, yet a teammate's Chain Chomp ride can still burn through your Snack Orb.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snack_Orb",
+              "revision": "5533863",
+              "quoted": [
+                "the user throws a bone into the air, causing the opponent's Chain-Chomp to jump over the user's space to catch it and then continue moving.",
+                "every player on the same space as the user also does not get hit by Chain-Chomp."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Teammates share Orbs, coins, Stars, and cannot be affected by each others traps; however, Chain Chomps in Snowflake Lake can still use up a teammate's Snack Orb, despite being on the same team."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A metal ball, black or deep blue, with wide round eyes and a huge mouth of razor-sharp teeth; many are bigger than Mario.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Chain_Chomp",
+              "revision": "5536195",
+              "quoted": [
+                "Chain Chomps resemble a black or dark blue ball, sometimes with chains attached to them.",
+                "Many descriptions state Chain Chomps are made out of steel, iron or simply metal.",
+                "They have big circular eyes, large gaping mouths, and razor-sharp teeth.",
+                "Chain Chomps appear in various sizes, often bigger than Mario."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Everyone starts with 5 Stars, more when a Star handicap is set. A Chain Chomp rider flattens whoever it reaches, teammates included, and takes their Star. Riding costs coins, and the price at night differs from the daytime one.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "Each player starts with 5 Stars (or more depending on the number of Star handicaps).",
+                "Chain Chomp riders that reach other players squish them, including teammates, and steal their Star.",
+                "During the daytime, a ride costs 20 coins, and the player determines the spaces they move with one Dice Block. At night, players can purchase up to three Dice Blocks per ride, with each one costing 10 coins."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3103,
+      "name": "Pink Boo",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Red_Boo",
+      "main_revision": "5415952",
+      "lines": [
+        {
+          "line": "Summary: A pink Boo who steals for hire at night, found only on Towering Treetop and Castaway Bay. Pay 5 coins to have her take coins from a player, or 40 to have her take a Star.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Towering_Treetop",
+              "revision": "5519594",
+              "quoted": [
+                "Pink Boo offers anyone who passes by it to steal coins or a star for them during the night as well. Players pay 5 coins for Pink Boo to take coins and 40 coins for Pink Boo to take a star from a player."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Castaway_Bay",
+              "revision": "5246726",
+              "quoted": [
+                "This is the only board other than Towering Treetop to feature Pink Boo, who will give her services to someone who comes by as long as it is nighttime."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Red_Boo",
+              "revision": "5415952",
+              "quoted": [
+                "In Mario Party 6, a Pink Boo appears in Towering Treetop and Castaway Bay."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Holding a Boo-Away Orb blocks her theft from you; it triggers automatically, so you cannot throw it onto a space or use it yourself. She works only at night.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "They cannot be thrown on a space or used. Instead, they are used automatically. They can be disposed at any time if the players chooses to, though."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Gaddlight",
+              "revision": "5533876",
+              "quoted": [
+                "it now protects against Pink Boo instead of the ordinary Boo"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Castaway_Bay",
+              "revision": "5246726",
+              "quoted": [
+                "as long as it is nighttime."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Red_Boo",
+              "revision": "5415952",
+              "quoted": [
+                "If it is nighttime, she offers to steal either a star or coins."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A pink Boo, sometimes a light red one.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Red_Boo",
+              "revision": "5415952",
+              "quoted": [
+                "are a pink-colored (or occasionally light red-colored) variant of Boo"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: She does the ordinary Boo's old job here, since Boo has become a playable character. You can buy the Boo-Away Orb only on her two boards, at 10 coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Gaddlight",
+              "revision": "5533876",
+              "quoted": [
+                "as Pink Boo has replaced Boo's role in the game, with Boo instead being a playable character.",
+                "The Boo-Away Orb is obtainable only in Towering Treetop and Castaway Bay, as those are the only boards on which Pink Boo can be found."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Towering Treetop and Castaway Bay || 10 coins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3104,
+      "name": "Evil Woody",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Evil_Woody",
+      "main_revision": "5466203",
+      "lines": [
+        {
+          "line": "Summary: At night the tree at the top of Towering Treetop is Evil Woody instead of Woody, and the ? Space beside him rains Spiny eggs that make every player lose coins, where Woody's daytime shower gives coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Towering_Treetop",
+              "revision": "5519594",
+              "quoted": [
+                "If it is day, the player sees Woody, who showers coins on all the spaces and players. If it is night, he is replaced with his counterpart, Evil Woody, who makes Spiny eggs rain down on all spaces and players, who lose coins during the shower."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Woody",
+              "revision": "5432043",
+              "quoted": [
+                "Woody returns in Mario Party 6's Towering Treetop, where he can be seen at the top of the giant tree."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Evil_Woody",
+              "revision": "5466203",
+              "quoted": [
+                "Whenever a character lands on one of Evil Woody's Event Spaces, instead of him giving coins as Woody does, Evil Woody instead takes away coins by dropping Spinies on every character."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A tree whose face always looks angry, coloured blue with purple leaves, which is Woody's palette turned around.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Evil_Woody",
+              "revision": "5466203",
+              "quoted": [
+                "Evil Woody has a perpetually angry expression and a hostile attitude. His color palette is also an inversion of Woody's color palette, being blue with purple leaves."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Day gives way to night every three turns. A meter at the start of each turn counts the turns left, which helps you pick when to step on that space. At night the Spiny shower hits every player, not only the one who landed, while by day the same space gives coins to all.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Indicated by a meter by the beginning of every turn and by the pause menu, players can see how many turns the day time has left.",
+                "After the third time, day changes to night, which also lasts three turns."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Woody",
+              "revision": "5432043",
+              "quoted": [
+                "If the Happening Space next to him is landed on, he gives coins to everyone, but only during the day, as he is replaced by Evil Woody at night."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Towering_Treetop",
+              "revision": "5519594",
+              "quoted": [
+                "The ? Space at the top of the board has two functions, depending on what time of day it is.",
+                "If it is day, the player sees Woody, who showers coins on all the spaces and players."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Evil_Woody",
+              "revision": "5466203",
+              "quoted": [
+                "Evil Woody instead takes away coins by dropping Spinies on every character."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3105,
+      "name": "Whomp",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Whomp",
+      "main_revision": "5536581",
+      "lines": [
+        {
+          "line": "Summary: Mario Party 6 has two Whomps that block a path: one on Snowflake Lake, one on Faire Square. Each charges 10 coins to let you pass.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Whomp",
+              "revision": "5536581",
+              "quoted": [
+                "Two Whomps have a role of blocking a path on a board in Mario Party 6, appearing in Snowflake Lake and Faire Square, respectively. Both Whomps charge the player ten coins to pass."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A big stone slab shaped like a rectangle, with a permanent scowl, glowing red eyes, five crooked teeth in an open mouth, plain arms and feet without legs.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Whomp",
+              "revision": "5536581",
+              "quoted": [
+                "They are large enemies that resemble rectangular stone slabs with snaggletoothed faces, simple hands and arms, and legless feet.",
+                "Like Thwomps, they have red eyes, though Whomps' appear to be glowing over black sclera. Their faces feature permanently angry expression and open mouth with five misaligned teeth."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: On Snowflake Lake the Whomp stands just before an Orb Shop, and getting past him leaves you on the right of the frozen pond. On Faire Square he blocks a path through the board's centre; paying lets you hop back to Brighton or Twila fast for another shot at Stars, which can save turns.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "A Whomp blocks a path in front of an Orb Shop and charges 10 coins for people to pass. Going this way will take the player to the right side of the frozen pond."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Faire_Square",
+              "revision": "5246724",
+              "quoted": [
+                "Other events include a Whomp that blocks a path in the middle of the board.",
+                "but allows players to quickly revisit Brighton or Twila for another opportunity to receive more Stars, which can save precious turns."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3106,
+      "name": "Freezie",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Snowflake_Lake",
+      "main_revision": "5388531",
+      "lines": [
+        {
+          "line": "Summary: Snowflake Lake's nights bring big Freezies that close off the routes toward the board's centre; they thaw once daylight returns.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "Also, during the night, large Freezies appear, blocking the paths to the middle of the board. They will melt when daylight comes."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Freezie",
+              "revision": "5501794",
+              "quoted": [
+                "In Mario Party 6, during the night at Snowflake Lake, Freezies block players from accessing other paths."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Daylight melts them, so head for the centre during the day, when nothing blocks the routes.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "Also, during the night, large Freezies appear, blocking the paths to the middle of the board. They will melt when daylight comes."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A big figure formed wholly from ice, wearing a puzzled look.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Freezie",
+              "revision": "5501794",
+              "quoted": [
+                "is an enemy made entirely of ice",
+                "but each has a distinct puzzled expression."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "large Freezies appear"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The time of day flips every three turns, and the pause menu tells you how many remain until the next flip. Stepping on a ? Space beside the frozen pond starts a coin game; at night it is a snowball fight in which players knock coins loose from one another.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "players can view how many turns there are left, what time of the day it is and how many turns it will take to change the time of the day.",
+                "After the third time, day changes to night, which also lasts three turns."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Snowflake_Lake",
+              "revision": "5388531",
+              "quoted": [
+                "Landing on a ? Space next to the frozen pond activates a coin game.",
+                "At night, players throw snowballs at each other to knock coins out of them for the taking."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3107,
+      "name": "Shadow Star Space",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Mario_Party_6",
+      "main_revision": "5518101",
+      "lines": [
+        {
+          "line": "Summary: The reverse of a Star Space: stopping here saddles you with a Shadow Star, taking a Star from you, or coins when you hold none. In this game only two boards use it: Castaway Bay and Clockwork Castle.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "The opposite of Star Spaces, these give the player a Shadow Star, which takes away a Star, or coins if the player has none. They appear only in Castaway Bay and Clockwork Castle and do not count toward the total."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: On Castaway Bay the Shadow Star comes from stopping on Bowser's Battle Yacht; DK's Riverboat sells a Star and gives you a safe ride back. Landing on a ? Space on a pole marked with a Star Space symbol swaps the two boats.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Castaway_Bay",
+              "revision": "5246726",
+              "quoted": [
+                "players that stop at Bowser's Battle Yacht will meet up with Bowser, who gives them a Shadow Star",
+                "Players that make it to DK's Riverboat make Donkey Kong appear to give the player a Star for 20 coins.",
+                "Landing on the ? Space at any of the poles with a Star Space symbol on it makes players hit a circular target on the pole, making a bell sound that switches Bowser's and DK's boats around.",
+                "He then gives them a safe ride back to the start."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: On Castaway Bay a player with no Star pays 20 coins instead. On Clockwork Castle DK turns into Bowser at night, and he is the one who hands out the Shadow Star.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Castaway_Bay",
+              "revision": "5246726",
+              "quoted": [
+                "players that stop at Bowser's Battle Yacht will meet up with Bowser, who gives them a Shadow Star that takes away a star (or 20 coins if they do not have a star)."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Clockwork_Castle",
+              "revision": "5447804",
+              "quoted": [
+                "DK transforms to Bowser. He grants players that get to him or if he gets to them first with a Shadow Star that takes away a Star or 20 coins if they do not have a Star.",
+                "During the night, the following changes:"
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "W1 2026-11-15: line rewritten from a fact list, then reworded after the checker's read. Castaway Bay rev 5246726 (Mario Party 6 rev 5518101): stopping on Bowser's Battle Yacht gives the Shadow Star; DK's Riverboat sells a Star for 20 coins and gives a safe ride back; a ? Space on a pole marked with a Star Space symbol swaps the two boats."
+    },
+    {
+      "section_id": 3108,
+      "name": "Bullet Bill Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Bullet_Bill_Orb",
+      "main_revision": "5533842",
+      "lines": [
+        {
+          "line": "Summary: A green Orb that only works on yourself and steals coins from the opponents you pass.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "All of these orbs affect the player or the Dice Block when the player uses them."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bullet_Bill_Orb",
+              "revision": "5533842",
+              "quoted": [
+                "players can use a Bullet Bill Orb only on themselves",
+                "Steals Coins from any opponent the player passes"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Any opponent you pass loses 20 coins to you. It also carries you over roadblocks without setting them off. On Faire Square, where rivals bunch up in the middle of the board, it can hit them for a lot of coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bullet_Bill_Orb",
+              "revision": "5533842",
+              "quoted": [
+                "players steal only 20 coins from opponents",
+                "it also allows players to pass roadblocks without triggering them."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Faire_Square",
+              "revision": "5246724",
+              "quoted": [
+                "As players congregate in the center zone, players with the Bullet Bill Orb can target them for significant coins."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Only E. Gadd's Garage and Faire Square sell it. An Orb hut charges 20 coins, or 10 in a flash sale. Do not use it close to the Star Space: you would sail past the Star. Hold it back when you mean to buy one.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "E. Gadd's Garage and Faire Square || 20 coins"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bullet_Bill_Orb",
+              "revision": "5533842",
+              "quoted": [
+                "it costs 20 coins, or 10 during a flash sale, at an Orb hut",
+                "Using a Bullet Bill Orb near the Star Space causes players to fly past it."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3109,
+      "name": "Flutter Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Flutter_Orb",
+      "main_revision": "5533848",
+      "lines": [
+        {
+          "line": "Summary: A green Orb that takes you straight to the Star Space.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Flutter_Orb",
+              "revision": "5533848",
+              "quoted": [
+                "Moves the player directly to the Star",
+                "he flies them to the Star Space."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Only you can be its target. Towering Treetop and E. Gadd's Garage, the boards that sell it, put the Star somewhere new once it has been bought.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Flutter_Orb",
+              "revision": "5533848",
+              "quoted": [
+                "players can use a Flutter Orb only on themselves.",
+                "In Mario Party 6, a Flutter Orb can be bought only on Towering Treetop and in E. Gadd's Garage."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "A board where the star appears in a random spot, costing twenty coins to purchase, then moves to a different location.",
+                "Stars are obtained the same way as in Towering Treetop."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An Orb hut sells it for 30 coins. A Star costs 20 coins on Towering Treetop, and E. Gadd's Garage works the same way.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Flutter_Orb",
+              "revision": "5533848",
+              "quoted": [
+                "It costs 30 coins at an Orb hut."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Towering_Treetop",
+              "revision": "5519594",
+              "quoted": [
+                "Stars, which can be bought for 20 coins, randomly spawn on one of the several predetermined spots on the board."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Stars are obtained the same way as in Towering Treetop."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3110,
+      "name": "Metal Mushroom Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Metal_Mushroom_Orb",
+      "main_revision": "5540925",
+      "lines": [
+        {
+          "line": "Summary: A green Orb that turns the player who uses it into metal.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Metal_Mushroom_Orb",
+              "revision": "5540925",
+              "quoted": [
+                "A Metal Mushroom Orb has the effect of turning the user metal"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Under a Metal Mushroom Orb, a Thwomp bounces off, a Tweester fizzles out, a Podoboo's fire does nothing, you kick a Bob-omb aside, a Koopa Troopa cannot carry something so heavy and quits, and a Zap Orb's Amps vanish after a failed zap.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Thwomp_Orb",
+              "revision": "5533882",
+              "quoted": [
+                "the Thwomp will attempt to crush that player, but it will be deflected, negating the roadblock."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Tweester_Orb",
+              "revision": "5533873",
+              "quoted": [
+                "the Tweester still tries to blow away that player, but it dissipates shortly after with no effect."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Podoboo_Orb",
+              "revision": "5533862",
+              "quoted": [
+                "The attack is negated if that player is under the effect of a Metal Mushroom Orb."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bob-omb_Orb",
+              "revision": "5533840",
+              "quoted": [
+                "if the player is under the effect of a Metal Mushroom Orb, they simply kick away the Bob-omb."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Koopa_Troopa_Orb",
+              "revision": "5533855",
+              "quoted": [
+                "Paratroopa will try to lift the player, but it gives up after a while, saying that the player is too heavy to lift."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Zap_Orb",
+              "revision": "5533883",
+              "quoted": [
+                "the Amps will try to shock them, but they disappear after that."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Every board has it except Towering Treetop and Faire Square, and the board pages say that makes roadblocks there especially tough to dodge.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Towering_Treetop",
+              "revision": "5519594",
+              "quoted": [
+                "The Metal Mushroom Orb does not spawn on this board, making Roadblocks placed on there particularly difficult to avoid."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Faire_Square",
+              "revision": "5246724",
+              "quoted": [
+                "The lack of Metal Mushroom Orbs available in the board makes Roadblocks difficult to avoid"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Metal_Mushroom_Orb",
+              "revision": "5540925",
+              "quoted": [
+                "this orb can be obtained on all boards except Towering Treetop and Faire Square"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3111,
+      "name": "Thwomp Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Thwomp_Orb",
+      "main_revision": "5533882",
+      "lines": [
+        {
+          "line": "Summary: A red Orb that goes on a space and acts as a roadblock. An opponent passing over gets squashed by a Thwomp and their move ends there.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Thwomp_Orb",
+              "revision": "5533882",
+              "quoted": [
+                "players can only place it on a space as a roadblock.",
+                "Opponents that pass a space containing the Orb get flattened by a Thwomp, ending their turn."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Leave it on a space your rivals have to cross. On Faire Square it can keep a player from buying Stars, most of all at night when Stars may be cheaper, and players often place it on the Red Space just ahead of the fixed Star space.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Faire_Square",
+              "revision": "5246724",
+              "quoted": [
+                "The Thwomp Orb, for instance, can prevent a player from obtaining Stars especially at night if it is cheaper than in day.",
+                "It is often placed at the Red Space right before the fixed Star space"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An Orb hut sells it for 10 coins, 5 during a flash sale, and the boards that stock it are Towering Treetop, Faire Square and Clockwork Castle. A rival under a Metal Mushroom Orb walks through unharmed, and you cannot put a new roadblock on top of one until an opponent has set it off.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Thwomp_Orb",
+              "revision": "5533882",
+              "quoted": [
+                "It costs ten coins or five during a flash sale at the Orb Shop.",
+                "If a player is under the effect of the Metal Mushroom Orb, the Thwomp will attempt to crush that player, but it will be deflected, negating the roadblock."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Faire_Square",
+              "revision": "5246724",
+              "quoted": [
+                "they cannot be replaced until an opponent triggers the effect"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Towering Treetop, Faire Square, and Clockwork Castle || 10 coins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3112,
+      "name": "Piranha Plant Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Piranha_Plant_Orb",
+      "main_revision": "5533861",
+      "lines": [
+        {
+          "line": "Summary: A yellow Orb that can only be placed on a space. A Piranha Plant bites a rival who stops there, and that rival hands you half their coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Piranha_Plant_Orb",
+              "revision": "5533861",
+              "quoted": [
+                "it becomes the Piranha Plant Orb that players can only place on a space",
+                "Opponents that land on a space containing the Orb are still eaten by a Piranha Plant and lose half their coins, which are then transferred to the space's owner."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Put it where rivals tend to stop. Landing on your own Orb gives you 5 coins. If you are already on the space when a rival lands, the plant goes for the rival alone.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "If the owner lands on the space, they receive five coins."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Piranha_Plant_Orb",
+              "revision": "5533861",
+              "quoted": [
+                "If a player is already on the space of this orb, and another opponent lands on it, the Piranha Plant chews only the opponent, while the original player gets surprised."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: It costs 15 coins, and every board sells it apart from Towering Treetop and Castaway Bay. It reacts to anyone who stops on the space, and remains until another Orb replaces it or a Star Space turns up on that square.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "These orbs have an effect on a player who lands on the space.",
+                "The orb also stays on the board as long as no one replaces the orb or if a Star Space does not appear on it.",
+                "All boards except Towering Treetop and Castaway Bay || 15 coins"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Piranha_Plant_Orb",
+              "revision": "5533861",
+              "quoted": [
+                "it costs fifteen coins at the Orb Shop."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3113,
+      "name": "Snack Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Snack_Orb",
+      "main_revision": "5533863",
+      "lines": [
+        {
+          "line": "Summary: A blue Orb found only on Snowflake Lake that protects you from Chain Chomp.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Snack_Orb",
+              "revision": "5533863",
+              "quoted": [
+                "Prevents Chain Chomp from stealing the user's Coins or Stars",
+                "It is only found on Snowflake Lake"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Just carry one around; you cannot throw it onto a space or use it yourself. When a rival's Chain Chomp comes for you, it triggers by itself: you toss a bone, the Chomp hops over your space to fetch it, and anybody else standing there is spared as well. You can discard the Orb at any time. On a team, even a teammate's Chain Chomp ride can burn your Snack Orb.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "They cannot be thrown on a space or used. Instead, they are used automatically. They can be disposed at any time if the players chooses to, though.",
+                "Teammates share Orbs, coins, Stars, and cannot be affected by each others traps; however, Chain Chomps in Snowflake Lake can still use up a teammate's Snack Orb, despite being on the same team."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Snack_Orb",
+              "revision": "5533863",
+              "quoted": [
+                "the user throws a bone into the air, causing the opponent's Chain-Chomp to jump over the user's space to catch it and then continue moving.",
+                "every player on the same space as the user also does not get hit by Chain-Chomp."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An Orb hut charges 10 coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Snowflake Lake || 10 coins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 3114,
+      "name": "Boo-Away Orb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Gaddlight",
+      "main_revision": "5533876",
+      "lines": [
+        {
+          "line": "Summary: A blue Orb that protects you from Pink Boo. It works on its own, so there is nothing for you to use or throw.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Gaddlight",
+              "revision": "5533876",
+              "quoted": [
+                "it now protects against Pink Boo instead of the ordinary Boo"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "They cannot be thrown on a space or used. Instead, they are used automatically. They can be disposed at any time if the players chooses to, though."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Keep one in hand on Towering Treetop or Castaway Bay and it fires on its own when a rival pays Pink Boo to come after you. It is the Gaddlight from earlier games, a flashlight whose beam frightens Boo off. You may discard the Orb whenever you want.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "They cannot be thrown on a space or used. Instead, they are used automatically. They can be disposed at any time if the players chooses to, though."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Gaddlight",
+              "revision": "5533876",
+              "quoted": [
+                "The Gaddlight reappears in Mario Party 6, now in Orb form as the Boo-Away Orb.",
+                "It is a flashlight that can be used to prevent Boo from stealing from its holder",
+                "flashing the Boo with the item's light to scare it away.",
+                "The Boo-Away Orb retains the Gaddlight's effects from Mario Party 4"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An Orb hut charges 10 coins. Only the two boards that have Pink Boo, Towering Treetop and Castaway Bay, stock it.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_6",
+              "revision": "5518101",
+              "quoted": [
+                "Towering Treetop and Castaway Bay || 10 coins"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Gaddlight",
+              "revision": "5533876",
+              "quoted": [
+                "The Boo-Away Orb is obtainable only in Towering Treetop and Castaway Bay, as those are the only boards on which Pink Boo can be found."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

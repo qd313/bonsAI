@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  answerKeepsAShutCover,
   extractAskedBeatEntity,
   shouldUnwrapSpoilerFence,
   unwrapAskedEntitySpoilerFences,
@@ -212,8 +213,8 @@ describe("a cover naming a protected boss the person never typed", () => {
     "```",
   ].join("\n");
 
-  it("was opened by word overlap before this fix (the leak this guards)", () => {
-    expect(unwrapAskedEntitySpoilerFences(cover, { question })).not.toContain("```bonsai-spoiler");
+  it("stays shut on the question alone: a description is no name", () => {
+    expect(unwrapAskedEntitySpoilerFences(cover, { question })).toContain("```bonsai-spoiler");
   });
 
   it("stays shut once the turn's protected names are known", () => {
@@ -249,10 +250,10 @@ describe("a cover naming a protected boss the person never typed", () => {
     expect(out).toContain("```bonsai-spoiler");
   });
 
-  it("does not reopen a word that only contains the name (Soul Mastery)", () => {
+  it("does not take a word that only contains a protected name for that name (Soul Mastery)", () => {
     const out = unwrapAskedEntitySpoilerFences(
-      "```bonsai-spoiler\nThe spell casting boss rewards Soul Mastery at the top of the sanctum.\n```",
-      { question, protectedNames: ["Soul Master"] }
+      "```bonsai-spoiler\nHornet is easier with Soul Mastery.\n```",
+      { question: "how do I beat Hornet", protectedNames: ["Soul Master"] }
     );
     expect(out).not.toContain("```bonsai-spoiler");
   });
@@ -290,5 +291,181 @@ describe("a cover naming a protected boss the person never typed", () => {
       spoilerConsentEffective: true,
     };
     expect(unwrapAskedEntitySpoilerFences(raw, opts)).not.toContain("```bonsai-spoiler");
+  });
+});
+
+/* Plan 100 lane V: "How much to hide" set to Hide more ("strict") must reach the screen. The back end already
+   asks the AI for covers on a no-story game under it; the screen used to open every one of them anyway. */
+describe("the 'How much to hide' tier on a game with no story", () => {
+  const raw = ["```bonsai-spoiler", "Skip the last turn by cutting the corner at the ramp.", "```"].join("\n");
+  const mk64 = {
+    question: "in Mario Kart 64 what is the best shortcut on the last track",
+    appId: "",
+    appName: "Mario Kart 64",
+  };
+  const shut = (out: string) => out.includes("```bonsai-spoiler");
+
+  it("opens the cover under Default and Hide less, exactly as before", () => {
+    for (const spoilerTier of [undefined, null, "default", "open"] as const) {
+      expect(shut(unwrapAskedEntitySpoilerFences(raw, { ...mk64, spoilerTier }))).toBe(false);
+      expect(shouldUnwrapSpoilerFence(raw, { ...mk64, spoilerTier })).toBe(true);
+    }
+  });
+
+  it("keeps the cover shut under Hide more", () => {
+    expect(shut(unwrapAskedEntitySpoilerFences(raw, { ...mk64, spoilerTier: "strict" }))).toBe(true);
+    expect(shouldUnwrapSpoilerFence(raw, { ...mk64, spoilerTier: "strict" })).toBe(false);
+  });
+
+  it("keeps it shut under Hide more for a no-story game found by its Steam id too", () => {
+    const opts = { question: "how do I dodge", appId: "2321470", appName: "Deep Rock Galactic: Survivor" };
+    expect(shut(unwrapAskedEntitySpoilerFences(raw, { ...opts, spoilerTier: "strict" }))).toBe(true);
+    expect(shut(unwrapAskedEntitySpoilerFences(raw, { ...opts, spoilerTier: "default" }))).toBe(false);
+  });
+
+  it("still opens a cover that names the thing the question asked about, under all three", () => {
+    const named = "```bonsai-spoiler\nThe Glyphid Dreadnought falls to weak-point fire.\n```";
+    for (const spoilerTier of ["strict", "default", "open"] as const) {
+      const opts = { question: "How do I beat Glyphid Dreadnought?", appName: "Mario Kart 64", spoilerTier };
+      expect(shut(unwrapAskedEntitySpoilerFences(named, opts))).toBe(false);
+      expect(shouldUnwrapSpoilerFence(named, opts)).toBe(true);
+    }
+  });
+
+  it("still opens every cover when the person said spoilers are fine, even under Hide more", () => {
+    const opts = { ...mk64, spoilerConsentEffective: true, spoilerTier: "strict" as const };
+    expect(shut(unwrapAskedEntitySpoilerFences(raw, opts))).toBe(false);
+    expect(shouldUnwrapSpoilerFence(raw, opts)).toBe(true);
+  });
+
+  it("never opens a cover naming a protected note, under all three", () => {
+    const protectedRaw = "```bonsai-spoiler\nThe Soul Master teleports twice.\n```";
+    for (const spoilerTier of ["strict", "default", "open"] as const) {
+      const opts = { ...mk64, protectedNames: ["Soul Master"], spoilerTier };
+      expect(shut(unwrapAskedEntitySpoilerFences(protectedRaw, opts))).toBe(true);
+      expect(shouldUnwrapSpoilerFence(protectedRaw, opts)).toBe(false);
+    }
+  });
+});
+
+/* Plan 103 S1: the notes line waits for a cover only when the screen really draws one. */
+describe("answerKeepsAShutCover", () => {
+  const closed = "Plan.\n\n```bonsai-spoiler\nThe Soul Master teleports twice.\n```\n";
+  const streaming = "Plan.\n\n```bonsai-spoiler\nThe Soul Master tele";
+  const named = { question: "what should i do next", appName: "Hollow Knight" };
+  const noStory = { question: "what should i do next", appName: "Brotato" };
+
+  it("is false with covers switched off, or with no fence in the answer", () => {
+    expect(answerKeepsAShutCover(closed, false, named)).toBe(false);
+    expect(answerKeepsAShutCover("Just advice.", true, named)).toBe(false);
+  });
+
+  it("is true for a closed fence the rules leave shut, and for one still arriving", () => {
+    expect(answerKeepsAShutCover(closed, true, named)).toBe(true);
+    expect(answerKeepsAShutCover(streaming, true, named)).toBe(true);
+  });
+
+  it("is false when the screen opens the fence itself: a no-story game, the person's consent", () => {
+    expect(answerKeepsAShutCover(closed, true, noStory)).toBe(false);
+    expect(answerKeepsAShutCover(streaming, true, noStory)).toBe(false);
+    expect(answerKeepsAShutCover(closed, true, { ...named, spoilerConsentEffective: true })).toBe(false);
+  });
+
+  it("stays true on a no-story game under Hide more, or when a protected note is named", () => {
+    expect(answerKeepsAShutCover(closed, true, { ...noStory, spoilerTier: "strict" })).toBe(true);
+    expect(answerKeepsAShutCover(closed, true, { ...noStory, protectedNames: ["Soul Master"] })).toBe(true);
+  });
+});
+
+/* Seen on the Deck: a paragraph about the False Knight stood open under a question about God of War, because "first"
+   of the question was in "the first real fight". */
+describe("a cover opens for the name of the thing asked about, never for an ordinary word", () => {
+  const FALSE_KNIGHT =
+    "The armoured maggot in the Forgotten Crossroads, and the first real fight. He leaps, charges, and slams a mace " +
+    "that sends a shockwave along the whole floor; jump the wave rather than backing off. If it goes badly, a wall " +
+    "above the left gate becomes breakable after his first rage, and the Vengeful Spirit spell is in the very next " +
+    "room, which makes the rematch far easier.";
+  const HOLLOW_KNIGHT = { appId: "367520", appName: "Hollow Knight" };
+  const opens = (cover: string, question: string, more: object = {}): boolean => {
+    const opts = { question, ...HOLLOW_KNIGHT, ...more };
+    const fence = `\`\`\`bonsai-spoiler\n${cover}\n\`\`\``;
+    const finished = !unwrapAskedEntitySpoilerFences(fence, opts).includes("bonsai-spoiler");
+    expect(shouldUnwrapSpoilerFence(fence.slice(0, -4), opts)).toBe(finished); // still arriving: the same
+    return finished;
+  };
+
+  it("stays shut on the Deck's own question and answer", () => {
+    expect(opens(FALSE_KNIGHT, "How do I beat the first troll in God of War?")).toBe(false);
+  });
+
+  it("still opens for a boss asked about by name", () => {
+    for (const question of [
+      "How do I beat the False Knight?",
+      "how do i beat false knight easily",
+      "tips for the false knight",
+    ]) {
+      expect(opens(`The False Knight leaps. ${FALSE_KNIGHT}`, question), question).toBe(true);
+    }
+    const named = { askedEntity: "False Knight" };
+    expect(opens("The False Knight leaps.", "how do I beat the False Knight in Hollow Knight, quick tips", named)).toBe(true);
+  });
+
+  it("wants every word of the name, side by side", () => {
+    expect(opens("The Knight falls. The floor is false.", "How do I beat the False Knight?")).toBe(false);
+    expect(opens("The guard falls.", "How do I kill the Antlion Guard?")).toBe(false);
+  });
+
+  it("does not take the running game's own name for the thing asked about", () => {
+    expect(opens("In the end of Hollow Knight the seal breaks.", "how do I beat Hollow Knight?")).toBe(false);
+  });
+
+  const ORDINARY: [string, string][] = [
+    ["the first boss", "The first boss is your father."],
+    ["the last boss", "The last boss is the Radiance."],
+    ["the final boss", "The final boss is the Radiance."],
+    ["the big boss", "The big boss is your brother."],
+    ["the next boss", "The next boss is Hornet."],
+    ["the second boss", "The second boss is Hornet."],
+    ["boss 2", "Boss 2 is Hornet."],
+    ["2", "There are 2 endings."],
+    ["100", "At 100 percent the king returns."],
+    ["the door", "Behind the door stands your father."],
+    ["the big door", "The big door hides your father."],
+    ["the gate", "The gate opens when he dies."],
+    ["the guy with the sword", "The guy with the sword is your brother."],
+    ["the king", "The king is dead."],
+    ["the old king", "The old king is dead."],
+    ["the queen", "The queen betrays you."],
+    ["the knight", "The knight is the vessel."],
+    ["the lord", "The lord wakes at the end."],
+    ["the master", "The master is your father."],
+    ["the guards", "The guards serve your brother."],
+    ["the enemy at the end", "At the end the enemy is you."],
+    ["the monster in the cave", "The monster in the cave is your sister."],
+    ["the last level", "The last level is a dream."],
+    ["the first level fast", "The first level returns at the end."],
+    ["the final fight", "The final fight is with your father."],
+    ["the last part", "In the last part she dies."],
+    ["the game", "The game ends with his death."],
+    ["this game", "This game ends with his death."],
+    ["it", "It ends with his death."],
+    ["him", "You must kill him to end it."],
+    ["them all", "He kills them all."],
+    ["the red one", "The red one is the traitor."],
+    ["the fire boss", "The fire boss is your mother."],
+    ["the flying enemies", "The flying enemies are the lost children."],
+    ["the invisible wall", "The invisible wall hides the true ending."],
+    ["the water level", "The water level drowns the city."],
+    ["the time limit in the tower", "In the tower time stops and she dies."],
+    ["the puzzle at the bottom", "At the bottom the puzzle shows the ending."],
+    ["the story", "The story was a lie."],
+    ["the end", "The end is a dream."],
+    ["everyone in the arena", "Everyone in the arena dies."],
+    ["the wizard", "The wizard is the traitor."],
+    ["the odds", "Against the odds he lives."],
+    ["evil", "Evil wins."],
+  ];
+  it.each(ORDINARY)("stays shut when only ordinary words match: %s", (asked, cover) => {
+    expect(opens(cover, `How do I beat ${asked}?`)).toBe(false);
   });
 });

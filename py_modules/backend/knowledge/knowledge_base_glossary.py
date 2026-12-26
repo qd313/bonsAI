@@ -27,7 +27,7 @@ import sqlite3
 from typing import Any
 
 from backend.chats.chat_own_game_title import text_resolved_title_for_turn
-from backend.knowledge.knowledge_base_cards import _get_connection, close_connection
+from backend.knowledge.knowledge_base_cards import _get_connection, close_connection, read_in_own_thread
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id, resolve_title_from_question
 from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
 
@@ -40,8 +40,8 @@ logger = decky.logger
 MAX_EARLIER_QUESTIONS = 6
 MAX_EARLIER_QUESTION_CHARS = 300
 
-NOT_INSTALLED_REASON = "The knowledge library is not installed."
-FAILED_REASON = "The knowledge library's glossary could not be read."
+NOT_INSTALLED_REASON = "The knowledge base is not installed."
+FAILED_REASON = "The glossary in the knowledge base could not be read."
 
 _last_fault = ""
 
@@ -146,7 +146,7 @@ def glossary_for_turn(
     settings: dict, app_id: str = "", question: str = "", earlier: Any = None
 ) -> dict[str, Any]:
     """The words for one turn's game: the running game when there is one, else the game the question
-    names, else the game the chat has been about -- the same pick the notes make (plan 97 L5)."""
+    names, else the game the chat has been about -- the same pick the notes make."""
     if str(app_id or "").strip():
         return glossary_for_game(settings, app_id)
     db_path = resolve_corpus_db_path(settings)
@@ -187,7 +187,7 @@ async def get_rag_corpus_glossary(self, app_id: str = "", question: str = "", ea
     global _last_fault
     try:
         settings = await self.load_settings()
-        out = await asyncio.to_thread(glossary_for_turn, settings, app_id, question, earlier)
+        out = await asyncio.to_thread(read_in_own_thread, glossary_for_turn, settings, app_id, question, earlier)
     except Exception as exc:
         # Once per distinct fault: the screen asks again after a failure.
         fault = f"{type(exc).__name__}: {exc}"

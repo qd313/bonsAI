@@ -2,7 +2,7 @@
 
 Purpose: Detect local-only command kinds before Ollama runs.
 Used for: Sanitizer, shortcut-setup and note ("remember …") classification in Ask flow.
-Solves: A single LocalAskCommandKinds aggregate over the three command matchers (plan 92 added "remember …").
+Solves: A single LocalAskCommandKinds aggregate over the three command matchers (sanitizer, shortcut setup, "remember …").
 Does not: Execute commands or format responses — see dedicated *_commands services.
        Does not hold the shared trim/casefold rules either — those are in ask_command_text,
        which the matchers import directly so this file can import them.

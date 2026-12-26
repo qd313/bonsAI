@@ -89,7 +89,7 @@ _BLOB_LOG_FIELD_KEYS = frozenset(
 
 # User-visible when makedirs/open fails; do not embed errno paths (security).
 DESKTOP_NOTE_WRITE_OS_ERROR_MESSAGE = (
-    "Could not write to Desktop logs. Check filesystem permission (Permissions tab), "
+    "Could not write to Desktop logs. Check that Save files to Desktop is on (Settings, under Permissions), "
     "disk space, and that ~/Desktop/bonsAI_logs is writable."
 )
 

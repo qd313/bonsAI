@@ -1,14 +1,14 @@
 /**
  * Title: The Developer tab's rows: the list a section draws, and the row shapes it is made of
  *
- * Purpose: A folded section of the Developer tab (plan 91 § 2b, plan 92 lane T2) is a list of rows. Some
+ * Purpose: A folded section of the Developer tab is a list of rows. Some
  * are stops the ring can land on, some are only words. This file draws such a list, hands the section's two
  * edges their D-pad moves (the first stop's Up goes to the section's line, the last stop's Down to the next
  * line), and keeps each stop's element so the section line can put the ring on the first or the last stop.
  * It also holds the two row shapes more than one section uses: a button row and a read-only line.
  *
  * Used for: DeveloperTab.tsx and the Developer section files (developerRowsDiagnostics.tsx,
- * developerRowsLogging.tsx, developerRowsAnimations.tsx).
+ * developerRowsLogging.tsx).
  *
  * Solves: Rows come and go (the Clear button, the captured errors, the scramble rows), so which stop is the
  * first and which the last is only known when the list is drawn. Working it out here, from the rows
@@ -22,6 +22,8 @@ import React from "react";
 import { ButtonItem, Focusable, PanelSectionRow } from "@decky/ui";
 
 import { DenseRow } from "../folded-tabs/DenseRow";
+import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { FOCUS_RING_ITEM_HOST_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
@@ -75,13 +77,18 @@ export function SectionRows({ rows, wiring }: { rows: readonly DevRow[]; wiring:
   );
 }
 
-/** A button that runs something: Steam's own button row, whose ring the plugin draws, with its words for the strip. */
+/**
+ * A button that runs something: Steam's own button row, whose ring the plugin draws, with its words for the strip.
+ * `handRingOn` is for a button its own press takes away: it puts the ring on the stop that is left.
+ */
 export function DevButtonRow({
   label,
   help,
   nav,
   onClick,
   disabled,
+  navRef,
+  handRingOn,
   children,
 }: {
   label: string;
@@ -89,15 +96,20 @@ export function DevButtonRow({
   nav: EdgeNav;
   onClick: () => void;
   disabled?: boolean;
+  /** Filled by Steam with the row's own node, for a hand-over of the ring onto the button. */
+  navRef?: NavRefHolder;
+  handRingOn?: () => void;
   children: React.ReactNode;
 }): React.ReactElement {
+  const wrapRef = React.useRef<HTMLDivElement | null>(null);
+  const press = handRingOn ? () => pressThenHandRingOn(wrapRef.current, onClick, handRingOn) : onClick;
   return (
     <PanelSectionRow>
       <DenseRow kind="button" label={label} help={help}>
         {/* The Focusable round the button is where the edge moves live: a Decky button keeps no move handler. */}
-        <Focusable {...(nav as Record<string, unknown>)}>
-          <div className={FOCUS_RING_ITEM_HOST_CLASS}>
-            <ButtonItem layout="below" disabled={disabled} onClick={onClick}>
+        <Focusable {...({ navRef, ...nav } as Record<string, unknown>)}>
+          <div ref={wrapRef} className={FOCUS_RING_ITEM_HOST_CLASS}>
+            <ButtonItem layout="below" disabled={disabled} onClick={press}>
               {children}
             </ButtonItem>
           </div>
@@ -113,11 +125,14 @@ export function DevInfoStop({
   value,
   help,
   nav,
+  navRef,
 }: {
   label: string;
   value: string;
   help?: string;
   nav: EdgeNav;
+  /** Filled by Steam with the stop's own node, for a hand-over of the ring onto it. */
+  navRef?: NavRefHolder;
 }): React.ReactElement {
   return (
     <PanelSectionRow>
@@ -125,7 +140,7 @@ export function DevInfoStop({
         <Focusable
           onActivate={() => {}}
           noFocusRing={false}
-          {...({ focusable: true, ...nav } as Record<string, unknown>)}
+          {...({ focusable: true, navRef, ...nav } as Record<string, unknown>)}
           style={{
             display: "flex",
             justifyContent: "space-between",

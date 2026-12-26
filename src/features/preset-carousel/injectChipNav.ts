@@ -11,8 +11,8 @@
  * useMainTabAskBarFocus.ts (Up from the question box asks for it first).
  *
  * Solves: Up from the box went past this chip to the suggestion chips, and Down from the chips went
- * past it to the box, so it could only be tapped. Kept here, not in navFocusRegistry.ts, because
- * that file's list of ids is shared and another change was editing it at the same time.
+ * past it to the box, so it could only be tapped. Kept here, not in navFocusRegistry.ts, whose
+ * list of ids is shared.
  *
  * Does not: move the ring by any other means. When there is no chip, or Steam declines, it answers
  * false and the caller goes on to the next stop as before.

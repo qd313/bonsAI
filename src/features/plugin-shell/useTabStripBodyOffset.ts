@@ -4,7 +4,7 @@
  * Used for: index.tsx — `.bonsai-scope` layout on gamescope/Bazzite.
  * Solves: Crushed or overlapping tab body when TabContentsScroll bleeds into the strip row. With bonsAI's
  *         own tab bar in its box, the gap under it is 4 points; with the bar in Steam's strip at the top of
- *         the panel (plan 84 step 6), Decky's own gap above bonsAI's box is that 4, and the body starts at
+ *         the panel, Decky's own gap above bonsAI's box is that 4, and the body starts at
  *         the box's top (no reserve).
  * Does not: Pin QAM host height — see useQamPanelHeightGuard.
  */
@@ -38,14 +38,14 @@ export function useTabStripBodyOffset(scopeRef: React.RefObject<HTMLDivElement |
         return false;
       }
 
-      // Plan 84 step 6: the bar is in Steam's strip, above Decky's bar; Decky's 4-point gap is the gap.
+      // The bar is in Steam's strip, above Decky's bar; Decky's 4-point gap is the gap.
       if (topStripActive()) {
         tabsRoot.style.setProperty("--bonsai-tab-strip-reserve", "0px");
         syncTabBodyViewportHeight(scope);
         return true;
       }
 
-      // Plan 30: with our own tab bar mounted, Steam's header is display:none and there is nothing
+      // With our own tab bar mounted, Steam's header is display:none and there is nothing
       // here to measure — the leaves read 0, the "stable strip" test can never pass, and without
       // this the hook spent 16 frames per pointer move before its fallback wrote the same 4px.
       // The measuring path below stays for a scope without the bar (the Bazzite overlap it was

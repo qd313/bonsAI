@@ -7,6 +7,11 @@ import { dispatchFakeRpc, getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from
 import { normalizeSettings } from "./bonsaiSettingsNormalizers";
 import { DEFAULT_LATENCY_WARNING_SECONDS } from "./bonsaiSettingsSchema";
 import { peekDeveloperTabShown, resetDeveloperTabSignalForTests } from "./developerTabSignal";
+import {
+  changeOpenSectionsAsYouWalk,
+  peekOpenSectionsAsYouWalk,
+  resetOpenSectionsAsYouWalkForTests,
+} from "./openSectionsAsYouWalkSignal";
 describe("usePluginSettings", () => {
   beforeEach(() => {
     resetFakeDeckyRpc();
@@ -26,6 +31,21 @@ describe("usePluginSettings", () => {
     await waitFor(() => expect(peekDeveloperTabShown()).toBe(true));
     act(() => result.current.setShowDeveloperTab(false));
     expect(peekDeveloperTabShown()).toBe(false);
+  });
+
+  it("publishes the Open sections as you walk switch and its change function, which saves like any setting (plan 105, C2)", async () => {
+    resetOpenSectionsAsYouWalkForTests();
+    const custom = defaultSettingsFixture();
+    custom.sections_open_as_you_walk = true;
+    setRpcHandler("load_settings", () => custom);
+
+    const { result } = renderHook(() => usePluginSettings());
+
+    await waitFor(() => expect(peekOpenSectionsAsYouWalk()).toBe(true));
+    /* The Developer tab's switch writes through the published function, not a prop: the screen's value follows. */
+    act(() => changeOpenSectionsAsYouWalk(false));
+    expect(result.current.sectionsOpenAsYouWalk).toBe(false);
+    expect(peekOpenSectionsAsYouWalk()).toBe(false);
   });
 
   describe("first run (a start with no settings file)", () => {
@@ -68,14 +88,14 @@ describe("usePluginSettings", () => {
     });
   });
 
-  it("a fresh install, with nothing saved, opens with Run AI on this Deck switched on", async () => {
+  it("a fresh install, with nothing saved, opens with Run the AI on this Deck switched on", async () => {
     setRpcHandler("load_settings", () => normalizeSettings({}));
     const { result } = renderHook(() => usePluginSettings());
     await waitFor(() => expect(result.current.settingsLoaded).toBe(true));
     expect(result.current.ollamaLocalOnDeck).toBe(true);
   });
 
-  it("an install that saved Run AI on this Deck as off keeps it off", async () => {
+  it("an install that saved Run the AI on this Deck as off keeps it off", async () => {
     setRpcHandler("load_settings", () => normalizeSettings({ ollama_local_on_deck: false }));
     const { result } = renderHook(() => usePluginSettings());
     await waitFor(() => expect(result.current.settingsLoaded).toBe(true));
@@ -157,17 +177,11 @@ describe("usePluginSettings", () => {
   });
 
   /*
-   * D18, option A, locked 2026-08-27: a failed read shows defaults — all of them, no exceptions.
-   *
-   * This used to read the hook's own source text and compare which `setXxx(...)` calls appeared
-   * in `hydrateFromSettings` versus the failed-load reset -- catching drift between six
-   * hand-written copies of the same ~48-field list. That shape is gone (D14): both paths now
-   * build one complete `BonsaiSettingsSnapshotInput` from `SETTINGS_FIELD_BACKEND_KEY` and call
-   * `setSettings` with it in a single line, so a field missing from one and not the other fails
-   * to *compile* (the table is typed `Record<keyof BonsaiSettingsSnapshotInput, ...>`), not just
-   * to test. This test checks the *behavior* the old one stood in for instead: a load failure
-   * must show the exact same values loading a genuinely empty settings object would show, for
-   * every field, not a mix of some fields defaulted and others stuck on whatever they last held.
+   * A failed read shows the defaults, all of them, with no exception. Both ways of loading build one
+   * complete set of values from the same table (`SETTINGS_FIELD_BACKEND_KEY` in settingsPayload.ts) and
+   * hand it over in one line, so no field can be left out of one of them. This test checks what a person
+   * would see: after a failed load every field shows the value an empty settings file gives, not a mix of
+   * some defaults and others stuck on whatever they last held.
    */
   it("a failed load shows the exact same values as loading a genuinely empty settings object, for every field", async () => {
     const settingsValuesOnly = (hookResult: Record<string, unknown>) => {
@@ -198,14 +212,11 @@ describe("usePluginSettings", () => {
   });
 
   /*
-   * Bug 2 (roadmap "A new setting can quietly stop working in one place"): a setting missing from
-   * `SETTINGS_FIELD_BACKEND_KEY` in usePluginSettings.ts no longer builds (TypeScript requires
-   * every key of `BonsaiSettingsSnapshotInput`), but this test catches it independently at
-   * runtime too -- deliberately not reusing that same table, so a mistake in the table itself
-   * cannot hide from both checks at once. It walks every key the wire shape (`BonsaiSettings`)
-   * declares, converts snake_case to camelCase with a plain regex, and confirms the hook's
-   * returned object actually has a value there after loading a fully custom settings object. A
-   * field the table forgets shows up as `undefined` here, not as a coincidental default.
+   * Every setting the back end can save must be a value on the hook. The test does not use the plugin's own
+   * table of names (`SETTINGS_FIELD_BACKEND_KEY`), so a mistake in that table cannot hide from it. It walks
+   * every saved name (`BonsaiSettings`), turns it into the screen's name with a plain regex, and checks that
+   * the hook has a value there after loading a fully custom settings object. A field the table forgets shows
+   * up as `undefined` here, not as a coincidental default.
    */
   it("every setting the backend can save shows up as a value on the hook's returned object", async () => {
     const custom = defaultSettingsFixture();
@@ -366,7 +377,7 @@ describe("usePluginSettings", () => {
   });
 
   it("persistChangedSettingsNow saves a change at once, so closing the panel before the debounce does not lose it", async () => {
-    // Deck 2026-09-30: 'Run AI on this Deck' turned on -> a notice box opened and closed Quick
+    // Deck 2026-09-30: 'Run the AI on this Deck' turned on -> a notice box opened and closed Quick
     // Access within the 400 ms wait, the panel unmounted, and the change never reached disk.
     const { result, unmount } = renderHook(() => usePluginSettings());
     await waitFor(() => expect(result.current.settingsLoaded).toBe(true));

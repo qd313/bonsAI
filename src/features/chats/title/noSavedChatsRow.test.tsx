@@ -9,10 +9,8 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { repoRoot } from "../../../test-harness/repoPaths";
 import { MainTabHarness, newMainTabCalls } from "../../../test-harness/chatTitleTestFixtures";

@@ -7,7 +7,7 @@
  * press was the only thing that saved it. PullModelsModal is stubbed here on purpose: this file's
  * own contract (what Done does, which sections exist) does not need the real catalog table, the
  * RPC calls or the filters column behind it — those have their own coverage in
- * PullModelsFiltersColumn.test.tsx. ConfirmModal's fake never calls the real onOK/onCancel it
+ * PullModelsFiltersStrip.test.tsx. ConfirmModal's fake never calls the real onOK/onCancel it
  * is given (its stub throws both away, matching Steam's own chrome living outside this file's
  * DOM), so this file captures them directly instead of trying to click a stub into firing them.
  *
@@ -44,6 +44,7 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, ConfirmModal: CapturingConfirmModal };
 });
 
+import { buildPullModelsStylesheet } from "./pull-box/pullModelsStylesheet";
 import { OllamaModelsHubModal, type OllamaModelsHubModalProps } from "./OllamaModelsHubModal";
 
 function buildProps(overrides: Partial<OllamaModelsHubModalProps> = {}): OllamaModelsHubModalProps {
@@ -107,10 +108,12 @@ describe("the scrolling body's height cap", () => {
   // fixed-size parts around the body.
   it("leaves room for the dialog's own title and footer instead of taking 72% of the screen", () => {
     const { container } = render(<OllamaModelsHubModal {...buildProps()} />);
-    const body = container.querySelector(".bonsai-models-hub-shell > div") as HTMLElement | null;
+    const body = container.querySelector(".bonsai-models-hub-body") as HTMLElement | null;
     expect(body).not.toBeNull();
     const style = body!.getAttribute("style") ?? "";
-    expect(style).toContain("100vh - 270px");
+    // 263 here and 7 of it lifted into the gap under the title: 270 outside the dialog's words, as measured.
+    expect(style).toContain("100vh - 263px");
+    expect(buildPullModelsStylesheet()).toMatch(/\.bonsai-models-hub-body \{\s*margin-top: -7px;/);
     expect(style).not.toContain("72vh");
   });
 });

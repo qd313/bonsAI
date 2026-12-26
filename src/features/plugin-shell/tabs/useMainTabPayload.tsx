@@ -45,6 +45,7 @@ import {
   resolveMainTabAvatarPresetId,
 } from "../../characters/characterCatalog";
 import type { AiCharacterAccentIntensityId } from "../../characters/aiCharacterAccentIntensity";
+import type { BonsaiSettingsSnapshotInput } from "../../settings/bonsaiSettingsSchema";
 
 const FULL_BLEED_ROW_STYLE: React.CSSProperties = {
   width: "100%",
@@ -61,6 +62,19 @@ const PRESET_BUTTON_SURFACE: React.CSSProperties = {
 
 type MainTabProps = React.ComponentProps<typeof MainTab>;
 
+type ChoiceValues = Pick<
+  BonsaiSettingsSnapshotInput,
+  "suggestionChips" | "answerControl" | "tuneMode" | "tuneLength" | "tuneThinking" | "logQuestionOff"
+>;
+/**
+ * Saved settings that arrive here before anything on the tab reads them, in one bundle, with their
+ * setters. A feature that draws one takes it out of the bundle, hands it to `MainTab` below and adds
+ * that one value to the rebuild list, never the bundle, which is new on every render.
+ */
+type SavedChoices = ChoiceValues & {
+  [K in keyof ChoiceValues as `set${Capitalize<K>}`]: (value: ChoiceValues[K]) => void;
+};
+
 /**
  * Everything the Main tab renders, except the two layout constants
  * (owned here) and the AI-character presentation, which is derived from the raw settings below.
@@ -74,6 +88,10 @@ export type UseMainTabPayloadArgs = Omit<
   | "aiCharacterAvatarBadgeLetter"
   | "aiCharacterDebugLine"
   | "onOpenCharacterPicker"
+  | "suggestionCount"
+  | "setLogQuestionOff"
+  | "askMode"
+  | "answerMenu"
 > & {
   aiCharacterEnabled: boolean;
   aiCharacterRandom: boolean;
@@ -82,6 +100,7 @@ export type UseMainTabPayloadArgs = Omit<
   aiCharacterAccentIntensity: AiCharacterAccentIntensityId;
   /** Offered to the tab only while the character feature is on. */
   openCharacterPickerModal: () => void;
+  savedChoices: SavedChoices;
 };
 
 /**
@@ -115,6 +134,7 @@ export function useMainTabPayload({
   aiCharacterCustomText,
   aiCharacterAccentIntensity,
   openCharacterPickerModal,
+  savedChoices,
   ...props
 }: UseMainTabPayloadArgs): React.ReactElement {
   const mainTabAvatarPresetId = aiCharacterEnabled
@@ -154,8 +174,6 @@ export function useMainTabPayload({
     showPluginHelpChip,
     useLocalKnowledgeBase,
     onOpenPluginHelp,
-    presetChipAnimation,
-    presetSingleChip,
     onRetryLastResponse,
     liveReplyFeedbackRating,
     onReplyFeedback,
@@ -205,7 +223,6 @@ export function useMainTabPayload({
     canSaveDesktopNote,
     onOpenDesktopNoteSave,
     mediaLibraryEnabled,
-    gameContextReadEnabled,
     onNavigateToPermissions,
     onNavigateToOllama,
     micPermissionDenied,
@@ -213,13 +230,10 @@ export function useMainTabPayload({
     desktopNoteSaveEnabled,
     transparencySnapshot,
     onRunOriginalAsk,
-    askMode,
-    onAskModeChange,
     strategyGuideBranches,
     strategyChecklist,
     onStrategyChecklistToggle,
     onStrategyBranchPick,
-    onPresetPreferAskMode,
     askThreadCollapsed,
     askThreadDisplayQuestion,
     expandedTurnKey,
@@ -229,6 +243,7 @@ export function useMainTabPayload({
     shortcutSetupVariant,
     onOpenControllerSettings,
     strategySpoilerMaskingEnabled,
+    spoilerTier,
     strategySpoilerAutoRevealAfterConsent,
     presetCarouselInject,
     isStreamingPreview,
@@ -249,8 +264,11 @@ export function useMainTabPayload({
     isForeignPendingAsk,
     generatingSlotId,
     unreadSlotIds,
-    streamScramble,
   } = props;
+  const { suggestionChips, answerControl, setAnswerControl, tuneMode, tuneLength, tuneThinking } = savedChoices;
+
+  /* As the back end reads them (answer_plan.py): any one that is not "auto" wins over the choice. */
+  const answerOverruled = [tuneMode, tuneLength, tuneThinking].some((tuned) => tuned !== "auto");
 
   // Dependency list preserved from index.tsx, with the names it depended on translated to the
   // prop that derives from them (`pluginHelpDismissed` -> `showPluginHelpChip`,
@@ -267,8 +285,7 @@ export function useMainTabPayload({
         showPluginHelpChip={showPluginHelpChip}
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         onOpenPluginHelp={onOpenPluginHelp}
-        presetChipAnimation={presetChipAnimation}
-        presetSingleChip={presetSingleChip}
+        suggestionCount={suggestionChips === "off" ? 0 : suggestionChips === "one" ? 1 : 2}
         onRetryLastResponse={onRetryLastResponse}
         liveReplyFeedbackRating={liveReplyFeedbackRating}
         onReplyFeedback={onReplyFeedback}
@@ -318,7 +335,7 @@ export function useMainTabPayload({
         canSaveDesktopNote={canSaveDesktopNote}
         onOpenDesktopNoteSave={onOpenDesktopNoteSave}
         mediaLibraryEnabled={mediaLibraryEnabled}
-        gameContextReadEnabled={gameContextReadEnabled}
+        setLogQuestionOff={savedChoices.setLogQuestionOff}
         onNavigateToPermissions={onNavigateToPermissions}
         onNavigateToOllama={onNavigateToOllama}
         micPermissionDenied={micPermissionDenied}
@@ -331,13 +348,12 @@ export function useMainTabPayload({
         aiCharacterDebugLine={aiCharacterDebugLineForMainTab}
         transparencySnapshot={transparencySnapshot}
         onRunOriginalAsk={onRunOriginalAsk}
-        askMode={askMode}
-        onAskModeChange={onAskModeChange}
+        askMode={tuneMode}
+        answerMenu={{ control: answerControl, onPick: setAnswerControl, overruled: answerOverruled }}
         strategyGuideBranches={strategyGuideBranches}
         strategyChecklist={strategyChecklist}
         onStrategyChecklistToggle={onStrategyChecklistToggle}
         onStrategyBranchPick={onStrategyBranchPick}
-        onPresetPreferAskMode={onPresetPreferAskMode}
         askThreadCollapsed={askThreadCollapsed}
         askThreadDisplayQuestion={askThreadDisplayQuestion}
         expandedTurnKey={expandedTurnKey}
@@ -347,6 +363,7 @@ export function useMainTabPayload({
         shortcutSetupVariant={shortcutSetupVariant}
         onOpenControllerSettings={onOpenControllerSettings}
         strategySpoilerMaskingEnabled={strategySpoilerMaskingEnabled}
+        spoilerTier={spoilerTier}
         strategySpoilerAutoRevealAfterConsent={strategySpoilerAutoRevealAfterConsent}
         presetCarouselInject={presetCarouselInject}
         isStreamingPreview={isStreamingPreview}
@@ -367,7 +384,6 @@ export function useMainTabPayload({
         isForeignPendingAsk={isForeignPendingAsk}
         generatingSlotId={generatingSlotId}
         unreadSlotIds={unreadSlotIds}
-        streamScramble={streamScramble}
       />
     ),
     // ANY NEW PROP MUST BE ADDED TO THIS LIST. It is hand-maintained and nothing
@@ -380,9 +396,7 @@ export function useMainTabPayload({
       suggestedPrompts,
       showPluginHelpChip,
       useLocalKnowledgeBase,
-      presetChipAnimation,
-      presetSingleChip,
-      streamScramble,
+      suggestionChips,
       unifiedInput,
       unifiedInputSurfacePx,
       usesNativeMultilineField,
@@ -405,7 +419,6 @@ export function useMainTabPayload({
       ollamaContext,
       lastExchange,
       mediaLibraryEnabled,
-      gameContextReadEnabled,
       onNavigateToPermissions,
       onNavigateToOllama,
       micPermissionDenied,
@@ -416,12 +429,15 @@ export function useMainTabPayload({
       aiCharacterDebugLineForMainTab,
       transparencySnapshot,
       // Note for a future reader: several existing props above this line (liveThinking, which now
-      // also carries the plan 58 phase 1 kb-notes material, plus isStreamingPreview,
+      // also carries the kb-notes material, plus isStreamingPreview,
       // streamDisplayText, lastRequestId, desktopAskVerboseLogging, and
       // strategySpoilerAutoRevealAfterConsent among them) are already missing from this
       // hand-maintained list despite being destructured and rendered above — pre-existing and out
       // of scope here.
-      askMode,
+      tuneMode,
+      answerControl,
+      setAnswerControl,
+      answerOverruled,
       strategyGuideBranches,
       strategyChecklist,
       askThreadCollapsed,
@@ -430,6 +446,7 @@ export function useMainTabPayload({
       modelPolicyDisclosure,
       shortcutSetupVariant,
       strategySpoilerMaskingEnabled,
+      spoilerTier,
       presetCarouselInject,
       onRetryLastResponse,
       onReplyFeedback,

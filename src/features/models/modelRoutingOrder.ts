@@ -2,14 +2,14 @@
  * Title: Which installed AI model to try first
  *
  * Purpose: A person can have more than one AI model installed at once. Ask can use any of them,
- * but needs a starting order to try them in, and the Ollama tab needs to show that order as a
+ * but needs a starting order to try them in, and the AI tab needs to show that order as a
  * list. This file holds the built-in starting order — one for a plain question, a separate one
  * for a question that includes a picture — plus the rules for whether a model looks like it can
  * handle pictures, and whether a model is large enough that it is a bad idea to run on the Deck's
  * shared graphics memory. It builds the "try these, in this order" list that the AI models box
  * starts from (its licence filter hides rows; it does not change the order).
  *
- * Used for: the Ollama tab's routing preview list, and the ranking behind the "which model would
+ * Used for: the AI tab's routing preview list, and the ranking behind the "which model would
  * help here" suggestions on the Pull Models screen.
  *
  * Solves: without one shared order and one shared set of rules, the list shown on screen could
@@ -25,9 +25,8 @@
  *     someone has to remember to update both.
  *   - `isHighVramTag` only answers "is this a *known* large model" — named on a fixed list, or a
  *     listed size of 15 GB or more. It says nothing about a model that is neither: not on that
- *     list, and with no listed size. That gap used to read as "safe" everywhere, which is why the
- *     try-order picker could offer a genuinely huge, uncatalogued model with no warning at all
- *     (found while explaining the code 2026-09-15). Use `modelSizeWarning` for anything shown to a
+ *     list, and with no listed size. Reading that gap as "safe" would let the
+ *     try-order picker offer a genuinely huge, uncatalogued model with no warning at all. Use `modelSizeWarning` for anything shown to a
  *     person — it turns that gap into its own "unknown" warning rather than a silent pass, without
  *     changing what actually gets tried at Ask time.
  */
@@ -86,7 +85,7 @@ export type ModelSizeWarning = "none" | "unknown" | "large";
  *
  * "large" is the existing check (`isHighVramTag`): the name is on the known-heavy list, or the
  * listed size is at or above the threshold. "unknown" is what this adds: the model is not on that
- * list *and* has no listed size, so nothing here says it is safe either — this used to fall
+ * list *and* has no listed size, so nothing here says it is safe either — without this it would fall
  * through to "none" and look exactly like a small model. Never excludes anything; a screen using
  * this still lets the model be picked or downloaded, it just has to say the size could not be
  * checked.

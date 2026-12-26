@@ -44,7 +44,7 @@ export const AI_CHARACTER_ACCENT_INTENSITY_OPTIONS: readonly AiCharacterAccentIn
   {
     id: "subtle",
     shortLabel: "Light",
-    description: "Occasional personality; answers stay plain.",
+    description: "Occasional personality. Answers stay plain.",
   },
   {
     id: "balanced",
@@ -54,11 +54,11 @@ export const AI_CHARACTER_ACCENT_INTENSITY_OPTIONS: readonly AiCharacterAccentIn
   {
     id: "heavy",
     shortLabel: "Strong",
-    description: "Strong dialect; brief tangents OK, then a clear answer.",
+    description: "Strong dialect. Brief tangents OK, then a clear answer.",
   },
   {
     id: "unleashed",
     shortLabel: "Wild",
-    description: "Most expressive; ends with a short plain recap.",
+    description: "Most expressive. Ends with a short plain recap.",
   },
 ];

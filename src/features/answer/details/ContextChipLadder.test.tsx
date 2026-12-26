@@ -9,7 +9,6 @@
  * Does not: Walk the D-pad. Since plan 79 each chip is its own stop and the ring sits on it;
  *           ContextChipLadder.ringWalk.test.tsx walks that through the real details panel.
  */
-import React from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ContextChipLadder } from "./ContextChipLadder";
@@ -25,17 +24,11 @@ const hoisted = vi.hoisted(() => ({
  * (including `onCancelButton`, which the stub itself strips before it ever reaches the DOM) can be
  * read back and invoked directly.
  */
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const RealFocusable = stubs.Focusable;
-  const CapturingFocusable = React.forwardRef<HTMLDivElement, Record<string, unknown>>(
-    function CapturingFocusable(props, ref) {
-      hoisted.focusableProps.push(props);
-      return <RealFocusable {...props} ref={ref} />;
-    }
-  );
-  return { ...stubs, Focusable: CapturingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiRecordingFocusableProps((props) => {
+    hoisted.focusableProps.push(props);
+  }),
+);
 
 /* Since plan 79 each chip is its own stop and carries the moves and B; the open chip holds them
    for the tests below (the ladder itself no longer has any). */

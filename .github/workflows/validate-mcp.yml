@@ -22,20 +22,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
+      # --ignore-workspace: pnpm-workspace.yaml at the root names only the plugin, so without
+      # it pnpm would install the root packages and leave this folder empty.
       - name: Install MCP package dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile --ignore-workspace
         working-directory: packages/bonsai-mcp
 
+      # The "validate" script already passes --check-generated.
       - name: Validate knowledge + rpcMethods.ts freshness
-        run: npm run validate -- --check-generated
+        run: pnpm --ignore-workspace run validate
         working-directory: packages/bonsai-mcp
         env:
           CI: true
 
       - name: Build MCP server
-        run: npm run build
+        run: pnpm --ignore-workspace run build
         working-directory: packages/bonsai-mcp

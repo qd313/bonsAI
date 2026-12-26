@@ -7,7 +7,7 @@
  *
  * Used for: `index.tsx`'s `useDeveloperTabPayload` call.
  *
- * Solves: Nothing new — the same two callbacks `Content` used to declare inline, moved out as a
+ * Solves: Keeps these two callbacks out of `Content` in index.tsx, as a
  * tight, related pair (both are Developer-tab-only, one-shot actions with no state of their
  * own).
  *
@@ -72,8 +72,8 @@ export function useDeveloperToolActions({
     >("install_rag_corpus_local", { source_dir: SEED_KB_SOURCE_DIR });
     if (!out?.ok) {
       toaster.toast({
-        title: "Seed KB install failed",
-        body: out?.error ?? "Could not install seed knowledge base.",
+        title: "Seed knowledge base install failed",
+        body: out?.error ?? "Could not install the seed knowledge base.",
         duration: 10000,
       });
       return;

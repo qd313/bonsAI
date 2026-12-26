@@ -2,7 +2,7 @@
  * Title: Keep the ring where a jump put it, until the person presses something
  *
  * Purpose: A jump from the Search tab draws a whole tab in one go and then asks Steam to put its ring on one
- * row. The Deck showed (plan 92, row P90-SEARCH-JUMP-BACK) that the ring can end on another row anyway: after
+ * row. The Deck showed that the ring can end on another row anyway: after
  * A on a match the chat opened with the question on screen, but the ring sat on the "Today · 3" day line two
  * rows above it, 1.5 seconds later, because Steam's transfer reaches a row it has only just been given before
  * the row can take it. This looks again a few times as the tab settles and, while the ring is not on the row it

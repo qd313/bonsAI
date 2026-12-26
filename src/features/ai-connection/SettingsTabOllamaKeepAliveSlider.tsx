@@ -1,5 +1,5 @@
 /**
- * Title: "Keep models loaded" slider
+ * Title: "Keep the AI ready" slider
  *
  * Purpose: A one-handle slider that sets how long an AI model stays loaded
  * in memory after the last question, before it is unloaded to free up space
@@ -7,8 +7,8 @@
  * (instant, several minutes, hours, and so on) rather than any number in
  * between — there is no in-between value to land on.
  *
- * Used for: The Ollama tab's Connection tuning section. Its name is on the slider's own line ("Keep
- * models loaded: 5m"); the folded tab (plan 91 § 2b) shows its longer text in the help strip.
+ * Used for: The AI tab's Waiting and memory section. Its name is on the slider's own line ("Keep
+ * models loaded: 5m"); the folded tab shows its longer text in the help strip.
  *
  * Solves: One shared slider control (DeckFocusSlider) reused here with a
  * fixed list of duration presets instead of a free-form number field, since
@@ -31,6 +31,7 @@ import {
   DeckFocusSlider,
   type DeckSliderThumbVisualState,
 } from "./DeckFocusSlider";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { clientXToPct, indexToPct, pctToIndex } from "./deckSliderMath";
 
 export type SettingsTabOllamaKeepAliveSliderProps = {
@@ -40,11 +41,13 @@ export type SettingsTabOllamaKeepAliveSliderProps = {
   thumbHostRef?: React.Ref<HTMLDivElement>;
   onMoveUp?: () => boolean;
   onMoveDown?: () => boolean;
+  /** Filled with the knob's Steam node (useOllamaTabFocus.ts). */
+  thumbNavRef?: NavRefHolder;
 };
 
 /** Single-thumb track with discrete slots matching Ollama `keep_alive` presets (0s … 240m). */
 export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAliveSliderProps) {
-  const { value, onChange, thumbHostRef, onMoveUp, onMoveDown } = props;
+  const { value, onChange, thumbHostRef, onMoveUp, onMoveDown, thumbNavRef } = props;
   const maxIdx = OLLAMA_KEEP_ALIVE_ORDER.length - 1;
   const index = indexOfOllamaKeepAlive(value);
   const thumbPct = useMemo(() => indexToPct(index, maxIdx), [index, maxIdx]);
@@ -93,7 +96,7 @@ export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAli
       className="bonsai-ollama-keepalive-slider"
       header={
         <>
-          Keep models loaded:{" "}
+          Keep the AI ready:{" "}
           <span style={{ color: "#9ce7ff", fontWeight: 700 }}>{OLLAMA_KEEP_ALIVE_CHIP_LABEL[value]}</span>
         </>
       }
@@ -102,10 +105,16 @@ export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAli
       thumbHostRef={thumbHostRef}
       thumbHostProps={{ "data-bonsai-ollama-keepalive-thumb": "1" }}
       onSelectClientX={selectClientX}
-      onStepLeft={() => applyIndex(Math.max(0, index - 1))}
+      onStepLeft={() => {
+        /* At the first stop nothing moves: the slider's Left is then a dead end (leftEdge.ts). */
+        if (index <= 0) return false;
+        applyIndex(index - 1);
+        return true;
+      }}
       onStepRight={() => applyIndex(Math.min(maxIdx, index + 1))}
       onMoveUp={onMoveUp}
       onMoveDown={onMoveDown}
+      thumbNavRef={thumbNavRef}
       editToggle
       getThumbDotStyle={getThumbDotStyle}
     />

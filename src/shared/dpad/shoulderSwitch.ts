@@ -7,7 +7,7 @@
  *
  * Solves: The button is drawn in a dock beside Steam's scroll pane, outside Steam's own Tabs container (see
  * TabHelpStrip), so Steam never sees a shoulder press while the ring is on it: with the ring there, LB did
- * nothing (Deck, 2026-10-12, plan92-P92-FOLD-SWITCH, Settings and Ollama). The tab bar is outside the container
+ * nothing (seen on the Deck, Settings and Ollama). The tab bar is outside the container
  * too and switches tabs itself (tabBarNav.ts); this is the same, asked of the bar's own stepping through a
  * registration, so the dock needs to know neither the tab list nor the shell.
  *

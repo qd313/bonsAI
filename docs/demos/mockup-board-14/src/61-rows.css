@@ -1,0 +1,33 @@
+<style>
+/* Board 14: the folded rows of Settings and the AI tab, as the Deck draws them (picture plan97-P97-L13-LARGE-TEXT-settings-normal.png). */
+.sf { padding: 10px 0 8px; }
+.sf .pg-sec { margin: 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid #272c32; }
+.sf .pg-line { min-height: 34px; padding: 4px 16px; border-radius: 0; background: none; }
+.qam .sf .pg-line[data-stop].ring { outline: 1.5px solid #fff; outline-offset: -1.5px; box-shadow: none; background: #32373d; }
+.sf .pg-line b { font-size: 11.5px; }
+.sf .pg-body { padding: 2px 16px 10px; display: grid; gap: 6px; }
+.sf .pg-sw { border: 0; background: none; width: calc(100% + 32px); font-size: 14px; padding: 6px 16px; text-align: left; align-items: center; }
+.sf .pg-lab { font-size: 11.5px; color: #9fb7d5; margin: 2px 0 4px; line-height: 1.3; }
+.sf .pg-btns { flex-wrap: wrap; }
+.sf .pg-txt { margin: 0; font-size: 11.5px; line-height: 1.35; color: #9fb7d5; }
+.sf-head { margin: 0; padding: 12px 16px 4px; font-size: 12.5px; font-weight: 700; color: #52d88a; }
+.sf-more { width: calc(100% - 32px); margin: 10px 16px 4px; min-height: 34px; border: 0; border-radius: 3px; background: #32373d; color: #dcdedf; font: inherit; font-size: 13px; }
+.qam .sf-more[data-stop].ring { outline: none; box-shadow: none; background: #fff; color: #0e141b; }
+.sf-strip { flex: none; background: #23262e; border-top: 1px solid #3d4450; padding: 6px 14px 8px; font-size: 11px; line-height: 15px; color: #dcdedf; }
+.sf-strip[hidden] { display: none; }
+.sf-strip b { display: block; font-size: 10px; line-height: 13px; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+.sf-new { color: #0e141b; background: #8fd6a8; border-radius: 3px; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+
+/* the answer control in the question box */
+.k2-mode[data-m="Auto"] { color: #c4b5fd; background: rgba(196,181,253,.12); } .k2-mode[data-m="Quick"], .k2-mode[data-m="Speed"] { color: #4ade80; background: rgba(74,222,128,.1); }
+.k2-mode[data-m="Deep"], .k2-mode[data-m="Expert"] { color: #f87171; background: rgba(248,113,113,.1); }
+.k2-mode.off { color: #8b97a3; background: rgba(255,255,255,.05); }
+.k2-mode.lit { color: #0e141b; background: #c4b5fd; }
+.n-menu.small { width: 104px; } .n-menu.small .n-btn { padding: 6px 10px; }
+
+/* old name, new name */
+.bd-names { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.3; }
+.bd-names th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-3); padding: 0 8px 6px 0; }
+.bd-names td { padding: 7px 8px 7px 0; border-top: 1px solid var(--card-line); vertical-align: top; color: var(--ink-2); }
+.bd-names td + td { color: var(--ink); font-weight: 600; }
+</style>

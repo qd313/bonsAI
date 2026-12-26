@@ -1,51 +1,88 @@
 /**
- * Title: The note under an answer that came right after summing up, and the warning when it failed
+ * Title: The note above an answer that came right after summing up, and the warning when it failed
  *
- * Purpose: Plan 68's two lines in the chat itself. Under the answer that came right after the chat
- * summed itself up: "The chat summed itself up before this answer. Press to read what it kept." —
+ * Purpose: The two lines the chat itself shows about summing up. Right above the answer that came right
+ * after the chat summed itself up (not under it, where "before this answer" would point the wrong
+ * way): "The chat summed itself up before this answer. Press to read what it kept." —
  * on the newest answer a D-pad stop that opens Show details on the Session tab; on an older answer
  * the plain "The chat summed itself up here.". And, when summing up failed or ran out of time,
- * one warning line between the question and the answer saying so.
+ * one warning line between the question and the answer saying so -- and, when the back end knew
+ * how it ended (took too long, no answer, no room, an error, an empty reply), saying that.
  *
  * Used for: MainTabChatTranscript.tsx, on an open archived turn; both read the saved answer's own
  * `chatSummary`, so they stay with that answer after a reload or a restart.
+ * ChatSumUpEnd.tsx draws the same note at the chat's end after "Sum up this chat" (`buildSummaryNoteStop`).
  *
- * Solves: Summing up happens without asking first (D118), so the chat has to say afterwards that
+ * Solves: Summing up happens without asking first, so the chat has to say afterwards that
  * it happened and where to read what it kept — and, when it could not, that this answer only knew
  * the newest turns.
  *
  * Does not: Open the panel itself (the transcript owns Show details' state and hands `onOpen` in),
  * or draw the waiting line while the summary is written — that line comes from the back end.
  *
- * Focus graph (plan 68 § 6), on the newest answer only:
+ * Focus graph, on the newest answer only:
  *
- *   the answer's last paragraph  [ Copy ]
- *      | Down (from Copy)                ^ Up
+ *   the question (Retry on its left, reached by Left only)
+ *   "Read N of your notes" / Show reasoning, when the turn has them
+ *      | Down (focusIntoAnswerFromAbove)  ^ Up (`onMoveUp`, handed in by the transcript)
  *   The chat summed itself up ...         <- stop, registered as the "summary-note" reply stop
- *      | Down                            ^ Up (from the branch picker, the checklist, Helpful)
- *   the branch picker / checklist when they show, else Helpful -> Show details
+ *      | Down                            ^ Up (by name, focusSummaryRowAboveAnswer: the first section, a first cover)
+ *   the answer's first section
+ *
+ * Nothing under the answer leads back up to it: Down from the last section, Down from Copy, Up from
+ * Helpful, the choices and the checklist all go on as if it were not there.
  *
  * A opens Show details on the Session tab and moves the ring to *Sum up this chat*. `onOKButton` and
  * `onClick`, never `onActivate` too: Steam fires `onActivate` for A as well, so wiring both would
  * run the opener twice (docs/focus-graph.md).
+ *
+ * The stop carries its own Steam nav node (`replyStopNavRef("summary-note")`), so every way
+ * onto it (`focusRegisteredReplyStop`) is Steam's transfer first. Without one only a plain focus() reached
+ * it, and with the panel's page out of the browser's focus that moved the page's focus and not Steam's
+ * ring: Down from the answer, Up from Helpful and Up from the first choice claimed a press that moved nothing.
+ * The element is the same Focusable while the answer is newest, before and after a reload.
+ *
+ * While the answer is still being written the line already stands there, so nothing on screen moves when the
+ * answer ends, but it is no stop: Show details, which A opens, is there only once the answer has ended. The
+ * words about pressing are then left unseen and keep their room, or the line would grow by a row at the end.
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
 
-import { focusLastAnswerChunk } from "../../answer/bubble/answerBubbleNavigation";
-import { focusStrategyChromeFromAbove, queryTurnSlot } from "../../../shared/dpad/liveTurnFocusGraph";
-import { focusRegisteredReplyStop, registerReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { focusIntoAnswerBody } from "../../../shared/dpad/liveTurnFocusGraph";
+import { registerReplyStop, replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../../shared/dpad/focusNavigation";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { focusSumUpButton } from "./SessionSumUpSection";
 
-const NOTE_NEWEST = "The chat summed itself up before this answer. Press to read what it kept.";
+const NOTE_SAYS = "The chat summed itself up before this answer.";
+const NOTE_PRESS = " Press to read what it kept.";
+const NOTE_NEWEST = NOTE_SAYS + NOTE_PRESS;
 const NOTE_OLDER = "The chat summed itself up here.";
-const WARNING_FAILED =
-  "Couldn't sum up the chat this time, so this answer only knows the newest turns. It will try again on your next question.";
+const WARNING_AFTER = "so this answer only knows the newest turns. It will try again on your next question.";
+const WARNING_FAILED = `Couldn't sum up the chat this time, ${WARNING_AFTER}`;
+/**
+ * How the warning starts for each way summing up can end. The saved mark is
+ * "failed:<reason>", the reason being the code `chat_summary_failure.py` gives. A reason with no
+ * sentence here (an older chat, or a newer build's) gets the plain line above.
+ */
+const WARNING_START_BY_REASON: Record<string, string> = {
+  timed_out: "The AI took too long to sum up the chat",
+  no_room: "The chat was too long for the AI's room to sum it up",
+  unreachable: "The AI did not answer when the chat was summed up",
+  cut_off: "The AI stopped answering partway through summing up the chat",
+  model_error: "The AI ran into a problem while summing up the chat",
+  empty: "The AI sent back nothing when the chat was summed up",
+};
+
+function warningText(chatSummary: string): string {
+  const reason = chatSummary.startsWith("failed:") ? chatSummary.slice("failed:".length) : "";
+  if (!Object.prototype.hasOwnProperty.call(WARNING_START_BY_REASON, reason)) return WARNING_FAILED;
+  return `${WARNING_START_BY_REASON[reason]}, ${WARNING_AFTER}`;
+}
 
 /** The 13-pixel squeeze icon the drawing uses: four corners pressed inward. */
-function SqueezeIcon(): React.ReactElement {
+export function SqueezeIcon(): React.ReactElement {
   return (
     <svg className="bonsai-chat-summary-note-icon" width={13} height={13} viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -62,25 +99,57 @@ function SqueezeIcon(): React.ReactElement {
 
 /** The warning line, drawn only for an answer whose summary failed or ran out of time. */
 export function buildChatSummaryWarningElement(chatSummary: string | null | undefined): React.ReactElement | null {
-  if (chatSummary !== "failed") return null;
+  if (chatSummary !== "failed" && !chatSummary?.startsWith("failed:")) return null;
   return (
     <div className="bonsai-chat-status-line bonsai-chat-summary-warn" role="status">
-      {WARNING_FAILED}
+      {warningText(chatSummary)}
     </div>
   );
 }
 
 /**
- * Down off the note: the branch picker or checklist when this answer has one (the same hand-off the
- * answer bubble's own Down uses), otherwise the reply row's live stops in reading order.
+ * In: the note's words, what A does, its two ways out and its Steam nav node (`elRef` hears its element).
+ * Out: the note as a stop, the same look and presses wherever it stands: above the answer it speaks of
+ * (below), and at the chat's end after "Sum up this chat" (ChatSumUpEnd.tsx).
  */
-function downFromNote(turnKey: string): boolean {
+export function buildSummaryNoteStop(args: {
+  stopKey: string;
+  words: string;
+  navRef: unknown;
+  elRef?: (el: HTMLElement | null) => void;
+  onOpen: () => void;
+  onMoveUp: () => boolean;
+  onMoveDown: () => boolean;
+}): React.ReactElement {
+  const { stopKey, words, navRef, elRef, onOpen, onMoveUp, onMoveDown } = args;
+  let selfEl: HTMLElement | null = null;
   return (
-    focusStrategyChromeFromAbove(queryTurnSlot(turnKey)) ||
-    focusRegisteredReplyStop("helpful") ||
-    focusRegisteredReplyStop("reason-chips") ||
-    focusRegisteredReplyStop("note-keep") ||
-    focusRegisteredReplyStop("show-details")
+    <Focusable
+      key={stopKey}
+      className="bonsai-chat-summary-note"
+      ref={(el: HTMLElement | null) => {
+        selfEl = el;
+        elRef?.(el);
+      }}
+      aria-label={words}
+      onOKButton={onOpen}
+      onClick={onOpen}
+      {...({
+        /* Its own Steam nav node, "Show details"'s way, so every way onto the note is Steam's transfer. */
+        navRef,
+        onMoveUp: () => onMoveUp(),
+        onMoveDown: () => onMoveDown(),
+        onButtonDown: (evt: unknown) => {
+          if (selfEl && !elementHasGamepadFocus(selfEl)) return false;
+          if (isDeckDirectionUpEvent(evt)) return onMoveUp();
+          if (isDeckDirectionDownEvent(evt)) return onMoveDown();
+          return false;
+        },
+      } as Record<string, unknown>)}
+    >
+      <SqueezeIcon />
+      <span>{words}</span>
+    </Focusable>
   );
 }
 
@@ -89,11 +158,26 @@ export function buildChatSummaryNoteElement(args: {
   chatSummary: string | null | undefined;
   /** Only the newest answer's note is a stop that opens anything. */
   isNewest: boolean;
+  /** The answer is still being written: the same line in the same room, with nothing to press yet. */
+  writing?: boolean;
   /** Opens Show details on the Session tab for this turn. */
   onOpen: () => void;
+  /** Up off the note: the stop drawn over it in this turn (the transcript knows the question's own parts). */
+  onMoveUp: () => boolean;
 }): React.ReactElement | null {
-  const { turnKey, chatSummary, isNewest, onOpen } = args;
+  const { turnKey, chatSummary, isNewest, writing = false, onOpen, onMoveUp } = args;
   if (chatSummary !== "written") return null;
+  if (writing) {
+    return (
+      <div className="bonsai-chat-summary-note bonsai-chat-summary-note--older">
+        <SqueezeIcon />
+        <span>
+          {NOTE_SAYS}
+          <span aria-hidden="true" style={{ visibility: "hidden" }}>{NOTE_PRESS}</span>
+        </span>
+      </div>
+    );
+  }
   if (!isNewest) {
     return (
       <div className="bonsai-chat-summary-note bonsai-chat-summary-note--older">
@@ -102,35 +186,16 @@ export function buildChatSummaryNoteElement(args: {
       </div>
     );
   }
-  let selfEl: HTMLElement | null = null;
-  const up = () => focusLastAnswerChunk(turnKey);
-  const down = () => downFromNote(turnKey);
-  return (
-    <Focusable
-      key={`chat-summary-note-${turnKey}`}
-      className="bonsai-chat-summary-note"
-      ref={(el: HTMLElement | null) => {
-        selfEl = el;
-        registerReplyStop("summary-note", el);
-      }}
-      aria-label={NOTE_NEWEST}
-      onOKButton={onOpen}
-      onClick={onOpen}
-      {...({
-        onMoveUp: up,
-        onMoveDown: down,
-        onButtonDown: (evt: unknown) => {
-          if (selfEl && !elementHasGamepadFocus(selfEl)) return false;
-          if (isDeckDirectionUpEvent(evt)) return up();
-          if (isDeckDirectionDownEvent(evt)) return down();
-          return false;
-        },
-      } as Record<string, unknown>)}
-    >
-      <SqueezeIcon />
-      <span>{NOTE_NEWEST}</span>
-    </Focusable>
-  );
+  return buildSummaryNoteStop({
+    stopKey: `chat-summary-note-${turnKey}`,
+    words: NOTE_NEWEST,
+    navRef: replyStopNavRef("summary-note"),
+    elRef: (el) => registerReplyStop("summary-note", el),
+    onOpen,
+    onMoveUp,
+    /* Down: the answer it speaks of, drawn right under it. */
+    onMoveDown: () => focusIntoAnswerBody(turnKey),
+  });
 }
 
 /** How long to keep trying to land on the button while the panel mounts, and how often. */

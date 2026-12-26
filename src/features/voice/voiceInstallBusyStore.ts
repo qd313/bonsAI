@@ -11,7 +11,7 @@
  *
  * Solves: The section said "not installed" for a minute or more after the install finished, because the
  * busy flag lived in the component, the download box closing threw that copy away, and the new copy never
- * polled (the same shape as the knowledge base download, plan 64, and the chat row's return flag, plan 82).
+ * polled (the same shape as the knowledge base download and the chat row's return flag).
  *
  * Does not: Talk to the back end or know the install's progress; it holds one time stamp.
  */

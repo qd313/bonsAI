@@ -98,8 +98,8 @@ export function scrollTabContentsByStep(
  * Input: the scroll container. Output: the y below which nothing can be read.
  *
  * The Main tab's bottom dock (presets, Ask bar, context line) is sticky INSIDE this container, so
- * the container's own bottom edge is well below the last readable pixel. Measured on the Deck
- * 2026-09-06: the last part of a long answer sat a third behind the Ask bar with the ring on it,
+ * the container's own bottom edge is well below the last readable pixel. On the Deck the last part
+ * of a long answer sat a third behind the Ask bar with the ring on it,
  * because every check here compared against the container's bottom and saw nothing hidden.
  *
  * Falls back to the container's bottom on any tab that has no dock.
@@ -125,8 +125,8 @@ export function chunkHasContentAboveViewport(chunkEl: HTMLElement, scrollEl: HTM
 /**
  * Put `el`'s top edge at the scroll pane's own top edge, `padPx` below it. Unlike
  * `scrollIntoView({ block: "start" })` this ignores the pane's `scroll-padding-top`, which Steam's
- * Quick Access scroll area sets to 116 px: measured on the Deck
- * (workshop:test-evidence/plan64-NOTES-OPEN-SCROLL-rec.json), opening a "From the notes" block asked to
+ * Quick Access scroll area sets to 116 px: measured on the Deck,
+ * opening a "From the notes" block asked to
  * bring its header to the top, the header already sat exactly 116 px down, and the view moved 1 px
  * -- 17% of the block showed in a band of about 200 px above the dock. Nothing of ours is pinned
  * to the top of that pane (only the dock, at the bottom), so the full band is free to use.
@@ -147,8 +147,8 @@ export function scrollElementTopToPaneTop(el: HTMLElement, padPx = 4): boolean {
  * Scroll down just enough that `el` (something that has just opened) clears the bottom dock,
  * without pushing its own top, or `keep` (the control holding the ring, above it), off the top of
  * the pane. Plain scrollTop arithmetic, for the scroll-padding reason on scrollElementTopToPaneTop.
- * Plan 70 flow 4.2 (workshop:test-evidence/plan70-F4-SHOW-DETAILS.json): Show details opened its panel
- * with the tab row at y 617 behind the dock (top 600) and no scroll, so nothing seemed to happen.
+ * Without it, on the Deck Show details opened its panel with the tab row at y 617 behind the dock
+ * (top 600) and no scroll, so nothing seemed to happen.
  * `roomBelowPx` asks for that much clear room under `el` too (a row of chips that is about to have
  * a panel of unknown height drawn under it). Returns true when it moved the pane.
  */
@@ -179,8 +179,8 @@ export type SettleRevealOptions = {
   roomBelowPx?: number;
   /**
    * Asked before every pass: false drops that pass. A caller whose ring has since moved on must not
-   * have a pass still pending from its last press scroll the pane a second later: measured on the
-   * Deck 2026-10-08, the answer kept scrolling about a second after the ring left the Show details
+   * have a pass still pending from its last press scroll the pane a second later: on the
+   * Deck the answer kept scrolling about a second after the ring left the Show details
    * chips for the question box.
    */
   stillWanted?: () => boolean;
@@ -214,7 +214,7 @@ const revealedOnMount = new WeakSet<HTMLElement>();
  * For a `ref` callback: bring something that has just appeared out from behind the dock, once per
  * element, keeping whatever holds the ring on screen. The chat summary card appeared behind the
  * dock after Sum up finished (top 597, dock 600) and when opened from the note under an answer
- * (44 of 418 px showing), measured on the Deck 2026-09-25 and 2026-09-26.
+ * (44 of 418 px showing), measured on the Deck.
  */
 export function revealOnceWhenMounted(el: HTMLElement | null, keep: () => HTMLElement | null): void {
   if (!el || revealedOnMount.has(el)) return;

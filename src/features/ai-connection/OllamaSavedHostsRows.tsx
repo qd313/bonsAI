@@ -1,7 +1,7 @@
 /**
  * Title: Saved PC hosts rows
  *
- * Purpose: On the Ollama tab, when the AI runs on a PC rather than on this Deck, these are the
+ * Purpose: On the AI tab, when the AI runs on a PC rather than on this Deck, these are the
  * two rows that let a person keep a short list of PC addresses they use. The first row shows the
  * saved addresses as buttons; pressing one fills in the PC address and remembers it. The second is
  * a single button that saves whatever address is typed in right now, under a short name, and
@@ -33,14 +33,23 @@ type OllamaSavedHostsRowsProps = {
   onPersistOllamaIp: (ip: string) => void;
   /** Steam fills this with the Save row's node, so Up from the PC address row can hand the ring to it. */
   saveRowNavRef?: React.MutableRefObject<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>;
-  /** Down from the Save row: the PC address box under it (Steam's own move skipped it, plan 97). */
+  /** Down from the Save row: the PC address box under it (Steam's own move skips it). */
   onMoveDownFromSave?: () => boolean;
+  /** Up from the Save row: the saved PCs' row above it, else the switch above that. */
+  onMoveUpFromSave?: () => boolean;
+  /** Steam fills this with the saved PCs' row's node, so Down from the switch above and Up from Save can hand the ring to it. */
+  savedRowNavRef?: React.MutableRefObject<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>;
+  /** Up and Down from the saved PCs' row: the switch above, the Save row below. */
+  onMoveUpFromSaved?: () => boolean;
+  onMoveDownFromSaved?: () => boolean;
 };
 
 /**
  * The "Save current PC address" row and one row per saved PC. The Save row sits in its own Focusable so
  * Up from the PC address box can be handed to it through Steam, and Down from it goes back to the box
- * (plan 97: Steam's own move skipped the box). Each saved PC's row puts that address in the box.
+ * (Steam's own move skips the box). Each saved PC's button puts that address in the box. The saved PCs'
+ * row is one stop going Up and Down (Left and Right walk its buttons), with its own Steam node: Steam's own Down
+ * from the switch above skips it.
  */
 export const OllamaSavedHostsRows: React.FC<OllamaSavedHostsRowsProps> = ({
   namedOllamaHosts,
@@ -50,12 +59,20 @@ export const OllamaSavedHostsRows: React.FC<OllamaSavedHostsRowsProps> = ({
   onPersistOllamaIp,
   saveRowNavRef,
   onMoveDownFromSave,
+  onMoveUpFromSave,
+  savedRowNavRef,
+  onMoveUpFromSaved,
+  onMoveDownFromSaved,
 }) => (
   <>
     {namedOllamaHosts.length > 0 ? (
       <PanelSectionRow>
         <div style={{ fontSize: textPx(11), color: "#9fb7d5", marginBottom: 6 }}>Saved Ollama hosts (LAN)</div>
-        <Focusable flow-children="horizontal" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <Focusable
+          flow-children="horizontal"
+          style={{ display: "flex", flexWrap: "wrap", gap: 6 }}
+          {...({ navRef: savedRowNavRef, onMoveUp: onMoveUpFromSaved, onMoveDown: onMoveDownFromSaved } as Record<string, unknown>)}
+        >
           {namedOllamaHosts.map((entry) => (
             <Button
               key={`${entry.label}-${entry.host}`}
@@ -76,7 +93,7 @@ export const OllamaSavedHostsRows: React.FC<OllamaSavedHostsRowsProps> = ({
       {/* Its own Focusable: a Decky Button passes no move handlers on, and the row needs a Steam node to be handed the ring. */}
       <Focusable
         style={{ width: "100%" }}
-        {...({ navRef: saveRowNavRef, onMoveDown: onMoveDownFromSave } as Record<string, unknown>)}
+        {...({ navRef: saveRowNavRef, onMoveDown: onMoveDownFromSave, onMoveUp: onMoveUpFromSave } as Record<string, unknown>)}
       >
       <Button
         className={FOCUS_RING_BTN_CLASS}

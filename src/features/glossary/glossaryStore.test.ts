@@ -76,6 +76,22 @@ describe("glossaryStore", () => {
     expect(rpc).toHaveBeenCalledTimes(1);
   });
 
+  it("an answer with no words leaves the list as it was, so nothing on screen is drawn again", async () => {
+    rpc.mockResolvedValue({ ok: true, installed: true, game_title: "Hades", terms: [], reason: "" });
+    let draws = 0;
+    const { result } = renderHook(() => {
+      draws += 1;
+      return useGlossaryTerms("1145360");
+    });
+    const before = result.current;
+    const drawsBefore = draws;
+    ensureGlossaryLoaded("1145360");
+    await settle();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(result.current).toBe(before);
+    expect(draws).toBe(drawsBefore);
+  });
+
   it("a library that is not installed gives no words and no error", async () => {
     rpc.mockResolvedValue({ ok: true, installed: false, game_title: "", terms: [], reason: "not installed" });
     const { result } = renderHook(() => useGlossaryTerms("2321470"));

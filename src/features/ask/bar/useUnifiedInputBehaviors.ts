@@ -8,7 +8,7 @@
  * Used for: `index.tsx`, right after the settings and Ask orchestration hooks it reads from
  * exist.
  *
- * Solves: Nothing new — the same effects `Content` used to declare inline, moved out as a tight
+ * Solves: Keeps these two effects out of `Content`, as a tight
  * group (both are plain Ask-bar behavior, no state either reaches into the other).
  *
  * Does not: Decide what the persistence mode setting does elsewhere, or own the warning banner
@@ -65,7 +65,7 @@ export type UseUnifiedInputPersistenceArgs = {
 
 /*
  * In: the typed text and the persistence mode setting ("Remember what I typed": on keeps the text,
- * off keeps nothing; the old "Search only" choice is retired).
+ * off keeps nothing; those are the only two values).
  * Out: nothing — only calls `persistSearchQuery` and, on a mode change that should clear the
  * box, `setUnifiedInput("")`.
  * What can go wrong: the previous-mode ref must be updated every render this effect runs, even

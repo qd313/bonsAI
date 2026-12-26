@@ -24,38 +24,28 @@ different job even though they also gate what build_system_prompt adds.
 import re
 from typing import Optional
 
-from backend.power.tdp_intent import is_current_tdp_read_intent
-from backend.core.constants import (
-    DEFAULT_OLLAMA_BASE_URL,
-    OLLAMA_TAB_WHERE_AI_RUNS,
+from backend.power.tdp_intent import (
+    is_current_tdp_read_intent,
+    question_asks_about_watts,
+    question_asks_power_sweet_spot,
+    question_is_about_power_or_performance,
+    without_game_senses,
 )
+from backend.core.constants import DEFAULT_OLLAMA_BASE_URL
 
 
 def user_wants_power_or_performance_topic(question: str) -> bool:
     """True when the user message plausibly asks for Deck power/performance tuning."""
-    q = (question or "").lower()
-    return bool(
-        re.search(
-            r"\b("
-            r"tdp|watts?|fps|frame\s*rate|frametime|frame\s*pacing|performance|"
-            r"gpu\s*clock|\bmhz\b|\bgpu\b|thermal|overclock|underclock|\bapu\b|"
-            r"battery(\s+life|\s+drain|\s+saving)?|"
-            r"power\s*(limit|cap|saving|profile|draw)|"
-            r"stutter|stuttering|boost\s*mode|"
-            r"efficiency|sweet\s*spot"
-            r")\b",
-            q,
-            flags=re.IGNORECASE,
-        )
-    )
+    return question_is_about_power_or_performance(question)
 
 
 # A question about the Deck's own battery or power draw. Narrower than user_wants_power_or_performance_topic
 # on purpose: plain "performance", "stutter" or "gpu" talk is not a request for watts and frame caps, and a
 # bare "battery" or "drain" is often a game item or mechanic ("the battery in this puzzle", "mana drain").
+# "watts" and "sweet spot" need a second word too; those two rules are in tdp_intent.py.
 _POWER_TUNING_ASK_RE = re.compile(
     r"\b("
-    r"tdp|watts?|wattage|"
+    r"tdp|"
     r"battery\s+(life|lives|drain\w*|saving|saver|usage|use|last\w*|percent\w*)|"
     r"(save|saving|extend|preserve|conserve)\s+(my\s+|the\s+|some\s+)?battery|on\s+battery|"
     r"power\s+drain|drain(s|ing)?\s+(my|the)\s+battery|"
@@ -72,14 +62,14 @@ def _user_asks_sweet_spot_tuning(question: str) -> bool:
 
     These all want the same answer: exact Quick Access values (TDP in watts, a frame cap, the
     refresh rate). A reply that only lists general tips has nothing a person can set, which is
-    what plan 72 and plan 78 saw (5 of 18 power answers held a number). "What is my TDP right
+    what was measured on the Deck (5 of 18 power answers held a number). "What is my TDP right
     now" and Ollama / network questions are different jobs and do not match."""
     s = (question or "").lower()
     if not s.strip() or is_current_tdp_read_intent(s) or user_asks_ollama_bonsai_host_or_latency(s):
         return False
-    if "sweet spot" in s or ("efficiency" in s and "spot" in s):
+    if question_asks_power_sweet_spot(s) or question_asks_about_watts(s):
         return True
-    return bool(_POWER_TUNING_ASK_RE.search(s))
+    return bool(_POWER_TUNING_ASK_RE.search(without_game_senses(s)))
 
 
 SWEET_SPOT_QAM_LINE = (
@@ -95,14 +85,14 @@ SWEET_SPOT_QAM_LINE = (
 )
 
 GRAPHICS_RESOLUTION_SPEED = (
-    "\n\nDISPLAY TARGETS (Speed mode): This ask is about graphics or performance tuning on Deck. "
+    "\n\nDISPLAY TARGETS: This ask is about graphics or performance tuning on Deck. "
     "The device may be used at **1280×800** (built-in panel), **1080p** on an external display, or **4K**. "
     "In **one reply**, give **separate labeled guidance for all three** (clear headings: 1280×800, 1080p, 4K), including "
     "in-game options, **Quick Access → Performance** levers where relevant, and the required JSON when you change TDP or GPU MHz.\n"
 )
 
 GRAPHICS_RESOLUTION_STRATEGY = (
-    "\n\nDISPLAY TARGETS (Strategy mode): Do **not** give full triple-resolution tuning tables in this first reply. "
+    "\n\nDISPLAY TARGETS: Do **not** give full triple-resolution tuning tables in this first reply. "
     "Use the required ```bonsai-strategy-branches``` fence with **exactly four** options: **a, b, c** = **1280×800**, **1080p**, **4K** (short, clear labels); "
     "**d** = a custom entry with **exact JSON** `\"id\":\"d\"` and a short label like **Enter your own** (or **Type my resolution**). "
     "The plugin turns option **d** into a button that only opens the text field with a starter line—do not describe that UI behavior in the visible prose. "
@@ -112,9 +102,9 @@ GRAPHICS_RESOLUTION_STRATEGY = (
 )
 
 GRAPHICS_RESOLUTION_EXPERT = (
-    "\n\nDISPLAY TARGETS (Expert mode): Give **concrete recommendations for all three** outputs—**1280×800**, **1080p**, and **4K**—in separate labeled sections. "
+    "\n\nDISPLAY TARGETS: Give **concrete recommendations for all three** outputs—**1280×800**, **1080p**, and **4K**—in separate labeled sections. "
     "Then **end** with a follow-up that lists **(1) 1280×800 (2) 1080p (3) 4K (4) Enter your own** — for (4) tell the user they can describe their exact display in the next message, "
-    "starting with **My resolution is:** … (Strategy mode on Deck also exposes this as a branch button **d**). "
+    "starting with **My resolution is:** …. "
     "Ask which target to refine next, or to send their custom line.\n"
 )
 
@@ -341,9 +331,9 @@ def question_matches_troubleshooting_log_context(question: str) -> bool:
 OLLAMA_BONSAI_SETUP_LINE = (
     "\n\nOLLAMA / bonsAI (host & inference): The user is asking about **slow or failing Ollama responses** and/or **how Ollama is set up for bonsAI**. "
     "Answer as **LLM/host/network** guidance — **not** Steam **Performance / TDP / FPS / QAM game sliders** unless they explicitly tie slowness to those.\n"
-    f"Cover, in plain steps: **bonsAI {OLLAMA_TAB_WHERE_AI_RUNS}** — base URL / host (Deck-local `{DEFAULT_OLLAMA_BASE_URL}` vs Ollama on a **PC** on the LAN), **hard timeout** and warning threshold, **Ollama keep-alive** (how long models stay loaded vs VRAM).\n"
+    f"Cover, in plain steps, bonsAI's **AI tab**: under **AI and models**, the switch **Run the AI on this Deck** (`{DEFAULT_OLLAMA_BASE_URL}`); off, a **PC**’s LAN address; under **Waiting and memory**, **Set my own wait limits** (when to warn or give up) and **Keep the AI ready** (how long it stays loaded).\n"
     "Cover **host reachability**: on the PC running Ollama, `OLLAMA_HOST` / bind address, OS firewall allowing **11434**, same subnet as the Deck, and correcting typos in the URL.\n"
-    "Cover **model load**: large or heavy tags are slower on Deck; suggest smaller or better-quantized models; **Ask mode** (Speed / Strategy / Expert) changes fallback chains; **model policy tier** can limit which tags run.\n"
+    "Cover **model load**: large tags are slower on Deck; suggest smaller or better-quantized models in **AI models**, where **“Open source only”** can limit which tags run.\n"
     "Cover **telling network vs compute delay**: first-token wait vs steady tokens/s; if the host is remote, mention Wi‑Fi vs Ethernet and distance to the PC.\n"
     "Point to **docs/troubleshooting.md** themes (firewall, `OLLAMA_HOST`, LAN) when relevant. "
     "Do **not** output the ```json``` TDP/GPU recommendation block for this topic.\n"
@@ -361,27 +351,23 @@ HARDWARE_APPENDIX_SKIPPED_FOR_TROUBLESHOOT = (
 )
 
 MODEL_POLICY_TIERS_LINE = (
-    "\n\nMODEL POLICY TIERS (bonsAI): The user wants **what bonsAI’s Model policy tiers are** and how they differ—not a vague nod. "
+    "\n\nMODEL LICENCES (bonsAI): The user wants **which AI models bonsAI may use, by licence** explained—not a vague nod. "
+    "The screen has **no numbered tiers**, only two switches in **AI models**, on the **AI tab**: name the switches, never a tier number. "
     "Answer in clear sections:\n"
-    "**1) What this controls:** bonsAI picks **ordered Ollama model fallbacks** from tags on the user’s host; the tier only changes **which tag families may appear** in that list. It does not install models.\n"
-    "**2) FOSS / open-source vs open-weight vs closed:** In plain language: **FOSS / open-source–aligned** (Tier 1 routing) means families we classify as **source-available under open licenses** for routing—**not** a lawyer’s verdict. "
-    "**Open model / open-weight** (Tier 2) usually means **weights are published** for local inference, but **license, training transparency, or use rules** can differ from Tier 1. "
-    "**Closed / proprietary / non-FOSS** (Tier 3 bucket) means tags we treat as outside those defaults, plus **unclassified** Ollama names not in our table—users must **read upstream licenses**.\n"
-    "**3) The three tiers (match UI labels):** "
-    "**Tier 1 — Open-source only:** strictest; FOSS-aligned routing families only. "
-    "**Tier 2 — Open-source + open model (open-weight):** Tier 1 **plus** common open-weight families. "
-    "**Tier 3 — Non-FOSS + unclassified:** requires explicit unlock; broadest; unknown tags only when allowed—**verify trust and license**.\n"
-    "State that classifications are **heuristic for UX/routing**, not legal advice. Mention **Permissions (or Settings) → Model policy** where the user changes tier, and that replies can show a short **Model source disclosure** after an Ask. "
+    "**1) What this controls:** bonsAI picks **ordered Ollama model fallbacks** from tags on the user’s host; the switches only change **which models may appear** in that list. They do not install models.\n"
+    "**2) “Open source only” on (the default):** only models under **open-source licences** (Apache 2.0 or MIT). FOSS means the same thing here. "
+    "**Off:** also **open-weight** models: the **weights are published**, but the licence is the maker’s own and may limit use or sharing.\n"
+    "**3) “Use models bonsAI does not know”, under Advanced (off by default):** also every other installed model. bonsAI cannot check what such a model is or its licence, so users must **read the licence themselves**. Turning it on turns “Open source only” off.\n"
+    "State that classifications are **heuristic for UX/routing**, not legal advice. Mention that **Show details** under a reply names the model that wrote it. "
     "Do **not** pivot to Steam Performance/TDP unless they ask. "
-    "If **Strategy Guide mode** is active but this message is **only** about model policy (not gameplay), **do not** output ```bonsai-strategy-branches```—answer with a normal explanation.\n"
+    "If this message is **only** about model policy (not gameplay), **do not** output ```bonsai-strategy-branches```—answer with a normal explanation.\n"
 )
 
 # Strategy first turns carry a mandatory game choice menu. With no game running, a question about
-# the Deck itself made the model take the game from the chat's earlier question (seen 2026-09-27,
-# plan 72; cause found in plan 76). This wins over the mandatory wording, like the model-policy
-# line above it does.
+# the Deck itself made the model take the game from the chat's earlier question. This wins over
+# the mandatory wording, like the model-policy line above it does.
 DECK_ITSELF_NO_GAME_MENU_LINE = (
-    "\n\nDECK ITSELF (Strategy first turn): This message looks like a question about the Steam Deck itself "
+    "\n\nDECK ITSELF: This message looks like a question about the Steam Deck itself "
     "(SteamOS, the overlay, Quick Access, controls, settings, or bonsAI), not about a game, and no game is running. "
     "For this message the branch picker above is **not** required: answer normally and do NOT output "
     "```bonsai-strategy-branches```. Never build a choice menu about a game, and never take a game or its places "

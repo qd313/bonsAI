@@ -1,5 +1,5 @@
 /**
- * Title: Pull models — the "enable Tier 2" prompt
+ * Title: Pull models — the "Allow this model?" box
  *
  * Purpose: Owns the confirm dialog PullModelsModal shows before letting an open-weight model
  * through while the licence policy is still Tier 1 (open-source only), plus the small helper both
@@ -45,7 +45,7 @@ export type PullModelTier2Confirm = {
 };
 
 /**
- * Own the Tier 2 disclosure dialog and the shared nested-modal close helper. Every hook below
+ * Own the Tier 2 disclosure dialog and the shared nested-modal close helper. Every hook in it
  * must keep its position — React matches hooks by the order they run in.
  */
 export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullModelTier2Confirm {
@@ -81,24 +81,23 @@ export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullM
       onBeforeNestedDeckyModal?.();
       const handle = showModal(
         <TwoButtonConfirmModal
-          title="Enable Tier 2 for this model?"
+          title="Allow this model?"
           body={
             <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45 }}>
               <div style={{ marginBottom: 8 }}>
-                <span style={{ color: "#9ce7ff" }}>{entry.tag}</span> is open-weight, so{" "}
-                <strong>Tier 1 (open-source only)</strong> will not use it for Ask. Enable <strong>Tier 2</strong> to allow
-                it. Its license may limit use or sharing.
+                <span style={{ color: "#9ce7ff" }}>{entry.tag}</span> is not open source. Its maker sets the terms, and they
+                may limit use or sharing.
               </div>
-              <div style={{ color: "#c5d4e3" }}>Change this later in Ollama → AI models → License.</div>
+              <div style={{ color: "#c5d4e3" }}>This turns “Open source only” off. You can turn it on again in AI models.</div>
             </div>
           }
           /*
            * Two buttons, the action on the left and Cancel on the right where the ring starts, so an A pressed by habit changes
-           * nothing, the sister box in usePullModelSubmitSelected.tsx (this box once opened with the ring
-           * on the action, found in the code, plan 76 lane 2; then it had Not now / Enable Tier 2 and
-           * queue / Cancel). B is Cancel.
+           * nothing, like the sister box in usePullModelSubmitSelected.tsx. Steam's own box starts the ring on its first
+           * button, so it either opens on the action or, with a safe "Not now" put first, has three buttons with Steam's
+           * own Cancel. B is Cancel.
            */
-          actionLabel="Enable Tier 2 and queue"
+          actionLabel="Allow and add"
           onCancel={() => completeNestedModalClose(() => handle.Close())}
           onAction={() => {
             openWeightTierConfirmedRef.current.add(entry.tag);

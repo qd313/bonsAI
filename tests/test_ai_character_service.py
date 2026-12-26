@@ -11,7 +11,6 @@ from backend.characters.ai_character_service import (
     is_pyro_asshole_mode,
     is_spy_lying_mode,
     pyro_asshole_mode_active,
-    pyro_manager_carousel_tip_addon,
     spy_lying_mode_active,
 )
 from backend.characters.spy_confession_service import SPY_LIES_TAG_CLOSE, SPY_LIES_TAG_OPEN
@@ -180,6 +179,20 @@ class AiCharacterServiceTests(unittest.TestCase):
         self.assertIn("bonsai", out.lower())
         self.assertIn("Stay factually correct", out)
 
+    def test_pyro_character_text_has_no_repository_nudge(self):
+        for intensity in ("subtle", "balanced"):
+            out = build_roleplay_system_suffix(
+                {
+                    "ai_character_enabled": True,
+                    "ai_character_random": False,
+                    "ai_character_preset_id": PYRO_PRESET_ID,
+                    "ai_character_custom_text": "",
+                    "ai_character_accent_intensity": intensity,
+                }
+            ).lower()
+            for word in ("repository", "github", "contribut", "open-source", "advocate"):
+                self.assertNotIn(word, out, f"{intensity}: {word}")
+
     def test_pyro_heavy_uses_asshole_mode_not_helpful_footer(self):
         out = build_roleplay_system_suffix(
             {
@@ -241,17 +254,6 @@ class AiCharacterServiceTests(unittest.TestCase):
         )
         self.assertEqual(meta.resolved_preset_id, PYRO_PRESET_ID)
         self.assertIn("talent manager", meta.suffix)
-
-    def test_pyro_manager_carousel_tip_addon_contains_verbatim_tip(self):
-        addon = pyro_manager_carousel_tip_addon("File an issue with repro steps")
-        self.assertIn("CAROUSEL TIP", addon)
-        self.assertIn("File an issue with repro steps", addon)
-        self.assertIn("TDP/GPU JSON block", addon)
-
-    def test_pyro_asshole_carousel_tip_addon_omits_json_instruction(self):
-        addon = pyro_manager_carousel_tip_addon("Set my TDP to 50 watts", asshole=True)
-        self.assertIn("Set my TDP to 50 watts", addon)
-        self.assertNotIn("TDP/GPU JSON block", addon)
 
 
 class SpyLyingModeTests(unittest.TestCase):

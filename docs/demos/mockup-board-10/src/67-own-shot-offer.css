@@ -1,0 +1,108 @@
+<style>
+/* ============================================================
+   Board 10, tab 7 (plan 111): bonsAI's own screenshot, offered when the panel is opened again.
+   Every rule here starts with .mo so it cannot touch another tab.
+   Sizes and colours are the plugin's own (see the header of 77-own-shot-offer.js for each file); the chip row, the
+   offer, the attached row, the notice and the closed panel are copied from board 7, tab 6 (68-share.css, .b7t6-*),
+   not shared. The chat's rating rows and the Speed answer's green are drawn from the Deck's pictures.
+   ============================================================ */
+.mo [hidden] { display: none !important; }
+.mo .qam { position: relative; }
+
+/* the chat, as in the Deck's picture */
+.mo-chat .k2-eline { margin-bottom: 8px; }
+.mo .mo-ans { border-color: rgba(74,222,128,.42); background: #1d3326; margin-right: 34px; padding: 8px 14px 18px 14px; }
+.mo-rate { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 0 0; }
+.mo-rate-q { margin: 0; font-size: 11px; color: #b8c4d0; }
+.mo-rate-row { display: flex; gap: 8px; }
+.mo-rbtn { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.03); font-size: 11px; color: #c8d2dc; }
+.mo-rbtn-i { display: inline-flex; width: 13px; height: 13px; }
+.mo-rbtn-i svg { width: 13px; height: 13px; display: block; stroke-width: 1.8; }
+
+/* the row above the question box: two chips 26 tall and 6 apart, or the offer alone in their place */
+.mo-host { flex: none; display: grid; padding-bottom: 6px; min-width: 0; }
+.mo-chips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; height: 26px; }
+/* the chip with the ring widens to show all its words; the other keeps at least 30 points */
+.mo-chips.w0 { grid-template-columns: minmax(0, max-content) minmax(30px, 1fr); }
+.mo-chips.w1 { grid-template-columns: minmax(30px, 1fr) minmax(0, max-content); }
+.mo-chip, .mo-offer { height: 26px; min-width: 0; border-radius: 4px; font-size: 11px; line-height: 1.2; color: #c4d3e2;
+  background: linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 3px rgba(0,0,0,.4); }
+.mo-chip { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.mo-offer { display: flex; align-items: center; gap: 7px; width: 100%; padding: 0 8px 0 3px; text-align: left; white-space: nowrap; overflow: hidden; }
+.mo-offer span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mo-thumb { flex: none; width: 34px; height: 21px; border-radius: 2px; object-fit: cover; display: block; }
+.qam .mo-chip[data-stop].ring, .qam .mo-offer[data-stop].ring { outline: none; color: #eef7fd;
+  background: linear-gradient(rgba(56,189,248,.20), rgba(56,189,248,.20)), linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 3px rgba(0,0,0,.4); }
+
+/* the strip: the paperclip (a stop, with its "1" once a picture is attached), the game, Speed, the mic, Ask */
+.mo .mo-clip { width: 20px; height: 20px; position: relative; align-items: center; justify-content: center; color: #dbe6f3; cursor: pointer; }
+.mo .mo-clipi { display: inline-flex; width: 15px; height: 15px; }
+.mo .mo-clipi svg { width: 15px; height: 15px; display: block; }
+.mo-badge { position: absolute; right: -8px; top: -8px; min-width: 14px; height: 14px; border-radius: 999px; background: #dfeaf6; color: #1d2a38; font-size: 9px; line-height: 14px; font-weight: 700; text-align: center; }
+.mo button.k2-mode { border: 0; }
+.mo .k2-mode.mo-speed { color: #4ade80; background: rgba(74,222,128,.06); }
+.mo button.k2-ic { cursor: pointer; }
+.mo .k2-game .mo-gname { flex: 0 1 auto; width: auto; height: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the attached row, under the box */
+.mo-att { flex: none; display: flex; align-items: center; gap: 10px; min-height: 38px; border-radius: 8px;
+  border: 1px solid rgba(150,187,223,.62); background: linear-gradient(180deg, rgba(64,93,124,.42) 0%, rgba(48,71,95,.42) 100%);
+  color: #e3edf7; padding: 5px 8px; }
+.mo-big { flex: none; width: 58px; height: 34px; border-radius: 4px; object-fit: cover; background: rgba(255,255,255,.06); display: block; }
+.mo-att-pv { flex: 1; min-width: 0; min-height: 30px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: #e3edf7; text-align: left; }
+.mo-att-i { flex: none; display: inline-flex; width: 17px; height: 17px; }
+.mo-att-i svg { width: 17px; height: 17px; display: block; }
+.mo-att-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.mo-att-n { display: block; font-size: 11px; color: #dbe7f3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-att-s { display: block; font-size: 8px; color: #cfdeed; font-weight: 600; margin-top: 2px; }
+.mo-att-x { flex: none; width: 36px; min-width: 36px; height: 34px; padding: 0; border: 0; background: transparent; color: #dce8f4; display: flex; align-items: center; justify-content: center; }
+.mo-att-x svg { width: 18px; height: 18px; display: block; }
+
+/* a notice, and the game behind the closed panel */
+.mo-toast { position: absolute; left: 8px; right: 8px; top: 6px; z-index: 60; display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border-radius: 4px;
+  background: linear-gradient(180deg, #2c3644, #1f2731); box-shadow: 0 6px 18px rgba(0,0,0,.6); color: #fff; animation: mo-in .25s ease-out; }
+.mo-toast b { display: block; font-size: 12px; line-height: 1.3; }
+.mo-toast span:not(.mo-toast-i) { display: block; font-size: 11px; line-height: 1.35; color: #b8bcbf; }
+.mo-toast-i { flex: none; width: 18px; height: 18px; color: #52d88a; display: inline-flex; margin-top: 1px; }
+.mo-toast-i svg { width: 18px; height: 18px; }
+@keyframes mo-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.mo-game { position: absolute; inset: 0; z-index: 40; background: #000; }
+.mo-game img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qam .mo-reopen { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; padding: 7px 12px; border-radius: 6px;
+  border: 1px dashed rgba(255,255,255,.7); background: rgba(0,0,0,.62); color: #fff; font-size: 11px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .mo-toast { animation: none; } }
+
+/* ---------- on the page, around each drawing ---------- */
+.mo-top { display: grid; gap: 8px; }
+.mo-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 16px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.mo-top-n { margin: 0; font-size: 14px; color: var(--ink-2); }
+.mo-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.mo-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.mo-ctl button.mo-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.mo-ctl button.mo-pgsw { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.mo-pill { flex: none; width: 30px; height: 16px; border-radius: 8px; background: var(--card-line); position: relative; }
+.mo-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); transition: left 120ms; }
+.mo-pgsw[aria-pressed="true"] .mo-pill { background: var(--leaf); }
+.mo-pgsw[aria-pressed="true"] .mo-pill::after { left: 16px; background: var(--leaf-ink); }
+.mo-said { flex-basis: 100%; color: var(--ink); min-height: 4.5em; }
+.mo-where { margin: 0; font-size: 13px; color: var(--ink-2); min-height: 2.9em; }
+.mo-count { margin: 0; font-size: 15px; color: var(--ink); }
+.mo-count b { color: var(--leaf); }
+.mo-rule { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; border-left: 4px solid; }
+.mo-rule.kept { border-color: var(--leaf); background: color-mix(in srgb, var(--leaf) 10%, transparent); }
+.mo-rule.kept b { color: var(--leaf); }
+.mo-rule.bent { border-color: var(--q-amber, #f2cf84); background: color-mix(in srgb, #f2cf84 10%, transparent); }
+.mo-rule.bent b { color: var(--q-amber, #f2cf84); }
+.mo-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+.mo-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .mo-pill::after { transition: none; } }
+@media (max-width: 420px) {
+  #tab-p111-t7 .opt { padding: 12px 6px; }
+  #tab-p111-t7 .deck-wrap { padding: 10px 0; }
+}
+</style>

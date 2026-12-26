@@ -10,8 +10,7 @@
  * slice, so an early step does not vanish once the model has written past it.
  * Does not: Draw the row, its open block or the live block — the transcript and
  * buildReasoningFoldElement.tsx do, from the state this hands back.
- * Caution: Lifted out of MainTabChatTranscript on 2026-09-24, called from the exact spot the block
- * occupied — see tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
+ * Caution: called from the exact spot in MainTabChatTranscript that the block occupied — see tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
  */
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 

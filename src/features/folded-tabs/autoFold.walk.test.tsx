@@ -1,0 +1,178 @@
+/**
+ * Title: "Open sections as you walk" around the walk itself (plan 105, lane C2)
+ * Purpose: What the per-tab walks (autoFold.walkOllama, walkSettings, walkDeveloper) leave out, on the real Ollama tab:
+ *          the maintainer's own words at named stops (Download, the knowledge base's last setting, opens Connection
+ *          tuning; Keep the AI ready, its second, closes the knowledge base; the same in reverse going Up); Left and
+ *          Right along a row (the Developer tab's Thinking buttons), and a tap, open and close nothing; with the switch off the walk is today's, nothing is held, and the
+ *          browser's own scroll anchoring stays on; and the late look after a hold puts a row Steam's glide carried on
+ *          back once, unless a press came first.
+ * Used for: autoFold.ts, holdTabBodyStop (useTabBodyFocusScroll.ts), FoldedSection.tsx's FoldedColumn, foldedTabs.ts.
+ * Does not: Know the Deck's real heights (foldedTabWalk.tsx's flow model); the Deck walk measures the truth.
+ */
+import { act, cleanup } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing({ toggleField: true }),
+);
+
+import { buildFoldedTabsSection } from "./foldedTabs";
+import type { FoldedLanding, FoldedTabWalk } from "../../test-harness/foldedTabWalk";
+import { putSteamRingOn } from "../../test-harness/steamRing";
+import {
+  BOUND,
+  DECK_PANE,
+  DEVELOPER_CASE,
+  OLLAMA_CASE,
+  PANE_TOP,
+  everyOpenWalk,
+  names,
+  openNow,
+  resetAutoFoldWalk,
+  seeing,
+  switchOn,
+  walk,
+  walkSeeing,
+  type Seen,
+} from "../../test-harness/autoFoldWalk";
+
+beforeEach(() => resetAutoFoldWalk());
+afterEach(() => cleanup());
+
+describe("on the Ollama tab, in the maintainer's words", () => {
+  const at = (seen: Seen[], name: string) => seen.find((s) => s.l.name === name)!;
+
+  it("Download knowledge base (the knowledge base's last setting) opens Waiting and memory; Keep the AI ready, its second and the tab's last (plan 107: no AI models section below), closes the knowledge base; going Up, Set my own wait limits opens it again", () => {
+    switchOn();
+    const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    const down = [seeing(w, w.enter()), ...walkSeeing(w, "down")];
+    expect(at(down, "Download").open).toEqual(["kb", "tuning"]);
+    expect(at(down, "Set my own wait limits").open).toEqual(["kb", "tuning"]);
+    expect(at(down, "Keep the AI ready").open).toEqual(["tuning"]);
+    const up = walkSeeing(w, "up");
+    expect(at(up, "Keep the AI ready").open).toEqual(["tuning"]);
+    expect(at(up, "Set my own wait limits").open).toEqual(["kb", "tuning"]);
+    expect(at(up, "Download").open).toEqual(["kb", "tuning"]);
+    w.unmount();
+  });
+});
+
+describe("along a row, and by touch", () => {
+  it("Left and Right along Thinking's buttons on the Developer tab open and close nothing; a tap opens and closes nothing", () => {
+    switchOn();
+    const w = walk(DEVELOPER_CASE, DECK_PANE, "nearest");
+    w.enter();
+    let landing: FoldedLanding | null = null;
+    while ((landing = w.press("down")) && landing.name !== "Thinking: Auto");
+    expect(openNow(w.container)).toEqual(["tune", "kb"]);
+    const brief = Array.from(w.container.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "Brief")!;
+    act(() => brief.focus());
+    expect(openNow(w.container)).toEqual(["tune", "kb"]);
+    /* A tap on Navigation's line: a D-pad landing there would close the sections above; a tap leaves them. */
+    const other = w.container.querySelector<HTMLElement>('[data-bonsai-fold-line="navigation"]')!;
+    act(() => {
+      other.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      other.focus();
+    });
+    expect(openNow(w.container)).toEqual(["tune", "kb"]);
+    w.unmount();
+  });
+});
+
+describe("arriving on a tab with the switch on (the Deck, plan 105 block D3a: Ollama 1 of 3, Developer 1 of 2)", () => {
+  /*
+   * On arrival Steam may put the ring somewhere other than the first section: back on a control it last held, or on
+   * the LAST line (foldedTabArrival.ts records both). That landing used to close the first section and open nothing,
+   * and then no landing ever opened anything again: the Deck saw every section shut and five lines walked past.
+   */
+  const stray = [
+    { t: OLLAMA_CASE, line: "models", what: "the last line, as after a shoulder switch" },
+    { t: DEVELOPER_CASE, line: "navigation", what: "a closed section's line, as Steam's way back from the tab bar to a control it last held" },
+  ];
+  for (const { t, line, what } of stray) {
+    it(`${t.name}: a stray first landing on ${what}, then the first line: the first section is open, and Down opens every section in turn`, () => {
+      const reference = everyOpenWalk(t);
+      switchOn();
+      const w = walk(t, DECK_PANE, "nearest");
+      expect(openNow(w.container)).toEqual([t.ids[0]]);
+      act(() => putSteamRingOn(w.container.querySelector<HTMLElement>(`[data-bonsai-fold-line="${line}"]`)));
+      expect(openNow(w.container).length, "some section stays open after the stray landing").toBeGreaterThan(0);
+      /* The arrival code (or Down from the tab bar) then puts the ring on the first line. */
+      const down = [seeing(w, w.enter()), ...walkSeeing(w, "down")];
+      expect(down[0]!.open).toEqual([t.ids[0]]);
+      expect(names(down)).toEqual(reference.down);
+      w.unmount();
+    });
+  }
+});
+
+describe("the switch off means nothing changed", () => {
+  it("off, the first section's settings, then only lines: the walk of today, nothing held", () => {
+    const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    const down = [seeing(w, w.enter()), ...walkSeeing(w, "down")];
+    expect(down.filter((s) => s.line).map((s) => s.section)).toEqual(OLLAMA_CASE.ids);
+    expect(down.every((s) => s.open.join() === "where")).toBe(true);
+    expect(down.every((s) => s.l.held === 0)).toBe(true);
+    w.unmount();
+  });
+
+  it("the browser's own scroll anchoring is turned off only while the switch is on", () => {
+    expect(buildFoldedTabsSection()).toMatch(
+      /\.bonsai-tab-body-root:has\(\.bonsai-fold-column\[data-bonsai-walk-opens="true"\]\)\s*\{\s*overflow-anchor: none;/,
+    );
+    expect(buildFoldedTabsSection().match(/overflow-anchor/g)).toHaveLength(1);
+    const off = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    expect(off.container.querySelector(".bonsai-fold-column")!.hasAttribute("data-bonsai-walk-opens")).toBe(false);
+    off.unmount();
+    switchOn();
+    const on = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    expect(on.container.querySelector(".bonsai-fold-column")!.getAttribute("data-bonsai-walk-opens")).toBe("true");
+    on.unmount();
+  });
+});
+
+describe("the late look after a hold", () => {
+  afterEach(() => vi.useRealTimers());
+
+  /**
+   * Walk Down until a landing whose redraw turned the pane (a section above the ring closed) and left the ring inside
+   * Steam's band (116 px clear at the pane's top, 80 at its bottom), where the late look may act; returns the pane.
+   */
+  function untilHeld(w: FoldedTabWalk): { pane: HTMLElement; ring: HTMLElement } {
+    w.enter();
+    for (let i = 0; i < BOUND; i++) {
+      const l = w.press("down");
+      if (!l) break;
+      const inBand = l.top >= PANE_TOP + 116 && l.bottom <= PANE_TOP + DECK_PANE - 80;
+      if (Math.abs(l.held) > 1 && inBand) return { pane: w.container.querySelector<HTMLElement>("[data-pane]")!, ring: l.stop };
+    }
+    throw new Error("no hold on the way down");
+  }
+
+  it("a glide that carries the held row on is put back once, about ten frames later", () => {
+    vi.useFakeTimers();
+    switchOn();
+    const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    const { pane, ring } = untilHeld(w);
+    const top = ring.getBoundingClientRect().top;
+    /* Steam's glide, aimed before the change, carries on by 6 px. */
+    pane.scrollTop = pane.scrollTop + 6;
+    expect(ring.getBoundingClientRect().top).toBeCloseTo(top - 6, 5);
+    act(() => vi.advanceTimersByTime(200));
+    expect(ring.getBoundingClientRect().top).toBeCloseTo(top, 5);
+    w.unmount();
+  });
+
+  it("a press before the look cancels it: the person's next landing is never pulled back", () => {
+    vi.useFakeTimers();
+    switchOn();
+    const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    const { pane } = untilHeld(w);
+    pane.scrollTop = pane.scrollTop + 6;
+    w.press("down");
+    const after = pane.scrollTop;
+    act(() => vi.advanceTimersByTime(200));
+    expect(pane.scrollTop).toBe(after);
+    w.unmount();
+  });
+});

@@ -268,3 +268,30 @@ describe("turn header D-pad Down with a Show reasoning line below it", () => {
     expect(mockedFocusFirstAnswerChunk).toHaveBeenCalledWith("turn-1");
   });
 });
+
+describe("the question row has a plain name", () => {
+  const LONG = "Where do I find the hidden vault under the old lighthouse after the second boss fight ".repeat(2);
+  const labelOf = (props: Record<string, unknown>) => props["aria-label"];
+  const kidsOf = (el: React.ReactElement) =>
+    React.Children.toArray((el.props as { children?: React.ReactNode }).children).filter(Boolean) as React.ReactElement[];
+
+  it("names the focusable question body 'Your question' for a long question, with none of its words", () => {
+    const el = buildTurnHeaderElement({ turnId: "t", title: LONG, expanded: true, onActivate: () => {}, onRetry: () => {} });
+    const body = kidsOf(el)[1]!.props as Record<string, unknown>;
+    expect(String(body.className)).toContain("bonsai-chat-turn-row-body");
+    expect(labelOf(body)).toBe("Your question");
+    for (const word of LONG.split(/\s+/).filter((w) => w.length > 3)) {
+      expect(String(labelOf(body)).toLowerCase()).not.toContain(word.toLowerCase());
+    }
+  });
+
+  it("names a short question's body the same way", () => {
+    const el = buildTurnHeaderElement({ turnId: "t", title: "hi", expanded: true, onActivate: () => {}, onRetry: () => {} });
+    expect(labelOf(kidsOf(el)[1]!.props as Record<string, unknown>)).toBe("Your question");
+  });
+
+  it("names the single-stop row (older turns, no Retry) too", () => {
+    const el = buildTurnHeaderElement({ turnId: "t", title: LONG, expanded: false, onActivate: () => {} });
+    expect(labelOf(el.props as Record<string, unknown>)).toBe("Your question");
+  });
+});

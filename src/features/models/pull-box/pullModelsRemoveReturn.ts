@@ -3,8 +3,8 @@
  *
  * Purpose: In the AI models screen, a row's Remove from Deck control opens the "Remove <model> from the
  * Deck?" box. When that box closes with Cancel or B, the ring must be back on the same row's Remove
- * control. On the Deck (plan93-P93-M9-CONFIRM-BOXES-after.json, build 0ef34f82) it landed on the next row's
- * pull tick box instead, twice, because that control is not a stop Steam would choose by itself (it is
+ * control. On the Deck it landed on the next row's
+ * pull tick box instead, twice (workshop:test-evidence/plan93-P93-M9-CONFIRM-BOXES-after.json), because that control is not a stop Steam would choose by itself (it is
  * reached by our own row moves) and nothing handed the ring back. This remembers which model's control
  * opened the box and, after the box closes, gives the ring back to it a few times over the next second,
  * since Steam places the ring on its own moments after a box closes.

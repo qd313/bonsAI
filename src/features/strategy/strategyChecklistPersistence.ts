@@ -20,6 +20,10 @@
  * saved, and a pending save is replaced rather than queued alongside an older one.
  * `clearStrategyChecklistSession()` cancels a pending timer outright rather than letting a stale
  * save land afterward.
+ *
+ * The steps a person uncovered by hand on the route travel with the ticks: the state's
+ * `revealedIds` go out in the same save (`strategyChecklistToSavePayload`) and come back in the same load, so
+ * clearing a game's saved list takes both away. Nothing about the route is kept in browser storage.
  */
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
 

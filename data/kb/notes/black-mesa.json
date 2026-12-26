@@ -1,0 +1,138 @@
+{
+ "games": [],
+ "aliases": [],
+ "sections": [
+  {
+   "section_id": 4300,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Alien Grunt",
+   "card": "Summary: An armoured alien trooper from Xen with 120 health. Around the facility it fires a burst of hornets and then closes in. In Xen it moves more nimbly: faster sideways, and it leaps up to higher ground.\nWeak points: The unarmoured part of its torso: one crossbow bolt kills it there, even on Hard.\nLooks like: A stocky, upright two-legged alien in armour, with a small extra arm on its chest.\nTips: Its hornets do not home in on you. A hornet hit does 9 damage and a punch 30. The kind with no armour and no Hivehand has none to fire and simply charges at you.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Alien_Grunt",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4638",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4301,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Headcrab",
+   "card": "Summary: A small parasite about the size of a person's head that leaps up to 3 metres (10 feet) at its target. It is the first enemy you meet.\nWeak points: One crowbar hit or two Glock 17 shots kill it on every difficulty. Dodge its leap and it is slow to come back round, or it backs off.\nLooks like: Smooth-skinned, with four short, strong legs.\nTips: Some burrow into the ground and come out as you walk up, and its small size makes it hard to hit. Heavy props kill it, it drowns in water, and a flare sets it alight.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Headcrab",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4552",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4302,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Zombies",
+   "card": "Summary: People taken over by headcrabs. They only fight up close, clawing at you. They come as scientists, guards and marines, plus a tougher suited kind.\nWeak points: The suited kind is much tougher than the rest, and its head is the only part its suit does not cover.\nLooks like: A person with a headcrab on the head and a body that is rotting open. Some are torso-only; the suited kind wears an HEV suit.\nTips: They can punch props and objects so that they fly at you. Shots to some body parts stagger them. Shots from the chest down can spare the headcrab, which then leaves its host. A flare sets them alight.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Headcrab_Zombie",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4559",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4303,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Vortigaunt",
+   "card": "Summary: An alien that dodges when you aim at it and uses a shockwave when you get close.\nLooks like: A small extra arm grows from its chest, and it leans forward. Green bands on its neck and arms look like restraints, and its skin looks like a snail's.\nTips: Their ground slam kills snarks instantly, so keep snarks for fights without them.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4304,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Barnacle",
+   "card": "Summary: A creature that hangs from the ceiling and pulls up the props and people it grabs with its tongue.\nTips: It takes three crowbar hits. A person it grabs is squeezed, and freeing them does not save them. On Xen there is an underwater kind too, fixed to the floor under water, the other way up. Only the crowbar, Glock 17, crossbow, RPG, Hivehand and explosives kill that one.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4305,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Bullsquid",
+   "card": "Summary: A spitting alien predator that stays calm until you come into its sight.\nLooks like: Its eyes sit on the top of its head, like a water hunter's.\nTips: Spit that lands in water slows down and stops, and touching a broken-up blob does no damage.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4306,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Alien Controller",
+   "card": "Summary: An alien that throws clusters of energy balls and can take over Vortigaunts' minds.\nLooks like: Crystals around it serve as armour, and it glows orange when it lifts objects.\nTips: It dodges when you aim at it, and it teleports in when an alarm sounds.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4307,
+   "game_id": 14,
+   "section_type": "enemy",
+   "name": "Black Ops assassins",
+   "card": "Summary: Female Black Ops assassins fight with a Glock 17 in each hand and do not throw grenades.\nLooks like: Black boots that look like Portal's long-fall boots, and pistols with no visible suppressor.\nTips: The pistols sound silenced. Their boots keep them from being hurt by falls. They come looking for you rather than waiting in place.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4308,
+   "game_id": 14,
+   "section_type": "item",
+   "name": "Snark",
+   "card": "Summary: A thrown beetle-like creature. Once released it attacks enemies and then bursts in a small cloud of acidic blood.\nUses: Their damage is all explosive, so armour does not reduce it, and a swarm can tear apart Alien Grunts and armoured vehicles. Five are enough for one marine squad; save ten to fifteen for a big fight.\nTips: Ammo is scarce: under 70 snarks in the whole game, 5 from each nest and 15 carried at most. You can lob them gently or throw them across a room, and drop them. Their chirps show how much fight they have left.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Snark",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4574",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4309,
+   "game_id": 14,
+   "section_type": "item",
+   "name": "Crossbow",
+   "card": "Summary: A silent bolt gun that hits very hard but fires slowly and carries only 10 bolts.\nUses: One of the few weapons that can kill an underwater barnacle.\nTips: Bolts no longer ricochet in the Steam release.",
+   "source_url": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "332735",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4310,
+   "game_id": 14,
+   "section_type": "item",
+   "name": "Flare",
+   "card": "Summary: A flare you can pick up and use as a weapon: it sets enemies on fire.\nUses: Burns zombies and headcrabs. Early on, before you find the crowbar, it is how you fend off the zombies.\nTips: Fire spreads when there is an exposed gas leak, so keep clear. Flares turn up in labs, and they also mark where a supply cache is close.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  },
+  {
+   "section_id": 4311,
+   "game_id": 14,
+   "section_type": "item",
+   "name": "First Aid Kit",
+   "card": "Summary: A health pickup that comes in two sizes: a common blue one and a rare green one.\nUses: Restores 10 health (blue) or 25 health (green).\nTips: Marine medics can drop a kit when killed, and green ones less often than blue. A wall First Aid Station is a separate refill: its tubes and lights show how much is left, and it closes when empty.",
+   "source_url": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+   "source_license": "CC-BY-SA-3.0",
+   "source_version": "4567",
+   "crawled_at": "2026-11-15"
+  }
+ ]
+}

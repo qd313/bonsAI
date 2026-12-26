@@ -1,13 +1,18 @@
 /**
  * Title: Knowledge base section
  *
- * Purpose: The "Knowledge base (offline)" panel on the Ollama tab. A
+ * Purpose: The "Knowledge base" panel on the AI tab. A
  * toggle turns on grounding Strategy and troubleshooting answers with a
  * downloaded set of offline strategy cards; below it, a status line and a
- * button that reads Download, Update, or Downloading… depending on what is
- * already installed, next to Cancel (while a download runs) or Remove
- * (once something is installed). Starting a fresh download first opens a
- * small picker for internal storage or an SD card.
+ * button that reads Download or Update depending on what is already
+ * installed, next to Remove (once something is installed). While a download
+ * runs, one job card (downloads/JobCard.tsx) stands in for
+ * both buttons, with the download's progress, the sites it comes from and
+ * Cancel; the bar at the bottom of the panel shows the same download whenever
+ * the card is out of sight. Starting a fresh download first opens a
+ * small picker for internal storage or an SD card. Under them, only while
+ * the person has ranked notes lower with a thumbs-down, a "Lowered notes: N"
+ * row with a Clear button that takes every mark back.
  *
  * Used for: OllamaTab, directly below the connection section.
  *
@@ -21,11 +26,12 @@
  *
  * How it works:
  *
- *     ┌─ Knowledge base (offline) ────────────────────┐
- *     │ [ Use local knowledge base ]  toggle            │
+ *     ┌─ Knowledge base ──────────────────────────────┐
+ *     │ [ Use the knowledge base ]    toggle            │
  *     │ status: Installed vX / Not installed             │
  *     │   (+ nomic-embed-text hint/button when needed)   │
- *     │ [ Download / Update ]   [ Cancel / Remove ]      │  <- two-button row
+ *     │ [ Download / Update ]   [ Remove ]               │  <- two-button row, or one job card
+ *     │ Lowered notes: N                     [ Clear ]   │  <- only when N > 0
  *     └────────────────────────────────────────────────────┘
  *
  * 1. refreshStatus() polls the backend for corpus status once on mount and
@@ -34,16 +40,16 @@
  *    done, failed, or cancelled. With vectors installed and nothing
  *    running, it also re-reads every 10 seconds so the nomic hint follows
  *    a model removed or added outside this screen.
- * 2. Toggling "Use local knowledge base" only flips the setting — it does
+ * 2. Toggling "Use the knowledge base" only flips the setting — it does
  *    not start a download by itself.
  * 3. Pressing the primary button calls openStoragePicker() when nothing is
  *    installed yet (choose internal storage or an SD card, then
  *    startDownload()), or runUpdate() once a corpus is already installed.
- * 4. The second button slot is whichever of three things fits the current
- *    state: Cancel (cancelDownload()) while a download runs, Remove
- *    (confirmRemove(), which asks first) once something is installed, or
- *    nothing at all otherwise — deliberately, so the row always has at
- *    least one focusable stop while a download is in progress.
+ * 4. The second button slot is Remove (confirmRemove(), which asks first) once
+ *    something is installed, else nothing. While a download runs the whole row
+ *    gives way to the job card (knowledgeLibraryJob.ts keeps it in step with
+ *    the back end, wherever the person is), whose Cancel is the one stop and
+ *    asks the back end to stop the download through runningJobs.ts.
  * 5. An optional nomic-embed-text hint appears once the corpus is
  *    installed and vectorized but the embedding model is not yet on the
  *    Ask host; pullNomicEmbed() only offers a one-press fix when Ask is
@@ -54,6 +60,11 @@
  *    confirm box (Download / Cancel) — never a silent gap, and
  *    never on its own. Skipped the same way the standing hint is when Ask
  *    is routed elsewhere.
+ * 7. refreshStatus() also reads how many notes and tips hold a thumbs-down
+ *    mark. The row and its Clear box live in KbLoweredNotesRow.tsx:
+ *    Clear asks first, then empties the marks; the row goes, and every copy
+ *    of this section on screen re-reads the count, because the box closing
+ *    rebuilds the tab.
  *
  * Gotchas:
  * - The version shown prefers whatever the status poll just reported over
@@ -69,14 +80,29 @@
  *   D-pad would skip straight over that button to Download/Update.
  */
 import { isHttpsOllamaAddress } from "../ai-connection/ollamaAddress";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Focusable, PanelSection, PanelSectionRow, showModal } from "@decky/ui";
 import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
 import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { getUiDocument } from "../../shared/dpad/uiDocument";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
+import { JobCard } from "../downloads/JobCard";
+import { runningJob, useRunningJob } from "../downloads/runningJobs";
+import { helpAttributes } from "../folded-tabs/useHelpStrip";
+import { KbLibraryResultLines } from "./KbLibraryResultLines";
+import {
+  beginKbLibraryJob,
+  KB_LIBRARY_JOB,
+  kbLibraryDoneSentence,
+  kbLibraryJobAccepted,
+  kbLibraryJobRefused,
+  noteKbLibraryStatus,
+  resetKbLibraryJobForTests,
+  resumeKbLibraryJob,
+  useKbLibraryJobReader,
+} from "./knowledgeLibraryJob";
 import {
   addKbDownloadListener,
   kbDownloadLikelyInFlight,
@@ -85,27 +111,31 @@ import {
 } from "./kbDownloadMarker";
 import {
   addKbLibraryListener,
-  announceKbLibraryChange,
   expectKbInstall,
   noteKbStatusRead,
   resetKbLibrarySignalForTests,
 } from "./kbLibrarySignal";
+import { kbRemovalInFlight, removeKbLibrary } from "./kbRemoval";
 import { confirmDownload } from "../downloads/downloadNotice";
 import { KNOWLEDGE_LIBRARY_NOTICES, MEANING_SEARCH_MODEL_NOTICE } from "../downloads/downloadSites";
 import { SETTINGS_GLASS_BTN, SETTINGS_GLASS_BTN_DANGER } from "../../styles/settingsGlassButton";
 import { TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
 import { KnowledgeBaseButtonLabel } from "./KnowledgeBaseButtonLabel";
 import { RagCorpusStoragePickerModal, type RagStorageOption } from "./RagCorpusStoragePickerModal";
+import { whatIsInside } from "./whatIsInside";
 import { DownloadArrowIcon, RefreshArrowIcon, TrashBinIcon } from "../../shared/icons/icons";
 import {
   clearModalReturnFocus,
   registerModalReturnFocusOwner,
   rememberModalReturnFocus,
 } from "../../shared/dpad/modalReturnFocusRegistry";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { OLLAMA_ROW_HELP } from "../ai-connection/ollamaTabFolds";
+import { countLoweredNotes } from "./demoteNoteApi";
+import { KbLoweredNotesRow, onLoweredNotesCleared, openClearLoweredNotesBox } from "./KbLoweredNotesRow";
 
 type RagCorpusStatus = {
   phase?: string;
@@ -170,13 +200,10 @@ type Props = {
    * disabled then, so a ref to either one focuses nothing.
    */
   cancelBtnRef?: React.RefObject<HTMLButtonElement | null>;
-  /** Up from the switch: in the folded Ollama tab, the section's own line (plan 91). */
+  /** The "Lowered notes" row's Clear button, for Up from the Waiting and memory line (only while the row shows). */
+  loweredClearBtnRef?: React.RefObject<HTMLButtonElement | null>;
+  /** Up from the switch: in the folded AI tab, the section's own line. */
   onMoveUpToConnection?: () => boolean;
-  /**
-   * Not used any more (plan 93 lane B10): it rode on the action row's Decky Buttons, which never pass move
-   * handlers on, so Steam's own Down has always done this hop. Kept so the tab that hands it in still compiles.
-   */
-  onMoveDownFromRemove?: () => boolean;
 };
 
 const KB_UNAVAILABLE_SESSION_KEY = "bonsai_kb_unavailable_warned";
@@ -194,14 +221,13 @@ const KB_ACTION_ROW_MIN_HEIGHT = 44;
 
 /*
  * A download outlives the component that started it. Closing the storage picker is a Decky modal
- * close, which remounts the tab's content: `downloadBusy`, and the poll it drives, died with the old
- * instance while the download ran on, and the new instance's one mount-time status read came before
- * the download finished. Measured on the Deck (workshop:test-evidence/plan64-TWO-TAPS-DOWNLOAD-try2.json):
- * the section read "Not installed" for 37 s and more after the library was installed and saved, and
- * only a second modal (another remount) brought it back. This marker lives at module scope so a
- * remounted section picks the poll back up; it clears when a poll sees the download end.
+ * close, which remounts the tab's content: `downloadBusy`, and the poll it drives, die with the old
+ * instance while the download runs on, and the new instance's one mount-time status read comes before
+ * the download finishes, so the section would read "Not installed" long after the library was
+ * installed. The marker that lets a remounted section pick the poll back up lives at module scope in
+ * kbDownloadMarker.ts, which also tells copies that mounted before the download started; it clears when
+ * a poll sees the download end.
  */
-// (Now in kbDownloadMarker.ts, which also tells copies that mounted before the download started.)
 
 /**
  * Set the instant a fresh install (never an Update — that starts already installed) is
@@ -215,9 +241,9 @@ let kbInstallNomicOfferPending = false;
 
 /*
  * The meaning-search model's pull outlives this section for the same reason a download does: the
- * offer's Download closes a Decky modal, which remounts the section. The new copy read "missing"
- * once on mount and never looked again, so the hint stayed on the open tab for over a minute after
- * the model landed (workshop:test-evidence/plan70-R5.json). Module scope lets a remounted copy keep
+ * offer's Download closes a Decky modal, which remounts the section. The new copy would read "missing"
+ * once on mount and never look again, so the hint would stay on the open tab for over a minute after
+ * the model landed. Module scope lets a remounted copy keep
  * polling; cleared when a poll sees the model, or after the window so a failed pull cannot poll
  * forever.
  */
@@ -227,7 +253,7 @@ const KB_NOMIC_PULL_RESUME_WINDOW_MS = 15 * 60 * 1000;
 /*
  * How often an open, idle section re-reads status. The meaning-search model can be removed (or
  * added) outside this screen -- a shell `ollama rm`, another tool -- and a status read only on
- * open left the hint missing until the tab was reopened (plan70-KB-UPDATE-HINT.json). The back
+ * open would leave the hint missing until the tab was reopened. The back
  * end remembers "is the model there" for up to 30 s, so the hint shows within about 40 s.
  */
 export const KB_STATUS_IDLE_RECHECK_MS = 10 * 1000;
@@ -238,6 +264,7 @@ function kbNomicPullLikelyInFlight(): boolean {
 
 /** Test seam: forget any in-flight marker between tests. */
 export function resetKbDownloadInFlightForTests(): void {
+  resetKbLibraryJobForTests();
   resetKbDownloadMarkerForTests();
   resetKbLibrarySignalForTests();
   kbInstallNomicOfferPending = false;
@@ -273,13 +300,23 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   downloadBtnRef: downloadBtnRefProp,
   removeBtnRef: removeBtnRefProp,
   cancelBtnRef: cancelBtnRefProp,
+  loweredClearBtnRef,
   onMoveUpToConnection,
 }) => {
   const [status, setStatus] = useState<RagCorpusStatus | null>(null);
   const [downloadBusy, setDownloadBusy] = useState(kbDownloadLikelyInFlight);
-  const [cancelBusy, setCancelBusy] = useState(false);
+  /* The running download as the job card shows it (knowledgeLibraryJob.ts); it outlives this copy of the section. */
+  const job = useRunningJob(KB_LIBRARY_JOB);
+  const readMs = useKbLibraryJobReader(downloadBusy);
+  /* A copy built while a download it did not start goes on (a box closing rebuilt the tab) shows the card at once. */
+  useLayoutEffect(() => {
+    if (kbDownloadLikelyInFlight() && !runningJob(KB_LIBRARY_JOB)) resumeKbLibraryJob(Boolean(ragCorpusVersion));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the copy is built
+  }, []);
   const [updateNote, setUpdateNote] = useState<UpdateNote | null>(null);
   const [nomicPullBusy, setNomicPullBusy] = useState(kbNomicPullLikelyInFlight);
+  /** How many notes and tips hold a thumbs-down mark; the "Lowered notes" row shows only above 0. */
+  const [loweredCount, setLoweredCount] = useState(0);
   /** Set once a pull is accepted (by this copy or one before a remount); polls status until the model shows up. */
   const [nomicPullStarted, setNomicPullStarted] = useState(kbNomicPullLikelyInFlight);
   const primaryBtnRefLocal = useRef<HTMLButtonElement | null>(null);
@@ -297,9 +334,14 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     return true;
   }, [downloadBtnRefProp]);
 
-  const focusCancelBtn = useCallback((): boolean => {
-    if (cancelBtnRef.current) focusInTabBody(cancelBtnRef.current);
-    return Boolean(cancelBtnRef.current);
+  /** Steam's node for the job card's Cancel: the card's own moves are a transfer onto it. */
+  const cancelNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+  /** The ring onto the card's Cancel: Steam's transfer first, then the button's own focus if that did not land it. */
+  const takeCancel = useCallback((): boolean => {
+    const el = cancelBtnRef.current;
+    if (!el) return false;
+    if (!takeStopInTabBody(cancelNavRef, el)) focusInTabBody(el);
+    return true;
   }, []);
 
   const focusNomicBtn = useCallback((): boolean => {
@@ -313,27 +355,30 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
    * ring goes to the button below it: Steam's own transfer into the action row first, then that
    * button's own focus if the transfer did not land it.
    */
-  const nomicHostRef = useHandRingOnGone(() => {
-    try {
-      actionRowNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
+  const takePrimaryBtn = useCallback(() => {
     // Steam may stamp its ring on the wrapper around the button rather than the button itself.
     const primary = primaryBtnRefLocal.current;
-    if (!elementHasGamepadFocus(primary?.closest<HTMLElement>(".bonsai-settings-focus-btn-host") ?? primary)) {
-      focusPrimaryBtn();
-    }
+    const marked = primary?.closest<HTMLElement>(".bonsai-settings-focus-btn-host") ?? primary;
+    if (!primary || !marked || !takeStopInTabBody(actionRowNavRef, primary, marked)) focusPrimaryBtn();
+  }, [focusPrimaryBtn]);
+  const nomicHostRef = useHandRingOnGone(takePrimaryBtn);
+  /* The press swaps the buttons for the card: a ring on Download / Update goes to the card's Cancel (on the same press). */
+  const primaryRowRef = useHandRingOnGone(() => void takeCancel());
+  /* The download ends and the card goes: a ring on Cancel goes back to Download / Update. */
+  const cancelRowRef = useHandRingOnGone(takePrimaryBtn);
+  /* The library goes and Remove with it: a ring on Remove goes to the button left in its row. A closed panel is left alone. */
+  const removeHostRef = useHandRingOnGone(() => {
+    if (getUiDocument().visibilityState !== "hidden") takePrimaryBtn();
   });
 
   /**
-   * Down from the toggle: while a download runs the primary button is disabled and
-   * Remove is not rendered, so Cancel is the only stop the row has.
+   * Down from the toggle: while a download runs the job card stands in for the buttons, so its Cancel is the only
+   * stop the row has.
    */
   const focusActionRow = useCallback((): boolean => {
-    if (downloadBusy && focusCancelBtn()) return true;
+    if (job && takeCancel()) return true;
     return focusPrimaryBtn();
-  }, [downloadBusy, focusCancelBtn, focusPrimaryBtn]);
+  }, [job, takeCancel, focusPrimaryBtn]);
 
   /** Down from the toggle: the nomic pull button sits between it and the action row
    * whenever the hint is showing, so it must be offered focus first. */
@@ -349,7 +394,13 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     return onMoveUpToConnection?.() || tryMoveUpWithPanelScroll(toggleHost.current);
   }, [onMoveUpToConnection, toggleHost]);
 
+  const readLoweredCount = useCallback(() => {
+    void countLoweredNotes().then((n) => setLoweredCount(n ?? 0));
+  }, []);
+  useEffect(() => onLoweredNotesCleared(readLoweredCount), [readLoweredCount]);
+
   const refreshStatus = useCallback(async () => {
+    readLoweredCount();
     try {
       const st = await callDeckyWithTimeout<
         [{ pc_ip: string }],
@@ -361,6 +412,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       );
       setStatus(st);
       noteKbStatusRead(st);
+      noteKbLibraryStatus(st);
       // A download already running on the back end (started before a remount) still gets polled.
       if (st?.phase === "running" && !st.done) setDownloadBusy(true);
       if (
@@ -372,7 +424,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         sessionStorage.setItem(KB_UNAVAILABLE_SESSION_KEY, "1");
         toaster.toast({
           title: "Knowledge base unavailable",
-          body: "Strategy cards are off until you download the corpus or turn off Use local knowledge base.",
+          body: "Answers get nothing from the knowledge base until you download it or turn off Use the knowledge base.",
           duration: 6000,
         });
       }
@@ -395,7 +447,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       setStatus(null);
       return null;
     }
-  }, [useLocalKnowledgeBase, ollamaIp]);
+  }, [useLocalKnowledgeBase, ollamaIp, readLoweredCount]);
 
   useEffect(() => {
     void refreshStatus();
@@ -411,6 +463,9 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     setUseLocalKnowledgeBase(on);
     if (!on) {
       setUpdateNote(null);
+      // The buttons follow the status, so mark it removed now, in the same update as the
+      // "Removing the library…" line going; the status read below only confirms it.
+      setStatus((prev) => (prev ? { ...prev, installed: false } : prev));
       void refreshStatus();
     }
   };
@@ -435,6 +490,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         .then((st) => {
           setStatus(st);
           noteKbStatusRead(st);
+          noteKbLibraryStatus(st);
           if (st?.phase === "failed" && (st.error ?? "").trim()) {
             const errKey = `${st.error}|${st.stage ?? ""}`;
             if (sessionStorage.getItem(KB_FAILURE_TOAST_KEY) !== errKey) {
@@ -452,18 +508,15 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             void refreshStatus();
           }
         })
-        .catch(() => setDownloadBusy(false));
-    }, 1500);
+        // A read that fails is not the download ending: the card stays and the next read tries again.
+        .catch(() => {});
+    }, readMs);
     return () => window.clearInterval(id);
-  }, [downloadBusy, refreshStatus, ollamaIp]);
+  }, [downloadBusy, refreshStatus, ollamaIp, readMs]);
 
-  /**
-   * The download ending is what clears Cancel's own pending state, however it ended, and
-   * an Update's "downloading" note with it (a later fresh download must not reuse it).
-   */
+  /** The download ending clears an Update's "downloading" note (a later fresh download must not reuse it). */
   useEffect(() => {
     if (downloadBusy) return;
-    setCancelBusy(false);
     setUpdateNote((n) => (n?.kind === "downloading" ? null : n));
   }, [downloadBusy]);
 
@@ -506,30 +559,34 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     setKbDownloadMarker(Date.now());
     expectKbInstall();
     setDownloadBusy(true);
+    beginKbLibraryJob(false);
     try {
       const out = await callDeckyWithTimeout<
         [{ install_path: string; storage: string }],
         { accepted?: boolean; reason?: string }
       >("start_rag_corpus_download", [{ install_path: installPath, storage }], 15000);
       if (!out?.accepted) {
+        kbLibraryJobRefused();
         setKbDownloadMarker(null);
         setDownloadBusy(false);
         toaster.toast({
           title: "Download not started",
-          body: out?.reason ?? "Could not start knowledge base download.",
+          body: out?.reason ?? "Could not start the knowledge base download.",
           duration: 8000,
         });
         return;
       }
+      kbLibraryJobAccepted();
       toaster.toast({
-        title: "Downloading knowledge base",
-        body: "Offline strategy corpus — small download, should finish quickly.",
+        title: "Downloading the knowledge base",
+        body: "A small download, it should finish quickly.",
         duration: 6000,
       });
       // Only a fresh install (this branch) offers the meaning-search model once it
       // lands; an Update starts already installed and never sets this.
       kbInstallNomicOfferPending = true;
     } catch (e: unknown) {
+      kbLibraryJobRefused();
       setKbDownloadMarker(null);
       setDownloadBusy(false);
       const msg = formatDeckyRpcError(e);
@@ -575,7 +632,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           setNomicPullStarted(true);
           toaster.toast({
             title: "Pulling nomic-embed-text",
-            body: "Watch progress in Ollama → Where AI runs.",
+            body: "Watch progress under AI and models.",
             duration: 6000,
           });
           return;
@@ -610,7 +667,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     if (!ollamaLocalOnDeck) return;
     if (status.embeddings_populated !== true) return;
     if (status.embed_model_available !== false) return;
-    // The offer is the download notice itself (plan72-F-DL): the site, the size, the permission
+    // The offer is the download notice itself: the site, the size, the permission
     // question while downloads are off, and the ring on Cancel rather than on Download.
     void confirmDownload([MEANING_SEARCH_MODEL_NOTICE], {
       always: true,
@@ -625,35 +682,9 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     // of only when downloadBusy/status change, which is what actually decides the ask.
   }, [downloadBusy, status, ollamaLocalOnDeck, onBeforeDeckyModal, onCompleteDeckyModalClose]);
 
-  /**
-   * Asks the backend to set its cancel event. The download does not stop here — the
-   * poll above sees `phase: "cancelled"` a beat later and clears `downloadBusy`, which
-   * is also what returns this button to Remove (or to nothing, if nothing is installed).
-   */
-  const cancelDownload = () => {
-    if (cancelBusy) return;
-    setCancelBusy(true);
-    void callDeckyWithTimeout<[], { cancel_requested?: boolean }>(
-      "cancel_rag_corpus_download",
-      [],
-      DECKY_RPC_TIMEOUT_MS,
-    )
-      .then(() => {
-        toaster.toast({
-          title: "Cancelling download",
-          body: "Stopping the knowledge base download. Partial files are discarded.",
-          duration: 5000,
-        });
-      })
-      .catch((e) => {
-        setCancelBusy(false);
-        toaster.toast({ title: "Cancel failed", body: formatDeckyRpcError(e), duration: 8000 });
-      });
-  };
-
   const openStoragePicker = () => {
-    // B or "Not now" rebuilds the tab and the ring would land on the tab bar
-    // (plan74-P74-SAFE-FIRST-PICKER.json); the shell hands it back to this button instead.
+    // B or "Not now" rebuilds the tab and the ring would land on the tab bar;
+    // the shell hands it back to this button instead.
     rememberModalReturnFocus("kb-download");
     onBeforeDeckyModal();
     const internal = status?.storage_options?.internal ?? { install_path: "~/.bonsai/rag" };
@@ -676,8 +707,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   /**
    * Update says what it did in the row's status text: "Checking…" while the manifest is
    * fetched, then up to date (with the version), a newer version downloading (the progress
-   * line below takes over), or a plain error. On the Deck two presses showed nothing at all
-   * (plan70-R5.json). A press while a check is already running is ignored rather than
+   * line below takes over), or a plain error, so a press never shows nothing at all.
+   * A press while a check is already running is ignored rather than
    * disabling the button, so focus never lands on a dead control.
    */
   const runUpdate = () => {
@@ -704,7 +735,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         if (out.outcome === "installed_newer" && out.version && out.remote_version) {
           setUpdateNote({
             kind: "current",
-            text: `You have ${out.version}; the published library is ${out.remote_version}. Nothing to do.`,
+            text: `You have ${out.version}. The published knowledge base is ${out.remote_version}. Nothing to do.`,
           });
           return;
         }
@@ -722,6 +753,9 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         setKbDownloadMarker(Date.now());
         expectKbInstall();
         setDownloadBusy(true);
+        // The back end started the download before it answered: the card is there, and nothing is held back.
+        beginKbLibraryJob(true);
+        kbLibraryJobAccepted();
       })
       .catch((e) => {
         const err = formatDeckyRpcError(e);
@@ -741,22 +775,21 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   };
 
   const confirmRemove = () => {
+    if (kbRemovalInFlight()) return;
     rememberModalReturnFocus("kb-remove");
     onBeforeDeckyModal();
     const handle = showModal(
       <TwoButtonConfirmModal
-        title="Remove knowledge base?"
+        title="Remove the knowledge base?"
         body={
           <div className="bonsai-prose" style={{ fontSize: textPx(12), lineHeight: 1.45, color: "#cdd9e6", textAlign: "left" }}>
-            Deletes the offline knowledge base from disk. Answers won&apos;t use its game notes until you download it
+            Deletes the knowledge base from disk. Answers won&apos;t use it until you download it
             again.
           </div>
         }
         /*
-         * Two buttons, Remove on the left and Cancel on the right where the ring starts. On the Deck this box
-         * once opened with the ring on "Remove" and one A deleted the whole library (six runs,
-         * plan74-P74-SAFE-FIRST-PICKER.json, t75-*-Q6); then it was Not now / Remove / Cancel
-         * (Steam adds a Cancel to its own box), now just Remove / Cancel (plan 93, order swapped plan 96). B is Cancel.
+         * Two buttons, Remove on the left and Cancel on the right where the ring starts, so one A cannot delete
+         * the whole library (with the ring on Remove it did, on the Deck). B is Cancel.
          */
         actionLabel="Remove"
         onCancel={() => onCompleteDeckyModalClose(() => handle.Close())}
@@ -764,19 +797,21 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           // The Remove button is about to go; the ring goes to the button that stays in its row.
           rememberModalReturnFocus("kb-download");
           onCompleteDeckyModalClose(() => handle.Close());
-          void callDeckyWithTimeout<[], { ok?: boolean }>("remove_rag_corpus", [], DECKY_RPC_TIMEOUT_MS)
-            .then(() => {
-              // This copy may be gone (the box closing rebuilt the tab): tell whichever copy is on screen.
-              announceKbLibraryChange({ installed: false });
-              toaster.toast({ title: "Knowledge base removed", body: "Corpus deleted from disk.", duration: 3000 });
-            })
-            .catch((e) =>
-              toaster.toast({ title: "Remove failed", body: formatDeckyRpcError(e), duration: 5000 }),
-            );
+          removeKbLibrary();
         }}
       />,
     );
   };
+
+  /** Take back every thumbs-down mark, after the same two-button box Remove uses (KbLoweredNotesRow.tsx). */
+  const confirmClearLowered = () =>
+    openClearLoweredNotesBox({
+      count: loweredCount,
+      installed: status?.installed === true,
+      onBeforeDeckyModal,
+      onCompleteDeckyModalClose,
+      onCleared: () => setLoweredCount(0),
+    });
 
   const installed = status?.installed === true;
   /**
@@ -787,12 +822,6 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
    * `status.corpus_version` comes from the poll that already runs while a download is busy.
    */
   const displayedVersion = (status?.corpus_version ?? "").trim() || ragCorpusVersion;
-  const progress =
-    downloadBusy && status?.bytes_total
-      ? `${status.progress_pct ?? 0}% (${Math.round((status.bytes_downloaded ?? 0) / (1024 * 1024))} / ${Math.round(
-          (status.bytes_total ?? 0) / (1024 * 1024),
-        )} MB)`
-      : null;
   const showNomicHint =
     useLocalKnowledgeBase &&
     installed &&
@@ -813,14 +842,16 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
    */
   const wasCancelled = status?.phase === "cancelled";
   const errorText = wasCancelled ? "" : (status?.error ?? "").trim();
+  // Needs `installed` too: after a removal the phase still reads "done" from the last download.
+  const justInstalled = status?.phase === "done" && !errorText && installed;
 
   return (
     <PanelSection>
-      {/* Folded (plan 91 § 2b): the switch is one line; its longer text shows in the tab's help strip. */}
+      {/* The switch is one line; its longer text shows in the tab's help strip. */}
       <PanelSectionRow>
         <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
           <DenseSwitchRow
-            label="Use local knowledge base"
+            label="Use the knowledge base"
             help={OLLAMA_ROW_HELP.useKnowledgeBase}
             hostRef={toggleHost}
             checked={useLocalKnowledgeBase}
@@ -838,9 +869,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             <>
               <span style={{ color: "#7dcea0", fontWeight: 600 }}>Installed</span>
               {displayedVersion ? ` — version ${displayedVersion}` : null}
-              {typeof status?.game_count === "number" && status.game_count > 0
-                ? `${displayedVersion ? "," : " —"} ${status.game_count} ${status.game_count === 1 ? "game" : "games"}`
-                : null}
+              <span style={{ display: "block", marginTop: 4, color: "#8fa0b4" }}>{whatIsInside(status?.game_count)}</span>
               {status?.corpus_path ? (
                 <span style={{ display: "block", marginTop: 4, color: "#8fa0b4" }}>{status.corpus_path}</span>
               ) : null}
@@ -859,7 +888,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                   </>
                 ) : isHttpsOllamaAddress(ollamaIp) ? (
                   <>
-                    Use an http:// Ollama address on the Ollama tab, then install{" "}
+                    Use an http:// Ollama address on the AI tab, then install{" "}
                     <strong>nomic-embed-text</strong> there for Keyword + meaning search.
                   </>
                 ) : (
@@ -894,7 +923,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                     }}
                   >
                     {nomicPullStarted
-                      ? "Pulling… (Ollama → Where AI runs)"
+                      ? "Pulling… (see AI and models)"
                       : nomicPullBusy
                         ? "Starting…"
                         : `Pull nomic-embed-text · ${MEANING_SEARCH_MODEL_NOTICE.size}`}
@@ -904,26 +933,36 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
               ) : null}
             </div>
           ) : null}
-          {updateNote && (updateNote.kind !== "downloading" || downloadBusy) ? (
+          {updateNote && updateNote.kind !== "downloading" ? (
             <span
               style={{ display: "block", marginTop: 6, color: updateNote.kind === "error" ? "#ff9b9b" : "#9fb7d5" }}
             >
               {updateNote.text}
             </span>
           ) : null}
-          {progress ? <span style={{ display: "block", marginTop: 6 }}>{progress}</span> : null}
-          {wasCancelled && !downloadBusy ? (
-            <span style={{ display: "block", marginTop: 6, color: "#9fb7d5" }}>
-              Download cancelled. Nothing was installed — start it again whenever you like.
-            </span>
-          ) : null}
-          {errorText ? (
-            <span style={{ display: "block", marginTop: 6, color: "#ff9b9b" }}>{errorText}</span>
-          ) : null}
         </div>
       </PanelSectionRow>
       <PanelSectionRow>
+        {job ? (
+          <JobCard
+            job={job}
+            cancelLabel="Cancel the knowledge base download"
+            cancelNavRef={cancelNavRef}
+            // Up and Down are Steam's own, as they were from the buttons the card stands in for.
+            onMoveUp={() => false}
+            onMoveDown={() => false}
+            cancelRowRef={cancelRowRef}
+            cancelButtonRef={(el) => {
+              cancelBtnRef.current = el;
+              if (cancelBtnRefProp) cancelBtnRefProp.current = el;
+              // A box opened by the press (the storage picker, the notice) rebuilds the tab on close: the ring comes back here.
+              registerModalReturnFocusOwner("kb-download", el);
+            }}
+            help={helpAttributes(job.face.title, "Cancel stops the download. Nothing half-downloaded is kept.")}
+          />
+        ) : (
         <Focusable
+          ref={primaryRowRef}
           flow-children="horizontal"
           className="bonsai-settings-bleed"
           style={{ display: "flex", flexDirection: "row", alignItems: "stretch", gap: 8, width: "100%" }}
@@ -951,7 +990,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                   minHeight: KB_ACTION_ROW_MIN_HEIGHT,
                   height: KB_ACTION_ROW_MIN_HEIGHT,
                   boxSizing: "border-box",
-                  /* The words wrap to a second line at Large instead of being cut (plan 93, M10): two lines of the
+                  /* The words wrap to a second line at Large instead of being cut : two lines of the
                      largest step fit the fixed 44 by design (KnowledgeBaseButtonLabel.tsx), so the row keeps its height. */
                   padding: "4px 10px",
                   whiteSpace: "normal",
@@ -962,52 +1001,15 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                 }}
               >
                 <KnowledgeBaseButtonLabel icon={installed ? <RefreshArrowIcon size={16} /> : <DownloadArrowIcon size={16} />}>
-                  {downloadBusy ? "Downloading…" : installed ? "Update knowledge base" : "Download knowledge base"}
+                  {downloadBusy ? "Downloading…" : installed ? "Update" : "Download"}
                 </KnowledgeBaseButtonLabel>
               </Button>
             </Focusable>
           </div>
-          {/*
-            Second slot, one of three states. While a download runs it is Cancel, and that
-            matters for more than the feature: the primary button is disabled then, so
-            without Cancel the whole row has no focusable stop and the D-pad cannot enter
-            it at all.
-          */}
-          {downloadBusy ? (
+          {/* Second slot: Remove once something is installed, else nothing. (While a download runs the card above stands in for this whole row.) */}
+          {installed ? (
             <div
-              className="bonsai-settings-focus-btn-host"
-              style={{ flex: "0.9 1 0", minWidth: 72, display: "flex", alignItems: "stretch" }}
-            >
-              <Focusable onOKButton={cancelDownload} style={{ width: "100%", display: "flex", alignItems: "stretch" }}>
-                <Button
-                  ref={(el) => {
-                    const btn = el as HTMLButtonElement | null;
-                    cancelBtnRef.current = btn;
-                    if (cancelBtnRefProp) {
-                      cancelBtnRefProp.current = btn;
-                    }
-                  }}
-                  className="bonsai-settings-focus-btn"
-                  onClick={cancelDownload}
-                  disabled={cancelBusy}
-                  style={{
-                    ...SETTINGS_GLASS_BTN_DANGER,
-                    flex: "1 1 auto",
-                    width: "100%",
-                    minHeight: KB_ACTION_ROW_MIN_HEIGHT,
-                    height: KB_ACTION_ROW_MIN_HEIGHT,
-                    boxSizing: "border-box",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {cancelBusy ? "Cancelling…" : "Cancel"}
-                </Button>
-              </Focusable>
-            </div>
-          ) : installed ? (
-            <div
+              ref={removeHostRef}
               className="bonsai-settings-focus-btn-host"
               style={{ flex: "0.9 1 0", minWidth: 72, display: "flex", alignItems: "stretch" }}
             >
@@ -1046,7 +1048,23 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             </div>
           ) : null}
         </Focusable>
+        )}
       </PanelSectionRow>
+      {/* Under the buttons, while no download runs: the last result and the sites the download comes from. */}
+      {job ? null : (
+        <PanelSectionRow>
+          <KbLibraryResultLines
+            cancelled={wasCancelled}
+            doneSentence={justInstalled ? kbLibraryDoneSentence() : null}
+            errorText={errorText}
+          />
+        </PanelSectionRow>
+      )}
+      {/* Its own row under the Update / Remove one (that row is fixed 44 high with two slots), drawn whenever a note
+          is lowered, the library installed or not: the marks live in their own file. */}
+      {loweredCount > 0 ? (
+        <KbLoweredNotesRow count={loweredCount} onClear={confirmClearLowered} btnRef={loweredClearBtnRef} />
+      ) : null}
     </PanelSection>
   );
 };

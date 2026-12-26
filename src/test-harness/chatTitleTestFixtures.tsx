@@ -53,6 +53,7 @@ export function baseMainTabProps(): MainTabProps {
     canSaveDesktopNote: false,
     onOpenDesktopNoteSave: () => {},
     askMode: "strategy",
+    answerMenu: { control: "auto", onPick: () => {} },
     askThreadCollapsed: [],
     askThreadDisplayQuestion: "",
     onAskOllama: async () => {},

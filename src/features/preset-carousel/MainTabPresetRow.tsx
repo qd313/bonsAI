@@ -6,29 +6,39 @@
  * dismisses it, this row shows a single "How to use bonsAI" help chip instead
  * of suggestions; after that it hands over to the animated preset chips, and
  * it can also show one extra chip: a hint offering to fold the running game
- * into the question, or a suggestion the AI itself put forward.
+ * into the question, or a suggestion the AI itself put forward. For two
+ * minutes after a screenshot, one chip offering to attach it takes
+ * the suggestion chips' place (FreshScreenshotChip.tsx).
+ * With no suggestions (`suggestionCount` 0) the help chip and the screenshot
+ * offer still show; an empty chat then has no row at all, and from the first
+ * question on the row is a blank strip that only the answer's Show details
+ * line fills, so the dock never changes height while a person scrolls.
+ * Another feature can hand in a `pair` of buttons, which takes the
+ * suggestions' place whatever their count (SuggestionPairChips.tsx).
  *
  * Used for: MainTab, in the row directly above the Ask bar.
  *
- * Solves: Keeps which preset animation is picked and which Ask mode is
- * preferred wired up in one place instead of crowding the main screen file,
- * and gives the help chip the whole row to itself rather than stacking it
- * above the chips — the row stays the same height either way.
+ * Solves: Keeps how the chips arrive (decode, or plain swaps when the system asks
+ * for less motion) wired up in one place instead of crowding the main screen file,
+ * and gives the help chip, or the screenshot offer, the whole row to itself rather
+ * than stacking it above the chips — the row stays the same height either way.
  *
  * Does not: Own the chips' own animation timing — see MainTabPresetAnimatedChips().
  * The suggestion text itself comes from the presets data file, not from here.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Focusable } from "@decky/ui";
+import { Button, Focusable, PanelSectionRow } from "@decky/ui";
 import type { PresetPrompt } from "./presets";
-import type { AskModeId } from "../ask/bar/askMode";
 import { MainTabPresetAnimatedChips } from "./MainTabPresetAnimatedChips";
+import { prefersReducedMotion } from "./presetChipShared";
 import { useChipsHeldUnderRing } from "./useChipsHeldUnderRing";
 import { DetailsSlot } from "../answer/details/DetailsSlot";
-import { PRESET_CHIP_HEIGHT_PX } from "./presetRowLayout";
+import { PRESET_CHIP_HEIGHT_PX, PRESET_VISIBLE_SLOTS, type SuggestionCount } from "./presetRowLayout";
 import { chipRowExitUp } from "./presetRowFocusNav";
-import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
-import { takeChipSlotFocus } from "../answer/details/detailsSlotStore";
+import { SuggestionPairChips, type SuggestionPair } from "./SuggestionPairChips";
+import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { leftAtEdge } from "../../shared/dpad/leftEdge";
+import { takeChipSlotFocus, takeDetailsSlotLineFocus } from "../answer/details/detailsSlotStore";
 import { registerInjectChipNav, takeInjectChipFocus, unregisterInjectChipNav } from "./injectChipNav";
 import { joinPresetWithRunningGame } from "./joinPresetWithRunningGame";
 import {
@@ -36,12 +46,25 @@ import {
   rememberModalReturnFocus,
 } from "../../shared/dpad/modalReturnFocusRegistry";
 import { textPx } from "../../styles/textPx";
+import type { AskAttachment } from "../../types/bonsaiUi";
+import { useFreshScreenshotOffer } from "../media/useFreshScreenshotOffer";
+import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { FreshScreenshotChip, useFreshShotHeldForRing } from "./FreshScreenshotChip";
+
+/** What the screenshot offer needs from the Main tab. */
+type ScreenshotOfferInputs = {
+  /** The Media library permission after the Kids lock (index.tsx's gated capabilities); false: no look, no offer. */
+  allowed: boolean;
+  hasAttachment: boolean;
+  setSelectedAttachment: (attachment: AskAttachment | null) => void;
+};
+const NO_SCREENSHOT_OFFER: ScreenshotOfferInputs = { allowed: false, hasAttachment: false, setSelectedAttachment: () => {} };
 
 /**
  * The help chip's own focus container. The chip sits alone in the row, so it needs the same two things the
  * suggestion chips' container gives them: a nav node registered as "preset-carousel", so the ring is carried
- * to it by Steam's transfer (a plain focus() moves the DOM's focus only; the stand-in's D-pad went past the
- * chip to the tab bar, plan87-S-S1-HELP-CHIP.json), and the row's moves: Up to the stop above the chat,
+ * to it by Steam's transfer (a plain focus() moves the DOM's focus only, so the D-pad went past the
+ * chip to the tab bar), and the row's moves: Up to the stop above the chat,
  * Down to the question box, Left and Right held so the ring does not leave the plugin.
  */
 function HelpChipRoot(props: { focusUnifiedTextField: () => boolean; children: React.ReactNode }) {
@@ -56,7 +79,8 @@ function HelpChipRoot(props: { focusUnifiedTextField: () => boolean; children: R
         navRef,
         onMoveUp: () => chipRowExitUp(),
         onMoveDown: () => props.focusUnifiedTextField() === true,
-        onMoveLeft: () => true,
+        /* A dead end: the first and second Left in a row hold, the third goes to Steam's menu (leftEdge.ts). */
+        onMoveLeft: (evt: unknown) => leftAtEdge("help-chip", evt),
         onMoveRight: () => true,
       } as Record<string, unknown>)}
     >
@@ -82,9 +106,10 @@ function InjectChipRoot(props: { focusUnifiedTextField: () => boolean; children:
     <Focusable
       {...({
         navRef,
-        onMoveUp: () => takeChipSlotFocus() || chipRowExitUp(),
+        onMoveUp: () => takeDetailsSlotLineFocus() || takeNavFocus("preset-carousel") || chipRowExitUp(),
         onMoveDown: () => props.focusUnifiedTextField() === true,
-        onMoveLeft: () => true,
+        /* The same dead end as the help chip's (leftEdge.ts). */
+        onMoveLeft: (evt: unknown) => leftAtEdge("ai-chip", evt),
         onMoveRight: () => true,
       } as Record<string, unknown>)}
     >
@@ -97,21 +122,25 @@ export type MainTabPresetRowProps = {
   suggestedPrompts: PresetPrompt[];
   showPluginHelpChip: boolean;
   onOpenPluginHelp: () => void;
-  presetChipAnimation?: "fade" | "carousel" | "static" | "decode";
   setUnifiedInput: React.Dispatch<React.SetStateAction<string>>;
-  onPresetPreferAskMode?: (mode: AskModeId) => void;
   presetCarouselInject?: { text: string } | null;
   isAsking: boolean;
   focusUnifiedTextField: () => boolean;
   presetCarouselHostRef: React.RefObject<HTMLDivElement | null>;
   useLocalKnowledgeBase?: boolean;
-  /** "One suggestion chip" setting: the row shows one chip with the whole column. Off by default. */
-  presetSingleChip?: boolean;
+  /** How many suggestions the row shows; 0 also drops the AI's own extra suggestion. Two by default. */
+  suggestionCount?: SuggestionCount;
+  /** Two buttons in place of the suggestions, whatever their count; both always show. */
+  pair?: SuggestionPair | null;
+  /** The open chat has no question yet: with nothing to show, the row is then not there at all. */
+  chatEmpty?: boolean;
+  /** The screenshot just taken. Left out: nothing is looked for and nothing is offered. */
+  screenshotOffer?: ScreenshotOfferInputs;
 };
 
 /*
  * In: the current list of suggested prompts, whether the help chip should
- * still be showing, which animation style is chosen for the chips, whether an
+ * still be showing, whether the chips decode or swap plainly, whether an
  * Ask is in flight, and the callbacks that fill in the question box and move
  * focus into it.
  * Out: the row itself — either the help chip, or the animated chips — plus,
@@ -128,38 +157,42 @@ export type MainTabPresetRowProps = {
  *    chips' rotation timer restarts even when the new suggestions happen to
  *    read exactly the same as the old ones.
  * 3. Draw the row's host element. Inside it: the help chip while it has not
- *    been dismissed, otherwise MainTabPresetAnimatedChips() with the current
- *    suggestions and animation settings, inside DetailsSlot(), which swaps in
+ *    been dismissed; else, while a screenshot just taken is on offer, the one
+ *    chip offering it (it waits while the ring is on the row, except once
+ *    after bonsAI's own capture, see FreshScreenshotChip.tsx); otherwise MainTabPresetAnimatedChips() with the current
+ *    suggestions and how they arrive, inside DetailsSlot(), which swaps in
  *    the answer's Show details line while that line is out of sight.
+ *    With no suggestions DetailsSlot() is drawn empty: its line keeps the height.
+ *    A pair takes the suggestions' place inside it, once the ring is not on the row.
  * 4. After that: an extra chip if the game handed one in, a same-sized blank
- *    placeholder while one is expected but not here yet, or nothing.
+ *    placeholder while one is expected but not here yet, or nothing. Neither
+ *    comes when the suggestions are off.
+ * 5. With nothing at all to show, only the host is kept, undrawn: the ring and
+ *    offer hooks above listen on its page.
  */
 export function MainTabPresetRow({
   suggestedPrompts,
   showPluginHelpChip,
   onOpenPluginHelp,
-  presetChipAnimation = "fade",
   setUnifiedInput,
-  onPresetPreferAskMode,
   presetCarouselInject = null,
   isAsking,
   focusUnifiedTextField,
   presetCarouselHostRef,
   useLocalKnowledgeBase = false,
-  presetSingleChip = false,
+  suggestionCount = PRESET_VISIBLE_SLOTS,
+  pair = null,
+  chatEmpty = false,
+  screenshotOffer = NO_SCREENSHOT_OFFER,
 }: MainTabPresetRowProps) {
   const hadInjectChipRef = useRef(false);
+  /* The AI's own suggestion is a suggestion too: none when they are off. */
+  const injectText = suggestionCount === 0 ? "" : (presetCarouselInject?.text?.trim() ?? "");
+  const injectChipShown = injectText !== "";
   useEffect(() => {
-    if (presetCarouselInject?.text?.trim()) {
-      hadInjectChipRef.current = true;
-    }
-  }, [presetCarouselInject]);
-  useEffect(() => {
-    if (!isAsking && !presetCarouselInject?.text?.trim()) {
-      hadInjectChipRef.current = false;
-    }
-  }, [isAsking, presetCarouselInject]);
-  const injectChipShown = Boolean(presetCarouselInject?.text?.trim());
+    if (injectChipShown) hadInjectChipRef.current = true;
+    else if (!isAsking) hadInjectChipRef.current = false;
+  }, [isAsking, injectChipShown]);
   /*
    * Down out of the row above the inject chip: onto the chip when it shows, else the question box. The
    * help chip, the suggestion chips and the Show details line all use it, so the chip is a stop on the
@@ -170,15 +203,14 @@ export function MainTabPresetRow({
     return focusUnifiedTextField();
   }, [injectChipShown, focusUnifiedTextField]);
   const showInjectPlaceholder =
-    isAsking && hadInjectChipRef.current && !presetCarouselInject?.text?.trim();
+    suggestionCount > 0 && isAsking && hadInjectChipRef.current && !injectChipShown;
 
   /*
    * Every chip mode's walk restarts from the new chips because a completed Ask reseeds
    * `suggestedPrompts` with new text -- `seedsKeyFrom` changes, so the mode's own effect restarts.
    * A pinned QA batch breaks that: it always resolves to its first three entries verbatim
-   * (data/presets.ts's `applyTempFrozenCarousel`), so the text never changes and the effect never
-   * restarts. That mattered most while the walk stopped after one minute (chips 6-10 of ten never
-   * came into view, D58 #3, KB-ANSWER-02; the minute was dropped in plan 72). This token is
+   * (presets.ts's `applyTempFrozenCarousel`), so the text never changes and the effect never
+   * restarts. This token is
    * independent of the seed text, so it restarts the walk even when the reseed produced exactly
    * the same three chips. Bumped on the Ask *completing* (isAsking true -> false), which is when
    * useBonsaiAskOrchestration actually reseeds -- not on Ask start.
@@ -192,18 +224,36 @@ export function MainTabPresetRow({
     wasAskingRef.current = isAsking;
   }, [isAsking]);
   /* New chips wait while the ring is on the row: a finished answer must not change the chip a
-     person is standing on (useChipsHeldUnderRing.ts, plan 93). */
+     person is standing on (useChipsHeldUnderRing.ts). */
   const newestChips = useMemo(() => ({ seeds: suggestedPrompts, token: askRestartToken }), [suggestedPrompts, askRestartToken]);
   const chips = useChipsHeldUnderRing(presetCarouselHostRef, newestChips);
+  /* A pair that arrives while the ring is on a suggestion waits the same way. */
+  const pairMayShow = useChipsHeldUnderRing(presetCarouselHostRef, pair !== null);
+  const shownPair = pairMayShow ? pair : null;
+  /* The screenshot just taken: looked for when the panel opens, only with the permission on.
+     It does not run out while the ring rests on it (FreshScreenshotChip.tsx, point 2). */
+  const offerChipRef = useRef<HTMLDivElement | null>(null);
+  const ringOnOffer = useCallback(() => elementHasGamepadFocus(offerChipRef.current), []);
+  const { offer, attachOffer } = useFreshScreenshotOffer({ ...screenshotOffer, isAsking, ringOnOffer });
+  const { offer: shownOffer, overChips } = useFreshShotHeldForRing(
+    presetCarouselHostRef,
+    offerChipRef,
+    offer,
+    focusUnifiedTextField,
+    showPluginHelpChip,
+  );
 
-  return (
+  /* The slot is there for the suggestions or a pair, and from the first question on for the Show details line. */
+  const slotShown = suggestionCount > 0 || shownPair !== null || !chatEmpty;
+  if (!showPluginHelpChip && !shownOffer && !slotShown) {
+    return <div ref={presetCarouselHostRef} style={{ display: "none" }} />;
+  }
+
+  const row = (
     <div
       ref={presetCarouselHostRef}
-      className={
-        "bonsai-full-bleed-row bonsai-preset-row-host" +
-        (presetChipAnimation === "fade" ? " bonsai-preset-row-host--fade-anim" : "")
-      }
-      style={{ display: "grid", minWidth: 0, width: "100%", boxSizing: "border-box" }}
+      className="bonsai-full-bleed-row bonsai-preset-row-host"
+      style={{ display: "grid", position: overChips ? "relative" : undefined, minWidth: 0, width: "100%", boxSizing: "border-box" }}
     >
       {showPluginHelpChip ? (
         /*
@@ -231,29 +281,47 @@ export function MainTabPresetRow({
           </Button>
         </HelpChipRoot>
       ) : (
-        /* While an answer's own Show details line is out of sight, it takes the chips' place. */
-        <DetailsSlot focusUnifiedTextField={leaveRowDown}>
-          <MainTabPresetAnimatedChips
-            seeds={chips.seeds}
-            setUnifiedInput={setUnifiedInput}
-            fadeAnimationEnabled={presetChipAnimation === "fade"}
-            animationMode={presetChipAnimation}
-            onPreferAskMode={onPresetPreferAskMode}
-            onCarouselExitDown={leaveRowDown}
-            useLocalKnowledgeBase={useLocalKnowledgeBase}
-            askRestartToken={chips.token}
-            holdStill={isAsking}
-            presetSingleChip={presetSingleChip}
-          />
-        </DetailsSlot>
+        <>
+          {/* The chips stay under an offer laid over them until the ring has left them (FreshScreenshotChip.tsx, point 5). */}
+          {slotShown && (!shownOffer || overChips) ? (
+            /* While an answer's own Show details line is out of sight, it takes the chips' place, but not a pair's. */
+            <DetailsSlot focusUnifiedTextField={leaveRowDown} pairShown={shownPair !== null}>
+              {shownPair ? (
+                <SuggestionPairChips pair={shownPair} onExitDown={leaveRowDown} handRingOn={() => void takeChipSlotFocus()} />
+              ) : suggestionCount > 0 ? (
+                <MainTabPresetAnimatedChips
+                  seeds={chips.seeds}
+                  setUnifiedInput={setUnifiedInput}
+                  animationMode={prefersReducedMotion() ? "static" : "decode"}
+                  onCarouselExitDown={leaveRowDown}
+                  useLocalKnowledgeBase={useLocalKnowledgeBase}
+                  askRestartToken={chips.token}
+                  holdStill={isAsking}
+                  presetSingleChip={suggestionCount === 1}
+                />
+              ) : null}
+            </DetailsSlot>
+          ) : null}
+          {shownOffer ? (
+            /* The offer owns the row as the help chip does: the slot, its chips and its Show details line are not drawn. */
+            <FreshScreenshotChip
+              offer={shownOffer}
+              rootRef={offerChipRef}
+              leaveDown={leaveRowDown}
+              focusQuestionBox={focusUnifiedTextField}
+              onAttach={attachOffer}
+              overChips={overChips}
+            />
+          ) : null}
+        </>
       )}
-      {presetCarouselInject?.text?.trim() ? (
+      {injectChipShown ? (
         <InjectChipRoot focusUnifiedTextField={focusUnifiedTextField}>
           <Button
             className="bonsai-preset-glass bonsai-pyro-inject-chip"
             focusable
             onClick={() => {
-              setUnifiedInput(joinPresetWithRunningGame(presetCarouselInject.text.trim()));
+              setUnifiedInput(joinPresetWithRunningGame(injectText));
             }}
             style={{
               width: "100%",
@@ -263,7 +331,7 @@ export function MainTabPresetRow({
             }}
             aria-label="Agent suggestion"
           >
-            {presetCarouselInject.text.trim()}
+            {injectText}
           </Button>
         </InjectChipRoot>
       ) : showInjectPlaceholder ? (
@@ -275,4 +343,5 @@ export function MainTabPresetRow({
       ) : null}
     </div>
   );
+  return <PanelSectionRow>{row}</PanelSectionRow>;
 }

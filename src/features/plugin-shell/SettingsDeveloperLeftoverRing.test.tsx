@@ -1,15 +1,15 @@
 /**
- * Title: The last Settings, Developer, Ollama and Permissions buttons show the same white ring
+ * Title: The last Settings, Developer and AI tab buttons show the same white ring
  *
  * Purpose: Pin roadmap "Focus ring styling is inconsistent". The second Deck walk
  *          (plan81-P81-RING-WALK-SETTINGS-DEV.json) found two controls still without the plugin's
  *          ring: "Apply UI scale" (gone since plan 86) showed the browser's default outline, and
  *          "Jump to Steam Input" showed no outline at all. Both are plain Steam controls with no
  *          ring class. The same holes were found on their neighbours: the Developer tab's other
- *          Steam button rows, the saved-host buttons, Back on Permissions, and the Open-in-Settings
+ *          Steam button rows, the saved-host buttons, and the Open-in-Settings
  *          jump buttons. Every one now draws the same 2px white ring.
  * Used for: the four Developer ButtonItem rows, the saved
- *          Ollama host buttons, the Permissions Back button.
+ *          Ollama host buttons, About's links.
  * How it works: the real tab with the plugin's real stylesheet inside `.bonsai-scope`. Steam's
  *          `gpfocus` class is put on the control (and, for a Steam button row, on the row around it
  *          too) and the computed outline is read back: one 2px solid white ring, on one element
@@ -20,10 +20,9 @@
 import { render } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { AboutTab } from "../about/AboutTab";
+import { AboutLinks } from "../about/AboutLinks";
 import { DeveloperTab } from "../developer/DeveloperTab";
 import { OllamaSavedHostsRows } from "../ai-connection/OllamaSavedHostsRows";
-import { PermissionsTab } from "../permissions/PermissionsTab";
 import { developerProps, outlines } from "../../test-harness/ringTestProps";
 import { buildBonsaiScopeStylesheet } from "../../styles/bonsaiScopeStylesheet";
 import { setAllSections } from "../folded-tabs/foldedTabsStore";
@@ -75,7 +74,7 @@ function expectOneRingPerRow(container: HTMLElement, labels: RegExp[]): void {
   }
 }
 
-describe("the last Steam buttons on the four tabs draw the white ring", () => {
+describe("the last Steam buttons draw the white ring", () => {
   let sheet: HTMLStyleElement;
   beforeAll(() => {
     sheet = document.createElement("style");
@@ -105,24 +104,15 @@ describe("the last Steam buttons on the four tabs draw the white ring", () => {
     expectOneRingPerRow(container, labels);
   });
 
-  it("the three About tab link buttons and the QR stop show the ring", () => {
+  it("the three About link buttons and the QR stop show the ring", () => {
     const { container } = render(
       <div className="bonsai-scope">
-        <AboutTab
-          githubRepoUrl="https://example.invalid/github"
-          ollamaRepoUrl="https://example.invalid/ollama"
-          githubIssuesUrl="https://example.invalid/issues"
-          replyLanguage="follow_system"
-          onReplyLanguageChange={() => {}}
-          effectiveLang="en"
-          steamClientLanguageLabel="English"
-          t={(key) => key}
-        />
+        <AboutLinks lastStopNav={{ current: null }} onDownFromEnd={() => true} />
       </div>,
     );
     // The links are plain Buttons since plan 92 (three small ones beside the QR stop), no longer Steam button
     // rows (ButtonItem), so there is no row around them that Steam could mark instead: the button itself rings.
-    for (const re of [/^GitHub$/, /^Built on Ollama!$/, /^Bugs & Feature Requests$/, /^Support my Steam Sale habit$/]) {
+    for (const re of [/^GitHub$/, /^Built on Ollama!$/, /^Bugs and requests$/, /^Support my Steam Sale habit$/]) {
       const button = byText(container, re);
       const [ring] = outlines([button], button);
       expect(isWhiteRing(ring!), `${re}: ${ring}`).toBe(true);
@@ -146,21 +136,5 @@ describe("the last Steam buttons on the four tabs draw the white ring", () => {
       const [ring] = outlines([button], button);
       expect(isWhiteRing(ring!), `${re}: ${ring}`).toBe(true);
     }
-  });
-
-  it("the Permissions Back button shows the ring", () => {
-    const { container } = render(
-      <div className="bonsai-scope">
-        <PermissionsTab
-          capabilities={{ filesystem_write: false, media_library_access: false, steam_logs_read: false, microphone_access: false, internet_downloads: false }}
-          setCapabilities={() => {}}
-          permissionJumpReturnTab="settings"
-          onReturnFromPermissionJump={() => {}}
-        />
-      </div>,
-    );
-    const button = byText(container, /^Back to /);
-    const [ring] = outlines([button], button);
-    expect(isWhiteRing(ring!), ring).toBe(true);
   });
 });

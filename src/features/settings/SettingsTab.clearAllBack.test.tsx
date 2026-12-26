@@ -18,21 +18,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 let shown: React.ReactElement[] = [];
 const close = vi.fn();
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...fake,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       shown.push(el);
-      return { Close: close, Update: () => undefined };
     },
-  };
-});
+    { onClose: () => close() },
+  ),
+);
 
 import { SettingsTab, type SettingsTabProps } from "./SettingsTab";
 import { useBonsaiPluginShell } from "../plugin-shell/useBonsaiPluginShell";
 import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import type { BonsaiSessionSurvivalSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
+import { settingsProps } from "../../test-harness/ringTestProps";
 import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
 
 /* The tab folds (plan 91 § 2b): these checks are about the rows, so every section is open. */
@@ -42,32 +41,11 @@ const emptySnapshot = () => ({ currentTab: "main", unifiedInput: "" }) as unknow
 
 function buildProps(shell: ReturnType<typeof useBonsaiPluginShell>, clearAll: () => void): SettingsTabProps {
   return {
-    screenshotAttachmentPreset: "mid",
-    setScreenshotAttachmentPreset: () => {},
-    unifiedInputPersistenceMode: "persist_all",
-    setUnifiedInputPersistenceMode: () => {},
-    chatTextSizeSetting: { value: "normal", set: () => {} },
+    ...settingsProps(),
     aiCharacterEnabled: false,
-    setAiCharacterEnabled: () => {},
-    aiCharacterRandom: false,
-    aiCharacterPresetId: "",
-    aiCharacterCustomText: "",
-    aiCharacterAccentIntensity: "balanced",
-    setAiCharacterAccentIntensity: () => {},
-    showDeveloperTab: false,
-    setShowDeveloperTab: () => {},
-    strategySpoilerMaskingEnabled: true,
-    setStrategySpoilerMaskingEnabled: () => {},
-    presetSingleChip: false,
-    setPresetSingleChip: () => {},
-    voiceSttModel: "tiny.en",
-    setVoiceSttModel: () => {},
-    microphoneAccessEnabled: false,
-    onOpenCharacterPicker: () => {},
     // The two the plugin's own index.tsx hands the Settings tab.
     onBeforeDeckyModal: shell.captureSessionBeforeModal,
     onCompleteDeckyModalClose: shell.onCompleteDeckyModalClose,
-    onResetSession: () => {},
     onClearAllPluginData: clearAll,
   };
 }

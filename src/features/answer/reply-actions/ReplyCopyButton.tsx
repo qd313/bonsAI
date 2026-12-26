@@ -29,7 +29,7 @@ export type ReplyCopyButtonProps = {
   disabled?: boolean;
   deckNav?: Record<string, () => boolean | void>;
   /**
-   * Draw as a small faded icon for the answer bubble's corner instead of a labelled button (D77).
+   * Draw as a small faded icon for the answer bubble's corner instead of a labelled button.
    * "Copied" and "Copy failed" have no room there, so the result is a tick or a cross and the
    * words stay in the spoken label, which is unchanged.
    */

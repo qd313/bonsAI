@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 2000,
+      "game_id": 31,
+      "section_type": "enemy",
+      "name": "Kritter",
+      "card": "Summary: The Kremling Krew's rank-and-file soldiers, called just Kremlings in Donkey Kong 64. Muscular but often the weakest of the lot, they wear a leather jacket with no sleeves, and the back of it carries a skull and crossbones.\nTips: You meet them on Crocodile Isle and in every world except Fungi Forest and Creepy Castle. In Frantic Factory a red kind belches in a set order, and Lanky has to memorize it and repeat it to earn a Golden Banana.",
+      "source_url": "https://www.mariowiki.com/Kritter",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5475973",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2001,
+      "game_id": 31,
+      "section_type": "enemy",
+      "name": "Klump",
+      "card": "Summary: A pink Kremling in a yellow-orange vest. It lobs unripe green oranges at whichever Kong you are playing, and it can also knock a Kong backward with a belly bump.\nWeak points: A Klump counts among the tougher enemies because ordinary attacks barely hurt it, and a direct hit only stuns it for a while. Chunky can finish one simply by touching it in Hunky Chunky form; otherwise it takes the shockwave attack, a thrown orange or an instrument move.\nTips: You will not meet them in Frantic Factory, Creepy Castle or the DK Isles hub; they are everywhere else, and in Fungi Forest only by day, since Skeleton Kremlings take over at night. Beat one and it spins, salutes and falls over, leaving three oranges.",
+      "source_url": "https://www.mariowiki.com/Klump",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5468756",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2002,
+      "game_id": 31,
+      "section_type": "enemy",
+      "name": "Kasplat",
+      "card": "Summary: King K. Rool's bodyguards, each posted to guard a blueprint. They are big, muscular Kremlings in leather jackets and sunglasses. A Kasplat stamps on the ground to send out a shockwave and punches a Kong that gets near.\nWeak points: Plain hits are slow, since a Kasplat is resilient and usually takes several. The quick ways are a Kong's shockwave attack or instrument move (one hit) or five oranges. Do not flatten one with Chunky in Hunky Chunky mode, because it then leaves no blueprint.\nTips: Read the hair: yellow is Donkey's, red Diddy's, blue Lanky's, purple Tiny's and green Chunky's, and it turns white once the blueprint has been collected. There are five Kasplats per level, and Hideout Helm has none.",
+      "source_url": "https://www.mariowiki.com/Kasplat",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5411217",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2003,
+      "game_id": 31,
+      "section_type": "enemy",
+      "name": "Zinger",
+      "card": "Summary: A yellow flying enemy. Some dive at the active Kong the moment they see it, while others let unripe green oranges fall once they spot you.\nWeak points: An orange, an instrument move or a projectile shot defeats a Zinger. The ones that drop oranges generally respawn after you beat them, and the dive-bombers do not.\nTips: They appear on DK Isles and in Jungle Japes, Angry Aztec, Gloomy Galleon, Crystal Caves and, by day only, Fungi Forest, where bats replace them at night. Frantic Factory has robotic Mechanical Zingers instead, and in Angry Aztec a beaten Zinger that falls into the sand burns up and leaves no melon slice.",
+      "source_url": "https://www.mariowiki.com/Zinger",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5516812",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2004,
+      "game_id": 31,
+      "section_type": "boss",
+      "name": "Mad Jack",
+      "card": "Summary: Frantic Factory's boss, the third in the game: a huge jack-in-the-box made of metal. Tiny Kong fights him on a floor of 16 glowing tiles.\nWeak points: Pound the switch on the tile that matches the tile Mad Jack stands on with a Simian Slam to electrocute him, and five hits end the fight. The other switch shocks Tiny instead and costs her half a Watermelon of health.\nTips: While he hops, glide between tiles with Pony Tail Twirl, since he cannot hop diagonally. After the fourth hit he turns invisible, so follow the sparkles he leaves as he jumps. Falling off the stage does not lose the fight: a tile on the lower floor lifts Tiny back.",
+      "source_url": "https://www.mariowiki.com/Mad_Jack",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5405526",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2005,
+      "game_id": 31,
+      "section_type": "boss",
+      "name": "Puftoss",
+      "card": "Summary: The boss of Gloomy Galleon, a huge pufferfish. Lanky Kong fights it from a small coconut-half motorboat in a pool, after 250 bananas have been fed to Scoff to open the boss door.\nWeak points: Drive the boat through all five DK stars before each one's timer runs out to bring electric poles up from the water, which shock Puftoss. A fifth hit defeats him.\nTips: The star timers start at 30 seconds and shrink to 25, 20, 15 and finally 10 in later rounds. Puftoss cannot hurt Lanky by touching him, but he spits fireballs, and in round two his water slams make shockwaves that vanish when they touch an electric pole.",
+      "source_url": "https://www.mariowiki.com/Puftoss",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5412403",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2006,
+      "game_id": 31,
+      "section_type": "boss",
+      "name": "King Kut Out",
+      "card": "Summary: Creepy Castle's boss, a huge, rough cardboard K. Rool built and worked by two Kritters. It is the seventh boss, one before the last. The arena is outdoors in a rainstorm, a square ringed by a castle rampart.\nWeak points: Get into the Barrel Cannon that points at it and fire yourself at the boss. The ninth hit destroys it and the Boss Key drops in the middle of the arena.\nTips: A shot with bad timing blasts the Kong out of the arena for good, and the next Kong comes out of the Tag Barrel (by default Tiny, then Chunky, Donkey and Diddy after Lanky). After the third hit a darker decoy follows it from the opposite wall, and blasting at the decoy throws you out. After three more hits it moves faster, so fire just as it appears in front of you; the ghosts that spawn near the cannons can be beaten to regain health.",
+      "source_url": "https://www.mariowiki.com/King_Kut_Out",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5475274",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2007,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Golden Banana",
+      "card": "Summary: Donkey Kong's own supply of bananas from his hoard, which the Kremlings steal and the Kongs have to recover. 200 are spread across the seven worlds and the DK Isles hub, and there is also a hidden 201st.\nUses: Each world's B. Locker stays shut until you carry enough Golden Bananas, and the number needed is different for every world. Snide also pays one for every blueprint you bring him.\nTips: Each Kong earns five in every world by finishing that Kong's own tasks, 25 in each world. The hidden 201st is larger and carries the Rare logo, and all 201 are needed for 101 percent and the second ending.",
+      "source_url": "https://www.mariowiki.com/Golden_Banana",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5477149",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2008,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Blueprint",
+      "card": "Summary: Snide needs the Blast-o-Matic's design plans back, and the Kongs are the ones who have to find them. Each area, DK Isles included, holds five, one for each Kong, apart from Hideout Helm; together that makes 40.\nUses: Take blueprints to Snide's H.Q. and he gives that Kong a Golden Banana for each one. They matter again at the end, in Hideout Helm, where Snide spends each blueprint to push the Blast-o-Matic's countdown back by a minute.\nTips: Each blueprint has a Kasplat guarding it, and only the Kong it belongs to can take it; any other Kong sees a hologram and cannot pick it up. The Helm countdown begins at ten minutes and tops out at 50 if you brought in all 40. Once all of them are recovered, most of the Bonus Stages can be played again from a menu in Snide's headquarters.",
+      "source_url": "https://www.mariowiki.com/Blueprint",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5407817",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2009,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Crystal Coconut",
+      "card": "Summary: A collectable that fuels each Kong's barrel ability. Most levels have a fair number, and they turn up most often where a Kong has to use an ability.\nUses: Crystal Coconuts only start working after a Kong has bought their ability at Cranky's Lab. Strong Kong makes Donkey Kong invincible and lets him cross quicksand and lava, but it ends when the coconuts run out or he uses a Bananaport Pad, and Lanky's OrangSprint burns more coconuts the longer he runs.\nTips: A Kong starts able to carry 20, and each Banana Fairy you catch adds one, up to 40 with all 20 fairies. Catching every fairy also unlocks a cheat in the Mystery menu for unlimited coconuts.",
+      "source_url": "https://www.mariowiki.com/Crystal_Coconut",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5425695",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2010,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Banana Medal",
+      "card": "Summary: A brown medal with a banana in its centre; a Kong earns one by picking up 75 bananas of that Kong's own colour in a level.\nUses: There are 40 in all, eight for each Kong, and having 15 lets you play Jetpac in Cranky's Lab. Every medal is needed for 101 percent.\nTips: In Hideout Helm a Kong earns a medal by finishing two Bonus Barrel challenges instead. The five medals there are lost for good if you leave their rooms without collecting them, which ends any chance of 101 percent.",
+      "source_url": "https://www.mariowiki.com/Banana_Medal",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5407342",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2011,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Kong weapons (Funky's Store)",
+      "card": "Summary: Each Kong buys a personal weapon from Funky Kong for three Banana Bunch Coins: the Coconut Shooter for Donkey, Peanut Popguns for Diddy, the Grape Shooter for Lanky, the Feather Bow for Tiny and the Pineapple Launcher for Chunky.\nUses: A weapon has limited ammo. Donkey's Coconut Shooter shoots Banana Balloons, hits Coconut Switches and snipes enemies from afar, and a Supply Crate gives it five coconuts. Funky's Store, in every level except Hideout Helm, refills any Kong's ammo.\nTips: Every weapon holds up to 50 ammo at first. Ammo Belt 1 (3 coins, from Frantic Factory) raises that to 100, Homing Ammo (5, from Fungi Forest) makes shots home in on enemies, Ammo Belt 2 (5, from Crystal Caves) raises it to 200, and the Sniper Scope (7, from Creepy Castle) lets shots go farther in first-person view.",
+      "source_url": "https://www.mariowiki.com/Funky%27s_Store",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5405606",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2012,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Kong instruments (Candy's Music Shop)",
+      "card": "Summary: Each Kong buys an instrument from Candy Kong for three Banana Coins: bongo drums for Donkey, a star-shaped electric guitar for Diddy, a trombone for Lanky, an alto saxophone for Tiny and a triangle for Chunky.\nUses: An instrument can be used ten times at first without a Music Pad, and Candy or Headphones can replenish its energy. The instrument move is one of the ways to defeat Klumps, Kasplats and Zingers.\nTips: Buying the first instrument raises everyone's life bar to two Watermelons. Upgrades raise the uses to 15 (5 coins, from Gloomy Galleon), 20 (7 coins, from Crystal Caves, which also adds a third Watermelon) and 25 (9 coins, from Creepy Castle). Candy's shop is missing from Jungle Japes, Fungi Forest and Hideout Helm.",
+      "source_url": "https://www.mariowiki.com/Candy%27s_Music_Shop",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5461625",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2013,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Simian Slam and Kong Switches",
+      "card": "Summary: The ground-pound move every Kong learns at Cranky's Lab. It sends out a small shockwave and is mainly used to pound Kong Switches, though it also hurts enemies.\nUses: Green Kong Switches need at least a Simian Slam, blue ones a Super Simian Slam (5 coins, from Fungi Forest) and red ones, found only in Creepy Castle, a Super Duper Simian Slam (7 coins, from Creepy Castle). Each switch shows one Kong's face, and only that Kong can set it off.\nTips: The plain Simian Slam is the only move learned for free. The Super Simian Slam replaces it, and neither upgrade does more damage to enemies than the plain slam. Blue switches start in Fungi Forest, with one exception: one sits in Gloomy Galleon's lobby on DK Isles.",
+      "source_url": "https://www.mariowiki.com/Simian_Slam",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5442151",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 2014,
+      "game_id": 31,
+      "section_type": "item",
+      "name": "Cranky's Lab potions",
+      "card": "Summary: Cranky Kong's potions teach the Kongs special attacks and abilities for Banana Bunch Coins, from the free Simian Slam to Hunky Chunky. Cranky's Lab is in all the levels except Hideout Helm.\nUses: Each Kong has three abilities that cost 3, 5 and 7 coins in turn. Donkey: Baboon Blast, Strong Kong, Gorilla Grab. Diddy: Chimpy Charge, Rocketbarrel Boost, Simian Spring. Lanky: OrangStand, Baboon Balloon, OrangSprint. Tiny: Mini-Monkey, Pony Tail Twirl, Monkeyport. Chunky: Hunky Chunky, Primate Punch, Gorilla Gone.\nTips: Each Kong's first potion is on sale from a set world: Donkey's and Diddy's from Jungle Japes, Lanky's and Tiny's from Angry Aztec, Chunky's from Frantic Factory. Strong Kong is switched on by jumping into a Donkey Barrel and OrangSprint by jumping into a Lanky Barrel.",
+      "source_url": "https://www.mariowiki.com/Cranky%27s_Lab",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5410727",
+      "crawled_at": "2026-11-02"
+    }
+  ]
+}

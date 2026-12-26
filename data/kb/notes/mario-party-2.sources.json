@@ -1,0 +1,912 @@
+{
+  "wiki": "Super Mario Wiki (https://www.mariowiki.com/api.php)",
+  "licence_printed_by_fetcher": "Super Mario Wiki (MediaWiki 1.43.11) licence: Attribution-ShareAlike 4.0 International https://creativecommons.org/licenses/by-sa/4.0/",
+  "licence_stored": "CC-BY-SA-4.0 (the fetcher prints 'Attribution-ShareAlike 4.0 International'; the library stores the versioned form, and data/kb/NOTICE.md lists Super Mario Wiki as CC-BY-SA-4.0)",
+  "game_id": 27,
+  "game": "Mario Party 2",
+  "read_on": "2026-11-09",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py (the repo's reader) run through a three-line wrapper that asks the render call by page name instead of by revision id, because www.mariowiki.com answers HTTP 403 to action=parse with an oldid; the licence line, revision lookup, text extraction and manifest are the reader's own code. Every quoted sentence below was checked, by script, to appear word for word (white space collapsed) in the page text saved in build/wiki-live/mariowiki at the revision named. Table rows are quoted with their cells joined by ' || '. Several Super Mario Wiki pages describe the whole series; a line states a Mario Party 2 fact only where the page says so for Mario Party 2.",
+  "sections": [
+    {
+      "section_id": 2900,
+      "name": "Mushroom",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Mushroom",
+      "main_revision": "5468692",
+      "lines": [
+        {
+          "line": "Summary: An item that has you throw two Dice Blocks in place of one and move the combined total. An Item Shop sells it for 10 coins, and it is Mario's favorite item. Every character has a favorite, and computer players pick theirs up whenever they get the chance.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mushroom",
+              "revision": "5468692",
+              "quoted": [
+                "When used, the Mushroom allows a player to roll two Dice Blocks instead of just one, traveling a number of spaces equal to the sum of the numbers rolled.",
+                "It can be bought from an Item Shop for 10 coins.",
+                "The Mushroom is Mario's favorite item in this game."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "Each character has a \"preferred\" or \"favorite\" item",
+                "Whenever a computer player has the opportunity to get an item, they will go for their preferred item if possible."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Use it on your turn to throw two Dice Blocks and walk as many spaces as the two numbers add up to. A matching pair earns 10 coins, and a pair of 7s earns 20.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, this item allows the player to roll two Dice Blocks instead of one. The two digits that the player rolls are added up together, and the player will move that many spaces."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mushroom",
+              "revision": "5468692",
+              "quoted": [
+                "If the player rolls the same number on both Dice Blocks, they are granted 10 coins, or 20 coins for double 7s."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: At 10 coins it ties with the Skeleton Key as the cheapest item in the shop. You can hold just a single item, and while holding one you cannot walk into an Item Shop or start an Item Mini-Game, so use it before your next shop or Item Space.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "All items sold at the Item Shop cost at least 10 coins",
+                "Mushroom || 10 coins || Skeleton Key || 10 coins || Plunder Chest || 15 coins",
+                "if they are already carrying an item, they will not be allowed to enter the shop"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "A player can only hold one item at a time in this game.",
+                "The Mini-Game will not be initiated if it is the last turn, or if the player already has an item."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2901,
+      "name": "Golden Mushroom",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Mario_Party_2",
+      "main_revision": "5506219",
+      "lines": [
+        {
+          "line": "Summary: An item that lets you roll three Dice Blocks and move the total of all three. It costs 20 coins at an Item Shop.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, the player using it will roll three Dice Blocks. The digits of all three rolls are added together, and the player will move that many spaces."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Golden Mushroom || 20 coins"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Use it to roll three Dice Blocks and move the sum of the three numbers. If all three show the same number you get 20 coins, and three 7s give you 50 coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "If the player rolls the same digits on all three Dice Blocks (e.g. three \"10's\"), the player gets 20 Coins. Three \"7's\" result in 50 Coins."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: It is on the shop's stock lists in the first five turns for some placings, and on every placing's list from the middle of the game on. On Bowser Land, walking past the Baby Bowser shop in a Bowser Suit makes him hand you one of four items for free: a Magic Lamp, Boo Bell, Golden Mushroom or Skeleton Key.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Mushroom, Skeleton Key, Golden Mushroom",
+                "Mushroom, Skeleton Key, Plunder Chest, Golden Mushroom",
+                "Mushroom, Skeleton Key, Dueling Glove, Golden Mushroom",
+                "Mushroom, Skeleton Key, Plunder Chest, Dueling Glove, Golden Mushroom",
+                "Mushroom, Skeleton Key, Dueling Glove, Warp Block, Golden Mushroom",
+                "Mushroom, Skeleton Key, Warp Block, Golden Mushroom, Magic Lamp"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "If the player passes by this shop while wearing a Bowser Suit, he will instead give the player a Skeleton Key, Golden Mushroom, Boo Bell, or a Magic Lamp for free."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2902,
+      "name": "Skeleton Key",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Skeleton_Key",
+      "main_revision": "5538382",
+      "lines": [
+        {
+          "line": "Summary: An item that opens a locked gate on a board when you reach it, usually giving access to areas you could not otherwise reach. It costs 10 coins at an Item Shop and is Luigi's favorite item.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Skeleton_Key",
+              "revision": "5538382",
+              "quoted": [
+                "that can unlock certain doors on a board, usually opening access to areas that cannot be reached otherwise.",
+                "The Skeleton Key can always be bought at Item Shops for 10 Coins in Mario Party 2",
+                "It is Luigi's favorite item in Mario Party 2 and 3"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "This item is activated automatically whenever a player who possesses it is about to run into a locked gate."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Skeleton Key || 10 coins"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: At a locked gate the key swings it open for you and the gate shuts again behind you. The key only opens the door, so you may spend it on a door and then not go that way.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "The key will open the gate – the player will be let through, and the gate will be locked again."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Skeleton_Key",
+              "revision": "5538382",
+              "quoted": [
+                "Using one will only open the door, allowing the player to choose to spend it to open a door but not actually travel that path."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: You cannot discard it to free up a slot for something else: it stays with you until you use it on a door, unless a rival steals it. Item Shops always sell it for 10 coins, except on Bowser Land, where Baby Bowser may push one onto you for 12.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "Unlike in Mario Party 3, the player cannot discard this item if they do not need it."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Skeleton_Key",
+              "revision": "5538382",
+              "quoted": [
+                "Once acquired, a Skeleton Key cannot be discarded to make room for another item - it must be used on a door to get rid of it, if not stolen by another player.",
+                "The Skeleton Key can always be bought at Item Shops for 10 Coins in Mario Party 2, except in Bowser Land, unless Baby Bowser forces the player to buy one for 12 Coins."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2903,
+      "name": "Plunder Chest",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Plunder_Chest",
+      "main_revision": "5473170",
+      "lines": [
+        {
+          "line": "Summary: An item that steals an item from an opponent. It costs 15 coins at an Item Shop and is Peach's favorite item.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Plunder_Chest",
+              "revision": "5473170",
+              "quoted": [
+                "It is a treasure chest that can steal an item from another player.",
+                "In Mario Party 2 and Mario Party 3, it is Princess Peach's favorite item"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Plunder Chest || 15 coins"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Using it takes an item off one rival, picked by chance from every opponent who is holding something; you have no say in whom. The loot can be used straight away, apart from a Bowser Bomb, or kept for a later turn.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Plunder_Chest",
+              "revision": "5473170",
+              "quoted": [
+                "In Mario Party 2, when used, the Plunder Chest steals an item from another player, chosen at random out of all opponents that have items.",
+                "The stolen item can then be used immediately (unless it is a Bowser Bomb), or held for a later turn as usual."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In the Item Shop it shows up for the player in second place in the middle of the game and for the player in first place in the last five turns.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Mushroom, Skeleton Key, Plunder Chest, Golden Mushroom",
+                "Mushroom, Skeleton Key, Plunder Chest, Dueling Glove, Golden Mushroom",
+                "!! Mid-game || Mushroom, Skeleton Key, Golden Mushroom || Mushroom, Skeleton Key, Plunder Chest, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Golden Mushroom",
+                "!! Last 5 turns || Mushroom, Skeleton Key, Plunder Chest, Dueling Glove, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Warp Block, Golden Mushroom"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2904,
+      "name": "Dueling Glove",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Dueling_Glove",
+      "main_revision": "5522844",
+      "lines": [
+        {
+          "line": "Summary: An item that lets you pick an opponent to duel in a Duel Mini-Game for coins. It costs 15 coins at an Item Shop and is Wario's favorite item.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Dueling_Glove",
+              "revision": "5522844",
+              "quoted": [
+                "The Dueling Glove is used to wager a number of coins decided by the user in Mario Party 2, as the two players compete in a duel minigame specific to the board.",
+                "It is Wario's favorite item",
+                "The Dueling Glove costs 15 coins to buy."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Using it summons a Goomba, then you choose the opponent to duel and how many coins to wager. The most you can wager is the coin count of whichever of the two players has fewer coins before the duel.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, the player using it will summon a Goomba. The player will then choose an opponent to duel in a Duel Mini-Game. After this, the player will have the option to choose how much is to be dueled for.",
+                "The maximum amount of Coins the player can choose is equivalent to the amount of Coins of the participant who has the least amount of Coins prior to the duel."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The wager is always coins. In the Item Shop it appears in the middle of the game for third and fourth place and in the last five turns for first and second place.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "This is always Coins."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "!! Mid-game || Mushroom, Skeleton Key, Golden Mushroom || Mushroom, Skeleton Key, Plunder Chest, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Golden Mushroom",
+                "!! Last 5 turns || Mushroom, Skeleton Key, Plunder Chest, Dueling Glove, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Warp Block, Golden Mushroom"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2905,
+      "name": "Warp Block",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Warp_Block",
+      "main_revision": "5525103",
+      "lines": [
+        {
+          "line": "Summary: An item that swaps your place on the board with a random opponent. It costs 15 coins at an Item Shop and is Yoshi's favorite item.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Warp_Block",
+              "revision": "5525103",
+              "quoted": [
+                "It is a block that transports the user to another player's space and then swaps that player over to where the user was.",
+                "The Warp Block costs 15 Coins to buy at an Item Shop in Mario Party 2",
+                "The Warp Block is Yoshi's favorite item"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: The Warp Block shows up over your head when you use it. You hit it, which sends you to a random opponent's space and moves them to yours. You can still throw the ordinary Dice Block that same turn.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, the Warp Block will appear above the player using it. The player will then hit the block – this causes the player to warp and exchange positions on the board with a randomly chosen opponent."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Warp_Block",
+              "revision": "5525103",
+              "quoted": [
+                "Unlike before, the player can use the regular Dice Block on the same turn."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: You can also win one from an Item Mini-Game. In the Item Shop it only shows up in the last five turns, for the players in second, third and fourth place, and on Bowser Land the forced sale costs 17 coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Warp_Block",
+              "revision": "5525103",
+              "quoted": [
+                "It can also be obtained during an Item mini-game.",
+                "at the secondary Item Shop in Bowser Land, it costs 17 coins."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "!! Last 5 turns || Mushroom, Skeleton Key, Plunder Chest, Dueling Glove, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Warp Block, Golden Mushroom || Mushroom, Skeleton Key, Warp Block, Golden Mushroom, Magic Lamp",
+                "!! Mid-game || Mushroom, Skeleton Key, Golden Mushroom || Mushroom, Skeleton Key, Plunder Chest, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Golden Mushroom"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2906,
+      "name": "Magic Lamp",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Genie_Lamp",
+      "main_revision": "5462372",
+      "lines": [
+        {
+          "line": "Summary: An item that takes you straight to the Star Space. At 30 coins it is the most expensive item in the Item Shop.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, the player summons the Mushroom Genie. He gives the player a ride on his back and takes the player directly to the Star Space."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Magic Lamp || 30 coins",
+                "Mushroom || 10 coins || Skeleton Key || 10 coins || Plunder Chest || 15 coins || Dueling Glove || 15 coins || Warp Block || 15 coins || Golden Mushroom || 20 coins || Magic Lamp || 30 coins"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Using it calls the Mushroom Genie, who carries you off to the Star Space. There you are asked if you would like to buy a Star for 20 coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "The player is then asked whether they wish to trade 20 Coins for a Star or not.",
+                "When used, the player summons the Mushroom Genie. He gives the player a ride on his back and takes the player directly to the Star Space."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: You still pay 20 coins for the Star when you arrive, on top of the 30 it costs to buy. The shop offers it only in the last five turns, to third and fourth place. When Bowser's Multiplying Toads puts two Toads on the board, a Magic Lamp always takes you to the real one.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "The player is then asked whether they wish to trade 20 Coins for a Star or not."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "!! Last 5 turns || Mushroom, Skeleton Key, Plunder Chest, Dueling Glove, Golden Mushroom || Mushroom, Skeleton Key, Dueling Glove, Warp Block, Golden Mushroom || Mushroom, Skeleton Key, Warp Block, Golden Mushroom, Magic Lamp"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Genie_Lamp",
+              "revision": "5462372",
+              "quoted": [
+                "In the Bowser's Multiplying Toads event of Mario Party 2",
+                "a Genie Lamp always takes the user to the real Toad"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2907,
+      "name": "Boo Bell",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Boo_Bell",
+      "main_revision": "5443572",
+      "lines": [
+        {
+          "line": "Summary: An item that rings for a Boo to take coins or a Star off an opponent. In this game you win it in Item Mini-Games, and neither kind of Item Shop sells it.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Boo_Bell",
+              "revision": "5443572",
+              "quoted": [
+                "Its use is to ring for Boo and ask him to steal coins or a star",
+                "The Boo Bell first appears in Mario Party 2, where it can be obtained in an Item Minigame only."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Neither type of Item Shop sells Boo Bells."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Using it summons a Boo, who asks whom to steal from. Stealing coins costs you five coins and stealing a Star costs 50 coins, and the Boo can take at most 30 coins or one Star.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, the player using it will summon a Boo. Boo will then ask the player whom to steal from, whether it be Coins (this costs five Coins), or a Star (this costs 50 Coins)."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Boo",
+              "revision": "5532404",
+              "quoted": [
+                "Additionally, the Boo can only steal a maximum of 30 coins or a maximum of one Star."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: If a Boo is stealing coins from you, press the A button quickly to fight it off. Baby Bowser's shop on Bowser Land can also give you a Boo Bell for free, as one of four possible gifts, if you pass it in a Bowser Suit.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Boo",
+              "revision": "5532404",
+              "quoted": [
+                "If the Boo tries to steal Coins, the opponent can fight it off by pressing the A button quickly."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "If the player passes by this shop while wearing a Bowser Suit, he will instead give the player a Skeleton Key, Golden Mushroom, Boo Bell, or a Magic Lamp for free."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2908,
+      "name": "Bowser Suit",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Bowser_Suit",
+      "main_revision": "5470945",
+      "lines": [
+        {
+          "line": "Summary: A rare item that disguises you as Bowser and lets you take 20 coins off every opponent you walk past. You usually win it in an Item Mini-Game.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Suit",
+              "revision": "5470945",
+              "quoted": [
+                "The Bowser Suit makes its debut in Mario Party 2 as a rare item resembling Bowser's face, obtainable only during Item Minigames."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, the player using it will masquerade themselves as Bowser and steals 20 Coins from any opponent they pass."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Using it dresses you from head to toe as Bowser, and each opponent you pass loses 20 coins to you.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Suit",
+              "revision": "5470945",
+              "quoted": [
+                "When used, the user dons a full-body suit in the likeness of Bowser's body and can steal 20 Coins from players they pass"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "steals 20 Coins from any opponent they pass."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Baby Bowsers treat you differently when you wear it. The one on the board always hands you coins as you pass. On Bowser Land you may redirect the parade at no cost, except on the final move, you get 20 coins when you pass the Bowser Bank, and the forced shop gives you an item free. The normal Item Shops never sell the suit, though Baby Bowser's shop on Bowser Land can push one onto you for 12 coins.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Koopa_Kid",
+              "revision": "5498408",
+              "quoted": [
+                "He will always give the player coins if they are using a Bowser Suit."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bowser_Land",
+              "revision": "5466812",
+              "quoted": [
+                "If the player uses a Bowser Suit and passes by the Bowser Parade Planning Office, the Baby Bowser mistakes the player for Bowser and allows them to change the route of the parade for free unless it is the last move.",
+                "Passing the Bowser Bank in the suit also grants the player 20 Coins.",
+                "passing the shop ran by the Baby Bowser Shopkeeper grants the player with a Skeleton Key, a Golden Mushroom, a Boo Bell, or a Magic Lamp for free."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Item_Shop_(Mario_Party_series)",
+              "revision": "5449664",
+              "quoted": [
+                "Bowser Suits and Bowser Bombs are not sold at Koopa Troopa's shops, but they may be sold by Baby Bowser's shop.",
+                "Bowser Suit || 12 coins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2909,
+      "name": "Bowser Bomb",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Mario_Party_2",
+      "main_revision": "5506219",
+      "lines": [
+        {
+          "line": "Summary: An item you can win in an Item Mini-Game: Bowser sets it off when that turn ends, and every player he passes loses all their coins. Donkey Kong counts it as his favorite.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When a player obtains this item in an Item Mini-Game, Bowser will use it at the end of the current turn.",
+                "Any player that Bowser passes will lose all of their Coins.",
+                "This is Donkey Kong's favorite item."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: When the turn ends Baby Bowser changes into Bowser, hits three Dice Blocks, and travels the board by that total, snatching every coin from each player he goes by.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When used, Baby Bowser will transform into Bowser. Bowser will then roll three Dice Blocks, and will move accordingly."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Koopa_Kid",
+              "revision": "5498408",
+              "quoted": [
+                "who will hit three Dice Blocks and then travel around the board, stealing all coins from any player he passes."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Apart from Item Mini-Games, the only source is the forced sale by Baby Bowser on Bowser Land, which costs 12 coins. A Bomb taken with a Plunder Chest cannot be used right away. If it goes off while two Toads stand on the board after Bowser's Multiplying Toads, it reveals which Toad is fake.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Land",
+              "revision": "5466812",
+              "quoted": [
+                "or even a Bowser Bomb (the only way to obtain one outside of item minigames), each costing 12 Coins"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Plunder_Chest",
+              "revision": "5473170",
+              "quoted": [
+                "The stolen item can then be used immediately (unless it is a Bowser Bomb), or held for a later turn as usual."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bowser_Space",
+              "revision": "5532948",
+              "quoted": [
+                "If a Bowser Bomb is used, it will expose the fake Toad as a Baby Bowser."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2910,
+      "name": "Baby Bowser on the boards",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Koopa_Kid",
+      "main_revision": "5498408",
+      "lines": [
+        {
+          "line": "Summary: A minion of Bowser who appears once on each board, next to Toad. He takes 5 coins from any player who goes by, though once in a while he hands over 5 coins and then claims it was a mistake.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Koopa_Kid",
+              "revision": "5498408",
+              "quoted": [
+                "A single Baby Bowser appears on every board in the game, in a similar capacity to Toad, who sells Stars.",
+                "If a player passes Baby Bowser, he will steal 5 Coins from that player. However, he occasionally gives a player 5 Coins instead, later claiming that this was an accident.",
+                "are minions of Bowser who appear only in the Mario Party series."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Wear a Bowser Suit and he always gives you coins instead of taking them. He begins at one of a few fixed places next to Toad, and each time the Star is bought he goes to the spot Toad just left.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Koopa_Kid",
+              "revision": "5498408",
+              "quoted": [
+                "He will always give the player coins if they are using a Bowser Suit.",
+                "He is initially placed in one of several predetermined locations on the board alongside Toad, and every time that the Star is bought from Toad, he will move to Toad's previous location."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A small copy of Bowser.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Koopa_Kid",
+              "revision": "5498408",
+              "quoted": [
+                "The Koopa Kids resemble miniature versions of Bowser",
+                "and formerly known as Baby Bowsers prior to Mario Party 4"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Count on losing 5 coins whenever you pass him, because the gift is rare. When the turn ends, a Bowser Bomb puts Bowser in his place for a short while, and so does the Bowser's Appearing Act result on a Bowser Space roulette.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Koopa_Kid",
+              "revision": "5498408",
+              "quoted": [
+                "If a player passes Baby Bowser, he will steal 5 Coins from that player. However, he occasionally gives a player 5 Coins instead",
+                "Baby Bowser will briefly be replaced by Bowser at the end of the turn",
+                "This also occurs if someone lands on a Bowser Space and the roulette lands on Bowser's Appearing Act."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2911,
+      "name": "Bowser Parade",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Bowser_Parade",
+      "main_revision": "5471733",
+      "lines": [
+        {
+          "line": "Summary: A parade led by Baby Bowser that travels a set path across Bowser Land and sends anyone it catches back to the start.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Parade",
+              "revision": "5471733",
+              "quoted": [
+                "The Bowser Parade is a parade that occurs regularly in Bowser Land from Mario Party 2. It is led by Baby Bowser",
+                "The Bowser Parade travels down a set path",
+                "Anyone caught in the parade's path will be sent back to the start"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Baby Bowser calls the parade off if nobody is standing in its way when it begins. There are parade offices at the board's north, west and east crossings, where a player can pay five coins to Baby Bowser to turn the parade another way; in a Bowser Suit it costs nothing, except on the last move.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Parade",
+              "revision": "5471733",
+              "quoted": [
+                "If nobody appears to be in the Bowser Parade's path once the parade starts, Baby Bowser will cancel it.",
+                "there are special parade offices at the intersections at the north, west, and east ends of the board, where players can pay Baby Bowser five coins to change the direction of the parade if they wish."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bowser_Land",
+              "revision": "5466812",
+              "quoted": [
+                "allows them to change the route of the parade for free unless it is the last move."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Baby Bowser leads several pyramid-shaped floats made to look like enemies, for example a Goomba, a Boo and a Thwomp.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Parade",
+              "revision": "5471733",
+              "quoted": [
+                "It is led by Baby Bowser, and consists of several pyramid-shaped floats, which resemble enemies such as Goomba, Boo, and Thwomp."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The parade begins every time at the middle crossing along the board's northern edge. Its first stretch goes directly south to the far end, then turns east toward where the players start.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Parade",
+              "revision": "5471733",
+              "quoted": [
+                "which always starts at the central intersection at the north end of Bowser Land.",
+                "The Bowser Parade's initial path just travels straight to the south end of the board, and then east towards the starting area."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2913,
+      "name": "Big Boo",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Big_Boo_(character)",
+      "main_revision": "5499015",
+      "lines": [
+        {
+          "line": "Summary: A giant Boo on Horror Land who, like a normal Boo, steals coins or Stars, but from every opponent at once.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Big_Boo_(character)",
+              "revision": "5499015",
+              "quoted": [
+                "In Mario Party 2, Big Boo appears in the Horror Land stage.",
+                "As with a typical Boo, it is able to steal objects from player's rivals, being coins or stars."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "Unlike normal Boos, he will steal from all players at once."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: By day he is a huge Boo statue.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Big_Boo_(character)",
+              "revision": "5499015",
+              "quoted": [
+                "in daytime, Big Boo appears as a giant Boo statue."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Because the night-time path to him needs a Skeleton Key, meeting him is difficult and rare.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Big_Boo_(character)",
+              "revision": "5499015",
+              "quoted": [
+                "Since Big Boo can only be visited at night after taking a path that requires the Skeleton Key, meeting him proves to be a difficult and rare opportunity for players"
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "W1 2026-11-15: line removed. Big Boo (character) rev 5543818 (cited line rev 5499015) says he can only be asked for at night (a way to meet him, not a way to beat him); no way to stop or avoid his theft is given."
+    },
+    {
+      "section_id": 2914,
+      "name": "Bowser Space",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Bowser_Space",
+      "main_revision": "5532948",
+      "lines": [
+        {
+          "line": "Summary: A space that calls Bowser up; the Bowser Roulette then picks an event. It is usually bad news, or something that changes the game, for whoever landed, and it can hit the other players as well.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Party_2",
+              "revision": "5506219",
+              "quoted": [
+                "When a player lands on this space, Bowser will be summoned. An event chosen from the Bowser Roulette will then unfold."
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Bowser_Space",
+              "revision": "5532948",
+              "quoted": [
+                "they cause Bowser to appear and cause a major negative or otherwise game-altering event for the player who landed on the space, but this event can directly affect other players as well."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Coins for Bowser is the commonest result and sits on the wheel twice. Bowser's Coin Potluck draws coins from each of the four players: 10 coins during the first five turns, 30 in the last five and 20 otherwise. Bowser's Multiplying Toads uses a \"magic\" trick to put two Toads on the board, which moves the Star Space and adds a second one. Pay the false Toad 20 coins and he drops the act and hands you a Ztar, which leaves your Star total unchanged. Ride a Magic Lamp and you always reach the real Toad; a Bowser Bomb exposes the fake.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser_Space",
+              "revision": "5532948",
+              "quoted": [
+                "It has become the most common event, always appearing twice on the roulette wheel.",
+                "Bowser's Coin Potluck: This is similar to Coins for Bowser, but Bowser takes Coins from all four players.",
+                "10 Coins if in the first five turns",
+                "30 Coins if in the last five turns",
+                "20 Coins otherwise",
+                "Bowser does a \"magic\" trick that makes two Toads appear on the board. This moves the Star Space's position, adding a second Star Space as well.",
+                "Anyone who pays him 20 Coins for a Star makes him reveal himself and give them a Ztar (which does not affect the player's Star count). A Magic Lamp always leads the player to the real Toad.",
+                "If a Bowser Bomb is used, it will expose the fake Toad as a Baby Bowser."
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "W1 2026-11-15: line removed. Bowser Space rev 5532948 (Mario Party 2 section) gives the 10-coin payout for a player with no coins and says the star and big-coin results do nothing; none of it is a way to beat or avoid the space."
+    }
+  ]
+}

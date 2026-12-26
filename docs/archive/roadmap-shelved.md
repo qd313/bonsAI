@@ -53,7 +53,7 @@ Features at its star position and drop its line from the roadmap's Shelved list.
   the maintainer's own word.*
 
 - ★ `[KB]` `[watching]` `[shelved]` **With a game running, the meaning search once read about a second (1,070 ms, 2026-09-23)** — **OPEN, one
-  sighting.** [Detail](roadmap-details.md#kb-transparency-matches-what-the-model-got).
+  sighting.** [Detail](../roadmap-details.md#kb-transparency-matches-what-the-model-got).
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
 
 - ★ `[focus]` `[watching]` `[shelved]` **Down does not move the ring off an unrevealed spoiler block** — **OPEN, found 2026-09-04, did not reproduce
@@ -78,12 +78,12 @@ Features at its star position and drop its line from the roadmap's Shelved list.
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
 
 - ★ `[focus]` `[watching]` `[shelved]` **In carousel style, Down can land on a chip slid mostly off screen** — **OPEN, sighting
-  only — 3 measured re-tries did not reproduce it.** [Detail](roadmap-details.md#flow-2b-bugs).
+  only — 3 measured re-tries did not reproduce it.** [Detail](../roadmap-details.md#flow-2b-bugs).
   **2026-09-28 (plan 76):** not reproduced, 4 tries. Evidence `workshop:test-evidence/plan76-S2.json`.
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
 
 - ★ `[focus]` `[watching]` `[shelved]` **Three more one-off focus sightings from free play, 2026-09-26.**
-  [Detail](roadmap-details.md#flow-2b-bugs).
+  [Detail](../roadmap-details.md#flow-2b-bugs).
   **2026-09-28 (plan 76):** the accent-level one reproduced: after choosing an accent level nothing held the ring, and the first LB
   landed on "Show Developer tab" and did not switch tabs (`workshop:test-evidence/plan76-S3C.json`); going to a fix this session. The
   folded-turn one did not reproduce (`workshop:test-evidence/plan76-S3A.json`).
@@ -93,7 +93,7 @@ Features at its star position and drop its line from the roadmap's Shelved list.
 
 - ★ `[focus]` `[watching]` `[shelved]` **With details open, Down from "N earlier" jumps straight to the notes block** — **OPEN,
   found 2026-09-26 (plan 70, flow L6).** It skips over the newest turn's own Retry, question, answer and
-  Hide details on the way down. [Detail](roadmap-details.md#flow-l6-findings).
+  Hide details on the way down. [Detail](../roadmap-details.md#flow-l6-findings).
   **2026-09-28 (plan 76, build `39c17312`):** not reproduced. With one turn drawn under "87 earlier", Down visited Retry, the question, the answer parts, the branch buttons, Helpful, Hide details and the tabs in order. Evidence `workshop:test-evidence/plan76-P76-M-NEARLIER-DETAILS.json`.
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
 
@@ -113,7 +113,7 @@ Features at its star position and drop its line from the roadmap's Shelved list.
 
 - ★ `[reply]` `[focus]` `[watching]` `[shelved]` **Two more sightings, 2026-09-26, not reproduced on purpose yet:** the chip ladder
   only lets Up leave one chip at a time (and once Down stuck on it, flow L7); two confidently wrong answers.
-  [Detail](roadmap-details.md#l3-and-2d-findings).
+  [Detail](../roadmap-details.md#l3-and-2d-findings).
   **2026-09-28 (plan 76), the chip ladder one measured:** the ladder steps one chip per press both ways, 7 Ups for 7 chips, no dead
   press. Whether one chip per press is wrong is the maintainer's call. Evidence `workshop:test-evidence/plan76-S4.json`.
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
@@ -125,12 +125,12 @@ Features at its star position and drop its line from the roadmap's Shelved list.
   three times before. **New, unclear, the maintainer's call:** the other chat's own Ask button read
   greyed while the first was still writing, not "ready" as the row expects — which reading is actually
   right is open.
-  [Detail](roadmap-details.md#a-chat-that-is-still-writing-does-not-look-busy-from-another-chat).
+  [Detail](../roadmap-details.md#a-chat-that-is-still-writing-does-not-look-busy-from-another-chat).
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
 
 - ★★ `[chat]` `[focus]` `[watching]` `[shelved]` **A chat opened with RB while a game runs is drawn as history, and Down dies on its
   question line** — **OPEN, found 2026-09-26 (plan 70, flow L7).** Closing and reopening the panel fixes it.
-  [Detail](roadmap-details.md#flow-l7-findings).
+  [Detail](../roadmap-details.md#flow-l7-findings).
   **Not reproduced 2026-09-27 (plan 72):** walked cleanly, `workshop:test-evidence/plan72-A7-GAME-ii.json`.
   **Not seen again 2026-09-27:** in none of plan 72's seven Deck blocks (plan 72 § 7).
   **The maintainer's call, 2026-09-27:** named in the 0.6.0 release notes (plan 72 § 8); watched, not chased.
@@ -138,7 +138,7 @@ Features at its star position and drop its line from the roadmap's Shelved list.
 
 - ★★ `[focus]` `[watching]` `[shelved]` **Walking Down while an answer is still arriving loses the ring** — **OPEN, found 2026-09-27
   (plan 70, flow L10).** It sticks on the first, half-visible answer part, then nothing has focus; fine on a
-  finished answer. [Detail](roadmap-details.md#flow-l10-findings).
+  finished answer. [Detail](../roadmap-details.md#flow-l10-findings).
   **Not reproduced 2026-09-27 (plan 72):** the ring was never lost, `workshop:test-evidence/plan72-A5-DOWN-WHILE-ARRIVING.json`.
   **2026-09-28 (plan 76):** not reproduced again, 2 tries. Evidence `workshop:test-evidence/plan76-S9.json`.
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
@@ -148,14 +148,14 @@ Features at its star position and drop its line from the roadmap's Shelved list.
   tap landed outside the screen instead of on Done; the queued models then started downloading and the
   D-pad could not move in the Ollama tab, as if the screen were still open. Read in the code but not proven
   on the device. Needs a reproduction with an empty download queue.
-  [Detail](roadmap-details.md#a-tap-outside-the-ai-models-screen-started-the-queued-downloads-and-left-the-d-pad-stuck-in-the-ollama-tab).
+  [Detail](../roadmap-details.md#a-tap-outside-the-ai-models-screen-started-the-queued-downloads-and-left-the-d-pad-stuck-in-the-ollama-tab).
   **Moved to the watch list 2026-09-29 (the maintainer's call, plan 77):** one-off sighting, kept as it was. Unshelves on a new sighting.
 
 - ★★★ `[focus]` `[watching]` `[shelved]` **The panel can get into a state where pressing Down stops half way and the Ask button is
   out of reach** — **OPEN, found 2026-09-05, stays open — the maintainer's call.** Usually only a full
   loader restart clears it; closing and reopening Quick Access cleared one flow-R occurrence too, this
   time from a chip filling the question box. Still sighted 2026-09-26; a careful reading the same night
-  did not reproduce the chip route (0 of 6). [Detail](roadmap-details.md#the-panel-stops-half-way-down-and-the-ask-button-is-out-of-reach).
+  did not reproduce the chip route (0 of 6). [Detail](../roadmap-details.md#the-panel-stops-half-way-down-and-the-ask-button-is-out-of-reach).
   **Not reproduced 2026-09-27 (plan 72):** 0 of 3 with the keyboard trigger, `workshop:test-evidence/plan72-A1-STUCK-KEYBOARD-try1.json` (and try2, try3).
   **Not seen again 2026-09-27:** in none of plan 72's seven Deck blocks (plan 72 § 7).
   **The maintainer's call, 2026-09-27:** named in the 0.6.0 release notes (plan 72 § 8); watched, not chased.

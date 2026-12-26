@@ -25,19 +25,20 @@ import os
 from typing import Any
 
 from backend.core.capabilities import capability_enabled
+from backend.media import screenshot_watch
 from backend.notes.desktop_note_service import (
     append_app_log_sync,
     append_desktop_chat_event_sync,
     append_desktop_debug_note_sync,
 )
 from backend.prompts.reply_language_service import reply_language_snapshot
-from backend.media.screenshot_media import (
+from backend.media.screenshot_capture import take_steam_game_screenshot
+from backend.media.screenshot_listing import (
     build_screenshot_preview_data_uri,
     extract_app_id_from_screenshot_path,
     merge_recent_screenshot_paths,
     resolve_plugin_capture_paths,
     resolve_recent_screenshot_paths,
-    take_steam_game_screenshot,
 )
 
 import decky
@@ -53,7 +54,7 @@ async def list_recent_screenshots(self, app_id: str = "", limit: int = 5):
             return {
                 "success": False,
                 "items": [],
-                "error": "Media library access is disabled. Enable it in the Permissions tab.",
+                "error": "Screenshots and game logs is off. Turn it on in Settings, under Permissions.",
             }
         items = []
         runtime_dir = decky.DECKY_PLUGIN_RUNTIME_DIR
@@ -92,7 +93,7 @@ async def append_desktop_debug_note(self, payload: Any = None):
             "filesystem_write denied for append_desktop_debug_note",
             level="verbose",
         )
-        return {"success": False, "error": "Filesystem writes are disabled. Enable them in the Permissions tab."}
+        return {"success": False, "error": "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions."}
     if not isinstance(payload, dict):
         return {"success": False, "error": "Invalid request."}
     stem = str(payload.get("stem", "") or "").strip()
@@ -120,7 +121,7 @@ async def append_desktop_chat_event(self, payload: Any = None):
             "filesystem_write denied for append_desktop_chat_event",
             level="verbose",
         )
-        return {"success": False, "error": "Filesystem writes are disabled. Enable them in the Permissions tab."}
+        return {"success": False, "error": "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions."}
     if not isinstance(payload, dict):
         return {"success": False, "error": "Invalid request."}
     event = str(payload.get("event", "") or "").strip().lower()
@@ -158,7 +159,7 @@ async def append_app_log(self, payload: Any = None):
     if not type(self)._desktop_app_log_level_allows(settings, event_level):
         return {"success": True, "skipped": True}
     if not capability_enabled(settings, "filesystem_write"):
-        return {"success": False, "error": "Filesystem writes are disabled. Enable them in the Permissions tab."}
+        return {"success": False, "error": "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions."}
     category = str(payload.get("category", "") or "app").strip() or "app"
     message = str(payload.get("message", "") or "").strip()
     fields_raw = payload.get("fields")
@@ -248,16 +249,20 @@ async def take_steam_screenshot(self, app_id: str = ""):
             return {
                 "success": False,
                 "error": (
-                    "Screenshot capture is disabled. Enable Read game & screenshot context "
-                    "in the Permissions tab."
+                    "Screenshot capture is off. Turn on Screenshots and game logs "
+                    "in Settings, under Permissions."
                 ),
             }
         clean_env = self._clean_env()
         loop = asyncio.get_running_loop()
-        result = await loop.run_in_executor(
-            None,
-            lambda: take_steam_game_screenshot(str(app_id or ""), clean_env),
-        )
+        screenshot_watch.own_capture_started()
+        try:
+            result = await loop.run_in_executor(
+                None,
+                lambda: take_steam_game_screenshot(str(app_id or ""), clean_env),
+            )
+        finally:
+            screenshot_watch.own_capture_ended()
         if result.get("success") and isinstance(result.get("item"), dict):
             item = dict(result["item"])
             path = str(item.get("path", ""))

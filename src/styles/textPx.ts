@@ -9,8 +9,7 @@
  * Used for: every `font-size` in src/styles/sections, the chat title and chats-menu stylesheets, and
  * every inline `fontSize` in the components and features.
  *
- * Solves: Plan 89 (S1). The Text size row used to scale only the chat's own words (`chatTextPx`);
- * the maintainer asked for every word on every tab. One helper means a new font size cannot forget
+ * Solves: The Text size row scales every word on every tab, not only the chat's own. One helper means a new font size cannot forget
  * the setting without a test noticing (src/shared/text-size/textSizeScan.test.ts reads the whole source for a size that skips it).
  *
  * Does not: Touch heights, paddings, gaps or icon sizes: only the size of the letters. Rows keep

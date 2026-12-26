@@ -13,9 +13,9 @@
  * Solves: keeps the specific wording about power limits and clock speed out of the file that builds
  * the message sent to save settings, so that file does not also have to know how to phrase this.
  *
- * Does not: change anything on the Deck itself. This plugin stopped changing the power limit on
- * 2026-07-30 — the "apply" feature this file describes no longer runs for new replies. The banner and
- * note are kept only because a reply saved from before that date can still carry the old information
+ * Does not: change anything on the Deck itself. This plugin no longer changes the power limit —
+ * the "apply" feature this file describes does not run for new replies. The banner and
+ * note are kept only because a reply saved from before that change can still carry the old information
  * about what was changed, and if one ever does, this is what displays it. The graphics clock number
  * was never applied by this plugin and still is not — it has only ever been a suggestion.
  */
@@ -40,14 +40,14 @@ export function formatAppliedTuningBannerText(applied: AppliedResultLike | null 
   if (tdp != null) {
     let s = `TDP ${tdp}W was applied. ${QAM_VERIFY_SLIDER_LINE}`;
     if (gpu != null) {
-      s += ` GPU ${gpu} MHz is a recommendation; this plugin does not write GPU clock to hardware yet.`;
+      s += ` GPU ${gpu} MHz is a recommendation. This plugin does not write GPU clock to hardware yet.`;
     }
     return s;
   }
 
   if (gpu != null) {
     const pre = errList.length > 0 ? `TDP was not applied (${errList[0]}). ` : "";
-    return `${pre}GPU ${gpu} MHz is from the model; this plugin does not write GPU clock to hardware yet.`;
+    return `${pre}GPU ${gpu} MHz is from the model. This plugin does not write GPU clock to hardware yet.`;
   }
 
   return null;
@@ -60,7 +60,7 @@ export function buildResponseText(responseText: string, applied?: AppliedResultL
   if (applied.tdp_watts != null) parts.push(`TDP: ${applied.tdp_watts}W`);
   if (applied.gpu_clock_mhz != null) parts.push(`GPU: ${applied.gpu_clock_mhz} MHz`);
   if (parts.length > 0) text += `\n\n[Applied: ${parts.join(", ")}]`;
-  if (applied.errors?.length) text += `\n[Errors: ${applied.errors.join("; ")}]`;
+  if (applied.errors?.length) text += `\n[Errors: ${applied.errors.join(", ")}]`;
   else if (parts.length > 0) {
     text += `\n\nNote: If Steam's QAM Performance sliders look stale, close and reopen that tab to verify values match what was applied.`;
   }

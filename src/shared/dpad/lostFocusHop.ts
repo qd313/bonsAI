@@ -9,14 +9,13 @@
  * (the strip's own hops), buildTurnHeaderElement.tsx (Down from the question onto Show reasoning) and
  * useSettingsTabFocus.ts (Down from a section line into its open section).
  *
- * Solves: Plan 97 block B (workshop:test-evidence/plan97-P97-B-FREEZE-2.json and
- * plan97-P97-B-AFTER-POPUP-FOCUS.json): after a Steam box or the menu closing, the panel's page sometimes
+ * Solves: After a Steam box or the menu closes, the panel's page sometimes
  * comes back without the browser's focus (the page reads that it has no focus; about one in three with a game up)
  * and nothing wins it back. In that state a plain `focus()` moves the page's own focus but sends no focus
  * event, so Steam's ring stays where it was, while the handler still told Steam the press was handled: the
- * press is dead. Every dead press in those readings was such a plain hop; every press that moved was
- * Steam's own or a transfer onto a registered node. Before this file nothing recorded the state, so a
- * freeze was only ever seen by someone watching.
+ * press is dead. Every dead press in the Deck readings was such a plain hop; every press that moved was
+ * Steam's own or a transfer onto a registered node. This file records the state, so a freeze is not
+ * only ever seen by someone watching.
  *
  * Does not: Win the browser's focus back (navFocusRegistry's `refocusPanelWindowIfLost` asks, and the
  * readings show the window often refuses), and does not re-take a node before a plain hop: the readings
@@ -33,6 +32,7 @@
  *    follow it puts the page's own focus back where it was and DECLINES the press (returns false), so the
  *    caller's handler returns false and Steam makes the move itself, which keeps the ring and the page's
  *    focus together. A caller with a fallback chain must not swallow that false (`|| true`).
+ *    `plainDockHop` is the same hop for a control of the bottom dock: it moves nothing behind the dock.
  * 4. `noteLostFocusHop(hop, via, el)` writes the same line for a hop made another way, so a log read after
  *    a freeze shows every hop the plugin made while the page lacked focus.
  */
@@ -121,4 +121,14 @@ export function plainHop(el: HTMLElement, hop: string, focus: () => void = () =>
     }
   }
   return false;
+}
+
+/**
+ * `plainHop` between controls of the bottom dock, without the page's own scroll. A bare `focus()` centres a
+ * control the pane counts as out of view; the dock is stuck to the pane's bottom, so that only moved the
+ * answer behind it (321 points on every arrival at the mic, measured on the Deck).
+ * In and Out: as `plainHop`. Only for a target inside the dock: elsewhere the scroll is what shows the control.
+ */
+export function plainDockHop(el: HTMLElement, hop: string): boolean {
+  return plainHop(el, hop, () => el.focus({ preventScroll: true }));
 }

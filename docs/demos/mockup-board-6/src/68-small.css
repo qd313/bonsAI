@@ -1,0 +1,72 @@
+<style>
+/* ============================================================
+   Board 6, tab 8: three small ones on Main. Every rule starts with .b6t8.
+   The "You have 10 chats" box (ChatSlotPickerModal.tsx): 16 px bold white title, 12 px words in
+   #cdd9e6, rows 6 px apart in the plugin's glass button look, Cancel last. The Delete chat? box
+   (TwoButtonConfirmModal.tsx): Delete on the left, Cancel on the right, the ring starting on Cancel.
+   The Agent suggestion chip (MainTabPresetRow.tsx): its own row under the chips, full width,
+   26 px tall at least, 11 px words in #c4d3e2.
+   The Ask anyway button (ChatTranscriptHintRows.tsx): glass, 11 px, 4 px 10 px padding, 34 px tall.
+   ============================================================ */
+.b6t8 .qam { position: relative; }
+.b6t8-dim { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; }
+.b6t8-box { width: 100%; max-height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: 14px 14px 12px; border-radius: 6px;
+  background: #1f2934; box-shadow: 0 10px 30px rgba(0,0,0,.6); font-size: 12px; line-height: 1.45; color: #cdd9e6; text-align: left; }
+.b6t8-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.2; }
+.b6t8-words { margin-bottom: 10px; }
+.b6t8-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 3px; margin: -3px; scrollbar-width: none; }
+.b6t8-glass { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 30px; box-sizing: border-box; padding: 6px 10px; border-radius: 3px;
+  border: 1px solid rgba(255,255,255,.10); background: linear-gradient(180deg, rgba(70,84,98,.55), rgba(30,38,48,.6)); color: #dce6f0; font-size: 12px; text-align: left; flex: none; }
+.b6t8-glass .b6t8-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b6t8-glass .b6t8-when { opacity: .7; flex-shrink: 0; }
+.b6t8-cancelrow { margin-top: 8px; }
+.b6t8-two { display: flex; gap: 8px; margin-top: 4px; }
+.b6t8-two .b6t8-glass { justify-content: center; }
+.qam .b6t8-glass[data-stop].ring { outline: 2px solid #fff; outline-offset: 1px; background: linear-gradient(180deg, rgba(110,128,146,.7), rgba(60,72,86,.7)); color: #fff; }
+
+/* the Agent suggestion chip, on its own row under the two chips */
+.b6t8-inject { width: 100%; min-height: 26px; box-sizing: border-box; padding: 4px 8px; border-radius: 4px; font-size: 11px; line-height: 1.25; color: #c4d3e2; text-align: center;
+  border: 1px solid rgba(255,255,255,.10); background: linear-gradient(180deg, rgba(56,70,84,.5), rgba(16,22,30,.55)); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); flex: none; }
+.qam .b6t8-inject[data-stop].ring { outline: none; background: linear-gradient(rgba(56,189,248,.20), rgba(56,189,248,.20)), linear-gradient(180deg, rgba(56,70,84,.5), rgba(16,22,30,.55)); color: #eef7fd; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.b6t8-same { background: rgba(255,214,102,.16); border-radius: 3px; }
+
+/* the Ask anyway row under the low-memory warning.
+   Today's button is the plugin's frosted settings button (settingsGlassButton.ts:63-81) with the row's own
+   size on top (ChatTranscriptHintRows.tsx:116): 11 px words, 4 px by 10 px padding, 34 px tall, as wide as its words. */
+.b6t8-anyrow { display: flex; gap: 8px; padding: 0 6px; margin: 2px 0 8px; }
+.b6t8-any { display: inline-flex; align-items: center; justify-content: flex-start; flex: none; width: auto; min-height: 34px; box-sizing: border-box; padding: 4px 10px;
+  font-size: 11px; font-weight: 600; border-radius: 4px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; }
+.qam .b6t8-any[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.b6t8-any.b6t8-busy { color: rgba(232,238,245,.72); }
+/* Look C: the chat's own small button, as Helpful and Not really under an answer (section-6.ts:264-285) */
+.b6t8-any-chat { gap: 8px; min-height: 32px; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(110,150,200,.38);
+  background: linear-gradient(180deg, rgba(26,42,62,.82) 0%, rgba(18,28,42,.88) 100%); color: #c8daf0; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.b6t8-any-chat.b6t8-busy { color: rgba(200,218,240,.72); }
+.b6t8-any-chat .b6t8-spin { margin-right: 0; }
+.b6t8-any-chat .b6t8-ico { display: inline-flex; } .b6t8-any-chat .b6t8-ico svg { width: 12px; height: 12px; display: block; }
+/* The picked look's lighter fill: the same button at about half the fill, so the bubble's colour shows through */
+.b6t8-any-chat.b6t8-any-soft { border-color: rgba(150,178,214,.34); color: #d4e2f2; box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); }
+/* Look E: the button inside the warning's bubble, under a thin line in the bubble's own edge colour */
+.b6t8-infoot { display: flex; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.22); }
+/* under a look: the screen's other buttons at true size, not pressable */
+.b6t8-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 4px 0; padding: 8px 10px; border-radius: 6px; background: #0e141b; font-family: var(--q-font); }
+.b6t8-ref .b6t8-reft { flex-basis: 100%; font-family: var(--font-body); font-size: 12px; color: #9aa7b4; }
+.b6t8-swatch { display: inline-flex; gap: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(241,196,15,.42); background: #39351b; }
+.b6t8-pair { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.b6t8-pair i { font-family: var(--font-body); font-style: normal; font-size: 11px; color: #c9c3a0; }
+.b6t8-ref .b6t8-refchip { flex: none; width: auto; display: inline-flex; align-items: center; }
+/* the turning ring while asking (the download bar has one of its own) */
+.b6t8-spin { flex: none; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; animation: b6t8-turn .8s linear infinite; }
+@keyframes b6t8-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .b6t8-spin { animation: none; } }
+.b6t8-wait { font-size: 11px; color: #9fb7d5; padding: 0 8px 8px; font-style: italic; }
+
+/* under each panel */
+.b6t8-walk { font-size: 12px; color: #c7d1db; margin: 8px 4px 0; line-height: 1.45; min-height: 3em; }
+.b6t8-walk b { color: #fff; }
+.b6t8-reset { margin: 6px 4px 0; font-size: 12px; padding: 4px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: #c7d1db; cursor: pointer; }
+.b6t8-reset:hover { color: #fff; border-color: rgba(255,255,255,.45); }
+.b6t8-built { display: inline-block; margin: 0 4px 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: #2b4a2e; color: #bfe8c2; }
+</style>

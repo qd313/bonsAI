@@ -7,8 +7,8 @@
  * pressed, and the box is read as a person would see it: the one real question, which names the starter
  * model and its size and opens with the ring on "Not now". Choosing the models runs one setup (profile
  * tier1_essentials: the engine, then the models); declining runs the engine-only setup
- * (update_installed) as before. With models already installed no box opens at all: the update runs in
- * place.
+ * (update_installed) as before. With models already installed the box is "Update Ollama?" (plan 107 lane X1; its words
+ * are pinned in OllamaWhereAiRunsSection.updateAsksFirst.test.tsx) and the update runs in place after its yes.
  *
  * Does not: prove the ring on the device (jsdom has no Steam ring); that is the Deck row's job.
  */
@@ -18,16 +18,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as Array<{ props: Record<string, unknown> }> }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modals.push(content as { props: Record<string, unknown> });
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modals.push(content as { props: Record<string, unknown> });
+  }),
+);
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -35,6 +30,7 @@ import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settin
 import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import { setDownloadPermissionBridge } from "../downloads/downloadNotice";
 import { drawConfirmBox } from "../../test-harness/confirmBoxProbe";
+import { STARTER_LEFT_OUT_STORAGE_KEY } from "../models/starterSetLeftOut";
 
 function drawOnDeck() {
   return render(
@@ -80,6 +76,7 @@ beforeEach(() => {
   setDownloadPermissionBridge(null);
   hoisted.modals = [];
   setRpcHandler("start_local_ollama_setup", () => ({ accepted: true }));
+  window.localStorage.removeItem(STARTER_LEFT_OUT_STORAGE_KEY);
   markSettingsLoaded();
 });
 
@@ -95,16 +92,19 @@ describe("Install Ollama with no models installed", () => {
     expect(drawn.labels).toEqual(["Install Ollama and the starter models", "Cancel"]);
     drawn.unmount();
     const text = textOf(box);
-    expect(text).toContain("gemma4:e2b-it-qat");
+    // The short box (plan 107, board 6 tab 9) leaves out the models' exact names and says the three kinds in a few words.
+    expect(text).not.toContain("gemma4");
     expect(text).not.toContain("qwen2.5vl");
-    // The set is three kinds of download, and the box names all three in plain words (plan 93).
-    expect(text).toContain("nomic-embed-text");
-    expect(text).toContain("note-search model");
-    expect(text).toContain("tiny.en and base.en");
+    expect(text).not.toContain("nomic-embed-text");
+    expect(text).toContain("the models");
     expect(text).toContain("speech models");
-    expect(text).toContain("about 4.5 GiB");
+    expect(text).toContain("voice engine and compilers");
+    // The total counts Ollama itself and the voice engine, not the models alone (plan 105, § 12).
+    expect(text).toContain("About 6.9 GB in all:");
+    expect(text).toContain("ollama.com, github.com, githubusercontent.com · Ollama · about 1.5 GB");
+    expect(text).not.toContain("GiB");
     expect(text).toContain("huggingface.co");
-    expect(text).toContain("registry.ollama.ai");
+    expect(text).toContain("registry.ollama.ai, cloudflarestorage.com");
     expect(text).toContain("installs Ollama only");
     expect(setupProfiles()).toEqual([]);
   });
@@ -130,17 +130,76 @@ describe("Install Ollama with no models installed", () => {
   it("an engine that is up with no models offers them too", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.12.0", models: [] }));
     drawOnDeck();
-    await pressInstall("Update AI & models");
+    await pressInstall("Update the AI");
     expect(hoisted.modals).toHaveLength(1);
     expect(hoisted.modals[0].props.title).toBe("Also install the starter models?");
   });
 
-  it("with models already installed there is no box at all, the update just runs", async () => {
+  it("with models already installed the box is \"Update Ollama?\", nothing starts until its yes, then the update runs", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] }));
     drawOnDeck();
     await screen.findByText("Installed: 1");
-    await pressInstall("Update AI & models");
-    expect(hoisted.modals).toHaveLength(0);
+    await pressInstall("Update the AI");
+    expect(hoisted.modals).toHaveLength(1);
+    expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
+    expect(setupProfiles()).toEqual([]);
+    (hoisted.modals[0].props.onAction as () => void)();
+    await settle();
     expect(setupProfiles()).toEqual(["update_installed"]);
+  });
+});
+
+describe("Install pressed before the quiet connection check has answered (plan 105, lane D4)", () => {
+  /** A check that answers only when the test says so: what a Deck does in the first second the tab is open. */
+  function slowCheck() {
+    let answer: (v: unknown) => void = () => {};
+    setRpcHandler("test_ollama_connection", () => new Promise((r) => (answer = r)));
+    return (v: unknown) => act(async () => void answer(v));
+  }
+
+  it("waits for the check, then offers the starter models on a Deck with none; it never starts the engine-only update", async () => {
+    const reply = slowCheck();
+    drawOnDeck();
+    await pressInstall("Install Ollama");
+    expect(setupProfiles()).toEqual([]);
+    expect(hoisted.modals).toHaveLength(0);
+    expect(screen.getByLabelText("Install Ollama on this Deck").textContent).toBe("Checking…");
+    await reply({ reachable: false, error: "unreachable" });
+    await settle();
+    expect(hoisted.modals).toHaveLength(1);
+    expect(hoisted.modals[0].props.title).toBe("Also install the starter models?");
+    expect(setupProfiles()).toEqual([]);
+  });
+
+  it("a second press while it waits starts nothing more; with models found one \"Update Ollama?\" box opens and its yes runs the update once", async () => {
+    const reply = slowCheck();
+    drawOnDeck();
+    await pressInstall("Install Ollama");
+    await pressInstall("Checking…");
+    await reply({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] });
+    await settle();
+    expect(hoisted.modals).toHaveLength(1);
+    expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
+    expect(setupProfiles()).toEqual([]);
+    (hoisted.modals[0].props.onAction as () => void)();
+    await settle();
+    expect(setupProfiles()).toEqual(["update_installed"]);
+  });
+});
+
+describe("Install Ollama after the first-time setup left something out (plan 105, lane D3)", () => {
+  it("the box and the run leave out the same pieces, and the box says so", async () => {
+    window.localStorage.setItem(STARTER_LEFT_OUT_STORAGE_KEY, JSON.stringify(["note_search"]));
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
+    drawOnDeck();
+    await pressInstall("Install Ollama");
+    const text = textOf(hoisted.modals[0]);
+    expect(text).not.toContain("nomic-embed-text");
+    expect(text).toContain("huggingface.co");
+    expect(text).toContain("Left out, as you chose at first setup: the note-search model.");
+    (hoisted.modals[0].props.onAction as () => void)();
+    await settle();
+    const starts = getRpcCallLog().filter((c) => c.method === "start_local_ollama_setup").map((c) => c.args[0]);
+    expect(starts).toEqual([{ profile: "tier1_essentials", leave_out: ["note_search"] }]);
   });
 });

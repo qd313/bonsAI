@@ -3,8 +3,7 @@
  *
  * Purpose: After A on a chat match, the chat opens on the question that matched. This is the one line drawn
  * above "N earlier" (or above the first question when the chat is short) while that jump is live: a small
- * outlined chip reading "‹ Back to where you were" (the drawing's `.s-back`, docs/demos/mockup-board/src/
- * 49-search.css). A on it goes back to the Search tab with the same word and game picked and the ring on the
+ * outlined chip reading "‹ Back to where you were". A on it goes back to the Search tab with the same word and game picked and the ring on the
  * match that was pressed. It is one stop: Down goes to "N earlier" (or the first question), Up to the stop above
  * the chat, Left and Right hold still.
  *
@@ -21,6 +20,7 @@ import { Focusable } from "@decky/ui";
 
 import { isDeckDirectionLeftEvent, isDeckDirectionRightEvent, isDownDeckButtonEvent, isUpDeckButtonEvent } from "../../shared/dpad/focusNavigation";
 import { takeAboveTheChat } from "../../shared/dpad/chatTranscriptNavHelpers";
+import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { textPx } from "../../styles/textPx";
 import { registerBackLineEl, searchBackNav } from "./searchJumpStore";
 
@@ -56,7 +56,8 @@ export function backLineNavHandlers(down: () => boolean): Record<string, unknown
     navRef: searchBackNav,
     onMoveUp: up,
     onMoveDown: down,
-    onMoveLeft: hold,
+    /* A dead end: the first and second Left in a row hold, the third goes to Steam's menu (leftEdge.ts). */
+    onMoveLeft: (evt?: unknown) => leftAtEdge("search-back-line", evt),
     onMoveRight: hold,
     onButtonDown: (button: unknown) => {
       if (isUpDeckButtonEvent(button)) return up();

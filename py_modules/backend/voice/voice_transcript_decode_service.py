@@ -10,9 +10,8 @@ is speaking and on the one final read of the whole recording when they stop.
 
 Solves: Whisper's small models hallucinate short filler words ("you", "yes", "test") on quiet or
 noisy audio; `_whisper_decode_usable()` holds those back unless the speech was actually loud
-enough to be real. (Until plan 88 this file also stitched many short overlapping reads together
-by matching the words they shared. Reads now replace each other whole and the final read covers
-the whole recording, so none of that matching is needed.)
+enough to be real. (Reads replace each other whole and the final read covers the whole recording, so no
+matching of words shared between overlapping reads is needed.)
 
 Does not: Record any audio, or decide when a recording starts or stops -- see
 voice_audio_capture_service.py and voice_transcription_service.VoiceTranscriptionSession for that.

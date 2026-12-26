@@ -1,10 +1,10 @@
 /**
- * Title: "Enable Tier 2 before pulling?" opens on the safe choice
+ * Title: "Allow this model?" before a pull opens on the safe choice
  *
  * Purpose: Pin plan 74 lane 3, bug 2 (roadmap: "Two older boxes open with the ring on their action
  * button, not the safe choice") and plan 93. Steam puts the ring on the first button of a box, so Cancel
  * is first and the action beside it; the box used to show three buttons (Not now / action / Cancel).
- * Drawn and read off the page. The action itself is unchanged: Tier 2 is turned on, then the pull runs.
+ * Drawn and read off the page. The action itself is unchanged: “Open source only” is turned off, then the pull runs.
  *
  * Does not: prove where the ring lands on the device; that is the Deck row's job.
  */
@@ -20,13 +20,14 @@ const hoisted = vi.hoisted(() => ({
   tier2Applied: 0,
 }));
 
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: (el: unknown) => {
-    hoisted.box = el;
-    return { Close: () => (hoisted.closed += 1), Update: () => {} };
-  },
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: unknown) => {
+      hoisted.box = el;
+    },
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 vi.mock("../../downloads/downloadNotice", () => ({
   confirmDownload: async () => {
     hoisted.notices += 1;
@@ -72,10 +73,10 @@ beforeEach(() => {
   hoisted.tier2Applied = 0;
 });
 
-describe('"Enable Tier 2 before pulling?"', () => {
+describe('"Allow this model?" before a pull', () => {
   it("shows Cancel and the action only, Cancel first where the ring lands", async () => {
     const box = await openBox();
-    expect(box.labels).toEqual(["Enable Tier 2 and pull", "Cancel"]);
+    expect(box.labels).toEqual(["Allow and download", "Cancel"]);
   });
 
   it("Cancel (the ring's first stop) closes the box and changes nothing", async () => {
@@ -86,7 +87,7 @@ describe('"Enable Tier 2 before pulling?"', () => {
     expect(hoisted.notices).toBe(0);
   });
 
-  it("the action button still does what OK used to: Tier 2 on, then the pull (via the download notice)", async () => {
+  it("the action button still does what OK used to: the switch off, then the pull (via the download notice)", async () => {
     const box = await openBox();
     await act(async () => box.pressAction());
     expect(hoisted.closed).toBe(1);

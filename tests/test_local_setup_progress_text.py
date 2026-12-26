@@ -25,6 +25,18 @@ class ProgressTextTests(unittest.TestCase):
         self.assertEqual(progress_text_from_line("pulling manifest \u280b"), "")
 
 
+class TheProgramInstallsOwnLines(unittest.TestCase):
+    def test_a_download_line_gives_the_words_after_the_prefix_with_no_percentage_needed(self):
+        self.assertEqual(
+            progress_text_from_line("[bonsAI] Ollama progress: Downloading Ollama: 312 MB of 1442 MB"),
+            "Downloading Ollama: 312 MB of 1442 MB",
+        )
+        self.assertEqual(progress_text_from_line("[bonsAI] Ollama progress: Unpacking Ollama"), "Unpacking Ollama")
+
+    def test_an_ordinary_log_line_that_only_looks_the_same_gives_nothing(self):
+        self.assertEqual(progress_text_from_line("[bonsAI] Downloading Ollama: 312 MB of 1442 MB"), "")
+
+
 class StatusCarriesProgressTests(unittest.TestCase):
     def test_the_status_holds_the_newest_progress_while_a_pull_runs_and_clears_it_after(self):
         state: dict = {"phase": "running"}
@@ -43,7 +55,7 @@ class StatusCarriesProgressTests(unittest.TestCase):
                 patch(f"{S}.ensure_ollama_cli_home_ready", return_value=True),
                 patch(f"{S}.list_installed_ollama_tags", return_value=["a:1"]),
                 patch(f"{S}.run_ollama_pull", side_effect=fake_pull),
-                patch(f"{S}.record_result", side_effect=lambda st, *_a: st.update(progress_text="")),
+                patch(f"{S}.record_result", side_effect=lambda st, *_a, **_k: st.update(progress_text="")),
                 patch(f"{S}.sys.platform", "linux"),
             ):
                 logger = type("L", (), {"info": lambda *a, **k: None, "exception": lambda *a, **k: None})()

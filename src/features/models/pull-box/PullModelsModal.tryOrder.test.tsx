@@ -63,10 +63,11 @@ vi.mock("@decky/ui", async () => {
 import { PullModelsModal } from "./PullModelsModal";
 import { drawConfirmBox } from "../../../test-harness/confirmBoxProbe";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
+import { openModelWords } from "../../../test-harness/openModelWords";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
-import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "./pullModelsStylesheet";
 import { LIST_HEIGHT, LIST_TOP, layOutList, steamNearest } from "../../../test-harness/pullModelsListLayout";
 
 const DECK: TryOrderHost = {
@@ -148,7 +149,7 @@ describe("what the box draws", () => {
     expect(rowOf(container, "nomic-embed-text:latest").querySelector(".bonsai-pullmodels-place-num")).toBeNull();
     expect(button(container, "Try order for text questions").getAttribute("aria-pressed")).toBe("true");
     expect(container.querySelector(".bonsai-pullmodels-table--try")).not.toBeNull();
-    expect(container.textContent).toContain("A place change is saved at once; Cancel does not undo it.");
+    expect(container.textContent).toContain("A place change is saved at once. Cancel does not undo it.");
   });
 
   it("keeps the switch row one row tall: the saved-at-once words sit beside the buttons, not on a line of their own", async () => {
@@ -404,7 +405,7 @@ describe("the AI on a PC", () => {
     pcModels(["my-own-model:7b", "qwen2.5vl:3b"]);
     const { container } = renderBox(PC);
     await waitFor(() => expect(hasRow(container, "my-own-model:7b", true)).toBe(true));
-    expect(rowOf(container, "my-own-model:7b", true).textContent).toContain("Other");
+    expect(rowOf(container, "my-own-model:7b", true).textContent).toContain("Not used. Allow it under Advanced.");
   });
 });
 
@@ -486,7 +487,7 @@ describe("a place must not promise a model that never runs", () => {
 describe("what the old order screens refused, now said inside the box", () => {
   it("with no PC address", async () => {
     const { container } = renderBox({ ...PC, ollamaIp: "" });
-    await waitFor(() => expect(container.textContent).toContain("Enter a PC address on the Ollama tab first"));
+    await waitFor(() => expect(container.textContent).toContain("Enter a PC address on the AI tab first"));
     expect(container.querySelector(".bonsai-pullmodels-place-num")).toBeNull();
   });
 
@@ -502,13 +503,14 @@ describe("what the old order screens refused, now said inside the box", () => {
   it("when nothing that can answer is installed", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, models: ["nomic-embed-text:latest"] }));
     const { container } = renderBox(DECK);
-    await waitFor(() => expect(container.textContent).toContain("No installed models"));
+    await waitFor(() => expect(container.textContent).toContain("No AI model is installed yet."));
   });
 });
 
 describe("a model the filters hide", () => {
   it("keeps its place; the numbers skip it and one quiet line says how many", async () => {
-    // gemma3:4b is open-weight: the default licence filter (open source only) hides its row.
+    // gemma3:4b is open-weight. The licence setting only dims it now (plan 105), so what hides it is a Good for
+    // tick it does not match: Strategy.
     setRpcHandler("test_ollama_connection", () => ({
       reachable: true,
       models: ["gemma3:4b", "qwen3.5:4b", "gemma4:e2b-it-qat"],
@@ -519,8 +521,17 @@ describe("a model the filters hide", () => {
     }));
     const { container } = renderBox(DECK, { modelPolicyTier: "open_source_only" });
     await waitFor(() => expect(placeOf(container, "gemma4:e2b-it-qat")).toBe("3"));
+    // Dimmed, not hidden: gemma3:4b still has its row and its place, and no line says anything is hidden.
+    // (The list writes " !" after a tag Ask tries last, so the row is found by its words, not by its exact name.)
+    const gemma = Array.from(container.querySelectorAll(".bonsai-pullmodels-table-row--data")).find((r) => r.textContent?.includes("gemma3:4b"));
+    expect(gemma?.querySelector(".bonsai-pullmodels-place-num")?.textContent).toBe("2");
+    expect(container.textContent).not.toContain("hidden by the filters");
+    openModelWords({ container });
+    const strategy = Array.from(container.querySelectorAll(".bonsai-pullmodels-word")).find((b) => b.textContent === "strategy");
+    fireEvent.click(strategy as HTMLButtonElement);
+    await waitFor(() => expect(container.textContent).toContain("1 model in the order is hidden by the filters."));
     expect(placeOf(container, "qwen3.5:4b")).toBe("1");
-    expect(container.textContent).toContain("1 model in the order is hidden by the filters.");
+    expect(placeOf(container, "gemma4:e2b-it-qat")).toBe("3");
   });
 });
 
@@ -556,7 +567,7 @@ describe("walking the box with the D-pad", () => {
     // The switch above the list, on the side that is on, is where the walk starts (Steam's own Down from the title row).
     button(container, "Try order for text questions").focus();
     const visited: Element[] = [document.activeElement!];
-    for (let guard = 0; guard < 40; guard++) {
+    for (let guard = 0; guard < 60; guard++) {
       if (!press("onMoveDown")) break;
       const el = document.activeElement!;
       expect(visited, `stop visited twice: ${labelOf(el)}`).not.toContain(el);
@@ -564,12 +575,14 @@ describe("walking the box with the D-pad", () => {
       visited.push(el);
       below(el, `down at ${labelOf(el)}`);
     }
-    // The switch plus the three answering models' stars and the note-search model's own star.
-    expect(visited.length).toBe(1 + 4);
+    // The switch, then every star in the list once: the box opens on every model that fits a Deck (plan 105), so the
+    // walk is the whole list, the three answering models and the note-search model's own star among them.
+    expect(visited.length).toBe(1 + list.querySelectorAll(".bonsai-pullmodels-slot").length);
+    expect(visited.length).toBeGreaterThan(30);
     expect(list.scrollTop).toBeGreaterThanOrEqual(0);
 
     const up: Element[] = [];
-    for (let guard = 0; guard < 40; guard++) {
+    for (let guard = 0; guard < 60; guard++) {
       const el = document.activeElement!;
       if (labelOf(el) === "Try order for text questions") break;
       expect(up, `stop visited twice on the way up: ${labelOf(el)}`).not.toContain(el);
@@ -581,7 +594,8 @@ describe("walking the box with the D-pad", () => {
     expect(labelOf(document.activeElement!)).toBe("Try order for text questions");
     expect(up.length).toBe(visited.length - 1);
     expect(list.scrollTop).toBe(0);
-    // Up from the switch leaves the box's top for the Advanced link (plan 91; it was the Filters button).
+    // Up from the switch goes to the filter strip's last line by Steam's transfer (plan 105); with no strip drawn
+    // under this test's stand-in for Steam, the press falls to the Advanced link.
     expect(press("onMoveUp")).toBe(true);
     expect(upToAdvanced).toHaveBeenCalledTimes(1);
   });

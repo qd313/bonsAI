@@ -6,7 +6,7 @@
  * Used for: ScrambledAnswerText, for the live tail of a streaming answer, scramble on or off. With
  * the scramble on, its slot mark sits at the very end of the text, so it is always in the last
  * piece, and only that piece gets the scramble's slot ref.
- * Solves: The cost of each update growing with the answer. Deck, 2026-09-27, game running: each
+ * Solves: The cost of each update growing with the answer. On the Deck with a game running, each
  * answer began at about 38 frames a second and sank to 21-28 past about 1,200 letters.
  * Does not: Change the page: the pieces' blocks land in the same parent, in the same order, as the
  * one renderer's did, so the stylesheet and the D-pad stops see the same shape.
@@ -17,6 +17,7 @@ import {
   MainTabBonsaiAiMarkdownChunk,
   type MainTabBonsaiAiMarkdownChunkProps,
 } from "../markdown/MainTabBonsaiAiMarkdownChunk";
+import { appendGlossaryBefore } from "../../glossary/glossaryFirstUse";
 import { SPLIT_LIVE_ANSWER_INTO_PIECES, splitStreamMarkdownPieces } from "./streamMarkdownSplit";
 import { readDeckSwitch } from "./lighterWhileGameRuns";
 
@@ -44,18 +45,27 @@ export function StreamMarkdownPieces(props: MainTabBonsaiAiMarkdownChunkProps) {
   }
   const pieces = splitStreamMarkdownPieces(source);
   const last = pieces.length - 1;
+  /* Each piece is told the text before it, so a glossary word underlined in an earlier piece is plain
+     in a later one (glossaryFirstUse.ts). Earlier pieces' text never changes, so it is the same
+     string every beat and the settled pieces still skip. */
+  let before = props.glossaryBefore;
   return (
     <>
-      {pieces.map((piece, i) => (
-        // By position: a piece's place never changes, and only the last one's text does.
-        <MainTabBonsaiAiMarkdownChunk
-          key={i}
-          {...rest}
-          onDrgGlossaryExplainFurther={stableExplainFurther}
-          source={piece}
-          scrambleSlotRef={i === last ? scrambleSlotRef : undefined}
-        />
-      ))}
+      {pieces.map((piece, i) => {
+        const glossaryBefore = before;
+        before = appendGlossaryBefore(before, piece);
+        return (
+          // By position: a piece's place never changes, and only the last one's text does.
+          <MainTabBonsaiAiMarkdownChunk
+            key={i}
+            {...rest}
+            onDrgGlossaryExplainFurther={stableExplainFurther}
+            source={piece}
+            glossaryBefore={glossaryBefore}
+            scrambleSlotRef={i === last ? scrambleSlotRef : undefined}
+          />
+        );
+      })}
     </>
   );
 }

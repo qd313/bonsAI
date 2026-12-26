@@ -62,6 +62,10 @@ from backend.knowledge.knowledge_base_schema import (
     write_manifest,
 )
 from backend.knowledge.knowledge_base_service import close_connection
+from backend.core.abort_blocked_read import LiveResponse, read_some
+from backend.core.call_unless_cancelled import call_unless_cancelled
+from backend.core.open_unless_cancelled import open_unless_cancelled
+from backend.core.own_thread_call import run_in_own_thread
 from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
 
 MAX_LOG_TAIL_LINES = 80
@@ -107,9 +111,11 @@ MANIFEST_FETCH_TIMEOUT_S = 60.0
 MANIFEST_MIRROR_COUNT = 2
 
 
-def _fetch_json_url(url: str, timeout: float = MANIFEST_FETCH_TIMEOUT_S) -> dict[str, Any]:
+def _fetch_json_url(
+    url: str, timeout: float = MANIFEST_FETCH_TIMEOUT_S, *, give_up: Optional[Callable[[], bool]] = None
+) -> dict[str, Any]:
     req = urllib.request.Request(url, headers={"User-Agent": "bonsAI/1.0"})
-    with urlopen_with_ca_fallback(req, timeout=timeout) as resp:
+    with urlopen_with_ca_fallback(req, timeout=timeout, give_up=give_up) as resp:
         return parse_manifest_json(json.loads(resp.read().decode("utf-8")))
 
 
@@ -117,23 +123,28 @@ def fetch_remote_manifest(
     *,
     hf_url: str = DEFAULT_MANIFEST_HF_URL,
     github_url: str = DEFAULT_MANIFEST_GITHUB_URL,
+    give_up: Optional[Callable[[], bool]] = None,
 ) -> dict[str, Any]:
+    # `give_up` (optional) says True once a Cancel was pressed while this lookup was being waited on: the
+    # lookup is then abandoned, so it makes no certificate retry and does not ask the second site.
     failures: list[str] = []
     for label, url in (("huggingface", hf_url), ("github", github_url)):
         if not url:
             continue
+        if failures and give_up is not None and give_up():
+            break
         try:
-            manifest = _fetch_json_url(url)
+            manifest = _fetch_json_url(url, give_up=give_up)
             return manifest
         except Exception as exc:
             detail = f"{label}: {type(exc).__name__}: {exc}"
             failures.append(detail)
             continue
-    summary = "; ".join(failures) if failures else "no mirrors configured"
+    summary = ", ".join(failures) if failures else "no mirrors configured"
     raise RuntimeError(
-        "Could not fetch the knowledge base manifest (Hugging Face and GitHub mirror unreachable). "
+        "Could not fetch the knowledge base's file list (Hugging Face and GitHub mirror unreachable). "
         f"Details: {summary}. "
-        "The offline corpus may not be published yet — see docs/troubleshooting.md § Knowledge base."
+        "The knowledge base may not be published yet — see docs/troubleshooting.md § Knowledge base."
     )
 
 
@@ -143,28 +154,54 @@ def _download_file(
     *,
     cancel_event: threading.Event,
     on_progress: Optional[Callable[[int, int], None]] = None,
+    connection: Optional[LiveResponse] = None,
 ) -> None:
-    import shutil as _shutil
-
     req = urllib.request.Request(url, headers={"User-Agent": "bonsAI/1.0"})
-    with urlopen_with_ca_fallback(req, timeout=120) as resp:
-        total = int(resp.headers.get("Content-Length") or 0)
-        done = 0
-        os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
-        tmp = f"{dest}.part"
-        with open(tmp, "wb") as out:
-            while True:
+    # The open waits for the site's first reply (up to 120 s) before there is a connection to register, so
+    # it runs where a Cancel can walk away from it; a Cancel raises "Cancelled." before any file exists.
+    with open_unless_cancelled(
+        lambda: urlopen_with_ca_fallback(req, timeout=120, give_up=cancel_event.is_set), cancel_event
+    ) as resp:
+        if connection is not None:
+            connection.register(resp)  # so a Cancel can wake a read that is waiting for data
+        try:
+            _copy_response(resp, dest, cancel_event, on_progress)
+        finally:
+            if connection is not None:
+                connection.clear()
+
+
+def _copy_response(
+    resp: Any,
+    dest: str,
+    cancel_event: threading.Event,
+    on_progress: Optional[Callable[[int, int], None]],
+) -> None:
+    total = int(resp.headers.get("Content-Length") or 0)
+    done = 0
+    os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
+    tmp = f"{dest}.part"
+    with open(tmp, "wb") as out:
+        while True:
+            if cancel_event.is_set():
+                raise RuntimeError("Cancelled.")
+            try:
+                chunk = read_some(resp, 1024 * 256)
+            except Exception:
+                # A Cancel shuts the socket under a blocked read, which then ends in an error.
                 if cancel_event.is_set():
                     raise RuntimeError("Cancelled.")
-                chunk = resp.read(1024 * 256)
-                if not chunk:
-                    break
-                out.write(chunk)
-                done += len(chunk)
-                if on_progress:
-                    on_progress(done, total)
-        os.replace(tmp, dest)
-    _ = _shutil
+                raise
+            # A read cut short by the Cancel comes back empty: never take that for a whole file.
+            if cancel_event.is_set():
+                raise RuntimeError("Cancelled.")
+            if not chunk:
+                break
+            out.write(chunk)
+            done += len(chunk)
+            if on_progress:
+                on_progress(done, total)
+    os.replace(tmp, dest)
 
 
 def _free_bytes(path: str) -> int:
@@ -199,7 +236,7 @@ def _refuse_future_schema(manifest: dict[str, Any]) -> None:
     version = manifest.get("schema_version")
     if isinstance(version, int) and version > CORPUS_SCHEMA_VERSION:
         raise RuntimeError(
-            f"This knowledge base needs a newer version of bonsAI (its format is {version}; "
+            f"This knowledge base needs a newer version of bonsAI (its format is {version}, "
             f"this copy reads up to {CORPUS_SCHEMA_VERSION}). Update the plugin, then download "
             "the knowledge base again."
         )
@@ -216,12 +253,12 @@ def _require_checksums(manifest: dict[str, Any], chunks: list[Any]) -> None:
     for chunk in chunks:
         if isinstance(chunk, dict) and not str(chunk.get("sha256") or "").strip():
             raise RuntimeError(
-                "This knowledge base's file list has no checksum for one of its files, "
+                "The knowledge base's file list has no checksum for one of its files, "
                 "so it was not downloaded."
             )
     if not str(manifest.get("db_sha256") or "").strip():
         raise RuntimeError(
-            "This knowledge base's file list has no checksum for the finished library, "
+            "The knowledge base's file list has no checksum for the finished file, "
             "so it was not downloaded."
         )
 
@@ -233,6 +270,7 @@ def install_corpus_from_manifest(
     cancel_event: threading.Event,
     log: Callable[[str], None],
     on_progress: Optional[Callable[[int, int], None]] = None,
+    connection: Optional[LiveResponse] = None,
 ) -> str:
     """Download compressed chunk(s), decompress to corpus.db, verify checksums."""
     _refuse_future_schema(manifest)
@@ -282,6 +320,9 @@ def install_corpus_from_manifest(
         for url in (url_hf, url_gh):
             if not url:
                 continue
+            # A stop during the first site must not open a connection to the second.
+            if cancel_event.is_set():
+                raise RuntimeError("Cancelled.")
             try:
                 log(f"[bonsAI] Downloading {fname} from {url[:80]}…")
 
@@ -289,7 +330,9 @@ def install_corpus_from_manifest(
                     if on_progress and total > 0:
                         on_progress(done, total)
 
-                _download_file(url, dest, cancel_event=cancel_event, on_progress=_prog)
+                _download_file(
+                    url, dest, cancel_event=cancel_event, on_progress=_prog, connection=connection
+                )
                 if expected_sha and _sha256_file(dest) != expected_sha:
                     raise RuntimeError(f"Checksum mismatch for {fname}")
                 part_paths.append(dest)
@@ -297,11 +340,15 @@ def install_corpus_from_manifest(
                 break
             except Exception as exc:
                 last_err = str(exc)
-                if os.path.isfile(dest):
-                    try:
-                        os.remove(dest)
-                    except OSError:
-                        pass
+                # A stop or a failure part-way leaves the half-written `.part` file as well as, at most, the final name.
+                for leftover in (dest, f"{dest}.part"):
+                    if os.path.isfile(leftover):
+                        try:
+                            os.remove(leftover)
+                        except OSError:
+                            pass
+                if cancel_event.is_set():
+                    raise RuntimeError("Cancelled.")
         if last_err:
             raise RuntimeError(last_err or f"Failed to download {fname}")
 
@@ -406,8 +453,8 @@ async def run_rag_corpus_download(
     ``on_installed(root, version)`` runs after the files are in place and before the state
     says ``done``. The caller saves the new path there: the screen stops polling the moment it
     reads ``done`` and checks "installed" once, from settings, so a save that landed after
-    ``done`` left the section reading "Not installed" until the tab was reopened (measured on
-    the Deck, plan64-TWO-TAPS-DOWNLOAD.json). If it raises, the download counts as failed.
+    ``done`` left the section reading "Not installed" until the tab was reopened (seen on
+    the Deck). If it raises, the download counts as failed.
     """
 
     def log(msg: str) -> None:
@@ -421,11 +468,13 @@ async def run_rag_corpus_download(
         return cancel_event.is_set()
 
     thread_cancel = threading.Event()
+    connection = LiveResponse()
 
     async def _watch_cancel() -> None:
         while not cancel_event.is_set():
             await asyncio.sleep(0.25)
         thread_cancel.set()
+        connection.abort()  # wakes a read that is blocked with no data coming
 
     watcher = asyncio.create_task(_watch_cancel())
 
@@ -439,10 +488,13 @@ async def run_rag_corpus_download(
         if cancelled():
             raise RuntimeError("Cancelled.")
 
-        manifest = await asyncio.to_thread(
-            fetch_remote_manifest,
-            hf_url=manifest_url_hf,
-            github_url=manifest_url_github,
+        # The lookup writes nothing, so a Cancel stops waiting for it at once instead of after its
+        # two sites' 60-second limits; the thread finishes alone and its answer is thrown away.
+        manifest = await call_unless_cancelled(
+            lambda: fetch_remote_manifest(
+                hf_url=manifest_url_hf, github_url=manifest_url_github, give_up=cancel_event.is_set
+            ),
+            cancel_event,
         )
         state["manifest_version"] = str(manifest.get("version") or "")
         state["stage"] = "download"
@@ -453,14 +505,16 @@ async def run_rag_corpus_download(
             if total > 0:
                 state["progress_pct"] = min(99, int(done * 100 / total))
 
-        root = await asyncio.to_thread(
+        root = await run_in_own_thread(
             lambda: install_corpus_from_manifest(
                 manifest,
                 install_dir,
                 cancel_event=thread_cancel,
                 log=log,
                 on_progress=on_progress,
-            )
+                connection=connection,
+            ),
+            "rag-corpus-download",
         )
         state["progress_pct"] = 100
         state["install_path"] = root

@@ -1,0 +1,848 @@
+{
+  "wiki": "UESPWiki (https://en.uesp.net/w/api.php)",
+  "licence_printed_by_fetcher": "UESPWiki (MediaWiki 1.32.6) licence: Attribution-ShareAlike 2.5 License UESPWiki:Copyright and Ownership",
+  "licence_stored": "CC-BY-SA-2.5 (the fetcher prints 'Attribution-ShareAlike 2.5 License'; the library stores the versioned form, and data/kb/NOTICE.md lists The Unofficial Elder Scrolls Pages as CC-BY-SA-2.5)",
+  "game_id": 38,
+  "game": "Skyrim Special Edition",
+  "read_on": "2026-11-10",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py --api https://en.uesp.net/w/api.php --titles <pages> (page text as rendered by the wiki, link markup removed). Every quoted sentence below was checked, by script, to appear word for word in the page text read at the revision named. Lines state base-game facts only; where a page also mentions an add-on or Creation Club item, that part was left out.",
+  "sections": [
+    {
+      "section_id": 4100,
+      "name": "Trolls",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Troll",
+      "main_revision": "3661516",
+      "lines": [
+        {
+          "line": "Summary: Brutes with claws that hit hard and a lot of health that comes back fast during a fight. The frost trolls live farther north and higher up and are much tougher than the ordinary cave kind. Every troll leaves troll fat behind.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Troll",
+              "revision": "3661516",
+              "quoted": [
+                "Trolls are large, ape-like humanoids endowed with three black eyes",
+                "Their powerful arms and claws deal massive physical damage.",
+                "Trolls are very strong defensively, with high health and the ability to rapidly regenerate all their health during combat.",
+                "The locations inhabited by frost trolls are farther north and at higher elevations than those of their generic cousins",
+                "sometimes called \"cave trolls\"",
+                "Frost trolls are significantly more powerful",
+                "Trolls of any kind will always drop one sample of troll fat upon death."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Fire is their weak spot: it hurts them and slows their healing, though only for a while, and if you stop hitting them for long enough the healing goes back to normal. Lingering-damage poisons are a good stand-in when you have no fire. Paralysis helps too, because once it wears off a troll takes a long time to get back on its feet.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Troll",
+              "revision": "3661516",
+              "quoted": [
+                "Their greatest vulnerability is to fire, which not only damages them but also impairs their capacity to self-heal.",
+                "While the use of fire damage against trolls helps against their fast health regeneration, it doesn't stop it completely. Instead, it slows it way down, and if enough time passes between attacks, their health regeneration will go back to normal, pre-fire damage.",
+                "Lingering Damage Health poisons (either ones you've found or made) are an effective way of dealing with the health regeneration of trolls, making it an effective replacement if you don't have a good source of fire damage.",
+                "Paralysis (either from a poison, spell or enchanting effect) is also a good counter, as trolls have a very long \"getting up\" animation after the paralysis has worn off."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A large, ape-like creature whose three eyes are black. Frost trolls have white fur.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Troll",
+              "revision": "3661516",
+              "quoted": [
+                "Trolls are large, ape-like humanoids endowed with three black eyes",
+                "They are distinguishable by their white fur."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Stay at full health: a troll can kill you with two or three quick hits in a row. Running in and out is a poor plan since they heal, so build up your armor and bring fire, from a spell or an enchanted weapon; if you own several fire-enchanted weapons, a lighter, quicker one may serve better than a heavy one. One frost troll is always on the snowy canyon stretch of the way up to High Hrothgar, whatever your level.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Troll",
+              "revision": "3661516",
+              "quoted": [
+                "Keep your health full when fighting trolls, as two or three of their blows can be lethal and occur in lightning-quick succession.",
+                "Other tactics are to maximize your armor and incorporate fire damage, whether by spell or enchantment.",
+                "If you have more than one fire-enchanted weapon to choose from, lighter, faster weapons may be more effective than heavier, slower ones.",
+                "Using hit-and-run or evasive tactics is less effective, given their ability to self-heal.",
+                "There are several Frost Trolls that will always be found in the game world, regardless of your level:",
+                "One Frost Troll on the path to High Hrothgar, in the snowy canyon portion."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4101,
+      "name": "Giants",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Giant",
+      "main_revision": "3647075",
+      "lines": [
+        {
+          "line": "Summary: Enormous humanoids met at their camps, where they herd mammoths. They leave you alone until you get too close or harm their mammoths, and they stay at level 32 however strong you are.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Giant",
+              "revision": "3647075",
+              "quoted": [
+                "Giants are enormous humanoids with a primitive, albeit very artistic, culture, and can often be found at their camps.",
+                "Giants are normally seen herding mammoths; if you hurt their mammoths or threaten them in any way, the giants will attack.",
+                "Unprovoked giants are passive creatures.",
+                "Giants do not level up with you, but instead have their level set at 32."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: A hostile giant will not walk into water and eventually wanders off if you stay in it, a weakness you can use when you are low level. Frost spells slow it, and the Unrelenting Force shout at full strength (all three words) can knock it down. Standing on a cliff it cannot reach helps you survive, and it also works to hide in a doorway it cannot get through and attack from there.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Giant",
+              "revision": "3647075",
+              "quoted": [
+                "Hostile giants refuse to enter water, and will eventually walk away if you remain in a body of water.",
+                "This weakness can be exploited if you are taking on a giant but are of a low level.",
+                "using Frost spells to slow them down",
+                "Giants can be ragdolled with all three words of Unrelenting Force",
+                "Exploiting the terrain by staying on cliffs where giants can't reach you can help survival rates",
+                "hiding in a doorway that it cannot come in from, and pelting it with attacks"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: An enormous humanoid wearing hides and furs from animals, in one of three different outfits.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Giant",
+              "revision": "3647075",
+              "quoted": [
+                "Giants are enormous humanoids",
+                "There are three different appearances for giants. Each appearance consists of a different set of animal hides and furs."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A giant warns you first: it shakes its club overhead, then stomps the ground and turns hostile if you keep coming. Early on even a blocked blow can kill you, so dodge; you can sprint straight past a giant as it starts a club slam or a stomp, because those hits land in front of it and not in a wide circle. You can raid a giant's chest with the giant standing right there, provided you do not hang around long enough to anger it.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Giant",
+              "revision": "3647075",
+              "quoted": [
+                "They are not initially hostile, but if you walk too close to them, they will raise their clubs above their heads and shake them at you. If you continue to approach, they will stomp on the ground and become hostile.",
+                "Their attacks, even if successfully blocked, can kill you in one hit. Early on, the best defense is dodging their attacks entirely.",
+                "It is possible to dodge the club slam (usually performed by the giant while he is running towards you) and the stomp by sprinting directly past the giant as he performs the attack.",
+                "but the damage from the attacks are situated directly in front of the giant, not area-of-effect, like what might be expected.",
+                "It is possible to loot a giant's treasure chest right in front of them, as long as you don't stay near them long enough to turn them hostile."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4102,
+      "name": "Frostbite spiders",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Frostbite_Spider",
+      "main_revision": "3278760",
+      "lines": [
+        {
+          "line": "Summary: Giant spiders that attack on sight, in the wilds and in dungeons, usually in lairs hung with webs. Their poison hurts both health and stamina. Difficulty rises with size, from small and easy up to the largest, which are bigger than a horse.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Frostbite_Spider",
+              "revision": "3278760",
+              "quoted": [
+                "Frostbite Spiders are giant arachnids which attack on sight, and can be found both in the wilderness and in dungeons.",
+                "Their lairs are often covered in webs, and usually contain web sacs.",
+                "the smallest ones are the easiest, followed by the medium sized ones, and the toughest of all are the spiders which outsize a horse.",
+                "(spell Frostbite Poison, Health + Stamina Damage, 5 pts for 5 seconds)"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Reddish orange in dungeons and the south of Skyrim, bluish white in the north.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Frostbite_Spider",
+              "revision": "3278760",
+              "quoted": [
+                "one that tends to appear in dungeons and in the more southern areas of Skyrim is reddish orange, while the ones found in the northern areas tends to be bluish white."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: They spit venom from range, even when turned partly away from you, and leap in to bite; without poison resistance almost every hit poisons you. The biggest can outrun you on foot even at a sprint, so you would need a horse to get away. You can stumble on two giant ones in the wilds squabbling over a husk; whichever survives, or both if they spot you first, goes for you instead. They drop frostbite venom.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Frostbite_Spider",
+              "revision": "3278760",
+              "quoted": [
+                "When at range they spit poisonous venom (spell Frostbite Poison, Health + Stamina Damage, 5 pts for 5 seconds), even if turned partly or fully away from their victims, and can leap onto their targets to attack with their bite.",
+                "Without poison resistance, you will be poisoned by nearly every hit from these monsters.",
+                "The largest of the frostbite spiders can easily outrun you if you attempt to get away on foot without the aid of a horse, even if you sprint.",
+                "Two giant frostbite spiders can be found in a random encounter in the wilds, fighting over a non-lootable desicated corpse. If one of the spiders survives (or if they notice you before they kill each other), one or both will turn on you, instead.",
+                "Loot: Frostbite Venom"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4103,
+      "name": "Hagravens",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Hagraven",
+      "main_revision": "3510988",
+      "lines": [
+        {
+          "line": "Summary: Dangerous half-crone, half-bird creatures that claw you up close and cast destruction magic from afar, often area spells like Fireball. They show up alone or in threes, often with the Forsworn or in hidden groves and lairs.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Hagraven",
+              "revision": "3510988",
+              "quoted": [
+                "Hagravens are a horrific cross between an old crone and a bird.",
+                "extremely dangerous and equally hostile up close or when casting various Destruction spells from afar, usually preferring area-of-effect spells such as Fireball.",
+                "Hagravens will tend to appear either individually or in groups of three.",
+                "They can often be found in the company of the Forsworn, or dwelling in secret groves and lairs in the wilderness"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Their claw swipes are sluggish and simple to avoid, and a hagraven turns and walks slowly. A character of low level can still beat one by taking a small step back after each of its own attacks. Hagravens that use ice are easier than the fire ones, since none of their spells hits an area.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Hagraven",
+              "revision": "3510988",
+              "quoted": [
+                "It's also worth noting that a hagraven's claw attack is rather slow and easy to dodge. It is entirely possible, and somewhat easy, for even a low level character to defeat one just by moving back slightly after every time you take a swing at them. Hagravens also have a slow turning speed and even slower walking speed, which can also be taken into consideration.",
+                "Ice magic hagravens are easier to deal with than fire-based ones, as the ice-based hagravens lack an area-of-effect spell."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Heavy armor makes a close fight easier, because it blocks claws better than it blocks their destruction spells. With high elemental resistance, keep your distance and fight at range for the same sort of reason. A hagraven always drops hagraven feathers and sometimes a claw.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Hagraven",
+              "revision": "3510988",
+              "quoted": [
+                "Heavily armored warriors may find it easier to charge in and fight toe-to-toe, because your armor will better protect you against their claws than their Destruction spells. Characters with more elemental resistance might wish to hang back and fight from a distance for similar reasons.",
+                "Hagraven Feathers (1 × 100%)",
+                "Hagraven Claw (1 × 25%)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4104,
+      "name": "Spriggans",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Spriggan",
+      "main_revision": "3661515",
+      "lines": [
+        {
+          "line": "Summary: Malevolent nature spirits shaped like women, glowing green and made largely of wood. They heal themselves, call animals (even normally peaceful ones) to fight for them and summon insect swarms. They hide in foliage with an invisibility spell and strike as you pass, and some step out of tree trunks.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Spriggan",
+              "revision": "3661515",
+              "quoted": [
+                "Spriggans are malevolent nature spirits appearing as glowing, green humanoid females made mostly of wood.",
+                "They can restore themselves to full health easily, and can call various animals to aid them in battle, even normally non-hostile creatures such as foxes and deer.",
+                "Spriggans also have the ability to summon swarms of insects to attack.",
+                "Spriggans can be an unwanted surprise in seemingly peaceful caves and clearings, as they blend in with the foliage using an invisibility spell, then attack when you pass them. Some even seem to inhabit the trunks of trees, stepping from within them when someone comes too close."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Fire is their weakness. Their big self-heal seems to work only once a fight; just before and while they crouch to heal they resist most damage, so little lands until they get back up.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Spriggan",
+              "revision": "3661515",
+              "quoted": [
+                "They are weak to fire.",
+                "Although they are able to heal much of the damage you have done with a special ability, it seems that they can only do this once during battle; they may crouch down multiple times when you bring them to the critical point, but they will no longer keep self-healing.",
+                "Though they are able to negate much damage done to them while they are crouched and healing, they have a stage before that point that the ability activates while they are still up and fighting, resulting in most damage being resisted until they get up from their bleedout."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Glowing \"insects\" live on its body and stay visible even after it casts invisibility.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Spriggan",
+              "revision": "3661515",
+              "quoted": [
+                "Although spriggans can cast an invisibility spell on themselves, the glowing \"insects\" that inhabit their bodies are still visible, allowing you to see where the spriggan is even after they cast the spell."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Its poison spray reaches much farther than a Flames spell and does more damage when cast with both hands. When the whole screen flashes green, it has called animals to attack you; staggering it as it casts does not cancel the call. It drops taproot and burnt spriggan wood.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Spriggan",
+              "revision": "3661515",
+              "quoted": [
+                "The poison spray that spriggans use has a very long range, much longer than the elemental Novice-level Destruction spells (like Flames). They can also cast it with both hands, resulting in more damage to you.",
+                "When the screen lights up with green is when the spriggan has used the ability that calls wildlife to their side, and to fight you. Even if you manage to stagger them just as they are casting it (a flash of green emanates from their body), it doesn't stop the ability from taking effect.",
+                "Loot: Taproot, Burnt Spriggan WoodDB"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4105,
+      "name": "Dwarven spiders and Dwarven spheres",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+      "main_revision": "3664370",
+      "lines": [
+        {
+          "line": "Summary: Two kinds of Dwarven machine met in the ruins. Spiders are small, very agile and very common, usually busy mining or tending the ruins' fittings. Spheres were designed for fighting: they patrol curled into a ball until they meet a threat, then rise into a half-humanoid form. Either kind can lie in wait in the wall and ceiling pipes and jump out as you walk past.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "Dwarven spiders are small, arachnid-like automatons, and are very common in Dwarven ruins.",
+                "They tend to be found mining or working on building or maintaining various objects that are found in their ruins.",
+                "Dwarven spheres are constructs that, unlike Dwarven spiders, were intentionally designed for combat.",
+                "These spheres patrol Dwarven ruins in a condensed spherical form until they encounter a threat, at which point they rise into their semi-humanoid form and attack.",
+                "They can also be found hiding inside of pipe ports along the walls and ceilings of these ruins where they will lay in wait until they notice something walk by, after which they will leap out and attempt to engage whatever alerted them.",
+                "Like Dwarven spiders, they can hide in Dwarven pipes and exit through ports to attack unsuspecting foes that wander too close.",
+                "They are very agile in combat and will attack with a variety of leg stabs"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Unrelenting Force can knock a Dwarven spider down, and no other automaton can be knocked down by it.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "Automatons are immune to paralysis, cannot be ragdolled (except for Dwarven spiders), cannot be reanimated, cannot be soul trapped, and have a permanent Waterbreathing ability.",
+                "They are also the only kind of automaton that can be ragdolled with Unrelenting Force."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A small, arachnid-like machine; the ones above level 7 also give off electrical effects from the core.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "Dwarven spiders are small, arachnid-like automatons, and are very common in Dwarven ruins.",
+                "Variants of the dwarven spider higher than level 7 have access to short-range electric jolts that deal shock damage, and will explode a moment after being killed to deal further shock damage.",
+                "These variants are easily distinguished from workers both by name and by the electrical special effects that emanate from their core."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Spiders above level 7 can zap you with shock jolts from close range and blow up a moment after dying, dealing more shock damage; any spider can pounce to close the distance. Higher-level spheres shoot darts from arm-mounted crossbows and lunge fast, and are hard to sidestep. Frost and poison do nothing to these machines and paralysis fails, while shock hurts them as normal; a quarter of magic damage is turned aside. Both kinds can drop soul gems, Dwarven oil and scraps.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "Variants of the dwarven spider higher than level 7 have access to short-range electric jolts that deal shock damage, and will explode a moment after being killed to deal further shock damage.",
+                "can also perform a leap attack that will both deal greater damage and close the distance between them and their target",
+                "Basic Dwarven spheres utilize only melee attacks, but higher level variants use their arm-mounted crossbows to shoot powerful darts at targets with whom they aren't engaged in melee combat.",
+                "their attacks involve a number of very speedy lunges that can close the distance between them and a target rapidly and are very hard to sidestep.",
+                "Dwarven spiders can be looted for Dwarven scraps, a very small chance at precious gems, metal ore, Dwarven Oil, and soul gems once killed.",
+                "When you kill a Dwarven sphere, you will find a number of items on its remains including Dwarven metal scraps, a small chance at precious gems, Dwarven Oil,",
+                "Furthermore, contrary to what one might expect from reading Ruins of Kemel-Ze, Dwarven automatons are not immune to shock, which actually causes them normal damage. Instead, they are immune to frost and poison damage, and boast a 25% resistance to magic.",
+                "Automatons are immune to paralysis, cannot be ragdolled (except for Dwarven spiders), cannot be reanimated, cannot be soul trapped, and have a permanent Waterbreathing ability."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4106,
+      "name": "Dwarven centurions",
+      "kind": "boss",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+      "main_revision": "3664370",
+      "lines": [
+        {
+          "line": "Summary: The biggest and strongest machines left in the Dwarven ruins, and usually the ruin's boss. A centurion hits as hard as a dragon can and has a steam breath that works like a shout. Most stand still in a charging gantry until you come near, a lever is pulled or you shoot them from range, and some are used as traps.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "Dwarven centurions are the largest and strongest creations the Dwemer left behind after their disappearance.",
+                "formidable enemies that typically serve as the boss of their dungeon",
+                "In addition to their incredibly strong melee attacks which can be on par with those of a dragon, they can unleash a powerful steam breath attack that functions like a shout.",
+                "Usually centurions are not found simply wandering around a Dwarven ruin, but instead are found immobile within their charging gantries until they are activated either by proximity, lever, or being attacked at range.",
+                "In some cases these great constructs are even used as traps to prevent any would-be treasure hunter from plundering the ruins they protect."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Stand right against its legs, which suits a melee fighter of low level: its arms and head cannot angle down to anything beneath shoulder level, so you can circle it and avoid its attacks fairly easily. Unrelenting Force staggers it, and used before it wakes it can leave it dormant for a while so you can strike freely.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "If you are a low-level melee character, a surprisingly effective strategy is to get as close to them as possible, to the extent that your character is physically touching the centurion's legs. This is effective because centurions cannot lower their arms or tilt their heads to attack enemies beneath their shoulders, thus enabling you to encircle them and avoid their attacks with relative ease.",
+                "they are immune to nearly all shouts except for Unrelenting Force, which causes them to stagger, and Marked for Death.",
+                "Sometimes when using Unrelenting Force on a centurion before it has activated from within its gantry, it can be rendered inert and it will not activate immediately, enabling you to strike it at will for a time."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A huge, heavily armored warrior shape: one arm ends in a hammer and the other in a battleaxe on a spring.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "Designed in the form of a massively armored warrior with a hammer on one arm and a spring-loaded battleaxe on the other"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Arrows or spells can land a few hits before it is fully awake. Another plan is to leave it jammed outside a small corridor and shoot from beyond its steam reach. Frost and poison do nothing to it, while shock hurts it as normal. Looting one always gives a Centurion Dynamo Core, and its remains also hold scraps of Dwarven metal, arrows, a few gems and a grand soul gem.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dwarven_Automatons",
+              "revision": "3664370",
+              "quoted": [
+                "This can oftentimes give ranged attackers a chance to get a few shots in with either their bow or a spell before the automaton can fully activate and engage in melee range.",
+                "Another great strategy is to get them stuck outside of a small hallway and get out of range of their steam attack, allowing you to hit it with ranged attacks.",
+                "When defeated, a centurion can be looted for a guaranteed Centurion Dynamo Core, a Grand Soul Gem, a number of Dwarven scraps, leveled arrows, and a few precious gems.",
+                "Furthermore, contrary to what one might expect from reading Ruins of Kemel-Ze, Dwarven automatons are not immune to shock, which actually causes them normal damage. Instead, they are immune to frost and poison damage, and boast a 25% resistance to magic."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4107,
+      "name": "Chaurus",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Chaurus",
+      "main_revision": "3661514",
+      "lines": [
+        {
+          "line": "Summary: Hostile creatures, medium to large and a bit like earwigs, living in swamps, marshes and deep caves. Their spit is a strong acid that can wear through most armor quickly, they climb walls and they have a lot of health. Falmer often raise them for their chitin.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Chaurus",
+              "revision": "3661514",
+              "quoted": [
+                "Chaurus are medium-to-large, hostile, earwig-like creatures found in swamps, marshlands, and deep underground caverns.",
+                "They vigorously project a strong acidic poison (spell Chaurus Spit, 7 pts for 7 seconds), which can quickly eat through most armor.",
+                "They can cling to walls and have large amounts of health.",
+                "Chaurus are often found in the company of Falmer, who breed them for their chitin."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: They avoid crossing water, even knee-deep, so arrows and spells from range work well. Their poison lands less often when you fight them up close, so melee is a sound plan.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Chaurus",
+              "revision": "3661514",
+              "quoted": [
+                "Chaurus (of all varieties) don't like to cross water (knee- or swimming depths), making archery or magic from a distance viable combat options.",
+                "The suggestion to use melee force against them seems well-founded, because they are less likely to poison you with their melee attacks."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Resist poison only works if it is already active before the poison starts to hurt, so carry cure poison potions and drink one soon after a hit. You can also coat your own weapon with poisons, especially ones that weaken, slow or paralyse the target. The poison keeps working after the chaurus is dead, so watch your health. You cannot eat one yourself, and its chitin drops are good only for smithing.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Chaurus",
+              "revision": "3661514",
+              "quoted": [
+                "Defending yourself with the resist poison effect (only useful if applied before poison damage begins)",
+                "Addressing poison damage as quickly as possible after you are hit, with cure poison potions",
+                "Poisoning your own weapon repeatedly with toxins you can create, find, or buy, especially if you have powerful effects available such as Weakness to Poison, Slow, Paralysis, etc.",
+                "Poison continues to work over time. If you've been hit, watch your health level even after you have killed a chaurus, or your last laugh may be short-lived.",
+                "you cannot eat Chaurus yourself. The chitin they drop can only be used in smithing."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4108,
+      "name": "Ice wraiths",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Ice_Wraith",
+      "main_revision": "3664113",
+      "lines": [
+        {
+          "line": "Summary: Hostile frost spirits that fly fast, circle you and hit with strong frost attacks. They live in cold, snowy places, often in Winterhold and the Pale, and tend to gather near standing stones and old Nordic ruins.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Ice_Wraith",
+              "revision": "3664113",
+              "quoted": [
+                "Ice Wraiths are hostile frost spirits. They fly quickly, circling the player and attacking with strong frost-based attacks, and are generally found in snowy, cold areas.",
+                "They are attracted to standing stones and other Nordic ruins that dot the landscape of Skyrim",
+                "Ice Wraiths can often be encountered in the snowy regions of Winterhold and The Pale."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Fire hurts them extra, and Dawnbreaker and Turn Undead also work on them. Frost does nothing to them, since they resist it fully.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Ice_Wraith",
+              "revision": "3664113",
+              "quoted": [
+                "They are vulnerable to fire attacks, Dawnbreaker, and Turn Undead.",
+                "Weakness to Fire, 25 pts",
+                "Resist Frost, 100 pts"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A bite drains stamina, about 21 over three seconds. They also cast a weak wall of frost when attacking or closing in on you, but not while wandering or moving away. They ignore the terrain and can get stuck, or even die, on high ground. Flying does not stop them triggering runes, fire runes for one. They drop ice wraith teeth and essence.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Ice_Wraith",
+              "revision": "3664113",
+              "quoted": [
+                "indicates stamina damage (7 per second, 21 damage overall) done over a 3-second period.",
+                "Ice Wraiths cast a low damage wall of frost-type spell when they attack, and sometimes when they are moving towards you, though never when they are roving the wilderness or moving away from you.",
+                "Due to their wispy nature, they have a tendency to ignore the landscape, and can become stuck or die on elevated areas.",
+                "Although Ice Wraiths \"fly\", they still set off runes, such as fire runes.",
+                "Ice Wraith Teeth",
+                "Ice Wraith Essence"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4109,
+      "name": "Flame, frost and storm atronachs",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Daedra",
+      "main_revision": "3486294",
+      "lines": [
+        {
+          "line": "Summary: Elemental Daedra that you often meet when an enemy spellcaster has called them up, though you can conjure them too. All three kinds are immune to paralysis, and none can be reanimated or made invisible.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Daedra",
+              "revision": "3486294",
+              "quoted": [
+                "Atronachs are intelligent elemental Daedra that can be called forth from Oblivion to serve a conjurer in battle against his or her foes.",
+                "Atronachs are all immune to paralysis, cannot be reanimated, and cannot be made invisible by any means.",
+                "Storm Atronachs can be encountered as a hostile enemy, usually summoned by an enemy caster, or you can summon them to aid in combat.",
+                "While typically found in the employ of enemy spellcasters, the player can also conjure them and use them in battle.",
+                "They can be summoned by you, and are occasionally used against you by enemy conjurers."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Flame atronachs look like women wrapped in fire, wearing black metal armor. Frost atronachs are solid ice shaped like oversized people. Storm atronachs look like a smashed statue, its fragments whirling around a hidden core charged with electricity.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Daedra",
+              "revision": "3486294",
+              "quoted": [
+                "Flame Atronachs appear as female humanoids engulfed in flame, wearing intricate, black, metal armor.",
+                "Frost Atronachs are Daedric constructs of solid ice that resemble oversized humanoids.",
+                "They appear as a shattered statue, the cluster of its remains quickly revolving around an unseen, electrified center of mass."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The flame atronach is the weakest of the three and very agile: it prefers to cast fire from a distance and tries to avoid melee. The frost atronach has a long reach and usually staggers you, but it has no ranged attack, and once you are in reach its chilling cloak slows you. Storm and flame atronachs hover, so they can walk on water. Unbound ones leave fire, frost or void salts. You cannot soul-trap atronachs you summoned yourself, but you can trap another caster's.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Daedra",
+              "revision": "3486294",
+              "quoted": [
+                "Though they are the weakest type of atronach encountered in Skyrim, they are extremely agile and reasonably proficient in close combat. Flame Atronachs prefer to use their flame-based magic at a distance and will actively try to avoid melee combat if at all possible.",
+                "They have a long melee reach and their attacks usually stagger targets, but they are entirely lacking in ranged options. Still, once caught in melee range of them, their chilling cloak slows targets and prevents easy escape.",
+                "Like Flame Atronachs, the Storm Atronach hovers and thus has the Waterwalking ability.",
+                "When slain, unbound Flame Atronachs will drop Fire Salts, an alchemical ingredient.",
+                "Upon death, unbound Frost Atronachs will have Frost Salts on their remains that can be looted.",
+                "In the destroyed remains of unbound Storm Atronachs, you will find Void Salts that you can take.",
+                "you can no longer soul trap your own summoned Atronachs or Dremora to fill soul gems, although you can soul trap the summoned beings of another caster."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4110,
+      "name": "Forsworn Briarhearts",
+      "kind": "enemy",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Forsworn",
+      "main_revision": "3650235",
+      "lines": [
+        {
+          "line": "Summary: The boss-level fighters of the Forsworn, a Reachmen clan; you meet them at any Forsworn camp. A Briarheart can be a dangerous spellcaster or a melee fighter, and every one is a man.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Forsworn",
+              "revision": "3650235",
+              "quoted": [
+                "The Forsworn, also known as the Madmen of the Reach, are a clan of Reachmen formed following the Markarth Incident in 4E 176.",
+                "Boss-level Forsworn will always be at the highest possible level, and will be identified as \"Forsworn Briarhearts.\"",
+                "Forsworn Briarhearts can be found wherever the Forsworn have set up camp.",
+                "Briarhearts can be deadly spellcasters and melee fighters, and appear at all levels.",
+                "All Briarhearts are male."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: A Briarheart dies at once if you steal its Briar Heart with pickpocketing.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Forsworn",
+              "revision": "3650235",
+              "quoted": [
+                "If the Briar Heart is stolen from them with the Pickpocketing skill, they will immediately die."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A man with a Briar Heart jammed roughly into his chest and bound there with leather straps, wearing a special Forsworn armor plus boots and a headdress.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Forsworn",
+              "revision": "3650235",
+              "quoted": [
+                "Briarhearts are named for the Briar Heart crudely embedded into their chest cavity and held in with leather straps.",
+                "All Briarhearts wear a special variety of Forsworn Armor (which cannot be equipped by the player) in addition to Forsworn Boots and a Forsworn Headdress."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: They are often scripted to hear far better than usual, which makes sneaking up on one hard. They count as living, not undead: undead-only spells do not affect them, silver weapons gain no bonus against them, and Detect Life finds them where Detect Dead does not.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Forsworn",
+              "revision": "3650235",
+              "quoted": [
+                "They are also frequently scripted to have unusually keen hearing, making it difficult to sneak up on them.",
+                "Despite the ritual they have undergone to gain their power, Briarhearts are not classed as undead NPCs and are immune to undead-specific spells and receive no additional damage from silver weapons.",
+                "They are also detected with Detect Life rather than Detect Dead."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4111,
+      "name": "Soul gems",
+      "kind": "item",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Soul_Gems",
+      "main_revision": "3576308",
+      "lines": [
+        {
+          "line": "Summary: Items that capture the souls of creatures as they die. Once filled, a gem is the power source for enchanting and for recharging enchanted weapons. There are five standard sizes, the smallest petty and the largest grand, and some special kinds.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Soul_Gems",
+              "revision": "3576308",
+              "quoted": [
+                "Soul Gems are miscellaneous items which can be used to trap the souls of dying creatures or NPCs.",
+                "The resulting filled soul gems can be used as power sources for enchanted items, either when initially creating custom enchanted items or when recharging depleted enchanted weapons.",
+                "Soul gems come in a range of capacities, from petty to grand, plus some special soul gems."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: A filled gem powers a custom enchantment when you make it, or recharges a weapon whose enchantment has run down. The standard sizes are petty, lesser, common, greater and grand. A human soul can only go into a black soul gem or the Black Star, and always counts as a grand soul.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Soul_Gems",
+              "revision": "3576308",
+              "quoted": [
+                "The resulting filled soul gems can be used as power sources for enchanted items, either when initially creating custom enchanted items or when recharging depleted enchanted weapons.",
+                "Petty Soul Gem",
+                "Lesser Soul Gem",
+                "Common Soul Gem",
+                "Greater Soul Gem",
+                "Grand Soul Gem",
+                "Only black soul gems and the Black Star can be used to capture the soul of an NPC, which is always a grand soul in size."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A \"not big enough\" message while an empty grand gem sits in your pack means the target is a humanoid, whose soul needs a black gem. Geode veins, found only in Blackreach, give two or three empty gems each, in any size up to black. What you get depends on your level: grand and black ones begin turning up at 16, and the odds stop rising at 31. Azura's Star holds as much as a grand gem and is not used up.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Soul_Gems",
+              "revision": "3576308",
+              "quoted": [
+                "If you get a message saying that you do not have a large enough soul gem to capture a soul, even though you have an empty grand soul gem in your inventory, it means that you are trying to catch a humanoid soul, which requires a black soul gem.",
+                "Empty soul gems can also be harvested from geode veins, which are only found in Blackreach. Each mined vein will result in 2–3 soul gems of any size, including black soul gems. The mined soul gems are level-dependent; at level 16 grand and black soul gems will start to appear, and the probability for either will max out at level 31.",
+                "Azura's Star",
+                "Equivalent to a grand soul gem, but does not break on use."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4112,
+      "name": "Ebony",
+      "kind": "item",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Ebony",
+      "main_revision": "3656349",
+      "lines": [
+        {
+          "line": "Summary: A very hard, long-lasting black material, like glass in look, that smiths turn into fine armor and weapons.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Ebony",
+              "revision": "3656349",
+              "quoted": [
+                "Ebony is a hard, durable, black glass-like substance that can be forged into high-quality armor and weapons."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Working ebony needs a Smithing skill of 80. Two ores smelt into one ingot, and each vein you mine gives three ores. The armor is a heavy set at level 32 and the weapons sit at level 36; everything is made from ingots of ebony plus strips of leather.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Ebony",
+              "revision": "3656349",
+              "quoted": [
+                "Three ebony ores are obtained by mining ebony ore veins.",
+                "One ebony ingot is obtained by smelting two ebony ores.",
+                "Ebony Smithing requires 80 Smithing skill.",
+                "Ebony armor is level 32 heavy armor, made from ebony ingots and leather strips.",
+                "Ebony weapons are level 36 weapons, made from ebony ingots and leather strips."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Narzulbur, an Orc stronghold, holds the main ebony mine, called Gloombound Mine. Falmer loot can hold ore from level 13, blacksmiths may stock ingots from level 27, general goods merchants may too from level 14, and an ingot now and then turns up in a chest.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Ebony",
+              "revision": "3656349",
+              "quoted": [
+                "The primary ebony mine in Skyrim is Gloombound Mine, in the Orc Stronghold of Narzulbur",
+                "Ebony ingots may be sold by blacksmiths starting at level 27 and general goods merchants starting at level 14.",
+                "Ebony ore may be randomly found in Falmer loot starting at level 13.",
+                "Ebony ingots can rarely be found in chests."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4113,
+      "name": "Dragonscale and Dragonplate armor",
+      "kind": "item",
+      "main_page": "https://en.uesp.net/wiki/Skyrim:Dragon_Items",
+      "main_revision": "3640964",
+      "lines": [
+        {
+          "line": "Summary: Top-tier armor made from dragon parts: light Dragonscale and heavy Dragonplate. Dragonscale is the top light armor of the base game, and among heavy sets only Daedric armor beats Dragonplate.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dragon_Items",
+              "revision": "3640964",
+              "quoted": [
+                "Dragon armors come in light Dragonscale Armor and heavy Dragonplate Armor varieties.",
+                "Dragonscale is the best light armor in the base game.",
+                "beaten only by the elusive Daedric Armor."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: To craft either set you need a perk called Dragon Armor, the last one in the Smithing tree. It asks for Smithing 100 and every perk in the Light Armor line or the Heavy Armor line, and it also doubles how much you improve dragon items. Both sets are level 38 and turn up in shops once you reach that level, and their stats are below Daedric armor.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dragon_Items",
+              "revision": "3640964",
+              "quoted": [
+                "Dragon items can be crafted if the player has the Dragon Armor perk, the final perk in Smithing's perk tree. Unlocking it requires a Smithing skill of 100 and all of the perks in either the light armor or heavy armor branches of the perk tree.",
+                "The Dragon Armor perk also allows you to improve Dragon items twice as much.",
+                "Dragonscale and Dragonplate Armor is Level 38 armor and will appear in vendors at that level. It is weaker than Daedric Armor in terms of stats."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Each Dragonscale piece is tempered with one dragon scale. In Dragonplate, a shield or cuirass takes one dragon bone to temper, while the helmet, gauntlets and boots take one dragon scale. Akatosh's shrine on a hill northeast of Rorikstead has a dragon scale that comes back every ten game days, so you can start crafting before dragons appear in the world.",
+          "drawn_from": [
+            {
+              "page": "https://en.uesp.net/wiki/Skyrim:Dragon_Items",
+              "revision": "3640964",
+              "quoted": [
+                "All items can be tempered using 1 sample of Dragon Scales, and having the Dragon Armor perk doubles the quality improvement.",
+                "1 Dragon Bone is needed to temper the cuirass and shield.",
+                "1 Dragon Scales is needed to temper the boots, gauntlets and helmet.",
+                "It is possible to craft Dragon items before ever starting Dragon Rising (when Dragons begin to appear in the game world)",
+                "Northeast from the village of Rorikstead is a hill with a shrine of Akatosh, and a single Dragon Scale; this scale respawns every 10 in-game days."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

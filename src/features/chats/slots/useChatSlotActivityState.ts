@@ -9,8 +9,8 @@
  * Used for: `index.tsx`, as the very first thing `Content` sets up, since
  * `useBonsaiAskOrchestration` and `useChatSlots` both need pieces of this before they exist.
  *
- * Solves: Nothing new — the same refs and state `Content` used to declare inline, moved out
- * because they need nothing from the rest of `Content` to exist (no closure params at all).
+ * Solves: Nothing new — these are plain refs and state that need nothing from the rest of `Content`
+ * to exist (no closure params at all), so they live here and not inline in `Content`.
  *
  * Does not: Own the chat slots themselves, or decide when a slot is read — `useChatSlots` does
  * both; this only holds the handful of values other hooks need a stable reference to before
@@ -38,7 +38,7 @@ export type ChatSlotActivityState = {
  * Out: the active-slot ref, the generating-slot state and its stable reader, the unread set, and
  * two more refs that `useBonsaiAskOrchestration` and `useChatSlots` fill in once they exist.
  * What can go wrong: `onGeneratingSlotChange` and `isSlotGenerating` must stay `useCallback([])`
- * — a fresh arrow function passed directly used to re-arm an orchestration effect every render
+ * — a fresh arrow function passed directly would re-arm an orchestration effect every render
  * into an update loop (see the inline comment on the ref twin below).
  */
 export function useChatSlotActivityState(): ChatSlotActivityState {
@@ -46,8 +46,8 @@ export function useChatSlotActivityState(): ChatSlotActivityState {
    * The modal-survival snapshot first, the stored pointer second.
    *
    * The snapshot only exists when a Decky modal opened; a QAM close/reopen is a plain remount and
-   * writes none, so this used to come back null and the whole thread read as empty while the slot
-   * on disk still held every turn. The two cannot disagree — both are written from `setActiveSlot`,
+   * writes none, so the stored pointer is the fallback: without it this would start null and the
+   * whole thread would read as empty while the slot on disk still held every turn. The two cannot disagree — both are written from `setActiveSlot`,
    * so a snapshot saying "no slot" comes with storage saying the same — which is what makes the
    * `??` safe rather than a way to resurrect a chat *Clear cache* just detached.
    */
@@ -60,10 +60,10 @@ export function useChatSlotActivityState(): ChatSlotActivityState {
    * covered by the reply-ready toast, so nothing here needs to persist.
    */
   const [generatingSlotId, setGeneratingSlotId] = useState<string | null>(null);
-  /* Ref twin for the never-used-slot sweep (D42): the sweep runs inside stable callbacks and must
+  /* Ref twin for the never-used-slot sweep: the sweep runs inside stable callbacks and must
      see the CURRENT generating slot, not the one from whichever render created the callback. Both
-     writers below are useCallback([]) on purpose — the bare setter used to be passed directly, and
-     an inline arrow here re-armed an orchestration effect every render into an update loop. */
+     writers below are useCallback([]) on purpose — a bare setter passed directly, or an inline arrow
+     here, would re-arm an orchestration effect every render into an update loop. */
   const generatingSlotIdRef = useRef<string | null>(null);
   const onGeneratingSlotChange = useCallback((slotId: string | null) => {
     generatingSlotIdRef.current = slotId;

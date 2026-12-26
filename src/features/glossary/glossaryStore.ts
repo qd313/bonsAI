@@ -1,7 +1,7 @@
 /**
  * Title: The tap-to-define words for the running game, kept for the screen
  *
- * Purpose: A game's jargon (a short peek and a full definition for each word) now lives in the
+ * Purpose: A game's jargon (a short peek and a full definition for each word) lives in the
  * downloaded knowledge library, not in the plugin. This file asks the back end for a game's words
  * once, keeps the answer, and lets the reply renderer read it. `ensureGlossaryLoaded(key)` starts
  * the one call; `useGlossaryTerms(key)` reads what has arrived. The key is the running game's id, or,
@@ -14,16 +14,16 @@
  * with the chip, the matcher and the "Explain further" question.
  *
  * Solves: Keeps the call out of the renderer. The first time a game's words arrive a paragraph
- * changes from a `p` to a `div` and the drawn pieces are rebuilt, and a rebuild closes an opened
- * spoiler cover (workshop:test-evidence/plan76-P76-M-COVER-RECLOSE.json); so the words are asked
- * for when the question appears and the renderer only reads. One call per game: a good answer is
+ * changes from a `p` to a `div`, so the words are asked for when the question appears and the
+ * renderer only reads. Words that still arrive late are safe: the renderer keeps its drawing rules,
+ * so an opened spoiler cover stays open, and no words means nothing is drawn again. One call per game: a good answer is
  * kept even when it is empty (a game with no words, or no library), a failure is not kept and is
  * asked again next time. A library installed, updated or removed makes the store ask again for every
  * game it holds; when nothing was on screen to hear it, the kept words are marked old and asked for
  * again the next time a question appears. The old words stay drawn until the new ones arrive.
  *
  * Does not: Find words inside a reply (drgGlossaryTermMatch), draw them (DrgGlossaryTermChip), or
- * decide whether the "Use local knowledge base" switch is on (the back end reads it). It never
+ * decide whether the "Use the knowledge base" switch is on (the back end reads it). It never
  * throws and never shows an error: no words is the answer to every kind of trouble.
  */
 import { useSyncExternalStore } from "react";
@@ -54,7 +54,7 @@ type GlossaryRpc = { ok?: boolean; game_title?: string; terms?: GlossaryRpcTerm[
 
 const NO_TERMS: readonly DrgGlossaryTerm[] = Object.freeze([]);
 
-/** What the back end is asked for a key that is not a plain app id (plan 97 L5). */
+/** The arguments sent to the back end for a key that is not a plain app id: no id, the question, the earlier questions. */
 const argsByKey = new Map<string, unknown[]>();
 const termsByApp = new Map<string, readonly DrgGlossaryTerm[]>();
 const askedNow = new Set<string>();
@@ -162,7 +162,9 @@ export function ensureGlossaryLoaded(appId?: string | null): void {
       // A failed answer is not kept: the next ensure asks again.
       if (!res || res.ok !== true) return;
       maybeOld.delete(key);
-      const fresh = toTerms(res);
+      // No words is always the one shared empty list, so an empty answer redraws nothing.
+      const found = toTerms(res);
+      const fresh = found.length > 0 ? found : NO_TERMS;
       const kept = termsByApp.get(key);
       if (kept && sameTerms(kept, fresh)) return;
       termsByApp.set(key, fresh);
@@ -176,7 +178,7 @@ export function ensureGlossaryLoaded(appId?: string | null): void {
 function subscribe(onChange: () => void): () => void {
   subscribers.add(onChange);
   // Listen to the library only while something on screen reads the words: the library signal hands
-  // an announcement nobody heard to the first listener, which the Ollama tab's section must get.
+  // an announcement nobody heard to the first listener, which the AI tab's section must get.
   if (!stopListeningToLibrary) stopListeningToLibrary = addKbLibraryListener(() => refreshAll());
   return () => {
     subscribers.delete(onChange);

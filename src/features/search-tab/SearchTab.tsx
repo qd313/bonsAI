@@ -1,17 +1,17 @@
 /**
  * Title: The Search tab
  *
- * Purpose: The tab to the left of Main with a magnifier on it (plan 90 § 2b, drawn as option B of round 2 on
- * the mock-up board): one place to find a word across the person's chats, their own notes, bonsAI's own
+ * Purpose: The tab to the left of Main with a magnifier on it: one place to find a word across the person's chats, their own notes, bonsAI's own
  * settings, the Steam settings bonsAI can open and the knowledge library's game notes. From the top: a game
  * row (All, then each game the chats mention) that narrows everything to one game, a find box with eight word
  * buttons made from the person's own questions (so the D-pad can pick a word with no typing), then either the
  * matches in five groups once a word is picked, or, before that, every note the person kept with its on/off
- * switch. A on a Steam setting opens it in Steam, as the old card on the Main tab did; A on one of bonsAI's own
+ * switch. A on a Steam setting opens it in Steam; A on one of bonsAI's own
  * settings goes to it (bonsaiSettingJump.ts); A on a game note reads it in its own words; A on a note flips its
  * switch; A on a chat match opens that chat on the question (useSearchJump.ts), and the "Back to where you
  * were" line over that chat brings the person back here with the ring on the same match. B anywhere on the tab
- * goes back to the tab the person came from.
+ * goes back to the tab the person came from. While the list of missing achievements is open (the game's name in
+ * the question box opens it), the tab shows that list instead, and B goes back to the game's name.
  *
  * Used for: useSearchTabPayload.tsx, which index.tsx mounts as the first tab.
  *
@@ -24,6 +24,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
 
+import { AchievementsView, type AchievementAsk } from "../achievements/AchievementsView";
+import { backFromAchievements, useOpenAchievements } from "../achievements/achievementsStore";
 import { matchBonsaiSettings, bonsaiSettingCrumb } from "./bonsaiSettingsIndex";
 import { startBonsaiSettingJump } from "./bonsaiSettingJump";
 import type { IntentPackSearchIndex } from "./intentPackSearch";
@@ -73,6 +75,8 @@ export type SearchTabProps = {
   onSettingClick: (settingPath: string) => void;
   /** Opens a saved chat and shows the Main tab (the plugin root's); without it a chat match does nothing. */
   onOpenChat?: (slotId: string) => Promise<unknown> | void;
+  /** A press on an open row of the achievements list; without it the press does nothing. */
+  onAskAchievement?: (achievement: AchievementAsk) => void;
 };
 
 /**
@@ -90,7 +94,8 @@ export type SearchTabProps = {
  * 2. Narrows the questions and notes by the game, makes the word buttons, and finds the matches in five groups.
  * 3. Names the rows top to bottom for the stops (useSearchNav), and moves the ring after a redraw that asked for it.
  */
-export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPackIndex, onSettingClick, onOpenChat }) => {
+export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPackIndex, onSettingClick, onOpenChat, onAskAchievement }) => {
+  const achievements = useOpenAchievements();
   const saved = readSearchSaved();
   const [typed, setTypedState] = useState(saved.typed);
   const [game, setGameState] = useState<string | null>(saved.game);
@@ -241,7 +246,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
     return searching ? [...top, "clear", ...resultRowNames] : [...top, ...shownNotes.map((_, i) => `n${i}`)];
   }, [openNote, searching, resultRowNames, shownNotes]);
   /* The find box spans its row, so its x names no stop: Up from it lands on the picked game (All when none),
-     Down from it on the first word (plan 92, the Deck's walk of build 649daecc). */
+     Down from it on the first word. */
   const pickedGameCol = game === null ? 0 : 1 + games.findIndex((g) => g.toLowerCase() === game.toLowerCase());
   const nav = useSearchNav(rowOrder, (from, to) => (from !== "find" ? null : to === "games" ? Math.max(pickedGameCol, 0) : 0));
 
@@ -283,10 +288,12 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
 
   const pickWord = useCallback(
     (next: string) => {
+      /* The lit word (SearchFindBox lights it the same way) draws nothing new: a wish made here would wait and move the ring at the next, unrelated change. */
+      if (next === typed.trim().toLowerCase()) return;
       pending.current = "first";
       setTyped(next);
     },
-    [setTyped],
+    [setTyped, typed],
   );
   const clear = useCallback(() => {
     pending.current = "box";
@@ -303,9 +310,10 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
      handler keeps B from closing Quick Access; a stop with a B of its own (the open note's) answers first. */
   const leave = useCallback((evt?: unknown) => {
     (evt as { preventDefault?: () => void } | undefined)?.preventDefault?.();
-    leaveSearchTab();
+    if (achievements) backFromAchievements();
+    else leaveSearchTab();
     return true;
-  }, []);
+  }, [achievements]);
 
   return (
     <Focusable
@@ -317,8 +325,10 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
       {...({ onCancelButton: leave } as Record<string, unknown>)}
     >
       <style>{SEARCH_TAB_CSS}</style>
-      <div className="bonsai-search__title">Search</div>
-      {openNote ? (
+      {achievements ? null : <div className="bonsai-search__title">Search</div>}
+      {achievements ? (
+        <AchievementsView key={achievements.appId} opened={achievements} onAsk={onAskAchievement} />
+      ) : openNote ? (
         <GameNoteSheet nav={nav} note={openNote} onClose={closeNote} />
       ) : (
         <>
@@ -335,7 +345,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
           ) : (
             <>
               <p className="bonsai-search__hint">
-                One box for your chats, the settings bonsAI can open, your own notes and its game notes. Pick a word, or a game first.
+                One box for your chats, the settings bonsAI can open, your own notes and the knowledge base. Pick a word, or a game first.
               </p>
               <SearchNotesList nav={nav} notes={shownNotes} onCount={notes.filter((n) => n.on).length} onToggle={toggleNote} />
             </>

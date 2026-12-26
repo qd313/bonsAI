@@ -7,18 +7,17 @@
  * title root and finds Decky's parts from it by structure, never by Decky's class names, which Steam
  * scrambles at build time (design-language.md, rule 5).
  *
- * The shape, read from Decky Loader's TitleView.tsx and PluginView.tsx (2026-10-08) and measured on the
- * Deck the same day (plan 84 test B, and the focus paths in the test evidence):
+ * The shape, read from Decky Loader's TitleView.tsx and PluginView.tsx and measured on the Deck:
  *
  *     Decky's own Quick Access page        id "quickaccess_content_<n>" (999 for Decky's tab)
  *       Decky's plugin box                 its first child is the title bar
  *         Decky's title bar                the back arrow (a button), then bonsAI's view
  *         Decky's gap                      its first child is bonsAI's box (.bonsai-scope)
  *
- * A pinned Quick Tab (plan 66) draws the title bar with no arrow, so bonsAI's view is its only child.
+ * A pinned Quick Tab draws the title bar with no arrow, so bonsAI's view is its only child.
  *
  * Used for: chatNameNav.ts (a landing on the arrow after a box closes is taken back to the name) and
- * deckyHeaderShape.ts (plan 84 step 6 reshapes these parts, and changes nothing unless every one of them
+ * deckyHeaderShape.ts (which reshapes these parts, and changes nothing unless every one of them
  * is where this file expects it).
  *
  * Does not: Change anything of Decky's. Reading only.

@@ -25,6 +25,7 @@
 import { isGreyedDeckyButton } from "../../test-harness/fakeDeckyUi";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubReducedMotion } from "../../test-harness/reducedMotion";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 
 import { MainTab } from "./MainTab";
@@ -135,12 +136,12 @@ function Harness({ context, over }: { context: OllamaContextUi | Record<string, 
     liveReplyFeedbackRating: null, onReplyFeedback: () => {}, onReplyMicroAction: () => {},
     onAskOllama: async () => {}, onTurnActivate: () => {}, onRetryLastResponse: () => {},
     suggestedPrompts: [{ text: "How can I optimize for battery life?" }], showPluginHelpChip: false,
-    presetChipAnimation: "static", recentScreenshots: [],
+    recentScreenshots: [],
     setUnifiedInput: () => {}, presetCarouselInject: null, setIsUnifiedInputFocused: () => {},
     isUnifiedInputFocused: false, ollamaIp: "127.0.0.1",
     onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
     setSelectedAttachment: () => {}, clearUnifiedInput: () => {}, showSearchClearButton: false, mediaError: "",
-    onAskModeChange: () => {}, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
+    answerMenu: { control: "auto", onPick: () => {} }, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
     unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
     unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
     askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },
@@ -276,13 +277,17 @@ function walk(key: HandlerKey, limit = 8): string[] {
 }
 
 const PAPERCLIP = "Attach screenshot to Ask";
-const MODE = "Inference mode: Strategy. Open to change.";
+const MODE = "Inference mode: Auto. Open to change.";
 const MIC = "Voice input";
 const STOP = "Stop generation";
 const CLEAR = "Clear";
 const ASK = "Ask";
 
 beforeEach(() => {
+
+  /* The row decodes its chips unless the system asks for less motion (plan 105); this test reads plain chips. */
+
+  stubReducedMotion(true);
   vi.useFakeTimers();
   resetUiDocument();
   resetNavFocusRegistry();
@@ -296,6 +301,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   document.head.innerHTML = "";
   document.body.innerHTML = "";

@@ -27,7 +27,7 @@ export type StreamFenceWaitChipProps = {
 };
 
 /**
- * Pulse + spinner while a code fence is open (F2). Spoiler variant uses mask copy only (S1).
+ * Pulse + spinner while a code fence is open. The spoiler variant uses mask copy only.
  */
 export function StreamFenceWaitChip(props: StreamFenceWaitChipProps) {
   const { label, kind } = props;

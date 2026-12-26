@@ -15,13 +15,14 @@ import type { PullModelEntry } from "../pullModelCatalog";
 
 const hoisted = vi.hoisted(() => ({ box: null as unknown, closed: 0 }));
 
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: (el: unknown) => {
-    hoisted.box = el;
-    return { Close: () => (hoisted.closed += 1), Update: () => {} };
-  },
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: unknown) => {
+      hoisted.box = el;
+    },
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: () => {} } }));
 
 import { drawConfirmBox } from "../../../test-harness/confirmBoxProbe";
@@ -34,6 +35,7 @@ function openBox() {
   const queueIfConfirmed = vi.fn();
   const hook = renderHook(() =>
     usePullModelToggleSelection({
+      whyUnknown: null,
       installedTags: new Set(),
       liveSizeGbByTag: {},
       completeNestedModalClose: (close) => close(),

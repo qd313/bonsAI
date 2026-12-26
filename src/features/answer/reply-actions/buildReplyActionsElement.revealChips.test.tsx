@@ -15,8 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildReplyActionsElement } from "./buildReplyActionsElement";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const DOCK_TOP = 600;
 const PANE_TOP = 88;
 const START_SCROLL = 400;

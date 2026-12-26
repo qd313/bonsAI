@@ -1,8 +1,7 @@
 /**
  * Title: The chats menu's stops, moves and words
  *
- * Purpose: The pure half of the chats menu (plan 84 step 5, the drawing's `chatSheet` and frame "R4"):
- * which stops it has and in what order, where each D-pad press goes from each of them, and the short
+ * Purpose: The pure half of the chats menu: which stops it has and in what order, where each D-pad press goes from each of them, and the short
  * "when" written beside each chat. The menu lists every saved chat, newest first, then five actions in
  * a two-column grid, as drawn:
  *
@@ -11,7 +10,7 @@
  *     [ chat 2 (current, lit edge)  2 h ]
  *     ...
  *     [ New chat        ] [ Rename chat          ]
- *     [ Sum up this chat ] [ Save to Desktop note ]
+ *     [ Sum up this chat ] [ Save to Desktop      ]
  *     [ Delete chat     ]
  *
  * Used for: ChatsMenu.tsx.
@@ -31,7 +30,7 @@ export const CHATS_MENU_ACTIONS: ReadonlyArray<{ id: ChatsMenuAction; label: str
   { id: "new", label: "New chat", row: 0, col: 0 },
   { id: "rename", label: "Rename chat", row: 0, col: 1 },
   { id: "sumup", label: "Sum up this chat", row: 1, col: 0 },
-  { id: "save", label: "Save to Desktop note", row: 1, col: 1 },
+  { id: "save", label: "Save to Desktop", row: 1, col: 1 },
   { id: "delete", label: "Delete chat", row: 2, col: 0 },
 ];
 
@@ -79,7 +78,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /**
- * The "when" beside a chat, as drawn: "now", "5 min", "2 h", "yesterday", a weekday within the week,
+ * The "when" beside a chat: "now", "5 min", "2 h", "yesterday", a weekday within the week,
  * else the date ("Sep 30"). In: when the chat last changed, in seconds since 1970 (the back end's
  * `updated_at`), and now in milliseconds. Out: the words, or "" for a chat with no time.
  */

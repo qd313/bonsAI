@@ -23,9 +23,9 @@
  *   pulled". Only a tag that appears installed on a *later* run, with no prior record, is genuinely
  *   new.
  *
- *   **An empty record counts as that first run, and that is not a nicety.** Measured on the Deck
- *   2026-09-05 (PULL-NEW-BADGE-01): all four already-installed models were stamped with today's
- *   date and would have worn a "New" label for a month. The modal renders once before the
+ *   **An empty record counts as that first run, and that is not a nicety.** Measured on the Deck,
+ *   testing only for a missing record stamped all four already-installed models with that day's
+ *   date, and they would have worn a "New" label for a month. The modal renders once before the
  *   connection test answers, so the first pass has an *empty* installed set and persisted `{}`.
  *   The second pass — the one that actually has the tags — then read a non-null record, concluded
  *   it was not a first run, and stamped every pre-existing model as just pulled. Testing only

@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 1200,
+      "game_id": 10,
+      "section_type": "enemy",
+      "name": "Fire",
+      "card": "Summary: Fires damage furniture and kill a Sim who catches fire and is not put out before the \"I'm on Fire!\" moodlet expires.\nWeak points: A smoke alarm brings firefighters on its own, a fire sprinkler panel puts the fire out, and a teen or older Sim can be sent to extinguish it, though a panicking Sim may ignore the order.\nTips: Cooking accidents are the most common cause, such as a low-skill cook on a cheap stove, and decorations or objects too close to a stove, lit fireplace or campfire can start one. Nothing can be built, bought or saved while one burns.",
+      "source_url": "https://sims.fandom.com/wiki/Fire",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1237114",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1201,
+      "game_id": 10,
+      "section_type": "enemy",
+      "name": "Cowplant",
+      "card": "Summary: A plant grown from a rare berry that lures Sims with a slice of cake when hungry and kills a Sim who grabs the cake while still Drained from being eaten once.\nWeak points: Feed it meat while its tongue and cake are showing; a Sim it eats the first time is spat out with a two-day Drained moodlet, so only a second grab then is deadly.\nTips: An unfed Cowplant dies 12 in-game hours after its cake shows, but the count pauses while your Sim is away from the lot, and after patch 174 a dead one can be revived for §100. Milking one that has devoured a Sim gives Essence of Life, which adds days to a Sim's life.",
+      "source_url": "https://sims.fandom.com/wiki/Laganaphyllis_simnovorii",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1245745",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1202,
+      "game_id": 10,
+      "section_type": "enemy",
+      "name": "Burglar",
+      "card": "Summary: Robin Banks (or Fia Acosta with Royalty & Legacy) sneaks onto a residential lot to steal objects, even when a Sim is awake, with a violin-like sting on arrival.\nWeak points: A Sim can fight the burglar (a win keeps them away for a few days), call the police or talk it out, and a burglar alarm by the front door scares one off and calls the police; an upgraded alarm also zaps them.\nTips: Cats, dogs, Agnes Crumplebottom and Bonehilda fight burglars on their own, but locked doors are no defence because locks can be ignored during a burglary.",
+      "source_url": "https://sims.fandom.com/wiki/Burglar",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1247113",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1203,
+      "game_id": 10,
+      "section_type": "enemy",
+      "name": "Drowning",
+      "card": "Summary: A Sim who cannot get out of the water keeps swimming until the energy or hunger need runs out, and then drowns.\nWeak points: Sims usually leave the water on their own, and in The Sims 4 they can climb out of a pool without a ladder, so a drowning needs the pool blocked in by walls or objects.\nTips: In Get Famous a Sim who falls into the Luminary's Exotic Water Garden while the pond is full of hungry fish can drown. Vampires, mermaids, infants and toddlers cannot drown.",
+      "source_url": "https://sims.fandom.com/wiki/Drowning",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1238742",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1204,
+      "game_id": 10,
+      "section_type": "enemy",
+      "name": "Meteorite shower",
+      "card": "Summary: Using a telescope can bring a meteorite shower: the Sim gets a scared moodlet for twenty in-game minutes and is killed if not inside a building when it ends.\nWeak points: Guide the scared Sim into a building before the moodlet ends; Servos cannot die this way.\nTips: A telescope shows the sky by day and the stars or moon at night, and can be kept in a Sim's inventory. The Chased by Death trait from Life & Death raises the risk.",
+      "source_url": "https://sims.fandom.com/wiki/Telescope",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1254748",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1205,
+      "game_id": 10,
+      "section_type": "enemy",
+      "name": "Grim Reaper",
+      "card": "Summary: He appears from a cloud of smoke when a Sim dies, reaps the soul and leaves an urn or gravestone, and cannot normally be killed.\nWeak points: Living Sims on the lot can plead: a fine or happy Sim pleads, a confident Sim demands (40 percent), a flirty Sim seduces (10 percent), a sad Sim wails (30 percent), and an angry Sim's yelling is always rejected.\nTips: A death flower is the only sure way to save a Sim, and children plead better than any other age. Mischief skill 5 or more can also try Toy with Death using a voodoo doll.",
+      "source_url": "https://sims.fandom.com/wiki/Grim_Reaper",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1253090",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1206,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Smoke alarm",
+      "card": "Summary: The Alertz Smoke Alarm is a 1x1 electronics object for Build mode that costs §75 and alerts Sims and the fire department when there is a fire.\nUses: Since patch 95 an alarm that spots a fire calls firefighters to the lot by itself. If the Fire Prevention System Utility Panel is on the lot, the alarm also makes sprinklers come on over the fire.\nTips: Alarms on the same floor all go off whatever room they are in, but an alarm placed upstairs does not react to a fire.",
+      "source_url": "https://sims.fandom.com/wiki/Smoke_detector",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1170897",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1207,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Fire sprinkler panel",
+      "card": "Summary: A panel you can buy and place anywhere on the lot, to put out fires with sprinklers.\nUses: In a fire, a sprinkler pops up over the flames by itself and puts them out. With the Fire Prevention System Utility Panel on the lot, smoke alarms set the sprinklers off too.\nTips: It works only when there is a ceiling over the fire, and it does not leave water on the floor.",
+      "source_url": "https://sims.fandom.com/wiki/Fire",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1237114",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1208,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Stove",
+      "card": "Summary: Stoves are Build mode appliances rated for Food Quality, Power Efficiency and Reliability, for example The YumCooker (§400: 3, 2, 3) and The Schmapple Oven (§13,000: 10, 10, Unbreakable).\nUses: Only the chef stations from Dine Out can cook experimental food. You can also hire a caterer for §800: they cook for your household and leave after four hours.\nTips: A cheap stove with a low-skill cook starts fires, and so does a pizza oven or waffle maker with a low or medium-skill cook; in Discover University a stove on a university housing lot stops students moving in.",
+      "source_url": "https://sims.fandom.com/wiki/Stove",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1237444",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1209,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Chess table",
+      "card": "Summary: A Build mode game table with Fun 5 that adds to the Logic skill; the five listed tables cost from §450 (The Chessmaster) to §1,000 (Grand Plans Chess Table).\nUses: Playing teaches children the mental skill and older Sims the logic skill. A Sim can play alone, or with a partner, which also helps the social need.\nTips: Put a chair at each end or nobody can play. A Sim may also knock pieces off the board.",
+      "source_url": "https://sims.fandom.com/wiki/Chess_table",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1254977",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1210,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Computer",
+      "card": "Summary: Desktops and laptops need a desk, dining table or island counter with a matching chair or barstool, tablets need no furniture, and laptops and tablets can be carried in the inventory.\nUses: Games (fun, Video Gaming skill), writing, programming, job search, moving the household and adopting a child (§1000); browsing gives moodlets: Art inspired, Simpedia focused, funny videos playful.\nTips: ECC RAM (Handiness 8) makes it break less often, a better video card (Handiness 9) raises gaming fun faster, and since patch 88 it can be locked like a door.",
+      "source_url": "https://sims.fandom.com/wiki/Computer",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1254173",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1211,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Shower",
+      "card": "Summary: Showers can be upgraded, and the kind of shower sets the mood: brisk for energized, steamy for flirty, thoughtful for inspired.\nUses: If your Sim is angry or flirty, a cold shower sends their mood back to what it was before.\nTips: A cheap shower may leave a Sim uncomfortable. If space is tight, pick the open showers from Discover University, Snowy Escape or Lovestruck: other items can sit around them and Sims still walk through, which makes for a smaller bathroom.",
+      "source_url": "https://sims.fandom.com/wiki/Shower",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1237448",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1212,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Staircase",
+      "card": "Summary: The taller your walls (or the foundation the stairs are attached to), the longer the staircase gets. You can also drag it sideways to run the whole length of the lot. The Sims 4 has no spiral staircases right now.\nUses: A widget bends a stair into L, T or U shapes (patch 84), with at least four steps between landings, and the ladder (patch 95) is a one-tile alternative for indoors or outdoors.\nTips: Patch 193 added flared ends and a choice of railing side and length, and elevators appear in the Build mode catalog only on penthouse lots.",
+      "source_url": "https://sims.fandom.com/wiki/Staircase",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1225020",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1213,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Foundation",
+      "card": "Summary: There is no foundation tool: select a room and drag the arrow at its center up or down, to any height, even sunk into the ground.\nUses: Platforms (patch 103) raise or lower a room's floor apart from the foundation for split levels, and a one-step difference can be walked while a bigger gap needs a ladder or stairs.\nTips: A sunken foundation distorts the terrain, buildings with different foundation heights need at least one tile of space between them, and a stilted foundation (patch 81) allows building over water.",
+      "source_url": "https://sims.fandom.com/wiki/Foundation",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1051821",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1214,
+      "game_id": 10,
+      "section_type": "item",
+      "name": "Roof",
+      "card": "Summary: Auto-roofing is gone: roofs are pushed and pulled to the size and shape you want, from gabled, half gable, hipped and half hipped styles with diagonal versions.\nUses: Pushing and pulling can make domed, pagoda, awning and gambrel shapes, and patches 57 and 68 added pentagonal, hexagonal, octagonal and round roofs and six glass roofs.\nTips: Eco Lifestyle roofs have solar panels that generate electricity in daylight, and with Seasons a roof keeps rain, snow and harsh temperatures out.",
+      "source_url": "https://sims.fandom.com/wiki/Roof",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1237491",
+      "crawled_at": "2026-10-25"
+    }
+  ]
+}

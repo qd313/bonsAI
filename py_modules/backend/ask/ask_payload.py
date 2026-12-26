@@ -16,25 +16,32 @@ for itself, and doing it in one place keeps the two paths reading the message th
 way.
 Does not: Decide anything about the question itself, or talk to the AI.
 
-Moved out of the plugin's front-door file on 2026-09-14, with the rules unchanged. It also
-holds the one definition of the three question styles, because two other files used to
+It also holds the one definition of the three question styles, so that no other file has to
 reach back into the plugin's own class just to read that list.
 """
 
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 from typing import Any, Optional, Tuple
 
+from backend.ask.answer_plan import ANSWER_CONTROLS
 from backend.core.capabilities import capability_enabled
 from backend.settings.settings_service import sanitize_ask_mode
 from backend.strategy.strategy_checklist_session_service import normalize_ask_checklist_state
 
 # The three ways of asking. Kept here rather than on the plugin class because services
-# need it and a service reaching back into the entry point is the thing this refactor is
-# removing. main.py re-exports it, so Plugin.VALID_ASK_MODES still works.
+# need it, and a service should not reach back into the entry point for it.
+# main.py re-exports it, so Plugin.VALID_ASK_MODES still works.
 VALID_ASK_MODES = {"speed", "strategy", "expert"}
 DEFAULT_ASK_MODE = "speed"
+# "auto" is a choice the person can save for the panel's mode, not a fourth way of answering:
+# VALID_ASK_MODES stays the three, so nothing past the start of a question ever sees it.
+# The settings file may hold it. A question sent as "auto" is read as a Speed question
+# by parse_ask_payload in this file; what Auto itself does is worked out in auto_mode_join.py.
+AUTO_ASK_MODE = "auto"
+SAVED_ASK_MODES = VALID_ASK_MODES | {AUTO_ASK_MODE}
 
 
 def coerce_payload_bool(value: Any) -> bool:
@@ -72,8 +79,8 @@ def sanitize_attachments(raw_attachments: Any) -> list:
 
 
 MEDIA_ACCESS_REFUSAL = (
-    "Screenshot attachments require media library access. "
-    "Enable it in the Permissions tab, then try again."
+    "To attach screenshots, turn on Screenshots and game logs in Settings, under Permissions. "
+    "Then try again."
 )
 
 
@@ -91,6 +98,48 @@ def screen_ask_attachments(settings: dict, raw_attachments: Any) -> Tuple[list, 
         refusal = {"success": False, "response": MEDIA_ACCESS_REFUSAL, "model_policy_disclosure": None}
         return cleaned, [], refusal
     return cleaned, [a["path"] for a in cleaned], None
+
+
+MAX_ACHIEVEMENT_NAME_CHARS = 120
+MAX_ACHIEVEMENT_WORDS_CHARS = 400
+
+
+@dataclass(frozen=True)
+class AnswerOptions:
+    """The newer fields of a question. A screen that does not set one does not send it."""
+
+    control: Optional[str]  # "auto" or "quick"; None means the older way: mode, style and thinking apart
+    thinking_ok: bool  # the person once said yes to the notice that thinking is not checked for spoilers
+    achievement: Optional[dict[str, str]]  # {"name", "description"}: the achievement the question is about
+    this_once: bool = False  # `control` was picked for this question alone; the saved choice may be the other one
+
+
+def _one_line(value: Any, limit: int) -> str:
+    return " ".join(value.split())[:limit].strip() if isinstance(value, str) else ""
+
+
+def _achievement_asked_about(raw: Any) -> Optional[dict[str, str]]:
+    """The achievement's name and words, one line each and cut to a limit: they go into the AI's instructions."""
+    name = _one_line(raw.get("name"), MAX_ACHIEVEMENT_NAME_CHARS) if isinstance(raw, dict) else ""
+    if not name:
+        return None
+    return {"name": name, "description": _one_line(raw.get("description"), MAX_ACHIEVEMENT_WORDS_CHARS)}
+
+
+def parse_answer_options(payload: Any) -> AnswerOptions:
+    """Read `answer_control`, its `answer_control_once`, `thinking_ok` and `achievement` from what the screen sent."""
+    if not isinstance(payload, dict):
+        return AnswerOptions(None, False, None)
+    raw_control = payload.get("answer_control")
+    control = raw_control.strip().lower() if isinstance(raw_control, str) else None
+    if control == "deep":  # a screen from the days of a third choice: answered as Auto, never refused
+        control = "auto"
+    return AnswerOptions(
+        control=control if control in ANSWER_CONTROLS else None,
+        thinking_ok=coerce_payload_bool(payload.get("thinking_ok")),
+        achievement=_achievement_asked_about(payload.get("achievement")),
+        this_once=coerce_payload_bool(payload.get("answer_control_once")),
+    )
 
 
 def parse_ask_payload(

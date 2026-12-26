@@ -79,7 +79,7 @@ describe("a word that is one of bonsAI's own settings", () => {
     const { container } = await searchFor("spoiler");
     /* A kept note mentions spoilers too (the fixture's), so it is listed as well; the bonsAI row is the only one in its group. */
     expect(groupIds(container)).toEqual(["notes", "bonsai"]);
-    expect(rowTitles(container, "bonsai")).toEqual(["Story spoilers"]);
+    expect(rowTitles(container, "bonsai")).toEqual(["Spoilers", "How much to hide"]);
   });
 
   it("lists Text size for text size", async () => {
@@ -173,8 +173,8 @@ describe("A on a row", () => {
     });
     expect(switchTab).toHaveBeenCalledWith("settings");
     act(() => {
-      pressOn(screen.getByLabelText("Voice input (microphone), bonsAI Permissions") as SteamEl, "onOKButton");
+      pressOn(screen.getByLabelText("Microphone, bonsAI Settings > Permissions") as SteamEl, "onOKButton");
     });
-    expect(switchTab).toHaveBeenLastCalledWith("permissions");
+    expect(switchTab).toHaveBeenCalledTimes(2);
   });
 });

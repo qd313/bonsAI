@@ -7,8 +7,8 @@
  *
  * Used for: `index.tsx`, on `BonsaiPluginShell`'s `scopeStyle` prop.
  *
- * Solves: Nothing new — the same chain of memos `Content` used to carry inline, moved out
- * because only the final merged style is needed anywhere else.
+ * Solves: Keeps this chain of memos out of `Content`, because only the final merged style is
+ * needed anywhere else.
  *
  * Does not: Decide what accent a character preset maps to (`characterUiAccent.ts` does that),
  * or what the Text size step's own style is (`withTextScale` does that).

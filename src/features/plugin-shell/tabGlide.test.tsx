@@ -25,7 +25,6 @@ import { ALL_BONSAI_TAB_IDS, type BonsaiTabId } from "./tabTitles";
 import { buildBonsaiScopeStylesheet } from "../../styles/bonsaiScopeStylesheet";
 import { TAB_BAR_MARKER_BASE_PX } from "../../shared/constants";
 
-const SIX: readonly BonsaiTabId[] = ALL_BONSAI_TAB_IDS.filter((id) => id !== "developer");
 const FROM_RIGHT = "bonsai-tab-body-root--glide-from-right";
 const FROM_LEFT = "bonsai-tab-body-root--glide-from-left";
 
@@ -40,7 +39,7 @@ function Shell({ start, onSelect }: { start: BonsaiTabId; onSelect?: (id: string
   return (
     <>
       <TabIndicatorBar
-        tabIds={SIX}
+        tabIds={ALL_BONSAI_TAB_IDS}
         currentTab={tab}
         selectTab={(id) => {
           onSelect?.(id);
@@ -117,12 +116,12 @@ afterEach(() => {
 
 describe("which side the page comes in from", () => {
   it("is the right for a step along the strip, the left for a step back, and wraps the way LB and RB wrap", () => {
-    expect(tabGlideDirection("settings", "permissions")).toBe(1);
-    expect(tabGlideDirection("permissions", "settings")).toBe(-1);
+    expect(tabGlideDirection("settings", "developer")).toBe(1);
+    expect(tabGlideDirection("developer", "settings")).toBe(-1);
     expect(tabGlideDirection("main", "search")).toBe(-1);
-    // RB on About goes to Search (heading right), LB on Search goes to About (heading left).
-    expect(tabGlideDirection("about", "search")).toBe(1);
-    expect(tabGlideDirection("search", "about")).toBe(-1);
+    // RB on the last tab goes to Search (heading right), LB on Search goes to the last tab (heading left).
+    expect(tabGlideDirection("developer", "search")).toBe(1);
+    expect(tabGlideDirection("search", "developer")).toBe(-1);
   });
 });
 
@@ -131,7 +130,7 @@ describe("the page sliding in", () => {
     const { container } = render(<Shell start="settings" />);
     expect(body(container)!.className).toBe("bonsai-tab-body-root");
     rb(container);
-    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("permissions");
+    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("developer");
     expect(body(container)!.classList.contains(FROM_RIGHT)).toBe(true);
     lb(container);
     expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("settings");
@@ -139,14 +138,14 @@ describe("the page sliding in", () => {
     expect(body(container)!.classList.contains(FROM_RIGHT)).toBe(false);
   });
 
-  it("follows the wrap: LB on Search comes in from the left, RB on About from the right", () => {
+  it("follows the wrap: LB on Search comes in from the left, RB on the last tab from the right", () => {
     const first = render(<Shell start="search" />);
     lb(first.container);
-    expect(body(first.container)!.getAttribute("data-bonsai-tab-body")).toBe("about");
+    expect(body(first.container)!.getAttribute("data-bonsai-tab-body")).toBe("developer");
     expect(body(first.container)!.classList.contains(FROM_LEFT)).toBe(true);
     first.unmount();
     resetTabGlideForTests();
-    const second = render(<Shell start="about" />);
+    const second = render(<Shell start="developer" />);
     rb(second.container);
     expect(body(second.container)!.getAttribute("data-bonsai-tab-body")).toBe("search");
     expect(body(second.container)!.classList.contains(FROM_RIGHT)).toBe(true);
@@ -174,7 +173,7 @@ describe("the page sliding in", () => {
     act(() => {
       fireEvent.click(getByTestId("rebuild"));
     });
-    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("permissions");
+    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("developer");
     expect(body(container)!.className).toBe("bonsai-tab-body-root");
   });
 
@@ -182,7 +181,7 @@ describe("the page sliding in", () => {
     mockReducedMotion(true);
     const { container } = render(<Shell start="settings" />);
     rb(container);
-    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("permissions");
+    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("developer");
     expect(body(container)!.className).toBe("bonsai-tab-body-root");
     lb(container);
     expect(body(container)!.className).toBe("bonsai-tab-body-root");
@@ -192,7 +191,7 @@ describe("the page sliding in", () => {
     setRunningApp({ appid: 1145350, display_name: "Hades II" });
     const { container } = render(<Shell start="settings" />);
     rb(container);
-    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("permissions");
+    expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("developer");
     expect(body(container)!.className).toBe("bonsai-tab-body-root");
     lb(container);
     expect(body(container)!.getAttribute("data-bonsai-tab-body")).toBe("settings");
@@ -222,12 +221,12 @@ describe("the page sliding in", () => {
     const picked: string[] = [];
     const { container } = render(<Shell start="settings" onSelect={(id) => picked.push(id)} />);
     for (let i = 0; i < 10; i++) rb(container);
-    // Settings -> permissions -> about -> search -> main -> ollama -> settings -> ... in the strip's order, wrapping.
+    // Settings -> developer -> search -> main -> ollama -> settings -> ... in the strip's order, wrapping.
     const expected: string[] = [];
-    let at = SIX.indexOf("settings");
+    let at = ALL_BONSAI_TAB_IDS.indexOf("settings");
     for (let i = 0; i < 10; i++) {
-      at = (at + 1) % SIX.length;
-      expected.push(SIX[at]!);
+      at = (at + 1) % ALL_BONSAI_TAB_IDS.length;
+      expected.push(ALL_BONSAI_TAB_IDS[at]!);
     }
     expect(picked).toEqual(expected);
     expect((container.querySelector(".bonsai-tab-bar") as HTMLElement).getAttribute("data-bonsai-tab-bar-tab")).toBe(expected[9]);
@@ -239,7 +238,7 @@ describe("the page sliding in", () => {
 
 describe("the green line under the current tab", () => {
   it("is placed on the first drawing with no glide, then moves to the new tab on a press with the glide time set", () => {
-    layOut({ settings: [100, 80], permissions: [180, 110] });
+    layOut({ settings: [100, 80], developer: [180, 110] });
     const { container } = render(<Shell start="settings" />);
     // 6 points of padding each side of the name: translateX(left + 6) scaleX((width - 12) / TAB_BAR_MARKER_BASE_PX).
     // The line is drawn 100 points wide and scaled down: a 1-point line scaled 80 times was painted a fifth short on the Deck,
@@ -250,14 +249,14 @@ describe("the green line under the current tab", () => {
     expect(marker(container).style.transform).toBe("translateX(186px) scaleX(0.98)");
     expect(marker(container).style.getPropertyValue("--bonsai-tab-marker-ms")).toBe("180ms");
     // Pressing again at once re-aims it, with no wait.
-    layOut({ settings: [100, 80], permissions: [180, 110], about: [210, 60] });
+    layOut({ settings: [100, 80], developer: [180, 110], search: [210, 60] });
     rb(container);
     expect(marker(container).style.transform).toBe("translateX(216px) scaleX(0.48)");
   });
 
   it("still glides while a game runs: only the page's slide is dropped", () => {
     setRunningApp({ appid: 1145350, display_name: "Hades II" });
-    layOut({ settings: [100, 80], permissions: [180, 110] });
+    layOut({ settings: [100, 80], developer: [180, 110] });
     const { container } = render(<Shell start="settings" />);
     rb(container);
     expect(body(container)!.className).toBe("bonsai-tab-body-root");
@@ -267,7 +266,7 @@ describe("the green line under the current tab", () => {
 
   it("jumps instead of gliding under reduced motion", () => {
     mockReducedMotion(true);
-    layOut({ settings: [100, 80], permissions: [180, 110] });
+    layOut({ settings: [100, 80], developer: [180, 110] });
     const { container } = render(<Shell start="settings" />);
     rb(container);
     expect(marker(container).style.transform).toBe("translateX(186px) scaleX(0.98)");

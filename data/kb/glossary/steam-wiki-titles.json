@@ -1,0 +1,1187 @@
+[
+  {
+    "term_id": 1000,
+    "app_id": "550",
+    "term_key": "smoker",
+    "term": "Smoker",
+    "alt_forms": [
+      "smokers"
+    ],
+    "peek": "An infected whose tongue pulls a survivor toward him.",
+    "full_text": "The cough and the drifting green trails say a Smoker has spawned, and its tongue shows where it is. While it is dragging someone it stands still and takes extra damage in campaign, so one headshot ends it. If the tongue pulls the victim against an obstacle it starts choking them, so cut it fast."
+  },
+  {
+    "term_id": 1001,
+    "app_id": "550",
+    "term_key": "hunter",
+    "term": "Hunter",
+    "alt_forms": [
+      "hunters"
+    ],
+    "peek": "An infected that pounces on whoever is on their own.",
+    "full_text": "A Hunter goes for whoever is on their own, and a long pounce does damage before the clawing starts. There is about a second to shove it out of the air. A pounce does not end on its own, so a teammate has to shove it off."
+  },
+  {
+    "term_id": 1002,
+    "app_id": "550",
+    "term_key": "jockey",
+    "term": "Jockey",
+    "alt_forms": [
+      "jockeys"
+    ],
+    "peek": "An infected that rides a survivor and steers them into trouble.",
+    "full_text": "The Jockey's laugh is the warning. Step backwards as it jumps and it sails past, then shove and kill it. Its damage is slow; the danger is where it steers you, which is into a witch, into acid, into a tank you were not ready for, or off a ledge."
+  },
+  {
+    "term_id": 1003,
+    "app_id": "550",
+    "term_key": "boomer",
+    "term": "Boomer",
+    "alt_forms": [
+      "boomers"
+    ],
+    "peek": "An infected whose vomit sends a horde at you.",
+    "full_text": "A Boomer's vomit is not damage, it is a horde sent to you, and killing it at close range coats you anyway because it bursts. Shove first, then shoot. Being biled makes you glow to both teams."
+  },
+  {
+    "term_id": 1004,
+    "app_id": "550",
+    "term_key": "spitter",
+    "term": "Spitter",
+    "alt_forms": [
+      "spitters"
+    ],
+    "peek": "An infected whose acid puddle burns worse the longer it sits.",
+    "full_text": "The Spitter's green puddle burns worse the longer it has been down, and one spit can take most of a survivor's health. Moving out of it is always right, even onto worse ground, including when you are picking someone up."
+  },
+  {
+    "term_id": 1005,
+    "app_id": "550",
+    "term_key": "charger",
+    "term": "Charger",
+    "alt_forms": [
+      "chargers"
+    ],
+    "peek": "An infected that cannot steer once it commits to a charge.",
+    "full_text": "Shoving does nothing to a Charger; only explosives stumble it. Once it commits to the charge it cannot steer, so step aside and let it hit a wall. Near water, a ledge, or a bunched-up team it flings everybody."
+  },
+  {
+    "term_id": 1006,
+    "app_id": "550",
+    "term_key": "director",
+    "term": "Director",
+    "alt_forms": [],
+    "peek": "The system behind the spawns; nothing about them is fixed.",
+    "full_text": "Nothing about the spawns is fixed, and the Director decides them. Hordes of ten to thirty commons come at you every one to four minutes, from behind or off to the side, while tanks and witches only appear at threat spots the map author placed. After a heavy fight it goes quiet for roughly thirty to forty-five seconds, and that pause is the healing window."
+  },
+  {
+    "term_id": 1007,
+    "app_id": "550",
+    "term_key": "bile-bomb",
+    "term": "Bile bomb",
+    "alt_forms": [
+      "bile bombs"
+    ],
+    "peek": "A thrown jar that pulls the horde to where it lands.",
+    "full_text": "A bile bomb is crowd control, not a weapon. Wherever the jar lands pulls the horde for about twenty seconds, and any infected caught in it gets attacked by its own side. Throw it well away from the team before starting a crescendo, or to buy a route past a tank."
+  },
+  {
+    "term_id": 1008,
+    "app_id": "550",
+    "term_key": "realism",
+    "term": "Realism",
+    "alt_forms": [],
+    "peek": "A switch that removes teammate outlines and item glow on any difficulty.",
+    "full_text": "Realism is a separate switch that works on any difficulty. It means no outlines around your teammates, no item glow, no rescue closets, and commons shrug off body shots, so it is headshots, melee, or the magnum. Learn a map with Realism off first."
+  },
+  {
+    "term_id": 1009,
+    "app_id": "377160",
+    "term_key": "special",
+    "term": "SPECIAL",
+    "alt_forms": [
+      "s.p.e.c.i.a.l."
+    ],
+    "peek": "Your core attributes; they decide which perks you can take.",
+    "full_text": "You start with one in everything and 21 to spend, so 28 in total, which is much less than earlier Fallouts. Bobbleheads and magazines raise attributes, and each level-up lets you put the point into a SPECIAL stat instead of a perk. Your SPECIAL values are what decide which perks you can take at all."
+  },
+  {
+    "term_id": 1010,
+    "app_id": "377160",
+    "term_key": "perk",
+    "term": "Perk",
+    "alt_forms": [
+      "perks"
+    ],
+    "peek": "What a level-up point buys; the perk chart replaced skills.",
+    "full_text": "The perk chart replaced skills. Every level gives one point, and it buys either a rank of a perk or a rank of the SPECIAL attribute that unlocks deeper perks in that column. Magazines scattered around the world grant extra perks that cost no points at all."
+  },
+  {
+    "term_id": 1011,
+    "app_id": "377160",
+    "term_key": "vats",
+    "term": "V.A.T.S.",
+    "alt_forms": [],
+    "peek": "A targeting mode that slows time so you can call shots, for action points.",
+    "full_text": "V.A.T.S. is a targeting system that lets you pause into a slowed-down view to line up called shots at an enemy's head, legs or weapon, in exchange for action points. Using it spends AP, which drains a power armor's fusion core faster."
+  },
+  {
+    "term_id": 1012,
+    "app_id": "377160",
+    "term_key": "fusion-core",
+    "term": "Fusion core",
+    "alt_forms": [
+      "fusion cores"
+    ],
+    "peek": "The core that runs power armor and drains as it is worn.",
+    "full_text": "Power armor runs on a fusion core that drains with time, and faster with anything that spends AP, such as sprinting or V.A.T.S. When it empties you can still walk, but you are over-encumbered and lose V.A.T.S. and steady aim."
+  },
+  {
+    "term_id": 1013,
+    "app_id": "377160",
+    "term_key": "stimpak",
+    "term": "Stimpak",
+    "alt_forms": [
+      "stimpaks"
+    ],
+    "peek": "A healing item that restores a share of your health and repairs crippled limbs.",
+    "full_text": "A stimpak heals a share of your health rather than a flat amount, and repairs crippled limbs. The Medic perk is what makes them worth carrying, taking the heal from 30% up to 100% across its ranks. In Survival mode a stimpak takes fifty seconds to work instead of five, and it starts having weight."
+  },
+  {
+    "term_id": 1014,
+    "app_id": "377160",
+    "term_key": "legendary-enemy",
+    "term": "Legendary enemy",
+    "alt_forms": [
+      "legendary enemies"
+    ],
+    "peek": "A starred enemy that heals itself fully at about half health.",
+    "full_text": "A legendary enemy has a star beside its name and is otherwise an ordinary creature with a much deeper health bar. At around half health it heals itself completely and gains a new ability, so the fight is roughly twice as long as it first looks. Each one drops a weapon or armour piece carrying a random legendary effect."
+  },
+  {
+    "term_id": 1015,
+    "app_id": "377160",
+    "term_key": "feral-ghoul",
+    "term": "Feral ghoul",
+    "alt_forms": [
+      "feral ghouls"
+    ],
+    "peek": "Fast irradiated former humans that rarely travel alone.",
+    "full_text": "Feral ghouls are irradiated former humans, fast, and they almost never travel alone. The head is the reliable weakness, and taking a leg off one stops it attacking altogether. They lie among rubble playing dead and climb out of ductwork and windows, so a room that looks clear often is not."
+  },
+  {
+    "term_id": 1016,
+    "app_id": "377160",
+    "term_key": "junk",
+    "term": "Junk",
+    "alt_forms": [],
+    "peek": "Items you scrap at a crafting table into crafting components.",
+    "full_text": "Almost nothing needs a schematic; the recipes are known by default. What you need is components, which come from scrapping junk at a crafting table, from scrapping world objects such as trees and cars inside a settlement you own, or from merchants. Early on it is worth grabbing every piece of junk you can carry, not just weapons and armor."
+  },
+  {
+    "term_id": 1017,
+    "app_id": "377160",
+    "term_key": "pip-boy",
+    "term": "Pip-Boy",
+    "alt_forms": [],
+    "peek": "The hub for your maps, stats and inventory.",
+    "full_text": "Fallout 4 begins with your character's Pip-Boy as the hub for maps, stats and inventory. Perks gained from magazines are listed separately on it."
+  },
+  {
+    "term_id": 1018,
+    "app_id": "377160",
+    "term_key": "settlement-happiness",
+    "term": "Settlement happiness",
+    "alt_forms": [],
+    "peek": "Whether a settlement's food, water, beds and defense needs are met.",
+    "full_text": "Happiness is just whether needs are met: food, water, beds and defense each have to be at least the number of settlers. Power is not part of it, though better machines need it. Higher happiness makes settlers more productive."
+  },
+  {
+    "term_id": 1019,
+    "app_id": "489830",
+    "term_key": "standing-stone",
+    "term": "Standing Stone",
+    "alt_forms": [
+      "standing stones"
+    ],
+    "peek": "A landmark that grants a bonus while active; only one works at a time.",
+    "full_text": "Standing Stones are wilderness landmarks, thirteen in total, that grant a passive ability or buff once activated, and only one stone's effect is active at a time. The three most commonly found first are the Guardian Stones (Mage, Thief and Warrior), beside the road to Riverwood. You can change which stone is active at any time by activating a different one."
+  },
+  {
+    "term_id": 1020,
+    "app_id": "489830",
+    "term_key": "dragon-shout",
+    "term": "Dragon Shout",
+    "alt_forms": [
+      "dragon shouts",
+      "thu'um"
+    ],
+    "peek": "A three-word dragon phrase that costs no mana, only a cooldown.",
+    "full_text": "Dragon Shouts, called the Thu'um or the Voice, are three-word dragon phrases that unlock powerful effects and, unlike ordinary magic, cost no mana or stat to use, only a cooldown between casts. Tapping the shout button briefly uses only its first learned word; holding the button charges it further, unlocking a longer, stronger version once the second and third words are known."
+  },
+  {
+    "term_id": 1021,
+    "app_id": "489830",
+    "term_key": "word-wall",
+    "term": "Word wall",
+    "alt_forms": [
+      "word walls"
+    ],
+    "peek": "Where a dragon's soul is spent to unlock a word of a shout.",
+    "full_text": "Killing a dragon lets you absorb its soul, which is spent to unlock a word of power at a word wall already found. Word walls carrying shouts are scattered through dragon lairs and dungeons, and the main quest and a few faction quests also point toward specific ones directly."
+  },
+  {
+    "term_id": 1022,
+    "app_id": "489830",
+    "term_key": "draugr",
+    "term": "Draugr",
+    "alt_forms": [],
+    "peek": "Reanimated Nordic warriors sealed in barrows and tombs.",
+    "full_text": "Draugr are reanimated Nordic warriors, most of whom once served the Dragon Priests, now sealed inside the barrows and tombs scattered across Skyrim. Most are immune to poison and take reduced frost damage, so a mage leaning on flame and shock spells fares better than one relying on frost. Many sleep in wall alcoves until disturbed and are briefly unable to act while climbing out to fight."
+  },
+  {
+    "term_id": 1023,
+    "app_id": "489830",
+    "term_key": "falmer",
+    "term": "Falmer",
+    "alt_forms": [],
+    "peek": "Blind, feral creatures of the Dwemer ruins that hunt by sound.",
+    "full_text": "Falmer were once the Snow Elves, and are now disfigured, feral creatures found living deep in Dwemer ruins. Every Falmer is completely blind and hunts by sound instead, so moving quietly or attacking from range takes real advantage of that blindness. They coat their weapons in a chaurus- or spider-venom poison that deals a burst of damage on hit."
+  },
+  {
+    "term_id": 1024,
+    "app_id": "489830",
+    "term_key": "daedric-artifact",
+    "term": "Daedric Artifact",
+    "alt_forms": [
+      "daedric artifacts"
+    ],
+    "peek": "A unique item given through a quest from one of the Daedric Princes.",
+    "full_text": "Daedric Artifacts are scattered through Skyrim, each a unique item tied to a quest given directly by one of the Daedric Princes rather than through an ordinary quest-giver NPC. None of these Daedric quests count as an ordinary side quest, and several can be permanently failed rather than just abandoned."
+  },
+  {
+    "term_id": 1025,
+    "app_id": "489830",
+    "term_key": "dragon-priest-mask",
+    "term": "Dragon Priest Mask",
+    "alt_forms": [
+      "dragon priest masks"
+    ],
+    "peek": "Unique enchanted headgear won from a Dragon Priest.",
+    "full_text": "Dragon Priest Masks are unique enchanted headgear worn by the Dragon Priests met as high-level guardian bosses inside Nordic ruins, and each mask is a one-of-a-kind reward for defeating the priest wearing it. Masks replace a helmet slot and carry a fixed enchantment rather than a random one."
+  },
+  {
+    "term_id": 1026,
+    "app_id": "489830",
+    "term_key": "enchanting",
+    "term": "Enchanting",
+    "alt_forms": [
+      "enchantment",
+      "enchantments"
+    ],
+    "peek": "A skill that binds a magical effect to a weapon, armor piece or jewelry.",
+    "full_text": "Enchanting lets a character bind a magical effect to a weapon, armor piece or piece of jewelry. Raising the Enchanting skill increases both how many charges a newly enchanted item holds and how strong its enchantment can be. Learning a new enchantment usually means disenchanting an existing enchanted item first to study its effect."
+  },
+  {
+    "term_id": 1027,
+    "app_id": "489830",
+    "term_key": "tempering",
+    "term": "Tempering",
+    "alt_forms": [],
+    "peek": "Improving existing gear with Smithing, back to or past its original quality.",
+    "full_text": "Smithing lets a character forge new weapons and armor from raw ore and hides, and separately temper existing gear to sharpen or polish it back to, or past, its original quality. A higher Smithing skill unlocks bigger improvements. A weapon or armor piece carrying an enchantment needs the Arcane Blacksmith perk before it can be tempered at all."
+  },
+  {
+    "term_id": 1028,
+    "app_id": "489830",
+    "term_key": "beast-form",
+    "term": "Beast Form",
+    "alt_forms": [],
+    "peek": "The werewolf form: hits harder and moves faster, but no gear or spells.",
+    "full_text": "As a werewolf, Beast Form can be triggered once per day for a limited window. In that form you hit far harder and move faster, and gain immunity to disease, but lose the passive bonus from resting and cannot use equipment, spells or shouts until you change back. Feeding on a fresh humanoid corpse while transformed extends the time left in Beast Form and restores health."
+  },
+  {
+    "term_id": 1029,
+    "app_id": "362890",
+    "term_key": "hev-suit",
+    "term": "HEV suit",
+    "alt_forms": [],
+    "peek": "The orange suit you change into; its charge shows on the HUD.",
+    "full_text": "You change into the orange HEV suit in the locker room before the day's work. The suit's own charge, shown on the HUD next to health, does not come back on its own; you top it up at a wall-mounted suit charger."
+  },
+  {
+    "term_id": 1030,
+    "app_id": "362890",
+    "term_key": "suit-charger",
+    "term": "Suit charger",
+    "alt_forms": [
+      "suit chargers"
+    ],
+    "peek": "An orange wall unit that tops up the HEV suit; each holds a limited reserve.",
+    "full_text": "A suit charger is an orange wall-mounted unit with a black charging cord and the HEV logo, kept separate from the white health chargers with the red cross. Each charger holds a limited reserve that does not refill once spent. When a charger's screen goes dark, it is done for good."
+  },
+  {
+    "term_id": 1031,
+    "app_id": "362890",
+    "term_key": "tau-cannon",
+    "term": "Tau Cannon",
+    "alt_forms": [
+      "tau cannons",
+      "gauss gun"
+    ],
+    "peek": "A particle-beam gun that never reloads and can charge a shot through enemies.",
+    "full_text": "The Tau Cannon, or gauss gun, is a particle beam that draws straight from the suit's uranium reserve, shared with the Gluon Gun, so it never reloads. Tap-fire sends fast yellow beams that chew through unarmoured targets. Hold the alternate fire to charge a white-hot shot that punches through several enemies or a wall and explodes on the far side."
+  },
+  {
+    "term_id": 1032,
+    "app_id": "362890",
+    "term_key": "gauss-jump",
+    "term": "Gauss jump",
+    "alt_forms": [],
+    "peek": "Firing the Tau Cannon's charged shot straight down to throw yourself upward.",
+    "full_text": "Fire the Tau Cannon's charged shot straight down and the recoil throws you upward. This is the gauss jump, which reaches ledges nothing else does."
+  },
+  {
+    "term_id": 1033,
+    "app_id": "362890",
+    "term_key": "gluon-gun",
+    "term": "Gluon Gun",
+    "alt_forms": [],
+    "peek": "The last weapon in the game: a continuous energy stream that drinks the uranium reserve.",
+    "full_text": "The Gluon Gun pours out a continuous spiral of energy that destroys most things in seconds, and goes straight through bulletproof armour, which makes it the one gun that genuinely hurts a Gargantua. It shares the uranium reserve with the Tau Cannon and drinks it fast, so it is not a room-clearing tool. It does not work underwater."
+  },
+  {
+    "term_id": 1034,
+    "app_id": "362890",
+    "term_key": "hivehand",
+    "term": "Hivehand",
+    "alt_forms": [],
+    "peek": "A living alien rifle that grows its own hornet ammo.",
+    "full_text": "The Hivehand is the living alien rifle the Alien Grunts carry, though you cannot take one from a body. It grows its own ammo, eight hornets loaded at a time and replaced within seconds, and the primary-fire hornets home in on living targets around corners. Hornets ignore anything inorganic."
+  },
+  {
+    "term_id": 1035,
+    "app_id": "362890",
+    "term_key": "long-jump-module",
+    "term": "Long Jump Module",
+    "alt_forms": [
+      "long jump"
+    ],
+    "peek": "A suit upgrade for Xen's gaps: crouch then jump for a long leap.",
+    "full_text": "The Long Jump Module is handed to you at the end of Lambda Core, and it is the only way across Xen's floating islands. Crouch and then jump in quick succession and the suit launches you a long way forward. Take a couple of practice jumps on solid ground before the first real gap."
+  },
+  {
+    "term_id": 1036,
+    "app_id": "362890",
+    "term_key": "hecu-marines",
+    "term": "HECU Marines",
+    "alt_forms": [
+      "hecu"
+    ],
+    "peek": "Soldiers sent in to clean the facility out; they fight in squads.",
+    "full_text": "The HECU Marines are the soldiers sent in to clean the facility out, including anyone who saw what happened. They fight in squads, keep in touch by radio and throw grenades to flush you out of cover. Where they have dug in they add laser tripmines, sentry guns and manned emplacements."
+  },
+  {
+    "term_id": 1037,
+    "app_id": "362890",
+    "term_key": "houndeye",
+    "term": "Houndeye",
+    "alt_forms": [
+      "houndeyes"
+    ],
+    "peek": "A three-legged, one-eyed enemy in packs that charge a sonic shockwave.",
+    "full_text": "A Houndeye is three-legged with one big compound eye, and always in a pack of up to four. Together they charge a sonic shockwave that hurts you and smashes crates and glass, and the damage rises with the size of the pack. Kill the leader and the rest lose the ability to charge the wave."
+  },
+  {
+    "term_id": 1038,
+    "app_id": "362890",
+    "term_key": "gargantua",
+    "term": "Gargantua",
+    "alt_forms": [],
+    "peek": "A six-metre armoured enemy immune to ordinary bullets.",
+    "full_text": "A Gargantua is six metres of blue armour with one glowing eye, immune to ordinary bullets and a little faster than you on foot. It cooks anything close with the flame jets in its hands. You are not meant to shoot it down; if you must, only explosives and energy weapons hurt it: rockets, satchel charges, the Gluon Gun."
+  },
+  {
+    "term_id": 1039,
+    "app_id": "367520",
+    "term_key": "geo",
+    "term": "Geo",
+    "alt_forms": [],
+    "peek": "What you spend and carry; it stays in your Shade when you die.",
+    "full_text": "When your shell breaks you respawn at the last bench, and all your Geo stays behind in a Shade at or just before the room you died in. Die again before reaching it and a new Shade replaces the old one, Geo and all, so a big purse is a reason to go back first. The first nail upgrade costs Geo alone."
+  },
+  {
+    "term_id": 1040,
+    "app_id": "367520",
+    "term_key": "shade",
+    "term": "Shade",
+    "alt_forms": [],
+    "peek": "What waits where you died, holding your Geo, until you beat it.",
+    "full_text": "When you die, your Shade waits where you fell, holding your Geo, and your soul meter is cracked to two thirds until you deal with it. Walk back and an off-key music-box tune tells you it is near; it floats at you, swings a nail and casts whichever spells you have learned, and it dies after a handful of hits, returning the Geo and mending the meter."
+  },
+  {
+    "term_id": 1041,
+    "app_id": "367520",
+    "term_key": "charm",
+    "term": "Charm",
+    "alt_forms": [
+      "charms"
+    ],
+    "peek": "Equippable build items that cost notches; swap them only on a bench.",
+    "full_text": "Charms are the build system: each takes a set number of notches, and you can only swap charms while sitting on a bench. Forty-five exist, though five are upgrades that replace another. Soul Catcher gives more healing fuel per hit, and Quick Focus makes healing a third faster."
+  },
+  {
+    "term_id": 1042,
+    "app_id": "367520",
+    "term_key": "notch",
+    "term": "Notch",
+    "alt_forms": [
+      "notches"
+    ],
+    "peek": "Charm slots; each charm takes a set number of them.",
+    "full_text": "Each charm takes a set number of notches; you start with three notches and can find eight more. If a charm needs more notches than you have left you can force it in and go overcharmed."
+  },
+  {
+    "term_id": 1043,
+    "app_id": "367520",
+    "term_key": "overcharmed",
+    "term": "Overcharmed",
+    "alt_forms": [],
+    "peek": "Forcing in a charm with too few notches left, so every hit you take does double damage.",
+    "full_text": "If a charm needs more notches than you have left you can force it in and go overcharmed. Every hit you take then does double damage, which is fine for platforming and a bad idea in a boss room."
+  },
+  {
+    "term_id": 1044,
+    "app_id": "367520",
+    "term_key": "soul",
+    "term": "Soul",
+    "alt_forms": [
+      "soul meter"
+    ],
+    "peek": "A meter filled by nail hits, spent on healing or spells.",
+    "full_text": "Every nail hit on an enemy adds soul to the round meter on the left, up to ninety-nine. Hold Focus to turn thirty-three soul into one mask of health; it takes over a second, you stand still for it, and a hit cancels it. Tap the cast button instead and the same soul fuels spells."
+  },
+  {
+    "term_id": 1045,
+    "app_id": "367520",
+    "term_key": "pale-ore",
+    "term": "Pale Ore",
+    "alt_forms": [],
+    "peek": "Ore that pays for the later nail upgrades.",
+    "full_text": "The nail is reforged four times in the City of Tears, from 5 damage up to 21. The first upgrade costs Geo alone, and the next three need one, two and three Pale Ore on top, six Ore in all. The Ore is scattered across the kingdom behind bosses, grubs and hidden rooms."
+  },
+  {
+    "term_id": 1046,
+    "app_id": "367520",
+    "term_key": "mothwing-cloak",
+    "term": "Mothwing Cloak",
+    "alt_forms": [],
+    "peek": "A short dash with a brief cooldown, found in Greenpath.",
+    "full_text": "The Mothwing Cloak is a short dash with a brief cooldown. It is the prize for the fight at the Lake of Unn end of Greenpath, and the early platforming and enemies in Greenpath put the dash to use. The Shade Cloak from the Abyss later upgrades the dash to pass through enemies, their attacks and the black Shade Gates."
+  },
+  {
+    "term_id": 1047,
+    "app_id": "367520",
+    "term_key": "crystal-heart",
+    "term": "Crystal Heart",
+    "alt_forms": [],
+    "peek": "A charged horizontal flight from the ground or a wall.",
+    "full_text": "The Crystal Heart is a charged horizontal flight from the ground or a wall. It is found in the mines of Crystal Peak. It is needed to cross the gap far west in the Ancient Basin."
+  },
+  {
+    "term_id": 1048,
+    "app_id": "367520",
+    "term_key": "bench",
+    "term": "Bench",
+    "alt_forms": [
+      "benches"
+    ],
+    "peek": "Where you rest to save, restore your masks, and swap charms.",
+    "full_text": "Benches are everything: they save, restore your masks, and are the only place charms can be swapped. The map of an area only fills in as you rest at benches once you own a quill. When you die you respawn at the last bench."
+  },
+  {
+    "term_id": 1049,
+    "app_id": "782330",
+    "term_key": "glory-kill",
+    "term": "Glory kill",
+    "alt_forms": [
+      "glory kills"
+    ],
+    "peek": "Finishing a flashing weak enemy for health.",
+    "full_text": "Shoot a weak enemy until it flashes, then glory kill it for health. That is one part of the combat loop, alongside the chainsaw for ammo and the flame belch for armour. When an arch-vile is alive, skip the executions until it is dead, because it summons while you are locked into the animation."
+  },
+  {
+    "term_id": 1050,
+    "app_id": "782330",
+    "term_key": "flame-belch",
+    "term": "Flame belch",
+    "alt_forms": [],
+    "peek": "Burns a group so that kills while they burn give armour.",
+    "full_text": "Flame belch a group and kill them burning for armour. It runs on a twenty-five second cooldown. The flame belch, ice bomb and ballista are collected at the Fortress between missions."
+  },
+  {
+    "term_id": 1051,
+    "app_id": "782330",
+    "term_key": "fodder",
+    "term": "Fodder",
+    "alt_forms": [
+      "fodder demon",
+      "fodder demons"
+    ],
+    "peek": "Weak demons you chainsaw for a shower of ammo.",
+    "full_text": "Chainsaw a fodder demon for a shower of ammo; the chainsaw has three fuel units, one always refilling on its own every twenty seconds, and fodder costs one, so it is never off the table. The super shotgun can take several fodder demons in one shot."
+  },
+  {
+    "term_id": 1052,
+    "app_id": "782330",
+    "term_key": "super-heavy",
+    "term": "Super heavy",
+    "alt_forms": [
+      "super heavies"
+    ],
+    "peek": "Demons the chainsaw cannot be used on at all.",
+    "full_text": "Heavy demons cost all three chainsaw fuel units, and the super heavies cannot be sawed at all. An arch-vile counts as super heavy, so no chainsaw. The Crucible is best saved for the super heavies in the last arenas."
+  },
+  {
+    "term_id": 1053,
+    "app_id": "782330",
+    "term_key": "meathook",
+    "term": "Meathook",
+    "alt_forms": [
+      "meat hook"
+    ],
+    "peek": "A hook under the super shotgun that yanks you toward a demon.",
+    "full_text": "The meathook under the super shotgun's barrel is the movement tool: fire it into a demon and it yanks you to them for the blast, or across the arena for the escape. Small enemies are held in place when hooked; big ones are not, and may hit you on the way in, so be ready to jump off."
+  },
+  {
+    "term_id": 1054,
+    "app_id": "782330",
+    "term_key": "crucible",
+    "term": "Crucible",
+    "alt_forms": [
+      "the crucible"
+    ],
+    "peek": "A sword that kills most demons in one swing but holds only three charges.",
+    "full_text": "The Crucible is a sword that kills any demon in one swing without a stagger, marauders excepted, who must be stunned first. It holds three charges, refilled only at fixed spots in the level, and one swing spends one charge whether it lands on a tyrant or an imp. Each kill returns health."
+  },
+  {
+    "term_id": 1055,
+    "app_id": "782330",
+    "term_key": "blood-punch",
+    "term": "Blood punch",
+    "alt_forms": [
+      "blood punches"
+    ],
+    "peek": "A punch with limited charges that kills a pinky from any side.",
+    "full_text": "The pinky is armoured in front and bare at the tail, and a blood punch kills it from any side. Spend the Crucible and blood punch charges on summoned demons for health."
+  },
+  {
+    "term_id": 1056,
+    "app_id": "782330",
+    "term_key": "slayer-gate",
+    "term": "Slayer Gate",
+    "alt_forms": [
+      "slayer gates",
+      "slayer key"
+    ],
+    "peek": "A locked gate to an optional, harder arena opened with a Slayer Key.",
+    "full_text": "The purple gore nests behind locked Slayer Gates are optional arenas harder than anything around them; each opens with a Slayer Key hidden nearby. Clearing one pays three weapon points and an Empyrean Key. All six keys unlock the Unmaykr in the Fortress, a rapid three-orb gun that shares the BFG's ammo."
+  },
+  {
+    "term_id": 1057,
+    "app_id": "782330",
+    "term_key": "monkey-bars",
+    "term": "Monkey bars",
+    "alt_forms": [],
+    "peek": "Horizontal bars you grab mid-air and swing along to cross gaps.",
+    "full_text": "Monkey bars are horizontal bars the Slayer grabs mid-air and swings along, first taught in Cultist Base. Approach at a run and jump toward the bar rather than at it, because grabbing happens automatically once you are close enough in the air. If a section has more than one bar in a row, commit to the whole chain rather than pausing between them."
+  },
+  {
+    "term_id": 1058,
+    "app_id": "782330",
+    "term_key": "arch-vile",
+    "term": "Arch-vile",
+    "alt_forms": [
+      "arch-viles"
+    ],
+    "peek": "A demon that buffs everything in the arena and summons more demons.",
+    "full_text": "An arch-vile is a walking buff totem: while it lives everything in the arena hits harder and moves faster, glowing red, and it summons more demons. It summons while you are locked into a glory kill or chainsaw animation, because you cannot interrupt it then. Find it first, skip the executions until it is dead, and put your heaviest ordnance into it."
+  },
+  {
+    "term_id": 1059,
+    "app_id": "1091500",
+    "term_key": "sandevistan",
+    "term": "Sandevistan",
+    "alt_forms": [],
+    "peek": "An operating system that slows time on demand.",
+    "full_text": "The Sandevistan is an operating system rather than one more implant, and it is built around blades. It slows time on demand, and some variants add crit chance and crit damage on top. Mods extend the duration or shorten the cooldown."
+  },
+  {
+    "term_id": 1060,
+    "app_id": "1091500",
+    "term_key": "berserk",
+    "term": "Berserk",
+    "alt_forms": [],
+    "peek": "The melee operating system that cuts damage taken while it runs.",
+    "full_text": "Berserk is the other operating system, and the melee one that does not care about time. While it runs it cuts damage taken and will not let your health fall below a quarter. Afterwards every enemy you put down returns a quarter of your maximum health."
+  },
+  {
+    "term_id": 1061,
+    "app_id": "1091500",
+    "term_key": "kerenzikov",
+    "term": "Kerenzikov",
+    "alt_forms": [],
+    "peek": "Lets you fire while sliding, dodging or dashing, and slows time when aiming.",
+    "full_text": "Kerenzikov lets you fire while sliding, dodging or dashing, and aiming during any of those slows time for a couple of seconds. It has its own cooldown, so treat it as a repositioning tool rather than something to lean on."
+  },
+  {
+    "term_id": 1062,
+    "app_id": "1091500",
+    "term_key": "street-cred",
+    "term": "Street Cred",
+    "alt_forms": [],
+    "peek": "A track separate from character level, paid out by fixers for gigs.",
+    "full_text": "Street Cred is a separate track from your character level, paid out by fixers for gigs, and how you finish a job changes the payout. It buys a permanent vendor discount up to 15% and unlocks better cars on the Autofixer. The good gear starts appearing around Street Cred 40, and it caps at 50."
+  },
+  {
+    "term_id": 1063,
+    "app_id": "1091500",
+    "term_key": "lifepath",
+    "term": "Lifepath",
+    "alt_forms": [
+      "life path"
+    ],
+    "peek": "Nomad, Streetkid or Corpo; it changes your opening chapter.",
+    "full_text": "Your lifepath is Nomad, Streetkid or Corpo. It changes the opening chapter, one unique side job, and dialogue options that keep turning up later on. Pick the opening you want to play rather than the one that sounds strongest."
+  },
+  {
+    "term_id": 1064,
+    "app_id": "1091500",
+    "term_key": "cyberpsycho",
+    "term": "Cyberpsycho",
+    "alt_forms": [
+      "cyberpsychos",
+      "cyberpsychosis"
+    ],
+    "peek": "Someone who took on more chrome than they could carry.",
+    "full_text": "Cyberpsychosis is what happens when someone takes on more chrome than they can carry: they stop identifying with people and start seeing them as weak and inferior. A cyberpsycho has the strength and speed all that hardware buys and no regard for their own life or anyone else's. There is no talking one down."
+  },
+  {
+    "term_id": 1065,
+    "app_id": "1091500",
+    "term_key": "ripperdoc",
+    "term": "Ripperdoc",
+    "alt_forms": [
+      "ripperdocs"
+    ],
+    "peek": "A technician who installs cyberware.",
+    "full_text": "Ripperdocs are the technicians who install cyberware, somewhere between a surgeon, a techie and a tattoo artist. Most operate legally; some will fit illegal military-grade hardware for the right price. Corporate rippers are free and spotless."
+  },
+  {
+    "term_id": 1066,
+    "app_id": "1091500",
+    "term_key": "quickhack",
+    "term": "Quickhack",
+    "alt_forms": [
+      "quickhacks"
+    ],
+    "peek": "A program fired from your cyberdeck at enemies or devices.",
+    "full_text": "Quickhacks are programs you install in a cyberdeck and fire at enemies or devices. Each costs RAM, takes an upload time before it lands, and runs for a set duration. Combat hacks do damage, control hacks disable, covert hacks keep you undetected and cost the least, and ultimates are the strongest and the most expensive."
+  },
+  {
+    "term_id": 1067,
+    "app_id": "1091500",
+    "term_key": "iconic-weapon",
+    "term": "Iconic weapon",
+    "alt_forms": [
+      "iconic weapons"
+    ],
+    "peek": "A unique named weapon with an effect no other weapon has.",
+    "full_text": "Iconic weapons are the unique named weapons, usually tied to a character or a quest rather than found in a shop. Each has an effect no other weapon has, and each can be upgraded to keep pace with your level instead of being outgrown."
+  },
+  {
+    "term_id": 1068,
+    "app_id": "1091500",
+    "term_key": "technical-ability",
+    "term": "Technical Ability",
+    "alt_forms": [],
+    "peek": "One of the five key attributes; it opens crafting and good cyberware.",
+    "full_text": "Technical Ability is one of the five key attributes set at character creation, alongside Body, Cool, Intelligence and Reflexes. It quietly helps every build, because it opens crafting and the cyberware you actually want."
+  },
+  {
+    "term_id": 1069,
+    "app_id": "22380",
+    "term_key": "hardcore-mode",
+    "term": "Hardcore mode",
+    "alt_forms": [],
+    "peek": "An optional survival mode: you must eat, drink and sleep, and ammo has weight.",
+    "full_text": "Hardcore mode can be switched on from the options at any time, and off again the same way; finishing the game with it on earns the achievement. Stimpaks and RadAway heal over time instead of instantly, ammunition has weight, and companions can die for good. You also drink, eat and sleep, and thirst climbs fastest."
+  },
+  {
+    "term_id": 1070,
+    "app_id": "22380",
+    "term_key": "damage-threshold",
+    "term": "Damage Threshold",
+    "alt_forms": [
+      "damage thresholds"
+    ],
+    "peek": "A flat amount subtracted from every hit, instead of a percentage.",
+    "full_text": "New Vegas grades armor by Damage Threshold (DT), a flat amount subtracted from every hit, rather than the percentage-based system other Fallout games use. A lighter suit with real DT can outlast a bulkier one that has none. Check an item's DT and weight in the Pip-Boy rather than judging by how heavy or armoured it looks."
+  },
+  {
+    "term_id": 1071,
+    "app_id": "22380",
+    "term_key": "tag-skill",
+    "term": "Tag skill",
+    "alt_forms": [
+      "tag skills",
+      "tagged skills"
+    ],
+    "peek": "One of three skills you pick at the start for fifteen points each.",
+    "full_text": "You choose three tag skills for fifteen points each. The gun or two you are handed at the start is based on the skills you tagged."
+  },
+  {
+    "term_id": 1072,
+    "app_id": "22380",
+    "term_key": "skill-book",
+    "term": "Skill book",
+    "alt_forms": [
+      "skill books"
+    ],
+    "peek": "A book worth three permanent skill points, or four with Comprehension.",
+    "full_text": "Skill books are three permanent points each, four with Comprehension, and there are about fifty-two of them. Magazines are ten points for a minute, doubled and tripled by the matching perks, and merchants sell them, so carry a few for a hard check."
+  },
+  {
+    "term_id": 1073,
+    "app_id": "22380",
+    "term_key": "infamy",
+    "term": "Infamy",
+    "alt_forms": [],
+    "peek": "One of the two tallies a faction keeps; killing one of theirs in the open costs thirty.",
+    "full_text": "Every town and faction keeps two separate tallies, fame and infamy, and your title with them comes from the pair. Being caught stealing costs two infamy; killing one of theirs in the open costs thirty. Wearing a faction's armour turns your standing with them neutral while it is on."
+  },
+  {
+    "term_id": 1074,
+    "app_id": "22380",
+    "term_key": "hit-squad",
+    "term": "Hit squad",
+    "alt_forms": [
+      "hit squads"
+    ],
+    "peek": "Assassins who walk across the map to find you after you fall to Shunned.",
+    "full_text": "Fall to Shunned with the Legion and squads of four assassins start walking across the map to find you. Anger the NCR too and Ranger squads join them."
+  },
+  {
+    "term_id": 1075,
+    "app_id": "22380",
+    "term_key": "cazador",
+    "term": "Cazador",
+    "alt_forms": [
+      "cazadores"
+    ],
+    "peek": "Giant orange wasps in swarms; their poison sting hurts.",
+    "full_text": "Cazadores are giant orange wasps in swarms of four or more, flying fast and erratic, and their sting does more raw damage than a giant radscorpion's and three times the poison, for longer. You will not sneak past them. Cripple a wing in V.A.T.S. and one drops out of the air and slows to a crawl."
+  },
+  {
+    "term_id": 1076,
+    "app_id": "22380",
+    "term_key": "night-stalker",
+    "term": "Night stalker",
+    "alt_forms": [
+      "night stalkers"
+    ],
+    "peek": "Coyote bodies with rattlesnake heads, common at night and in caves.",
+    "full_text": "Night stalkers are coyote bodies with rattlesnake heads, made in a lab and now everywhere at night and in caves. They leap and bite with venom weaker than a cazador's, but it stacks if several land, so treat the poison. They rattle and hiss when close, which is your warning."
+  },
+  {
+    "term_id": 1077,
+    "app_id": "22380",
+    "term_key": "companion-wheel",
+    "term": "Companion wheel",
+    "alt_forms": [],
+    "peek": "How you order your companions about.",
+    "full_text": "You can bring one person and one of the two non-humans at once, ordered through the companion wheel. Your companions cannot use antivenom, so heal them with stimpaks from the companion wheel."
+  },
+  {
+    "term_id": 1078,
+    "app_id": "22380",
+    "term_key": "snow-globe",
+    "term": "Snow globe",
+    "alt_forms": [
+      "snow globes"
+    ],
+    "peek": "Seven are hidden in the base game, each worth two thousand caps.",
+    "full_text": "Seven snow globes are hidden in the base game and each is worth two thousand caps at the Lucky 38, where they go on a display stand. Finding all seven is the achievement, and selling them is optional."
+  },
+  {
+    "term_id": 1079,
+    "app_id": "1942280",
+    "term_key": "materials",
+    "term": "Materials",
+    "alt_forms": [],
+    "peek": "The green blobs enemies drop; they count as both gold and experience.",
+    "full_text": "The green blobs enemies drop in Brotato are called materials, and picking one up hands over both the gold spent in the shop and the experience used to level up at the same time. Anything left uncollected when a wave ends is bagged automatically, and the bag's value is paid out a little at a time on later waves. Only fifty material blobs can exist on the ground at once."
+  },
+  {
+    "term_id": 1080,
+    "app_id": "1942280",
+    "term_key": "danger-level",
+    "term": "Danger level",
+    "alt_forms": [
+      "danger levels"
+    ],
+    "peek": "Brotato's difficulty slider, from Danger 0 up to Danger 5.",
+    "full_text": "Danger level is Brotato's difficulty slider, running from Danger 0 up to Danger 5, and each step keeps every increase from the levels below it. Raising it introduces tougher enemy types earlier, and from Danger 2 onward it also starts adding Elite and Horde waves into the run. Some unlockable characters are only reachable by clearing a run at a specific danger level."
+  },
+  {
+    "term_id": 1081,
+    "app_id": "1942280",
+    "term_key": "elite-wave",
+    "term": "Elite wave",
+    "alt_forms": [
+      "elite waves"
+    ],
+    "peek": "A wave with one tough unique enemy that drops a Legendary item.",
+    "full_text": "From Danger 2 upward, a run includes one or more Elite or Horde waves layered on top of the normal wave. Elite waves add one tough, unique enemy that will not repeat within the same run; killing it drops a guaranteed Legendary item and heals a chunk of health on pickup."
+  },
+  {
+    "term_id": 1082,
+    "app_id": "1942280",
+    "term_key": "horde-wave",
+    "term": "Horde wave",
+    "alt_forms": [
+      "horde waves"
+    ],
+    "peek": "A wave that throws extra enemies at you, worth less material each.",
+    "full_text": "Horde waves simply throw extra enemies at you, worth less material each but more in total. They appear from Danger 2 upward, layered on top of the normal wave. Danger 4 and 5 runs see three of these harder waves instead of one."
+  },
+  {
+    "term_id": 1083,
+    "app_id": "1942280",
+    "term_key": "reroll",
+    "term": "Reroll",
+    "alt_forms": [
+      "rerolls",
+      "rerolling"
+    ],
+    "peek": "Paying to refresh the shop; the fee climbs with each reroll.",
+    "full_text": "Between waves the shop can be rerolled for a fee that climbs with the wave number and with every reroll already spent that shop. Buying all four items on offer earns a free reroll. Any item can be locked to keep it in the shop at its current price."
+  },
+  {
+    "term_id": 1084,
+    "app_id": "1942280",
+    "term_key": "item-tags",
+    "term": "Item tags",
+    "alt_forms": [
+      "item tag"
+    ],
+    "peek": "Groups items by stat or playstyle; a character's tags weight the shop.",
+    "full_text": "Items are grouped by the stat or playstyle they support, such as melee damage or max health. Most characters favor a set of item tags, which weights the random shop toward items that suit how that character is meant to be played, rather than forcing any specific build."
+  },
+  {
+    "term_id": 1085,
+    "app_id": "1942280",
+    "term_key": "buffer",
+    "term": "Buffer",
+    "alt_forms": [],
+    "peek": "An enemy that runs away and boosts every other enemy while alive.",
+    "full_text": "A Buffer runs away from the player rather than closing in, and while alive it boosts every other enemy's health, damage and speed substantially, with buffed enemies outlined in red. Killing it quickly removes a much bigger problem than its health bar suggests."
+  },
+  {
+    "term_id": 1086,
+    "app_id": "1942280",
+    "term_key": "healer",
+    "term": "Healer",
+    "alt_forms": [],
+    "peek": "An enemy that wanders the crowd restoring health to nearby enemies.",
+    "full_text": "A Healer wanders among the crowd, restoring health to nearby enemies in an amount that climbs a little with every wave. It is not very tough on its own, so killing it quickly removes a much bigger problem than its health bar suggests, especially once a wave gets crowded."
+  },
+  {
+    "term_id": 1087,
+    "app_id": "1942280",
+    "term_key": "spitter",
+    "term": "Spitter",
+    "alt_forms": [
+      "spitters"
+    ],
+    "peek": "A weak early enemy that keeps its distance and fires projectiles.",
+    "full_text": "Spitters keep their distance and fire projectiles, retreating if the player gets too close. They are one of the weak, common enemy types of the first waves. They gain a flat amount of extra health and damage every wave they remain in play."
+  },
+  {
+    "term_id": 1088,
+    "app_id": "1942280",
+    "term_key": "legendary-loot-crate",
+    "term": "Legendary loot crate",
+    "alt_forms": [
+      "loot crate",
+      "loot crates"
+    ],
+    "peek": "The guaranteed reward for beating an Elite wave's unique enemy.",
+    "full_text": "Beating the unique enemy in an Elite wave always drops a Legendary-tier loot crate, which is guaranteed to contain a Legendary item rather than leaving it to chance like a normal crate. Picking it up also restores a set chunk of health on the spot."
+  },
+  {
+    "term_id": 1089,
+    "app_id": "1623730",
+    "term_key": "pal-sphere",
+    "term": "Pal Sphere",
+    "alt_forms": [
+      "pal spheres"
+    ],
+    "peek": "The item you throw at a weakened wild Pal to try to catch it.",
+    "full_text": "The Pal Sphere is the basic, earliest tool for catching wild Pals, thrown at a target to attempt a capture rather than guaranteeing one. The odds depend on the sphere's own capture power, how much health the target Pal has left, and situational bonuses such as landing the throw from behind. Its capture power is comparatively low, so tougher targets call for a higher-tier sphere."
+  },
+  {
+    "term_id": 1090,
+    "app_id": "1623730",
+    "term_key": "palbox",
+    "term": "Palbox",
+    "alt_forms": [],
+    "peek": "The base's anchor; it sets where you can build and put Pals to work.",
+    "full_text": "A base is anchored by a Palbox, whose placement sets both the base's location and the area where structures can be built and Pals put to work. Losing the Palbox destroys everything the base is built around, so protecting it matters as much as growing it."
+  },
+  {
+    "term_id": 1091,
+    "app_id": "1623730",
+    "term_key": "work-suitability",
+    "term": "Work Suitability",
+    "alt_forms": [],
+    "peek": "How well a Pal fits a job at your base.",
+    "full_text": "Every job at a base, from crafting to cooking to construction, carries its own workload value. Pairing tasks with Pals whose Work Suitability fits the job gets things done faster than assigning whichever Pal is nearby."
+  },
+  {
+    "term_id": 1092,
+    "app_id": "1623730",
+    "term_key": "breeding-farm",
+    "term": "Breeding Farm",
+    "alt_forms": [
+      "breeding farms"
+    ],
+    "peek": "A structure where two Pals of opposite genders produce a Pal Egg.",
+    "full_text": "Breeding lets two Pals of opposite genders produce a Pal Egg at a Breeding Farm, a structure unlocked at level nineteen that also requires clearing a specific story boss fight before it can actually be built. Once a male and female Pal are placed inside and a cake is left in the farm's chest, they begin breeding on their own, and keep going as long as cake remains."
+  },
+  {
+    "term_id": 1093,
+    "app_id": "1623730",
+    "term_key": "breeding-rank",
+    "term": "Breeding Rank",
+    "alt_forms": [],
+    "peek": "A hidden rarity tier; a lower number means a rarer, more powerful Pal.",
+    "full_text": "Which species hatches is decided by each parent's hidden Breeding Rank, a rarity tier where a lower number means a rarer, more powerful Pal. The game averages the two parents' ranks and picks the closest eligible species, so the resulting rank always falls between the two parents' own ranks."
+  },
+  {
+    "term_id": 1094,
+    "app_id": "1623730",
+    "term_key": "technology-points",
+    "term": "Technology Points",
+    "alt_forms": [
+      "technology point",
+      "ancient technology points"
+    ],
+    "peek": "Two point pools that unlock blueprints on the tech tree.",
+    "full_text": "Unlocking new blueprints runs through two separate point pools, ordinary Technology Points and Ancient Technology Points, spent on a shared tech tree. Technology Points mostly come from leveling up and from switching on new Fast Travel points. Ancient Technology Points come from defeating an Alpha Pal for the first time or beating a Tower's boss."
+  },
+  {
+    "term_id": 1095,
+    "app_id": "1623730",
+    "term_key": "alpha-pal",
+    "term": "Alpha Pal",
+    "alt_forms": [
+      "alpha pals"
+    ],
+    "peek": "A larger, tougher version of an ordinary Pal that acts as a roaming boss.",
+    "full_text": "Alpha Pals are simply larger, tougher versions of regular Pals scattered across the map, either standing in a fixed overworld spot or waiting at the end of a Dungeon. An Alpha hands out roughly ten times the experience when defeated, takes noticeably reduced damage from every source, and is generally harder to capture. It always drops Ancient Civilization Parts on top of its usual loot."
+  },
+  {
+    "term_id": 1096,
+    "app_id": "1623730",
+    "term_key": "predator-pal",
+    "term": "Predator Pal",
+    "alt_forms": [
+      "predator pals"
+    ],
+    "peek": "An overpowered Pal variant that cannot be captured and is missing from the world map.",
+    "full_text": "Predator Pals are overpowered variants of ordinary Pals that you cannot capture and that are missing from the world map. They are one of five distinct kinds of toughest fights, alongside Alpha Pals, Bounty Targets, Faction Leaders and Raid Bosses."
+  },
+  {
+    "term_id": 1097,
+    "app_id": "1623730",
+    "term_key": "raid-boss",
+    "term": "Raid Boss",
+    "alt_forms": [
+      "raid bosses"
+    ],
+    "peek": "The toughest fight: a powerful Pal summoned at your own base.",
+    "full_text": "Raid Bosses are the toughest tier of fight: a powerful Pal summoned at the player's own base. They demand real preparation and base defenses to survive."
+  },
+  {
+    "term_id": 1098,
+    "app_id": "1623730",
+    "term_key": "faction-leader",
+    "term": "Faction Leader",
+    "alt_forms": [
+      "faction leaders"
+    ],
+    "peek": "A leader of a hostile faction, fought one on one inside a Tower.",
+    "full_text": "Faction Leaders command hostile factions and are fought one on one inside a dedicated Tower. A Tower fight is a timed encounter: entering starts a five-minute clock, and running out of time before the boss falls gets the player killed and ejected. Up to four players can enter a Tower together."
+  },
+  {
+    "term_id": 1099,
+    "app_id": "220",
+    "term_key": "gravity-gun",
+    "term": "Gravity Gun",
+    "alt_forms": [],
+    "peek": "Secondary fire pulls and holds, primary fire punts.",
+    "full_text": "The Gravity Gun's secondary fire pulls and holds, and its primary fire punts. Explosive barrels hit hardest, sawblades cut zombies apart, and a held radiator works as a shield you can walk behind. It will not lift most enemies, but manhacks and scanners are fair game, and thrown grenades can go back where they came from."
+  },
+  {
+    "term_id": 1100,
+    "app_id": "220",
+    "term_key": "antlion",
+    "term": "Antlion",
+    "alt_forms": [
+      "antlions"
+    ],
+    "peek": "Blind hunters that track vibration; rocks are safe, sand is not.",
+    "full_text": "Antlions are blind and hunt vibration, so on the coast the rocks are safe and the sand is not. Step off and they come up."
+  },
+  {
+    "term_id": 1101,
+    "app_id": "220",
+    "term_key": "pheropod",
+    "term": "Pheropod",
+    "alt_forms": [
+      "bugbait"
+    ],
+    "peek": "An item that makes antlions read you as a guard and swarm what you mark.",
+    "full_text": "Once you have the pheropod from the Antlion Guard the antlions reverse: throw it and they read you as a guard and swarm whatever you marked. After the Antlion Guard you keep the pheropod and use antlions to break the Combine bunkers guarding the road to Nova Prospekt."
+  },
+  {
+    "term_id": 1102,
+    "app_id": "220",
+    "term_key": "combine-soldier",
+    "term": "Combine soldier",
+    "alt_forms": [
+      "combine soldiers"
+    ],
+    "peek": "Squad-based enemies that flank you while others lay down covering fire.",
+    "full_text": "Combine soldiers move in squads of four to six and will flank you while the rest lay down covering fire, so holding one angle gets you surrounded. A grenade breaks them out of cover and into the open, and you can throw theirs back. Kill the shotgun one first and keep your distance from the rest; up close they club you."
+  },
+  {
+    "term_id": 1103,
+    "app_id": "220",
+    "term_key": "rpg",
+    "term": "RPG",
+    "alt_forms": [
+      "rocket-propelled grenade launcher"
+    ],
+    "peek": "A launcher whose rockets you steer with its laser.",
+    "full_text": "The RPG carries three rockets, and every one is steerable: hold the laser where you want it and the rocket follows, even turning right around after a miss. A gunship shoots rockets out of the air, so loop yours around behind it instead of flying it in straight."
+  },
+  {
+    "term_id": 1104,
+    "app_id": "220",
+    "term_key": "sandtraps",
+    "term": "Sandtraps",
+    "alt_forms": [],
+    "peek": "The coastal chapter that teaches the sand.",
+    "full_text": "Sandtraps is the coastal chapter that teaches the sand. You go rock to rock on the way out. After the Antlion Guard you keep the pheropod and use antlions to break the Combine bunkers guarding the road to Nova Prospekt."
+  },
+  {
+    "term_id": 1105,
+    "app_id": "220",
+    "term_key": "ravenholm",
+    "term": "Ravenholm",
+    "alt_forms": [],
+    "peek": "A town where ammo is scarce and you fight with its traps.",
+    "full_text": "Ammo is scarce in Ravenholm on purpose, so fight with the town instead of your guns. Levers drop car traps and reset them; waist-high blade traps shred zombies while you duck under; propane spray ignites from a single shot. Poison zombies switch traps off, so deal with those first. Loose blades are gravity gun ammunition."
+  },
+  {
+    "term_id": 1106,
+    "app_id": "620",
+    "term_key": "gel",
+    "term": "Gel",
+    "alt_forms": [
+      "gels"
+    ],
+    "peek": "Three paints: blue bounces, orange removes friction, white lets you portal.",
+    "full_text": "Gels are three paints, all useless on glass. Blue bounces you higher the further you fell. Orange removes friction so you keep whatever speed you arrive with. White lets you portal a surface that refused portals before, but it will not stick to cubes or turrets, and the cleansing spray strips it."
+  },
+  {
+    "term_id": 1107,
+    "app_id": "620",
+    "term_key": "repulsion-gel",
+    "term": "Repulsion Gel",
+    "alt_forms": [
+      "blue gel"
+    ],
+    "peek": "The blue gel: bounce height scales with how far you dropped.",
+    "full_text": "Repulsion Gel is the blue one. Bounce height scales with how far you dropped, so gain height by falling onto it from somewhere higher, not by jumping. Two coated surfaces facing each other let you climb by bouncing between them."
+  },
+  {
+    "term_id": 1108,
+    "app_id": "620",
+    "term_key": "aerial-faith-plate",
+    "term": "Aerial Faith Plate",
+    "alt_forms": [
+      "aerial faith plates"
+    ],
+    "peek": "Launches you to a fixed destination, keeping the speed you arrive with.",
+    "full_text": "The Aerial Faith Plate launches to a fixed destination, but it keeps the speed you arrive with, so run or fall into one to travel further than it looks. It throws objects as well as you, and its arc can be fed through a portal."
+  },
+  {
+    "term_id": 1109,
+    "app_id": "620",
+    "term_key": "hard-light-bridge",
+    "term": "Hard Light Bridge",
+    "alt_forms": [
+      "hard light bridges"
+    ],
+    "peek": "Solid light that runs until something blocks it.",
+    "full_text": "A Hard Light Bridge is solid light that runs until something blocks it. Put a portal in its path to move the whole bridge somewhere else; it leaves the portal square-on, so centre the portal on the beam. It is also cover: a turret cannot see through it, let alone shoot."
+  },
+  {
+    "term_id": 1110,
+    "app_id": "620",
+    "term_key": "excursion-funnel",
+    "term": "Excursion Funnel",
+    "alt_forms": [
+      "excursion funnels"
+    ],
+    "peek": "A beam of weightless travel that passes through portals.",
+    "full_text": "An Excursion Funnel gives weightless travel along the beam. If it is carrying you the wrong way, look for the button that reverses it before assuming the route is shut. It passes through portals, so it can cross the whole chamber, and it ferries gel and cubes as well as you."
+  },
+  {
+    "term_id": 1111,
+    "app_id": "620",
+    "term_key": "thermal-discouragement-beam",
+    "term": "Thermal Discouragement Beam",
+    "alt_forms": [
+      "thermal discouragement beams"
+    ],
+    "peek": "The laser that feeds receptacles and relays; the exit usually needs it.",
+    "full_text": "The Thermal Discouragement Beam is a laser that exists to feed receptacles and relays; the exit usually will not open until it reaches one. It goes straight through glass. Held on a turret, it cooks it."
+  },
+  {
+    "term_id": 1112,
+    "app_id": "620",
+    "term_key": "redirection-cube",
+    "term": "Redirection cube",
+    "alt_forms": [
+      "redirection cubes"
+    ],
+    "peek": "A cube that aims the laser freely.",
+    "full_text": "A redirection cube aims the laser freely, while portals send it only along fixed directions. The laser exists to feed receptacles and relays."
+  },
+  {
+    "term_id": 1113,
+    "app_id": "620",
+    "term_key": "ping",
+    "term": "Ping",
+    "alt_forms": [
+      "pinging",
+      "pings"
+    ],
+    "peek": "A co-op way to point at a spot or count down a timed jump.",
+    "full_text": "In co-op you ping to point at a spot or to count down a timed jump; it carries without voice chat. Two players with two guns make four portals, and a portal one of you places links with the other's. Dying costs nothing but seconds."
+  }
+]

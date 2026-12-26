@@ -11,7 +11,7 @@
  *
  * Used for: buildBonsaiScopeStylesheet, after section 4 (the chip row) so these rules sit on top.
  *
- * Solves: section-4.ts is at its size limit; the slot's rules are their own piece.
+ * Solves: keeps the slot's rules in a piece of their own, apart from section-4.ts.
  *
  * Does not: Style the chips themselves (presetChipLabel.ts, section-4.ts) or the real line in the
  * chat (section-6.ts, whose look the slot's line copies).
@@ -69,7 +69,8 @@ export function buildDetailsSlotSection(): string {
           flex-direction: row !important;
           align-items: center !important;
           gap: 8px !important;
-          height: ${PRESET_CHIP_HEIGHT_PX}px;
+          min-height: ${PRESET_CHIP_HEIGHT_PX}px !important; /* Steam lowers it to the words, as it does a chip */
+          height: ${PRESET_CHIP_HEIGHT_PX}px !important;
           box-sizing: border-box !important;
           padding: 0 8px;
           border-radius: 4px;

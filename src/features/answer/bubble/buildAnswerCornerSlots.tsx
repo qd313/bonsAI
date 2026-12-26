@@ -11,7 +11,11 @@
  *     └──────────────────────────────────────────────┘
  *       last section ─ Right ─▶ Copy
  *                    ◀─ Left ── Copy
- *       Down from Copy: the note, Helpful, the first choice, Show details
+ *       under a warning with a button at the bubble's foot ("Ask anyway", "Open the AI tab"):
+ *       button ─ Right ─▶ Copy, and Left from Copy comes back to the button
+ *       Down from Copy: the first choice button or the checklist's step 1,
+ *         Helpful, the first "What went wrong?" choice, Show details (the first one drawn),
+ *         else the answer's own way down past the bubble (what is under the turn)
  *       Up from Copy: the answer's last section
  *
  * Used for: buildAnswerBubbleElement.tsx, once per finished answer.
@@ -34,13 +38,20 @@
  * Gotchas:
  * - Down from the corner is named, not left to Steam's geometry: the icon draws inside the bubble
  *   (still a sibling in the DOM), overlapping the last section's box by a few pixels, and an overlap
- *   is what made Steam treat two boxes as each below the other in runs/reply-block-copy-trap.json.
+ *   is what made Steam treat two boxes as each below the other in workshop:test-evidence/reply-block-copy-trap.json.
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
 import { ReplyCopyButton } from "../reply-actions/ReplyCopyButton";
 import { focusLastAnswerChunk } from "./answerBubbleNavigation";
+import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
+import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
 import { focusRegisteredReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import {
+  focusDownFromAnswerCorner,
+  queryLiveTurnSlot,
+  queryTurnSlot,
+} from "../../../shared/dpad/liveTurnFocusGraph";
 import {
   isDeckDirectionLeftEvent,
   isDownDeckButtonEvent,
@@ -54,6 +65,8 @@ export type AnswerCornerArgs = {
   streaming: boolean;
   /** When set, Copy shows (finished answers only). */
   getAnswerCopyText?: () => string;
+  /** The bubble's own Down past the whole answer (its last section's way down when nothing is left inside). */
+  downPastAnswer: () => boolean;
 };
 
 export type AnswerCorners = {
@@ -74,21 +87,6 @@ function takeThenFocus(nav: NavHolder, stop: "copy"): boolean {
   return focusRegisteredReplyStop(stop);
 }
 
-/**
- * Down out of the corner: the summed-up note when this answer has one (plan 68), then the thumbs
- * when they render, else the first "What went wrong?" choice when the reply has been rated down (the
- * thumbs are greyed then, and the choices sit right under them), else Show details.
- */
-function downOutOfCorner(): boolean {
-  return (
-    focusRegisteredReplyStop("summary-note") ||
-    focusRegisteredReplyStop("helpful") ||
-    focusRegisteredReplyStop("reason-chips") ||
-    focusRegisteredReplyStop("note-keep") ||
-    focusRegisteredReplyStop("show-details")
-  );
-}
-
 /*
  * In: the answer's key, whether it is still arriving, and the optional handler that switches the
  * icon on (`getAnswerCopyText` for Copy).
@@ -98,12 +96,32 @@ function downOutOfCorner(): boolean {
  * handler) is simply skipped, so a route into it answers false and the caller falls back.
  */
 export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
-  const { answerKey, streaming, getAnswerCopyText } = args;
+  const { answerKey, streaming, getAnswerCopyText, downPastAnswer } = args;
   const copyNavRef: NavHolder = { current: null };
   const showCornerCopy = Boolean(getAnswerCopyText) && !streaming;
 
   const rightIntoCorner = () => (showCornerCopy ? takeThenFocus(copyNavRef, "copy") : false);
   const upOutOfCorner = () => focusLastAnswerChunk(answerKey);
+  /*
+   * Left: the button at the bubble's own foot when this answer draws one (its Right is Copy, so Left mirrors it),
+   * else the answer's last section. On the Deck Left from Copy under the low-memory warning went to the
+   * words, not to "Ask anyway" beside it (workshop:test-evidence/plan109-M-GAPS.json, part 2). The
+   * button's own nav node, so the landing is Steam's transfer; false when this bubble holds no button.
+   */
+  const leftOutOfCorner = () => takeAnswerFootButton(getRegisteredAnswerBubble(answerKey)) || upOutOfCorner();
+  /*
+   * Down out of the corner: the first choice button or the checklist's first step (without them
+   * Down skips the whole list onto Helpful on the Deck), then the reply row (liveTurnFocusGraph.ts,
+   * `focusDownFromAnswerCorner`). The summed-up note is above the answer, so not on this way. This answer's own turn is found the way the last
+   * section's Down finds it, so both Downs reach the same stop.
+   */
+  /*
+   * With none of those drawn (a stopped answer reopened after leaving its chat), the answer's own way down past the
+   * bubble, the one its last section takes: on to what is under the turn. Left unclaimed, the press goes to Steam's own
+   * pick (on the Deck it read the first chip, by Steam's guess: workshop:test-evidence/plan109-M-GAPS.json part 1).
+   */
+  const downOutOfCorner = () =>
+    focusDownFromAnswerCorner(queryTurnSlot(answerKey) ?? queryLiveTurnSlot()) || downPastAnswer();
 
   const slots = (
     <>
@@ -113,11 +131,11 @@ export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
           className="bonsai-reply-copy-corner-slot"
           {...({
             navRef: copyNavRef,
-            onMoveLeft: () => upOutOfCorner(),
+            onMoveLeft: () => leftOutOfCorner(),
             onMoveUp: () => upOutOfCorner(),
             onMoveDown: () => downOutOfCorner(),
             onButtonDown: (button: unknown) => {
-              if (isDeckDirectionLeftEvent(button)) return upOutOfCorner();
+              if (isDeckDirectionLeftEvent(button)) return leftOutOfCorner();
               if (isDownDeckButtonEvent(button)) return downOutOfCorner();
               return false;
             },

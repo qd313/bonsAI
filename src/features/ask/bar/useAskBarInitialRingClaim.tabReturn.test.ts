@@ -13,6 +13,7 @@
  * Does not: Prove Steam's size change reaches the observer on the Deck -- only a device run can.
  */
 import { act, renderHook } from "@testing-library/react";
+import { markLate } from "../../../test-harness/steamMark";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAskBarInitialRingClaim } from "./useAskBarInitialRingClaim";
@@ -89,7 +90,7 @@ describe("useAskBarInitialRingClaim on a return from another Quick Access tab (p
     resetUiDocument();
     clearModalReturnFocus();
     takeFocus = vi.fn(() => {
-      lastPanel?.putRingOn(lastPanel.chip);
+      if (lastPanel) markLate(lastPanel.chip.ownerDocument, lastPanel.chip);
       return true;
     });
     registerNavFocus("unified-input", { current: { TakeFocus: takeFocus } });

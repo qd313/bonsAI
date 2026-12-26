@@ -9,8 +9,8 @@
  * Used for: CharacterPropGlyph.tsx only, split out so that file stays under the file-size
  * ratchet without touching the SVG path data itself (see that file's own "DO NOT REDRAW" note).
  *
- * Solves: Extracted 2026-09-21 — plan 63 lane Z, closing a files-over-400-lines regression.
- * CharacterPropGlyph.tsx's own header still explains what a prop and tint are used for; this
+ * Solves: Keeps CharacterPropGlyph.tsx under the file-size limit.
+ * CharacterPropGlyph.tsx's own header explains what a prop and tint are used for; this
  * file only explains how they are looked up.
  *
  * Does not: Draw anything. `inkFor`/`inkForDisc` return a color string, nothing more.
@@ -48,6 +48,7 @@ export type PropName =
   | "spear"
   | "turret"
   | "alig"
+  | "club"
   | "crate"
   | "pencil";
 
@@ -57,7 +58,7 @@ interface CharacterPropEntry {
   tint: string;
 }
 
-/** Keyed by the character keys in src/features/characters/characterPlaceholderEmoticonGrids.ts */
+/** Keyed by the character keys in characterCatalog.ts */
 export const CHARACTER_PROPS: Record<string, CharacterPropEntry> = {
   tf2_scout: { letter: "SC", prop: "bat", tint: "#4ecdc4" },
   tf2_soldier: { letter: "SO", prop: "launcher", tint: "#7a9e6a" },
@@ -90,6 +91,7 @@ export const CHARACTER_PROPS: Record<string, CharacterPropEntry> = {
   hades_zagreus: { letter: "Z", prop: "spear", tint: "#c94b7a" },
   portal_glados: { letter: "G", prop: "turret", tint: "#4ecdc4" },
   alig_ali_g: { letter: "AG", prop: "alig", tint: "#c9a227" },
+  caveman: { letter: "C", prop: "club", tint: "#c9a27a" },
   __random__: { letter: "?", prop: "crate", tint: "#5c4033" },
   __custom__: { letter: "+", prop: "pencil", tint: "#e8d5c4" },
 };

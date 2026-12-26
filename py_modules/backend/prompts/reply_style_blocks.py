@@ -3,7 +3,8 @@
 Purpose: Two of the player's own settings change how a reply reads rather than what it says
 -- reply verbosity (Caveman terse, Detailed, or the balanced default) and reply language.
 This file writes the instruction blocks for both, plus the one phrase-heuristic that lets a
-player override Caveman's terseness for a single question by asking for real depth.
+player override Caveman's terseness for a single question by asking for real depth. It also
+writes the block for the Quick answer (length ``glance``): two or three sentences and nothing else.
 
 Used for: Called from ollama_prompts.build_system_prompt on every turn to add these blocks
 near the end of the instructions, after the topic call-outs and spoiler policy are decided.
@@ -14,6 +15,8 @@ wording change to "how terse is caveman" never has to touch the topic-detection 
 Does not: Decide the reasoning budget or word-count ceiling used for the actual model call --
 that lives in ollama_ask_budgets. This file only writes prose instructions the model reads.
 """
+
+import re
 
 _REPLY_VERBOSITY_SHARED = (
     "REPLY VERBOSITY: This block shapes visible coaching prose only (the answer body after the required "
@@ -45,7 +48,7 @@ def user_asks_for_detail_depth(question: str) -> bool:
 
 
 def terse_reply_applies(reply_verbosity: object) -> bool:
-    """True when the Reply style slider is on its Terse stop (plan 93).
+    """True when the Reply style slider is on its Terse stop.
 
     Terse is a stop on the slider, not an Ask mode, so it applies in Speed, Strategy and Expert
     alike. Only the exact saved id counts, so a stray value cannot shorten anyone's answers.
@@ -73,12 +76,76 @@ def build_reply_language_block(reply_language: str) -> str:
     )
 
 
+# "Headline first". One sentence in the prompt asks the AI to open the answer
+# with one short sentence that carries the point, so the reply-ready popup over a game (it shows only the first
+# words), a spoken answer and the first thing in the panel are useful by themselves. Nothing is drawn differently;
+# only the words change. It sits here, with the other reply-shape rules, rather than in ollama_prompts.py: it shapes
+# how the reply reads, not what it is about, and the one switch below turns it off completely. It is the house
+# style, not a setting: on, the maintainer's call after the answer test (more first
+# sentences stand alone; a little of an ending can slip out on story questions).
+HEADLINE_FIRST_ON = True
+HEADLINE_FIRST_LINE = (
+    "HEADLINE FIRST: After the status line, open the answer with one short sentence that tells the player the main "
+    "thing to do or know, plain enough to make sense if it is all they read and giving away no spoiler, late boss "
+    "or ending; then go on with the answer exactly as you would have, keeping every detail from the notes."
+)
+
+
+# Words and phrases that mean "a note about how my answers open or are shaped". When one of the
+# notes picked for a turn holds one, that turn leaves the Headline sentence out, so the note decides and the house
+# style steps aside. Asking the AI to choose between the note and the sentence did not work on the answer test (the
+# note won about one answer in five); with no sentence no answer opened with a one-line summary. The list is plain
+# on purpose and matched on whole words, with no model call. A false match only costs that one person the house
+# opening, on turns where one of their own notes mentions one of these words.
+OPENING_NOTE_PHRASES = (
+    "summary",
+    "summarise",
+    "summarize",
+    "headline",
+    "tl;dr",
+    "tldr",
+    "first line",
+    "first sentence",
+    "opening line",
+    "full answer",
+    "short answer",
+    "get to the point",
+    "no intro",
+)
+_OPENING_NOTE_RE = re.compile(
+    r"(?<!\w)(?:" + "|".join(r"\s+".join(re.escape(w) for w in ph.split()) for ph in OPENING_NOTE_PHRASES) + r")(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def notes_ask_about_the_opening(user_notes_block: str) -> bool:
+    """Does any note line in the turn's notes block (the lines that start with "- ") hold a phrase from the list?
+
+    The block's own heading line is never looked at, only the person's notes.
+    """
+    for line in (user_notes_block or "").splitlines():
+        if line.startswith("- ") and _OPENING_NOTE_RE.search(line[2:]):
+            return True
+    return False
+
+
+def build_headline_first_block(user_notes_block: str = "") -> str:
+    """The Headline-first sentence as its own paragraph, or nothing while the switch is off.
+
+    Also nothing on a turn whose picked notes ask about how an answer opens (``user_notes_block`` is the same block
+    ``pick_notes_for_turn`` made for the turn): the person's note decides.
+    """
+    if not HEADLINE_FIRST_ON or notes_ask_about_the_opening(user_notes_block):
+        return ""
+    return f"\n\n{HEADLINE_FIRST_LINE}\n"
+
+
 def build_terse_reply_block(
     question: str, *, character_roleplay_on: bool = False, ask_mode: str = "speed"
 ) -> str:
-    """The Terse stop: three lines, then a menu of ways to go deeper, in any Ask mode.
+    """The Terse stop: about 40 words, then a menu of ways to go deeper, in any Ask mode.
 
-    Wording only. Nothing counts lines, trims a reply or asks again; the cost of that choice (a
+    Wording only. Nothing counts words, trims a reply or asks again; the cost of that choice (a
     cap that is a tendency, not a guarantee) is written up in docs/roadmap-details.md. This takes
     the place of the Reply style block entirely (the Terse stop is the slider's stop, so no other
     stop's length block is sent with it), and a
@@ -92,13 +159,13 @@ def build_terse_reply_block(
     is_followup = (question or "").lstrip().startswith(STRATEGY_FOLLOWUP_PREFIX)
     if user_asks_for_detail_depth(question):
         cap = (
-            "The player asked for depth, so the three-line cap is loosened for this one reply: use as "
+            "The player asked for depth, so the 40-word cap is loosened for this one reply: use as "
             "many sentences or bullets as the answer needs, up to about ten, still answer-first, "
             "still no filler. No sentence over 15 words.\n"
         )
     else:
         cap = (
-            "Write at most THREE lines in total before the menu. A line is one sentence or one bullet. "
+            "Write at most 40 words in total before the menu: two or three short sentences, and stop as soon as the question is answered. "
             "Lead with the answer; no greeting, no recap, no offer to help further. "
             "No sentence over 15 words.\n"
         )
@@ -146,7 +213,7 @@ def build_terse_reply_block(
         "carefully as you need, then compress. A screenshot question gets the same cap.\n"
         "It overrides the REPLY STYLE setting and any other wording about length or thoroughness.\n"
         f"{voice}"
-        "Not counted toward the lines: fenced panels (the menu below, a ```json TDP block, "
+        "Not counted toward the words: fenced panels (the menu below, a ```json TDP block, "
         "```bonsai-cite```, ```bonsai-spoiler```), code blocks and file paths.\n"
         "Auto-clarity: for irreversible or destructive warnings (delete, wipe, format, remove "
         "prefix/compatdata), write that warning in clear normal prose outside the cap, then go back "
@@ -154,6 +221,60 @@ def build_terse_reply_block(
         "Do NOT write a ```bonsai-strategy-checklist block.\n"
         f"{followup}"
         f"{menu}"
+    )
+
+
+def glance_reply_applies(reply_verbosity: object) -> bool:
+    """True when this turn's length is ``glance``, the Quick answer.
+
+    It is not a stop on the Reply style slider and it is not ``short`` (the settings read that word as
+    Caveman). Only the exact id counts, so a stray value cannot shorten anyone's answers.
+    """
+    return reply_verbosity == "glance"
+
+
+def build_glance_reply_block(
+    question: str, *, character_roleplay_on: bool = False, ask_mode: str = "speed"
+) -> str:
+    """The Quick answer: two or three short sentences, the thing to do first, and nothing else.
+
+    Wording only, like the Terse block: nothing counts sentences or trims a reply. Unlike Terse it
+    asks for no menu of choices and no list, and words like "step by step" do not loosen it: Quick is
+    what was chosen, and the longer answer is a different length. A warning about losing files is
+    kept even when it makes one sentence more.
+    """
+    mode = ask_mode if ask_mode in ("strategy", "expert") else "speed"
+    voice = ""
+    if character_roleplay_on:
+        voice = (
+            "A character voice is active: keep the character's words and manner, but the limit above "
+            "still applies. The character does not get extra sentences.\n"
+        )
+    followup = ""
+    if (question or "").lstrip().startswith(STRATEGY_FOLLOWUP_PREFIX):
+        followup = (
+            "This message is a menu choice: answer about exactly the topic the player picked. Ignore anything "
+            "in the message that asks for a cheat section, a longer coaching answer or a checklist.\n"
+        )
+    return (
+        f"\n\nQUICK ANSWER ({mode.capitalize()}):\n"
+        "After the status line, write two or three short sentences, then stop. The status line is not one of them "
+        "and is not the answer, so the answer comes after it. The first sentence is the one thing the player "
+        "should do first, or the direct answer to what they asked. No greeting, no recap, and no sentence about "
+        "what you are doing or about to do. Keep each sentence under 20 words.\n"
+        "Plain sentences only: no list, no numbered or bulleted steps, no checklist, no title or heading, "
+        "no menu of choices, no offer to help further.\n"
+        "This limits what you WRITE, not how hard you think: read any screenshot as carefully as you need.\n"
+        "It overrides the REPLY STYLE setting and any other wording about length, thoroughness, sections "
+        "or labelled card lines.\n"
+        f"{voice}"
+        f"{followup}"
+        "Not counted as sentences: a ```json TDP block, ```bonsai-cite```, ```bonsai-spoiler```, code blocks "
+        "and file paths. Still add the ```json TDP block when you recommend a power or clock value, because "
+        "it is what applies it.\n"
+        "Auto-clarity: if the player asks about, or you suggest, anything that would delete or overwrite saves "
+        "or other files (delete, wipe, format, factory reset, remove a prefix or compatdata folder), say in its "
+        "own plain sentence what is lost and to back it up first. Never leave that warning out to stay short.\n"
     )
 
 

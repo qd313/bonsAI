@@ -46,7 +46,9 @@ from backend.knowledge.knowledge_base_schema import (  # noqa: E402
     DEFAULT_EMBEDDING_DIM,
     DEFAULT_EMBEDDING_MODEL,
     EMBEDDING_VARIANT,
+    LOAD_ORDER_SCHEMA_SQL,
     apply_schema,
+    load_order_name_key,
     normalize_alias,
     pack_embedding_vector,
     write_manifest,
@@ -58,6 +60,8 @@ MAINTAINER_LICENSE = "bonsAI-maintainer"
 
 # Licence strings as stored on cards → deed URL (ATTR-2.2). ATTR-5.2 will later refuse an
 # unversioned "CC BY-SA" reaching a published corpus.
+CC0_LICENSE = "CC0-1.0"
+CC0_DEED_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 _LICENSE_DEED_URLS: dict[str, str] = {
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
     "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
@@ -67,6 +71,8 @@ _LICENSE_DEED_URLS: dict[str, str] = {
     "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
     "CC-BY-SA-4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
     "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "CC0-1.0": CC0_DEED_URL,
+    "CC0 1.0": CC0_DEED_URL,
     "GFDL": "https://www.gnu.org/licenses/fdl-1.3.html",
     "GNU Free Documentation License": "https://www.gnu.org/licenses/fdl-1.3.html",
 }
@@ -81,6 +87,8 @@ def licence_deed_url(license_name: str) -> str:
         return _LICENSE_DEED_URLS[raw]
     key = raw.upper().replace("_", "-")
     compact = key.replace(" ", "")
+    if compact.startswith("CC0"):
+        return CC0_DEED_URL
     for name, url in _LICENSE_DEED_URLS.items():
         if name.upper().replace(" ", "").replace("_", "-") == compact:
             return url
@@ -111,6 +119,10 @@ def licence_string_includes_version(license_name: str) -> bool:
     if "GFDL" in compact or "FREEDOCUMENTATION" in compact:
         return True
     return bool(re.search(r"\d", raw))
+
+
+def _table_exists(conn: sqlite3.Connection, name: str) -> bool:
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)).fetchone() is not None
 
 
 def _card_title(game_title: str, section_name: str) -> str:
@@ -193,6 +205,8 @@ def _attributions_header_lines() -> list[str]:
         "  source site, the licence, and a link to the material (see the groups below).",
         "- **CC BY cards:** redistribution and adaptation are allowed with attribution under",
         "  that BY deed (no ShareAlike obligation from that card alone).",
+        "- **CC0 cards:** the source gave up every condition, so none apply. Those sources are",
+        "  listed in their own group below, credited as a courtesy only.",
         "- **Maintainer-authored** cards (`bonsAI-maintainer`, no `source_url`) credit nobody",
         "  beyond bonsAI; they are not third-party licensed material.",
         "- **Publish policy (D20):** the published corpus is distributed as one work under",
@@ -212,6 +226,49 @@ def _attributions_header_lines() -> list[str]:
     ]
 
 
+def _load_order_credit_lines(conn: sqlite3.Connection) -> list[str]:
+    """The credits block for LOOT's lists, or nothing when the library holds none.
+
+    A courtesy only (CC0 asks for no credit): it names LOOT and gives each game's repository, the commit's
+    date and the day it was read.
+    """
+    if not _table_exists(conn, "load_order_sources"):
+        return []
+    lines = [f"### LOOT, the load-order tool · {CC0_LICENSE}", "", f"- Licence: [{CC0_LICENSE}]({CC0_DEED_URL})"]
+    for game_key, repository, commit_date, date_read in conn.execute(
+        "SELECT game_key, repository, commit_date, date_read FROM load_order_sources ORDER BY game_key"
+    ):
+        label = LOAD_ORDER_GAMES.get(game_key, game_key)
+        lines.append(f"- {label} load-order rules: {repository} (LOOT's list of {commit_date}, read {date_read})")
+    lines.append("")
+    return lines
+
+
+def _attribution_entry_lines(entry: dict[str, Any]) -> list[str]:
+    """The ATTRIBUTIONS.md block for one (source, licence) group."""
+    source = str(entry.get("source") or "").strip()
+    license_name = str(entry.get("license") or "").strip() or "(unspecified)"
+    page_url = str(entry.get("url") or "").strip()
+    deed = licence_deed_url(license_name)
+    captured = str(entry.get("captured") or "").strip()
+    lines = [f"### {source} · {license_name}", ""]
+    if deed:
+        lines.append(f"- Licence: [{license_name}]({deed})")
+    else:
+        lines.append(f"- Licence: {license_name}")
+    if page_url:
+        lines.append(f"- Example page: {page_url}")
+    if captured:
+        lines.append(f"- Oldest capture in this group: {captured}")
+    cards = entry.get("cards") or []
+    if cards:
+        lines.append("- Cards:")
+        for card in cards:
+            lines.append(f"  - {card}")
+    lines.append("")
+    return lines
+
+
 def format_attributions_markdown(conn: sqlite3.Connection) -> str:
     """Build ATTRIBUTIONS.md body from the live corpus connection (ATTR-2 / 3)."""
     entries = sorted(
@@ -220,32 +277,27 @@ def format_attributions_markdown(conn: sqlite3.Connection) -> str:
     )
 
     lines: list[str] = _attributions_header_lines()
-    if not entries:
+    cc0_entries = [e for e in entries if str(e.get("license") or "").strip() == CC0_LICENSE]
+    entries = [e for e in entries if e not in cc0_entries]
+    loot_lines = _load_order_credit_lines(conn)
+    if not entries and not cc0_entries and not loot_lines:
         lines.append("_No third-party sourced cards in this build._")
         lines.append("")
     else:
         for entry in entries:
-            source = str(entry.get("source") or "").strip()
-            license_name = str(entry.get("license") or "").strip() or "(unspecified)"
-            page_url = str(entry.get("url") or "").strip()
-            deed = licence_deed_url(license_name)
-            captured = str(entry.get("captured") or "").strip()
-            lines.append(f"### {source} · {license_name}")
-            lines.append("")
-            if deed:
-                lines.append(f"- Licence: [{license_name}]({deed})")
-            else:
-                lines.append(f"- Licence: {license_name}")
-            if page_url:
-                lines.append(f"- Example page: {page_url}")
-            if captured:
-                lines.append(f"- Oldest capture in this group: {captured}")
-            cards = entry.get("cards") or []
-            if cards:
-                lines.append("- Cards:")
-                for card in cards:
-                    lines.append(f"  - {card}")
-            lines.append("")
+            lines.extend(_attribution_entry_lines(entry))
+        if cc0_entries or loot_lines:
+            lines.extend(
+                [
+                    "## No-conditions sources (CC0)",
+                    "",
+                    "No conditions apply to these sources; they are credited as a courtesy.",
+                    "",
+                ]
+            )
+            for entry in cc0_entries:
+                lines.extend(_attribution_entry_lines(entry))
+            lines.extend(loot_lines)
 
     maintainer_titles = _maintainer_strategy_titles(conn)
     compat_n = int(
@@ -397,40 +449,120 @@ STARTING_OUT_KIND = "starting_out"
 _STARTING_OUT_NAME_PREFIX = "Starting out in"
 
 
-def mistyped_starting_out_rows(sections: list[dict]) -> list[str]:
+def _row_name_with_file(row: dict, origin: str | None) -> str:
+    name = str(row.get("name") or f"section {row.get('section_id')}")
+    return name if origin in (None, SEED_LABEL) else f"{name} [{origin}]"
+
+
+def mistyped_starting_out_rows(sections: list[dict], origins: list[str] | None = None) -> list[str]:
     """Names of rows called "Starting out in ..." that are not typed ``starting_out`` (D65).
 
     Helpers writing a new game's notes may still file these as `mechanic` (the kind
     `starting_out` replaces) while this lands elsewhere -- this check catches any left that
     way before the corpus builds, so a re-typing pass is never skipped by accident.
     """
+    labels = origins or [None] * len(sections)
     return sorted(
-        str(s.get("name") or f"section {s.get('section_id')}")
-        for s in sections
+        _row_name_with_file(s, o)
+        for s, o in zip(sections, labels)
         if str(s.get("name") or "").startswith(_STARTING_OUT_NAME_PREFIX)
         and str(s.get("section_type") or "") != STARTING_OUT_KIND
     )
 
 
-def _glossary_row_problems(rows: list[Any], game_ids: dict[str, int]) -> list[str]:
+SOURCES_SUFFIX = ".sources.json"
+
+
+def _folder_json_files(folder: Path) -> list[Path]:
+    """The ``*.json`` files in a content folder, sorted by name; none when the folder is missing.
+
+    A ``<batch>.sources.json`` file is a content lane's note of where each row came from, not
+    content, so it is skipped.
+    """
+    if not folder.is_dir():
+        return []
+    return sorted(
+        p for p in folder.glob("*.json") if p.is_file() and not p.name.endswith(SOURCES_SUFFIX)
+    )
+
+
+def _glossary_rows_with_origin() -> list[tuple[str, Any]]:
+    """Every glossary row as ``(file label, row)``: the main file, then data/kb/glossary/*.json."""
+    out: list[tuple[str, Any]] = []
+    main = KB_DATA_DIR / "glossary_terms.json"
+    sources = [(main.name, main)] if main.is_file() else []
+    sources += [(f"glossary/{p.name}", p) for p in _folder_json_files(KB_DATA_DIR / "glossary")]
+    for label, path in sources:
+        rows = _load_json(path)
+        if not isinstance(rows, list):
+            raise SystemExit(f"{label}: the file must hold a list of words")
+        out.extend((label, row) for row in rows)
+    return out
+
+
+def load_glossary_rows() -> list[Any]:
+    """The merged glossary word list (main file, then the folder), the way the build reads it."""
+    return [row for _, row in _glossary_rows_with_origin()]
+
+
+def _resolve_glossary_game(
+    row: dict, app_ids: dict[str, int], library_ids: set[int]
+) -> tuple[int | None, str | None]:
+    """The library game a word belongs to, or the reason it names none.
+
+    A word names its game by ``app_id`` (a Steam id) or by ``game_id`` (the library's own id, for
+    the games with no Steam id). One of the two is required; if both are given they must agree.
+    """
+    app_id = str(row.get("app_id") or "").strip()
+    raw_game_id = row.get("game_id")
+    by_app = app_ids.get(app_id) if app_id else None
+    if app_id and by_app is None:
+        return None, f"no game has app_id {app_id!r}"
+    by_id = None
+    if raw_game_id is not None and str(raw_game_id).strip() != "":
+        try:
+            by_id = int(str(raw_game_id).strip())
+        except ValueError:
+            return None, f"game_id {raw_game_id!r} is not a number"
+        if by_id not in library_ids:
+            return None, f"no game has game_id {by_id}"
+    if by_app is None and by_id is None:
+        return None, "needs an app_id or a game_id"
+    if by_app is not None and by_id is not None and by_app != by_id:
+        return None, f"app_id {app_id!r} and game_id {by_id} name different games"
+    return (by_app if by_app is not None else by_id), None
+
+
+def _glossary_row_problems(
+    rows: list[Any],
+    game_ids: dict[str, int],
+    origins: list[str] | None = None,
+    library_ids: set[int] | None = None,
+) -> list[str]:
     """Reasons the glossary file cannot be built; empty when every row is fine.
 
     The matcher on the screen keeps the first of two words with one spelling and silently
     skips the second, so a repeat is refused here rather than lost there.
     """
+    if library_ids is None:
+        library_ids = set(game_ids.values())
     problems: list[str] = []
     seen_ids: set[int] = set()
-    seen_keys: set[tuple[str, str]] = set()
-    seen_spellings: set[tuple[str, str]] = set()
+    seen_keys: set[tuple[int | None, str]] = set()
+    seen_spellings: set[tuple[int | None, str]] = set()
     for index, row in enumerate(rows):
         label = f"row {index + 1}"
+        if origins:
+            label = f"{origins[index]} {label}"
         if not isinstance(row, dict):
             problems.append(f"{label} is not an object")
             continue
         label = f"{label} ({row.get('term_key') or row.get('term') or '?'})"
-        app_id = str(row.get("app_id") or "").strip()
-        if app_id not in game_ids:
-            problems.append(f"{label}: no game has app_id {app_id!r}")
+        # Repeat checks key on the resolved library game, so an app_id row and a game_id row
+        # for one game still collide.
+        game, game_problem = _resolve_glossary_game(row, game_ids, library_ids)
+        if game_problem:
+            problems.append(f"{label}: {game_problem}")
         for field in ("term_key", "term", "peek", "full_text"):
             if not str(row.get(field) or "").strip():
                 problems.append(f"{label}: {field} is empty")
@@ -446,12 +578,12 @@ def _glossary_row_problems(rows: list[Any], game_ids: dict[str, int]) -> list[st
             if term_id in seen_ids:
                 problems.append(f"{label}: term_id {term_id} repeats")
             seen_ids.add(term_id)
-        key = (app_id, str(row.get("term_key") or "").strip())
+        key = (game, str(row.get("term_key") or "").strip())
         if key in seen_keys:
             problems.append(f"{label}: term_key repeats for this game")
         seen_keys.add(key)
         for spelling in [str(row.get("term") or ""), *alt_forms]:
-            spelling_key = (app_id, spelling.strip().lower())
+            spelling_key = (game, spelling.strip().lower())
             if spelling.strip() and spelling_key in seen_spellings:
                 problems.append(f"{label}: the spelling {spelling!r} is used twice for this game")
             seen_spellings.add(spelling_key)
@@ -459,30 +591,32 @@ def _glossary_row_problems(rows: list[Any], game_ids: dict[str, int]) -> list[st
 
 
 def _seed_glossary_terms(conn: sqlite3.Connection) -> int:
-    """Write data/kb/glossary_terms.json into the glossary_terms table; returns the row count.
+    """Write the glossary words into the glossary_terms table; returns the row count.
 
-    A missing file gives 0 rows, the way the tips file does. A bad row stops the build.
+    Reads data/kb/glossary_terms.json, then every file in data/kb/glossary/ (so several content
+    lanes can add words without sharing one file). A missing file or folder gives no rows, the
+    way the tips file does. A bad row stops the build, naming the file it came from.
     """
-    path = KB_DATA_DIR / "glossary_terms.json"
-    if not path.is_file():
+    pairs = _glossary_rows_with_origin()
+    if not pairs:
         return 0
-    rows = _load_json(path)
-    if not isinstance(rows, list):
-        raise SystemExit("glossary_terms.json: the file must hold a list of words")
+    rows = [row for _, row in pairs]
+    origins = [label for label, _ in pairs]
     game_ids = {
         str(app_id): int(game_id)
         for game_id, app_id in conn.execute("SELECT game_id, app_id FROM games WHERE app_id IS NOT NULL")
     }
-    problems = _glossary_row_problems(rows, game_ids)
+    library_ids = {int(g) for (g,) in conn.execute("SELECT game_id FROM games")}
+    problems = _glossary_row_problems(rows, game_ids, origins, library_ids)
     if problems:
-        raise SystemExit("glossary_terms.json: " + "; ".join(problems))
+        raise SystemExit("glossary: " + "; ".join(problems))
     conn.executemany(
         "INSERT INTO glossary_terms(term_id, game_id, term_key, term, alt_forms, peek, full_text) "
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
         [
             (
                 int(r["term_id"]),
-                game_ids[str(r["app_id"]).strip()],
+                _resolve_glossary_game(r, game_ids, library_ids)[0],
                 str(r["term_key"]).strip(),
                 str(r["term"]).strip(),
                 json.dumps(r.get("alt_forms") or [], ensure_ascii=False),
@@ -495,13 +629,215 @@ def _seed_glossary_terms(conn: sqlite3.Connection) -> int:
     return len(rows)
 
 
+# LOOT's load-order rules (data/kb/load_order/<game>.json, made by scripts/kb/fetch_loot_masterlist.py).
+LOAD_ORDER_GAMES = {"fallout4": "Fallout 4", "skyrimse": "Skyrim Special Edition"}
+_LOAD_ORDER_HEADER_FIELDS = ("game", "repository", "commit", "commit_date", "licence", "date_read")
+_LOAD_ORDER_ITEM_KEYS = ("display", "detail", "condition", "constraint")
+_LOAD_ORDER_LISTS = ("after", "requires", "incompatible")
+_LOAD_ORDER_LINK = re.compile(r"https?://|nexusmods", re.IGNORECASE)
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _load_order_files() -> list[tuple[str, Any]]:
+    """Every data/kb/load_order/*.json as ``(file label, parsed file)``; none when the folder is missing."""
+    return [(f"load_order/{p.name}", _load_json(p)) for p in _folder_json_files(KB_DATA_DIR / "load_order")]
+
+
+def _holds_link(value: Any) -> bool:
+    if isinstance(value, str):
+        return bool(_LOAD_ORDER_LINK.search(value))
+    if isinstance(value, dict):
+        value = list(value.values())
+    return isinstance(value, list) and any(_holds_link(v) for v in value)
+
+
+def _load_order_header_problems(label: str, data: Any, seen_games: dict[str, str]) -> list[str]:
+    if not isinstance(data, dict) or not isinstance(data.get("header"), dict):
+        return [f"{label}: must be an object with a header"]
+    head = data["header"]
+    problems = [f"{label}: header {f} is missing" for f in _LOAD_ORDER_HEADER_FIELDS if not str(head.get(f) or "").strip()]
+    game = head.get("game")
+    if game and game not in LOAD_ORDER_GAMES:
+        problems.append(f"{label}: game {game!r} is not one of {', '.join(LOAD_ORDER_GAMES)}")
+    elif game in seen_games:
+        problems.append(f"{label}: game {game} appears twice (also in {seen_games[game]})")
+    elif game:
+        seen_games[game] = label
+    if head.get("licence") and head["licence"] != CC0_LICENSE:
+        problems.append(f"{label}: header licence must be {CC0_LICENSE!r}, not {head['licence']!r}")
+    for field in ("commit_date", "date_read"):
+        if head.get(field) and not _ISO_DATE.fullmatch(str(head[field])):
+            problems.append(f"{label}: header {field} must look like 2026-11-01")
+    if head.get("commit") and not re.fullmatch(r"[0-9a-f]{40}", str(head["commit"])):
+        problems.append(f"{label}: header commit must be the full 40-character hash")
+    return problems
+
+
+def _load_order_entry_problems(label: str, entry: Any, seen_names: set[str]) -> list[str]:
+    if not isinstance(entry, dict) or not str(entry.get("name") or "").strip():
+        return [f"{label}: an entry has no name"]
+    name = entry["name"]
+    where = f"{label} entry {name!r}"
+    problems: list[str] = []
+    if name.lower() in seen_names:
+        problems.append(f"{where}: appears twice (names compare without case)")
+    seen_names.add(name.lower())
+    if not isinstance(entry.get("isPattern"), bool):
+        problems.append(f"{where}: isPattern must be true or false")
+    elif entry["isPattern"]:
+        try:
+            re.compile(name)
+        except re.error:
+            problems.append(f"{where}: isPattern is set but the name is not a regular expression (pattern)")
+    if "group" in entry and not isinstance(entry["group"], str):
+        problems.append(f"{where}: group must be text")
+    for field in _LOAD_ORDER_LISTS:
+        items = entry.get(field)
+        if not isinstance(items, list):
+            problems.append(f"{where}: {field} must be a list")
+            continue
+        for item in items:
+            if not isinstance(item, dict) or not str(item.get("name") or "").strip():
+                problems.append(f"{where}: an {field} item has no name")
+            elif any(k not in ("name", *_LOAD_ORDER_ITEM_KEYS) or not isinstance(v, str) for k, v in item.items()):
+                problems.append(f"{where}: an {field} item holds a field the build does not know")
+    messages = entry.get("messages")
+    if not isinstance(messages, list):
+        problems.append(f"{where}: messages must be a list")
+        messages = []
+    for msg in messages:
+        if not isinstance(msg, dict) or msg.get("type") not in ("say", "warn", "error"):
+            problems.append(f"{where}: message type {(msg or {}).get('type')!r} is not say, warn or error")
+        elif not str(msg.get("text") or "").strip():
+            problems.append(f"{where}: a message has no text")
+        elif not isinstance(msg.get("subs"), list) or not all(isinstance(x, str) for x in msg["subs"]):
+            problems.append(f"{where}: message subs must be a list of text")
+        elif msg.get("condition") is not None and not isinstance(msg["condition"], str):
+            problems.append(f"{where}: message condition must be text or null")
+    if not any(entry.get(k) for k in (*_LOAD_ORDER_LISTS, "messages")):
+        problems.append(f"{where}: carries no rule")
+    if _holds_link(entry):
+        problems.append(f"{where}: holds a web link")
+    return problems
+
+
+def _load_order_problems(pairs: list[tuple[str, Any]]) -> list[str]:
+    """Reasons the load-order files cannot be built; empty when every file and entry is fine."""
+    problems: list[str] = []
+    seen_games: dict[str, str] = {}
+    for label, data in pairs:
+        head_problems = _load_order_header_problems(label, data, seen_games)
+        problems.extend(head_problems)
+        if not isinstance(data, dict) or not isinstance(data.get("header"), dict):
+            continue
+        if not isinstance(data.get("groups"), list) or not isinstance(data.get("entries"), list):
+            problems.append(f"{label}: groups and entries must be lists")
+            continue
+        if _holds_link(data["groups"]):
+            problems.append(f"{label}: a group holds a web link")
+        names: set[str] = set()
+        for entry in data["entries"]:
+            problems.extend(_load_order_entry_problems(label, entry, names))
+    return problems
+
+
+def _seed_load_order(conn: sqlite3.Connection) -> int:
+    """Write LOOT's rules into load_order_sources and load_order_rules; returns the rule count.
+
+    With no files in data/kb/load_order/ nothing is created: the library has no such table, the way a
+    library built before the table existed has none, and the reader treats both as "no rule". A bad
+    file stops the build, naming the file and the entry.
+    """
+    pairs = _load_order_files()
+    if not pairs:
+        return 0
+    problems = _load_order_problems(pairs)
+    if problems:
+        raise SystemExit("load_order: " + "; ".join(problems[:12]) + (" ..." if len(problems) > 12 else ""))
+    conn.executescript(LOAD_ORDER_SCHEMA_SQL)
+    dump = lambda value: json.dumps(value, ensure_ascii=False)  # noqa: E731
+    count = 0
+    for _label, data in pairs:
+        head = data["header"]
+        conn.execute(
+            "INSERT INTO load_order_sources(game_key, repository, commit_hash, commit_date, licence, date_read, "
+            "groups) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (head["game"], head["repository"], head["commit"], head["commit_date"], head["licence"],
+             head["date_read"], dump(data["groups"])),
+        )
+        for entry in data["entries"]:
+            count += 1
+            conn.execute(
+                "INSERT INTO load_order_rules(rule_id, game_key, name, name_key, is_pattern, plugin_group, "
+                "after, requires, incompatible, messages) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (count, head["game"], entry["name"], load_order_name_key(entry["name"]), int(entry["isPattern"]),
+                 entry.get("group"), dump(entry["after"]), dump(entry["requires"]),
+                 dump(entry["incompatible"]), dump(entry["messages"])),
+            )
+    return count
+
+
+def _load_order_rule_count(conn: sqlite3.Connection) -> int:
+    """How many load-order rules the library holds; 0 when it has no such table."""
+    if not _table_exists(conn, "load_order_rules"):
+        return 0
+    return int(conn.execute("SELECT COUNT(*) FROM load_order_rules").fetchone()[0])
+
+SEED_LABEL = "strategy_seed.json"
+_NOTES_LISTS = ("games", "aliases", "sections")
+
+
+def _merged_strategy_data(path: Path) -> tuple[dict, dict[str, list[str]]]:
+    """The seed plus every data/kb/notes/*.json file, and where each merged row came from.
+
+    A notes file is an object with optional ``games``, ``aliases`` and ``sections`` lists, added
+    after the seed's own. The second value maps each list name to one file label per row.
+    """
+    data = _load_json(path)
+    origins = {name: [SEED_LABEL] * len(data.get(name) or []) for name in _NOTES_LISTS}
+    for note_path in _folder_json_files(KB_DATA_DIR / "notes"):
+        label = f"notes/{note_path.name}"
+        extra = _load_json(note_path)
+        if not isinstance(extra, dict):
+            raise SystemExit(f"{label}: the file must be an object with games, aliases and sections lists")
+        for name in _NOTES_LISTS:
+            rows = extra.get(name) or []
+            if not isinstance(rows, list):
+                raise SystemExit(f"{label}: {name} must be a list")
+            data[name] = [*(data.get(name) or []), *rows]
+            origins[name] += [label] * len(rows)
+    return data, origins
+
+
+def load_strategy_seed() -> dict:
+    """The merged strategy seed (seed file, then data/kb/notes/), the way the build reads it."""
+    path = KB_DATA_DIR / SEED_LABEL
+    return _merged_strategy_data(path)[0] if path.is_file() else {}
+
+
+def _repeated_id_problems(rows: list[dict], origins: list[str], field: str, what: str) -> list[str]:
+    seen: dict[Any, str] = {}
+    problems: list[str] = []
+    for row, origin in zip(rows, origins):
+        key = row.get(field)
+        if key in seen:
+            problems.append(f"{what} {field} {key} is in {seen[key]} and again in {origin}")
+        seen.setdefault(key, origin)
+    return problems
+
+
 def _seed_strategy_corpus(conn: sqlite3.Connection) -> None:
-    path = KB_DATA_DIR / "strategy_seed.json"
+    path = KB_DATA_DIR / SEED_LABEL
     if not path.is_file():
         seed_sample_corpus_legacy(conn)
         return
-    data = _load_json(path)
+    data, origins = _merged_strategy_data(path)
     games = data.get("games") or []
+    repeats = _repeated_id_problems(games, origins["games"], "game_id", "game") + _repeated_id_problems(
+        data.get("sections") or [], origins["sections"], "section_id", "section"
+    )
+    if repeats:
+        raise SystemExit(f"{SEED_LABEL}: " + "; ".join(repeats))
     conn.executemany(
         "INSERT INTO games(game_id, app_id, igdb_id, canonical_title, edition, platform, genres) "
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -531,8 +867,8 @@ def _seed_strategy_corpus(conn: sqlite3.Connection) -> None:
     # date on every rebuild, which is exactly the staleness the reader needs to see -- and it
     # would make the corpus unreproducible, since the bytes would change on every build.
     undated = sorted(
-        str(s.get("name") or f"section {s.get('section_id')}")
-        for s in sections
+        _row_name_with_file(s, o)
+        for s, o in zip(sections, origins["sections"])
         if str(s.get("source_url") or "").strip() and not str(s.get("crawled_at") or "").strip()
     )
     if undated:
@@ -540,13 +876,20 @@ def _seed_strategy_corpus(conn: sqlite3.Connection) -> None:
             "strategy_seed.json: these rows cite a source_url but no crawled_at, so their "
             "capture date cannot be attributed: " + ", ".join(undated)
         )
-    mistyped = mistyped_starting_out_rows(sections)
+    mistyped = mistyped_starting_out_rows(sections, origins["sections"])
     if mistyped:
         raise SystemExit(
             "strategy_seed.json: these rows are named \"Starting out in ...\" but are not "
             f"typed {STARTING_OUT_KIND!r} -- re-type their section_type before this build: "
             + ", ".join(mistyped)
         )
+    bad_marks = sorted(
+        _row_name_with_file(s, o)
+        for s, o in zip(sections, origins["sections"])
+        if "comes_late" in s and s["comes_late"] is not True
+    )
+    if bad_marks:
+        raise SystemExit("strategy_seed.json: comes_late is true or left out, never anything else: " + ", ".join(bad_marks))
     conn.executemany(
         "INSERT INTO sections(section_id, game_id, section_type, name, card, source_url, "
         "source_license, source_version, crawled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -567,6 +910,10 @@ def _seed_strategy_corpus(conn: sqlite3.Connection) -> None:
             )
             for s in sections
         ],
+    )
+    conn.executemany(
+        "INSERT INTO late_names(section_id) VALUES (?)",
+        [(int(s["section_id"]),) for s in sections if s.get("comes_late")],
     )
     genre_patterns = data.get("genre_patterns") or []
     conn.executemany(
@@ -650,6 +997,7 @@ def seed_sample_corpus(conn: sqlite3.Connection) -> None:
     _seed_strategy_corpus(conn)
     # After the games exist: each word is filed under its game's app id.
     _seed_glossary_terms(conn)
+    _seed_load_order(conn)
     tip_count = _seed_compat_patterns(conn)
     if tip_count == 0:
         conn.execute(
@@ -811,6 +1159,7 @@ def build_corpus(out_dir: Path, *, seed: bool, allow_missing_embeddings: bool = 
     section_total = 0
     compat_total = 0
     glossary_term_count = 0
+    load_order_rule_count = 0
     refusal: str | None = None
     try:
         apply_schema(conn)
@@ -822,6 +1171,7 @@ def build_corpus(out_dir: Path, *, seed: bool, allow_missing_embeddings: bool = 
         embedding_compat_count, compat_total = populate_compat_vectors(conn)
         embeddings_populated = embedding_section_count > 0 or embedding_compat_count > 0
         glossary_term_count = int(conn.execute("SELECT COUNT(*) FROM glossary_terms").fetchone()[0])
+        load_order_rule_count = _load_order_rule_count(conn)
         conn.commit()
 
         section_missing = section_total - embedding_section_count
@@ -887,6 +1237,8 @@ def build_corpus(out_dir: Path, *, seed: bool, allow_missing_embeddings: bool = 
         # Information only (nothing reads it): lets the maintainer see at publish time that
         # the library carries the tap-to-define words.
         "glossary_term_count": glossary_term_count,
+        # Information only, the same way: LOOT's load-order rules in the library (0 = no such table).
+        "load_order_rule_count": load_order_rule_count,
         "db_filename": CORPUS_DB_FILENAME,
         "db_sha256": db_sha,
         "compressed_filename": compressed.name,

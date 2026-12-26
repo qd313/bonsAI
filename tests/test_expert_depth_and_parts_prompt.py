@@ -30,7 +30,7 @@ from backend.prompts.answer_depth_blocks import (  # noqa: E402
 from main import Plugin  # noqa: E402
 from test_terse_mode_prompt import _prompt  # noqa: E402  (the shared prompt builder)
 
-DEPTH_MARK = "EXPERT ANSWER DEPTH"
+DEPTH_MARK = "ANSWER DEPTH:"
 PARTS_MARK = "MORE THAN ONE QUESTION"
 
 # The ten questions the Deck run of 2026-10-18 sent, five per mode (evidence plan96-P96-F8-EXPERT.json).

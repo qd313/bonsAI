@@ -1,0 +1,743 @@
+{
+ "about": "Plan 117 lane 6t, test T4: questions and the facts the notes library states, written before any answer was seen.",
+ "questions": [
+  {
+   "id": "HK01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "I just started Hollow Knight. Walk me through what I should know before I go exploring.",
+   "facts": [
+    "no map of an area until you buy it from Cornifer; needs the quill to fill in at benches",
+    "benches save, restore masks and are the only place to swap charms",
+    "down slash bounces off enemies and spikes",
+    "hitting enemies fills soul; hold Focus to heal one mask; spells use soul",
+    "on death a Shade waits where you fell holding your Geo"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK02",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "I keep dying and losing my money. How does the Shade work and how do I get my Geo back?",
+   "facts": [
+    "respawn at the last bench; Geo stays with the Shade",
+    "soul meter cracked to two thirds until the Shade is dealt with",
+    "Shade uses a nail and your learned spells and dies after a few hits",
+    "die again first and the old Shade's Geo is lost",
+    "Confessor Jiji (east Dirtmouth) summons it for a Rancid Egg"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK03",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do charms and notches work, and which charms should I get first?",
+   "facts": [
+    "start with three notches, can find eight more",
+    "charms swap only at a bench",
+    "overcharmed means double damage taken",
+    "Soul Catcher from the Ancestral Mound; Quick Focus from Salubra heals a third faster"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK04",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do I upgrade my nail and where does it pay off?",
+   "facts": [
+    "Nailsmith in the City of Tears, four upgrades, 5 up to 21 damage",
+    "first costs Geo only, next need 1, 2 and 3 Pale Ore (six total)",
+    "down slash bounces on enemies, spikes, purple mushrooms",
+    "Mark of Pride adds a quarter to reach"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK05",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do soul and spells work, and when is it safe to heal?",
+   "facts": [
+    "soul fills by nail hits, up to 99",
+    "Focus: 33 soul for one mask, you stand still, a hit cancels it",
+    "Vengeful Spirit from Ancestral Mound fires forward",
+    "Desolate Dive from Soul Sanctum slams down, breaks floors, brief invulnerability",
+    "Howling Wraiths blasts up and around",
+    "hot springs refill soul"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK06",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "Which movement abilities are there and where do I find each one?",
+   "facts": [
+    "Mothwing Cloak (dash): Hornet in Greenpath",
+    "Mantis Claw: Mantis Village below Fungal Wastes",
+    "Crystal Heart: Crystal Peak mines",
+    "Monarch Wings: bottom of the Ancient Basin",
+    "Isma's Tear: swim in acid; Shade Cloak: Abyss, dash through enemies"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK07",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do I beat the False Knight? Tell me the phases and what to watch for.",
+   "facts": [
+    "jump the shockwave",
+    "armor hits give no soul; damage only the exposed maggot head after he topples",
+    "rage phase drops barrels that can be knocked back into him",
+    "after the third exposure he breaks the floor, follow him",
+    "a breakable wall leads to Vengeful Spirit"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK08",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do I beat Hornet in Greenpath?",
+   "facts": [
+    "lunges, air dives, needle throw that cuts on return, thread storm",
+    "open with upward slashes; use Vengeful Spirit when she backs off",
+    "she kneels after about a fifth of health; heal then",
+    "heal during needle throw or thread storm",
+    "beating her gives the dash"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK09",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do I beat the Mantis Lords? I want to know what to bring and how each phase goes.",
+   "facts": [
+    "cage closes with spike pits",
+    "one fights first: lance dash, drop from above, spinning blade",
+    "then two together",
+    "heal during the boomerang blade",
+    "bring one nail upgrade and Quick Focus",
+    "reward: Mark of Pride in a chest, village stands down"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK10",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "Soul Master is destroying me. What are his attacks and how do I punish each one?",
+   "facts": [
+    "teleports between attacks",
+    "dash, homing orb (safe if right beside him), ring of four orbs that return, dive slam with shockwaves",
+    "hit from below while he conjures orbs",
+    "staggered when he deflates"
+   ],
+   "story": true
+  },
+  {
+   "id": "HK11",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "How do I handle the Watcher Knights, before and during the fight?",
+   "facts": [
+    "six knights, at most two at a time",
+    "a second wakes twenty seconds after or if you kill fast",
+    "immune to nail while rolling, spells land",
+    "cut the chandelier behind a breakable wall to kill one (five instead of six)",
+    "fight from the air; Quick Focus helps"
+   ],
+   "story": false
+  },
+  {
+   "id": "HK12",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "question": "What do I need for Broken Vessel and how does the fight go?",
+   "facts": [
+    "far west in the Ancient Basin, needs Crystal Heart",
+    "slashing dashes, overhead flail, slam with four arcs of infection, blob cascade at low health, balloons",
+    "knocked back so Vengeful Spirit hits twice",
+    "Desolate Dive during the cascade",
+    "Defender's Crest clears balloons; Mark of Pride or Longnail for reach"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK01",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "I'm new to Skyrim. What should I do in my first few hours?",
+   "facts": [
+    "escape Helgen, head to Riverwood",
+    "Standing Stones on the road; one active at a time",
+    "pick one weapon type and one armor weight",
+    "lower the difficulty",
+    "money from loot, chopping wood, mining, small quests; a follower helps"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK02",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "Explain how levelling works in Skyrim and what I should put points into.",
+   "facts": [
+    "character level comes from skill use, not kills",
+    "each level: +10 Health, Magicka or Stamina and one perk point",
+    "perk can go in any of eighteen trees",
+    "high skills give more level experience but need more use"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK03",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "How do dragon shouts work and how do I get more of them?",
+   "facts": [
+    "no mana, only a cooldown",
+    "granted after an early main quest dragon",
+    "dragon souls unlock words found at word walls",
+    "hold the button for longer versions",
+    "word walls in lairs and dungeons; quests point to some"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK04",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "How do enchanting and smithing work together, and how do I get started?",
+   "facts": [
+    "enchanting: disenchant an item to learn its effect",
+    "effects depend on item type",
+    "smithing forges and tempers gear",
+    "Arcane Blacksmith perk needed to temper enchanted gear",
+    "steel first, then two paths to Dragon armor at 100"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK05",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "Should I become a werewolf? Explain the good and bad.",
+   "facts": [
+    "offered in an early companion questline",
+    "Beast Form once per day for a limited time",
+    "hits harder, faster, disease immunity; lose resting bonus; no gear, spells or shouts in form",
+    "feeding on a corpse extends the form and heals",
+    "cannot be vampire too; curable"
+   ],
+   "story": true
+  },
+  {
+   "id": "SK06",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "How do I fight a dragon at a lower level? Walk me through it.",
+   "facts": [
+    "roar announces; not all are hostile",
+    "fire or frost breath from the air, bite and tail on ground",
+    "lands around half health",
+    "stay to one side on the ground",
+    "absorb soul, loot scales and bones"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK07",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "The draugr in the tombs keep killing me. What works against them and what doesn't?",
+   "facts": [
+    "resist poison and frost; fire and shock work",
+    "stronger ones use ebony and shouts like Unrelenting Force and Disarm",
+    "sleeping in alcoves; sneak attack while climbing out"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK08",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "How do I kill a troll without dying?",
+   "facts": [
+    "heals fast; fire hurts and slows the healing",
+    "poisons as stand-in; paralysis helps",
+    "stay at full health; do not run in and out",
+    "frost troll on the way to High Hrothgar"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK09",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "Tell me how to deal with giants and whether I can raid their camps.",
+   "facts": [
+    "peaceful until approached or mammoths harmed",
+    "stay at level 32",
+    "will not walk into water; frost slows; full Unrelenting Force knocks down",
+    "warns by shaking club then stomping",
+    "you can loot the chest quickly"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK10",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "What do I need to know to fight a Dragon Priest and why bother?",
+   "facts": [
+    "sealed in coffins in Nordic ruins",
+    "fight at range with staves and spells, retreat; corner them",
+    "each named one drops a unique mask",
+    "high level enemy"
+   ],
+   "story": true
+  },
+  {
+   "id": "SK11",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "How do I beat a Dwarven centurion?",
+   "facts": [
+    "stand at its legs, arms cannot reach down",
+    "Unrelenting Force staggers; can leave it dormant",
+    "frost and poison useless, shock normal",
+    "loot gives Centurion Dynamo Core",
+    "steam breath"
+   ],
+   "story": false
+  },
+  {
+   "id": "SK12",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "What can you tell me about Alduin and how should I fight him?",
+   "facts": [
+    "main antagonist, World-Eater",
+    "Fire Breath, Frost Breath, Unrelenting Force, Storm Call",
+    "cannot be killed for a long stretch of the story; survive and escape early",
+    "appears in several main quest encounters"
+   ],
+   "story": true
+  },
+  {
+   "id": "SK13",
+   "app_id": "489830",
+   "app_name": "The Elder Scrolls V: Skyrim Special Edition",
+   "question": "How do soul gems work and why does it say my gem is not big enough?",
+   "facts": [
+    "sizes petty, lesser, common, greater, grand",
+    "human souls only into black gems or the Black Star",
+    "empty grand gem and humanoid target gives the message",
+    "used to enchant and recharge",
+    "Azura's Star not used up"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE01",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "I'm struggling with ammo and health in DOOM Eternal. Explain the combat loop.",
+   "facts": [
+    "glory kill for health",
+    "chainsaw for ammo; one fuel always refills every twenty seconds",
+    "flame belch for armour, 25 s cooldown",
+    "keep moving, swap weapons"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE02",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "How do I beat the Marauder?",
+   "facts": [
+    "stay mid range",
+    "shield blocks the front; chainsaw useless",
+    "hit when its eyes flash green, then super shotgun/ballista/rocket",
+    "Crucible only when stunned",
+    "kill the wolf it summons"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE03",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "Give me a plan for the Doom Hunter fight.",
+   "facts": [
+    "first health bar is the sled",
+    "plasma melts the shield; blood punch wrecks the sled fastest",
+    "after critical it drops the sled and the bar refills for the body",
+    "one then two at once"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE04",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "How do I beat the Gladiator, both phases?",
+   "facts": [
+    "shield in phase one; shoot when the shield eyes flash green, then glory kill button",
+    "blinking eyes mean projectile, dash aside",
+    "explosives behind shield",
+    "phase two: two flails, deflects while spinning, do not shoot into a spin",
+    "fodder for supplies"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE05",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "I've reached the Icon of Sin. How does the fight work and how do I survive it?",
+   "facts": [
+    "two phases, eight targets each",
+    "phase one armor, phase two flesh",
+    "use accurate guns, heavy cannon and ballista, hands early",
+    "summons, floor fire, head magic circle and fireballs; wall blocks",
+    "use Crucible and blood punch on summons"
+   ],
+   "story": true
+  },
+  {
+   "id": "DE06",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "Which demon weak points should I shoot first and with what?",
+   "facts": [
+    "arachnotron turret: sticky bomb, precision bolt or ballista",
+    "revenant shoulder launchers",
+    "mancubus arm cannons",
+    "pinky tail bare; blood punch kills from any side",
+    "carcass shield pops to plasma or punch"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE07",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "How do the Slayer Gates work and what do I get for doing them?",
+   "facts": [
+    "need a Slayer Key hidden nearby",
+    "three weapon points and an Empyrean Key each",
+    "six keys unlock the Unmaykr",
+    "Fortress: batteries open doors; crystals raise health armor ammo"
+   ],
+   "story": false
+  },
+  {
+   "id": "DE08",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "question": "An Arch-vile showed up and everything got harder. What do I do?",
+   "facts": [
+    "buffs demons, summons more",
+    "cannot be interrupted during summon while you glory kill",
+    "find it first; skip executions until dead",
+    "magic shield ignores plasma; no chainsaw"
+   ],
+   "story": false
+  },
+  {
+   "id": "NV01",
+   "app_id": "22380",
+   "app_name": "Fallout: New Vegas",
+   "question": "What changes if I turn on Hardcore mode, and how do I prepare?",
+   "facts": [
+    "heal over time",
+    "ammo has weight; companions can die",
+    "thirst, hunger, sleep; thirst fastest",
+    "doctor's bag one limb fully or all a little",
+    "can be turned off; finishing with it on gives the achievement"
+   ],
+   "story": false
+  },
+  {
+   "id": "NV02",
+   "app_id": "22380",
+   "app_name": "Fallout: New Vegas",
+   "question": "How does reputation work and what happens if the Legion hates me?",
+   "facts": [
+    "fame and infamy tallies",
+    "stealing costs 2 infamy, killing 30",
+    "faction armour disguise makes standing neutral",
+    "Shunned by Legion sends squads of four assassins; NCR adds Ranger squads",
+    "can be wiped once after the Tops"
+   ],
+   "story": false
+  },
+  {
+   "id": "NV03",
+   "app_id": "22380",
+   "app_name": "Fallout: New Vegas",
+   "question": "How do I get into the New Vegas Strip? Give me all the options.",
+   "facts": [
+    "carry 2000 caps (checked not taken)",
+    "Science 80 hack",
+    "passport from Ralph 500 caps (375 with Barter 50), or free with NCR reputation or from the King",
+    "shoot the robots: infamy and all hostile"
+   ],
+   "story": false
+  },
+  {
+   "id": "NV04",
+   "app_id": "22380",
+   "app_name": "Fallout: New Vegas",
+   "question": "Cazadores keep killing me and my companions. How do I deal with them?",
+   "facts": [
+    "swarms of four or more, fast, high perception",
+    "cripple a wing to drop it; antennae only frenzies; no headshot bonus",
+    "antivenom or super stimpaks",
+    "companions cannot use antivenom; stimpaks from the wheel; datura antivenom"
+   ],
+   "story": false
+  },
+  {
+   "id": "NV05",
+   "app_id": "22380",
+   "app_name": "Fallout: New Vegas",
+   "question": "I want to clear Quarry Junction. What am I up against and how do I survive?",
+   "facts": [
+    "deathclaws, alpha male 300 damage swipe, mother goes berserk if babies killed",
+    "stand on rock or dive in water; cripple leg; flare gun",
+    "reward Fat Man with two mini nukes and a light machine gun"
+   ],
+   "story": false
+  },
+  {
+   "id": "BM01",
+   "app_id": "362890",
+   "app_name": "Black Mesa",
+   "question": "How do I beat the Gonarch? Walk me through the whole chapter.",
+   "facts": [
+    "two fights with a running section between",
+    "egg sac under the body",
+    "births headcrabs, acid globs, green explosive mortar",
+    "Long Jump Module dodges the charge",
+    "cyanogen shortcut"
+   ],
+   "story": true
+  },
+  {
+   "id": "BM02",
+   "app_id": "362890",
+   "app_name": "Black Mesa",
+   "question": "I'm at the Nihilanth. What's the plan for each phase?",
+   "facts": [
+    "three crystals guard, three heal; destroy healing crystals first",
+    "phase one mortars and orbs",
+    "phase two throws vehicles and raises rock",
+    "phase three shockwave and laser, brain exposed"
+   ],
+   "story": true
+  },
+  {
+   "id": "BM03",
+   "app_id": "362890",
+   "app_name": "Black Mesa",
+   "question": "A Gargantua is after me. What can I do?",
+   "facts": [
+    "immune to bullets, little faster than you",
+    "heat jets close up",
+    "wiki says no weapon kills it in Black Mesa; do not try",
+    "each meeting has a way out: track power in Sector E; airstrikes in the motorpool"
+   ],
+   "story": false
+  },
+  {
+   "id": "BM04",
+   "app_id": "362890",
+   "app_name": "Black Mesa",
+   "question": "How do I get across the electrified waste pools?",
+   "facts": [
+    "constant current, no timing",
+    "cross on desks, cabinets, crates, pipes",
+    "cut the power at a red switch, breaker or lever",
+    "push wooden crates as stepping stones"
+   ],
+   "story": false
+  },
+  {
+   "id": "HL01",
+   "app_id": "220",
+   "app_name": "Half-Life 2",
+   "question": "How do I kill the Antlion Guard?",
+   "facts": [
+    "500 health; charge and head smash",
+    "turns slowly, strafe; wall charge stuns",
+    "shotgun very effective; crossbow and RPG",
+    "explosive barrels or heavy objects with the gravity gun"
+   ],
+   "story": false
+  },
+  {
+   "id": "HL02",
+   "app_id": "220",
+   "app_name": "Half-Life 2",
+   "question": "A Combine gunship keeps pinning me down. How do I take it out?",
+   "facts": [
+    "only explosives, RPG 3/5/7 hits by difficulty",
+    "shoots rockets down; rear or side blind spot; cannot switch target while firing",
+    "cannon thud warns",
+    "two often together"
+   ],
+   "story": false
+  },
+  {
+   "id": "HL03",
+   "app_id": "220",
+   "app_name": "Half-Life 2",
+   "question": "What's the best way to deal with poison zombies and their headcrabs?",
+   "facts": [
+    "175 health; three poison headcrabs thrown",
+    "fire burns headcrabs; grenades don't ignite",
+    "crossbow bolt into the back ends it early",
+    "headcrab hit drops you to 1 health",
+    "pulse rifle energy ball"
+   ],
+   "story": false
+  },
+  {
+   "id": "L401",
+   "app_id": "550",
+   "app_name": "Left 4 Dead 2",
+   "question": "How do we survive the Tank in versus?",
+   "facts": [
+    "6000 health in versus",
+    "fire keeps hurting; burning no longer slows in versus",
+    "stay away, avoid corners",
+    "shove or hit from behind to draw him off a downed teammate",
+    "melee 500 per swing, explosives 750"
+   ],
+   "story": false
+  },
+  {
+   "id": "L402",
+   "app_id": "550",
+   "app_name": "Left 4 Dead 2",
+   "question": "How can my infected team use the Witch against the survivors?",
+   "facts": [
+    "nobody can play the Witch",
+    "Smoker pulls or Jockey steers survivors to her",
+    "Spitter acid near her",
+    "crouched Hunter or Boomer blocks view; Boomer burst startles her",
+    "one hit incapacitates"
+   ],
+   "story": false
+  },
+  {
+   "id": "L403",
+   "app_id": "550",
+   "app_name": "Left 4 Dead 2",
+   "question": "How does versus scoring work and how do we get more points?",
+   "facts": [
+    "only survivor side scores, mostly distance",
+    "alive at end +25 unless dies in safe room before door shuts",
+    "health and items do not count; defib costs 25",
+    "tie with all reaching: damage gives 25 bonus"
+   ],
+   "story": false
+  },
+  {
+   "id": "L404",
+   "app_id": "550",
+   "app_name": "Left 4 Dead 2",
+   "question": "What should our team do to last longer in Survival mode?",
+   "facts": [
+    "gather supplies and pick a spot before starting",
+    "gas cans or propane somewhere safe",
+    "one or two ways in, two cover each",
+    "first Tank 0:40, two at 5:30 and 11:30"
+   ],
+   "story": false
+  },
+  {
+   "id": "PW01",
+   "app_id": "1623730",
+   "app_name": "Palworld",
+   "question": "How do I catch Pals reliably?",
+   "facts": [
+    "Pal Sphere chance depends on sphere power, health left, bonuses like from behind",
+    "weaken without knocking out",
+    "higher tier sphere for tougher targets"
+   ],
+   "story": false
+  },
+  {
+   "id": "PW02",
+   "app_id": "1623730",
+   "app_name": "Palworld",
+   "question": "How should I set up and run my first base?",
+   "facts": [
+    "Palbox sets location and area; losing it destroys the base",
+    "upgrade for more working Pals; later more bases",
+    "base is a fast travel point; can be attacked",
+    "match Work Suitability; Sanity drains; hot spring; Clinic"
+   ],
+   "story": false
+  },
+  {
+   "id": "PW03",
+   "app_id": "1623730",
+   "app_name": "Palworld",
+   "question": "How does breeding work and how do I know what will hatch?",
+   "facts": [
+    "opposite genders at Breeding Farm, level 19 plus a story boss",
+    "cake in the farm chest",
+    "hidden Breeding Rank averaged; lower is rarer"
+   ],
+   "story": false
+  },
+  {
+   "id": "BR01",
+   "app_id": "1942280",
+   "app_name": "Brotato",
+   "question": "I keep losing late in Brotato. Explain the shop, materials and the wave 20 bosses.",
+   "facts": [
+    "shop up to four items; only place to buy weapons; lock and reroll with climbing fee",
+    "materials are gold and experience; leftovers bagged; cap of 50 on ground",
+    "two possible bosses: a charger or a ranged caster; both on Danger 5"
+   ],
+   "story": false
+  },
+  {
+   "id": "HD01",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "question": "What should I spend Darkness and keys on early in Hades, and which weapon should I learn?",
+   "facts": [
+    "Darkness feeds the Mirror; keys unlock weapons and Mirror rows; gems pay the contractor",
+    "Death Defiance changes early runs most",
+    "Stygian Blade first, Shield of Chaos next, Eternal Spear safest"
+   ],
+   "story": false
+  },
+  {
+   "id": "P201",
+   "app_id": "620",
+   "app_name": "Portal 2",
+   "question": "How do the three gels work in Portal 2 and where can't I use them?",
+   "facts": [
+    "useless on glass",
+    "blue bounces higher the further you fell",
+    "orange removes friction keeps speed",
+    "white allows portals on refusing surfaces but not cubes or turrets; cleansing strips it"
+   ],
+   "story": false
+  }
+ ]
+}

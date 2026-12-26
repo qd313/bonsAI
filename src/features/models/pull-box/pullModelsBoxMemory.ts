@@ -1,15 +1,13 @@
 /**
  * Title: What the AI models box remembers while the plugin stays open
  *
- * Purpose: The AI models box's one memory kept outside every component: the Good for and Show filter
- * picks, so closing the box and opening it again shows the same filters. Also the one helper that
- * hands Steam's ring to a part of the box (Steam's own transfer onto that part's nav node), and the
- * plain sibling move used inside one part. (Until plan 92's second night it also remembered the
- * column's stop and the list's row the ring was last on, for Right and Left; those now go to what
- * sits beside the ring, pullModelsBeside.ts, and nothing is remembered for them.)
+ * Purpose: The AI models box's one memory kept outside every component: the picked word and the "Fits this Deck"
+ * switch, so closing the box and opening it again shows the same list. Also the one helper that hands Steam's
+ * ring to a part of the box (Steam's own transfer onto that part's nav node), and the plain sibling move used
+ * inside one part.
  *
- * Used for: PullModelsModal.tsx (the filter picks, the transfers), PullModelsFiltersColumn.tsx,
- * pullModelsBeside.ts and PullModelsTryOrder.tsx (the transfers and the sibling move).
+ * Used for: PullModelsModal.tsx (the picks, the transfers), PullModelsFiltersStrip.tsx and PullModelsTryOrder.tsx
+ * (the transfers and the sibling move).
  *
  * Solves: A Decky popup rebuilds what is behind it when it closes, and the box itself is a popup, so
  * a pick kept in a component's state is lost the moment the box closes
@@ -17,26 +15,21 @@
  * pick is not here: it is a saved setting, saved on Done as it always was.
  *
  * Does not: Save anything to disk, decide where the ring goes (the box does), or move the ring by a
- * plain `focus()`.
+ * plain `focus()` across parts.
  */
 import { useCallback, useState } from "react";
-import type { PullModelModeFilterId } from "../pullModelCatalog";
 import { refocusPanelWindowIfLost, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
-/** The Good for and Show picks: everything the column filters by except the licence. */
+/** What the strip filters by besides the licence: the picked word (null for none) and the "Fits this Deck" switch. */
 export type PullModelsSessionFilters = {
-  modeFilters: ReadonlySet<PullModelModeFilterId>;
-  installedOnly: boolean;
-  essentialsOnly: boolean;
-  recentlyAddedOnly: boolean;
+  word: string | null;
+  fitsDeck: boolean;
 };
 
-/** Where Clear puts the picks back to, and where a fresh plugin starts: Deck essentials only, the rest off. */
-export const DEFAULT_SESSION_FILTERS: PullModelsSessionFilters = {
-  modeFilters: new Set(),
-  installedOnly: false,
-  essentialsOnly: true,
-  recentlyAddedOnly: false,
+/** Where a fresh plugin starts: Fits this Deck on, no word picked. */
+const DEFAULT_SESSION_FILTERS: PullModelsSessionFilters = {
+  word: null,
+  fitsDeck: true,
 };
 
 let sessionFilters: PullModelsSessionFilters = DEFAULT_SESSION_FILTERS;
@@ -44,7 +37,7 @@ let sessionFilters: PullModelsSessionFilters = DEFAULT_SESSION_FILTERS;
 type FiltersChange = Partial<PullModelsSessionFilters> | ((prev: PullModelsSessionFilters) => Partial<PullModelsSessionFilters>);
 
 /**
- * The box's Good for and Show picks as React state that starts from, and writes through to, the
+ * The box's picks as React state that starts from, and writes through to, the
  * session's memory. Out: the picks, and one function that changes some of them (an object, or a
  * function of the picks as they are).
  */
@@ -61,10 +54,10 @@ export function usePullModelsSessionFilters(): [PullModelsSessionFilters, (chang
 }
 
 /**
- * Steam's own transfer of the ring onto a part's nav node (the column or the list), the only way the
- * ring crosses from one part of the box to another (AGENTS.md, "The Steam Deck focus graph"). False
+ * Steam's own transfer of the ring onto a part's nav node (the strip or the list), the only way the
+ * ring crosses from one part of the box to another (docs/focus-graph.md). False
  * when the part is not drawn, Decky has not filled its node yet, or Steam declines; the caller then
- * leaves the press to Steam. The page's window gets its focus back first if it lost it (plan 76).
+ * leaves the press to Steam. The page's window gets its focus back first if it lost it.
  */
 export function handRingTo(part: NavRefHolder): boolean {
   const node = part.current;
@@ -78,7 +71,7 @@ export function handRingTo(part: NavRefHolder): boolean {
 }
 
 /**
- * The plain move inside one part of the box (a stop to its neighbour in the column, a row to the next
+ * The plain move inside one part of the box (a stop to its neighbour in the strip, a row to the next
  * row in the list): `.focus()` then `.scrollIntoView()` when the element has one. Safe only between
  * siblings in one container; crossing to the other part goes through `handRingTo` first. jsdom (the
  * tests' DOM) has no scrollIntoView, so an unguarded call would throw there; the Deck always has it.

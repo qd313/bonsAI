@@ -15,12 +15,12 @@ from typing import Any, Optional, Union
 
 # Visible reply budgets on the wire as ``options.num_predict`` when thinking is off.
 # Keys MUST match ``VALID_ASK_MODES`` in backend/ask/ask_payload.py, which is where
-# the one definition lives (it was on the Plugin class until 2026-09-14). Nothing enforces
-# that at import time, and a mismatch fails silently: ``normalize_ask_mode`` falls back to
-# "speed", so the mode quietly runs on the Speed cap. This table shipped keyed "deep" --
-# the mode's pre-2026-06-26 name -- so Expert ran on 800 instead of 1200 until 2026-08-15.
-# Settings coerce legacy "deep" to "expert" on load (settings_service._sanitize_ask_mode),
-# so "deep" never reaches here. Guarded by test_every_valid_ask_mode_has_its_own_cap and
+# the one definition lives. Nothing enforces that at import time, and a mismatch fails
+# silently: ``normalize_ask_mode`` falls back to "speed", so the mode quietly runs on the
+# Speed cap. (A table keyed by the old name "deep" instead of "expert" would run Expert on
+# 800 instead of 1200.) The settings sanitizer coerces legacy "deep" to "expert"
+# (settings_service.sanitize_ask_mode), so "deep" never reaches here. Guarded by
+# test_every_valid_ask_mode_has_its_own_cap and
 # test_every_place_that_knows_the_ask_modes_agrees, which also covers model routing.
 ASK_VISIBLE_NUM_PREDICT: dict[str, int] = {
     "speed": 800,
@@ -28,7 +28,7 @@ ASK_VISIBLE_NUM_PREDICT: dict[str, int] = {
     "strategy": 1600,
 }
 
-# Reserved thinking-token budgets for effort control (Phase 1). While effort is ``off``,
+# Reserved thinking-token budgets for effort control. While effort is ``off``,
 # these are not added to ``num_predict`` and ``think`` stays false on the wire.
 ASK_THINKING_BUDGET: dict[str, int] = {
     "off": 0,
@@ -82,9 +82,9 @@ def resolve_ask_token_budgets(
     # Boolean on the wire for every level, not the effort name. Named levels
     # ("low"/"medium"/"high") are a gpt-oss-family feature; qwen3 and deepseek-r1 -- the
     # thinking models most likely on a Deck -- accept only a boolean and reject a string.
-    # Effort is expressed through ``thinking_budget`` below, which buys reasoning headroom
-    # in ``num_predict`` rather than asking Ollama for a depth it may not understand.
-    # Supersedes the string mapping locked in planning doc 16; see decision D21.
+    # Effort is expressed through ``thinking_budget`` (in the dict returned below), which buys
+    # reasoning headroom in ``num_predict`` rather than asking Ollama for a depth it may not
+    # understand.
     think_wire: ThinkWire = effort != "off"
     return {
         "ask_mode": mode,

@@ -37,16 +37,16 @@ describe("reply stop registry", () => {
    * down meets it after Retry and before the answer's own Copy. The order is what every "which
    * stop has focus?" lookup scans, so the position matters, not just the presence.
    */
-  it("walks Retry, then the notes line, then Show reasoning, then Copy along the answer's bottom edge", () => {
+  it("walks Retry, then the notes line, then Show reasoning, then the summed-up note, then Copy along the answer's bottom edge", () => {
     /* Plan 92: "Read N of your notes" sits between the question and the Show reasoning line. */
     expect(REPLY_STOP_ORDER.indexOf("notes-line")).toBe(REPLY_STOP_ORDER.indexOf("retry") + 1);
     expect(REPLY_STOP_ORDER.indexOf("show-reasoning")).toBe(
       REPLY_STOP_ORDER.indexOf("notes-line") + 1,
     );
+    /* Plan 107 T1: the summed-up note is drawn right above the answer, after Show reasoning. */
+    expect(REPLY_STOP_ORDER.indexOf("summary-note")).toBe(REPLY_STOP_ORDER.indexOf("show-reasoning") + 1);
     /* Copy follows, in the bubble's bottom-right corner. */
-    expect(REPLY_STOP_ORDER.indexOf("copy")).toBe(
-      REPLY_STOP_ORDER.indexOf("show-reasoning") + 1,
-    );
+    expect(REPLY_STOP_ORDER.indexOf("copy")).toBe(REPLY_STOP_ORDER.indexOf("summary-note") + 1);
   });
 
   it("focuses the registered button itself, not the row around it", () => {

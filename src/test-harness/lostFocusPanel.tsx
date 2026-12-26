@@ -13,11 +13,13 @@
  *         ring hears the focus event, which a page without focus never gets. `press` runs the move handlers
  *         the way Steam calls them (the ringed element's, then its containers'); a press no handler claims is
  *         Steam's own, and the caller says where Steam's own step goes.
+ *         After a transfer the mark comes a moment later, as on the Deck (steamMark.ts), the page focused or not.
  * Does not: Walk Steam's spatial navigation: a test hands `press` the stop Steam's own step would pick. Does not
  *           model the window ever taking focus back: `window.focus()` here is refused, as the readings show.
  */
 import React from "react";
 
+import { markLate, markNow, settleMark } from "./steamMark";
 import { rememberUiDocument, resetUiDocument } from "../shared/dpad/uiDocument";
 
 type Handlers = Record<string, ((e?: unknown) => unknown) | undefined>;
@@ -25,7 +27,7 @@ export type PanelNavEl = HTMLElement & { __nav?: Handlers };
 export type MoveKey = "onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight";
 
 /** The handlers Steam itself calls on a Focusable, kept on the element for `press`. */
-const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onCancelButton"];
+const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onGamepadFocus"];
 
 export interface PanelPage {
   doc: Document;
@@ -39,6 +41,8 @@ export interface PanelPage {
   active(): HTMLElement | null;
   /** Every element Steam's transfer landed on, in order. */
   transfers: HTMLElement[];
+  /** Steam's transfer onto `el`: noted in `transfers`, the page's focus at once, the ring a moment later. */
+  transferTo(el: HTMLElement): void;
   /** Steam's ring onto `el` by its own move: the ring and the page's focus together. */
   steamMove(el: HTMLElement): void;
   /**
@@ -51,12 +55,6 @@ export interface PanelPage {
 
 let current: PanelPage | null = null;
 
-function markRing(doc: Document, el: HTMLElement | null): void {
-  // focus-patterns-allow: the test stand-in for Steam itself, which owns the ring marker.
-  doc.querySelectorAll(".gpfocus").forEach((e) => e.classList.remove("gpfocus"));
-  el?.classList.add("gpfocus");
-}
-
 /** Mount the panel's page: focused to begin with. Pair with `remove()`. */
 export function mountPanelPage(): PanelPage {
   const frame = document.createElement("iframe");
@@ -64,14 +62,18 @@ export function mountPanelPage(): PanelPage {
   const doc = frame.contentDocument!;
   /* The window asked for the focus back refuses, as on the Deck (jsdom does not implement it at all). */
   Object.defineProperty(frame.contentWindow!, "focus", { value: () => {}, configurable: true });
-  const state = { focused: true };
+  const state = { focused: true, transferTo: null as HTMLElement | null };
   doc.hasFocus = () => state.focused;
   Object.defineProperty(doc, "visibilityState", { get: () => "visible", configurable: true });
+  /* A page without the browser's focus sends no focus events at all, though its active element moves. */
+  for (const type of ["focus", "blur", "focusin", "focusout"]) {
+    frame.contentWindow!.addEventListener(type, (e) => !state.focused && e.stopImmediatePropagation(), true);
+  }
   /* The ring follows a plain focus() only while the page has the browser's focus. */
   doc.addEventListener(
     "focusin",
     (e) => {
-      if (state.focused) markRing(doc, e.target as HTMLElement);
+      if (state.focused && e.target !== state.transferTo) markNow(doc, e.target as HTMLElement);
     },
     true,
   );
@@ -86,15 +88,25 @@ export function mountPanelPage(): PanelPage {
     setFocused(focused) {
       state.focused = focused;
     },
+    transferTo(el) {
+      page.transfers.push(el);
+      /* Decky stamps tabindex="0" on what Steam navigates; the fakes do not, and focus() would land nowhere. */
+      // focus-patterns-allow: a test double giving its stop what Decky gives every one, not a search.
+      if (!el.matches("[tabindex], button, input, textarea, a")) el.setAttribute("tabindex", "0");
+      markLate(doc, el);
+      state.transferTo = el;
+      el.focus();
+      state.transferTo = null;
+    },
     // focus-patterns-allow: the test stand-in reading Steam's ring marker, which is the measurement.
-    ring: () => doc.querySelector<HTMLElement>(".gpfocus"),
+    ring: () => (settleMark(doc), doc.querySelector<HTMLElement>(".gpfocus")),
     active: () => {
       // focus-patterns-allow: the test reads the page's own focus to compare it with the ring.
       const el = doc.activeElement as HTMLElement | null;
       return el && el !== doc.body ? el : null;
     },
     steamMove(el) {
-      markRing(doc, el);
+      markNow(doc, el);
       el.focus();
     },
     press(key, steamStep) {
@@ -119,11 +131,18 @@ export function mountPanelPage(): PanelPage {
   return page;
 }
 
-/** Where Steam's transfer onto `el` lands: `el` when it is a stop of its own, else its first stop inside. */
-function transferTarget(el: HTMLElement, stop: boolean): HTMLElement {
-  if (stop) return el;
+/**
+ * Where Steam's transfer onto `el` lands: `el` when it is marked as a stop of its own, else its first stop inside, else
+ * `el` when A does something on it. A node with none of these is an empty container, and Steam refuses it (null): on the
+ * Deck that kept the Show details chips out of reach (plan114-B2-P103-DETAILS-STRIP-01.json).
+ */
+function transferTarget(el: HTMLElement, props: Record<string, unknown>): HTMLElement | null {
+  if (props.focusable === true) return el;
   // focus-patterns-allow: the test stand-in for Steam's own transfer, which picks the stop inside a node.
-  return el.querySelector<HTMLElement>("button, textarea, input, [tabindex]") ?? el;
+  const inside = el.querySelector<HTMLElement>("button, textarea, input, [tabindex]");
+  if (inside) return inside;
+  const isControl = ["BUTTON", "TEXTAREA", "INPUT"].includes(el.tagName) || el.dataset.deckyUi === "TextField";
+  return props.onOKButton || props.onActivate || isControl ? el : null;
 }
 
 /**
@@ -143,13 +162,16 @@ export function withPanelNav(Base: React.ElementType) {
             TakeFocus: () => {
               const page = current;
               if (!page) return false;
-              const target = transferTarget(el, props.focusable === true);
-              page.steamMove(target);
-              page.transfers.push(target);
+              const target = transferTarget(el, props);
+              if (!target) return false;
+              page.transferTo(target);
               return true;
             },
           };
         }
+      } else if (navRef) {
+        /* Steam empties a node's holder when the node goes. */
+        navRef.current = null;
       }
       if (typeof ref === "function") ref(el);
       else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = el;

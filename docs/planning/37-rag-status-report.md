@@ -44,6 +44,68 @@ message instead of half-working. A safety net now covers a boss's name in the re
 described it — previously that could come back named in plain text with no spoiler cover at all, on a
 story-protected game. The library itself was checked on the Deck after publishing (above).
 
+**Update 2026-10-24 (plan 98, after the 0.6.0 release).** Built, landed on `experimental` and checked on the Deck in
+one session: underlined, tap-to-define words for **all 38 games** (351 words, each restating its own note; the
+Nintendo titles can have words now because a word may name its game by the library's own id), a three-way **spoiler
+setting** (Hide more, Default, Hide less; Default is today's rule byte for byte), a **thumbs-down that lowers a wrong
+note** (last next time, gone after three marks, Undo under the newest answer), the strategy checklist drawn as a
+**route**, and a **"No close match" line that now shows** whenever a question names something no attached note
+mentions (0 of 496 right-note questions gained it; every made-up-subject question measured shows it; a warning, not
+a cure: the weak notes still attach and reach the AI). Proven by tests only, not yet on the Deck: the "which note"
+list and the drop after three marks. Hide more drew fewer covers than Default on one PC run, not yet understood. The words reach
+other people only once the maintainer publishes the next library (2026.10.24 was built and tested; 2026.10.17 is still
+the published one). Measured the same night: the Ali G voice keeps fewer facts (67.8 against 74.6 in a hundred); with
+a game running the Deck's answers take about 40 s instead of 15; the Deck's model names a game from a screenshot 75
+times in a hundred when told which game is running, 17 when not (8 pictures, mostly menus). Report: plan 98 § 13.
+
+**Update 2026-10-26 (plan 100).** Built and landed on `experimental` in one night. A troubleshooting question in plain
+words ("my game closes on its own") now finds its tip far more often: five tips were reworded with the words people
+type, two new tips were added (sound going to the TV instead of headphones, menus out of place on a TV), and the word
+list that sends a question to the tips was widened. Of 24 plain sentences, 17 now reach a tip (8 before) and 15 of the
+22 that have a right tip reach it (5 before); none reaches a wrong one. Two lines were added to the instructions the AI
+reads (the picture rules, and the route steps asking for a "Needs" part). A thank-you or a question about the time no
+longer carries the last answer forward. The route's revealed steps are saved with the ticks. "Hide more" now reaches the
+screen's cover rule, the Search tab lands on the "How much to hide" row, Yoshi's Story's note no longer contradicts
+itself, and a "Lowered notes" row in the Ollama tab shows and clears every thumbs-down mark. A "Suggest as a tip" button
+under a finished answer saves a proposed note to the Desktop. The library on this PC grew to 465 notes and 166 tips:
+51 new enemy and item notes for Baldur's Gate 3, GTA San Andreas, The Sims 4 and Portal 2, so 29 of 38 games have
+them, with 102 blind questions written by someone else to test them. Not published yet; the published library is still
+2026.10.25 with 414 notes and 164 tips. Measured on this PC: search puts the right note in the first three 90.8 times in a hundred
+on the held-back questions; 100 of the 102 new questions find their note in the first three. But the new notes crowd the old ones:
+five held-back questions lost their note, and facts kept fell from 76.3 to 67.2 in a hundred. Two earlier runs
+differed by up to 6 points, so the drop needs a read before it is believed. Hide more drew 20.6 covers in a hundred
+against 23.8 for Default and missed no story cover. The line that tells the AI which game a picture shows
+did not help (58 and 50 times in a hundred over two runs, against 75 before). **No Deck check of the new work has run:** the one Deck block that ran (L0) only measured the old state. The controller rig's tools dropped out of the session and blocks L1 and L2 could not run. A written runbook waits for the
+next session. Report: plan 100.
+
+**Update 2026-11-02 (plan 102).** Built and landed on `experimental`; the Deck block that could run (R0, 2026-11-03) is the only Deck result so far. Eight thin games gained enemy and item notes: Grand Theft Auto V, Grand Theft Auto IV, Super Mario 64, Paper Mario: The Thousand-Year Door, Doom 64, Donkey Kong 64 and Mario Kart 64 15 each, Pikmin 2 13 (118 in all), every sentence from a wiki page the fetcher read, with 236 blind questions written by someone else. That makes 15 of 38 games with those notes in the labelled shape (the 29 of 38 in the plan 100 paragraph above counted wrongly: every game had some enemy or item note, but only 7 had them in that shape). The library on this PC should read 583 notes and 167 tips once built; it is not published. **Honesty:** on eight questions no note can answer, the AI admitted it did not know in 3 of 24 replies (all three the back end's "No close match" footer) and answered as if it knew in 21 of 24. **The crowding worry from plan 100 is mostly noise:** the same library read facts kept 71.2 against 67.2 with nothing changed, only the Portal 2 gels answer is really worse, and the one real cause is that the word search now hands the blend up to ten notes instead of three, so one-word coincidences can beat a note found only by meaning (the fix is the maintainer's call). **The card style pass is a tie** (48 of 90 answers kept every fact with labelled cards against 44 of 90, while the same library swung 18 points), so the measurement does not support it. **A picture question now starts by naming the game:** the AI named the right game 91 and 92 times in a hundred (67 and 70 before) but the place on screen less often (29 and 30 against 52 and 53); the maintainer confirms or reverts. Also: the Sims 4 fire notes agree, a new tip for "I can't find my PC" (19 of 24 plain sentences reach a tip, 17 the right one), and a fix for Down dying after Undo, which will most likely move the ring past the open details panel on the Deck. On the Deck (R0): setup and the smoke pass passed; the "Needs" clause on route steps was never drawn in four tries across two plans and was removed; Hide more kept a cover shut on a game with no story, but under Default the cover did not open by itself; the old route-steps sighting did not reproduce, but Up from step 1 lands on the Copy icon and Down from it skips the step list. Three rows could not run (the Undo baseline, the hidden box, the saved walks) because Steam's suspend overlay stuck over Home. Reports: plan 102.
+
+**Update 2026-11-10 (plan 103).** Built and landed on `experimental` on 2026-11-09 and 2026-11-10; the Deck fell asleep on 9 November and the rig could not wake it, so the first Deck checks of the new work ran on 10 November after it came back (the last three lines of this paragraph). The library grew to 891 notes in 38 games and 185 tips (published as 2026.11.10 that evening; one Left 4 Dead 2 note, "Fallen Survivor", was removed after and leaves at the next publish, so the source now holds 890): 35 of the 38 games have labelled enemy and item notes (15 before), with 586 blind test questions for 20 of them, 548 finding their note in the first three. Also landed: 18 mod tips, Left 4 Dead 2 versus notes and a rule that stops a versus note taking a question's place, chips that follow your last question, the answer screen's D-pad fixes and several small fixes. **Switched off:** the picture's own guess for the note search (the honest "the notes do not cover this" fix was switched on that evening, see the end of this paragraph); the crowding fix was turned down twice on its numbers. Hades, Half-Life 2 and Black Mesa still have no notes. **Deck checks, 10 November (blocks D1 to D3, then the put-back):** passed on the Deck were the five fixes (Brotato's cover, the covered-answer caption, the Copy icon and checklist walk, the mod tips, the mic log), the quick-start box on its third try, the details strip with the page in focus, three versus questions and the put-back of the whole Deck. **Just short:** the new notes attached for 17 of the 20 games against a line of 18 (Fallout 4, Brotato and DOOM Eternal missed). **Unclear or not run:** the chip order passes its row but no picture shows it, the long-chat sum-up and the out-of-focus details strip rest on tests, and the saved walks and the fresh-install starter box did not run. **Later that night (10 November):** the picture timing ran on the Deck (the slower picture model named the game 3 to 4 times in six against 1 for the starter model, and took about twice as long); the maintainer chose the slower one to ask first (the guess stays off). The honest "the notes do not cover this" opening was switched on; on the Deck it showed 2 of 2 times, but on one made-up boss the reply still gave advice borrowed from a nearby boss's notes (a call for the maintainer). **11 November:** the maintainer approved 23 of 28 public boss pictures, which joined the picture set (22 bosses in 19 games). The picture's own guess did not reach the rule for switching it on (the slower model found the right note about one and a half times as often, not twice), so it stays off; the marks test found the best picture model scores 2.95 out of 10 against a bar of 7, so the marked screenshot is not built. Open: [roadmap-kb.md](../roadmap-kb.md).
+
+**Update 2026-11-16 (plan 104).** Built and landed on `experimental` from 2026-11-14 to 2026-11-16, checked on the Deck
+in eight blocks, nothing pushed and the library not published. The library (2026.11.16, not yet published) holds 932
+notes in 38 games and 185 tips: Half-Life 2 and Black Mesa have their own enemy and item notes at last (Phase 5 closes),
+Left 4 Dead 2 has fifteen more versus notes, and every quote in the twelve older notes files is sorted and its close
+copies reworded. On the Deck most checks of this plan's work passed: the new notes attach (the 23-game check reached 20
+of 20, the three games without notes aside), a game the library does not hold says "No notes for this game" under every
+answer and no longer borrows another genre's card, a question ending ", give me ..." about a boss the notes lack says
+"No close match", a plain Left 4 Dead 2 question gets no versus note, both chips after an answer are the closest notes
+within half a second, a warning now stands in front of a load into too little memory (this is not proof the freeze is fixed: "Ask anyway" was not pressed beside a
+heavy game, and an AI already loaded is not checked again), and the answer screen's D-pad fixes hold. **What did not pass or is
+not proven:** a pouncing question that never says "Hunter" still does not lead with the Hunter note (it failed on the Deck); the
+Ollama version fix only matched its line, with no update run, so its own case rests on tests; every D-pad and layout check ran on
+the external screen, and Show details reopened is still owed on the Deck's own screen, where the fault was seen. **Switched off on their numbers:** the honest-answer fix that holds back loosely matching notes (it
+would lose a right note on 25 of 39 real "No close match" questions), the crowding fix (its fourth try brings a right
+note back 12 times and loses it 3, against a rule of no losses) and the typed mod lookup (the right rule for 3 of 10
+mods, against 9). **The numbers, start to end of the plan:** right note in the first three on the older held-back
+questions 572 to 574 of 629, nothing lost; the eight questions no note can answer: the answer says so in its own words
+10 times in 24 (none before), and answers as if it knew 8 or 9 times (21 before); facts kept about the same (69.5 and
+74.0, inside the noise). The final library opens with no error on the released 0.6.0 code in 1,464 questions; about sixty of them attach different
+notes there (62 by set, 66 by order, counted from the two result files) and nobody judged those. The Deck was put back as it was on
+15 November, with the published library 2026.10.25 again, except its Ollama stays at 0.40.16 (it was 0.40.9; a downgrade is the
+maintainer's call); the plugin answered a last question after the put-back. Open: [roadmap-kb.md](../roadmap-kb.md); the plan's report is § 13 of
+[plan 104](../../../bonsAI-workshop/planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md).
+
 **Coverage was the thing wave two set out to fix.** Of the 72 questions a player might plainly ask about
 the twelve games added earlier this month, only 43 had a note behind them a month ago. **64 do now** —
 the other eight were written on purpose to have none, and stay blank as a control, so every question that
@@ -78,6 +140,7 @@ was meant to have an answer now has one.
 | 26 Sep | ★★ | 107 more blind test questions: 20 games that had none get 4 each, Brotato/Palworld/Skyrim get 7 each, and Cyberpunk/Fallout 4/Red Dead 2 each get 2 "where do I start" questions — every game in the library now has blind questions | Nothing a person sees yet: 27 of the 107 wait on their notes and a labeller before they count toward any score |
 | 26 Sep | ★ | The 35 of those questions left blank are now labelled: 18 point at the note that answers them, 17 stay blank with a reason none does. Measured with the shipping search, not tuned: the 18 newly labelled find their note first 17 of 18 times. One earlier "no note" row (a Fallout: New Vegas question) turned out to have an answer after all | Nothing a person sees: measurement only, confirms the labelling is trustworthy |
 | 26 Sep | ★ | The troubleshooting tip floor's cut-off moved from sitting exactly on the worst junk phrase's score to just above it, so that phrase stops getting a tip; the weakest real tip still clears it with room to spare | A stray sentence with nothing to do with the game (like "what time is it") stops getting a troubleshooting tip it has no business getting; Deck check owed |
+| 24 Oct | ★★★ | Plan 98: tap-to-define words for all 38 games, the spoiler setting, the thumbs-down that lowers a note, the route look, the "No close match" fix, the screenshot scoring script | Underlined words in every game (once the library is published); a Hide more / Default / Hide less choice; a wrong note can be marked and stops coming back; a made-up boss gets a visible warning; all Deck-checked |
 
 Chip work that touches the knowledge base also shipped in this window: corpus chips no longer vanish
 after 21 seconds, the rotation no longer favours the top three, and the pinned test-chip batches exist
@@ -368,7 +431,7 @@ carrying the same stars they carry here.
 ## Sources
 
 - [roadmap-kb.md](../roadmap-kb.md) — the live knowledge-base list (bugs, Deck checks owed, plans); [roadmap.md](../roadmap.md) — the rest of the roadmap, including Done entries tagged `[KB]`
-- [knowledge-base.md](../knowledge-base.md) — architecture, phase locks, the recall pass
+- [knowledge-base.md](../knowledge-base.md) — architecture, the recall pass; the old phase locks are in `workshop:archive/knowledge-base-history-2026-12.md`
 - [30-kb-answer-quality-plan.md](30-kb-answer-quality-plan.md) — the answer-quality plan and its checklist
 - [28-phase5-corpus-depth.md](28-phase5-corpus-depth.md), [18-phase4-track3-per-game-compat-tips.md](18-phase4-track3-per-game-compat-tips.md), [17-kb-online-versus-strategy-content.md](17-kb-online-versus-strategy-content.md)
 - [maintainer-decisions-locked.md](../audit/maintainer-decisions-locked.md) — D27, D38, D40b, D41, D45–D54, D65–D69

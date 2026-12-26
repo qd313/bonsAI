@@ -10,7 +10,7 @@
  * Does not: open a real Steam box; the stub only records what the tab asks Steam to show.
  */
 import React from "react";
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let shown: React.ReactElement[] = [];
@@ -36,6 +36,7 @@ vi.mock("@decky/ui", async () => {
 });
 
 import { SettingsTab, type SettingsTabProps } from "./SettingsTab";
+import { settingsProps } from "../../test-harness/ringTestProps";
 import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
 
 /* The tab folds (plan 91 § 2b): these checks are about the rows, so every section is open. */
@@ -43,32 +44,9 @@ beforeEach(() => openAllSettingsSections());
 
 function buildProps(overrides: Partial<SettingsTabProps> = {}): SettingsTabProps {
   return {
-    screenshotAttachmentPreset: "mid",
-    setScreenshotAttachmentPreset: () => {},
-    unifiedInputPersistenceMode: "persist_all",
-    setUnifiedInputPersistenceMode: () => {},
-    chatTextSizeSetting: { value: "normal", set: () => {} },
+    ...settingsProps(),
     aiCharacterEnabled: false,
-    setAiCharacterEnabled: () => {},
-    aiCharacterRandom: false,
-    aiCharacterPresetId: "",
-    aiCharacterCustomText: "",
-    aiCharacterAccentIntensity: "balanced",
-    setAiCharacterAccentIntensity: () => {},
-    showDeveloperTab: false,
-    setShowDeveloperTab: () => {},
-    strategySpoilerMaskingEnabled: true,
-    setStrategySpoilerMaskingEnabled: () => {},
-    presetSingleChip: false,
-    setPresetSingleChip: () => {},
-    voiceSttModel: "tiny.en",
-    setVoiceSttModel: () => {},
-    microphoneAccessEnabled: false,
-    onOpenCharacterPicker: () => {},
-    onBeforeDeckyModal: () => {},
     onCompleteDeckyModalClose: (fn) => fn(),
-    onResetSession: () => {},
-    onClearAllPluginData: () => {},
     ...overrides,
   };
 }
@@ -130,6 +108,16 @@ function bodyWords(container: HTMLElement): string {
   return prose?.children[1]?.textContent ?? "";
 }
 
+describe("the Clear cache box, as drawn (mock-up board 21, tab 6)", () => {
+  it("asks about this session, says what goes, and says the saved chats stay", () => {
+    const { box } = openBox("Clear cache...", { onResetSession: vi.fn() });
+    expect(box.container.querySelector(".bonsai-prose")?.children[0]?.textContent).toBe("Clear this session?");
+    expect(bodyWords(box.container)).toBe(
+      "Empties the screen. bonsAI forgets what you were talking about and which steps you ticked.Your saved chats stay.",
+    );
+  });
+});
+
 describe("the Clear all data box words stay short", () => {
   it("says what is deleted and what stays in at most 40 words", () => {
     const { box } = openBox("Clear all data...", { onClearAllPluginData: vi.fn() });
@@ -139,5 +127,33 @@ describe("the Clear all data box words stay short", () => {
     expect(words).toMatch(/settings, permissions, chats, notes, cache and logs are deleted/);
     expect(words).toMatch(/downloaded models and the Ollama install/);
     expect(words).toMatch(/Desktop logs stay/);
+  });
+});
+
+describe("the Clear all data box while the wipe runs", () => {
+  it("reads Clearing… on its action as soon as it is pressed, ignores Cancel and B, and closes when the wipe answers", async () => {
+    let finish: () => void = () => {};
+    const wipe = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const { buttons, box } = openBox("Clear all data...", { onClearAllPluginData: wipe });
+    fireEvent.click(buttons.find((b) => b.textContent === "Clear all data")!);
+    // The wipe has not answered yet: the box is still up and says it is working.
+    expect(Array.from(box.container.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Clearing…", "Cancel"]);
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.click(buttons.find((b) => b.textContent === "Cancel")!);
+    modalRootCancel!();
+    fireEvent.click(buttons.find((b) => b.textContent === "Clearing…")!);
+    expect(wipe).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled();
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("the Clear cache box keeps its Clear label (it closes at once)", () => {
+    const { buttons, box } = openBox("Clear cache...", { onResetSession: vi.fn() });
+    fireEvent.click(buttons.find((b) => b.textContent === "Clear")!);
+    expect(Array.from(box.container.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Clear", "Cancel"]);
   });
 });

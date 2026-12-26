@@ -4,9 +4,19 @@
  * Purpose: The part of the AI models box that shows and changes the order bonsAI tries the installed
  * models in. A "Text / Pictures" switch sits above the table, each installed model's row carries its
  * place number with small up and down buttons, and quiet words say what is going on: that a change is
- * saved at once (beside the switch, to cost no height), how many models in the order the filters hide,
- * or why there are no places (no host, host not reachable, no installed model). A place whose model
+ * saved at once (with the AI on a PC also that the places are the PC's while Pull and Remove act on this Deck), or
+ * why there are no places (no host, host not reachable, no installed model), both beside
+ * the switch so they cost no height. How many models in the order the filters hide comes after the list's last
+ * model (endNote()), not in a
+ * line above the list, because on the Deck's own screen that line would cost a model row. A place whose model
  * Ask skips because big models are switched off says "Skipped: too big". "Reset order" asks first.
+ *
+ * While no model that can answer is installed on this Deck (and the AI runs on it) there is nothing to order, so
+ * "Install the starter set" stands in the row in place of its own buttons, with a line saying what it downloads:
+ * a newcomer meets it two Downs from opening the box.
+ *
+ * While this Deck's AI has not answered, one button stands in the row instead, "Try again": it asks once more, and asking
+ * starts the AI when it is off. It keeps its place and the ring while it asks.
  *
  * With the AI on a PC the places belong to the PC's models, so they are drawn in their own "On the PC"
  * group after the Deck's rows (pcGroup()): one row per answering model the PC has, minus what the
@@ -14,24 +24,24 @@
  * rows keep their star and X and claim no place, and a PC row has neither (its Pull column reads "PC").
  *
  * Used for: PullModelsModal.tsx, through usePullModelTryNav(); drawn only when the box was opened with
- * a host (see useTryOrderPlaces.ts), so Browse models opened on its own looks as it always did.
+ * a host (see useTryOrderPlaces.ts), so Browse models opened on its own draws no places.
  *
- * Solves: The Ollama tab's two "Set text / vision model try order" screens and their own buttons are
- * gone; this puts the same job inside the box a person already uses to pick models, with the place
- * next to the model it belongs to.
+ * Solves: The try order is set inside the box a person already uses to pick models, with the place
+ * next to the model it belongs to, not on screens of its own.
  *
  * Does not: Decide the order or save it; useTryOrderPlaces() does both. It does not own the table's
  * walking rules either: Up and Down on a place button go where they go from the row's star (the
  * caller hands those handlers in), and a place button never has a handler that removes a model.
  *
- * Focus: the switch row is one horizontal Focusable under the Filters row; its buttons hand Up to the
- * Filters button and Down to the first row (the caller's two functions). In a row the chain is star,
+ * Focus: the switch row is one horizontal Focusable under the filter strip; its buttons hand Up to the
+ * strip and Down to the first row (the caller's two functions). In a row the chain is star,
  * the up button, the down button, then the X, by Right and Left; Down and Up skip all of them and go
  * row to row from the star's own handlers, so a vertical walk never lands on the X. A PC row has no
  * star: its up button is the row's stop (it fills the same ref), and the chain ends at its down button. A button at an
  * end of the order stays focusable and does nothing (aria-disabled), so the ring never falls off a
  * button that just went dim. A press goes through onOKButton as well as onClick, as every control on
- * this screen must (the screen is a confirm box with its own OK).
+ * this screen must (the screen is a confirm box with its own OK). When the row swaps its buttons for the starter
+ * button or back with the ring on one of them, the ring goes to the row's new stop (`stopsRef`).
  */
 import { useCallback, useRef, type ReactNode, type RefCallback } from "react";
 import { Button, Focusable, showModal } from "@decky/ui";
@@ -40,13 +50,18 @@ import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { handRingTo } from "./pullModelsBoxMemory";
 import { PullModelsPcRow } from "./PullModelsPcRow";
-import type { PullModelEntry, PullModelModeFilterId } from "../pullModelCatalog";
+import { PullModelsStarterSetChip } from "./PullModelsStarterSetChip";
+import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
+import type { PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
-import { entryMatchesLicenceTier, entryMatchesModeFilters, isTagInstalled } from "./pullModelFilters";
+import { entryMatchesLicenceTier, isTagInstalled } from "./pullModelFilters";
+import { entryMatchesWord } from "./pullModelWords";
+import { UNKNOWN_NOT_USED, unknownModelWords } from "./nextAskModel";
 import { isHighVramTag } from "../modelRoutingOrder";
 import {
   placeCountHidden,
   useTryOrderPlaces,
+  type DeckListState,
   type TryOrderHost,
   type TryOrderKind,
 } from "../useTryOrderPlaces";
@@ -77,7 +92,7 @@ export type TryCellArgs = {
 };
 
 /** Shown on a place whose model the order keeps but Ask skips because "Allow high-VRAM models" is off. */
-const SKIPPED_MARK = "Skipped: too big";
+export const SKIPPED_MARK = "Skipped: too big";
 const SKIPPED_HINT = "Allow high-VRAM models in routing is off (Advanced), so this model is skipped when you ask.";
 
 /** Plain text for a count of models, "1 model ... is", "2 models ... are". */
@@ -85,31 +100,34 @@ function hiddenLine(hidden: number): string {
   const one = hidden === 1;
   return `${hidden} ${one ? "model" : "models"} in the order ${one ? "is" : "are"} hidden by the filters. ${
     one ? "It keeps" : "They keep"
-  } ${one ? "its" : "their"} place; the numbers skip ${one ? "it" : "them"}.`;
+  } ${one ? "its" : "their"} place. The numbers skip ${one ? "it" : "them"}.`;
 }
 
 /**
  * In: the host choice (undefined turns it all off), the box's installed set and whether it is still
  * listing, the starred model (so a star re-reads the places), the table's rows (to know which models
  * are shown), and the screen's reveal function (focus + scroll into view). It runs useTryOrderPlaces().
- * Out: `enabled`; focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
- * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Right from the filters column); `cell()` for a row's Try column; and `bar()` for the switch row and quiet lines.
+ * Out: `enabled`; `starterInRow` (the row shows "Install the starter set", so the strip does not); focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
+ * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; `endNote()` for the quiet words after the last model; `textOrder`, `answering`, `readFor` and `pcList` for the star; and `onPc` with `pcModels` for the count line.
  */
 export function usePullModelTryNav(a: {
   host: TryOrderHost | undefined;
   installedTags: Set<string>;
   loading: boolean;
+  /** Whether this Deck's AI has said which models it has. */
+  deckList: DeckListState;
   refreshKey: string | null;
   flatRows: TableSection["rows"];
   reveal: Reveal;
   /** The table's catalog, licence pick, Ask-mode filters and live sizes: what the "On the PC" group is filtered and drawn with. */
   catalog: PullModelEntry[];
   tier: ModelPolicyTierId;
-  modeFilters: ReadonlySet<PullModelModeFilterId>;
+  /** The picked word, or null. */
+  word: string | null;
   liveSizeGbByTag: Record<string, number>;
 }) {
-  const { host, installedTags, loading, refreshKey, flatRows, reveal, catalog, tier, modeFilters, liveSizeGbByTag } = a;
-  const places = useTryOrderPlaces({ host, deckInstalled: installedTags, deckLoading: loading, refreshKey });
+  const { host, installedTags, loading, deckList, refreshKey, flatRows, reveal, catalog, tier, word, liveSizeGbByTag } = a;
+  const places = useTryOrderPlaces({ host, deckInstalled: installedTags, deckLoading: loading, deckList, refreshKey });
   const enabled = places.status !== "off";
   const onPcReady = places.onPc && places.status === "ready";
   const entryOf = (tag: string) => catalog.find((e) => e.tag === tag || `${e.tag}:latest` === tag);
@@ -121,25 +139,29 @@ export function usePullModelTryNav(a: {
     ? places.order
         .filter((t) => {
           const e = entryOf(t);
-          return !e || (entryMatchesLicenceTier(e, tier) && entryMatchesModeFilters(e, modeFilters));
+          return !e || (entryMatchesLicenceTier(e, tier) && entryMatchesWord(e, word));
         })
         .sort((x, y) => x.localeCompare(y))
     : [];
   const skipsBig = (tag: string) => host?.modelAllowHighVramFallbacks === false && isHighVramTag(tag, sizeOf(tag));
   const switchRefs = useRef<Partial<Record<TryOrderKind, HTMLElement | null>>>({});
+  /** The row's only button while one stands in place of the switch: "Install the starter set" or "Try again". */
+  const starterRef = useRef<HTMLElement | null>(null);
   /** The switch row's nav node (Steam fills it): Right from the filters column crosses onto it by Steam's transfer. */
   const switchNavRef = useRef<NavRefHolder["current"]>(null);
   const upRefs = useRef<(HTMLElement | null)[]>([]);
   const downRefs = useRef<(HTMLElement | null)[]>([]);
 
   const focusSwitch = useCallback(
-    (): boolean => enabled && reveal(switchRefs.current[places.kind]),
+    (): boolean => enabled && reveal(starterRef.current ?? switchRefs.current[places.kind]),
     [enabled, places.kind, reveal],
   );
   /** The active chip, while the switch is drawn: what Right from the filters column measures against. */
-  const switchChip = useCallback((): HTMLElement | null => (enabled ? switchRefs.current[places.kind] ?? null : null), [enabled, places.kind]);
+  const switchChip = useCallback((): HTMLElement | null => (enabled ? starterRef.current ?? switchRefs.current[places.kind] ?? null : null), [enabled, places.kind]);
   /** Onto the switch from the other side of the box: Steam's transfer onto its row, then its active chip. */
   const enterSwitch = useCallback((): boolean => enabled && handRingTo(switchNavRef) && focusSwitch(), [enabled, focusSwitch]);
+  // The row's buttons come and go by themselves (the first model lands, the last one is removed): keep the ring in the row.
+  const stopsRef = useHandRingOnGone(() => void enterSwitch());
   const focusPlaceUp = useCallback((rowIndex: number): boolean => reveal(upRefs.current[rowIndex]), [reveal]);
   const focusPlaceDown = useCallback((rowIndex: number): boolean => reveal(downRefs.current[rowIndex]), [reveal]);
 
@@ -148,6 +170,7 @@ export function usePullModelTryNav(a: {
     // With the AI on a PC the places belong to the PC's models, drawn in the "On the PC" group below the table.
     const forThisRow = c.pc || !places.onPc;
     const place = forThisRow && c.installed && places.status === "ready" ? places.placeOf(c.tag) : null;
+    const skipped = place != null && skipsBig(c.tag);
     const last = places.order.length;
     const press = (delta: -1 | 1) => void places.move(c.tag, delta);
     const button = (dir: "up" | "down") => {
@@ -183,7 +206,7 @@ export function usePullModelTryNav(a: {
       );
     };
     return (
-      <div className="bonsai-pullmodels-col bonsai-pullmodels-col--try" role="cell">
+      <div className={`bonsai-pullmodels-col bonsai-pullmodels-col--try${skipped ? " bonsai-pullmodels-col--try-skipped" : ""}`} role="cell">
         {place == null ? (
           c.installed && forThisRow ? <span className="bonsai-pullmodels-place-none">—</span> : null
         ) : (
@@ -191,7 +214,7 @@ export function usePullModelTryNav(a: {
             <span className="bonsai-pullmodels-place-num">{place}</span>
             {button("up")}
             {button("down")}
-            {skipsBig(c.tag) ? (
+            {skipped ? (
               <span className="bonsai-pullmodels-place-skipped" title={SKIPPED_HINT}>
                 {SKIPPED_MARK}
               </span>
@@ -229,7 +252,19 @@ export function usePullModelTryNav(a: {
             okButtonRuns: g.okButtonRuns,
             bindSelect: g.bindSelect(rowIndex),
           });
-          return <PullModelsPcRow key={`pc-${tag}`} tag={tag} entry={entryOf(tag)} sizeGb={sizeOf(tag)} tryCell={tryCell} />;
+          const entry = entryOf(tag);
+          const unknownWords = entry ? null : unknownModelWords(tag, tier);
+          return (
+            <PullModelsPcRow
+              key={`pc-${tag}`}
+              tag={tag}
+              entry={entry}
+              sizeGb={sizeOf(tag)}
+              tryCell={tryCell}
+              unknownWords={unknownWords}
+              dim={unknownWords === UNKNOWN_NOT_USED}
+            />
+          );
         })}
       </div>
     );
@@ -261,79 +296,122 @@ export function usePullModelTryNav(a: {
     okButtonRuns: OkRuns;
     onMoveUp: () => boolean;
     onMoveDown: () => boolean;
+    /** Ask this Deck's AI which models it has: Try again was pressed, or a starter-set run started from the row has ended. */
+    onAskDeck: () => void;
     nested: NestedModalHooks;
   }): ReactNode => {
     if (!enabled) return null;
-    const shown: string[] = [];
-    for (const row of flatRows) {
-      if (row.kind === "other") shown.push(row.tag);
-      else if (isTagInstalled(row.entry.tag, installedTags)) shown.push(row.entry.tag);
-    }
-    const hidden =
-      places.status !== "ready" ? 0 : places.onPc ? places.order.length - pcTags.length : placeCountHidden(places.order, shown);
     const nav = (extra: Record<string, unknown>) =>
       ({ onMoveUp: b.onMoveUp, onMoveDown: b.onMoveDown, ...extra }) as unknown as Record<string, unknown>;
     let note: string | null = null;
     if (places.status === "loading") note = "Checking which models can answer…";
     else if (places.status === "refused") note = places.refusal;
+    const tryAgain = () => {
+      if (places.status !== "loading") b.onAskDeck();
+    };
     return (
       <div className="bonsai-pullmodels-tryorder">
         <Focusable
           flow-children="horizontal"
           className="bonsai-pullmodels-tryorder-row"
-          {...({ navRef: switchNavRef } as Record<string, unknown>)}
+          // Try again is the row's only stop, so the row itself carries its Up and Down.
+          {...(places.noAnswerOnDeck ? nav({ navRef: switchNavRef }) : ({ navRef: switchNavRef } as Record<string, unknown>))}
         >
-          <span className="bonsai-pullmodels-tryorder-label">Try order for</span>
-          {KINDS.map(({ kind, label }) => (
-            <Button
-              key={kind}
-              ref={(el: HTMLElement | null) => {
-                switchRefs.current[kind] = el;
-              }}
-              className={`bonsai-pullmodels-chip${places.kind === kind ? " bonsai-pullmodels-chip--active" : ""}`}
-              aria-pressed={places.kind === kind}
-              aria-label={`Try order for ${label.toLowerCase()} questions`}
-              onClick={(ev) => {
-                ev.stopPropagation();
-                ev.preventDefault();
-                places.setKind(kind);
-              }}
-              {...nav({ onOKButton: b.okButtonRuns(() => places.setKind(kind)) })}
-            >
-              {label}
-            </Button>
-          ))}
-          <Button
-            className="bonsai-pullmodels-chip"
-            aria-label="Reset the try order to automatic"
-            aria-disabled={places.isAutomatic}
-            onClick={(ev) => {
-              ev.stopPropagation();
-              ev.preventDefault();
-              if (!places.isAutomatic) askReset(b.nested);
-            }}
-            {...nav({
-              onOKButton: b.okButtonRuns(() => {
-                if (!places.isAutomatic) askReset(b.nested);
-              }),
-            })}
-          >
-            Reset order
-          </Button>
-          {/* Beside the buttons, not under them: the box's body is only 264 px tall on the Deck's own
-              screen, and a line of its own would cost a model row. Not a focus stop. */}
+          {places.noAnswerOnDeck ? (
+            <span key="again" ref={stopsRef} style={{ display: "contents" }}>
+              <Button
+                ref={(el: HTMLElement | null) => {
+                  starterRef.current = el;
+                }}
+                className="bonsai-pullmodels-chip"
+                aria-disabled={places.status === "loading"}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  ev.preventDefault();
+                  tryAgain();
+                }}
+                {...({ onOKButton: b.okButtonRuns(tryAgain) } as Record<string, unknown>)}
+              >
+                Try again
+              </Button>
+            </span>
+          ) : places.noModelOnDeck ? (
+            <span key="starter" ref={stopsRef} style={{ display: "contents" }}>
+              <PullModelsStarterSetChip
+                installedTags={installedTags}
+                nav={nav({})}
+                bindStop={(el) => {
+                  starterRef.current = el;
+                }}
+                okButtonRuns={b.okButtonRuns}
+                onRunEnded={b.onAskDeck}
+              />
+            </span>
+          ) : (
+            <span key="order" ref={stopsRef} style={{ display: "contents" }}>
+              <span className="bonsai-pullmodels-tryorder-label">Try order for</span>
+              {KINDS.map(({ kind, label }) => (
+                <Button
+                  key={kind}
+                  ref={(el: HTMLElement | null) => {
+                    switchRefs.current[kind] = el;
+                  }}
+                  className={`bonsai-pullmodels-chip${places.kind === kind ? " bonsai-pullmodels-chip--active" : ""}`}
+                  aria-pressed={places.kind === kind}
+                  aria-label={`Try order for ${label.toLowerCase()} questions`}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    places.setKind(kind);
+                  }}
+                  {...nav({ onOKButton: b.okButtonRuns(() => places.setKind(kind)) })}
+                >
+                  {label}
+                </Button>
+              ))}
+              <Button
+                className="bonsai-pullmodels-chip"
+                aria-label="Reset the try order to automatic"
+                aria-disabled={places.isAutomatic}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  ev.preventDefault();
+                  if (!places.isAutomatic) askReset(b.nested);
+                }}
+                {...nav({
+                  onOKButton: b.okButtonRuns(() => {
+                    if (!places.isAutomatic) askReset(b.nested);
+                  }),
+                })}
+              >
+                Reset order
+              </Button>
+            </span>
+          )}
+          {/* Beside the buttons, not under them, and short enough for two lines on every Text size: the list is what is
+              left of the box, and a line more would cost a model row. Not a focus stop. */}
           {places.status === "ready" ? (
             <span className="bonsai-pullmodels-tryorder-saved">
-              {places.onPc ? "These places are for the PC the AI runs on; Pull and Remove act on this Deck. " : ""}A place change is saved at once;
-              Cancel does not undo it.
+              {places.onPc ? "Places are for the PC. Pull and Remove act on this Deck. " : ""}A place change is saved at once. Cancel does not undo it.
             </span>
           ) : null}
+          {note ? <span className="bonsai-pullmodels-tryorder-note">{note}</span> : null}
         </Focusable>
-        {note ? <div className="bonsai-pullmodels-tryorder-note">{note}</div> : null}
-        {hidden > 0 ? <div className="bonsai-pullmodels-tryorder-note">{hiddenLine(hidden)}</div> : null}
       </div>
     );
   };
 
-  return { enabled, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar };
+  /** After the list's last model, with the other quiet words there: how many models in the order the filters hide. */
+  const endNote = (): ReactNode => {
+    if (places.status !== "ready") return null;
+    const shown: string[] = [];
+    for (const row of flatRows) {
+      if (row.kind === "other") shown.push(row.tag);
+      else if (isTagInstalled(row.entry.tag, installedTags)) shown.push(row.entry.tag);
+    }
+    const hidden = places.onPc ? places.order.length - pcTags.length : placeCountHidden(places.order, shown);
+    return hidden > 0 ? <div className="bonsai-pullmodels-tryorder-end">{hiddenLine(hidden)}</div> : null;
+  };
+
+  return { enabled, starterInRow: places.noModelOnDeck, textOrder: places.textOrder, answering: places.answering, readFor: places.readFor, pcList: places.pcList, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
 }

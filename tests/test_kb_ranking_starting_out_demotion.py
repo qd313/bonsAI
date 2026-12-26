@@ -2,7 +2,7 @@
 `_fuse_cards_by_rrf` (plan 70, helper B, bug 2).
 
 Kept in its own file rather than added to the already very large
-tests/test_knowledge_base_service.py: this switch is self-contained, off by default, and has no
+tests/test_knowledge_base_rrf_crowding_and_last_seat.py: this switch is self-contained, off by default, and has no
 production caller yet (see the module comment above `DEMOTE_STARTING_OUT_NOTES` in
 knowledge_base_service.py for why -- wave two wires it up once a real "kind" field replaces the
 name-guessing this wave measures with).

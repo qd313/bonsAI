@@ -1,0 +1,22 @@
+<style>
+/* ============================================================
+   Board 7, tab 9 (plan 108c, end of the round): the spoiler-chance line, before and after, as a person notices it.
+   Card 1's drawn panels are tab 8's own (b7t8Panel in 7a-spoiler-chance.js, styled by 6a-spoiler-chance.css), its
+   switches and its line under the buttons use tab 8's look (.b7t8-seg, .b7t8-said, .b7t8-story); the dark stage,
+   the Before / Now tags and the lines with a tick or a number are tab 5's (67-ba108a.css); the picture frames are
+   tab 7's (69-ba108f.css: .b7t7-pics, .b7t7-side, .b7t7-two, .b7t7-fig, .b7t7-h).
+   Everything new here starts with .b7t9 so it cannot touch another tab.
+   ============================================================ */
+
+/* nothing is picked on this tab: no Like / Not this, no "Option" tag, no picks line. The comment box stays. */
+#tab-ba108c .pickbar, #tab-ba108c .opt-tag, #summary-ba108c { display: none; }
+
+/* the level's own colour, as on the card (section-6.ts: low #9fd8a8, medium #f2cf84, high #ff9a8a) */
+.b7t9-lv { font-weight: 700; }
+.b7t9-lv.low { color: #9fd8a8; }
+.b7t9-lv.medium { color: #f2cf84; }
+.b7t9-lv.high { color: #ff9a8a; }
+
+/* the line under each drawn panel says what the last press did: a few lines tall so the page does not jump */
+.b7t9-stage .b7t5-watch { min-height: 5.6em; }
+</style>

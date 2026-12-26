@@ -25,6 +25,8 @@ question belongs to a chat; the caller has already resolved that before calling 
 import asyncio
 from typing import Any, Optional
 
+from backend.ask.live_lines_above import summary_mark_of_a_stopped_answer
+from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats.chat_slot_service import (
     append_turn as chat_append_turn,
     ensure_slot as chat_ensure_slot,
@@ -107,7 +109,7 @@ async def record_user_turn(
 
 
 def reasoning_payload_for_chat_slot(result: dict) -> Optional[dict]:
-    """Plan 57: the ``{text, seconds, tokens}`` shape a saved turn keeps, or ``None`` when the
+    """The ``{text, seconds, tokens}`` shape a saved turn keeps, or ``None`` when the
     Ask's result carried no thinking (thinking Off, or a model that cannot think) -- absent,
     not an empty dict, so ``_normalize_turn`` leaves the ``reasoning`` key off the turn.
     """
@@ -134,15 +136,22 @@ async def record_assistant_turn(
     reasoning: Optional[dict] = None,
     chat_summary: str = "",
     outcome: str = "",
-) -> None:
+    auto_pick: Optional[dict] = None,
+    answer_plan: Optional[dict] = None,
+    strategy_guide_branches: Optional[dict] = None,
+    low_memory: Optional[dict] = None,
+    rest_missing: Optional[str] = None,
+) -> str:
+    """Save an answer into its chat and give back the answer's id there. "" when it is not in the saved
+    chat: an empty answer, no chat, or a chat that is gone. A write that fails raises."""
     sid = str(slot_id or "").strip()
     body = str(response_text or "").strip()
     if not sid or not body:
-        return
+        return ""
     settings_dir = self._chat_slots_settings_dir()
 
-    def _run() -> None:
-        chat_append_turn(
+    def _run() -> str:
+        saved = chat_append_turn(
             settings_dir,
             sid,
             role="assistant",
@@ -155,17 +164,23 @@ async def record_assistant_turn(
             reasoning=reasoning,
             chat_summary=chat_summary,
             outcome=outcome,
+            auto_pick=auto_pick,
+            answer_plan=answer_plan,
+            strategy_guide_branches=strategy_guide_branches,
+            low_memory=low_memory,
+            rest_missing=rest_missing,
             logger=logger,
         )
+        return str(saved["turns"][-1]["id"]) if saved is not None else ""
 
     async with self._chat_slots_store_lock:
-        await asyncio.to_thread(_run)
+        return await asyncio.to_thread(_run)
 
 
 def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
     """Settings' Clear session, pressed while an answer is still arriving: what that answer's
     chat should keep, as a Stop would have left it -- the text written so far, else "Request
-    cancelled." Call it under ``_background_lock`` *before* the clear resets the waiting state:
+    cancelled.", with what "Show details" holds for those words. Call it under ``_background_lock`` *before* the clear resets the waiting state:
     once that state is idle, neither Stop's own save nor the answer task's save runs, and the chat
     on disk ends on a question with no answer. ``None`` when nothing is waiting in a chat."""
     state = plugin._background_state
@@ -175,11 +190,20 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
     slot_id = plugin._chat_slot_by_request.pop(rid, None)
     if slot_id is None:
         return None
+    note_model_at_stop(plugin)  # the clear stops the AI only after this, so the model is still named
+    words = plugin._cancelled_response_text(rid, "")
     return {
         "slot_id": slot_id,
-        "response_text": plugin._cancelled_response_text(rid, "Request cancelled."),
+        "response_text": words or "Request cancelled.",
+        # For the chat file only: the clear empties the screen's own record right after this.
+        "transparency": details_of_a_stopped_answer(plugin, rid, words),
+        "chat_summary": summary_mark_of_a_stopped_answer(plugin, rid, words),
         "app_id": str(state.get("app_id") or ""),
         "outcome": "stopped",
+        # An unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the
+        # answer task's own save), so a reopened chat says the same thing whichever won the race.
+        "auto_pick": state.get("auto_pick"),
+        "answer_plan": state.get("answer_plan"),
     }
 
 
@@ -190,7 +214,7 @@ async def save_answer_a_clear_stopped(plugin, stopped: Optional[dict]) -> None:
 
 
 async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> None:
-    """Set a chat's own summary of its older turns (plan 68 step 2). A blank slot id does
+    """Set a chat's own summary of its older turns. A blank slot id does
     nothing -- there is no chat to attach the summary to, the same guard ``record_user_turn`` and
     ``record_assistant_turn`` both open with."""
     sid = str(slot_id or "").strip()
@@ -206,7 +230,7 @@ async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> No
 
 
 async def save_chat_subject(plugin, slot_id: str, subject: Optional[dict]) -> None:
-    """Set a chat's own remembered follow-up subject (plan 68 step 2). Same blank-slot-id guard
+    """Set a chat's own remembered follow-up subject. Same blank-slot-id guard
     as ``save_chat_summary`` above."""
     sid = str(slot_id or "").strip()
     if not sid:

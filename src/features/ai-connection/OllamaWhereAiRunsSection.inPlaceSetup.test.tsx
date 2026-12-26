@@ -1,8 +1,8 @@
 /**
- * Title: Update AI & models runs in place: no popup, a moving line, then a done or failed line
+ * Title: Update the AI runs in place: no popup, a moving line, then a done or failed line
  *
  * Purpose: Pin plan 87 (bugs B13 + B14, the maintainer's call 2). The real "Where AI runs" section is
- * drawn on a Deck with models installed and "Update AI & models" is pressed, then read as a person
+ * drawn on a Deck with models installed and "Update the AI" is pressed, then read as a person
  * would see it: no box of any kind opens; the line under the button shows the stage and the newest
  * download progress while the run goes on; the last line is the run's own result sentence (with the
  * version now answering) or, when the run is refused or fails, the reason in plain words. All of it is
@@ -17,16 +17,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: 0 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: () => {
-      hoisted.modals += 1;
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(() => {
+    hoisted.modals += 1;
+  }),
+);
+
+/* Update opens "Update Ollama?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
+   follows the box's yes, so the box is answered yes here. */
+vi.mock("../downloads/downloadNotice", async (orig) => ({
+  ...(await orig<typeof import("../downloads/downloadNotice")>()),
+  confirmDownload: async () => true,
+}));
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -77,7 +79,7 @@ function draw() {
 let status: Record<string, unknown> = IDLE;
 const pressUpdate = async () => {
   await screen.findByText("Installed: 1");
-  const btn = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+  const btn = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
   await act(async () => void fireEvent.click(btn));
 };
 
@@ -93,7 +95,7 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("Update AI & models, in place", () => {
+describe("Update the AI, in place", () => {
   it("opens no box, shows the moving progress line, then the done line from the status", async () => {
     setRpcHandler("start_local_ollama_setup", () => {
       status = RUNNING;
@@ -102,8 +104,9 @@ describe("Update AI & models, in place", () => {
     draw();
     await pressUpdate();
 
-    expect(await screen.findByText(/Pull 1\/2 — a:1/)).toBeTruthy();
-    expect(screen.getByText(/Downloading 6e4c38e1172f: 43% 1\.3 GB\/3\.2 GB/)).toBeTruthy();
+    // The job card's plain words for the moving line (plan 105, lane D4), not the installer's own.
+    expect(await screen.findByText("Downloading model 1 of 2 · a:1")).toBeTruthy();
+    expect(screen.getByText(/^1\.3 GB of 3\.2 GB/)).toBeTruthy();
 
     status = DONE;
     expect(await screen.findByText("Updated to Ollama 0.40.2 and restarted it. 2 models refreshed.", {}, { timeout: 4000 })).toBeTruthy();
@@ -140,12 +143,18 @@ describe("Update AI & models, in place", () => {
     expect(await screen.findByText(/Updated to Ollama 0\.40\.2/)).toBeTruthy();
   });
 
-  it("the Update button stays enabled while it runs, so the ring never sits on a dead button", async () => {
-    status = RUNNING;
+  it("while it runs one card stands in for the buttons, with an enabled Cancel and no box of installer lines", async () => {
+    status = { ...RUNNING, log_tail: ["[bonsAI] Re-running official Ollama installer to update the binary…"] };
     draw();
-    await screen.findByText(/Pull 1\/2 — a:1/);
-    const btn = screen.getByLabelText("Update AI engine and installed models") as HTMLButtonElement;
-    expect(btn.disabled).toBe(false);
-    expect(btn.textContent).toContain("Updating");
+    await screen.findByText("Downloading model 1 of 2 · a:1");
+    const cancel = screen.getByLabelText("Cancel local Ollama setup") as HTMLButtonElement;
+    expect(cancel.disabled).toBe(false);
+    expect(cancel.getAttribute("aria-disabled")).toBeNull();
+    expect(screen.getByText("Updating the AI")).toBeTruthy();
+    expect(screen.getByText("From ollama.com, github.com and 3 more")).toBeTruthy();
+    // The installer's own lines go to the plugin's log only (plan 105, small question 2).
+    expect(screen.queryByLabelText("Local Ollama setup log")).toBeNull();
+    expect(screen.queryByText(/Re-running official Ollama installer/)).toBeNull();
+    expect(screen.queryByLabelText("Update AI engine and installed models")).toBeNull();
   });
 });

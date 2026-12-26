@@ -6,7 +6,7 @@
  * four move handlers), remembers which element and nav node sits at which place, measures the rows at the
  * moment of a press, and moves the ring with Steam's own transfer (the stop's nav node `TakeFocus`), the
  * way every hop in this plugin that leaves a container has to. Up from the top row goes to the tab bar the
- * same way.
+ * same way, and Down from the last row to the download bar's Cancel while that shows (downloads/JobBar.tsx), with the way back to the stop it left.
  *
  * Used for: SearchTab.tsx and the controls inside it.
  *
@@ -15,7 +15,7 @@
  * Going through the nav node everywhere removes that whole class of bug and needs no page search. A stop drawn in
  * the same moment as the move (new matches arriving as the ring comes back from a closed note) may not have its
  * nav node yet: the move waits a few frames for it and never falls back to a plain `focus()`, which would leave
- * the ring on nothing (plan 93, lane B11; seen once on the Deck 2026-10-12, plan 92 block 3).
+ * the ring on nothing.
  *
  * Does not: Draw anything, or decide what a press on a stop does; the controls supply that.
  */
@@ -23,7 +23,9 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { searchMove, type SearchDirection, type SearchStopAt } from "./searchNav";
+import { takeJobBar } from "../downloads/JobBar";
 
 /** How many frames a move waits for a stop that was drawn in the same moment to get its nav node (about 130 ms). */
 export const NAV_WAIT_FRAMES = 8;
@@ -41,7 +43,8 @@ function nextFrame(run: () => void): () => void {
 type Cell = { el: HTMLElement | null; nav: NavRefHolder };
 
 export type SearchStopProps = {
-  ref: (el: HTMLElement | null) => void;
+  /** `ownNav` is the control's own nav node holder, for a control that can move to another place (SearchStop). */
+  ref: (el: HTMLElement | null, ownNav?: NavRefHolder) => void;
   onMoveUp: () => boolean;
   onMoveDown: () => boolean;
   onMoveLeft: () => boolean;
@@ -58,7 +61,7 @@ export type SearchNav = {
 
 /*
  * A move handler must never throw: on the Deck a throw hands the press back to Steam, which steps along its own
- * order (plan 92, build 649daecc: Down on a game button went to the next game). So a stop whose `ref` is not an
+ * order (on the Deck, Down on a game button went to the next game). So a stop whose `ref` is not an
  * element (a `ref` on Steam's text field holds the component) is not measured and not focused, rather than called.
  */
 const centerX = (el: HTMLElement): number | null => {
@@ -116,7 +119,7 @@ export function useSearchNav(
    * behind and then cleared; there is no hop in this tab that stays inside one container, so there is no plain
    * focus. A stop drawn in this same moment may not have its nav node yet: wait for it a few frames. If it never
    * comes, leave the ring where it is (a dead press is better than a lost ring) - except for a text field, whose
-   * node Decky may never fill: that one gets the plain focus the walk of 2026-10-12 reached it by. True only
+   * node Decky may never fill: that one gets the plain focus. True only
    * when the ring moved now; a move that is still waiting reports false.
    */
   const hop = useCallback(
@@ -137,6 +140,23 @@ export function useSearchNav(
     [stopWaiting],
   );
 
+  /**
+   * Up or B on the download bar's Cancel, after Down from the last row: Steam's transfer back onto the stop the ring
+   * left, or, when that stop is no longer drawn (the notes narrowed by a game picked meanwhile), onto the same place
+   * in the tab's last row as it is now. True when the ring landed; false sends the bar on to the tab's first stop.
+   */
+  const backFromBar = useCallback(
+    (row: string, col: number): boolean => {
+      const left = cells.current.get(row)?.[col];
+      if (left?.el && takeHolderFocus(left.nav)) return true;
+      const rows = live();
+      const end = rows[rows.length - 1];
+      const target = end?.cells[Math.min(col, end.cells.length - 1)];
+      return target ? takeHolderFocus(target.nav) : false;
+    },
+    [live],
+  );
+
   const press = useCallback(
     (row: string, col: number, direction: SearchDirection): boolean => {
       stopWaiting();
@@ -154,11 +174,16 @@ export function useSearchNav(
         centers,
         (from, to) => enterAt.current(rows[from]!.key, rows[to]!.key),
       );
+      /* A row's start is a dead end for Left: two in a row hold, the third goes to Steam's menu (leftEdge.ts). */
+      if (move === "hold" && direction === "left") return leftAtEdge("search-row");
+      /* Down from the last row: on to the download bar's Cancel while it shows, with the way back to
+         this stop, else hold still. */
+      if (move === "hold" && direction === "down") return takeJobBar(() => backFromBar(row, col)) || true;
       if (move === "hold") return true;
       if (move === "leave") return takeNavFocus("tab-bar");
       return hop(rows[move.row]!.cells[move.col]!) || true;
     },
-    [live, hop, stopWaiting],
+    [live, hop, stopWaiting, backFromBar],
   );
 
   const stop = useCallback(
@@ -167,9 +192,11 @@ export function useSearchNav(
       return {
         /* The nav node is never cleared here: Steam fills a control's `navRef` once, when it is drawn, and the find
            box's `ref` is called again on every redraw (null, then the input), so clearing on null threw the box's node
-           away and Down from the game chips went nowhere (plan 93, lane B11, the Deck 2026-10-14). */
-        ref: (el) => {
+           away and Down from the game chips went nowhere. For the same reason a control that moves to another place
+           brings its own holder along: this place's holder has the node of the control that stood here before. */
+        ref: (el, ownNav) => {
           c.el = el;
+          if (el && ownNav) c.nav = ownNav;
         },
         navRef: c.nav,
         onMoveUp: () => press(row, col, "up"),

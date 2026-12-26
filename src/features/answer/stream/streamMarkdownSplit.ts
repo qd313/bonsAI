@@ -5,8 +5,8 @@
  * text never changes again, and only the last piece grows.
  * Used for: ScrambledAnswerText, for the live tail of a streaming answer: each piece is drawn by
  * its own memoised markdown renderer, so an update parses and draws only the last piece.
- * Solves: Each update of an arriving answer used to parse and draw the whole answer again, so the
- * cost of an update grew with the answer. Deck, 2026-09-27, Deep Rock Galactic: Survivor running:
+ * Solves: each update of an arriving answer would parse and draw the whole answer again, so the
+ * cost of an update would grow with the answer. On the Deck with Deep Rock Galactic: Survivor running,
  * the panel started each answer at about 38 frames a second and sank to 21-28 once it passed about
  * 1,200 letters. On the PC, one update of the chat took 1.8 ms at 300 letters and 4.3 ms at 3,600.
  * Does not: Change how anything looks. A split is made only where parsing the pieces one by one
@@ -19,7 +19,7 @@
 
 import { stepFence, type OpenFence } from "../markdown/markdownFenceReader";
 
-/** The whole feature's off switch: false draws the live answer as one piece, as before. */
+/** The whole feature's off switch: false draws the live answer as one piece. */
 export const SPLIT_LIVE_ANSWER_INTO_PIECES: boolean = true;
 
 const LIST_ITEM = /^\s{0,3}([-*+]|\d{1,9}[.)])(\s|$)/;

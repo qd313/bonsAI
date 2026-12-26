@@ -111,11 +111,11 @@ describe("the tab before Search, for B", () => {
     return calls;
   }
 
-  it("B goes back to Main after Main, and to About after About", () => {
+  it("B goes back to Main after Main, and to Settings after Settings", () => {
     expect(walkTo("main")).toEqual(["tab:main"]);
     cleanup();
     resetSearchJump();
-    expect(walkTo("about")).toEqual(["tab:about"]);
+    expect(walkTo("settings")).toEqual(["tab:settings"]);
   });
 });
 
@@ -132,7 +132,7 @@ describe("Y", () => {
     expect(calls).toEqual(["tab:search"]);
     cleanup();
     const other: string[] = [];
-    mount(other, { currentTab: "about" });
+    mount(other, { currentTab: "settings" });
     press(4);
     expect(other).toEqual([]);
   });

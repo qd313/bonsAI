@@ -3,12 +3,12 @@
  * Purpose: Own the three question chips above the Ask box — what they say and when they change.
  * Used for: The Ask hook calls this; the Main tab draws whatever comes out of it.
  * Solves: Choosing chips is its own job. It mixes three sampled prompts with chips drawn from
- *         what the knowledge base knows about the running game, and it re-rolls on four
+ *         what the knowledge base knows about the running game, and it re-rolls on five
  *         different triggers. None of that has anything to do with asking a question.
  * Does not: Ask anything, or know a reply has arrived.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-14 with the order of its own
+ * Caution: Taken out of useBonsaiAskOrchestration with the order of its own
  *          hooks unchanged, because React only tolerates a fixed order. It is called from
- *          exactly the position the block used to occupy. Keep it there.
+ *          exactly the position the block holds there. Keep it there.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
@@ -36,6 +36,10 @@ export type UseSuggestedPromptChipsArgs = {
   useLocalKnowledgeBase?: boolean;
   settingsLoaded?: boolean;
   devForceSessionRagChips?: boolean;
+  /** Everything the spoiler settings say, as one text. A new text asks for the game's chips again. */
+  spoilerSetting?: string;
+  /** Saves a changed setting right away: the back end reads it from disk when it picks the chips. */
+  saveSettingsNow?: () => Promise<void>;
 };
 
 export interface SuggestedPromptChips {
@@ -53,11 +57,11 @@ export interface SuggestedPromptChips {
 /**
  * Own the three chips and re-roll them when something makes them stale.
  *
- * Four things cause a re-roll, and they are not interchangeable: the first open once
- * settings have loaded, the running game changing, the developer override being flipped,
+ * Five things cause a re-roll, and they are not interchangeable: the first open once
+ * settings have loaded, the running game changing, a spoiler setting changing, the developer override being flipped,
  * and the Ask code asking for a contextual set after a reply. Each has its own guard,
- * because the guards used to overlap and the result was that chips drawn from the
- * knowledge base could never appear at all.
+ * because overlapping guards would keep chips drawn from the
+ * knowledge base from ever appearing.
  *
  * Every hook below must keep its position. React matches hooks by the order they run in.
  */
@@ -72,15 +76,20 @@ export function useSuggestedPromptChips(
   const [suggestedPrompts, setSuggestedPrompts] = useState<PresetPrompt[]>(
     () => survivalPeek?.suggestedPrompts ?? getRandomPresets(3, { useLocalKnowledgeBase: a.useLocalKnowledgeBase }),
   );
-  const ragCandidatesCacheRef = useRef<{ appId: string; candidates: SessionRagChipCandidate[] }>({
+  const ragCandidatesCacheRef = useRef<{
+    appId: string;
+    candidates: SessionRagChipCandidate[];
+    /** True while the carousel's published list still carries the closest marks of the last answer. */
+    closestPublished?: boolean;
+  }>({
     appId: "",
     candidates: [],
   });
   const prevAppIdForPresetReseedRef = useRef<string | undefined>(undefined);
-  // Always reseed on mount, so reopening the QAM draws fresh chips. This used to start as
-  // `!!survivalPeek?.suggestedPrompts?.length`, which meant a restored session skipped the
-  // reseed entirely and kept the same three chips for the rest of the Steam session — the
-  // session RAG roll never re-ran, so RAG chips could never appear after the first seeding.
+  // Always reseed on mount, so reopening the QAM draws fresh chips. Starting it as
+  // `!!survivalPeek?.suggestedPrompts?.length` would make a restored session skip the
+  // reseed entirely and keep the same three chips for the rest of the Steam session — the
+  // session RAG roll would never re-run, so RAG chips could never appear after the first seeding.
   // The ref still guards against re-running when `reseedSuggestedPrompts` changes identity.
   //
   // Restored prompts stay on screen until the reseed's RPC resolves, so there is no empty
@@ -103,13 +112,27 @@ export function useSuggestedPromptChips(
         ragCandidatesCacheRef.current.appId === appId &&
         ragCandidatesCacheRef.current.candidates.length > 0
       ) {
-        return ragCandidatesCacheRef.current.candidates;
+        // The closest-to-the-last-question marks belong to the answer they were fetched after; a
+        // reseed of the cached list is not that answer, so it leads with nothing in particular. The
+        // cache never holds the marks; the list the carousel draws from loses them here too.
+        const cached = ragCandidatesCacheRef.current.candidates;
+        if (ragCandidatesCacheRef.current.closestPublished) {
+          ragCandidatesCacheRef.current.closestPublished = false;
+          setSessionRagCarouselCandidates(cached, {
+            ...(a.devForceSessionRagChips ? { ragProbability: 1 } : {}),
+          });
+        }
+        return cached;
       }
       const candidates = await fetchSessionRagChipCandidates({
         appId,
         appName,
       });
-      ragCandidatesCacheRef.current = { appId, candidates };
+      ragCandidatesCacheRef.current = {
+        appId,
+        candidates: candidates.map(({ closest: _spent, ...rest }) => rest),
+        closestPublished: candidates.some((c) => c.closest === true),
+      };
       // The carousel tick draws from these too, or the corpus chip seeded below is carried out of
       // the window within about four ticks and never returns. The QA override rides along so it
       // forces the whole carousel rather than only the seeded slots.
@@ -128,7 +151,7 @@ export function useSuggestedPromptChips(
           staticSeeds,
           ragCandidates: candidates,
           // QA override: every eligible slot takes a RAG chip instead of rolling 0.3, so
-          // SESSION-RAG-CHIPS-01 stops depending on luck. Developer tab only, default off.
+          // a check of those chips does not depend on luck. Developer tab only, default off.
           ...(a.devForceSessionRagChips ? { ragProbability: 1 } : {}),
         }),
       );
@@ -143,7 +166,7 @@ export function useSuggestedPromptChips(
       const samplerOptions = { useLocalKnowledgeBase: a.useLocalKnowledgeBase };
       const staticSeeds =
         mode === "contextual" && category
-          ? getContextualPresets(category, 3, samplerOptions)
+          ? getContextualPresets(category, 3, { ...samplerOptions, gameRunning: appId !== "" })
           : getRandomPresets(3, samplerOptions);
       if (!a.useLocalKnowledgeBase) {
         setSuggestedPrompts(staticSeeds);
@@ -157,10 +180,10 @@ export function useSuggestedPromptChips(
   /*
    * One identity for the life of the hook, always running the newest reseedNow. The Ask hook calls
    * this after every answer from applyBackgroundStatusToUi, a useCallback that does not list it as
-   * a dependency, so it kept the copy from its first render -- when the knowledge-base setting still
-   * read its UI default (off) because settings had not loaded. Every after-answer reseed then drew
-   * from the pool that holds the "Enable local knowledge base" chip, with the knowledge base on
-   * (plan 70 flow L7; plan72-F4-TIP.json), and never mixed in the game's own note chips.
+   * a dependency, so it would keep the copy from its first render -- when the knowledge-base setting still
+   * read its UI default (off) because settings had not loaded. Every after-answer reseed would then draw
+   * from the pool that holds the "Turn on the knowledge base" chip, with the knowledge base on,
+   * and never mix in the game's own note chips.
    */
   const reseedNowRef = useRef(reseedNow);
   reseedNowRef.current = reseedNow;
@@ -220,6 +243,20 @@ export function useSuggestedPromptChips(
     }
     void reseedSuggestedPrompts("random");
   }, [reseedSuggestedPrompts, trackedRunningAppId]);
+
+  // Turning spoiler covers on must take the bosses' names off the row at once, not after the next answer.
+  const prevSpoilerSettingRef = useRef(a.spoilerSetting);
+  const { spoilerSetting, saveSettingsNow, settingsLoaded } = a;
+  useEffect(() => {
+    if (prevSpoilerSettingRef.current === spoilerSetting) {
+      return;
+    }
+    prevSpoilerSettingRef.current = spoilerSetting;
+    if (settingsLoaded === false) {
+      return; // the settings arriving, not a change: the first open draws the row
+    }
+    void Promise.resolve(saveSettingsNow?.()).then(() => reseedSuggestedPrompts("random", undefined, true));
+  }, [spoilerSetting, saveSettingsNow, settingsLoaded, reseedSuggestedPrompts]);
 
   return {
     lastApplied,

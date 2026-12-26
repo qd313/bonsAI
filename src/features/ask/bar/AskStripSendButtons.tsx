@@ -1,23 +1,21 @@
 /**
  * Title: The small ASK button and the X in the question box's strip
  *
- * Purpose: The right end of the question box's bottom strip (plan 84 step 2, drawing frames "D" and "Z" in
- * docs/planning/assets/84-vertical-room.html): the small ASK button with its send arrow and, only while the
- * box has words, the X that empties the box, just left of ASK. Together they replace the big ASK button and
- * the X that sat in its row under the box.
+ * Purpose: The right end of the question box's bottom strip: the small ASK button with its send arrow and, only
+ * while the box has words, the X that empties the box, just left of ASK.
  *
  *     ... [mode] [mic or Stop] [X] [Ask ->]      <- the strip's right-hand group
  *
  * Used for: MainTabUnifiedAskBar.tsx, inside the strip's right-hand group, after the mic (or Stop).
  *
- * Solves: The big ASK row cost 39 points of the panel's 454, under the box. This is the same button, smaller:
- * it asks, it rests (dimmed, not pressable) while an answer is being written, and it keeps the strip's right
+ * Solves: A big ASK row under the box would cost 39 points of the panel's 454. This is a small button in the
+ * strip: it asks, it rests (dimmed, not pressable) while an answer is being written, and it keeps the strip's right
  * end with or without words, so a thumb and the D-pad find it in one place.
  *
  * Does not: Decide what a press does: the caller hands in handleAskPress (useAskBarPressHandlers.ts) and its
  * own clear. Does not wire Up, or Down from the box onto ASK: Up sits on the strip's right-hand group in
  * MainTabUnifiedAskBar.tsx (a Decky Button does not forward Up or Down), and the box's Down is
- * useMainTabAskBarFocus.ts's. The whole route map: docs/focus-graph.md, "The ask box's strip (plan 84)".
+ * useMainTabAskBarFocus.ts's. The whole route map: docs/focus-graph.md.
  *
  * How it works:
  * 1. The X, drawn only while the box has words: Left goes to the mic or Stop; Right goes to ASK, or holds
@@ -28,20 +26,23 @@
  *    does nothing.
  * 3. focusOwnRef is the in-row hop onto the X: Steam's transfer onto the X's own nav node first, then a plain
  *    focus() on its own element (never a class lookup). A plain focus() between siblings of one Steam row is
- *    safe only while the panel's page has the browser's focus; without it (plan 97 block B,
- *    workshop:test-evidence/plan97-P97-B-FREEZE-2.json) the ring stays put, so the plain hop then declines
+ *    safe only while the panel's page has the browser's focus; without it the ring stays put
+ *    (workshop:test-evidence/plan97-P97-B-FREEZE-2.json), so the plain hop then declines
  *    the press and Steam walks the row itself (lostFocusHop.ts).
  * 4. ASK and the X each sit in a Focusable of their own whose nav node is registered (`StripNavStop`, ids
  *    "ask-primary" and "ask-strip-clear"; the strip's paperclip and mode button use it too), the way Helpful
  *    has one (replyStopNavRef): Down from the box and the hops onto them
  *    go through Steam's transfer. Without that node, Steam's own Down from the box, the move it makes when a
  *    hop declines, would pick the paperclip at the strip's other end.
+ * 5. Down from any strip stop while the download bar shows lands on the bar's Cancel, and Up comes back to
+ *    the same stop (`StripNavStop`); with no bar, Down is Steam's own.
  */
 import React, { useEffect, useRef } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { ClearIcon } from "../../../shared/icons/icons";
-import { plainHop, transferHop } from "../../../shared/dpad/lostFocusHop";
+import { takeJobBar } from "../../downloads/JobBar";
+import { plainDockHop, transferHop } from "../../../shared/dpad/lostFocusHop";
 import {
   registerNavFocus,
   unregisterNavFocus,
@@ -66,7 +67,7 @@ export function focusOwnRef(ref: ElementRef): boolean {
   if (!el) return false;
   const id = stripNavIds.get(ref);
   if (id && transferHop(id, "strip-own-ref", () => ref.current)) return true;
-  return plainHop(el, "strip-own-ref");
+  return plainDockHop(el, "strip-own-ref");
 }
 
 /** A nav node registered under `id` while the caller is drawn: the holder Steam fills through `navRef`. */
@@ -85,15 +86,40 @@ const NAV_WRAP_STYLE: React.CSSProperties = { display: "flex", flexShrink: 0 };
 /**
  * One strip button inside a Focusable of its own whose nav node is registered under `id` while it is drawn,
  * so a hop onto the button can be Steam's transfer (`transferHop(id, ...)`). Used for ASK and the X here, and
- * for the paperclip and the mode button in MainTabUnifiedAskBar.tsx: Left and Right from the question box
- * cross out of the box's own container onto them, and with the panel's page out of the browser's focus a
- * plain focus() there left the ring behind; the declined Left then took Steam's own way out to the side
- * column (plan 97, workshop:test-evidence/plan97-P97-L14-FREEZE.json).
+ * for the paperclip, the mode button and the mic (or Stop) in MainTabUnifiedAskBar.tsx and the game's name in
+ * AskStripGameTag.tsx (outside the strip's right-hand group, so it hands in its own `moves`): Left and Right from
+ * the question box cross out of the box's own container onto them, and with the panel's page out of the
+ * browser's focus a plain focus() there left the ring behind; the declined Left then took Steam's own way out
+ * to the side column (workshop:test-evidence/plan97-P97-L14-FREEZE.json).
+ *
+ * Down: while the download bar shows under the panel, Down lands on
+ * its Cancel by Steam's transfer (`takeJobBar`), and Up or B there comes back to this stop by its own node; a
+ * stop that rests by then (`resting`, the plugin's own state, since a greyed button still takes the ring) sends
+ * the ring to the question box instead. The handler is on this Focusable, not the button: a Decky Button does
+ * not forward Down. With no bar, or with `downToBar` false (a menu of the strip open, or an attached
+ * screenshot's row between the strip and the bar), Down is declined and stays Steam's own.
+ * That row is a StripNavStop too (`row`, its own look in `style`): Down from it reaches the bar the same way,
+ * and Steam's transfer back onto it lands on its first button.
  */
-export function StripNavStop(props: { id: NavFocusId; children: React.ReactNode }): React.ReactElement {
+export function StripNavStop(props: {
+  id: NavFocusId;
+  children: React.ReactNode;
+  downToBar?: boolean;
+  resting?: boolean;
+  /** Up, Left and Right for a stop that keeps them here and not on its button. */
+  moves?: Partial<Record<"onMoveUp" | "onMoveLeft" | "onMoveRight", () => boolean>>;
+  /** A row of buttons in place of one button: Steam walks its children left and right. */
+  row?: boolean;
+  style?: React.CSSProperties;
+}): React.ReactElement {
   const nav = useStripNavNode(props.id);
+  const resting = useRef(false);
+  resting.current = props.resting === true;
+  const { id, downToBar, moves, row, style } = props;
+  const onMoveDown = () => downToBar === true && takeJobBar(id, () => !resting.current);
+  const flow = row ? { "flow-children": "horizontal" } : {};
   return (
-    <Focusable style={NAV_WRAP_STYLE} {...({ navRef: nav } as Record<string, unknown>)}>
+    <Focusable style={style ?? NAV_WRAP_STYLE} {...({ navRef: nav, ...moves, onMoveDown, ...flow } as Record<string, unknown>)}>
       {props.children}
     </Focusable>
   );
@@ -116,9 +142,11 @@ export type AskStripSendButtonsProps = {
   focusMicOrStop: () => boolean;
   /** Right from the X: ASK, which reports false while it rests. */
   focusAskPrimary: () => boolean;
+  /** Down from the X and ASK may go to the download bar's Cancel while it shows (`StripNavStop`). */
+  downToBar: boolean;
 };
 
-/** The drawing's send arrow (ICON.send in the plan 84 drawing), drawn in the label's own colour. */
+/** The send arrow, drawn in the label's own colour. */
 function SendArrow() {
   return (
     <svg
@@ -145,12 +173,12 @@ function SendArrow() {
  *     own check, so a press Steam delivers anyway asks nothing.
  */
 export function AskStripSendButtons(props: AskStripSendButtonsProps) {
-  const { isAsking, askLooksReady, showClear, onAskPress, onClearPress, askRef, clearRef, focusMicOrStop, focusAskPrimary } = props;
+  const { isAsking, askLooksReady, showClear, onAskPress, onClearPress, askRef, clearRef, focusMicOrStop, focusAskPrimary, downToBar } = props;
   stripNavIds.set(clearRef, "ask-strip-clear");
   return (
     <>
       {showClear ? (
-        <StripNavStop id="ask-strip-clear">
+        <StripNavStop id="ask-strip-clear" downToBar={downToBar}>
         <Button
           ref={clearRef}
           className="bonsai-askbar-target bonsai-ask-strip-clear"
@@ -182,7 +210,7 @@ export function AskStripSendButtons(props: AskStripSendButtonsProps) {
         </Button>
         </StripNavStop>
       ) : null}
-      <StripNavStop id="ask-primary">
+      <StripNavStop id="ask-primary" downToBar={downToBar} resting={isAsking}>
       <Button
         ref={askRef}
         className={

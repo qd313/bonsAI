@@ -10,11 +10,9 @@
  * toggles, instead of writing to settings on every tap.
  *
  * Does not: Classify installed tags or enforce pulls — backend model policy service owns
- * classification. Does not draw anything any more, either: until 2026-09-20 this file also
- * exported `ModelPolicyTierPanel`, the three-button tier picker for the AI models hub's own
- * standalone Policy section. Plan 62, § 3d folded that choice into one of the filters' rows
- * inside PullModelsModal instead (a column beside the list since plan 91) (see `entryMatchesLicenceTier` there) — the picker itself is
- * gone, the draft hook it always shared with the rest of the hub stays.
+ * classification. Does not draw anything either: the licence choice is one of the filters' rows
+ * inside PullModelsModal (a column beside the list; see `entryMatchesLicenceTier` there), so this file holds only the
+ * draft hook the rest of the hub shares.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ModelPolicyTierId } from "./modelPolicy";

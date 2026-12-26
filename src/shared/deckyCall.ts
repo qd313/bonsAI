@@ -11,9 +11,9 @@
  * Used for: every question the screen asks the back end that must not be allowed to hang forever —
  * sending a question to the AI, sending feedback, saving settings, and more.
  *
- * Solves: a Python back end that never answers used to leave the screen stuck waiting with no way
- * out; and different kinds of failure used to come back shaped differently, which made showing the
- * player a clear error message harder than it needed to be.
+ * Solves: a Python back end that never answers would leave the screen stuck waiting with no way
+ * out; and different kinds of failure come back shaped differently, which makes showing the
+ * player a clear error message harder than it needs to be.
  *
  * Does not: decide which questions exist to ask, or what each one does on the back end's side — see
  * main.py for the full list.
@@ -28,16 +28,19 @@ export const DECKY_RPC_TIMEOUT_MS = 15000;
 /**
  * Feature: Decky RPC with timeout.
  * Input: method name, args, optional timeout ms. Output: RPC result or timeout Error.
+ * `onLate`, when given, still gets the result of a call that came back after its deadline.
  */
 export async function callDeckyWithTimeout<Args extends unknown[], Result>(
   method: BonsaiRpcMethod,
   args: Args,
-  timeoutMs: number = DECKY_RPC_TIMEOUT_MS
+  timeoutMs: number = DECKY_RPC_TIMEOUT_MS,
+  onLate?: (result: Result) => void
 ): Promise<Result> {
   const callPromise = call<Args, Result>(method, ...args);
   let timerId: number | undefined;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timerId = window.setTimeout(() => {
+      if (onLate) callPromise.then(onLate, () => {});
       reject(new Error(`RPC timeout after ${timeoutMs}ms: ${method}`));
     }, timeoutMs);
   });

@@ -17,10 +17,10 @@ button drives `download_voice_model()` and `install_whisper_cli()`.
 Solves: Whisper reads a fixed window of audio per pass, so a running game
 slows down when the plugin asks for many passes, and stitching many short
 overlapping reads together repeats or drops words at the seams (found on the
-Deck on 2026-10-10: base.en took about 4.2 s per pass with a game running and
+Deck: base.en took about 4.2 s per pass with a game running and
 fell behind, tiny.en repeated phrases). Here the live words are only a
 preview that is replaced as a whole on every pass, and the text you keep is the
-one pass over the whole recording at Stop (plan 88). This file also copes with
+one pass over the whole recording at Stop. This file also copes with
 a Deck whose CPU does not support every instruction the built whisper binary
 assumes, and with a background plugin process that cannot simply "open the
 microphone" the way a normal desktop app can.
@@ -30,14 +30,6 @@ are out of scope today. When the always-on background engine from
 voice_whisper_daemon is available, this file prefers it over spawning its
 own whisper-cli process for every decode pass; see that file for how that
 shared engine is started and stopped.
-
-Split (2026-09-24): finding and opening the microphone moved to
-voice_audio_capture_service.py, downloading the speech model moved to
-voice_model_download_service.py, turning one whisper decode pass into
-text moved to voice_transcript_decode_service.py, and compiling whisper.cpp
-from source inside its podman container moved to voice_engine_build_service.py.
-Every name any of them took is still imported back in here, so nothing outside
-this file had to change.
 
 How it works:
 
@@ -89,10 +81,6 @@ Gotchas:
    test file before the binary is ever trusted, and
    `_voice_bin_mark_cpu_safe()` remembers a pass so that check is not
    repeated on every single recording.
- - `status()` carries a comment recording a real bug: a past edit left its
-   body unreachable behind another method's return, and every voice request
-   failed with a missing-attribute error until it was restored. Worth
-   reading if this method is ever touched again.
  - `stop()` returns only when the final text is ready, and its wait for the
    worker thread is long on purpose: the engine is released right after it,
    and releasing it under a pass still running made the next press unreliable.
@@ -125,11 +113,20 @@ from backend.voice.voice_engine_build_service import (
     _prune_voice_bin_non_libs,
     _run_whisper_container_build,
     _voice_bin_cpu_safe_marker,
+    _voice_bin_is_cpu_safe,
     _voice_bin_keep_names,
     _voice_bin_mark_cpu_safe,
     _whisper_inference_ok,
     _write_silence_wav,
 )
+from backend.voice.voice_engine_record import (
+    ENGINE_CHANGED_LINE,
+    built_by_a_build,
+    engine_files_locked,
+    voice_engine_changed,
+)
+from backend.voice.voice_engine_swap import recover_engine_left_aside, recover_engine_once_after_start
+from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 from backend.voice.voice_model_download_service import (
     DEFAULT_VOICE_STT_MODEL,
     VALID_VOICE_STT_MODELS,
@@ -183,21 +180,21 @@ from backend.voice.voice_whisper_daemon import get_whisper_engine
 BYTES_PER_SECOND = SAMPLE_RATE * CHANNELS * SAMPLE_WIDTH
 # The shortest rest between two live passes. A fast pass must not run ten times a second.
 TRANSCRIBE_INTERVAL_S = 0.4
-# How many times as long as the last pass took the rest must be, with a game running (plan 88). A pass
-# on the Deck with a game running took about 4.2 s (base.en, 2026-10-10) and the old loop started the
-# next one at once, so the engine worked nearly all the time and the game fell from 60 to 35 frames a
+# How many times as long as the last pass took the rest must be, with a game running. A pass
+# on the Deck with a game running took about 4.2 s (base.en) and passes started
+# at once, so the engine worked nearly all the time and the game fell from 60 to 35 frames a
 # second. Resting as long as the pass took keeps the engine busy about half the time at most.
 LIVE_REST_FACTOR_GAME = 1.0
 # With no game running there is nothing to protect, so the rest is only the floor above and passes run
-# back to back, as before plan 88. Plan 88's rest of one pass length made a base.en pass (about 2.5 s
-# on the Deck, 2026-10-11) change the words only every 4.4 to 5.5 s: the first words came about 4.4 s
+# back to back: resting one pass length made a base.en pass (about 2.5 s
+# on the Deck) change the words only every 4.4 to 5.5 s: the first words came about 4.4 s
 # after the press, and a 9-second phrase showed no live words before Stop at all.
 LIVE_REST_FACTOR_NO_GAME = 0.0
 # A live block reads the recording from where the block began. Whisper reads 30 s at a time, so a
 # block stops growing at 28 s: it is read once more over exactly those 28 s, frozen, and the next
 # block starts where it ended. Text from two blocks is joined, never matched on overlap.
 BLOCK_SECONDS = 28
-# A recording stops by itself here, as if Stop had been pressed (plan 88). Nobody asks a question for
+# A recording stops by itself here, as if Stop had been pressed. Nobody asks a question for
 # two minutes, the whole recording is kept in memory (about 3.8 MB), and the final pass has to read it.
 MAX_RECORDING_SECONDS = 120
 # How long stop() waits for the worker thread: a live pass already running (the engine's own deadline
@@ -228,17 +225,13 @@ def new_voice_transcription_state() -> dict[str, Any]:
     }
 
 
-def _voice_bin_is_cpu_safe(plugin_root: str, settings_dir: str) -> bool:
-    bin_dir = voice_bin_dir(plugin_root, settings_dir)
-    return os.path.isfile(_voice_bin_cpu_safe_marker(bin_dir))
-
-
 def _voice_binary_ready_for_inference(
     plugin_root: str,
     settings_dir: str,
     model_path: str = "",
+    cancel_event: Optional[threading.Event] = None,
 ) -> Optional[str]:
-    path = whisper_binary_usable(plugin_root, settings_dir)
+    path = whisper_binary_usable(plugin_root, settings_dir, cancel_event)
     if not path:
         return None
     bin_dir = voice_bin_dir(plugin_root, settings_dir)
@@ -246,7 +239,7 @@ def _voice_binary_ready_for_inference(
         if _voice_bin_is_cpu_safe(plugin_root, settings_dir):
             return path
         env = voice_whisper_runtime_env(plugin_root, settings_dir)
-        if not _whisper_inference_ok(path, env, model_path):
+        if not _whisper_inference_ok(path, env, model_path, cancel_event):
             return None
         _voice_bin_mark_cpu_safe(bin_dir)
         return path
@@ -270,10 +263,19 @@ def install_whisper_cli(
         if on_stage:
             on_stage(name, fields)
 
-    cli_ready = whisper_binary_usable(plugin_root, settings_dir)
+    # First of all: an old engine a cut-off build left aside is put back, before any check looks at the folder.
+    recover_engine_left_aside(voice_bin_dir(plugin_root, settings_dir), cancel_event)
+    cli_ready = whisper_binary_usable(plugin_root, settings_dir, cancel_event)
     model_path = voice_model_path(plugin_root, settings_dir, DEFAULT_VOICE_STT_MODEL)
-    ready_path = _voice_binary_ready_for_inference(plugin_root, settings_dir, model_path) if cli_ready else None
-    server_ready = whisper_server_binary_usable(plugin_root, settings_dir) if cli_ready else None
+    # The checks below can each run a test decode: they hear a Cancel, and the install ends as cancelled.
+    ready_path = _voice_binary_ready_for_inference(plugin_root, settings_dir, model_path, cancel_event) if cli_ready else None
+    if cli_ready and not ready_path and not os.path.isfile(model_path) and built_by_a_build(voice_bin_dir(plugin_root, settings_dir)):
+        # Built here and it starts, but no speech model is on the Deck yet, so there is nothing to decode with (a build
+        # made before the model arrived is not marked). That is no reason to build it again after a model download
+        # that failed or was cancelled; the first check once the model is there decodes it and marks it.
+        ready_path = cli_ready
+    raise_if_cancelled(cancel_event)
+    server_ready = whisper_server_binary_usable(plugin_root, settings_dir, cancel_event) if cli_ready else None
     if ready_path and server_ready:
         stage("binary_ready", path=ready_path)
         return
@@ -282,47 +284,51 @@ def install_whisper_cli(
     if not podman:
         raise RuntimeError(
             "whisper-cli is not installed and podman was not found. "
-            "Use Settings → Voice input → Install voice engine, or place bin/whisper-cli in the plugin."
+            "The voice engine is built with podman: once podman is on this Deck, open Settings → Voice input "
+            "and tap Install voice engine."
         )
 
     env = _env_for_host_system_tools()
     stage("binary_pull_start", image=WHISPER_CPP_IMAGE)
-    pull = subprocess.run(
-        [podman, "pull", WHISPER_CPP_IMAGE],
-        capture_output=True,
-        text=True,
-        timeout=900,
-        env=env,
-    )
+    # Stoppable: a Cancel (the starter set's, or the voice install's own flag) ends the pull within a second or two.
+    pull = run_stoppable([podman, "pull", WHISPER_CPP_IMAGE], env=env, timeout=900, cancel_event=cancel_event)
     if pull.returncode != 0:
         raise RuntimeError((pull.stderr or pull.stdout or "podman pull failed")[:500])
-    if cancel_event.is_set():
-        raise RuntimeError("Binary install cancelled.")
+    raise_if_cancelled(cancel_event)
 
-    if ready_path and not server_ready:
+    # Only an engine a build recorded gets the quick server-only build; an engine that was merely "trusted once" (no
+    # build made its record) goes on to the full build below, which makes every file and the record itself.
+    if ready_path and not server_ready and built_by_a_build(voice_bin_dir(plugin_root, settings_dir)):
         stage("binary_build_start", target="whisper-server")
-        _build_whisper_server_in_container(podman, env, plugin_root, settings_dir)
+        _build_whisper_server_in_container(podman, env, plugin_root, settings_dir, cancel_event)
         stage("binary_ready", path=ready_path)
         return
 
-    ready_path = _voice_binary_ready_for_inference(plugin_root, settings_dir, model_path)
-    if ready_path and whisper_server_binary_usable(plugin_root, settings_dir):
+    ready_path = _voice_binary_ready_for_inference(plugin_root, settings_dir, model_path, cancel_event)
+    raise_if_cancelled(cancel_event)
+    if ready_path and whisper_server_binary_usable(plugin_root, settings_dir, cancel_event):
         stage("binary_ready", path=ready_path)
         return
 
     stage("binary_build_start")
-    dest = _build_whisper_cli_in_container(podman, env, plugin_root, settings_dir)
+    # The model path goes in so the build's own try (while the old engine waits aside) includes a decode.
+    dest = _build_whisper_cli_in_container(podman, env, plugin_root, settings_dir, cancel_event, model_path)
+    raise_if_cancelled(cancel_event)
 
-    model_path = voice_model_path(plugin_root, settings_dir, DEFAULT_VOICE_STT_MODEL)
     if os.path.isfile(model_path):
-        env_rt = voice_whisper_runtime_env(plugin_root, settings_dir)
-        if not _whisper_inference_ok(dest, env_rt, model_path):
-            raise RuntimeError(
-                "whisper-cli was built but failed an inference smoke test on this CPU. "
-                "Try Install voice engine again after a plugin restart."
-            )
-        _voice_bin_mark_cpu_safe(voice_bin_dir(plugin_root, settings_dir))
+        # Under the engine-files lock, so another build cannot swap its engine in between this decode and its marker.
+        # A build that had the model already decoded and marked its engine inside its own swap: nothing more to do.
+        with engine_files_locked(cancel_event):
+            if not _voice_bin_is_cpu_safe(plugin_root, settings_dir):
+                env_rt = voice_whisper_runtime_env(plugin_root, settings_dir)
+                if not _whisper_inference_ok(dest, env_rt, model_path, cancel_event):
+                    raise RuntimeError(
+                        "whisper-cli was built but failed an inference smoke test on this CPU. "
+                        "Try Install voice engine again after a plugin restart."
+                    )
+                _voice_bin_mark_cpu_safe(voice_bin_dir(plugin_root, settings_dir))
 
+    raise_if_cancelled(cancel_event)
     stage("binary_ready", path=dest)
 
 
@@ -330,14 +336,22 @@ def engine_readiness(plugin_root: str, settings_dir: str, model_id: str) -> dict
     model_id = sanitize_voice_stt_model(model_id)
     model_path = voice_model_path(plugin_root, settings_dir, model_id)
     model_ready = model_file_complete(plugin_root, settings_dir, model_id)
+    recover_engine_once_after_start(voice_bin_dir(plugin_root, settings_dir))  # a cut-off build's old engine comes back
     whisper_bin = _voice_binary_ready_for_inference(
         plugin_root,
         settings_dir,
         model_path if model_ready else "",
     )
+    bin_dir = voice_bin_dir(plugin_root, settings_dir)
+    if whisper_bin is None and not model_ready and built_by_a_build(bin_dir):
+        # An engine a build made here, whole and recorded, but with no speech model to decode with yet (a Reinstall
+        # that was stopped during the model's download): it is there. Say so, as install_whisper_cli does.
+        whisper_bin = whisper_binary_usable(plugin_root, settings_dir)
     return {
         "model_id": model_id,
         "binary_ready": whisper_bin is not None,
+        # True when the engine is there but its files are not the ones that were built (see voice_engine_record.py).
+        "engine_changed": whisper_bin is None and voice_engine_changed(bin_dir),
         "binary_path": whisper_bin or "",
         "model_ready": model_ready,
         "model_path": model_path if model_ready else "",
@@ -403,12 +417,7 @@ class VoiceTranscriptionSession:
     def status(self) -> dict[str, Any]:
         """Snapshot of the live session state for RPC polling.
 
-        Restored 2026-08-03. ``742db60`` (Voice STT session daemon) replaced this method's
-        signature line with ``_transcribe_pcm`` and never re-added it, leaving these two body
-        lines stranded as unreachable code after that method's ``return``. ``start()``,
-        ``stop()`` and both voice RPCs all call it, so voice raised
-        ``AttributeError: 'VoiceTranscriptionSession' object has no attribute 'status'`` on
-        every attempt from then until this fix.
+        ``start()``, ``stop()`` and both voice RPCs all call it.
         """
         with self._lock:
             return dict(self._state)
@@ -496,7 +505,7 @@ class VoiceTranscriptionSession:
         """
         ready = engine_readiness(self.plugin_root, self.settings_dir, self.model_id)
         if not ready["binary_ready"]:
-            err = (
+            err = ENGINE_CHANGED_LINE if ready.get("engine_changed") else (
                 "whisper-cli is not installed. Open Settings → Voice input and tap "
                 "Install voice engine (downloads whisper-cli + model)."
             )

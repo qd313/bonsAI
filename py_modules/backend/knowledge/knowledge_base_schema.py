@@ -29,7 +29,10 @@ How it works:
     and compatibility tips, a fast keyword-search index kept in sync by the
     triggers in `FTS_SYNC_TRIGGERS_SQL`, a table of each game's tap-to-define
     words (searched by nothing, read by game only), and, when the download
-    includes them, a table of vectors for meaning-based search.
+    includes them, a table of vectors for meaning-based search. The two
+    load-order tables of `LOAD_ORDER_SCHEMA_SQL` (LOOT's rules for a few games'
+    plugins) are not in that list: the library builder adds them only when it has
+    rules to put in them, so a library built without rules has no such table.
  2. `list_rag_storage_options()`, `default_corpus_dir_internal()` and
     `default_corpus_dir_sd()` work out where the knowledge base can be
     installed -- inside your home folder, or on a plugged-in SD card -- and
@@ -186,6 +189,13 @@ CREATE TABLE IF NOT EXISTS compat_pattern_vectors (
     embedding BLOB
 );
 
+-- The few notes stored as an ordinary rule or item whose name still gives the story away ("comes_late"
+-- on the note). Their suggestion button waits like a boss's does (chip_name_rule.py). Its own table, so a
+-- library built before it simply lacks it and reads as "nothing marked", and an older plugin never looks.
+CREATE TABLE IF NOT EXISTS late_names (
+    section_id INTEGER PRIMARY KEY REFERENCES sections(section_id) ON DELETE CASCADE
+);
+
 -- A game's tap-to-define words. Its own table, not a kind of note: nothing searches it, so no
 -- full-text index and no vectors, and a word never shows up as a note, a chip or a search hit.
 -- Read by game only. A library built before this table existed simply lacks it, and the reader
@@ -202,6 +212,40 @@ CREATE TABLE IF NOT EXISTS glossary_terms (
 );
 
 CREATE INDEX IF NOT EXISTS idx_glossary_terms_game_id ON glossary_terms(game_id);
+"""
+
+# LOOT's load-order rules for Fallout 4 and Skyrim Special Edition (CC0-1.0). Not part of
+# CREATE_SCHEMA_SQL on purpose: the library builder creates these two tables only when it has
+# rules to write (data/kb/load_order/), so a library built without them has no such table and the
+# reader (rag_corpus_load_order) treats that as "no rule". Nothing searches them: no full-text
+# index, no vectors, and a rule never shows up as a note, a chip or a search hit. Schema version
+# stays 4 on purpose, the same as the glossary table.
+LOAD_ORDER_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS load_order_sources (
+    game_key TEXT PRIMARY KEY,
+    repository TEXT NOT NULL,
+    commit_hash TEXT NOT NULL,
+    commit_date TEXT NOT NULL,
+    licence TEXT NOT NULL,
+    date_read TEXT NOT NULL,
+    groups TEXT NOT NULL DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS load_order_rules (
+    rule_id INTEGER PRIMARY KEY,
+    game_key TEXT NOT NULL REFERENCES load_order_sources(game_key) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    is_pattern INTEGER NOT NULL DEFAULT 0,
+    plugin_group TEXT,
+    after TEXT NOT NULL DEFAULT '[]',
+    requires TEXT NOT NULL DEFAULT '[]',
+    incompatible TEXT NOT NULL DEFAULT '[]',
+    messages TEXT NOT NULL DEFAULT '[]',
+    UNIQUE (game_key, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_load_order_rules_key ON load_order_rules(game_key, name_key);
 """
 
 FTS_SYNC_TRIGGERS_SQL = """
@@ -234,6 +278,45 @@ def normalize_alias(text: str) -> str:
     raw = (text or "").strip().lower()
     raw = re.sub(r"[^\w\s]", " ", raw, flags=re.UNICODE)
     return re.sub(r"\s+", " ", raw).strip()
+
+
+_LOAD_ORDER_FILE_ENDINGS = re.compile(r"\.(esp|esm|esl|dll|exe|ba2|bsa|pex|ini)$")
+
+
+def load_order_name_key(name: str) -> str:
+    """A plugin or mod name for comparing: lower case, no file ending, no spaces or underscores.
+
+    "Unofficial Skyrim Patch.esp", "unofficial_skyrim_patch.ESM" and "UnofficialSkyrimPatch" give
+    one key. Only a real file ending (a plugin, a library, a script) is removed, so the ".20" in a
+    version such as "Mod v1.20" stays.
+    """
+    raw = _LOAD_ORDER_FILE_ENDINGS.sub("", (name or "").strip().lower())
+    return re.sub(r"[\s_]+", "", raw)
+
+
+def load_order_is_pattern_name(name: str) -> bool:
+    """LOOT's own rule: a name holding a colon, a backslash, ``*``, ``?`` or ``|`` is a regular expression."""
+    return any(ch in name for ch in ":\\*?|")
+
+
+_PLUGIN_ENDINGS = (".esp", ".esm", ".esl")
+# A name that already ends like a file (".esp", ".txt") is matched as given; a plain name gets each plugin ending tried.
+_NAME_ENDS_LIKE_A_FILE = re.compile(r"\.[A-Za-z]{2,4}$")
+
+
+def load_order_pattern_matches(pattern: str, name: str) -> bool:
+    """True when the whole of ``name`` (a plain name: with a plugin ending added) fits LOOT's ``pattern``.
+
+    Case is ignored. A pattern that is not a valid regular expression matches nothing.
+    """
+    candidates = [name]
+    if not _NAME_ENDS_LIKE_A_FILE.search(name):
+        candidates += [name + ending for ending in _PLUGIN_ENDINGS]
+    try:
+        compiled = re.compile(pattern, re.IGNORECASE)
+    except re.error:
+        return False
+    return any(compiled.fullmatch(c) for c in candidates)
 
 
 def default_corpus_dir_internal() -> str:
@@ -339,7 +422,7 @@ def sanitize_corpus_install_dir(install_dir: str) -> str:
     target = Path(expanded).resolve()
     if not is_allowed_corpus_install_path(target):
         raise ValueError(
-            "Knowledge base install path must be under your home directory or SD card (/run/media/…)."
+            "The knowledge base can only be installed under your home directory or SD card (/run/media/…)."
         )
     return str(target)
 
@@ -389,7 +472,7 @@ def write_manifest(path: str, manifest: dict[str, Any]) -> None:
 
 
 def _migrate_compat_patterns_v2(conn: Any) -> None:
-    """Add Phase 3 columns/tables when opening a v1 corpus.db."""
+    """Add the platforms column, the keyword-search table and the vector table when opening an older corpus.db."""
     row = conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='compat_patterns'"
     ).fetchone()
@@ -429,7 +512,7 @@ def _migrate_compat_patterns_v2(conn: Any) -> None:
 
 
 def _migrate_compat_patterns_v4(conn: Any) -> None:
-    """Add the per-game ``app_id`` column (schema v4, D29) when opening an older corpus.db.
+    """Add the per-game ``app_id`` column (schema version 4) when opening an older corpus.db.
 
     Null means the tip is shared, which is every tip that existed before this column --
     additive, no re-authoring needed. Not the numeric Steam AppID for every row: a title with

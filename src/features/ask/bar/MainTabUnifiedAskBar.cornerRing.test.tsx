@@ -17,14 +17,12 @@ import { render } from "@testing-library/react";
 
 import { MainTabUnifiedAskBar, type MainTabUnifiedAskBarProps } from "./MainTabUnifiedAskBar";
 import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
-import { buildGamepadFocusRingStylesheet } from "../../models/pull-box/gamepadAndPullModels";
+import { buildGamepadFocusRingStylesheet } from "../../../styles/gamepadFocusRing";
 import { buildSection8Section } from "../../../styles/sections/section-8";
 import {
   UNIFIED_INPUT_CORNER_RING_ROOM_PX,
   UNIFIED_INPUT_ICON_STRIP_PX,
 } from "../../../shared/constants";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 /** The corner icons are 20 px square (their own min-width/min-height, section-8.ts). */
 const ICON_PX = 20;
@@ -58,8 +56,7 @@ function buildProps(overrides: Partial<MainTabUnifiedAskBarProps> = {}): MainTab
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: false,
     mediaError: "",
-    askMode: "speed",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
     ...overrides,
   };
 }

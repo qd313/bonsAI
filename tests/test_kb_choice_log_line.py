@@ -90,6 +90,41 @@ class KbChoiceLogLineTests(unittest.TestCase):
         line = kb_choice_log_line(None, kb_domain="", kb_survived=False, starved=False)
         self.assertIn("not searched", line)
 
+    def test_names_the_attached_notes_the_person_ranked_lower(self):
+        """Plan 98 lane C: the always-on line says which attached notes carry a thumbs-down, as
+        kind:number, so a tester can read why a note sits last."""
+        result = _two_notes()
+        result.attached_ids = [
+            {"section_id": 12, "name": "Broken Vessel", "kind": "note", "demoted": False},
+            {"section_id": 12, "name": "Ancient Basin", "kind": "tip", "demoted": True},
+        ]
+        line = kb_choice_log_line(result, kb_domain="strategy", kb_survived=True, starved=False)
+        self.assertIn("demoted=tip:12", line)
+        starved = kb_choice_log_line(result, kb_domain="strategy", kb_survived=False, starved=True)
+        self.assertIn("demoted=-", starved)
+
+    def test_says_demoted_dash_when_nothing_attached_is_lowered(self):
+        line = kb_choice_log_line(
+            _two_notes(), kb_domain="strategy", kb_survived=True, starved=False
+        )
+        self.assertTrue(line.endswith("demoted=-"))
+
+    def test_carries_the_keyword_and_meaning_scores(self):
+        # Plan 98 lane L: a Deck reading of "How do I buy a house in this game" could not say why
+        # no "No close match" line showed, because this line printed no scores.
+        result = _two_notes()
+        result.top_card_keyword_score = 3.57851
+        result.best_meaning = 0.603002
+        line = kb_choice_log_line(result, kb_domain="strategy", kb_survived=True, starved=False)
+        self.assertIn("method=hybrid keyword=3.58 meaning=0.6030 attached=2", line)
+        self.assertTrue(line.endswith("demoted=-"))
+
+    def test_says_meaning_dash_when_the_meaning_half_did_not_run(self):
+        result = _two_notes()
+        result.best_meaning = None
+        line = kb_choice_log_line(result, kb_domain="strategy", kb_survived=True, starved=False)
+        self.assertIn("keyword=0.00 meaning=- ", line)
+
     def test_is_one_line(self):
         line = kb_choice_log_line(
             _two_notes(), kb_domain="strategy", kb_survived=True, starved=False

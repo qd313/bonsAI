@@ -9,9 +9,9 @@
  *           and its lost-focus test, plan 97).
  * Does not: Render anything or assert anything itself.
  */
-import { STREAM_SCRAMBLE_OFF } from "../features/answer/stream/streamScrambleContext";
 import type { DeveloperTabProps } from "../features/developer/DeveloperTab";
 import type { SettingsTabProps } from "../features/settings/SettingsTab";
+import { englishUiString } from "../shared/i18n/catalog";
 import type { OllamaTabProps } from "../features/ai-connection/OllamaTab";
 
 export function settingsProps(): SettingsTabProps {
@@ -21,6 +21,7 @@ export function settingsProps(): SettingsTabProps {
     unifiedInputPersistenceMode: "persist_all",
     setUnifiedInputPersistenceMode: () => {},
     chatTextSizeSetting: { value: "normal", set: () => {} },
+    spoilerTierSetting: { value: "default", set: () => {} },
     aiCharacterEnabled: true,
     setAiCharacterEnabled: () => {},
     aiCharacterRandom: false,
@@ -32,8 +33,7 @@ export function settingsProps(): SettingsTabProps {
     setShowDeveloperTab: () => {},
     strategySpoilerMaskingEnabled: true,
     setStrategySpoilerMaskingEnabled: () => {},
-    presetSingleChip: false,
-    setPresetSingleChip: () => {},
+    suggestionChipsSetting: { value: "two", set: () => {} },
     voiceSttModel: "tiny.en",
     setVoiceSttModel: () => {},
     microphoneAccessEnabled: false,
@@ -42,6 +42,26 @@ export function settingsProps(): SettingsTabProps {
     onCompleteDeckyModalClose: (close) => close(),
     onResetSession: () => {},
     onClearAllPluginData: () => {},
+    movedSections: {
+      permissions: {
+        capabilities: {
+          filesystem_write: false,
+          media_library_access: false,
+          steam_logs_read: false,
+          microphone_access: false,
+          internet_downloads: false,
+        },
+        setCapabilities: () => {},
+        kidsLockActive: false,
+      },
+      about: {
+        replyLanguage: "follow_system",
+        onReplyLanguageChange: () => {},
+        effectiveLang: "en",
+        steamClientLanguageLabel: "English",
+        t: englishUiString,
+      },
+    },
   };
 }
 
@@ -56,8 +76,6 @@ export function developerProps(): DeveloperTabProps {
     desktopAppLogLevel: "default",
     setDesktopAppLogLevel: () => {},
     filesystemWrite: false,
-    presetChipAnimation: "fade",
-    setPresetChipAnimation: () => {},
     showOnscreenDebugHud: false,
     setShowOnscreenDebugHud: () => {},
     devForceSessionRagChips: false,
@@ -70,8 +88,14 @@ export function developerProps(): DeveloperTabProps {
     setRagHybridRetrievalEnabled: () => {},
     tabResumeMode: "resume",
     setTabResumeMode: () => {},
-    streamScramble: STREAM_SCRAMBLE_OFF,
-    onStreamScrambleChange: () => {},
+    tuning: {
+      tuneMode: "auto",
+      setTuneMode: () => {},
+      tuneLength: "auto",
+      setTuneLength: () => {},
+      tuneThinking: "auto",
+      setTuneThinking: () => {},
+    },
   };
 }
 
@@ -103,10 +127,6 @@ export function ollamaProps(): OllamaTabProps {
     useLocalKnowledgeBase: true,
     setUseLocalKnowledgeBase: (() => {}),
     ragCorpusVersion: "",
-    replyVerbosity: "balanced",
-    setReplyVerbosity: (() => {}),
-    askThinkEffort: "off",
-    setAskThinkEffort: (() => {}),
   };
 }
 

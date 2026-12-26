@@ -33,7 +33,7 @@ _SPY_LIES_TAG_RE = re.compile(
 )
 _SPY_LIES_OPEN_RE = re.compile(re.escape(SPY_LIES_TAG_OPEN), re.IGNORECASE)
 # The closing tag with its ">" missing, which only counts at the very end of the reply (measured on
-# the Deck 2026-09-30: the model wrote "</bonsai-spy-lies" and stopped). Mid-text it is not a closer.
+# the Deck: the model wrote "</bonsai-spy-lies" and stopped). Mid-text it is not a closer.
 _SPY_LIES_BRACKETLESS_CLOSE_RE = re.compile(
     re.escape(SPY_LIES_TAG_CLOSE[:-1]) + r"\s*\Z", re.IGNORECASE
 )
@@ -54,8 +54,8 @@ def parse_spy_lies_tag(text: str) -> tuple[str, list[str]]:
     """Strip the confession tag out of ``text``; return the clean text and the lies.
 
     Mirrors ``parse_bonsai_spoiler_risk_tag`` in spoiler_risk_service.py for a closed tag. This
-    reads a finished reply, so it also forgives the ways a small model ends the block badly
-    (plan 77, SPY-REVEAL-01): a closing tag missing its ">" at the very end, a closing tag cut
+    reads a finished reply, so it also forgives the ways a small model ends the block badly:
+    a closing tag missing its ">" at the very end, a closing tag cut
     off part-way through its name, or no closing tag at all. In every one of those the block runs
     from the opening tag to the end of the reply, and none of it is left showing as raw markup.
     A reply with no opening tag is left exactly alone (nothing stripped, an empty lies list).

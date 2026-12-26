@@ -137,150 +137,44 @@ class BackgroundPartialStateTests(unittest.TestCase):
         self.assertEqual(merged.get("thinking_summary"), "Checking Proton log")
         self.assertIsNone(merged.get("partial_response"))
 
-    def test_merge_thinking_fallback_when_no_model_tag(self) -> None:
-        import time
+    def _poll(self, rid: int) -> dict:
+        return self.plugin._merge_partial_into_background_status(
+            {"status": "pending", "request_id": rid, "response": "Thinking...", "started_at": 1.0}
+        )
 
-        self.plugin._background_state = {
-            "status": "pending",
-            "request_id": 8,
-            "response": "Thinking...",
-            "started_at": time.time() - 10,
-        }
-        self.plugin._reset_partial_stream_snapshot(8)
-        merged = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-        summary = merged.get("thinking_summary") or ""
-        self.assertIn("still thinking", summary.lower())
-
-    def test_publish_thinking_phase_key(self) -> None:
+    def test_no_line_of_the_plugins_own_is_sent_while_a_question_waits(self) -> None:
+        """Nothing about the question, from the game or in a character's voice: the screen says what
+        the AI is doing from the status's ``wait``."""
+        in_character = {"ai_character_enabled": True, "ai_character_random": False,
+                        "ai_character_preset_id": "portal_glados"}
         self.plugin._reset_partial_stream_snapshot(11)
-        self.plugin._publish_thinking_phase_key(11, "starting")
-        merged = self.plugin._merge_partial_into_background_status(
-            {"status": "pending", "request_id": 11, "response": "Thinking...", "started_at": 0.0}
+        opening, meta = self.plugin._compose_opening_thinking_blurb(
+            11, "why crash on launch", app_name="Elden Ring", settings=in_character
         )
-        self.assertEqual(merged.get("thinking_summary"), "Starting…")
-
-    def test_publish_thinking_phase_key_woven(self) -> None:
-        self.plugin._reset_partial_stream_snapshot(13)
-        self.plugin._publish_thinking_phase_key(
-            13,
-            "proton_logs",
-            app_name="Elden Ring",
-            question="why crash on launch",
-        )
-        merged = self.plugin._merge_partial_into_background_status(
-            {"status": "pending", "request_id": 13, "response": "Thinking...", "started_at": 0.0}
-        )
-        summary = merged.get("thinking_summary") or ""
-        self.assertIn("crash", summary.lower())
-        self.assertIn("Elden Ring", summary)
-
-    def test_compose_opening_blurb_weaves_question_and_game(self) -> None:
-        blurb, meta = self.plugin._compose_opening_thinking_blurb(
-            21,
-            "why does the game crash on launch",
-            app_name="Elden Ring",
-            ask_mode="speed",
-            settings={},
-        )
-        self.assertTrue(blurb.strip())
-        self.assertIsNotNone(meta)
-        self.assertIsNone(meta.resolved_preset_id)
-
-    def test_compose_opening_blurb_matches_what_the_starting_phase_would_render(self) -> None:
-        """The client renders this string; the backend must not disagree with itself later.
-
-        format_thinking_phase("starting", ...) delegates to the same composer, so a divergence
-        here would mean the opener returned by start_background_game_ai differs from the one any
-        later "starting" publish would produce for the same Ask.
-        """
-        from backend.answer.bonsai_stream_tags import format_thinking_phase
-
-        for rid in (1, 2, 7, 40):
-            blurb, _meta = self.plugin._compose_opening_thinking_blurb(
-                rid,
-                "why is my fps low",
-                app_name="Elden Ring",
-                ask_mode="speed",
-                settings={},
+        self.assertEqual(opening, "")
+        self.assertEqual(meta.resolved_preset_id, "portal_glados")  # the reply's voice is still picked here
+        for phase in ("starting", "proton_logs", "tdp_read", "screenshot_prep", "searching_kb",
+                      "building_context", "connecting_model", "model_retry", "generating"):
+            self.plugin._publish_thinking_phase_key(
+                11, phase, app_name="Elden Ring", question="why crash on launch",
+                character_enabled=True, character_preset_id="portal_glados",
             )
-            self.assertEqual(
-                blurb,
-                format_thinking_phase(
-                    "starting",
-                    question="why is my fps low",
-                    app_name="Elden Ring",
-                    request_id=rid,
-                ),
-            )
+            self.assertIsNone(self._poll(11)["thinking_summary"], phase)
 
-    def test_opening_blurb_is_published_before_the_task_starts(self) -> None:
-        """A poll landing before any prep phase must already read the opener, not a fallback."""
-        self.plugin._reset_partial_stream_snapshot(23)
-        blurb, _meta = self.plugin._compose_opening_thinking_blurb(
-            23,
-            "why crash on launch",
-            app_name="Elden Ring",
-            settings={},
-        )
-        self.plugin._publish_thinking_phase(23, blurb)
-        merged = self.plugin._merge_partial_into_background_status(
-            {"status": "pending", "request_id": 23, "response": "Thinking...", "started_at": 0.0}
-        )
-        self.assertEqual(merged.get("thinking_summary"), blurb)
+    def test_the_models_own_status_line_is_passed_on_as_it_is_however_long_it_sits(self) -> None:
+        import time as _time
 
-    def test_compose_opening_blurb_tone_follows_a_deadpan_character(self) -> None:
-        """The returned meta is what the request task reuses, so tone and voice cannot diverge.
-
-        ai_character_random defaults to *on*, so it is pinned off here -- and that default is
-        exactly why the meta is threaded to the task rather than resolved twice: two calls would
-        roll two different characters and put a deadpan blurb in front of a witty reply.
-        """
-        deadpan_settings = {
-            "ai_character_enabled": True,
-            "ai_character_random": False,
-            "ai_character_preset_id": "portal_glados",
-        }
-        differed = False
-        for rid in range(1, 13):
-            witty, witty_meta = self.plugin._compose_opening_thinking_blurb(
-                rid, "why crash on launch", app_name="Elden Ring", settings={}
-            )
-            deadpan, meta = self.plugin._compose_opening_thinking_blurb(
-                rid, "why crash on launch", app_name="Elden Ring", settings=deadpan_settings
-            )
-            self.assertIsNone(witty_meta.resolved_preset_id)
-            self.assertEqual(meta.resolved_preset_id, "portal_glados")
-            differed = differed or witty != deadpan
-        self.assertTrue(differed, "deadpan preset produced identical copy at every request id")
-
-    def test_merge_uses_fallback_after_prep_without_sticky_connect(self) -> None:
-        """Prep phases publish thinking; Ollama wait without publish uses elapsed fallback."""
-        import time
-
-        self.plugin._background_state = {
-            "status": "pending",
-            "request_id": 12,
-            "response": "Thinking...",
-            "started_at": time.time() - 3,
-        }
-        self.plugin._reset_partial_stream_snapshot(12)
-        self.plugin._publish_thinking_phase_key(12, "building_context", app_name="Zelda")
-        merged_early = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-        early_summary = merged_early.get("thinking_summary") or ""
-        self.assertIn("zelda", early_summary.lower())
+        self.plugin._reset_partial_stream_snapshot(43)
+        self.plugin._publish_thinking_phase(43, "Checking your GPU driver")
         with self.plugin._partial_response_lock:
-            self.plugin._partial_stream_snapshot["thinking_summary"] = None
-        merged_late = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-        late_summary = merged_late.get("thinking_summary") or ""
-        self.assertTrue(
-            "hard" in late_summary.lower() or "passable" in late_summary.lower(),
-        )
+            self.plugin._partial_stream_snapshot["thinking_summary_monotonic"] = _time.monotonic() - 40.0
+        self.assertEqual(self._poll(43)["thinking_summary"], "Checking your GPU driver")
 
     def test_repeated_identical_publishes_do_not_reset_the_stale_clock(self) -> None:
-        """A phase that re-publishes the same string must not look perpetually fresh.
+        """A phase that re-publishes the same string must not look newly published.
 
-        Without this the escalation never fires: every delta re-stamps the clock and the line is
-        judged to have just changed, no matter how long it has actually been on screen.
+        Without this every delta re-stamps the clock, and the summing-up line's count would start
+        again from nothing.
         """
         import time as _time
 
@@ -304,71 +198,8 @@ class BackgroundPartialStateTests(unittest.TestCase):
                 self.plugin._partial_stream_snapshot["thinking_summary_monotonic"], first
             )
 
-    def test_a_line_that_goes_quiet_is_escalated_on_later_polls(self) -> None:
-        """The reported bug, end to end through the read path the client actually polls."""
-        import time as _time
-
-        self.plugin._background_state = {
-            "status": "pending",
-            "request_id": 42,
-            "response": "Thinking...",
-            "started_at": _time.time(),
-        }
-        self.plugin._reset_partial_stream_snapshot(42)
-        stuck = "Model's warming up for “how well does this run”. Hang in there…"
-        self.plugin._publish_thinking_phase(42, stuck)
-
-        fresh = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-        self.assertEqual(fresh.get("thinking_summary"), stuck)
-
-        # Backdate the stamp instead of sleeping: the windows are seconds long. The first sample
-        # is past the widest possible first window (13s) so this does not depend on which schedule
-        # request id 42 happens to draw.
-        seen = set()
-        for aged in (14.0, 25.0, 34.0, 47.0, 61.0):
-            with self.plugin._partial_response_lock:
-                self.plugin._partial_stream_snapshot["thinking_summary_monotonic"] = (
-                    _time.monotonic() - aged
-                )
-            merged = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-            summary = merged.get("thinking_summary") or ""
-            self.assertTrue(summary.strip())
-            self.assertNotEqual(summary, stuck)
-            seen.add(summary)
-        self.assertGreaterEqual(len(seen), 3, msg=seen)
-
-    def test_a_model_tag_arriving_resets_the_escalation(self) -> None:
-        """Real news outranks a duration line, and restarts the clock."""
-        import time as _time
-
-        self.plugin._background_state = {
-            "status": "pending",
-            "request_id": 43,
-            "response": "Thinking...",
-            "started_at": _time.time(),
-        }
-        self.plugin._reset_partial_stream_snapshot(43)
-        self.plugin._publish_thinking_phase(43, "Model's warming up. Hang in there…")
-        with self.plugin._partial_response_lock:
-            self.plugin._partial_stream_snapshot["thinking_summary_monotonic"] = (
-                _time.monotonic() - 40.0
-            )
-        self.assertNotEqual(
-            self.plugin._merge_partial_into_background_status(self.plugin._background_state).get(
-                "thinking_summary"
-            ),
-            "Checking your GPU driver",
-        )
-
-        self.plugin._publish_thinking_phase(43, "Checking your GPU driver")
-        merged = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-        self.assertEqual(merged.get("thinking_summary"), "Checking your GPU driver")
-
     def test_summing_up_line_counts_up_and_is_never_escalated(self) -> None:
-        """Plan 68 step 4: the chat's own summary is a real timer, not a stale line -- it must
-        never be swapped for a "still on it" line no matter how long it sits, unlike every other
-        phase (proven for those above by test_a_line_that_goes_quiet_is_escalated_on_later_polls).
-        """
+        """The chat's own summary is a real timer: the line counts up however long it sits."""
         import time as _time
 
         self.plugin._background_state = {
@@ -410,7 +241,7 @@ class BackgroundPartialStateTests(unittest.TestCase):
         self.assertNotIn("summing_up_seconds", merged)
 
     def test_a_later_phase_clears_the_summing_up_timer_and_reads_normally_again(self) -> None:
-        """Once the answer's own phases start, today's lines come back -- the stored phase key is
+        """Once the answer's own phases start, the count goes -- the stored phase key is
         overwritten by the next publish, whatever it is."""
         self.plugin._background_state = {
             "status": "pending",
@@ -422,7 +253,7 @@ class BackgroundPartialStateTests(unittest.TestCase):
         self.plugin._publish_thinking_phase_key(62, "summing_up")
         self.plugin._publish_thinking_phase_key(62, "connecting_model")
         merged = self.plugin._merge_partial_into_background_status(self.plugin._background_state)
-        self.assertEqual(merged.get("thinking_summary"), "Connecting to model…")
+        self.assertEqual(merged.get("thinking_summary"), "Thinking…")  # not the count, left standing
         self.assertNotIn("summing_up_seconds", merged)
 
     def test_merge_omits_partial_when_not_pending(self) -> None:

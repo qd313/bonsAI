@@ -68,7 +68,7 @@ export function buildSection3Section(): string {
            ========================================================================== */
         /*
           WARNING: every [class*="PanelSection"] / [class*="PanelSectionRow"] selector in this file
-          matches NOTHING on the shipping Deck build. Measured 2026-08-16 with
+          matches NOTHING on the shipping Deck build. Measured on the Deck with
           workshop:scripts/probe_deck_ask_row_width.py: 0 matches inside the QAM, because Steam hashes those
           class names (the PanelSection wrapping Main's rows is "_3gY0aBuNR8_NPTpXIYfkby").
           "_TabContentsScroll" survives as a literal, which is why only that reset actually applies.
@@ -93,7 +93,8 @@ export function buildSection3Section(): string {
            (Deck screenshots: SETTINGS body looked right-shifted vs panel edge). */
         .bonsai-scope.bonsai-qam-height-locked .bonsai-decky-tabs-root [class*="TabContentsScroll"] {
           height: var(--bonsai-tab-body-height, auto) !important;
-          max-height: var(--bonsai-tab-body-height, 100%) !important;
+          /* Never past the page's bottom, which Steam's keyboard raises (pageFit.ts). */
+          max-height: var(--bonsai-tab-body-fit, var(--bonsai-tab-body-height, 100%)) !important;
           flex: 0 0 auto !important;
           overflow-y: auto !important;
         }
@@ -124,7 +125,7 @@ export function buildSection3Section(): string {
           max-width: 100% !important;
           box-sizing: border-box !important;
           align-self: stretch !important;
-          /* H5: Deck sometimes makes this a flex column with align-items:flex-end — whole body hugs the right. */
+          /* Deck sometimes makes this a flex column with align-items:flex-end — whole body hugs the right. */
           display: flex !important;
           flex-direction: column !important;
           align-items: stretch !important;

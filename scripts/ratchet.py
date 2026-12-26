@@ -378,10 +378,11 @@ def metric_duplicate_lines_app():
     # the test harness), and counting those here was hiding what this number is
     # for: before 2026-09-13 it read 1847, of which only 877 was the app. Frontend
     # test duplication is real but it is a different job with a different risk, so
-    # it does not belong in the app figure.
+    # it does not belong in the app figure. A *.recorded.txt beside a test is a saved
+    # recording the test reads: data, and repetitive by nature.
     return _run_jscpd(
         [ROOT / "src", ROOT / "main.py", ROOT / "py_modules"],
-        "**/*.test.ts,**/*.test.tsx,**/test-harness/**",
+        "**/*.test.ts,**/*.test.tsx,**/test-harness/**,**/*.recorded.txt",
     )
 
 
@@ -480,18 +481,10 @@ def metric_shell_props_to_tabs():
     return total, None
 
 
-def metric_be_names_defined_twice():
-    """Back-end names written out twice in the same file or the same class.
-
-    Python keeps the last one and drops the first without a word. Nothing else we
-    run catches it: the dead-code tools see a name that is used, there is no type
-    checker on this side, and the duplicate-line tool ignores fragments this small.
-    Found for real on 2026-09-14 -- sanitize_voice_stt_model appeared twice in
-    voice_transcription_service.py, byte for byte the same both times. Splitting a
-    file is exactly when a second copy gets left behind, so this stays at zero.
-    """
+def _count_names_defined_twice(paths) -> int:
+    """How many extra copies of a def or class name sit in one file's top level or one class body."""
     duplicates = 0
-    for path in be_app_files():
+    for path in paths:
         text = _read_text(path)
         if text is None:
             continue
@@ -508,7 +501,38 @@ def metric_be_names_defined_twice():
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     seen[node.name] = seen.get(node.name, 0) + 1
             duplicates += sum(count - 1 for count in seen.values() if count > 1)
-    return duplicates, None
+    return duplicates
+
+
+def metric_be_names_defined_twice():
+    """Back-end names written out twice in the same file or the same class.
+
+    Python keeps the last one and drops the first without a word. Nothing else we
+    run catches it: the dead-code tools see a name that is used, there is no type
+    checker on this side, and the duplicate-line tool ignores fragments this small.
+    Found for real on 2026-09-14 -- sanitize_voice_stt_model appeared twice in
+    voice_transcription_service.py, byte for byte the same both times. Splitting a
+    file is exactly when a second copy gets left behind, so this stays at zero.
+    """
+    return _count_names_defined_twice(be_app_files()), None
+
+
+def be_test_files() -> list[Path]:
+    """tests/**/*.py: the back-end test modules and the helpers they share."""
+    return list(_walk_files(ROOT / "tests", (".py",)))
+
+
+def metric_be_test_names_defined_twice():
+    """Back-end test names written out twice in the same file or the same test class.
+
+    Same trap as metric_be_names_defined_twice, in tests/: when two test methods in
+    one class share a name, Python keeps the last and the first test silently never
+    runs. The runner's own count cannot show it (the lost test was never counted).
+    Merging small test classes into one is exactly when a second copy gets left
+    behind, so this stays at zero. Counts the test classes' methods and the helper
+    functions and classes in tests/ alike.
+    """
+    return _count_names_defined_twice(be_test_files()), None
 
 
 def metric_import_cycles_be():
@@ -785,6 +809,14 @@ def metric_doc_size_kb_roadmap_details():
     return _doc_size_kb("docs/roadmap-details.md")
 
 
+def metric_doc_size_kb_roadmap_details_2():
+    return _doc_size_kb("docs/roadmap-details-2.md")
+
+
+def metric_doc_size_kb_roadmap_details_3():
+    return _doc_size_kb("docs/roadmap-details-3.md")
+
+
 def metric_doc_size_kb_testing():
     return _doc_size_kb("docs/testing.md")
 
@@ -851,6 +883,7 @@ MEASURERS: dict[str, Callable[[], tuple[Optional[int | float], Optional[str]]]] 
     "unused_exports_fe": metric_unused_exports_fe,
     "shell_props_to_tabs": metric_shell_props_to_tabs,
     "be_names_defined_twice": metric_be_names_defined_twice,
+    "be_test_names_defined_twice": metric_be_test_names_defined_twice,
     "import_cycles_be": metric_import_cycles_be,
     "import_cycles_fe": metric_import_cycles_fe,
     "raw_call_sites": metric_raw_call_sites,
@@ -862,6 +895,8 @@ MEASURERS: dict[str, Callable[[], tuple[Optional[int | float], Optional[str]]]] 
     "doc_size_kb_roadmap_kb": metric_doc_size_kb_roadmap_kb,
     "doc_size_kb_roadmap_shelved": metric_doc_size_kb_roadmap_shelved,
     "doc_size_kb_roadmap_details": metric_doc_size_kb_roadmap_details,
+    "doc_size_kb_roadmap_details_2": metric_doc_size_kb_roadmap_details_2,
+    "doc_size_kb_roadmap_details_3": metric_doc_size_kb_roadmap_details_3,
     "doc_size_kb_testing": metric_doc_size_kb_testing,
     "doc_size_kb_claude": metric_doc_size_kb_claude,
     "doc_size_kb_agents": metric_doc_size_kb_agents,

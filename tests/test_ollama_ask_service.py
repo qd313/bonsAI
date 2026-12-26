@@ -3,26 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-import sys
 import threading
-import types
 import unittest
 from contextlib import ExitStack
 from typing import Any
 from unittest.mock import patch
 
-if "decky" not in sys.modules:
-    _decky = types.ModuleType("decky")
-    _decky.logger = types.SimpleNamespace(
-        info=lambda *a, **k: None,
-        warning=lambda *a, **k: None,
-        error=lambda *a, **k: None,
-        exception=lambda *a, **k: None,
-    )
-    sys.modules["decky"] = _decky
+from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 
-from backend_module_stubs import install_pwd_stub
-
+install_fcntl_and_decky_stubs()  # the shared stand-in: other test files in the same run read its settings folder
 install_pwd_stub()
 
 from backend.characters.ai_character_service import build_roleplay_system_suffix_meta  # noqa: E402
@@ -178,7 +167,9 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(diag.get("model_succeeded"), "gemma4:e2b")
         self.assertEqual(diag.get("routing_strategy"), "installed_in_policy_chain")
 
-    async def _ask_with_installed(self, installed: list[str], **settings: Any) -> dict[str, Any]:
+    async def _ask_with_installed(
+        self, installed: list[str], pc_ip: str = "127.0.0.1:11434", **settings: Any
+    ) -> dict[str, Any]:
         plugin = _FakePlugin()
         plugin._settings.update(settings)
         with (
@@ -186,9 +177,7 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
             patch("backend.ask.ollama_ask_service.probe_ollama_http_ok", return_value=True),
             patch("backend.media.screenshot_media.prepare_attachment_images", return_value=([], [], [])),
         ):
-            return await run_ask_ollama(
-                plugin, "hello", "127.0.0.1:11434", "", "", request_timeout_seconds=30,
-            )
+            return await run_ask_ollama(plugin, "hello", pc_ip, "", "", request_timeout_seconds=30)
 
     async def test_no_ollama_and_an_empty_try_order_says_the_ai_is_not_set_up(self) -> None:
         """P96-F1: a Deck with no Ollama used to be told to change its Model policy tier."""
@@ -196,7 +185,7 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(out.get("success"))
         text = str(out.get("response"))
         self.assertTrue(text.startswith("The AI is not set up on this Deck yet."), text)
-        self.assertIn("Ollama tab", text)
+        self.assertIn("AI tab", text)
         self.assertNotIn("policy tier", text.lower())
         self.assertNotIn("Tier 1", text)
 
@@ -211,13 +200,23 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(out.get("success"))
         self.assertNotIn("not set up on this Deck", str(out.get("response")))
 
+    async def test_a_community_copy_alone_says_why_it_was_passed_over(self) -> None:
+        out = await self._ask_with_installed(["someone/qwen3:1.7b", "nomic-embed-text:latest"])
+        self.assertFalse(out.get("success"))
+        self.assertTrue(str(out.get("response")).startswith("someone/qwen3:1.7b was not used."), out.get("response"))
+
+    async def test_the_same_with_the_ai_on_a_pc_says_so(self) -> None:
+        out = await self._ask_with_installed(["someone/qwen3:1.7b"], pc_ip="192.168.1.20:11434")
+        self.assertTrue(
+            str(out.get("response")).startswith("someone/qwen3:1.7b on your PC was not used."), out.get("response")
+        )
+
     def test_the_screens_prefix_matches_the_message_the_back_end_sends(self) -> None:
         """The "Open the Ollama tab" row finds the answer by this opening; the two must not drift."""
         import re
-        from pathlib import Path
         from backend.ollama.ollama_routing import AI_NOT_SET_UP_MESSAGE_START
-        ts = (Path(__file__).resolve().parent.parent / "src" / "features" / "answer" / "transcript"
-              / "noAiSetUpNotice.ts").read_text(encoding="utf-8")
+        from src_paths import find_src_file
+        ts = find_src_file("noAiSetUpNotice.ts").read_text(encoding="utf-8")
         found = re.search(r'NO_AI_SET_UP_MESSAGE_START\s*=\s*"([^"]+)"', ts)
         self.assertIsNotNone(found)
         self.assertEqual(found.group(1), AI_NOT_SET_UP_MESSAGE_START)

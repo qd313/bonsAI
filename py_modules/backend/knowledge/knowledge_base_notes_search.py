@@ -30,10 +30,10 @@ import re
 import sqlite3
 from typing import Any
 
-from backend.knowledge.knowledge_base_cards import _get_connection, close_connection
+from backend.knowledge.knowledge_base_cards import _get_connection, close_connection, read_in_own_thread
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id
 from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
-from backend.knowledge.knowledge_base_search import _fts_match_query, _search_sections
+from backend.knowledge.knowledge_base_search import _fts_match_query, _search_sections, _with_note_name_spellings
 
 import decky
 
@@ -46,9 +46,9 @@ TEXT_CHARS = 4000
 # keyword ranking's own order; the name matches are put first below.
 _FETCH_NOTES = 24
 
-NOT_INSTALLED_REASON = "The knowledge library is not installed."
-UNKNOWN_GAME_REASON = "The knowledge library has no notes for that game."
-FAILED_REASON = "The knowledge library could not be searched."
+NOT_INSTALLED_REASON = "The knowledge base is not installed."
+UNKNOWN_GAME_REASON = "The knowledge base has nothing for that game."
+FAILED_REASON = "The knowledge base could not be searched."
 
 _last_fault = ""
 
@@ -120,6 +120,9 @@ def search_notes(settings: dict, word: str, game_title: str = "") -> dict[str, A
             )
             if game_id is None:
                 return _answer(reason=UNKNOWN_GAME_REASON)
+            # A typo of a note's name finds that note (the Ask does the same), so it counts as a
+            # name match too and leads, like the same word spelled right.
+            fts_q = _fts_match_query(_with_note_name_spellings(conn, game_id, word))
         cards = _search_sections(
             conn, game_id=game_id, query=word, top_k=_FETCH_NOTES, min_relevance=0.0
         )
@@ -149,7 +152,7 @@ async def search_rag_corpus_notes(self, word: str = "", game_title: str = ""):
     global _last_fault
     try:
         settings = await self.load_settings()
-        out = await asyncio.to_thread(search_notes, settings, word, game_title)
+        out = await asyncio.to_thread(read_in_own_thread, search_notes, settings, word, game_title)
     except Exception as exc:
         # Once per distinct fault: the screen asks again on every word the person picks.
         fault = f"{type(exc).__name__}: {exc}"

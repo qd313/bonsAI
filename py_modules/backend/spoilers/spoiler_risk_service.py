@@ -16,9 +16,9 @@ written.
 Does not: hide or change any part of a reply -- see the real spoiler-masking
 system for that. It is also not fully wired up yet: this file can blend its
 own guess with a short tag the AI model would add to its own reply
-(`<bonsai-spoiler-risk>`), but no prompt today ever asks the model to add
+(`<bonsai-spoiler-risk>`), but no prompt ever asks the model to add
 that tag, so in the shipped product this blend never actually happens --
-every band shown today comes from the guess alone. The blending code is
+every band shown comes from the guess alone. The blending code is
 real, tested, and ready for the day a prompt asks for the tag; it is simply
 not connected to one yet, which was confirmed by reading `ollama_prompts.py`,
 not assumed.
@@ -29,7 +29,11 @@ from __future__ import annotations
 import re
 from typing import Any, Literal, Optional
 
-from backend.spoilers.spoiler_title_profiles import resolve_title_spoiler_profile
+from backend.spoilers.spoiler_title_profiles import (
+    TIER_PROFILE_OPEN,
+    TIER_PROFILE_STRICT,
+    resolve_title_spoiler_profile,
+)
 from backend.prompts.ollama_prompts import (
     extract_strategy_asked_entity,
     kb_text_covers_asked_entity,
@@ -56,12 +60,38 @@ _HIGH_SPOILER_SECTION_TYPES = frozenset(
         "secret",
     }
 )
-_LOW_SPOILER_SECTION_TYPES = frozenset({"tip", "compat", "control", "mechanic", "starting_out"})
+# `versus`, `coop`, `callout`, `survival` and `realism` are how-to-play notes -- a role in
+# a mode, a spot to hold, a way to survive -- so they sit here with `mechanic` and `tip`. Never in
+# the high list above: they carry no story.
+_LOW_SPOILER_SECTION_TYPES = frozenset(
+    {
+        "tip",
+        "compat",
+        "control",
+        "mechanic",
+        "starting_out",
+        "versus",
+        "coop",
+        "callout",
+        "survival",
+        "realism",
+    }
+)
 
 
 def spoiler_risk_chip_label(band: SpoilerRiskBand) -> str:
     """User-facing chip label (≤ ~18 chars)."""
     return f"Spoiler risk: {band}"
+
+
+def spoiler_band_from_chip_label(label: Any) -> Optional[SpoilerRiskBand]:
+    """The band a saved chip label names, read back; None for any label the writer never makes."""
+    if not isinstance(label, str):
+        return None
+    for band in ("low", "med", "high"):
+        if label == spoiler_risk_chip_label(band):
+            return band
+    return None
 
 
 def parse_bonsai_spoiler_risk_tag(text: str) -> Optional[SpoilerRiskBand]:
@@ -186,9 +216,13 @@ def compute_heuristic_spoiler_risk_score(signals: dict[str, Any]) -> float:
     # One source of truth: an explicitly supplied title_profile wins, and only when the caller
     # supplies none does the AppID table decide. Re-checking the table here as well made an
     # explicit profile unoverridable.
+    if profile == TIER_PROFILE_OPEN:
+        # Hide less: the person asked for nothing to be covered, so nothing here is a risk.
+        return 0.0
     if profile == "low_narrative":
         score -= 28.0
-    elif profile == "protect_progression":
+    elif profile in ("protect_progression", TIER_PROFILE_STRICT):
+        # Hide more is never relaxed by the game's own list: it scores like a story game.
         score += 10.0
     elif str(signals.get("game_genres") or "").strip():
         score += 10.0
@@ -215,6 +249,8 @@ def compute_spoiler_risk_band(
     assistant_text: str = "",
 ) -> SpoilerRiskBand:
     """Blend heuristic score with an optional closed model tag (~60% tag weight)."""
+    if str(signals.get("title_profile") or "").strip() == TIER_PROFILE_OPEN:
+        return "low"
     heuristic = compute_heuristic_spoiler_risk_score(signals)
     model_band = parse_bonsai_spoiler_risk_tag(assistant_text)
     if model_band is None:
@@ -233,12 +269,16 @@ def spoiler_risk_detail_bullets(
     """Transparency bullets for the chip body."""
     bullets = [f"Estimated band: {band}"]
     mode = str(signals.get("ask_mode") or "speed")
-    bullets.append(f"Ask mode: {mode}")
+    bullets.append(f"Answer style: {mode}")
     genres = str(signals.get("game_genres") or "").strip()
     if genres:
         bullets.append(f"Genres: {genres}")
     profile = str(signals.get("title_profile") or "").strip()
-    if profile:
+    if profile == TIER_PROFILE_STRICT:
+        bullets.append("Spoiler setting: Hide more")
+    elif profile == TIER_PROFILE_OPEN:
+        bullets.append("Spoiler setting: Hide less")
+    elif profile:
         bullets.append(f"Title profile: {profile}")
     section_types = signals.get("kb_section_types") or []
     if section_types:

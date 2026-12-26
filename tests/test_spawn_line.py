@@ -121,6 +121,8 @@ class Weights(unittest.TestCase):
         self.assertAlmostEqual(sl.message_cost("claude-opus-5-5", usage), 8.0)
 
     def test_longest_key_wins(self):
+        self.assertEqual(sl.prices_for("claude-opus-5-6"), sl.PRICES["opus-5-6"])
+        self.assertEqual(sl.prices_for("claude-sonnet-5-6"), sl.PRICES["sonnet-5-6"])
         self.assertEqual(sl.prices_for("claude-opus-5-5"), sl.PRICES["opus-5-5"])
         self.assertEqual(sl.prices_for("claude-opus-5"), sl.PRICES["opus-5"])
 
@@ -179,7 +181,7 @@ class Totals(Fixture):
 
 class Decisions(Fixture):
     def test_over_the_line_denies_agent_and_workflow(self):
-        self.build_window()  # $25.30 of a $30 budget is about 84 percent, past the 75 default
+        self.build_window()  # $25.30 of a $30 budget is about 84 percent, past the 65 default
         for tool in ("Agent", "Workflow"):
             out, _ = self.run_hook(tool, BONSAI_FIVE_HOUR_TOKENS="30")
             self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "deny")

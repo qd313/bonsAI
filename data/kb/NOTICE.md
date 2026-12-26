@@ -17,11 +17,14 @@ Each note has a `source_url` and a `source_license` field.
   means reworded and shortened to answer questions asked on a Steam Deck. The link on the note
   is its credit.
 - **A note marked `bonsAI-maintainer`** (with no `source_url`) was written for bonsAI.
+- **A single line in a wiki note can be the maintainer's own.** The `.sources.json` file beside the note then names
+  `bonsAI-maintainer` for that line, and the line is shared under the note's licence.
 
 The wikis the notes come from, and their licences:
 
 | Wiki | Site | Licence |
 |---|---|---|
+| Black Mesa Wiki | black-mesa-source.fandom.com | CC-BY-SA-3.0 |
 | Brotato Wiki | brotato.wiki.spellsandguns.com | CC-BY-SA-4.0 |
 | Combine OverWiki (Half-Life, Portal, Black Mesa) | combineoverwiki.net | CC-BY-SA-4.0 |
 | Cyberpunk Wiki | cyberpunk.fandom.com | CC-BY-SA-3.0 |
@@ -29,13 +32,18 @@ The wikis the notes come from, and their licences:
 | The Unofficial Elder Scrolls Pages | en.uesp.net | CC-BY-SA-2.5 |
 | Fallout Wiki | fallout.fandom.com | CC-BY-SA-3.0 |
 | GTA Wiki | gta.fandom.com | CC-BY-SA-3.0 |
+| Half-Life Wiki (also its "Black Mesa (game)" page, a source for the Black Mesa notes) | half-life.fandom.com | CC-BY-SA-3.0 |
 | Hollow Knight Wiki | hollowknight.wiki | CC-BY-SA-3.0 |
 | Left 4 Dead Wiki | left4dead.fandom.com | CC-BY-SA-3.0 |
+| LOOT's load-order lists (Fallout 4, Skyrim Special Edition) | github.com/loot/fallout4, github.com/loot/skyrimse | CC0-1.0, <https://creativecommons.org/publicdomain/zero/1.0/> |
 | Palworld Wiki | palworld.wiki.gg | CC-BY-SA-4.0 |
 | The Portal Wiki | theportalwiki.com | CC-BY-4.0 |
+| Red Dead Wiki | reddead.fandom.com | CC-BY-SA-3.0 |
 | Super Mario Wiki | www.mariowiki.com | CC-BY-SA-4.0 |
 | Pikipedia | www.pikminwiki.com | CC-BY-SA-4.0 |
 | SmashWiki | www.ssbwiki.com | CC-BY-SA-4.0 |
+| The Sims Wiki | sims.fandom.com | CC-BY-SA-3.0 |
+| Wikipedia | en.wikipedia.org | CC-BY-SA-4.0 |
 
 What each licence name means, with a link to its plain-language summary:
 

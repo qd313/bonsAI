@@ -9,7 +9,7 @@ Used for: ollama_local_setup_rpc.py (after "ollama rm", and when the models list
 the Deck's own list no longer holds a saved name); `prune_orders_after_pc_listing()` is for the
 moment the plugin lists a PC's models (see its note on what calls it).
 Solves: Removing a model on the Deck dropped its name from both saved orders without asking
-whether a PC had it too (roadmap Bugs, found by reading the code in plan 79).
+whether a PC had it too.
 Does not: Remove a model anywhere, and (apart from `prune_orders_after_pc_listing`) write the
 saved order itself or talk to this Deck's own Ollama (the caller does). It cannot see a PC address that was only typed on the
 Ollama tab: the plugin keeps that on the screen side, not in its settings, so only the saved

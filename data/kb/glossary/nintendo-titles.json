@@ -1,0 +1,1235 @@
+[
+  {
+    "term_id": 3000,
+    "game_id": 24,
+    "term_key": "pokos",
+    "term": "Pokos",
+    "alt_forms": ["poko"],
+    "peek": "The treasure money: ten thousand Pokos clears the company's debt.",
+    "full_text": "There is no day limit in Pikmin 2: the goal is ten thousand Pokos of treasure to clear the company's debt. Treasures and enemy bodies both pay."
+  },
+  {
+    "term_id": 3001,
+    "game_id": 24,
+    "term_key": "onion",
+    "term": "Onion",
+    "alt_forms": [],
+    "peek": "The hovering hive that matches a Pikmin colour and grows your squad.",
+    "full_text": "Pikmin multiply through their Onion, the hovering hive that matches their colour. Carrying a pellet or a defeated enemy's corpse back to the matching-colour Onion produces new seeds, usually in far larger numbers from a corpse."
+  },
+  {
+    "term_id": 3002,
+    "game_id": 24,
+    "term_key": "bulbmin",
+    "term": "Bulbmin",
+    "alt_forms": [],
+    "peek": "Found only in certain caves, they shrug off every hazard.",
+    "full_text": "Bulbmin are found only in certain caves, and they shrug off every hazard. They cannot leave with you."
+  },
+  {
+    "term_id": 3003,
+    "game_id": 24,
+    "term_key": "purple-pikmin",
+    "term": "Purple Pikmin",
+    "alt_forms": ["purples"],
+    "peek": "Heavy, strong Pikmin that weigh as much as ten.",
+    "full_text": "Purples weigh as much as ten Pikmin, so one lifts what ten would, and some treasures are impossible without them. Their landing on an enemy stuns it and they hit hard, but they are slow and fly low when thrown."
+  },
+  {
+    "term_id": 3004,
+    "game_id": 24,
+    "term_key": "white-pikmin",
+    "term": "White Pikmin",
+    "alt_forms": [],
+    "peek": "The fastest Pikmin, poison-proof and able to dig up buried treasure.",
+    "full_text": "White Pikmin are the fastest, are immune to poison, and can dig up treasure that is completely buried, which no other colour can find. Anything that eats one is poisoned."
+  },
+  {
+    "term_id": 3005,
+    "game_id": 24,
+    "term_key": "candypop-bud",
+    "term": "candypop bud",
+    "alt_forms": ["candypop buds"],
+    "peek": "Where Purple and White Pikmin come from, only in caves.",
+    "full_text": "Purple and White Pikmin come only from candypop buds in caves, in limited numbers. Treat them as tools rather than an army and keep them out of the front line."
+  },
+  {
+    "term_id": 3006,
+    "game_id": 24,
+    "term_key": "ultra-bitter-spray",
+    "term": "ultra-bitter spray",
+    "alt_forms": ["ultra bitter spray"],
+    "peek": "A spray that turns every enemy near you to stone for about nine seconds.",
+    "full_text": "The purple ultra-bitter spray, made from ten purple berries from a Burgeoning Spiderwort or a found dose, turns every enemy near you to stone for about nine seconds, bomb rocks included. It is the answer to anything you cannot outfight, and the purple-berry plants are rarer than the red ones, so hoard it."
+  },
+  {
+    "term_id": 3007,
+    "game_id": 24,
+    "term_key": "ultra-spicy-spray",
+    "term": "ultra-spicy spray",
+    "alt_forms": ["ultra spicy spray"],
+    "peek": "A spray made from ten red berries that sends your Pikmin into a frenzy.",
+    "full_text": "The red ultra-spicy spray, made from ten red berries, sends your Pikmin into a frenzy, faster, and sets their attack power to a fixed value that weakens Purple Pikmin. Nectar also flowers Pikmin, on its own."
+  },
+  {
+    "term_id": 3008,
+    "game_id": 24,
+    "term_key": "nectar",
+    "term": "nectar",
+    "alt_forms": [],
+    "peek": "A drink that flowers a Pikmin so it runs and carries faster.",
+    "full_text": "Nectar drops from eggs, rubble, nectar weed and some insects, and it flowers a Pikmin on its own. A flowered Pikmin runs and carries noticeably faster than a leaf, so let a new batch drink before a long carry."
+  },
+  {
+    "term_id": 3009,
+    "game_id": 24,
+    "term_key": "gatling-groink",
+    "term": "Gatling Groink",
+    "alt_forms": ["gatling groinks"],
+    "peek": "An enemy that fires mortars from range, some from towers.",
+    "full_text": "Gatling Groinks fire mortars from range, some from towers you cannot reach. A dead one left lying gets back up."
+  },
+  {
+    "term_id": 3050,
+    "game_id": 25,
+    "term_key": "l-cancelling",
+    "term": "L-cancelling",
+    "alt_forms": ["l-cancel", "l-cancels", "l-canceling", "l cancel"],
+    "peek": "Pressing a shoulder button or Z just before landing halves your landing lag.",
+    "full_text": "L-cancelling means pressing a shoulder button or Z within seven frames of landing during an air attack. The landing animation then plays twice as fast, halving your lag."
+  },
+  {
+    "term_id": 3051,
+    "game_id": 25,
+    "term_key": "wavedash",
+    "term": "wavedash",
+    "alt_forms": ["wavedashing", "wavedashes", "wave dash"],
+    "peek": "Air-dodging diagonally into the ground to slide a short way.",
+    "full_text": "To wavedash, air-dodge diagonally into the ground and you slide a short way while able to do any grounded action. It is how spacing and shield pressure work at a high level, and Luigi slides furthest, then the Ice Climbers and Mewtwo."
+  },
+  {
+    "term_id": 3052,
+    "game_id": 25,
+    "term_key": "short-hop",
+    "term": "short hop",
+    "alt_forms": ["short hops", "short-hop"],
+    "peek": "A low jump made by releasing jump during the crouch before it.",
+    "full_text": "A short hop is done by releasing jump during the crouch before it. It keeps aerials low and fast."
+  },
+  {
+    "term_id": 3053,
+    "game_id": 25,
+    "term_key": "fast-falling",
+    "term": "fast falling",
+    "alt_forms": ["fast fall", "fast-fall", "fast-falling"],
+    "peek": "Tapping down while falling to end a jump early.",
+    "full_text": "Fast falling is a tap down while falling. It ends a jump early and beats an opponent's timing."
+  },
+  {
+    "term_id": 3054,
+    "game_id": 25,
+    "term_key": "sdi",
+    "term": "SDI",
+    "alt_forms": [],
+    "peek": "Tapping the stick during the freeze to slide a small distance.",
+    "full_text": "Tap the stick during the freeze itself and you slide a small distance each tap, which is how you escape multi-hit moves. It is a separate trick from DI, where you hold the stick during the freeze frames before you are launched to shift your angle."
+  },
+  {
+    "term_id": 3055,
+    "game_id": 25,
+    "term_key": "teching",
+    "term": "teching",
+    "alt_forms": ["teched"],
+    "peek": "A shoulder-button press just before hitting a surface while tumbling.",
+    "full_text": "When you are about to hit the ground, a wall, or a ceiling while tumbling, press a shoulder button within twenty frames to tech. You bounce up briefly untouchable instead of lying there, and a tech left or right rolls you away."
+  },
+  {
+    "term_id": 3056,
+    "game_id": 25,
+    "term_key": "ledge-dash",
+    "term": "ledge dash",
+    "alt_forms": ["ledgedash", "ledge-dash"],
+    "peek": "Dropping off the ledge, then jumping and air-dodging back on.",
+    "full_text": "Grabbing the ledge gives you invincible frames, and the ledge dash keeps some of them while skipping the slow climb animation. You drop off, then jump and air-dodge back on at the right moment."
+  },
+  {
+    "term_id": 3057,
+    "game_id": 25,
+    "term_key": "meteor-smash",
+    "term": "meteor smash",
+    "alt_forms": ["meteor smashes"],
+    "peek": "A hit straight down, the cleanest kill off stage.",
+    "full_text": "Meteor smashes hit straight down and are the cleanest kills off stage. You can cancel one by jumping or using your up special eight frames after the hit stops, which is your escape when it happens to you."
+  },
+  {
+    "term_id": 3058,
+    "game_id": 25,
+    "term_key": "edgeguarding",
+    "term": "edgeguarding",
+    "alt_forms": ["edgeguard", "edgeguards", "edgeguarded", "edge guard"],
+    "peek": "Going after or waiting for someone who has been knocked off the stage.",
+    "full_text": "Most stocks are taken off the stage, not on it. When someone is knocked off, hit them again, or take the ledge yourself so they cannot grab it, which forces them onto the stage where you are waiting."
+  },
+  {
+    "term_id": 3059,
+    "game_id": 25,
+    "term_key": "shield-grab",
+    "term": "shield grab",
+    "alt_forms": ["shield grabs"],
+    "peek": "Pressing attack while shielding to grab an opponent.",
+    "full_text": "The shield grab is the standard punish: press attack while shielding. It skips the delay of dropping the shield and catches an opponent stuck in the end of their move."
+  },
+  {
+    "term_id": 3100,
+    "game_id": 34,
+    "term_key": "damage-percentage",
+    "term": "damage percentage",
+    "alt_forms": ["damage percent"],
+    "peek": "Every hit adds to it, and the higher it is, the further hits send you.",
+    "full_text": "Every hit adds to a fighter's damage percentage, and the more damage a fighter is carrying, the further a solid hit sends them flying. A match is not about draining a health bar."
+  },
+  {
+    "term_id": 3101,
+    "game_id": 34,
+    "term_key": "blast-lines",
+    "term": "blast lines",
+    "alt_forms": ["blast line"],
+    "peek": "The stage edges: launch a fighter past them for a knockout.",
+    "full_text": "A knockout in Super Smash Bros. happens when a fighter is launched past the edges of the stage, called the blast lines, rather than when a health bar reaches zero. The higher a fighter's damage percentage climbs, the less force it takes to send them that far."
+  },
+  {
+    "term_id": 3102,
+    "game_id": 34,
+    "term_key": "stock-match",
+    "term": "Stock match",
+    "alt_forms": ["stock matches"],
+    "peek": "A match where each fighter has a set number of lives.",
+    "full_text": "In a Stock match, each fighter has a set number of lives, and being knocked out costs one of them. Running out ends your part in the match."
+  },
+  {
+    "term_id": 3103,
+    "game_id": 34,
+    "term_key": "time-match",
+    "term": "Time match",
+    "alt_forms": ["time matches"],
+    "peek": "A match scored on knockouts landed within a time limit.",
+    "full_text": "A Time match is scored on how many knockouts you land within a limit. A knockout adds a point for whoever landed the hit and takes one away from whoever was launched, with the highest score winning once time runs out."
+  },
+  {
+    "term_id": 3104,
+    "game_id": 34,
+    "term_key": "revival-platform",
+    "term": "revival platform",
+    "alt_forms": ["revival platforms"],
+    "peek": "Where a knocked-out fighter reappears to keep fighting.",
+    "full_text": "A knocked-out fighter reappears on a revival platform to keep fighting. In a Stock match, being knocked out costs one of your set lives."
+  },
+  {
+    "term_id": 3105,
+    "game_id": 34,
+    "term_key": "1p-game",
+    "term": "1P Game",
+    "alt_forms": [],
+    "peek": "The only single-player mode, a fixed run that is the same every time.",
+    "full_text": "The 1P Game is the only single-player mode in Super Smash Bros., and it is a fixed run: every stage, opponent and order stays the same on every playthrough. Clearing a stage banks points toward a final score, and most fights carry their own bonus objectives for extra points."
+  },
+  {
+    "term_id": 3106,
+    "game_id": 34,
+    "term_key": "bonus-stage",
+    "term": "bonus stage",
+    "alt_forms": ["bonus stages"],
+    "peek": "An optional timed challenge after every third fight in the 1P Game.",
+    "full_text": "There are three optional bonus stages in the 1P Game, one after every third fight. They swap combat for a timed challenge like smashing targets or stepping on marked platforms."
+  },
+  {
+    "term_id": 3107,
+    "game_id": 34,
+    "term_key": "quick-attack",
+    "term": "Quick Attack",
+    "alt_forms": [],
+    "peek": "Pikachu's recovery move, which can be aimed in almost any direction.",
+    "full_text": "Pikachu's light weight is offset by an unusually strong recovery move, Quick Attack. It can be aimed in almost any direction and used twice per airborne trip back to the stage."
+  },
+  {
+    "term_id": 3108,
+    "game_id": 34,
+    "term_key": "fire-fox",
+    "term": "Fire Fox",
+    "alt_forms": [],
+    "peek": "Fox's main way back to the stage, a predictable straight-line dash.",
+    "full_text": "Fire Fox is Fox's main way back to the stage. It travels in a straight, predictable line and needs a moment to charge before it fires, which makes him one of the easier fighters in the game to knock away from the stage for good."
+  },
+  {
+    "term_id": 3150,
+    "game_id": 26,
+    "term_key": "dice-block",
+    "term": "Dice Block",
+    "alt_forms": ["dice blocks"],
+    "peek": "The 1-10 block each player rolls on their turn to decide how far to move.",
+    "full_text": "Each player rolls a 1-10 Dice Block on their turn and moves that many spaces. Blue spaces give 3 coins and Red spaces cost 3."
+  },
+  {
+    "term_id": 3151,
+    "game_id": 26,
+    "term_key": "star-space",
+    "term": "Star Space",
+    "alt_forms": ["star spaces"],
+    "peek": "Where you can buy a Star for 20 coins.",
+    "full_text": "Passing the Star Space lets you buy a Star for 20 coins if you have enough. Its location shifts to a new random spot each time someone buys one."
+  },
+  {
+    "term_id": 3152,
+    "game_id": 26,
+    "term_key": "happening-space",
+    "term": "Happening Space",
+    "alt_forms": ["happening spaces"],
+    "peek": "A space with a board-specific event when you land on it.",
+    "full_text": "A Happening Space triggers an event that depends on the board: on DK's Jungle Adventure it sets a boulder rolling, and on Wario's Battle Canyon it swaps the direction every cannon fires. Landing on the most of them also earns one of the three Bonus Stars."
+  },
+  {
+    "term_id": 3153,
+    "game_id": 26,
+    "term_key": "bonus-stars",
+    "term": "Bonus Stars",
+    "alt_forms": ["bonus star"],
+    "peek": "Three prizes at the end for minigame coins, coins held and Happening Spaces.",
+    "full_text": "At the end of a game three Bonus Stars go out for the most coins won in minigames, the most coins held, and the most Happening Spaces landed on. A player who never bought a Star can still win outright by leading in all three."
+  },
+  {
+    "term_id": 3154,
+    "game_id": 26,
+    "term_key": "mushroom-shop",
+    "term": "Mushroom Shop",
+    "alt_forms": [],
+    "peek": "A shop that sells one-time boosts, not carried items.",
+    "full_text": "Mario Party's Mushroom Shop sells one-time boosts rather than carried items, such as the Plus Block, Minus Block, Speed Block, Slow Block, Warp Block and Event Block. They are bought between games rather than found on the board, so they change your next game rather than the one in progress."
+  },
+  {
+    "term_id": 3155,
+    "game_id": 26,
+    "term_key": "warp-block",
+    "term": "Warp Block",
+    "alt_forms": ["warp blocks"],
+    "peek": "A Mushroom Shop block that swaps your position with another player.",
+    "full_text": "A Warp Block swaps your position with another player outright. It is one of the one-time boosts the Mushroom Shop sells, which only take effect in the following game."
+  },
+  {
+    "term_id": 3156,
+    "game_id": 26,
+    "term_key": "flower-lottery",
+    "term": "Flower Lottery",
+    "alt_forms": ["goomba's flower lottery"],
+    "peek": "Peach's Birthday Cake's seed game that points you to the Star or to a bogus item.",
+    "full_text": "In Goomba's Flower Lottery you pay 10 coins to plant a red, blue, yellow, or green seed. The flower that grows either has a Toad face, which points you toward the Star, or a Bowser face, which sends you to buy one of Bowser's bogus items for 20 coins instead."
+  },
+  {
+    "term_id": 3157,
+    "game_id": 26,
+    "term_key": "strawberry-seed",
+    "term": "Strawberry Seed",
+    "alt_forms": ["strawberry seeds"],
+    "peek": "A 30-coin seed that grows into a Piranha Plant that steals Stars.",
+    "full_text": "Landing on a Happening Space on Peach's Birthday Cake lets you plant a pricier 30-coin Strawberry Seed that grows into a Piranha Plant. If another player holding Stars later lands on that same Happening Space, the plant steals a Star from them and hands it to whoever planted it."
+  },
+  {
+    "term_id": 3158,
+    "game_id": 26,
+    "term_key": "engine-room",
+    "term": "Luigi's Engine Room",
+    "alt_forms": ["engine room"],
+    "peek": "A board of red and blue doors that block or open different paths.",
+    "full_text": "Luigi's Engine Room is built around a network of red and blue doors that block or open different paths. They switch automatically at the start of every turn, whenever someone lands on certain Happening Spaces, or when a player pays 20 coins to have a robot flip them early."
+  },
+  {
+    "term_id": 3159,
+    "game_id": 26,
+    "term_key": "rainbow-castle",
+    "term": "Mario's Rainbow Castle",
+    "alt_forms": ["rainbow castle"],
+    "peek": "A sky board where the tower sometimes shows Bowser instead of the Star.",
+    "full_text": "Mario's Rainbow Castle is a sky board where the Star always sits on the main tower, but every time someone buys a Star the tower rotates to reveal Bowser instead. He charges 40 coins for a worthless Ztar that wastes coins without affecting anyone's Star count, and any player on a Happening Space can spin the tower early."
+  },
+  {
+    "term_id": 3200,
+    "game_id": 27,
+    "term_key": "item-shop",
+    "term": "Item Shop",
+    "alt_forms": ["item shops"],
+    "peek": "Where you buy items in Mario Party 2; the stock changes as the game goes on.",
+    "full_text": "Mario Party 2 introduced buyable items, sold at Item Shops that change their stock as the game goes on. Only one item can be carried at a time."
+  },
+  {
+    "term_id": 3201,
+    "game_id": 27,
+    "term_key": "dueling-glove",
+    "term": "Dueling Glove",
+    "alt_forms": ["dueling gloves"],
+    "peek": "An item that lets you challenge another player to a coin duel.",
+    "full_text": "A Dueling Glove costs 15 coins and summons a Goomba to referee a coin duel against an opponent of your choice. The Duel Mini-Game is triggered by using the glove rather than by a space."
+  },
+  {
+    "term_id": 3202,
+    "game_id": 27,
+    "term_key": "battle-space",
+    "term": "Battle Space",
+    "alt_forms": ["battle spaces"],
+    "peek": "A space that starts a Battle Mini-Game over a pot of coins.",
+    "full_text": "Landing on a Battle Space summons Goomba, who collects a pot of 10 to 50 coins from every player and starts a Battle Mini-Game. First place takes 70% of the pot and second takes the rest, leaving third and fourth with nothing."
+  },
+  {
+    "term_id": 3203,
+    "game_id": 27,
+    "term_key": "item-mini-game",
+    "term": "Item Mini-Game",
+    "alt_forms": ["item mini-games", "item minigame", "item minigames"],
+    "peek": "A single-player minigame from an Item Space that hands out an item on a win.",
+    "full_text": "Item Spaces trigger single-player Item Mini-Games that hand out an item on a win, but only if it is not the last turn and you do not already hold one. Rarer items like the Boo Bell and Bowser Suit only come from them."
+  },
+  {
+    "term_id": 3204,
+    "game_id": 27,
+    "term_key": "duel-mini-game",
+    "term": "Duel Mini-Game",
+    "alt_forms": ["duel mini-games", "duel minigame", "duel minigames"],
+    "peek": "A coin-wager minigame started with a Dueling Glove, not by a space.",
+    "full_text": "Duel Mini-Games are triggered by using a Dueling Glove rather than by a space. They let a player challenge a specific opponent for a coin wager the two of them agree on beforehand."
+  },
+  {
+    "term_id": 3205,
+    "game_id": 27,
+    "term_key": "bank-space",
+    "term": "Bank Space",
+    "alt_forms": ["bank spaces"],
+    "peek": "A space where you can deposit coins for another player to collect.",
+    "full_text": "A Bank Space lets you deposit coins for another player to potentially collect if they land on it before you pass again. On Bowser Land, passing a bank space instead gives you five coins that add to a running loan, and landing on it later means paying the full loan back."
+  },
+  {
+    "term_id": 3206,
+    "game_id": 27,
+    "term_key": "skeleton-key",
+    "term": "Skeleton Key",
+    "alt_forms": ["skeleton keys"],
+    "peek": "An item that auto-opens locked gates you would otherwise be stuck behind.",
+    "full_text": "A Skeleton Key auto-opens locked gates you would otherwise be stuck behind. It is one of the buyable items sold at the Item Shops."
+  },
+  {
+    "term_id": 3207,
+    "game_id": 27,
+    "term_key": "boo-bell",
+    "term": "Boo Bell",
+    "alt_forms": ["boo bells"],
+    "peek": "A rare item that steals coins or a Star for a price.",
+    "full_text": "A Boo Bell steals coins or a Star for a price. Rarer items like it only come from Item Mini-Games."
+  },
+  {
+    "term_id": 3208,
+    "game_id": 27,
+    "term_key": "bowser-suit",
+    "term": "Bowser Suit",
+    "alt_forms": ["bowser suits"],
+    "peek": "A rare item that lets you disguise as Bowser and rob 20 coins.",
+    "full_text": "A Bowser Suit lets you disguise as Bowser and rob 20 coins from anyone you pass. Wearing one also means the Baby Bowser shop on Bowser Land gives you a rare item for free instead of forcing you to buy at a markup."
+  },
+  {
+    "term_id": 3209,
+    "game_id": 27,
+    "term_key": "bowser-parade",
+    "term": "Bowser Parade",
+    "alt_forms": [],
+    "peek": "A Bowser Land hazard that starts every five turns and sweeps players back.",
+    "full_text": "The Bowser Parade starts every five turns and costs two coins per space to anyone caught in its path before sweeping them back to the start. Players can redirect the parade's route by paying a Baby Bowser to flip arrow tiles."
+  },
+  {
+    "term_id": 3250,
+    "game_id": 28,
+    "term_key": "duel-mode",
+    "term": "Duel Mode",
+    "alt_forms": [],
+    "peek": "A mode played on its own boards where two players fight with partners.",
+    "full_text": "Duel Mode is played on its own set of boards, where two characters fight using partner characters instead of collecting Stars. Story Mode uses the same Duel Boards."
+  },
+  {
+    "term_id": 3251,
+    "game_id": 28,
+    "term_key": "duel-boards",
+    "term": "Duel Boards",
+    "alt_forms": ["duel board"],
+    "peek": "Boards where two players fight using partner characters, not Stars.",
+    "full_text": "Mario Party 3's Duel Boards pit two players against each other using partner characters instead of racing for Stars. Each side starts with five heart segments and one partner, and partners attack automatically when a player passes or lands on the opponent's space."
+  },
+  {
+    "term_id": 3252,
+    "game_id": 28,
+    "term_key": "action-time",
+    "term": "Action Time",
+    "alt_forms": [],
+    "peek": "A board event where a well-timed button press gets you past a hazard.",
+    "full_text": "Action Time is a board event where a well-timed button press saves you. On Chilly Waters it lets you jump a rolling snowball, and on Spiny Desert it gets you safely past a path guarded by two cacti, where missing it bounces you off in a random direction."
+  },
+  {
+    "term_id": 3253,
+    "game_id": 28,
+    "term_key": "lucky-roulette",
+    "term": "Lucky Roulette",
+    "alt_forms": [],
+    "peek": "A slowed-down partner wheel you get every third lap on a Duel Board.",
+    "full_text": "On a Duel Board each side gains a new partner, chosen semi-randomly, whenever they pass their own start space. Every third lap that draw is a Lucky Roulette, which slows the wheel down."
+  },
+  {
+    "term_id": 3254,
+    "game_id": 28,
+    "term_key": "millennium-star",
+    "term": "Millennium Star",
+    "alt_forms": ["millennium stars"],
+    "peek": "Spiny Desert's two Stars on the board: one real, one a mirage.",
+    "full_text": "Spiny Desert has two Millennium Stars on the board at once, one real and one a mirage. There is no way to tell them apart until you pass one and it either sells a Star for 20 coins or simply vanishes."
+  },
+  {
+    "term_id": 3255,
+    "game_id": 28,
+    "term_key": "reverse-mushroom",
+    "term": "Reverse Mushroom",
+    "alt_forms": ["reverse mushrooms"],
+    "peek": "A Baby Bowser item that forces a chosen player's next move backward.",
+    "full_text": "The Reverse Mushroom forces a chosen player's next move to go backward. Baby Bowser sells it, as one of the disruptive items in Party mode."
+  },
+  {
+    "term_id": 3256,
+    "game_id": 28,
+    "term_key": "poison-mushroom",
+    "term": "Poison Mushroom",
+    "alt_forms": ["poison mushrooms"],
+    "peek": "A Baby Bowser item that limits the target's next roll to one through three.",
+    "full_text": "The Poison Mushroom limits the target's next roll to one through three. Baby Bowser sells it, as one of the disruptive items in Party mode."
+  },
+  {
+    "term_id": 3257,
+    "game_id": 28,
+    "term_key": "barter-box",
+    "term": "Barter Box",
+    "alt_forms": ["barter boxes"],
+    "peek": "A rare item that swaps items with an opponent.",
+    "full_text": "A Barter Box swaps items with an opponent. It is a rare item that only turns up through Item Spaces, Hidden Blocks, or a purchased Item Bag rather than a normal shop visit."
+  },
+  {
+    "term_id": 3258,
+    "game_id": 28,
+    "term_key": "koopa-kard",
+    "term": "Koopa Kard",
+    "alt_forms": ["koopa kards"],
+    "peek": "A rare item that claims an entire bank's savings on the spot.",
+    "full_text": "A Koopa Kard claims an entire bank's savings on the spot. It is a rare item that only turns up through Item Spaces, Hidden Blocks, or a purchased Item Bag rather than a normal shop visit."
+  },
+  {
+    "term_id": 3259,
+    "game_id": 28,
+    "term_key": "star-stamps",
+    "term": "Star Stamps",
+    "alt_forms": ["star stamp"],
+    "peek": "The seven stamps Story Mode works toward.",
+    "full_text": "Story Mode is a single-player campaign that alternates between normal board games and duels on the way to a set of seven Star Stamps. The duels are played on the Duel Boards."
+  },
+  {
+    "term_id": 3300,
+    "game_id": 29,
+    "term_key": "orb",
+    "term": "Orb",
+    "alt_forms": ["orbs"],
+    "peek": "The one-use items that replaced carried items; worth saving coins for.",
+    "full_text": "Orbs replace the carried items of the first three games, and they are what a new player should save coins for. Green Self Orbs affect only the user, while red Orbs are set as traps on a space and trigger only when someone else passes or lands there."
+  },
+  {
+    "term_id": 3301,
+    "game_id": 29,
+    "term_key": "orb-hut",
+    "term": "Orb Hut",
+    "alt_forms": ["orb huts"],
+    "peek": "Where you buy Orbs; you can also find them on Orb Spaces.",
+    "full_text": "Orbs are bought from Orb Huts in Mario Party 6. They can also be picked up on Orb Spaces or won from \"?\" Spaces."
+  },
+  {
+    "term_id": 3302,
+    "game_id": 29,
+    "term_key": "self-orb",
+    "term": "Self Orb",
+    "alt_forms": ["self orbs"],
+    "peek": "A green Orb that affects only the player who uses it.",
+    "full_text": "Green Self Orbs affect only the player who uses them. The Mushroom (move with two Dice Blocks, 5 coins) and the Metal Mushroom (immune to rivals' traps) are examples."
+  },
+  {
+    "term_id": 3303,
+    "game_id": 29,
+    "term_key": "flutter-orb",
+    "term": "Flutter Orb",
+    "alt_forms": ["flutter orbs"],
+    "peek": "An Orb that flies you straight to the Star Space.",
+    "full_text": "The Flutter Orb flies you straight to the Star Space. It is only sold on Towering Treetop and E. Gadd's Garage."
+  },
+  {
+    "term_id": 3304,
+    "game_id": 29,
+    "term_key": "bullet-bill-orb",
+    "term": "Bullet Bill Orb",
+    "alt_forms": ["bullet bill orbs"],
+    "peek": "A board-specific Orb that lets you overtake an opponent and steal 20 coins.",
+    "full_text": "The Bullet Bill Orb is a board-specific Orb that lets you overtake an opponent and steal 20 coins. It is one to buy on E. Gadd's Garage, where the Star Space moves and the paths shift between day and night."
+  },
+  {
+    "term_id": 3305,
+    "game_id": 29,
+    "term_key": "warp-pipe-orb",
+    "term": "Warp Pipe Orb",
+    "alt_forms": ["warp pipe orbs"],
+    "peek": "A board-specific Orb that only appears on three of the six boards.",
+    "full_text": "The Warp Pipe Orb is a board-specific Orb that only appears on three of the six boards. What is worth saving coins for changes depending on which board you are playing."
+  },
+  {
+    "term_id": 3306,
+    "game_id": 29,
+    "term_key": "mic-minigame",
+    "term": "Mic minigame",
+    "alt_forms": ["mic minigames", "mic mini-games", "mic mode"],
+    "peek": "Voice-command minigames that use the GameCube microphone.",
+    "full_text": "Mario Party 6 adds Mic minigames that use the packaged GameCube microphone for voice commands. They are playable if the Mic setting is turned on."
+  },
+  {
+    "term_id": 3307,
+    "game_id": 29,
+    "term_key": "duel-space",
+    "term": "Duel Space",
+    "alt_forms": ["duel spaces"],
+    "peek": "A space that starts a Duel Mini-Game with a bet on the result.",
+    "full_text": "Landing on a Duel Space triggers a Duel Mini-Game with a bet of coins, a Star, or both riding on the result. That is a bigger risk than the coin-only duels of earlier games."
+  },
+  {
+    "term_id": 3308,
+    "game_id": 29,
+    "term_key": "star-bank",
+    "term": "Star Bank",
+    "alt_forms": [],
+    "peek": "Where you buy the final board, Clockwork Castle, for 100 Stars.",
+    "full_text": "Clockwork Castle, Mario Party 6's final board, is bought with 100 Stars from the Star Bank rather than unlocked through normal play. By day players chase Donkey Kong around the board for a Star, and by night the goal flips to avoiding Bowser."
+  },
+  {
+    "term_id": 3309,
+    "game_id": 29,
+    "term_key": "day-and-night-cycle",
+    "term": "day-and-night cycle",
+    "alt_forms": ["day and night cycle"],
+    "peek": "A cycle that runs the whole game, switching every three turns.",
+    "full_text": "A day-and-night cycle runs the whole game, switching every three turns and changing which characters host events. Donkey Kong Spaces during the day become Bowser Spaces at night, each running its own set of minigames and rewards."
+  },
+  {
+    "term_id": 3350,
+    "game_id": 30,
+    "term_key": "bowser-time",
+    "term": "Bowser Time",
+    "alt_forms": [],
+    "peek": "A gauge that fills each turn and then triggers board-specific trouble from Bowser.",
+    "full_text": "The Bowser Time gauge fills a little every turn and triggers a board-specific bit of trouble from Bowser once it is full, roughly every five turns. It is separate from the Last Four Turns Event that overhauls the board's rules near the very end of a game."
+  },
+  {
+    "term_id": 3351,
+    "game_id": 30,
+    "term_key": "orb",
+    "term": "Orb",
+    "alt_forms": ["orbs"],
+    "peek": "The Orb system returns from Mario Party 6 with mostly the same roles.",
+    "full_text": "Orbs return from Mario Party 6 with mostly the same roles, bought at Orb Shops or won from Green Spaces. Several are tied to specific boards rather than sold everywhere, so scouting what is on sale for the board you are playing matters."
+  },
+  {
+    "term_id": 3352,
+    "game_id": 30,
+    "term_key": "orb-shop",
+    "term": "Orb Shop",
+    "alt_forms": ["orb shops"],
+    "peek": "Where you buy Orbs; the stock depends on the board you are on.",
+    "full_text": "Orbs are bought at Orb Shops or won from Green Spaces. Which Orbs are on sale depends on the board you are playing, since several are tied to specific boards."
+  },
+  {
+    "term_id": 3353,
+    "game_id": 30,
+    "term_key": "tag-battle",
+    "term": "Tag Battle",
+    "alt_forms": ["4-team battle"],
+    "peek": "A team mode for up to eight players where teams move together.",
+    "full_text": "Mario Party 7 supports up to eight players through a Tag Battle or 4-Team Battle mode. Teamed players move together on a single pair of Dice Blocks, with the team's leader alternating each round to decide when to use Orbs or make event choices."
+  },
+  {
+    "term_id": 3354,
+    "game_id": 30,
+    "term_key": "cannon-orb",
+    "term": "Cannon Orb",
+    "alt_forms": ["cannon orbs"],
+    "peek": "An Orb unique to Pagoda Peak that launches you to the upper part of the board.",
+    "full_text": "The Cannon Orb is unique to Pagoda Peak and launches you straight to the upper part of the board. It is one of the few reliable ways to beat a rival to the peak when the price is still low."
+  },
+  {
+    "term_id": 3355,
+    "game_id": 30,
+    "term_key": "snack-orb",
+    "term": "Snack Orb",
+    "alt_forms": ["snack orbs"],
+    "peek": "A Pyramid Park Orb that blocks a Chain Chomp theft; it is counted as three turns, but it really covers two rounds of rival turns.",
+    "full_text": "The board-specific Snack Orb blocks a Chain Chomp theft. It is counted as three turns, but it really covers just two rounds of rival turns. It is worth buying the moment you are ahead rather than waiting until a Chain Chomp is already bearing down on you."
+  },
+  {
+    "term_id": 3356,
+    "game_id": 30,
+    "term_key": "lakitu-orb",
+    "term": "Lakitu Orb",
+    "alt_forms": ["lakitu orbs"],
+    "peek": "An Orb that delivers a treasure chest, only found on Neon Heights.",
+    "full_text": "The Lakitu Orb delivers a treasure chest. It is tied to a specific board rather than sold everywhere, and only appears on Neon Heights."
+  },
+  {
+    "term_id": 3357,
+    "game_id": 30,
+    "term_key": "thrown-orb",
+    "term": "Thrown Orb",
+    "alt_forms": ["thrown orbs"],
+    "peek": "A yellow Orb set as a trap that rewards or hurts whoever lands on it.",
+    "full_text": "Yellow Thrown Orbs are set as traps. They reward the owner if they land on their own trap, or hurt whoever else does."
+  },
+  {
+    "term_id": 3358,
+    "game_id": 30,
+    "term_key": "self-orb",
+    "term": "Self Orb",
+    "alt_forms": ["self orbs"],
+    "peek": "A green Orb that affects only the user.",
+    "full_text": "Green Self Orbs like the Mushroom (move with two Dice Blocks) affect only the user. They are one of several categories of Orb in Mario Party 7."
+  },
+  {
+    "term_id": 3359,
+    "game_id": 30,
+    "term_key": "last-four-turns-event",
+    "term": "Last Four Turns Event",
+    "alt_forms": [],
+    "peek": "A board event that overhauls the rules near the very end of a game.",
+    "full_text": "The Last Four Turns Event overhauls the board's rules near the very end of a game. It is separate from the board-specific event of the Bowser Time gauge, so a new player should expect two distinct everything-changes moments rather than just one."
+  },
+  {
+    "term_id": 3400,
+    "game_id": 22,
+    "term_key": "rocket-start",
+    "term": "rocket start",
+    "alt_forms": ["rocket starts"],
+    "peek": "Hold the gas as the lights change from red to blue.",
+    "full_text": "Hold the gas as the lights change from red to blue for a rocket start. Too early and you spin your tyres and leave slower than everyone."
+  },
+  {
+    "term_id": 3401,
+    "game_id": 22,
+    "term_key": "mini-turbo",
+    "term": "Mini-Turbo",
+    "alt_forms": ["mini turbo", "mini-turbos", "mini turbos"],
+    "peek": "A speed boost charged by wiggling the stick while drifting.",
+    "full_text": "Hop and hold to drift, then wiggle the stick side to side while sliding: the smoke goes white, yellow, then orange, and letting go on orange gives a mini-turbo. Later Mario Kart games make this time-based instead, so the wiggling motion is deliberate here."
+  },
+  {
+    "term_id": 3402,
+    "game_id": 22,
+    "term_key": "spiny-shell",
+    "term": "Spiny Shell",
+    "alt_forms": ["spiny shells", "blue spiny shell"],
+    "peek": "A blue shell for fourth place or lower that homes on the leader.",
+    "full_text": "The blue Spiny Shell only comes to fourth place or lower. It runs along the ground with a siren, homes on the leader, flips anyone in its path, and can be held behind your kart to block other shells before you fire it."
+  },
+  {
+    "term_id": 3403,
+    "game_id": 22,
+    "term_key": "fake-item-box",
+    "term": "Fake Item Box",
+    "alt_forms": ["fake item boxes"],
+    "peek": "An upside-down question mark that launches whoever hits it.",
+    "full_text": "Fake Item Boxes belong to first and second place. They look like an upside-down question mark, launch whoever hits them, and block incoming shells."
+  },
+  {
+    "term_id": 3404,
+    "game_id": 22,
+    "term_key": "extra-mode",
+    "term": "Extra mode",
+    "alt_forms": ["extra class"],
+    "peek": "The reward for gold in all four cups at 150cc, with every course mirrored.",
+    "full_text": "Extra mode is the reward for earning gold in all four cups at 150cc, and it flips every course horizontally, so a corner that used to bend right now bends left. The title screen changes once it is unlocked, which is the easiest way to check you earned it."
+  },
+  {
+    "term_id": 3405,
+    "game_id": 22,
+    "term_key": "rubber-banding",
+    "term": "rubber-banding",
+    "alt_forms": ["rubber banding", "rubberbanding"],
+    "peek": "A handicap that lets computer racers recover from hits and catch back up.",
+    "full_text": "The computer racers in 150cc and Extra lean harder on rubber-banding than in the easier classes. Expect one or two of them to receive a large handicap that lets them recover from being hit and catch back up quickly, so a comfortable lead near the finish line is not as safe as it looks."
+  },
+  {
+    "term_id": 3406,
+    "game_id": 22,
+    "term_key": "bomb-kart",
+    "term": "Bomb Kart",
+    "alt_forms": ["bomb karts"],
+    "peek": "What you become in Battle Mode after losing all three balloons.",
+    "full_text": "Losing all three balloons in Battle Mode turns you into a small, remote-controlled Bomb Kart that can still be attacked and stunned by other players' items. If it collides with anyone it explodes and you are out for good."
+  },
+  {
+    "term_id": 3407,
+    "game_id": 22,
+    "term_key": "staff-ghost",
+    "term": "staff ghost",
+    "alt_forms": ["staff ghosts"],
+    "peek": "A pre-made time set by the developers on three of the courses.",
+    "full_text": "Three of the game's sixteen courses carry a staff ghost set by the developers: Luigi Raceway, Mario Raceway and Royal Raceway, each raced by its own character. They are the only pre-made times in the game; every other course has no staff record to chase."
+  },
+  {
+    "term_id": 3450,
+    "game_id": 23,
+    "term_key": "action-command",
+    "term": "action command",
+    "alt_forms": ["action commands"],
+    "peek": "A button press at the right moment for extra damage.",
+    "full_text": "Every attack has an action command, a button press at the right moment for extra damage. Landing it also earns Star Power faster."
+  },
+  {
+    "term_id": 3451,
+    "game_id": 23,
+    "term_key": "superguard",
+    "term": "superguard",
+    "alt_forms": ["superguards", "superguarded", "superguarding", "super guard"],
+    "peek": "A tight-window B press that blocks a hit completely.",
+    "full_text": "Press B in a tiny window as an enemy attack lands to superguard it for no damage and a point back. It is the harder version of a regular guard, so it is worth drilling on a weak, predictable enemy before relying on it in a fight that matters."
+  },
+  {
+    "term_id": 3452,
+    "game_id": 23,
+    "term_key": "star-power",
+    "term": "Star Power",
+    "alt_forms": [],
+    "peek": "The audience-fed resource spent on Crystal Star moves.",
+    "full_text": "Every jump, hammer and partner attack earns Star Power for the Crystal Star moves, and it comes faster when you land the action command or add a Stylish move. You can also Appeal to gain Star Power directly while anyone is awake in the seats."
+  },
+  {
+    "term_id": 3453,
+    "game_id": 23,
+    "term_key": "stylish-move",
+    "term": "Stylish move",
+    "alt_forms": ["stylish moves"],
+    "peek": "An extra press at the right beat of an attack that makes the crowd cheer.",
+    "full_text": "A Stylish move is an extra press at the right beat of the attack animation that makes the crowd cheer. It works only on normal and badge attacks, not items or counters."
+  },
+  {
+    "term_id": 3454,
+    "game_id": 23,
+    "term_key": "badge-points",
+    "term": "badge points",
+    "alt_forms": ["badge point"],
+    "peek": "What each badge costs to wear; level-ups can give you more.",
+    "full_text": "Each badge costs badge points to wear, so BP at level-up is often the best pick. Levelling up every hundred star points gives a choice of five HP, five FP or three badge points."
+  },
+  {
+    "term_id": 3455,
+    "game_id": 23,
+    "term_key": "power-rush",
+    "term": "Power Rush",
+    "alt_forms": [],
+    "peek": "A badge that only works while you are in Danger at five HP or less.",
+    "full_text": "Power Rush, Close Call and Last Stand are badges people build around, and they only work while you are in Danger at five HP or less. Mega Rush works at exactly one HP, which is why some players have Chet Rippo lower their maximum HP on purpose."
+  },
+  {
+    "term_id": 3456,
+    "game_id": 23,
+    "term_key": "shine-sprites",
+    "term": "Shine Sprites",
+    "alt_forms": ["shine sprite"],
+    "peek": "Forty-two sprites hidden in blocks; three buy a partner rank.",
+    "full_text": "Forty-two Shine Sprites are hidden in blocks across the world. Merlon next to Professor Frankly trades three of them for a partner rank, each of the seven partners can go up twice, and Merluvlee the fortune teller will point you at the ones you missed."
+  },
+  {
+    "term_id": 3457,
+    "game_id": 23,
+    "term_key": "trouble-center",
+    "term": "Trouble Center",
+    "alt_forms": [],
+    "peek": "A bulletin board of odd jobs on the east side of Rogueport.",
+    "full_text": "The Trouble Center on the east side of Rogueport is a bulletin board of odd jobs that pay coins, items and badges. It is part of Rogueport's side content, along with the Shine Sprites and the Pit of a Hundred Trials."
+  },
+  {
+    "term_id": 3458,
+    "game_id": 23,
+    "term_key": "pit-of-a-hundred-trials",
+    "term": "Pit of a Hundred Trials",
+    "alt_forms": ["pit of 100 trials"],
+    "peek": "A hundred floors of fights under Rogueport.",
+    "full_text": "Under Rogueport lies the Pit of a Hundred Trials: a hundred floors of fights with Charlieton selling supplies part-way down. The enemy at the bottom coughs up the Return Postage badge."
+  },
+  {
+    "term_id": 3459,
+    "game_id": 23,
+    "term_key": "spring-jump",
+    "term": "Spring Jump",
+    "alt_forms": [],
+    "peek": "An Ultra Boots field move that grabs onto pipes and bars.",
+    "full_text": "The Ultra Boots add a Spring Jump that grabs onto pipes and bars out of normal jumping range. It lets you back into areas that looked finished the first time through."
+  },
+  {
+    "term_id": 3500,
+    "game_id": 31,
+    "term_key": "golden-banana",
+    "term": "Golden Banana",
+    "alt_forms": ["golden bananas"],
+    "peek": "The main collectible: every level asks for enough of them to enter.",
+    "full_text": "The main goal in every level is collecting Golden Bananas. Inside a level's lobby, a gate called B. Locker still blocks entry unless you are carrying enough Golden Bananas for that level."
+  },
+  {
+    "term_id": 3501,
+    "game_id": 31,
+    "term_key": "boss-key",
+    "term": "Boss Key",
+    "alt_forms": ["boss keys"],
+    "peek": "A key that opens the padlock in front of a level's lobby.",
+    "full_text": "A level's lobby sits behind a padlock that a Boss Key opens. The final Boss Key, in Hideout Helm, needs both the Nintendo Coin and the Rareware Coin to reach."
+  },
+  {
+    "term_id": 3502,
+    "game_id": 31,
+    "term_key": "b-locker",
+    "term": "B. Locker",
+    "alt_forms": ["b locker"],
+    "peek": "A gate inside each level's lobby that wants enough Golden Bananas.",
+    "full_text": "B. Locker is a gate inside a level's lobby that blocks entry unless you are carrying enough Golden Bananas for that level. Later levels ask for more."
+  },
+  {
+    "term_id": 3503,
+    "game_id": 31,
+    "term_key": "troff-n-scoff",
+    "term": "Troff 'n' Scoff",
+    "alt_forms": ["troff n scoff", "troff and scoff"],
+    "peek": "A trough you feed bananas to raise a platform to the boss door.",
+    "full_text": "Each level hides its own boss, reached only after feeding a trough called Troff 'n' Scoff enough bananas. That raises a platform to the door."
+  },
+  {
+    "term_id": 3504,
+    "game_id": 31,
+    "term_key": "tag-barrel",
+    "term": "Tag Barrel",
+    "alt_forms": ["tag barrels"],
+    "peek": "A barrel where you switch to a different Kong and fully heal.",
+    "full_text": "The switch between Kongs happens at Tag Barrels, found scattered through every level and the hub. Jumping into one opens a character-select screen, and using it also fully heals whoever you were playing."
+  },
+  {
+    "term_id": 3505,
+    "game_id": 31,
+    "term_key": "banana-bunch-coin",
+    "term": "Banana Bunch Coin",
+    "alt_forms": ["banana bunch coins"],
+    "peek": "The currency each Kong earns and spends on their own upgrades.",
+    "full_text": "Banana Bunch Coins are the currency each Kong earns and spends on their own upgrades: potions from Cranky's Lab, weapons from Funky's Store and instruments from Candy's Music Shop. Every Kong needs 21 of their own coloured coins to buy everything on offer."
+  },
+  {
+    "term_id": 3506,
+    "game_id": 31,
+    "term_key": "banana-medal",
+    "term": "Banana Medal",
+    "alt_forms": ["banana medals"],
+    "peek": "A medal that comes in five Kong colours; fifteen unlock Jetpac.",
+    "full_text": "Banana Medals come in five colours, one per Kong, and a Kong can only pick up items in their own colour. Bringing at least fifteen of them to Cranky's Lab unlocks a playable copy of Jetpac."
+  },
+  {
+    "term_id": 3507,
+    "game_id": 31,
+    "term_key": "jetpac",
+    "term": "Jetpac",
+    "alt_forms": [],
+    "peek": "A playable arcade game unlocked at Cranky's Lab with fifteen medals.",
+    "full_text": "Bringing at least fifteen Banana Medals to Cranky's Lab unlocks a playable copy of Rare's own Jetpac. Scoring 5,000 points drops the Rareware Coin."
+  },
+  {
+    "term_id": 3508,
+    "game_id": 31,
+    "term_key": "nintendo-coin",
+    "term": "Nintendo Coin",
+    "alt_forms": [],
+    "peek": "A coin won by beating the arcade cabinet in Frantic Factory a second time.",
+    "full_text": "In Frantic Factory, a working Donkey Kong arcade cabinet needs to be beaten once for a Golden Banana, then beaten a second time, at higher difficulty, for the Nintendo Coin. It is needed together with the Rareware Coin to reach the final Boss Key in Hideout Helm."
+  },
+  {
+    "term_id": 3509,
+    "game_id": 31,
+    "term_key": "rareware-coin",
+    "term": "Rareware Coin",
+    "alt_forms": [],
+    "peek": "A coin dropped by scoring 5,000 points in Jetpac.",
+    "full_text": "Scoring 5,000 points in Jetpac drops the Rareware Coin. It is needed together with the Nintendo Coin to reach the final Boss Key in Hideout Helm."
+  },
+  {
+    "term_id": 3550,
+    "game_id": 21,
+    "term_key": "triple-jump",
+    "term": "triple jump",
+    "alt_forms": ["triple jumps"],
+    "peek": "The move you get by running and jumping three times.",
+    "full_text": "To triple jump, run and jump three times. It is one of the moves the game is built around, and the red Wing Cap lets you start flying from a triple jump or a cannon shot."
+  },
+  {
+    "term_id": 3551,
+    "game_id": 21,
+    "term_key": "long-jump",
+    "term": "long jump",
+    "alt_forms": ["long jumps"],
+    "peek": "Run, then crouch and jump.",
+    "full_text": "To long jump, run, then crouch and jump. It is one of the moves the game is built around, along with the triple jump, the wall kick, the backflip and the side flip."
+  },
+  {
+    "term_id": 3552,
+    "game_id": 21,
+    "term_key": "wall-kick",
+    "term": "wall kick",
+    "alt_forms": ["wall kicks"],
+    "peek": "Jump into a wall and jump again.",
+    "full_text": "To wall kick, jump into a wall and jump again. It is one of the moves the game is built around, along with the triple jump, the long jump, the backflip and the side flip."
+  },
+  {
+    "term_id": 3553,
+    "game_id": 21,
+    "term_key": "ground-pound",
+    "term": "ground pound",
+    "alt_forms": ["ground-pound", "ground-pounds", "ground pounds"],
+    "peek": "Press crouch while in the air.",
+    "full_text": "To ground-pound, press crouch in the air. It is how you hurt the Whomp King: ground-pound his back three times while he is down."
+  },
+  {
+    "term_id": 3554,
+    "game_id": 21,
+    "term_key": "power-meter",
+    "term": "power meter",
+    "alt_forms": ["power meters"],
+    "peek": "Mario's health, shown as an eight-wedge meter.",
+    "full_text": "Health is the eight-wedge power meter, refilled by coins, spinning hearts, or surfacing in water. A hit from Eyerok costs three wedges."
+  },
+  {
+    "term_id": 3555,
+    "game_id": 21,
+    "term_key": "wing-cap",
+    "term": "Wing Cap",
+    "alt_forms": [],
+    "peek": "A red cap that lets you fly.",
+    "full_text": "The red Wing Cap lets you fly from a triple jump or a cannon shot, slowly losing height. Like every cap, it only appears in courses once its switch has been hit, and it lasts sixty seconds."
+  },
+  {
+    "term_id": 3556,
+    "game_id": 21,
+    "term_key": "metal-cap",
+    "term": "Metal Cap",
+    "alt_forms": [],
+    "peek": "A green cap that makes you invulnerable and very heavy.",
+    "full_text": "The green Metal Cap makes you invulnerable and very heavy: you sink and walk along the bottom, never need to breathe, and cannot swim. A metal Mario cannot be knocked back, so wearing it before a Bully fight in Lethal Lava Land removes the fall risk."
+  },
+  {
+    "term_id": 3557,
+    "game_id": 21,
+    "term_key": "vanish-cap",
+    "term": "Vanish Cap",
+    "alt_forms": [],
+    "peek": "A blue cap that turns you into a ghost for a short time.",
+    "full_text": "The blue Vanish Cap makes you a ghost for a short time, walking through enemies and metal fences. Dire, Dire Docks is the one place you can wear metal and vanish at once."
+  },
+  {
+    "term_id": 3600,
+    "game_id": 33,
+    "term_key": "golden-balloon",
+    "term": "Golden Balloon",
+    "alt_forms": ["golden balloons"],
+    "peek": "The key collectible; each world needs a minimum number to open.",
+    "full_text": "Golden Balloons are Diddy Kong Racing's key collectible, working like Power Stars in Super Mario 64: each world and its tracks need a minimum number before they open up. There are 47 in total, most handed out by Taj, with a handful more hidden around Timber's Island."
+  },
+  {
+    "term_id": 3601,
+    "game_id": 33,
+    "term_key": "silver-coin-challenge",
+    "term": "Silver Coin Challenge",
+    "alt_forms": ["silver coin challenges"],
+    "peek": "A per-track challenge that earns a Golden Balloon.",
+    "full_text": "Clearing a track's Silver Coin Challenge is one way to earn a Golden Balloon from Taj. Each of the first four worlds' boss races is also raced a second time after finishing that world's Silver Coin Challenge."
+  },
+  {
+    "term_id": 3602,
+    "game_id": 33,
+    "term_key": "zipper",
+    "term": "zipper",
+    "alt_forms": ["zippers"],
+    "peek": "A speed pad built into the track, one design per vehicle type.",
+    "full_text": "Zippers built into the tracks give an instant burst of speed, one design for each vehicle type. Letting go of the accelerator just before hitting one makes the boost even stronger."
+  },
+  {
+    "term_id": 3603,
+    "game_id": 33,
+    "term_key": "weapon-balloon",
+    "term": "Weapon Balloon",
+    "alt_forms": ["weapon balloons"],
+    "peek": "A balloon that hands out an item; its colour decides which.",
+    "full_text": "Weapon Balloons hand out an item the moment they pop, and the colour of the balloon decides which one. Popping several balloons of the same colour in a row upgrades that item through as many as three strength levels."
+  },
+  {
+    "term_id": 3604,
+    "game_id": 33,
+    "term_key": "wizpig-amulet",
+    "term": "Wizpig amulet",
+    "alt_forms": ["amulet piece", "amulet pieces"],
+    "peek": "The amulet whose four pieces come from the world boss races.",
+    "full_text": "Each of the first four worlds' boss races is run once to earn a piece of the Wizpig amulet. Wizpig's First Strike happens once all four amulet pieces are collected."
+  },
+  {
+    "term_id": 3605,
+    "game_id": 33,
+    "term_key": "timbers-island",
+    "term": "Timber's Island",
+    "alt_forms": [],
+    "peek": "The hub island you explore in Adventure Mode.",
+    "full_text": "In Adventure Mode you explore Timber's Island as a hub, finding Golden Balloons that open access to five worlds. You can change vehicles at any time by talking to Taj, found in the middle of the island hub."
+  },
+  {
+    "term_id": 3606,
+    "game_id": 33,
+    "term_key": "vehicle-challenge",
+    "term": "vehicle challenge",
+    "alt_forms": ["vehicle challenges"],
+    "peek": "One of Taj's three challenges, which can earn a Golden Balloon.",
+    "full_text": "Taj hands out Golden Balloons for winning a standard race, clearing a track's Silver Coin Challenge, or beating him in one of his three vehicle challenges. You can change vehicles at any time by talking to him."
+  },
+  {
+    "term_id": 3650,
+    "game_id": 32,
+    "term_key": "smile-meter",
+    "term": "Smile Meter",
+    "alt_forms": [],
+    "peek": "Yoshi's health, shown as a flower whose petals fall as you take damage.",
+    "full_text": "Yoshi's health is shown as a flower called the Smile Meter in the corner of the screen. Its petals fall as a Yoshi takes damage and its face turns sad as it empties out."
+  },
+  {
+    "term_id": 3651,
+    "game_id": 32,
+    "term_key": "lucky-fruit",
+    "term": "Lucky Fruit",
+    "alt_forms": [],
+    "peek": "A random fruit each playthrough that fully heals whichever Yoshi eats it.",
+    "full_text": "Each playthrough picks one random Lucky Fruit that fully heals whichever Yoshi eats it, whatever colour it is. Every Yoshi also has a favourite colour of fruit that heals more of the Smile Meter than an off-colour one."
+  },
+  {
+    "term_id": 3652,
+    "game_id": 32,
+    "term_key": "yoshis-mood",
+    "term": "Yoshi's Mood",
+    "alt_forms": [],
+    "peek": "The running score of hearts tallied at the end of a level.",
+    "full_text": "Hearts add up into a running score called Yoshi's Mood, tallied at the end of a level from fruit eaten, enemies beaten, coins collected, Special Hearts, melons, and the Baby Yoshis still with you. Most fruit earns one heart, doubling to two if you stomp or peg a matching-colour enemy with an egg."
+  },
+  {
+    "term_id": 3653,
+    "game_id": 32,
+    "term_key": "special-heart",
+    "term": "Special Heart",
+    "alt_forms": ["special hearts"],
+    "peek": "A heart whose count decides which page unlocks next.",
+    "full_text": "Special Hearts are tallied into Yoshi's Mood at the end of a level. From the second world onward, the game decides which page unlocks next based on how many Special Hearts were collected in the level just finished."
+  },
+  {
+    "term_id": 3654,
+    "game_id": 32,
+    "term_key": "flutter-jump",
+    "term": "flutter-jump",
+    "alt_forms": ["flutter jump", "flutter jumps", "flutter-jumps"],
+    "peek": "A floaty jump you get by holding the jump button.",
+    "full_text": "Holding the jump button turns Yoshi's jump into a floaty flutter-jump. A tongue swallow turns whatever you lick into an egg, which you throw by aiming and releasing."
+  },
+  {
+    "term_id": 3655,
+    "game_id": 32,
+    "term_key": "white-shy-guy",
+    "term": "White Shy Guy",
+    "alt_forms": ["white shy guys"],
+    "peek": "Carry one to the end of a level to bring back a lost Yoshi.",
+    "full_text": "If your Yoshi is hit too many times it is carried off by Baby Bowser's Toadies. A White Shy Guy carried to the level's end brings a lost Yoshi back."
+  },
+  {
+    "term_id": 3656,
+    "game_id": 32,
+    "term_key": "story-mode",
+    "term": "Story Mode",
+    "alt_forms": [],
+    "peek": "The main mode, where each level's result picks the next page.",
+    "full_text": "In Story Mode, finishing a level jumps straight to the next world rather than offering the other pages from the world just left. The first world lets you freely pick which of its four levels to start on, but from the second world onward the game decides which page unlocks next."
+  },
+  {
+    "term_id": 3657,
+    "game_id": 32,
+    "term_key": "giant-egg",
+    "term": "Giant Egg",
+    "alt_forms": ["giant eggs"],
+    "peek": "A hidden egg that unlocks a Black or White Yoshi.",
+    "full_text": "A Black Yoshi comes from a black-spotted Giant Egg hidden in the Bone Dragon Pit or Torrential Maze, and a White Yoshi from a white Giant Egg in The Tall Tower or Poochy and Nippy. Both throw eggs with a bigger explosion than the others, but neither is available outside Story Mode."
+  },
+  {
+    "term_id": 3658,
+    "game_id": 32,
+    "term_key": "egg-block",
+    "term": "Egg Block",
+    "alt_forms": ["egg blocks"],
+    "peek": "Where you refill your eggs.",
+    "full_text": "In Magma Castle, if your eggs run out partway through the slug fight, leave the room to refill from a nearby Egg Block. A defeated slug does not respawn, so returning is the way to finish the other one."
+  },
+  {
+    "term_id": 3700,
+    "game_id": 17,
+    "term_key": "nightmare-imp",
+    "term": "nightmare imp",
+    "alt_forms": ["nightmare imps"],
+    "peek": "A fast, half-invisible imp that is new to Doom 64.",
+    "full_text": "The nightmare imp is a translucent blue-purple imp, twice as fast as the ordinary kind, and it throws purple fireballs that fly twice as fast too. It is still an imp in health, so the shotgun handles it; the danger is the pack and the speed, not the toughness."
+  },
+  {
+    "term_id": 3701,
+    "game_id": 17,
+    "term_key": "unmaker",
+    "term": "Unmaker",
+    "alt_forms": [],
+    "peek": "The one new gun in Doom 64, a demonic laser that eats cells.",
+    "full_text": "The Unmaker is the one new gun in Doom 64, a demonic laser that eats cells. It is found first in the secret level Outpost Omega, and on its own it is a slower, stronger plasma gun."
+  },
+  {
+    "term_id": 3702,
+    "game_id": 17,
+    "term_key": "demon-keys",
+    "term": "Demon Keys",
+    "alt_forms": ["demon key"],
+    "peek": "Three hidden keys that power up the Unmaker.",
+    "full_text": "There are three Demon Keys, one hidden on each of the secret levels Outpost Omega, The Lair and In The Void. Each one powers up the Unmaker (faster firing, then a second beam, then a third), and the keys also disable the three monster teleporters in the final level."
+  },
+  {
+    "term_id": 3703,
+    "game_id": 17,
+    "term_key": "keycard",
+    "term": "keycard",
+    "alt_forms": ["keycards", "key card", "skull key", "skull keys"],
+    "peek": "A coloured key that opens every door of its colour on a level.",
+    "full_text": "A locked door will not open until you are carrying a keycard or skull key of the matching colour, and once picked up a key opens every door of that colour on the level. Keys are lost the moment you leave a level, so there is no point carrying one forward."
+  },
+  {
+    "term_id": 3704,
+    "game_id": 17,
+    "term_key": "secret-level",
+    "term": "secret level",
+    "alt_forms": ["secret levels"],
+    "peek": "Hidden levels that hold the game's real reward.",
+    "full_text": "Doom 64 has four secret levels, and they hide the game's real reward. Three of them, Outpost Omega, The Lair and In The Void, each hide a Demon Key that powers up the Unmaker."
+  },
+  {
+    "term_id": 3705,
+    "game_id": 17,
+    "term_key": "lost-levels",
+    "term": "Lost Levels",
+    "alt_forms": ["the lost levels"],
+    "peek": "The 2020 re-release's extra episode, played after the ending.",
+    "full_text": "The Lost Levels is the 2020 re-release's extra episode: six levels that start you stranded with no weapons on a distant base and end in Final Judgement, plus one separate fun level. It opens when you beat the final boss, or by finishing the secret level Hectic and using the Features menu's level select."
+  }
+]

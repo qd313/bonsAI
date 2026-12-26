@@ -1,10 +1,10 @@
 /**
  * Title: Fit the open question bubble to its longest line
  *
- * Purpose: Option D for the question bubble (the maintainer's pick, 2026-09-26, plan 72). The
+ * Purpose: Shrink the open question's bubble to its longest line. The
  * stylesheet already evens out the open question's lines (text-wrap: balance), but a browser
  * does not shrink a box to its longest line after wrapping: measured on the Deck
- * (plan72-P-QBUBBLE-handheld.json), a three-line question kept its bubble at full width with
+ * (workshop:test-evidence/plan72-P-QBUBBLE-handheld.json), a three-line question kept its bubble at full width with
  * 20.3 px of empty space left of the widest line. This reads the text's real line boxes, evens
  * the lines out itself (balance did nothing on the Deck), and sets the bubble to the widest line,
  * plus its padding and border, plus the room the text keeps clear of the Retry arrow.
@@ -50,8 +50,8 @@ function lineWidths(title: HTMLElement): number[] {
 const FITTED_ATTR = "data-bonsai-fitted";
 
 /**
- * Even out the lines by hand. The stylesheet asks for text-wrap: balance, but the Deck re-check
- * (plan72-F-BUBBLE.json, build 0065fccb) found it has no effect there: the lines stayed 193.6 /
+ * Even out the lines by hand. The stylesheet asks for text-wrap: balance, but on the Deck it has
+ * no effect (workshop:test-evidence/plan72-F-BUBBLE.json): the lines stayed 193.6 /
  * 225.0 / 105.8. Most likely Chromium skips balancing when a float sits in the paragraph, and the
  * Retry spacer is one. So: a binary search on the title's max-width for the narrowest width that
  * keeps the same number of lines and no more height. About six layouts, once per fit, never per
@@ -93,7 +93,7 @@ function balanceTitle(title: HTMLElement, natural: number[], height: number, wid
  * on, it would take the room a second time from the last line, and it stops the lines narrowing
  * (the last line plus 19 would set the width, leaving 22 px beside the arrow). When the balanced
  * text will not fit beside that room, the float stays and the bubble gets the plain fit instead:
- * the widest natural line + padding + room, as passed on the Deck (plan72-F-BUBBLE.json).
+ * the widest natural line + padding + room, as checked on the Deck.
  */
 function fit(header: HTMLElement): void {
   const title = header.querySelector<HTMLElement>(".bonsai-chat-turn-row-title");

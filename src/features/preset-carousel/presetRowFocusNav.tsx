@@ -6,8 +6,8 @@
  * navigation boundary, and usePresetRowNav, the D-pad graph (Left/Right/Up/Down handlers, the
  * "ran out of chips" edge cue) for whichever chips are showing.
  *
- * Used for: MainTabPresetAnimatedChipsInner, MainTabPresetDecodeSlots and
- * MainTabPresetSidewaysCarousel, all in src/features/preset-carousel/MainTabPresetAnimatedChips.tsx.
+ * Used for: the plain-swap chip row (MainTabPresetAnimatedChips.tsx) and the decode chip row
+ * (presetDecodeSlots.tsx).
  *
  * Solves: Left/Right move DOM focus between siblings of one container (safe with a plain
  * `focus()`); Down and Up hand the ring across a container boundary, which needs the registered
@@ -22,8 +22,8 @@ import { Focusable } from "@decky/ui";
 import { buildChipNavHandlers } from "./presetRowNav";
 import { PRESET_CHIP_BLOCKED_EDGE_FLASH_MS } from "./presetRowLayout";
 import { registerNavFocus, unregisterNavFocus, takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
-import { focusBottomOfNewestReply } from "../../shared/dpad/liveTurnFocusGraph";
-import { takeAboveTheChat } from "../../shared/dpad/chatTranscriptNavHelpers";
+import { takeWordsBeingRead } from "../answer/bubble/answerReadingPlace";
+import { takeBottomOfTurns, takeSumUpNote } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
 
@@ -35,45 +35,25 @@ import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
  * `navRef` is what lets the Ask bar hand the ring up across that boundary. Steam populates it with
  * the container's nav node, which is the only supported way to move the gamepad ring between
  * containers — a plain `focus()` moves `activeElement` and leaves the ring where it was
- * (navFocusRegistry, measured 2026-08-04). That split is what put a ring on a chip while the D-pad
- * was really on the tab strip, found on device 2026-08-28. Before 2026-09-01 only carousel mode
- * registered; the other modes fell back to the plain `focus()` and inherited that bug.
+ * (navFocusRegistry). Using `focus()` across that boundary left the ring on a chip while the D-pad
+ * was really on the tab strip.
  */
 export function PresetRowFocusRoot(props: {
   className: string;
   children: React.ReactNode;
-  /**
-   * Fires when the ring enters the row from outside it (the Ask field's Up, the strip's Down), not
-   * on moves between chips. The carousel uses it to land on its marked chip: Steam enters a
-   * container at its first focusable child, which is the older of the two on screen.
-   */
-  onEnterFromOutside?: () => void;
 }) {
   const navRef = useRef<NavRefHolder["current"]>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     registerNavFocus("preset-carousel", navRef);
     return () => unregisterNavFocus("preset-carousel", navRef);
   }, []);
-  const { onEnterFromOutside } = props;
-  const onFocus = useCallback(
-    (e: React.FocusEvent<HTMLDivElement>) => {
-      if (!onEnterFromOutside) return;
-      const from = e.relatedTarget as Node | null;
-      if (from && rootRef.current?.contains(from)) return;
-      onEnterFromOutside();
-    },
-    [onEnterFromOutside],
-  );
   return (
     <Focusable
-      ref={rootRef}
       /* `navRef` is a real Steam Focusable prop that Decky's types omit — same gap as `onMoveDown`,
          so it goes through the cast the repo already uses for those (SessionContextStrip). */
       {...({ navRef } as Record<string, unknown>)}
       flow-children="horizontal"
       className={`bonsai-preset-carousel-focus-root ${props.className}`}
-      onFocus={onFocus}
     >
       {props.children}
     </Focusable>
@@ -84,7 +64,7 @@ export function PresetRowFocusRoot(props: {
  * The D-pad graph for the chips, the same shape as the Ask bar's buttons: each chip carries its own
  * Left/Right/Up/Down handlers, spread onto the Decky Button through the cast the repo uses for the
  * Steam props Decky's types omit. Steam treats a Focusable as a column unless told otherwise, and
- * the `flow-children="horizontal"` hint alone did not change that on device (2026-09-01): Left left
+ * the `flow-children="horizontal"` hint alone did not change that on the Deck: Left left
  * the plugin for the Quick Access rail and Down/Up walked between chips. Left/Right move DOM focus
  * between siblings of this one container, which is the one case a plain `focus()` is right for;
  * Down and Up hand the ring across a container boundary through the registered handovers.
@@ -95,12 +75,6 @@ export function usePresetRowNav(
   maxCount: number,
   exitDown?: () => boolean | void,
   options?: {
-    /** False for a chip that is rendered but not a focus stop right now (a carousel chip outside the window). */
-    isFocusable?: (index: number) => boolean;
-    /** Bring a chip that is not a focus stop yet into the window; the caller focuses it once it is. */
-    requestFocus?: (index: number) => boolean;
-    /** Right at the last chip; see buildChipNavHandlers and carouselState.nextFrozenHistoryEntry. */
-    advanceAtEnd?: () => boolean;
     /** An answer is being written; `rowHeld` reports it (MainTabPresetAnimatedChipsProps.holdStill). */
     holdStill?: boolean;
   },
@@ -113,26 +87,22 @@ export function usePresetRowNav(
       }),
     [maxCount],
   );
-  const isFocusable = options?.isFocusable;
-  const requestFocus = options?.requestFocus;
-  const advanceAtEnd = options?.advanceAtEnd;
   const holdStillRef = useRef(options?.holdStill);
   holdStillRef.current = options?.holdStill;
   const focusChip = useCallback(
     (i: number): boolean => {
-      if (isFocusable && !isFocusable(i)) return requestFocus ? requestFocus(i) : false;
       const el = buttonRefs.current[i];
       if (!el) return false;
-      /* Siblings of one container; still a plain focus() Steam does not see while the page lacks focus (plan 97). */
+      /* Siblings of one container; still a plain focus() Steam does not see while the page lacks focus. */
       return plainHop(el, "chip");
     },
-    [isFocusable, requestFocus],
+    [],
   );
   /*
-   * Which chip, if any, should show the "ran out of chips" edge cue right now (roadmap `[chips]`
-   * ★★, filed 2026-09-04). `buildChipNavHandlers`' `onBlockedEdge` fires only on a Left/Right press
-   * that was claimed *without moving anything* -- exactly the case that used to leave the screen
-   * looking identical to a stall. A timeout clears it after PRESET_CHIP_BLOCKED_EDGE_FLASH_MS so a
+   * Which chip, if any, should show the "ran out of chips" edge cue right now.
+   * `buildChipNavHandlers`' `onBlockedEdge` fires only on a Left/Right press
+   * that was claimed *without moving anything*, a case that would otherwise look identical to a
+   * stall. A timeout clears it after PRESET_CHIP_BLOCKED_EDGE_FLASH_MS so a
    * second press at the same edge always restarts the cue rather than extending one already
    * running out.
    */
@@ -161,37 +131,26 @@ export function usePresetRowNav(
         exitDown: () => exitDown?.() === true,
         // The lowest stop of the newest reply is what sits above the dock whenever a reply is on
         // screen; with no reply at all (an empty chat), fall back to the stop above the chat
-        // (`takeAboveTheChat`: the chat slot row until plan 84 step 5 removed it, the tab bar since)
-        // rather than let Steam's own navigation take over. D58 #2, measured
-        // 2026-09-03: leaving that unclaimed made Steam's own multi-step fallback walk one chip
-        // to the left per Up press -- four wasted presses before a fifth finally reached the slot
-        // row (runs/PRESET-ROW-up-from-chips-probe.json). Trying both here, in order, claims the
-        // move on the first press instead.
-        //
-        // This used to aim at the session context strip, which really was the last stop above the
-        // dock -- until plan 62 3c folded that strip into the Show details panel as a tab and
-        // removed it. Nothing has been registered under that name since, so the first half always
-        // reported false and every Up press fell through to the chat slot row, stepping over the
-        // whole reply. Measured on the Deck 2026-09-21, roadmap: "Walking up from the question box
-        // skips every reply row".
+        // (`takeAboveTheChat`) rather than let Steam's own navigation take over. Leaving Up
+        // unclaimed makes Steam's multi-step fallback walk one chip to the left per press, four
+        // wasted presses before it reaches the stop above the chat. Trying the stops in order
+        // (`chipRowExitUp`) claims the move on the first press instead.
         //
         // The two permission rows sit between the reply and the chips when they show, lowest
-        // first; Up skipped both for Show details (plan70-PERMS-CLEAN-05-06.json). The Save chat to
-        // Desktop row that sat below them is gone since plan 72 (it is the chat row's save icon).
+        // first; Up has to stop on them, not skip past both to Show details.
         exitUp: chipRowExitUp,
-        advanceAtEnd,
         onBlockedEdge: () => flagBlockedEdge(index),
         lostFocus: panelLacksFocus,
       }) as unknown as Record<string, unknown>,
-    [focusChip, exitDown, advanceAtEnd, flagBlockedEdge],
+    [focusChip, exitDown, flagBlockedEdge],
   );
   /** True for the one chip that should carry the edge-cue class right now. */
   const isBlockedEdge = useCallback((index: number) => blockedEdgeChip?.index === index, [blockedEdgeChip]);
   /*
    * The row may not start a new chip change right now: an answer is being written, or Steam's ring
    * sits on one of its chips. A chip that changed under the ring took the press meant for the words
-   * the person had just read (plan72-Z-FREEPLAY.json finding 4, decode style), and a fading chip
-   * stops being a focus stop, so Steam dropped the ring (plan70-PRESET-ONE-LINE-03.json). The whole
+   * the person had just read, and a fading chip
+   * stops being a focus stop, so Steam dropped the ring. The whole
    * row holds, not only the ringed chip, and every style asks this at each cycle boundary -- never
    * as an effect dependency, because restarting a style's effect resets and re-animates the row.
    * Steam's ring, not DOM focus: on device the two disagree (elementHasGamepadFocus).
@@ -207,17 +166,24 @@ export function usePresetRowNav(
  * Up out of the suggestion chips: the stop just above the dock, tried in the order the comment in
  * usePresetRowNav's `handlersFor` explains. Its own named function so the Show details line, when it
  * takes the chip's place above the question box (DetailsSlot.tsx), leaves by exactly the same way.
+ * The first-time setup's card (FirstRunSetupCard.tsx) is tried first: it only shows on an empty chat.
  *
- * With the newest question closed (an older one open, plan 79) its row is the stop right above, and
+ * Then the words being read, while the page stands in the middle of an answer (answerReadingPlace.ts). They come before
+ * whatever stands at the chat's end, which is off the screen then: Up went there and the reader's place was lost. With
+ * the chat's end on screen that step says false, and what stands there is met first.
+ *
+ * With the newest question closed (an older one open) its row is the stop right above, and
  * nothing of the newest reply is drawn: the reply's Show details is found by name, not by turn, so
- * the old order landed on the open OLDER question's Show details, skipping the day lines and the
- * newest question that Down visits one by one (helper Y's sighting; plan79-ONBUTTONDOWN-AUDIT-01.json).
+ * without the "newest-closed-question" step Up would land on the open OLDER question's Show details,
+ * skipping the day lines and the newest question that Down visits one by one. The note a finished "Sum up this
+ * chat" leaves at the chat's end stands over both, so it comes before them.
  */
 export function chipRowExitUp(): boolean {
   return (
+    takeNavFocus("first-run-setup-card") ||
+    takeWordsBeingRead() ||
     takeNavFocus("chat-perm-hint-troubleshoot") ||
-    takeNavFocus("newest-closed-question") ||
-    focusBottomOfNewestReply() ||
-    takeAboveTheChat()
+    takeSumUpNote() ||
+    takeBottomOfTurns()
   );
 }

@@ -8,10 +8,8 @@
  *
  * Used for: buildAnswerBubbleElement.tsx, for both a streaming answer and a finished one.
  *
- * Solves: The flicker and jump when an answer finished (plan 93, the maintainer's bug report of
- * 2026-10-13 and the feature picked on the mock-up board 2026-10-10, tab 3, option A). The answer
- * used to be one live block while it wrote and was cut into sections at the finish, so every
- * section was drawn again at that moment. Here a closed section is a memoised component whose
+ * Solves: the flicker and jump when an answer finishes. An answer drawn as one live block and cut
+ * into sections only at the finish would draw every section again at that moment. Here a closed section is a memoised component whose
  * props never change again, so a new word redraws the live section only, and the finish redraws
  * only the section that was still live.
  *
@@ -22,12 +20,14 @@ import React, { memo, useCallback, useRef } from "react";
 import { Focusable } from "@decky/ui";
 import { ScrambledAnswerText } from "../stream/ScrambledAnswerText";
 import type { DrgGlossaryTerm } from "../../glossary/glossaryStore";
+import { appendGlossaryBefore } from "../../glossary/glossaryFirstUse";
 import { StreamFenceWaitChip } from "../stream/StreamFenceWaitChip";
 import { registerAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { prepareStreamMarkdown } from "../stream/streamMarkdownPrepare";
 import { withoutUndecidedFenceOpener } from "../stream/undecidedFenceOpener";
 import { cutAnswerSections } from "../markdown/splitResponseIntoChunks";
+import { continueListNumbers } from "../markdown/continueListNumbers";
 
 const STOP_CLASS = "bonsai-ai-response-chunk bonsai-ai-response-chunk--in-bubble bonsai-answer-stop";
 
@@ -75,6 +75,8 @@ type AnswerSectionProps = {
   spoilerDefaultExpanded: boolean;
   appId?: string | null;
   onDrgGlossaryExplainFurther?: (term: DrgGlossaryTerm) => void;
+  /** The text of the sections before this one: their glossary words are plain here (glossaryFirstUse.ts). */
+  glossaryBefore?: string;
 };
 
 /** True when two section bodies draw the same thing, so a closed section's fresh body object is no change. */
@@ -87,7 +89,7 @@ function sameBody(a: SectionBody, b: SectionBody): boolean {
 const AnswerSection = memo(
   function AnswerSection(p: AnswerSectionProps) {
     const { answerKey, index, body } = p;
-    /* The section's own Steam nav node: the walk's way onto it while the panel's page lacks focus (plan 97). */
+    /* The section's own Steam nav node: the walk's way onto it while the panel's page lacks focus. */
     const navRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
     const register = useCallback(
       (el: HTMLElement | null) => {
@@ -104,6 +106,11 @@ const AnswerSection = memo(
         {...({
           ...p.nav,
           navRef,
+          /* Steam's frame is drawn above the whole panel and runs over the question box on a section
+             taller than the chat; the section draws it itself (answerBubble.ts). */
+          noFocusRing: true,
+          /* A plain name for the rig and screen readers; never the answer's own words (spoilers). */
+          "aria-label": `Answer, part ${index + 1}`,
           "data-bonsai-chunk-index": String(index),
           ...(live ? { "data-bonsai-stream-preview": "true" } : {}),
         } as Record<string, unknown>)}
@@ -119,6 +126,7 @@ const AnswerSection = memo(
             spoilerDefaultExpanded={p.spoilerDefaultExpanded}
             appId={p.appId}
             onDrgGlossaryExplainFurther={p.onDrgGlossaryExplainFurther}
+            glossaryBefore={p.glossaryBefore}
           />
         )}
       </Focusable>
@@ -132,8 +140,13 @@ const AnswerSection = memo(
     a.spoilerDefaultExpanded === b.spoilerDefaultExpanded &&
     a.appId === b.appId &&
     a.onDrgGlossaryExplainFurther === b.onDrgGlossaryExplainFurther &&
+    a.glossaryBefore === b.glossaryBefore &&
     sameBody(a.body, b.body)
 );
+
+/** `sections`, cut from `text`, as finished section bodies. Each is drawn on its own, so a "1." list that crosses a cut is counted on. */
+export const closedSectionBodies = (text: string, sections: string[]): SectionBody[] =>
+  continueListNumbers(text, sections).map((s) => ({ kind: "text", text: s, live: false }));
 
 /** The section bodies of `text`: every section closed when finished, the last one live while not. */
 export function answerSectionBodies(
@@ -143,13 +156,14 @@ export function answerSectionBodies(
 ): SectionBody[] {
   /* A fence opener still being written is left off until it says what it is: the back end hides
      the Strategy choice menu only once its opener names it, and the box drawn for it before then
-     made the answer jump 48.6 px taller near the end (plan 97, L4; undecidedFenceOpener.ts). */
-  const sections = cutAnswerSections(streaming ? withoutUndecidedFenceOpener(text) : text, !streaming);
-  const bodies: SectionBody[] = sections.map((s) => ({ kind: "text", text: s, live: false }));
-  if (!streaming || sections.length === 0) return bodies;
+     makes the answer jump 48.6 px taller near the end (undecidedFenceOpener.ts). */
+  const shown = streaming ? withoutUndecidedFenceOpener(text) : text;
+  const bodies = closedSectionBodies(shown, cutAnswerSections(shown, !streaming));
+  const growing = bodies[bodies.length - 1];
+  if (!streaming || growing?.kind !== "text") return bodies;
   /* The last section is still filling: a half-written block waits behind its chip, and open bold or
      code marks are closed for drawing (streamMarkdownPrepare), exactly as the live tail always was. */
-  const last = prepareStreamMarkdown(sections[sections.length - 1]!, { unwrapOpenSpoilerFence });
+  const last = prepareStreamMarkdown(growing.text, { unwrapOpenSpoilerFence });
   const tail: SectionBody | null = last.waitChip
     ? { kind: "wait", label: last.waitChip.label, waitKind: last.waitChip.kind }
     : last.liveTail
@@ -176,23 +190,30 @@ export type AnswerSectionsArgs = {
 
 /**
  * The sections as D-pad stops, keyed by position: section N keeps its element from its first word
- * to the finish and through the chat's reload (plan 64: a key that changed at the finish destroyed
+ * to the finish and through the chat's reload (a key that changed at the finish would destroy
  * the section holding Steam's ring).
  */
 export function buildAnswerSections(a: AnswerSectionsArgs): React.ReactNode[] {
   const shared = stableHandlers(a.answerKey, a.nav);
   const lastNav = a.lastNav ? stableHandlers(`${a.answerKey}#last`, a.lastNav) : shared;
-  return a.bodies.map((body, i) => (
-    <AnswerSection
-      key={`stop-${i}`}
-      answerKey={a.answerKey}
-      index={i}
-      body={body}
-      nav={i === a.bodies.length - 1 ? lastNav : shared}
-      spoilerMaskingEnabled={a.spoilerMaskingEnabled}
-      spoilerDefaultExpanded={a.spoilerDefaultExpanded}
-      appId={a.appId}
-      onDrgGlossaryExplainFurther={a.onDrgGlossaryExplainFurther}
-    />
-  ));
+  /* Each section is told the text of the sections before it (a waiting chip has none). */
+  let before: string | undefined;
+  return a.bodies.map((body, i) => {
+    const glossaryBefore = before;
+    if (body.kind === "text") before = appendGlossaryBefore(before, body.text);
+    return (
+      <AnswerSection
+        key={`stop-${i}`}
+        answerKey={a.answerKey}
+        index={i}
+        body={body}
+        nav={i === a.bodies.length - 1 ? lastNav : shared}
+        spoilerMaskingEnabled={a.spoilerMaskingEnabled}
+        spoilerDefaultExpanded={a.spoilerDefaultExpanded}
+        appId={a.appId}
+        onDrgGlossaryExplainFurther={a.onDrgGlossaryExplainFurther}
+        glossaryBefore={glossaryBefore}
+      />
+    );
+  });
 }

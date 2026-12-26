@@ -46,12 +46,15 @@ async def get_strategy_checklist_session(self, app_id: str = ""):
         "title": entry.get("title", ""),
         "items": entry.get("items") or [],
         "checked_ids": entry.get("checked_ids") or [],
+        "revealed": entry.get("revealed") or [],
         "updated_at": entry.get("updated_at"),
+        # The chat and the answer the list came with; neither key on a list saved without them.
+        **{key: entry[key] for key in ("chat_slot_id", "turn_id") if key in entry},
     }
 
 
 async def save_strategy_checklist_session(self, payload: Any = None):
-    """Persist checklist + checked state for one game bucket."""
+    """Persist checklist + checked state + hand-uncovered route steps for one game bucket."""
     if not isinstance(payload, dict):
         return {"ok": False, "error": "Invalid payload"}
     app_id = str(payload.get("app_id") or payload.get("appId") or "").strip()
@@ -69,6 +72,9 @@ async def save_strategy_checklist_session(self, payload: Any = None):
             title=frag["title"],
             items=frag["items"],
             checked_ids=frag.get("checked_ids"),
+            revealed=frag.get("revealed"),
+            chat_slot_id=frag.get("chat_slot_id", ""),
+            turn_id=frag.get("turn_id", ""),
         )
         save_session_store(
             self._strategy_checklist_session_path(),
@@ -83,8 +89,8 @@ async def save_strategy_checklist_session(self, payload: Any = None):
 async def clear_strategy_checklist_session(self, app_id: str = ""):
     """Remove the persisted checklist for one game; a blank id means "no game" and clears only that list.
 
-    A blank id used to empty the whole file, every game's list included, so leaving Strategy mode
-    with no game running threw away the ticks kept for other games (plan 96, F4).
+    A blank id must not empty the whole file, every game's list included: leaving Strategy mode
+    with no game running would throw away the ticks kept for other games.
     """
     if not hasattr(self, "_strategy_checklist_store_lock"):
         self._strategy_checklist_store_lock = asyncio.Lock()

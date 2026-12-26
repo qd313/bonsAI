@@ -79,10 +79,8 @@ describe.each(CASES)("the $name tab: Down from an open section's line with the p
     setAllSections(tab, ids, true);
     render(draw(), { container: page.host });
     const lines = Array.from(page.host.querySelectorAll<HTMLElement>(".bonsai-fold-line"));
-    /* Decky stamps tabindex on the nodes Steam navigates; the stub does not: the lines, and the Reply style
-       slider's knob (the Focusable inside its thumb host, as OllamaTab.foldedWalk.test.tsx reads it). */
+    /* Decky stamps tabindex on the nodes Steam navigates; the stub does not: the lines. */
     lines.forEach((el) => el.setAttribute("tabindex", "0"));
-    page.host.querySelectorAll<HTMLElement>("[data-bonsai-reply-verbosity-thumb] > *").forEach((el) => el.setAttribute("tabindex", "0"));
     expect(lines.length).toBeGreaterThan(1);
 
     for (const line of lines) {

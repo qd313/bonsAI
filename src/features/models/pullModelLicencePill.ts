@@ -16,13 +16,13 @@
 import type { PullModelEntry } from "./pullModelCatalog";
 
 /**
- * What the small licence pill on a model row says. Every row has one (plan 96 F18), so a person can
+ * What the small licence pill on a model row says. Every row has one, so a person can
  * see at a glance why a row is not plain open source.
  *
  * - Open-source class: "FOSS" when the row's own licence label is Apache or MIT (or there is no
  *   label to contradict). Any other label shows the licence's own name, so the screen never calls
  *   it FOSS; the size note in brackets is left off, as the pill is narrow. No catalog row is in this
- *   situation today (the two Qwen 3B sizes left the class in plan 93), but the rule stays honest.
+ *   situation today, but the rule stays honest.
  * - Open-weight class: "Research only" when the label says Research (the Qwen 3B sizes), otherwise
  *   "Open weight" (the maker's own terms; the same words as the "Also try open-weight models" filter).
  * - "non_foss" class: "Not open".

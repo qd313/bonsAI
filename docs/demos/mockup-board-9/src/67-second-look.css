@@ -1,0 +1,155 @@
+<style>
+/* ============================================================
+   Board 9, tab 7 (plan 110): Second look. Pairs side by side, "Show the difference", the bar with two marks.
+   The panels reuse tabs 3 to 6's own styles (.b9t4-chip, .b9t4-tag, .b9t4-foot, .b9t4-any, .b9t5-p, .b9t5-ci,
+   .b9t6-screen, .b9t6-note, .b9t6-tog, .b9t6-tsw …), which are the plugin's sizes and colours read from the code
+   (see those files' headers). What is new here is the page around the panels and three small drawings:
+     the outline of "Show the difference"   pink (#ff6bd6, a colour the plugin never uses), dashed, pulsing every
+                                            2.6 s; drawn on a ::after of its own so it never meets the ring's outline
+     the bar inside the warning             tab 5's c4 bar (a 6-point rail) at 7 points, with the 2 GB bonsAI keeps
+                                            for the game hatched at the end of free, and the two marks under it
+     the notices' fixed places              Steam's 63 points above bonsAI's, both 14 from the screen's corner
+   Everything here starts with .b9t7.
+   ============================================================ */
+
+/* the cards on this tab are wider, so three 300-point panels fit side by side on a wide screen */
+#tab-p110-t7 .opts.wide .opt { max-width: 1080px; }
+/* a card holds several options: it does not take one option's pick colour; each column shows its own */
+#tab-p110-t7 .opt[data-verdict] { border-color: var(--card-line); box-shadow: none; opacity: 1; }
+#tab-p110-t7 .opt[data-verdict] .deck-wrap { filter: none; }
+
+/* the opening lines */
+.b9t7-top { grid-column: 1 / -1; display: grid; gap: 8px; }
+.b9t7-open { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b9t7-topnote { margin: 0; font-size: 14px; color: var(--ink-2); }
+.b9t7-topnote b { color: #ff9be6; }
+
+/* the pair: columns side by side, wrapping one under the other when the page is narrower */
+.b9t7-cols { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; }
+.b9t7-col { flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; border: 1px solid var(--card-line); box-sizing: border-box; }
+.b9t7-col > * { min-width: 0; }
+.b9t7-col.b9t7-wide { flex: 1 1 420px; }
+.b9t7-col[data-verdict="like"] { border-color: color-mix(in srgb, var(--leaf) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--leaf) 40%, transparent); }
+.b9t7-col[data-verdict="no"] { opacity: .78; }
+.b9t7-col[data-verdict="no"] .b9t7-dw { filter: grayscale(.6); }
+.b9t7-colhead { margin: 0; max-width: 316px; font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+.b9t7-col.b9t7-wide .b9t7-colhead { max-width: none; }
+/* side by side, the heads take the same room, so the panels under them start level and can be compared at a glance */
+@media (min-width: 700px) {
+  .b9t7-colhead { min-height: 2.8em; }
+  .b9t7-col.b9t7-wide .b9t7-colhead { min-height: 4.2em; }
+}
+.b9t7-optlabel { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 6px; background: var(--card-line); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-align: center; }
+.b9t7-dw { display: flex; justify-content: center; overflow-x: auto; padding: 10px 7px; border-radius: 10px; background: radial-gradient(120% 80% at 50% 0%, #1b2632 0%, #0b1016 75%); }
+
+/* "Show the difference": a dashed pink line around the one place that differs, pulsing slowly */
+.b9t7-diff .b9t7-mk:not(.b9t7-abs) { position: relative; }
+.b9t7-diff .b9t7-mk::after { content: ""; position: absolute; inset: -4px; z-index: 30; border: 2px dashed #ff6bd6; border-radius: 7px; pointer-events: none; animation: b9t7-pulse 2.6s ease-in-out infinite; }
+@keyframes b9t7-pulse {
+  0%, 100% { opacity: .4; box-shadow: 0 0 0 0 rgba(255,107,214,0); }
+  50% { opacity: 1; box-shadow: 0 0 10px 2px rgba(255,107,214,.45); }
+}
+@media (prefers-reduced-motion: reduce) { .b9t7-diff .b9t7-mk::after { animation: none; opacity: 1; } }
+.b9t7-diffbtn[aria-pressed="true"] { border-color: #ff6bd6 !important; color: var(--ink) !important; background: rgba(255,107,214,.12) !important; }
+
+/* call b2: the list beside the two chats (a page element, plainly not the plugin) */
+.b9t7-why { flex: 1 1 240px; max-width: 320px; min-width: 0; align-self: stretch; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--card-line); background: var(--board-2, #131a22); }
+.b9t7-why h5 { margin: 0 0 2px; font-family: var(--font-display); font-size: 15px; color: var(--ink); }
+.b9t7-why-note { margin: 0 0 8px; font-size: 12px; color: var(--ink-3); }
+.b9t7-why-empty { margin: 0; font-size: 13px; color: var(--ink-3); font-style: italic; }
+.b9t7-why-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.b9t7-why-list li { display: grid; gap: 2px; }
+.b9t7-why-q { color: var(--ink); }
+.b9t7-why-m { justify-self: start; padding: 0 8px; border-radius: 999px; font-weight: 700; font-size: 12px; color: var(--b9t7-m); border: 1px solid color-mix(in srgb, var(--b9t7-m) 55%, transparent); background: color-mix(in srgb, var(--b9t7-m) 12%, transparent); }
+.b9t7-why-r { font-style: italic; }
+.b9t7-modeword { color: var(--b9t7-m); }
+/* the choice the person pressed under the Strategy answer */
+.b9t4-any.b9t7-chosen { border-color: rgba(255,255,255,.7); color: #fff; background: rgba(255,255,255,.14); }
+
+/* call b11: the line under each panel */
+.b9t7-under { margin: 0; max-width: 316px; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.b9t7-under b:not(.b9t7-modeword) { color: var(--ink); font-weight: 600; }
+
+/* call b3: an empty place the size of the mark, and the 2x close-up of the question's corner */
+.k2-q .b9t4-tag.b9t7-ghost { color: transparent; border-color: transparent; }
+.b9t7-zoomwrap { display: grid; gap: 3px; max-width: 316px; }
+.b9t7-zoomlabel { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.b9t7-zoombox { overflow: hidden; padding: 8px 0; border-radius: 6px; background: var(--q-bg); font-family: var(--q-font); border: 1px solid var(--card-line); }
+.b9t7-zoomx { zoom: 2; display: flex; justify-content: flex-end; }
+.b9t7-zoomx > .k2-q { flex: none; margin: 0 6px 0 0; }
+
+/* call b5: the bar inside the warning, its two marks and its key */
+.b9t7-wbar { margin: 0 0 7px; font-size: 9.5px; line-height: 12px; color: #cdd9e6; }
+.b9t7-rail { position: relative; display: flex; height: 7px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.b9t7-rail .b9t5-p:first-child { border-radius: 999px 0 0 999px; }
+.b9t7-rail .b9t5-free { border-radius: 0 999px 999px 0; }
+.b9t7-keep { position: absolute; top: -2px; bottom: -2px; border-left: 1.5px dotted #e8eef5; border-radius: 0 999px 999px 0;
+  background: repeating-linear-gradient(135deg, rgba(14,20,27,.6) 0 2px, transparent 2px 4px); }
+.b9t7-mrow { display: grid; align-items: center; margin-top: 4px; }
+.b9t7-mlab { text-align: right; padding-right: 5px; }
+.b9t7-mlab b { font-weight: 700; white-space: nowrap; }
+.b9t7-mrow.need .b9t7-mlab b { color: #f2cf84; }
+.b9t7-mrow.small .b9t7-mlab b { color: #86efac; }
+.b9t7-mcell { position: relative; display: block; height: 8px; }
+.b9t7-mbar { position: absolute; left: 0; top: 0; bottom: 0; box-sizing: border-box; border-radius: 2px; }
+.need .b9t7-mbar { border: 1.5px dashed #77c4da; }
+.small .b9t7-mbar { border: 1.5px solid #86efac; background: rgba(134,239,172,.2); }
+.b9t7-over { position: absolute; top: 0; bottom: 0; border-radius: 0 2px 2px 0; background: repeating-linear-gradient(135deg, rgba(242,207,132,.9) 0 2px, rgba(242,207,132,.25) 2px 4px); }
+.b9t7-kline { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dotted #e8eef5; }
+.b9t7-wkey { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 5px; font-size: 9.5px; line-height: 12px; }
+.b9t7-wkey .b9t5-ci i { width: 7px; height: 7px; }
+.b9t7-keepk i { background: none !important; width: 4px !important; border-left: 1.5px dotted #e8eef5; border-radius: 0 !important; }
+.b9t7-foot { border-top-color: rgba(241,196,15,.22); }
+
+/* call d2: the notices' fixed places on the screen, and the switch under it */
+.b9t7-slot { position: absolute; right: 14px; width: 270px; height: 55px; z-index: 5; }
+.b9t7-slot.b9t7-steam { bottom: 77px; }
+.b9t7-slot.b9t7-ours { bottom: 14px; }
+.b9t7-slot .b9t6-note { height: 55px; }
+.b9t7-swbox { width: 300px; max-width: 100%; box-sizing: border-box; align-self: flex-end; padding: 6px 0 8px; border-radius: 4px; background: var(--q-bg, #0e141b); font-family: var(--q-font); }
+.b9t7-swcap { display: block; padding: 0 10px 2px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+.b9t7-swbox .b9t6-tog { cursor: pointer; font-family: var(--q-font); box-sizing: border-box; }
+.b9t7-pillwrap { display: inline-flex; flex: none; border-radius: 12px; }
+.b9t7-swline { margin: 0; padding: 0 10px; font-size: 11px; line-height: 15px; color: #9fb7d5; }
+.b9t7-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+
+/* on the page, under a pair */
+.b9t7-sug { margin: 0; font-size: 14px; color: var(--ink); line-height: 1.45; }
+/* the "suggested" mark: the same green pill as tabs 1 to 6 */
+.b9t7-sugmark { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: var(--leaf, #86efac); color: var(--leaf-ink, #0e141b); vertical-align: 1px; }
+.b9t7-caption { margin: 0; padding: 8px 12px; border-radius: 8px; border-left: 3px solid #ff6bd6; background: rgba(255,107,214,.07); font-size: 15px; line-height: 1.45; color: var(--ink); }
+.b9t7-caption b { color: #ff9be6; }
+.b9t7-ctl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0; font-size: 13px; color: var(--ink-2); }
+.b9t7-ctl button, .b9t7-mini, .b9t7-states button { font: inherit; font-size: 13px; min-height: 36px; padding: 5px 14px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; text-align: left; }
+.b9t7-ctl button.go { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.b9t7-mini { align-self: flex-start; min-height: 32px; padding: 3px 12px; }
+.b9t7-said { margin: 0; min-height: 3em; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.b9t7-said b { color: var(--ink); }
+.b9t7-log { max-width: 316px; min-height: 2.6em; }
+.b9t7-states { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.b9t7-states > span { flex-basis: 100%; }
+.b9t7-states button[aria-pressed="true"] { border-color: var(--leaf); color: var(--ink); background: color-mix(in srgb, var(--leaf) 14%, transparent); }
+.b9t7-meas { margin: 0; max-width: 316px; font-size: 13px; color: var(--ink); line-height: 1.45; }
+.b9t7-meas b { font-family: var(--font-mono, monospace); color: var(--leaf); font-weight: 600; }
+.b9t7-meas.b9t7-sum { max-width: none; font-size: 14px; }
+.b9t7-count { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+.b9t7-plain { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-line); font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.b9t7-small { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.b9t7-small:empty { display: none; }
+.b9t7-look { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+.b9t7-look b { color: var(--ink); }
+.b9t7-picks { display: grid; gap: 10px; padding-top: 4px; border-top: 1px solid var(--card-line); }
+.b9t7-picks h5 { margin: 6px 0 0; font-family: var(--font-display); font-size: 15px; color: var(--ink); }
+.b9t7-pickrow { display: grid; gap: 4px; }
+.b9t7-pickname { margin: 0; font-size: 14px; color: var(--ink); }
+.b9t7-pickrow .review { border-top: 0; padding-top: 0; }
+
+/* on a phone: room for the 300-point panel without a sideways scroll */
+@media (max-width: 420px) {
+  #tab-p110-t7 .opt { padding: 12px 6px; }
+  .b9t7-col { padding: 6px 2px; }
+  .b9t7-dw { padding: 10px 4px; }
+}
+</style>

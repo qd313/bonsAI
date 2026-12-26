@@ -71,7 +71,7 @@ export interface DeckAnswerOptions {
    * margin is moved down to the margin line even though it is on screen, and a stop 1 to 4 px past the dock is
    * left where it is. Off unless set: switched on, 18 older walk tests fail, every one with the dock at 262 under
    * "padded" (a small section is carried to y 204 and its bottom is then cut off by a dock that high); plan 81
-   * helper K left them for the Up-landing and lift fixes (see answerBubbleNavigation.steamTopMargin.test.ts).
+   * helper K left them for the Up-landing and lift fixes (see answerBubbleNavigation.ringLanding.test.ts).
    */
   steamTopMargin?: boolean;
   /**

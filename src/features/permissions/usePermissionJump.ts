@@ -1,58 +1,43 @@
 /**
  * Title: Jumping straight to the permission that was just denied
  *
- * Purpose: When something is blocked because a permission is off, this is
- * what takes the person straight to the matching switch on the Permissions
- * tab — instead of just dropping them on that tab and leaving them to find
- * the right row themselves — and remembers which tab to bring them back to
- * afterward.
+ * Purpose: When something is blocked because a permission is off, this is what takes the person straight to
+ * the matching switch in Settings, under Permissions, instead of dropping them near it and leaving them to
+ * find the right row. B goes back to the link.
  *
- * Used for: index.tsx, everywhere a denied permission needs to send the
- * person to turn it on.
+ * Used for: index.tsx, everywhere a denied permission needs to send the person to turn it on.
  *
- * Solves: Two things that have to work together without interfering with
- * each other: remembering which tab to return to, and putting the focus
- * ring on the right switch once the Permissions tab is showing — both
- * while the tab bar's own after-popup-close protections are still in
- * effect.
+ * Solves: The jump itself is the one Search makes (bonsaiSettingJump.ts). What a link adds is the way back to
+ * itself (permissionLinks.ts), and that a box closing on the same press must not take the person home again.
  *
- * Does not: Draw the "this needs a permission" message itself — see
- * PermissionDenyAction and wherever each individual feature wires this
- * hook in.
+ * Does not: Draw the "this needs a permission" message itself — see PermissionDenyAction and wherever each
+ * individual feature wires this hook in.
  */
-import { useCallback, useState } from "react";
+import { useCallback, type MutableRefObject } from "react";
 
-import type { BonsaiCapabilityKey } from "./permissionDeepLink";
-import { resolvePermissionFocusTarget } from "./permissionDeepLink";
-import { armPermissionJump, consumePermissionJumpReturnTab } from "./permissionJumpRegistry";
+import { clearModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
+import { startSettingJump } from "../search-tab/bonsaiSettingJump";
+import { PERMISSIONS_PLACE, resolvePermissionFocusTarget, type BonsaiCapabilityKey } from "./permissionDeepLink";
+import { wayBackToLink } from "./permissionLinks";
 
 export type UsePermissionJumpArgs = {
   currentTab: string;
-  setCurrentTab: (tabId: string) => void;
+  /** The tab a closing box brings the person back to (useBonsaiPluginShell.ts). */
+  returnTabRef: MutableRefObject<string>;
 };
 
-export function usePermissionJump({ currentTab, setCurrentTab }: UsePermissionJumpArgs) {
-  const [permissionJumpReturnTab, setPermissionJumpReturnTab] = useState<string | null>(null);
-
-  const jumpToPermission = useCallback(
-    (capability: BonsaiCapabilityKey) => {
-      const focusTarget = resolvePermissionFocusTarget(capability);
-      armPermissionJump(currentTab, focusTarget);
-      setPermissionJumpReturnTab(currentTab);
-      setCurrentTab("permissions");
+/** In: the tab showing, and where a closing box goes back to. Out: the jump, called with the permission that is off. */
+export function usePermissionJump({ currentTab, returnTabRef }: UsePermissionJumpArgs): (capability: BonsaiCapabilityKey) => void {
+  return useCallback(
+    (capability) => {
+      /* A link may sit in a box that closes on the same press (saving a note): the close must end here, not at its opener. */
+      returnTabRef.current = PERMISSIONS_PLACE.tab;
+      clearModalReturnFocus();
+      startSettingJump(
+        { ...PERMISSIONS_PLACE, row: resolvePermissionFocusTarget(capability) },
+        { from: currentTab, goBack: wayBackToLink(currentTab, capability) },
+      );
     },
-    [currentTab, setCurrentTab],
+    [currentTab, returnTabRef],
   );
-
-  const returnFromPermissionJump = useCallback(() => {
-    const back = consumePermissionJumpReturnTab();
-    setPermissionJumpReturnTab(null);
-    if (back) setCurrentTab(back);
-  }, [setCurrentTab]);
-
-  return {
-    jumpToPermission,
-    returnFromPermissionJump,
-    permissionJumpReturnTab,
-  };
 }

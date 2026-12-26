@@ -59,3 +59,32 @@ class FakePlugin:
 def one_line_reply(text: str):
     """A fake streamed reply holding ``text`` as the whole assistant message."""
     return ndjson_response([json.dumps({"message": {"role": "assistant", "content": text}, "done": True})])
+
+
+def ask_with_fake_pieces(*pieces: str, logger=None, mode: str = "strategy", on_delta=None, chunk: int = 0, attachment_errors: list | None = None) -> dict:
+    """What post_ollama_chat hands back when the model streams ``pieces``, one reply each.
+
+    Every piece but the last ends on the length limit, so the soft continue asks for the next one;
+    the last ends normally. ``chunk`` streams each piece in bits of that many letters, so a test can see
+    what the screen is handed along the way (``on_delta``). The tests read the result's "response",
+    the text a person is shown.
+    """
+    from unittest.mock import MagicMock, patch
+
+    from backend.ask.ollama_service import post_ollama_chat
+
+    responses = []
+    for i, text in enumerate(pieces):
+        reason = "length" if i < len(pieces) - 1 else "stop"
+        bits = [text[at:at + chunk] for at in range(0, len(text), chunk)] if chunk > 0 else [text]
+        responses.append(ndjson_response([
+            *(json.dumps({"message": {"role": "assistant", "content": bit}}) for bit in bits),
+            json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": reason}),
+        ]))
+    with patch("backend.ask.ollama_service.urllib.request.urlopen") as urlopen:
+        urlopen.side_effect = responses
+        return post_ollama_chat(
+            "http://127.0.0.1:11434/api/chat", "qwen2.5:1.5b", [{"role": "user", "content": "q"}],
+            60, [], [], [], attachment_errors or [], logger or MagicMock(), mode, "5m",
+            cancel_requested=lambda: False, think_effort="off", on_delta=on_delta,
+        )

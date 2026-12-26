@@ -18,6 +18,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 install_fcntl_and_decky_stubs()
 
 from backend.chats.chat_memory_service import build_memory_lines
+from backend.chats.chat_slot_service import sanitize_slot
 from backend.chats.chat_summary_service import (
     MIN_KEPT_TURNS,
     SUMMARY_INPUT_CAP_TOKENS,
@@ -239,11 +240,11 @@ class WriteChatSummaryTests(unittest.TestCase):
         reset_token_accounting()
         self.plugin = FakePlugin()
 
-    def _run(self, plan, turns, *, reply_language="english"):
+    def _run(self, plan, turns, *, reply_language="english", chat=None):
         return asyncio.run(
             write_chat_summary(
                 self.plugin,
-                chat={"turns": turns},
+                chat={"turns": turns} if chat is None else chat,
                 plan=plan,
                 model_name="gemma4:e2b-it-qat",
                 url="http://127.0.0.1:11434/api/chat",
@@ -264,7 +265,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         )
 
     @patch("backend.chats.chat_summary_service._library_title_lookup", _stub_library_lookup)
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_written_summary_keeps_the_real_captured_text(self, mock_urlopen):
         fixture = next(r for r in _load_real_summaries() if r["lang"] == "english")
         turns = _chat(20)
@@ -286,7 +287,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertEqual(outcome.summary["covers_through_turn_id"], turns[-1]["id"])
         self.assertEqual(outcome.summary["turns_covered"], len(turns))
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_spanish_reply_language_keeps_the_spanish_summary(self, mock_urlopen):
         fixture = next(r for r in _load_real_summaries() if r["lang"] == "spanish")
         turns = _chat(6)
@@ -301,7 +302,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         system_text = body["messages"][0]["content"]
         self.assertIn("Spanish", system_text)
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_second_summary_carries_the_first_summarys_text_in_the_request(self, mock_urlopen):
         turns = _chat(4)
         previous = {"text": "Player is fighting Wheatley.", "covers_through_turn_id": "a0"}
@@ -315,7 +316,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertIn("Notes from earlier in this chat:", user_text)
         self.assertIn("Player is fighting Wheatley.", user_text)
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_hidden_block_never_reaches_the_request(self, mock_urlopen):
         turns = [
             {"id": "q0", "role": "user", "text": "how do i beat the radiance"},
@@ -331,7 +332,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertNotIn("vessel that was meant to contain her", body)
         self.assertIn("a hidden note was here", body)
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_failed_call_is_reported_as_failed_and_saves_nothing(self, mock_urlopen):
         mock_urlopen.side_effect = OSError("connection refused")
         turns = _chat(2)
@@ -343,7 +344,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertIsNone(outcome.summary)
 
     @patch("backend.chats.chat_summary_service.SUMMARY_TIME_LIMIT_SECONDS", 0.1)
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_stall_past_the_deadline_is_reported_as_timed_out_not_stopped(self, mock_urlopen):
         mock_urlopen.return_value = _SlowResponse(
             0.4, b'{"message":{"role":"assistant","content":"late"},"done":true}\n'
@@ -356,7 +357,7 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertEqual(outcome.status, "timed_out")
         self.assertIsNone(outcome.summary)
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_stop_mid_call_is_reported_as_stopped_and_saves_nothing(self, mock_urlopen):
         mock_urlopen.return_value = _StopMidReadResponse(
             self.plugin, b'{"message":{"role":"assistant","content":"partial"},"done":true}\n'
@@ -369,7 +370,130 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertEqual(outcome.status, "stopped")
         self.assertIsNone(outcome.summary)
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_summary_of_a_chat_with_an_open_ending_is_rated_high(self, mock_urlopen):
+        turns = [
+            {"id": "q0", "role": "user", "text": "How does the story end?"},
+            {"id": "a0", "role": "assistant", "text": "The hero gives up the crown and leaves."},
+        ]
+        mock_urlopen.return_value = one_line_reply("Notes about the story.")
+
+        outcome = self._run(self._plan_for(turns), turns)
+
+        self.assertEqual(
+            outcome.summary["spoiler_chance"],
+            {"level": "high", "reasons": ["ending_in_the_open"]},
+        )
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_summary_of_an_ordinary_chat_is_rated_low(self, mock_urlopen):
+        turns = _chat(4)
+        mock_urlopen.return_value = one_line_reply("Notes about the arena.")
+
+        outcome = self._run(self._plan_for(turns), turns)
+
+        self.assertEqual(outcome.summary["spoiler_chance"], {"level": "low", "reasons": []})
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_second_summary_over_a_high_one_stays_high(self, mock_urlopen):
+        previous = {
+            "text": "Earlier notes.",
+            "covers_through_turn_id": "a0",
+            "spoiler_chance": {"level": "high", "reasons": ["ending_in_the_open"]},
+        }
+        turns = _chat(4)
+        mock_urlopen.return_value = one_line_reply("Notes updated.")
+
+        outcome = self._run(self._plan_for(turns, previous=previous), turns)
+
+        self.assertEqual(
+            outcome.summary["spoiler_chance"],
+            {"level": "high", "reasons": ["ending_in_the_open"]},
+        )
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_an_old_unrated_summary_with_an_early_ending_is_rated_high_when_summed_again(self, mock_urlopen):
+        # A chat summed up on the build before ratings: its summary has no rating, and the ending
+        # was answered in the open early on. The newly covered turns hold no ending.
+        slot = sanitize_slot({"id": "chat-old", "turns": [
+            {"id": "q0", "role": "user", "text": "How does the story end?"},
+            {"id": "a0", "role": "assistant", "text": "The hero gives up the crown and leaves."},
+            {"id": "q1", "role": "user", "text": "Where is the shop?"},
+            {"id": "a1", "role": "assistant", "text": "Left of the gate."},
+            {"id": "q2", "role": "user", "text": "Which sword is best?"},
+            {"id": "a2", "role": "assistant", "text": "The long one."},
+        ]})
+        turns = slot["turns"]
+        previous = {"text": "Earlier notes.", "covers_through_turn_id": "a1"}
+        plan = SummaryPlan(
+            needed=True, covered_turns=turns[4:], kept_turns=[], oldest_turns_unread=0, previous=previous,
+        )
+        mock_urlopen.return_value = one_line_reply("Notes updated.")
+
+        outcome = self._run(plan, turns)
+
+        self.assertEqual(
+            outcome.summary["spoiler_chance"],
+            {"level": "high", "reasons": ["ending_in_the_open"]},
+        )
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_name_the_person_typed_in_a_kept_turn_is_not_counted_against_the_summary(self, mock_urlopen):
+        # The rating reads every turn the chat has, not only the covered ones: a boss the person
+        # named themself, even in a turn kept word for word, is theirs.
+        covered = [
+            {"id": "q0", "role": "user", "text": "tips for the arena"},
+            {
+                "id": "a0",
+                "role": "assistant",
+                "text": "Stay mobile.",
+                "transparency": {
+                    "kb_attached_notes": [{"name": "Moth Queen", "kind": "boss", "spoiler_protected": True}]
+                },
+            },
+        ]
+        kept = [{"id": "q1", "role": "user", "text": "What about the Moth Queen?"}]
+        plan = SummaryPlan(
+            needed=True, covered_turns=covered, kept_turns=kept, oldest_turns_unread=0, previous=None
+        )
+        mock_urlopen.return_value = one_line_reply("The player faces the Moth Queen.")
+
+        outcome = self._run(plan, covered, chat={})
+
+        self.assertEqual(outcome.summary["spoiler_chance"], {"level": "low", "reasons": []})
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_hidden_notes_are_not_counted_in_the_rating_yet(self, mock_urlopen):
+        # Call c1 (what the rating means) is open: until it is answered, a summary that left out
+        # hidden notes is not rated medium for that alone.
+        turns = [
+            {"id": "q0", "role": "user", "text": "how do i beat the radiance"},
+            {"id": "a0", "role": "assistant", "text": HOLLOW_KNIGHT_SPOILER_ANSWER},
+        ]
+        mock_urlopen.return_value = one_line_reply("Notes about Hollow Knight.")
+
+        outcome = self._run(self._plan_for(turns), turns)
+
+        self.assertEqual(outcome.summary["hidden_notes_left_out"], 1)
+        self.assertEqual(outcome.summary["spoiler_chance"], {"level": "low", "reasons": []})
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_the_written_log_line_names_the_level_and_codes_only(self, mock_urlopen):
+        turns = [
+            {"id": "q0", "role": "user", "text": "How does the story end?"},
+            {"id": "a0", "role": "assistant", "text": "The hero gives up the crown and leaves."},
+        ]
+        mock_urlopen.return_value = one_line_reply("Notes about the story.")
+
+        with patch("backend.chats.chat_summary_service.logger") as log:
+            self._run(self._plan_for(turns), turns)
+
+        written = [c.args[0] % c.args[1:] for c in log.info.call_args_list if "written" in c.args[0]]
+        self.assertEqual(len(written), 1)
+        self.assertIn("spoiler chance high (ending_in_the_open)", written[0])
+        self.assertNotIn("Notes about the story", written[0])
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_summary_run_after_an_earlier_stop_does_not_stop_itself(self, mock_urlopen):
         """The stop-flag trap (plan 68 section 1 / section 9): after a Stop, the abort flag stays
         raised until the next call lowers it. A summary that ran first without lowering it itself
@@ -383,9 +507,57 @@ class WriteChatSummaryTests(unittest.TestCase):
 
         self.assertEqual(outcome.status, "written")
 
+    # --- plan 103 lane B2: a reply wrapped in a code fence is a summary, not an empty one ------
+
+    _HADES_TURNS = [
+        {"id": "q0", "role": "user", "text": "how do i beat the first boss", "app_name": "Hades"},
+        {"id": "a0", "role": "assistant", "text": "Dash through the fire.", "app_name": "Hades"},
+    ]
+
+    def _run_fenced(self, mock_urlopen, reply):
+        mock_urlopen.return_value = one_line_reply(reply)
+        return self._run(self._plan_for(self._HADES_TURNS), self._HADES_TURNS)
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_summary_the_model_wrapped_whole_in_a_plain_fence_is_kept(self, mock_urlopen):
+        """The small model sometimes puts its whole answer in a code fence. The fence stripper
+        used to take the notes out with the fence, so a good reply became "Model returned an empty
+        summary." and the player read "Couldn't sum up the chat this time"."""
+        outcome = self._run_fenced(
+            mock_urlopen, "```\nGame: Hades\nPlayer asked how to beat the first boss.\n```"
+        )
+
+        self.assertEqual(outcome.status, "written")
+        self.assertIn("Player asked how to beat the first boss.", outcome.summary["text"])
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_text_tagged_fence_after_an_intro_keeps_every_note_line(self, mock_urlopen):
+        outcome = self._run_fenced(
+            mock_urlopen,
+            "Here are the notes:\n```text\nGame: Hades\nPlayer asked how to beat the first boss.\n```",
+        )
+
+        self.assertEqual(outcome.status, "written")
+        self.assertIn("Player asked how to beat the first boss.", outcome.summary["text"])
+        self.assertNotIn("```", outcome.summary["text"])
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_hidden_note_fence_in_the_reply_is_still_taken_out(self, mock_urlopen):
+        """Only plain fences are unwrapped: a fence the plugin itself uses for hidden notes still
+        goes, with what is inside it, so a spoiler can never be saved into the notes."""
+        outcome = self._run_fenced(
+            mock_urlopen,
+            "Player asked how to beat the first boss.\n"
+            "```bonsai-spoiler\nThe boss is secretly the player's brother.\n```",
+        )
+
+        self.assertEqual(outcome.status, "written")
+        self.assertIn("Player asked how to beat the first boss.", outcome.summary["text"])
+        self.assertNotIn("brother", outcome.summary["text"])
+
     # --- plan 78 helper H: the finished summary reads like a note a person would write ---------
 
-    @patch("backend.ask.ollama_chat_stream.urllib.request.urlopen")
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_game_line_naming_a_non_game_and_an_empty_stuck_line_do_not_reach_the_card(
         self, mock_urlopen
     ):

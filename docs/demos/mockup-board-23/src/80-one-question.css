@@ -1,0 +1,13 @@
+<style>
+/* Board 23: one question, so no tab row. Every name starts with t23. */
+.tabbar, #wait-line { display: none; }
+.t23-nums { width: 100%; max-width: 640px; margin: 14px 0 6px; border-collapse: collapse; font-size: 15px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.t23-nums th { padding: 0 6px 7px 0; text-align: left; vertical-align: bottom; font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
+.t23-nums td { padding: 9px 6px 9px 0; border-top: 1px solid var(--card-line); vertical-align: top; color: var(--ink); font-weight: 700; }
+.t23-nums td small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.t23-foot { margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+.t23-wrong { background: rgba(255,92,92,.24); box-shadow: inset 0 -2px 0 #ff6b6b; color: #fff; }
+.t23-key { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.t23-key b { color: #ff8f8f; }
+@media (max-width: 700px) { .ph-cards { top: env(safe-area-inset-top, 0px); } }
+</style>

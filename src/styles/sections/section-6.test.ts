@@ -221,3 +221,35 @@ describe("the 'What went wrong?' reason chips are tighter than the other reply b
     expect(match![1]!).toContain(`margin-top: calc(${plain(5)} - 8px) !important`);
   });
 });
+
+describe("the button at the foot of the warning's bubble (plan 107 L1, board 6 tab 8, Look E)", () => {
+  const css = buildSection6Section();
+  const rule = (selector: RegExp) => css.match(new RegExp(`${selector.source}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+
+  it("wears the chat's small button at the drawing's lighter fill and edge, so the bubble's colour shows through", () => {
+    const body = rule(/\.bonsai-scope button\.bonsai-chat-secondary-btn\.bonsai-chat-secondary-btn--soft,\s*\.bonsai-scope button\.bonsai-chat-secondary-btn\.bonsai-chat-secondary-btn--soft\.DialogButton/);
+    expect(body).toMatch(/rgba\(26, 42, 62, 0\.42\) 0%/);
+    expect(body).toMatch(/rgba\(18, 28, 42, 0\.5\) 100%/);
+    expect(body).toMatch(/border-color: rgba\(150, 178, 214, 0\.34\) !important/);
+    expect(body).toMatch(/color: #d4e2f2 !important/);
+    expect(body, "the ring's shadow is not overridden here").not.toMatch(/box-shadow/);
+  });
+
+  it("keeps its own top highlight only at rest, so the ring's shadow wins under the D-pad", () => {
+    expect(rule(/\.bonsai-scope button\.bonsai-chat-secondary-btn--soft:not\(\.gpfocus\):not\(:focus-visible\)/)).toMatch(
+      /box-shadow: inset 0 1px 0 rgba\(255, 255, 255, 0\.08\)/,
+    );
+  });
+
+  it("draws the line above it in the bubble's own edge colour, so it follows the character's accent", () => {
+    expect(rule(/\.bonsai-scope \.bonsai-answer-foot::before/)).toMatch(/background: var\(--bonsai-chat-ai-bubble-border/);
+    expect(rule(/\.bonsai-scope \.bonsai-answer-foot/)).toMatch(/padding-top: 8px/);
+  });
+
+  it("turns the ring beside Asking… and holds it still under reduced motion", () => {
+    expect(rule(/\.bonsai-scope button\.bonsai-chat-secondary-btn > span\.bonsai-answer-foot__spin/)).toMatch(/animation: bonsai-answer-foot-spin/);
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.bonsai-scope button\.bonsai-chat-secondary-btn > span\.bonsai-answer-foot__spin\s*\{\s*animation: none;/,
+    );
+  });
+});

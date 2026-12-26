@@ -19,17 +19,31 @@
  * `useStrategyChecklistSession`.
  *
  * Gotchas:
- *   - Ticked-off steps are carried across a revised list by two matches tried in order: the same
- *     step id if it is still used, and otherwise the same wording, compared with case and
- *     surrounding spaces ignored. A step whose wording and id both changed is treated as a new,
- *     unticked step — there is no way to tell at that point that it is meant to be the same step.
+ *   - A tick is carried across a revised list by the step's words alone, with case, marks and words
+ *     like "the" and "his" ignored. The id says nothing: every list the model writes counts from 1.
+ *     A step with other words is a new, unticked step.
  *   - A checklist with fewer than two usable steps, or no usable title, is rejected outright
  *     (`normalizeStrategyChecklist` returns `null`) rather than shown half-built.
+ *   - The route look: a step further on than the person has got is drawn covered (a
+ *     hatched dot and "Step N") until they tick the step before it or show it with A. Which steps are covered
+ *     is worked out here (`strategyRouteCoveredIds`); the steps a person uncovered by hand are the
+ *     state's `revealedIds`, saved in the back end with the ticks so Clear cache takes both.
  */
 import type { StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
 
-/** Coerce RPC `strategy_checklist` into a typed payload or null. */
-export function normalizeStrategyChecklist(raw: unknown): StrategyChecklistPayload | null {
+/** The chat and the answer a list came with, off a finished status or a saved list. Both or neither. */
+function checklistLink(from: unknown): Pick<StrategyChecklistPayload, "chatSlotId" | "turnId"> {
+  const o = (from ?? {}) as Record<string, unknown>;
+  const chatSlotId = typeof o.chat_slot_id === "string" ? o.chat_slot_id.trim() : "";
+  const turnId = typeof o.turn_id === "string" ? o.turn_id.trim() : "";
+  return chatSlotId && turnId ? { chatSlotId, turnId } : {};
+}
+
+/**
+ * Coerce RPC `strategy_checklist` into a typed payload or null. `link` is what names the chat and the answer:
+ * the finished status for a new list; a saved list names them itself.
+ */
+export function normalizeStrategyChecklist(raw: unknown, link: unknown = raw): StrategyChecklistPayload | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const title = o.title;
@@ -46,7 +60,7 @@ export function normalizeStrategyChecklist(raw: unknown): StrategyChecklistPaylo
     out.push({ id: id || String(out.length + 1), label });
   }
   if (out.length < 2) return null;
-  return { title: title.trim(), items: out };
+  return { title: title.trim(), items: out, ...checklistLink(link) };
 }
 
 export function normalizeStrategyChecklistStateFromSession(raw: unknown): StrategyChecklistState | null {
@@ -62,40 +76,73 @@ export function normalizeStrategyChecklistStateFromSession(raw: unknown): Strate
       if (id && valid.has(id) && !checkedIds.includes(id)) checkedIds.push(id);
     }
   }
+  const revealedRaw = o.revealed ?? o.revealedIds;
+  const revealedIds: string[] = [];
+  if (Array.isArray(revealedRaw)) {
+    const valid = new Set(base.items.map((it) => it.id));
+    for (const x of revealedRaw) {
+      const id = String(x ?? "").trim();
+      if (id && valid.has(id) && !revealedIds.includes(id)) revealedIds.push(id);
+    }
+  }
   return {
     ...base,
     checkedIds,
+    revealedIds,
     appId: typeof o.app_id === "string" ? o.app_id : typeof o.appId === "string" ? o.appId : undefined,
     appName:
       typeof o.app_name === "string" ? o.app_name : typeof o.appName === "string" ? o.appName : undefined,
   };
 }
 
-/** Preserve user-checked steps when the model revises item ids on the next reply. */
+/**
+ * Whether a list came with another chat than the open one. There is one list per game, so another chat of the same game
+ * may have left it: it is then not drawn here, and its ticks are not sent. Within its own chat a list stays, also under a
+ * later answer that brought none. A list that names no chat (0.6.0 saved no names) is held back only under an answer about
+ * another game: `newest` is the open chat's newest saved answer, left out while a newer one is not saved yet.
+ */
+export function checklistIsFromElsewhere(
+  list: StrategyChecklistPayload & { appId?: string },
+  slotId: string | null | undefined,
+  newest?: { appId?: string },
+): boolean {
+  if (list.chatSlotId) return list.chatSlotId !== slotId;
+  return newest?.appId !== undefined && newest.appId !== (list.appId ?? "");
+}
+
+/** Words that may change while the step stays the same. Never "not", "after" or "above": those make another step. */
+const LITTLE_WORDS = new Set(["the", "a", "an", "his", "her", "its", "their", "your"]);
+/** The saved file keeps this much of a step (MAX_LABEL_LEN in strategy_checklist_session_service.py). */
+const SAVED_STEP_LETTERS = 200;
+
+/** What two steps must have in common to be the same step: their words in order, without marks and little words. */
+function stepWords(label: string): string {
+  const plain = label.trim().slice(0, SAVED_STEP_LETTERS).toLowerCase();
+  const words = plain.replace(/['\u2019]/g, "").match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  return words.filter((word) => !LITTLE_WORDS.has(word)).join(" ") || plain;
+}
+
+/**
+ * The next answer's list, with the ticks and the shown steps of the list before it. They come over only to the same step,
+ * told by its words (`stepWords`), never by its number: every list counts from 1. A step the AI worded anew loses its
+ * tick, which is better than a tick nobody made. Nothing comes over from another chat's list.
+ */
 export function mergeStrategyChecklistState(
-  prev: StrategyChecklistState | null,
+  before: StrategyChecklistState | null,
   incoming: StrategyChecklistPayload,
   ctx?: { appId?: string; appName?: string },
 ): StrategyChecklistState {
-  const prevChecked = new Set(prev?.checkedIds ?? []);
-  const prevById = new Map((prev?.items ?? []).map((it) => [it.id, it.label.trim().toLowerCase()]));
-  const checkedIds: string[] = [];
-  for (const item of incoming.items) {
-    if (prevChecked.has(item.id)) {
-      checkedIds.push(item.id);
-      continue;
-    }
-    const norm = item.label.trim().toLowerCase();
-    for (const [pid, plab] of prevById.entries()) {
-      if (plab === norm && prevChecked.has(pid)) {
-        checkedIds.push(item.id);
-        break;
-      }
-    }
-  }
+  const prev = before && incoming.chatSlotId && checklistIsFromElsewhere(before, incoming.chatSlotId) ? null : before;
+  const comeOver = (ids: readonly string[] = []) => {
+    const words = new Set(prev?.items.filter((it) => ids.includes(it.id)).map((it) => stepWords(it.label)));
+    return incoming.items.filter((it) => words.has(stepWords(it.label))).map((it) => it.id);
+  };
+  const checkedIds = comeOver(prev?.checkedIds);
+  const revealedIds = comeOver(prev?.revealedIds);
   return {
     ...incoming,
     checkedIds,
+    revealedIds,
     appId: ctx?.appId ?? prev?.appId,
     appName: ctx?.appName ?? prev?.appName,
   };
@@ -117,7 +164,49 @@ export function strategyChecklistToSavePayload(state: StrategyChecklistState) {
     title: state.title,
     items: state.items,
     checked_ids: state.checkedIds,
+    revealed: state.revealedIds ?? [],
     app_id: state.appId ?? "",
     app_name: state.appName ?? "",
+    ...(state.chatSlotId && state.turnId ? { chat_slot_id: state.chatSlotId, turn_id: state.turnId } : {}),
   };
+}
+
+/** A list shorter than this draws every step open: with two steps there is nothing worth keeping back. */
+const STRATEGY_ROUTE_MIN_STEPS_FOR_COVERS = 3;
+
+/**
+ * The steps drawn covered on the route. A step is open when it is the first, is ticked, follows a ticked
+ * step, or was uncovered by hand (`revealedIds`); every other step is covered. A list shorter than
+ * `STRATEGY_ROUTE_MIN_STEPS_FOR_COVERS` has no covers.
+ */
+export function strategyRouteCoveredIds(
+  checklist: Pick<StrategyChecklistState, "items" | "checkedIds">,
+  revealedIds: readonly string[],
+): Set<string> {
+  const covered = new Set<string>();
+  if (checklist.items.length < STRATEGY_ROUTE_MIN_STEPS_FOR_COVERS) return covered;
+  const ticked = new Set(checklist.checkedIds);
+  const revealed = new Set(revealedIds);
+  checklist.items.forEach((item, idx) => {
+    const before = idx > 0 ? checklist.items[idx - 1] : undefined;
+    const open = idx === 0 || ticked.has(item.id) || (before != null && ticked.has(before.id)) || revealed.has(item.id);
+    if (!open) covered.add(item.id);
+  });
+  return covered;
+}
+
+/** "Needs:" with the separators the model writes before it ("Step. Needs: x", "Step (needs: x)", "Step — Needs: x"). */
+const STEP_NEEDS_RE = /^(.*?)[\s(\u2013\u2014;,-]*\bneeds:\s*(.*?)[\s).]*$/i;
+
+/**
+ * A step's own "what you need" words, split from the step: "Beat him. Needs: the Crest" gives the step
+ * "Beat him." and the need "the Crest". A step with no "Needs:", or nothing on either side of it, is
+ * left whole with no need. The model is not asked for this line yet; it is drawn only when it writes one.
+ */
+export function splitStrategyStepNeeds(label: string): { text: string; needs: string | null } {
+  const m = STEP_NEEDS_RE.exec(label.trim());
+  const text = m?.[1]?.trim() ?? "";
+  const needs = m?.[2]?.trim() ?? "";
+  if (!m || !text || !needs) return { text: label.trim(), needs: null };
+  return { text, needs };
 }

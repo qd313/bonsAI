@@ -60,7 +60,7 @@ Gotchas:
     already doing at the time: writing files, reading the screenshot library, and
     reading Steam's logs. Two are deliberately left off even so -- the microphone,
     because it is a microphone; and internet downloads, because the first download
-    notice asks for it in place (the maintainer, 2026-09-26: off on a fresh install,
+    notice asks for it in place (the maintainer's call: off on a fresh install,
     and nothing reaches the internet while it is off).
 """
 
@@ -81,7 +81,7 @@ CAPABILITY_KEYS = (
 # The one refusal every download entry point returns while internet_downloads is off. The
 # screen matches on error == "downloads_off" to offer the permission in place.
 DOWNLOADS_OFF_ERROR = "downloads_off"
-DOWNLOADS_OFF_REASON = "Internet downloads are off. Turn them on in Permissions to download."
+DOWNLOADS_OFF_REASON = "Internet downloads are off. Turn them on in Settings, under Permissions, to download."
 
 # Session Kids master lock (Steam parental). Not persisted — frontend pushes via RPC.
 # Checked first in capability_enabled so every key (including future Web) denies while active.

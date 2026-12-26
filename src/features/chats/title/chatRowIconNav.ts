@@ -1,9 +1,9 @@
 /**
  * Title: Handing Steam's ring to the + and the delete icon on the chat's name row
  *
- * Purpose: The + and the delete icon (plan 87 F5) sit at the two ends of the chat's name row in Decky's
+ * Purpose: The + and the delete icon sit at the two ends of the chat's name row in Decky's
  * title bar, outside bonsAI's own box, so every way onto them is Steam's own transfer (a nav node's
- * `TakeFocus`), never a plain `focus()` (AGENTS.md, "The Steam Deck focus graph"). Each icon registers its
+ * `TakeFocus`), never a plain `focus()` (docs/focus-graph.md). Each icon registers its
  * nav node here while it is drawn (under "chat-name-new" and "chat-name-delete" in the shared registry), and
  * the name's Left and Right, B on an icon and the delete box's return all go through the functions below.
  *
@@ -19,7 +19,7 @@
  * Does not: Decide when the ring moves; callers do. Does not draw anything.
  */
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavFocusId, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
-import { catchArrowLandingAfterReturn, returnRingToChatName } from "./chatNameNav";
+import { catchArrowLandingAfterReturn, chatNameElement, returnRingToChatName } from "./chatNameNav";
 
 export type ChatIconKind = "new" | "delete";
 
@@ -73,6 +73,8 @@ export function returnRingAfterDeleteBox(): boolean {
   }
   return returnRingToChatName();
 }
+returnRingAfterDeleteBox.drawnNow = (): HTMLElement | null =>
+  (afterDeleteBox === "delete-icon" && elements.delete) || chatNameElement();
 
 /** Test-only reset. */
 export function resetChatRowIconNav(): void {

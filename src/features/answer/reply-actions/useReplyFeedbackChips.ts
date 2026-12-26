@@ -9,10 +9,9 @@
  * Does not: Hold Retry. Retry asks again straight away, so it stays with the code that asks.
  *           It does not own the shared note of a pending follow-up either: the submit path clears
  *           that in three places, so it stays with the Ask hook and is handed in here.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-15. Two things fix where this is
- *          called from, and both were checked before the move: it must come after the request id
+ * Caution: Two things fix where this is called from: it must come after the request id
  *          it saves alongside exists, and before the Ask bar's clear button, which wipes the chip
- *          error. Nothing between the old and new position reads or writes any of this state.
+ *          error.
  *
  *          The rating and "a chip was used" are also remembered outside the hook, per reply (see
  *          rememberedFeedback below): the panel remounts every time Steam's side panel closes and
@@ -21,7 +20,7 @@
 import { useCallback, useEffect, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { toaster } from "@decky/api";
 
-import type { AskModeId } from "../../settings/bonsaiSettingsSchema";
+import type { AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import {
   composeChipAutofillPrefix,
   replyMicroActionById,
@@ -38,7 +37,7 @@ export type UseReplyFeedbackChipsArgs = {
   /** A chip writes the reworded question straight into the Ask box. */
   setUnifiedInput: (value: string) => void;
   /** Falls back to this when the reply does not record which mode produced it. */
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   /**
    * Shared with the Ask hook: a chip writes the parent question and answer here and the submit
    * path reads and clears it. It stays out there because submitting clears it in three places.
@@ -46,8 +45,11 @@ export type UseReplyFeedbackChipsArgs = {
   pendingReplyFollowUpRef: RefObject<ReplyFollowUpPending | null>;
 };
 
+/** Saves the rating. `quiet`: with no message when it is saved ("I beat ..." says so by itself). */
+export type ReplyFeedback = (rating: "up" | "down", how?: { quiet?: boolean }) => Promise<void>;
+
 export interface ReplyFeedbackChips {
-  onReplyFeedback: (rating: "up" | "down") => Promise<void>;
+  onReplyFeedback: ReplyFeedback;
   onReplyMicroAction: (chipId: ReplyMicroActionId) => Promise<void>;
   liveReplyFeedbackRating: "up" | "down" | null;
   liveReplyChipUsed: boolean;
@@ -64,8 +66,8 @@ type RememberedFeedback = { rating: "up" | "down" | null; chipUsed: boolean };
  * Hook state starts over whenever the panel remounts -- Steam closes and reopens its side panel
  * for its own windows (the chat row's save icon does this), and on every QAM close and reopen --
  * while the answer itself comes back from the session-survival snapshot. Without this the
- * restored answer drew as never rated: thumbs live again and the "What went wrong?" chips gone
- * (plan 72, workshop:test-evidence/plan72-F-ROW.json). A chat switch away and back is the same
+ * restored answer drew as never rated: thumbs live again and the "What went wrong?" chips gone.
+ * A chat switch away and back is the same
  * story. Keyed by request id as well as the words, so the same words served again for a new
  * question (the answer cache) start unrated. A plugin reload still forgets; the rating is not
  * written into the chat's saved file.
@@ -91,7 +93,7 @@ function recall(key: string | null): RememberedFeedback {
 /*
  * The same reply with no request id. A chat opened from disk brings its newest answer back without
  * one (only the live poll knows it), so a reply rated when it arrived would not be found again
- * after a chat switch (plan 76 lane 4). Every rating is also written under this key, and only a
+ * after a chat switch. Every rating is also written under this key, and only a
  * reply with no request id ever reads it, so the answer-cache case above is unaffected.
  */
 function requestlessKey(key: string): string | null {
@@ -157,8 +159,8 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
     setLiveReplyChipError(null);
   }, [replyKey]);
 
-  const onReplyFeedback = useCallback(
-    async (rating: "up" | "down") => {
+  const onReplyFeedback = useCallback<ReplyFeedback>(
+    async (rating, how) => {
       setLiveReplyFeedbackRating(rating);
       remember(replyKey, { rating });
       setLiveReplyChipError(null);
@@ -168,6 +170,7 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
           [rating, lastRequestId ?? 0, lastExchange?.question?.length ?? 0, true, ""],
           DECKY_RPC_TIMEOUT_MS
         );
+        if (how?.quiet) return;
         toaster.toast({
           title:
             rating === "up"

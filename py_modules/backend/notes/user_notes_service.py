@@ -36,6 +36,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from backend.knowledge.game_file_names import without_file_tags
+
 USER_NOTES_FILE = "user_notes.json"
 SCHEMA_VERSION = 1
 MAX_USER_NOTES = 40
@@ -261,24 +263,33 @@ def _one_line(text: str) -> str:
     return " ".join(str(text).split())
 
 
-def _note_applies(note: dict[str, Any], app_id: str, title: str) -> bool:
-    """Is this note for the turn's game, or for every game?
+def _note_match(note: dict[str, Any], app_id: str, title: str) -> str:
+    """How this note fits the turn: "" not at all, "tags" only once the file tags are off both
+    titles, "yes" otherwise.
 
     Same Steam app id when both sides have one; otherwise (the turn has no app id, or the note
-    was kept under a title only) the same game title, compared without case.
+    was kept under a title only) the game title, compared without case. A game added from a file
+    is named with the file's tags ("Yoshi's Story (USA)"), so a title that differs only in those
+    is the same game. The saved note is only read, never changed.
     """
     note_id, note_title = note["app_id"], note["game_title"].casefold()
     if not note_id and not note_title:
-        return True
+        return "yes"
     if note_id and app_id:
-        return note_id == app_id
-    return bool(title) and note_title == title
+        return "yes" if note_id == app_id else ""
+    if not title:
+        return ""
+    if note_title == title:
+        return "yes"
+    bare = without_file_tags(note_title)
+    return "tags" if bare and bare == without_file_tags(title) else ""
 
 
 def pick_notes_for_turn(notes: list[dict[str, Any]], *, app_id: str, game_title: str) -> AskNotes:
     """The notes an Ask question reads: those that are on and apply, newest first, at most 8
     notes and 1,000 characters of note text in all (a note that would pass the character cap
-    ends the list; an older, shorter one never jumps ahead of it).
+    ends the list; an older, shorter one never jumps ahead of it). A note that fits only once the
+    file tags are off comes after all the others.
 
     ``app_id`` and ``game_title`` are the turn's own: the running game's id and name, or, with
     nothing running, no id and the title the Ask flow worked out from the question's words or the
@@ -286,7 +297,9 @@ def pick_notes_for_turn(notes: list[dict[str, Any]], *, app_id: str, game_title:
     """
     turn_id = str(app_id or "").strip()
     turn_title = str(game_title or "").strip().casefold()
-    applying = [n for n in _newest_first(notes) if _note_applies(n, turn_id, turn_title)]
+    matched = [(n, _note_match(n, turn_id, turn_title)) for n in _newest_first(notes)]
+    # A stable sort: the notes that fit only without the file tags go last, each group newest first.
+    applying = [n for n, how in sorted(matched, key=lambda m: m[1] == "tags") if how]
     chosen: list[dict[str, str]] = []
     used = 0
     for note in applying:

@@ -9,8 +9,8 @@ Used for: the setup run in local_ollama_setup_service.py, right after the progra
     refreshed. Also holds `try_restart_ollama_user_service()`, the "wake a stopped Ollama" helper
     that the connection test and the setup run already used.
 
-Solves: Found on the Deck 2026-10-09: the program file was the new 0.40.2 while the Ollama that
-    answered had run for three days and was still 0.34.1. The tab shows the running server's
+Solves: A refreshed program file with an old Ollama still answering (seen on the Deck: file 0.40.2, the
+    server that answered had run for three days and was still 0.34.1). The tab shows the running server's
     version, so the button looked like it did nothing. Two causes sat behind it. The restart code
     only ever asked for a unit called ``ollama``, but the unit this plugin writes is called
     ``bonsai-ollama-autostart.service``. And the plugin's own process cannot reach the user's
@@ -52,6 +52,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from backend.ollama.ollama_binary_install import InstallStopped, run_cancellable
 from backend.ollama.ollama_reply_limits import read_json_capped
 
 # Same value as ollama_local_autostart_service.UNIT_NAME (a test checks they agree). Kept here
@@ -84,7 +85,7 @@ def _host_env() -> dict[str, str]:
 
 def user_bus_env() -> dict[str, str]:
     """Environment for ``systemctl --user``: the plugin's backend starts without the session bus
-    variables (measured on the Deck 2026-09-12), so fill them in from /run/user/<uid> when the
+    variables (measured on the Deck), so fill them in from /run/user/<uid> when the
     socket is there."""
     env = _host_env()
     getuid = getattr(os, "getuid", None)
@@ -99,29 +100,41 @@ def user_bus_env() -> dict[str, str]:
     return env
 
 
-def _run_user_systemctl(args: list[str], timeout: float = 45.0) -> tuple[int, str]:
-    """(return code, output text) of ``systemctl --user <args>``; (-1, reason) if it cannot run."""
+def _run_user_systemctl(args: list[str], timeout: float = 45.0, cancelled: Optional[Callable[[], bool]] = None) -> tuple[int, str]:
+    """(return code, output text) of ``systemctl --user <args>``; (-1, reason) if it cannot run.
+
+    With ``cancelled`` the call is ended as soon as it turns true (InstallStopped is raised); without it the call
+    runs to its end, as before.
+    """
+    cmd = ["systemctl", "--user", *args]
     try:
-        r = subprocess.run(
-            ["systemctl", "--user", *args],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-            env=user_bus_env(),
-        )
+        if cancelled is None:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False, env=user_bus_env())
+        else:
+            r = run_cancellable(cmd, env=user_bus_env(), timeout=timeout, cancelled=cancelled)
         return r.returncode, ((r.stdout or "") + (r.stderr or "")).strip()
+    except InstallStopped:
+        raise
     except Exception as exc:
         return -1, str(exc)
 
 
-def try_restart_ollama_user_service(shell_log: Callable[[str], None]) -> None:
+def try_restart_ollama_user_service(shell_log: Callable[[str], None], cancelled: Optional[Callable[[], bool]] = None) -> None:
     """Best-effort start of the user unit for common SteamOS / Linux layouts (ours, then the
-    official installer's). A unit that is not there fails quietly."""
+    official installer's). A unit that is not there fails quietly.
+
+    ``cancelled`` (the setup run's Stop): a call in progress is ended and the rest are skipped. The connection
+    test passes nothing and behaves as before.
+    """
     for unit in (AUTOSTART_UNIT_NAME, OFFICIAL_UNIT_NAME):
         for verb in ("try-restart", "start"):
+            if cancelled is not None and cancelled():
+                return
             shell_log(f"[bonsAI] Trying: systemctl --user {verb} {unit}")
-            _rc, text = _run_user_systemctl([verb, unit], timeout=30.0)
+            try:
+                _rc, text = _run_user_systemctl([verb, unit], timeout=30.0, cancelled=cancelled)
+            except InstallStopped:
+                return
             if text:
                 shell_log(text)
 
@@ -327,7 +340,7 @@ def restart_server_onto_new_binary(
     return result
 
 
-def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *, server_v: str, binary_v: str) -> str:
+def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *, server_v: str, binary_v: str, skipped_copies: int = 0) -> str:
     """The one plain sentence the tab shows when a setup run ends well. In: the profile that ran,
     the tags it pulled, what the restart reported, and the versions read at the very end."""
     plural = "s" if len(tags) != 1 else ""
@@ -338,11 +351,17 @@ def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *
     models = (
         f" {len(tags)} model{plural} refreshed."
         if tags
-        else " No models are installed yet; use Browse models to download one."
+        else (
+            " No models from Ollama's own library to refresh."
+            if skipped_copies
+            else " No models are installed yet. Use AI models (on the AI tab) to download one."
+        )
     )
+    if skipped_copies:  # a community copy is not refreshed by Update (it would contact the site the copy came from)
+        models += f" {skipped_copies} community cop{'y was' if skipped_copies == 1 else 'ies were'} not updated."
     how = restart.get("how")
     if server_v and binary_v and server_v != binary_v:
-        return f"Updated to {binary_v}; restart the Deck to use it (Ollama {server_v} is still running)." + models
+        return f"Updated to {binary_v}. Restart the Deck to use it (Ollama {server_v} is still running)." + models
     if not shown:
         return "Update finished." + models
     if how in ("unit", "direct"):
@@ -359,6 +378,7 @@ def record_result(
     restart_info: dict[str, Any],
     ollama_bin: str,
     cli_env: Optional[dict[str, str]] = None,
+    skipped_copies: int = 0,
 ) -> None:
     """Write the end-of-run facts the tab reads from the setup status: the version now running,
     whether the Deck still needs a restart, and the one plain sentence to show."""
@@ -367,4 +387,6 @@ def record_result(
     state["progress_text"] = ""
     state["ollama_version"] = server_v or binary_v
     state["needs_device_restart"] = bool(restart_info) and bool(server_v and binary_v and server_v != binary_v)
-    state["result_line"] = update_result_line(profile, tags, restart_info, server_v=server_v, binary_v=binary_v)
+    state["result_line"] = update_result_line(
+        profile, tags, restart_info, server_v=server_v, binary_v=binary_v, skipped_copies=skipped_copies
+    )

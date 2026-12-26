@@ -2,8 +2,8 @@
  * Title: The summary card's offer of a fresher chat title
  *
  * Purpose: When the summary the AI wrote also suggested a better title for the chat, one quiet row
- * under the card's lines asks "Rename this chat to "..."?" with two choices, Rename and Keep
- * (plan 79, D122 item 6). Nothing pops up and nothing is renamed without a yes.
+ * under the card's lines asks "Rename this chat to "..."?" with two choices, Rename and Keep.
+ * Nothing pops up and nothing is renamed without a yes.
  *
  * Used for: SessionSumUpSection.tsx, directly under the summary card.
  *
@@ -14,7 +14,7 @@
  * the ordinary rename call). Does not decide whether an offer exists -- the caller only mounts this
  * when the summary holds a suggestion, and the back end never stores one for a title typed by hand.
  *
- * Focus graph (new controls, AGENTS.md "Adding a new control"; Steam calls the move handlers):
+ * Focus graph (docs/focus-graph.md; Steam calls the move handlers):
  *
  *   What the AI remembers card          <- Down from the card lands on Rename
  *      | Down            ^ Up
@@ -23,14 +23,17 @@
  *   whatever follows the section (`onMoveDownPastSection`)
  *
  * Up from either button returns to the card. The card, the buttons and the Sum up button are
- * siblings in one container, so the hops between them are plain `focus()` calls (focusRowElement).
+ * siblings in one container, so the hops between them are plain `focus()` calls, and Steam's own
+ * transfer while the panel's page lacks the browser's focus (focusStopHonestly).
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
 
 import { isDeckDirectionLeftEvent, isDeckDirectionRightEvent } from "../../../shared/dpad/focusNavigation";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
-import { focusRowElement } from "../../../shared/dpad/focusPerTurnRow";
+import { leftAtEdge } from "../../../shared/dpad/leftEdge";
+import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { revealBelowKeepingAsItSettles } from "../../../shared/dpad/chatPanelScroll";
 import { TITLE_OFFER_KEEP, TITLE_OFFER_YES } from "./chatSumUpModel";
 import { directionHandlers } from "./sumUpDirectionHandlers";
@@ -38,14 +41,17 @@ import { textPx } from "../../../styles/textPx";
 
 let renameEl: HTMLElement | null = null;
 let keepEl: HTMLElement | null = null;
+/** Each button's own Steam nav node; one offer is mounted at a time. */
+const renameNav: NavRefHolder = { current: null };
+const keepNav: NavRefHolder = { current: null };
 
 /** The offer's first stop (Rename), when an offer is showing. */
 export function focusTitleOffer(): boolean {
-  return renameEl ? focusRowElement(renameEl) : false;
+  return renameEl ? focusStopHonestly(renameEl, "title-offer") : false;
 }
 
 function focusKeep(): boolean {
-  return keepEl ? focusRowElement(keepEl) : false;
+  return keepEl ? focusStopHonestly(keepEl, "title-offer-keep") : false;
 }
 
 /**
@@ -146,12 +152,14 @@ export function SessionTitleOffer(props: {
         className="bonsai-sumup-offer-btn"
         ref={(el: HTMLElement | null) => {
           renameEl = el;
+          registerRowNav(el, renameNav);
         }}
+        {...({ navRef: renameNav } as Record<string, unknown>)}
         aria-label={`${TITLE_OFFER_YES}: ${question}`}
         onOKButton={onRename}
         onClick={onRename}
         onFocus={reveal(() => renameEl)}
-        {...buttonHandlers(() => renameEl, { up: onMoveUpToCard, down: onMoveDownPastOffer, left: () => true, right: focusKeep })}
+        {...buttonHandlers(() => renameEl, { up: onMoveUpToCard, down: onMoveDownPastOffer, left: () => leftAtEdge("title-offer"), right: focusKeep })}
       >
         {TITLE_OFFER_YES}
       </Focusable>
@@ -159,7 +167,9 @@ export function SessionTitleOffer(props: {
         className="bonsai-sumup-offer-btn"
         ref={(el: HTMLElement | null) => {
           keepEl = el;
+          registerRowNav(el, keepNav);
         }}
+        {...({ navRef: keepNav } as Record<string, unknown>)}
         aria-label={`${TITLE_OFFER_KEEP}: leave the title as it is`}
         onOKButton={onKeep}
         onClick={onKeep}

@@ -1,0 +1,93 @@
+<style>
+/* ============================================================
+   Board 9, tab 1 (plan 110): searching the web, switching it on.
+   The Permissions tab drawn on the kit's own Steam rows (43-tabs.css: .t-sec, .t-tog, .t-sw, .t-stack), with the
+   plugin's own sizes and colours copied from the code:
+     - the intro line and the parental-controls banner: PermissionsTab.tsx (12 px, #9fb7d5 and #f0c674, line 1.45);
+     - the two-button box: TwoButtonConfirmModal.tsx (title 16 px bold white, gap 10, words 12 px #9fb7d5 at 1.45,
+       two 32-point buttons 8 apart, the action left in Steam's primary look, Cancel right in frosted glass) and
+       confirmBoxButtons.ts; the box colour rgb(14, 20, 27) is the one CONFIRM_BOX_PINNED_STYLE names;
+     - the address field: OllamaWhereAiRunsSection.tsx ("PC address": small caps, 11 px, #b8c6d6; help 10 px #6b7c90).
+   The box at its real width (616 points) is board 8's measure (68-firstrun.css), not the code's.
+   Everything is .b9t1-.
+   ============================================================ */
+
+/* the tab's own lines */
+.b9t1-intro { font-size: 12px; line-height: 1.45; color: #9fb7d5; padding: 0 16px 4px; }
+.b9t1-lock { font-size: 12px; line-height: 1.45; color: #f0c674; padding: 0 16px 4px; }
+.b9t1-tog.b9t1-off { opacity: .45; }
+.b9t1-cut { font-size: 11px; color: #6b7c90; font-style: italic; padding: 6px 16px; }
+
+/* the set-up part that grows under the web row once it is on */
+.b9t1-setup { padding: 2px 0 10px; border-bottom: 1px solid #272c32; margin: 0 16px; }
+.b9t1-setup .t-title { padding: 8px 0 0; }
+.b9t1-setup .t-stack { padding: 4px 0 6px; }
+.b9t1-setup .t-stack .t-opt { height: auto; min-height: 35px; padding: 4px 10px; line-height: 1.2; }
+.b9t1-krow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 4px 8px; margin-top: 4px; border-radius: 2px;
+  border: 0; background: #32373d; color: #dcdedf; font-size: 13px; text-align: left; }
+.b9t1-krow .b9t1-kl { flex: 1; min-width: 0; }
+.b9t1-krow .b9t1-kv { flex: none; font-size: 11px; color: #9fb7d5; }
+.b9t1-krow.static { background: none; padding-left: 0; padding-right: 0; }
+.qam .b9t1-krow[data-stop].ring { outline: none; box-shadow: none; background: #fff; color: #0e141b; }
+.qam .b9t1-krow.ring .b9t1-kv { color: #0e141b; }
+.b9t1-saved { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 4px; font-size: 12px; color: #81c784; }
+.b9t1-saved span { flex: 1; min-width: 0; }
+.b9t1-sbtn { flex: none; height: 28px; padding: 0 12px; border-radius: 2px; border: 0; background: #32373d; color: #dcdedf; font-size: 12px; }
+.b9t1-sbtn.wide { display: block; width: 100%; height: 34px; margin-top: 6px; font-size: 13px; }
+.b9t1-sbtn.small { display: block; height: 26px; margin-top: 6px; font-size: 11px; padding: 0 10px; }
+.qam .b9t1-sbtn[data-stop].ring { outline: none; box-shadow: none; background: #fff; color: #0e141b; }
+.b9t1-help { font-size: 10px; line-height: 1.35; color: #6b7c90; margin-top: 4px; }
+.b9t1-done { font-size: 11px; line-height: 1.35; color: #81c784; margin-top: 6px; }
+.b9t1-flab { font-variant: small-caps; letter-spacing: .06em; font-size: 11px; font-weight: 600; color: #b8c6d6; margin: 8px 0 2px; }
+.b9t1-field { display: block; width: 100%; height: 32px; border-radius: 2px; border: 1px solid rgba(255,255,255,.12); background: #0b0e12; color: #dcdedf;
+  font-size: 13px; text-align: left; padding: 0 8px; }
+.b9t1-field.empty { color: #6b7c90; }
+.qam .b9t1-field[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: -2px; box-shadow: none; }
+
+/* the two-button box, over the panel (narrower than on the Deck) and at its real width */
+.b9t1-scrim { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 8px; }
+.b9t1-box, .b9t1-pop { background: rgb(14,20,27); border: 1px solid rgba(255,255,255,.12); border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  color: #cdd9e6; font-family: var(--q-font); font-size: 12px; line-height: 1.45; text-align: left; box-sizing: border-box; }
+.b9t1-box { width: 100%; padding: 14px 12px 12px; }
+.b9t1-pop { width: 616px; padding: 26px 24px; }
+.b9t1-bt { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.3; }
+.b9t1-bw { color: #9fb7d5; margin-bottom: 10px; }
+.b9t1-bw p + p { margin-top: 8px; }
+.b9t1-brow { display: flex; gap: 8px; }
+.b9t1-bact, .b9t1-bsafe { flex: 1 1 0; min-width: 0; height: 32px; border-radius: 2px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  font-family: var(--q-font); padding: 0 10px; }
+.b9t1-bact { border: 0; background: #3d4450; color: #dcdedf; }
+.b9t1-bsafe { border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; }
+.qam .b9t1-bact[data-stop].ring { outline: none; box-shadow: none; background: #1a9fff; color: #fff; }
+.qam .b9t1-bsafe[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* the stand-in for Steam's keyboard */
+.b9t1-kbd { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: #10151b; border-top: 2px dashed rgba(251,191,36,.55); padding: 10px 12px 12px; }
+.b9t1-kbd-tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fbbf24; margin-bottom: 4px; }
+.b9t1-kbd-say { font-size: 12px; line-height: 1.4; color: #dcdedf; margin-bottom: 8px; }
+.b9t1-kbd-keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-bottom: 8px; }
+.b9t1-kbd-keys i { height: 18px; border-radius: 3px; background: #262f3b; }
+.b9t1-kbd .b9t1-brow .b9t1-bsafe, .b9t1-kbd .b9t1-brow .b9t1-bact { font-size: 12px; }
+
+/* a column as wide as the plugin, for the state strip */
+.b9t1-col { width: 300px; background: var(--q-bg); padding: 0 0 8px; box-sizing: border-box; font-family: var(--q-font); }
+
+/* on the page, under a drawing */
+.b9t1-sug { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0 4px; font-size: 12.5px; color: var(--ink-2, #c7d1db); line-height: 1.4; }
+.b9t1-sug b { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--leaf-ink, #0e141b); background: var(--leaf, #86efac); border-radius: 999px; padding: 1px 8px; }
+.b9t1-note { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 6px 4px 0; line-height: 1.45; }
+.b9t1-note b { color: var(--ink, #fff); }
+.b9t1-look { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 6px 4px 0; line-height: 1.45; }
+.b9t1-look b { color: var(--ink, #fff); }
+.b9t1-count { font-size: 14px; font-weight: 700; color: var(--ink, #fff); margin: 6px 4px 0; }
+.b9t1-log { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 8px 4px 0; line-height: 1.45; min-height: 3em; }
+.b9t1-log b { color: var(--ink, #fff); }
+.b9t1-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 4px 0; }
+.b9t1-ctl button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--card-line, #3d4450); background: transparent; color: var(--ink-2, #c7d1db); cursor: pointer; }
+.b9t1-ctl button:hover { color: var(--ink, #fff); }
+.b9t1-between { margin: 14px 0 4px; padding: 12px 14px; border: 1px dashed var(--card-line, #3d4450); border-radius: 14px; }
+.b9t1-between h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink, #fff); }
+.b9t1-between p { margin: 0; font-size: 13px; color: var(--ink-2, #c7d1db); line-height: 1.45; }
+/* on a phone, room for the 300-point panel without a sideways scroll */
+@media (max-width: 420px) { #tab-p110-t1 .opt { padding: 12px 6px; } #tab-p110-t1 .deck-wrap { padding: 10px 0; } }
+</style>

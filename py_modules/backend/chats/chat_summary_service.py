@@ -34,7 +34,8 @@ How it works:
     ahead of what was said since -- and makes the one streamed call, the same one the answer
     itself uses, with thinking off and a hard overall time limit enforced by closing the
     connection out from under it if the model is still going at 120 seconds.
- 5. The reply is cleaned (any fence or status tag stripped, capped at 2,000 characters) and
+ 5. The reply is cleaned (a hidden-note fence or status tag taken out, a plain fence round the
+    notes unwrapped and kept, capped at 2,000 characters) and
     handed back as a plain dict the caller saves. Nothing is saved here.
  6. For a chat whose title the person did not type, the same request also asks whether the title
     still fits (``chat_summary_title.py``); a better title the AI suggests rides in the summary
@@ -66,6 +67,8 @@ from backend.chats.chat_summary_plan import (  # noqa: F401 -- re-exported for t
     SummaryPlan,
     plan_summary,
 )
+from backend.chats.chat_summary_failure import REASON_TIMED_OUT, explain_failed_call, failed_mark
+from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance
 from backend.chats.chat_summary_tidy import known_games_of_chat, tidy_summary_text
 from backend.chats.chat_summary_title import (
     clean_suggested_title,
@@ -75,16 +78,17 @@ from backend.chats.chat_summary_title import (
     title_to_second_guess,
 )
 from backend.ask.ollama_chat_stream import _stream_ollama_chat_once
-from backend.ask.ollama_stop_service import close_ollama_chat_response
+from backend.ask.ollama_stop_service import close_chat_response_without_waiting, record_chat_socket
+from backend.core.abort_blocked_read import shut_socket
 from backend.ask.ollama_window_fit import ollama_base_from_chat_url
 from backend.prompts.reply_style_blocks import build_reply_language_block
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
 logger = decky.logger
 
-# Measured on the Deck 2026-09-25 (workshop:test-evidence/plan68-GATE-01.json): the worst run with a
-# game running and a cold model start took 39.6 seconds. Plan 68 section 8 question 2's default:
-# three times the worst measured, never under 60 -- 120 comfortably covers a slower Deck.
+# Measured on the Deck (workshop:test-evidence/plan68-GATE-01.json): the worst run with a game
+# running and a cold model start took 39.6 seconds. The limit is three times the worst measured,
+# never under 60 -- 120 comfortably covers a slower Deck.
 SUMMARY_TIME_LIMIT_SECONDS = 120
 
 
@@ -93,7 +97,7 @@ SUMMARY_TIME_LIMIT_SECONDS = 120
 # a memory for this model this session. See ``last_memory_allowance_tokens`` below.
 DEFAULT_MEMORY_ALLOWANCE_TOKENS = 2000
 
-# Wording fixed in plan 68's step 0 desk test (workshop:planning/68-chat-sums-itself-up.md Appendix A):
+# Wording settled by a desk test (workshop:planning/68-chat-sums-itself-up.md Appendix A):
 # an earlier draft that asked for "one fact per line" made the model list every question asked and
 # ran into the 400-token cap (47 seconds). This wording reliably stops itself at 50-85 words. Do
 # not change it without re-running the desk test.
@@ -107,7 +111,11 @@ SUMMARY_INSTRUCTION = (
 )
 
 
-_FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+# A fenced block: an optional one-word tag (only when it ends its line), then what is inside.
+_FENCE_RE = re.compile(r"```(?:([A-Za-z][\w+.-]*)[ \t]*(?=\n))?\n?(.*?)```", re.DOTALL)
+# Tags a small model puts on a fence round its own notes. Any other tag (the plugin's own
+# ``bonsai-spoiler`` and the like) marks a hidden block, which is taken out with what is in it.
+_PLAIN_FENCE_TAGS = frozenset({"text", "txt", "plain", "plaintext", "markdown", "md"})
 _BONSAI_STATUS_TAG_RE = re.compile(r"</?bonsai-status[^>]*>", re.IGNORECASE)
 
 # Remembered per model, from the most recent real Ask's own memory plan (plan_prompt_budget's
@@ -121,7 +129,7 @@ def note_memory_allowance_tokens(model_name: str, allowance_tokens: int) -> None
     """Remember how much room the most recent real Ask's memory was actually given.
 
     Called from the wiring in ``ollama_ask_service.run_ask_ollama`` after it has planned an
-    ordinary question's memory. The *Sum up this chat* button (helper C) has no Ask of its own in
+    ordinary question's memory. The *Sum up this chat* button has no Ask of its own in
     flight when it needs to decide whether it should be greyed out, so it reads this instead of
     planning a fresh one.
     """
@@ -151,6 +159,10 @@ class SummaryOutcome:
     summary: Optional[dict]
     seconds: float
     error: str
+    # Why a call that gave no summary ended (``chat_summary_failure``): a short code, and one line
+    # with the server's own words. Blank for a written or a stopped summary.
+    reason: str = ""
+    detail: str = ""
 
 
 def _summary_request_messages(
@@ -184,11 +196,22 @@ def _summary_request_messages(
     ]
 
 
+def _unwrap_plain_fence(match: "re.Match[str]") -> str:
+    """What a fenced block leaves behind: its notes when the fence is a plain one (no tag, or a
+    tag like ``text``), nothing when it is a hidden block. A model that wraps its whole summary
+    in a plain fence must not have the summary taken out with the fence: the call would then
+    be counted as an empty reply."""
+    tag = str(match.group(1) or "").lower()
+    if tag and tag not in _PLAIN_FENCE_TAGS:
+        return ""
+    return match.group(2)
+
+
 def _clean_summary_text(raw: str) -> str:
     """Strip, drop any fence or status tag the model wrote, and cap at the length the chat file
     accepts. An empty result is the caller's cue to treat the call as failed."""
     text = str(raw or "")
-    text = _FENCE_RE.sub("", text)
+    text = _FENCE_RE.sub(_unwrap_plain_fence, text)
     text = _BONSAI_STATUS_TAG_RE.sub("", text)
     text = text.replace("```", "")
     return text.strip()[:MAX_SUMMARY_TEXT_LEN]
@@ -256,7 +279,7 @@ async def write_chat_summary(
         sum(len(str(m.get("content") or "")) for m in messages), model_name
     )
 
-    # The stop-flag trap (plan 68 section 1 / section 9): after a Stop the flag stays raised
+    # The stop-flag trap: after a Stop the flag stays raised
     # until the next call lowers it. A summary that ran first without doing this would stop
     # itself the instant it started, every time the previous question had been stopped.
     abort_evt = getattr(plugin, "_abort_current_ollama_chat", None)
@@ -280,15 +303,27 @@ async def write_chat_summary(
     def _on_done() -> None:
         plugin._active_ollama_chat_http_response = None
 
-    plugin._chat_resp_ready_evt = threading.Event()
+    this_call_evt = threading.Event()
+    plugin._chat_resp_ready_evt = this_call_evt
     plugin._active_ollama_chat_pc_ip = ollama_base_from_chat_url(url)
     plugin._active_ollama_chat_model = str(model_name)
 
     def _on_deadline() -> None:
         deadline_hit.set()
-        close_ollama_chat_response(
-            getattr(plugin, "_active_ollama_chat_http_response", None), logger
-        )
+        resp = getattr(plugin, "_active_ollama_chat_http_response", None)
+        if resp is not None:
+            # Shut the socket first (wakes a read stuck on a stalled reply), close on a small thread:
+            # a plain close waits on the reader's lock, so the time limit would wait for the read.
+            own_sock = None
+            if getattr(plugin, "_chat_resp_ready_evt", None) is this_call_evt:
+                own_sock = getattr(plugin, "_active_ollama_chat_socket", None)
+            close_chat_response_without_waiting(resp, logger, own_sock)
+            return
+        # No reply yet (the model is still loading): the socket is all there is to wake. Only this
+        # call's own, in case a newer question has taken the slot since.
+        sock = getattr(plugin, "_active_ollama_chat_socket", None)
+        if sock is not None and getattr(plugin, "_chat_resp_ready_evt", None) is this_call_evt:
+            shut_socket(sock)
 
     timer = threading.Timer(SUMMARY_TIME_LIMIT_SECONDS, _on_deadline)
     timer.daemon = True
@@ -317,6 +352,7 @@ async def write_chat_summary(
                 _on_done,
                 None,  # on_delta: a live-text callback would show the summary as the answer
                 requested_window_tokens=int(window_tokens or 0),
+                on_connection_opened=record_chat_socket(plugin),
             ),
         )
     finally:
@@ -328,29 +364,18 @@ async def write_chat_summary(
     covered_n = len(plan.covered_turns)
 
     if deadline_hit.is_set():
-        logger.info(
-            "chat_summary: timed_out in %.1f s — covered %d turns, %d unread, ~%d input "
-            "tokens, model %s",
-            elapsed,
-            covered_n,
-            plan.oldest_turns_unread,
-            input_tokens,
-            model_name,
+        detail = f"the {SUMMARY_TIME_LIMIT_SECONDS}-second limit ran out"
+        _log_unfinished_summary(
+            "timed_out", elapsed, plan, input_tokens, window_tokens, model_name,
+            REASON_TIMED_OUT, detail,
         )
         return SummaryOutcome(
-            status="timed_out", summary=None, seconds=elapsed, error="Summary timed out."
+            status="timed_out", summary=None, seconds=elapsed, error="Summary timed out.",
+            reason=REASON_TIMED_OUT, detail=detail,
         )
 
     if result.get("cancelled"):
-        logger.info(
-            "chat_summary: stopped in %.1f s — covered %d turns, %d unread, ~%d input "
-            "tokens, model %s",
-            elapsed,
-            covered_n,
-            plan.oldest_turns_unread,
-            input_tokens,
-            model_name,
-        )
+        _log_unfinished_summary("stopped", elapsed, plan, input_tokens, window_tokens, model_name)
         return SummaryOutcome(status="stopped", summary=None, seconds=elapsed, error="")
 
     visible = str(result.get("visible_raw") or "") if result.get("success") else ""
@@ -364,23 +389,28 @@ async def write_chat_summary(
             plugin, cleaned, chat=chat, plan=plan, reply_language=reply_language
         )
     if not result.get("success") or not cleaned:
-        if result.get("success"):
-            error = "Model returned an empty summary."
-        else:
-            error = str(result.get("response") or "")
-        logger.info(
-            "chat_summary: failed in %.1f s — covered %d turns, %d unread, ~%d input "
-            "tokens, model %s",
-            elapsed,
-            covered_n,
-            plan.oldest_turns_unread,
-            input_tokens,
-            model_name,
+        error = (
+            "Model returned an empty summary." if result.get("success")
+            else str(result.get("response") or "")
         )
-        return SummaryOutcome(status="failed", summary=None, seconds=elapsed, error=error)
+        reason, detail = explain_failed_call(
+            result, reply_was_empty=bool(result.get("success")), reply_chars=len(visible), kept_chars=len(cleaned)
+        )
+        _log_unfinished_summary(
+            "failed", elapsed, plan, input_tokens, window_tokens, model_name, reason, detail
+        )
+        return SummaryOutcome(
+            status="failed", summary=None, seconds=elapsed, error=error, reason=reason, detail=detail
+        )
 
     previous = plan.previous or {}
     covers_through_turn_id = str(plan.covered_turns[-1].get("id") or "") if plan.covered_turns else ""
+    # Maintainer's call c1 (what the rating means) is open, so hidden notes are not counted yet.
+    chance = rate_summary_spoiler_chance(
+        covered_turns=plan.covered_turns, summary_text=cleaned, previous=plan.previous,
+        chat_turns=(chat or {}).get("turns") or [*plan.covered_turns, *plan.kept_turns],
+        count_hidden_notes=False,
+    )
     summary = {
         "text": cleaned,
         "covers_through_turn_id": covers_through_turn_id,
@@ -392,19 +422,49 @@ async def write_chat_summary(
         "written_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seconds": round(elapsed, 1),
         "model": str(model_name or ""),
+        "spoiler_chance": chance,
     }
     if suggested_title:
         summary["suggested_title"] = suggested_title
     logger.info(
         "chat_summary: written in %.1f s — covered %d turns, %d unread, ~%d input tokens, "
-        "model %s",
+        "model %s, spoiler chance %s (%s)",
         elapsed,
         covered_n,
         plan.oldest_turns_unread,
         input_tokens,
         model_name,
+        chance["level"], ",".join(chance["reasons"]) or "none",
     )
     return SummaryOutcome(status="written", summary=summary, seconds=elapsed, error="")
+
+
+def _log_unfinished_summary(
+    status: str, elapsed: float, plan: SummaryPlan, input_tokens: int, window_tokens: int,
+    model_name: str, reason: str = "", detail: str = "",
+) -> None:
+    """The one log line for a summary call that gave nothing to save. A failed or timed-out call
+    says why (``reason``, then the server's own words), and every kind says how big the request
+    was against the window it was sent into -- the two numbers a long chat's failure turns on."""
+    why = f" ({reason}: {detail})" if reason else ""
+    logger.info(
+        "chat_summary: %s in %.1f s%s — covered %d turns, %d unread, ~%d input tokens, "
+        "window %d, model %s",
+        status, elapsed, why, len(plan.covered_turns), plan.oldest_turns_unread, input_tokens,
+        int(window_tokens or 0), model_name,
+    )
+
+
+def _log_no_summary_due(previous: Optional[dict], entries_after: int) -> None:
+    """The one log line for a question that needed no new summary: everything after the saved
+    summary still fits today's memory. Without it a long chat that is not summed up looks the
+    same in the log as one that failed to be."""
+    covered = int((previous or {}).get("turns_covered") or 0)
+    saved = f"the saved one covers {covered} entries" if previous else "none saved yet"
+    logger.info(
+        "chat_summary: none due before this answer — %s; %d newer entries all fit the memory",
+        saved, entries_after,
+    )
 
 
 def _hidden_notes_in(turns: list, model_name: str) -> int:
@@ -484,6 +544,7 @@ async def decide_and_write_chat_summary(
         model_name=model_name,
     )
     if not plan.needed:
+        _log_no_summary_due(previous, len(plan.kept_turns))
         return turns, previous, "", False
 
     if isinstance(active_request_id, int):
@@ -516,8 +577,9 @@ async def decide_and_write_chat_summary(
         await chat_turn_recorder.save_chat_summary(plugin, chat_id, outcome.summary)
         return turns, outcome.summary, "written", False
     logger.warning(
-        "ask_ollama: chat summary %s -- answering with today's memory instead (%s)",
+        "ask_ollama: chat summary %s -- answering with today's memory instead (%s: %s)",
         outcome.status,
-        outcome.error or "empty summary",
+        outcome.reason or "unknown",
+        outcome.detail or outcome.error or "empty summary",
     )
-    return turns, previous, "failed", False
+    return turns, previous, failed_mark(outcome.reason), False

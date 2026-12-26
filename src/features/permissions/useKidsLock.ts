@@ -9,7 +9,7 @@
  * themselves, only what they are allowed to do while the lock is active.
  *
  * Used for: The plugin's main screen, to work out which permissions are
- * actually in effect, and the banner on the Permissions tab; also tells
+ * actually in effect, and the banner on Permissions in Settings; also tells
  * the back end whenever the lock's state changes.
  *
  * Solves: Deciding safely when Steam has not actually said whether the
@@ -47,16 +47,24 @@ export function effectiveCapabilities(
   return kidsLockActive ? DENIED_CAPABILITIES : stored;
 }
 
-async function pushKidsLockState(active: boolean): Promise<void> {
+/**
+ * Tells the back end the lock's state, trying a second time if the first call fails.
+ * Out: true once the back end answered, false when both calls failed (also used by
+ * kidsLockAtLoad.ts, which retries the first report of a load until it lands).
+ */
+export async function pushKidsLockState(active: boolean): Promise<boolean> {
   try {
     await callDeckyWithTimeout<[boolean], { ok?: boolean }>("set_kids_lock_state", [active]);
+    return true;
   } catch {
     try {
       await callDeckyWithTimeout<[boolean], { ok?: boolean }>("set_kids_lock_state", [active]);
+      return true;
     } catch (e) {
       if (typeof console !== "undefined" && typeof console.error === "function") {
         console.error("[bonsAI] set_kids_lock_state failed", e);
       }
+      return false;
     }
   }
 }

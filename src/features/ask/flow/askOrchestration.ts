@@ -2,11 +2,11 @@
  * Title: Everything the Ask flow hands back, in one list
  *
  * Purpose: One hook, `useBonsaiAskOrchestration`, runs the whole flow behind
- * asking a question and getting an answer — 52 separate pieces of state and
+ * asking a question and getting an answer — more than fifty separate pieces of state and
  * functions come out of it: the answer itself, what it came with, the
  * thread of earlier turns, what is happening right now, and the things a
  * person can do with a reply once it has arrived. This file writes down the
- * exact shape of those 52 pieces, once, so nothing reading them can drift
+ * exact shape of those pieces, once, so nothing reading them can drift
  * out of step with what the hook actually returns.
  *
  * Used for: `useBonsaiAskOrchestration` declares this as its own return
@@ -14,10 +14,10 @@
  * it.
  *
  * Solves: this is the widest single handoff point in the project — the
- * ongoing split of the Ask hook into smaller files happens entirely behind
+ * any split of the Ask hook into smaller files happens entirely behind
  * this list. Without a shape written down separately from the hook's own
  * code, a split could quietly drop, rename, or change the type of one of
- * the 52 pieces, and nothing would fail until somebody actually used the
+ * the pieces, and nothing would fail until somebody actually used the
  * plugin and hit the missing piece.
  *
  * Does not: run any of the Ask flow itself, or cost anything while the
@@ -33,7 +33,9 @@ import type { Dispatch, SetStateAction } from "react";
 import type { PresetPrompt } from "../../preset-carousel/presets";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import type { ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
+import type { ReplyFeedback } from "../../answer/reply-actions/useReplyFeedbackChips";
 import type {
+  AskAttachmentSnapshot,
   LastExchangeSnapshot,
   LiveReasoningSnapshot,
   PresetCarouselInjectPayload,
@@ -49,10 +51,27 @@ import type {
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
 
+/** What goes with a question that is not read from the question box. */
+export type AskOllamaOpts = {
+  /** The words shown beside the answer, when they differ from what is sent. */
+  threadQuestionDisplay?: string;
+  /**
+   * A question asked again (the arrow beside it, "Ask anyway"): the box keeps what the person has typed and the
+   * picture attached there, also after a Stop, and neither is sent along.
+   */
+  keepQuestionBox?: boolean;
+  /** With keepQuestionBox: the pictures the question was first asked with. Absent: the Ask code looks them up. */
+  attachments?: AskAttachmentSnapshot[];
+  /** A button's own words with nothing else shown for them: a Stop does not put them into the question box. */
+  buttonsWords?: boolean;
+  /** Auto or Quick for this one question, in place of the person's choice, which does not change. */
+  answerControl?: "auto" | "quick";
+};
+
 /**
  * What the Ask hook returns, in the order the hook returns it.
  *
- * Grouped by what each part is for, because 52 names in one list is not readable:
+ * Grouped by what each part is for, because over fifty names in one list is not readable:
  * the reply itself, what the reply came with, the thread, what is happening right
  * now, and the things a person can do.
  */
@@ -82,7 +101,7 @@ export interface BonsaiAskOrchestration {
   thinkingSummary: string | null;
   /** The model's own thinking on the question running right now, or null when none is. */
   liveReasoning: LiveReasoningSnapshot | null;
-  /** Plan 58 phase 1: the "From the notes" block's own material for the live turn, read off
+  /** The "From the notes" block's own material for the live turn, read off
    *  every poll — see LiveThinkingSnapshot's own doc comment. */
   kbAttachedNotes: KbAttachedNote[] | null;
   lastRequestId: number | null;
@@ -112,14 +131,11 @@ export interface BonsaiAskOrchestration {
   invalidateRequests: () => void;
   clearUnifiedInput: () => void;
   onCancelAsk: () => void;
-  onAskOllama: (
-    overrideQuestion?: string,
-    opts?: { threadQuestionDisplay?: string },
-  ) => Promise<void>;
+  onAskOllama: (overrideQuestion?: string, opts?: AskOllamaOpts) => Promise<void>;
   onRetryLastResponse: () => void;
 
   // What a person can do to a reply once it has arrived.
-  onReplyFeedback: (rating: "up" | "down") => Promise<void>;
+  onReplyFeedback: ReplyFeedback;
   onReplyMicroAction: (chipId: ReplyMicroActionId) => Promise<void>;
   liveReplyFeedbackRating: "up" | "down" | null;
   liveReplyChipUsed: boolean;

@@ -13,6 +13,7 @@ import json
 import unittest
 from pathlib import Path
 
+from backend.ask.ask_payload import SAVED_ASK_MODES
 from backend.settings.settings_service import sanitize_settings
 
 CONTRACT_PATH = Path(__file__).parent / "contracts" / "settings-defaults.json"
@@ -27,7 +28,7 @@ PLUGIN_SANITIZE_ARGS = {
     "max_request_timeout_seconds": 600,
     "valid_persistence_modes": {"persist_all", "persist_search_only", "no_persist"},
     "default_persistence_mode": "no_persist",
-    "valid_ask_modes": {"speed", "strategy", "expert"},
+    "valid_ask_modes": SAVED_ASK_MODES,
     "default_ask_mode": "speed",
 }
 
@@ -53,8 +54,7 @@ class SettingsDefaultsContractTests(unittest.TestCase):
     def test_sanitizing_the_contract_is_idempotent(self) -> None:
         """Feeding the defaults back in must not change them.
 
-        Guards the migration sanitizers specifically: `preset_chip_animation` reads the legacy
-        `preset_chip_fade_animation_enabled`, and `screenshot_attachment_preset` reads the
+        Guards the migration sanitizers specifically: `screenshot_attachment_preset` reads the
         legacy `screenshot_max_dimension`. A migration that re-fires on already-migrated data
         would round-trip a user's saved value into a different one on every load.
         """

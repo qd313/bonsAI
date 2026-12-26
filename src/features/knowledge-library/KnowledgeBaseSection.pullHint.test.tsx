@@ -59,7 +59,7 @@ async function drawWithHint() {
   );
   const view = render(section(true));
   const pull = (await screen.findByText(/^Pull nomic-embed-text/)).closest("button") as HTMLButtonElement;
-  const update = screen.getByText("Update knowledge base").closest("button") as HTMLButtonElement;
+  const update = screen.getByText("Update").closest("button") as HTMLButtonElement;
   return { view, pull, update };
 }
 

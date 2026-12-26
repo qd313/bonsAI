@@ -13,7 +13,7 @@ measurement is not just measuring the game's name against itself.
 Used for: knowledge_base_service.py's retrieval entry point, and the
 coverage and chip-suggestion helpers, all resolve the game through
 `_resolve_game_id()` before searching or counting anything.
-`resolve_title_from_question()` is D19's last resort, tried by the caller
+`resolve_title_from_question()` is the last resort, tried by the caller
 only once nothing is running.
 
 Solves: Word search and title lookups being naive about wording. Without the
@@ -21,7 +21,10 @@ British/American mapping, a whole dialect of spelling used no cards at all;
 without stripping the game's own name back out, a game repeating its own
 name in every one of its cards inflated its own meaning-search score in a
 way that had nothing to do with whether the note actually answered the
-question.
+question. And a game added to Steam from a file is often named with the file's
+own tags ("Doom 64 (Europe) (v1.1)"), or with the article moved back ("Sims 4,
+The"), which match no title: the name is tried as it stands first, then in the
+plainer forms.
 
 Does not: Decide whether to search at all, or run the search itself --
 knowledge_base_service.py's should-retrieve check and retrieval entry point
@@ -34,18 +37,19 @@ import re
 import sqlite3
 from typing import Optional
 
+from backend.knowledge.game_file_names import with_article_first, without_file_tags
 from backend.knowledge.kb_not_in_notes_notice import _content_words
 from backend.knowledge.knowledge_base_cards import _get_connection
 from backend.knowledge.knowledge_base_schema import normalize_alias, resolve_corpus_db_path
 
-# D19: a title named in the question is worth as much as a title Steam happens to be running.
-# 3 characters minimum, locked -- excluding 3-char aliases would fail `hl2 ravenholm`, which is
-# the documented KB-NEWTITLE-01 case this exists to fix.
+# A title named in the question is worth as much as a title Steam happens to be running.
+# 3 characters minimum -- excluding 3-char aliases would fail `hl2 ravenholm`, the kind of
+# question this exists to answer.
 _MIN_TEXT_TITLE_ALIAS_LEN = 3
 
 
 def resolve_title_from_question(settings: dict, question: str) -> str:
-    """Canonical title the question names outright, or "" (D19).
+    """Canonical title the question names outright, or "".
 
     **Last resort only.** Callers must not reach for this while a game is running -- a question
     that mentions Portal 2 while Hades is open is still an Ask about Hades, and letting the text
@@ -55,7 +59,7 @@ def resolve_title_from_question(settings: dict, question: str) -> str:
     on word boundaries over the same normalisation the alias table is built with, so `soh` does
     not fire inside "so here".
 
-    **Known risk, accepted at lock time:** short aliases appear in ordinary sentences -- "this
+    **Known risk, accepted:** short aliases appear in ordinary sentences -- "this
     game is hades on my battery" resolves Hades. BM25_RELEVANCE_FLOOR still has to be cleared
     for a card to attach, which catches most of it, not all. Widen the denylist only on evidence
     from QA, not pre-emptively.
@@ -89,6 +93,20 @@ def resolve_title_from_question(settings: dict, question: str) -> str:
     return best_title
 
 
+def _game_id_by_title(conn: sqlite3.Connection, plain_name: str) -> Optional[int]:
+    """The game whose title, without its punctuation, is ``plain_name`` (already normalised).
+
+    Titles are compared in Python, not SQL, because the two sides would otherwise normalise
+    differently: `normalize_alias` strips punctuation, `lower(canonical_title)` keeps it, so
+    "Yoshi's Story" never equalled its own normalised form -- as a running game or a typed one.
+    A few dozen rows; the scan is free.
+    """
+    for row in conn.execute("SELECT game_id, canonical_title FROM games").fetchall():
+        if normalize_alias(str(row["canonical_title"] or "")) == plain_name:
+            return int(row["game_id"])
+    return None
+
+
 def _resolve_game_id(
     conn: sqlite3.Connection,
     *,
@@ -97,7 +115,7 @@ def _resolve_game_id(
     shortcut_name: str,
     text_resolved_title: str = "",
 ) -> tuple[Optional[int], str]:
-    """AppID-first, then alias table, then a title the question named (D19).
+    """AppID-first, then alias table, then a title the question named.
 
     The text-resolved title is tried **last** and only carries what the caller handed over, so
     a running game always wins. Its resolution note is prefixed ``text:`` so Show details can
@@ -112,20 +130,18 @@ def _resolve_game_id(
         if row:
             return int(row["game_id"]), f"app_id:{aid}"
 
-    candidates: list[str] = []
-    if app_name:
-        candidates.append(normalize_alias(app_name))
-    if shortcut_name:
-        candidates.append(normalize_alias(shortcut_name))
+    # Both running names as they stand come first, so a title that really ends in brackets keeps
+    # its own match; then without the file's tags; then also with a moved article back in front.
+    running = [str(app_name or ""), str(shortcut_name or "")]
+    candidates = [normalize_alias(name) for name in running]
+    candidates += [normalize_alias(without_file_tags(name)) for name in running]
+    candidates += [normalize_alias(with_article_first(without_file_tags(name))) for name in running]
     text_candidate = normalize_alias(text_resolved_title) if text_resolved_title else ""
     if text_candidate:
-        # Canonical titles are matched in Python, not SQL, because the two sides normalise
-        # differently: `normalize_alias` strips punctuation, `lower(canonical_title)` keeps it,
-        # so "The Legend of Zelda: Ocarina of Time" never equalled its own normalised form and
-        # OoT silently fell through to the genre fallback. Thirteen rows; the scan is free.
-        for row in conn.execute("SELECT game_id, canonical_title FROM games").fetchall():
-            if normalize_alias(str(row["canonical_title"] or "")) == text_candidate:
-                return int(row["game_id"]), f"text:{text_candidate}"
+        # A typed title is tried against the titles before any nickname.
+        game_id = _game_id_by_title(conn, text_candidate)
+        if game_id is not None:
+            return game_id, f"text:{text_candidate}"
         candidates.append(text_candidate)
     for cand in candidates:
         if not cand:
@@ -137,18 +153,15 @@ def _resolve_game_id(
         note_prefix = "text" if cand == text_candidate else "alias"
         if row:
             return int(row["game_id"]), f"{note_prefix}:{cand}"
-        row = conn.execute(
-            "SELECT game_id FROM games WHERE lower(canonical_title) = ? LIMIT 1",
-            (cand,),
-        ).fetchone()
-        if row:
-            return int(row["game_id"]), f"{'text' if cand == text_candidate else 'title'}:{cand}"
+        game_id = _game_id_by_title(conn, cand)
+        if game_id is not None:
+            return game_id, f"{'text' if cand == text_candidate else 'title'}:{cand}"
     return None, "unresolved"
 
 
 # Every card in the corpus is written in US English and FTS5's porter stemmer normalises word
 # endings, not spelling variants, so `armour` matched nothing while `armor` found the card
-# sitting right there (measured 2026-08-18, corpus 2026.08.16).
+# sitting right there (measured on corpus 2026.08.16).
 #
 # The query is **widened, never rewritten**: both spellings go in, and _fts_match_query ORs its
 # tokens, so a British question reaches a US-spelled card and a card that ever gets written in

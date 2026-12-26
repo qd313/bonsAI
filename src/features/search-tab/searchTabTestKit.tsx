@@ -16,7 +16,7 @@
 import React from "react";
 
 import * as fakeStubs from "../../test-harness/fakeDeckyUi";
-import { SteamRingFocusable, putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { SteamRingFocusable, putSteamRingOn, steamTransferTo, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import type { GameNote, SearchChat, UserNote } from "./searchTypes";
 
 const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onCancelButton", "onButtonDown"];
@@ -24,7 +24,7 @@ const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton
 /**
  * What a `ref` on Steam's text field receives. Decky's `TextField` is Steam's own class component (Decky finds it
  * by its static `validateUrl` and `validateEmail`), so a `ref` given to it is filled with the component, not the
- * input: no `getBoundingClientRect`, no `focus`. The Deck showed what that does (plan 92, build 649daecc): every
+ * input: no `getBoundingClientRect`, no `focus`. On the Deck every
  * press that measured the find box failed and Steam stepped along its own order instead.
  */
 export type SteamTextFieldInstance = { props: Record<string, unknown>; isSteamTextField: true };
@@ -51,7 +51,7 @@ export const SteamRingTextField = React.forwardRef<SteamTextFieldInstance, Recor
       ref={(el) => {
         if (el) {
           (el as unknown as SteamEl).__nav = nav as SteamEl["__nav"];
-          if (navRef) navRef.current = { TakeFocus: () => (putSteamRingOn(el), true) };
+          if (navRef) navRef.current = { TakeFocus: () => (steamTransferTo(el), true) };
         }
         const instance: SteamTextFieldInstance | null = el ? { props, isSteamTextField: true } : null;
         if (typeof ref === "function") ref(instance);
@@ -143,7 +143,7 @@ export function ringLabel(): string {
  * read from where the page's focus is, since a sibling hop moves it with a plain focus.
  *
  * A handler that throws does not stop the press on the Deck: Steam takes it back and steps along its own order
- * (plan 92, build 649daecc: Down on a game button went to the next game, Up on a word to the word before it). That
+ * (on the Deck, Down on a game button went to the next game and Up on a word to the word before it). That
  * step is modelled as the stop before or after this one in the page's order, and the press reports `undefined`,
  * as an unclaimed press does.
  */

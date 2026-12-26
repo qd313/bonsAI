@@ -111,6 +111,23 @@ describe("bonsaiReplyReadyToast", () => {
     expect(toaster.toast).not.toHaveBeenCalled();
   });
 
+  it("still tells of a failure when a long answer's later part failed (plan 111): nobody stopped it", () => {
+    setReplySurfaceVisible(false);
+    handleAskTerminalForToast(
+      terminalStatus({
+        status: "cancelled",
+        success: false,
+        rest_missing: "lost",
+        kept_in_chat: true,
+        response: "Half an answer",
+        error: "Could not reach Ollama",
+      }),
+    );
+    expect(toaster.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "The answer stopped early", body: "The part that arrived is kept in the chat." }),
+    );
+  });
+
   it("skips toast when the reply surface is already visible", () => {
     setReplySurfaceVisible(true);
     handleAskTerminalForToast(terminalStatus());
@@ -128,7 +145,7 @@ describe("bonsaiReplyReadyToast", () => {
     expect(toaster.toast).toHaveBeenCalledTimes(1);
   });
 
-  it("shows error toast on failed Ask", () => {
+  it("says a failed Ask did not come through, without the technical sentence", () => {
     setReplySurfaceVisible(false);
     handleAskTerminalForToast(
       terminalStatus({
@@ -139,19 +156,21 @@ describe("bonsaiReplyReadyToast", () => {
     );
     expect(toaster.toast).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "Ask failed",
-        body: "Ollama unreachable",
+        title: "The answer did not come through",
+        body: "Open bonsAI to ask again.",
         duration: 5000,
       }),
     );
   });
 
-  it("shows error toast on poll failure when surface hidden", () => {
+  it("says it lost track on poll failure when surface hidden", () => {
     setReplySurfaceVisible(false);
-    handleAskPollErrorForToast(new Error("RPC timeout"));
+    handleAskPollErrorForToast();
     expect(toaster.toast).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "Ask failed",
+        title: "bonsAI lost track of your answer",
+        body: "It may still arrive. Open bonsAI to look.",
+        duration: 5000,
       }),
     );
   });

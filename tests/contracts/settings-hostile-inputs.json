@@ -63,6 +63,75 @@
     }
   },
   {
+    "name": "an old settings file predating the open-sections-as-you-walk switch loads it off and leaves everything else untouched",
+    "input": {
+      "reply_verbosity": "detailed",
+      "tab_resume_mode": "always_main"
+    },
+    "expected": {
+      "sections_open_as_you_walk": false,
+      "reply_verbosity": "detailed",
+      "tab_resume_mode": "always_main"
+    }
+  },
+  {
+    "name": "the open-sections-as-you-walk switch needs an explicit true, a truthy string does not turn it on",
+    "input": {
+      "sections_open_as_you_walk": "yes"
+    },
+    "expected": {
+      "sections_open_as_you_walk": false
+    }
+  },
+  {
+    "name": "the open-sections-as-you-walk switch saved on stays on",
+    "input": {
+      "sections_open_as_you_walk": true
+    },
+    "expected": {
+      "sections_open_as_you_walk": true
+    }
+  },
+  {
+    "name": "an old settings file predating the screenshot notice switch loads it off and leaves everything else untouched",
+    "input": {
+      "ask_mode": "strategy",
+      "reply_verbosity": "detailed"
+    },
+    "expected": {
+      "screenshot_notice_enabled": false,
+      "ask_mode": "strategy",
+      "reply_verbosity": "detailed"
+    }
+  },
+  {
+    "name": "the screenshot notice switch needs an explicit true, the word true and a number do not turn it on",
+    "input": {
+      "screenshot_notice_enabled": "true"
+    },
+    "expected": {
+      "screenshot_notice_enabled": false
+    }
+  },
+  {
+    "name": "the screenshot notice switch is off for a number, a list and nothing",
+    "input": {
+      "screenshot_notice_enabled": 1
+    },
+    "expected": {
+      "screenshot_notice_enabled": false
+    }
+  },
+  {
+    "name": "the screenshot notice switch saved on stays on",
+    "input": {
+      "screenshot_notice_enabled": true
+    },
+    "expected": {
+      "screenshot_notice_enabled": true
+    }
+  },
+  {
     "name": "corpus path rejects traversal",
     "input": {
       "rag_corpus_path": "../../etc/passwd"
@@ -108,33 +177,30 @@
     }
   },
   {
-    "name": "legacy fade flag follows the live animation field",
+    "name": "ask mode keeps auto, the panel's fourth choice",
     "input": {
-      "preset_chip_animation": "carousel"
+      "ask_mode": "auto"
     },
     "expected": {
-      "preset_chip_animation": "carousel",
-      "preset_chip_fade_animation_enabled": false
+      "ask_mode": "auto"
     }
   },
   {
-    "name": "legacy fade flag false migrates to static",
+    "name": "ask mode auto is matched exactly: other cases and spacing fall back to speed",
     "input": {
-      "preset_chip_fade_animation_enabled": false
+      "ask_mode": " Auto"
     },
     "expected": {
-      "preset_chip_animation": "static",
-      "preset_chip_fade_animation_enabled": false
+      "ask_mode": "speed"
     }
   },
   {
-    "name": "legacy stream animation value migrates to decode",
+    "name": "ask mode auto is not read from a non-string",
     "input": {
-      "preset_chip_animation": "stream"
+      "ask_mode": ["auto"]
     },
     "expected": {
-      "preset_chip_animation": "decode",
-      "preset_chip_fade_animation_enabled": false
+      "ask_mode": "speed"
     }
   },
   {
@@ -389,8 +455,7 @@
     "expected": {
       "dev_preload_ask_model": false,
       "reply_verbosity": "detailed",
-      "desktop_app_log_level": "verbose",
-      "preset_chip_animation": "carousel"
+      "desktop_app_log_level": "verbose"
     }
   },
   {
@@ -403,8 +468,7 @@
     "expected": {
       "preset_single_chip": false,
       "reply_verbosity": "detailed",
-      "desktop_app_log_level": "verbose",
-      "preset_chip_animation": "carousel"
+      "desktop_app_log_level": "verbose"
     }
   },
   {
@@ -417,8 +481,7 @@
     "expected": {
       "ollama_local_autostart": false,
       "reply_verbosity": "detailed",
-      "desktop_app_log_level": "verbose",
-      "preset_chip_animation": "carousel"
+      "desktop_app_log_level": "verbose"
     }
   },
   {
@@ -439,8 +502,7 @@
     },
     "expected": {
       "reply_verbosity": "detailed",
-      "desktop_app_log_level": "verbose",
-      "preset_chip_animation": "carousel"
+      "desktop_app_log_level": "verbose"
     }
   },
   {
@@ -510,6 +572,15 @@
     }
   },
   {
+    "name": "the Tiny chat text size is kept, trimmed or not",
+    "input": {
+      "chat_text_size": " tiny "
+    },
+    "expected": {
+      "chat_text_size": "tiny"
+    }
+  },
+  {
     "name": "an old settings file with no chat text size reads as normal",
     "input": {},
     "expected": {
@@ -517,119 +588,49 @@
     }
   },
   {
-    "name": "scramble style is trimmed before matching",
+    "name": "an unknown spoiler tier falls back to default, never to a tier nobody picked",
     "input": {
-      "stream_scramble_style": " chip "
+      "spoiler_tier": "paranoid"
     },
     "expected": {
-      "stream_scramble_style": "chip"
+      "spoiler_tier": "default"
     }
   },
   {
-    "name": "scramble style stays case-sensitive",
+    "name": "a spoiler tier is trimmed before matching",
     "input": {
-      "stream_scramble_style": "CHIP"
+      "spoiler_tier": " strict "
     },
     "expected": {
-      "stream_scramble_style": "settle"
+      "spoiler_tier": "strict"
     }
   },
   {
-    "name": "an unknown scramble style falls back to settle",
+    "name": "the open spoiler tier is kept",
     "input": {
-      "stream_scramble_style": "bounce"
+      "spoiler_tier": "open"
     },
     "expected": {
-      "stream_scramble_style": "settle"
+      "spoiler_tier": "open"
     }
   },
   {
-    "name": "an unknown scramble colour falls back to green",
-    "input": {
-      "stream_scramble_color": "purple"
-    },
+    "name": "an old settings file with no spoiler tier reads as default",
+    "input": {},
     "expected": {
-      "stream_scramble_color": "green"
+      "spoiler_tier": "default"
     }
   },
   {
-    "name": "scramble colour stays case-sensitive",
-    "input": {
-      "stream_scramble_color": "SAME"
-    },
-    "expected": {
-      "stream_scramble_color": "green"
-    }
-  },
-  {
-    "name": "scramble settle time clamps below the minimum",
-    "input": {
-      "stream_scramble_settle_ms": 1
-    },
-    "expected": {
-      "stream_scramble_settle_ms": 100
-    }
-  },
-  {
-    "name": "scramble settle time clamps above the maximum",
-    "input": {
-      "stream_scramble_settle_ms": 999999
-    },
-    "expected": {
-      "stream_scramble_settle_ms": 1000
-    }
-  },
-  {
-    "name": "a non-whole scramble settle time is cut down to its whole part",
-    "input": {
-      "stream_scramble_settle_ms": 450.9
-    },
-    "expected": {
-      "stream_scramble_settle_ms": 450
-    }
-  },
-  {
-    "name": "a string scramble settle time gives the default",
-    "input": {
-      "stream_scramble_settle_ms": "400"
-    },
-    "expected": {
-      "stream_scramble_settle_ms": 400
-    }
-  },
-  {
-    "name": "a bool scramble settle time gives the default, not true's numeric value",
-    "input": {
-      "stream_scramble_settle_ms": true
-    },
-    "expected": {
-      "stream_scramble_settle_ms": 400
-    }
-  },
-  {
-    "name": "a null scramble settle time gives the default",
-    "input": {
-      "stream_scramble_settle_ms": null
-    },
-    "expected": {
-      "stream_scramble_settle_ms": 400
-    }
-  },
-  {
-    "name": "an old settings file predating the streaming scramble loads all four settings at their defaults and leaves everything else untouched",
+    "name": "an old settings file that still carries the removed chip animation setting loads and leaves everything else untouched (plan 105)",
     "input": {
       "reply_verbosity": "detailed",
       "desktop_app_log_level": "verbose",
       "preset_chip_animation": "carousel"
     },
     "expected": {
-      "stream_scramble_enabled": false,
-      "stream_scramble_style": "settle",
-      "stream_scramble_color": "green",
-      "stream_scramble_settle_ms": 400,
       "reply_verbosity": "detailed",
-      "desktop_app_log_level": "verbose",
-      "preset_chip_animation": "carousel"
+      "desktop_app_log_level": "verbose"
     }
   },
   {
@@ -666,6 +667,483 @@
     },
     "expected": {
       "unified_input_persistence_mode": "no_persist"
+    }
+  },
+  {
+    "name": "Random character saved as plain false stays off",
+    "input": {
+      "ai_character_random": false
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word false reads as off",
+    "input": {
+      "ai_character_random": "false"
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character off-words are read whatever their case and spaces",
+    "input": {
+      "ai_character_random": " OFF "
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word 0 reads as off",
+    "input": {
+      "ai_character_random": "0"
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word no reads as off",
+    "input": {
+      "ai_character_random": "no"
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as empty text reads as off",
+    "input": {
+      "ai_character_random": ""
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word true stays on",
+    "input": {
+      "ai_character_random": "true"
+    },
+    "expected": {
+      "ai_character_random": true
+    }
+  },
+  {
+    "name": "Random character saved as a word nobody knows stays on",
+    "input": {
+      "ai_character_random": "maybe"
+    },
+    "expected": {
+      "ai_character_random": true
+    }
+  },
+  {
+    "name": "Random character saved as the number 0 stays on, only false or an off-word turns it off",
+    "input": {
+      "ai_character_random": 0
+    },
+    "expected": {
+      "ai_character_random": true
+    }
+  },
+  {
+    "name": "answer control: the old Terse style reads as quick",
+    "input": {
+      "reply_verbosity": "terse"
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: the still older Terse switch reads as quick",
+    "input": {
+      "terse_mode": true
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: the old Expert mode reads as auto",
+    "input": {
+      "ask_mode": "expert"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: the old mode saved as deep reads as auto",
+    "input": {
+      "ask_mode": "deep"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: the old Detailed style reads as auto",
+    "input": {
+      "reply_verbosity": "detailed"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: old thinking set to low reads as auto",
+    "input": {
+      "ask_think_effort": "low"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: old thinking set to medium reads as auto",
+    "input": {
+      "ask_think_effort": "medium"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: old thinking set to high reads as auto",
+    "input": {
+      "ask_think_effort": "high"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: Terse wins over Expert and thinking",
+    "input": {
+      "reply_verbosity": "terse",
+      "ask_mode": "expert",
+      "ask_think_effort": "high"
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: Caveman, Strategy and thinking off read as auto",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ask_mode": "strategy",
+      "ask_think_effort": "off"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: an unusable thinking level does not read as thinking on",
+    "input": {
+      "ask_think_effort": "maximum"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved choice is kept, the old settings are not read again",
+    "input": {
+      "answer_control": "auto",
+      "reply_verbosity": "terse",
+      "ask_mode": "expert"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved deep, gone since, reads as auto and the old Terse is not read again",
+    "input": {
+      "answer_control": "deep",
+      "reply_verbosity": "terse"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved choice is trimmed",
+    "input": {
+      "answer_control": " quick "
+    },
+    "expected": {
+      "answer_control": "quick"
+    }
+  },
+  {
+    "name": "answer control: a saved value nobody knows is auto, the old settings are not read for it",
+    "input": {
+      "answer_control": "fast",
+      "reply_verbosity": "terse"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "answer control: a saved null is auto",
+    "input": {
+      "answer_control": null,
+      "ask_mode": "expert"
+    },
+    "expected": {
+      "answer_control": "auto"
+    }
+  },
+  {
+    "name": "tuning rows: never read from the old mode, style or thinking",
+    "input": {
+      "ask_mode": "expert",
+      "reply_verbosity": "detailed",
+      "ask_think_effort": "high"
+    },
+    "expected": {
+      "tune_mode": "auto",
+      "tune_length": "auto",
+      "tune_thinking": "auto"
+    }
+  },
+  {
+    "name": "tuning rows: saved choices are kept",
+    "input": {
+      "tune_mode": "strategy",
+      "tune_length": "terse",
+      "tune_thinking": "off"
+    },
+    "expected": {
+      "tune_mode": "strategy",
+      "tune_length": "terse",
+      "tune_thinking": "off"
+    }
+  },
+  {
+    "name": "tuning rows: saved choices are trimmed",
+    "input": {
+      "tune_mode": " expert ",
+      "tune_length": " balanced ",
+      "tune_thinking": " medium "
+    },
+    "expected": {
+      "tune_mode": "expert",
+      "tune_length": "balanced",
+      "tune_thinking": "medium"
+    }
+  },
+  {
+    "name": "tuning rows: values nobody knows are auto",
+    "input": {
+      "tune_mode": "deep",
+      "tune_length": "caveman",
+      "tune_thinking": true
+    },
+    "expected": {
+      "tune_mode": "auto",
+      "tune_length": "auto",
+      "tune_thinking": "auto"
+    }
+  },
+  {
+    "name": "suggestion chips: the old one-chip switch reads as one",
+    "input": {
+      "preset_single_chip": true
+    },
+    "expected": {
+      "suggestion_chips": "one"
+    }
+  },
+  {
+    "name": "suggestion chips: the old switch saved off reads as two",
+    "input": {
+      "preset_single_chip": false
+    },
+    "expected": {
+      "suggestion_chips": "two"
+    }
+  },
+  {
+    "name": "suggestion chips: the word true on the old switch does not read as one",
+    "input": {
+      "preset_single_chip": "true"
+    },
+    "expected": {
+      "suggestion_chips": "two"
+    }
+  },
+  {
+    "name": "suggestion chips: a saved choice is kept beside the old switch",
+    "input": {
+      "suggestion_chips": "two",
+      "preset_single_chip": true
+    },
+    "expected": {
+      "suggestion_chips": "two",
+      "preset_single_chip": true
+    }
+  },
+  {
+    "name": "suggestion chips: off is kept",
+    "input": {
+      "suggestion_chips": "off"
+    },
+    "expected": {
+      "suggestion_chips": "off"
+    }
+  },
+  {
+    "name": "suggestion chips: a saved value nobody knows is two, the old switch is not read for it",
+    "input": {
+      "suggestion_chips": "none",
+      "preset_single_chip": true
+    },
+    "expected": {
+      "suggestion_chips": "two"
+    }
+  },
+  {
+    "name": "log question: Not now stays while the logs permission is off",
+    "input": {
+      "log_question_off": true,
+      "capabilities": {
+        "steam_logs_read": false,
+        "filesystem_write": true
+      }
+    },
+    "expected": {
+      "log_question_off": true
+    }
+  },
+  {
+    "name": "log question: turning the logs permission on clears Not now",
+    "input": {
+      "log_question_off": true,
+      "capabilities": {
+        "steam_logs_read": true
+      }
+    },
+    "expected": {
+      "log_question_off": false
+    }
+  },
+  {
+    "name": "log question: the word true does not turn it on",
+    "input": {
+      "log_question_off": "true"
+    },
+    "expected": {
+      "log_question_off": false
+    }
+  },
+  {
+    "name": "Caveman style: an old file gets the Caveman character, Random off, and keeps the style value",
+    "input": {
+      "reply_verbosity": "caveman"
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "caveman",
+      "ai_character_custom_text": "",
+      "reply_verbosity": "caveman"
+    }
+  },
+  {
+    "name": "Caveman style: the older word short reads the same",
+    "input": {
+      "reply_verbosity": "short"
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "caveman",
+      "ai_character_custom_text": ""
+    }
+  },
+  {
+    "name": "Caveman style: a description left over from a switched-off character would outvote Caveman, so it goes",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ai_character_enabled": false,
+      "ai_character_custom_text": "a pirate",
+      "ai_character_random": true
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "caveman",
+      "ai_character_custom_text": ""
+    }
+  },
+  {
+    "name": "Caveman style: a character that is on already stays as it is",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "tf2_heavy"
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": false,
+      "ai_character_preset_id": "tf2_heavy"
+    }
+  },
+  {
+    "name": "Caveman style: Random that is on already stays on",
+    "input": {
+      "reply_verbosity": "caveman",
+      "ai_character_enabled": true
+    },
+    "expected": {
+      "ai_character_enabled": true,
+      "ai_character_random": true,
+      "ai_character_preset_id": ""
+    }
+  },
+  {
+    "name": "Caveman style: read once only, a file that already holds the new answer choice is left alone",
+    "input": {
+      "reply_verbosity": "caveman",
+      "answer_control": "auto",
+      "ai_character_enabled": false
+    },
+    "expected": {
+      "ai_character_enabled": false,
+      "ai_character_preset_id": ""
+    }
+  },
+  {
+    "name": "Caveman style: the old Terse switch wins over it, so no character is turned on",
+    "input": {
+      "reply_verbosity": "caveman",
+      "terse_mode": true
+    },
+    "expected": {
+      "ai_character_enabled": false,
+      "reply_verbosity": "terse"
+    }
+  },
+  {
+    "name": "another reply style turns no character on",
+    "input": {
+      "reply_verbosity": "detailed"
+    },
+    "expected": {
+      "ai_character_enabled": false,
+      "ai_character_random": true,
+      "ai_character_preset_id": ""
     }
   }
 ]

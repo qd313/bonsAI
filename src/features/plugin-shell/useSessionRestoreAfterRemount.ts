@@ -7,9 +7,8 @@
  *
  * Used for: `index.tsx`, once, immediately after `Content` mounts.
  *
- * Solves: Nothing new — the same remount-detection logic `index.tsx` used to carry inline,
- * moved out so the file composing the whole panel does not also have to hold the device
- * evidence behind it (SESSION-CONTEXT-COUNT-01) inline.
+ * Solves: Keeps the remount-detection logic, and the device evidence behind it, out of
+ * `index.tsx`, so the file composing the whole panel does not have to hold them inline.
  *
  * Does not: Decide what counts as a "session survived" snapshot — `bonsaiSessionSurvival.ts`
  * does that. This only reacts to what it hands back.
@@ -93,10 +92,9 @@ export function useSessionRestoreAfterRemount({
       /*
        * A plain mount — a QAM close/reopen, the ordinary way this panel comes back. There is no
        * snapshot to restore, but the saved chat is still on disk and the pointer to it now
-       * survives, so load it here. Without this the thread came back empty and the session
-       * context strip counted only the answer the background poll repainted
-       * (SESSION-CONTEXT-COUNT-01): measured on device with four entries in the slot file and
-       * one turn on screen, tagged `live`.
+       * survives, so load it here. Without this the thread comes back empty and the session
+       * context strip counts only the answer the background poll repainted: measured on device
+       * with four entries in the slot file and one turn on screen, tagged `live`.
        */
       const storedSlotId = loadActiveChatSlotId();
       if (storedSlotId) {

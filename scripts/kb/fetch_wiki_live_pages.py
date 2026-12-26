@@ -28,6 +28,11 @@ collects url / revid / revision date / licence for every page fetched. Pages tha
 exist are listed at the end and in the manifest as missing; the exit code stays 0 so a
 batch with one bad title still yields the other pages.
 
+A wiki that is down (an api error body such as a read-only database, an HTTP error) or a page whose
+text is under MIN_PAGE_CHARS is printed as "[failed]" with the wiki's own message, listed in the
+manifest as failed with the reason, and never written as a page file. The exit code is 1 when every
+page failed. --search prints the api's error instead of an empty site line.
+
 Table header cells and Fandom portable-infobox labels come through marked "!! ", and their
 data cells / values "|| " -- scripts/kb/extract_wiki_notes.py reads those two markers to build a
 labelled "Label: value" line without guessing which cell was which.
@@ -63,6 +68,10 @@ _SKIP_CLASS = re.compile(
 # on 2026-09-05; the tab labels come through as a short line of text, which is harmless.
 _BLOCK_TAGS = {"p", "div", "section", "article", "aside", "br", "tr", "ul", "ol", "dl", "blockquote", "pre"}
 _HEADING = re.compile(r"h([1-6])")
+# Tags with no end tag. They must never go on the open-element stack: an <img> pushed and never
+# popped shifted every later pop by one, so a skipped <figure> stayed skipped past its own end
+# and swallowed the rest of the page (Red Dead wiki: Cougar, Bison, Grizzly came back near empty).
+_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 # scripts/kb/extract_wiki_notes.py needs to tell a table's header cells from its data cells to
 # build a labelled "Label: value" line, and needs the same for Fandom's div-based portable
@@ -92,6 +101,10 @@ class _TextExtractor(HTMLParser):
         return not self._body_only or self._body_root is not None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in _VOID_TAGS:
+            if tag == "br" and not self._skip_depth and self._live():
+                self.out.append("\n")
+            return
         cls = " ".join(v or "" for k, v in attrs if k == "class")
         # A <figure> (typeof="mw:File" / "mw:File/Thumb") is always image or video furniture,
         # never article prose -- but modern MediaWiki (1.41+) marks it with that `typeof`
@@ -138,7 +151,7 @@ class _TextExtractor(HTMLParser):
             self.out.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
-        if not self._stack:
+        if tag in _VOID_TAGS or not self._stack:
             return
         skipped = self._stack.pop()
         if skipped:
@@ -170,6 +183,26 @@ class _TextExtractor(HTMLParser):
         return raw.strip() + "\n"
 
 
+class RevisionMoved(Exception):
+    """The wiki rendered a different revision than the one looked up, so the page is not used."""
+
+
+class ApiError(SystemExit):
+    """The wiki answered, but with an error (an api error body or an HTTP error), not with data."""
+
+
+# Shortest real page saved under build/wiki-live/ (733 pages, 2026-11-15) was Hollow Knight's
+# "Bench" at 138 characters. A wiki with a read-only database once answered with 1 character.
+MIN_PAGE_CHARS = 40
+
+
+def _error_text(body: dict) -> str:
+    err = body.get("error")
+    if not isinstance(err, dict):
+        return ""
+    return f"{err.get('code', 'error')}: {err.get('info', '')}".strip()
+
+
 class ApiRefused(SystemExit):
     """The wiki answered 401/403: it is refusing this call, and asking again will not change that."""
 
@@ -182,12 +215,21 @@ def api_get(api: str, params: dict[str, str], *, retries: int = 3) -> dict:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=45) as resp:
-                return json.loads(resp.read().decode("utf-8", errors="replace"))
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if isinstance(data, dict) and _error_text(data):
+                raise ApiError(_error_text(data))
+            return data
         except urllib.error.HTTPError as exc:
             if exc.code in (401, 403):
                 raise ApiRefused(f"API request refused (HTTP {exc.code}): {url}") from exc
             last = exc
             time.sleep(1.5 * (attempt + 1))
+            if attempt == retries - 1:
+                try:
+                    said = _error_text(json.loads(exc.read().decode("utf-8", errors="replace")))
+                except (ValueError, OSError, AttributeError):
+                    said = ""
+                raise ApiError(f"HTTP {exc.code}" + (f" {said}" if said else "")) from exc
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:  # noqa: PERF203
             last = exc
             time.sleep(1.5 * (attempt + 1))
@@ -259,16 +301,34 @@ def resolve_page(api: str, title: str) -> dict | None:
     return None
 
 
-def render_page(api: str, revid: int, page_url: str = "") -> str:
-    """Rendered text of one revision. When the wiki refuses the page-render call (Palworld's own
-    wiki answers HTTP 403) and ``page_url`` is given, the plain page of the same revision is read
-    instead -- only its article box, so the site's menus and footer stay out."""
+def _html_text(data: dict) -> str:
+    parser = _TextExtractor()
+    parser.feed(data.get("parse", {}).get("text", {}).get("*", ""))
+    return parser.text()
+
+
+def render_page(api: str, revid: int, page_url: str = "", title: str = "") -> str:
+    """Rendered text of one revision. When the wiki refuses the render call by revision number
+    (Mario Wiki and the Smash wiki answer HTTP 403) and ``title`` is given, it asks again by page
+    title and refuses the page if the wiki rendered another revision (RevisionMoved). If that is
+    refused too (Palworld's own wiki) and ``page_url`` is given, the plain page of the same
+    revision is read instead -- only its article box, so the site's menus and footer stay out."""
+    common = {"prop": "text|revid", "disableeditsection": "1", "disablelimitreport": "1"}
     try:
-        data = api_get(
-            api,
-            {"action": "parse", "oldid": str(revid), "prop": "text", "disableeditsection": "1", "disablelimitreport": "1"},
-        )
+        data = api_get(api, {"action": "parse", "oldid": str(revid), **common})
     except ApiRefused:
+        data = None
+        if title:
+            print(f"[fallback] by-revision render refused; asked by title {title!r} (revision {revid} checked)")
+            try:
+                data = api_get(api, {"action": "parse", "page": title, **common})
+            except ApiRefused:
+                pass
+        if data is not None:
+            got = data.get("parse", {}).get("revid")
+            if got != revid:
+                raise RevisionMoved(f"{title}: looked up revision {revid}, the wiki rendered {got}")
+            return _html_text(data)
         if not page_url:
             raise
         sep = "&" if "?" in page_url else "?"
@@ -281,10 +341,7 @@ def render_page(api: str, revid: int, page_url: str = "") -> str:
             parser = _TextExtractor()
             parser.feed(html)
         return parser.text()
-    html = data.get("parse", {}).get("text", {}).get("*", "")
-    parser = _TextExtractor()
-    parser.feed(html)
-    return parser.text()
+    return _html_text(data)
 
 
 def slugify(title: str) -> str:
@@ -309,11 +366,20 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
 
-    info = site_info(args.api)
+    try:
+        info = site_info(args.api)
+    except ApiError as exc:
+        print(f"[failed] site info: {exc}")
+        return 1
     print(f"[site] {info['sitename']} ({info['generator']}) licence: {info['licence_text'] or '(none declared)'} {info['licence_url']}")
 
     if args.search:
-        for hit in search(args.api, args.search):
+        try:
+            hits = search(args.api, args.search)
+        except ApiError as exc:
+            print(f"[failed] search: {exc}")
+            return 1
+        for hit in hits:
             print("  ", hit)
         return 0
 
@@ -335,15 +401,39 @@ def main() -> int:
     already = {p.get("requested") for p in manifest.get("pages", [])}
 
     missing: list[str] = []
+    failed: list[str] = []
+
+    def _fail(title: str, reason: str) -> None:
+        print(f"[failed] {title!r}: {reason}")
+        failed.append(title)
+        manifest["pages"] = [p for p in manifest["pages"] if p.get("requested") != title]
+        manifest["pages"].append({"requested": title, "failed": reason, "read_on": today})
+
     for title in titles:
-        page = resolve_page(args.api, title)
+        try:
+            page = resolve_page(args.api, title)
+        except ApiError as exc:
+            _fail(title, str(exc))
+            continue
         if not page or not page.get("revid"):
             print(f"[missing] {title}")
             missing.append(title)
             manifest["pages"] = [p for p in manifest["pages"] if p.get("requested") != title]
             manifest["pages"].append({"requested": title, "missing": True, "read_on": today})
             continue
-        text = render_page(args.api, int(page["revid"]), page.get("url", ""))
+        try:
+            text = render_page(args.api, int(page["revid"]), page.get("url", ""), page["title"])
+        except RevisionMoved as exc:
+            print(f"[refused] {exc}")
+            manifest["pages"] = [p for p in manifest["pages"] if p.get("requested") != title]
+            manifest["pages"].append({"requested": title, "refused": "revision moved", "read_on": today})
+            continue
+        except ApiError as exc:
+            _fail(title, str(exc))
+            continue
+        if len(text.strip()) < MIN_PAGE_CHARS:
+            _fail(title, f"only {len(text.strip())} characters came back, too short to be a page")
+            continue
         slug = slugify(page["title"])
         header = (
             f"# source: {page['url']}\n"
@@ -373,11 +463,11 @@ def main() -> int:
         time.sleep(args.pause)
 
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    if missing:
-        print(f"[done] {len(titles) - len(missing)} fetched, {len(missing)} missing: {', '.join(missing)}")
-    else:
-        print(f"[done] {len(titles)} fetched")
-    return 0
+    fetched = len(titles) - len(missing) - len(failed)
+    note = f", {len(missing)} missing: {', '.join(missing)}" if missing else ""
+    note += f", {len(failed)} failed: {', '.join(failed)}" if failed else ""
+    print(f"[done] {fetched} fetched{note}")
+    return 1 if failed and len(failed) == len(titles) else 0
 
 
 if __name__ == "__main__":

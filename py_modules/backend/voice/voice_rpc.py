@@ -5,7 +5,7 @@ start/stop/poll a recording). Every function here is a straight hand-off from a 
 of the same name on the plugin class in main.py -- the class keeps the method so the
 screen's call still works, and the method's body just calls the matching function here.
 
-Used for: get_voice_engine_status, install_voice_engine, get_voice_install_status,
+Used for: get_voice_engine_status, install_voice_engine, cancel_voice_install, get_voice_install_status,
 start_voice_transcription, stop_voice_transcription, get_voice_transcription_status.
 
 Solves: Keeps the Settings screen's Voice input panel out of main.py, next to the
@@ -21,6 +21,7 @@ code call it directly too; only the RPC-facing calls to it moved here.
 """
 
 import asyncio
+import threading
 from typing import Any
 
 from backend.core.async_background_job import (
@@ -28,7 +29,11 @@ from backend.core.async_background_job import (
     new_threading_cancel_event,
 )
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
+from backend.core.own_thread_call import run_in_own_thread
 from backend.answer.transparency_service import build_voice_transcribe_snapshot
+from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE
+from backend.voice.voice_engine_remove import remove_before_reinstall
+from backend.voice.voice_engine_swap import OldEngineNotPutBack
 from backend.voice.voice_model_download_service import (
     VALID_VOICE_STT_MODELS,
     install_in_progress_refusal,
@@ -48,6 +53,9 @@ import decky
 
 logger = decky.logger
 
+# What the install's state says when the person stopped it (the screen words it for them).
+INSTALL_CANCELLED_LINE = "Install cancelled."
+
 
 async def _require_microphone_access(self) -> tuple[bool, dict[str, Any]]:
     settings = await self.load_settings()
@@ -55,7 +63,7 @@ async def _require_microphone_access(self) -> tuple[bool, dict[str, Any]]:
         return False, {
             "accepted": False,
             "error": "permission_denied",
-            "reason": "Enable Voice input (microphone) in the Permissions tab first.",
+            "reason": "To use the microphone, first turn on Microphone in Settings, under Permissions.",
         }
     return True, {}
 
@@ -74,8 +82,13 @@ async def get_voice_engine_status(self, PLUGIN_ROOT: str):
     return {**ready, "install": install, "speech_models_ready": speech_models_ready}
 
 
-async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = ""):
-    """Install whisper-cli (podman) and download the selected GGUF model (requires microphone_access)."""
+async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reinstall: bool = False):
+    """Install whisper-cli (podman) and download the selected GGUF model (requires microphone_access).
+
+    `reinstall` (the Reinstall button, pressed on an engine that is already there): the engine, the chosen speech
+    model and the build image are removed first (voice_engine_remove.py), so the install that follows really
+    builds and downloads again. Everything else about the call, its gates and its Cancel, is the Install button's.
+    """
     ok_gate, gate_out = await _require_microphone_access(self)
     if not ok_gate:
         return gate_out or {"accepted": False, "reason": "permission_denied"}
@@ -89,8 +102,12 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = ""):
         existing = self._voice_install_task
         if existing is not None and not existing.done():
             return {"accepted": False, "reason": "Voice engine install already running.", "error": "busy"}
+        # The switch may have gone off while the lock was waited on: check again right before starting.
+        if not capability_enabled(await self.load_settings(), "internet_downloads"):
+            return downloads_off_refusal()
 
-        self._voice_install_cancel = new_threading_cancel_event()
+        cancel = new_threading_cancel_event()
+        self._voice_install_cancel = cancel
         self._voice_install_state = new_voice_install_state()
         self._voice_install_state.update(
             {"phase": "running", "done": False, "accepted": True, "model_id": mid}
@@ -100,32 +117,74 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = ""):
 
         async def runner() -> None:
             try:
+                if reinstall is True:  # only a real true: a string such as "false" is not a request to remove anything
+                    # A recording uses the engine: end it (and the shared server) first. The removal itself runs in a
+                    # worker thread that takes and lets go of the engine-files lock there, never on this loop.
+                    await self._stop_voice_transcription_internal()
+                    await asyncio.to_thread(
+                        remove_before_reinstall,
+                        PLUGIN_ROOT,
+                        decky.DECKY_PLUGIN_SETTINGS_DIR,
+                        mid,
+                        cancel,
+                        on_stage,
+                    )
+                    if cancel.is_set():
+                        raise RuntimeError(INSTALL_CANCELLED_LINE)
                 await asyncio.to_thread(
                     install_whisper_cli,
                     PLUGIN_ROOT,
                     decky.DECKY_PLUGIN_SETTINGS_DIR,
                     self._voice_install_state,
-                    self._voice_install_cancel,
+                    cancel,
                     on_stage,
                 )
-                await asyncio.to_thread(
-                    download_voice_model,
-                    PLUGIN_ROOT,
-                    decky.DECKY_PLUGIN_SETTINGS_DIR,
-                    mid,
-                    self._voice_install_state,
-                    self._voice_install_cancel,
-                    on_stage,
+                # A Cancel that came as the engine step finished must not start the speech-model download.
+                if cancel.is_set():
+                    raise RuntimeError(INSTALL_CANCELLED_LINE)
+                # A thread of its own, not the pool's: a Cancel leaves a failed write in the secure-connection
+                # library's list for the thread, and the next download on a pooled thread would be told "Broken pipe".
+                await run_in_own_thread(
+                    lambda: download_voice_model(
+                        PLUGIN_ROOT, decky.DECKY_PLUGIN_SETTINGS_DIR, mid, self._voice_install_state, cancel, on_stage
+                    ),
+                    "voice-model-download",
                 )
             except Exception as exc:
-                self._voice_install_state.update(
-                    {"phase": "failed", "done": True, "error": str(exc)[:500]}
-                )
+                if cancel.is_set():
+                    # The person stopped it: not a failure, and no raw program words on the screen. The one thing worth
+                    # saying is that the stop left no engine at all (the old one could not be put back): those words
+                    # (what happened, then what to do) go on the card instead of the plain "Install cancelled.".
+                    words = str(exc) if isinstance(exc, OldEngineNotPutBack) else INSTALL_CANCELLED_LINE
+                    self._voice_install_state.update({"phase": "cancelled", "done": True, "error": words})
+                else:
+                    self._voice_install_state.update(
+                        {"phase": "failed", "done": True, "error": str(exc)[:500]}
+                    )
 
         self._voice_install_task = asyncio.create_task(runner())
 
-    await self._maybe_app_log("voice.install", "voice engine install accepted", fields={"model_id": mid})
+    await self._maybe_app_log(
+        "voice.install", "voice engine install accepted", fields={"model_id": mid, "reinstall": reinstall is True}
+    )
     return {"accepted": True, "model_id": mid}
+
+
+async def cancel_voice_install(self):
+    """Ask the running voice install to stop (the card's Cancel).
+
+    Sets the install's own stop flag: the engine's image pull and build end within a second or two (their
+    container is removed), and the speech-model download stops its curl the same way. The install then ends with
+    the phase "cancelled". Needs no permission: stopping a download must always be possible. Answers
+    ``{cancel_requested, running}``; with no install running it does nothing and says so.
+    """
+    task = self._voice_install_task
+    cancel = self._voice_install_cancel
+    if task is None or task.done() or not isinstance(cancel, threading.Event):
+        return {"cancel_requested": False, "running": False}
+    cancel.set()
+    await self._maybe_app_log("voice.install", "voice engine install: cancel requested")
+    return {"cancel_requested": True, "running": True}
 
 
 async def get_voice_install_status(self):
@@ -169,6 +228,10 @@ async def start_voice_transcription(self, PLUGIN_ROOT: str, game_running: bool =
     if busy is not None:
         _log_start_refused(model_id, str(busy["error"]))
         return busy
+    if not ready.get("binary_ready") and ready.get("engine_changed"):
+        # Not the "download it" offer: the engine is there, its files changed. The words say how to rebuild.
+        _log_start_refused(model_id, "engine_changed")
+        return {"accepted": False, "error": "engine_changed", "reason": ENGINE_CHANGED_LINE}
     if not ready.get("binary_ready"):
         _log_start_refused(model_id, "engine_missing")
         return {
@@ -243,7 +306,7 @@ async def stop_voice_transcription(self):
     async with self._voice_lock:
         session = self._voice_session
     if session is None:
-        logger.info("voice: stop pressed, no recording was running")
+        logger.debug("voice: stop pressed, no recording was running")
         return {
             "stopped": True,
             "status": "idle",

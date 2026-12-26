@@ -1,0 +1,53 @@
+<style>
+/* Board 22, the page around the drawings. Every name starts with t22. The first lines are board 21's. */
+body { margin: 0; }
+.brief { display: block; margin-bottom: 6px; }
+.brief > section, .brief > .note-box, .brief > .summary, .brief h2 small, .tabbtn .tab-stars { display: none; }
+.brief h2 { margin-bottom: 12px; }
+.brief p.t22-lead { font-size: 17px; line-height: 1.45; color: var(--ink); max-width: 62ch; margin: 0 0 8px; }
+.brief p.t22-lead.soft { color: var(--ink-2); font-size: 16px; }
+.opt { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.opt-desc:empty { display: none; }
+.t22-line { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.t22-sug > span:first-child { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--leaf-ink); background: var(--leaf); }
+.t22-go { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: #1a9fff; color: #04121f; font: 700 17px/1.2 var(--font-body); cursor: pointer; touch-action: manipulation; }
+.t22-go.again { background: var(--card-line); color: var(--ink); }
+.t22-says { margin: 0; min-height: 1.45em; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.t22-says b { color: var(--ink); }
+.t22-cap { margin: 0 0 -4px; font-size: 14px; color: var(--ink-3); }
+.t22-stage { display: grid; gap: 12px; min-width: 0; }
+
+/* the row of buttons that changes what a drawing shows */
+.t22-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.t22-seg button { flex: 1 1 auto; min-height: 42px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); font: 600 14.5px/1.2 var(--font-body); cursor: pointer; touch-action: manipulation; }
+.t22-seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--board); }
+
+/* what I decided, one box per tab */
+.t22-set { margin-top: 22px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--card-line); background: var(--board-2); }
+.t22-set h3 { margin: 0 0 8px; font: 700 19px/1.2 var(--font-display); color: var(--ink); }
+.t22-set ul { margin: 0; padding-left: 20px; }
+.t22-set li { margin: 0 0 7px; font-size: 16px; line-height: 1.45; color: var(--ink-2); max-width: 70ch; }
+.t22-set li b { color: var(--ink); }
+.overall { margin-top: 12px; }
+.overall > p { display: none; }
+.t22-next { margin-top: 16px; background: var(--card-line); color: var(--ink); }
+.t22-end { margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--leaf) 45%, transparent); display: grid; gap: 10px; }
+.t22-end p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); max-width: 62ch; }
+.t22-all { background: var(--leaf); color: var(--leaf-ink); }
+
+/* the comment box opens on a press, so that a card stays short */
+.pickbar { align-items: center; }
+.t22-note { min-height: 40px; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--card-line); background: none; color: var(--ink-2); font: 600 14px/1 var(--font-body); cursor: pointer; }
+.comment-form[hidden] { display: none; }
+.comment-form textarea { font-size: 16px; }
+.pick { min-height: 44px; padding: 5px 18px 5px 14px; font-size: 15.5px; }
+.pick--like { color: var(--ink); border-color: color-mix(in srgb, var(--leaf) 55%, transparent); }
+
+.t22-names { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; }
+.t22-names th { text-align: left; font-size: 13.5px; font-weight: 600; color: var(--ink-3); padding: 0 8px 6px 0; }
+.t22-names td { padding: 8px 8px 8px 0; border-top: 1px solid var(--card-line); vertical-align: top; color: var(--ink-2); }
+.t22-names td + td { color: var(--ink); font-weight: 600; }
+
+@media (min-width: 701px) { .t22-line { min-height: 2.9em; } #tablist .tabbtn { min-width: 118px; } }
+@media (min-width: 1100px) { .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

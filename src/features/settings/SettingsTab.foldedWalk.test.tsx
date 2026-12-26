@@ -18,16 +18,9 @@
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  /* Steam's switch row: a stop of its own that keeps the move handlers it is given, as Decky's ToggleField does. */
-  const ToggleField = (p: Record<string, unknown>) => {
-    const { label, checked: _checked, onChange: _onChange, description: _d, disabled: _x, ...rest } = p;
-    return <SteamRingFocusable {...rest} focusable aria-label={stubs.wordsOf(label)} data-decky-ui="ToggleField" />;
-  };
-  return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing({ toggleField: true }),
+);
 
 import { SettingsTab, type SettingsTabProps } from "./SettingsTab";
 import { settingsProps } from "../../test-harness/ringTestProps";
@@ -39,6 +32,7 @@ import { walkFoldedTab, type FoldedLanding } from "../../test-harness/foldedTabW
 import { paintedFrom, worstFoldAllCover } from "../../test-harness/foldAllCover";
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import type { SteamFocusScroll } from "../../test-harness/tabBodyWalk";
+import { leftsDownWalk, steamRingWorld } from "../../test-harness/steamLeftPress";
 
 const DECK_PANE = 430;
 const MONITOR_PANE = 741;
@@ -111,26 +105,37 @@ describe("the folded Settings tab, every section closed", () => {
 
 describe("the folded Settings tab, every section open", () => {
   const expectedOrder = [
-    /^Screenshot quality/,
-    "Set screenshot quality to Save memory",
-    /^Text size/,
-    "Set text size to Small",
-    /^Remember what I typed/,
+    /^Chat/,
+    "Set text size to Tiny",
+    "Set suggestion chips to Two",
     "Remember what I typed",
-    /^Story spoilers/,
+    /^Spoilers/,
     "Hide spoilers until I tap",
-    /^Suggestion chips/,
-    "Show one chip instead of two",
+    "Set spoiler tier to Default",
+    /^Characters/,
+    "Answer as a character",
+    "Character",
+    "Accent intensity: Default",
+    /^Screenshots/,
+    "Set picture quality to Save memory",
+    "Offer to ask about new screenshots",
     /^Voice input/,
     "tiny.en (faster, less accurate)",
     "Install voice engine",
-    /^AI voice & personality section/,
-    "AI voice & personality",
-    "Character",
-    "Accent intensity: Default",
-    /^Data/,
+    /^Permissions/,
+    "Screenshots and game logs",
+    "Save files to Desktop",
+    "Microphone",
+    "Internet downloads",
+    /^Reset and developer/,
     "Show Developer tab",
     "Clear cache...",
+    /^About/,
+    /* The answer language list: its stand-in draws no words. */
+    "",
+    "GitHub",
+    "Built on Ollama!",
+    "Bugs and requests",
     /* Down from the last control: the floating button (plan 93), where the walk holds. */
     "Close all sections",
   ];
@@ -151,9 +156,9 @@ describe("the folded Settings tab, every section open", () => {
         checkLandings(down, viewport, `${steam} down`);
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
-        /* Up from the button: the line of the section the ring came from. */
-        expect(up[0]!.name).toMatch(/^Data section/);
-        expect(up[up.length - 1]!.name).toMatch(/^Screenshot quality/);
+        /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1). */
+        expect(up[0]!.name).toBe("Bugs and requests");
+        expect(up[up.length - 1]!.name).toMatch(/^Chat/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
       });
@@ -186,7 +191,7 @@ describe("the folded Settings tab, every section open", () => {
     const got = names(down);
     expect(repeats(down), got.join(" | ")).toBe(0);
     expect(got.some((n) => /^Character$|^Accent intensity/.test(n))).toBe(false);
-    expect(got.slice(-4)).toEqual([expect.stringMatching(/^Data/), "Show Developer tab", "Clear cache...", "Close all sections"]);
+    expect(got[got.indexOf("Answer as a character") + 1]).toMatch(/^Screenshots/);
     w.unmount();
   });
 
@@ -213,8 +218,8 @@ describe("the folded Settings tab, every section open", () => {
     for (const l of [w.enter(), ...w.walk("down")]) seen.set(l.name, l.stripText);
     expect(seen.get("Remember what I typed")).toBe(`Remember what I typed${SETTINGS_ROW_HELP.remember}`);
     expect(seen.get("Show Developer tab")).toBe(`Show Developer tab${SETTINGS_ROW_HELP.developerTab}`);
-    expect(seen.get("Set text size to Small")).toBe(`Text size${SETTINGS_ROW_HELP.textSize}`);
-    expect(seen.get("Set screenshot quality to Save memory")).toBe(`Screenshot quality${SETTINGS_ROW_HELP.screenshot}`);
+    expect(seen.get("Set text size to Tiny")).toBe(`Text size${SETTINGS_ROW_HELP.textSize}`);
+    expect(seen.get("Set picture quality to Save memory")).toBe(`Picture quality${SETTINGS_ROW_HELP.screenshot}`);
     expect(seen.get("Clear cache...")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
     w.unmount();
@@ -257,8 +262,8 @@ describe("the floating Open all button on the Settings tab", () => {
     const button = host.querySelector("button")!;
     const toButton = () =>
       act(() => {
-        putSteamRingOn(lineOf(w.container, "chips"));
-        lineOf(w.container, "chips").__nav?.onMoveRight?.();
+        putSteamRingOn(lineOf(w.container, "spoilers"));
+        lineOf(w.container, "spoilers").__nav?.onMoveRight?.();
       });
     for (const exit of ["onMoveUp", "onMoveLeft", "onCancelButton"] as const) {
       toButton();
@@ -266,7 +271,7 @@ describe("the floating Open all button on the Settings tab", () => {
       act(() => {
         host.__nav?.[exit]?.({ preventDefault: () => {} });
       });
-      expect(steamRingHolder(), exit).toBe(lineOf(w.container, "chips"));
+      expect(steamRingHolder(), exit).toBe(lineOf(w.container, "spoilers"));
     }
     toButton();
     let claimed: unknown;
@@ -287,3 +292,16 @@ describe("the floating Open all button on the Settings tab", () => {
 });
 
 export {};
+
+/* Plan 105, lane C5 (row P105-LEFT-TO-MENU-01): the Settings tab holds Left nowhere, so nothing here changed. */
+describe("Left at every stop of the Settings tab", () => {
+  it.each(RULES)("Steam's rule %s: walking Down with every section open, every stop moves the ring or lets Left out to Steam's menu at once, as the Deck measured", (steam) => {
+    openAllSettingsSections();
+    const w = walk(DECK_PANE, steam);
+    const outcomes = leftsDownWalk(w, steamRingWorld);
+    const said = outcomes.map(([n, o]) => `${n}: ${o.join(" ")}`).join("\n");
+    expect(outcomes.length, said).toBeGreaterThan(8);
+    for (const [, o] of outcomes) expect(["moved", "out"], said).toContain(o.join(" "));
+    w.unmount();
+  });
+});

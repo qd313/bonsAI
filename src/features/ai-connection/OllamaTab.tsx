@@ -1,25 +1,24 @@
 /**
  * Title: Ollama settings tab
  *
- * Purpose: The whole Ollama tab — where the AI's address lives,
- * how it decides which model to use, and everything about how it replies.
- * Top to bottom it holds: Where AI runs (its own section,
- * OllamaWhereAiRunsSection), the local knowledge base toggle, Reply style
- * (how detailed replies are and how much thinking happens before
- * answering), Connection tuning (how long to wait before a warning or a
- * timeout, and how long to keep a model loaded in memory), and AI models
- * (one button into the AI models box, which holds browsing, the licence
- * filter and the try order). This file also owns handing the D-pad between
+ * Purpose: The whole AI tab — where the AI's address lives,
+ * how it decides which model to use, and how the connection behaves.
+ * Top to bottom it holds: AI and models (its own section,
+ * OllamaWhereAiRunsSection: where the AI runs, and the one "AI models" button into the AI models box, which holds
+ * browsing, the licence filter and the try order), the knowledge base toggle,
+ * and Waiting and memory (how long to wait before a warning or a
+ * timeout, how long to keep a model loaded in memory, and, with the AI on this
+ * Deck, a bar showing how much memory it holds now, which A frees). This file also owns handing the D-pad between
  * every one of those pieces, since each is its own separate file.
  *
- * Folded (plan 91 § 2b, plan 92 T0): each of the five sections is one line (FoldedSection) showing a
+ * Folded: each of the three sections is one line (FoldedSection) showing a
  * summary of its values; A opens or closes it, several can be open at once, the first is open on a
  * first visit. Inside, one line per setting; a row's longer text shows in the help strip at the bottom
  * of the panel while the ring is on it; the floating Open all button opens or closes every section. The
- * hand-wired hops between sections now go to the section lines: a section's last control hands Down to
+ * hand-wired hops between sections go to the section lines: a section's last control hands Down to
  * the next line (foldLineBelow), its first control hands Up to its own line (takeFoldLine).
  *
- * Used for: The Ollama tab in index.tsx.
+ * Used for: The AI tab in index.tsx.
  *
  * Solves: One screen that gathers every Ollama-related setting and wires
  * its own D-pad path through all the smaller pieces underneath it, so
@@ -36,33 +35,25 @@
  * plugin, and can find the wrong element entirely.
  */
 import React from "react";
-import { Button, Focusable, PanelSection, PanelSectionRow } from "@decky/ui";
+import { PanelSection, PanelSectionRow } from "@decky/ui";
 import { DEFAULT_LATENCY_WARNING_SECONDS, DEFAULT_REQUEST_TIMEOUT_SECONDS, type OllamaKeepAliveDuration } from "../settings/bonsaiSettingsSchema";
-import { MODEL_POLICY_TIER_LABELS_PLAIN, type ModelPolicyTierId } from "../models/modelPolicy";
+import type { ModelPolicyTierId } from "../models/modelPolicy";
 import type { DeveloperConnectionStatus } from "../developer/DeveloperTab";
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { KnowledgeBaseSection } from "../knowledge-library/KnowledgeBaseSection";
 import { SettingsTabConnectionTimeoutSlider } from "./SettingsTabConnectionTimeoutSlider";
 import { SettingsTabOllamaKeepAliveSlider } from "./SettingsTabOllamaKeepAliveSlider";
-import { OllamaReplyVerbositySlider } from "./OllamaReplyVerbositySlider";
-import type { ReplyVerbosityId } from "../settings/replyVerbosity";
-import { ASK_THINK_EFFORT_DESCRIPTIONS, type AskThinkEffortId } from "../settings/askThinkEffort";
-import { OllamaThinkingEffortRow } from "./OllamaThinkingEffortRow";
+import { OllamaMemoryBar } from "./OllamaMemoryBar";
 import type { NamedOllamaHost } from "../settings/bonsaiSettingsSchema";
-import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
-import {
-  registerModalReturnFocusOwner,
-  rememberModalReturnFocus,
-} from "../../shared/dpad/modalReturnFocusRegistry";
 import { useOllamaTabFocus } from "./useOllamaTabFocus";
-import { useThinkingNoticeGate } from "./useThinkingNoticeGate";
 import { textPx } from "../../styles/textPx";
-import { chainIds, FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
+import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
 import { FoldAllButton } from "../folded-tabs/FoldAllButton";
 import { TabHelpStrip } from "../folded-tabs/TabHelpStrip";
 import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
 import {
   OLLAMA_FOLD_TAB,
+  OLLAMA_FOLD_TAIL_PX,
   OLLAMA_ROW_HELP,
   OLLAMA_SECTIONS,
   ollamaSectionSummaries,
@@ -103,16 +94,10 @@ export type OllamaTabProps = {
   setOllamaKeepAlive: (v: OllamaKeepAliveDuration) => void;
 
   modelPolicyTier: ModelPolicyTierId;
-  onApplyTier2MultimodalPolicy?: () => void | Promise<void>;
 
   useLocalKnowledgeBase: boolean;
   setUseLocalKnowledgeBase: (v: boolean) => void;
   ragCorpusVersion: string;
-
-  replyVerbosity: ReplyVerbosityId;
-  setReplyVerbosity: (v: ReplyVerbosityId) => void;
-  askThinkEffort: AskThinkEffortId;
-  setAskThinkEffort: (v: AskThinkEffortId) => void;
 };
 
 /**
@@ -120,7 +105,7 @@ export type OllamaTabProps = {
  * the D-pad handoff between them.
  *
  * In: every current Ollama setting (host address, local-on-Deck, knowledge
- * base, reply style, connection tuning, model policy) plus a setter for
+ * base, connection tuning, model policy) plus a setter for
  * each one, and callbacks to open the models hub and the routing-order
  * modals.
  * Out: the tab's panel sections, each one a separate component, in a fixed
@@ -136,16 +121,13 @@ export type OllamaTabProps = {
  *    element inside a ref'd container so the D-pad can be handed to it from a
  *    neighbouring section.
  * 2. OllamaWhereAiRunsSection draws first — the host address and
- *    local-Deck controls — with its own Down wired to focusKbToggle().
+ *    local-Deck controls, and the AI models button with the licence name on it.
  * 3. KnowledgeBaseSection draws next, its Up wired back to the connection
- *    test button and its Down to the reply-verbosity slider.
- * 4. The Reply style panel: a verbosity slider then the Thinking effort
- *    row, each one's Up/Down pointed at its neighbour.
- * 5. Connection tuning: a custom-timeouts toggle that swaps in either a
+ *    test button.
+ * 4. Waiting and memory: a custom-timeouts toggle that swaps in either a
  *    default-values line or the warning/timeout slider, followed by the
- *    keep-models-loaded slider.
- * 6. AI models: one button that opens the models hub, with the licence
- *    name on it. The Text / Pictures try order is inside the hub now.
+ *    keep-models-loaded slider and, with the AI on this Deck, the memory bar
+ *    under it: the tab's last control.
  */
 export const OllamaTab: React.FC<OllamaTabProps> = ({
   ollamaIp,
@@ -171,48 +153,34 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
   ollamaKeepAlive,
   setOllamaKeepAlive,
   modelPolicyTier,
-  onApplyTier2MultimodalPolicy,
   useLocalKnowledgeBase,
   setUseLocalKnowledgeBase,
   ragCorpusVersion,
-  replyVerbosity,
-  setReplyVerbosity,
-  askThinkEffort,
-  setAskThinkEffort,
 }) => {
   const {
     latencyWarningThumbHostRef,
     ollamaKeepAliveThumbHostRef,
+    keepAliveNavRef,
     kbToggleHostRef,
     kbDownloadBtnRef,
     kbRemoveBtnRef,
     kbCancelBtnRef,
+    kbLoweredClearBtnRef,
     connectionTestBtnRef,
-    replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
-    modelsBtnRef,
-    setThinkingEffortHost,
+    memoryBarHostRef,
+    modelsHandleRef,
     focusOllamaKeepAliveThumb,
     focusLatencyWarningThumb,
-    focusReplyVerbosityThumb,
-    focusThinkingEffortRow,
     focusCustomTimeoutsToggle,
+    downFromKeepAlive,
     chain,
   } = useOllamaTabFocus();
 
-  const { requestThinkingEffortChange } = useThinkingNoticeGate(askThinkEffort, setAskThinkEffort, {
-    onBeforeDeckyModal,
-    onCompleteDeckyModalClose,
-  });
-
   const summaries = ollamaSectionSummaries({
     ollamaLocalOnDeck,
-    ollamaLocalAutostart,
     useLocalKnowledgeBase,
-    replyVerbosity,
-    askThinkEffort,
-    latencyTimeoutsCustomEnabled,
     ollamaKeepAlive,
   });
   const fold = (id: OllamaSectionId, children: React.ReactNode) => (
@@ -250,10 +218,11 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
               onBeforeDeckyModal={onBeforeDeckyModal}
               onCompleteDeckyModalClose={onCompleteDeckyModalClose}
               onOpenOllamaModelsHub={onOpenOllamaModelsHub}
-              onApplyTier2MultimodalPolicy={onApplyTier2MultimodalPolicy}
               onMoveUpFromFirst={() => takeFoldLine(OLLAMA_FOLD_TAB, "where")}
               onMoveDownFromConnectionRow={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "where")}
               connectionTestBtnRef={connectionTestBtnRef}
+              modelPolicyTier={modelPolicyTier}
+              modelsHandleRef={modelsHandleRef}
             />
           </div>,
         )}
@@ -272,41 +241,9 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
             downloadBtnRef={kbDownloadBtnRef}
             removeBtnRef={kbRemoveBtnRef}
             cancelBtnRef={kbCancelBtnRef}
+            loweredClearBtnRef={kbLoweredClearBtnRef}
             onMoveUpToConnection={() => takeFoldLine(OLLAMA_FOLD_TAB, "kb")}
-            onMoveDownFromRemove={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "kb")}
           />,
-        )}
-
-        {fold(
-          "reply",
-          <PanelSection>
-            <PanelSectionRow>
-              <DenseRow kind="slider" label="Reply style" help={OLLAMA_ROW_HELP.replyStyle}>
-                <div className="bonsai-prose-host bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
-                  <OllamaReplyVerbositySlider
-                    value={replyVerbosity}
-                    onChange={setReplyVerbosity}
-                    thumbHostRef={replyVerbosityThumbHostRef}
-                    onMoveUp={() => takeFoldLine(OLLAMA_FOLD_TAB, "reply")}
-                    onMoveDown={focusThinkingEffortRow}
-                  />
-                </div>
-              </DenseRow>
-            </PanelSectionRow>
-            <PanelSectionRow>
-              <div className="bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
-                <DenseRow kind="choice" label="Thinking" help={ASK_THINK_EFFORT_DESCRIPTIONS[askThinkEffort]}>
-                  <OllamaThinkingEffortRow
-                    value={askThinkEffort}
-                    onChange={requestThinkingEffortChange}
-                    hostRef={setThinkingEffortHost}
-                    onMoveUp={focusReplyVerbosityThumb}
-                    onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "reply")}
-                  />
-                </DenseRow>
-              </div>
-            </PanelSectionRow>
-          </PanelSection>,
         )}
 
         {fold(
@@ -315,7 +252,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
             <PanelSectionRow>
               <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
                 <DenseSwitchRow
-                  label="Custom timeouts"
+                  label="Set my own wait limits"
                   hostRef={customTimeoutsHostRef}
                   checked={latencyTimeoutsCustomEnabled}
                   onChange={(c) => setLatencyTimeoutsCustomEnabled(c)}
@@ -351,74 +288,35 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
               </PanelSectionRow>
             ) : null}
             <PanelSectionRow>
-              <DenseRow kind="slider" label="Keep models loaded" help={OLLAMA_ROW_HELP.keepAlive}>
+              <DenseRow kind="slider" label="Keep the AI ready" help={OLLAMA_ROW_HELP.keepAlive}>
                 <div className="bonsai-prose-host bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
                   <SettingsTabOllamaKeepAliveSlider
                     value={ollamaKeepAlive}
                     onChange={setOllamaKeepAlive}
                     thumbHostRef={ollamaKeepAliveThumbHostRef}
+                    thumbNavRef={keepAliveNavRef}
                     onMoveUp={latencyTimeoutsCustomEnabled ? focusLatencyWarningThumb : focusCustomTimeoutsToggle}
-                    onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning")}
+                    onMoveDown={() => downFromKeepAlive(() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning"))}
                   />
+                  {/* The memory bar: only with the AI on this Deck, never a stop otherwise. */}
+                  {ollamaLocalOnDeck ? (
+                    <OllamaMemoryBar
+                      hostRef={memoryBarHostRef}
+                      onMoveUp={focusOllamaKeepAliveThumb}
+                      onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning")}
+                    />
+                  ) : null}
                 </div>
-              </DenseRow>
-            </PanelSectionRow>
-          </PanelSection>,
-        )}
-
-        {fold(
-          "models",
-          <PanelSection>
-            <PanelSectionRow>
-              <DenseRow kind="button" label="AI models">
-                <Focusable
-                  className="bonsai-settings-bleed"
-                  style={{ width: "100%", minWidth: 0 }}
-                  {...({
-                    onMoveUp: () => takeFoldLine(OLLAMA_FOLD_TAB, "models"),
-                    /* The tab's last control: Down goes on to the floating Open all button below it (plan 93). */
-                    onMoveDown: () => foldLineBelow(OLLAMA_FOLD_TAB, chain, "models"),
-                  } as Record<string, unknown>)}
-                >
-                  <Button
-                    /*
-                     * The one door into the AI models box (browse and pull, the licence filter, the Advanced
-                     * switches, and each installed model's place in the try order). With the AI on a PC
-                     * "Browse models..." is not drawn, so this is the only way in. The licence name stays on
-                     * the button: it is the only line on the tab that says which models may be tried.
-                     *
-                     * It remembers itself before opening so the ring comes back here when the box closes:
-                     * without that, closing it left the ring on Steam's own Quick Access rail (measured on
-                     * the Deck 2026-09-20). Its own id, because the registry needs one per opener.
-                     */
-                    ref={(el) => {
-                      modelsBtnRef.current = el as HTMLButtonElement | null;
-                      registerModalReturnFocusOwner("ollama-models-hub-settings", el as HTMLElement | null);
-                    }}
-                    onClick={() => {
-                      rememberModalReturnFocus("ollama-models-hub-settings");
-                      onOpenOllamaModelsHub();
-                    }}
-                    className={FOCUS_RING_BTN_CLASS}
-                    style={{
-                      ...SETTINGS_GLASS_BTN,
-                      width: "100%",
-                    }}
-                    aria-label="AI models"
-                  >
-                    AI models… — {MODEL_POLICY_TIER_LABELS_PLAIN[modelPolicyTier]}
-                  </Button>
-                </Focusable>
               </DenseRow>
             </PanelSectionRow>
           </PanelSection>,
         )}
       </FoldedColumn>
 
-      {/* Room under the last line, so the last rows can scroll up clear of the strip and the button. */}
-      <div className="bonsai-fold-tail" aria-hidden="true" />
+      {/* Room under the last line, so the last rows can scroll up clear of the strip and the button; this tab's is taller (ollamaTabFolds.ts). */}
+      <div className="bonsai-fold-tail" aria-hidden="true" style={{ height: OLLAMA_FOLD_TAIL_PX }} />
       <TabHelpStrip tab={OLLAMA_FOLD_TAB}>
-        <FoldAllButton tab={OLLAMA_FOLD_TAB} sections={chainIds(chain)} />
+        <FoldAllButton tab={OLLAMA_FOLD_TAB} chain={chain} />
       </TabHelpStrip>
     </div>
   );

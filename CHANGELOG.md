@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
+- [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
+  - [What you will notice first](#what-you-will-notice-first)
+  - [If you update](#if-you-update)
+  - [Added](#added)
+  - [Changed](#changed)
+  - [Fixed](#fixed)
+  - [Known limits](#known-limits)
 - [\[0.6.0\] - 2026-10-23](#060---2026-10-23)
   - [What it does](#what-it-does)
   - [What is different from 0.4.9](#what-is-different-from-049)
@@ -13,56 +20,155 @@ All notable changes to this project are documented in this file.
   - [Installing over 0.4.9](#installing-over-049)
   - [The full list](#the-full-list)
 - [\[0.5.0\] - 2026-07-15](#050---2026-07-15)
-  - [Added](#added)
-  - [Changed](#changed)
-- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
-  - [Fixed](#fixed)
-  - [Changed](#changed-1)
-- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-1)
+  - [Changed](#changed-1)
+- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
   - [Fixed](#fixed-1)
   - [Changed](#changed-2)
-- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-2)
   - [Fixed](#fixed-2)
   - [Changed](#changed-3)
-- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
+- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+  - [Added](#added-3)
   - [Fixed](#fixed-3)
   - [Changed](#changed-4)
-- [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
-  - [Added](#added-3)
-  - [Changed](#changed-5)
+- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
   - [Fixed](#fixed-4)
-- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
+  - [Changed](#changed-5)
+- [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
   - [Added](#added-4)
   - [Changed](#changed-6)
   - [Fixed](#fixed-5)
-- [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
+- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
   - [Added](#added-5)
   - [Changed](#changed-7)
-- [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
+  - [Fixed](#fixed-6)
+- [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
   - [Added](#added-6)
   - [Changed](#changed-8)
-- [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
+- [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
   - [Added](#added-7)
   - [Changed](#changed-9)
-- [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
+- [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
   - [Added](#added-8)
   - [Changed](#changed-10)
-  - [Fixed](#fixed-6)
-- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
+- [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
+  - [Added](#added-9)
   - [Changed](#changed-11)
-- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Fixed](#fixed-7)
+- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
   - [Changed](#changed-12)
+- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Changed](#changed-13)
   - [Docs](#docs)
 - [\[Unreleased\] - 2026-04-19](#unreleased---2026-04-19)
-  - [Added](#added-9)
-  - [Changed](#changed-13)
-  - [Fixed](#fixed-7)
+  - [Added](#added-10)
+  - [Changed](#changed-14)
+  - [Fixed](#fixed-8)
   - [Docs](#docs-1)
 <!-- /toc -->
 
 ## [Unreleased]
+
+## [0.7.0] - 2026-12-26
+
+### What you will notice first
+
+- **One choice beside the microphone, Auto or Quick,** takes the place of three settings. Deep stands there in gray: it is still being worked on.
+- **"Tell me more"** under a Quick answer gets you a fuller answer to the same question.
+- **The waiting line** says what bonsAI is doing and about how long is left.
+- **Long answers fold** to their start, and "Show the rest" brings back the rest.
+- **A small card asks for a permission** right when you need it.
+- **What am I missing?** Press the game's name in the question box to list the achievements you still need, then press one to ask how to get it.
+- **"Did it work?"** After a boss, bonsAI asks once whether its advice worked.
+- **Four tabs instead of six,** with plain names: Search, bonsAI, AI and Settings.
+- **The suggestion buttons can be Two, One or Off.**
+- **Caveman is now a character** you can pick.
+
+### If you update
+
+- Speed, Strategy, Expert, Detailed and thinking now read Auto. Terse reads Quick. The Caveman reply style is now the Caveman character, unless you already had a character on.
+- The hidden Developer tab has the finer controls, including thinking. Turn it on in Settings, under Reset and developer. bonsAI first warns you that thinking is not checked for spoilers.
+- Permissions and About are now sections inside Settings.
+- Nothing has to be set up again. For newer notes, open the AI tab, go to Knowledge base and press Update.
+
+### Added
+
+- **"Tell me more" under a Quick answer.** It asks the same question again as Auto, so you get a new, fuller answer.
+- **A line that says what you are waiting for,** such as waking the AI or reading the notes. It says about how long is left.
+- **What am I missing?** While a game runs and you still miss an achievement, the game's name in the question box is a button. It opens the list, with hidden ones covered. Press one and bonsAI says how to get it. The pictures come from Steam's servers, and only with Internet downloads on.
+- **"Did it work?"** After boss advice from the knowledge base, "I beat ..." and "Still stuck" take the place of the suggestions when you open bonsAI five minutes or more later. "Still stuck" asks which step goes wrong. bonsAI asks only once.
+- **A small card asks for a permission where you need it:** for the game's log on a crash question, the microphone, the screenshot list and saving an answer. Allow turns it on and goes on. Not now leaves it off.
+- **A warning before the AI loads into too little memory.** Beside a heavy game, bonsAI now warns you instead of loading the AI, and says that asking anyway may freeze the Deck. A bar shows how much room there is, counting graphics memory too. "Ask anyway" goes ahead. It is never highlighted by itself, so a stray press cannot send it. "Sum up this chat" also says when there is no memory for it.
+- **Starting a game frees the AI's memory.** Beside a game, the AI is let go about a minute after each answer. A new bar on the AI tab shows what holds the Deck's memory and what is free. Press A on it to free the AI.
+- **The screenshot you just took is offered by the question box.** Press Up, then A, to attach it. It shows for two minutes, once per picture, with "Screenshots and game logs" on.
+- **A notice after a Steam screenshot.** Turn on "Offer to ask about new screenshots" in Settings, under Screenshots. It starts off and needs "Screenshots and game logs". Tap the notice, press A on bonsAI in Decky's list, and the picture is attached. It stays quiet while bonsAI is open, and under Steam's parental lock the switch is off.
+- **bonsAI is clearer about what its notes cover.** It says "No notes for this game" for a game the library does not know. On boss and place questions, "No close match in my notes" shows when you name something the attached notes do not. For an unknown boss, the answer now says so first.
+- **A thumbs-down stops a wrong note coming back.** After "Not really", pick Wrong tip, Outdated or Wrong edition. The note then ranks last, and after three marks it stops coming back. Undo takes a mark back. Knowledge base on the AI tab counts lowered notes and can clear them.
+- **"How much to hide" for story spoilers:** Hide more, Default or Hide less. Hide more also covers bosses, endings and chapters in every game. Hide less covers nothing. Naming a boss in your question still shows that one.
+- **A step list drawn as a line of dots.** With three steps or more, the next step is open and later ones are covered. A shows the next, and what you opened is saved with your ticks.
+- **"Suggest as a tip"** under an answer saves a note file to your Desktop and shows a link for sending it in. It needs "Save files to Desktop".
+- **A spoiler chance on a chat's summary:** low, medium or high, with a short reason at medium and high. Older summaries show it once they are summed up again.
+- **Community copies of models can be downloaded by name,** from Ollama, hf.co or huggingface.co. bonsAI asks first and names the site. A copy is tagged "Community copy", and its replies say bonsAI did not check who made it or its licence. It is never used under "Open source only", and "Update the AI" skips it.
+- **One download bar at the foot of the panel.** The AI, the knowledge base and the voice engine show the same card with Cancel. The bar follows you to other tabs, and the D-pad reaches its Cancel.
+- **More game notes** (library 2026.12.25, press Update to get it). Enemy and item notes for most games in the library, Half-Life 2, Black Mesa and Left 4 Dead 2 versus notes, tap-to-define words for every game, and tips about mods, TV sound and menus, and finding your PC. Over two hundred notes are corrected or worded more clearly.
+
+### Changed
+
+- **One choice for answers: Auto or Quick.** It takes the place of Speed, Strategy, Expert, the reply style and the thinking level. Auto reads each question and decides how to answer. On a boss it can ask where you are in the game, and your pick brings a list of steps. A crash gets help with the trouble, and a short follow-up stays on the subject. Quick gives two or three sentences.
+- **Four tabs with plain names: Search, bonsAI, AI and Settings.** AI was the Ollama tab. It has "AI and models", "Knowledge base" and "Waiting and memory". Permissions and About are now inside Settings.
+- **A long answer shows its start and "Show the rest".** It folds a moment after your next button press, never while you are reading it. bonsAI's own warnings stay in sight.
+- **Suggestion buttons:** Two, One or the new Off. After an answer they lead with game notes about what you just asked.
+- **Caveman is a character,** no longer a reply style.
+- **The back-up warning also shows when your question is about wiping something:** saves, a Proton folder, a drive or the whole Deck. It also stands under a stopped or broken-off answer. An answer that already says to back up gets no second warning.
+- **Cancel and Stop act at once,** including while a connection has gone quiet. A cancelled model download deletes the part it had fetched, so the next try starts from zero. Models that had finished stay. If a Cancel does not get through, the button comes back.
+- **"Update the AI" asks first,** and can be cancelled while it downloads. The new version is checked against Ollama's own checksum. A cut-off download leaves the old one in place, and Stop never switches off the AI you are using. The card shows megabytes as it downloads.
+- **Turning Internet downloads off stops a running download,** and so does Steam's parental lock. No half-written library file is left behind.
+- **Download boxes are shorter and name every site they use.** New on the list are githubusercontent.com, cloudflarestorage.com and, for the voice engine, archive.ubuntu.com and security.ubuntu.com.
+- **"Are you sure?" boxes wait half a second** before the button that wipes or removes will work, so a quick double press cannot confirm by mistake.
+- **A safer voice engine build.** It refuses unsigned packages and checks the programs before first use. If it fails or you cancel, your old engine keeps working. Reinstall asks first, then really reinstalls (about 650 MB).
+- **The "AI models" box is tidier.** Five models show at once on the Deck's screen. With the AI on a PC, it says that Pull and Remove act on this Deck. The star marks the model your next question will use.
+- **The unlisted models switch is now "Use models bonsAI does not know".** A model name with a slash in it no longer counts as open source. With "Open source only" on, bonsAI suggests only an open-source model.
+- **With a game running, your screenshot is sent with the game's name.** The AI names the right game far more often, but names the place on screen less often.
+- **A writing answer is followed smoothly,** and long tabs slide to their new place instead of jumping (not while a game runs, or with Reduce Motion on).
+- **Chats:** + makes an empty "New chat" that is removed if you leave it unused. The Session list shows the newest five questions, then "Show all". A chat summary shows a line counting the seconds.
+- **Buttons show a press at once,** such as new chat, delete chat, Remove and "Clear all data". "Paste clipboard" and "Ask anyway" act once when pressed twice.
+- **A looping answer is stopped** instead of running for minutes.
+- **If one of your own notes asks for a different opening,** the answer follows your note.
+
+### Fixed
+
+- **Words are no longer lost.** Stop keeps everything the AI had written. An answer that breaks off keeps its words and says why. A broken hidden mark, or a half-written choice box or checklist, no longer eats or leaks text. Long answers no longer break a line mid-paragraph. Stopped and broken-off answers no longer show rating buttons. Clearing the question box keeps the buttons under a finished answer.
+- **Choice buttons come back after a restart,** under the newest answer.
+- **Switching chats just after pressing Ask no longer loses the question.** Step lists stay with their own chat, and their ticks are still there when you come back. A chat that cannot be read says so and leaves you on a new chat.
+- **Stopped answers hold up.** They keep "Show details" after you change chats or clear the cache, and still say they were stopped. The round arrow and "Ask anyway" send your whole question and its picture, and Stop no longer writes over what you typed since.
+- **Steam's keyboard** no longer covers the question box. It closes when you send, and the highlight stays on the box.
+- **Safer advice about a game's Proton files.** The AI often named the wrong folder, or said to delete the one that holds every game's saves. A line under the answer now says how to find the right folder, what never to delete, and to copy your saves first.
+- **After a choice button the question box stays highlighted** while the answer is written. Nothing was before.
+- **Most crash questions now get the game's log,** when "Screenshots and game logs" is on.
+- **bonsAI's own messages,** such as a connection error, are no longer handed to the AI as its own words.
+- **Less repeating of old advice.** A new boss no longer gets the last boss's advice word for word, and a thank-you, greeting or time question gets a short reply of its own.
+- **Better spoiler covers.** An ending answer sits inside one cover, more ways of asking how a story ends are covered, and follow-ups no longer repeat covered words. Suggestion buttons in story games name no boss, enemy or place until you have. After a story question they offer two about the game and one about how it runs. Games with no story, such as Brotato, open their covers. A covered answer says that notes were used. A cover opens by itself only when it names just what you asked about, not when it shares an ordinary word with your question.
+- **The right notes more often.** Slips in names, added games (such as "(USA)" titles) and names like "GTA San Andreas" now find their notes. A made-up boss no longer borrows another's advice. A game without notes no longer gets another genre's card. With the knowledge base off, no suggestion comes from it.
+- **The right tips.** Plain problem sentences reach the troubleshooting tips, including games that close or will not open. "Storage" items and words like "thermal" in a game question no longer count as Deck trouble.
+- **The D-pad** gets stuck far less: very long answers, stopped answers, underlined words, choices, the Chats menu and "Show details", also after the panel lost focus. It steps through an answer in order, and Right from Steam's menu brings you back where you were.
+- **Things stay where you left them and in view.** Your place in a long answer survives LB and RB, and the answer stays put as you move along the row under the question box. The page no longer jumps back and forth at the end of some answers. The paperclip's menu, the "What the AI remembers" card and highlights no longer hide off screen. A jump from Search always shows its target.
+- **The AI on a PC.** A changed address no longer shows the old result, a star a PC cannot use says why, "Test connection" no longer claims it started Ollama, and the address shows whole and has a name for screen readers.
+- **Setup and the AI tab.** A first install no longer blames downloads that are on. No false "setup complete" notice. A model that was passed over is named, with why, and a button takes you to the AI tab. A model download says it is downloading, not updating. When the Deck's AI does not answer, the box says so instead of "nothing installed". A model is counted once, and the version shown is the one running.
+- **A crash while reading the knowledge base is fixed.** It could show as "Install Ollama timed out".
+- **The starter models box and the quick start box fit the Deck's screen.** The quick start begins with running the AI on the Deck.
+- **A chat summary that fails says why.**
+- **"Clear all data"** no longer stops the plugin's log, and also removes the kept old copy of Ollama.
+- **Steam's parental lock is followed as soon as bonsAI loads,** even if you never open the panel.
+- **Small things.** Long numbered lists keep their numbers. Pyro's and Heavy's answers no longer end with their suggestion line. A library download right after a cancel works. Menus, greyed rows and messages look and read as they should.
+
+### Known limits
+
+- Steam's parental lock was tried with a stand-in for the lock, not on a real child account.
+- The memory warning is no promise against a freeze. An AI that is already loaded is not checked again.
+- A Quick answer is short. In tests, so short an answer sometimes left out a warning about losing files.
+- The AI can still be wrong, repeat earlier wording, or invent details about a boss it has no notes on. Some ways of asking how a story ends are still not covered.
 
 ## [0.6.0] - 2026-10-23
 

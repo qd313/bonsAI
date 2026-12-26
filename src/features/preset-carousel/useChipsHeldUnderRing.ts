@@ -2,9 +2,8 @@
  * Title: New suggestion chips wait while the ring is on the row
  *
  * Purpose: When an answer finishes, the suggestion chips are re-seeded and their walk restarts, so
- * the chip under the ring changed its words at that moment. On the Deck the ring was on a chip as an
- * answer finished, the chip's words changed under it, and the page jumped about 215 px
- * (plan93-P93-M4-ANSWER-FINISH-after-try2.json, run B). This hook hands the row the chips it already
+ * the chip under the ring would change its words at that moment. On the Deck, with the ring on a chip as an
+ * answer finished, the chip's words changed under it and the page jumped about 215 px. This hook hands the row the chips it already
  * shows for as long as the ring is anywhere in the row, and the new ones the moment it leaves.
  *
  * Used for: MainTabPresetRow.tsx, around the chips' seeds and their restart token.
@@ -15,6 +14,7 @@
  * from fading), or move the ring.
  */
 import { useEffect, useReducer, useRef, type RefObject } from "react";
+import { onRingArrivalWithoutFocus } from "../../shared/dpad/ringArrival";
 import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 
 /** Whether Steam's ring is on something inside `host`. */
@@ -47,8 +47,10 @@ export function useChipsHeldUnderRing<T>(hostRef: RefObject<HTMLElement | null>,
     };
     doc.addEventListener("focusin", onFocusMove, true);
     doc.addEventListener("focusout", onFocusMove, true);
+    const stopHearingRing = onRingArrivalWithoutFocus(doc, onFocusMove);
     return () => {
       window.clearTimeout(timer);
+      stopHearingRing();
       doc.removeEventListener("focusin", onFocusMove, true);
       doc.removeEventListener("focusout", onFocusMove, true);
     };

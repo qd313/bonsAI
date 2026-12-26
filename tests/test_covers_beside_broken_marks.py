@@ -1,0 +1,125 @@
+"""Title: A broken mark beside a cover does not open it, on either side of the plugin
+
+Purpose: Read the answers of tests/contracts/covers-beside-broken-marks.json (a code block the AI forgot to close,
+three backticks on a cover's own line, a long row of backticks above one, a sentence beside its closing mark) with a protected name in play, on
+every step of the live answer and on the finished one: the hidden words are outside no cover, the rest is.
+Then ask the stand-in AI for them through the plugin.
+Used for: the back end's half of the rule. src/features/spoilers/coversBesideBrokenMarks.test.tsx draws the same answers.
+Solves: The two sides read a cover's start and end by code of their own, so they could disagree.
+Does not: Draw the answer.
+
+How it works: `_uncovered()` returns what stands outside every block labelled as a cover, read as the panel reads.
+"""
+
+import json
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
+
+from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments, cover_named_spoilers
+from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
+from backend.chats.chat_memory_service import (
+    HIDDEN_NOTE_PLACEHOLDER,
+    build_chat_memory,
+    build_memory_lines,
+    strip_fenced_blocks,
+)
+from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
+
+CONTRACT = json.loads(
+    (Path(__file__).parent / "contracts" / "covers-beside-broken-marks.json").read_text(encoding="utf-8")
+)
+HIDDEN = CONTRACT["hidden"]
+CASES = [case for group in CONTRACT.values() if isinstance(group, list) for case in group]
+# A name that no answer holds: the plugin then reads every mark, and adds no cover of its own.
+NAMES = ["Grey Prince"]
+
+
+def _uncovered(text: str) -> str:
+    return "".join(c for kind, c in _split_fenced_segments(text) if kind == "text" or not _fence_opener_is_spoiler(c))
+
+
+class CoversBesideBrokenMarks(unittest.TestCase):
+    def test_the_hidden_words_are_never_outside_the_cover(self) -> None:
+        for case in CASES:
+            written = case["written"]
+            with self.subTest(case["name"]):
+                for end in range(1, len(written) + 1):
+                    live = cover_named_spoilers(written[:end], NAMES, hold_back_incomplete_trailing=True)
+                    self.assertNotIn("The boss", _uncovered(live + "\n"), live)
+                whole = end_covers_of_a_finished_answer(written)
+                self.assertEqual(whole, case.get("finished", written))
+                finished = cover_named_spoilers(whole, NAMES)
+                self.assertNotIn(HIDDEN, _uncovered(finished), finished)
+                self.assertIn(HIDDEN, finished)
+                for words in case["shown"]:
+                    self.assertIn(words, _uncovered(finished), finished)
+                self.assertEqual(cover_named_spoilers(finished, NAMES), finished, "read twice, it must stay the same")
+
+    def test_a_sentence_beside_a_second_mark_stays_hidden_when_the_cover_holds_no_words_yet(self) -> None:
+        text = f"```bonsai-spoiler\n``` {HIDDEN}\n```"
+        self.assertEqual(cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES), text)
+
+    def test_the_next_question_does_not_carry_the_hidden_words(self) -> None:
+        """Not in the chat's memory and not in the text its summary is made from, for a whole answer as it is saved
+        and for one stopped inside the hidden words; every other word is told."""
+        for case in CASES:
+            written = case["written"]
+            half = written[: written.index("The boss") + 12]
+            for saved in (written, case.get("finished", written), end_cut_answer_cleanly(half)):
+                with self.subTest(case["name"], saved=saved):
+                    turns = [{"role": "user", "text": "q"}, {"role": "assistant", "text": saved}]
+                    told = build_chat_memory(turns, 5000).text
+                    lines, *_rest = build_memory_lines(turns, 10**9)
+                    for text in (told, "\n".join(lines)):
+                        self.assertNotIn("The boss", text)
+                        self.assertIn(HIDDEN_NOTE_PLACEHOLDER, text)
+            told = strip_fenced_blocks(case.get("finished", written))[0]
+            for words in case["shown"]:
+                self.assertIn(words, told)
+
+
+class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):
+    """A whole Ask with a protected name in play, so the text the screen is handed is already put right."""
+
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        for name in ("resolve_turn_spoiler_protected_names", "boss_like_card_names"):
+            where = "backend.ask.ask_spoiler_rules" if name.startswith("resolve") else "backend.answer.response_verify"
+            how = patch(f"{where}.{name}", return_value=NAMES)
+            how.start()
+            self.addCleanup(how.stop)
+
+    async def test_no_hidden_word_is_readable_while_the_answer_arrives_or_at_the_end(self) -> None:
+        for case in CASES:
+            with self.subTest(case["name"]):
+                self.frames.clear()
+                shown = self.shown(await self.ask([reply(case["written"])], every_letter=True))
+                self.assertGreater(len(self.frames), 20, "the screen was not handed the answer letter by letter")
+                for text in [*self.frames, shown]:
+                    self.assertFalse(readable_outside_a_cover(text, "The boss"), repr(text))
+                self.assertIn(HIDDEN, shown)
+                for words in case["shown"]:
+                    self.assertTrue(readable_outside_a_cover(shown, words), repr(shown))
+
+    async def test_no_hidden_word_is_readable_after_a_stop(self) -> None:
+        for case in [CASES[0], *CONTRACT["stays_covered"]]:
+            whole = case["written"]
+            for written in (whole, whole[: whole.index("The boss") + 12]):
+                with self.subTest(case["name"], letters=len(written)):
+                    self.frames.clear()
+                    shown = self.shown(await self.ask([reply(written, then="stall")], stop=True))
+                    self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
+
+    async def test_a_sentence_beside_a_closing_mark_stays_hidden_in_an_answer_cut_at_the_length_limit(self) -> None:
+        # Every part ends at the limit, so the plugin never learns whether a real closing mark was still to come.
+        first = f"```bonsai-spoiler\nPress A.\n``` Phase two. {HIDDEN}"
+        shown = self.shown(await self.ask([reply(first, reason="length"), reply(" Run.", reason="length")]))
+        self.assertIn(HIDDEN, shown)
+        self.assertFalse(readable_outside_a_cover(shown, "The boss"), repr(shown))
+
+
+if __name__ == "__main__":
+    unittest.main()

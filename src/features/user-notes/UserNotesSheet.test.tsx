@@ -32,7 +32,7 @@ vi.mock("@decky/ui", async () => {
 });
 vi.mock("../../shared/deckyCall", () => ({ callDeckyWithTimeout: hoisted.call }));
 
-import { SHEET_EMPTY, SHEET_REMOVED, SHEET_SAY, UserNotesSheet, openUserNotesSheet } from "./UserNotesSheet";
+import { SHEET_EMPTY, SHEET_REMOVED, SHEET_REMOVING, SHEET_SAY, UserNotesSheet, openUserNotesSheet } from "./UserNotesSheet";
 import { getUserNotesState, resetUserNotesStore, setNotesModalHooks } from "./userNotesStore";
 import type { UserNote } from "../search-tab/searchTypes";
 
@@ -141,6 +141,129 @@ describe("the notes sheet", () => {
     });
     expect(container.textContent).toContain("That note is gone.");
     expect(toggleOf(container, "n-3").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("the switch shows its new value at the press, before the back end answers", async () => {
+    let answer: (v: unknown) => void = () => {};
+    hoisted.call.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = await mountSheet();
+    await act(async () => {
+      fireEvent.click(toggleOf(container, "n-3"));
+    });
+    expect(toggleOf(container, "n-3").getAttribute("aria-pressed")).toBe("false");
+    await act(async () => {
+      answer({ ok: true, note: { ...NOTES[0], on: false } });
+    });
+    expect(toggleOf(container, "n-3").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("a refused switch goes back to its old value and shows the back end's words", async () => {
+    let answer: (v: unknown) => void = () => {};
+    hoisted.call.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = await mountSheet();
+    await act(async () => {
+      fireEvent.click(toggleOf(container, "n-3"));
+    });
+    expect(toggleOf(container, "n-3").getAttribute("aria-pressed")).toBe("false");
+    await act(async () => {
+      answer({ ok: false, error: "That note is gone.", code: "not_found" });
+    });
+    expect(toggleOf(container, "n-3").getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).toContain("That note is gone.");
+  });
+
+  it("two quick presses on one switch send one request", async () => {
+    hoisted.call.mockReturnValue(new Promise(() => {}));
+    const { container } = await mountSheet();
+    await act(async () => {
+      fireEvent.click(toggleOf(container, "n-3"));
+      fireEvent.click(toggleOf(container, "n-3"));
+    });
+    expect(hoisted.call).toHaveBeenCalledTimes(1);
+  });
+
+  it("Remove dims the row at the press, ignores a second press, and the ring moves only when the row goes", async () => {
+    vi.useFakeTimers();
+    let answer: (v: unknown) => void = () => {};
+    hoisted.call.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = await mountSheet();
+    const bin = row(container, "n-2").querySelector<HTMLElement>("[aria-label^='Remove note']")!;
+    act(() => bin.focus());
+    await act(async () => {
+      fireEvent.click(bin);
+      fireEvent.click(bin);
+    });
+    expect(row(container, "n-2").style.opacity).toBe("0.45");
+    expect(row(container, "n-2").getAttribute("data-removing")).toBe("true");
+    expect(row(container, "n-3").style.opacity).toBe("1");
+    expect(container.textContent).toContain(SHEET_REMOVING);
+    expect(hoisted.call).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(document.activeElement).toBe(bin);
+    await act(async () => {
+      answer({ ok: true });
+    });
+    act(() => {
+      vi.runAllTimers();
+    });
+    vi.useRealTimers();
+    expect(row(container, "n-2")).toBeNull();
+    expect(container.textContent).toContain(SHEET_REMOVED);
+    expect(document.activeElement).toBe(toggleOf(container, "n-1"));
+  });
+
+  it("a refused Remove puts the row back to normal and shows the back end's words", async () => {
+    let answer: (v: unknown) => void = () => {};
+    hoisted.call.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = await mountSheet();
+    await act(async () => {
+      fireEvent.click(row(container, "n-2").querySelector<HTMLElement>("[aria-label^='Remove note']")!);
+    });
+    expect(row(container, "n-2").style.opacity).toBe("0.45");
+    await act(async () => {
+      answer({ ok: false, error: "That note is gone.", code: "not_found" });
+    });
+    expect(row(container, "n-2").style.opacity).toBe("1");
+    expect(row(container, "n-2").getAttribute("data-removing")).toBeNull();
+    expect(container.textContent).toContain("That note is gone.");
+    expect(container.textContent).not.toContain(SHEET_REMOVING);
+  });
+
+  it.each([
+    ["the remove answering first", true],
+    ["the switch's save answering first", false],
+  ])("Remove on one note and a flip on another, both out together (%s): the flip stays and the row is gone", async (_name, removeFirst) => {
+    vi.useFakeTimers();
+    const answers: Record<string, (v: unknown) => void> = {};
+    hoisted.call.mockImplementation((method: string) => new Promise((resolve) => (answers[method] = resolve)));
+    const { container } = await mountSheet();
+    await act(async () => {
+      fireEvent.click(row(container, "n-3").querySelector<HTMLElement>("[aria-label^='Remove note']")!);
+    });
+    await act(async () => {
+      fireEvent.click(toggleOf(container, "n-1"));
+    });
+    expect(toggleOf(container, "n-1").getAttribute("aria-pressed")).toBe("true");
+    const answerRemove = () => act(async () => answers.delete_user_note!({ ok: true }));
+    const answerSave = () => act(async () => answers.save_user_note!({ ok: true, note: { ...NOTES[2], on: true } }));
+    if (removeFirst) {
+      await answerRemove();
+      expect(toggleOf(container, "n-1").getAttribute("aria-pressed")).toBe("true");
+      await answerSave();
+    } else {
+      await answerSave();
+      await answerRemove();
+    }
+    act(() => {
+      vi.runAllTimers();
+    });
+    vi.useRealTimers();
+    expect(row(container, "n-3")).toBeNull();
+    expect(toggleOf(container, "n-1").getAttribute("aria-pressed")).toBe("true");
+    expect(toggleOf(container, "n-2")).not.toBeNull();
+    expect(document.activeElement).toBe(toggleOf(container, "n-2"));
   });
 
   it("with no notes it says so", async () => {

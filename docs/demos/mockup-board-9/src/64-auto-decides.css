@@ -1,0 +1,134 @@
+<style>
+/* ============================================================
+   Board 9, tab 4 (plan 110): Auto mode, what you see when it decides.
+   Sizes and colours are the plugin's own, read at tip cb88ba1ea:
+     the mode chip and its menu   as tab 3 (MainTabUnifiedAskBar.tsx, MainTabAskModeMenuPopover.tsx, section-8.ts),
+                                  copied here because a tab never calls another tab's file
+     the small tag in a question  section-6.ts ".bonsai-chat-turn-row-tag" (8.5 px, weight 600, #6b7c90, a 1 px
+                                  rgba(255,255,255,.12) edge, 3 px corners, 0 by 4 padding)
+     the reply rows               section-6.ts: "Was this helpful?" (11 px, #9fb7d5), the small buttons
+                                  (".bonsai-chat-secondary-btn": 32 tall, 6 by 12 padding, 8 px corners, 12 px weight 600,
+                                  #c8daf0 on a blue-grey fill), the Show details line (10 px, weight 600, #9fb7d5, a
+                                  hairline each side)
+     the Show details chips       ContextChipLadder.tsx chipStyle() (9.5 px on a 12 px line, 2 by 7 padding, a pill,
+                                  edge rgba(96,118,144,.55), fill rgba(26,34,44,.88), #e2e8f0; the open one filled
+                                  rgba(156,231,255,.22) with a #9ce7ff edge; the Session chip dashed and #9fb7d5; 4 apart)
+     the open chip's box          ChipExpandedBody.tsx (8 by 10 padding, 8 px corners, edge rgba(100,140,180,.28), fill
+                                  rgba(14,22,32,.55), 11 px, #dce8f4; a bold title; the full wording 10 px #9fb7d5)
+     the foot of a bubble         section-6.ts ".bonsai-answer-foot" (8 above a thin line in the bubble's edge colour at
+                                  about half strength, 8 under it) and the soft small button ("--soft"), as board 8 tab 7
+     the two-button box           shared/TwoButtonConfirmModal.tsx, as board 8 tab 8 drew it
+   Everything new here starts with .b9t4-.
+   ============================================================ */
+
+/* the mode chip */
+.b9t4-anchor { position: relative; display: inline-flex; flex: none; margin-left: auto; }
+.b9t4-chip { position: relative; display: flex; align-items: center; justify-content: center; flex: none; height: 20px; min-height: 20px; max-width: 76px;
+  padding: 0 5px; margin: 0; border: 0; background: none; box-sizing: border-box; font-family: var(--q-font); font-size: 10px; font-weight: 600;
+  font-variant: small-caps; letter-spacing: .15px; line-height: 1; white-space: nowrap; color: color-mix(in srgb, var(--b9t4-acc) 62%, #8fa8c4); }
+.b9t4-chip.wide { max-width: none; }
+.b9t4-chip::before { content: ""; position: absolute; z-index: 0; left: -1px; top: 1px; right: 1px; bottom: -1px; background: var(--b9t4-fill); border-radius: 5px; pointer-events: none; }
+.b9t4-chip > span { position: relative; z-index: 1; }
+.qam .b9t4-chip[data-stop].ring { outline: none; box-shadow: none; color: color-mix(in srgb, var(--b9t4-acc) 78%, #b8c8d8); }
+.qam .b9t4-chip.ring::before { background: color-mix(in srgb, var(--b9t4-fill) 55%, rgba(160,189,220,.2)); box-shadow: inset 0 0 0 1px rgba(200,223,245,.8); }
+
+/* its menu (call b6) */
+.b9t4-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 200; display: flex; flex-direction: column; min-width: 88px; width: max-content;
+  box-sizing: border-box; overflow: hidden; background: rgb(28,36,44); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.55); }
+.b9t4-mi { display: flex; align-items: center; justify-content: flex-start; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 0;
+  background: rgb(28,36,44); color: #a8b4c4; font-family: var(--q-font); font-size: 13px; font-weight: 500; font-variant: small-caps; letter-spacing: .03em;
+  line-height: 1.5; text-align: left; white-space: nowrap; box-sizing: border-box; }
+.b9t4-mi.sel { background: rgb(40,50,62); font-weight: 700; }
+.qam .b9t4-mi[data-stop].ring { outline: 2px solid rgba(255,255,255,.38); outline-offset: -2px; box-shadow: none; }
+/* b6-B: the line under the menu's own lines, with its button */
+.b9t4-mmiss { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 10px 9px; border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; line-height: 1.3; color: #a8b4c4; white-space: nowrap; }
+.b9t4-mmiss .b9t4-any { min-height: 26px; padding: 3px 10px; font-size: 11px; }
+
+/* the small tag at the end of a question */
+.k2-q .b9t4-tag { flex: none; font-size: 8.5px; font-weight: 600; color: #6b7c90; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; padding: 0 4px; white-space: nowrap; }
+
+/* under an answer: "Was this helpful?", the two buttons, the Show details line */
+.b9t4-reply { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 29px 0 5px; }
+.b9t4-rl { font-size: 11px; line-height: 1.35; color: #9fb7d5; }
+.b9t4-thumbs { display: flex; gap: 8px; }
+.b9t4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-height: 32px; padding: 6px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; border: 1px solid rgba(110,150,200,.38); background: linear-gradient(180deg, rgba(26,42,62,.82) 0%, rgba(18,28,42,.88) 100%);
+  color: #c8daf0; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.b9t4-btn span { display: inline-flex; width: 14px; height: 14px; } .b9t4-btn svg { width: 14px; height: 14px; }
+.qam .b9t4-btn[data-stop].ring, .qam .b9t4-any[data-stop].ring, .qam .b9t4-pb[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.b9t4-dline { display: flex; align-items: center; gap: 8px; width: 100%; margin: 4px 0 2px; padding: 0; background: none; border: 0; border-radius: 4px; }
+.b9t4-dline i { flex: 1; height: 1px; background: rgba(255,255,255,.09); }
+.b9t4-dline b { font-size: 10px; font-weight: 600; letter-spacing: .04em; color: #9fb7d5; white-space: nowrap; padding: 0 2px; }
+.qam .b9t4-dline[data-stop].ring { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; box-shadow: none; }
+.b9t4-dline.ring b { color: #e8eef5; } .b9t4-dline.ring i { background: rgba(255,255,255,.28); }
+
+/* Show details, open: the chips and the open chip's box */
+.b9t4-ladder { width: 100%; margin-top: 6px; }
+.b9t4-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; margin-bottom: 6px; }
+.b9t4-dchip { flex: 0 0 auto; max-width: 100%; font-size: 9.5px; line-height: 12px; font-weight: 400; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid rgba(96,118,144,.55); background: rgba(26,34,44,.88); color: #e2e8f0; white-space: nowrap; }
+.b9t4-dchip.on { border-color: #9ce7ff; background: rgba(156,231,255,.22); }
+.b9t4-dchip.session { border-style: dashed; color: #9fb7d5; }
+.b9t4-dbody { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(100,140,180,.28); background: rgba(14,22,32,.55);
+  font-size: 11px; line-height: 1.45; color: #dce8f4; }
+.b9t4-dbody .t { font-weight: 700; margin-bottom: 6px; }
+.b9t4-dbody .f { display: block; font-size: 10px; font-weight: 400; color: #9fb7d5; margin-top: 1px; }
+.b9t4-dbody ul { margin: 4px 0 0; padding-left: 1.1em; }
+.b9t4-dbody .same { font-style: italic; color: #8fa6bd; }
+
+/* the foot of a bubble: a thin line in the bubble's edge colour, then a button, two buttons, or one line of words */
+.b9t4-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.22); }
+.b9t4-foot.stack { flex-direction: column; align-items: flex-start; }
+.b9t4-footline { font-size: 10px; line-height: 1.3; color: rgba(238,241,244,.62); }
+.b9t4-any { display: inline-flex; align-items: center; gap: 8px; flex: none; width: auto; min-height: 32px; box-sizing: border-box; white-space: nowrap;
+  padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(150,178,214,.34); color: #d4e2f2;
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.b9t4-any.busy { color: rgba(200,218,240,.72); }
+.b9t4-spin { flex: none; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(212,226,242,.25); border-top-color: #d4e2f2; animation: b9t4-turn .8s linear infinite; }
+@keyframes b9t4-turn { to { transform: rotate(360deg); } }
+.b9t4-think { color: #c9c2a0; font-style: italic; }
+
+/* b6-A: the two-button box, drawn small over the panel */
+.b9t4-scrim { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 10px; }
+.b9t4-pbox { width: 100%; background: #23262e; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6); padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.b9t4-ptitle { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+.b9t4-pwords { font-size: 12px; line-height: 1.45; color: #cdd9e6; }
+.b9t4-prow { display: flex; gap: 8px; margin-top: 4px; }
+.b9t4-pb { flex: 1 1 0; min-width: 0; height: 32px; border-radius: 2px; font-size: 13px; padding: 0 4px; border: 0; background: #3d4450; color: #dcdedf; }
+.b9t4-pb.safe { border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; }
+
+/* call b7: small sketches */
+.qam.b9t4-mini { height: auto; padding: 8px 0 10px; gap: 6px; }
+.b9t4-mini .k2-answer { margin-right: 10px; }
+.b9t4-mini .b9t4-reply { margin-right: 10px; }
+.b9t4-mini .b9t4-btn.dim { opacity: .45; }
+.b9t4-toast { margin: 2px 8px 0; background: #22303f; border-left: 3px solid #9ce7ff; padding: 7px 9px; font-size: 11px; border-radius: 4px; color: #e8eef5; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.b9t4-pair { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin: 2px 12px; font-size: 11px; color: #cdd9e6; }
+.b9t4-pair svg { width: 22px; height: 14px; display: block; color: #9fb7d5; }
+.b9t4-strip { display: flex; align-items: center; gap: 7px; margin: 0 8px; padding: 5px 8px 6px 10px; border: 1px solid rgba(255,255,255,.09); border-radius: 4px; background: #131a22; }
+
+/* call b7: Build now / Later / Never, in place of Like / Not this */
+.opt[data-group="b9t4-b7"] .pickbar { display: none; }
+.b9t4-tri { display: flex; flex-wrap: wrap; gap: 8px; }
+.b9t4-tri button { font: inherit; font-size: 14px; font-weight: 600; min-height: 36px; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--card-line, #263241);
+  background: var(--board-2, #131a22); color: var(--ink-2, #a9b6c4); cursor: pointer; touch-action: manipulation; }
+.b9t4-tri button[aria-pressed="true"] { background: var(--leaf, #8cc49a); border-color: var(--leaf, #8cc49a); color: var(--leaf-ink, #0f2416); }
+.b9t4-tri button.start[aria-pressed="true"] { background: transparent; border-style: dashed; color: var(--ink, #e7edf3); }
+
+/* on the page: the suggested mark, the line under a panel, the buttons, the word count */
+.b9t4-sug { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2, #a9b6c4); }
+/* the "suggested" mark: the same green pill on all six tabs */
+.b9t4-sug b { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: var(--leaf, #86efac); color: var(--leaf-ink, #0e141b); }
+.b9t4-log { font-size: 12.5px; color: var(--ink-2, #a9b6c4); margin: 8px 4px 0; line-height: 1.45; min-height: 3em; }
+.b9t4-log b, .b9t4-note b { color: var(--ink, #e7edf3); }
+.b9t4-note { font-size: 12.5px; color: var(--ink-2, #a9b6c4); margin: 6px 4px 0; line-height: 1.45; }
+.b9t4-note.small { font-size: 11.5px; color: var(--ink-3, #7a8796); }
+.b9t4-count { font-size: 14px; font-weight: 700; color: var(--ink, #e7edf3); margin: 6px 4px 0; }
+.b9t4-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 4px 0; }
+.b9t4-ctl button { font: inherit; font-size: 13px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--card-line, #263241); background: transparent;
+  color: var(--ink-2, #a9b6c4); cursor: pointer; touch-action: manipulation; }
+.b9t4-ctl button:hover { color: var(--ink, #e7edf3); }
+.b9t4-ctl button.go { border-color: color-mix(in srgb, var(--focus, #9fd3ff) 70%, transparent); color: var(--ink, #e7edf3); }
+/* on a phone, room for the 300-point panel without a sideways scroll */
+@media (max-width: 420px) { #tab-p110-t4 .opt { padding: 12px 6px; } #tab-p110-t4 .deck-wrap { padding: 10px 0; } }
+</style>

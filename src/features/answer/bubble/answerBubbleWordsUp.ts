@@ -3,10 +3,10 @@
  *
  * Purpose: Walking Down through an answer, a section is read as its box, then each underlined game word
  * in it, top to bottom, then the next section. Walking Up has to visit the same stops in the opposite
- * order (the maintainer's rule, D120 item 6): the next section, this section's words last to first, then
- * its box. Before this file, Up skipped every word: with the ring on a section, the word finder never
- * counts that section's own words as before the ring (the Deck, 2026-10-01,
- * workshop:test-evidence/plan78-QA-FREE-PLAY-01-GAME-try3.json: three words, one landing, two scrolls).
+ * order: the next section, this section's words last to first, then
+ * its box. The word finder alone would skip every word: with the ring on a section, it never
+ * counts that section's own words as before the ring (on the Deck: three words, one landing, two scrolls,
+ * workshop:test-evidence/plan78-QA-FREE-PLAY-01-GAME-try3.json).
  *
  * Used for: answerBubbleNavigation.ts, whose Up press (`handleAnswerBubbleMoveUp`) tries
  * `wordStepUp()` first and steps into the section above through `landGoingUpInto()`, and whose entry
@@ -26,6 +26,7 @@
  * the pane top where Down leaves it (`showTallSectionTop`). `landGoingUpInto()` places
  * a section entered from below as any Up landing, then lands on its last word on screen, else its box.
  * `forgetUpWalk()` clears the memory; the navigation file calls it on every entry and every Down press.
+ * `landOnWordFromBelow()` is the way onto a word from the row under the answer.
  * `settleBoxGoingUp()` places a box Up lands on clear of the dock after the focus, and again once Steam's
  * own glide is over.
  *
@@ -38,14 +39,19 @@
  */
 import { readableBottomOf } from "../../../shared/dpad/chatPanelScroll";
 import {
-  CUT_TOLERANCE_PX, bandHeightOf, elementIsWithinViewportOf, revealBelowDock, revealSectionInBand, settleUpLanding,
-  showTallSectionTop,
+  CUT_TOLERANCE_PX, bandHeightOf, elementIsWhollyInBandOf, elementIsWithinViewportOf, revealBelowDock,
+  revealSectionInBand, settleUpLanding, showTallSectionTop,
 } from "./answerBubbleBandGeometry";
 import {
   findNextDrgGlossaryTermChipInView, focusDrgGlossaryTermChip, isDrgGlossaryTermChip,
 } from "../../../shared/dpad/glossaryTermRegistry";
-import { focusAnswerStop } from "../../../shared/dpad/answerStopRegistry";
+import { takeAnswerBubbleNavFocus } from "../../../shared/dpad/answerBubbleElRegistry";
+import { forgetAnswerPartLeft } from "../../../shared/dpad/answerPartLeft";
+import { takeRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
+import { handRingToBox, landOnBox } from "./answerBubbleBoxLanding";
+import { hideLineInPlaceOfBox } from "./answerBubbleHideLineUp";
 
 /**
  * In `section`, the words before `from` are still ahead: `from` is the last word passed, or null (every
@@ -76,7 +82,7 @@ function lastWordGoingUp(
 /**
  * Up with the ring in `section` (on it, or on a word in it), or in no section at all: land on a word or on
  * the section's box, as the header describes. True when the ring moved. With no section, any word on
- * screen before the ring, as before this file (the ring on the bubble itself, or outside the sections).
+ * screen before the ring (the ring on the bubble itself, or outside the sections).
  */
 export function wordStepUp(
   bubble: HTMLElement, section: HTMLElement | undefined, scroll: HTMLElement, downPassed: HTMLElement | null = null,
@@ -94,12 +100,16 @@ export function wordStepUp(
   /*
    * On the box right after a walk Down: when the ring came back to the box because a scroll carried the
    * word it was on off the screen (`downPassed`, Down's own memory), that word and the ones before it are
-   * still ahead going Up: Down landed on them after the box. Without this the walk Up from there went
-   * straight on to the section above (plan79-P79-UP-MIRRORS-DOWN-WORDS.json).
+   * still ahead going Up: Down landed on them after the box. Without this the walk Up from there goes
+   * straight on to the section above.
    */
   const afterDown = ring === section && !upWalk && downPassed && isDrgGlossaryTermChip(downPassed) ? downPassed : null;
-  /* On the box with no memory, the box is the section's first stop: nothing of it is before the ring. */
-  if (ring === section && !upWalk && !afterDown) return false;
+  /* On the box with no memory, the box is the section's first stop: nothing of it is before the ring, but an
+     opened cover's "tap to hide" line at its head (turning back after Down scrolled that line off the screen). */
+  if (ring === section && !upWalk && !afterDown) {
+    const line = hideLineInPlaceOfBox(section, scroll, section);
+    return Boolean(line) && focusSpoilerFence(line);
+  }
   const from = afterDown ?? (ring === section ? upWalk!.from : ring);
   const word = lastWordGoingUp(bubble, section, from, scroll, Boolean(afterDown));
   if (word && focusDrgGlossaryTermChip(word)) {
@@ -107,15 +117,29 @@ export function wordStepUp(
     showWordWholly(word, scroll);
     return true;
   }
+  /*
+   * Every word of the section before the walk's place passed (on its first word, on a shut cover, or on its box
+   * with none left ahead): an opened cover's "tap to hide" line at the section's head stands in for the box, the
+   * stop Down left first (answerBubbleHideLineUp.ts, which never names the line the ring is on: from there the
+   * press goes on up as from the box, out of the section).
+   */
+  const wordsAhead = afterDown ?? findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", from);
+  const hide = !wordsAhead ? hideLineInPlaceOfBox(section, scroll, ring) : null;
+  if (hide && focusSpoilerFence(hide)) {
+    upWalk = null;
+    return true;
+  }
   /* On the section's first word: its box, the first stop Down made there, once its top is no more than a
      screen above (until then the press reads the section upward; the landing brings the top under the
      header), and not when Up already landed on it coming in. */
   const topNear = section.getBoundingClientRect().top >= scroll.getBoundingClientRect().top - bandHeightOf(scroll);
   const firstWord = !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", ring);
-  if (!onWord || !firstWord || upWalk?.boxLanded || !topNear || !focusAnswerStop(section)) return false;
+  if (!onWord || !firstWord || upWalk?.boxLanded || !topNear) return false;
+  const toBox = handRingToBox(section, ring);
+  if (toBox === "no") return false;
   upWalk = null;
   revealSectionInBand(section, scroll);
-  showTallSectionTop(section, scroll);
+  if (toBox === "on") showTallSectionTop(section, scroll);
   return true;
 }
 
@@ -141,15 +165,37 @@ export function landGoingUpInto(bubble: HTMLElement, section: HTMLElement, scrol
     showWordWholly(word, scroll);
     return true;
   }
-  if (!focusAnswerStop(section)) return false;
+  /* A section with no word: an opened cover's "tap to hide" line at its head stands in for the box. */
+  const noWord = !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", null);
+  const hide = noWord ? hideLineInPlaceOfBox(section, scroll, null) : null;
+  if (hide && focusSpoilerFence(hide)) {
+    upWalk = null;
+    return true;
+  }
+  if (!landOnBox(section)) return false;
   upWalk = { section, from: null, boxLanded: true };
   settleBoxGoingUp(section, scroll);
   return true;
 }
 
 /**
+ * Up from the whole answer into a section taller than the screen, its end behind the dock: its last word wholly on
+ * screen takes the ring where it stands, else its box, a top further down the screen then brought up to the header
+ * (answerBubbleUpFromWhole.ts). A word cut off by the dock or the header is passed over: the box shows more.
+ */
+export function landGoingUpInPlace(bubble: HTMLElement, section: HTMLElement, scroll: HTMLElement): boolean {
+  const whole = (el: HTMLElement) => section.contains(el) && elementIsWhollyInBandOf(el, scroll);
+  const word = findNextDrgGlossaryTermChipInView(bubble, whole, "up", null);
+  const onWord = Boolean(word) && focusDrgGlossaryTermChip(word);
+  if (!onWord && !landOnBox(section)) return false;
+  upWalk = { section, from: onWord ? word : null, boxLanded: !onWord };
+  if (!onWord) showTallSectionTop(section, scroll);
+  return true;
+}
+
+/**
  * A section whose words all sit above the screen once its end is placed (a section a little taller than
- * the band with its words on its first lines, the Deck's Zhukov answer, plan79-P79-UP-MIRRORS-DOWN-WORDS.json):
+ * the band with its words on its first lines, the Deck's Zhukov answer):
  * scroll its last word to just under the header and return it, so Up lands on the words before the box as it
  * does when they are on screen, whatever the panel showed before. Only when the screen moves by no more than
  * a band from what the press started on (`shownBefore`), give or take less than a line, so no line goes by
@@ -165,6 +211,41 @@ function showLastWordFromAbove(bubble: HTMLElement, section: HTMLElement, scroll
   if (Math.abs(shownBefore - target) > bandHeightOf(scroll) + LESS_THAN_A_LINE_PX) return null;
   scroll.scrollTop = target;
   return elementIsWithinViewportOf(above, scroll) ? above : null;
+}
+
+/** The passes still to come for the word `landOnWordFromBelow` last landed on. */
+let wordPasses: number[] = [];
+
+/**
+ * The ring from the row under the answer onto `word`, a word on screen. True when it landed. A word wholly in the
+ * band leaves the page where it stands; one cut off is brought in by what is missing.
+ *
+ * Steam's transfer goes to the word itself, not to the answer round it: for the whole answer Steam glides the whole
+ * answer, which moved the page 232 points under a word already on screen
+ * (workshop:test-evidence/plan114-B7-LW-WORD-2.json). Steam also likes a small stop 116 points below the pane's top
+ * and may still glide for that, after the press, so the page is put back once a glide is over, while the ring stays.
+ */
+export function landOnWordFromBelow(answerKey: string, word: HTMLElement, scroll: HTMLElement): boolean {
+  const before = scroll.scrollTop;
+  forgetAnswerPartLeft();
+  if (!takeRowNav(word)) takeAnswerBubbleNavFocus(answerKey);
+  if (!focusDrgGlossaryTermChip(word)) return false;
+  scroll.scrollTop = before;
+  const { top, bottom } = word.getBoundingClientRect();
+  const cutAtTop = scroll.getBoundingClientRect().top - top;
+  const cutAtDock = bottom - readableBottomOf(scroll);
+  if (cutAtTop > CUT_TOLERANCE_PX) scroll.scrollTop = Math.max(0, before - cutAtTop - WORD_TOP_PAD_PX);
+  else if (cutAtDock > CUT_TOLERANCE_PX) scroll.scrollTop = before + Math.ceil(cutAtDock);
+  const wanted = scroll.scrollTop;
+  wordPasses.forEach((pass) => clearTimeout(pass));
+  wordPasses = AFTER_GLIDE_MS.map((ms) =>
+    window.setTimeout(() => {
+      if (word.isConnected && uiGamepadFocusElement() === word && Math.abs(scroll.scrollTop - wanted) > CUT_TOLERANCE_PX) {
+        scroll.scrollTop = wanted;
+      }
+    }, ms),
+  );
+  return true;
 }
 
 /** A word Up lands on, cut off at the header or under the dock, is brought wholly into the band. */
@@ -187,8 +268,9 @@ const AFTER_GLIDE_MS = [150, 300, 900];
  * Place a box the ring just landed on going Up clear of the dock and the question box: once now, after the
  * focus, and again once Steam's own glide is over, for as long as the ring stays on it. Steam glides after
  * the press, and the dock lift leaves answer sections to the walk, so nothing else puts a box back: on the
- * Deck (plan79-P79-UP-MIRRORS-DOWN-NEWEST-CLOSED.json) Up into an older answer from its Read aloud row left
- * its last section 0% visible behind the question box, and the section above it 67% behind the dock. Only a
+ * Deck Up into an older answer from the row under it left
+ * its last section 0% visible behind the question box, and the section above it 67% behind the dock
+ * (workshop:test-evidence/plan79-P79-UP-MIRRORS-DOWN-NEWEST-CLOSED.json). Only a
  * box that fits the band: a taller one is read by scrolling and runs past the dock on purpose.
  */
 export function settleBoxGoingUp(section: HTMLElement, scroll: HTMLElement): void {

@@ -9,8 +9,8 @@ Used for: ollama_pull_resume_service.py, ollama_local_setup_rpc.py's two downloa
 their cancel, and main.py's load and unload.
 Solves: A plugin reload mid-download killed the pull at 16% (plan 64, flow H); the person had to
 ask again.
-Does not: Run ollama or touch the network. The setup run, the registry check and the permission
-gates are faked; the note is a real file in a throwaway folder.
+Does not: Run ollama or touch the network. The setup run, the warm-up after it, the registry check
+and the permission gates are faked; the note is a real file in a throwaway folder.
 """
 
 import asyncio
@@ -45,6 +45,11 @@ class PullResumeTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
         )
         reg.start()
         self.addCleanup(reg.stop)
+        # A finished download warms the model on a thread of its own. Left real, that thread asked this PC's
+        # own Ollama (and could load a model there) and was still running while later tests ran.
+        warm = patch.object(RPC, "warm_after_setup")
+        warm.start()
+        self.addCleanup(warm.stop)
         self.release = asyncio.Event()
 
     def _setup_run(self, phase: str = "done"):
@@ -114,6 +119,21 @@ class PullResumeTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
             self.assertIsNone(self._note())
             await self._finish()
         self.assertIsNone(self._note())
+
+    async def test_the_status_says_a_cancel_was_asked_for_while_a_download_runs(self) -> None:
+        with self._setup_run("cancelled"):
+            await self._start_custom()
+            state_the_run_writes_to = self.plugin._local_ollama_setup_state
+            self.assertFalse((await self.plugin.get_local_ollama_setup_status())["cancel_requested"])
+            await self.plugin.cancel_local_ollama_setup()
+            self.assertTrue((await self.plugin.get_local_ollama_setup_status())["cancel_requested"])
+            self.assertIs(self.plugin._local_ollama_setup_state, state_the_run_writes_to, "the run's own status dict was replaced")
+            await self._finish()
+            self.assertEqual((await self.plugin.get_local_ollama_setup_status())["phase"], "cancelled")
+
+    async def test_a_cancel_with_no_download_running_leaves_the_status_alone(self) -> None:
+        await self.plugin.cancel_local_ollama_setup()
+        self.assertFalse((await self.plugin.get_local_ollama_setup_status())["cancel_requested"])
 
     async def test_the_plugin_going_away_mid_download_keeps_the_note(self) -> None:
         with self._setup_run():

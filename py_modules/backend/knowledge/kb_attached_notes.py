@@ -25,7 +25,7 @@ import re
 from typing import Any, Optional
 
 from backend.knowledge.knowledge_base_service import (
-    # Plan 58 phase 1: the end-of-block marker `_parse_kb_attached_notes` (below) uses to trim a
+    # The end-of-block marker `_parse_kb_attached_notes` (below) uses to trim a
     # card's own text apart from the block's own trailer. Reused rather than duplicated as a
     # literal string, on purpose -- an ImportError if this is ever renamed is a louder, safer
     # failure than a parser that quietly stops trimming correctly. See that function's docstring
@@ -71,30 +71,57 @@ def _kb_note_source_host(url: str) -> str:
     return host.rsplit("@", 1)[-1].split(":", 1)[0]
 
 
+def _match_attached_id(
+    ids: list[dict[str, Any]], used: set[int], position: int, name: str, kind: str
+) -> tuple[int, bool]:
+    """The library id, and whether the person ranked it lower, of the parsed note at
+    ``position``; (0, False) when none can be told apart.
+
+    Matched by name and by tip-or-note, with the position only breaking a tie, because a
+    follow-up turn can drop a runner-up note from the text and slide everything after it up.
+    A note's id and a tip's id overlap, so the kind is part of the match, never the number alone.
+    """
+    wanted = "tip" if kind == "tip" else "note"
+    order = ([position] if 0 <= position < len(ids) else []) + [
+        i for i in range(len(ids)) if i != position
+    ]
+    for i in order:
+        if i in used:
+            continue
+        entry = ids[i]
+        if entry.get("name") == name and entry.get("kind") == wanted:
+            used.add(i)
+            return int(entry.get("section_id") or 0), entry.get("demoted") is True
+    return 0, False
+
+
 def _parse_kb_attached_notes(
-    text_block: str, *, kb_domain: str, sources: list
+    text_block: str, *, kb_domain: str, sources: list, attached_ids: Optional[list] = None
 ) -> list[dict[str, Any]]:
     """Recover one entry per attached note from the formatted text the model was actually sent.
 
     Why this parses a formatted block instead of reading a list of cards directly: retrieval's
     own result (`KnowledgeRetrievalResult` in knowledge_base_service.py) exposes the full text
     the model saw (``text_block``) and a `sources` list built for crediting third-party wikis --
-    but that `sources` list silently drops every card with no `source_url`, which today is *all
-    159* shared troubleshooting tips and every note the maintainer wrote from memory with no wiki
-    behind it. Those two cases are exactly two of the three things this block has to show, so a
-    citation list built for "who do we owe credit to" cannot double as "what did the model see" --
-    the per-card name and text this needs only survive in the formatted string every attached
-    card was written into. This lane's file list marks knowledge_base_service.py read-only, so
-    that string is read back apart rather than asking that file to expose the list directly.
+    but that `sources` list silently drops every card with no `source_url`, which is *every
+    shared troubleshooting tip* and every note written by hand with no wiki behind it. Those two
+    cases are exactly two of the three things this block has to show, so a citation list built for
+    "who do we owe credit to" cannot double as "what did the model see" -- the per-card name and
+    text this needs only survive in the formatted string every attached card was written into, so
+    that string is read back apart here.
+
+    ``attached_ids`` (retrieval's `KnowledgeRetrievalResult.attached_ids`) gives each entry its
+    `section_id`; with none given an entry reads 0, "unknown". Every entry also carries
+    `demoted`, True when the demote store (kb_demote_store.py) holds a mark for that note or tip.
 
     ``sources`` is still used, just for what it is good for: matching a parsed card back to its
     credited URL and licence when it has one, by the same title string `_format_block` builds
     (``f"{game_title} — {name}"``, em dash and all).
 
-    Known limits, both acceptable for the seed library on disk and worth reading before Lane B's
-    wiki-extracted notes grow this corpus: a game title containing a literal " / " would be
-    mis-split, and a card whose own text opens a line with "[" in the same shape a header uses
-    would be cut early. Neither happens anywhere in the corpus today.
+    Known limits, both acceptable for the seed library on disk and worth re-checking when notes
+    are added in bulk: a game title containing a literal " / " would be mis-split, and a card whose
+    own text opens a line with "[" in the same shape a header uses would be cut early. Neither
+    happens anywhere in the corpus today.
     """
     if not text_block:
         return []
@@ -107,6 +134,8 @@ def _parse_kb_attached_notes(
         if title:
             by_title[title] = entry
     domain = "compat" if kb_domain == "compat" else "strategy"
+    ids = [e for e in (attached_ids or []) if isinstance(e, dict)]
+    used_ids: set[int] = set()
     notes: list[dict[str, Any]] = []
     for i, m in enumerate(matches):
         start = m.end()
@@ -142,6 +171,7 @@ def _parse_kb_attached_notes(
             game_title = m.group("game_title")
             title_key = f"{game_title} — {name}" if game_title else ""
         src = by_title.get(title_key, {})
+        section_id, demoted = _match_attached_id(ids, used_ids, len(notes), name, kind)
         notes.append(
             {
                 "name": name,
@@ -152,17 +182,19 @@ def _parse_kb_attached_notes(
                 "source_license": str(src.get("license") or ""),
                 "domain": domain,
                 "game_title": game_title,
+                "section_id": section_id,
+                "demoted": demoted,
             }
         )
     return notes
 
 
 def mark_spoiler_protected_notes(notes: list[dict[str, Any]], protected_names: list[str]) -> None:
-    """Mark each attached note whose name is one of this turn's protected names (D112 #7).
+    """Mark each attached note whose name is one of this turn's protected names.
 
     The "From the notes" block's header names the note. When the answer uses a boss note the
     question only described, and never names the boss itself, the answer has no cover the block
-    could hide behind -- so the block would print "Soul Master" in plain text (plan 70). The mark
+    could hide behind -- so the block would print "Soul Master" in plain text. The mark
     tells the screen to show a neutral title until the person opens the block. Added only when
     true, so every unprotected note keeps exactly the shape it always had.
     """
@@ -178,12 +210,11 @@ def _kb_search_log_fields(
     """Fields for the app-activity log line naming what the knowledge-base search found this
     turn and what actually reached the model.
 
-    Why this exists (D-lane 63 G, task 3): the check that compares what Show details SAYS
-    attached against what retrieval really decided has never once been runnable, because
-    nothing in the log recorded either half. ``kb_result.sources`` is retrieval's own decision
+    Why this exists: comparing what Show details SAYS attached against what retrieval really
+    decided needs both halves in the log. ``kb_result.sources`` is retrieval's own decision
     of what to format (searched, and named); ``kb_survived`` is whether that same set stayed in
-    the prompt once the outer proton-log/knowledge-base budget in `stack_context_blocks` ran --
-    the "starved" case this turn's own comment above describes. When starved, the search still
+    the prompt once the outer proton-log/knowledge-base budget in `stack_context_blocks` ran.
+    When that budget drops the block, the turn is "starved": the search still
     found something (`searched_count` > 0) but nothing reached the model (`attached_count` 0),
     which is exactly the gap a screen-vs-log comparison needs to be able to see.
 
@@ -191,8 +222,8 @@ def _kb_search_log_fields(
     same `"{game_title} — {name}"` shape `_format_block` builds them in, so a name here can be
     matched by eye against a card shown on screen. `top_keyword_score` / `best_meaning_score`
     are the same two aggregate numbers Show details itself reads (`kb_top_card_keyword_score`,
-    `kb_best_meaning`) -- the turn's best score, not one per card; a full per-card breakdown
-    would need new fields on `KnowledgeRetrievalResult` this task did not build.
+    `kb_best_meaning`) -- the turn's best score, not one per card; a per-card breakdown
+    is not possible because `KnowledgeRetrievalResult` carries no per-card scores.
     """
     titles = [str(source.get("title") or "") for source in (kb_result.sources or [])]
     return {
@@ -217,13 +248,12 @@ _OMITTED_CARDS_RE = re.compile(re.escape(_omitted_note(987654)).replace("987654"
 def kb_choice_log_line(
     kb_result: Any, *, kb_domain: str, kb_survived: bool, starved: bool
 ) -> str:
-    """One always-on plugin-log line naming the notes or tips a question chose (plan 74 lane 5).
+    """One always-on plugin-log line naming the notes or tips a question chose.
 
     `_kb_search_log_fields` above says the same for the app-activity log, but that log is off by
-    default, so on a Deck nobody had turned it on the plugin log said nothing -- a routing
-    problem could not be traced (plan 70, flow R). Names come from `kb_result.sources` (titles
-    only). "dropped_for_room" is either the whole block cut by `stack_context_blocks` (`starved`,
-    naming what was lost) or cards the search itself cut to fit its budget. Never the question's
+    default, so without this line a routing problem on a Deck could not be traced. Names come
+    from `kb_result.sources` (titles only). "dropped_for_room" is either the whole block cut by
+    `stack_context_blocks` (`starved`, naming what was lost) or cards the search itself cut to fit its budget. Never the question's
     own words: `route` is the game-match label (`app_id:...`, a game title, `compat_tips`).
     """
     prefix = "kb: question chose"
@@ -239,12 +269,25 @@ def kb_choice_log_line(
         dropped = f"dropped_for_room={omitted.group(1)} more"
     else:
         dropped = "dropped_for_room=0"
+    # The attached notes the person has ranked lower, "kind:number" each.
+    lowered = [
+        f"{e.get('kind')}:{e.get('section_id')}"
+        for e in (kb_result.attached_ids or [])
+        if kb_survived and e.get("demoted") is True
+    ]
+    # The two scores the "No close match" line reads, so a Deck reading can say
+    # why it did or did not show: the winning card's keyword score, and the best meaning score
+    # ("-" when the meaning half did not run, which is not the same as a low score).
+    meaning = kb_result.best_meaning
     parts = [
         f"{prefix} domain={kb_domain or 'none'}",
         f"route={kb_result.notes or '-'}",
         f"method={kb_result.retrieval_method or '-'}",
+        f"keyword={float(kb_result.top_card_keyword_score or 0.0):.2f}",
+        f"meaning={'-' if meaning is None else format(float(meaning), '.4f')}",
         attached_part,
         dropped,
+        f"demoted={','.join(lowered) if lowered else '-'}",
     ]
     if kb_result.unavailable_reason:
         parts.append(f"unavailable={kb_result.unavailable_reason}")
@@ -255,22 +298,16 @@ def _publish_kb_attached_notes_live(
     plugin: Any, request_id: Optional[int], notes: list[dict[str, Any]]
 ) -> None:
     """Write the attached notes into the live partial-stream snapshot before the model call, the
-    same reason and the same guard shape as `plugin._publish_asked_entity` two lines below where
-    this is called.
+    same reason and the same guard shape as `plugin._publish_asked_entity`.
 
     This reaches `plugin._partial_response_lock` / `plugin._partial_stream_snapshot` directly
-    rather than calling a `plugin._publish_...` method the way every other publish here does,
-    because adding that method is a change to the Plugin class in main.py, which is outside this
-    lane's file list. Both attributes already exist on the real plugin (main.py's own
-    `_reset_partial_stream_snapshot` / `_update_partial_response` use them the same way), so this
-    works against the real object today without editing it.
+    rather than calling a `plugin._publish_...` method the way the other publishes do. Both
+    attributes exist on the real plugin (main.py's own `_reset_partial_stream_snapshot` /
+    `_update_partial_response` use them the same way).
 
-    What still needs a small change in main.py, outside this lane: `_merge_partial_into_
-    background_status` copies specific named fields (`asked_entity` becomes
-    `strategy_spoiler_asked_entity`, and so on) from this same snapshot onto the dict a poll
-    reads -- it does not copy everything it finds. One more line there, copying
-    `kb_attached_notes` the same way, is what would let a poll actually see what this function
-    writes; until that lands, the write below is real but nothing reads it back out of a poll.
+    A poll reads this back through main.py's `_merge_partial_into_background_status`, which copies
+    named fields from the snapshot onto the status dict (it does not copy everything it finds) and
+    copies `kb_attached_notes` among them.
     """
     if not notes or not isinstance(request_id, int):
         return

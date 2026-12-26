@@ -1,0 +1,12 @@
+<style>
+/* Board 13, tab 1: the Accent intensity menu (SettingsTabAccentIntensityMenuPopover.tsx, SettingsTabCharacterSection.tsx). */
+.m1-row { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: calc(13px * var(--s)); font-weight: 600; color: #d9d9d9; }
+.m1-btn { min-height: 26px; padding: 4px 8px; border-radius: 3px; border: 1px solid #e58a3c; background: transparent; color: rgba(168,180,196,.5); font-size: calc(10px * var(--s)); font-weight: 600; font-variant: small-caps; line-height: 1; }
+.m1-menu { position: absolute; left: 0; z-index: 3; min-width: 100%; width: max-content; border: 1px solid rgba(255,255,255,.08); border-radius: 6px; overflow: hidden; background: rgb(28,36,44); box-shadow: 0 8px 22px rgba(0,0,0,.55); }
+.m1-menu.dn { top: calc(100% + 6px); } .m1-menu.up { bottom: calc(100% + 6px); }
+.m1-it { padding: 8px 6px; font-size: calc(13px * var(--s)); font-weight: 500; font-variant: small-caps; text-transform: lowercase; letter-spacing: .03em; line-height: 1.4; color: #a8b4c4; }
+.m1-it.sel { font-weight: 700; } /* its own shade does not show in the Deck picture */
+.m1-it span { display: block; }
+.m1-it small { display: block; max-width: 260px; margin-top: 3px; font-size: calc(11px * var(--s)); font-weight: 400; font-variant: normal; text-transform: none; letter-spacing: .02em; line-height: 1.35; color: rgba(200,210,220,.85); }
+.qam .m1-it[data-stop].ring { outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: none; }
+</style>

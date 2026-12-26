@@ -2,23 +2,39 @@
 
 Purpose: When someone presses Stop mid-answer, this is the chain that makes the AI really
 stop, not just the UI -- while leaving the model loaded, so the next question starts warm (the
-maintainer's call, 2026-09-26). Closing the live network connection is the stop: Ollama cancels a
-request once its client goes away. Nothing is unloaded on a normal Stop.
+maintainer's call). Closing the live network connection is the stop: Ollama cancels a
+request once its client goes away. Nothing is unloaded on a normal Stop once words are flowing.
+
+One exception, on purpose (the Cancel and Stop kill-switch rule): a Stop pressed before the
+first word, while the model is still loading or reading the question, shuts the connection's socket at
+once, and Ollama then cancels the load itself ("client connection closed before llama-server finished
+loading, aborting load", measured on the Deck, Ollama 0.40.16). The model is therefore NOT loaded
+afterwards, and the next question loads it again from the start. We do not unload anything ourselves.
 
 Used for: `spawn_ollama_stop_thread()` is what the Stop-button RPC calls; it runs
 `best_effort_abort_ollama_inference()` on a background thread so Stop returns to the screen
 right away. `close_ollama_chat_response()` is called separately, from the Stop RPC and from the
 thread that is actually blocked reading the stream, to unblock it and end the connection.
+`close_stopped_chat_connection()` is what the Stop RPC uses: for an open reply it shuts the socket first
+and closes on a small thread (`close_chat_response_without_waiting()`), it shuts the socket of one that has
+no reply yet, and for one not connected yet it closes it on a small thread, never by waiting on the back
+end's one event loop. `record_chat_socket()` is how the ask keeps that
+socket where Stop can find it.
 
-Solves: Until 2026-09-26 every Stop also unloaded the model (network unload, then `ollama stop`,
-then ending the AI worker processes), because a network unload could report success while work
-already running kept going. That cost a cold load on the next question, every time. The unload
-chain is now a safety net only: on the Deck's own Ollama, the worker's processor use is watched
+Solves: Unloading the model on every Stop (network unload, then `ollama stop`, then ending the
+AI worker processes) was tried because a network unload could report success while work
+already running kept going. It cost a cold load on the next question, every time. The unload
+chain is a safety net only: on the Deck's own Ollama, the worker's processor use is watched
 after Stop, and the chain fires only if the worker stays busy for the whole watch
 (`RUNNER_BUSY_WATCH_SECONDS`) with no newer question started. A worker that goes quiet once --
 the normal case, within a second or two of the connection closing -- ends the watch and the
 model stays loaded. A remote Ollama is never unloaded: it cannot be watched from here, and a
 network unload was never the thing that stopped its work.
+
+How it works: Stop shuts the connection's socket first, which wakes any read stuck on a stalled stream at
+once, and only then closes the response, on one small daemon thread, because a close takes the reader's lock
+and would otherwise make the event loop wait for the read's time limit. A connection with no reply yet is
+shut by its socket alone; one not connected yet is closed by a thread that waits for it.
 
 Does not: Decide *when* Stop should fire -- that is `abort_background_game_ai` in main.py.
 This is only the "how".
@@ -35,6 +51,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Optional
 
+from backend.core.abort_blocked_read import shut_response_socket, shut_socket
 from backend.ollama.ollama_connectivity import (
     guess_ollama_cli_paths,
     is_loopback_ollama_base,
@@ -71,6 +88,123 @@ def close_ollama_chat_response(response: Any, logger: Any) -> bool:
     except Exception as exc:
         logger.warning("close active HTTP response failed: %s", exc)
         return False
+
+
+def close_chat_response_without_waiting(
+    response: Any, logger: Any, sock: Any = None
+) -> Optional[threading.Thread]:
+    """End an open reply for Stop without ever waiting on a stalled read; never raises.
+
+    ``response.close()`` takes the reader's own lock, and a reader parked in a read on a connection
+    that went quiet holds that lock until its read gives up (up to the request's time limit). Called
+    from the back end's one event loop that froze Stop. So the socket is shut first, which wakes the
+    read at once on any thread, and the close itself runs on one small daemon thread that ends by
+    itself (one per Stop; it cannot pile up). ``sock`` is the connection's recorded socket, shut as
+    well in case the response's own cannot be reached. Returns the thread (tests join it), or None
+    when it could not be started.
+    """
+    try:
+        shut_response_socket(response)
+        shut_socket(sock)
+    except Exception:
+        logger.exception("shutting the stopped reply's socket failed")
+
+    def _close() -> None:
+        try:
+            close_ollama_chat_response(response, logger)
+        except Exception:
+            logger.exception("closing the stopped reply failed")
+
+    try:
+        thread = threading.Thread(target=_close, name="bonsai-ollama-close", daemon=True)
+        thread.start()
+        return thread
+    except Exception:
+        logger.exception("could not start the thread that closes the stopped reply")
+        return None
+
+
+# How long after Stop a connection that was still being opened is waited for, so it can be closed.
+LATE_CONNECTION_WAIT_SECONDS = 1.5
+
+
+def close_stopped_chat_connection(
+    plugin: Any,
+    stopped_evt: Any,
+    logger: Any,
+    *,
+    wait_seconds: float = LATE_CONNECTION_WAIT_SECONDS,
+) -> Optional[threading.Thread]:
+    """Close the stopped question's connection to the AI, without ever waiting on the caller's thread.
+
+    Stop runs on the back end's one event loop, so it must not sit and wait. If the connection
+    is open, it is closed here. If it is not open yet (the model is still loading, or reading the
+    question), a small thread waits up to ``wait_seconds`` for it and closes it the moment it
+    opens. ``stopped_evt`` is the ready-event of the model call being stopped; every model call
+    makes a fresh one, so a thread that wakes to find a different event on the plugin knows a newer
+    question has started and leaves that question's connection alone. Returns the thread when one
+    was started (tests join it), else None.
+    """
+    resp = getattr(plugin, "_active_ollama_chat_http_response", None)
+    if resp is not None:
+        # A reply is open. Its reader may be parked in a read the server will never answer; closing
+        # from here would wait on that reader, on the event loop. Shut the socket, close on a thread.
+        own_sock = None
+        if getattr(plugin, "_chat_resp_ready_evt", None) is stopped_evt:
+            own_sock = getattr(plugin, "_active_ollama_chat_socket", None)
+        return close_chat_response_without_waiting(resp, logger, own_sock)
+    # No reply yet (the model is loading, or reading the question): the connection's socket is all
+    # there is. Shutting it wakes the blocked call and makes Ollama cancel its load. Only the stopped
+    # question's own socket: a fresh ready-event per model call tells a newer question's apart.
+    sock = getattr(plugin, "_active_ollama_chat_socket", None)
+    if sock is not None and getattr(plugin, "_chat_resp_ready_evt", None) is stopped_evt:
+        shut_socket(sock)
+        logger.info("shut the stopped question's socket (no reply yet; Ollama can cancel its load)")
+        return None
+    if not isinstance(stopped_evt, threading.Event):
+        return None
+
+    def _close_when_it_opens() -> None:
+        try:
+            if not stopped_evt.wait(timeout=wait_seconds):
+                return
+            if getattr(plugin, "_chat_resp_ready_evt", None) is not stopped_evt:
+                return
+            late = getattr(plugin, "_active_ollama_chat_http_response", None)
+            if late is not None:
+                shut_response_socket(late)  # wakes a reader already parked in a read; then close
+            close_ollama_chat_response(late, logger)
+        except Exception:
+            logger.exception("closing the stopped question's late connection failed")
+
+    thread = threading.Thread(target=_close_when_it_opens, name="bonsai-ollama-late-close", daemon=True)
+    thread.start()
+    return thread
+
+
+def record_chat_socket(plugin: Any) -> Callable[[Any], None]:
+    """The ask's ``on_connection_opened`` hook: keeps the live connection's socket on the plugin.
+
+    One is made per ask. Called with the socket when it connects, and with ``None`` when the request
+    ends. A clear only removes this ask's own socket, so a call that ends late never wipes the socket
+    of a question asked after it. If Stop was already pressed by the time the socket exists (the Stop
+    came while it was still connecting), it is shut at once.
+    """
+    mine: list[Any] = [None]
+
+    def _record(sock: Any) -> None:
+        if sock is None:
+            if getattr(plugin, "_active_ollama_chat_socket", None) is mine[0]:
+                plugin._active_ollama_chat_socket = None
+            mine[0] = None
+            return
+        mine[0] = sock
+        plugin._active_ollama_chat_socket = sock
+        check = getattr(plugin, "_abort_ollama_chat_check", None)
+        if callable(check) and check():
+            shut_socket(sock)
+
+    return _record
 
 
 def spawn_ollama_stop_thread(
@@ -382,7 +516,7 @@ def sample_linux_ollama_runner_cpu_cores(
 
 
 def _unload_stuck_local_model(base: str, model_name: str, logger: Any) -> None:
-    """The pre-2026-09-26 Stop chain, now the safety net only: network unload, then ``ollama
+    """The old every-Stop chain, now the safety net only: network unload, then ``ollama
     stop`` (an HTTP unload can return 200 while processor work keeps running), then ending any
     worker process still left."""
     request_ollama_stop_model_via_api(base, model_name, logger)

@@ -1,0 +1,127 @@
+<style>
+/* ============================================================
+   Board 12: the pieces its ideas share. Page bits start with bd-, panel bits with n-.
+   ============================================================ */
+/* on the page, around a drawing */
+.bd-sug { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.bd-sug span { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--leaf-ink); background: var(--leaf); }
+.bd-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.bd-ctl button { font: inherit; font-size: 14px; min-height: 42px; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+.bd-ctl button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--board); font-weight: 600; }
+.bd-ctl button.go { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.bd-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font-size: 14.5px; line-height: 1.4; }
+.bd-facts dt { color: var(--ink-3); }
+.bd-facts dd { margin: 0; color: var(--ink); }
+.bd-clock { margin: 0; font-size: 15px; color: var(--ink); min-height: 1.5em; font-variant-numeric: tabular-nums; }
+.deck-swap { display: block; }
+
+/* a picture that is not a panel */
+.bd-pic { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: #0b1016; color: #e6edf4; font-size: 14.5px; line-height: 1.4; }
+.bd-pic .side { padding: 10px 12px; border-radius: 8px; background: #18212c; border: 1px solid #2b3846; }
+.bd-pic .side.new { border-color: var(--leaf); }
+.bd-pic b.cap { display: block; margin-bottom: 4px; font-size: 13px; color: #9fb7d5; font-weight: 600; }
+.bd-pic .side.new b.cap { color: var(--leaf); }
+.bd-pic ul { margin: 0; padding-left: 18px; }
+.bd-pic .ask { font-weight: 600; }
+.bd-pic .verdict { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; }
+.bd-pic .verdict + .verdict { margin-top: 6px; padding-top: 6px; border-top: 1px solid #2b3846; }
+.bd-pic .yes { color: var(--leaf); font-weight: 700; white-space: nowrap; }
+.bd-pic .no { color: #f0a08f; white-space: nowrap; }
+
+/* inside a panel */
+.n-turn { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.n-turn .helpful, .n-turn .rate { margin-left: 8px; margin-right: 8px; }
+.n-card { margin: 0 8px; padding: 9px 11px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #17202a; font-size: 12px; line-height: 1.32; color: #e3eaf1; display: grid; gap: 7px; }
+.n-card.note { border-color: rgba(82,216,138,.5); background: #15261e; }
+.n-card h5 { margin: 0; font-size: 12.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+.n-card.note h5 { color: #8ff0b8; }
+.n-card p { margin: 0; }
+.n-card small { font-size: 10.5px; color: #9fb0c0; }
+.n-btns { display: flex; gap: 6px; }
+.n-btns.col { flex-direction: column; }
+.n-btn { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 5px 8px; border: 0; border-radius: 3px; background: #32373d; color: #dcdedf; font: inherit; font-size: 12px; font-weight: 500; text-align: center; line-height: 1.2; }
+.n-btns.col .n-btn { flex: none; text-align: left; padding: 7px 10px; }
+.n-btn small { display: block; font-size: 10.5px; color: inherit; opacity: .72; font-weight: 400; margin-top: 1px; }
+.qam .n-btn[data-stop].ring { outline: none; box-shadow: none; background: #fff; color: #0e141b; }
+.n-wait { margin: 0 12px; font-size: 11.5px; color: #9fb0c0; display: flex; gap: 7px; align-items: center; }
+.n-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #f1c40f; animation: n-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes n-pulse { from { opacity: .25; } to { opacity: 1; } }
+.n-line { margin: 0 8px; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(168,145,106,.4); background: none; color: #cdb88f; font: inherit; font-size: 11px; text-align: left; width: calc(100% - 16px); }
+.n-line span { opacity: .7; }
+
+/* the kit clears every paragraph's margin (.qam p), so the few that need one say so here */
+.n-turn { padding-top: 3px; }
+.qam p.n-wait, .qam p.n-xhint { margin: 0 12px; }
+.qam .k2-answer .n-quote[hidden] + p { margin-top: 6px; }
+.k2-answer p + .n-fold { margin-top: 8px; }
+
+/* marks beside each part of an answer */
+.k2-answer p.m-note, .k2-answer p.m-ai { margin-left: -10px; padding-left: 8px; border-left: 3px solid #52d88a; }
+.k2-answer p.m-ai { border-left: 3px dotted #8b97a3; color: #cfd6dc; }
+.k2-answer .n-quote { margin: 5px 0 7px; padding: 6px 8px; border-radius: 5px; background: #15261e; color: #c9f3da; font-size: 11px; line-height: 1.3; }
+.n-key { margin: 0 12px; display: flex; gap: 14px; font-size: 10.5px; color: #9fb0c0; }
+.n-key i { display: inline-block; height: 10px; margin-right: 5px; vertical-align: -1px; border-left: 3px solid #52d88a; }
+.n-key i.ai { border-left: 3px dotted #8b97a3; }
+
+/* an answer in headings */
+.k2-answer .n-fold { display: flex; justify-content: space-between; gap: 8px; width: 100%; margin-top: 5px; padding: 6px 8px; border: 0; border-radius: 4px; background: rgba(255,255,255,.07); color: #fff6d2; font: inherit; font-size: 12px; font-weight: 700; text-align: left; }
+.k2-answer .n-fold span { font-weight: 400; color: rgba(255,255,255,.55); white-space: nowrap; }
+.k2-answer .n-fold + p { margin: 4px 8px 6px; }
+
+/* the small menu under a paragraph */
+.n-xmenu { display: flex; gap: 4px; margin: 6px 0 4px; }
+.n-xmenu .n-btn { flex: 1 1 auto; min-height: 26px; font-size: 11px; padding: 4px 5px; background: #0e141b; }
+.n-xhint { margin: 0 12px; font-size: 10.5px; color: #9fb0c0; }
+.n-xhint b, .n-xkey { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #2f6fb3; color: #fff; font-size: 9px; margin-right: 4px; }
+
+/* steps while you wait */
+.n-steps { margin: 0 8px; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: #17202a; display: grid; gap: 6px; font-size: 12px; color: #7f8c99; }
+.n-steps div { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.n-steps .done { color: #a9dcbf; } .n-steps .now { color: #fff; font-weight: 700; }
+.n-steps .bar { display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+.n-steps .bar i { display: block; height: 100%; background: #f1c40f; }
+
+/* pinned chips */
+.k2-chip.pinned { border-color: rgba(241,196,15,.6); padding-left: 22px; position: relative; }
+.k2-chip.pinned::before { content: ""; position: absolute; left: 8px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: #f1c40f; }
+
+/* the menu over the question box */
+.n-menu { position: absolute; right: 8px; bottom: 34px; width: 214px; z-index: 5; padding: 6px; border-radius: 6px; background: #1a222d; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 10px 26px rgba(0,0,0,.7); display: grid; gap: 4px; }
+.n-menu .n-btn { text-align: left; padding: 7px 10px; }
+.n-menu .n-btn.on { box-shadow: inset 3px 0 0 #1a9fff; }
+.n-group { margin: 0 8px 4px; display: grid; gap: 5px; }
+.n-group > b { font-size: 12px; color: #fff; }
+.n-group > b span { font-weight: 400; color: #9fb0c0; }
+.n-group .n-btns .n-btn { padding: 5px 2px; font-size: 11px; }
+.n-group .n-btn.on { background: #1a5f94; color: #fff; }
+
+/* a plain list of rows */
+.n-list { padding: 4px 0; }
+.n-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 6px 16px; border: 0; border-bottom: 1px solid #272c32; background: none; color: #dcdedf; font: inherit; font-size: 14px; text-align: left; }
+.n-row span { color: #9aa4ae; font-size: 12px; text-align: right; }
+.qam .n-row[data-stop].ring { outline: none; box-shadow: none; background: #32373d; color: #fff; }
+.n-page-title { margin: 0; padding: 10px 16px 6px; font-size: 15px; font-weight: 700; color: #fff; }
+.n-page-hint { padding: 8px 16px; font-size: 11.5px; color: #9aa4ae; margin: 0; }
+
+/* ticks, cards, progress */
+.n-ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.n-ticks li { display: grid; grid-template-columns: 15px minmax(0, 1fr); gap: 6px; }
+.n-ticks li::before { content: "○"; color: #8b97a3; } .n-ticks li.y::before { content: "✓"; color: #52d88a; font-weight: 700; }
+.n-flash { margin: 0 8px; min-height: 150px; padding: 14px; border-radius: 10px; background: #203244; border: 1px solid #3d5a76; display: grid; align-content: center; gap: 8px; text-align: center; font-size: 15px; line-height: 1.35; color: #fff; }
+.n-flash.back { background: #1d3a2a; border-color: #3f8a60; font-size: 13.5px; }
+.n-flash small { font-size: 11px; color: #a9bfd6; }
+.n-prog { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; } .n-prog i { display: block; height: 100%; background: #1a9fff; }
+.n-ach { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 9px; align-items: center; margin: 0 8px; width: calc(100% - 16px); padding: 7px 9px; border: 0; border-radius: 4px; background: #1a222d; color: #e3eaf1; font: inherit; font-size: 12.5px; text-align: left; }
+.n-ach i { width: 30px; height: 30px; border-radius: 4px; background: linear-gradient(135deg, #41586e, #263543); display: grid; place-items: center; font-style: normal; font-size: 14px; color: #cfe0ef; }
+.n-ach small { display: block; font-size: 11px; color: #9fb0c0; }
+.qam .n-ach[data-stop].ring { outline: none; box-shadow: none; background: #32373d; }
+
+/* which ideas have no answer yet */
+:root { --wt-amber: #f5b942; --wt-amber-ink: #2a1c00; }
+.tabbtn .tab-wait { justify-self: start; margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.25; padding: 2px 9px; border-radius: 999px; white-space: nowrap; background: var(--wt-amber); color: var(--wt-amber-ink); }
+.tabbtn[data-wait="no"] .tab-wait { background: none; padding-left: 0; color: var(--leaf); }
+.opt-tag .bd-new { margin-left: auto; letter-spacing: 0; text-transform: none; padding: 1px 9px; border-radius: 999px; background: var(--wt-amber); color: var(--wt-amber-ink); }
+.opt[data-verdict="like"] .bd-new, .opt[data-verdict="no"] .bd-new { display: none; }
+@media (max-width: 420px) { .opt { padding: 12px 8px; } .deck-wrap { padding: 10px 0; } }
+@media (prefers-reduced-motion: reduce) { .n-dot { animation: none; } }
+</style>

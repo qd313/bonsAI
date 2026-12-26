@@ -65,7 +65,7 @@ describe("the AI models screen with the real Browse box inside", () => {
       );
       await new Promise((r) => setTimeout(r, 300));
     });
-    await waitFor(() => expect(view!.container.textContent).toContain("Installed 1 ·"));
+    await waitFor(() => expect(view!.container.textContent).toContain("Installed (1) ·"));
     const settled = hoisted.draws;
     await act(async () => {
       await new Promise((r) => setTimeout(r, 300));

@@ -53,9 +53,11 @@ from backend.ollama.local_ollama_setup_service import (
     run_ollama_rm_async,
 )
 from backend.ollama.ollama_catalog_service import (
+    PULL_TAG_PROBLEM_TEXT,
     fetch_catalog_metadata,
     is_valid_ollama_pull_tag,
     normalize_ollama_pull_tags,
+    pull_tag_problem,
 )
 from backend.ollama.ollama_preload_service import warm_after_setup
 from backend.ollama.ollama_routing import (
@@ -70,6 +72,8 @@ from backend.ollama.ollama_try_order_prune import prune_saved_orders_to_installe
 from backend.ollama import ollama_pull_resume_service as pull_resume
 from backend.knowledge.ollama_embed_service import forget_embed_availability_after_pull
 from backend.ollama.starter_speech_models import download_speech_models
+from backend.ollama.starter_voice_engine import build_voice_engine
+from backend.ollama.starter_left_out import parse_leave_out
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
 
 import decky
@@ -78,17 +82,22 @@ logger = decky.logger
 
 
 async def start_local_ollama_setup(self, data: Any = None):
-    """Install/start Ollama on this Linux host and pull Tier-1 FOSS tags (runs in background)."""
+    """Install/start Ollama on this Linux host and pull Tier-1 FOSS tags (runs in background).
+
+    For the starter set, ``leave_out`` may name the pieces the person unticked on the first-time setup
+    (starter_left_out.py); it is kept in the reload note, so a restart leaves out the same pieces.
+    """
     prof = ""
     if isinstance(data, dict):
         prof = str(data.get("profile", data.get("Profile", "")) or "").strip()
     elif isinstance(data, str):
         prof = data.strip()
+    leave_out = parse_leave_out(data.get("leave_out")) if isinstance(data, dict) and prof == "tier1_essentials" else ()
     settings = await self.load_settings()
     if not settings.get("ollama_local_on_deck"):
         out = {
             "accepted": False,
-            "reason": "Enable «Ollama on this Deck» in Ollama → Where AI runs first.",
+            "reason": "Turn on «Run the AI on this Deck» on the AI tab first.",
         }
         await self._maybe_app_log(
             "local_setup.start",
@@ -125,6 +134,9 @@ async def start_local_ollama_setup(self, data: Any = None):
                 fields={"profile": prof, "accepted": False, "reason": "busy"},
             )
             return out
+        # The switch may have gone off while the lock was waited on: check again right before starting.
+        if not await _internet_downloads_allowed(self):
+            return downloads_off_refusal()
 
         self._local_ollama_cancel_event = new_asyncio_cancel_event()
         new_st = new_local_ollama_setup_state()
@@ -142,18 +154,22 @@ async def start_local_ollama_setup(self, data: Any = None):
         setup_loop = asyncio.get_running_loop()
         on_stage, on_verbose_line = make_local_ollama_setup_hooks(self, setup_loop)
 
-        # The starter set also downloads the speech models, through the voice engine's own download. That
-        # is a file download, not listening, so it goes ahead with the microphone permission off; the
-        # run's closing sentence says the microphone is still off.
-        starter_kwargs: dict[str, Any] = {}
+        # The starter set also downloads the speech models, through the voice engine's own download, and then
+        # builds the voice engine (starter_voice_engine.py). Both are downloads and a build, not listening, so
+        # they go ahead with the microphone permission off; the run's closing sentence says the microphone is
+        # still off. The Internet downloads permission, checked above, is the only gate.
+        # With the speech models and the voice engine left out (first-time setup), neither step is handed in.
+        starter_kwargs: dict[str, Any] = {"leave_out": leave_out}
         if prof == "tier1_essentials":
             plugin_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-            starter_kwargs = {
-                "speech_download": lambda log, progress, cancel: download_speech_models(
+            starter_kwargs["microphone_enabled"] = capability_enabled(settings, "microphone_access")
+            if "voice" not in leave_out:
+                starter_kwargs["speech_download"] = lambda log, progress, cancel: download_speech_models(
                     plugin_root, decky.DECKY_PLUGIN_SETTINGS_DIR, log, progress, cancel
-                ),
-                "microphone_enabled": capability_enabled(settings, "microphone_access"),
-            }
+                )
+                starter_kwargs["engine_build"] = lambda log, progress, cancel: build_voice_engine(
+                    plugin_root, decky.DECKY_PLUGIN_SETTINGS_DIR, log, progress, cancel
+                )
 
         async def runner() -> None:
             assert self._local_ollama_cancel_event is not None
@@ -167,7 +183,7 @@ async def start_local_ollama_setup(self, data: Any = None):
                     on_verbose_line=on_verbose_line,
                     **starter_kwargs,
                 )
-                # Plan 96 F2: "done" is already on screen. Now load the model Ask will pick, in the
+                # "Done" is already on screen. Now load the model Ask will pick, in the
                 # background, so the first question does not pay a two-minute cold load. Fresh
                 # settings: the run may have changed the try order. Never raises, never waits.
                 try:
@@ -179,13 +195,13 @@ async def start_local_ollama_setup(self, data: Any = None):
                 # keeps the note, so the download starts again on load.
                 pull_resume.clear_note_unless_unloading(decky.DECKY_PLUGIN_SETTINGS_DIR)
 
-        pull_resume.write_note(decky.DECKY_PLUGIN_SETTINGS_DIR, profile=prof, tags=[])
+        pull_resume.write_note(decky.DECKY_PLUGIN_SETTINGS_DIR, profile=prof, tags=[], leave_out=list(leave_out))
         self._local_ollama_setup_task = asyncio.create_task(runner())
 
     await self._maybe_app_log(
         "local_setup.start",
         "setup accepted",
-        fields={"profile": prof, "accepted": True},
+        fields={"profile": prof, "accepted": True, "leave_out": list(leave_out)},
     )
     return {"accepted": True}
 
@@ -200,6 +216,12 @@ async def cancel_local_ollama_setup(self):
     ce = getattr(self, "_local_ollama_cancel_event", None)
     if isinstance(ce, asyncio.Event):
         ce.set()
+    # Say so in the status too, but only while a run is going (a Cancel with nothing running must not mark the
+    # next run's status), and in place: the running task writes to this exact dict, so a new one would orphan it.
+    task = getattr(self, "_local_ollama_setup_task", None)
+    state = getattr(self, "_local_ollama_setup_state", None)
+    if task is not None and not task.done() and isinstance(state, dict):
+        state["cancel_requested"] = True
     # A download the person cancelled must never come back on its own after a reload.
     pull_resume.clear_note(decky.DECKY_PLUGIN_SETTINGS_DIR)
     return {"cancel_requested": True}
@@ -211,7 +233,7 @@ async def _require_local_ollama_on_deck(self) -> tuple[bool, dict[str, Any] | No
         return False, {
             "accepted": False,
             "ok": False,
-            "reason": "Enable «Ollama on this Deck» in Ollama → Where AI runs first.",
+            "reason": "Turn on «Run the AI on this Deck» on the AI tab first.",
             "error": "local_off",
         }
     return True, None
@@ -255,6 +277,11 @@ async def _start_custom_ollama_pull(self, pull_tags: list[str]) -> dict[str, Any
 
     tags = normalize_ollama_pull_tags(pull_tags)
     if not tags:
+        # A typed name the rule refused says why, in the words the name box uses; an empty request keeps the old line.
+        problems = [pull_tag_problem(t) for t in pull_tags] if isinstance(pull_tags, (list, tuple)) else []
+        why = next((PULL_TAG_PROBLEM_TEXT[p] for p in problems if p in PULL_TAG_PROBLEM_TEXT), "")
+        if why:
+            return {"accepted": False, "reason": why, "error": "invalid_tag"}
         return {"accepted": False, "reason": "No valid model tags to pull."}
 
     from backend.ollama.ollama_catalog_service import partition_pull_tags_by_registry
@@ -283,6 +310,9 @@ async def _start_custom_ollama_pull(self, pull_tags: list[str]) -> dict[str, Any
         existing = self._local_ollama_setup_task
         if existing is not None and not existing.done():
             return {"accepted": False, "reason": "Setup already running.", "error": "busy"}
+        # The switch may have gone off while the registry check above or the lock was waited on.
+        if not await _internet_downloads_allowed(self):
+            return downloads_off_refusal()
 
         self._local_ollama_cancel_event = new_asyncio_cancel_event()
         new_st = new_local_ollama_setup_state()
@@ -319,7 +349,7 @@ async def _start_custom_ollama_pull(self, pull_tags: list[str]) -> dict[str, Any
                     await merge_pulled_tags_into_routing_orders(self, tags)
             finally:
                 # A pull of the meaning-search model must be seen at once, not after the
-                # 30 s "is it installed" memory runs out (plan70-R5.json).
+                # 30 s "is it installed" memory runs out.
                 forget_embed_availability_after_pull(tags)
                 pull_resume.clear_note_unless_unloading(decky.DECKY_PLUGIN_SETTINGS_DIR)
 
@@ -443,11 +473,9 @@ async def delete_ollama_model(self, tag: str = "", pc_ip: str = ""):
     # Removing the meaning-search model must be seen at once too, not after the 30 s "is it
     # installed" memory runs out (otherwise the note-search hint took up to 40 s to appear).
     forget_embed_availability_after_pull([t])
-    # A removed model also leaves the saved try orders. remove_tag_from_routing_orders was
-    # written for this and never called: on the Deck (plan 64 flow H) qwen2.5:1.5b was removed
-    # through its row and the saved text order still read ['qwen2.5:1.5b'], so Ask's first
-    # choice was a model no longer there. Only the two order keys are written. The order is one list
-    # for whichever computer answers, so a name a saved PC still has stays in it (roadmap Bugs).
+    # A removed model also leaves the saved try orders, or Ask's first choice would be a
+    # model no longer there (the saved text order would still name it). Only the two order keys are written. The order is one list
+    # for whichever computer answers, so a name a saved PC still has stays in it.
     current = await self.load_settings()
     cleaned = remove_tag_from_routing_orders(current, t)
     if cleaned != current:  # the name is in an order: ask the saved PCs before it goes
@@ -485,7 +513,7 @@ async def fetch_ollama_catalog_metadata(self, tags: Any = None, pc_ip: str = "")
     """A tag already installed gets its real size from this Deck's own Ollama; registry.ollama.ai
     is only asked about a tag that is not installed yet.
 
-    A tag outside the curated catalog (nomic-embed-text, the meaning-search model plan 70's own
+    A tag outside the curated catalog (nomic-embed-text, the meaning-search model the
     knowledge base installs) has no bundled size to fall back on, and the registry does not
     answer for it either -- so asking there left it with no size at all: "?" in the models list,
     and undercounted in the header's own total (workshop:test-evidence/plan70-ROUTING-MERGE-SIZE-01.json).

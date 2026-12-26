@@ -1,0 +1,39 @@
+<style>
+/* ============================================================
+   Board 7, tab 7 (plan 108f, end of the round): the screenshot offer, before and after, as a person notices it.
+   Card 1's drawn panels are tab 6's own (b7t6Panel in 78-share.js, styled by 68-share.css), its key row and button
+   row use tab 6's look (.b7t6-caps, .b7t6-cap, .b7t6-ctl, .b7t6-show, .b7t6-story); the dark stage, the Before / Now
+   tags and the lines with a tick or a number are tab 5's (67-ba108a.css: .b7t5-stage, .b7t5-tag, .b7t5-lines).
+   Everything new here starts with .b7t7 so it cannot touch another tab.
+   ============================================================ */
+
+/* nothing is picked on this tab: no Like / Not this, no "Option" tag, no picks line. The comment box stays. */
+#tab-ba108f .pickbar, #tab-ba108f .opt-tag, #summary-ba108f { display: none; }
+
+/* the real pictures from the Deck: drawn at the panel's true size, 300 by 453 points, three across when there is room */
+.b7t7-pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+.b7t7-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.b7t7-side.now { grid-column: span 2; }
+.b7t7-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+@media (max-width: 960px) { .b7t7-side.now { grid-column: auto; } }
+.b7t7-fig { margin: 0; display: grid; gap: 8px; justify-items: center; min-width: 0; }
+.b7t7-fig img { display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 300 / 453; border-radius: 4px; background: #0e141b; box-shadow: 0 0 0 1px var(--card-line); }
+.b7t7-fig figcaption { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; max-width: 300px; }
+.b7t7-fig figcaption b { color: var(--ink); }
+
+/* the count under each side: "five presses and a wait" against "two presses" */
+.b7t7-count { justify-self: start; margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--card-line); }
+.b7t7-count.now { color: var(--leaf-ink); background: var(--leaf); border-color: var(--leaf); }
+
+.b7t7-h { margin: 6px 0 0; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--ink-3); }
+
+/* the two key rows above the drawn panels: a name in front, the keys after */
+.b7t7-keys { display: grid; gap: 6px; }
+.b7t7-keys .b7t6-caps > span:first-child { min-width: 52px; font-weight: 700; color: var(--ink); }
+
+/* the line under each drawn panel says what the last press did: a few lines tall so the page does not jump */
+.b7t7-stage .b7t5-watch { min-height: 5.6em; }
+
+/* the quoted notice on card 2 */
+.b7t7-quote { font-style: normal; color: var(--ink); font-weight: 600; }
+</style>

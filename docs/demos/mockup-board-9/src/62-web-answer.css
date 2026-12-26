@@ -1,0 +1,93 @@
+<style>
+/* ============================================================
+   Board 9, tab 2 (plan 110): searching the web, while it answers.
+   The Main tab on the kit (16-kit2.css), with the plugin's own sizes and colours copied from the code:
+     - the waiting line: MainTabChatTranscript.tsx (a row: the turning ring 14 px, gap 8, 12 px #9fb7d5 at 1.35,
+       8 under it); "Stopped." is the same line with no ring;
+     - the small tag in the question's bubble: section-6.ts .bonsai-chat-turn-row-tag (8.5 px, 600, #6b7c90, a 1 px
+       border rgba(255,255,255,.12), radius 3, 0 4 px);
+     - Show details: section-6.ts .bonsai-chat-details-divider (10 px, 600, #9fb7d5, rules rgba(255,255,255,.09));
+       the chips ContextChipLadder.tsx chipStyle (9.5 px on a 12 px line, 2 by 7 padding, a pill; open chip
+       rgba(156,231,255,.22) with a #9ce7ff border; others rgba(26,34,44,.88) with rgba(96,118,144,.55); Session
+       dashed and #9fb7d5); the open chip's box ChipExpandedBody.tsx (8 by 10 padding, radius 8, border
+       rgba(100,140,180,.28), fill rgba(14,22,32,.55), 11 px #dce8f4 at 1.45; addresses 10 px #9fb7d5, broken
+       anywhere); the quiet line the "No context chips for this Ask." look (11 px #8fa6bd italic);
+     - Stop: AskStopIcon (icons.tsx), in the microphone's place while an answer runs (MainTabUnifiedAskBar.tsx).
+   The Helpful row is drawn simply, as on board 8's tab 3. Everything is .b9t2-.
+   ============================================================ */
+
+/* the waiting line */
+.b9t2-status { display: flex; align-items: center; gap: 8px; margin: 0 29px 0 8px; color: #9fb7d5; font-size: 12px; line-height: 1.35; }
+.b9t2-status.stopped { gap: 0; }
+.b9t2-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(159,183,213,.25); border-top-color: #9fb7d5; box-sizing: border-box;
+  animation: b9t2-turn .8s linear infinite; }
+@keyframes b9t2-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .b9t2-spin { animation: none; } }
+.b9t2-status.slow .b9t2-spin { animation-duration: 1.6s; }
+
+/* Stop, where the microphone is while an answer runs */
+.qam .k2-ic.b9t2-stop { width: 20px; height: 20px; }
+.qam .k2-ic.b9t2-stop svg { width: 20px; height: 20px; }
+.qam .k2-ic[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; border-radius: 50%; }
+.qam .k2-ask[data-stop].ring, .qam .k2-mode[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; }
+.b9t2-press { box-shadow: 0 0 0 3px rgba(156,231,255,.85) !important; }
+.k2-ic.b9t2-press { border-radius: 50%; }
+
+/* the small mark in the question's bubble, and at the answer's foot */
+.b9t2-tag { flex: none; font-size: 8.5px; font-weight: 600; color: #6b7c90; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; padding: 0 4px; white-space: nowrap; align-self: center; }
+.k2-answer p.b9t2-mark { margin-top: 6px; font-size: 10px; line-height: 1.3; color: rgba(238,241,244,.62); }
+
+/* the row under an answer: Helpful, Not really, then Show details */
+/* under an answer: "Was this helpful?" and the two buttons, at the plugin's sizes (section-6.ts, as tab 4 draws them) */
+.b9t2-reply { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 29px 0 5px; }
+.b9t2-rl { font-size: 11px; line-height: 1.35; color: #9fb7d5; }
+.b9t2-thumbs { display: flex; gap: 8px; }
+.b9t2-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px;
+  border: 1px solid rgba(110,150,200,.38); background: linear-gradient(180deg, rgba(26,42,62,.82) 0%, rgba(18,28,42,.88) 100%); color: #c8daf0; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.b9t2-ico { display: inline-flex; width: 14px; height: 14px; } .b9t2-ico svg { width: 14px; height: 14px; }
+.b9t2-details { display: flex; align-items: center; gap: 8px; width: calc(100% - 16px); margin: 4px 8px 2px; padding: 0; background: none; border: 0; border-radius: 4px; }
+.b9t2-details i { flex: 1; height: 1px; background: rgba(255,255,255,.09); }
+.b9t2-details span { font-size: 10px; font-weight: 600; letter-spacing: .04em; color: #9fb7d5; white-space: nowrap; padding: 0 2px; }
+.qam .b9t2-details[data-stop].ring { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; box-shadow: none; }
+.qam .b9t2-details.ring span { color: #e8eef5; }
+
+/* Show details, open */
+.b9t2-open { margin: 6px 8px 0; }
+.b9t2-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.b9t2-chip { display: inline-block; box-sizing: border-box; font-size: 9.5px; line-height: 12px; font-weight: 400; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid rgba(96,118,144,.55); background: rgba(26,34,44,.88); color: #e2e8f0; white-space: nowrap; font-family: var(--q-font); }
+.b9t2-chip.on { border-color: #9ce7ff; background: rgba(156,231,255,.22); }
+.b9t2-chip.session { border-style: dashed; color: #9fb7d5; }
+.b9t2-chip.new, .b9t2-new { outline: 1px dashed rgba(251,191,36,.6); outline-offset: 1px; }
+.qam .b9t2-chip[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; }
+.b9t2-quiet { font-size: 11px; color: #8fa6bd; font-style: italic; margin: 0 0 6px; line-height: 1.35; }
+.b9t2-body { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(100,140,180,.28); background: rgba(14,22,32,.55);
+  font-size: 11px; color: #dce8f4; line-height: 1.45; }
+.b9t2-bt { font-weight: 700; margin-bottom: 6px; }
+.b9t2-bfull { display: block; font-size: 10px; font-weight: 400; color: #9fb7d5; margin-top: 1px; }
+.b9t2-page + .b9t2-page { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.06); }
+.b9t2-pt { font-weight: 600; color: #e8eef5; }
+.b9t2-url { font-size: 10px; color: #9fb7d5; word-break: break-all; margin-top: 1px; }
+.b9t2-ps { font-size: 10px; color: #9fb7d5; margin-top: 1px; }
+.b9t2-body ul { margin: 4px 0 0; padding-left: 1.1em; }
+
+/* on the page, under a drawing */
+.b9t2-sug { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0 4px; font-size: 12.5px; color: var(--ink-2, #c7d1db); line-height: 1.4; }
+.b9t2-sug b { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--leaf-ink, #0e141b); background: var(--leaf, #86efac); border-radius: 999px; padding: 1px 8px; }
+.b9t2-note { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 6px 4px 0; line-height: 1.45; }
+.b9t2-note b { color: var(--ink, #fff); }
+.b9t2-look { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 6px 4px 0; line-height: 1.45; }
+.b9t2-look b { color: var(--ink, #fff); }
+.b9t2-log { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 8px 4px 0; line-height: 1.45; min-height: 3em; }
+.b9t2-log b { color: var(--ink, #fff); }
+.b9t2-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 4px 0; }
+.b9t2-ctl button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--card-line, #3d4450); background: transparent; color: var(--ink-2, #c7d1db); cursor: pointer; text-align: left; }
+.b9t2-ctl button:hover { color: var(--ink, #fff); }
+.b9t2-ctl button.go { border-color: rgba(134,239,172,.55); color: var(--ink, #fff); }
+.b9t2-ctl.qs { flex-direction: column; align-items: flex-start; }
+.b9t2-between { margin: 14px 0 4px; padding: 12px 14px; border: 1px dashed var(--card-line, #3d4450); border-radius: 14px; }
+.b9t2-between h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink, #fff); }
+.b9t2-between p { margin: 0; font-size: 13px; color: var(--ink-2, #c7d1db); line-height: 1.45; }
+/* on a phone, room for the 300-point panel without a sideways scroll */
+@media (max-width: 420px) { #tab-p110-t2 .opt, #tab-p110-t2 .b9t2-between { padding: 12px 6px; } #tab-p110-t2 .deck-wrap { padding: 10px 0; } }
+</style>

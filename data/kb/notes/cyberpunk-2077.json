@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 2700,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Mantis Blades",
+      "card": "Summary: Arasaka arm blades that count as melee weapons. They deal Physical damage with a 10-20% chance to cause bleeding.\nUses: You can leap at enemies in range for a big hit. Each Reflexes point adds 0.5% damage with them.\nTips: Buy them at a Ripperdoc once you hit level 10; quality rises every 10 levels. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Mantis_Blades",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "307995",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2701,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Monowire",
+      "card": "Summary: Arm cyberware that deals Physical damage, with a 10-20% bleed chance and 0.5% more damage per Intelligence point.\nUses: Its empty slot takes a Control quickhack once you unlock the Jailbreak Relic perk. Charged attacks upload that quickhack to whatever they hit.\nTips: Ripperdocs sell it from level 10; quality rises every 10 levels and tops out at Tier 5. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Monowire",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "309164",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2702,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Projectile Launch System",
+      "card": "Summary: Arasaka arm cyberware that launches explosive projectiles.\nUses: Charge a shot for 30% more damage, 25% more explosion radius and 40% more dismember chance. Each Technical Ability point adds 0.5% damage.\nTips: Ripperdocs sell it from level 10, and quality rises every 5 levels. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Projectile_Launch_System",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "307975",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2703,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Gorilla Arms",
+      "card": "Summary: Arasaka arm cyberware that counts as a blunt melee weapon. It deals Physical damage with a 10-20% chance to cause bleeding.\nUses: Fight in melee with them; each Body point adds 0.5% damage.\nTips: Ripperdocs sell them from level 10, and quality rises every 10 levels. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Gorilla_Arms",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "307846",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2704,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Smart weapons",
+      "card": "Summary: Smart weapons steer their bullets onto targets by themselves, but only with the Smart Link cyberware.\nUses: Keep the target inside the gun's tracking box. Shots bend around obstacles but fly slower than normal, and you cannot fit a suppressor or scope.\nTips: Smart Link (Hands) adds 10-20% target-lock duration and 5-15% crit damage for Smart weapons from Tier 3. Against Tyger Claws, smart shots miss 50% of the time because of their Masking Ink tattoos.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "304721",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2705,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Tech weapons",
+      "card": "Summary: Railgun-style guns whose shots are driven by an electromagnetic charge.\nUses: Charge a shot so it passes through obstacles. Perks for them live under Technical Ability, and using Tech weapons trains the Engineer skill.\nTips: You cannot attach a suppressor to a Tech weapon, but most let you add a custom sight.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "304721",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2706,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "Cyberdeck",
+      "card": "Summary: Your Neuroport takes this datashard, which is what lets you quickhack and run Breach Protocol. Without a deck you cannot start Breach Protocol.\nUses: Quickhacks spend RAM. Buffer size caps the Code Matrix characters you can pick in Breach, and better decks have bigger ones.\nTips: Spent RAM returns after 60 seconds outside combat. Quickhacking perks and Frontal Cortex cyberware change your RAM, and resistant enemies cost more to hack.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Cyberdeck",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "301139",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2707,
+      "game_id": 8,
+      "section_type": "item",
+      "name": "MaxDoc and Bounce Back",
+      "card": "Summary: Two healing consumables: the Trauma Team MaxDoc inhaler and the Bounce Back injector.\nUses: The MaxDoc heals 50-126 Health when used. The Bounce Back heals 10-30 at once, then 6-17 more every second for 10 seconds.\nTips: You can find both in caches and on enemies. Vendors sell the MaxDoc, Meds Vendors sell the Bounce Back, and your inventory stacks them to 150.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/MaxDoc",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "297812",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2708,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "Enemies with Kerenzikov or a Sandevistan",
+      "card": "Summary: Kerenzikov and Sandevistan are abilities some enemies have, and Sandevistan comes in Mk.1, Mk.2 and Mk.3.\nTips: The Wraiths' Revenant (fast melee) has Kerenzikov and Sandevistan Mk.1; a Kang Tao sniper has a Sandevistan. MaxTac officers use Sandevistan Mk.3 and Kerenzikov.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "300063",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2709,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "Enemy netrunners",
+      "card": "Summary: Enemy netrunners use quickhacks. The Voodoo Boys Netrunner (Tier 2) uses Cyberware Malfunction, Reboot Optics, Ping and Overheat.\nTips: Overheat is a combat quickhack that ignites its target and keeps hurting it with Thermal damage. The Voodoo Boys Netrunner also carries EMP grenades and drops Tier 2 to Tier 5 quickhack components.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Voodoo_Boys_Netrunner",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "289193",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2710,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "Robots, mechs and drones",
+      "card": "Summary: Robots, mechs and drones always have to be destroyed. Human foes can be subdued without killing them.\nTips: An enemy's icon colour shows its threat: white or grey is very low, and red is very high.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "300063",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2711,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "Tyger Claws",
+      "card": "Summary: One of Night City's largest gangs, based in Japantown but also holding ground in Westbrook and Watson.\nLooks like: Glowing tattoos and katanas mark them out.\nTips: Their Masking Ink tattoos make smart-weapon shots miss 50% of the time. Its Hunter is a melee enemy at Tier 2; the gang also uses reflex boosters and pain editors.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Tyger_Claws",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "304844",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2712,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "Maelstrom",
+      "card": "Summary: A boostergang controlling much of Watson's Northside Industrial District. Its Goon (ranged or melee) and Ironstormer (heavy ranged) are both Tier 2.\nLooks like: Chrome-heavy bodies and occult-style tattoos, looking more machine than human.\nTips: Ranged Goons carry frag grenades. The Ironstormer also wears Medium Subdermal Armor.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Maelstrom",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "304651",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2713,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "Scavengers",
+      "card": "Summary: Scavs kidnap people and take their cyberware by force. You can meet them all over Night City.\nLooks like: Tracksuits and Soviet cyberware give them away.\nTips: Vultures are Tier 2 heavy ranged Scavs, equipped with frag grenades and Medium Subdermal Armor.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/Scavengers",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "304833",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2714,
+      "game_id": 8,
+      "section_type": "enemy",
+      "name": "MaxTac",
+      "card": "Summary: The NCPD's cyberpsycho hunters come for you at five wanted stars, the last enemy type to do so. On higher difficulties a few shots can kill you at any level.\nTips: Squads have four officers, each in one of these roles: Assault, Mantis, Heavy, Netrunner or Sniper. Mantis officers have the second highest armor, and officers often use Sandevistan Mk.3 and Kerenzikov.",
+      "source_url": "https://cyberpunk.fandom.com/wiki/MaxTac",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "308854",
+      "crawled_at": "2026-11-09"
+    }
+  ]
+}

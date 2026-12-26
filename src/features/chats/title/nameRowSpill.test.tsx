@@ -14,10 +14,8 @@
  * Does not: Measure real words: a letter is taken as 6.4 points in the Deck's 13-point heavy type (the
  *           60-letter name's scrollWidth was 386 on the Deck).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => await import("../../../test-harness/fakeDeckyUi"));
 
 import { ChatTitleView } from "./ChatTitleView";
 import { resetChatNameNav } from "./chatNameNav";

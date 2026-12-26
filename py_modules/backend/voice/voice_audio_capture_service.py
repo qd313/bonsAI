@@ -116,8 +116,7 @@ def _discover_session_runtime_dir() -> str:
 def env_for_audio_capture() -> dict[str, str]:
     """Child env with the Deck user's PipeWire/Pulse session sockets (plugin_loader often lacks these).
 
-    Public (renamed from ``_env_for_audio_capture`` 2026-09-12); the voice transcription service
-    re-exports it.
+    Public: the voice transcription service re-exports it.
     """
     env = dict(_env_for_host_system_tools())
     rd = _discover_session_runtime_dir()
@@ -198,7 +197,7 @@ def _resolve_capture_command(settings_dir: str = "") -> tuple[list[str], str, di
         ]
         if override.endswith(".monitor"):
             # pw-record reads a sink's monitor by naming the sink and asking for its output;
-            # naming "<sink>.monitor" as a target records silence (tested on the Deck 2026-10-10).
+            # naming "<sink>.monitor" as a target records silence (tested on the Deck).
             cmd[1:1] = ["--target", override[: -len(".monitor")], "-P", "{ stream.capture.sink=true }"]
             return cmd, f"pipewire (developer target {override})", capture_env
         if mic_target:

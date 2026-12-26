@@ -6,7 +6,8 @@
  * caret. The chip button it draws is DecodePresetChipButton, in presetDecodeChipButton.tsx.
  *
  * Used for: MainTabPresetAnimatedChipsInner in src/features/preset-carousel/MainTabPresetAnimatedChips.tsx,
- * when the chip-animation setting is "decode".
+ * whenever the row is not drawing the static look (decode unless the system asks for less
+ * motion; the row decides, and under less motion this component is not drawn at all).
  *
  * Solves: Runs the reveal on a single shared requestAnimationFrame loop, writing straight to each
  * label's text through refs rather than React state, so a churning chip does not force a
@@ -23,11 +24,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { PresetPrompt } from "./presets";
 import { DecodePresetChipButton, type DecodeLabelNodes, type DecodeLabelRefs, type DecodeLabelPart } from "./presetDecodeChipButton";
 import { PresetRowFocusRoot, usePresetRowNav } from "./presetRowFocusNav";
-import { effectivePresetVisibleSlots, presetTurnMs } from "./presetRowLayout";
+import { effectivePresetVisibleSlots } from "./presetRowLayout";
 import { makeChangeSpacer } from "./changeSpacing";
 import { makeChipStayBoard } from "./presetChipStay";
+import { usePresetChipWiden } from "./usePresetChipWiden";
 import { nextSlotPreset, startSlotRotation, type SlotRotation } from "./presetSlotRotation";
-import { seedsKeyFrom } from "./carouselState";
 import {
   composeDecodeParts,
   decodeHoldMs,
@@ -41,21 +42,18 @@ import {
 import {
   type MainTabPresetAnimatedChipsProps,
   normalizeThreeSeeds,
-  prefersReducedMotion,
+  seedsKeyFrom,
   slotStaggerMs,
 } from "./presetChipShared";
 
-/** How often a reduced-motion chip held by `rowHeld` checks whether it may change yet. */
-const PRESET_DECODE_HOLD_RECHECK_MS = 500;
-
 
 /**
- * Writes one frame of a reveal into a label's spans. It runs only when the old single whole-label
- * write ran -- a lock advance, a churn refresh or a blink, never every frame -- and a part that did
+ * Writes one frame of a reveal into a label's spans. It runs only on a lock advance, a churn refresh
+ * or a blink, never every frame, and a part that did
  * not change is not written: a blink touches the caret alone, a churn refresh the tail (and the
- * caret only if it blinked too). Plan 69's frame-rate lesson is that what costs frames is how often
- * and how much of the panel changes, and neither grows here: the label is redrawn on the same ticks
- * as before, one chip-sized box, still with no React render.
+ * caret only if it blinked too). What costs frames is how often
+ * and how much of the panel changes, so the label is redrawn only on those ticks,
+ * one chip-sized box, with no React render.
  */
 function paintDecodeLabel(nodes: DecodeLabelNodes | undefined, parts: DecodeTextParts): void {
   if (!nodes) return;
@@ -80,12 +78,11 @@ function paintDecodeLabel(nodes: DecodeLabelNodes | undefined, parts: DecodeText
  * label need, not per-frame.
  */
 export function MainTabPresetDecodeSlots(
-  props: Omit<MainTabPresetAnimatedChipsProps, "fadeAnimationEnabled" | "animationMode">,
+  props: Omit<MainTabPresetAnimatedChipsProps, "animationMode">,
 ) {
   const {
     seeds,
     setUnifiedInput,
-    onPreferAskMode,
     onCarouselExitDown,
     useLocalKnowledgeBase = false,
     askRestartToken,
@@ -94,7 +91,6 @@ export function MainTabPresetDecodeSlots(
   } = props;
   const samplerOptions = { useLocalKnowledgeBase };
   const seedsKey = seedsKeyFrom(seeds);
-  const reducedMotion = prefersReducedMotion();
   const slotCount = effectivePresetVisibleSlots(presetSingleChip);
   const nav = usePresetRowNav(slotCount, onCarouselExitDown, { holdStill });
 
@@ -103,10 +99,17 @@ export function MainTabPresetDecodeSlots(
   );
   /** Per slot: the reveal has settled, so the ordinary (scrolling) label may take over. */
   const [resolved, setResolved] = useState<boolean[]>(() => Array.from({ length: slotCount }, () => false));
+  /** Per slot: how many reveals have begun, so a chip's slide starts with its reveal and not at mount. */
+  const [cycles, setCycles] = useState<number[]>(() => Array.from({ length: slotCount }, () => 0));
   const slotsRef = useRef(slots);
   slotsRef.current = slots;
   // What each settled long label tells the row about its own scroll (presetChipStay.ts).
   const [stayBoard] = useState(makeChipStayBoard);
+  // The chip with the ring takes the row while its words do not fit (usePresetChipWiden.ts).
+  const widen = usePresetChipWiden(
+    slots.map((s) => s.text),
+    slotCount,
+  );
 
   const labelRefs = useRef<DecodeLabelNodes[]>([]);
   /** Stable per-slot ref callbacks — an inline arrow per render would churn ref identity and
@@ -149,6 +152,7 @@ export function MainTabPresetDecodeSlots(
       slotsRef.current = next;
       setSlots(next);
     };
+    // Whether the reveal has settled, per slot: `true` lets the real words show over the (now empty) scramble.
     const markResolved = (slotIndex: number, value: boolean) => {
       setResolved((prev) => (prev[slotIndex] === value ? prev : prev.map((v, j) => (j === slotIndex ? value : v))));
     };
@@ -161,32 +165,6 @@ export function MainTabPresetDecodeSlots(
       }, ms);
       timeouts.push(id);
     };
-
-    // prefers-reduced-motion: reduce — swap the text in instantly, no churn, no caret blink.
-    // Each slot still keeps its own stagger before its first appearance (flavor shared with every
-    // other mode, not part of the "churn" the rule is about); every swap after that is instant.
-    if (reducedMotion) {
-      const runReduced = (slotIndex: number, prompt: PresetPrompt, firstDelay: number) => {
-        pushTimeout(() => {
-          showInSlot(slotIndex, prompt);
-          markResolved(slotIndex, true);
-          const next = () => {
-            if (!mayStartNextCycle()) return;
-            if (nav.rowHeld()) {
-              pushTimeout(next, PRESET_DECODE_HOLD_RECHECK_MS);
-              return;
-            }
-            runReduced(slotIndex, pickNext(prompt), 0);
-          };
-          pushTimeout(next, spacer.delay(slotIndex, Date.now(), presetTurnMs(prompt.text, slotCount)));
-        }, firstDelay);
-      };
-      first.forEach((prompt, i) => runReduced(i, prompt, slotStaggerMs(i)));
-      return () => {
-        cancelled = true;
-        timeouts.forEach((id) => window.clearTimeout(id));
-      };
-    }
 
     // Full decode path. One shared rAF loop drives every slot; DOM writes are throttled to a lock
     // advance, a churn refresh, or a caret blink — not every frame. See the module header.
@@ -201,6 +179,7 @@ export function MainTabPresetDecodeSlots(
       state[slotIndex] = { prompt, startAt: now, churn, lastRevealedCount: -1, resolved: false, holdEndAt: 0, endsAt: null };
       showInSlot(slotIndex, prompt);
       markResolved(slotIndex, false);
+      setCycles((prev) => prev.map((n, j) => (j === slotIndex ? n + 1 : n)));
       // Frame 0: paint the full-length scramble immediately rather than waiting for the next rAF
       // tick. On a re-begin the churn span is remounting and the ref may still be null; the first
       // tick after React commits repaints it (lastRevealedCount starts at -1).
@@ -234,8 +213,9 @@ export function MainTabPresetDecodeSlots(
         anim.resolved = true;
         anim.holdEndAt = spacer.reserve(slotIndex, now + decodeHoldMs(text, slotCount));
         paintDecodeLabel(labelRefs.current[slotIndex], { locked: text, caret: "", tail: "" });
-        // Hands the label to React: the churn span gives way to the ordinary label, which is where
-        // Steam's Marquee measures the settled text and starts its crawl.
+        // Tells React the reveal is over: the real words, there all along but invisible, show and the
+        // scramble layer is emptied. The sliding label is not swapped or restarted: its time line began
+        // with the reveal (a new `cycles` count remounts it in `begin`), so the slide carries on.
         markResolved(slotIndex, true);
         return;
       }
@@ -270,30 +250,36 @@ export function MainTabPresetDecodeSlots(
       window.cancelAnimationFrame(rafId);
       timeouts.forEach((id) => window.clearTimeout(id));
     };
-    // askRestartToken restarts this whole effect on every completed Ask (D58 #3) even when
+    // askRestartToken restarts this whole effect on every completed Ask even when
     // seedsKey is unchanged, which is exactly what happens under a pinned QA batch: it always
     // resolves to the same three chips, so seedsKey alone never signals that an Ask happened.
-  }, [seedsKey, seeds, reducedMotion, useLocalKnowledgeBase, slotCount, askRestartToken, stayBoard]);
+  }, [seedsKey, seeds, useLocalKnowledgeBase, slotCount, askRestartToken, stayBoard]);
 
   return (
     <PresetRowFocusRoot className="bonsai-preset-across">
-      {slots.map((p, i) => (
+      {/* Cut here too: when the count drops, this draws once before the effect has shortened `slots`, and
+          the chip that goes has no label setters any more. */}
+      {slots.slice(0, slotCount).map((p, i) => (
         <div
           key={`preset-decode-slot-${i}`}
           className="bonsai-preset-carousel-slot"
           data-bonsai-preset-visible="true"
+          ref={widen.slotRef(i)}
+          style={widen.slotStyle(i)}
         >
           <DecodePresetChipButton
             preset={p}
             resolved={resolved[i] ?? false}
-            scroll={!reducedMotion}
+            scroll
             labelRefs={labelRefSetters[i]!}
             setUnifiedInput={setUnifiedInput}
-            onPreferAskMode={onPreferAskMode}
             buttonRef={nav.setButtonRef[i]}
-            navHandlers={nav.handlersFor(i, slots.length)}
+            navHandlers={{ ...nav.handlersFor(i, slots.length), ...widen.ringHandlers(i) }}
             blockedEdge={nav.isBlockedEdge(i)}
             onScrollPlan={(text, report) => stayBoard.report(i, text, report)}
+            onNeed={widen.reportNeed(i)}
+            stub={widen.stubFor(i)}
+            cycle={cycles[i] ?? 0}
           />
         </div>
       ))}

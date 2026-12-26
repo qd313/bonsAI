@@ -17,7 +17,7 @@ Also used during Decky / Steam Deck UI debugging (overlays, modals, spacing, con
    Repo root `screenshots/` (same level as `src/` and `scripts/`). Ignore if the folder is missing or empty.
 
 2. **Detect new or relevant captures**  
-   - **`screenshots/` is gitignored — do not use Glob** (it returns empty). List with **Shell**, sorted by **last modified time**, newest first.  
+   - **`screenshots/` is gitignored — do not use a file search** (it returns empty). List with a **shell command**, sorted by **last modified time**, newest first.  
    - Prefer files matching `DeckCapture_*.png` from `scripts/screenshot-deck.sh` / `.ps1` (e.g. `DeckCapture_20260520_153045_auto.png`), but do not exclude other names.
 
    PowerShell:
@@ -34,7 +34,7 @@ Also used during Decky / Steam Deck UI debugging (overlays, modals, spacing, con
    - If this thread already analyzed a file by path, skip re-reading unless the file’s modified time changed or the user asks again.
 
 4. **Use what you see**  
-   Tie observations to code (e.g. `MainTab.tsx`, styles, focus order). Call out clipping, misalignment, wrong labels, focus rings, and QAM vs in-game context when visible.
+   Tie observations to code (e.g. `src/features/main-tab/MainTab.tsx`, styles, focus order). Call out clipping, misalignment, wrong labels, focus rings, and QAM vs in-game context when visible.
 
 5. **Dev loop** — For build/deploy/watch workflow, use `bonsai://workflow/deck-dev-loop` or `bonsai.workflow.get` with `id=deck-dev-loop`.
 
@@ -44,5 +44,4 @@ Also used during Decky / Steam Deck UI debugging (overlays, modals, spacing, con
 ## Notes
 
 - Screenshots are **gitignored**; they are local artifacts only.  
-- Cursor skill: **decky-screenshot-ingest** (keyword-triggered).  
 - Do not assume filenames beyond the sort-by-mtime rule; users may drop manual captures into `screenshots/` too.

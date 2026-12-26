@@ -53,6 +53,16 @@ EXPECTED_KEYS = {
     "kind",
     # Plan 78: the mode the question was asked in, so a reopened panel knows what the answer is.
     "ask_mode",
+    # Plan 110b lane AJ: Auto's pick that chose ask_mode, or None for a mode picked by hand.
+    "auto_pick",
+    # Plan 111 lane RN: a low-memory refusal's four numbers, or None for every other answer.
+    "low_memory",
+    # Plan 111: why a long answer's later part did not arrive, or None.
+    "rest_missing",
+    # Plan 114: whether the finished answer is in a saved chat.
+    "kept_in_chat",
+    # Plan 117: the id that answer has in its chat, or None.
+    "turn_id",
     # Plan 92 lane N2: the offer to keep the question as a note, or None.
     "note_offer",
 }
@@ -289,6 +299,8 @@ class TestPartialStreamSnapshot(unittest.TestCase):
             {
                 "request_id",
                 "partial_response",
+                # Plan 111 bug G: what Stop keeps when a broken status mark hid words from partial_response.
+                "stopped_text",
                 "asked_entity",
                 # Plan 81 helper S: whether the Ask has spoiler consent, live.
                 "spoiler_consent",
@@ -302,6 +314,8 @@ class TestPartialStreamSnapshot(unittest.TestCase):
                 "reasoning_seconds",
                 # Plan 58 phase 1: published before the model call, same reason as asked_entity.
                 "kb_attached_notes",
+                # Plan 117: what the lines between the question and the answer say, before the first word.
+                "lines_above_answer",
                 # Plan 68 step 4: which phase key last published thinking_summary.
                 "thinking_phase_key",
             },

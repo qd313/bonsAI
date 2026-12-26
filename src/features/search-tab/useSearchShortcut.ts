@@ -3,14 +3,14 @@
  *
  * Purpose: While the Main tab is showing, the Y button opens the Search tab, with the ring on its find box,
  * wherever the ring is on the panel: the question box, a suggestion chip, the chat's name in Decky's bar, an
- * answer. Measured on the Deck (plan 92, M-Y, workshop:test-evidence/plan92-P92-M-Y.json): a Y press reaches the plugin
+ * answer. Measured on the Deck: a Y press reaches the plugin
  * as button 4 at the panel's own document, with the ring on the question box, a chip, the tab bar and an answer's
  * first stop, and Steam does nothing with it (no menu, no keyboard, the ring does not move).
  *
  * The same listener also answers B (button 2) after the Search tab has jumped to one of bonsAI's own settings
  * (bonsaiSettingJump.ts): while that jump is live and the tab it went to is the one showing, B goes back to the
  * Search tab on the same word and match. The jump is over as soon as any other tab is showing. B is heard here
- * because the Settings, Ollama and Permissions tabs hold no B handler of their own (the Search tab's root does).
+ * because the Settings and AI tabs hold no B handler of their own (the Search tab's root does).
  *
  * Used for: useSearchTabPayload.tsx, which is always mounted at the plugin root and knows the tab showing.
  *

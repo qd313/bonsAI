@@ -77,11 +77,11 @@ describe("B on the Search tab", () => {
     }
   });
 
-  it("from About (the bumpers wrap round to Search): B goes back to About", async () => {
-    noteTabBeforeSearch("about");
+  it("from Settings (the bumpers wrap round to Search): B goes back to Settings", async () => {
+    noteTabBeforeSearch("settings");
     await mountLoaded();
     expect(pressB(screen.getByLabelText("All games"))).toBe(true);
-    expect(switched).toEqual(["about"]);
+    expect(switched).toEqual(["settings"]);
   });
 
   it("goes to Main when nobody noted where the person came from", async () => {

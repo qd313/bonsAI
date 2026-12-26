@@ -1,10 +1,16 @@
-"""Title: Stand-in fcntl, decky and pwd modules for backend tests
+"""Title: Stand-in fcntl, decky and pwd modules, and a pretend home folder, for backend tests
 
 Purpose: main.py and several backend services import `fcntl` (POSIX file locking, not present
 on a Windows dev box), `decky` (the Deck's own plugin-loader module, only present on a real
 Deck) and, on some import paths, `pwd` (POSIX user-database lookups, also absent on Windows)
 at module load time. Any test that imports main.py or a backend service which reaches for one
 of these needs it faked out first, or the import itself fails before the test can run.
+use_pretend_home() is for a test that installs a knowledge library into a temporary folder: the plugin
+refuses a folder outside the home folder, and the system's temporary folder is outside it on Linux
+(GitHub's runner uses /tmp), though inside it on Windows.
+ride_out_held_files() is for a test that saves a real settings file: on Windows another program (a virus
+scanner, the search indexer) can hold a just-written file for a moment, and the rename over it is then
+refused with "Access is denied". The Deck's Linux allows that rename, so the plugin does not retry.
 Used for: Called at module level, before importing main or a backend service, by every test
 file that needs one or more of these stubbed with the plain, no-op version. Both
 install_fcntl_and_decky_stubs() and install_pwd_stub() are idempotent (they check sys.modules
@@ -22,8 +28,13 @@ database path, ...) -- each test file still sets up whatever is specific to it, 
 
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
+import time
 import types
+import unittest
+from unittest.mock import patch
 
 
 def install_fcntl_and_decky_stubs() -> None:
@@ -46,6 +57,43 @@ def install_fcntl_and_decky_stubs() -> None:
             exception=lambda *a, **k: None,
         )
         sys.modules["decky"] = _decky
+
+
+def use_pretend_home(case: unittest.TestCase) -> str:
+    """Give `case` a home folder of its own until it ends, and return its path.
+
+    Make the test's library folder inside it (`tempfile.TemporaryDirectory(dir=...)`). The plugin's rule
+    about where a library may live stays as it is; only what counts as "home" changes.
+    """
+    home = tempfile.TemporaryDirectory()
+    case.addCleanup(home.cleanup)
+    env = patch.dict(os.environ, {"HOME": home.name, "USERPROFILE": home.name})
+    env.start()
+    case.addCleanup(env.stop)
+    return home.name
+
+
+def ride_out_held_files(add_cleanup, seconds: float = 2.0) -> None:
+    """Until the clean-up `add_cleanup` runs, try `os.replace` again for up to `seconds` when it is refused.
+
+    Pass `self.addCleanup`, or `unittest.addModuleCleanup` from `setUpModule`. A refusal that lasts longer
+    than that still raises.
+    """
+    real_replace = os.replace
+
+    def replace(src, dst, *args, **kwargs):
+        deadline = time.monotonic() + seconds
+        while True:
+            try:
+                return real_replace(src, dst, *args, **kwargs)
+            except PermissionError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+
+    patcher = patch("os.replace", replace)
+    patcher.start()
+    add_cleanup(patcher.stop)
 
 
 def install_pwd_stub() -> None:

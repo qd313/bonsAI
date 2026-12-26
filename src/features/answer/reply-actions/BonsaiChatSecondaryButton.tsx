@@ -18,11 +18,9 @@
  * site.
  *
  * Does not: Decide what pressing the button does — the caller's own onClick
- * owns that. Also does not lay the controls out as a grid: an older version
- * of this header said the buttons sat in a "2x2 grid", which is no longer
- * true — Retry now sits on the question bubble and Copy in the corner of the
- * answer bubble; see replyStopRegistry.ts for where each control actually
- * lives today.
+ * owns that. Also does not lay the controls out: Retry sits on the question
+ * bubble and Copy in the corner of the answer bubble; see replyStopRegistry.ts
+ * for where each control lives.
  */
 import type { ReactNode } from "react";
 import { Button } from "@decky/ui";

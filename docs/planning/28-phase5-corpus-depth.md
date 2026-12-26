@@ -6,7 +6,7 @@ net-new titles. Plain language on purpose.
 ## 1. What this is and is not
 
 **Is:** more depth on the existing thirteen titles — the Phase 5 *structured entity volume* and
-*strategy sections* locks from 2026-07-30 ([knowledge-base.md](../knowledge-base.md) § Phase 5).
+*strategy sections* locks from 2026-07-30 (`workshop:archive/knowledge-base-history-2026-12.md` § Phase 5).
 
 **Is not:** new titles. That stays locked out of Phase 5 and belongs to Phase 8, and the maintainer
 did not ask to revisit it.

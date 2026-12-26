@@ -2,7 +2,7 @@
  * Title: Removing a model through the AI models box asks the screen's PC about it, twice
  *
  * Purpose: Pins the sequence the Deck ran in plan 81 (workshop:test-evidence/plan81-P81-REMOVE-KEEPS-PC-PLACE.json).
- * The PC address was typed and tested on the Ollama tab, then "Run AI on this Deck" was switched back
+ * The PC address was typed and tested on the Ollama tab, then "Run the AI on this Deck" was switched back
  * on, so the address lives only in the screen's own storage. A row's "Remove from Deck" then "Remove
  * model" sends `delete_ollama_model`, and the box refreshes its list right after. Both calls must carry
  * the saved PC address: the back end drops a saved try-order name that this Deck no longer holds unless
@@ -24,16 +24,11 @@ const hoisted = vi.hoisted(() => ({
   shown: [] as Array<{ props: Record<string, (() => void) | string | undefined> }>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.shown.push(el as { props: Record<string, (() => void) | string | undefined> });
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.shown.push(el as { props: Record<string, (() => void) | string | undefined> });
+  }),
+);
 
 import { PullModelsModal } from "./PullModelsModal";
 import { IP_STORAGE_KEY } from "../../../shared/storageKeys";

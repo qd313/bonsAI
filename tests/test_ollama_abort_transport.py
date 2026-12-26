@@ -5,7 +5,9 @@ These two helpers are *how*: close the live HTTP handle from another thread, and
 watch without blocking the UI. Both were inline in the RPC with no test.
 """
 
+import asyncio
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -137,6 +139,101 @@ class TestSpawnOllamaStopThread(unittest.TestCase):
             self.assertTrue(thread.is_alive(), "spawn blocked until the unload finished")
             release.set()
             thread.join(timeout=5)
+
+
+class _ReaderBlockedResponse(FakeResponse):
+    """A reply whose reader sits in a read: close() waits for that read, as a real one waits on the reader's lock."""
+
+    def __init__(self):
+        super().__init__()
+        self.read_returned = threading.Event()
+        self.socket_shut_before_close = None
+        self.fp = mock.Mock()
+        self.fp.raw._sock = mock.Mock()
+        self.fp.raw._sock.shutdown.side_effect = lambda _how: self.read_returned.set()
+
+    def close(self):
+        self.socket_shut_before_close = self.read_returned.is_set()
+        if not self.read_returned.wait(timeout=5):  # the stalled read only ends when the socket is shut
+            raise OSError("read never ended")
+        self.closed = True
+
+
+class TestCloseChatResponseWithoutWaiting(unittest.TestCase):
+    def test_returns_at_once_with_a_stalled_reader_and_the_socket_is_shut_before_the_close(self):
+        resp = _ReaderBlockedResponse()
+        started = time.monotonic()
+        thread = ollama_stop_service.close_chat_response_without_waiting(resp, RecordingLogger())
+        took = time.monotonic() - started
+        self.assertLess(took, 0.5, "Stop waited on the stalled reader")
+        thread.join(timeout=5)
+        self.assertTrue(resp.socket_shut_before_close)
+        self.assertTrue(resp.closed)
+
+    def test_the_closing_thread_is_a_daemon_that_ends_by_itself(self):
+        thread = ollama_stop_service.close_chat_response_without_waiting(FakeResponse(), RecordingLogger())
+        self.assertTrue(thread.daemon)
+        thread.join(timeout=5)
+        self.assertFalse(thread.is_alive())
+
+    def test_the_recorded_socket_is_shut_too(self):
+        sock = mock.Mock()
+        ollama_stop_service.close_chat_response_without_waiting(FakeResponse(), RecordingLogger(), sock).join(timeout=5)
+        sock.shutdown.assert_called()
+
+    def test_nothing_ever_raises_into_the_caller(self):
+        class Hostile:
+            @property
+            def fp(self):
+                raise RuntimeError("no socket for you")
+
+            def close(self):
+                raise ValueError("no close either")
+
+        log = RecordingLogger()
+        thread = ollama_stop_service.close_chat_response_without_waiting(Hostile(), log, mock.Mock(side_effect=OSError))
+        thread.join(timeout=5)
+        with mock.patch.object(ollama_stop_service.threading, "Thread", side_effect=RuntimeError("no more threads")):
+            self.assertIsNone(ollama_stop_service.close_chat_response_without_waiting(FakeResponse(), log))
+        self.assertTrue(log.exception_calls)
+
+
+class TestChatSummaryDeadlineWithAStalledReply(unittest.TestCase):
+    """The summary's time limit ends the call even when the reply stalls mid-read (the deadline's own close)."""
+
+    def test_the_time_limit_ends_a_summary_whose_reply_went_quiet(self):
+        from test_stop_never_blocks_the_loop import StalledReplyServer  # installs the decky stubs first
+        from backend.chats import chat_summary_service as css
+        from fake_ollama_stream import FakePlugin
+
+        server = StalledReplyServer()
+        self.addCleanup(server.close)
+        real_stream = css._stream_ollama_chat_once
+
+        def long_read_limit(url, model, messages, _timeout, *args, **kwargs):
+            # The read limit stays far past the (patched, short) summary limit, so only the deadline can end it.
+            return real_stream(url, model, messages, 8, *args, **kwargs)
+
+        turns = [
+            {"id": "q0", "role": "user", "text": "how do i beat the first boss", "app_name": "Hades"},
+            {"id": "a0", "role": "assistant", "text": "Dash through the fire.", "app_name": "Hades"},
+        ]
+        plan = css.SummaryPlan(needed=True, covered_turns=turns, kept_turns=[], oldest_turns_unread=0, previous=None)
+        started = time.monotonic()
+        with (
+            mock.patch.object(css, "SUMMARY_TIME_LIMIT_SECONDS", 0.5),
+            mock.patch.object(css, "_stream_ollama_chat_once", long_read_limit),
+        ):
+            outcome = asyncio.run(
+                css.write_chat_summary(
+                    FakePlugin(), chat={"turns": turns}, plan=plan, model_name="gemma4:e2b-it-qat",
+                    url=f"http://127.0.0.1:{server.port}/api/chat", keep_alive="5m", window_tokens=16384,
+                    reply_language="english", request_id=1,
+                )
+            )
+        took = time.monotonic() - started
+        self.assertEqual(outcome.status, "timed_out")
+        self.assertLess(took, 3.0, "the deadline's close waited on the stalled read")
 
 
 if __name__ == "__main__":

@@ -2,11 +2,10 @@
  * Title: The index of bonsAI's own settings
  *
  * Purpose: One plain table of the settings a player can change in bonsAI itself, so the Search tab can find
- * them the way it finds Steam's: typing "mic" lists Voice input, "spoiler" lists Story spoilers, "text size"
+ * them the way it finds Steam's: typing "mic" lists Voice input, "spoiler" lists Spoilers, "text size"
  * lists Text size. Each entry says what the setting is called as drawn, a few other words a person might type
- * for it, and where it lives: the tab, the folded section on it and the row inside that section (plan 96,
- * lane N2; the maintainer's call of 2026-10-17). Every row of the Settings, Ollama and Permissions tabs a
- * person can change has an entry.
+ * for it, and where it lives: the tab, the folded section on it and the row inside that section. Every row of the Settings and
+ * AI tabs a person can change has an entry.
  *
  * Used for: SearchTab.tsx (the "bonsAI settings" group) and bonsaiSettingJump.ts (where A goes).
  *
@@ -19,10 +18,11 @@
  */
 import { SETTINGS_SEARCH_MIN_QUERY_LENGTH } from "../../shared/constants";
 import { OLLAMA_SECTIONS } from "../ai-connection/ollamaTabFolds";
+import { PERMISSION_TOGGLE_LABELS, PERMISSIONS_PLACE } from "../permissions/permissionDeepLink";
 import { SETTINGS_SECTIONS } from "../settings/settingsTabFolds";
 
-/** The tabs the index points into: the two folded ones, and Permissions (not folded). */
-export type BonsaiSettingTab = "settings" | "ollama" | "permissions";
+/** The tabs the index points into, both folded. */
+export type BonsaiSettingTab = "settings" | "ollama";
 
 export type BonsaiSettingEntry = {
   /** The setting's name as the tab draws it. */
@@ -30,48 +30,54 @@ export type BonsaiSettingEntry = {
   /** Other words a person might type for it, in lower case. A typed word matches when it is inside the label or inside one of these. */
   words: readonly string[];
   tab: BonsaiSettingTab;
-  /** The folded section's id in that tab's fold table; null on Permissions, which has no sections. */
-  section: string | null;
+  /** The folded section's id in that tab's fold table. */
+  section: string;
   /**
    * The row inside the section. A row whose control registers itself with bonsaiSettingRowNav (bonsaiSettingJump.ts)
-   * gets the ring; any other row gets it on its section's line. On Permissions this is the switch's focus id.
+   * gets the ring; any other row gets it on its section's line. For a permission this is the switch's focus id.
    */
   row: string;
 };
 
-const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "Settings", ollama: "Ollama", permissions: "Permissions" };
+/** The tab, as the line under a result names it. */
+const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "bonsAI Settings", ollama: "AI tab" };
 
-/** In the order a person meets them: the Settings tab top to bottom, then Ollama, then Permissions. */
+/** In the order a person meets them: the Settings tab top to bottom, then the AI tab. */
 export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
-  { label: "Screenshot quality", words: ["screenshot", "screenshots", "picture", "image", "vision", "detail", "save memory", "balanced"], tab: "settings", section: "screenshot", row: "screenshot-quality" },
-  { label: "Text size", words: ["text", "font", "bigger", "smaller", "large", "small", "zoom", "readable"], tab: "settings", section: "textsize", row: "text-size" },
-  { label: "Remember what I typed", words: ["remember", "typed", "draft", "question box", "keep", "forget"], tab: "settings", section: "remember", row: "remember-typed" },
-  { label: "Story spoilers", words: ["spoiler", "spoilers", "story", "strategy mode", "hide", "mask", "reveal", "hide spoilers until i tap"], tab: "settings", section: "spoilers", row: "story-spoilers" },
-  { label: "Suggestion chips", words: ["chip", "chips", "suggestion", "suggestions", "show one chip instead of two"], tab: "settings", section: "chips", row: "suggestion-chips" },
-  { label: "Voice input", words: ["mic", "microphone", "voice", "speech", "speak", "talk", "dictate", "whisper", "stt", "transcribe", "voice engine"], tab: "settings", section: "voiceinput", row: "stt-model" },
-  { label: "AI voice & personality", words: ["character", "personality", "persona", "tone", "voice"], tab: "settings", section: "character", row: "ai-personality" },
+  { label: "Text size", words: ["chat", "text", "font", "bigger", "smaller", "large", "small", "zoom", "readable"], tab: "settings", section: "chat", row: "text-size" },
+  { label: "Suggestion chips", words: ["chip", "chips", "suggestion", "suggestions", "one chip", "two chips", "no chips"], tab: "settings", section: "chat", row: "suggestion-chips" },
+  { label: "Remember what I typed", words: ["remember", "typed", "draft", "question box", "keep", "forget"], tab: "settings", section: "chat", row: "remember-typed" },
+  { label: "Spoilers", words: ["story spoilers", "strategy mode", "hide", "mask", "reveal", "hide spoilers until i tap"], tab: "settings", section: "spoilers", row: "spoiler-tier" },
+  { label: "How much to hide", words: ["hide more", "hide less", "spoiler tier", "how much to hide"], tab: "settings", section: "spoilers", row: "spoiler-tier" },
+  { label: "Characters", words: ["ai voice & personality", "caveman", "personality", "persona", "tone", "voice"], tab: "settings", section: "character", row: "ai-personality" },
   { label: "Character", words: ["character", "persona", "picker", "preset", "random", "custom"], tab: "settings", section: "character", row: "character-picker" },
   { label: "Accent intensity", words: ["accent", "intensity", "personality", "strength"], tab: "settings", section: "character", row: "accent-intensity" },
+  { label: "Picture quality", words: ["screenshot quality", "screenshot", "screenshots", "picture", "image", "vision", "detail", "save memory", "balanced"], tab: "settings", section: "screenshot", row: "screenshot-quality" },
+  { label: "Offer to ask about new screenshots", words: ["notice", "notification", "new screenshot", "screenshot taken", "offer", "ask about", "steam screenshot"], tab: "settings", section: "screenshot", row: "screenshot-notice" },
+  { label: "Voice input", words: ["mic", "microphone", "voice", "speech", "speak", "talk", "dictate", "whisper", "stt", "stt model", "speech model", "transcribe", "voice engine"], tab: "settings", section: "voiceinput", row: "stt-model" },
+  /* "Permissions" and "About" name no row, so they put the ring on the section's line. The old names stay among the words. */
+  { label: "Permissions", words: ["permission", "allow", "privacy", "bonsai permissions"], tab: "settings", section: "permissions", row: "permissions-line" },
+  { label: PERMISSION_TOGGLE_LABELS.game_context_read, words: ["read game & screenshot context", "context", "screenshot", "screenshots", "logs", "proton", "permission", "media"], ...PERMISSIONS_PLACE, row: "game_context_read" },
+  { label: PERMISSION_TOGGLE_LABELS.filesystem_write, words: ["save", "files", "desktop", "export", "write", "permission"], ...PERMISSIONS_PLACE, row: "filesystem_write" },
+  { label: PERMISSION_TOGGLE_LABELS.microphone_access, words: ["voice input (microphone)", "mic", "speech", "permission"], ...PERMISSIONS_PLACE, row: "microphone_access" },
+  { label: PERMISSION_TOGGLE_LABELS.internet_downloads, words: ["internet", "download", "downloads", "online", "permission"], ...PERMISSIONS_PLACE, row: "internet_downloads" },
   { label: "Show Developer tab", words: ["developer", "dev", "logs", "advanced", "export", "tuning"], tab: "settings", section: "data", row: "developer-tab" },
-  { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-data" },
-  { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-data" },
+  { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-cache" },
+  { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-all-data" },
+  { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
+  { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },
 
-  { label: "Run AI on this Deck", words: ["ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
+  { label: "Run the AI on this Deck", words: ["run ai on this deck", "ai & models", "ai and models", "ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
   { label: "Start the AI with the Deck", words: ["autostart", "startup", "boot", "launch", "start the ai", "ollama"], tab: "ollama", section: "where", row: "autostart" },
-  { label: "Install Ollama", words: ["install", "update", "setup", "set up", "engine", "update ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
+  { label: "Install Ollama", words: ["install", "update", "setup", "set up", "engine", "update ai", "update ai & models", "update the ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
   { label: "Test connection to Ollama", words: ["test", "connection", "reachable", "ping", "ollama"], tab: "ollama", section: "where", row: "test-connection" },
   { label: "Find Ollama on your network", words: ["find", "lan", "network", "mdns", "discover", "address", "host", "home pc", "wifi", "ollama"], tab: "ollama", section: "where", row: "find-on-lan" },
-  { label: "Use local knowledge base", words: ["knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
-  { label: "Reply style", words: ["reply", "style", "terse", "verbose", "balanced", "detailed", "caveman", "short", "length", "wordy"], tab: "ollama", section: "reply", row: "reply-style" },
-  { label: "Thinking", words: ["think", "effort", "reasoning", "reason"], tab: "ollama", section: "reply", row: "thinking" },
-  { label: "Custom timeouts", words: ["timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
-  { label: "Keep models loaded", words: ["keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
-  { label: "AI models", words: ["model", "models", "pull", "download", "browse", "qwen", "llama", "ollama"], tab: "ollama", section: "models", row: "ai-models" },
-
-  { label: "Read game & screenshot context", words: ["context", "screenshot", "screenshots", "logs", "proton", "read game", "permission", "media"], tab: "permissions", section: null, row: "game_context_read" },
-  { label: "Save files to Desktop", words: ["save", "files", "desktop", "export", "write", "permission"], tab: "permissions", section: null, row: "filesystem_write" },
-  { label: "Voice input (microphone)", words: ["mic", "microphone", "voice", "speech", "permission"], tab: "permissions", section: null, row: "microphone_access" },
-  { label: "Internet downloads", words: ["internet", "download", "downloads", "online", "permission"], tab: "permissions", section: null, row: "internet_downloads" },
+  { label: "Use the knowledge base", words: ["use local knowledge base", "knowledge base (offline)", "download knowledge base", "update knowledge base", "use the game notes", "game notes", "notes library", "knowledge library", "knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
+  { label: "Set my own wait limits", words: ["custom timeouts", "waiting and memory", "connection tuning", "timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
+  { label: "Keep the AI ready", words: ["keep models loaded", "keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
+  /* The memory bar under that slider, drawn only with the AI on this Deck; with the AI on a PC the jump lands on the section's line. */
+  { label: "AI in memory", words: ["free memory", "free the ai", "free", "memory", "ram", "unload now", "let go", "nothing loaded"], tab: "ollama", section: "tuning", row: "memory-bar" },
+  { label: "AI models", words: ["model", "models", "pull", "download", "browse", "qwen", "llama", "ollama"], tab: "ollama", section: "where", row: "ai-models" },
 ];
 
 /**
@@ -84,18 +90,15 @@ export function matchBonsaiSettings(word: string): BonsaiSettingEntry[] {
   return BONSAI_SETTINGS_INDEX.filter((e) => e.label.toLowerCase().includes(needle) || e.words.some((w) => w.includes(needle)));
 }
 
+const SECTIONS_OF: Record<BonsaiSettingTab, ReadonlyArray<{ id: string; title: string }>> = { settings: SETTINGS_SECTIONS, ollama: OLLAMA_SECTIONS };
+
 /** The folded sections of a tab, in order: what the fold store keys a tab's open set by. */
 export function bonsaiSectionIds(tab: BonsaiSettingTab): string[] {
-  if (tab === "settings") return SETTINGS_SECTIONS.map((s) => s.id);
-  if (tab === "ollama") return OLLAMA_SECTIONS.map((s) => s.id);
-  return [];
+  return SECTIONS_OF[tab].map((s) => s.id);
 }
 
-/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", or "bonsAI Permissions". */
+/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", "AI tab > Knowledge base". */
 export function bonsaiSettingCrumb(entry: BonsaiSettingEntry): string {
-  const tab = `bonsAI ${TAB_NAME[entry.tab]}`;
-  const sections: ReadonlyArray<{ id: string; title: string }> =
-    entry.tab === "settings" ? SETTINGS_SECTIONS : entry.tab === "ollama" ? OLLAMA_SECTIONS : [];
-  const title = sections.find((s) => s.id === entry.section)?.title;
-  return title ? `${tab} > ${title}` : tab;
+  const title = SECTIONS_OF[entry.tab].find((s) => s.id === entry.section)?.title;
+  return `${TAB_NAME[entry.tab]} > ${title}`;
 }

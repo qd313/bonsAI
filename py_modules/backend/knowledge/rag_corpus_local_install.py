@@ -17,8 +17,7 @@ remembers where it installed to. It works out what should be saved and hands
 that back; the caller actually saves it, because settings belong to the
 plugin, not to this file.
 
-Lifted out of main.py on 2026-09-14 with the decisions unchanged. It had no test of its
-own before the move; the part that decides has one now.
+Lives here, not in main.py, so the part that decides can have its own test.
 """
 
 from __future__ import annotations

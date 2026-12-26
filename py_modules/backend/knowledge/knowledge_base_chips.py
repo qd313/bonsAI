@@ -10,7 +10,11 @@ records what actually survived once the knowledge block and a Proton log are
 stacked together under one byte budget.
 
 Used for: `suggest_chip_candidates()` is called once per running game to
-build the RAG chip row. `summarize_kb_coverage()` backs the "not in my
+build the RAG chip row. Given the last question's words and meaning vector
+(`LastQuestion`), it puts the game's notes closest to that question first and
+leaves today's order behind them; without one the order is unchanged. In a game with a
+story to protect, a boss, an enemy or a place gets a chip only once the player has named it
+(chip_name_rule.py). `summarize_kb_coverage()` backs the "not in my
 notes" honesty line in kb_not_in_notes_notice.py.
 `session_rag_chip_candidates_to_rpc()` is the RPC-facing serializer for the
 first.
@@ -18,30 +22,33 @@ first.
 Solves: A chip carousel built from raw section names read "How do I beat
 Praetorian?" six times over once one title's card count skewed toward one
 kind -- `_list_game_sections_for_chips()` round-robins across kinds instead
-of taking the first N by kind. Coverage reporting used to conflate "nothing
+of taking the first N by kind. Coverage reporting must not conflate "nothing
 is running" with "a game is running but the corpus has nothing for it";
 `summarize_kb_coverage()` tells those two apart.
 
 Does not: Run the search used for an actual Ask -- see
 knowledge_base_search.py. This file only reads how many cards a game has and
-what their names and kinds are.
+what their names and kinds are, and (for the closeness order) the vectors the
+library already holds -- it never asks a model for one.
 """
 
 from __future__ import annotations
 
 import sqlite3
+import threading
+import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from backend.knowledge.chip_name_rule import ChipNameRule, chip_name_rule_for
 from backend.knowledge.knowledge_base_cards import _get_connection, close_connection
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id
-from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
+from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path, unpack_embedding_vector
 
 _CHIP_TEXT_MAX_LEN = 80
 
 # How many of the running game's own chips the library offers. Ten, not six: with one chip
-# showing at a time a given chip came back about every 66 seconds on six, about 108 on ten
-# (plan 79, D122 item 9).
+# showing at a time a given chip came back about every 66 seconds on six, about 108 on ten.
 _GAME_CHIP_POOL_SIZE = 10
 
 # Section types surfaced first for session preset chips (boss / stuck-style). This is the
@@ -49,14 +56,14 @@ _GAME_CHIP_POOL_SIZE = 10
 # priority that lets an earlier kind take every slot. Kinds absent from this tuple still
 # appear, after the ones listed.
 #
-# "starting_out" goes first (D65): a new player should see the "How do I get started" chip
+# "starting_out" goes first: a new player should see the "How do I get started" chip
 # before anything else the corpus offers, when a game has one.
 _CHIP_SECTION_TYPE_ORDER = ("starting_out", "boss", "dungeon", "encounter", "area", "quest", "enemy", "item")
 
 # Insertion order is the display order for compat chips — see _compat_chip_candidates.
 # Note "deck" is textually identical to a static carousel seed (src/features/preset-carousel/presets.ts), so it is
 # ordered after "proton"; de-duplicating the two lists properly needs the seed list shared
-# across the TS/Python boundary and is tracked separately under roadmap Bugs.
+# across the TS/Python boundary, which nothing does yet.
 _COMPAT_CHIP_TEMPLATES: dict[str, str] = {
     "proton": "Any known Proton issues for this game?",
     "controller": "Any Steam Input issues for this game?",
@@ -65,6 +72,57 @@ _COMPAT_CHIP_TEMPLATES: dict[str, str] = {
 
 # Generic compat chips are capped so they cannot crowd out entity-named candidates.
 _MAX_COMPAT_CHIP_CANDIDATES = 2
+
+# Ordering the game's chips by the last question. After an Ask the notes closest to
+# what was asked come first and today's order carries on behind them, so nothing is favoured for ever:
+# the next question moves the front of the row again.
+#
+# How many notes may come forward at most.
+_CLOSEST_FIRST = 4
+# When at least one note is clearly close, the row's two chips on screen are both about the question:
+# a lone close note is joined by the next nearest allowed one, however near it is. (The Deck's second
+# try on the Dreadnought Twins had one clear note; the other chip was an ordinary one for seven seconds.)
+_CLOSEST_MIN = 2
+# A note comes forward only when it is clearly nearer the question than the rest of the game's notes: at
+# least this much above the game's average, and at least this close in absolute terms. Cosine on
+# normalised vectors, the same measure the search uses (see knowledge_base_search._dot_similarity).
+_CLOSE_OVER_AVERAGE = 0.07
+_CLOSE_ABSOLUTE = 0.55
+
+@dataclass(frozen=True)
+class LastQuestion:
+    """What the chips are ordered by: the question's words and its meaning vector."""
+
+    text: str
+    vector: list[float]
+
+
+# The last question's words and vector, kept per game by whoever made the vector (the search does, for
+# every question that gets a meaning search) so the chips fetched right after the answer can use it
+# without a model call of their own. Taken once, and forgotten after ten minutes: a chip row fetched at
+# a cold open, or long after the question, must keep today's order.
+_LAST_QUESTION_TTL_S = 600.0
+_LAST_QUESTIONS: dict[int, tuple[float, LastQuestion]] = {}
+_LAST_QUESTIONS_LOCK = threading.Lock()
+
+
+def remember_last_question(
+    game_id: int, text: str, vector: list[float], *, now: Optional[float] = None
+) -> None:
+    """Keep this game's last question for the next chip request (see ``_LAST_QUESTIONS``)."""
+    stamp = time.monotonic() if now is None else now
+    with _LAST_QUESTIONS_LOCK:
+        _LAST_QUESTIONS[int(game_id)] = (stamp, LastQuestion(text=text, vector=list(vector)))
+
+
+def _take_last_question(game_id: int, *, now: Optional[float] = None) -> Optional[LastQuestion]:
+    """The game's remembered question if it is fresh, and forget it either way."""
+    stamp = time.monotonic() if now is None else now
+    with _LAST_QUESTIONS_LOCK:
+        kept = _LAST_QUESTIONS.pop(int(game_id), None)
+    if kept is None or stamp - kept[0] > _LAST_QUESTION_TTL_S:
+        return None
+    return kept[1]
 
 
 @dataclass
@@ -80,6 +138,9 @@ class SessionRagChipCandidatesResult:
     ok: bool
     reason: str = ""
     candidates: list[SessionRagChipCandidate] = field(default_factory=list)
+    # How many of the first candidates are the notes closest to the last question (at most _CLOSEST_FIRST, fewer when few notes are close, 0 at every other time). The screen leads
+    # with that many before its usual rotation, so it must be told rather than guess.
+    closest_count: int = 0
 
 
 @dataclass
@@ -109,13 +170,12 @@ def summarize_kb_coverage(
 ) -> KbCoverageSummary:
     """Return how many strategy sections the offline corpus has for this game.
 
-    ``text_resolved_title`` is the same D19 text-resolved title game_ai_request.py already
-    hands to the prompt and to ``should_retrieve_knowledge`` when nothing is running -- a game
-    named in the question itself. Until this was threaded through here too, a question like
-    "black mesa how do i tame a horse" with nothing running fell straight into the "no_app"
-    branch below, so the honesty lines (kb_not_in_notes_notice.py) could never fire for it even
-    though a note did attach: the one case where a person is most likely leaning on the model's
-    own memory was the one case where they were never told either way.
+    ``text_resolved_title`` is the same text-resolved title game_ai_request.py hands to the
+    prompt and to ``should_retrieve_knowledge`` when nothing is running -- a game named in the
+    question itself. It has to count here too: without it, a question like "black mesa how do i
+    tame a horse" with nothing running would fall straight into the "no_app" branch below, so the
+    honesty lines (kb_not_in_notes_notice.py) could never fire for it even though a note did
+    attach -- the one case where a person is most likely leaning on the model's own memory.
     """
     if settings.get("use_local_knowledge_base") is not True:
         return KbCoverageSummary(status="kb_off")
@@ -127,7 +187,7 @@ def summarize_kb_coverage(
     # Nothing running at all (desktop context) is a different fact from "a game is running
     # but the corpus has no entry for it" -- conflating the two under one status made Show
     # details claim a match failure when there was no game to match against in the first
-    # place. Same emptiness test D19 already uses just above this call site (game_ai_request.py)
+    # place. Same emptiness test game_ai_request.py uses just above its call site
     # to decide whether text-resolution from the question is the only path into the corpus --
     # a resolved text title counts as "not nothing" here for the same reason it does there.
     if (
@@ -187,6 +247,32 @@ def _starting_out_game_name(name: str, game_title: str) -> str:
     return n
 
 
+# The four kinds that name a way of playing: the label the chip leads with, and the
+# words in a note's own name that already say the same thing. "Survival mode" is a note named for
+# its mode, so "Survival tips for Survival mode?" would repeat itself -- "Tips for Survival mode?"
+# reads right for it, and "Survival tips for The Mall atrium?" for a note that only names a place.
+_MODE_CHIP_KINDS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "versus": ("Versus", ("versus",)),
+    "coop": ("Co-op", ("co-op", "coop", "co op", "cooperative")),
+    "survival": ("Survival", ("survival",)),
+    "realism": ("Realism", ("realism",)),
+}
+_PLAYING_AS_PREFIX = "playing as "
+
+
+def _mode_kind_chip(section_type: str, name: str) -> str:
+    """The question for a note whose kind is a key of ``_MODE_CHIP_KINDS``."""
+    label, said_in_name = _MODE_CHIP_KINDS[section_type]
+    lowered = name.lower()
+    # The seven Left 4 Dead 2 role notes are named "Playing as the Smoker": say it as the
+    # question a player would ask, not "Versus tips for Playing as the Smoker?".
+    if section_type == "versus" and lowered.startswith(_PLAYING_AS_PREFIX):
+        return f"How do I play as {name[len(_PLAYING_AS_PREFIX):].strip()} in versus?"
+    if any(word in lowered for word in said_in_name):
+        return f"Tips for {name}?"
+    return f"{label} tips for {name}?"
+
+
 def _curtail_section_to_chip(section_type: str, name: str, *, game_title: str = "") -> str:
     st = (section_type or "").strip().lower()
     n = (name or "").strip()
@@ -206,6 +292,11 @@ def _curtail_section_to_chip(section_type: str, name: str, *, game_title: str = 
         return _truncate_chip_text(f"How do I deal with {n}?")
     if st == "item":
         return _truncate_chip_text(f"How do I use {n}?")
+    if st in _MODE_CHIP_KINDS:
+        return _truncate_chip_text(_mode_kind_chip(st, n))
+    # A callout card is a named spot or position, kept as brief as its page allows.
+    if st == "callout":
+        return _truncate_chip_text(f"What are the callouts for {n}?")
     return _truncate_chip_text(f"What should I know about {n}?")
 
 
@@ -214,17 +305,21 @@ def _list_game_sections_for_chips(
     game_id: int,
     *,
     limit: int = _GAME_CHIP_POOL_SIZE,
+    rule: ChipNameRule = ChipNameRule(),
 ) -> list[tuple[str, str]]:
     """One card per kind, then a second from each, until ``limit`` — not the first N by kind.
 
-    Strict kind-priority let one kind take every slot. It looked fine while no title had more
-    than a handful of cards of one kind, then the Phase 4 cards took Ocarina of Time to six
-    boss cards and the whole chip pool became six *"How do I beat X?"* — its items and enemies
-    unreachable, and six boss names offered up in a carousel a player is only browsing.
+    Strict kind-priority lets one kind take every slot. It looks fine while no title has more
+    than a handful of cards of one kind, but once Ocarina of Time had six boss cards the whole chip
+    pool became six *"How do I beat X?"* — its items and enemies unreachable, and six boss names
+    offered up in a carousel a player is only browsing.
 
     Round-robin costs nothing where kinds are already lopsided: Left 4 Dead 2 keeps its
     seventeen `mechanic` cards feeding the pool once the other kinds run dry, so it fills the
     pool the same way, reordered.
+
+    A card ``rule`` holds back is left out before the round-robin, so the game's other cards take
+    its place as far as they reach. A few games then offer fewer than ``limit``, on purpose.
     """
     order_cases = " ".join(
         f"WHEN lower(section_type) = '{st}' THEN {i}"
@@ -238,8 +333,9 @@ def _list_game_sections_for_chips(
     )
     by_kind: dict[str, list[tuple[str, str]]] = {}
     for row in conn.execute(sql, (game_id,)).fetchall():
-        section_type = str(row["section_type"] or "")
-        by_kind.setdefault(section_type, []).append((section_type, str(row["name"] or "")))
+        section_type, name = str(row["section_type"] or ""), str(row["name"] or "")
+        if rule.may_show(section_type, name):
+            by_kind.setdefault(section_type, []).append((section_type, name))
 
     out: list[tuple[str, str]] = []
     queues = list(by_kind.values())
@@ -251,6 +347,69 @@ def _list_game_sections_for_chips(
             if len(out) >= limit:
                 break
     return out
+
+
+def _closest_first(
+    conn: sqlite3.Connection,
+    game_id: int,
+    todays: list[tuple[str, str]],
+    question: LastQuestion,
+    *,
+    limit: int,
+    rule: ChipNameRule = ChipNameRule(),
+) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """``todays`` with the notes closest to ``question`` moved to the front, and which notes those are.
+
+    Returns ``(order, closest)``: ``closest`` is empty exactly when ``order`` is ``todays`` unchanged.
+
+    Unchanged whenever there is nothing sound to go on: a library without vectors, notes without a
+    vector, a vector of another length, or no note clearly nearer than the rest.
+
+    A note that names a boss, an enemy or a place and is not among ``todays`` comes forward only when the
+    player named it: in the question where names are not covered, anywhere in the chat where they are. Never a new call to a
+    model -- the vector is the one the search already made for this question.
+    """
+    if not question.vector:
+        return todays, []
+    try:
+        rows = conn.execute(
+            "SELECT s.section_type, s.name, v.embedding FROM sections s "
+            "JOIN section_vectors v ON v.section_id = s.section_id "
+            "WHERE s.game_id = ? AND v.embedding IS NOT NULL",
+            (game_id,),
+        ).fetchall()
+    except sqlite3.OperationalError:
+        return todays, []
+    scored: list[tuple[float, str, str]] = []
+    for row in rows:
+        vec = unpack_embedding_vector(bytes(row["embedding"]))
+        if len(vec) != len(question.vector):
+            return todays, []
+        scored.append(
+            (
+                sum(a * b for a, b in zip(question.vector, vec)),
+                str(row["section_type"] or ""),
+                str(row["name"] or ""),
+            )
+        )
+    if not scored:
+        return todays, []
+    bar = max(_CLOSE_ABSOLUTE, sum(s for s, _, _ in scored) / len(scored) + _CLOSE_OVER_AVERAGE)
+    offered = set(todays)
+    closest: list[tuple[str, str]] = []
+    for score, kind, name in sorted(scored, key=lambda row: -row[0]):
+        if len(closest) >= _CLOSEST_FIRST:
+            break
+        if score < bar and not (closest and len(closest) < _CLOSEST_MIN):
+            break  # below the bar only to make a lone close note a pair (nothing close: no pair)
+        if kind.lower() == "starting_out":
+            continue  # "how do I get started" is for a new player, not for someone mid-question
+        if not rule.may_come_forward(kind, name, offered=(kind, name) in offered, question=question.text):
+            continue
+        closest.append((kind, name))
+    if not closest:
+        return todays, []
+    return (closest + [pair for pair in todays if pair not in closest])[:limit], closest
 
 
 def _compat_chip_candidates(
@@ -294,8 +453,37 @@ def suggest_chip_candidates(
     app_id: str,
     app_name: str,
     shortcut_name: str = "",
+    player_words: str = "",
 ) -> SessionRagChipCandidatesResult:
-    """Return curtailed preset-chip prompts from the offline KB for the running game."""
+    """Return curtailed preset-chip prompts from the offline KB for the running game.
+
+    The game's own chips are ordered by the question ``remember_last_question`` kept for this game, if
+    one is still fresh (see ``_chip_candidates_for``); without one, the order is what it always was.
+    ``player_words`` is what the player said in this chat, one question a line: a boss, an enemy or a
+    place named there may have its button. The call shape is frozen (tests/test_seam_contracts.py), so
+    the question's meaning vector never comes in here.
+    """
+    return _chip_candidates_for(
+        settings, app_id=app_id, app_name=app_name, shortcut_name=shortcut_name, player_words=player_words
+    )
+
+
+def _chip_candidates_for(
+    settings: dict,
+    *,
+    app_id: str,
+    app_name: str,
+    shortcut_name: str = "",
+    last_question: Optional[LastQuestion] = None,
+    player_words: str = "",
+) -> SessionRagChipCandidatesResult:
+    """``suggest_chip_candidates`` with the question given directly (tests and measurements).
+
+    ``last_question``, when given, orders the game's own chips by how close each note is to it (see
+    ``_closest_first``) and wins over a kept one. When not given, the question
+    ``remember_last_question`` kept for this game (if still fresh) is used; with neither, the order
+    is the same as it was before this existed.
+    """
     if settings.get("use_local_knowledge_base") is not True:
         return SessionRagChipCandidatesResult(ok=False, reason="kb_off")
 
@@ -314,6 +502,7 @@ def suggest_chip_candidates(
 
         candidates: list[SessionRagChipCandidate] = []
         seen: set[str] = set()
+        closest_count = 0
 
         if game_id is not None:
             # Read once per call, not once per row -- the "starting out" chip names the game
@@ -322,11 +511,22 @@ def suggest_chip_candidates(
                 "SELECT canonical_title FROM games WHERE game_id = ?", (game_id,)
             ).fetchone()
             game_title = str(game_row["canonical_title"] or "") if game_row else ""
-            for section_type, name in _list_game_sections_for_chips(conn, game_id):
+            question = last_question if last_question is not None else _take_last_question(game_id)
+            said = f"{player_words}\n{question.text}" if question is not None else player_words
+            rule = chip_name_rule_for(settings, conn, game_id, (app_id, app_name, game_title), player_words=said)
+            todays = _list_game_sections_for_chips(conn, game_id, rule=rule)
+            closest: list[tuple[str, str]] = []
+            if question is not None:
+                todays, closest = _closest_first(
+                    conn, game_id, todays, question, limit=_GAME_CHIP_POOL_SIZE, rule=rule
+                )
+            for section_type, name in todays:
                 text = _curtail_section_to_chip(section_type, name, game_title=game_title)
                 if not text or text in seen:
                     continue
                 seen.add(text)
+                if (section_type, name) in closest:
+                    closest_count += 1
                 candidates.append(
                     SessionRagChipCandidate(
                         text=text,
@@ -352,7 +552,7 @@ def suggest_chip_candidates(
             candidates.append(compat)
 
         _ = resolution
-        return SessionRagChipCandidatesResult(ok=True, candidates=candidates)
+        return SessionRagChipCandidatesResult(ok=True, candidates=candidates, closest_count=closest_count)
     except sqlite3.Error as exc:
         close_connection(db_path)
         return SessionRagChipCandidatesResult(ok=False, reason=f"corpus_error:{exc}")
@@ -363,6 +563,7 @@ def session_rag_chip_candidates_to_rpc(result: SessionRagChipCandidatesResult) -
     return {
         "ok": result.ok,
         "reason": result.reason,
+        "closest_count": result.closest_count,
         "candidates": [
             {
                 "text": c.text,
@@ -393,9 +594,9 @@ def stack_context_blocks(
 ) -> StackedContext:
     """Stack Proton logs then knowledge cards under a shared byte budget.
 
-    Returns what survived, not just the text. Callers were recording ``kb_attached=True`` from
-    the retrieval result and then stacking, so transparency could claim the knowledge base was
-    attached and cite its sources when stacking had dropped the block entirely.
+    Returns what survived, not just the text. Recording ``kb_attached=True`` from the retrieval
+    result before stacking would let transparency claim the knowledge base was attached, and
+    cite its sources, when stacking had dropped the block entirely.
 
     A block is reported attached only if it went in whole. A truncated block is a fragment
     whose sources no longer describe its contents, which is the same lie in a smaller form.

@@ -1,0 +1,927 @@
+{
+  "wiki": "Black Mesa Wiki (https://black-mesa-source.fandom.com/api.php), the Fandom wiki about the Black Mesa game itself; and the Half-Life Wiki (https://half-life.fandom.com/api.php), its page 'Black Mesa (game)' only. No Combine OverWiki page is used: its 29 saved pages describe the 1998 game and say nothing about the remake.",
+  "licence_printed_by_fetcher": "Black Mesa Wiki (MediaWiki 1.43.10) licence: CC-BY-SA https://www.fandom.com/licensing; Half-Life Wiki (MediaWiki 1.43.10) licence: CC-BY-SA https://www.fandom.com/licensing",
+  "sites_credited": [
+    {
+      "site": "Black Mesa Wiki",
+      "url": "https://black-mesa-source.fandom.com",
+      "pages_used": [
+        "Alien Grunt",
+        "Headcrab",
+        "Headcrab Zombie",
+        "Vortigaunt",
+        "Barnacle",
+        "Snark",
+        "Comparisons"
+      ],
+      "licence_stored": "CC-BY-SA-3.0"
+    },
+    {
+      "site": "Half-Life Wiki",
+      "url": "https://half-life.fandom.com",
+      "pages_used": [
+        "Black Mesa (game)"
+      ],
+      "licence_stored": "CC-BY-SA-3.0"
+    }
+  ],
+  "licence_stored": "CC-BY-SA-3.0 (the fetcher prints 'CC-BY-SA' with no version; the library stores the versioned form, as it does for its other Fandom wikis)",
+  "game_id": 14,
+  "game": "Black Mesa",
+  "read_on": "2026-11-15",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py --api <the wiki's api.php> --titles <pages> --out build/wiki-live/<wiki> (page text as rendered by the wiki, link markup removed; saved under build/wiki-live/black-mesa-source/ and build/wiki-live/half-life-fandom/). Every quoted sentence below was checked, by script, to appear word for word (spaces collapsed) in the saved page text at the revision named. Each line was written from a short list of facts, not from the page's sentence. Every quote sits in the wiki editors' own prose, in an editors' bullet list of differences, or in an infobox table; the 'sits_in' field of each quote says which. None sits in a quote block, a description box, an attribution line or a trophy, codex or booklet entry. The Black Mesa Wiki's 'Comparisons' page lists, per creature and weapon, how Black Mesa differs from the 1998 Half-Life; the notes use only lines it or the Half-Life Wiki's 'Black Mesa (game)' page say of Black Mesa. Lines that name the free 2012 version only are not used, except where they say the Steam version differs.",
+  "sections": [
+    {
+      "section_id": 4300,
+      "name": "Alien Grunt",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Alien_Grunt",
+      "main_revision": "4638",
+      "lines": [
+        {
+          "line": "Summary: An armoured alien trooper from Xen with 120 health. Around the facility it fires a burst of hornets and then closes in. In Xen it moves more nimbly: faster sideways, and it leaps up to higher ground.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Alien_Grunt",
+              "revision": "4638",
+              "part_of_page": "Alien Grunt infobox",
+              "sits_in": "bare fact from the page's infobox table",
+              "quoted": [
+                "!! Health: || 120"
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Alien_Grunt",
+              "revision": "4638",
+              "part_of_page": "Appearance",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Alien Grunts are large bipedal alien from Xen"
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Alien Grunt",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "In the Earthbound chapters, their AI is to shoot hornets rapidly and charge, later in the Xen chapters, their AI appears to be more agile and they can jump onto platforms."
+              ]
+            },
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Creatures (Xen paragraph)",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "It should be noted that Alien Grunts are more agile in Xen than they were on Earth, being able to strafe faster and jump towards elevated surfaces."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: The unarmoured part of its torso: one crossbow bolt kills it there, even on Hard.",
+          "drawn_from": [
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Weapons and equipment",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "being capable of killing an Alien Grunt with one hit in the unarmored part of the torso, even in Hard mode"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A stocky, upright two-legged alien in armour, with a small extra arm on its chest.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Alien_Grunt",
+              "revision": "4638",
+              "part_of_page": "Appearance",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Alien Grunts are large bipedal alien from Xen, sporting stocky builds and the classic vestigial chest-arm.",
+                "They both stand further upright and sport more armor than their cousins in Half-Life"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Its hornets do not home in on you. A hornet hit does 9 damage and a punch 30. The kind with no armour and no Hivehand has none to fire and simply charges at you.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Alien Grunt",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "However, the hornets aren't homing towards the player.",
+                "The Unarmored without a Hivehand variant is the Alien Grunt that was released from its tube. The unarmored will just charge at you."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Alien_Grunt",
+              "revision": "4638",
+              "part_of_page": "Alien Grunt infobox",
+              "sits_in": "bare fact from the page's infobox table",
+              "quoted": [
+                "- Melee: 30",
+                "- Hornet: 9"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4301,
+      "name": "Headcrab",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Headcrab",
+      "main_revision": "4552",
+      "lines": [
+        {
+          "line": "Summary: A small parasite about the size of a person's head that leaps up to 3 metres (10 feet) at its target. It is the first enemy you meet.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab",
+              "revision": "4552",
+              "part_of_page": "Description",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Headcrabs are nonsentient parasitic aliens originating from Xen.",
+                "Headcrab is the first enemy you encounter in-game.",
+                "Headcrabs are roughly the size of an adult human head.",
+                "enough jumping power to leap up to 3 meters (10ft) into any direction"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: One crowbar hit or two Glock 17 shots kill it on every difficulty. Dodge its leap and it is slow to come back round, or it backs off.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab",
+              "revision": "4552",
+              "part_of_page": "Description",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "the headcrab will be put in a bad position, requiring it to turn around at a very slow speed or attempt to retreat.",
+                "on all difficulties, they can be killed with one Crowbar hit or two shots from a Glock 17."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Smooth-skinned, with four short, strong legs.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab",
+              "revision": "4552",
+              "part_of_page": "Description",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Their bodies are covered by smooth skin, and have four short and powerful legs"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Some burrow into the ground and come out as you walk up, and its small size makes it hard to hit. Heavy props kill it, it drowns in water, and a flare sets it alight.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab",
+              "revision": "4552",
+              "part_of_page": "Description",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "One of their main advantages is their small size, making them a difficult target along with the capability of burrowing into the ground and getting out as soon as the target approaches."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Headcrab",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "It can be killed/gibbed with heavy props.",
+                "Can drown from water."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Unforeseen Consequences",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "in Black Mesa, they can be used to burn Zombies and Headcrabs."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4302,
+      "name": "Zombies",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Headcrab_Zombie",
+      "main_revision": "4559",
+      "lines": [
+        {
+          "line": "Summary: People taken over by headcrabs. They only fight up close, clawing at you. They come as scientists, guards and marines, plus a tougher suited kind.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab_Zombie",
+              "revision": "4559",
+              "part_of_page": "Introduction",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "being regular humans with Headcrabs latched onto their head",
+                "They only attack by clawing at their foes, making them only close-quarters threats"
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Headcrab Zombie",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Headcrab zombie will have 4 different variants such as the scientist zombie, the guard zombie, the marine zombie, and lastly, an armored H.E.V zombie ."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: The suited kind is much tougher than the rest, and its head is the only part its suit does not cover.",
+          "drawn_from": [
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Creatures (Xen variations)",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Due to the HEV's resistance, ZEVs are much more durable than the average zombie, leaving only their heads unprotected."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A person with a headcrab on the head and a body that is rotting open. Some are torso-only; the suited kind wears an HEV suit.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab_Zombie",
+              "revision": "4559",
+              "part_of_page": "Introduction",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "causing their body to decompose and reveal internal organs"
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Headcrab Zombie",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Headcrab zombie will have torso-only variants similar to Half-Life 2."
+              ]
+            },
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Creatures (Xen variations)",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "ZEVs — Zombified scientists wearing HEV Suits"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: They can punch props and objects so that they fly at you. Shots to some body parts stagger them. Shots from the chest down can spare the headcrab, which then leaves its host. A flare sets them alight.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Headcrab_Zombie",
+              "revision": "4559",
+              "part_of_page": "Introduction",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "can punch props and other objects causing them to fly towards their targets and partially wound them."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Headcrab Zombie",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Headcrab zombie can be staggered when shot in specific parts of the host's body.",
+                "When shooting the Headcrab zombies in the chest to foot, the Headcrab can survive and leave the host."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Unforeseen Consequences",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "in Black Mesa, they can be used to burn Zombies and Headcrabs."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4303,
+      "name": "Vortigaunt",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: An alien that dodges when you aim at it and uses a shockwave when you get close.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Vortigaunt",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Vortigaunt will dodge when the player aims at them.",
+                "The Vortigaunt will use a shockwave when the player is near them."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A small extra arm grows from its chest, and it leans forward. Green bands on its neck and arms look like restraints, and its skin looks like a snail's.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Vortigaunt",
+              "revision": "4387",
+              "part_of_page": "Appearance",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "they are bent forward, with snail like skin color and texture, with a vestigial arm on their chest, they have green rings and bands around their necks and arms similar to chains, or bonds."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Their ground slam kills snarks instantly, so keep snarks for fights without them.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Snark",
+              "revision": "4574",
+              "part_of_page": "In-game",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Vorts will use their uninterruptible ground slam attack, that kills any snarks instantly, so don't use them against xenian formations that include vorts unless you can eliminate the vorts before deploying the snarks."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4304,
+      "name": "Barnacle",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: A creature that hangs from the ceiling and pulls up the props and people it grabs with its tongue.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Barnacle",
+              "revision": "4433",
+              "part_of_page": "Introduction",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "appears in various levels on the roof of these levels."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Barnacle",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Grab up props.",
+                "Slowly descends the tongue after consuming 1 NPC.",
+                "Constricting the NPC when getting grabbed."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: It takes three crowbar hits. A person it grabs is squeezed, and freeing them does not save them. On Xen there is an underwater kind too, fixed to the floor under water, the other way up. Only the crowbar, Glock 17, crossbow, RPG, Hivehand and explosives kill that one.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Barnacle",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Barnacle's health is increased thus making the Crowbar hit it 3 times instead of 1.",
+                "(This prevents the NPC from surviving getting freed)",
+                "In the Xen chapters, the Barnacle also has its underwater counterpart, called Underwater Barnacle.",
+                "All of your weapons except the Crowbar, Glock-17, Crossbow, RPG, Hivehand, and explosives will be useless to kill this Barnacle."
+              ]
+            },
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Creatures (Xen variations)",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Beneathicles — Underwater Barnacles attached upside down at the bottom of the water that work like normal Barnacles."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4305,
+      "name": "Bullsquid",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: A spitting alien predator that stays calm until you come into its sight.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Bullsquid",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Bullsquid is always calm when the player is out of sight of it.",
+                "The Bullsquid's acidic spit has more acidic spit than the original."
+              ]
+            },
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Creatures (visual changes)",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "more suited for being an aquatic predator"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Its eyes sit on the top of its head, like a water hunter's.",
+          "drawn_from": [
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Creatures (visual changes)",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Bullsquids have their eyes moved to the top of their head, more suited for being an aquatic predator."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Spit that lands in water slows down and stops, and touching a broken-up blob does no damage.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Bullsquid",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "If the acidic spit has reached to water, it will move slowly and stop eventually. Trying to touch a frozen/broken acidic spit will not inflict damage."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4306,
+      "name": "Alien Controller",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: An alien that throws clusters of energy balls and can take over Vortigaunts' minds.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Alien Controller",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Their secondary attack is changed to a cluster bomb type energy balls.",
+                "Can mind control Vortigaunts."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Crystals around it serve as armour, and it glows orange when it lifts objects.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Alien Controller",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Can levitate objects, can be noticeable by emitting an orange glow."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Interloper",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Alien Controllers will have crystals that they will use for armor."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: It dodges when you aim at it, and it teleports in when an alarm sounds.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Alien Controller",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Can dodge when the player is aiming at it.",
+                "Can teleport in when an alarm sounds to control the situation."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4307,
+      "name": "Black Ops assassins",
+      "kind": "enemy",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: Female Black Ops assassins fight with a Glock 17 in each hand and do not throw grenades.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Black Ops Female Assassin",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Female Assassin equips an Akimbo of Glock-17s.",
+                "The Female Assassin's ability to throw grenades is removed."
+              ]
+            },
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Characters",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "They also wield dual Glock 17 pistols (as opposed to a single one like the original game)"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Black boots that look like Portal's long-fall boots, and pistols with no visible suppressor.",
+          "drawn_from": [
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Characters",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "now wearing what appear to be black Advanced Knee Replacements or Long Fall Boots from the Portal series.",
+                "while they don't have visible suppressors, the sound effects indicate otherwise."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The pistols sound silenced. Their boots keep them from being hurt by falls. They come looking for you rather than waiting in place.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Black Ops Female Assassin",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The Glock-17s are not equipped with suppressors, even though it uses a silenced version of the firing sound.",
+                "The Female Assassin also has Long Fall Boots equipped to save them from falling"
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Apprehension",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Even if the assassins didn't see you, their AI will automatically set into hunting mode."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Lambda Core",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "All of the assassins except 1 will hunt you and surround you when arriving at the storage area."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4308,
+      "name": "Snark",
+      "kind": "item",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Snark",
+      "main_revision": "4574",
+      "lines": [
+        {
+          "line": "Summary: A thrown beetle-like creature. Once released it attacks enemies and then bursts in a small cloud of acidic blood.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Snark",
+              "revision": "4574",
+              "part_of_page": "In-game",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "unleashes beetle-like xenians to eviscerate your enemies",
+                "the multiple attacks from snarks can injure and even kill them",
+                "once chirps intensify, they'll move to explode in localized clouds of acidic blood and snark parts"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Their damage is all explosive, so armour does not reduce it, and a swarm can tear apart Alien Grunts and armoured vehicles. Five are enough for one marine squad; save ten to fifteen for a big fight.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Snark",
+              "revision": "4574",
+              "part_of_page": "In-game",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "since their damage this time around is 100% explosive, they're capable of ripping alien grunts, HECU armored vehicles",
+                "their armor bonuses don't count against explosives",
+                "A swarm of 5 will easily defeat an HECU squad, but it might be wiser to wait for bigger battles to unleash 10 or 15 of them at once."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Ammo is scarce: under 70 snarks in the whole game, 5 from each nest and 15 carried at most. You can lob them gently or throw them across a room, and drop them. Their chirps show how much fight they have left.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Snark",
+              "revision": "4574",
+              "part_of_page": "Infobox",
+              "sits_in": "bare fact from the page's infobox table",
+              "quoted": [
+                "!! Capacity: || 5 per nest/15 max capacity."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Snark",
+              "revision": "4574",
+              "part_of_page": "In-game",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "with less than 70 snarks total in the vanilla game",
+                "Unlike in the original game, you're able to both lightly toss them or throw them across the room.",
+                "Upon tossing them, snarks will emit chirps to tell you how much berserker juice they've left in the tank"
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > Snarks",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "Similar to the grenade it can be thrown away or dropped."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4309,
+      "name": "Crossbow",
+      "kind": "item",
+      "main_page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+      "main_revision": "332735",
+      "lines": [
+        {
+          "line": "Summary: A silent bolt gun that hits very hard but fires slowly and carries only 10 bolts.",
+          "drawn_from": [
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Weapons and equipment",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "the Crossbow deals extremely high damage",
+                "at the expense of a very low fire rate and much fewer bolts in reserve."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > Black Mesa Crossbow",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The max darts are reduced from 50 to 10."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Questionable Ethics",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "even if you have something silent like the Crossbow"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: One of the few weapons that can kill an underwater barnacle.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "NPCs > Barnacle",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "All of your weapons except the Crowbar, Glock-17, Crossbow, RPG, Hivehand, and explosives will be useless to kill this Barnacle."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Bolts no longer ricochet in the Steam release.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > Black Mesa Crossbow",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "From the free mod, the dart can ricochet. This was removed in the steam version."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4310,
+      "name": "Flare",
+      "kind": "item",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: A flare you can pick up and use as a weapon: it sets enemies on fire.",
+          "drawn_from": [
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Weapons and equipment",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "Flares can sometimes be picked up, allowing Gordon to set enemies on fire"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Burns zombies and headcrabs. Early on, before you find the crowbar, it is how you fend off the zombies.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Walkthrough > Unforeseen Consequences",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "in Black Mesa, they can be used to burn Zombies and Headcrabs."
+              ]
+            },
+            {
+              "page": "https://half-life.fandom.com/wiki/Black_Mesa_(game)",
+              "revision": "332735",
+              "part_of_page": "Weapons and equipment",
+              "sits_in": "wiki editors' own prose",
+              "quoted": [
+                "most notably early in the game when he hasn't picked up the crowbar yet and has to fend off zombies."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Fire spreads when there is an exposed gas leak, so keep clear. Flares turn up in labs, and they also mark where a supply cache is close.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > Flare",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The flare can spread fire when there's an exposed gas leak.",
+                "Flares are commonly found in labs.",
+                "Flares are used to signal where the supply cache is nearby."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4311,
+      "name": "First Aid Kit",
+      "kind": "item",
+      "main_page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+      "main_revision": "4567",
+      "lines": [
+        {
+          "line": "Summary: A health pickup that comes in two sizes: a common blue one and a rare green one.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > First Aid Kit",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "There are 2 variants of the First Aid Kit.",
+                "These are found commonly throughout Black Mesa.",
+                "These are found rarely throughout Black Mesa."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Restores 10 health (blue) or 25 health (green).",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > First Aid Kit",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The blue variant gives you +10 health.",
+                "The green variant gives you +25 health."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Marine medics can drop a kit when killed, and green ones less often than blue. A wall First Aid Station is a separate refill: its tubes and lights show how much is left, and it closes when empty.",
+          "drawn_from": [
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > First Aid Kit",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "H.E.C.U. Medics can drop these if dead.",
+                "H.E.C.U. Medics may drop them at a lower chance."
+              ]
+            },
+            {
+              "page": "https://black-mesa-source.fandom.com/wiki/Comparisons",
+              "revision": "4567",
+              "part_of_page": "Weapons and Items > First Aid Station",
+              "sits_in": "wiki editors' own bullet list (a list of differences from the 1998 game)",
+              "quoted": [
+                "The First Aid Station has more details, with tubes with some healing juice to see how much is left, led lights to indicate if it's almost drained out.",
+                "It will close when it's empty."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

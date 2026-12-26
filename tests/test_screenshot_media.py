@@ -11,17 +11,21 @@ import unittest
 import zlib
 from unittest import mock
 
+from backend.media.screenshot_capture import (
+    gamescope_atom_screenshot_value,
+    _finalize_steam_capture_file,
+    try_gamescope_atom_screenshot,
+)
+from backend.media.screenshot_listing import (
+    extract_app_id_from_screenshot_path,
+    lookup_screenshot_vdf_metadata,
+    lookup_steam_app_name,
+    resolve_steam_screenshot_output_dir,
+)
 from backend.media.screenshot_media import (
     FFMPEG_ATTACHMENT_PRESETS,
     encode_image_with_ffmpeg,
-    extract_app_id_from_screenshot_path,
-    gamescope_atom_screenshot_value,
-    lookup_screenshot_vdf_metadata,
-    lookup_steam_app_name,
     prepare_image_attachment,
-    resolve_steam_screenshot_output_dir,
-    _finalize_steam_capture_file,
-    try_gamescope_atom_screenshot,
 )
 
 
@@ -89,7 +93,7 @@ class ScreenshotMediaTests(unittest.TestCase):
         makedirs_calls: list[str] = []
 
         with mock.patch(
-            "backend.media.screenshot_media._list_steam_userdata_dirs",
+            "backend.media.screenshot_listing._list_steam_userdata_dirs",
             return_value=[fake_root],
         ):
             with mock.patch("os.path.isdir", side_effect=isdir):
@@ -99,30 +103,30 @@ class ScreenshotMediaTests(unittest.TestCase):
         self.assertEqual(makedirs_calls, [expected])
 
     def test_merge_recent_screenshot_paths_sorts_by_mtime(self) -> None:
-        from backend.media.screenshot_media import merge_recent_screenshot_paths
+        from backend.media.screenshot_listing import merge_recent_screenshot_paths
 
         with mock.patch(
-            "backend.media.screenshot_media.os.path.getmtime",
+            "backend.media.screenshot_listing.os.path.getmtime",
             side_effect=lambda p: {"a.png": 3.0, "b.png": 9.0, "c.png": 6.0}[os.path.basename(p)],
         ):
             with mock.patch(
-                "backend.media.screenshot_media.os.path.realpath",
+                "backend.media.screenshot_listing.os.path.realpath",
                 side_effect=lambda p: p,
             ):
                 merged = merge_recent_screenshot_paths(["a.png"], ["b.png", "c.png"], limit=3)
         self.assertEqual(merged, ["b.png", "c.png", "a.png"])
 
     def test_merge_recent_screenshot_paths_skips_plugin_mirror_of_steam_shot(self) -> None:
-        from backend.media.screenshot_media import merge_recent_screenshot_paths
+        from backend.media.screenshot_listing import merge_recent_screenshot_paths
 
         steam = ["/u/760/remote/1/screenshots/20260627-172051.png"]
         plugin = ["/data/bonsAI/captures/bonsai-game-20260627-172051.png"]
         with mock.patch(
-            "backend.media.screenshot_media.os.path.getmtime",
+            "backend.media.screenshot_listing.os.path.getmtime",
             side_effect=lambda p: 100.0 if "172051" in p else 50.0,
         ):
             with mock.patch(
-                "backend.media.screenshot_media.os.path.realpath",
+                "backend.media.screenshot_listing.os.path.realpath",
                 side_effect=lambda p: p,
             ):
                 merged = merge_recent_screenshot_paths(steam, plugin, limit=5)
@@ -133,19 +137,19 @@ class ScreenshotMediaTests(unittest.TestCase):
         # cannot work on comes back untouched rather than being handed to the JPEG encoder.
         with mock.patch("os.path.isfile", return_value=False):
             with mock.patch(
-                "backend.media.screenshot_media._compress_capture_to_jpeg",
+                "backend.media.screenshot_capture._compress_capture_to_jpeg",
             ) as compress_mock:
                 out = _finalize_steam_capture_file("/tmp/gone.png")
         compress_mock.assert_not_called()
         self.assertEqual(out, "/tmp/gone.png")
 
     def test_finalize_steam_capture_file_compresses_large_rgba(self) -> None:
-        from backend.media.screenshot_media import _finalize_steam_capture_file
+        from backend.media.screenshot_capture import _finalize_steam_capture_file
 
         with mock.patch("os.path.getsize", return_value=2_300_000):
             with mock.patch("os.path.isfile", return_value=True):
                 with mock.patch(
-                    "backend.media.screenshot_media._compress_capture_to_jpeg",
+                    "backend.media.screenshot_capture._compress_capture_to_jpeg",
                     return_value="/tmp/cap.jpg",
                 ) as compress_mock:
                     out = _finalize_steam_capture_file("/tmp/cap.png")
@@ -154,34 +158,34 @@ class ScreenshotMediaTests(unittest.TestCase):
 
     def test_try_gamescope_atom_screenshot_copies_gamescope_png(self) -> None:
         with mock.patch(
-            "backend.media.screenshot_media.shutil.which",
+            "backend.media.screenshot_capture.shutil.which",
             return_value="/usr/bin/xprop",
         ):
             with mock.patch(
-                "backend.media.screenshot_media._discover_x11_sessions",
+                "backend.media.screenshot_capture._discover_x11_sessions",
                 return_value=[(":1", "")],
             ):
                 with mock.patch(
-                    "backend.media.screenshot_media.subprocess.run",
+                    "backend.media.screenshot_capture.subprocess.run",
                     return_value=mock.Mock(returncode=0, stderr=b""),
                 ):
                     with mock.patch(
-                        "backend.media.screenshot_media.os.path.isfile",
+                        "backend.media.screenshot_capture.os.path.isfile",
                         side_effect=lambda path: path in {"/tmp/gamescope.png", "/tmp/out.png"},
                     ):
                         with mock.patch(
-                            "backend.media.screenshot_media.os.path.getsize",
+                            "backend.media.screenshot_capture.os.path.getsize",
                             return_value=60_000,
                         ):
                             with mock.patch(
-                                "backend.media.screenshot_media.shutil.copy2"
+                                "backend.media.screenshot_capture.shutil.copy2"
                             ) as copy_mock:
                                 with mock.patch(
-                                    "backend.media.screenshot_media.time.time",
+                                    "backend.media.screenshot_capture.time.time",
                                     return_value=100.0,
                                 ):
                                     with mock.patch(
-                                        "backend.media.screenshot_media.os.path.getmtime",
+                                        "backend.media.screenshot_capture.os.path.getmtime",
                                         return_value=100.0,
                                     ):
                                         out = try_gamescope_atom_screenshot(
@@ -472,7 +476,7 @@ class PrepareImageAttachmentShrinkChoiceTests(unittest.TestCase):
                     return_value=(
                         None,
                         None,
-                        ["ffmpeg is not installed; could not shrink the image."],
+                        ["ffmpeg is not installed. Could not shrink the image."],
                     ),
                 ):
                     result = prepare_image_attachment({"path": src}, "low")

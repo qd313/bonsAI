@@ -2,8 +2,7 @@
  * Title: The card that offers to keep what you said as a note
  *
  * Purpose: Under the newest answer, after the Helpful / Not really row, a small card offers to keep a
- * sentence from the question as a note (plan 90 § 2a, drawn on the mock-up board's tab 7, round 2,
- * option B): a lead line, the note's words, three choices (Keep, Edit, Not now) and a "For: Hollow
+ * sentence from the question as a note: a lead line, the note's words, three choices (Keep, Edit, Not now) and a "For: Hollow
  * Knight ▸" line that flips between this game and every game. Keep saves the note and the card becomes
  * one line ("Kept. Ask reads it on every Hollow Knight question from now on."). Edit opens a small text
  * popup and puts what was typed on the card. Not now removes the card and saves nothing. A refusal (too
@@ -20,8 +19,7 @@
  * being edited and "put the ring back on Keep after the popup" all live in userNotesStore.ts, because
  * closing a Steam popup rebuilds the tab behind it and component state would be lost (docs/lessons-learned.md).
  *
- * Focus graph (new controls, AGENTS.md "Adding a new control"; the full version is in docs/focus-graph.md,
- * "The note card"). Steam calls the move handlers, so every stop here carries all four and claims its press:
+ * Focus graph (the full version is in docs/focus-graph.md). Steam calls the move handlers, so every stop here carries all four and claims its press:
  *
  *   the rating row (or its reason chips)        <- Down from it lands on Keep
  *      | Down                                   ^ Up (from any of the three)
@@ -36,7 +34,7 @@
  * transfer (the stops' nav nodes, `focusRegisteredReplyStop`). The card is the ring's first stop when it
  * appears, unless the person is typing.
  */
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Focusable, showModal } from "@decky/ui";
 
 import { getUserNotesState, beginEditReturn, dismissOffer, editReturnDone, endEditOpen, markOfferKept, offerRingDone, setOfferError, setOfferText, toggleOfferScope, useUserNotesState, visibleRecord } from "./userNotesStore";
@@ -50,6 +48,7 @@ import {
   isDeckDirectionUpEvent,
 } from "../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop, registerReplyStop, replyStopNavRef } from "../../shared/dpad/replyStopRegistry";
+import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { uiGamepadFocusElement, elementHasFocus, elementHasGamepadFocus, getUiDocument } from "../../shared/dpad/uiDocument";
 
 type NavHolder = { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null | undefined };
@@ -114,7 +113,7 @@ function stopProps(self: () => HTMLElement | null, moves: Moves, navRef: unknown
  * True unless the person is typing: the card then waits for them rather than taking the ring.
  * "Typing" means a text box holds the ring AND has words in it. An empty box holding the ring is the
  * ordinary case, not typing: the question was just sent from it (it empties on send), and the box holds
- * the page's focus whenever the ring is on it, keyboard shut (Deck, plan92-P90-NOTE-CARD.json).
+ * the page's focus whenever the ring is on it, keyboard shut (seen on the Deck).
  */
 function ringIsFreeForCard(): boolean {
   const owner = uiGamepadFocusElement();
@@ -192,7 +191,9 @@ export function NoteOfferCard({ replyKey, onMoveUpOut, onMoveDownOut }: NoteOffe
   const forEl = useRef<HTMLElement | null>(null);
   const editNav: NavHolder = useRef<NavHolder["current"]>(null);
   const notNowNav: NavHolder = useRef<NavHolder["current"]>(null);
+  /* The ref is the guard (it answers at once, even before a redraw); the state is only the label. */
   const saving = useRef(false);
+  const [savingLabel, setSavingLabel] = useState(false);
 
   const offered = record !== null && record.phase === "offered";
   const ringPending = offered && record.ringPending;
@@ -253,6 +254,7 @@ export function NoteOfferCard({ replyKey, onMoveUpOut, onMoveDownOut }: NoteOffe
   const keep = async () => {
     if (saving.current) return;
     saving.current = true;
+    setSavingLabel(true);
     const pressed = keepEl.current;
     const hadRing = elementHasGamepadFocus(pressed);
     const sourceTurnId = replyKey === "live" ? "" : replyKey;
@@ -262,6 +264,7 @@ export function NoteOfferCard({ replyKey, onMoveUpOut, onMoveDownOut }: NoteOffe
       sourceTurnId,
     });
     saving.current = false;
+    setSavingLabel(false);
     if (result.ok) {
       markOfferKept();
       handRingOnWhenGone(pressed, hadRing);
@@ -281,6 +284,8 @@ export function NoteOfferCard({ replyKey, onMoveUpOut, onMoveDownOut }: NoteOffe
   const toEdit = () => hop(editNav, editEl.current);
   const toNotNow = () => hop(notNowNav, notNowEl.current);
   const hold = () => true;
+  /* Keep, the row's left end, and the For line: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
+  const holdLeft = () => leftAtEdge("note-card");
 
   return (
     <div className="bonsai-note-card" data-bonsai-note-card="offered">
@@ -296,9 +301,9 @@ export function NoteOfferCard({ replyKey, onMoveUpOut, onMoveDownOut }: NoteOffe
           aria-label="Keep this note"
           onOKButton={() => void keep()}
           onClick={() => void keep()}
-          {...stopProps(() => keepEl.current, { up: onMoveUpOut, down: toFor, left: hold, right: toEdit }, replyStopNavRef("note-keep"))}
+          {...stopProps(() => keepEl.current, { up: onMoveUpOut, down: toFor, left: holdLeft, right: toEdit }, replyStopNavRef("note-keep"))}
         >
-          Keep
+          {savingLabel ? "Saving…" : "Keep"}
         </Focusable>
         <Focusable
           className="bonsai-note-card__btn"
@@ -334,7 +339,7 @@ export function NoteOfferCard({ replyKey, onMoveUpOut, onMoveDownOut }: NoteOffe
         aria-label={`Who this note is for. ${forLine(scopeIsGame, gameTitle)} Press to change.`}
         onOKButton={toggleOfferScope}
         onClick={toggleOfferScope}
-        {...stopProps(() => forEl.current, { up: toKeep, down: onMoveDownOut, left: hold, right: hold }, replyStopNavRef("note-for"))}
+        {...stopProps(() => forEl.current, { up: toKeep, down: onMoveDownOut, left: holdLeft, right: hold }, replyStopNavRef("note-for"))}
       >
         {forLine(scopeIsGame, gameTitle)}
       </Focusable>

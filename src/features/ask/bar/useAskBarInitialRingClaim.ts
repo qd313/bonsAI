@@ -18,12 +18,12 @@
  * is closed, so the claim above never runs again on a reopen. Over a running
  * game a reopen sometimes comes back without the browser's focus on the
  * panel's page, and from then on Steam's ring and the page's focus part ways
- * on the plugin's own in-row hops (plan 76, plan76-P76-TRAP-SPLIT.json). So a
+ * on the plugin's own in-row hops (workshop:test-evidence/plan76-P76-TRAP-SPLIT.json). So a
  * reopen that is still without that focus a beat later asks the panel's own
  * window for it -- a few tries, then it gives up. A reopen that came back
  * with focus, the ordinary case, does nothing at all.
  *
- * And past the first mount (plan 81): the plugin stays mounted across a tab switch (Steam only hides
+ * And past the first mount: the plugin stays mounted across a tab switch (Steam only hides
  * the pane, width 0, no visibility event) and, on the Deck, across a close-and-open too. The ring
  * came back on Decky's back arrow after a tab switch (6 of 6) and on the plugin's own tab bar after a
  * fresh open (3 of 3). So a short watch window starts when the pane is shown again, when the page
@@ -91,7 +91,7 @@ export function useAskBarInitialRingClaim() {
   }, []);
 
   /*
-   * The reopen half (plan 76). `refocusPanelWindowIfLost` re-reads visibility and focus on every
+   * The reopen half. `refocusPanelWindowIfLost` re-reads visibility and focus on every
    * try, so a panel closed again, or a focus Steam has given back meanwhile, ends the tries with
    * nothing asked. Listening on the panel's own document: that is the page Quick Access shows and
    * hides; SharedJSContext's `document` never sees either.
@@ -120,7 +120,7 @@ export function useAskBarInitialRingClaim() {
   }, []);
 
   /*
-   * The ring watch (plan 81): see askBarRingWatch.ts for what a window does. Three things start one.
+   * The ring watch: see askBarRingWatch.ts for what a window does. Three things start one.
    * The pane's own size going from hidden to shown (a return from another Quick Access tab: hidden
    * is a box of width or height 0; the observer comes from the panel's own window, because one made
    * in SharedJSContext is not driven by the other page's frames). The panel's page turning visible

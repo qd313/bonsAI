@@ -21,18 +21,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as Array<{ props: Record<string, unknown> }> }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modals.push(content as { props: Record<string, unknown> });
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modals.push(content as { props: Record<string, unknown> });
+  }),
+);
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
+import { resetHeldDownloadsOffLineForTests } from "./useLocalOllamaSetupFlow";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
@@ -95,6 +91,7 @@ beforeEach(() => {
   resetFakeDeckyRpc();
   resetSettingsLoadedSignalForTests();
   resetModalReturnFocusRegistry();
+  resetHeldDownloadsOffLineForTests();
   setDownloadPermissionBridge(null);
   hoisted.modals = [];
   setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
@@ -127,24 +124,29 @@ describe("Install Ollama with Internet downloads off (F10)", () => {
 });
 
 describe("The words around the install (F13)", () => {
-  it("the Install box names ollama.com first, then the models, then the speech models", async () => {
+  it("the Install box names ollama.com first, then the models, then the speech models, then ghcr.io for the voice engine", async () => {
     bridge(true);
     drawOnDeck();
     await pressInstall();
     const text = boxText(hoisted.modals[0]);
-    const ollama = text.indexOf("https://ollama.com");
-    const registry = text.indexOf("https://registry.ollama.ai");
-    const speech = text.indexOf("https://huggingface.co");
+    // The short box (plan 107, board 6 tab 9): one line a site, "sites · what · size".
+    const ollama = text.indexOf("ollama.com, github.com, githubusercontent.com · Ollama");
+    const registry = text.indexOf("registry.ollama.ai, cloudflarestorage.com · the models");
+    const speech = text.indexOf("huggingface.co · speech models");
     expect(ollama).toBeGreaterThanOrEqual(0);
     expect(ollama).toBeLessThan(registry);
     expect(registry).toBeLessThan(speech);
+    // The starter set also builds the voice engine, so the box names its image site before anything starts.
+    const engine = text.indexOf("ghcr.io, archive.ubuntu.com, security.ubuntu.com and sites they hand off to · voice engine and compilers");
+    expect(engine).toBeGreaterThan(speech);
+    expect(text).toContain("The voice engine downloads even with microphone permission off.");
   });
 
   it("with downloads on, Cancel is said to install Ollama only", async () => {
     bridge(true);
     drawOnDeck();
     await pressInstall();
-    expect(boxText(hoisted.modals[0])).toContain("Cancel or B installs Ollama only, with no models");
+    expect(boxText(hoisted.modals[0])).toContain("Cancel or B installs Ollama only.");
   });
 
   it("with downloads off, the box says Cancel installs nothing and never 'Ollama only'", async () => {

@@ -10,7 +10,7 @@
  * keeps a change to either as a draft until the person presses Done, at
  * which point every pending change is saved together.
  *
- * Used for: The Ollama tab's "Manage models" entry.
+ * Used for: The AI tab's "Manage models" entry.
  *
  * Solves: Puts the licence choice, the download catalog, and the advanced
  * switches behind one Done button instead of separate popups each with
@@ -29,31 +29,30 @@
  *   PullModelsModal reports back through onFooterStateChange whether
  *   something is actually queued (hasQueuedPull), and this file only lets
  *   Done act as "Pull selected" once it is.
- * - Until 2026-09-20 this screen had a third, separate "Policy" section
- *   for the same three-tier choice the Browse screen's Licence filter
- *   makes now (plan 62, § 3d) — that section and its own chip are gone;
- *   the licence pick is one of the filters column's rows inside
- *   PullModelsModal (a column beside the list since plan 91), wired here
- *   exactly the same draft-until-Done way.
- * - The Browse/Advanced section-button row is gone too (plan 62, § 3e #3): with only two
- *   sections left, and Policy no longer one of them, a whole row of buttons cost back the same
- *   height dropping Policy alone would have saved (two buttons stretch to fill the row exactly
- *   like three did). Advanced is now a small link at the top of the screen instead. It sits in a
- *   Focusable of its own (plan 91) so Up from the top of Browse (the
+ * - The licence pick (the three-tier choice) is one of the filters column's rows
+ *   inside PullModelsModal (a column beside the list), wired here the
+ *   draft-until-Done way. There is no separate "Policy" section.
+ * - There is no Browse/Advanced section-button row: with only two sections, a row of buttons
+ *   costs the same height however few there are (two buttons stretch to fill the row exactly
+ *   like three would). Advanced is a small link on the title's line instead (ModelsHubTitleTools.tsx, with
+ *   the count line Browse reports up). It sits in a
+ *   Focusable of its own so Up from the top of Browse (the
  *   try-order switch, the first row) can hand the ring to it by Steam's own transfer, never a plain
- *   focus() across containers. Its one move of its own is Down, into Browse's Clear, so Down
- *   and Up mirror each other (plan 92's second round); the header line's Refresh button that used to
- *   sit between them was removed (plan 93). On the Advanced screen Down is Steam's own.
+ *   focus() across containers. Its one move of its own is Down, into Browse's first switch, so Down
+ *   and Up mirror each other. On the Advanced screen Down is Steam's own.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, ConfirmModal, Focusable } from "@decky/ui";
-import type { ModelPolicyTierId } from "./modelPolicy";
+import { ConfirmModal } from "@decky/ui";
+import { DEFAULT_MODEL_POLICY_TIER, type ModelPolicyTierId } from "./modelPolicy";
 import { useModelPolicyTierDraft } from "./ModelPolicyTierPanel";
 import {
   ModelRoutingAdvancedPanel,
   useModelRoutingAdvancedDraft,
 } from "./ModelRoutingAdvancedPanel";
 import { PullModelsModal, type PullModelsFooterState } from "./pull-box/PullModelsModal";
+import type { PullModelsCounts } from "./pull-box/PullModelsCountLine";
+import { HUB_BODY_MAX_HEIGHT } from "./pull-box/pullModelsBoxRoom";
+import { ModelsHubTitleTools } from "./ModelsHubTitleTools";
 import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
 import { peekModalReturnFocus, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
 import type { TryOrderHost } from "./useTryOrderPlaces";
@@ -82,21 +81,9 @@ export type OllamaModelsHubModalProps = {
   tryOrderHost?: TryOrderHost;
 };
 
-/**
- * The tallest the scrolling body may be and still leave the dialog's own title, Done and Cancel
- * on screen. Measured on the Deck's own screen 2026-09-23
- * (workshop:test-evidence/plan64-MODELS-LIST-CAP-01-try2.json): the page is 534px tall, Steam's top
- * and bottom bars take 40 and 42, the dialog sits 24 below the top bar, and its own padding,
- * title, gaps and 56px footer take 156 -- 262 in all, which leaves 272 for this box. The old cap,
- * 72vh (384px there), pushed Done 46px below the visible edge whenever the long list showed.
- * Fixed pixels rather than vh because every part of those 262 is a fixed size; 270 leaves 8px of
- * slack, and 520 still caps it on a tall monitor.
- */
-const HUB_BODY_MAX_HEIGHT = "min(calc(100vh - 270px), 520px)";
-
 /*
- * One box at a time (plan 92's second night: the Deck showed two AI models boxes stacked, the second
- * opened from "Browse models..." under the one "AI models" opened, plan92-P92-M-MODELS-MAP.json). A box
+ * One box at a time (without this, a second AI models box, opened from "Browse models..." under the
+ * one "AI models" opened, would stack on the first). A box
  * counts itself while it is on the page, by its own mount and unmount, so every way it closes (Done,
  * Cancel, a pull, Steam taking its popups down) frees the next open. Between the open request and the
  * box's first draw the request itself holds the place, for a moment only, so a box that never draws
@@ -134,15 +121,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     tryOrderHost,
   } = props;
 
-  // "policy" used to be its own section; it is now the filters column's Licence group, inside
-  // Browse. A caller still asking for it lands on plain Browse now -- this used to also force
-  // the old Filters panel open with the ring on the first licence row (a "jump straight to the
-  // licence pick" shortcut), but measured on the Deck that left the ring one press away from
-  // changing the licence filter with nothing pressed to put it there, reproducing 3 of 3 tries
-  // through "Manage AI models..." and never through "Browse models..." even though both open the
-  // same screen (workshop:test-evidence/plan70-RING-ON-FILTER-2c1.json). Both routes now open the
-  // same way, ring on "Advanced ›". Since plan 91 there is no panel: the filters are a column
-  // that is always on screen, so nothing is left to open.
+  // Counts this box while it is on the page (see claimModelsHubOpen).
   useEffect(() => {
     hubsOnPage += 1;
     askedAt = null;
@@ -151,16 +130,30 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     };
   }, []);
 
+  // "policy" is not a section: the licence choice is the filters column's Licence group, inside Browse. A caller
+  // still asking for "policy" lands on plain Browse. It must not force the filters open with the ring on the first
+  // licence row (a "jump straight to the licence pick" shortcut): measured on the Deck, that left the ring one
+  // press away from changing the licence filter with nothing pressed to put it there, on 3 of 3 tries through
+  // "Manage AI models..." and never through "Browse models..." though both open the same screen
+  // (workshop:test-evidence/plan70-RING-ON-FILTER-2c1.json). Both routes open the same way, ring on "Advanced ›".
+  // The filters are a column that is always on screen, so nothing is left to open.
   const [section, setSection] = useState<Exclude<OllamaModelsHubSection, "policy">>(
     initialSection === "policy" ? "browse" : initialSection
   );
   const { draftTier, draftTierRef, setDraft } = useModelPolicyTierDraft(modelPolicyTier);
-  const {
-    draftNonFossUnlocked,
-    setDraftNonFossUnlocked,
-    draftHighVram,
-    setDraftHighVram,
-  } = useModelRoutingAdvancedDraft(modelPolicyNonFossUnlocked, modelAllowHighVramFallbacks);
+  /**
+   * The Advanced switch "Use models bonsAI does not know". Off puts "Open source only" back as it was when the switch was
+   * turned on, so trying it leaves nothing looser behind. On from an earlier visit, that is not known: the strict default.
+   */
+  const tierBeforeUnknownRef = useRef<ModelPolicyTierId>(DEFAULT_MODEL_POLICY_TIER);
+  const setUseUnknownModels = useCallback(
+    (on: boolean) => {
+      if (on && draftTierRef.current !== "non_foss") tierBeforeUnknownRef.current = draftTierRef.current;
+      setDraft(on ? "non_foss" : tierBeforeUnknownRef.current);
+    },
+    [draftTierRef, setDraft]
+  );
+  const { draftHighVram, setDraftHighVram } = useModelRoutingAdvancedDraft(modelAllowHighVramFallbacks);
 
   // The Advanced switch is a draft until Done, so the box marks "Skipped: too big" from the draft, not the saved value.
   const hostWithDraft = useMemo(
@@ -174,15 +167,11 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     hasQueuedPull: false,
   });
 
-  const draftNonFossRef = useRef(modelPolicyNonFossUnlocked);
-  const draftHighVramRef = useRef(modelAllowHighVramFallbacks);
-  draftNonFossRef.current = draftNonFossUnlocked;
-  draftHighVramRef.current = draftHighVram;
+  /** Browse's count line, drawn beside the title; Browse reports it only when a number changes. */
+  const [counts, setCounts] = useState<PullModelsCounts | null>(null);
 
-  useEffect(() => {
-    setDraftNonFossUnlocked(modelPolicyNonFossUnlocked);
-    setDraftHighVram(modelAllowHighVramFallbacks);
-  }, [modelPolicyNonFossUnlocked, modelAllowHighVramFallbacks, setDraftNonFossUnlocked, setDraftHighVram]);
+  const draftHighVramRef = useRef(modelAllowHighVramFallbacks);
+  draftHighVramRef.current = draftHighVram;
 
   const handleBrowseFooterChange = useCallback((state: PullModelsFooterState) => {
     setBrowseFooter(state);
@@ -191,7 +180,8 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   const draftPatch = useCallback(
     () => ({
       modelPolicyTier: draftTierRef.current,
-      modelPolicyNonFossUnlocked: draftNonFossRef.current,
+      // The saved pair must agree or the save puts the level back: the Advanced switch is the level, nothing else sets it.
+      modelPolicyNonFossUnlocked: draftTierRef.current === "non_foss",
       modelAllowHighVramFallbacks: draftHighVramRef.current,
     }),
     [draftTierRef]
@@ -212,19 +202,17 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
 
   /*
    * A typed-name pull closes this screen by itself (PullModelsModal's onPullAccepted), without
-   * Done. That close used to drop the licence + Advanced draft: measured on the Deck
-   * (workshop:test-evidence/plan64-ROUTING-MERGE-01-top.json), "Allow high-VRAM models in routing"
-   * was turned on, the typed Pull closed the screen, and the switch read off again on reopening --
-   * the one pull the switch was meant for merged into the try order without it. A pending draft
-   * is now saved before that close, the same save Done makes.
+   * Done. That close would drop the licence + Advanced draft: with "Allow high-VRAM models in routing"
+   * turned on, the typed Pull closed the screen and the switch read off again on reopening --
+   * the one pull the switch was meant for merged into the try order without it. So a pending draft
+   * is saved before that close, the same save Done makes.
    */
   /*
    * Which button opened this screen, read once as it opens (the button remembers itself in
    * modalReturnFocusRegistry.ts as it is pressed). A box raised from inside this screen -- the
-   * "Enable Tier 2 before pulling?" box a queued model can open -- closes through the same shell
-   * close, which uses the remembered button up. By the time Cancel or Done closed this screen
-   * nothing was left to return to and the ring went to the tab rail (Deck:
-   * t75-3-Q2-SAFE-FIRST-TIER2.json; Done only worked when no such box had opened). So the id is put
+   * "Turn off Open source only?" box a queued model can open -- closes through the same shell
+   * close, which uses the remembered button up. Once a box has used it up, Cancel or Done would close this screen
+   * with nothing left to return to and the ring would go to the tab rail. So the id is put
    * back just before this screen's own close whenever a box has used it up.
    */
   const openerRef = useRef(peekModalReturnFocus());
@@ -245,7 +233,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
        * Cancel means "as it was when I opened this". Licence and Advanced picks are a draft until
        * Done, which Cancel drops -- but "Pull selected" saves the draft first (the pull needs it),
        * so a pull declined at its own box and then Cancel left the new licence in the saved file
-       * while the reopened screen showed the old one (plan76-P76-TIER2-MODEL-SAFE-FIRST.json). If
+       * while the reopened screen showed the old one. If
        * anything was saved during this visit, put the opening values back before closing.
        */
       if ((reason === "cancel" || reason === "browseCancel") && lastSavedDraftRef.current !== openedJsonRef.current) {
@@ -298,8 +286,9 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   /** The Advanced link's nav node: Up from the top of Browse hands the ring here by Steam's transfer. */
   const advancedNavRef = useRef<NavRefHolder["current"]>(null);
   const upToAdvanced = useCallback(() => handRingTo(advancedNavRef), []);
-  /** Down from Advanced: Browse's Clear (Browse fills this while drawn). */
+  /** Down from Advanced: Browse's first switch (Browse fills this while drawn). */
   const browseDownFromAboveRef = useRef<(() => boolean) | null>(null);
+  const downFromAdvanced = useCallback(() => browseDownFromAboveRef.current?.() ?? false, []);
 
   const toggleAdvanced = useCallback(() => {
     setSection((current) => (current === "advanced" ? "browse" : "advanced"));
@@ -313,47 +302,28 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
       strTitle="AI models"
       strDescription={
         <BonsaiModalScope className="bonsai-models-hub-shell bonsai-prose">
+        <ModelsHubTitleTools
+          counts={section === "browse" ? counts : null}
+          advancedOpen={section === "advanced"}
+          onToggleAdvanced={toggleAdvanced}
+          onMoveDown={downFromAdvanced}
+          navRef={advancedNavRef}
+        />
         <div
+          className="bonsai-models-hub-body"
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 12,
             textAlign: "left",
-            maxWidth: "100%",
             maxHeight: HUB_BODY_MAX_HEIGHT,
             overflowY: "auto",
-            paddingRight: 4,
           }}
         >
-          <Focusable
-            style={{ display: "flex", justifyContent: "flex-end" }}
-            {...({ navRef: advancedNavRef } as Record<string, unknown>)}
-          >
-            <Button
-              className="bonsai-models-hub-advanced-link"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleAdvanced();
-              }}
-              {...({
-                onMoveDown: () => browseDownFromAboveRef.current?.() ?? false,
-                onOKButton: (evt: { stopPropagation: () => void }) => {
-                  evt.stopPropagation();
-                  toggleAdvanced();
-                },
-              } as Record<string, unknown>)}
-              aria-pressed={section === "advanced"}
-            >
-              {section === "advanced" ? "‹ Browse & pull" : "Advanced ›"}
-            </Button>
-          </Focusable>
           {section === "browse" ? (
             <PullModelsModal
               embedded
               activeRoutingTag={activeRoutingTag}
               modelPolicyTier={draftTier}
-              modelPolicyNonFossUnlocked={draftNonFossUnlocked}
               onSelectModelPolicyTier={setDraft}
               onApplyTier2Policy={applyTier2FromBrowse}
               onBeforeNestedDeckyModal={onBeforeNestedDeckyModal}
@@ -361,6 +331,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
               onCancel={browseCancel}
               onPullAccepted={browsePullAccepted}
               onFooterStateChange={handleBrowseFooterChange}
+              onCountsChange={setCounts}
               onMoveUpFromTop={upToAdvanced}
               downFromAboveRef={browseDownFromAboveRef}
               tryOrderHost={hostWithDraft}
@@ -369,11 +340,9 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
           {section === "advanced" ? (
             <ModelRoutingAdvancedPanel
               modelPolicyTier={draftTier}
-              modelPolicyNonFossUnlocked={draftNonFossUnlocked}
               modelAllowHighVramFallbacks={draftHighVram}
-              onModelPolicyNonFossUnlockedChange={setDraftNonFossUnlocked}
               onModelAllowHighVramFallbacksChange={setDraftHighVram}
-              onSelectModelPolicyTier={setDraft}
+              onUseUnknownModelsChange={setUseUnknownModels}
               onReadModelPolicy={onReadModelPolicy}
             />
           ) : null}

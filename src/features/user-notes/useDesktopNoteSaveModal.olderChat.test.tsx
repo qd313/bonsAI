@@ -21,16 +21,11 @@ const hoisted = vi.hoisted(() => ({
   calls: [] as Array<{ method: string; args: unknown[] }>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...fake,
-    showModal: (el: React.ReactElement) => {
-      hoisted.modals.push(el);
-      return { Close: () => undefined };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: React.ReactElement) => {
+    hoisted.modals.push(el);
+  }),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: () => undefined } }));
 vi.mock("../../shared/deckyCall", () => ({
   callDeckyWithTimeout: async (method: string, args: unknown[]) => {

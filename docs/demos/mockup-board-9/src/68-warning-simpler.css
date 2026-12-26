@@ -1,0 +1,61 @@
+<style>
+/* ============================================================
+   Board 9, tab 8 (plan 110): the warning, simpler. The low-memory warning a third time (three panels side by side)
+   and b4 again (two panels). The page around the panels reuses tab 7's own styles (.b9t7-col, .b9t7-colhead,
+   .b9t7-dw, .b9t7-mk and "Show the difference", .b9t7-caption, .b9t7-ctl, .b9t7-meas …); the panels reuse tab 4's
+   (.b9t4-foot, .b9t4-any, .b9t4-footline) and tab 5's part colours (.b9t5-p, .b9t5-ci: the game #f0a35e, Steam and
+   the Deck #5c6573, the AI #77c4da, free soft green stripes). New here are the two pictures inside the warning:
+     the memory bar        an 8-point rail (tab 5's), out of the Deck's whole 14.5 GB; the AI's part added after the
+                           game and Steam; the 2 GB kept for the game outlined with a dotted line; the AI's stretch
+                           inside those 2 GB in red
+     the room bar          an outlined trough, 12 points high, whose whole length is the 4.6 GB of room; inside it the
+                           AI's 5.9 GB in its own colour, breaking out through the trough's right end; the 1.3 GB
+                           past the end in red, outside the outline, so it reads as running over
+     the red               #f87171, the plugin's own red (Expert's colour on the mode button), the drawer's choice
+     the lines under a bar 10 points, as tab 4's foot line
+   Everything here starts with .b9t8.
+   ============================================================ */
+
+/* wider cards, so three 300-point panels fit side by side on a wide screen; each column shows its own pick */
+#tab-p110-t8 .opts.wide .opt { max-width: 1080px; }
+#tab-p110-t8 .opt[data-verdict] { border-color: var(--card-line); box-shadow: none; opacity: 1; }
+#tab-p110-t8 .opt[data-verdict] .deck-wrap { filter: none; }
+
+/* the picture's place in the warning: under the two sentences, over the buttons */
+.b9t8-pic { margin: 8px 0 0; font-size: 10px; line-height: 13px; color: #cdd9e6; }
+/* in the words-only panel the place is empty: no height, so the warning is its true size; the outline still shows */
+.b9t8-pic.b9t8-none { margin: 0; height: 0; }
+
+/* the memory bar */
+.b9t8-rail { position: relative; display: flex; height: 8px; margin: 2px 0 6px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.b9t8-rail .b9t5-p:first-child { border-radius: 999px 0 0 999px; }
+.b9t8-rail .b9t5-p.b9t5-free { border-radius: 0 999px 999px 0; }
+.b9t5-p.b9t8-red, .b9t8-room .b9t8-red { background: #f87171; }
+.b9t8-kept { position: absolute; top: -3px; bottom: -3px; right: -2px; box-sizing: border-box; border: 1.5px dotted rgba(232,238,245,.85); border-radius: 0 999px 999px 0; pointer-events: none; }
+
+/* the room bar: the room is an outlined trough; the AI's bar lies inside it and breaks out through its right end,
+   and the stretch outside the outline is red */
+.b9t8-room { position: relative; height: 12px; margin: 2px 0 6px; }
+.b9t8-room > span { position: absolute; }
+.b9t8-track { left: 0; top: 0; bottom: 0; box-sizing: border-box; border-radius: 999px; background: rgba(0,0,0,.3); border: 1.5px solid rgba(232,238,245,.85); }
+.b9t8-room .b9t8-fill { left: 3px; top: 3px; bottom: 3px; border-radius: 999px 0 0 999px; background: #77c4da; }
+.b9t8-room .b9t8-red { top: 3px; bottom: 3px; border-radius: 0 999px 999px 0; }
+
+/* the one or two short lines under a bar */
+.b9t8-line { display: block; }
+.b9t8-line b { color: #e8eef5; font-weight: 700; }
+.b9t8-line b.b9t8-too { color: #f87171; }
+.b9t8-key { display: flex; flex-wrap: wrap; gap: 0 7px; }
+.b9t8-key .b9t5-ci i { width: 7px; height: 7px; margin: 0 3px 0 0; }
+
+/* b4: the empty place at the foot of the answer, where A's line sits */
+.b9t8-nofoot { display: block; height: 0; }
+
+/* a hidden copy of today's warning, measured by the page and never shown */
+.b9t8-ghost { position: absolute; left: -10000px; top: 0; width: 330px; visibility: hidden; pointer-events: none; }
+
+/* on a phone: room for the 300-point panel without a sideways scroll */
+@media (max-width: 420px) {
+  #tab-p110-t8 .opt { padding: 12px 6px; }
+}
+</style>

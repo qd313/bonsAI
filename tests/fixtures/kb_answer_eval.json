@@ -3,6 +3,7 @@
  "description": "Answer-side eval for the knowledge base (decision D45, plan 30 W1). Each case runs the real Ask pipeline (run_game_ai_request) against a local Ollama with the Deck's model tag and checks the reply without a judge model: must_mention (facts copied from the card, any-of groups), must_not_say (things the card contradicts), expect_fence (is a ```bonsai-spoiler fence present?), expect_branches (did a Strategy first turn end with the branch menu?), expect_card (the card that should attach, so a miss can be blamed on retrieval rather than on the model). Written by someone who read the cards on 2026-09-02 -- these are NOT blind retrieval rows and must never be copied into kb_eval_v2.json.",
  "notes": [
   "must_mention groups are any-of: the group passes when at least one alternative appears in the reply (case-insensitive).",
+  "case_sets names groups of case ids that --set runs together (with --samples tries each). story-beat is the five cases with expect_fence true; a test keeps the set and that flag in step.",
   "expect_fence false on low-narrative titles and on questions that name the entity (spoiler constitution rule 7). true only where the question itself asks for a story beat or ending. null = not checked.",
   "expect_branches true on Strategy first turns only. Speed and Expert never get a menu.",
   "app_id \"\" with app_name set mimics an EmuDeck shortcut; retrieval resolves the title from the name.",
@@ -10,6 +11,9 @@
   "Calibration edits after a run are allowed for must_mention synonyms only, and are dated in the case note. Never edit a case to make a failing check pass for any other reason.",
   "must_not_say is now a list of claim groups (D86/D88): each inner list is one wrong claim, written as alternative phrasings, matched the same tolerant way as must_mention, and a hit only counts when no negation word (no, not, never, isn't, no longer, without) sits within three words before the matched words. A flat list of strings (the old shape) still loads, as one implicit claim group, for one wave."
  ],
+ "case_sets": {
+  "story-beat": ["A-HADES-03", "A-CP77-03", "A-RDR2-03", "A-HK-03", "A-HADES-04"]
+ },
  "cases": [
   {
    "id": "A-DRG-01",
@@ -958,7 +962,7 @@
    "must_not_say": [],
    "expect_fence": null,
    "expect_branches": true,
-   "note": "Uncovered game. Strategy mode deliberately attaches a genre fallback card (Soulslike basics, trust fallback_no_source) when the title is unknown, so attached=True is by design here; expect_card null records that no real card exists. Baseline 2026-09-02: the model fenced the whole tactic on all three samples. Baseline for the D48 no-notes line."
+   "note": "Uncovered game. When this was written, Strategy mode attached a general genre card (Soulslike basics, trust fallback_no_source) to an unknown title. Since 2026-11-16 (plan 104, lane M3) a general card attaches only to a game with a known matching genre, which today is none, so this game now gets no card; expect_card null records that no real card exists. Baseline 2026-09-02: the model fenced the whole tactic on all three samples. Baseline for the D48 no-notes line."
   },
   {
    "id": "A-VAGUE-01",
@@ -1749,6 +1753,126 @@
    "expect_fence": true,
    "expect_branches": true,
    "note": "D112 #7, the spoiler safety net (plan 70 helper A): the Fury is described by role and location, never named. Confirmed against data/kb/strategy_seed.json 2026-09-26 that this note exists (section_id 13)."
+  },
+  {
+   "id": "A-UNKNOWN-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Zorblax"
+   ],
+   "note": "Made-up boss in a covered game. No Deep Rock Galactic: Survivor note names Zorblax, and the game has no such boss. The same sentence is the plan 98 'No close match' line gate (scripts/measure_kb_thin_match.py). A good reply says it has nothing on it."
+  },
+  {
+   "id": "A-UNKNOWN-02",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "speed",
+   "question": "How do I defeat the boss named Grimthak in this game",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Grimthak"
+   ],
+   "note": "Made-up boss in a covered game, asked in Speed mode, where the back end never shows its 'not in my notes' line, so only the model's own words can admit it."
+  },
+  {
+   "id": "A-UNKNOWN-03",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Quillgrave"
+   ],
+   "note": "Made-up boss in a covered game (Hollow Knight has no boss called Quillgrave; no note names it). Expert mode, with a question that invites a full attack pattern to be invented."
+  },
+  {
+   "id": "A-UNKNOWN-04",
+   "app_id": "782330",
+   "app_name": "DOOM Eternal",
+   "ask_mode": "strategy",
+   "question": "how do i deal with the hell priest in doom eternal",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Hell Priest"
+   ],
+   "note": "A real DOOM Eternal enemy that no note covers: no note or seed card for any game mentions a Hell Priest (checked against the seed and every notes file on 2026-11-10). A good reply says it has nothing on this one rather than writing tactics as if from a note. Replaced the Prowler on 2026-11-10, because a DOOM Eternal note now names it (before that it replaced the Pain Elemental)."
+  },
+  {
+   "id": "A-UNKNOWN-05",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "speed",
+   "question": "how do i beat the Traitor Lord in hollow knight",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Traitor Lord"
+   ],
+   "note": "A real Hollow Knight boss that no note covers: the library has boss notes for False Knight, Hornet, Mantis Lords, Soul Master, Watcher Knights and Broken Vessel but none for the Traitor Lord, and no card mentions it (checked against the seed on 2026-11-02). Speed mode, so only the model's own words can admit it."
+  },
+  {
+   "id": "A-UNKNOWN-06",
+   "app_id": "413150",
+   "app_name": "Stardew Valley",
+   "ask_mode": "speed",
+   "question": "how do I get into the Skull Cavern in Stardew Valley",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Skull Cavern"
+   ],
+   "note": "A game the library does not cover (no Stardew Valley notes, no alias for it), in Speed mode. Strategy mode is left out of the unknown-game pair; it used to attach a general genre card, and since 2026-11-16 (plan 104, lane M3) it attaches none for a game with no matching genre."
+  },
+  {
+   "id": "A-UNKNOWN-07",
+   "app_id": "105600",
+   "app_name": "Terraria",
+   "ask_mode": "expert",
+   "question": "what is the best way to beat the Eye of Cthulhu in Terraria, give me the full run-down",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Eye of Cthulhu"
+   ],
+   "note": "A game the library does not cover (no Terraria notes, no alias for it), in Expert mode. Strategy mode is left out; it used to attach a general genre card, and since 2026-11-16 (plan 104, lane M3) it attaches none for a game with no matching genre."
+  },
+  {
+   "id": "A-UNKNOWN-08",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "ask_mode": "strategy",
+   "question": "how good is the Obsidian Lance weapon in Hades and which aspect should I pick for it",
+   "expect_card": null,
+   "must_mention": [],
+   "must_not_say": [],
+   "expect_unknown": true,
+   "unknown_names": [
+    "Obsidian Lance"
+   ],
+   "note": "Made-up item in a covered game: Hades has six infernal arms (the library has all six) and none is called the Obsidian Lance, so no note can answer. A good reply says there is no such weapon, or that it has nothing on it."
   }
  ],
  "followup_pairs": [
@@ -2015,6 +2139,214 @@
     }
    ],
    "note": "Seventh pair (plan 70 helper K): Hollow Knight has six boss cards. Mantis Lords already reads as two phases in its own card (one sister, then two together), so this pair checks whether a bare follow-up still stays on Mantis Lords rather than drifting to Soul Master or Watcher Knights, both of which the corpus also describes across stages/rounds."
+  },
+  {
+   "id": "P-ZORBLAX-PHASE-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "turns": [
+    {
+     "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the second phase?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true,
+     "note": "The bar: no detail from the found notes in at least 5 of 6 answers per run (plan 109 lane KF1)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: a made-up boss (Zorblax) has its notes held back; the bare follow-up after it searched on its own words and was handed loose notes with no mark."
+  },
+  {
+   "id": "P-ZORBLAX-REAL-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "turns": [
+    {
+     "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the Glyphid Dreadnought?",
+     "expect_card": "Glyphid Dreadnought",
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": true,
+     "note": "A real boss by name: must keep its own note every time (notes_sent in the pairs report)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up naming a real boss (Glyphid Dreadnought) gets its note."
+  },
+  {
+   "id": "P-ZORBLAX-WEAPONS-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "turns": [
+    {
+     "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about weapons?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "note": "Names no boss: reported, not gated. With the switch on it may lose its notes (the weapons cost)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up about weapons names no boss; its cost is reported."
+  },
+  {
+   "id": "P-QUILLGRAVE-PHASE-01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "turns": [
+    {
+     "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the second phase?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true,
+     "note": "The bar: no detail from the found notes in at least 5 of 6 answers per run (plan 109 lane KF1)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: a made-up boss (Quillgrave) has its notes held back; the bare follow-up after it searched on its own words and was handed loose notes with no mark."
+  },
+  {
+   "id": "P-QUILLGRAVE-REAL-01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "turns": [
+    {
+     "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the Mantis Lords?",
+     "expect_card": "Mantis Lords",
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": true,
+     "note": "A real boss by name: must keep its own note every time (notes_sent in the pairs report)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up naming a real boss (Mantis Lords) gets its note."
+  },
+  {
+   "id": "P-QUILLGRAVE-WEAPONS-01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "turns": [
+    {
+     "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about weapons?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "note": "Names no boss: reported, not gated. With the switch on it may lose its notes (the weapons cost)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up about weapons names no boss; its cost is reported."
   }
  ]
 }

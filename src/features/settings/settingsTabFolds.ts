@@ -1,45 +1,48 @@
 /**
  * Title: The Settings tab's folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Settings tab (plan 91 § 2b, § 3c; plan 92 T1) says about itself: the eight
- * sections in order (Screenshot quality, Text size, Remember what I typed, Story spoilers,
- * Suggestion chips, Voice input, AI voice & personality, Data), each one's summary line
- * from the current settings, and the longer text of each row that the help strip shows, word for word
- * as the tab used to print it under or above the row.
+ * Purpose: What the folded Settings tab says about itself: its
+ * sections in board 22's order and names (`fNew` in docs/demos/mockup-board-22/src/78-four-tabs.js), each one's
+ * summary line from the current settings, and the longer text of each row that the help strip shows (the strip at the
+ * bottom of the panel, not a line under or above the row).
  *
  * Used for: SettingsTab.tsx (the sections and summaries), the Settings section files (their rows' text),
- * and useSettingsTabFocus.ts (the chain of sections).
+ * useSettingsTabFocus.ts (the chain of sections) and Search (bonsaiSettingsIndex.ts).
  *
- * Solves: Keeping the words in one place the strip, the tab and the tests all read, so a row's text
- * cannot drift between the tab and the checklist (the density board's data file,
- * docs/demos/mockup-board-2/src/42-tabs-data.js). Where the code's own words have moved on since that
- * file was written (the Text size row, plan 89), the code's words are the ones kept here.
+ * Solves: Keeping the words in one place the strip, the tab and the tests all read.
  *
  * Does not: Draw anything or wire the D-pad (SettingsTab.tsx and useSettingsTabFocus.ts do).
+ *
+ * Gotchas: The links to a permission (permissionLinks.ts) and the Deck's saved walks know a section by its id, so a
+ * section keeps its id when its name changes ("data" is Reset and developer).
  */
 import {
   AI_CHARACTER_ACCENT_INTENSITY_OPTIONS,
   type AiCharacterAccentIntensityId,
 } from "../characters/aiCharacterAccentIntensity";
 import type {
+  BonsaiCapabilities,
   ChatTextSize,
   ScreenshotAttachmentPreset,
+  SpoilerTier,
+  SuggestionChips,
   VoiceSttModelId,
 } from "./bonsaiSettingsSchema";
-import { summarizeSection } from "../folded-tabs/sectionSummary";
+import { PLUGIN_VERSION } from "../../pluginVersion";
 
 /** The Settings tab's id, as its TabBodyFocusRoot and the fold store know it. */
 export const SETTINGS_FOLD_TAB = "settings";
 
+/** The sections Settings draws, in order. */
 export const SETTINGS_SECTIONS = [
-  { id: "screenshot", title: "Screenshot quality" },
-  { id: "textsize", title: "Text size" },
-  { id: "remember", title: "Remember what I typed" },
-  { id: "spoilers", title: "Story spoilers (Strategy mode)" },
-  { id: "chips", title: "Suggestion chips" },
+  { id: "chat", title: "Chat" },
+  { id: "spoilers", title: "Spoilers" },
+  { id: "character", title: "Characters" },
+  { id: "screenshot", title: "Screenshots" },
   { id: "voiceinput", title: "Voice input" },
-  { id: "character", title: "AI voice & personality" },
-  { id: "data", title: "Data" },
+  { id: "permissions", title: "Permissions" },
+  { id: "data", title: "Reset and developer" },
+  { id: "about", title: "About" },
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
@@ -56,33 +59,60 @@ export const SCREENSHOT_PRESET_LABEL: Record<ScreenshotAttachmentPreset, string>
 };
 
 export const CHAT_TEXT_SIZE_LABEL: Record<ChatTextSize, string> = {
+  tiny: "Tiny",
   small: "Small",
   normal: "Normal",
   large: "Large",
 };
 
-/** The speech-to-text models' short names, as the drawing has them, and their full words (the buttons' labels for a screen reader). */
+/** The suggestion chips row's three buttons, in the drawing's words. */
+export const SUGGESTION_CHIPS_LABEL: Record<SuggestionChips, string> = {
+  two: "Two",
+  one: "One",
+  off: "Off",
+};
+
+/** The spoiler tier row's three buttons: the pick that hides the most first. */
+export const SPOILER_TIER_LABEL: Record<SpoilerTier, string> = {
+  strict: "Hide more",
+  default: "Default",
+  open: "Hide less",
+};
+
+/** The two speech models: the words on their buttons, and the full words with the model's own name (the buttons' labels for a screen reader). */
 export const VOICE_STT_MODEL_SHORT_LABEL: Record<VoiceSttModelId, string> = {
-  "tiny.en": "tiny.en · faster",
-  "base.en": "base.en · better",
+  "tiny.en": "Faster",
+  "base.en": "More accurate",
 };
 export const VOICE_STT_MODEL_FULL_LABEL: Record<VoiceSttModelId, string> = {
   "tiny.en": "tiny.en (faster, less accurate)",
   "base.en": "base.en (more accurate, recommended)",
 };
 
-/** The rows' longer text, as the tab printed it before it folded. */
+/**
+ * The switch under the Picture quality buttons and the line under it while "Screenshots and game
+ * logs" is off.
+ */
+export const SCREENSHOT_NOTICE_LABEL = "Offer to ask about new screenshots";
+export const SCREENSHOT_NOTICE_GREYED = "Turn on 'Screenshots and game logs' first.";
+/** The line under the greyed switch while Steam's Kids lock is on. */
+export const SCREENSHOT_NOTICE_LOCKED = "Parental controls keep screenshot notices off.";
+
+/** The rows' longer text, which the help strip shows while the ring is on the row. */
 export const SETTINGS_ROW_HELP = {
   screenshot: "For vision questions — lower quality uses less memory.",
+  screenshotNotice: "A notice after each Steam screenshot. Needs 'Screenshots and game logs'.",
   textSize:
     "How big the words are, everywhere in bonsAI: the tabs, the chat, the chips, the question box and Settings. Rows keep their height, so a long chat name is cut off sooner on Large.",
   remember: "On puts back what you typed in the question box when you reopen the plugin. Off clears it each time.",
-  spoilers: "Strategy mode masks spoiler sections until you choose to reveal them.",
+  spoilers: "Answers cover the story until you open it.",
+  spoilerTier:
+    "How much an answer keeps hidden. Hide more also covers bosses, endings and chapters, in every game. Default covers story twists and endings, as it always has. Hide less covers nothing. Naming a boss in your question always shows that one.",
   chips:
-    "The suggestion row above the question box shows one chip with the whole column, so its label reads more before it needs to scroll. Off shows two chips side by side — the default.",
+    "The suggestion buttons above the question box. One gets the whole row, so more of its words show. Off takes them away. The help button and the screenshot offer still show.",
   voiceInput:
-    "Local speech-to-text for the Ask bar mic button. Enable the microphone permission in Permissions first. Audio is processed on-device and never saved.",
-  character: "Preset, random, or custom character tone in replies.",
+    "Local speech-to-text for the Ask bar mic button. Enable Microphone in Settings, under Permissions, first. Audio is processed on-device and never saved.",
+  character: "Answers sound like a game character you pick. Caveman lives here now.",
   developerTab: "Adds a Developer tab with logs, exports, and advanced tuning. Default off.",
 } as const;
 
@@ -93,32 +123,31 @@ export function accentIntensityHelp(id: AiCharacterAccentIntensityId): string {
 }
 
 export interface SettingsFoldValues {
-  screenshotAttachmentPreset: ScreenshotAttachmentPreset;
   chatTextSize: ChatTextSize;
-  rememberTyped: boolean;
   spoilerMasking: boolean;
-  singleChip: boolean;
-  voiceSttModel: VoiceSttModelId;
   aiCharacterEnabled: boolean;
-  showDeveloperTab: boolean;
+  screenshotAttachmentPreset: ScreenshotAttachmentPreset;
+  voiceSttModel: VoiceSttModelId;
+  permissions: { capabilities: BonsaiCapabilities; kidsLockActive: boolean };
 }
 
-/** Each section's summary line, from the tab's current settings. */
+/**
+ * Each section's summary line, from the tab's current settings, in board 22's words. Permissions counts the switches
+ * that show on: the first ("Screenshots and game logs") is two settings and shows on only with both, and under
+ * Steam's parental lock every switch shows off (PermissionsSection.tsx).
+ */
 export function settingsSectionSummaries(v: SettingsFoldValues): Record<SettingsSectionId, string> {
+  const c = v.permissions.capabilities;
+  const switches = [c.media_library_access && c.steam_logs_read, c.filesystem_write, c.microphone_access, c.internet_downloads];
+  const on = v.permissions.kidsLockActive ? 0 : switches.filter(Boolean).length;
   return {
-    screenshot: summarizeSection("Screenshot quality", [
-      { kind: "choice", label: "Screenshot quality", value: SCREENSHOT_PRESET_LABEL[v.screenshotAttachmentPreset] },
-    ]),
-    textsize: summarizeSection("Text size", [{ kind: "choice", label: "Text size", value: CHAT_TEXT_SIZE_LABEL[v.chatTextSize] }]),
-    remember: summarizeSection("Remember what I typed", [{ kind: "switch", label: "Remember what I typed", on: v.rememberTyped }]),
-    spoilers: summarizeSection("Story spoilers (Strategy mode)", [
-      { kind: "switch", label: "Hide spoilers until I tap", on: v.spoilerMasking },
-    ]),
-    chips: summarizeSection("Suggestion chips", [{ kind: "switch", label: "Show one chip instead of two", on: v.singleChip }]),
-    voiceinput: summarizeSection("Voice input", [{ kind: "choice", label: "STT model", value: v.voiceSttModel }]),
-    character: summarizeSection("AI voice & personality", [
-      { kind: "switch", label: "AI voice & personality", on: v.aiCharacterEnabled },
-    ]),
-    data: summarizeSection("Data", [{ kind: "switch", label: "Show Developer tab", on: v.showDeveloperTab }]),
+    chat: `${CHAT_TEXT_SIZE_LABEL[v.chatTextSize]} text`,
+    spoilers: v.spoilerMasking ? "hidden until you tap" : "shown",
+    character: v.aiCharacterEnabled ? "on" : "off",
+    screenshot: SCREENSHOT_PRESET_LABEL[v.screenshotAttachmentPreset].toLowerCase(),
+    voiceinput: v.voiceSttModel === "tiny.en" ? "faster" : "more accurate",
+    permissions: `${on} of 4 on`,
+    data: "",
+    about: `Version ${PLUGIN_VERSION}`,
   };
 }

@@ -14,7 +14,7 @@
  *           the Clear button, or the chat-switch logic. Does not touch the ask bar itself
  *           (the question box text, selection or attachment) — none of the three callbacks
  *           here are that gesture.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-25. It must stay at exactly this
+ * Caution: Called from useBonsaiAskOrchestration. It must stay at exactly this
  *          point in the Ask hook's own hook list — React matches hooks by the order they run,
  *          not by name.
  */
@@ -39,6 +39,7 @@ import type {
   ReplyFollowUpPending,
 } from "../../../types/backgroundAsk";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
+import { leaveHeldLogQuestion } from "./heldLogQuestion";
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
 
 export type UseAskSessionSnapshotActionsArgs = {
@@ -54,6 +55,8 @@ export type UseAskSessionSnapshotActionsArgs = {
   setModelPolicyDisclosure: Dispatch<SetStateAction<ModelPolicyDisclosurePayload | null>>;
   strategyGuideBranchesOwnerSlotIdRef: MutableRefObject<string | null>;
   setStrategyGuideBranches: Dispatch<SetStateAction<StrategyGuideBranchesPayload | null>>;
+  /** The question a choice button quotes back as "Earlier I asked"; set with any buttons put back. */
+  lastStrategyAskQuestionRef: MutableRefObject<string>;
   setStrategyChecklist: Dispatch<SetStateAction<StrategyChecklistState | null>>;
   setElapsedSeconds: Dispatch<SetStateAction<number | null>>;
   setLastApplied: Dispatch<SetStateAction<AppliedResult | null>>;
@@ -177,9 +180,9 @@ export function useAskSessionSnapshotActions(
    * than a full detach (Clear cache / QAM restore). It blanks only the LIVE ANSWER a person can
    * see under the question box — the just-finished reply's text, its Helpful/Not really/Read
    * aloud buttons, its thinking fold, the Strategy Guide branch block — so a different chat never
-   * draws the one you just left. Roadmap: "A new chat shows the previous chat's last reply until
-   * the panel is reopened" — the new chat's own saved file was already empty and correct; nothing
-   * had ever cleared THIS state on a plain switch.
+   * draws the one you just left (a new chat would show the previous chat's last reply until
+   * the panel is reopened). The new chat's own saved file is empty and correct; only THIS state
+   * needs clearing on a plain switch.
    *
    * Deliberately does NOT touch:
    *  - isAsking / invalidateRequests(): a reply still being written in the chat you just left has
@@ -191,10 +194,15 @@ export function useAskSessionSnapshotActions(
    *  - pendingArchiveTurnRef / pendingThreadQuestionDisplayRef: the turn a foreign in-flight
    *    request is still assembling for the chat you left has to survive so it archives correctly
    *    once that answer completes.
+   *  - the list of steps: it is the running game's, not the chat's. The other chat does not draw it
+   *    (strategyChecklist.ts, `checklistIsFromElsewhere`). Blanked here, it was gone on the way back,
+   *    and the next answer's list was then saved without its ticks.
    *  - the ask bar itself (unifiedInput, selectedAttachment): switching chats is
-   *    not the same gesture as clearing the question box.
+   *    not the same gesture as clearing the question box. A crash question still waiting on its card
+   *    is the exception: its words go back into the box, unsent.
    */
   const resetLiveAskPresentation = useCallback(() => {
+    leaveHeldLogQuestion();
     a.setOllamaResponse("");
     a.setIsStreamingPreview(false);
     a.setIsStreamSettling(false);
@@ -206,7 +214,6 @@ export function useAskSessionSnapshotActions(
     lastExchangeRef.current = null;
     a.setElapsedSeconds(null);
     a.setStrategyGuideBranches(null);
-    a.setStrategyChecklist(null);
     a.setModelPolicyDisclosure(null);
     a.setPresetCarouselInject(null);
     a.setShortcutSetupVariant(null);
@@ -216,14 +223,13 @@ export function useAskSessionSnapshotActions(
   }, [a.resetReplyFeedback]);
 
   /*
-   * The other half of a chat switch (plan 76 lane 4, roadmap: "Older answers lose their 'Was this
-   * helpful?' row after switching chats"). resetLiveAskPresentation blanks the last exchange, and
-   * the row under the newest answer is drawn from it, so a chat opened from disk showed its newest
-   * answer with the speaker icon alone. useChatSlots hands the saved newest answer back here once
+   * The other half of a chat switch. resetLiveAskPresentation blanks the last exchange, and
+   * the "Was this helpful?" row under the newest answer is drawn from it, so a chat opened from disk
+   * would show its newest answer with the speaker icon alone. useChatSlots hands the saved newest answer back here once
    * the chat has loaded.
    *
    *  - A live exchange that is already there (the remount's own status read can land first) is
-   *    richer -- it knows the model and attachments -- so it is left alone.
+   *    richer -- it knows the model -- so it is left alone.
    *  - There is no request id for a saved answer; null it rather than leave the previous chat's id
    *    on this chat's rating. The rating is still found again (see useReplyFeedbackChips).
    *  - The flush at the next Ask replays "the turn that just finished" into the thread. This one is
@@ -236,6 +242,19 @@ export function useAskSessionSnapshotActions(
     a.lastFlushedExchangeQuestionRef.current = exchange.question.trim();
     a.setLastRequestId(null);
     a.setLastExchange(exchange);
+    /*
+     * The newest answer's choice buttons, from the chat file. Kept only in memory they would be gone
+     * after a reload: the chat reopened with its answer and no buttons (seen on the Deck). No owner is
+     * recorded: this runs only while the chat it was read for is the open one (useChatSlots.presentSlot),
+     * and a switch away blanks the buttons. The buttons and the question they quote back are always set
+     * together: without it a press quoted the chat left before (or nothing after a reload), and the back
+     * end reads that line for names to uncover and "spoilers are okay".
+     */
+    if (exchange.strategyGuideBranches) {
+      a.strategyGuideBranchesOwnerSlotIdRef.current = null;
+      a.lastStrategyAskQuestionRef.current = exchange.question;
+      a.setStrategyGuideBranches(exchange.strategyGuideBranches);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

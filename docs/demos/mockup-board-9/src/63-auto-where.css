@@ -1,0 +1,92 @@
+<style>
+/* ============================================================
+   Board 9, tab 3 (plan 110): Auto mode, where it lives.
+   Sizes and colours are the plugin's own, read at tip cb88ba1ea:
+     the mode chip      MainTabUnifiedAskBar.tsx (20 tall, 0 by 5 padding, 10 px small caps, weight 600, at most 76 wide)
+                        and section-8.ts (its words: the mode's colour mixed 62% into #8fa8c4, 78% into #b8c8d8 with the
+                        ring; its fill: a 5 px rounded patch one point low and left; the ring: a 1 px line
+                        rgba(200,223,245,.8) inside the patch)
+     the menu           MainTabAskModeMenuPopover.tsx and shared/constants.ts (panel rgb(28,36,44), 1 px
+                        rgba(255,255,255,.08) edge, 6 px corners, shadow 0 8px 22px; rows 13 px small caps in lower case,
+                        8 by 10 padding, line 1.5, #a8b4c4, the picked row rgb(40,50,62) and weight 700; at least 88 wide;
+                        its right edge on the chip's right edge, 6 points above the chip) and section-8.ts (the ring on a
+                        row: 2 px rgba(255,255,255,.38), drawn inside the row)
+     the glow           section-6.ts (the question box's edge in the mode's colour while it thinks, 3.4 s per breath)
+   The Settings rows are the kit's (.k-fold, .k-row, .k-sw). Everything new here starts with .b9t3-.
+   ============================================================ */
+
+/* the mode chip */
+.b9t3-anchor { position: relative; display: inline-flex; flex: none; margin-left: auto; }
+.b9t3-chip { position: relative; display: flex; align-items: center; justify-content: center; flex: none; height: 20px; min-height: 20px; max-width: 76px;
+  padding: 0 5px; margin: 0; border: 0; background: none; box-sizing: border-box; font-family: var(--q-font); font-size: 10px; font-weight: 600;
+  font-variant: small-caps; letter-spacing: .15px; line-height: 1; white-space: nowrap; color: color-mix(in srgb, var(--b9t3-acc) 62%, #8fa8c4); }
+.b9t3-chip.wide { max-width: none; }
+.b9t3-chip::before { content: ""; position: absolute; z-index: 0; left: -1px; top: 1px; right: 1px; bottom: -1px; background: var(--b9t3-fill); border-radius: 5px; pointer-events: none; }
+.b9t3-chip > span { position: relative; z-index: 1; }
+.qam .b9t3-chip[data-stop].ring { outline: none; box-shadow: none; color: color-mix(in srgb, var(--b9t3-acc) 78%, #b8c8d8); }
+.qam .b9t3-chip.ring::before { background: color-mix(in srgb, var(--b9t3-fill) 55%, rgba(160,189,220,.2)); box-shadow: inset 0 0 0 1px rgba(200,223,245,.8); }
+
+/* its menu, opening upward */
+.b9t3-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 200; display: flex; flex-direction: column; min-width: 88px; width: max-content;
+  box-sizing: border-box; overflow: hidden; background: rgb(28,36,44); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.55); }
+.b9t3-mi { display: flex; align-items: center; justify-content: flex-start; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 0;
+  background: rgb(28,36,44); color: #a8b4c4; font-family: var(--q-font); font-size: 13px; font-weight: 500; font-variant: small-caps; letter-spacing: .03em;
+  line-height: 1.5; text-align: left; white-space: nowrap; box-sizing: border-box; }
+.b9t3-mi.sel { background: rgb(40,50,62); font-weight: 700; }
+.b9t3-mi.off { opacity: .45; cursor: default; }
+.qam .b9t3-mi[data-stop].ring { outline: 2px solid rgba(255,255,255,.38); outline-offset: -2px; box-shadow: none; }
+
+/* the question box while it thinks: its edge breathes in the chip's colour */
+@keyframes b9t3-breathe {
+  0%, 100% { border-color: color-mix(in srgb, var(--b9t3-acc) 24%, transparent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--b9t3-acc) 4%, transparent); }
+  50% { border-color: color-mix(in srgb, var(--b9t3-acc) 62%, transparent); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--b9t3-acc) 14%, transparent); }
+}
+.b9t3-asking .k2-box { animation: b9t3-breathe 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .b9t3-asking .k2-box { animation: none; border-color: color-mix(in srgb, var(--b9t3-acc) 62%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--b9t3-acc) 14%, transparent); }
+}
+.b9t3-think { color: #c9c2a0; font-style: italic; }
+
+/* the Settings tab, folded, as the plugin draws it today (folded-tabs/foldedTabs.ts): a block per section 5 down and
+   6 in, its line at least 34 tall on #1b2531, the name 13 px weight 800 in capitals, the grey summary dropped when the
+   name leaves it less than 56 points, the open block's rows inside it */
+.dt-scroll.b9t3-set { padding: 0; }
+.b9t3-sec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #1c2530; }
+.b9t3-sec.open { box-shadow: 0 0 0 1px #26313e; }
+.b9t3-set .k-fold { display: flex; align-items: center; gap: 0; width: 100%; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 4px; background: #1b2531; color: #b7b9bb; }
+.b9t3-set .k-fold.open { color: #fff; border-radius: 4px 4px 0 0; }
+.b9t3-set .k-fold .k-ft { flex: 0 1 auto; font-size: 13px; font-weight: 800; letter-spacing: .05em; color: #d7dadd; }
+.b9t3-set .k-fold.open .k-ft { color: #fff; }
+.b9t3-set .k-fold .k-fs { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; height: 1.3em; line-height: 1.3em; overflow: hidden; text-overflow: clip; }
+.b9t3-set .k-fold .k-fs::before { content: ""; flex: 0 0 0; height: 100%; }
+.b9t3-fst { flex: 1 1 56px; max-width: max-content; min-width: 0; margin-left: 6px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b9t3-set .k-fold .k-fc { margin-left: 6px; }
+.qam .b9t3-set .k-fold[data-stop].ring { background: #32373d; color: #fff; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.b9t3-secb { padding: 2px 0 6px; }
+/* Steam's own switch rows, as on the real tab: the name 16 px, a 39 by 21 switch (the kit's .t-sw sizes) */
+.b9t3-secb .k-row { border-bottom: 0; padding: 10px 12px; font-size: 16px; line-height: 22px; }
+.b9t3-secb .k-sw { width: 39px; height: 21px; border-radius: 11px; }
+.b9t3-secb .k-sw::after { width: 19px; height: 19px; }
+.b9t3-secb .k-sw.on::after { left: 19px; }
+.b9t3-tail { height: 120px; }
+
+/* call b2: the chips side by side, on the question box's own colour */
+.qam.b9t3-strip { height: auto; padding: 8px; }
+.b9t3-sw-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 10px 6px; border: 1px solid rgba(255,255,255,.09); border-radius: 4px; background: #131a22; }
+.b9t3-sw-row .b9t3-chip { cursor: default; }
+
+/* on the page: the suggested mark, the line under a panel, the buttons */
+.b9t3-sug { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2, #a9b6c4); }
+/* the "suggested" mark: the same green pill on all six tabs */
+.b9t3-sug b { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: var(--leaf, #86efac); color: var(--leaf-ink, #0e141b); }
+.b9t3-log { font-size: 12.5px; color: var(--ink-2, #a9b6c4); margin: 8px 4px 0; line-height: 1.45; min-height: 3em; }
+.b9t3-log b, .b9t3-note b { color: var(--ink, #e7edf3); }
+.b9t3-note { font-size: 12.5px; color: var(--ink-2, #a9b6c4); margin: 6px 4px 0; line-height: 1.45; }
+.b9t3-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 4px 0; }
+.b9t3-ctl button { font: inherit; font-size: 13px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--card-line, #263241); background: transparent;
+  color: var(--ink-2, #a9b6c4); cursor: pointer; touch-action: manipulation; }
+.b9t3-ctl button:hover { color: var(--ink, #e7edf3); }
+.b9t3-ctl button.go { border-color: color-mix(in srgb, var(--focus, #9fd3ff) 70%, transparent); color: var(--ink, #e7edf3); }
+/* on a phone, room for the 300-point panel without a sideways scroll */
+@media (max-width: 420px) { #tab-p110-t3 .opt { padding: 12px 6px; } #tab-p110-t3 .deck-wrap { padding: 10px 0; } }
+</style>

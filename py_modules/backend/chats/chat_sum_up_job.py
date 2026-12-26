@@ -28,6 +28,8 @@ import decky
 
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address, normalize_ollama_base
 from backend.chats import chat_turn_recorder
+from backend.ask.ask_payload import DEFAULT_ASK_MODE, VALID_ASK_MODES
+from backend.settings.settings_service import sanitize_ask_mode
 from backend.ask.background_request_state import pending_background_state
 from backend.chats.chat_slot_service import load_slot as chat_load_slot
 from backend.chats.chat_summary_service import (
@@ -46,18 +48,19 @@ from backend.ollama.local_ollama_setup_service import (
 from backend.ask.ollama_ask_extras import resolve_ask_model_routing
 from backend.prompts.reply_language_service import resolve_effective_reply_language
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
+from backend.ollama.ollama_memory_guard import memory_short_for_sum_up
 from backend.ollama.token_accounting_service import choose_window_tokens, known_window_tokens
 
 logger = decky.logger
 
-# Drawn under the button (plan 68 section 6) when the call did not produce a summary --
+# Drawn under the button when the call did not produce a summary --
 # never appended to a saved answer, since there is no answer here to append it to.
 SUM_UP_FAILURE_LINE = "Couldn't sum up the chat this time."
 
 
 def chat_can_sum_up(chat: dict) -> bool:
     """Whether the button would do anything right now, for the chat's own screen payload
-    (plan 68 step 4). Uses the model named in the chat's own previous summary, if it has
+    Uses the model named in the chat's own previous summary, if it has
     one -- the best guess of which model would run it again -- else ``plan_summary``'s own
     "nothing planned yet" fallback allowance, the same one a chat with no summary at all
     gets. No network call: this rides on every chat-slot payload, so it has to stay cheap.
@@ -101,7 +104,7 @@ async def sum_up_chat_slot(plugin: Any, slot_id: str = "", pc_ip: str = "") -> d
     if not sid:
         return {"accepted": False, "status": "invalid"}
     if is_https_ollama_address(str(pc_ip or "")):
-        # Never sent as plain http behind the person's back (0.6.0 review, finding 7).
+        # Never sent as plain http behind the person's back.
         return {"accepted": False, "status": "invalid", "error": HTTPS_NOT_SUPPORTED_MESSAGE}
 
     settings_dir = plugin._chat_slots_settings_dir()
@@ -120,9 +123,13 @@ async def sum_up_chat_slot(plugin: Any, slot_id: str = "", pc_ip: str = "") -> d
     model_name, window_tokens, url = _pick_model_and_window(settings, str(pc_ip or "").strip())
     allowance = last_memory_allowance_tokens(model_name)
     plan: SummaryPlan = plan_summary(chat, memory_allowance_tokens=allowance, model_name=model_name)
+    if plan.needed and await memory_short_for_sum_up(url, model_name):  # no room to load the AI
+        return {"accepted": False, "status": "low_memory"}
     keep_alive = effective_keep_alive(settings.get("ollama_keep_alive"), url, source="chat sum-up")
     reply_language = resolve_effective_reply_language(settings.get("reply_language"))
-    ask_mode = str(settings.get("ask_mode") or "speed")
+    # The panel's saved mode may be "auto", which is not a way of answering; with no
+    # question for Auto to read, the job's progress line is worded as for Speed, the default.
+    ask_mode = sanitize_ask_mode(settings.get("ask_mode"), VALID_ASK_MODES, DEFAULT_ASK_MODE)
     app_name = str(chat.get("origin_app_name") or "")
     app_id = str(chat.get("origin_app_id") or "")
 
@@ -219,7 +226,20 @@ async def _run_sum_up_job(
         if plugin._background_state.get("status") != "pending":
             # A Stop already rewrote this to "cancelled" -- leave it exactly as Stop left it.
             return
-        if outcome.status == "written" and outcome.summary is not None:
+        if outcome.status == "stopped":
+            # The call itself saw the Stop (it can win the race against Stop's own rewrite of the
+            # state). That is a Stop, not a failure: no error line under the button, no summary.
+            plugin._background_state = {
+                **plugin._background_state,
+                "status": "cancelled",
+                "success": False,
+                "response": "Request cancelled.",
+                "cancelled": True,
+                "completed_at": time.time(),
+                "partial_response": None,
+                "streaming": False,
+            }
+        elif outcome.status == "written" and outcome.summary is not None:
             await chat_turn_recorder.save_chat_summary(plugin, slot_id, outcome.summary)
             plugin._background_state = {
                 **plugin._background_state,

@@ -1,7 +1,7 @@
 /**
  * Title: Which language the AI replies in
  *
- * Purpose: The About tab has a setting for which language the AI writes its
+ * Purpose: About in Settings has a setting for which language the AI writes its
  * answers in: "Follow system" (whatever language Steam itself is set to),
  * "Always English", or one fixed language picked from a list of every
  * language Steam supports. This file holds that list of Steam's languages,
@@ -9,7 +9,7 @@
  * dropdown, and the code that builds the dropdown itself (the two specials
  * first, then every language sorted A to Z by its label).
  *
- * Used for: the reply-language dropdown in the About tab, working out which
+ * Used for: the reply-language dropdown in About (Settings), working out which
  * language a reply should actually come back in once "Follow system" is
  * resolved to a real language, and the settings clean-up file that reads a
  * saved choice back.
@@ -25,13 +25,13 @@
  * in.
  */
 export const REPLY_LANGUAGE_FOLLOW_SYSTEM = "follow_system" as const;
-export const REPLY_LANGUAGE_ALWAYS_ENGLISH = "en" as const;
-export const DEFAULT_REPLY_LANGUAGE = REPLY_LANGUAGE_FOLLOW_SYSTEM;
+const REPLY_LANGUAGE_ALWAYS_ENGLISH = "en" as const;
+const DEFAULT_REPLY_LANGUAGE = REPLY_LANGUAGE_FOLLOW_SYSTEM;
 
 type ReplyLanguageSpecialId = typeof REPLY_LANGUAGE_FOLLOW_SYSTEM | typeof REPLY_LANGUAGE_ALWAYS_ENGLISH;
 
 /** Steam client ``config.vdf`` language codes (canonical lowercase). */
-export const STEAM_LANGUAGE_CODES = [
+const STEAM_LANGUAGE_CODES = [
   "english",
   "french",
   "german",
@@ -64,14 +64,14 @@ export const STEAM_LANGUAGE_CODES = [
   "indonesian",
 ] as const;
 
-export type SteamLanguageCode = (typeof STEAM_LANGUAGE_CODES)[number];
+type SteamLanguageCode = (typeof STEAM_LANGUAGE_CODES)[number];
 
 export type ReplyLanguageId = ReplyLanguageSpecialId | SteamLanguageCode;
 
 const steamSet = new Set<string>(STEAM_LANGUAGE_CODES);
 
 /** English UI labels for Steam languages (dropdown + debug). */
-export const STEAM_LANGUAGE_LABELS: Record<SteamLanguageCode, string> = {
+const STEAM_LANGUAGE_LABELS: Record<SteamLanguageCode, string> = {
   english: "English",
   french: "French",
   german: "German",
@@ -128,7 +128,7 @@ export function replyLanguageLabel(id: ReplyLanguageId): string {
   return STEAM_LANGUAGE_LABELS[id];
 }
 
-export type ReplyLanguageDropdownOption = {
+type ReplyLanguageDropdownOption = {
   label: string;
   data: ReplyLanguageId;
 };

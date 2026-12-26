@@ -20,7 +20,7 @@
  *   field's own Steam nav node is also asked to take the ring with the
  *   gamepad flag (`TakeFocus(true)`, the registry's shape), so A on the field
  *   is A on Steam's own focused text field, which brings up its keyboard
- *   (plan 97 L10-fix, for outside controllers). Refused or missing: nothing
+ *   (needed for outside controllers). Refused or missing: nothing
  *   else moves. `navRef` is a real Steam prop Decky's types omit, hence the cast.
  */
 import React, { useEffect, useRef, useState } from "react";

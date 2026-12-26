@@ -10,14 +10,14 @@
  * Used for: buildAnswerSections.tsx (answerSectionBodies), on the live text of an answer that is
  * still writing, before it is cut into sections.
  *
- * Solves: The answer jumping 48.6 px taller two to three seconds before the end of a Strategy
- * answer, and falling back (Deck, 2026-10-22; plan 97, L4). A Strategy answer ends with the choice
+ * Solves: the answer jumping 48.6 px taller two to three seconds before the end of a Strategy
+ * answer, and falling back (seen on the Deck). A Strategy answer ends with the choice
  * menu, a fenced block the back end hides from the live text -- but only once the opener names it
  * (`hide_incomplete_strategy_branch_fence`, strategy_guide_parse.py), or, for a "```json" menu,
- * once its first key is "question" or "options". Until then the half-written opener reached the
- * screen, the answer drew the "Code block incoming…" box for it (exactly 48.6 px tall with the
- * Deck's text size), and the box vanished when the back end hid the menu. A lone "`" or "``" drew
- * an empty paragraph first, and moving the last section around restarted its scramble.
+ * once its first key is "question" or "options". Until then the half-written opener would reach the
+ * screen, the answer would draw the "Code block incoming…" box for it (exactly 48.6 px tall with the
+ * Deck's text size), and the box would vanish when the back end hid the menu. A lone "`" or "``" would draw
+ * an empty paragraph first, and moving the last section around would restart its scramble.
  *
  * Does not: Hide a real code block. Once the opener's line is finished with any other name, or a
  * json block's first key is anything but the menu's, the box shows as before; a finished answer

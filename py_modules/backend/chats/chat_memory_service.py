@@ -2,12 +2,12 @@
 
 Purpose: Turns a saved chat into a short piece of text the AI can be shown
 along with the next question, so it answers knowing what has already been
-said. Until now a chat kept two hundred questions and answers on disk and
-almost none of it ever reached the AI: a new question carried the subject of
-a very recent Strategy or Expert answer and nothing else.
+said. A chat keeps two hundred questions and answers on disk. Without this,
+almost none of it would reach the AI: a new question would carry the subject
+of a very recent Strategy or Expert answer and nothing else.
 Used for: the block that goes in front of the next question, and, once a
 chat has outgrown the room it is given, the chat's own summary of its older
-turns (plan 68) rides in the same block, ahead of the word-for-word part.
+turns rides in the same block, ahead of the word-for-word part.
 Solves: a person asking a follow-up had to repeat themselves, because the AI
 had no idea what it had just told them. It also keeps that memory small on
 purpose -- it is handed an allowance by the budget and never goes over it,
@@ -22,9 +22,13 @@ How it works:
     exchanges are the ones a follow-up is usually about.
  2. Keeps each question whole -- they are short, and they are the person's own
     words. Shortens each answer to its opening, which is where the substance
-    of game advice sits. A stopped answer ("Request cancelled.") is skipped
-    outright: it is not something anybody said, only a placeholder for a
-    question that never got a reply.
+    of game advice sits. A stopped answer
+    ("Request cancelled.") is skipped outright: it is not something anybody
+    said, only a placeholder for a question that never got a reply. So is an
+    answer that holds only the plugin's own words ("No response text.", no_words_answers.py). A turn the
+    plugin answered itself, with the low-memory warning or an error line, has its
+    reply left out (plugin_worded_turns.py); its question stays, unless it is
+    asked again straight after ("Ask anyway", Retry), so it reaches the AI once.
  3. Stops as soon as one more turn would go over the allowance, and says how
     many were left behind rather than quietly dropping them.
  4. Strips every fenced block out of a remembered answer first. A spoiler the
@@ -34,7 +38,7 @@ How it works:
     instructions to the screen and not part of a conversation.
  5. Puts what survived back in the order it happened, oldest first, so it
     reads as a conversation rather than a stack.
- 6. When a summary is passed in (plan 68), only the turns AFTER its
+ 6. When a summary is passed in, only the turns AFTER its
     ``covers_through_turn_id`` are walked at all -- the summary already
     speaks for everything up to and including that turn. If that turn id is
     no longer among the ones on disk (the 200-turn cap dropped it), every
@@ -43,44 +47,48 @@ How it works:
     so its own text stays byte-for-byte the same between rewrites while only
     the word-for-word tail changes -- see ``apply_chat_memory_to_prompt``'s
     doc comment for why that placement matters.
- 7. When the new turn is about a different game from the previous turn (plan 78,
-    ``subject_changed``), the earlier ANSWERS are left out and only the person's earlier
-    questions are carried. A turn's game is the game its question names, else the game that was
-    running for it. A small model copies an answer it is shown: 49 words of a Doom answer came
-    back in an answer about another game, and "soul orbs" from Hollow Knight answers came back
-    in a Deep Rock one. The default is the other way round -- every follow-up, however it is
-    worded, keeps its answers, because only two different games count as a sign the subject
-    changed. If no game can be told on either side, or the library cannot be read, they are kept.
+ 7. Earlier exchanges about a different game from the new question's are left out, each judged by
+    itself, and so is one that asked the same question in the same words
+    (``turns_not_for_this_question``). A small model copies an answer it is shown: 49 words of a
+    Doom answer came back in an answer about another game, and an answer about a God of War troll
+    came back as the third answer in a row about Hades. A Quick answer that is asked for in full is left
+    out too, with the chat's other Quick ones, or the full answer comes out short. The same goes for an exchange about another
+    thing of the same game (new_named_thing.py): "How do I beat Nosk" got the Soul Master answer of
+    four questions before, 64 words of 64. With no answer left, the person's earlier
+    questions are carried alone. Every other follow-up, however it is worded, keeps its answers. If
+    no game can be told on either side, or the library cannot be read, they are kept.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Collection, Optional
 
+from backend.answer.no_words_answers import said_to_the_ai
 from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
+from backend.ask.answer_plan import GLANCE
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
-from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
+from backend.chats.new_named_thing import about_something_else, named_words
+from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
+from backend.answer.response_verify import _fence_opener, _split_fenced_segments
+from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
-# Every block the plugin fences off with three backticks and a bonsai- name. A spoiler is the one
-# that matters; the others are instructions for the screen rather than anything a person said.
-# Hardened 2026-09-25 (plan 68 Deck pass): an answer saved with its hidden block's markers written
-# twice -- the opening marker twice, then the text, then the closing marker twice -- used to match
-# only as far as the second opening marker, so the hidden text itself came through as plain words.
-# The screen still drew one closed block, so nobody could see it happen. Repeated opening markers
-# are now part of the opening, the block ends only at a bare closing marker (one not followed by a
-# name), and repeated closing markers go with it. When in doubt this hides more, never less.
-_FENCED_BLOCK = re.compile(
-    r"```bonsai-[a-z-]+\b"  # the opening marker
-    r"(?:\s*```bonsai-[a-z-]+\b)*"  # the same marker written again
-    r".*?"  # what the block hides
-    r"(?:```(?![a-z-])(?:[ \t]*\n?[ \t]*```(?![a-z-]))*|\Z)",  # the closing marker, and any repeat
+# A tilde cover that does not start its line, which the reader of blocks below does not see:
+# the opener may have a space before its name, the closer is a bare run of tildes not followed by a name, and a
+# block left open runs to the end. Hides more rather than less.
+_TILDE_FENCED_BLOCK = re.compile(
+    r"~{3,}[ \t]*bonsai-[a-z-]+\b"
+    r"(?:\s*~{3,}[ \t]*bonsai-[a-z-]+\b)*"
+    r".*?"
+    r"(?:~{3,}(?![ \t]*bonsai-)(?![a-z-])(?:[ \t]*\n?[ \t]*~{3,}(?![ \t]*bonsai-)(?![a-z-]))*|\Z)",
     re.DOTALL | re.IGNORECASE,
 )
+
+_REPEATED_CLOSER = re.compile(r"(?:\n[ \t]*(?:`{3,}|~{3,})[ \t]*(?=\n))+")
 
 # What is left where a hidden note was, so the conversation still reads sensibly and the AI is
 # not told the thing the person chose not to see.
@@ -99,11 +107,11 @@ MAX_REMEMBERED_ANSWER_CHARS = 400
 # The same for a question. Questions are short; this only catches a pasted wall of text.
 MAX_REMEMBERED_QUESTION_CHARS = 200
 
-# The header is an instruction, not a label. Carrying the conversation was not enough on its own:
-# run on the Deck 2026-09-21 with the turns plainly listed under "What this chat has already
-# covered", the model still answered a follow-up with "please specify which game you are referring
-# to" -- it could see the chat and did not know it was allowed to use it. Saying what the block is
-# FOR is the part that makes it work.
+# The header is an instruction, not a label. Carrying the conversation is not enough on its own:
+# with the turns plainly listed under "What this chat has already covered", the model still answered
+# a follow-up with "please specify which game you are referring to" (seen on the Deck) -- it could
+# see the chat and did not know it was allowed to use it. Saying what the block is FOR is the part
+# that makes it work.
 MEMORY_HEADER = (
     "What this chat has already covered, oldest first. Use it to make sense of a follow-up that "
     "names nothing on its own: unless the person says otherwise, they are still asking about the "
@@ -111,19 +119,19 @@ MEMORY_HEADER = (
 )
 MEMORY_TRUNCATED_NOTE = "(Earlier turns of this chat are not included here.)"
 
-# Plan 78 (borrowed wording): when the new question names a different game from the previous
-# turn's, the earlier ANSWERS are not carried at all -- only what the person asked. Measured on the
-# PC's copy of the Deck's model, a label telling the model not to copy did nothing (a 49-word
+# When every earlier answer is about a different game or thing from the new question's, the ANSWERS are
+# not carried at all -- only what the person asked. Measured on the PC's copy of the Deck's
+# model, a label telling the model not to copy did nothing (a 49-word
 # stretch of a Doom answer came back word for word in an answer about a different game); the only
 # thing that stops the copying is not handing it the answer. The questions stay, so the AI still
 # knows what has been talked about.
 MEMORY_QUESTIONS_ONLY_HEADER = (
     "What this chat has already covered, oldest first: the person's earlier questions only. The "
-    "new question is about a different game than the last one, so treat these as background and "
+    "new question is about something else than these, so treat them as background and "
     "answer the new question fresh."
 )
 
-# Plan 68: the heading a chat's own summary of its older turns sits under, ahead of the
+# The heading a chat's own summary of its older turns sits under, ahead of the
 # word-for-word part. Its own line, not folded into MEMORY_HEADER, so the two stay separately
 # testable and the summary can be dropped in without changing the header's own wording.
 MEMORY_SUMMARY_HEADER = "Summary of earlier turns:"
@@ -145,9 +153,10 @@ class ChatMemory:
     turns_left_out: int
     hidden_notes_removed: int
     tokens: int
-    # Plan 78: True when only the earlier questions were carried because the new question stands on
-    # its own. Shown in the ask log so a device check can read it.
+    # True when earlier answers were not carried because they are about another game or another thing, or
+    # answered the same question. Shown in the ask log, with why.
     answers_left_out: bool = False
+    left_out_why: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -159,22 +168,34 @@ class ChatMemory:
 
 
 def strip_fenced_blocks(text: str) -> tuple[str, int]:
-    """Remove every ```bonsai-… fenced block, leaving a short note. Returns (text, how many)."""
+    """Remove every ```bonsai-… (or ~~~bonsai-…) fenced block, leaving a short note. Returns (text, how many).
+
+    A block starts and ends where the covers of an answer do, read by the same code. An answer can be saved with a
+    closing marker written twice; the second one goes too, or the rest would read as a code block."""
     raw = str(text or "")
-    if "```bonsai-" not in raw.lower():
+    if "bonsai-" not in raw.lower():
         return raw, 0
-    raw = repair_empty_label_marks(raw)
     removed = 0
-
-    def _replace(_match: "re.Match[str]") -> str:
-        nonlocal removed
+    kept: list[str] = []
+    rest = move_midline_fence_openers_to_line_start(raw) + "\n"
+    while rest:
+        kind, chunk = _split_fenced_segments(rest)[0]
+        rest = rest[len(chunk) :]
+        opener = _fence_opener(chunk.split("\n", 1)[0]) if kind == "fence" else None
+        if opener is None or not opener[2].lower().startswith("bonsai-"):
+            kept.append(chunk)
+            continue
+        kept.append(HIDDEN_NOTE_PLACEHOLDER)
         removed += 1
-        return HIDDEN_NOTE_PLACEHOLDER
-
-    cleaned = _FENCED_BLOCK.sub(_replace, raw)
+        repeated = _REPEATED_CLOSER.match(rest)
+        if repeated:
+            rest = move_midline_fence_openers_to_line_start(rest[repeated.end() :])
+    cleaned, of_tildes = _TILDE_FENCED_BLOCK.subn(HIDDEN_NOTE_PLACEHOLDER, "".join(kept))
+    removed += of_tildes
+    if not removed:
+        return raw, 0
     # Collapse the blank lines the removal leaves behind.
-    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
-    return cleaned, removed
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), removed
 
 
 def _shorten(text: str, limit: int) -> str:
@@ -223,41 +244,89 @@ def _turn_game(question: str, app_name: str, library_title: Optional[GameNamedIn
     return _game_named(question, library_title) or str(app_name or "").strip()
 
 
-def subject_changed(
+# "What else can I try?" asked twice wants something new each time, so the AI must see what it said before.
+_ASKS_FOR_MORE = {"else", "more", "next", "now", "then"}
+_FEWEST_WORDS_OF_A_QUESTION = 3  # "go on", "why?": fewer than this only points at what was said
+
+
+def _is_quick_answer(turn: dict) -> bool:
+    """Whether this turn is an answer that was made short on purpose (its saved plan says so)."""
+    plan = turn.get("answer_plan")
+    return isinstance(plan, dict) and plan.get("length") == GLANCE
+
+
+def turns_not_for_this_question(
     question: str,
-    rows: Optional[list],
+    rows: list[dict],
     library_title: Optional[GameNamedIn] = None,
     running_game: str = "",
-) -> bool:
-    """True only when the new turn is about a game other than the one the previous turn was about.
+    asked_now: str = "",
+    full_answer: bool = False,
+) -> tuple[set[int], bool, str]:
+    """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
+    ``(positions in rows to leave out, whether the answers of the others are told, why, for the log)``.
 
-    The new turn's game is the game ``question`` names, else ``running_game`` (the game running for
-    this turn, from the new turn's own saved ``app_name``). The previous turn's is read the same
-    way from its own question and ``app_name``. If either side has no game that can be told, or
-    the two are the same game, the subject did not change and the answers are kept: that covers
-    "what else can I try", "summarize the plan" and every other follow-up, however it is worded.
+    1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
+       unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words). When that answer was a
+       Quick one and this is to be a full one (``full_answer``: "Tell me more", or the choice changed), it goes
+       out whatever the words are. The chat's other Quick answers then go too, as examples of a short answer. Their
+       questions stay, and a question that asks for more keeps them, because it leans on them.
+    2. An exchange about another game. The game of this question is the one it names, else ``running_game``
+       (the game running for it). An earlier question's is read the same way from its own text and
+       ``app_name``, and one with neither carries on with the game of the question before it. Only two games
+       that can both be told, and differ, count: "what else can I try" and every other follow-up, however it
+       is worded, keeps the answers before it.
+
+    3. An exchange about another thing of the same game: this question names a thing of its own (Nosk) that the
+       exchange has nothing to do with (new_named_thing.py). One that names nothing keeps them all.
+
+    When rules 2 and 3 leave no answer at all, those questions stay, without their answers (the second
+    value is False), so the AI still knows what has been talked about.
     """
     new_game = _turn_game(question, running_game, library_title)
-    if not new_game:
-        return False
-    prior = [t for t in (rows or []) if isinstance(t, dict)]
-    last_user = next(
-        (t for t in reversed(prior) if str(t.get("role") or "").strip().lower() == "user"), None
-    )
-    if last_user is None:
-        return False
-    previous = _turn_game(
-        str(last_user.get("display_text") or last_user.get("text") or ""),
-        str(last_user.get("app_name") or ""),
-        library_title,
-    )
-    if not previous:
-        return False
-    return not _same_game(new_game, previous)
+    words_now = question_words(asked_now or question)
+    wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
+    asked_again: set[int] = set()
+    quick_answers = {i for i, turn in enumerate(rows) if full_answer and _is_quick_answer(turn)}
+    fuller = False
+    other_game: set[int] = set()
+    other_thing: set[int] = set()
+    answers: set[int] = set()
+    game, same_question, something_else = "", False, False
+    asking = asked_now or question
+    named = named_words(asking, new_game)
+    for i, turn in enumerate(rows):
+        if str(turn.get("role") or "").strip().lower() == "user":
+            same_words = words_now in asked_as(turn)
+            fuller_now = same_words and i + 1 in quick_answers
+            fuller = fuller or fuller_now
+            same_question = same_words and (fuller_now or not wants_more)
+            shown = str(turn.get("display_text") or turn.get("text") or "")
+            reply = rows[i + 1] if i + 1 < len(rows) else {}
+            answer = str(reply.get("text") or "")
+            something_else = about_something_else(asking, named, shown, answer, new_game)
+            if new_game:
+                game = _turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
+        else:
+            answers.add(i)
+        if same_question:
+            asked_again.add(i)
+        elif new_game and game and not _same_game(new_game, game):
+            other_game.add(i)
+        elif something_else:
+            other_thing.add(i)
+    if fuller and not wants_more:
+        asked_again |= quick_answers
+    reasons = (("asked again", asked_again), ("another game", other_game), ("another thing of this game", other_thing))
+    why = ", ".join(reason for reason, positions in reasons if positions)
+    not_about_this = other_game | other_thing
+    if not_about_this and not answers - asked_again - not_about_this:
+        return asked_again, False, why
+    return asked_again | not_about_this, True, why
 
 
 def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> list:
-    """The turns a chat's own summary (plan 68) does not already speak for.
+    """The turns a chat's own summary does not already speak for.
 
     Coverage is by turn id, not a count -- counts shift once the 200-turn cap drops old turns.
     Every turn up to and including ``summary["covers_through_turn_id"]`` is covered. If that id is
@@ -276,8 +345,19 @@ def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> 
     return rows
 
 
+def _remembered_answer(text: str) -> tuple[str, int]:
+    """An answer's words as the AI is told them (hidden notes out, cut to its opening), and how many notes went."""
+    cleaned, removed = strip_fenced_blocks(said_to_the_ai(text))
+    return _shorten(cleaned, MAX_REMEMBERED_ANSWER_CHARS), removed
+
+
 def build_memory_lines(
-    turns: Optional[list], allowance_tokens: int, model_name: str = "", with_answers: bool = True
+    turns: Optional[list],
+    allowance_tokens: int,
+    model_name: str = "",
+    with_answers: bool = True,
+    asked_now: str = "",
+    leave_out: Collection[int] = (),
 ) -> tuple[list[str], int, int, int, int, int]:
     """The "You asked: …" / "The answer was: …" lines a memory or a summary request is built
     from, oldest first, kept from the newest turn backwards until ``allowance_tokens`` runs out.
@@ -292,6 +372,8 @@ def build_memory_lines(
     stopped answer, or an answer that was nothing but a hidden note) -- callers that need to slice
     the original list at the same point the walk stopped want ``turns_scanned``, not
     ``turns_carried``.
+
+    ``leave_out`` are positions in ``turns`` to pass over, like a stopped answer (``turns_not_for_this_question``).
     """
     allowance = max(0, int(allowance_tokens or 0))
     rows = [t for t in (turns or []) if isinstance(t, dict)]
@@ -304,9 +386,14 @@ def build_memory_lines(
     scanned = 0
     hidden_removed = 0
 
-    for turn in reversed(rows):
+    passed_over = turns_the_ai_never_answered(rows, asked_now).union(leave_out)  # the plugin's own warning or error, and a question asked again
+    for position in range(len(rows) - 1, -1, -1):
+        turn = rows[position]
         role = str(turn.get("role") or "").strip().lower()
         text = str(turn.get("text") or "")
+        if position in passed_over:
+            scanned += 1  # reached and skipped on purpose, like a stopped answer: not left out for lack of room
+            continue
         if role == "user":
             shown = str(turn.get("display_text") or "").strip() or text
             body = _shorten(shown, MAX_REMEMBERED_QUESTION_CHARS)
@@ -315,8 +402,7 @@ def build_memory_lines(
             if not with_answers or text.strip() == CANCELLED_ANSWER_TEXT:
                 scanned += 1
                 continue
-            cleaned, removed = strip_fenced_blocks(text)
-            body = _shorten(cleaned, MAX_REMEMBERED_ANSWER_CHARS)
+            body, removed = _remembered_answer(text)
             if not body:
                 scanned += 1
                 continue
@@ -338,8 +424,8 @@ def build_memory_lines(
     # "Left out" means only turns the walk never reached because the room ran out. A turn it reached
     # and skipped on purpose -- a stopped answer, or an answer that was nothing but a hidden note --
     # was not left out for lack of room. Counting it here made every stopped question look like a
-    # chat that had outgrown its room, so the chat summed itself up again on the next question just
-    # to fold that one stopped exchange in (seen on the Deck 2026-09-25, plan 68).
+    # chat that had outgrown its room, so the chat would sum itself up again on the next question
+    # just to fold that one stopped exchange in.
     left_out = len(rows) - scanned
     return lines, carried, left_out, hidden_removed, used, scanned
 
@@ -350,14 +436,16 @@ def build_chat_memory(
     model_name: str = "",
     summary: Optional[dict] = None,
     with_answers: bool = True,
+    asked_now: str = "",
+    leave_out: Collection[int] = (),
 ) -> ChatMemory:
     """Build the memory block for a chat, fitting whatever allowance the budget gave it.
 
-    ``with_answers=False`` (plan 78) carries only what the person asked, under
+    ``with_answers=False`` carries only what the person asked, under
     ``MEMORY_QUESTIONS_ONLY_HEADER``; ``plan_and_build_chat_memory`` sets it when the new question
-    stands on its own.
+    stands on its own. ``leave_out`` are positions in ``turns`` that are not carried at all.
 
-    When ``summary`` is given (plan 68), only the turns after its own coverage are walked, and its
+    When ``summary`` is given, only the turns after its own coverage are walked, and its
     text is placed first in the block, right after the header -- see the module doc comment.
     """
     allowance = max(0, int(allowance_tokens or 0))
@@ -369,7 +457,9 @@ def build_chat_memory(
     if isinstance(summary, dict):
         summary_text = str(summary.get("text") or "").strip()
     if summary_text:
+        everything = len(rows)
         rows = turns_not_yet_summarized(rows, summary)
+        leave_out = {position - (everything - len(rows)) for position in leave_out}
 
     # Both the header and the "earlier turns are missing" note are paid for before a single turn
     # is considered. The note is only printed when something really was left behind, but its cost
@@ -390,10 +480,12 @@ def build_chat_memory(
         return ChatMemory("", 0, len(rows), 0, 0)
 
     lines, carried, left_out, hidden_removed, lines_used, _scanned = build_memory_lines(
-        rows, allowance - reserved, model_name, with_answers=with_answers
+        rows, allowance - reserved, model_name, with_answers=with_answers, asked_now=asked_now,
+        leave_out=leave_out,
     )
     if not lines and not summary_text:
-        return ChatMemory("", 0, len(rows), 0, 0)
+        # ``left_out``, not every row: turns skipped on purpose (the plugin's own warning) do not make a chat too long.
+        return ChatMemory("", 0, left_out, 0, 0)
 
     parts = [header]
     if summary_text:
@@ -411,7 +503,7 @@ def build_chat_memory(
         turns_left_out=left_out,
         hidden_notes_removed=hidden_removed,
         tokens=used,
-        answers_left_out=not with_answers,
+        answers_left_out=not with_answers or bool(leave_out),
     )
 
 
@@ -426,6 +518,7 @@ def plan_and_build_chat_memory(
     model_name: str = "",
     summary: Optional[dict] = None,
     library_title: Optional[GameNamedIn] = None,
+    full_answer: bool = False,
 ) -> tuple[BudgetPlan, ChatMemory]:
     """Work out how much of the chat may be carried, then carry that much.
 
@@ -453,13 +546,20 @@ def plan_and_build_chat_memory(
     # "You asked: ..." immediately before the very same question -- wasted room and a strange
     # thing to read. A chat always ends on an answer, so any trailing question is the live one.
     # The newest trailing question is the live one; its own saved app name is the game running for it.
-    running_game = (
-        str(rows[-1].get("app_name") or "").strip()
-        if rows and str(rows[-1].get("role") or "").strip().lower() == "user"
-        else ""
-    )
+    live = rows[-1] if rows and str(rows[-1].get("role") or "").strip().lower() == "user" else {}
+    running_game = str(live.get("app_name") or "").strip()
+    asked_now = str(live.get("text") or "")  # the question as saved: what a retry or "Ask anyway" sends again
     while rows and str(rows[-1].get("role") or "").strip().lower() == "user":
         rows.pop()
+    # An answer about another game, or to this same question, does not go along: a small model copies it. Only
+    # the turns no summary speaks for yet are looked at, because no others are told.
+    summed_up = len(rows) - len(turns_not_yet_summarized(rows, summary))
+    left_out, with_answers, why = turns_not_for_this_question(
+        question, rows[summed_up:], library_title, running_game, asked_now, full_answer
+    )
+    leave_out = {position + summed_up for position in left_out}
+    # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
+    # with less of it would sum up a chat that has not grown.
     wanted_chars = sum(
         min(len(str(t.get("text") or "")), MAX_REMEMBERED_ANSWER_CHARS)
         + MEMORY_PER_TURN_OVERHEAD_CHARS
@@ -479,12 +579,12 @@ def plan_and_build_chat_memory(
         cards_wanted=0,
         memory_wanted=memory_wanted,
     )
-    # A question that names a different game from the previous turn's does not get the earlier
-    # answers to read: a small model copies them (plan 78). Its earlier questions still go with it.
-    with_answers = not subject_changed(question, rows, library_title, running_game)
-    return plan, build_chat_memory(
-        rows, plan.memory_tokens, model_name, summary=summary, with_answers=with_answers
+    memory = build_chat_memory(
+        rows, plan.memory_tokens, model_name, summary=summary, with_answers=with_answers, asked_now=asked_now,
+        leave_out=leave_out,
     )
+    memory.left_out_why = why
+    return plan, memory
 
 
 def apply_chat_memory_to_prompt(
@@ -500,6 +600,7 @@ def apply_chat_memory_to_prompt(
     model_name: str = "",
     summary: Optional[dict] = None,
     library_title: Optional[GameNamedIn] = None,
+    full_answer: bool = False,
 ) -> str:
     """Plan the chat-memory budget, build the memory block, append it, and log the outcome.
 
@@ -507,12 +608,12 @@ def apply_chat_memory_to_prompt(
     at the END of what the AI is told, after the rules and after the game's cards, on purpose:
     the server skips re-reading any part of the front of a question that has not changed since
     last time, and this block changes on every turn. Anything that changes every turn has to sit
-    behind everything that does not, or it spoils that saving for all of it (measured on the Deck
-    2026-09-20: 15.3 seconds to the first word with the front rewritten each turn, 1.1 and 0.8
-    seconds with it left alone).
+    behind everything that does not, or it spoils that saving for all of it (measured on the Deck:
+    15.3 seconds to the first word with the front rewritten each turn, 1.1 and 0.8 seconds with it
+    left alone).
 
-    The same reasoning decides the ORDER inside the memory block once there is a summary (plan
-    68): the summary's own text is the same across many questions -- it only changes when it is
+    The same reasoning decides the ORDER inside the memory block once there is a summary:
+    the summary's own text is the same across many questions -- it only changes when it is
     next rewritten -- while the word-for-word tail after it grows and shrinks on every question.
     Putting the summary right after the header keeps that stable prefix stable; putting it at the
     end would put the part that changes every turn ahead of the part that does not, and lose the
@@ -531,6 +632,7 @@ def apply_chat_memory_to_prompt(
         model_name=model_name,
         summary=summary,
         library_title=library_title,
+        full_answer=full_answer,
     )
     if memory.text:
         system_content = system_content + "\n\n" + memory.text
@@ -548,7 +650,7 @@ def apply_chat_memory_to_prompt(
         memory.turns_carried,
         memory.turns_left_out,
         memory.hidden_notes_removed,
-        memory.answers_left_out,
+        f"{memory.answers_left_out} ({memory.left_out_why})" if memory.left_out_why else memory.answers_left_out,
         ("; left out: " + ", ".join(budget_plan.left_out)) if budget_plan.left_out else "",
     )
     return system_content

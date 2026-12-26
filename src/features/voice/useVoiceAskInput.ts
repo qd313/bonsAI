@@ -5,7 +5,9 @@
  * question instead of typing it. Owns whether recording is on, checks
  * permission before starting, writes the recognized words into the
  * question box as they arrive, and shows an error message if anything
- * goes wrong.
+ * goes wrong. When the voice engine or its speech model is not on the Deck
+ * (left out at first-time setup, say), the press offers the download
+ * instead (voiceFirstUseOffer.ts).
  *
  * Used for: The plugin's main screen, which hands `voiceRecording` (is
  * the mic on) and `onMicInput` (what the mic button calls when tapped)
@@ -24,6 +26,8 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { call, toaster } from "@decky/api";
 
 import { formatDeckyRpcError } from "../../shared/deckyCall";
+import { kidsLocked } from "../permissions/pressedAllow";
+import { offerVoiceDownloads, VOICE_DOWNLOAD_MISSING_CODES } from "./voiceFirstUseOffer";
 import { useVoiceTranscription, type VoiceStopOutcome } from "./useVoiceTranscription";
 import type { UiStringVars } from "../../shared/i18n/catalog";
 import type { UiStringKey } from "../../shared/i18n/keys";
@@ -53,7 +57,7 @@ export type UseVoiceAskInputArgs = {
  * an unclear state.
  *
  * 1. Pieces of state: is the mic recording, was permission just
- *    denied, and what exact words did the mic last write (used to tell
+ *    denied, and what exact words did the mic last write (it tells
  *    that the box was emptied by hand while listening).
  * 2. `setUnifiedInputFromVoice()` wraps the question box's own setter so
  *    every word written by the mic is also remembered — it
@@ -76,9 +80,11 @@ export type UseVoiceAskInputArgs = {
  *    start call from an earlier press is still pending (`voiceStarting`) or
  *    while a stop is still finishing (`voiceFinishing`) -- the Ask bar draws
  *    both as an amber button; stops an already-running recording;
- *    shows the permission message and stops there if access is not
- *    granted; otherwise starts recording and shows an error toast if
- *    starting fails.
+ *    stops there if access is not granted (the flag brings up the card
+ *    that asks, useMicAllowCard.tsx; under the Kids lock a line and a toast);
+ *    otherwise starts recording and shows an error toast if starting
+ *    fails. Allow on that card calls it again with `true`: the switch may
+ *    still read off here, and it never stops a recording.
  * 9. A Stop takes a moment: the back end reads the whole recording once more and
  *    the screen waits for that final text (`voiceFinishing`), which replaces the live
  *    words only if the box is still as the microphone left it. `finishDictation()` is
@@ -192,7 +198,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
    * The question box was emptied while the microphone was still listening (the X beside Ask, a
    * session clear, a hand delete-all). The listening loop writes "text before + everything heard"
    * into the box on every tick, so left running it puts the same words straight back and the clear
-   * looks like it did nothing (found on the real mic, 2026-10-02: speak, Ask, Stop, X). Emptying the
+   * looks like it did nothing (on the real mic: speak, Ask, Stop, X). Emptying the
    * box ends dictation. The stop goes straight to the back end rather than through
    * `stopVoiceTranscription`, which would write the final transcript into the box all over again.
    * `lastVoiceText` non-empty means the loop had written words, so a box that is simply still empty
@@ -222,9 +228,9 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
    * words (`lastVoiceText`) and the box's text in two separate state updates. Without batching (Steam's
    * React) there would be a render between them with the words set and the box still empty, and the
    * rule below would end dictation on the first words. This is the likely cause of the early stop seen
-   * with a real voice on tiny.en (2026-10-10), a guess from reading the code until the Deck shows it. A box
+   * with a real voice on tiny.en, a guess from reading the code until the Deck shows it. A box
    * can only have been emptied by the person if it was showing text first, so the rule waits until a
-   * render has shown the box filled. Then the X or a hand delete still ends dictation as before.
+   * render has shown the box filled. Then the X or a hand delete still ends dictation.
    */
   useEffect(() => {
     if (a.unifiedInput.trim() !== "") {
@@ -235,17 +241,18 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     endDictation(true);
   }, [voiceRecording, lastVoiceText, a.unifiedInput, endDictation]);
 
+  /* A question sent takes the card that asks about the microphone with it, as does the switch turned on. */
   useEffect(() => {
-    if (a.microphoneAccess) {
+    if (a.microphoneAccess || a.isAsking) {
       setMicPermissionDenied(false);
     }
-  }, [a.microphoneAccess]);
+  }, [a.microphoneAccess, a.isAsking]);
 
   const dismissMicPermissionDeny = useCallback(() => {
     setMicPermissionDenied(false);
   }, []);
 
-  const onMicInput = useCallback(() => {
+  const onMicInput = useCallback((allowed?: boolean) => {
     if (a.isAsking) {
       toaster.toast({
         title: "Mic is waiting",
@@ -258,16 +265,19 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     // Likewise while a Stop is still reading the recording: the new recording would have to wait for it.
     if (voiceStarting || voiceFinishing) return;
     if (voiceRecording) {
-      void beginStop();
+      if (allowed !== true) void beginStop();
       return;
     }
-    if (!a.microphoneAccess) {
+    /* Exactly `true`: a press handed a click event must not get past the switch. */
+    if (!a.microphoneAccess && allowed !== true) {
       setMicPermissionDenied(true);
-      toaster.toast({
-        title: "Permission required",
-        body: "Enable Voice input (microphone) in the Permissions tab to use speech-to-text.",
-        duration: 4500,
-      });
+      if (kidsLocked()) {
+        toaster.toast({
+          title: "Permission required",
+          body: "Enable Microphone in Settings, under Permissions, to use speech-to-text.",
+          duration: 4500,
+        });
+      }
       return;
     }
     setMicPermissionDenied(false);
@@ -285,6 +295,11 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
       .catch((e: unknown) => {
         setVoiceStarting(false);
         setVoiceRecording(false);
+        // The voice engine or its speech model is not there (left out at first setup, say): offer the download.
+        if (VOICE_DOWNLOAD_MISSING_CODES.includes(String((e as { code?: unknown } | null)?.code ?? ""))) {
+          void offerVoiceDownloads();
+          return;
+        }
         toaster.toast({
           title: "Voice input unavailable",
           body: e instanceof Error ? e.message : formatDeckyRpcError(e),

@@ -77,8 +77,8 @@ class TestStarterTagParity(unittest.TestCase):
         self.assertNotIn("qwen2.5vl", script)
 
     def test_the_no_model_message_sends_a_person_to_the_starter(self):
-        msg = no_installed_routing_models_message([], False)
-        self.assertIn(STARTER, msg)
+        msg = no_installed_routing_models_message([], "open_source_only", False, False)
+        self.assertIn("starter set", msg)
         self.assertNotIn("qwen2.5vl", msg)
 
 

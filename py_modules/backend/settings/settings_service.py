@@ -30,11 +30,13 @@ How it works:
     `_bool_default_false()`, `_bool_default_true()`, `_enum()` and
     `_coerced_str()`. Each setting that fits one of
     these shapes is one row in the `_SIMPLE_FIELDS` table rather than its
-    own function.
+    own function. The plain on/off switches are not written as rows: their
+    names and starting values are the list in `plain_switches.py` (written by
+    `scripts/settings_list.py`), and `_plain_switch_rows()` builds their rows.
  2. A setting whose rule needs something more -- another setting's value, an
     old name it migrated from, a nested structure, or a caller-supplied list
     of valid choices -- gets its own function instead
-    (`sanitize_preset_chip_animation()`, `sanitize_show_developer_tab()`,
+    (`sanitize_show_developer_tab()`,
     `sanitize_named_ollama_hosts()`, and others), and is applied by hand
     rather than through the table.
  3. `sanitize_settings()` runs every simple field through its table entry,
@@ -42,7 +44,9 @@ How it works:
     depend on each other -- the latency warning must stay below the request
     timeout (`_reconcile_latency_warning_before_timeout()`), and the model
     tier and its unlock flag are reconciled together
-    (`reconcile_model_policy_tier()`).
+    (`reconcile_model_policy_tier()`). Choices that took over from an older setting
+    (`answer_control_from()`, `suggestion_chips_from()`) read the old value only while the new one
+    is missing, and leave it in the file.
  4. `load_settings()` reads settings.json and runs it through
     `sanitize_settings()`. For an install from before the Permissions tab
     existed, it grants the three permissions the plugin was already using at
@@ -56,24 +60,22 @@ How it works:
     mid-save cannot leave settings.json half-written.
 
 Gotchas:
- - `preset_chip_fade_animation_enabled` is kept only because the screen
-   still reads it. It is worked out from `preset_chip_animation` rather than
-   saved on its own, because saving it independently could disagree with the
-   setting it is meant to describe.
  - A setting removed or renamed in a newer version does not vanish silently.
-   `sanitize_preset_chip_animation()` and `sanitize_show_developer_tab()` are
-   two examples of a value from an older install being carried forward to
-   its replacement, rather than falling back to the default -- which would
-   otherwise look to the person like the setting had reset itself.
+   `sanitize_show_developer_tab()` is an example of a value from an older
+   install being carried forward to its replacement, rather than falling back
+   to the default -- which would otherwise look to the person like the setting
+   had reset itself. The opposite case is the chip and answer animation
+   settings: chips always decode and answers always scramble, so
+   an old file's six animation keys are simply not read and not written back.
 """
 
 import json
-import math
 import os
 import re
 from typing import Any, Callable
 
 from backend.characters.ai_character_service import (
+    CAVEMAN_PRESET_ID,
     sanitize_ai_character_accent_intensity,
     sanitize_ai_character_custom_text,
     sanitize_ai_character_enabled,
@@ -83,6 +85,7 @@ from backend.characters.ai_character_service import (
 from backend.core.capabilities import legacy_grandfather_capabilities, sanitize_capabilities
 from backend.ollama.model_policy import reconcile_model_policy_tier
 from backend.prompts.reply_language_service import sanitize_reply_language
+from backend.settings.plain_switches import PLAIN_SWITCHES
 from backend.voice.voice_transcription_service import sanitize_voice_stt_model
 
 
@@ -125,42 +128,11 @@ def _enum(options: frozenset[str], default: str, *, strip: bool = False, lower: 
     return _coerce
 
 
-def _clamped_whole_number(default: int, minimum: int, maximum: int):
-    """A whole number clamped to ``[minimum, maximum]``, or ``default`` for anything that is not
-    a finite number.
-
-    ``bool`` is checked first because ``bool`` is a subclass of ``int`` in Python -- without that
-    check, a hand-edited ``true``/``false`` would silently become ``1``/``0`` instead of falling
-    back to the default. A float is truncated towards zero (matching the frontend's
-    ``Math.trunc``), and ``math.isfinite`` rejects ``NaN`` and the infinities before that
-    truncation runs. The final clamp is wrapped against ``OverflowError`` so a pathological input
-    can never escape this as an exception instead of a default.
-    """
-
-    def _coerce(value: Any) -> int:
-        if isinstance(value, bool):
-            return default
-        if isinstance(value, int):
-            whole = value
-        elif isinstance(value, float):
-            if not math.isfinite(value):
-                return default
-            whole = int(value)
-        else:
-            return default
-        try:
-            return max(minimum, min(maximum, whole))
-        except OverflowError:
-            return default
-
-    return _coerce
-
-
 def _coerced_str(max_len: int):
     """Trimmed and length-capped, and stringifies non-strings, so ``123`` becomes ``"123"``.
 
-    ``rag_corpus_version`` has always behaved this way and a version written as a number
-    would otherwise start coming back empty.
+    ``rag_corpus_version`` relies on this: a version written as a number would otherwise
+    come back empty.
     """
 
     def _coerce(value: Any) -> str:
@@ -185,9 +157,9 @@ def sanitize_unified_input_persistence_mode(
 ) -> str:
     """Validate persistence mode strings and fall back to the configured default.
 
-    "Remember what I typed" is one on/off switch now: ``persist_all`` is on, ``no_persist`` is off.
+    "Remember what I typed" is one on/off switch: ``persist_all`` is on, ``no_persist`` is off.
     ``persist_search_only`` is still a valid name so an older settings file loads and a downgrade
-    still reads it, but it loads as off, and the next save writes ``no_persist`` (plan 79).
+    still reads it, but it loads as off, and the next save writes ``no_persist``.
     """
     if isinstance(value, str) and value in valid_modes:
         return "no_persist" if value == "persist_search_only" else value
@@ -209,49 +181,17 @@ def sanitize_ask_mode(
 
 _VALID_DESKTOP_APP_LOG_LEVELS = frozenset({"off", "default", "verbose"})
 
-_VALID_PRESET_CHIP_ANIMATION = frozenset({"fade", "carousel", "static", "decode"})
-
-# Which tab a reopen lands on -- one value per option in roadmap D15. Read only by the
-# frontend; the backend's job here is to let the key survive a save_settings round trip.
+# Which tab a reopen lands on: always Main, the tab you left, or the tab you left only if it was left
+# recently. Read only by the frontend; the backend's job here is to let the key survive a
+# save_settings round trip.
 _VALID_TAB_RESUME_MODES = frozenset({"always_main", "resume", "resume_recent"})
 DEFAULT_TAB_RESUME_MODE = "resume"
 
 # How much hidden reasoning to ask the model for. Values match ASK_THINKING_BUDGET in
-# ollama_ask_budgets; the wire value is a boolean either way (D21). Defaults off: thinking
+# ollama_ask_budgets; the wire value is a boolean either way. Defaults off: thinking
 # costs latency and tokens, and an unrecognised value must not turn it on.
 _VALID_ASK_THINK_EFFORTS = frozenset({"off", "low", "medium", "high"})
 DEFAULT_ASK_THINK_EFFORT = "off"
-
-# How a streaming answer's newest letters look before they settle (roadmap "Streamed answers
-# arrive with the same scramble as the decode chips", plan 69). Off by default -- see D119.
-_VALID_STREAM_SCRAMBLE_STYLES = frozenset({"settle", "chip", "tail"})
-DEFAULT_STREAM_SCRAMBLE_STYLE = "settle"
-_VALID_STREAM_SCRAMBLE_COLORS = frozenset({"same", "dim", "green", "cyan"})
-DEFAULT_STREAM_SCRAMBLE_COLOR = "green"
-DEFAULT_STREAM_SCRAMBLE_SETTLE_MS = 400
-MIN_STREAM_SCRAMBLE_SETTLE_MS = 100
-MAX_STREAM_SCRAMBLE_SETTLE_MS = 1000
-
-
-def sanitize_preset_chip_animation(value: Any, legacy_fade: Any) -> str:
-    """Main-tab preset chip animation mode; migrates from legacy fade boolean when unset.
-
-    ``stream`` was retired by the Ghost in the Shell chip-decode rewrite. A Deck whose
-    settings.json still holds it maps forward to ``decode`` rather than falling through to the
-    ``fade`` default below -- a silent downgrade to fade would read as "the setting reset itself."
-    Python is authoritative here (D13); ``normalizePresetChipAnimation`` in
-    bonsaiSettingsNormalizers.ts mirrors this exact mapping.
-    """
-    if isinstance(value, str):
-        t = value.strip()
-        if t == "stream":
-            return "decode"
-        if t in _VALID_PRESET_CHIP_ANIMATION:
-            return t
-    if legacy_fade is False:
-        return "static"
-    return "fade"
-
 
 
 def sanitize_show_developer_tab(value: Any, legacy_show_debug_tab: Any = None) -> bool:
@@ -286,9 +226,9 @@ NAMED_OLLAMA_HOST_VALUE_MAX = 128
 def sanitize_frozen_test_chips(value: Any) -> list[str]:
     """QA-only: exact questions pinned into the preset carousel, in order.
 
-    Free text on purpose. The carousel's older compile-time freeze resolved each entry against
-    the built-in preset list and skipped anything that did not match, which made it useless for
-    the questions QA actually runs -- those are not built-in presets. Order is preserved because
+    Free text on purpose. Resolving each entry against the built-in preset list and skipping
+    anything that did not match would be useless for the questions QA actually runs -- those are
+    not built-in presets. Order is preserved because
     a testing.md row is a sequence, and duplicates are dropped because a repeated chip wastes a
     carousel slot the tester is trying to step through.
     """
@@ -352,13 +292,57 @@ OLLAMA_KEEP_ALIVE_OPTIONS = frozenset(
 )
 DEFAULT_OLLAMA_KEEP_ALIVE = "5m"
 
-# "terse" is the first stop of the Reply style slider (plan 93): the short answer in every Ask mode.
+# "terse" is the first stop of the Reply style slider: the short answer in every Ask mode.
 REPLY_VERBOSITY_OPTIONS = frozenset({"terse", "caveman", "balanced", "detailed"})
 DEFAULT_REPLY_VERBOSITY = "balanced"
 
 
 _reply_verbosity_field = _enum(REPLY_VERBOSITY_OPTIONS, DEFAULT_REPLY_VERBOSITY)
 _ollama_keep_alive_field = _enum(OLLAMA_KEEP_ALIVE_OPTIONS, DEFAULT_OLLAMA_KEEP_ALIVE)
+
+
+# How long and how hard the AI answers, the Developer tab's three tuning rows, and how many
+# suggestion buttons show. Python and TypeScript (bonsaiSettingsOldChoices.ts) hold the same rules.
+_VALID_TUNE_MODES = frozenset({"auto", "speed", "strategy", "expert"})
+_VALID_TUNE_LENGTHS = frozenset({"auto", "terse", "balanced", "detailed"})
+_VALID_TUNE_THINKING = frozenset({"auto", "off", "low", "medium", "high"})
+_answer_control_field = _enum(frozenset({"auto", "quick"}), "auto", strip=True)
+_suggestion_chips_field = _enum(frozenset({"two", "one", "off"}), "two", strip=True)
+
+
+def answer_control_from(raw: dict, reply_verbosity: str) -> str:
+    """Auto or Quick. While none is saved, the old Terse style (passed in already cleaned up) is Quick.
+
+    Everything else is Auto: the old Expert, Detailed and thinking, and a saved ``deep``, a third choice
+    the plugin had for a few days. A key that is there but unusable does not make the old style count.
+    """
+    if "answer_control" in raw:
+        return _answer_control_field(raw["answer_control"])
+    return "quick" if reply_verbosity == "terse" else "auto"
+
+
+def suggestion_chips_from(raw: dict) -> str:
+    """Two, one or off. While none is saved, the old one-button switch decides between two and one."""
+    if "suggestion_chips" in raw:
+        return _suggestion_chips_field(raw["suggestion_chips"])
+    return "one" if raw.get("preset_single_chip") is True else "two"
+
+
+def caveman_character_from(raw: dict, reply_verbosity: str) -> dict:
+    """The Caveman reply style is the Caveman character now: a saved one switches him on, once.
+
+    Read only while no ``answer_control`` is saved, which is a file from before the change, so turning the
+    character off later stays off. A character that is on already is kept. A typed description left over
+    from a switched-off character is cleared, because it would outvote Caveman, as picking him does.
+    """
+    if "answer_control" in raw or reply_verbosity != "caveman" or raw.get("ai_character_enabled") is True:
+        return {}
+    return {
+        "ai_character_enabled": True,
+        "ai_character_random": False,
+        "ai_character_preset_id": CAVEMAN_PRESET_ID,
+        "ai_character_custom_text": "",
+    }
 
 
 # These two are the only field-table entries that also have callers outside this module
@@ -374,7 +358,7 @@ def sanitize_reply_verbosity(value: Any) -> str:
 def sanitize_reply_verbosity_with_old_terse_switch(value: Any, old_terse_mode: Any) -> str:
     """The slider's stop, reading the old Terse switch once.
 
-    Before plan 93 Terse was its own switch (``terse_mode``). A saved literal ``True`` puts the
+    An older settings file may still hold the old Terse switch (``terse_mode``). A saved literal ``True`` puts the
     slider on its Terse stop whatever style was saved; anything else (false, garbled, missing)
     leaves the slider where it was. ``terse_mode`` is never in the result, so the next save does
     not write it again.
@@ -443,60 +427,44 @@ def sanitize_rag_corpus_path(value: Any) -> str:
 
 
 # --- the field table ---------------------------------------------------------
-# One row per setting whose rule is a plain shape. Adding such a setting is one row here
-# plus one in the TypeScript table; `tests/contracts/settings-defaults.json` fails if the
-# two disagree. Anything needing a legacy migration, another field's value, or a nested
-# structure is deliberately absent -- see the functions above and `sanitize_settings` below.
+# One row per setting whose rule is a plain shape. The plain on/off switches are not written
+# here: their names and starting values are the list in `scripts/settings_list.json`, written
+# into `plain_switches.py` by `scripts/settings_list.py`, and `_plain_switch_rows` turns each
+# into a row. Every other row is written by hand, here and in the TypeScript table;
+# `tests/contracts/settings-defaults.json` fails if the two disagree. Anything needing a legacy
+# migration, another field's value, or a nested structure is deliberately absent -- see the
+# functions above and `sanitize_settings` below. A name must not be in both the list and the
+# special rules in `sanitize_settings`: those are laid over the table afterwards, so its row
+# would do nothing. `scripts/settings_list.py --check` finds the usual shapes (a name written as a
+# key here or in `sanitize_settings`); `tests/test_settings_list.py` sends every listed name through
+# `sanitize_settings` and finds any other shape.
+
+
+def _plain_switch_rows() -> dict[str, Any]:
+    """A row for each plain switch: off unless saved as exactly True, or on unless saved as exactly False."""
+    return {name: _bool_default_true if on else _bool_default_false for name, on in PLAIN_SWITCHES.items()}
+
+
 _SIMPLE_FIELDS: dict[str, Any] = {
-    # Developer and Desktop logging opt-ins.
-    "desktop_debug_note_auto_save": _bool_default_false,
-    "desktop_ask_verbose_logging": _bool_default_false,
-    "show_onscreen_debug_hud": _bool_default_false,
-    # QA only: forces every eligible preset-carousel slot to a session RAG chip.
-    "dev_force_session_rag_chips": _bool_default_false,
-    # Speed-mode VRAM preload: warm the default Ask model at boot instead of on the first
-    # question. Developer switch first (roadmap); off by default.
-    "dev_preload_ask_model": _bool_default_false,
-    # One suggestion chip instead of two (roadmap [chips]). Two stays the shipped default (D43).
-    "preset_single_chip": _bool_default_false,
+    **_plain_switch_rows(),
     "desktop_app_log_level": _enum(_VALID_DESKTOP_APP_LOG_LEVELS, "off", strip=True),
-    # Defaults to "resume" rather than an off-like value: D15 option B is the locked
-    # behavior, and this control exists to compare the alternatives, not to gate it.
+    # Defaults to "resume" rather than an off-like value: resuming the tab you left is the
+    # intended behavior, and this control exists to compare the alternatives, not to gate it.
     "tab_resume_mode": _enum(_VALID_TAB_RESUME_MODES, DEFAULT_TAB_RESUME_MODE, strip=True),
-    # Ask behavior.
-    "input_sanitizer_user_disabled": _bool_default_false,
-    "latency_timeouts_custom_enabled": _bool_default_false,
     "ask_think_effort": _enum(_VALID_ASK_THINK_EFFORTS, DEFAULT_ASK_THINK_EFFORT, strip=True),
     "ollama_keep_alive": _ollama_keep_alive_field,
-    # On for a fresh install (plan 93): a missing value takes the default; a saved ``False`` stays off.
-    "ollama_local_on_deck": _bool_default_true,
-    # Off unless the person turns it on -- it changes how the Deck starts.
-    "ollama_local_autostart": _bool_default_false,
-    "model_allow_high_vram_fallbacks": _bool_default_false,
-    # Presentation, defaulting on: only an explicit ``False`` turns these off.
-    "strategy_spoiler_masking_enabled": _bool_default_true,
-    "strategy_spoiler_auto_reveal_after_consent": _bool_default_false,
-    # Knowledge base.
-    "use_local_knowledge_base": _bool_default_false,
-    # Kill-switch for the vector half of retrieval. Defaults on: only an explicit ``False``
-    # turns it off, and turning it off leaves keyword search fully working.
-    "rag_hybrid_retrieval_enabled": _bool_default_true,
+    # Never read from an older setting: ``auto`` leaves the Auto / Quick choice alone.
+    "tune_mode": _enum(_VALID_TUNE_MODES, "auto", strip=True),
+    "tune_length": _enum(_VALID_TUNE_LENGTHS, "auto", strip=True),
+    "tune_thinking": _enum(_VALID_TUNE_THINKING, "auto", strip=True),
     "rag_corpus_version": _coerced_str(64),
     # How big the chat's own words are drawn. Normal unless the person picks another; an old
     # settings file with no value, or an unrecognised one, reads as Normal.
-    "chat_text_size": _enum(frozenset({"small", "normal", "large"}), "normal", strip=True),
-    # Developer-tab switch: a streaming answer's newest text scrambles for a moment before
-    # settling, the way a decode chip does. Off by default (plan 69).
-    "stream_scramble_enabled": _bool_default_false,
-    "stream_scramble_style": _enum(
-        _VALID_STREAM_SCRAMBLE_STYLES, DEFAULT_STREAM_SCRAMBLE_STYLE, strip=True
-    ),
-    "stream_scramble_color": _enum(
-        _VALID_STREAM_SCRAMBLE_COLORS, DEFAULT_STREAM_SCRAMBLE_COLOR, strip=True
-    ),
-    "stream_scramble_settle_ms": _clamped_whole_number(
-        DEFAULT_STREAM_SCRAMBLE_SETTLE_MS, MIN_STREAM_SCRAMBLE_SETTLE_MS, MAX_STREAM_SCRAMBLE_SETTLE_MS
-    ),
+    "chat_text_size": _enum(frozenset({"tiny", "small", "normal", "large"}), "normal", strip=True),
+    # How much a Strategy answer hides: ``strict`` also covers bosses, endings and chapters,
+    # ``default`` is the long-standing rule, ``open`` covers nothing. A missing or
+    # unrecognised value reads as ``default``, so an old file keeps today's behaviour.
+    "spoiler_tier": _enum(frozenset({"strict", "default", "open"}), "default", strip=True),
 }
 
 
@@ -537,10 +505,6 @@ def sanitize_settings(
     mp_tier, mp_unlock = reconcile_model_policy_tier(
         raw.get("model_policy_tier"), raw.get("model_policy_non_foss_unlocked")
     )
-    preset_chip_animation = sanitize_preset_chip_animation(
-        raw.get("preset_chip_animation"),
-        raw.get("preset_chip_fade_animation_enabled"),
-    )
     out: dict[str, Any] = {name: coerce(raw.get(name)) for name, coerce in _SIMPLE_FIELDS.items()}
 
     # Everything below needs something a table row cannot express: another field's value,
@@ -566,20 +530,6 @@ def sanitize_settings(
             ),
             # Read a legacy key as well as their own.
             "screenshot_attachment_preset": resolve_screenshot_attachment_preset(raw, "low"),
-            "preset_chip_animation": preset_chip_animation,
-            # Deprecated, and derived from the live field rather than read independently.
-            #
-            # D13 resolved the TS/Python split here **towards TypeScript**, against the general
-            # "Python is authoritative" rule, because reading this key on its own produces a
-            # self-contradictory payload: ``preset_chip_animation: "carousel"`` alongside
-            # ``preset_chip_fade_animation_enabled: True`` says fades are on while a non-fade
-            # animation is selected. The frontend already derived it on both the normalize and
-            # the save path (``settingsPayload.ts``), so Python was the odd one out.
-            #
-            # Harmless where it is consumed: ``MainTabPresetRow`` gates on
-            # ``presetChipAnimation === "fade" && presetChipFadeAnimationEnabled``, so the flag
-            # is only ever read when the animation is already ``fade``.
-            "preset_chip_fade_animation_enabled": preset_chip_animation == "fade",
             "show_developer_tab": sanitize_show_developer_tab(
                 raw.get("show_developer_tab"), raw.get("show_debug_tab")
             ),
@@ -607,10 +557,18 @@ def sanitize_settings(
             "voice_stt_model": sanitize_voice_stt_model(raw.get("voice_stt_model")),
         }
     )
+    # Read from what was just cleaned up: the older settings above stay in the file beside these.
+    out["answer_control"] = answer_control_from(raw, out["reply_verbosity"])
+    out["suggestion_chips"] = suggestion_chips_from(raw)
+    out.update(caveman_character_from(raw, out["reply_verbosity"]))
+    # "Not now" on the offer to read the game's log only counts while that permission is off.
+    out["log_question_off"] = (
+        raw.get("log_question_off") is True and not out["capabilities"]["steam_logs_read"]
+    )
     return out
 
 
-# The removed Steam ban lookup's saved key name and permission name (plan 86). Only the names are
+# The removed Steam ban lookup's saved key name and permission name. Only the names are
 # kept here, to find and drop them from an older settings file.
 _RETIRED_STEAM_KEY = "steam_web_api_key"
 _RETIRED_STEAM_PERMISSION = "steam_web_api"

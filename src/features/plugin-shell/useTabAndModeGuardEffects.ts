@@ -3,13 +3,13 @@
  *
  * Purpose: Two independent effects that each undo one piece of state when a setting no longer
  * allows it: bouncing off the Developer tab if it gets hidden while a person is on it, and
- * clearing the strategy guide's branch state whenever Ask mode leaves "strategy".
+ * clearing the strategy guide's branch state whenever Ask mode leaves "strategy" (Auto keeps it).
  *
  * Used for: `index.tsx`, right after the settings and Ask orchestration hooks they read from
  * exist.
  *
- * Solves: Nothing new — the same two effects `Content` used to declare inline, moved out as a
- * tight, adjacent pair (each is a one-line guard with no state of its own).
+ * Solves: Keeps the two effects out of `Content` as a tight, adjacent pair (each is a one-line
+ * guard with no state of its own).
  *
  * Does not: Decide what strategy mode's branch state means, or draw the Developer tab toggle —
  * `useBonsaiAskOrchestration.ts` and `DeveloperTab`/`SettingsTab` do that.
@@ -17,6 +17,7 @@
 import { useEffect } from "react";
 import { toaster } from "@decky/api";
 
+import { modeKeepsChoiceButtons } from "../ask/auto/effectiveAskMode";
 import type { useBonsaiPluginShell } from "./useBonsaiPluginShell";
 import type { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestration";
 
@@ -56,7 +57,7 @@ export function useTabAndModeGuardEffects({
   }, [showDeveloperTab, currentTab, settingsLoaded]);
 
   useEffect(() => {
-    if (askMode !== "strategy") {
+    if (!modeKeepsChoiceButtons(askMode)) {
       setStrategyGuideBranches(null);
     }
   }, [askMode, setStrategyGuideBranches]);

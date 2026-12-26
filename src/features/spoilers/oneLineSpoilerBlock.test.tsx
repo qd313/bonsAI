@@ -7,15 +7,13 @@
  * Soul Master teleports.\n```") drew a cover that opened onto the word "undefined", and the raw
  * shape (no safety net that turn) drew no cover at all: the spoiler showed as plain code text.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
 import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
-
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 const F = "`".repeat(3);
 const SECRET = "The Soul Master teleports.";

@@ -53,10 +53,11 @@ way, checked by `_normalize_checklist_payload()` for a title and at least two
 items.
 
 While an answer is still streaming in, `hide_incomplete_strategy_branch_fence()`
-and `hide_incomplete_strategy_checklist_fence()` cut an in-progress block out
-of the visible text, so a half-written fence or a raw block of JSON never
-flashes on screen before the final parse replaces it with the real picker or
-checklist.
+cuts an in-progress block out of the visible text, so a half-written fence or a
+raw block of JSON never flashes on screen before the final parse replaces it
+with the real picker or checklist. It takes a checklist out first, through
+`hide_incomplete_strategy_checklist_fence()`, which is also used on a finished
+answer whose checklist could not be read.
 
 Gotchas:
  - `hide_incomplete_strategy_checklist_fence()` keeps whatever text follows
@@ -80,13 +81,17 @@ import re
 from typing import Any
 from urllib.parse import unquote
 
+from backend.strategy.broken_box_close import close_broken_box
+from backend.strategy.truncated_json_repair import _repair_truncated_json
+
 # Must match the prefix composed by the Deck plugin when the user picks a branch.
 STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
 
 # The menu's name is the two words joined by a hyphen or an underscore, in any case. The small model
-# on the Deck writes the underscore in many answers (2026-10-08), and the buttons must still show.
+# on the Deck writes the underscore in many answers, and the buttons must still show.
+# It also sometimes leaves "strategy" out ("bonsai-branches"), which reads the same.
 # Every check that finds the menu fence uses this one spelling.
-_BRANCH_FENCE_NAME = r"bonsai[-_]strategy[-_]branches"
+_BRANCH_FENCE_NAME = r"bonsai[-_](?:strategy[-_])?branches"
 _BRANCH_FENCE_NAME_RE = re.compile(_BRANCH_FENCE_NAME, re.IGNORECASE)
 # The opener with no end-of-word test: "...branchesX" still opens the menu, as it always did.
 _FENCE_OPEN_PREFIX_RE = re.compile(r"```\s*" + _BRANCH_FENCE_NAME, re.IGNORECASE)
@@ -109,8 +114,8 @@ def find_branch_fence_name(text: str) -> int:
 
 
 def hide_incomplete_strategy_branch_fence(text: str) -> str:
-    """Hide strategy-branch fence bodies from streaming visible text (picker comes from final extract)."""
-    raw = text or ""
+    """Hide choice boxes and checklists from streaming visible text (both are drawn from the final extract)."""
+    raw = hide_incomplete_strategy_checklist_fence(text or "")  # every live and stopped answer comes through here
     m = _FENCE_OPEN_RE.search(raw)
     if m:
         # Hide even after the closing ``` — final extract owns the branch UI.
@@ -136,7 +141,7 @@ def drop_unclosed_strategy_fence(raw: str) -> str:
     the fence hidden -- so the model never sees, and never finishes, the half-written JSON. The
     next piece is plain prose. Left in the stitched raw text, the open fence would sit in front of
     that prose, and both hide helpers cut "from the fence to the end", so the whole continuation
-    vanished with it (Deck 2026-09-30, SOFT-PREDICT-04: 1,018 letters lost, no choice menu).
+    vanished with it (seen on the Deck: 1,018 letters lost, no choice menu).
 
     Dropping the dead fence before the next piece is asked for keeps the prose in front of it and
     lets the continuation stand on its own. A fence that has a closing marker is left alone: the
@@ -164,9 +169,9 @@ def hide_incomplete_strategy_checklist_fence(text: str) -> str:
     """
     Drop a checklist fence the parser refused, so raw JSON never reaches the answer bubble.
 
-    The branch path has had `hide_incomplete_strategy_branch_fence` since the picker shipped;
-    the checklist path had no twin, so a rejected fence stayed in the visible text. Measured on
-    device 2026-08-28: a one-item checklist fails `_normalize_checklist_payload`'s two-item floor,
+    The branch path has `hide_incomplete_strategy_branch_fence`; without a twin for the checklist
+    path a rejected fence would stay in the visible text. Measured on
+    device: a one-item checklist fails `_normalize_checklist_payload`'s two-item floor,
     `_extract_checklist_fence` returns the text untouched, and the user reads
     `{"title":"General Deck Performance Tip","items":[...]}` inside the reply -- where it is also
     its own D-pad stop that does nothing on A.
@@ -175,7 +180,7 @@ def hide_incomplete_strategy_checklist_fence(text: str) -> str:
     checklist *after* the coaching prose, so a tail is model drift rather than payload, and dropping
     it would lose real text.
     """
-    raw = text or ""
+    raw = close_broken_box(text or "")
     idx = raw.find(_CHECKLIST_FENCE_OPEN)
     if idx < 0:
         return raw
@@ -234,42 +239,10 @@ def _parse_strategy_json_blob(json_blob: str) -> dict[str, Any] | None:
     return None
 
 
-def _repair_truncated_json(blob: str) -> str:
-    """Close unclosed braces/brackets/strings when the model cuts off mid-JSON."""
-    s = (blob or "").rstrip()
-    if not s:
-        return s
-    in_string = False
-    escape = False
-    stack: list[str] = []
-    for ch in s:
-        if in_string:
-            if escape:
-                escape = False
-            elif ch == "\\":
-                escape = True
-            elif ch == '"':
-                in_string = False
-            continue
-        if ch == '"':
-            in_string = True
-        elif ch == "{":
-            stack.append("}")
-        elif ch == "[":
-            stack.append("]")
-        elif ch in "}]" and stack and stack[-1] == ch:
-            stack.pop()
-    if in_string:
-        s += '"'
-    while stack:
-        s += stack.pop()
-    return s
-
-
 # Placeholder text the model sometimes copies straight out of the prompt's worked example instead
-# of filling it in. Seen on the Deck 2026-09-04 and again 2026-09-05: the picker asked
+# of filling it in. Seen on the Deck twice: the picker asked
 # "Where are you at in … ?" with the game's name replaced by three dots. The prompt example was
-# rewritten the same day so there is nothing left to copy; this is the belt to that pair of braces,
+# rewritten so there is nothing left to copy; this is the belt to that pair of braces,
 # because a picker whose question has a hole where the game's name belongs tells the player nothing.
 _ELLIPSIS_CHARS = ("…", "...")
 
@@ -534,7 +507,7 @@ def _normalize_checklist_payload(data: dict[str, Any] | None) -> dict[str, Any] 
 
 def _extract_checklist_fence(raw_text: str) -> tuple[str, dict[str, Any] | None]:
     """Markdown ```bonsai-strategy-checklist ... ``` form."""
-    text = raw_text or ""
+    text = close_broken_box(raw_text or "")
     if _CHECKLIST_FENCE_OPEN not in text:
         return text, None
 
@@ -575,8 +548,9 @@ def extract_strategy_checklist(raw_text: str) -> tuple[str, dict[str, Any] | Non
     return _extract_checklist_fence(raw_text or "")
 
 
-def format_strategy_checklist_state_block(state: dict[str, Any] | None) -> str:
-    """Compact plugin-owned checklist progress for strategy follow-up system prompts."""
+def format_strategy_checklist_state_block(state: dict[str, Any] | None, *, short: bool = False) -> str:
+    """Compact plugin-owned checklist progress for strategy follow-up system prompts. ``short``: the reply
+    is a short one that writes no list, so the AI is told what was tried and not to revise the fence."""
     if not isinstance(state, dict):
         return ""
     title = str(state.get("title", "") or "").strip()
@@ -608,10 +582,12 @@ def format_strategy_checklist_state_block(state: dict[str, Any] | None) -> str:
         lines.append("done: " + "; ".join(done_labels) + "\n")
     if pending_labels:
         lines.append("pending: " + "; ".join(pending_labels) + "\n")
-    lines.append(
-        "Revise the ```bonsai-strategy-checklist fence on this reply: drop completed steps, add next steps if stuck, "
-        "never mark items done the user did not complete.\n"
-    )
+    lines.append("Leave out what the player has already tried (the done steps, and anything they say they tried).\n")
+    if not short:
+        lines.append(
+            "Revise the ```bonsai-strategy-checklist fence on this reply: drop completed steps, add next steps if stuck, "
+            "never mark items done the user did not complete.\n"
+        )
     return "".join(lines)
 
 
@@ -628,7 +604,7 @@ def extract_strategy_guide_branches(raw_text: str) -> tuple[str, dict[str, Any] 
     On any parse/validation failure for both shapes, returns (text_with_fence_or_tag_still_present, None)
     for the fence path only; if fence absent, bracket failure returns original text.
     """
-    text = raw_text or ""
+    text = close_broken_box(raw_text or "")
     vis, payload = _extract_fence(text)
     if payload is not None:
         return vis, payload

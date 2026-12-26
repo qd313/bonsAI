@@ -14,11 +14,11 @@
  *
  * Solves: Keeps four connection-related pieces of state — the typed
  * address, the address actually in use, the last reachability check, and a
- * counter used to reset the Ollama tab — together as one clearly named
+ * counter used to reset the AI tab — together as one clearly named
  * piece, instead of scattered loose across the plugin's main screen.
  *
  * Does not: Actually talk to the AI, or decide whether the address is
- * reachable — that check lives on the Ollama tab. Does not save the
+ * reachable — that check lives on the AI tab. Does not save the
  * address to disk by itself either — see pluginStorage for where that
  * happens.
  */
@@ -46,7 +46,7 @@ export type OllamaConnectionState = {
   persistOllamaIpIfRoutingToLan: (ip: string) => void;
   lastConnectionStatus: DeveloperConnectionStatus | null;
   setLastConnectionStatus: React.Dispatch<React.SetStateAction<DeveloperConnectionStatus | null>>;
-  /** Bumped to remount the Ollama tab, discarding its internal state. */
+  /** Bumped to remount the AI tab, discarding its internal state. */
   ollamaTabResetKey: number;
   resetOllamaTab: () => void;
 };

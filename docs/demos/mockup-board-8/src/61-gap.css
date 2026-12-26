@@ -1,0 +1,29 @@
+<style>
+/* ============================================================
+   Board 8, tab 1 (plan 109): the gap between the suggestion chips and the question box.
+   The panels are the kit's Main tab (mainTab2 + dock2). Only the dock's one row gap changes:
+   2 (today, the plugin's own number), 5 or 8. Everything here starts with .b8t1.
+   ============================================================ */
+
+/* the dock's one gap: chips to question box */
+.b8t1-g2 .k2-dock { gap: 2px; }
+.b8t1-g5 .k2-dock { gap: 5px; }
+.b8t1-g8 .k2-dock { gap: 8px; }
+
+/* the close-up under each panel: chip foot, the gap, box top, four times bigger */
+.b8t1-zoom { margin: 10px auto 4px; width: 300px; max-width: 100%; }
+.b8t1-zcap { margin: 0 0 4px; font-size: 12px; color: #9fb0c2; }
+.b8t1-zframe { background: #0e1419; border: 1px solid rgba(255,255,255,.08); border-radius: 6px; padding: 0 16px; overflow: hidden; }
+.b8t1-zchip { height: 26px; margin-right: 90px; border: 4px solid rgba(255,255,255,.10); border-top: 0; border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, rgba(40,52,64,.55), rgba(16,22,30,.6)); }
+.b8t1-zgap { position: relative; }
+.b8t1-zgap::before { content: ""; position: absolute; right: 40px; top: 0; bottom: 0; width: 2px; background: #6fd3ff; }
+.b8t1-zgap::after { content: ""; position: absolute; right: 34px; top: 0; bottom: 0; width: 14px; border-top: 2px solid #6fd3ff; border-bottom: 2px solid #6fd3ff; box-sizing: border-box; }
+.b8t1-zlab { position: absolute; right: 56px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #6fd3ff; white-space: nowrap; }
+.b8t1-zbox { height: 26px; border: 4px solid rgba(255,255,255,.09); border-bottom: 0; border-radius: 16px 16px 0 0; background: #131a22; }
+
+/* the line under each panel: what changes against today */
+.b8t1-cost { margin: 6px 0 0; font-size: 13px; color: #c8d4e0; }
+.b8t1-cost b { color: #fff; }
+.b8t1-new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; background: rgba(111,211,255,.14); color: #6fd3ff; font-size: 11px; font-weight: 700; }
+</style>

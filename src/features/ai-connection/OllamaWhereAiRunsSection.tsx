@@ -1,12 +1,12 @@
 /**
- * Title: Where AI runs section
+ * Title: The "AI and models" section (the file keeps its old name, "Where AI runs")
  *
- * Purpose: The "Where AI runs" panel at the top of the Ollama tab, where
+ * Purpose: The "AI and models" panel at the top of the AI tab, where
  * you choose whether the AI runs on this Deck itself or on a PC somewhere
  * on your home network — and everything involved in setting that up:
- * installing or updating Ollama on the Deck, picking a starting model
- * set of models to start with, finding a PC's Ollama on the network automatically, and
- * testing the connection either way.
+ * installing or updating Ollama on the Deck, picking a starter
+ * set of models to start with, finding a PC's Ollama on the network automatically,
+ * testing the connection either way, and the one "AI models" button into the AI models box.
  *
  * Used for: OllamaTab, the first section drawn.
  *
@@ -16,27 +16,31 @@
  * toggle.
  *
  * Does not: Pull, browse, or manage individual models one at a time, or
- * decide the try-order between them — that is PullModelsModal and the
- * model routing panels. This section only installs or updates Ollama and,
+ * decide the try-order between them — that is the AI models box its button
+ * opens. This section only installs or updates Ollama and,
  * on a Deck with no models, offers the starter models in the same box flow.
  *
  * How it works:
  *
- *     ┌─ Where AI runs ──────────────────────────────────┐
- *     │ [ Run AI on this Deck ]         toggle              │
+ *     ┌─ AI and models ────────────────────────────────────┐
+ *     │ [ Run the AI on this Deck ]     toggle              │
  *     │ [ Start the AI with the Deck ]  toggle (autostart)  │
- *     │  — if Run-on-Deck is ON —                            │
- *     │ [ Install Ollama / Update AI & models ]              │
- *     │ [ Browse models… ]                                   │
- *     │ [ Cancel ]  (only while a setup runs)                │
- *     │ setup log / status line                              │
+ *     │  — if Run-on-Deck is ON — (OllamaLocalSetupBlock)    │
+ *     │ [ Install Ollama / Update the AI ]                   │
+ *     │   while a setup runs, it gives way to one job card   │
+ *     │   with Cancel at its top right (JobCard)             │
+ *     │ [ AI models    <licence level>  › ]                  │
+ *     │ last result / sites line                             │
+ *     │ ( the connection line )                              │
  *     │  — if Run-on-Deck is OFF —                            │
  *     │ Saved Ollama hosts (LAN)  <- quick-pick buttons      │
  *     │ Save current PC address as quick host                │
- *     │ PC address [______]  [Test connection] [Find LAN]    │   (Find LAN: everyone)
+ *     │ PC address [______________________________________]  │   (the row's whole width)
+ *     │ its hint             [Test connection] [Find LAN]    │   (Find LAN: everyone)
  *     │ This Deck's IP: …                                    │
  *     │ Found on LAN (mDNS)  <- Use / Save per host          │
  *     │ Connected · Ollama vX · N models  /  Unreachable     │
+ *     │ [ AI models    <licence level>  › ]                  │
  *     └────────────────────────────────────────────────────────┘
  *
  * 1. onTestConnection() probes whichever host is currently selected — this
@@ -49,9 +53,9 @@
  *    the starter models; yes runs the engine-then-models setup, no installs
  *    the engine only.
  * 3. While a local setup runs, a poll every 1.5 seconds reads its status
- *    and fills in the log tail on screen; once it reports done with no
- *    error, a separate effect runs the connection test again automatically
- *    and, if this was an update, refreshes the model catalog.
+ *    and the job card shows it in plain words (ollamaSetupJob.ts); once it
+ *    reports done with no error, a separate effect runs the connection test
+ *    again automatically and, if this was an update, refreshes the model catalog.
  * 4. runMdnsDiscovery() searches the local network for other Ollama
  *    services advertised over mDNS/Bonjour — offered to everyone, but only
  *    when Ask is not already pointed at this Deck.
@@ -61,17 +65,18 @@
  *
  * Gotchas:
  * - The Deck-local setup buttons form one fixed vertical chain — toggle →
- *   Start-at-boot toggle → Install/Update → Browse → Test connection — and
+ *   Start-at-boot toggle → Install/Update → AI models → Test connection — and
  *   Up/Down on every one of them is wired by hand to match it, because
  *   Steam's own automatic layout guess does not follow it correctly here.
- *   While a setup runs, Install/Update and Browse are disabled and the
- *   chain is Start-at-boot toggle → Cancel → Test connection.
- * - The "Browse models…" button on this panel registers itself as the
- *   return-focus target for the models hub modal. A second, less-used
- *   entry point to the same hub exists on the main Ollama tab but is not
- *   wired the same way — only this one needs to be, since it is the one
- *   people actually press, and its absence here was invisible until it
- *   was checked on the Deck.
+ *   While a setup runs, the job card's Cancel stands in for Install/Update,
+ *   and the chain is Start-at-boot toggle → Cancel → AI models → Test connection.
+ *   With the AI on a PC the chain is Start-at-boot toggle → saved PCs' row (with saved PCs) →
+ *   Save row → PC address → Test connection
+ *   (Find LAN while Test is greyed; Right from Test reaches Find LAN beside it, Left comes back) →
+ *   each found PC's row → AI models, the section's last stop; Up walks the same stops back.
+ * - The "AI models" button (OllamaModelsButton.tsx) is the one way into the
+ *   AI models box and its one return-focus owner ("ollama-models-hub"): only one
+ *   copy is drawn, by the setup block on the Deck or below the connection row on a PC.
  * - A connection test against this Deck's own loopback address gets a much
  *   longer timeout than a LAN test, because probing it can itself start
  *   the Ollama service if it was not already running.
@@ -97,18 +102,19 @@ import {
   unregisterOllamaTabLocalGetter,
 } from "./ollamaTabLocalSurvival";
 import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll";
-import {
-  registerModalReturnFocusOwner,
-  rememberModalReturnFocus,
-} from "../../shared/dpad/modalReturnFocusRegistry";
+import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
-import { OllamaSetupStatusLine } from "./OllamaSetupStatusLine";
+import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
+import { OllamaConnectionLine } from "./OllamaConnectionLine";
+import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
+import { lastRunningOllamaSetupStatus, noteOllamaSetupStatus, useOllamaSetupStatusReader } from "./ollamaSetupJob";
 import { useOllamaLocalAutostart } from "./useOllamaLocalAutostart";
 import { useMdnsOllamaDiscovery } from "./useMdnsOllamaDiscovery";
 import { tabMdnsDiscovery } from "./mdnsDiscoveryStore";
 import { useLocalOllamaSetupFlow } from "./useLocalOllamaSetupFlow";
 import { useSettingsLoadedFlag } from "../settings/useSettingsLoadedFlag";
 import { isHttpsOllamaAddress, OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE } from "./ollamaAddress";
+import { statusForAddress, useAddressBox, type TestedConnection } from "./testedConnection";
 import type {
   MdnsOllamaHost,
   LocalOllamaSetupStatus,
@@ -122,12 +128,10 @@ import {
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
 } from "./OllamaWhereAiRunsSection.constants";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
-import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
-import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
 
 export type { OllamaWhereAiRunsSectionProps } from "./OllamaWhereAiRunsSection.types";
@@ -135,6 +139,39 @@ export type { OllamaWhereAiRunsSectionProps } from "./OllamaWhereAiRunsSection.t
 /** Steam calls a Focusable's move handlers (never a Decky Button's); the typings do not list them, hence the cast. */
 function focusableMoves(onMoveUp: () => boolean, onMoveDown: (() => void) | (() => boolean) | undefined): Record<string, unknown> {
   return { onMoveUp, onMoveDown };
+}
+
+/** The object Steam puts in a Focusable's `navRef` once its node is mounted. */
+type SteamNode = { TakeFocus?: (gamepad?: boolean) => unknown } | null;
+
+/**
+ * The ring onto `target`: Steam's own transfer onto the node of the row around it first, then the target's own
+ * focus if that did not land it (a sibling inside one container, where a plain focus is safe). False with no target.
+ */
+function takeRowThenFocus(node: { current: SteamNode }, target: HTMLElement | null | undefined): boolean {
+  if (!target) return false;
+  if (!takeStopInTabBody(node, target)) focusInTabBody(target);
+  return true;
+}
+
+/** Steam's own transfer onto another row's node: the only safe move across rows. False with no node, or a refusal. */
+function takeSteamNode(node: SteamNode): boolean {
+  if (!node || typeof node.TakeFocus !== "function") return false;
+  try {
+    return node.TakeFocus(true) !== false;
+  } catch {
+    return false;
+  }
+}
+
+const STOP_QUERY = "[tabindex], button, input";
+
+/** The innermost stop inside `host` (a switch inside the wrapper that holds its moves), never the wrapper itself. */
+function innermostStop(host: HTMLElement | null): HTMLElement | null {
+  // focus-patterns-allow: element-scoped query on this component's own row ref, never the page.
+  const all = host ? Array.from(host.querySelectorAll<HTMLElement>(STOP_QUERY)) : [];
+  // focus-patterns-allow: element-scoped query inside the same row, to skip a wrapper that holds a stop.
+  return all.find((el) => !el.querySelector(STOP_QUERY)) ?? null;
 }
 
 /**
@@ -170,18 +207,40 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   onMoveUpFromFirst,
   onMoveDownFromConnectionRow,
   connectionTestBtnRef,
+  modelPolicyTier,
+  modelsHandleRef,
 }) => {
   // Not a prop -- see settingsLoadedSignal.ts for why the automatic connection check below
   // needs this without index.tsx threading a value down through the tab's own payload hook.
   const settingsLoaded = useSettingsLoadedFlag();
-  // Find LAN, its found-hosts list and its message: for everyone whenever the AI runs on a PC (plan 96,
-  // the maintainer 2026-10-18; plan 72 had held it back to the Developer tab for 0.6.0).
+  // Find LAN, its found-hosts list and its message: for everyone whenever the AI runs on a PC.
   const findLanShown = !ollamaLocalOnDeck;
   const [deckIp, setDeckIp] = useState<string>("...");
-  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(
-    () => peekOllamaTabLocalPending()?.connectionStatus ?? null
-  );
+  const [tested, setTested] = useState<TestedConnection>(() => {
+    const kept = peekOllamaTabLocalPending();
+    return { status: kept?.connectionStatus ?? null, address: kept?.testedAddress };
+  });
+  /* The address a test goes to now. Everything below reads only the result that was tested with it. */
+  const address = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
+  const connectionStatus = statusForAddress(tested, address);
+  const boxStillHolds = useAddressBox("tab", ollamaIp, ollamaLocalOnDeck);
+  /*
+   * The newest result, also kept outside React's state, so a press that waited for a check reads its answer at once
+   * (the state's new value only arrives with the next render). Written by `recordStatus` with the state, always.
+   */
+  const latestTestedRef = useRef<TestedConnection>(tested);
+  const recordStatus = (status: ConnectionStatus | null, testedAddress: string | null | undefined) => {
+    const next = { status, address: testedAddress };
+    latestTestedRef.current = next;
+    setTested(next);
+  };
+  /** The check running now, so an Install press made before it answered can wait for it. */
+  const probeInFlightRef = useRef<Promise<void> | null>(null);
+  /** True while an Install / Update press waits for that check; the button reads "Checking…" and a second press does nothing. */
+  const [checkingBeforeStart, setCheckingBeforeStart] = useState(false);
   const [connectionTesting, setConnectionTesting] = useState(false);
+  /** True while any check is out, the quiet one when the tab opens included: the connection line reads "Checking". */
+  const [probing, setProbing] = useState(false);
   const [mdnsDiscovering, setMdnsDiscovering] = useState(false);
   const [mdnsHosts, setMdnsHosts] = useState<MdnsOllamaHost[]>(
     () => peekOllamaTabLocalPending()?.mdnsHosts ?? []
@@ -189,7 +248,24 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const [mdnsDiscoveryMessage, setMdnsDiscoveryMessage] = useState<string | null>(
     () => peekOllamaTabLocalPending()?.mdnsDiscoveryMessage ?? null
   );
-  const [localSetupStatus, setLocalSetupStatus] = useState<LocalOllamaSetupStatus | null>(null);
+  /*
+   * The setup run's status. A tab rebuilt mid-run (a Decky box closing, the section opened again) starts from the run
+   * it was showing, so the job card is there at once; every status also goes to the job card's memory
+   * (ollamaSetupJob.ts), which keeps reading it while this tab is not on screen.
+   */
+  const [localSetupStatus, setLocalSetupStatusState] = useState<LocalOllamaSetupStatus | null>(lastRunningOllamaSetupStatus);
+  /* Whether Ollama answered the last check: undefined before any answer (a run seen then is called an update). */
+  const engineReadyRef = useRef<boolean | undefined>(undefined);
+  const setLocalSetupStatus = useCallback((st: LocalOllamaSetupStatus | null) => {
+    /*
+     * null is "Run the AI on this Deck" going off: the block is hidden, but the run the back end is doing is not stopped, so
+     * the job card's memory keeps it (the bar shows it, with Cancel) and reads its status itself until it ends.
+     */
+    if (st !== null) noteOllamaSetupStatus(st, engineReadyRef.current);
+    setLocalSetupStatusState(st);
+  }, []);
+  /* This tab reads the run's status only while the switch is on; with it off the job reads the status itself. */
+  useOllamaSetupStatusReader(ollamaLocalOnDeck);
   const localSetupBusy = localSetupStatus?.phase === "running";
   const setupAutoTestRanRef = useRef(false);
   const onTestConnectionRef = useRef<(opts?: { quiet?: boolean }) => Promise<void>>(async () => {});
@@ -198,14 +274,13 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * Which mode -- Ollama on this Deck (true) or on the network (false) -- the automatic probe last
    * ran for; null before the first. Keyed on the mode rather than "ran once" because after a plugin
    * reload this tab can mount before settings arrive, while `ollamaLocalOnDeck` still reads its
-   * default false: the one probe then went to the saved network address (or the "192.168.1."
-   * placeholder), failed, and the tab showed "Could not reach Ollama" and offered Install Ollama
-   * with Ollama answering on this Deck the whole time (plugin log 2026-09-23 21:44:45, "Name or
-   * service not known"). When settings land and the mode flips, the probe runs again for it.
+   * default false: a probe then goes to the saved network address (or the "192.168.1."
+   * placeholder), fails, and the tab would show "Could not reach Ollama" and offer Install Ollama
+   * with Ollama answering on this Deck the whole time. When settings land and the mode flips, the
+   * probe runs again for it.
    */
-  const autoProbeModeRef = useRef<boolean | null>(
-    peekOllamaTabLocalPending()?.connectionStatus != null ? ollamaLocalOnDeck : null
-  );
+  // A kept result switches the check on opening off only when it is for the address in the box now.
+  const autoProbeModeRef = useRef<boolean | null>(connectionStatus != null ? ollamaLocalOnDeck : null);
   /** Only the newest probe may set the status: an older one finishing late must not overwrite it. */
   const probeSeqRef = useRef(0);
   const [autostartStatus, setAutostartStatus] = useState<OllamaLocalAutostartStatus | null>(null);
@@ -214,149 +289,127 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const ollamaIpConnectionNavRef = useRef<HTMLDivElement>(null);
   const ollamaLocalToggleNavRef = useRef<HTMLDivElement>(null);
   const ollamaAutostartToggleNavRef = useRef<HTMLDivElement>(null);
-  const installUpdateBtnRef = useRef<HTMLButtonElement | null>(null);
-  const browseModelsBtnRef = useRef<HTMLButtonElement | null>(null);
-  const cancelSetupBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  const focusLocalToggle = useCallback((): boolean => {
-    const host = ollamaLocalToggleNavRef.current;
-    const target = host?.querySelector<HTMLElement>("[tabindex], button, input");
-    if (!target) return false;
-    focusInTabBody(target);
-    return true;
-  }, []);
-
-  const focusAutostartToggle = useCallback((): boolean => {
-    const host = ollamaAutostartToggleNavRef.current;
-    // focus-patterns-allow: element-scoped query on this component's own wrapper ref, same sanctioned pattern as focusLocalToggle two blocks above.
-    const target = host?.querySelector<HTMLElement>("[tabindex], button, input");
-    if (!target) return false;
-    focusInTabBody(target);
-    return true;
-  }, []);
+  /* The "Local Ollama setup" block's way in: Update (or the job card's Cancel) from above, AI models from below. */
+  const localSetupEntryRef = useRef<LocalSetupEntry>(null);
 
   /*
-   * Put the ring on a button of the chain, unless the plugin itself has it greyed. A greyed Decky
-   * button is not a disabled control: it keeps its place in Steam's graph and takes the ring
-   * (measured 2026-09-16, 2026-10-12), so asking the button whether it is `disabled` never skips
-   * one -- that is how Down from Update landed on greyed Browse and Cancel could not be reached.
-   * `greyed` is the plugin's own state for that button.
+   * The two switches' Steam nodes: the Focusable each switch's moves sit on (DenseSwitchRow's `navOnWrapper`). Steam
+   * does not honour a ToggleField's own move handler: its own move runs after it, which on the Deck took Down
+   * from "Start the AI with the Deck" past Update onto Browse. A move onto a
+   * switch is Steam's transfer onto its wrapper, then a plain focus on the switch itself if that did not land it.
    */
-  const focusChainBtn = useCallback((ref: { current: HTMLButtonElement | null }, greyed: boolean): boolean => {
-    const el = ref.current;
-    if (!el || greyed) return false;
-    focusInTabBody(el);
-    return true;
-  }, []);
-
-  /* Test connection is greyed exactly when its own `disabled` prop below says so. */
-  const testConnectionGreyed = connectionTesting || localSetupBusy || (!ollamaLocalOnDeck && !ollamaIp.trim());
-
-  const focusInstallUpdateBtn = useCallback((): boolean => focusChainBtn(installUpdateBtnRef, false), [focusChainBtn]);
+  const runSwitchNavRef = useRef<SteamNode>(null);
+  const bootSwitchNavRef = useRef<SteamNode>(null);
+  const focusLocalToggle = useCallback(
+    (): boolean => takeRowThenFocus(runSwitchNavRef, innermostStop(ollamaLocalToggleNavRef.current)),
+    [],
+  );
+  const focusAutostartToggle = useCallback(
+    (): boolean => takeRowThenFocus(bootSwitchNavRef, innermostStop(ollamaAutostartToggleNavRef.current)),
+    [],
+  );
 
   /*
-   * Cancel is taken away when the run ends (cancelled, finished or failed). With the ring on it, nothing
-   * held the ring afterwards until the next Down (Deck, 2026-10-14, plan93-P93-B10-CANCEL.json). The ring
-   * goes to the Update / Install button: Steam's own transfer onto its row first, then the button's own
-   * focus if that did not land it.
+   * Test connection is greyed exactly when its own `disabled` prop below says so: only with the AI on a PC. On this
+   * Deck it is the connection line, a stop in every state (a check, or a setup run, going included), so the chain
+   * through it is the same both ways. A greyed Decky button is not a disabled control: it keeps its place in Steam's
+   * graph and takes the ring (measured on the Deck), so the plugin's own state decides, never `disabled`.
    */
-  const updateRowNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
-  const cancelRowRef = useHandRingOnGone(() => {
-    try {
-      updateRowNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    const update = installUpdateBtnRef.current;
-    if (!elementHasGamepadFocus(update)) focusInstallUpdateBtn();
-  });
+  const testConnectionGreyed = !ollamaLocalOnDeck && (connectionTesting || !ollamaIp.trim());
+
   /* Find LAN's own Steam node: after its box closes the ring comes back through Steam's transfer, then a plain focus if that did not land it. */
-  const findLanNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+  const findLanNavRef = useRef<SteamNode>(null);
   const findLanBtnRef = useRef<HTMLButtonElement | null>(null);
-  const takeFindLan = useCallback((): boolean => {
-    try {
-      findLanNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    const el = findLanBtnRef.current;
-    if (!el) return false;
-    if (!elementHasGamepadFocus(el)) focusInTabBody(el);
-    return true;
-  }, []);
+  const takeFindLan = useCallback((): boolean => takeRowThenFocus(findLanNavRef, findLanBtnRef.current), []);
   /*
    * Up from the connection row (Find LAN, Test connection) with the AI on a PC: the PC address box, else the Save
-   * row, never past them. Steam's own move skipped both and the old fall-back went to the second switch 5 of 5
-   * times (Deck 2026-10-22, plan97-A-FINDLAN-UP.json); with the tab scrolled, the panel scroll took the press and
-   * the ring stayed put. Both moves go through the stop's own Steam node (the box's `navRef`, the shape the
+   * row, never past them. Steam's own move skips both (seen on the Deck);
+   * with the tab scrolled, the panel scroll takes the press and the ring stays put. Both moves go through the stop's own Steam node (the box's `navRef`, the shape the
    * Search tab's find box uses). The address box is a sibling of the buttons inside the row, so a plain focus is
    * a safe second try there; the Save row is another row, so only Steam's transfer moves the ring onto it.
    */
-  const addressNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+  const addressNavRef = useRef<SteamNode>(null);
   /* The input inside Steam's text field: a `ref` on the field itself would hold Steam's component, not an element. */
   const addressInputRef = useRef<HTMLInputElement | null>(null);
-  const saveRowNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
-  const takeAddress = useCallback((): boolean => {
-    const el = addressInputRef.current;
-    if (!el) return false;
-    try {
-      addressNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    if (!elementHasGamepadFocus(el)) focusInTabBody(el);
-    return true;
-  }, []);
-  const takeSaveRow = useCallback((): boolean => {
-    const node = saveRowNavRef.current;
-    if (!node || typeof node.TakeFocus !== "function") return false;
-    try {
-      return node.TakeFocus(true) !== false;
-    } catch {
-      return false;
-    }
-  }, []);
-  /* The connection row's Steam nodes, so a move onto Test connection (Down from the address, Left from Find LAN) is a transfer. */
-  const testRowNavRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
-  const takeTestConnection = useCallback((): boolean => {
-    const el = connectionTestBtnRef?.current;
-    if (!el) return false;
-    try {
-      testRowNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    if (!elementHasGamepadFocus(el)) focusInTabBody(el);
-    return true;
-  }, [connectionTestBtnRef]);
-  const focusBrowseModelsBtn = useCallback(
-    (): boolean => focusChainBtn(browseModelsBtnRef, localSetupBusy),
-    [focusChainBtn, localSetupBusy],
+  const saveRowNavRef = useRef<SteamNode>(null);
+  /* The saved PCs' row above the Save row (drawn only with saved PCs): one stop going Up and Down, another row. */
+  const savedRowNavRef = useRef<SteamNode>(null);
+  const takeAddress = useCallback((): boolean => takeRowThenFocus(addressNavRef, addressInputRef.current), []);
+  const takeSaveRow = useCallback((): boolean => takeSteamNode(saveRowNavRef.current), []);
+  const takeSavedRow = useCallback(
+    (): boolean => namedOllamaHosts.length > 0 && takeSteamNode(savedRowNavRef.current),
+    [namedOllamaHosts.length],
   );
-  const focusCancelSetupBtn = useCallback((): boolean => focusChainBtn(cancelSetupBtnRef, false), [focusChainBtn]);
+  /* The connection row's Steam nodes, so a move onto Test connection (Down from the address, Left from Find LAN) is a transfer. */
+  const testRowNavRef = useRef<SteamNode>(null);
+  const takeTestConnection = useCallback(
+    (): boolean => takeRowThenFocus(testRowNavRef, connectionTestBtnRef?.current),
+    [connectionTestBtnRef],
+  );
 
   const focusConnectionTestBtn = useCallback(
-    (): boolean => focusChainBtn(connectionTestBtnRef ?? { current: null }, testConnectionGreyed),
-    [connectionTestBtnRef, focusChainBtn, testConnectionGreyed],
+    (): boolean => !testConnectionGreyed && takeTestConnection(),
+    [takeTestConnection, testConnectionGreyed],
   );
 
-  /** Down from the last button of the chain: Test connection, or (it is disabled while a setup runs) on to the next section. */
-  const moveDownToTestOrOn = useCallback((): boolean => {
-    if (focusConnectionTestBtn()) return true;
+  /*
+   * The AI models button with the AI on a PC: the section's last stop, after the
+   * connection row. With the AI on this Deck the setup block draws it instead, under Update.
+   */
+  const pcModelsRef = useRef<OllamaModelsButtonHandle>(null);
+  /** Down to the AI models button with the AI on a PC, else on to the next section. */
+  const moveDownToModelsOrOn = useCallback((): boolean => {
+    if (!ollamaLocalOnDeck && pcModelsRef.current?.take()) return true;
     onMoveDownFromConnectionRow?.();
     return true;
-  }, [focusConnectionTestBtn, onMoveDownFromConnectionRow]);
+  }, [ollamaLocalOnDeck, onMoveDownFromConnectionRow]);
+
+  /*
+   * The PCs Find LAN found, one row each ("Use <name>", "Save"), between the connection row and AI models. Each row
+   * is its own Focusable with its own Steam node, so Down and Up hand the ring from row to row through Steam's
+   * transfer, then a plain focus on the row's Use if that did not land it. Steam's own move, and a hand-wired
+   * Down from the connection row, would pass over them.
+   */
+  const foundCount = findLanShown ? mdnsHosts.length : 0;
+  const foundRowNavs = useRef<{ current: SteamNode }[]>([]);
+  const foundUseBtns = useRef<(HTMLButtonElement | null)[]>([]);
+  const foundRowNav = (i: number) => (foundRowNavs.current[i] ??= { current: null });
+  const takeFoundRow = useCallback(
+    (i: number): boolean => i >= 0 && i < foundCount && takeRowThenFocus(foundRowNav(i), foundUseBtns.current[i]),
+    [foundCount],
+  );
+  /** Down out of the connection row: the first found PC when the list shows, else AI models, else the next section. */
+  const moveDownPastConnection = useCallback(
+    (): boolean => takeFoundRow(0) || moveDownToModelsOrOn(),
+    [moveDownToModelsOrOn, takeFoundRow],
+  );
+
+  /** Down from the last button of the chain: Test connection, or (it is disabled while a setup runs) on past it. */
+  const moveDownToTestOrOn = useCallback((): boolean => {
+    if (focusConnectionTestBtn()) return true;
+    return moveDownPastConnection();
+  }, [focusConnectionTestBtn, moveDownPastConnection]);
 
   /**
    * Down from the PC address box: Test connection (the first stop of the row), else Find LAN when Test is
-   * greyed, else on to the next section. Steam's own geometry skipped both (Deck 2026-10-18, plan 96).
+   * greyed, else on to the next section. Steam's own geometry skips both.
    */
   const handleMoveDownFromAddress = useCallback((): boolean => {
     if (!testConnectionGreyed && takeTestConnection()) return true;
     if (findLanShown && takeFindLan()) return true;
-    onMoveDownFromConnectionRow?.();
-    return true;
-  }, [findLanShown, onMoveDownFromConnectionRow, takeFindLan, takeTestConnection, testConnectionGreyed]);
+    return moveDownPastConnection();
+  }, [findLanShown, moveDownPastConnection, takeFindLan, takeTestConnection, testConnectionGreyed]);
+
+  /** Up onto the connection row from under it: Test connection, else Find LAN (Test greyed), else the address. */
+  const moveUpToConnectionRow = useCallback(
+    (): boolean => (!testConnectionGreyed && takeTestConnection()) || takeFindLan() || takeAddress() || takeSaveRow(),
+    [takeAddress, takeFindLan, takeSaveRow, takeTestConnection, testConnectionGreyed],
+  );
+  /** Up from the AI models button with the AI on a PC: the last found PC when the list shows, else the connection row. */
+  const handleMoveUpFromPcModels = useCallback(
+    (): boolean => takeFoundRow(foundCount - 1) || moveUpToConnectionRow(),
+    [foundCount, moveUpToConnectionRow, takeFoundRow],
+  );
 
   /** Right from Test connection: Find LAN. Left from Find LAN: Test connection. */
   const handleMoveRightFromTest = useCallback((): boolean => (findLanShown ? takeFindLan() : false), [findLanShown, takeFindLan]);
@@ -366,19 +419,19 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   );
 
   /**
-   * Local Deck setup vertical chain: toggle → Start-at-boot toggle → Install/Update → Browse → Test.
-   * While a setup runs, Install/Update and Browse are disabled and Cancel stands in for them.
-   * The startup-entry toggle sits right under "Run AI on this Deck" in both branches (local install
+   * Local Deck setup vertical chain: toggle → Start-at-boot toggle → Install/Update → AI models → Test.
+   * While a setup runs the job card's Cancel stands in for Install/Update (OllamaLocalSetupBlock.tsx).
+   * The startup-entry toggle sits right under "Run the AI on this Deck" in both branches (local install
    * UI shown or not), so both the "on" fallback and the "off" plain fallback land on it rather than
    * back on the first toggle.
    */
   const handleMoveUpFromConnection = useCallback((): boolean => {
-    if (ollamaLocalOnDeck && (focusBrowseModelsBtn() || focusCancelSetupBtn())) return true;
+    if (ollamaLocalOnDeck && localSetupEntryRef.current?.enterFromBottom()) return true;
     if (!ollamaLocalOnDeck && (takeAddress() || takeSaveRow())) return true;
     return tryMoveUpWithPanelScroll(ollamaIpConnectionNavRef.current, focusAutostartToggle);
-  }, [focusAutostartToggle, focusBrowseModelsBtn, focusCancelSetupBtn, ollamaLocalOnDeck, takeAddress, takeSaveRow]);
+  }, [focusAutostartToggle, ollamaLocalOnDeck, takeAddress, takeSaveRow]);
 
-  /* Folded (plan 91): Up from the first switch goes to the section's own line, which the tab hands in. */
+  /* Up from the first switch goes to the section's own line, which the tab hands in. */
   const handleMoveUpFromLocalToggle = useCallback((): boolean => {
     return onMoveUpFromFirst?.() || tryMoveUpWithPanelScroll(ollamaLocalToggleNavRef.current);
   }, [onMoveUpFromFirst]);
@@ -391,32 +444,35 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     return focusLocalToggle();
   }, [focusLocalToggle]);
 
+  /*
+   * Down from "Start the AI with the Deck". With the AI on a PC: the saved PCs' row when there are saved PCs, else the
+   * Save row, else the PC address box, the stops Up visits. Going straight to Test connection would pass them all.
+   */
   const handleMoveDownFromAutostartToggle = useCallback((): boolean => {
-    if (ollamaLocalOnDeck && (focusInstallUpdateBtn() || focusCancelSetupBtn())) return true;
+    if (ollamaLocalOnDeck && localSetupEntryRef.current?.enterFromTop()) return true;
+    if (!ollamaLocalOnDeck && (takeSavedRow() || takeSaveRow() || takeAddress())) return true;
     return moveDownToTestOrOn();
-  }, [focusCancelSetupBtn, focusInstallUpdateBtn, moveDownToTestOrOn, ollamaLocalOnDeck]);
+  }, [moveDownToTestOrOn, ollamaLocalOnDeck, takeAddress, takeSavedRow, takeSaveRow]);
 
   useLayoutEffect(() => {
     const local = consumeOllamaTabLocalPending();
     if (!local) return;
-    setConnectionStatus(local.connectionStatus);
+    recordStatus(local.connectionStatus, local.testedAddress);
     setMdnsHosts(local.mdnsHosts);
     setMdnsDiscoveryMessage(local.mdnsDiscoveryMessage);
-    if (local.connectionStatus != null) {
-      autoProbeModeRef.current = ollamaLocalOnDeck;
-    }
   }, []);
 
   useEffect(() => {
     registerOllamaTabLocalGetter(() => ({
-      connectionStatus,
+      connectionStatus: tested.status,
+      testedAddress: tested.address,
       mdnsHosts,
       mdnsDiscoveryMessage,
       // The Install options menu is gone; the snapshot's field stays for its shape.
       localInstallMenuOpen: false,
     }));
     return () => unregisterOllamaTabLocalGetter();
-  }, [connectionStatus, mdnsHosts, mdnsDiscoveryMessage]);
+  }, [tested, mdnsHosts, mdnsDiscoveryMessage]);
 
   useEffect(() => {
     callDeckyWithTimeout<[], string>("get_deck_ip", [], DECKY_RPC_TIMEOUT_MS)
@@ -430,14 +486,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   const onTestConnection = async (opts?: { quiet?: boolean }) => {
     const quiet = opts?.quiet === true;
-    const target = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
+    const target = address;
     if (!target) return;
     if (isHttpsOllamaAddress(target)) {
       // Refused, not tried: bonsAI only speaks plain http to Ollama, and an https address must
       // never be sent as http behind the person's back. The back end refuses it the same way.
       ++probeSeqRef.current;
       const refused = { reachable: false, error: OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE };
-      setConnectionStatus(refused);
+      recordStatus(refused, target);
       onLastConnectionStatus?.(refused);
       return;
     }
@@ -452,29 +508,61 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     const seq = ++probeSeqRef.current;
     if (!quiet) {
       setConnectionTesting(true);
-      setConnectionStatus(null);
+      recordStatus(null, target);
     }
+    let finish: () => void = () => {};
+    const running = new Promise<void>((r) => (finish = r));
+    probeInFlightRef.current = running;
+    setProbing(true);
     try {
       const result = await callDeckyWithTimeout<[string, number], ConnectionStatus>(
         "test_ollama_connection",
         [target, TEST_CONNECTION_TIMEOUT_SECONDS],
         rpcDeadlineMs
       );
-      if (seq !== probeSeqRef.current) return;
-      setConnectionStatus(result);
+      if (seq !== probeSeqRef.current || (!ollamaLocalOnDeck && !boxStillHolds(target))) return;
+      recordStatus(result, target);
       onLastConnectionStatus?.(result);
       if (result.reachable && !ollamaLocalOnDeck) onPersistOllamaIp(target);
     } catch (e: unknown) {
-      if (seq !== probeSeqRef.current) return;
+      if (seq !== probeSeqRef.current || (!ollamaLocalOnDeck && !boxStillHolds(target))) return;
       const failed = { reachable: false, error: formatDeckyRpcError(e) };
-      setConnectionStatus(failed);
+      recordStatus(failed, target);
       onLastConnectionStatus?.(failed);
     } finally {
       if (!quiet) setConnectionTesting(false);
+      if (probeInFlightRef.current === running) probeInFlightRef.current = null;
+      if (seq === probeSeqRef.current) setProbing(false);
+      finish();
     }
   };
 
   onTestConnectionRef.current = onTestConnection;
+
+  /*
+   * Install / Update. Whether this Deck has any model decides what the press does (none: a box offers the starter
+   * models; some: the update runs), and that is only known once the quiet check has answered. A press made before
+   * it answered must not read "no answer" as "has models", or it would start the engine-only update with no models
+   * at all. So the press waits for the check, the button reading "Checking…", and a second press meanwhile does
+   * nothing. No answer at all counts as no models:
+   * the box is a question, so asking is the safe side.
+   */
+  const pressInstallOrUpdate = async () => {
+    if (localSetupBusy || checkingBeforeStart) return;
+    if (statusForAddress(latestTestedRef.current, address) == null) {
+      setCheckingBeforeStart(true);
+      try {
+        await (probeInFlightRef.current ?? onTestConnectionRef.current({ quiet: true }));
+      } finally {
+        setCheckingBeforeStart(false);
+      }
+    }
+    const known = statusForAddress(latestTestedRef.current, address);
+    runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
+      offerStarterModels: !(known?.models?.length ?? 0),
+      installedModels: known?.models ?? [],
+    });
+  };
 
   // Auto-probe on mount, and again when the on-Deck / network mode changes, so the Install/Update
   // label reflects reachability without Test connection. Typing a new host still waits for an
@@ -483,8 +571,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // Waits for settingsLoaded first: this tab can mount before the plugin's saved settings come
   // back, while ollamaLocalOnDeck and ollamaIp still read this render's opening defaults rather
   // than what is actually saved. Probing then went to the wrong host and logged a failure it
-  // caused itself, even though Ollama was answering normally the whole time
-  // (workshop:test-evidence/plan64-OLLAMA-TAB-AFTER-RELOAD.json). Once settings do land, this effect
+  // caused itself, even though Ollama was answering normally the whole time. Once settings do land, this effect
   // re-runs from the settingsLoaded dependency and probes exactly once, for the real values.
   useEffect(() => {
     if (!settingsLoaded) return;
@@ -498,6 +585,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   }, [ollamaLocalOnDeck, settingsLoaded]);
 
   const ollamaEngineReady = Boolean(connectionStatus?.reachable);
+  engineReadyRef.current = connectionStatus == null ? undefined : ollamaEngineReady;
 
   const { openMdnsDiscoveryConfirm } = useMdnsOllamaDiscovery({
     mdnsDiscovering,
@@ -508,12 +596,12 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     localSetupBusy,
     onBeforeDeckyModal,
     onCompleteDeckyModalClose,
-    // A search outlives this copy of the tab: the box closing rebuilds it (plan 96, Deck 2026-10-18).
+    // A search outlives this copy of the tab: the box closing rebuilds it.
     store: tabMdnsDiscovery,
     returnFocusId: "ollama-find-lan",
   });
 
-  const { formatLocalSetupStageLine, cancelLocalSetup, runLocalSetupInPlace } = useLocalOllamaSetupFlow({
+  const { runLocalSetupInPlace } = useLocalOllamaSetupFlow({
     ollamaLocalOnDeck,
     localSetupStatus,
     setLocalSetupStatus,
@@ -534,7 +622,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   return (
       <PanelSection>
-        {/* Folded (plan 91 § 2b): one line per switch; each one's longer text shows in the tab's help strip. */}
+        {/* One line per switch; each one's longer text shows in the tab's help strip. */}
         <PanelSectionRow>
           <div
             ref={ollamaLocalToggleNavRef}
@@ -542,14 +630,16 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}
           >
             <DenseSwitchRow
-              label="Run AI on this Deck"
+              label="Run the AI on this Deck"
               help={OLLAMA_ROW_HELP.runOnDeck}
               checked={ollamaLocalOnDeck}
               onChange={(c) => setOllamaLocalOnDeck(c)}
               nav={{
                 onMoveUp: () => handleMoveUpFromLocalToggle(),
                 onMoveDown: () => handleMoveDownFromLocalToggle(),
+                navRef: runSwitchNavRef,
               }}
+              navOnWrapper
             />
           </div>
         </PanelSectionRow>
@@ -568,7 +658,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               nav={{
                 onMoveUp: () => handleMoveUpFromAutostartToggle(),
                 onMoveDown: () => handleMoveDownFromAutostartToggle(),
+                navRef: bootSwitchNavRef,
               }}
+              navOnWrapper
             >
             {autostartStatus?.reason ? (
               <div
@@ -592,159 +684,19 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
         </PanelSectionRow>
         {ollamaLocalOnDeck ? (
           <PanelSectionRow>
-            <Focusable
-              className="bonsai-settings-bleed"
-              flow-children="vertical"
-              style={{
-                width: "100%",
-                maxWidth: "100%",
-                minWidth: 0,
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-              }}
-            >
-              <div
-                className="bonsai-prose"
-                style={{ fontSize: textPx(11), color: "#b8c6d6", fontWeight: 600, letterSpacing: "0.03em", userSelect: "none" }}
-              >
-                Local Ollama setup
-                {connectionStatus?.reachable && Array.isArray(connectionStatus.models) ? (
-                  <span style={{ fontWeight: 400, color: "#9fb7d5", marginLeft: 8 }}>
-                    Installed: {connectionStatus.models.length}
-                  </span>
-                ) : null}
-              </div>
-              <Focusable
-                flow-children="horizontal"
-                style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 8, width: "100%" }}
-                {...focusableMoves(() => focusAutostartToggle(), () => focusBrowseModelsBtn() || focusCancelSetupBtn())}
-                {...({ navRef: updateRowNavRef } as Record<string, unknown>)}
-                {...helpAttributes(
-                  ollamaEngineReady ? "Update AI & models" : "Install Ollama",
-                  localSetupBusy ? OLLAMA_ROW_HELP.setupBusy : ollamaEngineReady ? undefined : OLLAMA_ROW_HELP.setupFirstTime,
-                )}
-              >
-                <Button
-                  ref={(el) => {
-                    installUpdateBtnRef.current = el as HTMLButtonElement | null;
-                    // Its box (the download notice) rebuilds this tab on close; the shell hands the
-                    // ring back here rather than leaving it on the tab bar (plan72-F3-DL.json).
-                    registerModalReturnFocusOwner("ollama-local-setup", el as HTMLElement | null);
-                  }}
-                  className="bonsai-settings-focus-btn"
-                  onClick={() => {
-                    // Runs in place (nothing while a run is going: the button stays a stop so the ring is never on a dead one).
-                    // Known to be empty (engine not up, or up with no models): a box then asks about the starter models.
-                    const noModels = connectionStatus != null && !(connectionStatus.models?.length ?? 0);
-                    runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
-                      offerStarterModels: noModels,
-                    });
-                  }}
-                  style={{
-                    flex: "1 1 100%",
-                    minHeight: 36,
-                    minWidth: 0,
-                    padding: "6px 8px",
-                    fontSize: textPx(11),
-                    fontWeight: 600,
-                    borderRadius: 4,
-                    border: "1px solid rgba(56,189,248,0.55)",
-                    background: localSetupBusy
-                      ? "rgba(14,32,48,0.5)"
-                      : "linear-gradient(180deg, rgba(56,189,248,0.22) 0%, rgba(14,116,144,0.35) 100%)",
-                    color: "#e0f2fe",
-                  }}
-                  aria-label={
-                    ollamaEngineReady
-                      ? "Update AI engine and installed models"
-                      : "Install Ollama on this Deck"
-                  }
-                >
-                  {localSetupBusy
-                    ? ollamaEngineReady
-                      ? "Updating…"
-                      : "Installing…"
-                    : ollamaEngineReady
-                      ? "Update AI & models"
-                      : "Install Ollama"}
-                </Button>
-              </Focusable>
-              <Focusable
-                flow-children="horizontal"
-                style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 8, width: "100%" }}
-                {...focusableMoves(() => focusInstallUpdateBtn(), () => moveDownToTestOrOn())}
-              >
-                <Button
-                  className={FOCUS_RING_BTN_CLASS}
-                  ref={(el) => {
-                    browseModelsBtnRef.current = el as HTMLButtonElement | null;
-                    // This is the button users actually press to reach the models hub; the one on
-                    // OllamaTab is a second, less-used entry point. Wiring only that one is why
-                    // the 2026-08-04 focus log showed armedId: null for this modal.
-                    registerModalReturnFocusOwner("ollama-models-hub", el as HTMLElement | null);
-                  }}
-                  disabled={localSetupBusy}
-                  onClick={() => {
-                    rememberModalReturnFocus("ollama-models-hub");
-                    onBeforeDeckyModal();
-                    onOpenOllamaModelsHub({ initialSection: "browse" });
-                  }}
-                  style={{
-                    flex: "1 1 160px",
-                    minHeight: 36,
-                    minWidth: 0,
-                    padding: "6px 8px",
-                    fontSize: textPx(11),
-                    fontWeight: 600,
-                    borderRadius: 4,
-                    border: "1px solid rgba(56,189,248,0.45)",
-                    background: localSetupBusy
-                      ? "rgba(14,32,48,0.5)"
-                      : "linear-gradient(180deg, rgba(56,189,248,0.15) 0%, rgba(14,116,144,0.28) 100%)",
-                    color: "#e0f2fe",
-                  }}
-                  aria-label="Browse and pull Ollama models"
-                >
-                  Browse models…
-                </Button>
-              </Focusable>
-              {localSetupBusy ? (
-                <Focusable
-                  flow-children="horizontal"
-                  style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 8, width: "100%" }}
-                  {...focusableMoves(() => focusInstallUpdateBtn() || focusAutostartToggle(), () => moveDownToTestOrOn())}
-                  ref={cancelRowRef}
-                >
-                  <Button
-                    className={FOCUS_RING_BTN_CLASS}
-                    ref={(el) => {
-                      cancelSetupBtnRef.current = el as HTMLButtonElement | null;
-                    }}
-                    onClick={() => void cancelLocalSetup()}
-                    style={{
-                      flex: "0 1 auto",
-                      minHeight: 36,
-                      padding: "6px 10px",
-                      fontSize: textPx(11),
-                      fontWeight: 600,
-                      borderRadius: 4,
-                      border: "1px solid rgba(248,113,113,0.45)",
-                      background: "rgba(48,24,26,0.65)",
-                      color: "#fecaca",
-                    }}
-                    aria-label="Cancel local Ollama setup"
-                  >
-                    Cancel
-                  </Button>
-                </Focusable>
-              ) : null}
-              <OllamaSetupStatusLine
-                status={localSetupStatus}
-                stageLine={formatLocalSetupStageLine(localSetupStatus)}
-                busy={localSetupBusy}
-              />
-            </Focusable>
+            <OllamaLocalSetupBlock
+              connectionStatus={connectionStatus}
+              localSetupStatus={localSetupStatus}
+              localSetupBusy={localSetupBusy}
+              checkingBeforeStart={checkingBeforeStart}
+              onPressInstallOrUpdate={() => void pressInstallOrUpdate()}
+              onOpenModels={() => onOpenOllamaModelsHub()}
+              modelPolicyTier={modelPolicyTier}
+              modelsHandleRef={modelsHandleRef}
+              onMoveUpOut={focusAutostartToggle}
+              onMoveDownOut={moveDownToTestOrOn}
+              entryRef={localSetupEntryRef}
+            />
           </PanelSectionRow>
         ) : null}
         {!ollamaLocalOnDeck ? (
@@ -756,6 +708,10 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             onPersistOllamaIp={onPersistOllamaIp}
             saveRowNavRef={saveRowNavRef}
             onMoveDownFromSave={takeAddress}
+            onMoveUpFromSave={() => takeSavedRow() || focusAutostartToggle()}
+            savedRowNavRef={savedRowNavRef}
+            onMoveUpFromSaved={focusAutostartToggle}
+            onMoveDownFromSaved={takeSaveRow}
           />
         ) : null}
         <PanelSectionRow>
@@ -772,84 +728,88 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               gap: 6,
             }}
           >
+            {ollamaLocalOnDeck ? (
+              <OllamaConnectionLine
+                status={connectionStatus}
+                checking={connectionTesting || probing}
+                address={OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP}
+                // A check while a setup runs could start the service under the installer, so the press does nothing until it ends.
+                onTest={() => void (localSetupBusy || connectionTesting ? undefined : onTestConnection())}
+                navRef={testRowNavRef}
+                onMoveUp={handleMoveUpFromConnection}
+                onMoveDown={() => {
+                  onMoveDownFromConnectionRow?.();
+                  return true;
+                }}
+                buttonRef={connectionTestBtnRef}
+              />
+            ) : (
             <Focusable
               className="bonsai-settings-connection-row"
               flow-children="horizontal"
               style={{
                 display: "flex",
-                flexDirection: "row",
+                flexWrap: "wrap",
                 alignItems: "flex-end",
-                gap: 8,
+                gap: "0 8px",
                 width: "100%",
                 maxWidth: "100%",
                 minWidth: 0,
                 boxSizing: "border-box",
               }}
             >
-              {!ollamaLocalOnDeck ? (
+              {/* The box has the row's whole width: a full address with its port is too long for the room beside the buttons. */}
+              <div
+                ref={(box) => {
+                  // focus-patterns-allow: element-scoped query on this component's own wrapper, for the input Steam's text field draws (the Search find box does the same).
+                  addressInputRef.current = box?.querySelector("input") ?? null;
+                }}
+                style={{
+                  flex: "0 0 100%",
+                  minWidth: 0,
+                  overflow: "hidden",
+                }}
+              >
                 <div
-                  ref={(box) => {
-                    // focus-patterns-allow: element-scoped query on this component's own wrapper, for the input Steam's text field draws (the Search find box does the same).
-                    addressInputRef.current = box?.querySelector("input") ?? null;
-                  }}
                   style={{
-                    flex: "1 1 auto",
-                    minWidth: 0,
-                    overflow: "hidden",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontVariant: "small-caps",
-                      letterSpacing: "0.06em",
-                      fontSize: textPx(11),
-                      fontWeight: 600,
-                      color: "#b8c6d6",
-                      marginBottom: 2,
-                    }}
-                  >
-                    PC address
-                  </div>
-                  <TextField
-                    label=""
-                    value={ollamaIp}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => onOllamaIpChange(e.target.value)}
-                    {...({ onMoveDown: handleMoveDownFromAddress, onMoveUp: takeSaveRow, navRef: addressNavRef } as Record<string, unknown>)}
-                    style={{
-                      width: "100%",
-                      minWidth: 0,
-                      maxWidth: "100%",
-                    }}
-                  />
-                  <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", marginTop: 4, lineHeight: 1.35 }}>
-                    {OLLAMA_ROW_HELP.pcAddress}
-                  </div>
-                  {isHttpsOllamaAddress(ollamaIp) ? (
-                    <div className="bonsai-prose" style={{ fontSize: textPx(11), color: "tomato", marginTop: 4 }}>
-                      {OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE}
-                    </div>
-                  ) : null}
-                </div>
-              ) : (
-                <div
-                  className="bonsai-prose"
-                  style={{
-                    flex: "1 1 auto",
+                    fontVariant: "small-caps",
+                    letterSpacing: "0.06em",
                     fontSize: textPx(11),
+                    fontWeight: 600,
                     color: "#b8c6d6",
-                    lineHeight: 1.35,
-                    paddingBottom: 8,
+                    marginBottom: 2,
                   }}
                 >
-                  Ollama runs on this Deck at <span style={{ color: "#9ce7ff" }}>127.0.0.1:11434</span>
+                  PC address
                 </div>
-              )}
+                <TextField
+                  label=""
+                  aria-label="PC address"
+                  value={ollamaIp}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => onOllamaIpChange(e.target.value)}
+                  {...({ onMoveDown: handleMoveDownFromAddress, onMoveUp: takeSaveRow, navRef: addressNavRef } as Record<string, unknown>)}
+                  style={{
+                    width: "100%",
+                    minWidth: 0,
+                    maxWidth: "100%",
+                  }}
+                />
+              </div>
+              <div style={{ flex: "0 0 100%", minWidth: 0, overflow: "hidden" }}>
+                <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", marginTop: 4, lineHeight: 1.35 }}>
+                  {OLLAMA_ROW_HELP.pcAddressShort}
+                </div>
+                {isHttpsOllamaAddress(ollamaIp) ? (
+                  <div className="bonsai-prose" style={{ fontSize: textPx(11), color: "tomato", marginTop: 4 }}>
+                    {OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE}
+                  </div>
+                ) : null}
+              </div>
               {/* A Decky Button never passes move handlers on, so Steam's moves are caught on this wrapper. */}
               <Focusable
-                {...focusableMoves(() => handleMoveUpFromConnection(), onMoveDownFromConnectionRow)}
+                {...focusableMoves(() => handleMoveUpFromConnection(), moveDownPastConnection)}
                 {...({ onMoveRight: handleMoveRightFromTest, navRef: testRowNavRef } as Record<string, unknown>)}
-                /* Folded (plan 91): beside the address on this Deck too, not on a line of its own. */
-                style={{ display: "flex", flex: "0 0 auto", alignSelf: "flex-end" }}
+                style={{ display: "flex", flex: "1 1 0%", minWidth: 0, marginTop: 6 }}
               >
               <Button
                 className={FOCUS_RING_BTN_CLASS}
@@ -861,10 +821,12 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 style={{
                   marginBottom: 2,
                   minHeight: 38,
-                  minWidth: ollamaLocalOnDeck ? 0 : 68,
+                  // Half the row whatever it says, so it holds still while the word is "Testing".
+                  width: "100%",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
                   height: 38,
-                  maxWidth: ollamaLocalOnDeck ? undefined : 68,
-                  padding: "0 8px",
+                  padding: "0 4px",
                   fontSize: textPx(11),
                   fontWeight: 600,
                   borderRadius: 4,
@@ -874,14 +836,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 }}
                 aria-label={connectionTesting ? "Testing Ollama connection" : "Test connection to Ollama"}
               >
-                {connectionTesting ? "…" : "Test connection"}
+                {connectionTesting ? "Testing" : "Test connection"}
               </Button>
               </Focusable>
               {findLanShown ? (
                 /* Its own Focusable, so Steam has a node to hand the ring back to when its box closes. */
                 <Focusable
-                  style={{ display: "flex", flex: "0 0 auto", alignSelf: "flex-end" }}
-                  {...focusableMoves(() => handleMoveUpFromConnection(), onMoveDownFromConnectionRow)}
+                  style={{ display: "flex", flex: "1 1 0%", minWidth: 0, marginTop: 6 }}
+                  {...focusableMoves(() => handleMoveUpFromConnection(), moveDownPastConnection)}
                   {...({ onMoveLeft: handleMoveLeftFromFindLan, navRef: findLanNavRef } as Record<string, unknown>)}
                 >
                 <Button
@@ -894,15 +856,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                   onClick={openMdnsDiscoveryConfirm}
                   disabled={mdnsDiscovering || connectionTesting || localSetupBusy}
                   style={{
-                    flex: "0 0 auto",
-                    alignSelf: "flex-end",
                     marginBottom: 2,
                     minHeight: 38,
+                    width: "100%",
                     minWidth: 0,
                     height: 38,
-                    maxWidth: 88,
                     padding: "0 4px",
-                    fontSize: textPx(10),
+                    whiteSpace: "nowrap",
+                    fontSize: textPx(11),
                     fontWeight: 600,
                     borderRadius: 4,
                     border: "1px solid rgba(255,255,255,0.18)",
@@ -916,6 +877,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 </Focusable>
               ) : null}
             </Focusable>
+            )}
             {!ollamaLocalOnDeck ? (
               <div
                 className="bonsai-prose"
@@ -939,14 +901,23 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
           <PanelSectionRow>
             <div style={{ fontSize: textPx(11), color: "#9fb7d5", marginBottom: 6 }}>Found on LAN (mDNS)</div>
             <Focusable flow-children="vertical" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {mdnsHosts.map((entry) => (
+              {mdnsHosts.map((entry, i) => (
                 <Focusable
                   key={`${entry.label}-${entry.host}`}
                   flow-children="horizontal"
                   style={{ display: "flex", flexWrap: "wrap", gap: 6 }}
+                  {...focusableMoves(
+                    () => takeFoundRow(i - 1) || moveUpToConnectionRow(),
+                    () => takeFoundRow(i + 1) || moveDownToModelsOrOn(),
+                  )}
+                  {...({ navRef: foundRowNav(i) } as Record<string, unknown>)}
                 >
                   <Button
                     className={FOCUS_RING_BTN_CLASS}
+                    ref={(el) => {
+                      foundUseBtns.current[i] = el as HTMLButtonElement | null;
+                    }}
+                    aria-label={`Use ${entry.label}`}
                     onClick={() => {
                       onOllamaIpChange(entry.host);
                       onPersistOllamaIp(entry.host);
@@ -964,6 +935,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                   <Button
                     className={FOCUS_RING_BTN_CLASS}
                     disabled={namedOllamaHosts.length >= MAX_NAMED_OLLAMA_HOSTS}
+                    aria-label={`Save ${entry.label} as a quick host`}
                     onClick={() => {
                       const host = entry.host.trim();
                       const label =
@@ -993,7 +965,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             </div>
           </PanelSectionRow>
         ) : null}
+        {/* With the AI on this Deck the connection line above says all of this itself. */}
         {connectionStatus &&
+        !ollamaLocalOnDeck &&
         !(
           connectionStatus.error === OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE &&
           !ollamaLocalOnDeck &&
@@ -1021,6 +995,22 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             )}
           </PanelSectionRow>
         )}
+        {/* With the AI on a PC, AI models comes after the connection row and its result. */}
+        {!ollamaLocalOnDeck ? (
+          <PanelSectionRow>
+            <OllamaModelsButton
+              modelPolicyTier={modelPolicyTier}
+              onOpen={() => onOpenOllamaModelsHub()}
+              onMoveUp={handleMoveUpFromPcModels}
+              onMoveDown={() => {
+                onMoveDownFromConnectionRow?.();
+                return true;
+              }}
+              handleRef={pcModelsRef}
+              tabHandleRef={modelsHandleRef}
+            />
+          </PanelSectionRow>
+        ) : null}
       </PanelSection>
   );
 };

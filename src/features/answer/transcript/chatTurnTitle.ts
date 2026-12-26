@@ -11,9 +11,9 @@
  * lines with a fade at the end if it still runs long — this file only decides what text to hand it,
  * not how that text is laid out.
  *
- * Solves: a past version of this cut the question short twice — once here, and a second time by an
- * unrelated styling rule that cut it even shorter — so the length meant to apply here was never
- * actually what the player saw. An open turn is now guaranteed to show the whole question.
+ * Solves: if the question were cut here and again by a styling rule, the length meant to apply here would
+ * never be what the player sees. So this file never shortens an open turn's question: the whole question
+ * is handed over, and only the heading's styling caps it.
  *
  * Does not: save these headings anywhere. They are worked out fresh each time from whatever question
  * is currently in memory.

@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 1400,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Police: LSPD, sheriff and Highway Patrol",
+      "card": "Summary: Within Los Santos itself, including its airport and port, the police are the LSPD. Out in Blaine County it is the Los Santos County Sheriff's Department (LSSD), which also covers Los Santos County, and on the highways the San Andreas Highway Patrol (SAHP) rides Police Bikes.\nWeak points: Shoot an LSPD officer or sheriff's deputy in the legs and he dies, either straight away or from blood loss. Officers also tend to take cover behind, or stand beside, a burning vehicle that is about to explode.\nTips: The sheriff's deputies drive and fight just like the LSPD, in Sheriff Cruisers.\nTips: Once you fire a weapon or reach two stars, Highway Patrol officers open up on you with Pistols. Officers who spawned on a bike follow you on it; those who spawned on foot stay on foot, though they may grab civilian cars.",
+      "source_url": "https://gta.fandom.com/wiki/Los_Santos_Police_Department_(HD_Universe)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2081922",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1401,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Police at one and two stars",
+      "card": "Summary: Early on you are mostly chased and held at gunpoint: at one star police and soldiers want an arrest, and security guards chase too. By two stars the police shoot to kill, at least 3 cars hunt you, and they try to ram you off the road.\nWeak points: One-star police only aim a gun at you, so you can resist by fighting back or running; the price is an instant jump to two stars. Security guards cannot arrest you and shoot at once, and so do police on motorcycles.\nTips: At two stars some police cars sit by the road waiting for you to drive past, and others mix into normal traffic with lights and sirens switched off until you get close.\nTips: The police only try to arrest you in a vehicle if you stop the car after about a minute of being chased without hurting a single cop.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_V",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083887",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1402,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Police at three stars",
+      "card": "Summary: Three stars means two new threats. On the ground, roadblocks of police cars and police transporters close the road, some with a spike strip laid out behind them. In the air, a Police Maverick shadows you carrying NOOSE TRU officers.\nWeak points: Killing every rifleman aboard sends the helicopter back to base, but a replacement arrives quickly. After dark its spotlight marks where you are for the officers on the ground.\nTips: Every officer who spawns at three stars or more wears a bulletproof vest, and officers run up to a car you have stopped in, drag you out and kill you on the spot, so keep moving.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_V",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083887",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1403,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "NOOSE TRU at four and five stars",
+      "card": "Summary: Four stars sends NOOSE TRU to eliminate you. In Los Santos they come in FIB Grangers and in Blaine County in Sheriff SUVs, three officers per vehicle: the driver, plus two who ride on the sides and shoot. Others fire carbine rifles from Police Mavericks above. By five stars the streets are crowded with police and almost empty of civilian traffic.\nWeak points: Body armour makes them slow to wear down, so aim for the head or the legs instead: one headshot kills a TRU officer even in a helmet, and a shot to the legs kills too, at once or by blood loss.\nTips: Four-star helicopters may bring four TRU officers, who either rappel to the ground or get out after landing. If you dig in inside a building, or take cover somewhere tight, tear gas is used to force you out.\nTips: Downing a pursuing Police Maverick helps get you to four stars, but one is not always enough; two or more may have to fall first.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_V",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083887",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1404,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Soldiers and Rhino tanks at Fort Zancudo",
+      "card": "Summary: The military is not called out to chase you. Near Fort Zancudo, though, soldiers in Crusaders and Barracks can join a chase and try to arrest you, and inside the base they shoot to kill.\nWeak points: The back of a Rhino is the place to aim: hits there may open the fuel tank, and setting the leaking fuel trail alight immobilizes the tank after a few minutes, though its turret still works. Otherwise it explodes after about 3 to 4 tank shells, 5 to 6 RPG shots or 7 to 8 Grenade Launcher shots.\nTips: If you steal an aircraft from the base, or fly one of theirs, soldiers shoot a Rocket Launcher at it. Patrolling Rhinos may also drive out of the base after you, firing their cannons, if you hang around too close for too long.\nTips: Entering Fort Zancudo is worth four stars. Overflying it is only worth two, but that jumps to four if you linger, and any rocket fired from an aircraft there brings five stars instantly.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_V",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083887",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1405,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Ballas",
+      "card": "Summary: A large street gang of African Americans, dressed in purple. They hold nearly all of Davis, where the cul-de-sac of Grove Street is a favorite spot, and they have long been rivals of the Families.\nWeak points: You can avoid a fight with them: they usually leave you alone when you simply walk through their territory, and only turn hostile if you taunt them enough, fire a gun there or stand near them and stare.\nTips: Once they turn hostile they shoot, stab or punch you, and their dogs sometimes attack too.\nTips: Starting a gunfight with a gang, or killing several of its members in a row, gives you two stars.",
+      "source_url": "https://gta.fandom.com/wiki/Ballas_(HD_Universe)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082331",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1406,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "The Lost MC",
+      "card": "Summary: A biker gang. Its Los Santos chapter is mostly seen in East Vinewood, where members patrol in Gang Burritos and keep a clubhouse; a hideout was set up in Stab City.\nTips: After the main story you can still meet them at their East Vinewood clubhouse, Hookies in North Chumash, R L Hunter & Sons in Grapeseed and Stab City.\nTips: Lost MC members who spot Trevor attack him at once.",
+      "source_url": "https://gta.fandom.com/wiki/The_Lost_MC",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2084189",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1407,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Sharks",
+      "card": "Summary: Sharks are fast and dangerous, and many strike on sight. Watch for a red dot on the minimap, especially at night when they appear more often. A shark will often stalk and circle you first, and sometimes two show up together.\nWeak points: Repeated knife stabs will kill a shark but are extremely difficult; ramming it with a boat or a Submersible also works. The easy way is a gun from a boat, which kills it with one shot, so look around from the surface and shoot before you dive.\nTips: One bite is fatal even at full health and armor. If you are too deep or too far from your boat or the shore to get back, swim into the sunken plane or ship ruins, which often makes the shark leave.\nTips: The Hammerhead Sharks added to the PC, PlayStation 4 and Xbox One versions never attack you, unlike the Tiger Sharks. Do not swim to the end of the map, though: if you reach it, the game spawns a shark that kills you.",
+      "source_url": "https://gta.fandom.com/wiki/Sharks_(animal)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2079442",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1408,
+      "game_id": 18,
+      "section_type": "enemy",
+      "name": "Cougars",
+      "card": "Summary: Cougars are big wild cats living in forested and hilly parts of San Andreas, from the Vinewood Hills to Mount Chiliad. Their loud growl often warns you first. In an attack a cougar charges without letting up, pounces, and kills you instantly with a bite to the throat.\nWeak points: Driving or firing a weapon makes a cougar run away, and one will not attack you while you are standing on a vehicle. Reacting fast lets you kick one to kill it or knock it out.\nTips: Trevor's special ability lets him survive a cougar attack with no damage.\nTips: In the Hunting side activity cougars are frequent. When Trevor uses the diaphragm, they show up as a red circle on the map just like deer, which can trick you into walking straight into an attack.",
+      "source_url": "https://gta.fandom.com/wiki/Cougars",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2084484",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1409,
+      "game_id": 18,
+      "section_type": "item",
+      "name": "Body Armor",
+      "card": "Summary: A protective blue vest in five tiers, all bought from Ammu-Nation: Super Light (20%) for $500, Light (40%) for $1,000, Standard (60%) for $1,500, Heavy (80%) for $2,000 and Super Heavy (100%) for $2,500.\nUses: Armor pads your health against gunfire, explosions and fire, and in GTA V it also protects you from falls and impacts again. Each tier adds another 20%.\nTips: Climbing into a Police Riot gives you armor. It shows as a blue bar next to your health bar below the radar.",
+      "source_url": "https://gta.fandom.com/wiki/Body_Armor",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083689",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1410,
+      "game_id": 18,
+      "section_type": "item",
+      "name": "Health, snacks and vending machines",
+      "card": "Summary: Your health comes back on its own only up to the halfway mark: if it drops below 50%, standing still, without walking or running, lets it climb back to 50%.\nUses: Snacks from convenience stores heal you and are eaten as you buy them: P’s & Q’s cost $1, EgoChaser $2 and Meteorite Bar $4, and each heals a different amount. Sprunk or eCola from a vending machine costs $1.\nTips: You can also shoplift snacks, and dead enemies and pedestrians can drop them. Vending machines never show on the map.\nTips: In GTA V you cannot buy food from street vendors or restaurants; the only food you can buy is snacks from convenience stores.",
+      "source_url": "https://gta.fandom.com/wiki/Health",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2063152",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1411,
+      "game_id": 18,
+      "section_type": "item",
+      "name": "Parachute",
+      "card": "Summary: A $100 parachute from Ammu-Nation, unlocked after the mission Minor Turbulence; getting into any aircraft also gives you one.\nUses: Once the chute is open you can fire one-handed weapons, which means handguns and one-handed submachine guns. You can also open it from a bike that is falling, but you are ejected and the bike drops on its own.\nTips: Pull back on the movement stick to land safely: pushing forward makes you faceplant, which may injure or kill you.\nTips: The chute is vulnerable to gunfire and to nearby explosions that set it on fire, and a ripped chute detaches and sends you falling.",
+      "source_url": "https://gta.fandom.com/wiki/Parachute",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2087363",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1412,
+      "game_id": 18,
+      "section_type": "item",
+      "name": "Rhino Tank",
+      "card": "Summary: A battle tank that weighs 60 tons and carries a 120mm cannon. Warstock Cache & Carry sells it for $3,000,000 and it then waits in your aircraft hangar; you can also steal one at Fort Zancudo.\nUses: The cannon shoots once every 1.5 seconds with a range of 190 meters, and it works well against nearly everything. Its tracks flatten small vehicles, which blow up or burn, and you are hard to bust while inside.\nTips: Keep the cannon off close targets in tight spaces such as alleyways, because the shell can explode right beside the tank and damage it.\nTips: Because the gun is solid, things like light poles, traffic lights and walls can get in the way of your aim and may even leave you stuck.",
+      "source_url": "https://gta.fandom.com/wiki/Rhino_(HD_Universe)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2081936",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1413,
+      "game_id": 18,
+      "section_type": "item",
+      "name": "Stun Gun",
+      "card": "Summary: Coil makes this handgun-class weapon, which launches one electroshocking probe at a time. Michael picks it up during the mission Monkey Business; after that Ammu-Nation sells it for $100.\nUses: If you stun a pedestrian, he falls and stays down, and he usually dies there. Street criminals and animals are the exception: they sometimes rise again as though unharmed. A hit to the head drops the target at once, and a target in a vehicle will very likely tumble out.\nTips: Its range is short, only a little more than most melee weapons. It is classed as a handgun, so you can use it in drive-bys, though damage and fire rate are low. It can also shoot out the tires of vehicles that are not bulletproof, and it can kill people.",
+      "source_url": "https://gta.fandom.com/wiki/Stun_Gun",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2079763",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1414,
+      "game_id": 18,
+      "section_type": "item",
+      "name": "Sticky Bombs",
+      "card": "Summary: A throwable explosive for planting on vehicles; you pick the moment it goes off. It costs $400 and is unlocked by the mission Friends Reunited.\nUses: A sticky bomb attaches to any vehicle and goes off whenever you choose, a bit like a landmine. In story mode it will not stick to pedestrians. Three of them are enough to destroy a Rhino in free roam.\nTips: Keep your own car out of the blast radius, because shooting a placed bomb sets it off, and so does ramming one stuck to a vertical surface.\nTips: You can have 20 placed at once, the 21st removes the first, and they never explode on their own.",
+      "source_url": "https://gta.fandom.com/wiki/Sticky_Bombs",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2076033",
+      "crawled_at": "2026-11-02"
+    }
+  ]
+}

@@ -9,9 +9,9 @@
  * Used for: buildReasoningFoldElement.tsx, whose line and block call these from their own Steam move
  * handlers (onMoveDown / onMoveUp) and from the block's focus event.
  *
- * Solves: one Down from the Hide reasoning line used to go straight into the answer, and the panel
- * moved 555 px in one press with the ring never on any of the reasoning (the Deck, plan 82,
- * workshop:test-evidence/plan82-M5-REASONING-SCROLL.json); Up did the same backwards.
+ * Solves: without it one Down from the Hide reasoning line goes straight into the answer, and the panel
+ * moves 555 px in one press with the ring never on any of the reasoning (on the Deck:
+ * workshop:test-evidence/plan82-M5-REASONING-SCROLL.json); Up does the same backwards.
  *
  * Does not: decide what Down does after the block (the transcript passes that in: into the answer),
  * nor touch the answer's own walk (answerBubbleNavigation.ts). It reuses that walk's geometry helpers
@@ -33,7 +33,7 @@
  *     move from the answer's first section lands here (the block is the stop drawn right above the
  *     answer in the turn's column) and fires the same focus event our own hop does.
  *   - A scroll-only press leaves the ring where it is, as on a tall answer section; Steam does not pull
- *     a focused element back on a press its handler claimed (the Deck, plan 76: a word stayed 300 px off
+ *     a focused element back on a press its handler claimed (on the Deck a word stayed 300 px off
  *     screen with the ring on it), and the block always overlaps the band after a step.
  *   - Only an element's own nav node and a plain focus between siblings move the ring here: the line and
  *     the block are siblings in the same turn column (AGENTS.md, "The Steam Deck focus graph").

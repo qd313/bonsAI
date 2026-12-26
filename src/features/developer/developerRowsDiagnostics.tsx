@@ -16,6 +16,8 @@ import { Focusable, PanelSectionRow } from "@decky/ui";
 
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { DEVELOPER_ROW_HELP, DEVELOPER_ROW_LABELS } from "./developerTabFolds";
+import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
 import { scaledSteamWords } from "../../shared/text-size/scaledSteamWords";
 import type { DeveloperConnectionStatus } from "../ai-connection/developerConnectionStatus";
@@ -110,6 +112,9 @@ function LoadedModels({ status }: { status: DeveloperConnectionStatus }): React.
   );
 }
 
+/** The Steam Input jump's own Steam node: Clear and the errors go away on its press, and the ring goes there. */
+const steamInputNav: NavRefHolder = { current: null };
+
 /**
  * The Diagnostics section's rows, in order: the two switches, the Steam Input jump (only when a way to it was
  * passed in), a line saying errors appear below, then either Clear and each captured error (all stops) or
@@ -159,7 +164,13 @@ export function diagnosticsRows(args: {
       key: "steam-input",
       stop: true,
       render: (nav) => (
-        <DevButtonRow label={DEVELOPER_ROW_LABELS.steamInput} help={DEVELOPER_ROW_HELP.steamInput} nav={nav} onClick={jump}>
+        <DevButtonRow
+          label={DEVELOPER_ROW_LABELS.steamInput}
+          help={DEVELOPER_ROW_HELP.steamInput}
+          nav={nav}
+          navRef={steamInputNav}
+          onClick={jump}
+        >
           {scaledSteamWords("Jump to Steam Input (running game)", 16)}
         </DevButtonRow>
       ),
@@ -171,7 +182,12 @@ export function diagnosticsRows(args: {
       key: "clear",
       stop: true,
       render: (nav) => (
-        <DevButtonRow label={`Clear (${args.capturedErrors.length})`} nav={nav} onClick={args.onClearErrors}>
+        <DevButtonRow
+          label={`Clear (${args.capturedErrors.length})`}
+          nav={nav}
+          onClick={args.onClearErrors}
+          handRingOn={() => void takeHolderFocus(steamInputNav)}
+        >
           <span style={{ fontSize: textPx(12) }}>Clear ({args.capturedErrors.length})</span>
         </DevButtonRow>
       ),

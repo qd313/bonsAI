@@ -1,16 +1,16 @@
 /**
  * Title: The ring onto the chat's first stop, from above the chat
  *
- * Purpose: Where Down goes when it enters the chat from above it: from the chat's name in Decky's bar since
- * plan 84 step 6 put the tab bar above it (ChatTitleView.tsx), and from the tab bar on the Main tab when the bar
- * is still in bonsAI's box (useTopStripTabBar.ts, `tabBarExitDownFor`). The saved-chats row used
- * to sit between the two and owned this move; with the row gone (plan 84 step 5) the move lands on the
- * first stop of the chat itself, or on the question box when the chat is empty.
+ * Purpose: Where Down goes when it enters the chat from above it: from the chat's name in Decky's bar,
+ * now that the tab bar sits above it (ChatTitleView.tsx), and from the tab bar on the Main tab when the bar
+ * is still in bonsAI's box (useTopStripTabBar.ts, `tabBarExitDownFor`). Nothing sits between the two, so
+ * the move lands on the first stop of the chat itself, or on the question box when the chat is empty.
  *
  * The first stop, in order of what can be there:
- *   0. the "Back to where you were" line, while a jump from the Search tab is live (plan 90 § 3d);
+ *   0. the "Back to where you were" line, while a jump from the Search tab is live;
  *   1. the "N earlier" line, when older questions are folded behind it (always the first stop then);
- *   2. the first question's text (never its Retry, plan 79);
+ *   2. the first question's text (never its Retry), unless that question was stopped before any words
+ *      came: a chat with only such a question goes on to the question box;
  *   3. the open question's text, when the first question is a closed row with no text stop of its own
  *      (an older question: only the newest carries Retry and a text stop), one row lower;
  *   4. the newest question's row while it is closed (an older one open, "newest-closed-question");
@@ -35,16 +35,18 @@ export type FirstChatStopSource = {
   firstTurnId: string;
   /** The turn that is open ("live" or a saved turn's id), if any. */
   openTurnId: string | null | undefined;
+  /** The first turn was stopped before any words came (stoppedLine.tsx). */
+  firstTurnStoppedNoWords?: boolean;
   /** Nothing in the chat to land on: an empty chat, or the new-chat spot. */
   chatEmpty: boolean;
 };
 
-export function takeFirstChatStop({ firstTurnId, openTurnId, chatEmpty }: FirstChatStopSource): boolean {
+export function takeFirstChatStop({ firstTurnId, openTurnId, firstTurnStoppedNoWords, chatEmpty }: FirstChatStopSource): boolean {
   if (chatEmpty) return takeNavFocus("unified-input");
   return (
     takeBackLine() ||
     takeEarlierLine() ||
-    takeOpenQuestionText(firstTurnId) ||
+    (firstTurnStoppedNoWords ? false : takeOpenQuestionText(firstTurnId)) ||
     (openTurnId && openTurnId !== firstTurnId ? takeOpenQuestionText(openTurnId) : false) ||
     takeNavFocus("newest-closed-question") ||
     takeNavFocus("unified-input")

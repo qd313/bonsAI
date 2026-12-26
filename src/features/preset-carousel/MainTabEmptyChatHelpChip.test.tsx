@@ -12,12 +12,14 @@
  */
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubReducedMotion } from "../../test-harness/reducedMotion";
 import { act, cleanup, render } from "@testing-library/react";
 
 import { MainTab } from "../main-tab/MainTab";
 import type { MainTabProps } from "../main-tab/MainTab";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
+import { pressLeft } from "../../test-harness/steamLeftPress";
 
 type Handlers = Partial<Record<"onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight", (e?: unknown) => unknown>>;
 type NavEl = HTMLElement & { __nav?: Handlers };
@@ -67,12 +69,12 @@ function Harness() {
     onAskOllama: async () => {}, onTurnActivate: () => {}, onRetryLastResponse: () => {},
     suggestedPrompts: [{ text: "How can I optimize for battery life?" }], showPluginHelpChip: true,
     onOpenPluginHelp: () => {},
-    presetChipAnimation: "static", recentScreenshots: [],
+    recentScreenshots: [],
     setUnifiedInput: () => {}, presetCarouselInject: null, setIsUnifiedInputFocused: () => {},
     isUnifiedInputFocused: false, ollamaIp: "127.0.0.1",
     onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
     setSelectedAttachment: () => {}, clearUnifiedInput: () => {}, showSearchClearButton: false, mediaError: "",
-    onAskModeChange: () => {}, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
+    answerMenu: { control: "auto", onPick: () => {} }, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
     unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
     unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
     askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },
@@ -110,6 +112,10 @@ function press(key: keyof Handlers): boolean {
 }
 
 beforeEach(() => {
+
+  /* The row decodes its chips unless the system asks for less motion (plan 105); this test reads plain chips. */
+
+  stubReducedMotion(true);
   resetUiDocument();
   resetNavFocusRegistry();
   hoisted.transfers = [];
@@ -128,6 +134,7 @@ beforeEach(() => {
   act(() => root.querySelector<HTMLElement>('[data-decky-ui="TextField"]')!.focus());
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   document.body.innerHTML = "";
 });
@@ -166,5 +173,14 @@ describe("an empty new chat with only the help chip in the row above the questio
     expect(press("onMoveLeft")).toBe(true);
     expect(press("onMoveRight")).toBe(true);
     expect(nameOf(ring())).toBe("help chip");
+  });
+
+  /* Plan 105, lane C5: Left as Steam delivers it (heard at the page, then the handlers, then Steam's own step). */
+  it("on the help chip: two Lefts in a row hold and the third reaches Steam's menu", () => {
+    press("onMoveUp");
+    const world = { ring: () => ring(), move: (el: HTMLElement) => el.focus() };
+    const out: string[] = [];
+    for (let i = 0; i < 3; i++) act(() => void out.push(pressLeft(world).result));
+    expect(out).toEqual(["held", "held", "out"]);
   });
 });

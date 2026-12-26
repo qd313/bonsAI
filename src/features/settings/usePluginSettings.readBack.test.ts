@@ -7,9 +7,13 @@
  * Used for: Guarding `usePluginSettings.ts` (and `settingsPayload.ts`, which it saves through)
  * against a setting that is carried in one place and forgotten in another. Such a setting looks
  * fine until the plugin restarts, then quietly goes back to its starting value.
- * Solves: The list of settings is written out by hand in more than one place and no type catches
- * every slip. This test does not trust any of those lists: the list of settings comes from the
- * fresh-install file both languages share (`tests/contracts/settings-defaults.json`).
+ * Solves: A setting can be carried in one place and forgotten in another (its saved name, its
+ * screen name, its setter), and no type catches every slip. This test does not trust the code's
+ * own table of names (`SETTINGS_FIELD_BACKEND_KEY`, built in `settingsPayload.ts`): the list of
+ * settings comes from the fresh-install file both languages share
+ * (`tests/contracts/settings-defaults.json`), and the screen's names come from its own copy of the
+ * naming rule (`camel` below, the same rule as `screenNameOf` in `settingsPayload.ts`). If the
+ * rule in `settingsPayload.ts` is broken, this test fails and names the setting.
  * Does not: Check the back end's own rules about a value (the Python tests do), or the screens.
  *
  * How it works: `NON_DEFAULT` holds one valid value per setting, in the back end's own names. The
@@ -33,9 +37,8 @@ const CONTRACT = JSON.parse(
 
 /**
  * One valid, non-starting value for every setting. Some pairs must agree to survive the back end's
- * own rules: the fade flag follows the chip animation, the "non-open" model tier needs its
- * acknowledgement, the screen-size settings only stick with the Developer tab on, and the warning
- * time stays under the timeout.
+ * own rules: the "non-open" model tier needs its acknowledgement, the warning time stays under
+ * the timeout, and "Not now" on the log question only stays while the logs permission is off.
  */
 const NON_DEFAULT: Record<string, unknown> = {
   ai_character_accent_intensity: "heavy",
@@ -43,7 +46,9 @@ const NON_DEFAULT: Record<string, unknown> = {
   ai_character_enabled: true,
   ai_character_preset_id: "cp2077_jackie",
   ai_character_random: false,
-  ask_mode: "expert",
+  answer_control: "quick",
+  // "auto" (plan 110): the fourth saved choice, so a chosen Auto is still Auto after a reopen.
+  ask_mode: "auto",
   ask_think_effort: "high",
   chat_text_size: "large",
   capabilities: {
@@ -51,7 +56,8 @@ const NON_DEFAULT: Record<string, unknown> = {
     internet_downloads: true,
     media_library_access: true,
     microphone_access: true,
-    steam_logs_read: true,
+    // Left off so that log_question_off below survives the clean-up.
+    steam_logs_read: false,
   },
   desktop_app_log_level: "verbose",
   desktop_ask_verbose_logging: true,
@@ -62,6 +68,7 @@ const NON_DEFAULT: Record<string, unknown> = {
   input_sanitizer_user_disabled: true,
   latency_timeouts_custom_enabled: true,
   latency_warning_seconds: 120,
+  log_question_off: true,
   model_allow_high_vram_fallbacks: true,
   model_policy_non_foss_unlocked: true,
   model_policy_tier: "non_foss",
@@ -69,8 +76,6 @@ const NON_DEFAULT: Record<string, unknown> = {
   ollama_keep_alive: "30m",
   ollama_local_autostart: true,
   ollama_local_on_deck: false,
-  preset_chip_animation: "decode",
-  preset_chip_fade_animation_enabled: false,
   preset_single_chip: true,
   rag_corpus_path: "/run/media/deck/sd/.bonsai/rag",
   rag_corpus_version: "2026.10.02",
@@ -79,16 +84,19 @@ const NON_DEFAULT: Record<string, unknown> = {
   reply_verbosity: "detailed",
   request_timeout_seconds: 300,
   screenshot_attachment_preset: "max",
+  screenshot_notice_enabled: true,
+  sections_open_as_you_walk: true,
   show_developer_tab: true,
   show_onscreen_debug_hud: true,
+  spoiler_tier: "open",
   strategy_spoiler_auto_reveal_after_consent: true,
   strategy_spoiler_masking_enabled: false,
-  stream_scramble_color: "cyan",
-  stream_scramble_enabled: true,
-  stream_scramble_settle_ms: 900,
-  stream_scramble_style: "tail",
+  suggestion_chips: "off",
   tab_resume_mode: "always_main",
   text_model_routing_order: ["gemma4:e2b-it-qat", "qwen2.5:7b"],
+  tune_length: "detailed",
+  tune_mode: "strategy",
+  tune_thinking: "high",
   unified_input_persistence_mode: "persist_all",
   use_local_knowledge_base: true,
   vision_model_routing_order: ["llava:7b"],

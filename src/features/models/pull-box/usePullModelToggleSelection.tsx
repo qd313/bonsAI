@@ -29,6 +29,8 @@ import { isTagInstalled, resolveRowSizeGb } from "./pullModelFilters";
 import { textPx } from "../../../styles/textPx";
 
 export type UsePullModelToggleSelectionArgs = {
+  /** Why nothing can be queued now (this Deck's list is not known), in words for the notice. Null once it is. */
+  whyUnknown: string | null;
   installedTags: Set<string>;
   liveSizeGbByTag: Record<string, number>;
   completeNestedModalClose: (close: () => void) => void;
@@ -49,6 +51,7 @@ export type PullModelToggleSelection = {
 /** Own the queue toggle and the large-model warning it shows the first time. */
 export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs): PullModelToggleSelection {
   const {
+    whyUnknown,
     installedTags,
     liveSizeGbByTag,
     completeNestedModalClose,
@@ -64,12 +67,15 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
       // Decky's Button renders a plain <button> with no `type`, which defaults to "submit", and
       // this screen always sits inside Steam's own ConfirmModal, which renders a real <form>. An
       // un-prevented click here submits that form and takes the modal's own OK/Done/Pull-selected
-      // path instead of just toggling this one row -- the same mechanism already found and fixed
-      // once in this codebase (ModelRoutingOrderModal.tsx, PICKER-REORDER-02, 2026-09-04), and the
+      // path instead of just toggling this one row -- the same mechanism found and fixed
+      // once in this codebase (in the old try-order picker), and the
       // likely cause of the very first model ticked in a fresh picker downloading immediately with
-      // no Pull selected press (one sighting 2026-09-19, workshop:test-evidence/plan61-PULL-MISSING-
-      // NAME-01.json).
+      // no Pull selected press (seen once on the Deck: workshop:test-evidence/plan61-PULL-MISSING-NAME-01.json).
       ev?.preventDefault?.();
+      if (whyUnknown) {
+        toaster.toast({ title: entry.tag, body: whyUnknown, duration: 3500 });
+        return;
+      }
       if (isTagInstalled(entry.tag, installedTags)) {
         toaster.toast({
           title: "Already installed",
@@ -107,7 +113,7 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
             body={
               <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45 }}>
                 {entry.tag} is about {formatSizeGb(resolveRowSizeGb(entry, liveSizeGbByTag))} on disk and may run
-                slowly on Deck CPU/RAM. Pull only if you have room and accept longer waits.
+                slowly on the Deck. Pull only if you have room and accept longer waits.
               </div>
             }
             /*
@@ -128,6 +134,7 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
       confirmOpenWeightTierIfNeeded(entry, queueSelection);
     },
     [
+      whyUnknown,
       installedTags,
       liveSizeGbByTag,
       completeNestedModalClose,

@@ -19,11 +19,10 @@
  * player has dismissed it — the chip itself owns that.
  *
  * Gotchas:
- *   - An earlier version only offered each chip once per reply, using a flag that got set the moment
- *     the ring passed it. That backfired: walking past a chip going Down made it permanently
- *     unreachable for the rest of that viewing, and Up could never reach it at all (reported directly
- *     by the maintainer, 2026-08-28: a chip needs to be reachable by D-pad every time, not once). The
- *     flag is gone. Whether a chip counts now is worked out fresh on every single press, purely from
+ *   - A chip must not be offered only once per reply by a flag set the moment the ring passes it:
+ *     walking past a chip going Down would make it permanently unreachable for the rest of that
+ *     viewing, and Up could never reach it at all. A chip needs to be reachable by D-pad every time,
+ *     not once. So there is no flag. Whether a chip counts is worked out fresh on every single press, purely from
  *     where things are on screen: Down only offers a chip below the ring, Up only one above it. Once
  *     the ring has actually landed on a chip, that same chip is excluded because it *is* the ring's
  *     own position — so the very next press naturally moves past it, with nothing to remember and
@@ -129,7 +128,7 @@ export function findNextDrgGlossaryTermChipInView(
  * document rather than SharedJSContext's shell (`AGENTS.md (Decky focus graph)`).
  */
 export function focusDrgGlossaryTermChip(el: HTMLElement | null): boolean {
-  /* Plan 97: honest while the page lacks the browser's focus (focusPerTurnRow.ts's focusStopHonestly). */
+  /* Honest while the page lacks the browser's focus (focusPerTurnRow.ts's focusStopHonestly). */
   return el ? focusStopHonestly(el, "answer-word") : false;
 }
 

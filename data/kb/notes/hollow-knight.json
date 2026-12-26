@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 4200,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Vengefly",
+      "card": "Summary: A flying enemy that turns up in many areas, from King's Pass and the Forgotten Crossroads to Greenpath and the City of Tears. It drifts around a small stretch of air, squawks when you come into range, then flies straight at you. It is an easy enemy that shows up early.\nWeak points: You can stand still and swing as it reaches you, or leap and attack downward onto it.\nTips: It never stops coming for you, so you can stay put and keep attacking until it falls. Only a few enemies reappear when you leave a room and come back, and this is one of them.",
+      "source_url": "https://hollowknight.wiki/w/Vengefly",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "200524",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4201,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Aspid Hunter",
+      "card": "Summary: A floating enemy that wanders aimlessly until you approach, then spits blobs at you from a distance. It usually comes in groups. You meet it in the Forgotten Crossroads and in the western part of the Ancient Basin's tram tunnel.\nWeak points: A short opening follows each spit, and the best response is to rush in close and hit it straight away.\nTips: Its wings make a whirring noise that carries a long way, so you can tell one is near before it comes into view. A stronger version, the Primal Aspid, is found in Kingdom's Edge. Leave the room and return, and it will be back, which few enemies do.",
+      "source_url": "https://hollowknight.wiki/w/Aspid_Hunter",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "200497",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4202,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Husk Guard",
+      "card": "Summary: A husk with a club that stays where it stands until disturbed, then charges you. The Forgotten Crossroads holds only two: one just east of the False Knight's arena and one right above the north entrance to Crystal Peak.\nWeak points: Strike right after its club slam, which is when it can be hurt. When it sends out its shockwave, jump over the wave, move in and you can usually land one or two hits. You can also tap it once and step out of reach before the club swings down, though the timing is tight and the Mothwing Cloak helps once you have it.\nTips: The club slam does two masks of damage. The backward hop throws a shockwave out to both sides along the ground, growing wider and faster as it travels. The guard you meet before the False Knight can be hit safely from the platform on the right. Each one drops 45 Geo, a lot this early, and both stand near the Stag Station, so they make an easy early source of Geo. Fight the one by the False Knight's arena soon, because it cannot be fought later in the game.",
+      "source_url": "https://hollowknight.wiki/w/Husk_Guard",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "199437",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4203,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Heavy Sentry",
+      "card": "Summary: A walking corpse armed with a greatnail. It guards the City of Tears, where a small number are found, and two more stand in the eastern Royal Waterways.\nWeak points: The best opening is during its charge: jump over it and strike downward, or cast Vengeful Spirit or Shade Soul, which it cannot avoid. A hit just after its plain overhead swing works too.\nTips: Its three attacks are an overhead swing, a charge with its nail held out in front, and a hop. If you try to jump over it, it hops up in reply, hurting on contact and then swinging down as it lands.",
+      "source_url": "https://hollowknight.wiki/w/Heavy_Sentry",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "200467",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4204,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Mantis Youth",
+      "card": "Summary: A young mantis, one of the Mantis Tribe's children, that waits on a wall or the ceiling to ambush you. It is found only in Mantis Village and at its entrance.\nTips: When it notices you, it floats just outside nail range, winds up and lunges at you. The lunge covers little distance and is simple to avoid, but it drifts out of reach again straight away to wind up another one. Leave the room and return, and it will be back, which few enemies do.",
+      "source_url": "https://hollowknight.wiki/w/Mantis_Youth",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "195606",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4205,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Soul Twister",
+      "card": "Summary: A scholar from the Soul Sanctum that teleports about and shoots homing orbs at you. It is found east of the Soul Master's arena, and in the Trial of the Fool, during waves 9, 10, 11 and 17.\nWeak points: It cannot teleport right after it fires, so let it shoot, dodge the orb by jumping over it or dashing, then run in and hit it. Great Slash, one of the Nail Arts, kills it quickly, and Dash Slash helps you cover the distance. Vengeful Spirit and Shade Soul also work from range, since it does not deliberately teleport away from them.\nTips: It teleports a lot and cannot be cornered. Luring it into small rooms or narrow halls leaves it fewer angles to attack from, so its orbs are easier to predict and you land more hits. Running away is very hard because it keeps teleporting after you, but it will not follow you through a screen transition into another room.",
+      "source_url": "https://hollowknight.wiki/w/Soul_Twister",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "200295",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4206,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Crystal Hunter",
+      "card": "Summary: A floating enemy found nowhere but Crystal Peak. It usually keeps out of melee range and shoots crystals at you.\nWeak points: Its shots come out after a short delay, so they usually miss you unless you are right underneath it. Leap up and slash at it while it is getting its next shot ready.\nTips: When its shot lands on a surface it bursts into a clump of crystals. The clump disappears after a short time, breaks easily with a nail hit, and can be bounced off with a nail strike. You can also knock the shot itself away with the nail, though it still passes through enemies.",
+      "source_url": "https://hollowknight.wiki/w/Crystal_Hunter",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "189292",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4207,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Great Hopper",
+      "card": "Summary: The full-grown Hopper: a large enemy that hops nonstop, hurting you on contact and shaking the ground whenever it lands. You find it in the southeast of Kingdom's Edge and during the Trial of the Conqueror, and the dummy in Oro's backyard sets two on you when struck.\nWeak points: Stay put and shuffle slightly sideways so each jump misses you, and each time it lands you can strike it safely. Howling Wraiths or Abyss Shriek can hit it while it is still in the air.\nTips: Touching it hurts. It swings round to go after you, which a regular Hopper does not do.",
+      "source_url": "https://hollowknight.wiki/w/Great_Hopper",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "190343",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4208,
+      "game_id": 15,
+      "section_type": "enemy",
+      "name": "Baldur",
+      "card": "Summary: A young, crawling creature that defends itself by curling into a ball, which it rolls toward you. It lives in the Howling Cliffs, the Ancestral Mound and the Crystallised Mound; a stronger kind, the Sharp Baldur, shows up at the Colosseum of Fools.\nWeak points: Jump over it as it closes in and strike down while you are above it. The Heavy Blow charm or the Quick Slash charm can instead keep knocking it back so it never touches you.\nTips: In its ball form it rebounds off the walls and off other Baldurs, then after a little while it opens up and turns toward you again.\nLooks like: Its eyes are orange in the game.",
+      "source_url": "https://hollowknight.wiki/w/Baldur",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "197871",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4209,
+      "game_id": 15,
+      "section_type": "boss",
+      "name": "Gruz Mother",
+      "card": "Summary: A boss that sleeps in a small arena in the Forgotten Crossroads, blocking the direct way down to an abandoned village. A hit wakes her, and the Trial of the Warrior finishes with two more of her at once.\nWeak points: Her health is low, and Vengeful Spirit is the easiest tool against her: six casts, or 18 strikes with the Old Nail, will finish her.\nTips: Her Wild Slam, in which she throws herself again and again between floor and ceiling, is fast and needs decent timing to avoid, which the Mothwing Cloak helps with. When she dies in the Crossroads she releases a swarm of 7 or 8 Gruzzers, and you must kill them all before you can leave the arena. In the Trial of the Warrior two come at once: kill one as fast as you can, and Abyss Shriek or Howling Wraiths works best.",
+      "source_url": "https://hollowknight.wiki/w/Gruz_Mother",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "200527",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4210,
+      "game_id": 15,
+      "section_type": "item",
+      "name": "Lumafly Lantern",
+      "card": "Summary: An item that helps you see in dark areas. Sly sells it in Dirtmouth for 1800 Geo.\nUses: In dark areas it also lets you pay tolls that open benches and doors.\nTips: The toll gate between the Forgotten Crossroads and Crystal Peak cannot be used without it, in either direction, so buy it before you try to cross. It is not used in four areas: the Hive, Kingdom's Edge, Fog Canyon and Fungal Wastes.",
+      "source_url": "https://hollowknight.wiki/w/Lumafly_Lantern",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "188234",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4211,
+      "game_id": 15,
+      "section_type": "item",
+      "name": "Vessel Fragments",
+      "card": "Summary: Items that make your SOUL meter bigger. Every three fragments you gather combine into a Soul Vessel that adds 33 to your maximum. There are nine in the game, so three vessels in all, which doubles the SOUL you can hold.\nUses: SOUL kept in the vessels flows into the main meter on its own, after a short pause, whenever the main meter has space. Hitting enemies with the nail puts only 6 SOUL per hit into the vessels; any other way of getting SOUL fills them at the usual rate.\nTips: Sly in Dirtmouth sells two, for 550 Geo and 900 Geo; you must have found Sly in the Forgotten Crossroads first, and the second also needs the Shopkeeper's Key. The Seer gives one for 700 Essence, and the Ancient Basin fountain gives one when you drop 3000 Geo into it. Others lie in the world: one in Greenpath near the Queen's Gardens entrance that you cannot enter, one beside the lift in the Forgotten Crossroads once the City of Tears lift is unlocked, one near a lift above King's Station, and one in Deepnest over the tram that works.",
+      "source_url": "https://hollowknight.wiki/w/Vessel_Fragment",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "191248",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4212,
+      "game_id": 15,
+      "section_type": "item",
+      "name": "Quick Focus",
+      "card": "Summary: A charm that makes you focus SOUL about a third faster. Salubra sells it for 800 Geo, in the Forgotten Crossroads.\nUses: Healing mid-fight becomes much more forgiving. It can let you heal in spots where you would otherwise get interrupted, or heal twice where you could normally manage only one. The short start-up before a focus begins is not made any faster.\nTips: It is most useful in fights with a lot of combat, such as bosses and arena fights like the Colosseum of Fools. With Deep Focus, which slows focusing, it cancels part of that slowdown, though the two together cost 7 notches. With Stalwart Shell, the invincibility lasts just long enough for you to focus and heal, and pairing it with Soul Catcher or Soul Eater makes healing more frequent and safer.",
+      "source_url": "https://hollowknight.wiki/w/Quick_Focus",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "197102",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4213,
+      "game_id": 15,
+      "section_type": "item",
+      "name": "Wayward Compass",
+      "card": "Summary: A charm that shows where you are on the map. Iselda in Dirtmouth sells it for 220 Geo once you have met Cornifer.\nUses: The map marks where you are standing, including in areas whose map you have not bought yet.\nTips: It suits exploring, especially on a first playthrough. Before a boss fight, put on a charm built for combat instead.",
+      "source_url": "https://hollowknight.wiki/w/Wayward_Compass",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "197076",
+      "crawled_at": "2026-11-10"
+    },
+    {
+      "section_id": 4214,
+      "game_id": 15,
+      "section_type": "item",
+      "name": "Tram Pass",
+      "card": "Summary: An item found in a wrecked tram, in Deepnest's Failed Tramway. It lets you ride the trams.\nUses: Each tram needs the pass only once, put into the tram's door or into a mechanism at any of its stations. If you use a station mechanism while no tram is there, even for a tram you have not yet activated, it both switches the tram on and calls it to you.\nTips: Five places take the pass. North of Gruz Mother's arena, in the south-east Forgotten Crossroads, it starts the tram to the Resting Grounds. In the north-west Resting Grounds it starts the tram back to the Crossroads. East of the Hot Spring, in south-east Deepnest, it starts the tram to the Ancient Basin. North of Cornifer, in the north-east Ancient Basin, it starts the tram to both Deepnest and Kingdom's Edge. And west of the Hive, in the south-west of Kingdom's Edge, it starts the tram to the Ancient Basin.",
+      "source_url": "https://hollowknight.wiki/w/Tram_Pass",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "198459",
+      "crawled_at": "2026-11-10"
+    }
+  ]
+}

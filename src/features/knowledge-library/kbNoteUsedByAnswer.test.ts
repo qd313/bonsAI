@@ -75,6 +75,12 @@ describe("the gold notes block shows only the notes an answer actually used (rea
     expect(kbNotesUsedByAnswer([note], footerOnly, "anything")).toEqual([]);
   });
 
+  it("the same line above a covered answer cannot make a note count either (plan 111)", () => {
+    const note = { name: "Knowledge", domain: "strategy", card: "The model leans on close notes and knowledge." } as KbAttachedNote;
+    const above = "*No close match in my notes, this answer leans on the model's own knowledge.*\n\n```bonsai-spoiler\nTry again later.\n```";
+    expect(kbNotesUsedByAnswer([note], above, "anything")).toEqual([]);
+  });
+
   it("shows nothing before any answer text has arrived", () => {
     const c = byWhy("electrified water");
     expect(kbNotesUsedByAnswer(c.notes as KbAttachedNote[], "", c.question)).toEqual([]);

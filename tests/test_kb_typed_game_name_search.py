@@ -32,10 +32,13 @@ HORSE = "in black mesa how do I tame a horse"
 
 
 class _CorpusCase(unittest.TestCase):
+    # True adds the notes in data/kb/notes/ (the real build's, e.g. Black Mesa's Vortigaunt note).
+    with_notes_folder = False
+
     @classmethod
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
-        cls.settings = build_keyword_corpus(cls._tmp)
+        cls.settings = build_keyword_corpus(cls._tmp, with_notes_folder=cls.with_notes_folder)
         cls.conn = sqlite3.connect(resolve_corpus_db_path(cls.settings))
         cls.conn.row_factory = sqlite3.Row
 

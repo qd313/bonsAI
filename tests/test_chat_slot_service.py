@@ -1,5 +1,6 @@
 """Unit tests for chat_slot_service."""
 
+import json
 import tempfile
 import unittest
 
@@ -15,6 +16,7 @@ from backend.chats.chat_slot_service import (
     save_slot,
     save_slot_subject,
     save_slot_summary,
+    slot_to_rpc_payload,
     update_slot_label,
     wipe_all_slots,
 )
@@ -57,6 +59,16 @@ class ChatSlotServiceTests(unittest.TestCase):
         self.assertIsNotNone(saved)
         assert saved is not None
         self.assertEqual(len(saved["turns"]), 2)
+
+    def test_a_question_keeps_its_picture_for_the_screen_to_send_again(self):
+        """The arrow beside a question and "Ask anyway" send its picture again, also after a restart: the
+        screen reads where the file is from ``attachment_refs`` (src/features/chats/slots/chatSlotTurns.ts)."""
+        sid = create_slot(self.settings_dir, first_question="What is this?")["id"]
+        ref = {"path": "/shots/title.jpg", "name": "title.jpg", "source": "recent"}
+        append_turn(self.settings_dir, sid, role="user", text="What is this?", attachment_refs=[ref])
+        slot = load_slot(self.settings_dir, sid)
+        assert slot is not None
+        self.assertEqual(slot_to_rpc_payload(slot)["turns"][0]["attachment_refs"], [ref])
 
     def test_turns_persist_the_app_id_they_were_asked_under(self):
         """Regression (DRG-GLOSSARY-01, measured on device 2026-08-28): nothing recorded which
@@ -278,6 +290,8 @@ class ChatSlotServiceTests(unittest.TestCase):
             "source_license": "CC-BY-SA-4.0",
             "domain": "strategy",
             "game_title": "Pikmin 2",
+            "section_id": 0,
+            "demoted": False,
         }
         snapshot = {
             "route": "ollama",
@@ -300,6 +314,36 @@ class ChatSlotServiceTests(unittest.TestCase):
         reloaded = load_slot(self.settings_dir, sid)
         assert reloaded is not None
         self.assertEqual(reloaded["turns"][-1]["transparency"]["kb_attached_notes"], [note])
+
+    def test_a_note_keeps_its_library_id_and_its_lowered_mark_through_a_save(self):
+        """Plan 98 lane C: reopening a saved chat must still know which note or tip each entry
+        is, or a thumbs-down on the reopened answer could not reach the right one. A damaged
+        id reads as 0 ("unknown"), never as some other note's number."""
+        slot = create_slot(self.settings_dir, first_question="the spell casting boss")
+        sid = slot["id"]
+        base = {
+            "name": "Soul Master", "kind": "boss", "card": "Hit him from below.",
+            "trust_tier": "wiki_verified", "source_host": "", "source_license": "",
+            "domain": "strategy", "game_title": "Hollow Knight",
+        }
+        snapshot = {
+            "route": "ollama", "success": True, "overflow_skips": [],
+            "context_chips": [{"id": "kb", "rank": 1, "label": "KB", "attached": True}],
+            "kb_attached_notes": [
+                {**base, "section_id": 123, "demoted": True},
+                {**base, "name": "Old shape"},
+                {**base, "name": "Hostile", "section_id": "123", "demoted": "yes"},
+                {**base, "name": "Negative", "section_id": -4, "demoted": 1},
+            ],
+        }
+        append_turn(self.settings_dir, sid, role="assistant", text="ok", request_id=1,
+                    transparency=snapshot)
+        reloaded = load_slot(self.settings_dir, sid)
+        assert reloaded is not None
+        got = [(n["name"], n["section_id"], n["demoted"])
+               for n in reloaded["turns"][-1]["transparency"]["kb_attached_notes"]]
+        self.assertEqual(got, [("Soul Master", 123, True), ("Old shape", 0, False),
+                               ("Hostile", 0, False), ("Negative", 0, False)])
 
     def test_a_spoiler_protected_note_keeps_its_mark_through_a_save(self):
         """Plan 70 (D112 #7): a boss note the question never named is marked protected, and the
@@ -530,6 +574,26 @@ class ChatSlotServiceTests(unittest.TestCase):
         self.assertEqual(heuristic_slot_label("", "Game"), "Game")
         self.assertEqual(heuristic_slot_label("", ""), "New chat")
 
+    def test_plus_chat_under_a_game_takes_its_first_question_as_its_name(self):
+        # The + button under a running game asks for the label "New chat" and passes the game along
+        # (plan 111 lane EC). The first question must still rename the chat, must not count as typed
+        # by hand (the summary may still offer a title), and the game stays on the chat.
+        slot = create_slot(self.settings_dir, label="New chat", origin_app_id="570", app_name="Dota 2")
+        self.assertEqual(slot["label"], "New chat")
+        append_turn(
+            self.settings_dir,
+            slot["id"],
+            role="user",
+            text="How do I beat Roshan?",
+            app_id="570",
+            app_name="Dota 2",
+        )
+        saved = load_slot(self.settings_dir, slot["id"])
+        self.assertEqual(saved["label"], "How do I beat Roshan?")
+        self.assertIs(saved["label_by_hand"], False)
+        self.assertEqual(saved["origin_app_id"], "570")
+        self.assertEqual(saved["origin_app_name"], "Dota 2")
+
     def test_wipe_all(self):
         create_slot(self.settings_dir, label="a")
         create_slot(self.settings_dir, label="b")
@@ -715,6 +779,74 @@ class ChatSlotServiceTests(unittest.TestCase):
         reloaded = load_slot(self.settings_dir, sid)
         assert reloaded is not None
         self.assertEqual(reloaded["summary"], summary)
+
+    def _summary_with(self, **extra):
+        return dict(
+            text="The player is fighting Wheatley.", covers_through_turn_id="t-9", turns_covered=12,
+            oldest_turns_unread=0, hidden_notes_left_out=0, written_at="2026-09-25T00:00:00Z",
+            seconds=4.5, model="qwen2.5:7b", **extra,
+        )
+
+    def test_a_valid_spoiler_chance_survives_save_and_load(self):
+        slot = create_slot(self.settings_dir, label="rated summary")
+        sid = slot["id"]
+        rating = {"level": "high", "reasons": ["ending_in_the_open", "answers_with_spoilers_on"]}
+        summary = self._summary_with(spoiler_chance=rating)
+        self.assertEqual(save_slot_summary(self.settings_dir, sid, summary)["summary"], summary)
+        # A question saved into the chat afterwards must not lose the rating either.
+        self.assertEqual(
+            append_turn(self.settings_dir, sid, role="user", text="what now")["summary"]["spoiler_chance"],
+            rating,
+        )
+        reloaded = load_slot(self.settings_dir, sid)
+        assert reloaded is not None
+        self.assertEqual(reloaded["summary"], summary)
+
+    def test_a_hostile_spoiler_chance_is_dropped_or_cleaned(self):
+        slot = create_slot(self.settings_dir, label="hostile rating")
+        sid = slot["id"]
+        boss = "Moth Queen"
+        cases = [
+            ({"level": "banana", "reasons": []}, None),
+            ({"level": "high", "reasons": "ending_in_the_open"}, None),
+            ({"level": "med", "reasons": None}, None),
+            ("high", None),
+            (["high"], None),
+            (
+                {"level": "high", "reasons": ["ending_in_the_open"] * 60},
+                {"level": "high", "reasons": ["ending_in_the_open"]},
+            ),
+            (
+                {"level": "med", "reasons": ["made_up_code", boss, 7, None, "hidden_notes"]},
+                {"level": "med", "reasons": ["hidden_notes"]},
+            ),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                saved = save_slot_summary(self.settings_dir, sid, self._summary_with(spoiler_chance=raw))
+                assert saved is not None
+                summary = saved["summary"]
+                assert summary is not None
+                if expected is None:
+                    self.assertNotIn("spoiler_chance", summary)
+                else:
+                    self.assertEqual(summary["spoiler_chance"], expected)
+                self.assertNotIn(boss, json.dumps(summary))
+
+    def test_a_summary_saved_before_the_rating_existed_loads_and_saves_unchanged(self):
+        slot = create_slot(self.settings_dir, label="older summary")
+        sid = slot["id"]
+        older = self._summary_with()
+        saved = save_slot_summary(self.settings_dir, sid, older)
+        assert saved is not None
+        self.assertEqual(saved["summary"], older)
+        self.assertNotIn("spoiler_chance", saved["summary"])
+        reloaded = load_slot(self.settings_dir, sid)
+        assert reloaded is not None
+        self.assertEqual(reloaded["summary"], older)
+        again = save_slot_summary(self.settings_dir, sid, reloaded["summary"])
+        assert again is not None
+        self.assertEqual(again["summary"], older)
 
     def test_a_summary_with_no_text_is_dropped_entirely(self):
         slot = create_slot(self.settings_dir, label="blank summary")

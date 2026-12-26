@@ -83,7 +83,7 @@ describe("Pull selected", () => {
     const hook = submitHook(["qwen2.5vl:3b", "llava:7b"]);
     await act(() => hook.onPullSelected());
     expect(hoisted.notices).toEqual([
-      [{ site: "https://registry.ollama.ai", what: "qwen2.5vl:3b, llava:7b", size: "about 7.9 GB" }],
+      [{ site: "registry.ollama.ai, cloudflarestorage.com", what: "qwen2.5vl:3b, llava:7b", size: "about 7.9 GB" }],
     ]);
     expect(hoisted.calls).toEqual([]);
   });
@@ -106,7 +106,7 @@ describe("typed model name", () => {
   it("declined notice: nothing pulls", async () => {
     const hook = customHook("mistral:7b");
     await act(() => hook.onPullCustomTag());
-    expect(hoisted.notices).toEqual([[{ site: "https://registry.ollama.ai", what: "mistral:7b", size: null }]]);
+    expect(hoisted.notices).toEqual([[{ site: "registry.ollama.ai, cloudflarestorage.com", what: "mistral:7b", size: null }]]);
     expect(hoisted.calls).toEqual([]);
   });
 

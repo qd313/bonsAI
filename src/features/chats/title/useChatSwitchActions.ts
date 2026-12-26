@@ -1,10 +1,9 @@
 /**
- * Title: Previous chat and next chat, in the old row's order
+ * Title: Previous chat and next chat
  *
  * Purpose: The two moves LT and RT make (and, later, anything else that steps through the chats): one
- * chat towards the newest, or one towards the oldest, with the new-chat spot before the newest. They
- * are the saved-chats row's LB and RB, unchanged: the list is the back end's own order (newest first),
- * the ends do not wrap, and stepping onto the new-chat spot only shows it (an empty chat that becomes a
+ * chat towards the newest, or one towards the oldest, with the new-chat spot before the newest. The
+ * list is the back end's own order (newest first), the ends do not wrap, and stepping onto the new-chat spot only shows it (an empty chat that becomes a
  * saved one when the first question is asked, MainTab.tsx's `onAskOllama`), without switching away
  * from the chat underneath.
  *
@@ -21,6 +20,7 @@
 import { useRef } from "react";
 
 import { MAX_CHAT_SLOTS } from "../slots/chatSlotLimit";
+import type { SelectChatSlotOptions } from "../slots/useChatSlots";
 import type { ChatListRow } from "../sum-up/chatSumUpModel";
 import type { ChatTitleActions } from "./chatTitleStore";
 import { chatPlace } from "./useChatTitlePublisher";
@@ -30,15 +30,15 @@ export type ChatSwitchSource = {
   activeSlotId: string | null | undefined;
   atCreate: boolean;
   setAtCreate: (atCreate: boolean) => void;
-  onSelectSlot: ((slotId: string | null) => Promise<void>) | undefined;
-  /** Steam's ring onto the chat's first stop; false until the caller has one (plan 84 step 5). */
+  onSelectSlot: ((slotId: string | null, options?: SelectChatSlotOptions) => Promise<void>) | undefined;
+  /** Steam's ring onto the chat's first stop; false until the caller has one. */
   takeFirstStop?: () => boolean;
 };
 
 /**
- * The old row's order, as positions: 0 is the new-chat spot, 1 to `count` the saved chats newest
+ * The chats' order, as positions: 0 is the new-chat spot, 1 to `count` the saved chats newest
  * first. In: where the open chat is, how many chats there are, and which way. Out: the position to go
- * to, or null at an end (no wrap, as on the old row).
+ * to, or null at an end (no wrap).
  */
 export function chatSwitchStep(position: number, count: number, step: -1 | 1): number | null {
   const to = position + step;
@@ -75,7 +75,10 @@ export function useChatSwitchActions(source: ChatSwitchSource): ChatTitleActions
       }
       s.setAtCreate(false);
       const target = list[to - 1]!;
-      if (target.id !== s.activeSlotId) await s.onSelectSlot?.(target.id);
+      if (target.id === s.activeSlotId) return;
+      /* From the new-chat spot, a chat that cannot be read puts the spot back (useChatSlots.ts says so). */
+      if (s.atCreate) await s.onSelectSlot?.(target.id, { putNewChatBack: () => s.setAtCreate(true) });
+      else await s.onSelectSlot?.(target.id);
     };
     actions.current = {
       previous: () => go(-1),

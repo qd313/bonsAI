@@ -37,6 +37,20 @@ export function useCapturedFrontendErrors(
   useEffect(() => {
     const onErr = (e: Event) => {
       const errEvent = e as ErrorEvent;
+      /* The browser's "ResizeObserver loop completed with undelivered notifications" (older builds:
+         "... loop limit exceeded") arrives as an ErrorEvent with no error object. It only says a size
+         watcher's change was put off to the next frame; it is not a crash, and Steam's shared page
+         raises it from screens that are not ours. Counting it put a red entry and a "Clear" stop on
+         the Developer tab. A real error carries an error object and is still counted. */
+      if (!errEvent?.error && typeof errEvent?.message === "string" && errEvent.message.startsWith("ResizeObserver loop")) {
+        const noticePrefs = appLogPrefsRef.current;
+        if (noticePrefs) {
+          appendAppDesktopLogWithPrefs(noticePrefs, "verbose", "frontend.notice", "resize loop notice", {
+            message_len: errEvent.message.length,
+          });
+        }
+        return;
+      }
       const msg = errEvent?.error?.stack ?? errEvent?.error?.message ?? errEvent?.message ?? String(e);
       setCapturedErrors((p) => [msg, ...p]);
       const prefs = appLogPrefsRef.current;

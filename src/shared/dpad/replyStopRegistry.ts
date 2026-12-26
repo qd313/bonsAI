@@ -19,24 +19,21 @@
  *
  * Gotchas:
  *   - The order in `REPLY_STOP_ORDER` is the order a person walks the controls with the D-pad,
- *     not a description of where they sit on screen. After two earlier redesigns the controls are
- *     no longer in one row: Retry sits on the question above the answer, Copy sits in the corner
+ *     not a description of where they sit on screen. The controls are
+ *     not in one row: Retry sits on the question above the answer, Copy sits in the corner
  *     of the answer itself, Helpful and Not really are two buttons below that, and
  *     Show details is the line under those.
  *   - `ensureFocusable()` only marks an element as reachable by the D-pad (`tabindex="-1"`) when
- *     it actually needs it — a plain button already works without this. Measured on device
- *     2026-08-04: an earlier version stamped that attribute onto every target including the Retry
- *     button itself, and that attribute is what made Retry stop responding to the D-pad in the
- *     first place, because it takes a button out of Steam's own list of controller-reachable
- *     things.
+ *     it actually needs it — a plain button already works without this. Stamping that attribute
+ *     onto every target, the Retry button included, made Retry stop responding to the D-pad on the
+ *     Deck, because it takes a button out of Steam's own list of controller-reachable things.
  *   - A greyed control (Helpful / Not really on a stopped reply) stays mounted and registered —
- *     hiding it would lose the "still visible, just not ratable" shape the roadmap calls for — so
+ *     hiding it would lose the "still visible, just not ratable" shape — so
  *     `focusRegisteredReplyStop` cannot tell a greyed stop apart from a live one just by trying to
- *     focus it: on the Deck a "disabled" button still takes the D-pad ring (measured 2026-09-16,
- *     plan56-GREYED-STEP-OVER-01-thumbs.json), unlike a browser's native `disabled` attribute,
- *     which refuses focus outright. `setReplyStopUnavailable` is the caller's own answer instead —
- *     the same shape `buildTurnHeaderElement.tsx`'s `retryDisabled` guard already used for Retry
- *     alone, generalised here so every caller of `focusRegisteredReplyStop` gets it for free.
+ *     focus it: on the Deck a "disabled" button still takes the D-pad ring, unlike a browser's native
+ *     `disabled` attribute, which refuses focus outright. `setReplyStopUnavailable` is the caller's own
+ *     answer instead, the same shape as `buildTurnHeaderElement.tsx`'s `retryDisabled` guard for Retry
+ *     alone, so every caller of `focusRegisteredReplyStop` gets it for free.
  */
 
 import { elementHasFocus } from "./uiDocument";
@@ -48,35 +45,53 @@ export type ReplyStopId =
   | "show-details"
   | "show-reasoning"
   | "copy"
+  /** The first button of the row right under the answer (UnderAnswerSlot.tsx), when something is offered there. */
+  | "under-answer"
   | "summary-note"
-  /** The "Read N of your notes" line between the question and the answer (plan 92, user-notes/NotesReadLine.tsx). */
+  /** The "Read N of your notes" line between the question and the answer (user-notes/NotesReadLine.tsx). */
   | "notes-line"
   /** The note card under the rating row: its Keep button (the card's first stop) and its "For: <game>" line (its last). */
   | "note-keep"
   | "note-for"
   /** The first "What went wrong?" choice, the landing for a Down that leaves the answer's corner. */
-  | "reason-chips";
+  | "reason-chips"
+  /** Wrong tip, the first of the three "the note was wrong" reasons, under the five. */
+  | "demote-reasons"
+  /** "Suggest as a tip", the button under a finished answer, after the note card and before Show details. */
+  | "suggest-tip";
 
 /**
  * Reading order down the reply, top to bottom.
  *
- * These no longer sit in one grid. After D76 and D77 the button row is gone: `retry` is an icon on
+ * These do not sit in one grid. There is no button row: `retry` is an icon on
  * the question bubble above the answer, `copy` an icon in the answer bubble's bottom-right corner,
  * `helpful` and `not-really` the two buttons under it, and `show-details` the line below them.
  * `reason-chips` is the first "What went wrong?" choice, which only exists once a reply is rated down.
+ * `demote-reasons` is Wrong tip, the first of the three reasons drawn under the five when the
+ * answer used a note. It stands in for `reason-chips` (STAND_INS below): once one of the five was used they
+ * grey out and `reason-chips` is unavailable, but Wrong tip still can be pressed, so a Down from the answer's
+ * end lands there rather than skipping the three.
  * The order below is the order a person walks them, which is what the "which stop has focus?"
  * lookups want; it is not a claim about layout.
  *
- * `summary-note` (plan 68) is the "The chat summed itself up before this answer" line directly
- * under the answer bubble, on the newest answer only, after Copy and before the thumbs.
+ * `summary-note` is the "The chat summed itself up before this answer" line directly
+ * above the answer bubble, on the newest answer only, after the notes
+ * line and the Show reasoning line and before the answer's sections and Copy.
  *
- * `notes-line` (plan 92) is the other stop above the answer: "Read N of your notes", between the question and
+ * `notes-line` is the other stop above the answer: "Read N of your notes", between the question and
  * the Show reasoning line. `note-keep` and `note-for` are the note card's first and last stops, under the
  * rating row and its reason chips and above Show details; both exist on the newest answer only, and only
  * while a note is on offer.
  *
+ * `suggest-tip` is the "Suggest as a tip" button, the last stop before Show details: after the thumbs and
+ * their choices and the note card, on a finished answer with text, whether or not it was rated. It stands in for
+ * `note-keep` (STAND_INS below), so every chain that goes down past the note card reaches it before Show details.
+ *
+ * `under-answer` is the first button of the row between the answer (its choices and checklist too) and `helpful`. It is
+ * mounted only while something is offered there.
+ *
  * `show-reasoning` is the one stop that is NOT below the answer: it is the Show reasoning line
- * between the question and the answer, on a turn whose model thought first (plan 57). It sits
+ * between the question and the answer, on a turn whose model thought first. It sits
  * between `retry` and `copy` because that is where a person meets it walking down — Retry is on
  * the question above it, and Copy is in the answer below it. Only one turn is ever open at a
  * time, so only one such row is ever mounted, which is what lets this single registry hold it.
@@ -85,27 +100,40 @@ export const REPLY_STOP_ORDER: readonly ReplyStopId[] = [
   "retry",
   "notes-line",
   "show-reasoning",
-  "copy",
   "summary-note",
+  "copy",
+  "under-answer",
   "helpful",
   "not-really",
   "reason-chips",
+  "demote-reasons",
   "note-keep",
   "note-for",
+  "suggest-tip",
   "show-details",
 ];
 
 const stops = new Map<ReplyStopId, HTMLElement>();
 const unavailableStops = new Set<ReplyStopId>();
 
+/**
+ * A stop tried when the one asked for is missing or unavailable, so every chain that lands on the first
+ * reason (the answer's end, its corner icons) reaches Wrong tip once the five are spent.
+ */
+const STAND_INS: Partial<Record<ReplyStopId, ReplyStopId>> = {
+  "reason-chips": "demote-reasons",
+  /* With no note card on offer, a Down that asked for the card's Keep lands on "Suggest as a tip", the next stop. */
+  "note-keep": "suggest-tip",
+};
+
 type SteamNavHolder = { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null | undefined };
 const stopNavs = new Map<ReplyStopId, SteamNavHolder>();
 
 /**
  * The holder for a stop's own Steam nav node, handed to a Focusable wrapped around just that stop
- * as its `navRef` (plan 74 lane 3: Helpful). Steam hands the ring into a row on the button that row
+ * as its `navRef` (Helpful uses it). Steam hands the ring into a row on the button that row
  * last held, and a plain focus() after that does not reliably move it on: on the Deck a straight
- * Down from the answer landed on a stale button, not Helpful (plan72-Z-FREEPLAY.json). A node around the
+ * Down from the answer landed on a stale button, not Helpful. A node around the
  * stop alone has nothing else to land on. One stable holder per stop, since only one of each is
  * mounted at a time.
  */
@@ -143,11 +171,10 @@ export function setReplyStopUnavailable(id: ReplyStopId, unavailable: boolean): 
 /**
  * Make `el` focusable without disturbing how Steam navigates to it.
  *
- * `tabindex="-1"` takes an element out of Steam's navigation graph. The previous version of this
- * helper stamped it on **every** target it touched, including the reply row and the `<button>`
- * itself, so navigating *into* Retry was what made Retry stop responding to a D-pad press
- * (measured on device 2026-08-04: `tabindex="-1"` on both the utility row and the Retry button).
- * Buttons are focusable natively and need nothing; Steam manages the attribute on its own nodes.
+ * `tabindex="-1"` takes an element out of Steam's navigation graph. Stamping it on **every** target,
+ * including the reply row and the `<button>` itself, makes navigating *into* Retry the thing that
+ * stops Retry responding to a D-pad press (seen on the Deck with `tabindex="-1"` on both the utility
+ * row and the Retry button). Buttons are focusable natively and need nothing; Steam manages the attribute on its own nodes.
  */
 function ensureFocusable(el: HTMLElement): void {
   if (el.hasAttribute("tabindex")) return;
@@ -165,6 +192,13 @@ function ensureFocusable(el: HTMLElement): void {
  * success either way.
  */
 export function focusRegisteredReplyStop(id: ReplyStopId): boolean {
+  if (focusOwnReplyStop(id)) return true;
+  const standIn = STAND_INS[id];
+  return standIn ? focusOwnReplyStop(standIn) : false;
+}
+
+/** The stop itself, with no stand-in. */
+function focusOwnReplyStop(id: ReplyStopId): boolean {
   if (unavailableStops.has(id)) return false;
   const el = stops.get(id);
   if (!el) return false;

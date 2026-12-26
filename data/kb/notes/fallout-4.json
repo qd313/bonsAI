@@ -1,0 +1,160 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 2300,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Stingwings",
+      "card": "Summary: Fast flying mutant insects, often met in swarms of up to five. They sting with venom and fly erratically.\nWeak points: Use V.A.T.S.: its speed and erratic flight make it hard to hit otherwise. It is fragile, so a few shots kill it, even at mid-level.\nLooks like: A large mutated insect whose scorpion-like tail ends in a bulb-shaped sting. Glowing stingwings light up from the radiation they absorbed.\nTips: It circles you, dives in for one hit, then circles again. Going near a sap-oozing nest brings out several to defend it.",
+      "source_url": "https://fallout.fandom.com/wiki/Stingwing_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4694740",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2301,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Mole rats",
+      "card": "Summary: Fast, territorial pests found from the Red Rocket truck stop to the Glowing Sea. They are weak next to many other enemies, but a swarm can hide and attack from behind.\nWeak points: Most weapons kill a standard mole rat in one hit, as it has only 15 hit points. Rabid ones are tougher and their bites hurt over time, but they are still weak.\nLooks like: Pink and hairless, with big front teeth and small eyes. Their size runs from a house cat to a large dog, perhaps larger.\nTips: They tunnel to dodge you or sneak up, but a faint tunnel outline shows their path. Landminer mole rats have fragmentation mines on their backs that explode on impact and hurt anything close.",
+      "source_url": "https://fallout.fandom.com/wiki/Mole_rat_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4699294",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2302,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Bloodbugs",
+      "card": "Summary: Swarming mutated insects that feed on blood through a needle-like proboscis. They can spit the blood back at you for heavy radiation damage.\nWeak points: Damage its blood sac to take away its spit, though the sac recovers given time. Its proboscis cannot get through power armor.\nLooks like: A muddy-brown insect about two feet long, with six limbs and a long proboscis between its compound eyes. The rare red widow variant is tinted red.\nTips: A brahmin corpse drained of blood and covered in big stings is a strong sign bloodbugs are near. They cling to ceilings and walls, so an empty-looking room may hold a swarm.",
+      "source_url": "https://fallout.fandom.com/wiki/Bloodbug_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4699292",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2303,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Radscorpions",
+      "card": "Summary: Fast, aggressive mutated scorpions that can burrow, found mostly in the Glowing Sea. A few hits from their claws and tail do heavy damage.\nWeak points: Aim for the face, the only weak spot, though it is small. Armor-piercing mods and the Penetrating legendary effect do more damage through their armor.\nLooks like: A far larger descendant of the emperor scorpion. Albinos are white, deathskulls reddish, glowing ones green.\nTips: If shot from afar it burrows and surfaces near you, so stand on rocks, metal or wood first. Deathskull radscorpions level with you, so they cannot be pacified.",
+      "source_url": "https://fallout.fandom.com/wiki/Radscorpion_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4367296",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2304,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Yao guai",
+      "card": "Summary: A vicious mutated black bear. Wild ones go after almost anything they meet, deathclaws included.\nLooks like: A big mutated bear. Albinos are paler, rabid ones have red welts, and dusky ones are darker and more scarred.\nTips: Every attack staggers you, even blocked ones, so time your melee swings or it hits you again. Headshots do no bonus damage, and Animal Friend fails on a dusky yao guai, which levels with you.",
+      "source_url": "https://fallout.fandom.com/wiki/Yao_guai_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4656109",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2305,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Mirelurks",
+      "card": "Summary: Mutated crustaceans of swamps, coasts and sewers, usually in groups. Most have a thick shell that even powerful ballistic weapons struggle to get through.\nWeak points: Its face has no armor but is small; a charging mirelurk often covers it until close combat starts. Its limbs are softer than the body, but not as soft as the face.\nLooks like: Most adults have a shell and pincers like a horseshoe crab, while the hunter looks like a lobster. A buried one shows only its rounded shell back, like a large smooth rock.\nTips: Cripple both sets of legs on a standard mirelurk and it cannot move or attack, even up close. Mines and attacks from below are things it cannot defend against.",
+      "source_url": "https://fallout.fandom.com/wiki/Mirelurk_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4711714",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2306,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Raiders",
+      "card": "Summary: Hostile gangs all over the Commonwealth, especially around Boston. They guard their turf fiercely against anyone outside the gang.\nWeak points: A common raider has little health and falls to a few hits from basic weapons.\nLooks like: Raider scum usually wear crude welded or leather armor. Wasters and veterans can have combat armor, and scavvers are the raiders most often seen in power armor.\nTips: Psychos use chems, charge into melee and may throw grenades. Raiders will not chase you into Boston Common; they call it deadly and retreat.",
+      "source_url": "https://fallout.fandom.com/wiki/Raider_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4726319",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2307,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Sentry bots",
+      "card": "Summary: A rare combat robot of the heaviest class, usually carrying a missile launcher and a minigun. It is fast, agile and tough enough to survive a direct mini nuke.\nWeak points: Aim for the two fusion cores it exposes when it vents steam during a long fight. With the Penetrator perk you can target them in V.A.T.S. at once.\nLooks like: A bulky robot about as tall as a human in power armor and almost twice as wide. Gunner sentry bots are tinted a faded green.\nTips: Its death blast matches a mini nuke, and it often charges you if you get too close. Disarm both main weapons and it rushes you to self-destruct; it drops at least two fusion cores.",
+      "source_url": "https://fallout.fandom.com/wiki/Sentry_bot_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4713427",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2308,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Assaultrons",
+      "card": "Summary: A fast, aggressive robot that usually rushes you in melee, and most models carry a head-mounted laser.\nWeak points: Shoot its head while the laser charges and its plates peel back; a crippled head loses the laser. Do not destroy a limb and leave it alive: if you do, it explodes like a mini nuke. Killing it first avoids that.\nLooks like: A claw-handed robot. Red energy gathers around its head as the laser charges.\nTips: Take cover while the laser charges for 6-7 seconds; it then stands still and fires for 2-3 seconds. The blast can badly hurt even a high-level character who has no cover.",
+      "source_url": "https://fallout.fandom.com/wiki/Assaultron_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4664624",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2309,
+      "game_id": 5,
+      "section_type": "enemy",
+      "name": "Mister Gutsy",
+      "card": "Summary: A combat version of the civilian Mister Handy, armed with a 10mm submachine gun, laser or flamer. The submachine gun shreds low-level characters in seconds, even in power armor.\nWeak points: Shoot out an eye to spoil its aim, or the thruster to slow it and stop its strafing. Destroying every arm sends it on a suicide rush at you.\nLooks like: Its back carries the words \"Mister Handy\".\nTips: Looking at a neutral Mister Gutsy turns it hostile if your power armor has a targeting HUD mod. A Colonel Gutsy can appear from level 46 up and levels with you.",
+      "source_url": "https://fallout.fandom.com/wiki/Mister_Gutsy_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4699068",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2310,
+      "game_id": 5,
+      "section_type": "item",
+      "name": "Fat Man",
+      "card": "Summary: A shoulder-mounted launcher, formally the M42 nuclear catapult, that lobs mini nukes in an arc.\nUses: Angle it upward for anything past about 20 yards, where a level shot lands. The MIRV mod (Gun Nut 4, Science! 4) fires six at once: more damage, much less range.\nTips: A long-range shot whistles loudly, which is your cue to take cover. The MIRV mod may detonate at your feet, mostly when you aim lower than where you stand.",
+      "source_url": "https://fallout.fandom.com/wiki/Fat_Man_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4711727",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2311,
+      "game_id": 5,
+      "section_type": "item",
+      "name": "Mini nukes",
+      "card": "Summary: A small tactical nuclear warhead, about the size of a football, built for nuclear catapult weapons.\nUses: The Fat Man uses them as ammunition. The Nuka-World add-on's Nuka-nuke launcher fires a variant, the Nuka-nuke.\nTips: A weapon emporium set up in a settlement sells them. Super mutant suiciders carry some; kill one before it detonates, sparing its right arm, to loot its nuke.",
+      "source_url": "https://fallout.fandom.com/wiki/Mini_nuke_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4714832",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2312,
+      "game_id": 5,
+      "section_type": "item",
+      "name": "Junk Jet",
+      "card": "Summary: A heavy weapon that fires loaded junk, such as tin cans, teddy bears or desk fans.\nUses: Charge a shot for about 1 second for more damage, but shots drop sharply beyond pistol range. Spent junk can be picked up again, but roughly one in ten is lost on contact.\nTips: Find it in the ArcJet Systems building's rocket control room, which opens after you start Call to Arms. Loaded junk still adds to Carry Weight; steel works well, and weightless pre-War money is another choice.",
+      "source_url": "https://fallout.fandom.com/wiki/Junk_Jet_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4686458",
+      "crawled_at": "2026-11-09"
+    },
+    {
+      "section_id": 2313,
+      "game_id": 5,
+      "section_type": "item",
+      "name": "Nuka-Cola Quantum",
+      "card": "Summary: A soft drink in a clear bottle of glowing blue liquid; strontium-90 makes it glow.\nUses: It heals 40 hit points a second for 10 seconds, plus 100 action points, but adds 5 radiation. It is not addictive, and Survival mode treats it as caffeinated.\nTips: Nuka-Cola and sticker-marked Vault-Tec lunchboxes can drop one, and raider gang tribute chests can hold one. Bottles respawn after pickup.",
+      "source_url": "https://fallout.fandom.com/wiki/Nuka-Cola_Quantum_(Fallout_4)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "4732374",
+      "crawled_at": "2026-11-09"
+    }
+  ]
+}

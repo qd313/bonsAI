@@ -1,7 +1,7 @@
 """
 Title: model-routing-check
-Purpose: Prompt-time hook. On every prompt it hands the session the maintainer's plain-language rule,
-         and when the prompt reads like the start of a bug fix, feature, refactor or lane session it
+Purpose: Prompt-time hook. On every prompt it hands the session the maintainer's plain-language rule
+         and the rule that an open call is drawn as a mock-up before it is asked, and when the prompt reads like the start of a bug fix, feature, refactor or lane session it
          also reports the model and effort in use with the short routing table, asking for a gentle
          one-line heads-up when they do not match. On SubagentStart it hands the lane the same
          plain-language rule so reports come back readable.
@@ -26,6 +26,15 @@ PLAIN = (
     "the number. Code-level detail belongs in commit messages, audit docs and test rows, not in replies."
 )
 
+# The maintainer's rule of 2026-11-19 (plan 107), for the main session only: helpers do not ask calls.
+MOCKUPS = (
+    " Mock-up rule (hook; the maintainer's rule of 2026-11-19): an open call for the maintainer that changes "
+    "what a person sees or presses is never asked in words alone. Draw each choice first as a mock-up at the "
+    "Deck's true size with the code's real words (a board under docs/demos, drawn by Opus 5.6 medium or high; "
+    "Fable when the call is complex or important, or when the maintainer asks), give the link, then ask. "
+    "Words alone are fine only for a call nothing on screen shows."
+)
+
 KICKOFF = re.compile(
     r"\b(implement|build (it|this|the|out)|fix(ing)? (it|this|that|the|all|these|those|bug)|go ahead|^go\b"
     r"|start (on|with|the|phase|lane|implement|fix)|let'?s (do|start|begin|fix|implement|tackle|work|knock)"
@@ -36,19 +45,19 @@ KICKOFF = re.compile(
 
 TABLE = (
     "Routing table (AGENTS.md, 'Which model does which work'; evidence in docs/planning/33-model-routing.md): "
-    "Since 2026-09-28 (the maintainer's call after the plan 75 blind trial of Sonnet 5.5): every helper runs on Sonnet 5.5 -- high for features, knowledge-base work and fixes that need a judgment; medium for mechanical fixes, the bookkeeper and the deck-driver. Opus stays for whoever plans, orchestrates and lands. "
-    "5-6 stars: Fable 5.1 max plans (decisions and lane briefs only), Sonnet 5.5 high helpers implement, Opus xhigh lands. "
-    "3-4 stars: Opus xhigh plans and lands, Sonnet 5.5 high helpers implement when the cause is known. "
-    "1-2 stars: a Sonnet 5.5 high helper (bugfix-lane, feature-lane) when the work needs a judgment, Sonnet 5.5 medium (bugfix-lane-sonnet-medium) when the fix is mechanical (known cause, one obvious way: wording, numbers, moving or linking text), and on trial since 2026-10-08 (plan 83) Haiku 5.5 high (bugfix-lane-haiku-high) for a mechanical one-star fix, each run logged in plan 33 section 4d; Opus xhigh reviews only if it touches focus or settings plumbing. "
+    "Since 2026-12-22 (the maintainer's call; Sonnet 5.5 before that, after the plan 75 blind trial): every helper runs on Sonnet 5.6 -- high for features, knowledge-base work and fixes that need a judgment; medium for mechanical fixes, the bookkeeper and the deck-driver. Opus stays for whoever plans, orchestrates and lands. "
+    "5-6 stars: Fable 5.2 max plans (decisions and lane briefs only), Sonnet 5.6 high helpers implement, Opus xhigh lands. "
+    "3-4 stars: Opus xhigh plans and lands, Sonnet 5.6 high helpers implement when the cause is known. "
+    "1-2 stars: a Sonnet 5.6 high helper (bugfix-lane, feature-lane) when the work needs a judgment, Sonnet 5.6 medium (bugfix-lane-sonnet-medium) when the fix is mechanical (known cause, one obvious way: wording, numbers, moving or linking text), and Haiku 5.5 high (bugfix-lane-haiku-high) for a mechanical one-star fix (adopted), each run logged in plan 33 section 4d; Opus xhigh reviews only if it touches focus or settings plumbing. "
     "Mechanical or judgment is decided by whether the fix needs a decision, not by stars; when unsure, judgment (Sonnet high). "
     "Focus, layout, ui tags: Opus xhigh after a device measurement; never a lane without the measurement. "
     "Pixel polish: a measurement or a human, not a model tier. "
-    "Refactor: Opus xhigh plans; Sonnet 5.5 medium helpers do mechanical moves (max three lanes); Opus xhigh does behavior-touching steps. "
+    "Refactor: Opus xhigh plans; Sonnet 5.6 medium helpers do mechanical moves (max three lanes); Opus xhigh does behavior-touching steps. "
     "Bug or feature lane session: Opus xhigh orchestrates (Fable only when the same session plans 5-6 star scope); lanes never edit roadmap, testing or changelog rows. "
-    "Docs and roadmap bookkeeping: the bookkeeper helper on Sonnet 5.5 medium (the maintainer's call 2026-09-28); every test status it changes must name its evidence file, and the session spot-checks those. Explanations: Opus medium. "
-    "Long jobs: Sonnet 5.5 medium when every step is the same checkable kind; Sonnet 5.5 high when each step needs a decision. "
-    "Read-only lookups with a checkable answer: Haiku 4.5 on trial (log every use in plan 33 section 4a, grep-confirm, note if Sonnet had to step in) or Sonnet 5.5 low. "
-    "Deck QA: Opus xhigh writes rows and reads failures; the deck-driver helper (Sonnet 5.5 medium) runs rows already written; never Haiku. "
+    "Docs and roadmap bookkeeping: the bookkeeper helper on Sonnet 5.6 medium (the maintainer's call 2026-09-28); every test status it changes must name its evidence file, and the session spot-checks those. Explanations: Opus medium. "
+    "Long jobs: Sonnet 5.6 medium when every step is the same checkable kind; Sonnet 5.6 high when each step needs a decision. "
+    "Read-only lookups with a checkable answer: Haiku 5.5 on trial (log every use in plan 33 section 4a, grep-confirm, note if Sonnet had to step in) or Sonnet 5.6 low. "
+    "Deck QA: Opus xhigh writes rows and reads failures; the deck-driver helper (Sonnet 5.6 medium) runs rows already written; never Haiku. "
     "Max effort: Opus uses xhigh instead; Fable max only for 5-6 star decision lists or a bug that failed on the device twice. Ultracode only for read-only fan-out with Opus low, Sonnet or Haiku workers. "
     "Escalate one tier only after the tier below failed on the device twice with a measurement in hand."
 )
@@ -101,7 +110,7 @@ def main():
     prompt = (payload.get("prompt") or "").strip()
     if not prompt or prompt.startswith("<"):
         return
-    text = PLAIN
+    text = PLAIN + MOCKUPS
     if KICKOFF.search(prompt):
         model, effort = last_turn(payload.get("transcript_path") or "")
         source = "this session's last turn"

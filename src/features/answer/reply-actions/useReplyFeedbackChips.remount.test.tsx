@@ -25,8 +25,6 @@ import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
 import { dispatchFakeRpc, resetFakeDeckyRpc } from "../../../test-harness/fakeDeckyRpc";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const REPLY: LastExchangeSnapshot = {
   question: "how do i beat the boss at the end of the first area",
   answer: "Dodge the slam, then hit its back.",

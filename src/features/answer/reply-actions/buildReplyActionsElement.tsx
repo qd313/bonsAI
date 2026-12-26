@@ -5,7 +5,8 @@
  * answer itself: the Helpful / Not really thumbs, the "what went wrong"
  * chips that appear once someone picks Not really, and the Show details
  * line. Not every reply shows all of them — one still arriving, or one
- * already rated, shows fewer.
+ * already rated, shows fewer, and half an answer (stopped, or its later part
+ * failed) has no rating row at all.
  *
  *     ┌─ reply actions ─────────────────────┐
  *     │   Helpful   Not really              │  <- the thumbs
@@ -13,7 +14,11 @@
  *     │   (only once Not really is picked)  │
  *     │   [chip] [chip]                     │  <- bad info / wrong game
  *     │   [chip] [chip] [chip]              │  <- spoiled / too long / short
+ *     │   [chip] [chip] [chip]              │  <- wrong tip / outdated / wrong edition,
+ *     │                                     │     only when the answer used a note (kbDemoteRows.tsx)
  *     │   (chip error text, if a chip failed)│
+ *     │   [Suggest as a tip]                │  <- under any finished answer, rated or not
+ *     │   Saved <file>. To send it in: <link>│  <- the one line it leaves, once pressed
  *     │  ──────── Show details ↓ ───        │
  *     └───────────────────────────────────────┘
  *
@@ -46,9 +51,11 @@
  *    "What went wrong?" choices show, the stops follow the drawn rows: Up from
  *    Bad info is Helpful, Up from Wrong game or topic is Not really (both
  *    greyed by then, and still landed on), Down from Helpful is Bad info, and
- *    Down from Not really is Wrong game or topic (plan 79). The first choice is
+ *    Down from Not really is Wrong game or topic. The first choice is
  *    also a named stop ("reason-chips"), so a Down that leaves the answer's
- *    corner icons lands on the choices rather than stepping over them.
+ *    corner icons lands on the choices rather than stepping over them. Left
+ *    on the Show details line has nowhere to go: the first and second Left
+ *    in a row hold and the third goes out to Steam's menu (leftEdge.ts).
  * 4. Each row answers presses two ways — its own onMoveUp/onMoveDown, and a
  *    shared pressHandler() wired to onButtonDown — because Decky delivers a
  *    directional press through onButtonDown in practice, though onMoveUp and
@@ -60,7 +67,7 @@
  * - Every hand-off between rows here that crosses into a different Deck
  *   navigation container — into the answer bubble, or into a glossary-term
  *   chip inside it — asks Steam for its own focus transfer first
- *   (takeAnswerBubbleNavFocus()) instead of calling focus() directly. A
+ *   (landOnWordFromBelow()) instead of calling focus() directly. A
  *   plain focus() only moves the browser's own idea of what is focused, and
  *   this repo has lost fixes to Steam's ring disagreeing with that before.
  * - This file has no hooks available to it (see Solves above), so the row
@@ -70,6 +77,7 @@
 import React from "react";
 import { Focusable } from "@decky/ui";
 import { BonsaiChatSecondaryButton } from "./BonsaiChatSecondaryButton";
+import { ThumbsDecodeText } from "./ThumbsDecodeText";
 import { ThumbDownOutlineIcon, ThumbUpOutlineIcon } from "../../../shared/icons/icons";
 import type { ReplyMicroActionId } from "./replyMicroActions";
 import { replyMicroActionById } from "./replyMicroActions";
@@ -80,6 +88,7 @@ import {
   focusUpFromReplyActions,
   queryLiveTurnSlot,
   queryTurnSlot,
+  underAnswerRowIsAhead,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import {
   focusRegisteredReplyStop,
@@ -91,29 +100,39 @@ import {
 } from "../../../shared/dpad/replyStopRegistry";
 import { elementHasFocus, elementHasGamepadFocus, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { pressThenHandRingOn } from "../../../shared/dpad/handRingOnWhenGone";
+import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import {
   isDeckDirectionDownEvent,
   isDeckDirectionLeftEvent,
   isDeckDirectionRightEvent,
   isDeckDirectionUpEvent,
 } from "../../../shared/dpad/focusNavigation";
-import {
-  getRegisteredAnswerBubble,
-  takeAnswerBubbleNavFocus,
-} from "../../../shared/dpad/answerBubbleElRegistry";
+import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
+import { orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
+import { landOnWordFromBelow } from "../bubble/answerBubbleWordsUp";
 import { elementIsWithinViewportOf, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
-import {
-  findNextDrgGlossaryTermChipInView,
-  focusDrgGlossaryTermChip,
-} from "../../../shared/dpad/glossaryTermRegistry";
+import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
+import { findNextDrgGlossaryTermChipInView } from "../../../shared/dpad/glossaryTermRegistry";
 import { findScrollablePanel, revealBelowKeepingAsItSettles } from "../../../shared/dpad/chatPanelScroll";
 import { syncDetailsLine } from "../details/detailsSlotStore";
 import { NoteOfferCard } from "../../user-notes/NoteOfferCard";
 import { textPx } from "../../../styles/textPx";
+import {
+  demotableNotes,
+  focusDemoteFromAbove,
+  focusDemoteFromBelow,
+  renderDemoteRows,
+  type ReplyDemoteView,
+} from "./kbDemoteRows";
+import { UnderAnswerSlot, pickUnderAnswerRow, type UnderAnswerRows } from "../transcript/UnderAnswerSlot";
+import { renderSuggestTipRow } from "./suggestTipRow";
+import type { ReplySuggestTipView } from "./useReplySuggestTip";
 
-/* Option E, the maintainer's pick (plan 72): two short-worded chips on top, three below. */
+/* Two short-worded chips on top, three below. */
 const CHIP_ROW_REFINE: ReplyMicroActionId[] = ["bad_information", "misidentified_game"];
 const CHIP_ROW_LENGTH: ReplyMicroActionId[] = ["unfenced_spoiler", "too_long", "too_short"];
+/* The thumbs row's three pieces start this far apart when they decode in (ThumbsDecodeText). */
+const THUMBS_DECODE_STEP_MS = 150;
 
 export type BuildReplyActionsElementArgs = {
   replyKey: string;
@@ -121,11 +140,10 @@ export type BuildReplyActionsElementArgs = {
   onRate: (rating: "up" | "down") => void;
   showFeedback: boolean;
   /**
-   * The reply is not a finished answer — today that means Stop was pressed and only part of it was
-   * kept. Helpful / Not really are shown but greyed out; Retry stays live, because it is the button
-   * a person actually wants after stopping something. Rating a half-written answer says nothing
-   * about the reply and the rating is saved, so it would quietly spoil the feedback that gets read
-   * later. Maintainer's call, 2026-09-05.
+   * The reply is not a finished answer: Stop was pressed, or its later part failed, and only part of it was
+   * kept. Then there is no rating at all: no "Was this helpful?", no thumbs, no reasons. Rating half an answer
+   * says nothing about the reply, and the rating is saved, so it would quietly spoil the feedback that gets
+   * read later. Retry, on the question above, stays live.
    */
   ratingUnavailable?: boolean;
   transparencyOpen?: boolean;
@@ -137,14 +155,26 @@ export type BuildReplyActionsElementArgs = {
   askInFlight?: boolean;
   /** When set, D-pad Up from reply actions focuses strategy chrome before the answer bubble. */
   onMoveUpFromReply?: () => boolean;
-  /** D-pad Up from utility row (Retry / Show details) when no chip rows are visible. */
+  /** Declared, but nothing reads it. */
   onMoveUpFromUtility?: () => boolean;
   /** D-pad Up from the top row of reason chips, tried before the thumbs row. */
   onMoveUpFromChips?: () => boolean;
-  /** D-pad Down from thumbs → utility row (Retry). */
+  /** Declared, but nothing reads it. */
   onMoveDownFromThumbs?: () => boolean;
-  /** D-pad Down from utility row (Retry / Show details) → context hint / session strip. */
+  /** D-pad Down off the Show details line, tried before the default hand-off below it (named for the row of buttons that used to sit there). */
   onMoveDownFromUtility?: () => boolean;
+  /**
+   * The notes this answer used and the "the note was wrong" rows' state and presses. With a note
+   * that can be marked, Not really adds Wrong tip, Outdated and Wrong edition after the five reasons.
+   */
+  demote?: ReplyDemoteView;
+  /**
+   * The "Suggest as a tip" button's state and press. With it, a finished answer that has text (and is not a
+   * half-written one after Stop) gets the button between the note card and the Show details line, rated or not.
+   */
+  suggestTip?: ReplySuggestTipView;
+  /** What is offered right under the answer, above the rating row (UnderAnswerSlot.tsx). */
+  underAnswer?: UnderAnswerRows;
 };
 
 /**
@@ -161,9 +191,8 @@ const chipRowsSeen = new WeakSet<HTMLElement>();
 /**
  * When the chips first appear because someone just pressed Not really (the ring is still in this
  * reply's own block), scroll the whole "What went wrong?" block out from behind the dock, keeping
- * the ring's control on screen. Measured on the Deck 2026-09-27
- * (plan72-A5b-BEFORE-SAVEROW-CHIPS.json): the page did not move and four of five chips sat behind
- * the dock. `el` is the last chip row, so revealing it brings the label and the rows above with
+ * the ring's control on screen. Measured on the Deck, without it the page did not move and four of five
+ * chips sat behind the dock (workshop:test-evidence/plan72-A5b-BEFORE-SAVEROW-CHIPS.json). `el` is the last chip row, so revealing it brings the label and the rows above with
  * it. Scrolls only. A chat opening on a reply already rated down, ring elsewhere, is left alone.
  */
 function revealChipsWhenTheyAppear(el: HTMLElement | null): void {
@@ -214,7 +243,7 @@ function ringChipIndex(row: ChipRowParts): number {
 /**
  * Put the ring on Helpful or Not really whether or not the button is greyed. A greyed button still
  * takes the ring on the Deck (replyStopRegistry.ts), and under the choices it is the right landing:
- * the maintainer wants Up from the first row to meet the thumb drawn above. Helpful has its own nav
+ * Up from the first row should meet the thumb drawn above. Helpful has its own nav
  * node; Not really sits in the thumbs row, so that row takes the transfer first and the plain focus
  * after only moves between siblings inside it (AGENTS.md, "The Steam Deck focus graph").
  */
@@ -243,7 +272,7 @@ function renderChipRow(
     parts: ChipRowParts;
     /* On the row, not a chip: a Decky button does not forward move props on the Deck. */
     onMoveUp: () => boolean;
-    /** Down off the row, tried before Steam's own: the note card under the choices (plan 92). */
+    /** Down off the row, tried before Steam's own: the note card under the choices. */
     onMoveDown?: () => boolean;
     rowRef?: (el: HTMLElement | null) => void;
     /** Registers the first chip under this reply-stop name, so a Down from above can land on it. */
@@ -291,24 +320,22 @@ function renderChipRow(
  * Out: the finished row, or null when nothing in it would show.
  * What can go wrong: a caller that forgets to supply onChip simply gets no
  * chip rows, even if rating is "down" — renderChipRow() returns null rather
- * than throwing. The 2026-09-05 rule that a half-written reply cannot be
- * rated (see ratingUnavailable above) is enforced by greying the thumbs out,
- * not by hiding them, so a reply stopped partway through still shows Retry
- * as the button a person actually wants next.
+ * than throwing. A half-written reply cannot be rated (see ratingUnavailable
+ * above), so it draws no rating pieces; with no Show details either, the row
+ * is an empty box, which section-6.ts hides so it leaves no gap.
  *
  * 1. Read the args apart and work out which optional pieces are showing:
  *    the thumbs, the chip rows, the Show details
  *    divider.
  * 2. Work out whether feedback is currently allowed to be given at all
- *    (feedbackDisabled) and whether it has already been given (thumbsLocked).
+ *    (an ask is running) and whether it has already been given (thumbsLocked).
  * 3. Build every D-pad hand-off this row can be asked for — moveUpFromReply,
  *    downFromThumbs, upIntoGlossaryChip, upFromRetry, upFromDivider,
  *    downFromDivider — each one trying its own neighbours first and falling
  *    back outward only once they all decline. See the file header's How it
  *    works for the order they chain in.
  * 4. If nothing would show at all, return null.
- * 5. Otherwise render the pieces top to bottom: thumbs (with the speaker at
- *    the row's right-hand end, or alone if there are no thumbs), the chip
+ * 5. Otherwise render the pieces top to bottom: the thumbs, the chip
  *    rows and any chip error, then the Show details line — each wired to the
  *    hand-offs built in step 3.
  */
@@ -331,102 +358,120 @@ export function buildReplyActionsElement(
     onMoveUpFromReply,
     onMoveUpFromChips,
     onMoveDownFromUtility,
+    demote,
+    suggestTip,
+    underAnswer,
   } = args;
 
-  const showChipRows = Boolean(onChip) && rating === "down";
+  /* Half an answer has no rating row, nor anything that hangs on one. */
+  const showRating = showFeedback && !ratingUnavailable;
+  const showChipRows = Boolean(onChip) && rating === "down" && !ratingUnavailable;
+  /*
+   * The three "the note was wrong" reasons, on an answer that used a note the back end gave an
+   * id. Once one is picked, the reasons give way to "Which note was it?" (two or three notes) or to
+   * "Marked not helpful" and Undo (kbDemoteRows.tsx).
+   */
+  const demoteNotes = showChipRows && demote ? demotableNotes(demote.notes) : [];
+  const demoteOn = demoteNotes.length > 0;
+  const showReasonRows = showChipRows && (!demoteOn || demote!.state.phase === "reasons");
   /* Helpful / Not really render only pre-rating or once rated down (a "rated up" reply shows the
-     "Saved on this Deck" label instead) — same condition the row has always used. */
-  const showThumbs = showFeedback && (rating === null || rating === "down");
+     "Saved on this Deck" label instead). */
+  const showThumbs = showRating && (rating === null || rating === "down");
   /*
    * "Saved on this Deck" takes the thumbs' place, on a line of its own. Plain words, not a D-pad
    * stop.
    */
-  const showSavedLabel = showFeedback && rating === "up";
+  const showSavedLabel = showRating && rating === "up";
   const savedLabel = showSavedLabel ? (
     <span className="bonsai-chat-feedback-row__label bonsai-chat-feedback-row--rated">
       Saved on this Deck
     </span>
   ) : null;
   /*
-   * The row of buttons under a reply is gone (D76, D77): Show details became the line below,
-   * Copy moved into the answer bubble's corner and Retry onto the question bubble's. What is left
-   * is the thumbs and the line.
+   * There is no row of buttons under a reply: Show details is the line below, Copy sits in the
+   * answer bubble's corner and Retry on the question bubble's. Only the thumbs and the line are here.
    */
   const showDetailsDivider = Boolean(onToggleTransparency);
-  const feedbackDisabled = askInFlight || ratingUnavailable;
   const chipsInactive = chipsDisabled || chipUsed || askInFlight;
   const thumbsLocked = rating !== null;
   /* Same condition as the `disabled` prop below, on both thumbs — greyed for either reason. */
-  const thumbsDisabled = feedbackDisabled || thumbsLocked;
+  const thumbsDisabled = askInFlight || thumbsLocked;
+  /* What fades their words (replyRatingChoices.ts). Not a class: a changed class rewrites the one the ring is drawn by. */
+  const greyedThumb = { "data-bonsai-greyed": thumbsDisabled || undefined };
   /*
-   * "A greyed-out button still takes the highlight" (roadmap), from above and below, not only
+   * A greyed-out button still takes the highlight, from above and below, not only
    * sideways. `swallowThumbsSideways` below already stops Left/Right landing on a greyed thumb;
    * this is the same fix for Up and Down, applied once here rather than at every caller —
    * `focusRegisteredReplyStop("helpful"/"not-really")` (liveTurnFocusGraph.ts, via
    * replyStopRegistry.ts) now reports "not available" regardless of which direction reaches it.
-   * Measured on the Deck 2026-09-16 (plan56-GREYED-STEP-OVER-01-thumbs.json/.summary.json): a
+   * Measured on the Deck (workshop:test-evidence/plan56-GREYED-STEP-OVER-01-thumbs.json): a
    * greyed button still takes the D-pad ring on this build, so the walk needs to be told to skip it
    * rather than relying on the button refusing focus the way a native HTML `disabled` control would.
    * Called on every render, whether or not the row itself renders below — a re-render always
    * reflects this call's own `thumbsDisabled`, so there is nothing to clean up between renders.
    */
-  setReplyStopUnavailable("helpful", thumbsDisabled);
-  setReplyStopUnavailable("not-really", thumbsDisabled);
+  setReplyStopUnavailable("helpful", thumbsDisabled || !showThumbs);
+  setReplyStopUnavailable("not-really", thumbsDisabled || !showThumbs);
   /* The first choice is a landing for a Down from the answer's corner icons only while it can be
      pressed; spent or disabled choices are skipped like the greyed thumbs. */
-  setReplyStopUnavailable("reason-chips", chipsInactive);
+  setReplyStopUnavailable("reason-chips", showReasonRows ? chipsInactive : askInFlight);
+  /* Wrong tip stays a landing after one of the five was used (they grey out, it does not); only an ask stops it. */
+  setReplyStopUnavailable("demote-reasons", askInFlight);
+  /* "Suggest as a tip" is a landing on a finished answer with text, rated or not; an ask greys it like the thumbs. */
+  const showSuggestTip = Boolean(suggestTip) && showRating;
+  setReplyStopUnavailable("suggest-tip", !showSuggestTip || askInFlight);
 
   const liveSlot = () => queryLiveTurnSlot();
   /*
    * This reply's own turn, for the Up hand-offs. A finished answer is an ARCHIVED turn (its slot
-   * reload moves it off "live"), so `liveSlot()` found nothing there and every Up check for the
-   * choice buttons above this row reported "none" -- Up from Read aloud jumped into the answer
-   * past them (plan 72 A-4, plan72-A4-UP-FAMILY-d.json). Same lookup the answer's own Down uses.
+   * reload moves it off "live"), so `liveSlot()` finds nothing there and every Up check for the
+   * choice buttons above this row would report "none", and Up from the line below would jump into the
+   * answer past them. Same lookup the answer's own Down uses.
    */
   const turnSlot = () => queryTurnSlot(replyKey) ?? queryLiveTurnSlot();
   /*
    * True when a strategy branch picker or checklist is mounted between the answer bubble and this
-   * row (MainTabChatTranscript draws them there, not this file). Checked before calling
+   * row (MainTabChatTranscript draws them there, not this file), or the row right under the answer is drawn and the
+   * press did not start on it. Checked before calling
    * `focusUpFromReplyActions`: that function's own last resort focuses the whole bubble rather than
-   * its last section, which would undo CHAT-REPLY-ENTRY-01 for the ordinary reply if it ran on
+   * its last section, which would put the ring on the whole bubble for the ordinary reply if it ran on
    * every Up press. Gating on real presence keeps this row's own last-section fallback for the case
-   * neither panel exists, and only adds the new hand-off when one of them does.
+   * neither panel exists, and only adds this hand-off when one of them does.
    */
   const hasStrategyChromeAboveReply = (slot: HTMLElement | null): boolean =>
-    Boolean(slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel"));
+    Boolean(slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel")) ||
+    underAnswerRowIsAhead(slot);
   /*
-   * Up from the thumbs row (Helpful / Not really) — the outer reply-actions container's own
-   * `onMoveUp` falls back to the same handler. Measured on device 2026-09-04 (build f9a4c17,
-   * CHAT-REPLY-ENTRY-01): this used to be a bare `() => false`, unconditionally yielding to Steam,
-   * whose own geometry move landed on the bare answer bubble — never its last section — because
-   * every ordinary reply has a thumbs row and this was the only path Up from it ever took. The
-   * utility row (Retry / Show details) already had a last-resort chain
-   * (`upFromRetry`/`upFromShowDetails` below); this gives the thumbs row the same one, minus the
-   * hop to the utility row itself, since thumbs sits above it, not below.
-   * `onMoveUpFromReply` is declared but has never had a supplier anywhere in this repo (checked
-   * 2026-09-04) — kept rather than dropped, since the type already promises "focuses strategy
-   * chrome before the answer bubble" and a caller that wants that ahead of the glossary chip and
-   * the bubble fallback can still supply it without another signature change.
+   * Up from the thumbs row (Helpful / Not really); the outer reply-actions container's own
+   * `onMoveUp` falls back to the same handler. It must not be a bare `() => false` that yields to
+   * Steam: Steam's own geometry move lands on the bare answer bubble, never its last section (measured
+   * on the Deck: ring on Helpful, Up landed on `.bonsai-chat-ai-bubble`), because every ordinary reply
+   * has a thumbs row and this is the only path Up from it takes. The Show details line has its own
+   * last-resort chain (`upFromRetry` below); this gives the thumbs row the same one, minus the hop to
+   * the details line itself, since the thumbs sit above it, not below.
+   * `onMoveUpFromReply` has no supplier anywhere in this repo. It is kept, since the type promises
+   * "focuses strategy chrome before the answer bubble", so a caller that wants that ahead of the
+   * glossary chip and the bubble fallback can supply it without another signature change.
    *
    * Branch buttons and a checklist go ahead of the glossary chip and the bubble fallback, once
-   * they exist, for the same reason `onMoveUpFromReply` is documented that way: measured on the
-   * device 2026-09-05 (round35-spoiler-block-down-and-up), Up from Helpful walked straight past a
-   * two-button branch picker into the answer's own paragraphs, never stopping on either button —
-   * disagreeing with Down, which reaches them (via Steam's own sibling geometry, or now
-   * `focusDownFromLiveAnswerBubble` below) before it ever reaches Helpful. `focusUpFromReplyActions`
-   * (liveTurnFocusGraph.ts) already does exactly this hand-off and is already tested; this just
-   * wires it in ahead of the chain that used to run unconditionally.
+   * they exist, for the same reason `onMoveUpFromReply` is documented that way: without it, Up from
+   * Helpful walks straight past a two-button branch picker into the answer's own paragraphs, never
+   * stopping on either button, which disagrees with Down, which reaches them (via Steam's own sibling
+   * geometry, or `focusDownFromLiveAnswerBubble`, liveTurnFocusGraph.ts) before it ever reaches Helpful.
+   * `focusUpFromReplyActions` (liveTurnFocusGraph.ts) does exactly this hand-off and is tested; this
+   * wires it in ahead of the rest of the chain.
    */
   const moveUpFromReply = () => {
     if (onMoveUpFromReply?.()) return true;
     const slot = turnSlot();
     if (hasStrategyChromeAboveReply(slot) && focusUpFromReplyActions(slot)) return true;
-    /* Plan 68: the summed-up note sits between the answer and this row. */
-    if (focusRegisteredReplyStop("summary-note")) return true;
+    /* The summed-up row is drawn above the answer, so Up from here goes into the answer:
+       the button at its foot first, when a warning carries one, then its words. */
+    if (takeAnswerFootButton(getRegisteredAnswerBubble(replyKey))) return true;
     if (upIntoGlossaryChip()) return true;
     return focusLastAnswerChunk(replyKey);
   };
-  /* Below the utility row sits the details line, then whatever was below the row before it. */
+  /* Down off the Show details line: the caller's own hand-off first, else whatever follows the reply. */
   const downFromDivider = () => {
     if (onMoveDownFromUtility?.()) return true;
     return focusDownFromReplyUtilityRow(liveSlot());
@@ -435,13 +480,13 @@ export function buildReplyActionsElement(
 
   /*
    * With the "What went wrong?" choices showing, Down from the thumbs row goes straight to the
-   * choice drawn under the button (plan 79, roadmap "Up and Down between the rating choices and the
-   * speaker button go to the wrong place"): Helpful to Bad info, Not really to Wrong game or topic
-   * (the speaker was a third starting point until plan 84 step 3 moved it to the answer's corner).
-   * Left to Steam it followed the choice last left (plan79-P79-M7-RATING-ROW.json).
+   * choice drawn under the button: Helpful to Bad info, Not really to Wrong game or topic.
+   * Left to Steam it follows the choice last left (workshop:test-evidence/plan79-P79-M7-RATING-ROW.json).
    */
   const downFromThumbsRow = () => {
     if (!showChipRows) return downFromThumbs();
+    /* The reasons gave way to "Which note was it?" or the marked line: its first stop is next down. */
+    if (!showReasonRows) return focusDemoteFromAbove(replyKey);
     if (elementHasGamepadFocus(getReplyStop("helpful"))) return focusChipInRow(refineRow, 0);
     if (elementHasGamepadFocus(getReplyStop("not-really"))) return focusChipInRow(refineRow, 1);
     return false;
@@ -450,12 +495,10 @@ export function buildReplyActionsElement(
   const thumbsRowNav: SteamNavHolder = { current: null };
   thumbsRowNavByKey.set(replyKey, thumbsRowNav);
   /*
-   * Plan 70 flow 4.1 (workshop:test-evidence/plan70-F4-THUMBS-UP.json, 3 of 3): Helpful swaps both
-   * thumbs for "Saved on this Deck", so the button the ring was on is gone and nothing holds the
-   * ring. Once the pressed button has been replaced -- and only if the ring was on it and nothing
+   * Helpful swaps both thumbs for "Saved on this Deck", so the button the ring was on is gone and
+   * nothing holds the ring (workshop:test-evidence/plan70-F4-THUMBS-UP.json, 3 of 3). Once the pressed button has been replaced -- and only if the ring was on it and nothing
    * else has it now -- hand the ring down to the next stop (Show details, else what follows it): the
-   * row's own Down. (It went to the speaker in the same row until plan 84 step 3 moved that into the
-   * answer's corner.) Not really keeps its (greyed) button, which still holds the ring, so nothing
+   * row's own Down. Not really keeps its (greyed) button, which still holds the ring, so nothing
    * moves there.
    */
   const rateKeepingRing = (value: "up" | "down") =>
@@ -481,12 +524,6 @@ export function buildReplyActionsElement(
    */
   const thumbsRowEl: { current: HTMLElement | null } = { current: null };
   const dividerEl: { current: HTMLElement | null } = { current: null };
-  /*
-   * Steam's nav node for the utility row. Thumbs and utility are separate navigation containers, so
-   * a DOM `focus()` alone cannot carry gamepad focus between them — see navFocusRegistry. A local
-   * holder rather than the id registry: the row is built here, and a per-render object in the
-   * module map would leave stale entries behind.
-   */
 
   /*
    * D-pad handling goes through `onButtonDown`, which instrumentation confirmed is what Decky
@@ -518,41 +555,26 @@ export function buildReplyActionsElement(
   };
 
   /*
-   * "A greyed-out button still takes the highlight" (roadmap): Helpful and Not really always share
+   * A greyed-out button still takes the highlight: Helpful and Not really always share
    * one disabled condition, so there is never a live sibling for Left/Right to land on inside this
    * row while it is greyed. Claiming the press (returning true) instead of yielding to Steam's own
    * horizontal flow keeps the ring from hopping onto — or between — two buttons that do nothing. A
    * live row is untouched: Steam's own Left/Right between Helpful and Not really is unchanged.
    *
-   * The Read aloud speaker once shared this row (plan 62 section 3b) and made swallowing wrong while
-   * it was there; it is gone, so a greyed pair has nowhere live to go sideways. The five "What went wrong?" choices below reach the greyed thumbs by Up and
+   * A greyed pair has nowhere live to go sideways. The five "What went wrong?" choices below reach
+   * the greyed thumbs by Up and
    * need them to step to each other, so the press is left to Steam while they show.
    */
   const swallowThumbsSideways = () => thumbsDisabled && !showChipRows;
 
-  /*
-   * Column-preserving vertical hops when thumbs sit directly above utility
-   * (no refinement chips): Helpful↔Retry, Not really↔Show details.
-   * With chips between, yield (return false) so Decky advances to the chip row.
-   */
-  /*
-   * Hand Steam's gamepad focus to the utility row *before* picking the column inside it.
-   *
-   * Without `TakeFocus`, the DOM `focus()` below sets `activeElement` while `gpfocus` stays on the
-   * thumbs row, so Steam handles the press itself and lands on the utility row's first child —
-   * Retry. That made "Not really → Down" go to Retry instead of Show details, and made
-   * "Helpful → Down" look correct only because Retry is where Steam was going to land anyway.
-   * Once focus is inside the row, a plain `focus()` moves between its two buttons (same container).
-   */
-  /*
-   * Below the thumbs sits the Show details line — the button row that used to be here, and the
-   * separate Read aloud line below it, are both gone.
-   */
-  /* Down off the note card (plan 92), or off the rating row when no card is on offer: Show details, then what follows it. */
-  const downPastNoteCard = () => {
+  /* Down to the Show details line, then what follows it. */
+  const downToDetails = () => {
     if (showDetailsDivider && focusReplyShowDetails(liveSlot())) return true;
     return downFromDivider();
   };
+  /* Down off the note card, or off the rating row when no card is on offer: "Suggest as a tip"
+     when it shows, then Show details and what follows it. */
+  const downPastNoteCard = () => focusRegisteredReplyStop("suggest-tip") || downToDetails();
   const downFromThumbs = () => {
     if (showChipRows) return false;
     if (focusRegisteredReplyStop("note-keep")) return true;
@@ -560,13 +582,12 @@ export function buildReplyActionsElement(
   };
   /*
    * Last fallback on the way up: hand the ring straight to a glossary chip inside this turn's
-   * answer bubble. Measured on-Deck 2026-08-28 (runs/DRG-GLOSSARY-02-dpad-chip-ladder.json step 3):
-   * on a turn with no thumbs row, Up from Show details yielded to Steam, which landed on the
+   * answer bubble. On the Deck, on a turn with no thumbs row, Up from Show details yielded to Steam, which landed on the
    * bubble — reaching the chip took Up-then-Down. This runs only after every existing fallback
    * declined, so a thumbs row or refinement chips still win when they exist, and turns with no
    * chip in view are unchanged.
    *
-   * The bubble is a different navigation container, hence `takeAnswerBubbleNavFocus` before the
+   * The bubble is a different navigation container, hence `landOnWordFromBelow` with Steam's transfer before the
    * DOM focus — a bare `focus()` across that boundary moves `activeElement` while Steam's ring
    * stays put, and `focusDrgGlossaryTermChip`'s elementHasFocus check is what reports the truth.
    * `replyKey` and the bubble's answerKey are the same value per turn (`turn.id`, or "live").
@@ -576,45 +597,48 @@ export function buildReplyActionsElement(
     if (!bubble) return false;
     const scroll = findScrollablePanel(bubble);
     if (!scroll) return false;
+    /* Only a word of the last part: with none there that part is the stop just above, and Down stopped on it. */
+    const last = orderedAnswerStops(replyKey, bubble).pop();
     const chip = findNextDrgGlossaryTermChipInView(
       bubble,
-      (el) => elementIsWithinViewportOf(el, scroll),
+      (el) => (!last || last.contains(el)) && elementIsWithinViewportOf(el, scroll),
       "up",
     );
     if (!chip) return false;
-    takeAnswerBubbleNavFocus(replyKey);
-    return focusDrgGlossaryTermChip(chip);
+    return landOnWordFromBelow(replyKey, chip, scroll);
   };
   /*
    * Last of all: the answer bubble's own last section, when nothing above claimed the press
    * (typically no thumbs row and no glossary chip in view). Same double-landing shape as Down from
-   * the turn header — filed 2026-09-02, "Down from the chat slot lands on the whole reply before
-   * its first section" — approached from underneath: without this, Up yielded to Steam and landed
-   * on the bare bubble, and only a second Up walked into its last `.bonsai-answer-stop`.
+   * the turn header, approached from underneath: without this, Up yields to Steam and lands on the
+   * bare bubble, and only a second Up walks into its last `.bonsai-answer-stop`.
    */
   const upFromRetry = () => {
     const slot = turnSlot();
-    /* The reason chips sit directly above this line: the bottom row, its first chip (plan 72 A-4). */
+    /* The reason chips sit directly above this line: the bottom row, its first chip; the
+       "the note was wrong" row or its Undo when they show. */
+    if (demoteOn && focusDemoteFromBelow(replyKey)) return true;
     if (showChipRows && (focusChipInRow(lengthRow, 0) || focusChipInRow(refineRow, 0))) return true;
     if (focusReplyHelpful(slot)) return true;
     /* No live Helpful to land on (greyed and skipped — replyStopRegistry — or no thumbs row at
        all, a restored answer, say) — same branch/checklist hand-off as moveUpFromReply above, for
        the same reason. */
     if (hasStrategyChromeAboveReply(slot) && focusUpFromReplyActions(slot)) return true;
-    if (focusRegisteredReplyStop("summary-note")) return true;
+    /* The button at the answer's foot sits under its words: Down meets it first, so Up does last. */
+    if (takeAnswerFootButton(getRegisteredAnswerBubble(replyKey))) return true;
     if (upIntoGlossaryChip()) return true;
     return focusLastAnswerChunk(replyKey);
   };
 
-  /* Up from Show details: the note card's last stop when one is on offer (plan 92), else straight to the
-     thumbs row above it (the separate Read aloud line this used to check for first is gone — see upFromRetry). */
-  const upFromDivider = () => focusRegisteredReplyStop("note-for") || upFromRetry();
+  /* Up from "Suggest as a tip": the note card's last stop when one is on offer, else straight to the
+     thumbs row above it (see upFromRetry). */
+  const upFromSuggestTip = () => focusRegisteredReplyStop("note-for") || upFromRetry();
+  /* Up from Show details: "Suggest as a tip" when it shows, else where Up from it would go. */
+  const upFromDivider = () => focusRegisteredReplyStop("suggest-tip") || upFromSuggestTip();
 
   /*
-   * The two "What went wrong?" rows (plan 72 A-4). Measured on the Deck
-   * (plan72-A4-UP-FAMILY-d.json): Up from Show details went straight to Read aloud, so no reason
-   * chip could be reached going Up -- the chip lookup asked for the live turn, which a finished
-   * answer is not. Each row now owns its Up: the bottom row goes to the chip in the same place in
+   * The two "What went wrong?" rows. Each row owns its Up, because the chip lookup by the live
+   * turn finds nothing on a finished answer, so no reason chip could be reached going Up. The bottom row goes to the chip in the same place in
    * the top row (the third chip, with no chip above it, to the top row's last); the top row goes to
    * the thumbs row -- Helpful, greyed or not -- and past that, the same way the thumbs row itself
    * goes Up. Down is Steam's own, as before.
@@ -626,7 +650,7 @@ export function buildReplyActionsElement(
   const upFromRefineRow = () => {
     if (onMoveUpFromChips?.()) return true;
     /* The thumbs above the choices, greyed or not: Bad info up to Helpful, Wrong game or topic up to
-       Not really (plan 79). Greyed is the usual case here, since Not really was just pressed. */
+       Not really. Greyed is the usual case here, since Not really was just pressed. */
     if (showThumbs && focusThumbEvenIfGreyed(ringChipIndex(refineRow) === 1 ? "not-really" : "helpful", thumbsRowNav)) {
       return true;
     }
@@ -635,8 +659,24 @@ export function buildReplyActionsElement(
   };
   const upFromLengthRow = () =>
     focusChipInRow(refineRow, ringChipIndex(lengthRow)) || upFromRefineRow();
+  /* Down from the second row: the "the note was wrong" reason in the same column, when they show. */
+  const downFromLengthRow = () =>
+    (demoteOn && focusDemoteFromAbove(replyKey, ringChipIndex(lengthRow))) || focusRegisteredReplyStop("note-keep");
+  /* Out of the "the note was wrong" rows: Up from Undo or the column's first note meets Not really (greyed) above it;
+     Down is the note card, else Show details. */
+  const upFromDemoteRows = () =>
+    (showThumbs && focusThumbEvenIfGreyed("not-really", thumbsRowNav)) || focusReplyHelpful(turnSlot()) || moveUpFromReply();
+  const downFromDemoteRows = () => focusRegisteredReplyStop("note-keep") || downPastNoteCard();
 
-  if (!showFeedback && !showDetailsDivider && !showChipRows && rating === null) {
+  /* Down from the row right under the answer: the first stop below it that can be pressed. */
+  const downFromUnderAnswer = () =>
+    focusRegisteredReplyStop("helpful") ||
+    focusRegisteredReplyStop("reason-chips") ||
+    focusRegisteredReplyStop("note-keep") ||
+    downPastNoteCard();
+  const underAnswerRow = pickUnderAnswerRow(underAnswer);
+
+  if (!showFeedback && !showDetailsDivider && !showChipRows && rating === null && !underAnswerRow) {
     return null;
   }
 
@@ -649,10 +689,14 @@ export function buildReplyActionsElement(
         onMoveUp: moveUpFromReply,
       } as Record<string, unknown>)}
     >
+      <UnderAnswerSlot row={underAnswerRow} up={moveUpFromReply} down={downFromUnderAnswer} />
       {savedLabel}
       {showThumbs ? (
         <>
-          <span className="bonsai-chat-feedback-row__label">Was this helpful?</span>
+          {/* The words decode in once per answer; the buttons are stops from the first frame. */}
+          <span className="bonsai-chat-feedback-row__label">
+            <ThumbsDecodeText text="Was this helpful?" answerKey={replyKey} />
+          </span>
           <Focusable
             className="bonsai-chat-reply-actions-row"
             flow-children="horizontal"
@@ -676,36 +720,38 @@ export function buildReplyActionsElement(
             {showThumbs ? (
               <>
                 {/* Helpful's own nav node, so a move in from outside the row lands here rather than
-                    on the button the row last held (replyStopNavRef, plan 74 lane 3). */}
+                    on the button the row last held (replyStopNavRef). */}
                 <Focusable {...({ navRef: replyStopNavRef("helpful") } as Record<string, unknown>)}>
                   <BonsaiChatSecondaryButton
-                    disabled={feedbackDisabled || thumbsLocked}
+                    disabled={thumbsDisabled}
+                    {...greyedThumb}
                     onClick={() => rateKeepingRing("up")}
                     aria-label="Mark reply helpful"
                     replyStop="helpful"
                   >
                     <ThumbUpOutlineIcon size={14} />
-                    Helpful
+                    <ThumbsDecodeText text="Helpful" answerKey={replyKey} delayMs={THUMBS_DECODE_STEP_MS} />
                   </BonsaiChatSecondaryButton>
                 </Focusable>
                 <BonsaiChatSecondaryButton
-                  disabled={feedbackDisabled || thumbsLocked}
+                  disabled={thumbsDisabled}
+                  {...greyedThumb}
                   onClick={() => rateKeepingRing("down")}
                   aria-label="Mark reply not helpful"
                   replyStop="not-really"
                 >
                   <ThumbDownOutlineIcon size={14} />
-                  Not really
+                  <ThumbsDecodeText text="Not really" answerKey={replyKey} delayMs={THUMBS_DECODE_STEP_MS * 2} />
                 </BonsaiChatSecondaryButton>
               </>
             ) : null}
           </Focusable>
         </>
       ) : null}
-      {showChipRows ? (
+      {showReasonRows ? (
         <span className="bonsai-chat-feedback-row__label">What went wrong?</span>
       ) : null}
-      {showChipRows
+      {showReasonRows
         ? renderChipRow(CHIP_ROW_REFINE, {
             chipsDisabled: chipsInactive,
             onChip,
@@ -715,15 +761,28 @@ export function buildReplyActionsElement(
             firstChipStop: "reason-chips",
           })
         : null}
-      {showChipRows
+      {showReasonRows
         ? renderChipRow(CHIP_ROW_LENGTH, {
             chipsDisabled: chipsInactive,
             onChip,
             rowClassName: "bonsai-chat-reply-actions-row bonsai-chat-reply-actions-row--chips",
             parts: lengthRow,
             onMoveUp: upFromLengthRow,
-            onMoveDown: () => focusRegisteredReplyStop("note-keep"),
-            rowRef: revealChipsWhenTheyAppear,
+            onMoveDown: downFromLengthRow,
+            /* The last row drawn is the one scrolled out from behind the dock. */
+            rowRef: demoteOn ? undefined : revealChipsWhenTheyAppear,
+          })
+        : null}
+      {demoteOn
+        ? renderDemoteRows({
+            replyKey,
+            view: demote!,
+            notes: demoteNotes,
+            disabled: askInFlight,
+            upFromReason: (column) => focusChipInRow(lengthRow, column) || upFromLengthRow(),
+            upOut: upFromDemoteRows,
+            downOut: downFromDemoteRows,
+            reasonsRowRef: revealChipsWhenTheyAppear,
           })
         : null}
       {chipError ? (
@@ -735,14 +794,17 @@ export function buildReplyActionsElement(
           {chipError}
         </div>
       ) : null}
-      {/* The note card (plan 92): on the newest answer only, never on the live turn (it is archived the moment the
+      {/* The note card: on the newest answer only, never on the live turn (it is archived the moment the
           answer finishes, and a card drawn there would be rebuilt under the ring). It draws nothing unless a note is on offer. */}
       {showFeedback && replyKey !== "live" ? (
         <NoteOfferCard replyKey={replyKey} onMoveUpOut={upFromRetry} onMoveDownOut={downPastNoteCard} />
       ) : null}
+      {showSuggestTip
+        ? renderSuggestTipRow({ view: suggestTip!, disabled: askInFlight, up: upFromSuggestTip, down: downToDetails })
+        : null}
       {showDetailsDivider ? (
         /*
-         * Show details is a line across the reply, not a button in the row above (D76).
+         * Show details is a line across the reply, not a button.
          *
          * Registered under the same stop name the button used, so focusReplyShowDetails and every
          * caller of it keep working — focusRegisteredReplyStop focuses whatever node is registered
@@ -750,7 +812,7 @@ export function buildReplyActionsElement(
          *
          * Same handler placement rule as the row above: the move handlers go on this Focusable.
          * `pressHandler` only answers Up and Down, so an A press still falls through to
-         * onOKButton rather than being swallowed — the trap decky-focus-graph.mdc warns about.
+         * onOKButton rather than being swallowed (see docs/focus-graph.md).
          */
         <Focusable
           className={`bonsai-chat-details-divider${
@@ -771,9 +833,8 @@ export function buildReplyActionsElement(
           /*
            * Two sources, deliberately not three. `onOKButton` is the D-pad A press; `onClick` is a
            * finger on the screen. `onActivate` is left off on purpose: Steam fires it for the A
-           * press as well, so wiring all three would toggle twice on one press. The earlier-pill
-           * row uses onActivate/onOKButton and is verified on the device rather than in a test
-           * (the harness strips both) — this keeps a press testable without giving up touch.
+           * press as well, so wiring all three would toggle twice on one press. Keeping `onClick`
+           * keeps a press testable without giving up touch.
            */
           onOKButton={askInFlight ? undefined : onToggleTransparency}
           onClick={askInFlight ? undefined : onToggleTransparency}
@@ -782,10 +843,13 @@ export function buildReplyActionsElement(
           {...({
             onMoveUp: upFromDivider,
             onMoveDown: downFromDivider,
+            /* A dead end, as the dock's copy of this line is: two Lefts in a row hold, the third goes to Steam's menu
+               (leftEdge.ts). Left unclaimed it goes out on the first press. */
+            onMoveLeft: (evt: unknown) => leftAtEdge("show-details-line", evt),
             onButtonDown: pressHandler(dividerEl, downFromDivider, upFromDivider),
             /*
              * B on "Hide details" shuts the panel and the ring stays on this line, which does not
-             * remount (plan 74 lane 3). Only while open: the handler's mere presence eats B on the
+             * remount. Only while open: the handler's mere presence eats B on the
              * device, so "Show details" leaves B to Steam as before.
              */
             ...(transparencyOpen && onToggleTransparency && !askInFlight

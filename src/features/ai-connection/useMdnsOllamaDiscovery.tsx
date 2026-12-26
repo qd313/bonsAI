@@ -18,13 +18,11 @@
  * that outlives the panel: the search's promise writes there, and every
  * mounted copy of the panel is told through its setters, so a copy built
  * after the box closed (Steam rebuilds the tab) still shows "…" while the
- * search runs and what it found once it ends (plan 96).
+ * search runs and what it found once it ends.
  *
- * Caution: Lifted out of OllamaWhereAiRunsSection on 2026-09-24, from the
- * spot right after the panel's connection-test auto-probe effect and right
- * before its local-setup callbacks — both stayed exactly where they were,
- * so this hook is called between them, in the same slot in the hook call
- * order.
+ * Caution: OllamaWhereAiRunsSection calls this hook right after the panel's
+ * connection-test auto-probe effect and right before its local-setup flow.
+ * Keep that slot in the hook call order.
  */
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { showModal } from "@decky/ui";

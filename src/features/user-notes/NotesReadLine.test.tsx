@@ -13,23 +13,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[], closed: 0 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return {
-    ...stubs,
-    Focusable: SteamRingFocusable,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       hoisted.modals.push(el);
-      return { Close: () => void (hoisted.closed += 1) };
     },
-  };
-});
+    { ring: true, onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 
 import { NotesReadLine, buildNotesReadLine, notesLineLabel, notesReadFromSnapshot } from "./NotesReadLine";
 import { UserNotesSheet } from "./UserNotesSheet";
 import { getUserNotesState, resetUserNotesStore, setNotesModalHooks } from "./userNotesStore";
-import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { putSteamRingOn, steamTransferTo, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { pressLeft } from "../../test-harness/steamLeftPress";
 import { useAskBarInitialRingClaim } from "../ask/bar/useAskBarInitialRingClaim";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { REPLY_STOP_ORDER, registerReplyStop } from "../../shared/dpad/replyStopRegistry";
@@ -166,7 +163,7 @@ describe("after the popup closes, whatever the Main tab does about the question 
   });
 
   function registerBox(box: () => HTMLElement | null) {
-    registerNavFocus("unified-input", { current: { TakeFocus: () => (putSteamRingOn(box()), true) } });
+    registerNavFocus("unified-input", { current: { TakeFocus: () => (steamTransferTo(box()), true) } });
   }
 
   async function openAndCloseTheSheet() {
@@ -315,5 +312,17 @@ describe("the D-pad on the line", () => {
     for (const dir of ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight"] as Dir[]) {
       expect(typeof line.__nav?.[dir]).toBe("function");
     }
+  });
+
+  it("two Lefts hold and the third reaches Steam's menu (plan 105, lane C5)", () => {
+    const { container } = render(<NotesReadLine turnKey="t1" notes={{ read: 1, off: 0 }} />);
+    putSteamRingOn(container.querySelector<HTMLElement>(".bonsai-notes-line"));
+    const world = { ring: () => steamRingHolder(), move: putSteamRingOn };
+    const results = [0, 1, 2].map(() => {
+      let r = "";
+      act(() => void (r = pressLeft(world).result));
+      return r;
+    });
+    expect(results).toEqual(["held", "held", "out"]);
   });
 });

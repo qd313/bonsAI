@@ -20,6 +20,8 @@ extra context block spliced in ahead of the user's message.
 
 from typing import Any, Optional
 
+from backend.answer.no_words_answers import said_to_the_ai
+
 
 _REPLY_FOLLOWUP_CHIP_LABELS = {
     "bad_information": "Bad information",
@@ -50,7 +52,7 @@ def sanitize_reply_followup(raw: Any) -> Optional[dict]:
     }
 
 
-# Decision D46 (2026-09-01): the parent answer is pasted into the follow-up message, and a
+# The parent answer is pasted into the follow-up message, and a
 # Strategy reply can run to 1,600 tokens on its own. Against the Deck's 4,096-token window that
 # paste plus the system prompt plus the new reply budget did not fit, and Ollama drops the start
 # of the prompt silently. 1,500 characters (~400 tokens) keeps the orientation and the first
@@ -63,7 +65,7 @@ def build_reply_followup_context_block(chip_id: str, parent_question: str, paren
     """Inject prior turn Q+A before the user's refinement message."""
     label = _REPLY_FOLLOWUP_CHIP_LABELS.get(chip_id, "Follow-up")
     pq = (parent_question or "").strip()
-    pa = (parent_answer or "").strip()
+    pa = said_to_the_ai(parent_answer).strip() or "(there were no words in it)"
     if len(pa) > REPLY_FOLLOWUP_PARENT_ANSWER_MAX_CHARS:
         pa = pa[:REPLY_FOLLOWUP_PARENT_ANSWER_MAX_CHARS].rstrip() + _REPLY_FOLLOWUP_TRIM_MARK
     return (

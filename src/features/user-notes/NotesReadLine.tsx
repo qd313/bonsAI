@@ -4,9 +4,11 @@
  * Purpose: When an answer was written with some of the person's notes in hand, one small line sits between
  * the question and the answer: "Read 2 of your notes ▸" (or "Read 1 of your notes ▸"); when every note for
  * that game was switched off, "Your notes are all off ▸". A on it opens the notes sheet. It reads the
- * turn's own saved record (`user_notes_attached` and `user_notes_off_count`, plan 92 contract C4), the same
+ * turn's own saved record (`user_notes_attached` and `user_notes_off_count`), the same
  * one Show details reads, so the line and the "Your notes" chip can never disagree. With nothing read and
  * nothing off, there is no line at all.
+ *
+ * A hands the sheet the ids of the notes this answer read, so it opens on just those.
  *
  * Used for: MainTabChatTranscript.tsx, on the open archived turn, between the question and the answer.
  *
@@ -17,7 +19,7 @@
  * back end did, before the answer). It holds no state: which line opened the sheet is kept in
  * userNotesStore.ts, because closing the sheet rebuilds the tab and this line with it.
  *
- * Focus graph (new controls, AGENTS.md "Adding a new control"; docs/focus-graph.md, "The notes line"). The
+ * Focus graph (docs/focus-graph.md). The
  * line is one stop, registered as the "notes-line" reply stop, with Steam's own nav node so a transfer can
  * land on it. Steam calls the move handlers, so it carries all four and claims each press:
  *
@@ -35,8 +37,12 @@ import { Focusable } from "@decky/ui";
 
 import { NotePinIcon } from "./NotePinIcon";
 import { beginSheet, getUserNotesState, sheetReturnDone, useUserNotesState } from "./userNotesStore";
-import { focusFirstAnswerChunk } from "../answer/bubble/answerBubbleNavigation";
-import { focusDeckOwner, focusReplyShowReasoning, queryTurnSlot } from "../../shared/dpad/liveTurnFocusGraph";
+import {
+  focusDeckOwner,
+  focusIntoAnswerFromAbove,
+  focusReplyShowReasoning,
+  queryTurnSlot,
+} from "../../shared/dpad/liveTurnFocusGraph";
 import { focusOpenQuestionText } from "../answer/transcript/buildTurnHeaderElement";
 import {
   isDeckDirectionDownEvent,
@@ -46,6 +52,7 @@ import {
 } from "../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop, registerReplyStop, replyStopNavRef } from "../../shared/dpad/replyStopRegistry";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import type { ChatSlotTurnTransparency, TransparencySnapshot } from "../../types/inputTransparency";
 import { openUserNotesSheet } from "./UserNotesSheet";
 
@@ -54,15 +61,19 @@ const RETURN_EVERY_MS = 60;
 /** How long the line must hold the ring, undisturbed, before the claim is over. */
 const RETURN_SETTLED_MS = 1000;
 
-export type NotesRead = { read: number; off: number };
+/** `readIds` are the notes this answer read (the sheet opens on just those); a test may leave them out. */
+export type NotesRead = { read: number; off: number; readIds?: readonly string[] };
 
 /** What a turn's saved record says about notes; zeros on a turn saved before notes existed. */
 export function notesReadFromSnapshot(
-  snapshot: TransparencySnapshot | ChatSlotTurnTransparency | null | undefined,
+  snapshot: Pick<TransparencySnapshot, "user_notes_attached" | "user_notes_off_count"> | ChatSlotTurnTransparency | null | undefined,
 ): NotesRead {
   const read = Array.isArray(snapshot?.user_notes_attached) ? snapshot.user_notes_attached.length : 0;
   const off = typeof snapshot?.user_notes_off_count === "number" ? snapshot.user_notes_off_count : 0;
-  return { read, off };
+  const readIds = Array.isArray(snapshot?.user_notes_attached)
+    ? snapshot.user_notes_attached.map((n) => n.id).filter((id): id is string => typeof id === "string" && id !== "")
+    : [];
+  return { read, off, readIds };
 }
 
 /** The line's words: "Read 1 of your notes", "Read 2 of your notes", "Your notes are all off", or null for no line. */
@@ -79,9 +90,12 @@ function upToQuestion(turnKey: string): boolean {
   return focusDeckOwner(header);
 }
 
-/** Down from the line: the Show reasoning line when this turn has one, else the answer's first section. */
+/**
+ * Down from the line: the Show reasoning line when this turn has one, else into the answer: the summed-up row drawn
+ * right above it when it has one, else its first section.
+ */
 function downToAnswer(turnKey: string): boolean {
-  return focusReplyShowReasoning(null) || focusFirstAnswerChunk(turnKey);
+  return focusReplyShowReasoning(null) || focusIntoAnswerFromAbove(turnKey);
 }
 
 /**
@@ -132,7 +146,7 @@ export function NotesReadLine({ turnKey, notes }: { turnKey: string; notes: Note
   if (label === null) return null;
   const open = () => {
     beginSheet(turnKey);
-    openUserNotesSheet();
+    openUserNotesSheet(notes.readIds);
   };
   const up = () => upToQuestion(turnKey);
   const down = () => downToAnswer(turnKey);
@@ -152,7 +166,8 @@ export function NotesReadLine({ turnKey, notes }: { turnKey: string; notes: Note
         navRef: replyStopNavRef("notes-line"),
         onMoveUp: up,
         onMoveDown: down,
-        onMoveLeft: hold,
+        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
+        onMoveLeft: () => leftAtEdge("notes-line"),
         onMoveRight: hold,
         onButtonDown: (evt: unknown) => {
           if (el.current && !elementHasGamepadFocus(el.current)) return false;
@@ -170,11 +185,25 @@ export function NotesReadLine({ turnKey, notes }: { turnKey: string; notes: Note
   );
 }
 
-/** What the transcript mounts above an answer: the line for this turn's saved record, or nothing. */
+/**
+ * What the transcript mounts above an answer: the line for this turn's saved record, or nothing. While the answer is
+ * written (`writing`) the line already stands there, as tall as it will be, so nothing on screen moves at the end. It is
+ * no stop yet: the sheet it opens would rebuild the tab under the answer. The arrow is unseen and keeps its room.
+ */
 export function buildNotesReadLine(
   turnKey: string,
-  snapshot: TransparencySnapshot | ChatSlotTurnTransparency | null | undefined,
+  snapshot: Pick<TransparencySnapshot, "user_notes_attached" | "user_notes_off_count"> | ChatSlotTurnTransparency | null | undefined,
+  writing = false,
 ): React.ReactElement | null {
   const notes = notesReadFromSnapshot(snapshot);
-  return notesLineLabel(notes) === null ? null : <NotesReadLine turnKey={turnKey} notes={notes} />;
+  const label = notesLineLabel(notes);
+  if (label === null) return null;
+  if (!writing) return <NotesReadLine turnKey={turnKey} notes={notes} />;
+  return (
+    <div className="bonsai-notes-line" style={{ cursor: "default" }}>
+      <NotePinIcon size={10} />
+      <span>{label}</span>
+      <span className="bonsai-notes-line__chev" aria-hidden="true" style={{ visibility: "hidden" }}>▸</span>
+    </div>
+  );
 }

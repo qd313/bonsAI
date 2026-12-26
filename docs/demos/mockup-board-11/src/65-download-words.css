@@ -1,0 +1,38 @@
+<style>
+/* Board 11, tab 5: the download bar and the job card, copied from board 10 tab 3 (jobLook.ts at Normal text: bar 56
+   points, card 110). Every rule starts with .dw. */
+.dw-bar { position: relative; flex: none; display: flex; flex-direction: column; gap: 1px; box-sizing: border-box; width: 100%; height: 56px; overflow: hidden; padding: 6px 10px 9px;
+  background: #18232f; border-top: 1px solid rgba(56,189,248,.5); font-family: var(--q-font); text-align: left; }
+.dw-bar[data-tone="bad"] { border-top-color: rgba(248,113,113,.6); }
+.dw-row { display: flex; align-items: center; gap: 8px; height: 26px; min-width: 0; }
+.dw-spin { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(224,242,254,.3); border-top-color: #e0f2fe; animation: dw-turn .8s linear infinite; }
+@keyframes dw-turn { to { transform: rotate(360deg); } }
+.dw-mark { flex: none; width: 12px; font-size: 11px; color: #9fb7d5; }
+.dw-bar[data-tone="ok"] .dw-mark { color: #86efac; }
+.dw-bar[data-tone="bad"] .dw-mark, .dw-bar[data-tone="bad"] .dw-line { color: #fca5a5; }
+.dw-title { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-line { height: 13px; line-height: 13px; padding-left: 20px; font-size: 10px; color: #8fa0b4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.1); }
+.dw-prog span, .dw-cprog span { display: block; height: 100%; background: linear-gradient(90deg, rgba(56,189,248,.42), rgba(56,189,248,.68)); }
+.dw-cancel { flex: none; height: 26px; padding: 0 9px; border-radius: 4px; border: 1px solid rgba(248,113,113,.5); background: rgba(48,24,26,.6); color: #fecaca; font-size: 11px; font-weight: 600; cursor: pointer; }
+.qam .dw-cancel.ring, .qam .dw-btn.ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: none; }
+.dw-card { box-sizing: border-box; height: 110px; display: flex; flex-direction: column; padding: 8px 10px 9px; margin: 4px 12px 8px; border: 1px solid rgba(56,189,248,.4); border-radius: 6px; background: rgba(10,24,36,.75); }
+.dw-chead { display: flex; align-items: center; gap: 8px; height: 28px; margin-bottom: 6px; }
+.dw-chead b { flex: 1; min-width: 0; font-size: 12px; color: #e8eef5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-cprog { flex: none; height: 6px; margin-bottom: 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.12); }
+.dw-z1, .dw-z2, .dw-z3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; line-height: 15px; color: #8fa0b4; }
+.dw-z1 { font-size: 11px; color: #9ce7ff; }
+.dw-z3 { color: #6b7c90; }
+.dw-lbl { margin: 8px 12px 4px; font-size: 11px; color: #9fb7d5; }
+.dw-lbl b { color: #b8c6d6; margin-right: 6px; }
+.dw-btn { display: block; width: calc(100% - 24px); height: 30px; margin: 4px 12px 8px; border-radius: 4px; border: 1px solid rgba(56,189,248,.5); background: rgba(14,90,120,.45); color: #e0f2fe; font-size: 11px; font-weight: 700; cursor: pointer; }
+.dw-res { margin: 2px 12px 4px; font-size: 11px; line-height: 1.35; color: #86efac; overflow-wrap: anywhere; }
+.dw-res[data-tone="quiet"] { color: #9fb7d5; }
+.dw-res[data-tone="bad"] { color: tomato; }
+.dw-sites { margin: 2px 12px; font-size: 10px; line-height: 1.35; color: #6b7c90; overflow-wrap: anywhere; }
+.dw-strip > div { display: grid; gap: 8px; align-content: start; width: 100%; max-width: 300px; min-width: 0; }
+.dw-strip > div > b { font-size: 17px; color: var(--ink); }
+.dw-strip > div > div { min-width: 0; }
+.dw-strip > div > div > span { display: block; font-size: 14px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .dw-spin { animation: none; } }
+</style>

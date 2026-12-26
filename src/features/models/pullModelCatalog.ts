@@ -6,7 +6,7 @@
  * list behind that screen: for every model, its Ollama download name, how
  * big the download is, when it was released, its license and license class
  * (open-source, open-weight, or neither), which group it belongs in ("Deck
- * essentials", "More models", "Expert (large)", "Specialist"), what it is
+ * essentials", "More models", "Large", "Specialist"), what it is
  * good at (chat, vision, OCR, strategy, coding), a 1-6 star Deck-fit rating,
  * and a one-line description.
  *
@@ -23,21 +23,24 @@
  * a plugin update.
  *
  * How it works: (1) the types and the four group ids come first — essentials,
- * smallest ("More models"), stretch ("Expert (large)"), specialist; (2) small
+ * smallest ("More models"), stretch ("Large"), specialist; (2) small
  * lookup helpers used by the Pull Models screen and its recommendation logic
- * (`isEmbeddingOnlyTag`, `isDeckDailyPullModel`, `isDeckEssentialsPullModel`);
+ * (`isEmbeddingOnlyTag`, `isDeckDailyPullModel`);
  * (3) `PULL_MODEL_CATALOG` itself, the flat list of entries, grouped in the
  * source file the same way the screen groups them even though the screen
- * re-sorts within each group; (4) two comparators the screen sorts a group
+ * re-sorts within each group, with the 22 rows of pullModelCatalogAdded.ts after them
+ * (their sources are in pullModelCatalog.sources.md); (4) two comparators the screen sorts a group
  * with — `comparePullModelEntriesNewestFirst` for every group except stretch,
- * and `comparePullModelEntriesStretchOrder` for the stretch ("Expert (large)")
+ * and `comparePullModelEntriesStretchOrder` for the stretch ("Large")
  * group alone, which orders its five bake-off candidates by a fixed ranking
  * (workshop:planning/41-deck-model-survey.md § 9) instead of by release date, with
  * anything else in that group falling back to newest-first after them; (5) a
  * handful of small formatting helpers for the screen (star rating, size, tag
  * list, short date).
  */
-export type PullModelLicenseClass = "foss" | "open_weight" | "non_foss" | "unknown";
+import { PULL_MODEL_CATALOG_ADDED_2026_11 } from "./pullModelCatalogAdded";
+
+type PullModelLicenseClass = "foss" | "open_weight" | "non_foss" | "unknown";
 
 export type PullModelUseTag = "chat" | "vision" | "ocr" | "strategy" | "coding";
 
@@ -47,20 +50,33 @@ export interface PullModelEntry {
   tag: string;
   params: string;
   sizeGb: number;
-  /** Public model-family release month (YYYY-MM), not Ollama tag publish date. */
+  /**
+   * Public model-family release month (YYYY-MM), not Ollama tag publish date. For the rows in
+   * pullModelCatalogAdded.ts it is the month the maker's own public model page was created; pullModelCatalog.sources.md
+   * names that page for each one.
+   */
   releasedYm: string;
   license: string;
   licenseClass: PullModelLicenseClass;
   group: PullModelGroup;
   tags: ReadonlyArray<PullModelUseTag>;
-  rating: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * Curated 1-6 star Deck-fit score. Left out on a row nobody has measured on a Deck yet (the rows
+   * in pullModelCatalogAdded.ts have none): the list shows a dash and the recommender never suggests it.
+   */
+  rating?: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * True when the download is too big for a Deck to run (over 12 GB; a Deck has 16 GB of memory in
+   * all). The row is still listed and says so, never hidden. Only on "stretch" rows.
+   */
+  needsPc?: true;
   blurb: string;
 }
 
 export const PULL_MODEL_GROUP_LABELS: Record<PullModelGroup, string> = {
   essentials: "Deck essentials",
   smallest: "More models",
-  stretch: "Expert (large)",
+  stretch: "Large",
   specialist: "Specialist",
 };
 
@@ -71,33 +87,15 @@ export const PULL_MODEL_GROUP_ORDER: readonly PullModelGroup[] = [
   "specialist",
 ];
 
-/**
- * The four "Good for" filters offered in the models screen's filters column (plan 62, § 3d; a
- * column since plan 91). Replaces the old single-select filter row (all/speed/strategy/expert/vision/coding):
- * "All" is gone because these are independent tickable rows now (ticking none shows every mode),
- * and "Coding" was dropped on purpose — nothing in the catalog is coding-only and no Ask mode
- * matches it. A model matches this group when it fits *any* ticked mode (OR, not AND).
- */
-export const PULL_MODEL_MODE_FILTER_OPTIONS = [
-  { id: "speed", label: "Speed" },
-  { id: "strategy", label: "Strategy" },
-  { id: "expert", label: "Expert" },
-  { id: "vision", label: "Vision" },
-] as const;
-
-export type PullModelModeFilterId = (typeof PULL_MODEL_MODE_FILTER_OPTIONS)[number]["id"];
-
 /** Pull models table header — curated 1–6 ★ score for quality/fit on Steam Deck. */
 export const PULL_MODEL_RATING_COLUMN_LABEL = "Deck fit";
 
-/** Daily-driver picks — stretch (Expert large) models may run but are slow on Deck CPU/RAM. */
 /**
  * An installed tag that can only turn text into vectors, never answer a question.
  *
- * Used to keep the pull picker from offering **Use for Ask** on one. Found on the Deck
- * 2026-09-05 (PULL-PIN-01): `nomic-embed-text:latest` is installed to serve the knowledge base
- * and carried the same star as a chat model, so one press would have pointed Ask at something
- * that cannot reply.
+ * Keeps the pull picker from offering **Use for Ask** on one: `nomic-embed-text:latest` is
+ * installed to serve the knowledge base and carries the same star as a chat model, so one press
+ * would point Ask at something that cannot reply.
  *
  * Name-based on purpose. These models are not in the curated catalogue — that is exactly why
  * they land in the "other installed" list — so there is no `modes` field to read, and Ollama's
@@ -107,13 +105,9 @@ export function isEmbeddingOnlyTag(tag: string): boolean {
   return /embed/i.test(tag);
 }
 
+/** Daily-driver picks — stretch (Expert large) models may run but are slow on the Deck. */
 export function isDeckDailyPullModel(entry: PullModelEntry): boolean {
   return entry.group !== "stretch";
-}
-
-/** One-pull Deck presets shown by default in Browse models. */
-export function isDeckEssentialsPullModel(entry: PullModelEntry): boolean {
-  return entry.group === "essentials";
 }
 
 export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
@@ -128,7 +122,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 6,
     blurb:
-      "Small chat, screenshots, OCR, and Strategy mode in one pull. Not open source: Qwen's own card gives the 3B size the Qwen Research license (research use only), so it needs the open-weight setting.",
+      "Small chat, screenshots, OCR, and game strategy in one pull. Not open source: Qwen's own card gives the 3B size the Qwen Research license (research use only), so it needs the open-weight setting.",
   },
   {
     tag: "qwen3.5:4b",
@@ -141,7 +135,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 6,
     blurb:
-      "FOSS native multimodal — an open-source-tier vision model beside gemma4:e2b-it-qat.",
+      "FOSS native multimodal — an open-source vision model beside gemma4:e2b-it-qat.",
   },
   {
     tag: "gemma4:e2b-it-qat",
@@ -153,7 +147,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "essentials",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 6,
-    blurb: "Tier 1 one-model multimodal — Gemma 4 edge QAT, Apache 2.0 since April 2026.",
+    blurb: "Open-source one-model multimodal — Gemma 4 edge QAT, Apache 2.0 since April 2026.",
   },
   {
     tag: "qwen3:4b",
@@ -165,7 +159,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["strategy", "chat"],
     rating: 5,
-    blurb: 'Optional strategy specialist; optional "thinking" mode.',
+    blurb: 'Optional strategy specialist, optional "thinking" mode.',
   },
   {
     tag: "qwen2.5:7b",
@@ -201,7 +195,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat", "vision"],
     rating: 4,
-    blurb: "Same as gemma4:e4b on Ollama — heavier than e2b-it-qat; Tier 1, Apache 2.0.",
+    blurb: "Same as gemma4:e4b on Ollama — heavier than e2b-it-qat. Open source, Apache 2.0.",
   },
   {
     tag: "gemma3:4b",
@@ -225,7 +219,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["strategy", "chat"],
     rating: 5,
-    blurb: "Punchy reasoning at 1B-class speed; great fallback if 4b feels slow.",
+    blurb: "Punchy reasoning at 1B-class speed. Great fallback if 4b feels slow.",
   },
   {
     tag: "gemma3:1b",
@@ -237,7 +231,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 4,
-    blurb: "Smallest serious chat; text-only.",
+    blurb: "Smallest serious chat, text-only.",
   },
   {
     tag: "qwen2.5:3b",
@@ -261,7 +255,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 3,
-    blurb: "Ultra-light text; deprioritized in Ask chains.",
+    blurb: "Ultra-light text, deprioritized in Ask chains.",
   },
   {
     tag: "llama3.2:3b",
@@ -273,7 +267,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 5,
-    blurb: "Default fast generic chat; standard baseline at 2 GB.",
+    blurb: "Default fast generic chat, standard baseline at 2 GB.",
   },
   {
     tag: "llama3.2:1b",
@@ -285,7 +279,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 5,
-    blurb: "Ultra-fast tiny chat; instant, weaker on multi-step reasoning.",
+    blurb: "Ultra-fast tiny chat. Instant, weaker on multi-step reasoning.",
   },
   {
     tag: "moondream",
@@ -293,11 +287,11 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     sizeGb: 1.7,
     releasedYm: "2024-03",
     license: "Apache 2.0",
-    licenseClass: "unknown",
+    licenseClass: "foss",
     group: "smallest",
     tags: ["vision", "ocr"],
     rating: 4,
-    blurb: "Tiniest practical vision model; great companion to a chat model.",
+    blurb: "Tiniest practical vision model. Great companion to a chat model.",
   },
   {
     tag: "qwen2.5:14b",
@@ -321,7 +315,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["vision", "ocr"],
     rating: 4,
-    blurb: "Heavy-duty OCR of menus/UI strings; tight on Deck RAM but one-shot OK.",
+    blurb: "Heavy-duty OCR of menus/UI strings. Tight on Deck memory but one-shot OK.",
   },
   {
     tag: "llama3.2-vision:11b",
@@ -345,7 +339,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 3,
-    blurb: "Sept 2026 bake-off's top Expert pick — best facts of the five, but the largest download and tightest RAM fit.",
+    blurb: "Sept 2026 bake-off's top large pick — best facts of the five, but the largest download and the tightest fit in memory.",
   },
   {
     tag: "qwen3.5:9b",
@@ -369,7 +363,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "strategy"],
     rating: 4,
-    blurb: "Bake-off third place — no vision, but the safest RAM fit of the stronger Expert picks.",
+    blurb: "Bake-off third place — no vision, but the safest fit in memory of the stronger large picks.",
   },
   {
     tag: "gemma4:e4b-it-qat",
@@ -381,7 +375,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["chat", "vision", "ocr", "strategy"],
     rating: 4,
-    blurb: "QAT Gemma 4, one size up from today's default — same vision and Strategy support, heavier RAM.",
+    blurb: "QAT Gemma 4, one size up from today's default — same vision and game help, uses more memory.",
   },
   {
     tag: "lfm2.5:8b",
@@ -401,11 +395,11 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     sizeGb: 1.1,
     releasedYm: "2025-01",
     license: "MIT",
-    licenseClass: "open_weight",
+    licenseClass: "foss",
     group: "specialist",
     tags: ["strategy"],
     rating: 4,
-    blurb: "Cheap reasoning specialist for math/logic; verbose CoT slow on CPU.",
+    blurb: "Cheap reasoning specialist for math/logic. Verbose CoT slow on CPU.",
   },
   {
     tag: "llava-phi3",
@@ -429,8 +423,9 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "specialist",
     tags: ["coding"],
     rating: 3,
-    blurb: "Coding/tool-use bonus; low priority for a gamer unless scripting.",
+    blurb: "Coding/tool-use bonus. Low priority for a gamer unless scripting.",
   },
+  ...PULL_MODEL_CATALOG_ADDED_2026_11,
 ] as const;
 
 /** Sort catalog entries newest-first within a group. */
@@ -441,16 +436,16 @@ export function comparePullModelEntriesNewestFirst(a: PullModelEntry, b: PullMod
 }
 
 /**
- * Locked order for the Expert (large) group, strongest first: the models that beat
- * today's Gemma 4 on the September 2026 answer test, in the maintainer's own bake-off
- * ranking (workshop:planning/41-deck-model-survey.md § 9, D73).
+ * Locked order for the Large group, strongest first: the models that beat
+ * Gemma 4 on the answer test, in the maintainer's own bake-off
+ * ranking (workshop:planning/41-deck-model-survey.md § 9).
  */
 const PULL_MODEL_STRETCH_BAKEOFF_ORDER: readonly string[] = [
   "gemma4:12b-it-qat", "qwen3.5:9b", "granite4.2:8b", "gemma4:e4b-it-qat", "lfm2.5:8b",
 ];
 
 /**
- * Sort the Expert (large) group by the bake-off order above. Any stretch-group entry
+ * Sort the Large group by the bake-off order above. Any stretch-group entry
  * not in that list (an older stretch pick, or one added later without a measured rank)
  * sorts after all five, newest first — the same fallback every other group uses.
  */
@@ -468,13 +463,27 @@ export function formatSizeGb(gb: number): string {
   return `${gb.toFixed(gb >= 10 ? 0 : 1)} GB`;
 }
 
-export function formatGtaStars(rating: number): string {
+export function formatGtaStars(rating: number | undefined): string {
+  if (rating === undefined) return "—";
   const n = Math.max(1, Math.min(6, Math.round(rating)));
   return "★".repeat(n);
 }
 
 export function formatPullModelTags(tags: ReadonlyArray<PullModelUseTag>): string {
   return tags.map((t) => t.charAt(0).toUpperCase() + t.slice(1)).join(" · ");
+}
+
+const PLAIN_TAG: Record<PullModelUseTag, string> = {
+  chat: "Chat",
+  vision: "Pictures",
+  ocr: "Screen text",
+  strategy: "Strategy",
+  coding: "Coding",
+};
+
+/** The list's Good for cell, in plain words ("Chat · Pictures · Screen text · Strategy"). */
+export function formatPullModelTagsPlain(tags: ReadonlyArray<PullModelUseTag>): string {
+  return tags.map((t) => PLAIN_TAG[t] ?? t).join(" · ");
 }
 
 export function bytesToGb(bytes: number): number {

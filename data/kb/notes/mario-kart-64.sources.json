@@ -1,0 +1,1384 @@
+{
+  "wiki": "Super Mario Wiki (https://www.mariowiki.com/api.php)",
+  "licence_printed_by_fetcher": "Super Mario Wiki (MediaWiki 1.43.11) licence: Attribution-ShareAlike 4.0 International https://creativecommons.org/licenses/by-sa/4.0/",
+  "licence_stored": "CC-BY-SA-4.0",
+  "game_id": 22,
+  "game": "Mario Kart 64",
+  "read_on": "2026-11-02",
+  "how_read": "Each page was read with scripts/kb/fetch_wiki_live_pages.py (its page-render call). Each quote is the page's text as the fetcher printed it. Where a page's own sentences disagree, the note follows the section about Mario Kart 64 and the 'conflicts' list says so.",
+  "conflicts": [
+    "Fake Item Box page: its opening paragraph says Fake Item Boxes cannot block incoming Green or Red Shells, but its Mario Kart 64 section and the Red Shell page say they can block shells in this game. The note follows the Mario Kart 64 section and the Red Shell page."
+  ],
+  "sections": [
+    {
+      "section_id": 2100,
+      "name": "Banana and Banana Bunch",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Banana_Peel",
+      "main_revision": "5519696",
+      "lines": [
+        {
+          "line": "Summary: A Banana is a peel you drop on the track, and a kart that runs over it spins out. The Banana Bunch puts five Bananas in a trail behind your kart.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Drops a banana peel, making a racer spin out when it is run over.",
+                "Summons five Bananas behind the racer."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence",
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Banana cell",
+                "Items > Banana Bunch (New) cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Each Banana in the Bunch can be thrown whenever you choose, and while the trail sits behind your kart it also stops items that would hit you. Only one banana can be dropped at a time.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Banana_Bunch",
+              "revision": "5486284",
+              "quoted": [
+                "The player may throw each Banana one-by-one whenever they please, and the Bananas also block incoming items from hitting the player."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "The player can drop only one banana peel at a time"
+              ],
+              "quoted_sits": [
+                "table_cell"
+              ],
+              "quoted_sits_at": [
+                "Items > Banana Bunch (New) cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Banana trailing behind your kart protects you from homing Red Shells, and does so less well against Green Shells.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Banana_Peel",
+              "revision": "5519696",
+              "quoted": [
+                "It can also be held behind the kart as a defensive countermeasure against homing Red Shells and, to a lesser extent, Green Shells."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2101,
+      "name": "Green Shell and Triple Green Shells",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Green_Shell",
+      "main_revision": "5532562",
+      "lines": [
+        {
+          "line": "Summary: A Green Shell travels in a straight line toward the racer you aim at, and a racer it hits is flipped over several times. Triple Green Shells put three shells in a ring around your kart.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "A shell that can be thrown in a straight line at another racer. If it hits, the racer flips multiple times.",
+                "Summons three Green Shells into a barrier that surrounds the racer that used the item."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence",
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Green Shell cell",
+                "Items > Triple Green Shells (New) cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: A Green Shell ricochets off walls repeatedly until it hits a target or is destroyed, and holding the stick backwards fires it backwards. With the triple, you throw the shells one at a time or keep them as a shield against items and projectiles, and the ring can also ram other karts.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Green Shells can ricochet off walls a number of times until they hit a target or are destroyed."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Green Shell cell"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Green_Shell",
+              "revision": "5532562",
+              "quoted": [
+                "when the player holds the analog stick backwards, the shell now gets fired backwards instead of dropped",
+                "the shells can be used to guard against items and projectiles, as well as turning the kart into a battering ram against other karts"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Triple_Green_Shells",
+              "revision": "5516810",
+              "quoted": [
+                "The player may throw each Green Shell one-by-one whenever they please, and can also use the Green Shells to block incoming items."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Triple shells cannot be fired backwards, unlike a single one, and spinning around your kart makes them a little harder to aim. Computer racers do not get Green Shells in this game.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Green_Shell",
+              "revision": "5532562",
+              "quoted": [
+                "Unlike the single Green Shell, however, these shells cannot be fired backwards and are slightly harder to aim as they are constantly rotating around the kart.",
+                "Computer-controlled opponents do not receive this item in the game"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2102,
+      "name": "Red Shell and Triple Red Shells",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Red_Shell",
+      "main_revision": "5532695",
+      "lines": [
+        {
+          "line": "Summary: A Red Shell automatically targets the racer immediately ahead of you. Triple Red Shells put three Red Shells in a ring around your kart.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Red Shells automatically lock on to the racer directly in front of the item user.",
+                "Summons three Red Shells into a barrier that surrounds the racer that used the item."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence",
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Red Shell cell",
+                "Items > Triple Red Shells (New) cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: A Red Shell can only go forward, but it keeps to the road to reach its target, and a wall destroys it. With the triple, you throw the shells one at a time or keep them as a shield against incoming items.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Red_Shell",
+              "revision": "5532695",
+              "quoted": [
+                "Red Shells can be thrown only forward in this game, but they now follow the road to hit the target racer. However, Red Shells get destroyed if they hit any walls or the like."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Triple_Red_Shells",
+              "revision": "5471209",
+              "quoted": [
+                "The player may throw each Red Shell one-by-one whenever they please, and can also use the Red Shells to block incoming items."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Only in this game can a Fake Item Box stop a Red Shell coming at you. A Banana held behind your kart also guards against Red Shells.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Red_Shell",
+              "revision": "5532695",
+              "quoted": [
+                "In this game only, Fake Item Boxes can be used to block incoming Red Shells."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Banana_Peel",
+              "revision": "5519696",
+              "quoted": [
+                "It can also be held behind the kart as a defensive countermeasure against homing Red Shells"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2103,
+      "name": "Spiny Shell (blue)",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Spiny_Shell_(blue)",
+      "main_revision": "5535999",
+      "lines": [
+        {
+          "line": "Summary: The Spiny Shell is the rarest item. It travels along the ground with a siren sound and flings the racer in the lead into the air.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Spiny_Shell_(blue)",
+              "revision": "5535999",
+              "quoted": [
+                "It is the rarest item",
+                "Once fired, the Spiny Shell travels forward, making a siren sound",
+                "It targets the player character in the lead, flinging them into the air upon contact"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: It goes only forward, never back, and crosses gaps and jumps without trouble. Any other racer in its way is flung into the air too. If you fire it from first place, it turns around and hits you.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Spiny_Shell_(blue)",
+              "revision": "5535999",
+              "quoted": [
+                "cannot be thrown backwards",
+                "The Spiny Shell can travel over gaps and jumps.",
+                "but this also occurs to other racers in the way",
+                "If the player character uses the Spiny Shell in first place, the item turns around to hit them."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An obstacle in its path destroys it, and so does an invincible racer, whom it fails to hurt. A shell that meets an invisible leader goes straight through, though it can circle the course once more and still hit them later.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Spiny_Shell_(blue)",
+              "revision": "5535999",
+              "quoted": [
+                "If the Spiny Shell hits an obstacle, it is destroyed.",
+                "If the Spiny Shell strikes an invincible racer, it gets destroyed without damaging the racer.",
+                "If the leader is invisible, it simply passes through them, though it may then simply make another lap of the course and hit them afterwards."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Two sideways Item Boxes, one under the hot-air balloon on Luigi Raceway and one atop the large rock on Koopa Troopa Beach, always give a Spiny Shell whatever your place.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Spiny_Shell_(blue)",
+              "revision": "5535999",
+              "quoted": [
+                "there are two sideways Item Boxes that will always contain a Spiny Shell, no matter the player's position. One appears underneath the hot-air balloon in Luigi Raceway, and the second atop the large rock in Koopa Troopa Beach."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2104,
+      "name": "Mushroom and Triple Mushrooms",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Dash_Mushroom",
+      "main_revision": "5536331",
+      "lines": [
+        {
+          "line": "Summary: A Mushroom gives you a short speed boost. Triple Mushrooms give you three boosts that you use one at a time.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Gives a racer a short speed boost."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Mushroom cell"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Triple_Dash_Mushrooms",
+              "revision": "5485851",
+              "quoted": [
+                "they grant the player three consecutive speed boosts that can be used one-by-one."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Run into another racer during a Mushroom boost and they spin out. When the last of the three Mushrooms is used, the triple's effect ends.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Dash_Mushroom",
+              "revision": "5536331",
+              "quoted": [
+                "ramming into another racer while boosting from a Mushroom causes the opponent to spin out"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Triple_Dash_Mushrooms",
+              "revision": "5485851",
+              "quoted": [
+                "The effect wears off once the last Mushroom is used."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In Bowser's Castle, boost with a Mushroom or use a Star and you can cross the grass in the first courtyard, skipping its first two turns.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser%27s_Castle_(Mario_Kart_64)",
+              "revision": "5519520",
+              "quoted": [
+                "A notable shortcut can be found at the first courtyard. The player can use Mushrooms or a Star to drive through the grass, cutting off the first two turns."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Shortcuts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2105,
+      "name": "Super Mushroom (Golden Mushroom)",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Golden_Dash_Mushroom",
+      "main_revision": "5485845",
+      "lines": [
+        {
+          "line": "Summary: What later games call the Golden Mushroom is the Super Mushroom here, a yellow-capped mushroom whose icon has a glow behind it.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Dash_Mushroom",
+              "revision": "5536331",
+              "quoted": [
+                "the Super Mushroom (renamed the Golden Mushroom in later games)"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Golden_Dash_Mushroom",
+              "revision": "5485845",
+              "quoted": [
+                "the Super Mushroom appears simply as a yellow-capped mushroom, though its icon also shows a glow behind it."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Its boosts have no cap, but only until the effect runs out.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Golden_Dash_Mushroom",
+              "revision": "5485845",
+              "quoted": [
+                "It gives the player an endless amount of speed boosts for a limited time."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ],
+          "game_text_not_used": [
+            {
+              "page": "https://www.mariowiki.com/Golden_Dash_Mushroom",
+              "revision": "5485845",
+              "sat_in": "Profiles and statistics > Mario Kart series > Mario Kart 64 > Operation card bio",
+              "note": "game text (instruction booklet or operation card); not copied here and not used"
+            }
+          ]
+        },
+        {
+          "line": "Tips: In the item window, look for the yellow-capped mushroom with the glow behind it.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Golden_Dash_Mushroom",
+              "revision": "5485845",
+              "quoted": [
+                "the Super Mushroom appears simply as a yellow-capped mushroom, though its icon also shows a glow behind it."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2106,
+      "name": "Super Star",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Super_Star",
+      "main_revision": "5532618",
+      "lines": [
+        {
+          "line": "Summary: For about ten seconds a Super Star makes you invincible and lets you pass through items, obstacles on the course and other racers.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Super_Star",
+              "revision": "5532618",
+              "quoted": [
+                "10.13 seconds for Mario Kart 64",
+                "invincible to all attacks and able to drive through items, course obstacles, and hit other drivers"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series",
+                "History > Mario Kart series"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Makes racers invincible, rendering them impervious to obstacles, other items, and other racers."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Super Star cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: You also drive about a third faster and can go off-road unhindered. A racer you hit flips over and loses the item they are holding.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Super_Star",
+              "revision": "5532618",
+              "quoted": [
+                "The player receives a speed boost increasing their average speed by 1/3 in all games except Super Mario Kart and Mario Kart: Super Circuit",
+                "Players may also traverse off-road unhindered while under the effects of a Super Star.",
+                "Being hit by a driver using a Super Star causes the driver to flip and lose their currently held item."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series",
+                "History > Mario Kart series",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: If you hit a wall hard enough that your character exclaims, the Star ends at once.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "If a racer, while using a Super Star, hits a wall or the like in such a way that their character exclaims, the Super Star's effect immediately ends."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Super Star cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Star that is running when Lightning strikes keeps you from shrinking, and a Star destroys a Spiny Shell without hurting you.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Lightning",
+              "revision": "5526797",
+              "quoted": [
+                "Lightning's effect can be avoided if a racer has a Mega Mushroom, Star, Boo, or Bullet Bill item activated when the bolt strikes"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Spiny_Shell_(blue)",
+              "revision": "5535999",
+              "quoted": [
+                "If the Spiny Shell strikes an invincible racer, it gets destroyed without damaging the racer."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2107,
+      "name": "Lightning (Thunder Bolt)",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Lightning",
+      "main_revision": "5526797",
+      "lines": [
+        {
+          "line": "Summary: Lightning, called the Thunder Bolt in this game, shrinks every other racer, which slows them down and lets other karts flatten them.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Lightning",
+              "revision": "5526797",
+              "quoted": [
+                "The Thunder Bolt returns in Mario Kart 64"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "all racers except for the one that used the item shrink, slowing them down and allowing them to be run over."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Thunder Bolt cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: A shrunk racer loses nothing it is holding, but a Mushroom, Super Star or Boo sitting in its item window can no longer be used. Karts that kept their size can run over the smaller ones and flatten them, and if two shrunk racers collide, both are crushed.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Racers do not lose items as a result, but shrunken racers cannot use Mushrooms, Super Stars, or Boos in their Item Windows."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Thunder Bolt cell"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Lightning",
+              "revision": "5526797",
+              "quoted": [
+                "Unaffected racers can ram into smaller players to flatten them and if two shrunken racers run into each other, they will both crush each other."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Super Star or a Boo that is already running when the bolt strikes keeps you from shrinking. While Lightning is in effect a sound like a tiny alarm plays.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Lightning",
+              "revision": "5526797",
+              "quoted": [
+                "Lightning's effect can be avoided if a racer has a Mega Mushroom, Star, Boo, or Bullet Bill item activated when the bolt strikes",
+                "In Mario Kart 64, Mario Kart: Super Circuit, and Mario Kart: Double Dash!!, when Lightning is used, a sound like that of a tiny alarm is heard during its effect."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series",
+                "History > Mario Kart series"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2108,
+      "name": "Fake Item Box",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Fake_Item_Box",
+      "main_revision": "5519411",
+      "lines": [
+        {
+          "line": "Summary: A trap that looks like a normal Item Box, but its question mark is upside down. A kart that hits one is blasted into the air.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Fake_Item_Box",
+              "revision": "5519411",
+              "quoted": [
+                "They appear identical to regular Item Boxes with a key difference: the question mark inside is upside-down (a ¿ instead of a ?). Karts that collide with one are blasted into the air."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Held behind your kart it stops incoming shells the way a Banana does, but it cannot be thrown ahead, and one set down in midair stays floating.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Fake_Item_Box",
+              "revision": "5519411",
+              "quoted": [
+                "can be held behind a kart",
+                "Like Bananas, they can be used to block incoming shells, though unlike Bananas, they cannot be tossed forward. If placed in midair, a Fake Item floats"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "lead (before the first heading)",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Look at the question mark when you drive up to a box: the fake one's is upside down.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Fake_Item_Box",
+              "revision": "5519411",
+              "quoted": [
+                "the question mark inside is upside-down (a ¿ instead of a ?)"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2109,
+      "name": "Boo",
+      "kind": "item",
+      "main_page": "https://www.mariowiki.com/Boo",
+      "main_revision": "5532404",
+      "lines": [
+        {
+          "line": "Summary: The Boo item makes you invisible and invincible for a short time while it steals an item from an opponent.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Boo",
+              "revision": "5532404",
+              "quoted": [
+                "When used, a Boo makes the user both invisible and invincible temporarily as it selects an opponent to steal an item from, unless the racers have no items"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: While it lasts you pass straight through items, obstacles on the course and other racers. Computer racers use Boos too, but their Boos do not steal items.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Boo",
+              "revision": "5532404",
+              "quoted": [
+                "A player character affected by a Boo can pass any items, course obstacles, and racers by going through them.",
+                "The CPUs also use Boos, but they do not steal items."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Boo that is already running when Lightning strikes keeps you from shrinking, but once you are shrunk you cannot use a Boo from your item window.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Lightning",
+              "revision": "5526797",
+              "quoted": [
+                "Lightning's effect can be avoided if a racer has a Mega Mushroom, Star, Boo, or Bullet Bill item activated when the bolt strikes"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "shrunken racers cannot use Mushrooms, Super Stars, or Boos in their Item Windows."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Thunder Bolt cell"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2110,
+      "name": "Thwomp",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Bowser%27s_Castle_(Mario_Kart_64)",
+      "main_revision": "5519520",
+      "lines": [
+        {
+          "line": "Summary: Blue stone blocks in Bowser's Castle that try to flatten racers who drive under them. Some slam down from the air, and some slide from side to side on the ground.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Thwomp",
+              "revision": "5536081",
+              "quoted": [
+                "They appear in Bowser's Castle and try to flatten any player that races beneath them.",
+                "being blue cubes that lack spikes",
+                "There are also some Thwomps that move from one side to the other, trying to bump players on the ground"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Thwomps are obstacles in the course, not something you fight: the ones that drop try to flatten anyone racing beneath them, and the sliding ones try to bump racers on the ground. A Super Star lets you drive through course obstacles.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Thwomp",
+              "revision": "5536081",
+              "quoted": [
+                "Thwomps serve as obstacles in the course.",
+                "They appear in Bowser's Castle and try to flatten any player that races beneath them.",
+                "There are also some Thwomps that move from one side to the other, trying to bump players on the ground"
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64",
+                "Mario Kart series > Mario Kart 64"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Makes racers invincible, rendering them impervious to obstacles, other items, and other racers."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Items > Super Star cell"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Super_Star",
+              "revision": "5532618",
+              "quoted": [
+                "invincible to all attacks and able to drive through items, course obstacles, and hit other drivers"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "History > Mario Kart series"
+              ]
+            }
+          ],
+          "game_text_not_used": [
+            {
+              "page": "https://www.mariowiki.com/Bowser%27s_Castle_(Mario_Kart_64)",
+              "revision": "5519520",
+              "sat_in": "Profiles > Mario Kart 64 > Instruction booklet description",
+              "note": "game text (instruction booklet or operation card); not copied here and not used"
+            }
+          ]
+        },
+        {
+          "line": "Tips: The first corridor after the courtyard holds four Thwomps; they drift about overhead and then drop onto the track. A pair at the start of the next corridor tracks you, drops, and goes back to where it began, and the row at the far end drops one at a time: one Thwomp in 50cc, two in 100cc, three in 150cc.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser%27s_Castle_(Mario_Kart_64)",
+              "revision": "5519520",
+              "quoted": [
+                "Once racers leave the courtyard they enter a wide corridor with four Thwomps; these Thwomps will move around in the air before falling onto the track.",
+                "A pair will wait at the beginning of the corridor and then attempt to follow racers before falling and then returning to the beginning of the corridor.",
+                "the number of Thwomps in the row depends on the engine class (one for 50cc, two for 100cc, and three for 150cc), and they will always take turns falling."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout",
+                "Mario Kart 64 > Course layout",
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Two Thwomps in a later room stay at ground level and slide from side to side. The slightly larger green Thwomp locked up at the end of the first corridor shakes and laughs when you go near.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Bowser%27s_Castle_(Mario_Kart_64)",
+              "revision": "5519520",
+              "quoted": [
+                "enter a room with two more Thwomps; these ones are always at ground level and move from side to side.",
+                "there is an imprisoned slightly larger Thwomp tinted green with yellow teeth due to the vertex shading approximating the yellow lighting, which shakes and laughs if racers go near it."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout",
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "S4 2026-11-15, fix round: line kept and rewritten. Thwomp rev 5536081 (Mario Kart 64 section) calls Thwomps obstacles in the course and says the dropping ones try to flatten racers beneath them and the sliding ones try to bump racers on the ground; Super Star rev 5532618 says a Star lets a racer drive through items, course obstacles and other drivers. The Bowser's Castle page's instruction-booklet wording is game text and no longer stands behind the line."
+    },
+    {
+      "section_id": 2111,
+      "name": "Train (Kalimari Desert)",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Kalimari_Desert",
+      "main_revision": "5519514",
+      "lines": [
+        {
+          "line": "Summary: Two trains run clockwise around Kalimari Desert all the time and cross the track. A kart that drives into a train is launched upward.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Kalimari_Desert",
+              "revision": "5519514",
+              "quoted": [
+                "There are two trains that move clockwise around the track constantly, often getting in the way of racers and launching them upward if driven into."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: The computer racers wait at the track whenever the train is on it. You can get past the train yourself by driving through the gap between two of its coaches.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Kalimari_Desert",
+              "revision": "5519514",
+              "quoted": [
+                "CPU drivers always stop at a train track if the train is present.",
+                "One can drive through the gap between the coaches of the train to bypass it."
+              ],
+              "quoted_sits": [
+                "editors_prose",
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout",
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ],
+          "game_text_not_used": [
+            {
+              "page": "https://www.mariowiki.com/Kalimari_Desert",
+              "revision": "5519514",
+              "sat_in": "Profiles > Mario Kart 64 > Instruction booklet description",
+              "note": "game text (instruction booklet or operation card); not copied here and not used"
+            }
+          ]
+        },
+        {
+          "line": "Tips: How long the train is depends on the mode and the number of players. When you play alone, it has a coal tender and five passenger cars. In two-player VS the train is an engine, a tender and one passenger car. In two-player Grand Prix and in three- or four-player VS it has no tender and no passenger cars.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Kalimari_Desert",
+              "revision": "5519514",
+              "quoted": [
+                "single-player features one coal tender and five passenger cars; two-player VS mode has shorter trains, an engine, a coal tender, and a passenger car each; two-player Grand Prix and both three- and four-player VS mode have no coal tender or passenger cars."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Nothing stops you circling the train track, but that circuit earns no lap and just sets you back.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Kalimari_Desert",
+              "revision": "5519514",
+              "quoted": [
+                "The train track can be driven around in a loop, but it is not counted as a lap if driven the entire way around and only puts players who take it behind."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2112,
+      "name": "Giant Egg (Yoshi Valley)",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Yoshi_Valley",
+      "main_revision": "5519510",
+      "lines": [
+        {
+          "line": "Summary: A giant Yoshi's egg turns round and round in a big circular area near the end of Yoshi Valley, flattening whoever it meets.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "A giant Yoshi's egg that spins around, flattening any racer in its path."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Course elements > Enemies, obstacles, and species > Yoshi Valley cell"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Yoshi_Valley",
+              "revision": "5519510",
+              "quoted": [
+                "leads to a large circular area with a rotating, hazardous Giant Egg."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: After the routes come together, the winding road toward the egg has few railings.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Yoshi_Valley",
+              "revision": "5519510",
+              "quoted": [
+                "Once all the routes have converged, racers take a winding road with few railings that leads to a large circular area"
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Route 5 includes a steep 270 degree left turn crowded with porcupines; they pace back and forth and spin out a racer that runs into them.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Yoshi_Valley",
+              "revision": "5519510",
+              "quoted": [
+                "Afterward, it takes a steep 270° left turn full of porcupines before a drop that merges it with route 2"
+              ],
+              "quoted_sits": [
+                "list_item"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Porcupines walk from side to side, spinning out a racer who collides with them."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Course elements > Enemies, obstacles, and species > Yoshi Valley cell"
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "S4 2026-11-15: line removed. Yoshi Valley rev 5519510 and Mario Kart 64 rev 5527757 give no way to stop, beat or avoid the Giant Egg (the page only says a rope bridge leads racers past the circular area); the Summary and Tips keep the facts."
+    },
+    {
+      "section_id": 2113,
+      "name": "Chomp (Rainbow Road)",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Rainbow_Road_(Mario_Kart_64)",
+      "main_revision": "5523052",
+      "lines": [
+        {
+          "line": "Summary: Several chainless Chomps sit in the middle of Rainbow Road, and a racer who hits one is thrown into the air.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "Chainless Chomps are embedded into the track, chomping around at random. If a racer collides with one, they are launched into the air."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Course elements > Enemies, obstacles, and species > Rainbow Road cell"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Rainbow_Road_(Mario_Kart_64)",
+              "revision": "5523052",
+              "quoted": [
+                "several Chomps can be found lodged in the middle of the track."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In this game Rainbow Road has rails along the whole track.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Rainbow_Road_(Mario_Kart_64)",
+              "revision": "5523052",
+              "quoted": [
+                "it has rails throughout the entire track."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "lead (before the first heading)"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: No course in the game is longer: it measures 2,000 meters, and a lap takes roughly two minutes.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Rainbow_Road_(Mario_Kart_64)",
+              "revision": "5523052",
+              "quoted": [
+                "It is the longest race course in Mario Kart 64, at 2,000 meters, and it requires about two minutes per lap."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "lead (before the first heading)"
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "S4 2026-11-15: line removed. Rainbow Road rev 5523052 and Mario Kart 64 rev 5527757 say only that the Chomps travel the course in reverse and slide in a zigzag; they give no way to stop, beat or avoid them (the Summary keeps the launch into the air)."
+    },
+    {
+      "section_id": 2114,
+      "name": "Traffic (Toad's Turnpike)",
+      "kind": "enemy",
+      "main_page": "https://www.mariowiki.com/Toad%27s_Turnpike",
+      "main_revision": "5519515",
+      "lines": [
+        {
+          "line": "Summary: Cars, tanker trucks, box trucks and school buses drive along Toad's Turnpike, and a racer who collides with one is knocked into the air.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Toad%27s_Turnpike",
+              "revision": "5519515",
+              "quoted": [
+                "these include white cars, turquoise tanker trucks, red box trucks (which can carry three different cargo types), and yellow school buses."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            },
+            {
+              "page": "https://www.mariowiki.com/Mario_Kart_64",
+              "revision": "5527757",
+              "quoted": [
+                "If a racer collides with one, they are knocked into the air."
+              ],
+              "quoted_sits": [
+                "table_cell_sentence"
+              ],
+              "quoted_sits_at": [
+                "Course elements > Enemies, obstacles, and species > Toad's Turnpike cell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Large vehicles are slow and may block your way. It is hardest on the two-lane stretches, where vehicles often run side by side and there is little room to steer through.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Toad%27s_Turnpike",
+              "revision": "5519515",
+              "quoted": [
+                "the larger vehicles go slowly through the road, sometimes blocking the player (especially where the roadway is two lanes, and vehicles often travel side-by-side, making it difficult to steer between them)."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The road narrows to two lanes where the right U-turn begins and keeps that width all the way to the finish.",
+          "drawn_from": [
+            {
+              "page": "https://www.mariowiki.com/Toad%27s_Turnpike",
+              "revision": "5519515",
+              "quoted": [
+                "At the beginning of the right U-turn, the roadway merges into two lanes, and remains this way until racers pass the finish line."
+              ],
+              "quoted_sits": [
+                "editors_prose"
+              ],
+              "quoted_sits_at": [
+                "Mario Kart 64 > Course layout"
+              ]
+            }
+          ]
+        }
+      ],
+      "weak_points_review": "S4 2026-11-15: line removed. Toad's Turnpike rev 5519515 gives the traffic's route and its speed by engine class but no way to stop, beat or avoid it; the Summary and Tips keep the collision and the larger vehicles that block."
+    }
+  ]
+}

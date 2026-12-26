@@ -1,27 +1,27 @@
 /**
  * Title: Filling the help strip from the row the ring lands on
  *
- * Purpose: A folded tab's rows are one line each; the longer text that used to sit under or above a
- * row now rides on the row as a data attribute, and the strip at the bottom of the panel shows it for
+ * Purpose: A folded tab's rows are one line each; the longer text that would sit under or above a
+ * row rides on the row as a data attribute, and the strip at the bottom of the panel shows it for
  * the row the ring is on: its name in bold, then the text. This hook does the filling, and tells the
  * tab's scroll plan how much of the pane's bottom the strip now covers.
  *
- * Used for: TabHelpStrip (the strip itself), on the Ollama tab now and the Settings and Developer tabs
- * next. Rows mark themselves with `helpAttributes(label, text)` (DenseRow does it for them).
+ * Used for: TabHelpStrip (the strip itself), on the Ollama, Settings and Developer tabs. Rows mark themselves with `helpAttributes(label, text)` (DenseRow does it for them).
  *
  * Solves: Two things the strip must get right at the same moment the ring lands, not a frame later.
- * The text must change on the frame the ring lands (plan 91 § 2b; the Deck check reads both together),
+ * The text must change on the frame the ring lands (a Deck check reads both together),
  * so the strip is written straight into its element by the same capture-phase focus listener the
  * tab's scroll plan uses (useTabBodyFocusScroll's landing watchers), not through React state. And the
  * scroll plan must keep the ringed row clear of the strip, so the watcher hands back the strip's own
- * measured height and the plan widens its bottom margin by exactly that (plan 92 brief, piece 4); it
+ * measured height and the plan widens its bottom margin by exactly that; it
  * also asks for the folded tabs' shorter page-turn step (FOLDED_TAB_SCROLL_STEP_FRACTION), and tells the
  * plan's look-ahead how tall the strip will be for the next row (measured on an unseen copy of the strip),
  * so a row bringing a taller strip than the last one is prepared for a press early, not met with a jump.
  *
  * Does not: Scroll anything, or move the ring. Does not know any row's text: it reads whatever the
  * row carries. Does not show anything for a section line, a control with no text, or a ring outside
- * the tab: the strip hides then.
+ * the tab: the strip hides then. Does not decide which sections open as the ring walks: it hands each
+ * D-pad landing to autoFold.ts, which does nothing unless that Developer switch is on.
  *
  * Gotchas: A row whose text follows its value (Thinking: the picked level's description) rewrites the
  * attribute when the value changes; the strip watches the attribute of the row it is showing and
@@ -32,6 +32,7 @@ import { useEffect, type RefObject } from "react";
 import { watchTabBodyLandings } from "../../shared/dpad/useTabBodyFocusScroll";
 import { FOLDED_TAB_SCROLL_STEP_FRACTION } from "../../shared/dpad/tabBodyScrollPlan";
 import { rememberFoldSection } from "./foldedTabsStore";
+import { foldOnLanding } from "./autoFold";
 
 /** The row's longer text, shown in the strip while the ring is on the row or on a control inside it. */
 export const HELP_TEXT_ATTR = "data-bonsai-help";
@@ -108,10 +109,14 @@ export function useHelpStrip(tabId: string, partsRef: RefObject<HelpStripElement
       }
       return showHelpFor(parts, host);
     };
-    const stop = watchTabBodyLandings(tabId, (target) => {
+    const stop = watchTabBodyLandings(tabId, (target, landing) => {
       if (!target) return show(null);
       const section = target.closest<HTMLElement>(`[${FOLD_SECTION_ATTR}]`)?.getAttribute(FOLD_SECTION_ATTR);
-      if (section) rememberFoldSection(tabId, section);
+      if (section) {
+        rememberFoldSection(tabId, section);
+        /* "Open sections as you walk" (off unless switched on): the D-pad's landings open and close sections; a tap's do not. */
+        if (!landing?.pointer) foldOnLanding(tabId, target, section);
+      }
       return show(helpHost(target));
     }, {
       stepFraction: FOLDED_TAB_SCROLL_STEP_FRACTION,

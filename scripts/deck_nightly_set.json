@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "maxMinutes": 45,
+  "tabs": [
+    {
+      "tab": "search",
+      "barName": "Search",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "knownLook": [
+        {
+          "label": "Doom 64: Retribution",
+          "kind": "touches-panel-edge",
+          "why": "a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose",
+          "row": "P108E-NIGHT-RUN"
+        },
+        {
+          "label": "God of War",
+          "kind": "touches-panel-edge",
+          "why": "a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose",
+          "row": "P108E-NIGHT-RUN"
+        }
+      ],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "main",
+      "barName": "bonsAI",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "knownUnlabeled": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "ollama",
+      "barName": "AI",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": [{ "name": "p108e-night-ollama", "presses": "directions-only" }]
+    },
+    {
+      "tab": "settings",
+      "barName": "Settings",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": [{ "name": "p108e-night-settings", "presses": "directions-only" }]
+    }
+  ]
+}

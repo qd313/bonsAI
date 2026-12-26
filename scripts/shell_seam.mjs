@@ -2,7 +2,7 @@
 /**
  * Title: Plugin shell seam counter
  *
- * Purpose: Count everything the plugin's main screen hands down to its six tabs.
+ * Purpose: Count everything the plugin's main screen hands down to its tabs.
  * Used for: The number list (scripts/ratchet.py) reads the total, so the screen's job can
  *           only get smaller. Phase 4 of the round-two refactor writes the names down.
  * Solves: Each tab's argument list is declared as a type derived from the tab component
@@ -18,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Project } from "ts-morph";
 
-const TABS = ["Main", "Settings", "Ollama", "Permissions", "Developer", "About"];
+const TABS = ["Main", "Settings", "Ollama", "Developer"];
 const DIR = "src/features/plugin-shell/tabs";
 
 const project = new Project({ tsConfigFilePath: "tsconfig.json" });

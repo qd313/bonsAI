@@ -11,6 +11,9 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { liftAboveDock } from "../../../shared/dpad/useDockClearanceOnFocus";
+import { sizeObserverOf } from "../../../shared/sizeObserverOf";
+import { keepFollowFloor, releaseFollowFloor } from "./followFloor";
+import { marginForExactStep, roomAboveRing } from "./questionStaysReadable";
 
 /** How far the end of the transcript may sit below the fold and still count as "being watched". */
 const FOLLOW_SLACK_PX = 48;
@@ -18,22 +21,45 @@ const FOLLOW_SLACK_PX = 48;
 /** A scroll position within this many pixels of one we set is treated as our own. */
 const SELF_SCROLL_EPSILON_PX = 1;
 
+/**
+ * How often, while an answer streams, the follow looks by itself in case the size observer below has
+ * stayed quiet. On the Deck the page did not move at all
+ * while an answer grew by 345 px with the ring on nothing in the chat; the observer is the only thing
+ * that looks while streaming, so a look that never comes means no follow for the whole answer. The
+ * observer is the panel page's own (sizeObserverOf), and this is only the safety net: it
+ * also catches the fold moving (the dock changing height), which the observer does not watch.
+ */
+const FOLLOW_HEARTBEAT_MS = 400;
+
 /** The bottom-pinned preset/Ask dock, which covers the foot of the pane while content overflows. */
 const DOCK_SELECTOR = ".bonsai-main-tab-dock";
 
 /**
- * How long after an Ask ends the hook keeps an eye on the ring.
+ * How long after an Ask ends the hook keeps an eye on the ring and brings the answer's foot up.
  *
- * These passes used to deliver the answer's TAIL into view, because the slot reload after the
- * finish rebuilt the transcript and threw the pane back to 0 (measured 2026-08-31). Since plan 93
- * the reload keeps the live turn's own elements (useLiveTurnTwin.ts), so nothing is thrown back,
- * and the tail delivery was itself the jump the maintainer reported: on the Deck 2026-10-13
- * (plan93-M4-ANSWER-FINISH.json) the pane sat at 0 for the whole 50 s answer and then jumped
- * 1,264.7 px to the end 0.26 s after the finish. The maintainer's pick: at the finish the view does
- * not move. What is left is one narrow case: the ring is on a control in the chat and that control
- * is wholly out of view (a rebuild the twin could not prevent), and then only that control comes back.
+ * At the finish the view does not move by a page. The slot reload after the finish keeps the live
+ * turn's own elements (useLiveTurnTwin.ts), so nothing is thrown back to 0, and delivering the answer's
+ * whole TAIL here would itself be the jump: on the Deck the pane sat at 0 for a whole 50 s answer and
+ * then jumped 1,264.7 px to the end 0.26 s after the finish
+ * (workshop:test-evidence/plan93-M4-ANSWER-FINISH.json).
+ *
+ * One small piece is delivered (workshop:test-evidence/plan105-P105-M-ANSWER-END.json). The
+ * streaming follow keeps the newest line at the fold, and the "Was this helpful?" row, Show details
+ * and the rest of the answer's foot are drawn only once the Ask ends, below where the follow left
+ * the page: it stopped 96.6 px short (Hades) and 167.6 px short (Stardew), with the Helpful buttons
+ * behind the dock or off screen, and the dock then held Show details where the chips belong. So when
+ * the page was following (no pin, nothing moved by the person since the finish, the ring not on a
+ * control in the chat) the foot comes up to the fold, by at most FINISH_DELIVERY_MAX_PX: a foot's
+ * worth, never a page.
  */
 const DELIVERY_WINDOW_MS = 1200;
+
+/**
+ * The most the foot of an answer is brought up at the finish. The rows under an answer are about
+ * 120 to 170 px; the 1,264.7 px jump came from a page that never followed, and more than
+ * this below the fold means exactly that, so the view stays where it is.
+ */
+const FINISH_DELIVERY_MAX_PX = 400;
 
 /** When those passes run, counted from the commit that ended the Ask. */
 const DELIVERY_PASS_DELAYS_MS = [300, 900];
@@ -44,7 +70,7 @@ const DELIVERY_PASS_DELAYS_MS = [300, 900];
  * The Ask dock is `position: sticky; bottom: 0`, so whenever the content overflows it sits ON TOP
  * of the bottom ~245px of the pane. Measuring the fold at the pane's own bottom edge therefore
  * called the tail "in view" while it was behind the preset chips, and the follow stopped a dock's
- * height short of the end of the answer — which on device 2026-08-30 looked exactly like a long
+ * height short of the end of the answer — which on the device looked exactly like a long
  * reply being cut off mid-sentence. At the pane's maximum scroll the dock is back in normal flow
  * below the transcript, where its top is past the tail anyway, so the same expression is right in
  * both regimes and needs no special case.
@@ -63,22 +89,25 @@ const RING_SELECTOR = ".gpfocus";
  * The element holding the gamepad ring when it sits on something that scrolls with the chat — the
  * transcript, or whatever scrolls above it — rather than on the dock. Null otherwise.
  *
- * Following the tail then scrolls the very control the person is on out of sight, and the D-pad's
+ * Following the tail all the way then scrolls the very control the person is on out of sight, and the D-pad's
  * own scrolls rarely take a pin, because a step near the end leaves the tail inside the slack.
- * Measured on device 2026-09-18 (plan61-QA-FREE-PLAY-01-streaming.json): six of eight stops on a
- * walk during a streaming answer were focused but off screen. The ring and not
+ * Measured on device: six of eight stops on a walk during a streaming answer were focused but off
+ * screen (workshop:test-evidence/plan61-QA-FREE-PLAY-01-streaming.json). The ring and not
  * `document.activeElement`, because the two disagree on the Deck and the ring is what a person sees.
  *
- * Anything above the transcript counts too: it scrolls away with it. On the Deck 2026-09-23 (plan
- * 64) a ring on the saved-chats row (since deleted) was carried off the top of the pane, from 14 to -183px, while the
+ * Anything above the transcript counts too: it scrolls away with it. On the Deck a ring on a row above
+ * the transcript was carried off the top of the pane, from 14 to -183px, while the
  * answer below it grew. Only the dock is excluded: it is pinned to the bottom, so a ring on Ask or
  * Stop stays visible and still lets the follow run.
  */
-function ringOnScrollingContent(scroll: HTMLElement): HTMLElement | null {
+function ringOnScrollingContent(scroll: HTMLElement, anchor: HTMLElement): HTMLElement | null {
   const ring = scroll.querySelector<HTMLElement>(RING_SELECTOR);
   if (!ring) return null;
   const dock = scroll.querySelector<HTMLElement>(DOCK_SELECTOR);
-  return dock && dock.contains(ring) ? null : ring;
+  if (dock && dock.contains(ring)) return null;
+  /* A ring on a wrapper around the whole transcript is not a control the follow could carry out of
+     sight: its top is the transcript's top, so "keep it in view" would forbid every scroll. */
+  return ring.contains(anchor) || (dock && ring.contains(dock)) ? null : ring;
 }
 
 /** Whether no part of `el` can be seen in the pane: wholly above it, or wholly at or below the fold. */
@@ -90,8 +119,7 @@ function whollyOutOfView(el: HTMLElement, scroll: HTMLElement): boolean {
 /**
  * Whether the user is still looking at the end of the transcript.
  *
- * Measured against the anchor rather than the panel's scroll maximum, which is what this used to
- * ask. The panel extends past the transcript — the session context strip and Save chat live below
+ * Measured against the anchor rather than the panel's scroll maximum. The panel extends past the transcript — other rows live below
  * it — so "within 48px of the panel bottom" is false the moment the newest text is on screen but
  * those rows are not. With nothing following, that only cost a stale pin; with following it would
  * latch the pin one frame after the first follow and stop the whole thing dead.
@@ -103,12 +131,13 @@ function transcriptTailIsInView(anchor: HTMLElement, scroll: HTMLElement): boole
 
 /**
  * While tokens stream in, keep the newest text on screen — unless the user has scrolled up, in which
- * case hold exactly where they left off. When the Ask ends the view stays where it is (plan 93): for
- * a short window the hook only brings back a control the ring is on that is wholly out of view.
+ * case hold exactly where they left off. When the Ask ends the view does not jump by a page:
+ * for a short window the hook brings back a control the ring is on that is wholly out of view,
+ * or, with the ring not on the chat, brings up the answer's foot by a few hundred px at most.
  *
  * HOW it scrolls matters more than when: assigning `scrollTop` on Steam's TabContentsScroll is a
  * no-op on device. Steam's own scroller re-asserts its recorded position around every commit, so a
- * direct write is erased before paint — measured on device 2026-08-31, three hundred consecutive
+ * direct write is erased before paint: measured on device, three hundred consecutive
  * follow passes each wrote top+165px and each read back the value it started from, while the pane
  * crept downward only by exactly the content growth per frame. `scrollIntoView` is the one mover
  * Steam's scroller adopts (same trace: the expand-turn scrollIntoView visibly moved the pane), so
@@ -119,8 +148,8 @@ function transcriptTailIsInView(anchor: HTMLElement, scroll: HTMLElement): boole
  * D-pad's own panel steps set `scrollTop`, which fires `scroll` like a swipe does. Stepping down
  * through the answer therefore pins, and stepping to the bottom resumes the follow, without the
  * navigation code knowing this hook exists. A step that lands near the end takes no pin, though,
- * so the follow also holds while the gamepad ring is on the chat above the dock
- * (ringOnScrollingContent).
+ * so while the gamepad ring is on the chat above the dock (ringOnScrollingContent) the follow goes
+ * only as far as keeps the ringed control readable under the chat's title (questionStaysReadable.ts).
  */
 export function useStreamScrollPin(
   anchorRef: RefObject<HTMLElement | null>,
@@ -136,6 +165,8 @@ export function useStreamScrollPin(
   const wasEnabledRef = useRef(false);
   /** Wall-clock end of the post-Ask delivery window; 0 when no delivery is owed. */
   const deliverUntilRef = useRef(0);
+  /** Where the pane stood at the finish, or after the last foot delivery: a scroll by the person since cancels the next one. */
+  const finishTopRef = useRef<number | null>(null);
   /** The latest pass, for the observer below to call; set by the follow effect each commit. */
   const followRef = useRef<() => void>(() => {});
   /** True while the observer below is the one following the stream, so commits need not. */
@@ -144,12 +175,12 @@ export function useStreamScrollPin(
   /*
    * Computed during render, consumed by the effects of this same commit: the commit where enabled
    * flips false is ALSO the commit where the final answer text lands, so the effects below run one
-   * more pass then (a ring pass only, since plan 93) rather than returning early.
+   * more pass then (a ring pass only) rather than returning early.
    */
   const justEnded = wasEnabledRef.current && !enabled;
 
   /*
-   * Reset on every transition, including *into* streaming: a pin taken during the previous answer —
+   * Reset on the way *into* streaming: a pin taken during the previous answer —
    * or by the `expandedTurnKey` scrollIntoView that fires as a turn opens — would otherwise survive
    * into this one and freeze the view before a single token had arrived.
    *
@@ -159,31 +190,49 @@ export function useStreamScrollPin(
    * making the very next scroll event look like the user's.
    */
   useLayoutEffect(() => {
+    /* Not at the finish: a person who scrolled up to read keeps that pin, so the foot of the answer
+       is not brought up from under them. The next answer clears it as it begins. */
+    if (!enabled) return;
     pinnedTopRef.current = null;
+    const column = anchorRef.current;
+    /* The floor under a writing answer (followFloor.ts) goes in the commit that ends the answer, before
+       that commit is drawn: the finished transcript is exactly as tall as its content. */
+    return () => {
+      releaseFollowFloor(column);
+      releaseFollowFloor(anchorRef.current);
+    };
   }, [anchorRef, enabled]);
 
   /*
    * While an answer streams, one observer on the transcript does the following, for the whole
    * answer. It fires after the browser has laid the page out and only when the transcript's
    * height changed -- a new line, not every letter -- so reading the tail's position there is
-   * free. Following from the commit instead, on every step of the reveal, read positions in the
-   * middle of React's commit and forced the whole panel to be laid out early each time: profiled on
-   * the Deck 2026-09-24 with a game running (workshop:scripts/probe_deck_cpu_profile.py --callers
+   * free. Following from the commit instead, on every step of the reveal, would read positions in the
+   * middle of React's commit and force the whole panel to be laid out early each time: profiled on
+   * the Deck with a game running (workshop:scripts/probe_deck_cpu_profile.py --callers
    * getBoundingClientRect), those reads were the largest single cost while answer text appeared.
-   * It also used to be rebuilt on every commit and to defer each pass to the next frame, by which
-   * time React had changed the page again. Declared before the follow effect, so on the commit
+   * It must not be rebuilt on every commit or defer each pass to the next frame, by which
+   * time React has changed the page again. Declared before the follow effect, so on the commit
    * where streaming starts the follow already knows the observer has it. A runtime with no
-   * ResizeObserver (the test runner) keeps following from every commit, as before.
+   * ResizeObserver (the test runner) keeps following from every commit. The observer is
+   * the one of the page the transcript is drawn in (sizeObserverOf): the plugin page's own never
+   * reported on the Deck.
    */
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
-    if (!enabled || !anchor || typeof ResizeObserver === "undefined") return;
+    const Observer = anchor ? sizeObserverOf(anchor) : undefined;
+    if (!enabled || !anchor || !Observer) return;
     observerFollowsRef.current = true;
-    const ro = new ResizeObserver(() => followRef.current());
+    const ro = new Observer(() => followRef.current());
     ro.observe(anchor);
+    /* Its content too: under the floor (followFloor.ts) the column keeps its height when the text gets
+       shorter, and a real collapse has to be seen in its own frame to let the floor go. */
+    if (anchor.lastElementChild) ro.observe(anchor.lastElementChild);
+    const heartbeat = window.setInterval(() => followRef.current(), FOLLOW_HEARTBEAT_MS);
     return () => {
       observerFollowsRef.current = false;
       ro.disconnect();
+      window.clearInterval(heartbeat);
     };
   }, [anchorRef, enabled]);
 
@@ -205,7 +254,7 @@ export function useStreamScrollPin(
        * up" pinned the view at 0 for the whole answer, and every later pass then re-asserted 0.
        *
        * It is the normal path, not an edge case: reaching the ASK button by D-pad scrolls the pane
-       * on the way down, so the clamp is guaranteed. Measured on device 2026-08-30 - three long
+       * on the way down, so the clamp is guaranteed. Measured on device - three long
        * replies in a row settled with 872 to 1240px of scroll range and scrollTop still 0.
        */
       const shrank =
@@ -260,46 +309,85 @@ export function useStreamScrollPin(
     const anchor = anchorRef.current;
     const scroll = findTabContentsScroll(anchor);
     if (!anchor || !scroll) return;
+    if (enabled) finishTopRef.current = null;
+    else if (justEnded) finishTopRef.current = scroll.scrollTop;
 
     const tailBelowFold = () => anchor.getBoundingClientRect().bottom - visibleBottom(scroll);
 
     const follow = () => {
+      /* While the answer writes, the transcript under a page that follows never gets shorter for a
+         moment: at the end of its range the browser would pull the page back by as much (followFloor.ts). */
+      if (enabled) keepFollowFloor(anchor, pinnedTopRef.current == null);
       if (pinnedTopRef.current != null) {
         /* The user's position. Steam's scroller recorded it when they scrolled, so unlike a
            position of our own choosing it does not need re-asserting — holding here means only
            "do not scroll". */
         return;
       }
-      const ring = ringOnScrollingContent(scroll);
+      const ring = ringOnScrollingContent(scroll, anchor);
       if (!enabled) {
         /*
-         * After the finish the tail is never delivered (plan 93: the view does not move). Only a
-         * ring stranded wholly out of view on a control in the chat is brought back, "nearest", the
-         * lift taking it out from behind the dock -- never the answer's end, which on the Deck
-         * 2026-09-23 (plan 64) left a ring on "40 earlier" 656 px above the pane. A ring on the dock,
-         * or on something already in view, moves nothing.
+         * After the finish. A ring stranded wholly out of view on a control in the chat is brought
+         * back, "nearest", the lift taking it out from behind the dock -- never the answer's end,
+         * which on the Deck would leave a ring on "40 earlier" 656 px above the pane.
+         * A ring on a control in the chat that can be seen moves nothing either.
          */
-        if (ring && whollyOutOfView(ring, scroll)) {
-          ring.scrollIntoView({ block: "nearest", behavior: "auto" });
-          liftAboveDock(ring);
-          selfWroteTopRef.current = scroll.scrollTop;
+        if (ring) {
+          if (whollyOutOfView(ring, scroll)) {
+            ring.scrollIntoView({ block: "nearest", behavior: "auto" });
+            liftAboveDock(ring);
+            selfWroteTopRef.current = scroll.scrollTop;
+          }
+          return;
         }
+        /*
+         * Otherwise the page was following, so the answer's foot (the rating row, Show details),
+         * drawn only now, comes up to the fold -- unless the person has scrolled since the finish,
+         * or the foot is further down than a foot can be (see FINISH_DELIVERY_MAX_PX).
+         */
+        const below = tailBelowFold();
+        const moved =
+          finishTopRef.current === null ||
+          Math.abs(scroll.scrollTop - finishTopRef.current) > SELF_SCROLL_EPSILON_PX;
+        if (below <= 0 || below > FINISH_DELIVERY_MAX_PX || moved) return;
+        bringTailToFold(below, below);
+        finishTopRef.current = scroll.scrollTop;
         return;
       }
-      if (ring) return;
-
       const overshoot = tailBelowFold();
       if (overshoot <= 0) return;
-
       /*
-       * "End of the anchor at the fold", said in the only vocabulary scrollIntoView has: it aligns
-       * to the pane's bottom edge, which the dock covers, and scroll-margin-bottom is the knob
-       * that moves that target up by the covered strip. Recomputed every pass because the strip is
-       * ~245px while the dock overlays and 0 once the pane is at max scroll with the dock back in
-       * normal flow.
+       * A ring on the writing answer (or anything else that scrolls with it) is followed only as far
+       * as keeps the ring's top readable under the title: the newest line comes up to the fold while the
+       * control the person is on stays where they can see it. Stopping the follow altogether for
+       * as long as a ring sat there would leave the page at the top for the whole
+       * answer (on the Deck, ring on a term in the answer: scrollTop 0 throughout, the newest line 235 px
+       * below the fold, workshop:test-evidence/plan105-P105-M-ANSWER-FOLLOW.json). When there is no room
+       * the ring wins.
        */
+      const step = ring ? Math.min(overshoot, roomAboveRing(ring, scroll)) : overshoot;
+      if (step < 1) return;
+      bringTailToFold(overshoot, step, ring !== null);
+    };
+
+    /**
+     * Scroll the tail up by `step` of the `overshoot` it sits below the fold.
+     *
+     * "End of the anchor at the fold", said in the only vocabulary scrollIntoView has: it aligns
+     * to the pane's bottom edge, which the dock covers, and scroll-margin-bottom is the knob
+     * that moves that target up by the covered strip. Recomputed every pass because the strip is
+     * ~245px while the dock overlays and 0 once the pane is at max scroll with the dock back in
+     * normal flow. `exact`, for a ring in the chat: move by `step` and no more. The browser stops the tail 80 px higher than
+     * asked, because Steam pads the pane's end by that much; in the everyday follow the end of the page
+     * stops it, a few px past the tail, and nothing on screen minds.
+     */
+    const bringTailToFold = (overshoot: number, step: number, exact = false) => {
       const covered = scroll.getBoundingClientRect().bottom - visibleBottom(scroll);
-      anchor.style.scrollMarginBottom = `${Math.max(0, Math.ceil(covered))}px`;
+      /* A negative margin leaves the part of the tail the ring's room does not allow below the fold. */
+      const leftBelow = Math.floor(overshoot - step);
+      anchor.style.scrollMarginBottom = exact
+        ? marginForExactStep(scroll, covered, overshoot - step)
+        : `${Math.max(0, Math.ceil(covered)) - leftBelow}px`;
       anchor.scrollIntoView({ block: "end", behavior: "auto" });
       selfWroteTopRef.current = scroll.scrollTop;
     };

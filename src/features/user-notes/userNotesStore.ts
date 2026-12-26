@@ -5,9 +5,8 @@
  * when the tab behind them is rebuilt: the pending offer to keep a note (its words, which game it is for,
  * and whether it was kept), which line opened the sheet, and a card button waiting to get the ring back
  * after the edit popup. Closing a Steam popup rebuilds the whole tab and throws component state away
- * (docs/lessons-learned.md, "Closing a Decky popup rebuilds the tab behind it" and "A come-back-here flag
- * kept inside a component does not survive a Decky popup"), so these live here, in the module, where a
- * rebuilt component finds them again.
+ * (docs/lessons-learned.md, "Closing a Decky popup rebuilds the tab behind it"), so these live here, in
+ * the module, where a rebuilt component finds them again.
  *
  * Used for: NoteOfferCard.tsx, NotesReadLine.tsx, UserNotesSheet.tsx, useUserNotes.ts, the Main tab's
  * bridge (useUserNotesBridge.ts) and the Ask hook, which hands in each finished answer's offer.

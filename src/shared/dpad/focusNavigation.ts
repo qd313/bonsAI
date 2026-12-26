@@ -24,17 +24,17 @@
  *
  * Gotchas:
  *   - Two separate families of direction check exist here, and they are not interchangeable.
- *     `isDownNavigationEvent` / `isUpNavigationEvent` and their Left/Right counterparts read a
- *     keyboard-style `key` and `code`. `isDeckDirectionDownEvent` and its counterparts instead read a
- *     Steam `onButtonDown` event, whose `detail.button` is a plain number with no key name attached at
- *     all — turning that whole event into a string produces the literal text "[object CustomEvent]",
- *     which matches nothing in the first family. Wiring a direction using the wrong family for how a
- *     control is actually listening caused a real bug: a masked spoiler fence's own handler checked
- *     for a direction using the key/code family while being driven by `onButtonDown`, always got "no,
- *     not a direction," and fell through to treat *every* button — including Down — as "reveal me
- *     now" instead of "let this press walk past me" (found on device 2026-08-04). Use the key/code
- *     family where `onButtonDown` is not also wired up for the same direction on the same control; use
- *     the `isDeckDirection*` family where it is — never both for the same press, or a control can end
+ *     `isLeftNavigationEvent` / `isRightNavigationEvent` read a keyboard-style `key` and `code`.
+ *     `isDeckDirectionDownEvent` and its counterparts instead read a Steam `onButtonDown` event,
+ *     whose `detail.button` is a plain number with no key name attached at all — turning that whole
+ *     event into a string produces the literal text "[object CustomEvent]", which matches nothing
+ *     in the first family. Wiring a direction using the wrong family for how a control is actually
+ *     listening caused a real bug: a masked spoiler fence's own handler checked for a direction
+ *     using the key/code family while being driven by `onButtonDown`, always got "no, not a
+ *     direction," and fell through to treat *every* button — including Down — as "reveal me now"
+ *     instead of "let this press walk past me" (found on the Deck). Use the key/code family where
+ *     `onButtonDown` is not also wired up for the same direction on the same control; use the
+ *     `isDeckDirection*` family where it is — never both for the same press, or a control can end
  *     up reacting to itself twice.
  *   - The Deck's own button-id numbers (`DECK_BUTTON_OK`, `DECK_BUTTON_DIR_UP`, and so on) are written
  *     out by hand here instead of imported from the UI library's own copy of them. That is deliberate:
@@ -78,18 +78,6 @@ function isUpNavigationKey(key: string): boolean {
   return key === "ArrowUp" || key === "Up" || key === "DPadUp" || key === "GamepadDPadUp";
 }
 
-export function isDownNavigationEvent(ev: Pick<KeyboardEvent, "key" | "code">): boolean {
-  if (isDownNavigationKey(ev.key)) return true;
-  const c = ev.code;
-  return c === "ArrowDown" || c === "Numpad2";
-}
-
-export function isUpNavigationEvent(ev: Pick<KeyboardEvent, "key" | "code">): boolean {
-  if (isUpNavigationKey(ev.key)) return true;
-  const c = ev.code;
-  return c === "ArrowUp" || c === "Numpad8";
-}
-
 function isDownDeckButton(key: string): boolean {
   const lower = key.toLowerCase();
   return isDownNavigationKey(key) || key === "GamepadLeftStickDown" || lower.includes("down");
@@ -116,14 +104,14 @@ export function isUpDeckButtonEvent(button: unknown): boolean {
  * `DIR_DOWN = 10`). The predicates above stringify their argument, so a gamepad event arrives as
  * "[object CustomEvent]" and matches nothing. That is why the masked spoiler fence revealed itself
  * on D-pad Down: its handler tested for a direction, got false, and fell through to the reveal on
- * every button (reported on device 2026-08-04).
+ * every button (seen on the Deck).
  *
  * The value is duplicated rather than imported so this stays a leaf module with no UI dependency —
  * the enum is a Steam input protocol, not a library detail.
  */
 const DECK_BUTTON_OK = 1;
 const DECK_BUTTON_CANCEL = 2;
-/* Y (`GamepadButton.OPTIONS`). Measured on the Deck 2026-10-12 (plan 92, M-Y): it reaches the plugin as button 4 at
+/* Y (`GamepadButton.OPTIONS`). Measured on the Deck: it reaches the plugin as button 4 at
    the panel's document wherever the ring is, and Steam does nothing with it. */
 const DECK_BUTTON_OPTIONS = 4;
 const DECK_BUTTON_DIR_UP = 9;
@@ -132,8 +120,7 @@ const DECK_BUTTON_DIR_LEFT = 11;
 const DECK_BUTTON_DIR_RIGHT = 12;
 const DECK_BUTTON_BUMPER_LEFT = 5;
 const DECK_BUTTON_BUMPER_RIGHT = 6;
-/* L2 and R2 (`GamepadButton.TRIGGER_LEFT` / `TRIGGER_RIGHT`). Measured on the Deck 2026-10-08 (plan 84
-   test A): both reach the plugin, on the focused control and at the panel's document. */
+/* L2 and R2 (`GamepadButton.TRIGGER_LEFT` / `TRIGGER_RIGHT`). Measured on the Deck: both reach the plugin, on the focused control and at the panel's document. */
 const DECK_BUTTON_TRIGGER_LEFT = 7;
 const DECK_BUTTON_TRIGGER_RIGHT = 8;
 
@@ -185,12 +172,21 @@ export function isBumperRightDeckEvent(button: unknown): boolean {
   return id === DECK_BUTTON_BUMPER_RIGHT;
 }
 
-/** True only for LT (L2): previous chat on the Main tab (plan 84 step 5). */
+/* A finger resting on a stick or pad (17, 18, 19, 21), and the Steam and "..." buttons (27, 28). */
+const NOT_A_PRESS = new Set([17, 18, 19, 21, 27, 28]);
+
+/** False for what reaches `vgp_onbuttondown` without being a press: a resting finger, or Steam's own two buttons. */
+export function isPressDeckEvent(button: unknown): boolean {
+  const id = deckButtonId(button);
+  return id === null || !NOT_A_PRESS.has(id);
+}
+
+/** True only for LT (L2): previous chat on the Main tab. */
 export function isTriggerLeftDeckEvent(button: unknown): boolean {
   return deckButtonId(button) === DECK_BUTTON_TRIGGER_LEFT;
 }
 
-/** True only for RT (R2): next chat on the Main tab (plan 84 step 5). */
+/** True only for RT (R2): next chat on the Main tab. */
 export function isTriggerRightDeckEvent(button: unknown): boolean {
   return deckButtonId(button) === DECK_BUTTON_TRIGGER_RIGHT;
 }

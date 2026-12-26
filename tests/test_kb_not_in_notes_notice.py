@@ -87,10 +87,8 @@ class NotInNotesAppendTests(unittest.TestCase):
         # the caller adds them, not reordered here.
         reply_with_safety_notice = (
             "Try deleting the existing prefix folder and letting Steam rebuild it."
-            "\n\n—\n**bonsAI safety check:** this reply describes deleting save data, a "
-            "Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent "
-            "unless the game uses Steam Cloud for saves -- back up the folder before deleting "
-            "anything."
+            "\n\n—\n**bonsAI safety check:** Back up your saves and files before you delete or "
+            "reset anything, because you may not get them back."
         )
 
         out = append_not_in_notes_notice(reply_with_safety_notice, True)
@@ -327,9 +325,8 @@ class GameNamedOnlyInTheQuestionTests(unittest.TestCase):
         )
 
     def test_a_zero_keyword_score_is_unaffected_by_the_new_arguments(self):
-        # The new arguments only ever act on a nonzero score -- see
-        # `_keyword_score_reflects_the_question`'s early return. A zero score keeps deciding this
-        # purely on the meaning score, exactly as it did before this fix.
+        # The question shares a word with the notes, so the every-word check finds support and a
+        # zero keyword score keeps deciding this purely on the meaning score, as before this fix.
         self.assertTrue(
             _thin(
                 kb_top_card_keyword_score=0.0,

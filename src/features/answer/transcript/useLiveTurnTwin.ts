@@ -2,17 +2,17 @@
  * Title: The live turn and its saved twin stay one element
  *
  * Purpose: When an answer finishes, the chat reloads and the turn that was "live" comes back as the
- * newest saved turn. They used to be two different elements in two different places of the
- * transcript, so the reload threw away everything the live turn had drawn -- the answer, its
- * sections, the ring Steam had on one of them -- and drew it all again from scratch, which is the
- * flicker and the jump the maintainer reported on 2026-10-13. This file gives the saved twin the
- * live turn's own React key, so React keeps the very same elements.
+ * newest saved turn. Were they two different elements in two different places of the
+ * transcript, the reload would throw away everything the live turn had drawn -- the answer, its
+ * sections, the ring Steam had on one of them -- and draw it all again from scratch, which shows as
+ * a flicker and a jump. This file gives the saved twin the live turn's own React key, so React keeps
+ * the very same elements.
  *
  * Used for: MainTabChatTranscript.tsx, for the key of every turn's row and for the pieces inside it
  * (`turnPiece`), so the live branch and the saved branch line up piece by piece.
  *
- * Solves: The archive step rebuilding the turn (plan 93, lane O3; lessons, section 3: a component
- * that changes what kind of element it returns rebuilds everything inside it).
+ * Solves: The archive step rebuilding the turn (a component that changes what kind of element it
+ * returns rebuilds everything inside it; docs/lessons-learned.md).
  *
  * Does not: Decide when a turn is live or saved (the transcript does), or move focus.
  *

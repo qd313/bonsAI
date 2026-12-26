@@ -8,15 +8,13 @@ troubleshooting question in the first place. This file makes that call by matchi
 question's wording against a list of known problem topics.
 Used for: The one moment, in the knowledge-base search code, that decides whether to
 search the troubleshooting tips at all for this question.
-Solves: The check this file replaced only recognised a question as troubleshooting if it
-literally contained the word "deck" or "proton". Most of the tip sheet's topics -- stick
-drift, a stuck download, no sound -- have nothing to do with either word, so 24 of the tip
-sheet's 27 topics could never be reached by anything a real person would type.
+Solves: A check that only looked for the word "deck" or "proton" would miss most of the tip
+sheet's topics -- stick drift, a stuck download, no sound -- which have nothing to do with
+either word. This file knows a word list for every topic the tip sheet covers (the list is
+``_TOPIC_RULES`` below), so a question about any of them can reach its tip.
 Does not: Change how the question is phrased to the AI, whether a Proton log gets
 attached, what the reply is tagged with, or the message about permissions shown on
-screen. All four of those keep the older, narrower word check they were already using.
-
-Locked as decision D16 (2026-08-06). See docs/archive/rag-pr2-signoff.md.
+screen. All four of those keep the older, narrower word check they already use.
 
 Why this is its own separate check rather than widening the older one
 (``question_matches_troubleshooting_log_context``, which several other things already
@@ -64,14 +62,47 @@ from __future__ import annotations
 
 import re
 
+from backend.power.tdp_intent import without_game_senses
+
+# Sentences that say the GAME closes, quits or will not open. Unlike the bare word "crash" (a car
+# crashes, a boss crashes into you) these cannot be a strategy question, so they route to the crash
+# tips even when a game is in context. The chat's own game counts as one: without this, "my game
+# keeps closing on its own" in a chat about Hollow Knight would get three Hollow Knight notes and
+# no tip. They are still listed under the
+# "crash" topic below (retrieval prefers that topic's tips); question_targets_compat_corpus reads
+# this tuple to let them through the weak-topic gate. "quit" is spelled out as quits/quitting/
+# quiting because the bare stem also starts "quite". "shut off" and "shuts off" are different
+# strings for _term_matches, so both are listed.
+_CRASH_SENTENCE_RULES: tuple[tuple[str, ...], ...] = (
+    ("game", "clos", "on its own"),
+    ("game", "clos", "by itself"),
+    ("game", "shut itself"),
+    ("game", "shuts off"),
+    ("game", "shut off"),
+    ("game", "quits"),
+    ("game", "quitting"),
+    ("game", "quiting"),
+    ("game", "wont open"),
+    ("game", "wont even open"),
+    ("game", "wont start"),
+    ("game", "wont even start"),
+    ("game", "doesnt open"),
+    ("game", "doesnt start"),
+    ("game", "will not open"),
+    ("game", "will not start"),
+    # "launch" is the Deck's word for starting a title, but a strategy question launches rockets
+    # and grenades too, so this one needs "game" beside it. Without "game" it stays weak below.
+    ("game", "nothing happens", "launch"),
+)
+
 # topic -> rules. Each rule is a tuple of terms that must **all** appear; any rule matching
 # claims the topic. Single-term rules are reserved for words that mean nothing else in a
 # gaming question ("gamescope", "steamvr"); everything ambiguous needs a second term, so
 # "my controller" alone does not route a strategy question into troubleshooting.
 #
 # Rules were written from the corpus's own topic list plus the `tune` compat intents in
-# tests/fixtures/kb_eval_v2.json. The `holdout` intents were not read while writing them --
-# they are the blind check, and the misses are recorded rather than patched away.
+# tests/fixtures/kb_eval_v2.json. The `holdout` intents were deliberately not read while writing
+# them: they are the blind check, so a miss there is recorded, not patched away. Keep it that way.
 _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
     "proton": (
         ("proton",),
@@ -104,6 +135,60 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("multiplayer", "blocked"),
         ("online", "kicks"),
         ("online", "kicked"),
+    ),
+    # Setting up and fixing mods (the tips filed under "mods"). Three things shape these rules. (1) No bare "mod": _term_matches checks a boundary only before a term, so "mod"
+    # starts "model" and "modern". "mods" and "modding" do not start either word, and "mod " with its
+    # trailing space is the exact word (the "lan " trick, see "network"). (2) Weapon and armour "mods"
+    # are game items in Fallout 4, Cyberpunk and Warframe, so "mods" alone never routes; it needs a
+    # word that says the subject is the mod files (a manager, setting up, the Deck, a crash, a
+    # game that is known for them). (3) Tool names that mean nothing else in a game question route
+    # alone; "vortex" is also an enemy ability, so it is paired.
+    "mods": (
+        ("mod manager",),
+        ("mod organizer",),
+        ("modding",),
+        ("script extender",),
+        ("load order",),
+        ("r2modman",),
+        ("thunderstore",),
+        ("nexus mods",),
+        ("bepinex",),
+        ("smapi",),
+        ("skse",),
+        ("f4se",),
+        ("redmod",),
+        ("red4ext",),
+        ("cyber engine tweaks",),
+        ("vortex", "mods"),
+        ("vortex", "manager"),
+        ("vortex", "nexus"),
+        ("vortex", "deploy"),
+        ("vortex", "deck"),
+        ("workshop", "mods"),
+        ("mods", "deck"),
+        ("mods", "manager"),
+        ("mods", "install"),
+        ("mods", "set up"),
+        ("mods", "setup"),
+        ("mods", "skyrim"),
+        ("mods", "stardew"),
+        ("mods", "crash"),
+        ("mods", "stopped working"),
+        ("mods", "not working"),
+        ("mods", "isnt working"),
+        ("mods", "broke"),
+        ("mods", "after the update"),
+        ("mods", "after an update"),
+        ("mods", "online"),
+        ("mods", "multiplayer"),
+        ("mods", "anti-cheat"),
+        ("mods", "anticheat"),
+        ("mods", "anti cheat"),
+        # One mod, said in the singular. "mod " (trailing space) is the word itself, not "model".
+        ("mod ", "crash"),
+        ("mod ", "deck"),
+        ("mod ", "skyrim"),
+        ("mod ", "stardew"),
     ),
     "gamescope": (
         ("gamescope",),
@@ -161,7 +246,34 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("out of space",),
         ("disk space",),
         ("move", "library"),
-        ("storage",),
+        # "storage" alone is not enough: Portal 2's Weighted Storage Cube is a storage question
+        # to this list and a puzzle question to the player. It needs a second word that says the
+        # drive is the subject. ("free", "left", "drive" and "sd" are prefixes, as _term_matches allows.)
+        ("storage", "full"),
+        ("storage", "space"),
+        ("storage", "free"),
+        ("storage", "left"),
+        ("storage", "drive"),
+        ("storage", "card"),
+        ("storage", "sd"),
+        ("storage", "microsd"),
+        ("storage", "install"),
+        ("storage", "gb"),
+        ("storage", "out of"),
+        # How people say "the drive is full" without the word "storage". Each
+        # needs a second word -- "not enough space" alone is also what a full backpack says.
+        # ("isnt enough space",) is the spelling _normalize makes of "isn't enough space".
+        ("not enough space", "install"),
+        ("not enough space", "game"),
+        ("isnt enough space", "game"),
+        ("no space left", "install"),
+        ("no space left", "game"),
+        ("cant install", "space"),
+        # What the error message itself says, which has no "game" or "install" in it.
+        ("says", "enough space"),
+        ("says", "no space left"),
+        ("message", "enough space"),
+        ("message", "no space left"),
     ),
     "streaming": (
         ("remote play",),
@@ -181,7 +293,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         # Written "lan " with a trailing space on purpose. _term_matches only checks a
         # boundary before a term, not after, so a bare "lan" matched inside "land",
         # "language" and "lane" too -- a Paper Mario question ending "...right before they
-        # land" was routed as a network problem (found by helper H, 2026-09-26). _normalize
+        # land" was routed as a network problem. _normalize
         # always pads its output with a single space on both ends and collapses whitespace
         # runs, so every real word is followed by a space somewhere in the haystack; putting
         # that space in the term itself is a boundary check on the term's own end without
@@ -192,6 +304,23 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("wifi", "cannot see"),
         ("wifi", "cant see"),
         ("wifi", "cant find"),
+        # Tip 167 answers a Deck that cannot find its PC. "pc " carries a trailing
+        # space like "lan " above, so "cant find the pcsx2 bios" is not a network question.
+        # "cant find" with pc or computer also needs a third word about the connection, or
+        # "I can't find my computer terminal in the base" (a game question) gets this tip.
+        *(
+            (find, machine, anchor)
+            for find in ("cant find", "cannot find")
+            for machine in ("pc ", "computer")
+            for anchor in ("network", "wifi", "wi-fi", "lan ", "list", "ollama", "address", "deck")
+        ),
+        ("my computer", "list"),
+        ("same network", "pc "),
+        ("same network", "computer"),
+        ("same network", "deck"),
+        ("same home network", "pc "),
+        ("same home network", "computer"),
+        ("same home network", "deck"),
     ),
     "updates": (
         ("steamos update",),
@@ -241,6 +370,11 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("audio", "output device"),
         ("audio", "crackl"),
         ("headphones", "not"),
+        # Sound on the wrong output. "tv speakers" is not an ordinary phrase in a
+        # strategy question; "instead of" needs "headphones" beside it.
+        ("tv speakers",),
+        ("headphones", "instead of"),
+        ("sound", "out of the tv"),
     ),
     "display": (
         ("refresh rate",),
@@ -254,6 +388,20 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         # a stem with it so needs its own entry. Paired with "screen" -- "torn" alone shows
         # up in plenty of sentences that have nothing to do with a display.
         ("screen", "torn"),
+        # A black screen in the words people use. "black screen" itself stays
+        # a crash word (weak, below); these name the screen going black and need "screen" beside
+        # them so "goes black" alone (a fade, a death) does not route.
+        ("screen", "goes black"),
+        ("screen", "turns black"),
+        ("screen", "went black"),
+        ("screen", "stays black"),
+        ("screen", "completely black"),
+        # Menus on a TV. "television", "menus" already routes to bpm; the display tips cover
+        # overscan and the picture's edge, so the same sentence reaches both topics.
+        ("tv", "menus"),
+        ("television", "menus"),
+        ("tv", "off the edge"),
+        ("television", "off the edge"),
     ),
     "performance": (
         ("frame limit",),
@@ -262,13 +410,31 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("tdp",),
         ("battery", "hour"),
         ("battery", "drain"),
-        ("fan", "loud"),
-        ("fan", "scream"),
-        ("overheat",),
-        ("thermal",),
+        # The space after "fan" makes it a whole word; without it "Fantasy" is a fan.
+        ("fan ", "loud"),
+        ("fans ", "loud"),
+        ("fan ", "scream"),
+        ("fans ", "scream"),
+        # A gun overheats and a beam can be thermal, so both need a word about the machine.
+        ("overheat", "deck"),
+        ("overheat", "handheld"),
+        ("overheat", "cpu"),
+        ("overheat", "gpu"),
+        ("overheat", "throttl"),
+        ("overheat", "battery"),
+        ("overheat", "fan "),
+        ("overheat", "when i play"),
+        ("overheat", "while playing"),
+        ("thermal", "deck"),
+        ("thermal", "throttl"),
+        ("thermal", "limit"),
+        ("thermal", "paste"),
+        ("thermal", "temperature"),
+        ("thermal", "cpu"),
+        ("thermal", "gpu"),
         # "stutter" is the plain word for what "frame rate drop" means in enthusiast terms.
         # Kept single-term: it names a game-performance symptom and nothing else in an
-        # ordinary gaming sentence.
+        # ordinary gaming sentence ("stutter step", a fighting move, is cut out before the match).
         ("stutter",),
         # "slows down" needs "game" alongside it -- a fight or a level "slowing down" is
         # ordinary strategy language, not a performance complaint.
@@ -280,6 +446,16 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("closes itself",),
         ("shuts itself",),
         ("black screen",),
+        # A game that ends on its own, said the way people say it. Weak like
+        # "crash": these route alone only with no game running or named. "game" pairs the words
+        # that would otherwise fit a door or a timer ("closes on its own"). The rules that already
+        # name the game are in _CRASH_SENTENCE_RULES below and route even with a game in context.
+        ("clos", "on its own"),
+        ("clos", "by itself"),
+        ("shut itself",),
+        ("me back", "home screen"),
+        ("nothing happens", "launch"),
+        *_CRASH_SENTENCE_RULES,
     ),
     "deck": (
         ("steam deck",),
@@ -354,7 +530,7 @@ def match_compat_corpus_topics(question: str) -> list[str]:
     FTS already searches the whole tip sheet -- so this is about *whether* to search, not
     *what* to search.
     """
-    haystack = _normalize(question)
+    haystack = _normalize(without_game_senses(question))
     if not haystack.strip():
         return []
     strong: list[str] = []
@@ -377,9 +553,33 @@ def question_targets_compat_corpus(question: str, *, game_in_context: bool = Tru
     When it is False, "crash" and "linux" are treated as strong enough to route alone --
     "my game keeps crashing" with nothing running is a plain troubleshooting sentence, not a
     boss fight. "deck" stays weak either way; see ``_STRONG_WITHOUT_GAME_TOPICS``.
+    The sentence-shaped crash rules (``_CRASH_SENTENCE_RULES``: "the game wont open", "my game
+    keeps closing on its own") route in both cases.
     """
     weak_topics = _WEAK_TOPICS if game_in_context else (_WEAK_TOPICS - _STRONG_WITHOUT_GAME_TOPICS)
-    return any(topic not in weak_topics for topic in match_compat_corpus_topics(question))
+    if any(topic not in weak_topics for topic in match_compat_corpus_topics(question)):
+        return True
+    # A sentence that says the game closes or will not open routes with a game in context too.
+    haystack = _normalize(question)
+    return any(_rule_matches(haystack, rule) for rule in _CRASH_SENTENCE_RULES)
+
+
+_LOAD_ORDER_PHRASE = re.compile(r"(?<![a-z0-9])load order[a-z0-9]*")
+
+
+def question_routes_only_by_load_order(question: str, *, game_in_context: bool = True) -> bool:
+    """True when the phrase "load order" is the only reason this question reaches the tips.
+
+    The same question with those two words cut out would not be routed. "skyrim load order for
+    Alternate Start" is such a question; "what load order should my Skyrim mods be in" is not (its
+    "mods" and "skyrim" route it on their own), and neither is a question that is not routed at all.
+    The mod lookup (kb_mod_rule_block.py) reads this to know when the mods tips are there only
+    because of a phrase its own block answers better.
+    """
+    if not question_targets_compat_corpus(question, game_in_context=game_in_context):
+        return False
+    without_phrase = _LOAD_ORDER_PHRASE.sub(" ", _normalize(question))
+    return not question_targets_compat_corpus(without_phrase, game_in_context=game_in_context)
 
 
 def known_compat_topics() -> frozenset[str]:

@@ -20,9 +20,9 @@
  *
  * Gotcha: every key this plugin writes starts with the word "bonsai", but not all of them spell it
  * the same way after that — most use "bonsai:", three knowledge-base "already warned you" flags use
- * "bonsai_" instead. A wipe that only matched "bonsai:" left those three behind, so after clearing
- * all data the plugin still believed it had already warned about a knowledge-base problem and stayed
- * quiet when it should have spoken up. Found 2026-09-05. Matching the bare word "bonsai" at the start
+ * "bonsai_" instead. A wipe that only matched "bonsai:" would leave those three behind, so after clearing
+ * all data the plugin would still believe it had already warned about a knowledge-base problem and stay
+ * quiet when it should speak up. Matching the bare word "bonsai" at the start
  * of a key, regardless of what follows it, catches both spellings and cleans up old keys already
  * written with either one.
  */

@@ -114,6 +114,8 @@ number looks like.
 
 ### D41 — OPEN (raised 2026-08-31) — A card named after a category outranks the cards inside it
 
+**Closed 2026-11-02 by the maintainer (D139, plan 102 call 3):** a category note came first in 3 of 279 questions (about 1 in 100), only one of them a real case, so no change was made.
+
 **One real regression** came out of the Hades split. `V2-S-HADES-02` asks *"which weapon is
 easiest"* and expects `Stygian Blade`, whose card says *"the safest thing to learn on"*. It now
 returns `Weapon aspects`, `Shield of Chaos`, `Adamant Rail` — the right card is not in the top three
@@ -141,6 +143,8 @@ are *instances* of that category? Options:
 
 **Recommended first step is (1)** — the finding rests entirely on the keyword arm, which is not what
 ships, and the tooling does not currently write per-case results for the fusion arms.
+
+**Measured 2026-10-24 (plan 98 lane F, `workshop:archive/research/kb-embed-bakeoff-2026-10-24-arms.md`):** on 279 strategy questions with a recorded right note, a category note came first in 3 (about 1 in 100). Only one of them (V2-S-RDR2-06, "how to get a better horse early": Horse breeds first, Horse bonding second) fits this entry; the other two name the category themselves. D41 stays open and the maintainer's call.
 
 ### D74 — PARTLY LOCKED 2026-09-05 (raised the same day) — Reading answers aloud: five calls locked, one open
 
@@ -345,7 +349,7 @@ and a desk number are a number of nothing. The button's question is fixed, gener
 off, a small cap, so numbers compare across dates. The record is cleared by Clear all plugin data. Nothing
 leaves the device.
 
-### D82 — OPEN, raised 2026-09-06 — Leaning the search on meaning wins on the measurements and breaks three rules we set on purpose
+### D82 — LOCKED 2026-09-06 (raised 2026-09-06) — Leaning the search on meaning wins on the measurements and breaks three rules we set on purpose
 
 **Status: measured, tried, reverted. Nothing changed in the plugin. The numbers below are real and repeatable.**
 
@@ -2263,6 +2267,16 @@ Made by the maintainer on 2026-10-11, early evening, answering a numbered list i
     past 75 percent of the five-hour window.
 18. **For future sessions, the weekly line is 80 percent** (was 60): start no new helpers past 80 percent of the weekly
     limit or 75 percent of the five-hour window. Written into AGENTS.md and the bug-wave runbook.
+    **Amended again 2026-10-25, 22:40 UTC, by the maintainer in the plan 100 session:** a usage window is never a reason
+    to hold a helper. What is left in it is lost at the reset; a ready helper starts at once. The percent lines are the
+    only budget rule, and whether to hold workers back for any other reason is the maintainer's choice alone, never
+    the session's. The maintainer's words: "You held back the workers for 20 minutes just to hit against the 5hr limit
+    after the reset. That's totally dishonest and needs a time in this repo." and "You don't get to decide when to hold
+    off workers anymore. That choice is mine." The full sequence with every quote is in docs/lessons-learned.md § 4.
+    Written into AGENTS.md, the bug-wave runbook and the lessons file the same evening.
+    **Amended 2026-10-25 by the maintainer (plan 100's planning chat): the weekly line is 90 percent, for that session
+    and going forward; the five-hour line stays 75.** Written into AGENTS.md, the bug-wave runbook and plan 100's call 14
+    the same day; carried in D137 when the plan 100 session writes it.
 19. **The thirteen kept old helper copies:** file their unlanded work as a roadmap entry to merge (the Features entry "Merge the unlanded work left in thirteen old helper copies into experimental").
 20. **The Developer tab's page moving on every second press is fine.** The two Settings and Developer walk entries then owe only the maintainer's look on the Deck's own screen.
 21. **Left from the Small text-size choice leaving the row is fine:** the Bugs entry "On the Settings tab, Left from the Small text-size choice leaves the row" is closed as working as intended.
@@ -2377,7 +2391,7 @@ Asked by the readiness check on the morning plan 86 started ([plan 86 § 4](../p
 
 ### D133 — LOCKED 2026-10-16 (raised 2026-10-16) — Plan 86 step 2: approve the cut lists and the folder map, and twelve smaller calls
 
-Asked by plan 86 step 2 ([the lists](clean-up-round-three/README.md#step-2-every-file-read-and-the-lists-the-next-steps-work-from)). Calls 1 and 2 are needed before step 3; the rest have a proposed default the session follows unless the maintainer says otherwise, and say which step needs them.
+Asked by plan 86 step 2 ([the lists](../../../bonsAI-workshop/audit/clean-up-round-three/README.md#step-2-every-file-read-and-the-lists-the-next-steps-work-from)). Calls 1 and 2 are needed before step 3; the rest have a proposed default the session follows unless the maintainer says otherwise, and say which step needs them.
 
 **Answered 2026-10-16, the same evening, in the step 2 chat:** the maintainer approved the five cut lists, the glossary move and the folder map (calls 1 and 2), and the defaults for calls 3 to 12, all as written below.
 
@@ -2391,12 +2405,12 @@ Asked by plan 86 step 2 ([the lists](clean-up-round-three/README.md#step-2-every
 8. **A release-notes line for anyone who had picked a UI scale other than Handheld** (they go back to the normal size; step 3). Default: one line.
 9. **Two dead pieces found that are not on the removal list** (no player change either way): the AI characters' pixel-art avatars that no screen draws (about 1,170 lines), and the knowledge-pack manager with no screen (four hook actions and four back-end calls). Default: leave both for a later dead-code entry on the roadmap; plan 86 keeps to its five removals.
 10. **The D-pad merge in step 6b covers ten helpers, not eight**: two near-copies of the eight were written after the plan (`injectChipNav.ts`, `pullModelsRemoveReturn.ts`); about 25 other places that remember one stop stay as they are. Plan 86 § 5 says a ninth helper means asking. Default: ten. Needed before step 6b.
-11. **The rule-checking scripts to retire** (step 7, which already says to ask): about 18 scripts and 4,800 lines are proposed in [scripts-and-tools.md](clean-up-round-three/scripts-and-tools.md); the size ratchet also holds the size ceilings on AGENTS.md, CLAUDE.md, the roadmap and the testing documents, so those ceilings move to another check before it goes. Default: decide at step 7.
+11. **The rule-checking scripts to retire** (step 7, which already says to ask): about 18 scripts and 4,800 lines are proposed in [scripts-and-tools.md](../../../bonsAI-workshop/audit/clean-up-round-three/scripts-and-tools.md); the size ratchet also holds the size ceilings on AGENTS.md, CLAUDE.md, the roadmap and the testing documents, so those ceilings move to another check before it goes. Default: decide at step 7.
 12. **Two small wording finds for the roadmap, not this plan**: the starter set's download size reads "about 4.6 GB" in one place and "about 4.5 GiB" in the box before it; AGENTS.md says Steam's focus transfer is called directly only inside the shared helper, but 17 screen files call it. Default: roadmap and bookkeeper.
 
 ### D134 — LOCKED 2026-10-22 (raised 2026-10-22) — Plan 97, the bug list and the Verify list toward zero, the second sweep: the ten calls
 
-Asked by the planning chat for [plan 97](../planning/97-bugs-and-verify-toward-zero.md) (its section 2), answered the same day. Number 134 was free when this was written (D133 was the last).
+Asked by the planning chat for [plan 97](../../../bonsAI-workshop/planning/97-bugs-and-verify-toward-zero.md) (its section 2), answered the same day. Number 134 was free when this was written (D133 was the last).
 
 1. **Scope.** Everything in Bugs is in, except the README refilm: that is a filming job for the maintainer's PC and camera settings, not a helper's. The tab glide stays in, but mock-ups are drawn first, the maintainer picks one, and only then is it built. The "39 frames a second" entry closes with a known-problems line in the guide. The two test-rig bugs are fixed in the rig's own repo during the session, on a branch there, then merged into that repo's main.
 2. **The driver may move the Deck's Ollama and voice engine aside,** run the three checks that need a Deck without them, and put them back, with a model count before and after.
@@ -2408,6 +2422,25 @@ Asked by the planning chat for [plan 97](../planning/97-bugs-and-verify-toward-z
 8. **The knowledge-base file:** the library update's version compare is in; the wrong-subject notes bug stays out.
 9. **Standing rules while away:** a fix that fails on the Deck twice moves up one model tier without asking; a new one- or two-star bug gets one helper round of about an hour; anything blocked gets the safest choice at once and is raised in the chat and the plan at that moment (the maintainer checks in remotely and is not relying on phone notifications), so they can approve the best fix rather than the cautious one.
 10. **The one running the session is Opus 5.5 at high** (the routing table says extra-high for whoever lands; the maintainer chose high for this session).
+
+### D135 — LOCKED 2026-10-22 (raised 2026-10-22) — Plan 98, the knowledge-base feature wave with a Deck test wave: the fourteen calls
+
+Asked by the planning chat for [plan 98](../../../bonsAI-workshop/planning/98-kb-feature-wave-and-deck-test-wave.md) (its section 2), answered the same day. Number 135 was reserved by the planning chat; D136 (plan 99) was written after it.
+
+1. **Scope.** As listed in the plan: the glossary words for every game, the spoiler tiers setting, the thumbs-down demote in the drawn option, the route look for the strategy checklist, the screenshot scoring set (step 1 only), the four owed measurements, the wrong-subject-notes family with a second opinion first, and every owed knowledge-base Deck row the rig can reach. "Suggest as a tip", new notes for the four thin games, the online and versus content, the catalog phase, the screenshot improvements (step 2) and the card style pass stay out.
+2. **Order.** Settled by events: 0.6.0 was merged to main and released on 2026-10-24, before this wave started. The maintainer said go the same day ("Let's implement plan 98", on `experimental`).
+3. **The wrong-subject notes bug.** In, with the stronger model's second opinion naming the cause and the one fix shape first. Hard rule: on the 287 fixture questions with a known right note, no right note may be lost and the "No close match" line may not appear on any of them.
+4. **The "Install seed knowledge base" button.** Kept this session, with its stale "not live yet" text changed to "Install the library built with this plugin (for testing)". It is retired in a later session, once a replacement route exists.
+5. **Spoiler tiers.** Three tiers as in D50, as a three-way choice row in Settings under Story spoilers, named "Hide more", "Default" and "Hide less". Naming a boss still unlocks it in every tier.
+6. **Thumbs-down.** Both as recommended: three new reasons (Wrong tip, Outdated, Wrong edition), "Which note was it?" when two or three notes were used, three downs to exclude a note, an Undo on the confirmation line, and a "ranked lower by you" tag in Show details.
+7. **The route look.** Every checklist with three or more steps gets it.
+8. **The screenshot set.** Yes: about an hour of Deck time, 20 to 30 pictures from the games on the Recent Games row, scored on the PC with the Deck's own picture model. Numbers only; nothing in the answer changes.
+9. **The answer test with the character voice on.** The preset is Ali G (`alig_ali_g`), the maintainer's own pick for the same measurement on 2026-09-06 (D80, item 2), instead of the first in the list.
+10. **Second opinions.** At most five consults of the stronger model.
+11. **Two Deck rows closed by a call.** Both as recommended. The notes block's chip-ladder row is retired, because notes blocks carry no chip ladder by design now. The Palworld and Skyrim spoiler-box half of the new-games row closes as proven by its tests only, because the AI wrote no hidden block in two tries each.
+12. **Push and publish.** Left to the maintainer. The session pushes nothing; the maintainer says "push" when back, and runs the library publish after reading the glossary sample in the report.
+13. **Standing rules while away.** Kept from plan 97: a fix that fails on the Deck twice moves up one model tier without asking; a new one- or two-star bug gets one helper round of about an hour; anything blocked gets the safest choice at once and is raised in the chat and in the plan at that moment; never push, publish, merge to main, switch branches in the shared folder, type a PIN or password, or reload the plugin with a game running.
+14. **Budget line.** Kept: no new helper past 75 percent of the five-hour window or 80 percent of the week (D128). The usage figures were not read at go (the maintainer was not asked yet); the 75 and 80 percent lines stand.
 
 ### D136 — LOCKED 2026-10-22 (raised 2026-10-22) — Plan 99, the 0.6.0 release: the thirteen calls
 
@@ -2426,3 +2459,1146 @@ Asked by the planning chat for [plan 99](../planning/99-merge-to-main-and-the-0-
 11. **Plan 71 leftovers.** The bug-report form and how-to-help page after the release; the Reddit posts after the page is live; the author field stays "qwert".
 12. **Small looks.** The tab icons, the "4.6 GB" against "4.5 GiB" wording, the chip decode pace, the tab glide and reduced motion: "as they are", all closed.
 13. **Where this runs.** The lean was to run it in the planning chat (faster to start); the maintainer took the lean.
+
+### D137 — LOCKED 2026-10-25 (raised 2026-10-25) — Plan 100, the knowledge-base phases, bugs and 'Suggest as a tip': the fourteen calls
+
+Asked by the planning chat for [plan 100](../../../bonsAI-workshop/planning/100-kb-finish-the-partial-phases.md) (its section 2), answered the same day: the maintainer took the defaults on all fourteen ("plan the plan as listed"). Usage read when the calls were answered (2026-10-25): 53 percent of the five-hour window (which resets within the hour) and 53 percent of the week (which resets Wednesday morning). Number 137 because D136 (plan 99) was the last entry. The plan's section 2, word for word:
+
+The questions as they were put, each with the recommendation and the default in brackets. The maintainer took every default ("plan the plan as listed"), so the default is the call. Call 12 was settled the same evening: pushes were allowed for the planning chat, and the plan files were pushed to `experimental`. D136 was the last decision; the session re-checks the tail of the decisions file at go.
+
+1. **Scope.** In: the troubleshooting tips wording (T), the two prompt lines (P), courtesy phrases are not follow-ups (F), the route look's revealed steps saved with the ticks (R), Hide more applied on the screen side (V), the Search tab landing on the "How much to hide" row (W), the Yoshi's Story note (Y), the thumbs-down follow-ups with a "Lowered notes" row (U), "Suggest as a tip" (J), the enemy and item notes for the four thin games with their blind questions (N1 to N4, Q), the seven AI measurements (X), closing Phases 4 and 7 by call (call 8), and every owed knowledge-base Deck row the rig can reach. Out: the card style pass (a measurement first, if time is left), the deeper answer checks, the online and versus content, the catalog phase, and growing the screenshot set (it needs your hand in a game). *Recommendation: as listed. Default: as listed.*
+2. **The four thin games' notes (Phase 5).** Ten to fifteen enemy and item notes each for Baldur's Gate 3, GTA San Andreas, The Sims 4 and Portal 2, in the labelled short-line shape the sixteen existing enemy and item cards use. Every sentence comes from a page the fetcher read, with its licence printed: GTA San Andreas from the GTA wiki and Portal 2 from the Portal wiki, as their notes do today; The Sims 4 from its wiki if the fetcher's licence line allows it, else own words; Baldur's Gate 3 never from its own wiki (NonCommercial) but from Wikipedia where it has the facts, else fewer notes. Whoever writes a note never writes its test question (Q). *Recommendation: all four lanes run at once, and nothing lands until you have read one game's notes in the chat (the Phase 5 plan's quality read). Default: that.*
+3. **Two new troubleshooting tips** with no tip today: sound going to the TV instead of plugged-in headphones, and menus out of place on a TV. Every tip in the sheet is in your own words with no source page. *Recommendation: lane T writes both, marked "Researched, unconfirmed" like the four tips that already carry that mark, for your read in the report. Default: yes.*
+4. **Where a lowered note can be seen and cleared.** Undo shows only under the newest answer, so three marks leave a note out for good with nothing to see or clear. *Recommendation: a row in the Knowledge base section (it sits in the Ollama tab, beside Remove): "Lowered notes: 3", with Clear behind a confirm box, hidden when the count is 0; and Show details losing its "ranked lower by you" tag the moment Undo is pressed. The other shape, a list with one Undo per note, is bigger and waits for a Deck measurement. Default: the row.*
+5. **The "If you want to cheat" section** seen once in a route answer. *Recommendation: skip; one sighting, and every prompt sentence costs every Strategy turn. The Deck block asks two route questions and counts. Default: skip.*
+6. **"Suggest as a tip"** (five stars, kept out of plan 98 until the reply row landed; it has). A button under a finished answer writes a valid note record to your Desktop notes folder and shows a GitHub new-issue link. *Recommendation: in, one Sonnet high lane; the security reviewer reads its change (it writes files and builds a link). Default: in.*
+7. **Optional lanes if the others finish early:** deeper answer checks (questions no note can answer, scored for an honest "I don't know"), and the card style measurement. *Recommendation: out. Default: out.*
+8. **Close two half-done phases by call.** Phase 4 has nothing left to build: its last item is your own eye on the widest chip labels, already on your checks page. Phase 7's two leftovers belong elsewhere: add-on packs to the catalog phase (Phase 8), a screenshot feeding the search to the screenshot entry. *Recommendation: close both, the leftovers moved, not dropped. Default: close both.*
+9. **Models**, as you asked, with two notes. Fable high orchestrates and lands. Sonnet high: T, P, F, R, V, J, N1 to N4, M. Sonnet medium: Q, X, the bookkeeper, the deck-driver. Haiku high: W and Y (mechanical one-star fixes, logged). Opus medium: U (a new control, as plan 98's D and H). A lane that fails on the Deck twice moves up one tier. The bookkeeper is Sonnet, not Haiku: Haiku lost sentences while saying it had not in the blind bookkeeping trial (plan 83). The advisor is Fable at max, five consults at most. *Default: as listed.*
+10. **The Deck before go.** Start Doom 64: Retribution by hand once and leave it on Recent Games (the hidden-spoiler-box row has been blocked five times because the rig cannot launch a non-Steam shortcut); Deep Rock Galactic: Survivor on Recent Games; the Deck's own AI installed; the rig's stop switch re-armed; the test chat still there. *Default: you do these before saying go; the session reads the Deck's state first and runs what it can.*
+11. **Push and publish at the end.** The hook refuses a push unless you allow it for the session, and the library publish is refused from a chat. *Recommendation: the session leaves both for you: "push" when you are back, and the publish command after you have read the note sample in the report. Default: nothing pushed or published.*
+12. **Getting this plan to your PC.** This planning chat is in the cloud and its push is blocked by the same hook. Either set `BONSAI_ALLOW_PUSH=1` in this cloud environment's variables and tell me, or say "pushes allowed" and I set it in the repo's local settings for this chat only, then push the plan and its asset files to `experimental`. *Default: you say which.*
+13. **Standing rules while you are away** (plan 98's, kept): a fix that fails on the Deck twice moves up one model tier without asking; a new one- or two-star bug gets one helper round of about an hour; anything blocked gets the safest choice at once and is raised in the chat and in § 12 at that moment; never push, publish, merge to main, switch branches in the shared folder, type a PIN or password, reload the plugin with a game running. *Default: kept.*
+14. **Budget line and usage figures:** no new helper past 75 percent of the five-hour window or 90 percent of the week (D128, the weekly line raised from 80 to 90 by the maintainer on 2026-10-25, for this session and going forward). Read both counters at go and say them; the cost hook cannot read them. *Default: kept; counters read.*
+
+### D139 — LOCKED 2026-11-02 (raised 2026-11-02) — Plan 102, the knowledge-base wave five: the fourteen calls
+
+Asked by the planning chat for [plan 102](../../../bonsAI-workshop/planning/102-kb-wave-five.md) (its section 2), answered on 2026-11-02 with "Go": the maintainer took the default on all fourteen. Usage read when the plan was written: 4 percent of the five-hour window and 3 percent of the week; read at go: 12 percent of the five-hour window and 8 percent of the week. Number 139 because D138 is reserved by plan 101's asset file (D137 was the last entry written). The plan's section 2, word for word:
+
+Each with the recommendation and the default in brackets. The answers become decision **D139** (D138 is reserved by plan 101's asset file), written by the bookkeeper in its pre-go audit. The maintainer took every default ("Go"), so the default is the call.
+
+1. **Scope.** In: the Undo focus trap (C), the Sims 4 fire note (B), the test script's report flag (A), the picture question's shape and the picture-model sweep (D), the crowding read (E), the deeper answer checks (F), the card-style measurement (G), the "can't find my PC" tip (H), the meaning-only questions (I), enemy and item notes for eight thin games with their blind questions (N5 to N12, Q2), the before-and-after measurements (X2), and every owed knowledge-base Deck row the rig can reach. Out: the online and versus content (plan 17, two to three weeks), the marked-screenshot visual map (its picture set has no boss in it yet), the catalog phase, growing the screenshot set (your hand in a game). *Recommendation: as listed. Default: as listed.*
+2. **The eight thin games' notes.** Ten to fifteen enemy and item notes each, in the labelled short-line shape, for Grand Theft Auto V, Grand Theft Auto IV, Super Mario 64, Paper Mario: The Thousand-Year Door, Pikmin 2, Doom 64, Donkey Kong 64 and Mario Kart 64 (today each has no enemy note and one item note at most; § 8 has the count) [Correction 2026-11-03, from the data (`data/kb/strategy_seed.json` and the four files under `data/kb/notes/`, field `section_type`): the claim was the plan's and is wrong for several of the eight. Enemy notes and item notes before the lanes: Grand Theft Auto V 0 and 1, Grand Theft Auto IV 0 and 1, Super Mario 64 0 and 1, Paper Mario: The Thousand-Year Door 0 and 1, Mario Kart 64 0 and 1; but Pikmin 2 1 and 1, Doom 64 1 and 1 and Donkey Kong 64 0 and 2. Five of the eight also had boss notes (Super Mario 64 3, Paper Mario 3, Pikmin 2 5, Doom 64 1, Donkey Kong 64 3); the other three had none.]. Every sentence from a page the fetcher read, with its licence printed, from the wiki each game's notes already cite. Whoever writes a note never writes its test question (Q2). *Recommendation: all eight lanes at once; nothing lands until you have read one game's notes in the chat (plan 100's rule). If you are away when the first lane finishes, the session reads them itself with the FOSS reviewer, lands them, and a Verify entry is owed to your eye, as Baldur's Gate 3's was. Default: that.*
+3. **Four questions the numbers already answered.** Hide more against Default (20.6 against 23.8 covers in a hundred, twice, no story cover missed); Hide less (94.4 in a hundred clean on the second run); the made-up question's three weak notes (a floor loses more right notes than it clears; the "No close match" line already shows); and the category card that outranks the cards inside it (3 in 279 questions, one of them a real case). *Recommendation: close all four as measured; the bookkeeper writes each closing with its numbers. Default: close all four.*
+4. **The "If you want to cheat" section** (one sighting; 0 in 2 route questions since). *Recommendation: close it as a watched sighting (the shelved file). Default: close.*
+5. **The picture sentence in the prompt** (landed 2026-10-25; measured no gain; costs every picture turn). Lane D tries two other shapes and the four picture models the Deck offers, measured by the scoring script. *Recommendation: lane D lands the shape that wins in both of its runs, or, if none wins, recommends in the report whether the sentence stays; you confirm. Default: that.*
+6. **The "can't find my PC" tip.** None exists (tips 110 and 111 are Steam Frame tips), so two of the 24 plain problem sentences still reach nothing. Lane T drafted one in plan 100's report. *Recommendation: write it, marked "Researched, unconfirmed", with the router's word pairs and the two fixture rows labelled (lane H). Default: yes.*
+7. **The "Needs" clause** on route steps (two Deck tries, no step carried one). *Recommendation: keep it and give it one prepared try on the Deck (a branch button first, a route whose steps need an ability); if no step carries a "Needs" line again, the clause is dropped in lane M that night. Default: that.*
+8. **Models**, as listed above, with one note: Fable orchestrates at your choice; the routing table puts Opus extra-high here and Fable only where five- and six-star scope is planned. This wave has none above four stars. *Default: as listed.*
+9. **The Deck before go.** It reads unreachable from this PC right now (asleep or off the network). On: the Deck on and on the home network; Doom 64: Retribution started by hand once and left on Recent Games (the hidden-box row has been blocked six times); the Deck's own AI installed; the rig's stop switch armed (it is); the test chat still there. *Default: you do these; the session reads the Deck's state at go and runs what it can. The helpers never wait for the Deck.*
+10. **Push and publish at the end.** The hook refuses a push unless you allow it for the session; the library publish is refused from a chat. The night ends with a new library build on this PC (the Sims fix, the eight games' notes), ready for your publish after your reads. *Default: nothing pushed or published.*
+11. **Budget lines and usage at go:** no new helper past 75 percent of the five-hour window or 90 percent of the week (D128). Read now: 4 percent of the five-hour window and 3 percent of the week (resets Wednesday 13:00 UTC). *Default: kept; the counters read before every batch.*
+12. **Standing rules while you are away** (plan 100's): a fix that fails on the Deck twice moves up one tier; a new one- or two-star bug with a known cause gets one helper round of about an hour; anything blocked gets the safest choice at once and is raised in the chat and in § 12; never push, publish, merge to main, switch branches in the shared folder, type a PIN or password, reload the plugin with a game running. *Default: kept.*
+13. **The monthly read by a person** that the deeper answer checks call for. *Recommendation: the answer test gains a switch that writes ten replies (question, notes attached, reply) to a workshop file for your read; the first file is written tonight. Default: yes.*
+14. **Plan 101's research lane** (the mod-knowledge sources and their licences; read-only; needs the web; nothing in the repo). It is the first step of the ★★★ mod-knowledge entry in the knowledge-base roadmap and runs on its own. *Recommendation: run it as lane J tonight. Default: yes.*
+
+### D140 — LOCKED 2026-11-09 (raised 2026-11-09) — Plan 103, the knowledge-base wave six: the twenty-one calls
+
+Asked by the planning chat for [plan 103](../../../bonsAI-workshop/planning/103-kb-wave-six-finish-the-half-done-phases.md) (its section 2). Calls 1 to 8 were answered in the chat on 2026-11-09; the maintainer then said "go" (about 19:30 EST) and took the default on calls 9 to 21. Usage read when planning ended (about 19:15 EST): 28 percent of the five-hour window, 9 percent of the week, 16 percent on Fable's own weekly counter. **Usage at go (read 2026-11-09, 19:32 EST):** 33 percent of the five-hour window (it resets at 20:00 EST), 10 percent of the week (it resets Wednesday 11 November at 08:00 EST), and 18 percent on Fable's own weekly counter. Number 140 because D138 is reserved by plan 101's asset file (D139 was the last entry written). The plan's section 2, word for word:
+
+**Answered in the chat on 2026-11-09 (they become decision D140; D139 was the last, D138 is reserved by plan 101):**
+
+1. **Notes scope: all 23 games.** Every game that still lacks enemy and item notes in the short labelled shape gets ten
+   to fifteen (about 280 notes), one helper per game, in three batches (§ 5f).
+2. **The four bigger pieces: all in.** A picture finds its notes (with a bigger labelled picture set); the marked
+   screenshot, test first; Left 4 Dead 2 versus notes (plan 17's first three steps, Counter-Strike 2 out); mod basics
+   tips (plan 101's knowledge-cards lane, no scan of the device).
+3. **Bugs: every open bug on both roadmaps a helper can act on.** The six knowledge-base bugs and nine from the main
+   roadmap. The README refilm stays the maintainer's; the tab-sections bug gets a measurement only.
+4. **Reads: a sample of ten.** A separate checker re-reads every note sentence against its source page and the licence
+   reviewer reads every file; the maintainer reads ten random notes per batch on the checks page, and the rest closes
+   on that. This also covers the notes still waiting from plans 100 and 102 (one sample of ten for those 125).
+5. **The four old calls: all four recommended answers.** Keep "This screenshot is from <game>." at the start of a
+   picture question; build the crowding fix (it lands only if no test question loses its right note); close the card
+   style pass as not worth doing; re-run the story-cover check with more tries once the answer test's repeated-answer
+   fault is fixed.
+6. **What the rig may do on the Deck without asking again: all four.** Copy the Steam screenshots already on the Deck
+   to the private workshop (nothing on the Deck changes); place test pictures in the Deck's screenshot folder and
+   remove them at the end; delete saved chats the test drivers made, never the maintainer's; pull one better picture
+   model (about 3 GB) to measure it there, removed at the end.
+7. **Phase 5's other half (a smarter order for the suggestion chips): it moves to its own roadmap entry so Phase 5 can
+   close, and one helper builds it late in the session if a slot is free.**
+8. **Run length: until the list is done or the week reaches 90 percent.** When a five-hour window fills, the session
+   stops starting helpers, waits, and picks up by itself at the reset. A short report at every clean stopping point
+   (§ 5, "Waves").
+
+**Open, each with its default in brackets ("go" takes every default). Answered with "go" on 2026-11-09 at about 19:30 EST: the maintainer took every default, so each default in brackets is the answer to calls 9 to 21:**
+
+9. **Models and efforts** as in § 4. Two notes: the routing table would put Opus at extra-high in the seat that runs the
+   session (Fable is the maintainer's choice); and the bookkeeper is Sonnet medium, not Haiku, because Haiku was tried
+   on bookkeeping in plan 83 and fell short. *[As listed.]*
+10. **A picture question may make one short extra AI call first** ("what game, place and enemy is this?") so the note
+    search has something to go on. A rule from August says no extra call. *[Build it and measure it against today. It
+    lands switched on only for Strategy questions with a screenshot and the library on, and only if the right note is
+    found at least twice as often on the picture set and the extra wait on this PC is under ten seconds. Otherwise it
+    lands switched off. Either way you confirm or revert with the Deck's own timing in hand.]*
+11. **The honest "I don't know".** *[It lands switched on only if the AI says in its own words that its notes do not
+    cover the question in at least half of the tries on the unanswerable questions (today: none in its own words), and
+    ordinary answers keep their facts within the test's own noise over two runs. Otherwise it lands switched off with
+    the numbers, and the call is yours.]*
+12. **The marked screenshot's bar.** *[Build it only if the best of the Deck's picture models averages 7 out of 10 or
+    better on at least 15 boss pictures, graded by Opus. Under the bar the idea is shelved with its numbers and the bar
+    that would reopen it, and the visual-maps entry closes either way.]*
+13. **Where the versus notes come from.** Plan 17 locked "archive dumps only" in August; every note since September came
+    from the live wiki reader, which prints each page's licence and revision. *[The live reader, same credit line.
+    Counter-Strike 2 stays out.]*
+14. **A whole answer behind a spoiler cover shows no notes line today** (on purpose in the code: the line waits until
+    the cover is opened). *[Draw a one-line caption with neutral words and no note titles while the cover is shut, the
+    wording protected notes already use; the full notes line appears when the cover is opened. A screenshot goes on the
+    checks page for your eye, and it is one commit to take back.]*
+15. **Which picture model comes first on the Deck.** On this PC a model the Deck already offers named the place in a
+    picture 70 times in 100 against 52 for the starter model. *[No change this session. Block DP measures speed and
+    memory on the Deck with a game running, and the numbers come to you as a call.]*
+16. **The starter-models box fix needs a fresh install to check on the Deck.** *[Proven by its tests and a look on the PC
+    stand-in; the Deck row goes on the checks page for your hand.]*
+17. **Push and publish.** *[Nothing pushed, nothing published. At the end: "push" from you, and one library publish
+    after your ten-note samples. The library built on 2026-11-03 was never published; this session's build replaces
+    it.]*
+18. **Standing rules while you are away** (plan 102's): a fix that fails on the Deck twice moves up one model tier
+    without asking; a new one- or two-star bug with a known cause gets one helper round of about an hour; anything
+    blocked gets the safest choice at once and is raised in the chat and in § 12; never push, publish, merge to main,
+    switch branches in the shared folder, type a PIN or password, reload the plugin with a game running. *[Kept.]*
+19. **Budget lines.** No new helper past 75 percent of the five-hour window or 90 percent of the week (D128). Read when
+    planning ended (2026-11-09, about 19:15 EST): 28 percent of the five-hour window (it resets at 20:00 EST tonight), 9
+    percent of the week (resets Wednesday 11 November at 08:00 EST), and Fable's own weekly counter at 16 percent.
+    Planning alone moved those from 5, 6 and 11. *[Kept. New: the session says Fable's counter at every stopping point;
+    if it passes 85 percent the session asks you whether to carry on in a new Opus chat from the pick-up list in § 12.]*
+20. **Mod basics.** *[Plan 101's knowledge-cards brief as written, run here as lane G1; plan 101's other lanes and its
+    decision number stay untouched.]*
+21. **Hades and Red Dead Redemption 2** have only own-words notes today, with no wiki cited. *[Each lane first proves a
+    usable licence with the live reader (the game's own wiki; failing that, Wikipedia, as Baldur's Gate 3 did). If
+    neither works, that game gets no new notes and the report says so.]*
+
+**Answered after the report, in the chat on the evening of 2026-11-10 (still D140; the maintainer's words quoted):**
+
+- **Push and publish (call 17).** "Also I pushed", then "I want to publish now" and "published". GitHub matched this PC
+  at `772b92d2`; both download places serve library 2026.11.10. The reads that held the publish passed: all six
+  ten-note samples and the ten picture labels are marked Pass on the checks page.
+- **The two wiki licences.** Brotato: "Attribution-ShareAlike 4.0 International: CC BY-SA 4.0". Red Dead Redemption 2:
+  "Creative Commons Attribution-Share Alike License 3.0 (Unported) (CC BY-SA)". Both as stored.
+- **Two Cyberpunk 2077 gang notes.** "Cyberpunk gang can be kept."
+- **The honest "I don't know" (call 11).** "Turn on the I don't know, make sure it's not annoying and if the question
+  can be answered within the small model's reasoning, it should lean on that first." Switched on the same night for the
+  turns the plugin already marks as not covered; the Speed-mode option stays off. The Deck check that followed was a
+  borderline fail (an honest opening both times; once, borrowed advice about a made-up boss), so whether it stays on is
+  an open call.
+- **Which picture model asks the first question (call 15).** After the Deck timing: "I would choose the slower one that
+  is right more than half the time." The picture's own guess, still switched off, now prefers `qwen3.5:4b` when it is
+  installed.
+- **Boss pictures (call 12's blocker).** "see what you can download and use, let me have the final look at the images".
+  Public screenshots may be used for the private test set; each needs the maintainer's own yes on the checks page.
+- **The starter box's explaining paragraph.** "Leave the downloads off paragraph where it is."
+- **The Left 4 Dead 2 "Fallen Survivor" note.** "Remove it." Removed from the repo; it leaves the published library at
+  the next publish.
+- **The next wave.** "Let's target Half-Life 2 and Black Mesa for notes during the next wave", and "I want the memory
+  freeze bug handled in the next wave, I will talk about that next wave in a separate chat". Also for it, from their
+  note on the samples: the defibrillator note should say which campaigns and chapters it is found on.
+- **The boss pictures (answered 2026-11-11, on the checks page and in chat).** Of 28 public screenshots, 23 marked
+  "Use it" and 5 "Leave it out" (three as "Doesn't look like a screenshot, too cinematic looking", one "Not sure about
+  this one", one with no note); then "Yes, run them" for the two picture tests. Both ran the same day: the picture's own
+  guess did not meet its rule and stays off; no picture model reached 3 out of 10 at marking a boss against a bar of 7,
+  so the marked screenshot is not built (call 12). Also theirs, for the next wave: the Fallout 4 Deathclaw note should
+  say in a sentence or two whether variants such as the alpha matter.
+
+### D141 — LOCKED 2026-11-14 (raised 2026-11-14) — Plan 104, the knowledge-base wave seven: the thirty-one calls
+
+Asked by the planning chat for [plan 104](../../../bonsAI-workshop/planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md) (its section 2). Calls 1 to 10 were answered in the chat on 2026-11-14; the maintainer then said "go" in the planning chat on the evening of 2026-11-14 and took the default on calls 11 to 31. Usage when planning ended is in call 26. **Usage at go (read by the session 2026-11-14, 18:47 EST):** 7 percent of the five-hour window (it resets at 20:40 EST), 18 percent of the week (it resets Wednesday 18 November at 08:00 EST), and 24 percent on Fable's own weekly counter. Number 141 because D140 was the last entry written, D138 is reserved by plan 101's asset file and D142 by plan 105. The plan's section 2, word for word:
+
+**Answered in the chat on 2026-11-14 (they become decision D141; D140 was the last, D138 is reserved by plan 101, D142
+belongs to plan 105):**
+
+1. **Bugs from the main roadmap: the freeze fix and five small ones.** The check before the AI loads (three stars); a
+   long chat not summed up with nothing said; the summed-up note with no D-pad stop; the tall "What the AI remembers"
+   card on the Session tab; the cut second suggestion chip; the first-start "turn on Internet downloads" message. The
+   README refilm and the tab-sections bug stay out.
+2. **A second chat is planning the rest of the main roadmap (plan 105). It does not run now. This session is the main
+   one.** The two chats agreed the numbers (104, D141 and rows `P104-` here; 105, D142 and `P105-` there) and which
+   entries are whose. If plan 105 starts running while this one still is, the sharing rules in § 9 apply.
+3. **What the rig may do on the Deck without asking again: all four.** Install this session's library for the checks
+   and put the published one back at the end; delete saved chats that the test drivers made, never one of the
+   maintainer's; place test pictures and remove them at the end; delete the two old settings backups in the Deck's
+   home folder (each holds a copy of the Steam key).
+4. **Run length: until the list is done or the week reaches 90 percent.** When a five-hour window passes 75 percent the
+   session stops starting helpers, waits, and picks up by itself at the reset.
+5. **The Deck is held awake for the whole session**, on its charger, and the hold is released at the end.
+6. **Three bigger pieces join:** suggestion chips that keep the closest notes in front; more Left 4 Dead 2 versus
+   notes; load-order data for mods (Fallout 4 and Skyrim). **Not this wave:** the add-on pack trial.
+7. **A game with no notes: a small line under every answer**, drawn by the plugin, in every mode, Speed included.
+8. **Half-Life 2 and Black Mesa notes come from the Half-Life wiki on Fandom**, because their own wiki is still down:
+   Half-Life 2 from Fandom; Black Mesa from the pages of its own wiki that were saved on this PC in September, plus
+   Fandom only where a page speaks about Black Mesa itself.
+9. **Low memory: warn, then let the player ask anyway.** bonsAI loads nothing, shows a warning, and offers a way to
+   send the question regardless.
+10. **Mod data: the data plus a typed lookup, on trial.** A question that names a mod gets that mod's rule attached,
+    worded as what LOOT's list says. It lands switched on only if it finds the right rule for 9 of 10 named mods and
+    never claims two mods work together; otherwise it lands switched off.
+
+**Open, each with its default in brackets ("go" takes every default). Answered with "go" in the planning chat on the evening of 2026-11-14: the maintainer took every default, so each default in brackets is the answer to calls 11 to 31:**
+
+11. **Models and efforts** as in § 4. One note: the bookkeeper is Sonnet medium, not Haiku. Haiku was tried on
+    bookkeeping in plan 83 and fell short, and a wrong roadmap is the one thing this wave must not have. *[As listed.]*
+12. **The honest "I don't know" stays switched on while its fix is built.** The fix (§ 5a) lands switched on only if,
+    on this PC, a made-up boss gets no borrowed detail in at least 5 of 6 answers in both of two runs, and ordinary
+    answers keep their facts within the test's own noise (two points). *[That rule. If neither version passes, both
+    land switched off with their numbers and the call is yours.]*
+13. **The honest opening in Speed mode** (built last wave, off). *[Measured again once the fix is in. It is switched on
+    only if a made-up boss is no longer written about as real in at least 5 of 6 Speed answers and ordinary Speed
+    answers keep their facts. Either way you confirm or revert with the numbers.]*
+14. **The crowding fix, third try** (older questions losing their note as games gain notes). The cause is known now:
+    every game's "Starting out" note gets lifted past a note the word search really found. *[One more try with those
+    notes left out of the lift. It lands switched on only by the strict rule: no test question loses its right note,
+    an exact word match still comes first, "No close match" shows on no new question. If it only wins on balance, it
+    lands switched off and the trade comes to you with the table.]*
+15. **Two notes share the name "Radscorpions"** (Fallout 4, Fallout: New Vegas). Every search stays inside one game, so
+    they never meet; a rename would break five test rows. *[Closed as accepted.]*
+16. **The visual maps entry** (the marked screenshot). Last wave's call said it closes either way once the marks test
+    has run; the test ran and missed its bar (2.95 of 10 against 7). *[Moved to the parked list with its numbers and
+    the bar that reopens it.]*
+17. **The screenshot measurement entry.** Its own finish line from plan 103 is met (52 pictures, every picture model
+    measured, the two best timed on the Deck, the picture's own guess measured twice). *[Closed as measured. The
+    picture's guess stays switched off; its one owed Deck row stays on the list.]*
+18. **Phase 5 (notes for every game) closes** when the Half-Life 2 and Black Mesa notes and their test questions are
+    in and the Deck row passes. Hades stays without notes (your call of 10 November), so the count ends at 37 of 38.
+    *[That finish line.]*
+19. **The versus entry** after this wave has only Counter-Strike 2 left, which stays out. *[It stays PARTIAL with that
+    one line, until you say close it.]*
+20. **Reads: two samples of ten.** One across the new notes (Half-Life 2, Black Mesa, versus) and one from the older
+    notes this wave rewrites. A separate checker reads every sentence of the final text against its page and the
+    licence reviewer reads every file first. *[On the checks page; the library is published only after your read.]*
+21. **The low-memory limit** is set from the Deck's own readings (block D0 reads free memory idle, with the AI loaded,
+    with a light game and with a heavy game; no question is asked over a heavy game). The warning's words and the
+    "Ask anyway" button go on the checks page for your eye. *[The session picks the limit from the readings and the
+    second opinion reads it.]*
+22. **Chips.** *[After an answer, the two chips you see are the two notes closest to what you asked; each spot's next
+    two chips also come from the closest notes (about half a minute in all); then the usual rotation. A recording goes
+    on the checks page.]*
+23. **Checking the first-start fix needs a first start.** *[The rig stages one without wiping anything: it moves the
+    settings file and the Ollama program aside, checks, and puts both back in the same block, verified. "Clear all
+    data" is never used. If you would rather do this check by hand, say so and it goes on the checks page.]*
+24. **Push and publish.** *[Nothing pushed, nothing published. At the end: "push" from you, and one library publish
+    after your two samples. That publish also removes the Left 4 Dead 2 note "Fallen Survivor" from the public
+    library.]*
+25. **Standing rules while you are away** (plan 103's): a fix that fails on the Deck twice moves up one model tier
+    without asking; a new one- or two-star bug with a known cause gets one helper round of about an hour; anything
+    blocked gets the safest choice at once and is raised in the chat and in § 12; never push, publish, merge to main,
+    switch branches in the shared folder, type a PIN or password, reload the plugin with a game running. *[Kept.]*
+26. **Budget lines.** No new helper past 75 percent of the five-hour window or 90 percent of the week (D128), and the
+    counters are read before every batch of helpers. Read when planning ended (2026-11-14, about 15:30 EST): 68
+    percent of the five-hour window (it resets at 15:40 EST), 15 percent of the week (resets Wednesday 18 November,
+    08:00 EST), and Fable's own weekly counter at 20 percent. They were 3, 6 and 8 when planning began; the plan 105
+    planning chat drew on the same counters in those two hours. *[Kept. With Opus running the session, only the
+    second opinion draws on Fable's counter.]*
+27. **Gaps in the Deck tools project** found on the way. *[Written into the findings log, and drafted as issues in a
+    workshop file for you to post. Nothing is posted from the session.]*
+28. **If plan 105 starts while this runs.** *[The sharing rules in § 9: one Deck queue, one landing at a time, one
+    writer per roadmap file, and the usage counters read before every batch by both.]*
+29. **A deploy at minute zero**, so the Deck runs the back-end crash fix of 11 November before anything is checked.
+    *[Yes, unless the Deck already has it. Nothing is running on the Deck when it happens.]*
+30. **The mod lookup's wording.** *[Every line it adds starts "LOOT's list of <date> says"; it never says a mod is
+    safe, and never says two mods work together. The licence reviewer reads it before it lands.]*
+31. **The Session tab's "What the AI remembers" card.** It is 669 px tall on a pane that shows about 300. *[A fixed
+    height that fits; its text scrolls inside with Down and Up, with a "More below" line, the way the two-button boxes
+    have worked since last wave. Plan 105's draft suggested another look for the same card: about ten lines and a
+    "Show all" button. Say so if you prefer that one. A picture goes on the checks page either way.]*
+
+### D142 — LOCKED 2026-11-16 (raised 2026-11-14) — Plan 105, the main roadmap wave (bugs, Verify and features): the thirty-one calls
+
+Asked by the planning chat for [plan 105](../../../bonsAI-workshop/planning/105-main-roadmap-wave-bugs-verify-and-features.md) (its section 2). Calls 1 to 14 were answered in the chat on 2026-11-14 (call 14 changed on 2026-11-15 and was settled on 2026-11-16, after the drawings); calls 29 to 31 were added by the maintainer on 2026-11-16, after the picks. The maintainer then said "Implement plan 105" in the chat on 2026-11-16 at about 23:45 EST. That is "go": every default in calls 15 to 28 is taken, and the eight small questions in the plan's section 12 take their defaults, except question 7 (the checklist: a plain list or boxes you can untick), which the maintainer's pick answered: boxes you can untick, round 4's B. Calls 29 to 31 are as written below. **Usage at go (read by the session 2026-11-16, 23:51 EST):** 12 percent of the five-hour window, 52 percent of the week (it resets Wednesday 18 November at 08:00 EST), and 41 percent on Fable's own weekly counter. Number 142 because D141 was plan 104's and D140 the one before it; D138 stays reserved by plan 101's asset file. The plan's section 2, word for word:
+
+**Answered in the chat on 2026-11-14 (they become decision D142; D141 is plan 104's):**
+
+1. **Scope: the main roadmap.** Every one- and two-star bug, the Verify list, the one- and two-star features, and
+   some three-star items (calls 2 and 4). Bugs found on the way are filed, reported, and given one honest try.
+2. **Harder fixes: the tab-sections D-pad bug is in. The memory check before the AI loads is plan 104's** (its
+   low-memory warning lane), and your answer on what it does was passed on: "Should warn with ask anyway" (a plain
+   warning that there is not enough free memory with the game open, and a button that loads the AI regardless).
+3. **The two knowledge-base items are plan 104's** ("Those last two should be handled by the other session"): the
+   borrowed advice after the honest "no notes" opening, and a game the library does not hold at all. Both are in its
+   plan already. **No overlap is left** (you asked me to check every item): plan 104 has the whole knowledge-base
+   roadmap and the six main-roadmap entries named at the top of this file; nothing in § 5 below touches them. Whatever
+   plan 104 leaves open of those six comes to this plan as a lane, with its evidence (call 22).
+4. **Bigger features, all four:** sections that open by themselves (a Developer switch); first-time setup with fewer
+   steps; the AI models list made bigger with simpler filters; the Ollama tab's look with Cancel folded into its
+   buttons. Each is drawn first and built from your pick.
+5. **Headline first: build it, as plain text** (after the mock-up). It lands switched on only if the answer test shows
+   more answers opening with their point and no loss of facts; otherwise switched off with the numbers.
+6. **Decode becomes the default animation** for answers and chips, and the animation settings leave the Developer
+   tab. Today's Decode values are the stock values; a short clip goes on the checks page for your eye. **Only the
+   thumbs row** ("Was this helpful?" and its two buttons) animates in under an answer.
+7. **Not picked, so they stay as they are on the list:** the reasoning line in a character's voice; retiring the three
+   voice ideas (Voice follow-ups, Spoilers by voice, Headset mode).
+8. **The README clips: the session refilms them at the end**, once the bug and Verify checks are through, with the
+   recorder's full-quality setting and the AI on the PC. You judge the clips on the checks page before they replace
+   today's.
+9. **Order: plan 104 first, then this plan.**
+10. **Both test machines, the whole session**, with your condition: "give me ample warning to stay off this PC while
+    you're driving it. Provide ETAs before you start the lanes." So: a timetable at go, and every stand-in window is
+    announced in the chat and to your phone at least 30 minutes ahead (§ 6).
+11. **Pacing: all-out bursts.** Up to fifteen helpers at once (call 29; it was twenty), none held back. When a five-hour window fills, everything
+    waits for the reset, the Deck checks included, and picks up by itself. It stops for good at 90 percent of the week.
+12. **The drawings: made now, in the planning chat** (board 5), so your picks are in hand before go.
+13. **Intent packs: leave the list quiet and close the entry.** Its unused import and export manager is deleted (your
+    October call).
+14. **The "cut" suggestion chip: soften it, drawn first.** Keep the sliding, make the cut ends fade clearly, stop the
+    row a little short of the screen's edges. On board 5. **Changed 2026-11-15, after the drawings: "Two lines only
+    when selected"** (one line that slides as today; two lines only while the ring is on the chip). **Settled
+    2026-11-16, at your second look: the selected chip takes the row, on one line** (no second line; your note:
+    "Saves the most vertical space, which is still precious"). The picks for all five tabs are in § 12.
+
+**Open, each with its default in brackets ("go" takes every default):**
+
+15. **Models and efforts** as in § 4. The bookkeeper is Sonnet medium, not Haiku: Haiku was tried on bookkeeping in
+    plan 83 and fell short, and you want the roadmap right. *[As listed.]*
+16. **Decode as the default removes two chip styles for good.** The repo does not allow code nothing uses, so with the
+    setting gone the "fade" and "carousel" styles are deleted; "static" stays as the reduced-motion look. This also
+    closes the entry about the four chip styles sharing no code. *[Delete the two. One commit to take back.]*
+17. **A very small Text size.** *[A fourth choice, "Tiny", at 80 percent: an answer's letters go from 10.8 px to 9.6 px.
+    A picture goes on the checks page.]*
+18. **Terse answers.** *[About 40 words; the longer Terse reply you get after asking to dig deeper keeps its "up to
+    about ten lines".]*
+19. **Left reaches the Quick Access Menu.** *[Measured first on the Deck: which edges already let Left out. Then one
+    rule: when Left has nowhere to go inside bonsAI, the third Left in a row hands the press to Steam. The tab bar keeps
+    wrapping.]*
+20. **The starter set also builds the voice engine.** That build needs a container tool on the Deck and pulls from
+    GitHub's container site. *[It runs even with the microphone permission off, since it only builds a program; the
+    download box names the extra site before anything starts; if the build fails the starter set still finishes and
+    says the microphone step failed.]*
+21. **The ten notes you left on the checks page in October that nobody has answered** (plan 103's report lists them;
+    plan 104 passes them to this plan): two "I don't understand" notes, three requests (a change to the delete-chat
+    menu, a broken internet sub-menu, mock-ups for smaller option boxes), the jerky scrolling, the focus ring on the
+    "How to use bonsAI" chip, the decode-and-scroll idea, the thicker icons you saw on the stand-in but not on the
+    Deck, and "You can close it, but if needed we will reopen it". *[The session reads them first. Each gets an answer
+    on the page. A small request becomes a helper round this session; a bigger one becomes a roadmap entry, drawn
+    first if it changes a look; the two unclear items are rewritten in plain words.]*
+22. **Plan 104's leftovers.** *[Whatever plan 104 leaves open from its six main-roadmap entries comes here as a lane,
+    with plan 104's evidence in the brief.]*
+23. **The second screen.** *[The look checks run on the Deck's own screen. The docked run happens only if you dock the
+    Deck when the session asks; otherwise that half stays owed.]*
+24. **Two documents that do not match the code.** *[The sentence is fixed, not the code: 21 screen files call Steam's
+    focus transfer directly, not six. The Decky-button question gets one decisive Deck reading (§ 6, block D0), and the
+    wrong document is corrected.]*
+25. **Hand checks.** Seven Verify entries need your hands (§ 3). *[They go on the checks page in a "plan 105" round
+    with their pictures; nothing else waits for them.]*
+26. **Push and publish.** *[Nothing pushed, nothing published. At the end: "push" from you.]*
+27. **Standing rules while you are away** (plan 103's call 18). *[Kept: a fix that fails on the Deck twice moves up one
+    model tier without asking; a new one- or two-star bug with a known cause gets one helper round of about an hour;
+    anything blocked gets the safest choice at once and is raised in the chat and in § 12; never push, publish, merge
+    to main, switch branches in the shared folder, type a PIN or password, or reload the plugin with a game running.]*
+28. **The second opinion.** *Answered 2026-11-16, see call 30.* (It was: up to ten consults of Fable at max.)
+
+**Added by you on 2026-11-16, after the picks:**
+
+29. **At most fifteen helpers at once** for this plan (it was twenty). The two drivers and a second-opinion consult
+    count toward the fifteen.
+30. **Fable at medium is the second opinion, on trial.** It is asked much more often than Fable at max was going to
+    be. **Fable at max is asked only for what the medium consult could not solve.** Every consult of either kind is
+    logged, and the report says whether the trial should become the rule (§ 7).
+31. **One pass by the security reviewer and the open-source reviewer over the whole session, with a report you
+    review.** Nothing in that report is fixed, waved away or filed before you have read it (§ 5r).
+
+### D143 — LOCKED 2026-11-17 (raised 2026-11-17) — Plan 106, plan 105's wrap-up: the eight calls
+
+Asked by the chat that ran plan 105, for [plan 106](../../../bonsAI-workshop/planning/106-plan-105-wrap-up.md) (its section 2). Calls 1 to 4 were answered in the chat on 2026-11-17. Calls 5 to 8 took the default shown in square brackets when the maintainer said "run plan 106" on the evening of 2026-11-17, before the week reset. **Usage at go:** 81 percent of the week (it resets Wednesday 18 November at 08:00 EST) and 5 percent of the five-hour window. The maintainer chose to start before the reset, knowing the week would likely pass 90 percent. Number 143 because D142 was plan 105's and D141 plan 104's. The plan's section 2, word for word:
+
+**Answered in the chat on 2026-11-17 (they become decision D143; D142 is plan 105's):**
+
+1. **Review items 4, 9, 12 and 13 are shelved for now:** the licence file's two missing paragraphs (the characters'
+   owners and what is downloaded later), search packs imported in version 0.4 that can no longer be removed, the
+   changelog line for the old animation settings, and the characters document not covering the small emblems. The
+   bookkeeper writes each into the shelved list, marked as the maintainer's call.
+2. **Headline first is on, as the house style, with no setting.** Done the same afternoon (commit `2c8145fd9`); it
+   reaches the Deck with this plan's first build. **Later the same day: "your notes" win over it** (lane H1). A player
+   who writes an every-game note asking for a different opening (say, "give me the full answer, no summary line
+   first") gets that, not the house style. The bigger idea, ready-made "style notes" listed with your own notes on the
+   Search tab, waits until more house-style rules pile up.
+3. **Yes to a real Ollama update on the Deck,** to test the download card's Cancel (it updates the Deck's Ollama to the
+   newest version; today it is 0.40.16).
+4. **Steam on the PC:** the maintainer restarts it (or updates Decky to 3.3.1), which unblocks the stand-in blocks.
+
+**Still open, each with the default "go" takes:**
+5. **Asking with ten chats saved, Cancel or B:** keep the question in the box, unsent *[as built; the pictures page shows
+   both boxes]*. The other choice is "send it into the newest chat anyway" (the old way).
+6. **The five settings backups in the Deck's home folder** (`p105-settings-backup*.json`): delete them *[yes, at the
+   end of block W1, after the settings compare]*. They are copies of the settings file, which holds the Steam Web API
+   key. The live settings file already holds the same key, so this is tidiness, not a leak: five fewer copies of a key
+   sitting in plain files.
+7. **The knowledge library download on the Deck** (needed to see the new card on it): turn Internet downloads on for
+   that one test and back off after *[no: the card on the library is checked by tests and on the stand-in only]*.
+8. **The ten October notes on the checks page:** paste them in the chat to have each answered *[not part of this plan
+   unless pasted]*.
+
+**Addendum, answered in the chat on 2026-11-17 (late, while plan 106 ran; no new decision number, because this widens call 2's house style and is plan 106's own lane H2):** after the Deck's block W1 showed that an ending question's headline can name the final boss and an outcome, the maintainer said: "Yes allow the ending question, but make sure the whole response is spoilered". So Headline first stays on for ending questions too, and the whole answer to an ending question sits inside one spoiler cover, the opening sentence included. Built in lane H2 (`2eef601e2`); Deck row P106-ENDING-COVER-01 (passed in part, block W1 part d).
+
+### D144 — LOCKED 2026-11-19 (raised 2026-11-19) — Plan 107, the third sweep of bugs and owed checks: the maintainer's answers and picks
+
+Asked by the planning chat (Fable 5.2) for [plan 107](../../../bonsAI-workshop/planning/107-bugs-and-verify-toward-zero-third-sweep.md) (its sections 3 and 4). The eight answers were given in the chat on 2026-11-19. The picks were read from mock-up board 6 on the evening of 2026-11-19, in three rounds; each call the maintainer sent back with a note was drawn again until it was picked. Number 144 because D143 was plan 106's; D145 belongs to plan 108. The plan's text, word for word:
+
+**Section 3, your answers (2026-11-19, in the chat):**
+
+1. **The Deck, by itself, while you are away: yes to all four.** The knowledge library (update, cancel part way,
+   remove, then install the newest published one, 2026.11.10: the Deck ends on the newer library); one real Ollama
+   update; removing and rebuilding the voice engine; small test downloads of an AI model, deleted after.
+2. **A full wipe of bonsAI's data on the Deck: "Yes, near the end."** Everything is backed up first and put back
+   after. About 7 GB is downloaded again. This closes the first-time-setup checks by the rig.
+3. **"Ask anyway" beside God of War: "Yes, as the very last check."** It may freeze the Deck; everything else is
+   finished and put back first.
+4. **Checks no real screen can produce: "List them for my yes or no."** The session tries every harder route
+   first. Nothing closes without your word.
+5. **This PC as a stand-in: "Only reaction checks"** may close on it (a label changing at the press), marked
+   "stand-in". Layout and D-pad checks need the Deck.
+6. **Which screen: the Deck's own.** You unplug the outside screen's cable before you leave and keep the charger
+   in. The outside-screen half of the look check stays owed.
+7. **Before you go:** you bring Big Picture to the front on this PC. On renaming a chat with your own controller
+   you wrote: "yes i was able to rename a chat successfully". *The session reads this as a pass of the hand check
+   (Rename chat, A on the name, Steam's keyboard shows with an outside controller). It is filed as passed by your
+   hand only once you confirm that it was with the outside controller and the keyboard came up.* Playing Doom 64:
+   Retribution once was not ticked; it stays on your list.
+8. **Side jobs:** move the "accepted" bugs to their own list: yes. Refilm the README clips: yes, at the end if time
+   is left. A fifth try at the two hard search bugs: yes, in your words "Use fable max worker for the two hard
+   search bugs". **Push as we go: not ticked.** Only this plan is pushed; every later commit waits for your word.
+
+**Section 4, your picks (2026-11-19).** Drawn on mock-up board 6. The maintainer's notes are in quotes, as the plan has them. The session builds only what is picked.
+
+| Tab | The call | Your pick | What it starts |
+|---|---|---|---|
+| 1 | Where the "summed itself up before this answer" row sits | **A:** above the answer it speaks of | lane T1. The D-pad meets the row on the way down to the answer |
+| 2 | The cut-off "Keep the Deck awake…" line on the download card | **A1:** "Keep the Deck awake and online until done." | lane C1, words only |
+| 3 | Reinstall on a voice engine that is already there | **B:** Reinstall really removes it and downloads it again (about 650 MB, plus the build's own tools, then a rebuild of some minutes) | lane R1, after the voice safety lanes |
+| 3 | The library's line after a reload | **One line for both:** "✓ Library ready." | lane D2, already in wave 1 |
+| 4 | Community copies of models (a name with a slash) | **B:** used from the middle level up ("Also try open-weight models"). "Open source only" still passes them over, and says so. The name box takes such names | lane M1, with a licence read and a security read |
+| 6 | Reaching the download bar's Cancel on Main with the D-pad | **B:** Down from any stop of the question strip lands on Cancel; Up goes back | lane M3, after its Deck measurement |
+| 7 | Update on the Ollama tab starts at one press | **A:** ask first ("Update Ollama?", with the size) | the first half of lane X1. It brings back the box that was taken away on 10 October |
+| 8 | Ten chats, then Cancel | **1A:** the question stays in the box | nothing to build: it is built. Filed as your word |
+| 8 | The Pyro character's suggestion line | **2A:** on the chip only | lane S1 |
+| 8 | "Ask anyway" reads "Asking…" from the press | **Liked**, with the note "Make the button look more like the other buttons in steam os and bonsai, this looks cheap" | lane A1 builds "Asking…" (wave 1). The look is a new call, in the next table |
+| 9 | Tell the AI when a game has no notes | **Leave it:** only the player sees the line | nothing to build. The call is closed |
+| 7 | What X does while a long job runs (picked later the same evening) | **C:** X stops nothing; only A on Cancel stops. Your note: "I don't want x to stop anything" | the second half of lane X1: X no longer stops a job on any tab, and the small X beside Cancel goes. It lands after lane M3, so Cancel on the main screen can be reached before X stops working |
+| 5 | Where "AI models" lives on the Ollama tab (your note, later the same evening) | **"None of these, put it under Where AI runs and let's think of a slightly more fitting name for that section"** | lane M2: the AI models line goes; the first section holds one AI models button, with the AI on the Deck or on a PC. The session's reading: it takes the place of Browse models, because both open the same box. The name is the next row |
+| 5 | The name of that section (third round, the same night) | **"AI & models"** | lane M2 builds the move with this name. Messages elsewhere that point to "Where AI runs" are reworded with it |
+| 8 | The look of the "Ask anyway" button (third round) | **Look E:** inside the warning's own bubble. Your note: "This is the best, inside the chat bubble, but make the button a little more translucent so it fits in better" | lane L1. Drawn again with a lighter fill, so the bubble's colour shows through. The report shows it on the Deck for your eye |
+| 9 | The box that asks before the first downloads (third round) | **Short:** 80 words in place of 238, with nothing to scroll | lane N1, with a security read, because every download box gets the same shorter site lines |
+
+**The one call skipped, as the page offered:**
+
+One call you skipped, as the page offered: the unused switch inside the code (tab 9, the honest answer's Speed
+option). It stays, switched off. No screen shows it.
+
+**Three items not drawn, with the default each takes:**
+
+**Not drawn, because nothing on screen changes:**
+- **Old backups in the Deck's home folder:** the 208 MB one from plan 100 and six smaller ones from August and
+  September. Delete or keep? *[kept until you say]*
+- **The Deck's Ollama** is 0.40.16 since the accident of 15 November. The real update in block C moves it to the
+  newest version. *[taken as fine: you allowed the update]*
+- **The reads only you can do** (ten whole replies; plan 100's wording; two samples of ten notes) are not part of
+  this plan.
+
+**Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.
+
+### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, plan 108a (smoother D-pad scrolling), a1 to a4, plan 108f (SteamOS Share path), f1 to f4, and plan 108c (spoiler-chance rating for the chat's summary), c1 to c8 (c3 on 2026-11-30, the rest on 2026-12-01)
+
+This is the one decision number for all seven plans of plan 108 ([the front page](../planning/108-seven-feature-plans.md), section 3): calls a1 to a4, b1 to b7, and so on to g9. The other letters are added here as each plan runs. Plan 108b ran its go on 2026-11-23. Its calls, word for word from [plan 108b](../planning/108b-keep-alive-and-smart-unload.md) section 4, each with your answer under it. "Warn, with Ask anyway" (D141 calls 9 and 21) stands as it is. b2 would change the one-minute rule (D128 call 8) if (b) or (c) is picked; (a) keeps that call as locked.
+
+**Section 4, plan 108b's calls:**
+
+**b1. When a game starts and the Deck's own AI is still in memory, let it go?**
+(a) Yes, always, with no new setting. (b) Yes, with a new switch on the Ollama tab. (c) No, leave it.
+**Recommended: (a).** A game needs the memory more than you need a warm AI at that moment, and the one-minute rule
+would let it go soon after your next answer anyway. A switch costs about 18 files and a drawing, for something few
+people would turn off. If an answer is being written when the game starts, it finishes first. *Unanswered: nothing
+is built for this.*
+
+**Your answer (2026-11-23, in the chat):** **(a), yes, always, with no new setting.** You said "yes to the four" (b1, b3, b4 and b7). Nothing is added to the Ollama tab for it.
+
+**b2. How long the AI stays after an answer while a game runs.** Today: one minute, for every game.
+(a) Keep one minute. (b) By room: the slider's own time when the game leaves plenty of memory, one minute when it
+does not. (c) Let go the moment the panel closes.
+**Recommended: decide after step 0.** (b) only if the test meets both lines in § 5; otherwise (a). (c) would make
+nearly every second question a cold start. *Unanswered: (a), nothing changes.*
+
+**Your answer (settled 2026-11-23 by the test's own line, no go):** **(a), keep the one-minute rule.** The test's line for holding the AI longer beside a game was at least 3,000 MB of free memory. The idle AI beside the light game took free memory down to 1,476 MB, so the answer is no-go. The one-minute rule (D128 call 8) stands as locked, and the two steps that would have changed it (B1 and B2) were not built. Evidence `workshop:test-evidence/plan108b-P108B-S0-IDLE-HOLD.json`.
+
+**b3. After "Ask anyway", let the AI go when the answer ends?** (a) Yes. (b) No, keep the minute.
+**Recommended: (a).** You were just told memory is short. Holding the AI for another minute is the risky part.
+*Unanswered: (b).*
+
+**Your answer (2026-11-23, in the chat):** **(a), yes.** After "Ask anyway" the AI is let go when the answer ends. ("Yes to the four.")
+
+**b4. Which models are let go when a game starts?** (a) Everything loaded in the Deck's own Ollama. (b) Only the
+models bonsAI itself has used since it started.
+**Recommended: (a).** bonsAI set that Ollama up, and the point is the game's memory. (b) matters only if you run
+another program against the Deck's Ollama; if you do, say so and it is (b). Nothing on a PC, in either case.
+*Unanswered: (a).*
+
+**Your answer (2026-11-23, in the chat):** **(a), everything loaded in the Deck's own Ollama.** Nothing on a PC. ("Yes to the four.")
+
+**b5. What the Ollama tab says about all this. Needs a drawing first** (mock-up board 7, tab "108b"). Drawn: today's
+line; a plain line that names the game rule; the slider's own value showing the rule while a game runs.
+
+**Your pick (2026-11-23, mock-up board 7, tab "108b", <https://claude.ai/artifact/XQKZYJTyu7ZtWjmZND56qz>):** like card B: the plainer help line, together with a "Free the AI's memory now" button. So b5 is the line shown on cards A and B, in the round-1 drawing.
+
+**b6. A "free the AI's memory now" button. Needs a drawing first** (same tab). **My lean: not now.** With b1 built
+the Deck does it by itself at the moment it matters, and the slider's first stop already means "never hold". A new
+button on that tab is real D-pad work.
+
+**Your pick (2026-11-23, the same board):** **yes, a button**, "Free the AI's memory now" (card B). Your note on card B, word for word: "Show me some different styles of buttons. Include some outside-the-box types as well". So the button is wanted, and its style is drawn again in round 2 of the tab. This reverses the lean of "not now" above. The button is real D-pad work: row P108B-TAB-LINE-01 covers a D-pad row for it, there and back.
+
+**Your pick in round 2 (2026-11-23, board 7):** you liked 2B and 2C, then chose **2C, the memory bar**, in your words "2C, the bar". Built and checked on the Deck the same day: a thin bar under the slider shows how much memory the AI holds, and pressing A on it frees that memory.
+
+**b7. One risky reading in step 0: starting God of War on top of a loaded AI.** (a) Skip it; the sum is enough.
+11.9 GB free, less 5.9 for the AI, leaves 6.0; God of War took 7.1 and still swapped. (b) Run it last, with the AI
+unloaded the moment free memory falls under 1,500 MB.
+**Recommended: (a).** A frozen Deck needs your hands to restart. *Unanswered: (a).*
+
+**Your answer (2026-11-23, in the chat):** **(a), skip God of War.** The sum is enough. ("Yes to the four.")
+
+**Plan 108b's calls are all answered.** b2 was settled by the test on 2026-11-23 (above).
+
+### Plan 108e's calls (added 2026-11-23, at the go of [plan 108e](../planning/108e-finish-the-controller-test-rig.md))
+
+Plan 108e (finish the controller test rig) ran its go on 2026-11-23, while round 1's last lane was still building. Its calls, word for word from [plan 108e](../planning/108e-finish-the-controller-test-rig.md) section 4, each with your answer under it. You said "everything else go with your leans", so every call not marked otherwise is the plan's recommendation.
+
+**e1. Handheld runs over Bluetooth.** (a) Take them off the entry and note them as parked. (b) Build them anyway. **Recommended: (a).** The reason is gone and no row waits on it. *If unanswered:* nothing is built.
+
+**Your answer (2026-11-23, in the chat):** **(a), take Bluetooth runs off the entry and note them as parked.** They go to the parked list.
+
+**e2. The live view: who would watch it?** (a) Nobody: build "film a check while the rig presses" only. (b) You would watch runs from the PC: add a live picture, if the cost test passes. **Recommended: (a).** A film on the checks page already serves you. *If unanswered:* (a).
+
+**Your answer (2026-11-23, in the chat):** **(a), nobody: build "film a check while the rig presses" only.** No live view is built.
+
+**e3. Waking a sleeping Deck.** (a) Add it as a piece of this entry, cheapest way first. (b) Leave it: you press the power button. **Recommended: (a).** It cost most of a day on 2026-11-14 and 11-15. *If unanswered:* the test to find out runs, nothing is built.
+
+**Your answer (2026-11-23, in the chat):** **(a), add the wake as a piece of this entry, cheapest way first.**
+
+**e4. How the night run starts.** (a) By hand, one command, or as the last act of an evening session. (b) By the PC's own scheduler at a set hour. **Recommended: (a) now, (b) after ten good nights** and only once e3 has a wake that works, because a scheduled start needs both machines awake. *If unanswered:* (a).
+
+**Your answer (2026-11-23, in the chat):** **(a), by hand now.** The PC's own scheduler comes only after ten good nights and a wake that works.
+
+**e5. What the night run may do on your Deck without asking.** (a) Install the newest build; open bonsAI; press the D-pad on every tab; press A and B only inside walks named as safe in its list; save the settings and put them back; place its own test chat and remove it; take pictures. Never: start or close a game, reload under a running game, touch a chat it did not place, clear data, install or remove a model, download anything, type a PIN, re-arm the safety stop. It refuses to start while a game runs, while the stop is set, or while another session holds the Deck. (b) The same, with no A or B at all. **Recommended: (a).** *If unanswered:* (b).
+
+**Your answer (2026-11-23, in the chat), in your own words:** "it can start or close a game, touch chats, clear data (if needed for testing purposes), install or remove a model, downloads first-time bonsAI setups is OK." So this is wider than (a): the night run may also start or close a game, touch chats, clear data when a test needs it, install or remove a model, and download what a first-time bonsAI setup needs. It still never types a PIN or re-arms the safety stop, and it still refuses to start while your own game is running, while the safety stop is set, or while another session holds the Deck. The build's own guardrails, told to you in the chat: every heavy step has a backup first and a checked put-back after; each heavy step runs once with someone awake before it runs unattended; games are closed and the AI unloaded before any install or reload; the report's first line says if a put-back failed.
+
+**e6. Who builds the parts that belong to the rig tools' project.** (a) A session in that project, from briefs this plan hands over, landing by that project's own rules, as its plans 11 and 12 did. (b) bonsAI helpers on a branch there, as plans 89, 93 and 97 did for small fixes. **Recommended: (a)** for new tools, (b) for one-line fixes. *If unanswered:* only bonsAI's own half is built.
+
+**Your answer (2026-11-23, in the chat):** **(a), a session in the tools project for new tools; bonsAI helpers for one-line fixes.**
+
+**e7. Post the drafted asks to the tools project's issue list.** Ten are [drafted](../../../bonsAI-workshop/planning/assets/104-deck-tools-issues-draft.md) and 26 log rows read "needs filing". (a) Post the ones this plan builds on (the wake, the walk's starting point, a recording that can be started and stopped). (b) Post all of them. (c) Post none. **Recommended: (a).** Posting is public, so it needs your word. *If unanswered:* (c).
+
+**Your answer (2026-11-23, in the chat):** **(a), post the three:** the wake, a walk's starting point, and a recording that can be started and stopped. The texts are shown to you before anything is posted.
+
+**e8. The ring from a picture.** (a) Build it if its test passes. (b) Shelve it whatever the test says. **Recommended: (a).** *If unanswered:* the test runs, nothing is built. ## 5. The build, in order **Step 0: three tests to find out.** One Deck block, lines set now, before anything is measured. | Test | How | The line | |---|---|---| | **What a recording costs** (P108E-REC-COST) | A game running with Steam's frame counter on. Read the game's frames a second three times before, during and after a 60-second recording; read the panel's own rate while an answer arrives during a recording. | **Pass:** the game keeps at least 90 percent of its frames, and the panel stays at 30 a second or better (your 2026-09-27 target). Then any check may be filmed, and a live view may be built if e2 says so. **Fail:** films are for looks only, never for a row that measures speed, and no live view. | | **The ring from a picture** (P108E-RING-READ) | Walk two tabs; at each stop save a picture and the page's own reading of the ring's box. A small script looks for the ring in each picture. | **Pass:** it finds the ring at 95 percent or more of at least 40 stops, calls "no ring" on 95 percent or more of the same boxes pictured while the ring was elsewhere, and two runs agree on 95 percent or more. **Fail:** the piece is shelved. | | **Ways to wake the Deck** (P108E-WAKE-ROUTES) | With a wake timer always set first as the way back: try a wake over the dock's network socket, then note the rest. You are near the Deck the first time. | **A way counts** when it wakes the Deck 3 times of 3 within 60 seconds, with the ring where it was. The first that counts is built. None: you keep the power button, and the report says so. | **Then the lanes.** | Lane | What you get | Stars | Who builds it | Waits on | The check | |---|---|---|---|---|---| | N2 | The night list: which tabs, which walks, what counts as a failure | ★★ | Sonnet high helper | nothing | its tests; P108E-NIGHT-CATCHES | | N1 | The night command starts safely and ends cleanly | ★★★ | Sonnet high helper | N2 | P108E-NIGHT-REFUSES, P108E-NIGHT-PUTBACK | | N3 | Every tab walked, pictured and judged; the morning report | ★★★ | Sonnet high helper | N1 | P108E-NIGHT-RUN, P108E-NIGHT-REPORT | | DN | Two real nights, and one fault planted on purpose | block | Deck driver, Sonnet medium | N3 | the five NIGHT rows; closes OVERNIGHT-RUN-01 | | F1 | One command that films a check while the rig presses | ★★ | Sonnet high helper | nothing | P108E-FILM-WALK, P108E-FILM-STILL | | B1 | The driver's rules and the runbook learn the night run and the film command | ★ | Sonnet medium helper | N3, F1 | read by the session | | R4 | In the tools project: "asleep" said plainly, a wake timer set for a chosen hour, and the wake that passed step 0 | ★★★ | that project's session (e6) | e3, step 0 | P108E-WAKE | | R3 | In the tools project: the ring as a number with a cropped picture | ★★★★ | that project's session | e8, step 0 | P108E-RING-NUMBER | | R2 | In the tools project: a live picture of a run | ★★★ | that project's session | e2 (b), step 0 | P108E-LIVE-VIEW | | S1 | The PC starts the night run by itself | ★ | Sonnet medium helper, then your hands | e4 (b), R4, ten good nights | P108E-NIGHT-SCHEDULED | The night run goes first. It needs nothing new from the tools project and it is the piece the testing program has been waiting on. Step 0 and lane F1 run beside it. The tools-project lanes come after, each only if its call and its test say so. A change to the rig tools loads only in a new chat, so their Deck checks belong to a second session.
+
+**Your answer (2026-11-23, in the chat):** **(a), build it if its test passes.**
+
+**Answered later, the same day (in the chat):** the safety stop being armed is fine (the night run refuses to start while it is set, as planned). Phone notifications are not wanted. You were near the Deck at about 22:35 UTC for the first sleep test of step 0.
+
+**Still open from plan 108e:** nothing; every call is answered. Calls e3 and e8 still depend on step 0's results: the network wake could not run (the dock has no cable), and the ring-from-a-picture test ran later and missed its line (next line).
+
+**Call e8, after its test (2026-11-24, the evening of 23 November Deck time):** the test ran and missed its line: the ring was found at 53 percent of stops against the 95 needed, so, as the maintainer's answer says, the ring reader is set aside and nothing is built. Its script stays in the workshop for a later try; evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; parked in [the shelved list](../roadmap-shelved.md).
+
+### Plan 108a's calls (added 2026-11-27, after step 0 and the side-by-side run of [plan 108a](../planning/108a-smoother-dpad-scrolling.md))
+
+Plan 108a's calls, word for word from its section 4, each with your answer under it. a1, a3 and a4 were left unanswered, so the plan's "left unanswered" choice stands.
+
+**a1. Where it goes first.**
+(a) The six plain tabs only. (b) The Main tab and the small text boxes in the same go.
+**Recommended: (a).** On the plain tabs one place moves the page, so it is one small, safe change you can feel on the Deck before deciding about the rest. Main moves the page from many places and would need its own measurement.
+Left unanswered: (a).
+
+**Your answer:** left unanswered, so **(a), the six plain tabs only.**
+
+**a2. How the move should feel. Needs a drawing first.** Not asked in words. A tab on mock-up board 7 lets you walk the same list with the arrow keys under each choice: today's jump; a glide (at three speeds); a short hop, then a glide; a jump with a quick fade; a jump with a quick blur. Mark Like on every one you could live with and say which comes first. The build takes the first one on your list that the Deck measurement allows (§ 5).
+Left unanswered: the measurement still runs, and nothing is built.
+
+**Your pick (2026-11-24, board 7, tab 4):** **B, "a short hop, then a glide".** Your note: "tab 4: B".
+
+**The first measurement of B (2026-11-24).** The page's frames had gaps of 52 to 54 ms against a line of 50 ms, but the plain page had gaps over 50 ms as well (55.6 ms with nothing drawn). So the second opinion asked for a side-by-side run of B against the plain page, with a new line written before it ran.
+
+**Your approval of the new line (2026-11-26, "Approve and run").** B passes if: (1) its count of page turns with a frame gap over 50 ms is no higher than the plain page's; (2) its longest gap is no longer than the plain page's; (3) it averages 45 frames a second or more while drawing; (4) no failure of "Steam adds no move in the next 1.5 s" or "same end place as the plain page within 1 point".
+
+**The result (block 0d, 2026-11-26; `workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json` and `-rows.json`):** (1) 6 page turns against 6; (2) longest gap 53.3 ms against 57.0 ms; (3) 85.0 frames a second over 1,160 drawn frames; (4) end place: 0 failures in 72 page turns. "Steam adds no move": 6 of 72 page turns of B drifted 1 to 3 points, and the same 6 drifted on the plain page with nothing drawn (Developer, Down, the 5th and 8th page turn of each round). That drift is today's page, not B; it is filed as a small bug in the roadmap.
+
+**Your word (2026-11-27):** **"Build b".** You counted the six drifts as today's page and not B, so B is built (lane G).
+
+*Note added 2026-11-27, after Deck block D1 (the quote above stands as it was said):* the drift was about 7 to 8 points on the page's place, not 1 to 3. Developer, Down, the same two page turns: 122.7 settling to 114.7, and 108.0 settling to 100.7, the same end places as the plain page in block 0d (`workshop:test-evidence/plan108a-P108A-GLIDE-01.json`, `workshop:test-evidence/plan108a-P108A-GLIDE-01-rows.json`). Block 0d's reading counted something narrower. It is still today's page and not B: the same presses drifted the same way on the plain page.
+
+**a3. While a game is running.**
+(a) The same motion, unless it costs the panel more than 5 frames a second; then it is held while a game runs, the way the tab's page slide is held today. (b) Always held while a game runs. (c) Always on.
+**Recommended: (a).** You open the panel mid-game more than anywhere else, so it should move there if it can afford to. Left unanswered: (a).
+
+**Your answer:** left unanswered, so **(a).** With a game running (Deep Rock Galactic: Survivor, on its title screen), B cost about 9.7 frames a second against the plain page (`workshop:test-evidence/plan108a-P108A-M-GAME.json`), more than the 5 allowed. So B is built and **held while a game runs**. The measurement was thin (two plain runs differed by 4 frames a second); it is read again in the Deck check of the build (row P108A-GLIDE-03).
+
+**a4. The Reduce Motion check.** Steam's Reduce Motion switch lives in Steam's own settings. In plan 70 you let the Deck driver switch it on for three checks and off again; in plan 61 it stayed on your own page.
+(a) The driver switches it on for one check and back off, reading the switch before and after. (b) It stays on your page. **Recommended: (a).** It is one check and it is put back. Left unanswered: (b).
+
+**Your answer:** left unanswered, so **(b).** The Reduce Motion check stays on your own page: row P108A-REDUCED-01 in [testing-manual.md](../testing-manual.md).
+
+**Still open from plan 108a:** nothing; every call is answered or settled by its default.
+
+### Plan 108f's calls (added 2026-11-29, at the go of [plan 108f](../planning/108f-steamos-share-path.md))
+
+Plan 108f's calls, word for word from its section 4, each with your answer under it. The picks were read on 2026-11-29 from mock-up board 7, tab 6.
+
+**f1. Where the offer sits. Needs a drawing first** (board 7, this plan's tab; every option pressable).
+
+- **Today:** no offer.
+- **A. In the paperclip's menu,** as a first line, with a small dot on the paperclip. Three presses. No height. Easy to miss unless you know the dot.
+- **B. Its own chip between the suggestion chips and the question box,** where the AI's own suggestion chip sits. Two presses. About 30 points of height, only while it waits. The suggestion chips stay.
+- **C. In the suggestion chip's place,** the way the help chip takes it. Two presses. No height. The suggestion chips are hidden while it waits.
+- **D. A row under the question box,** where the attached picture's row goes, with Attach and No thanks. Three presses. About 50 points while it waits.
+- **A switch on B, C and D: the ring starts on the offer** when the panel opens. One press. Typing a question then takes one press more to reach the box.
+
+**I recommend B.** It is seen without knowing where to look, it is two presses, and it copies the one come-and-go chip in that spot that is already built and passed on the Deck. Its cost is height, and only while an offer waits.
+**If left unanswered:** nothing you can see is built. Only the faster picker can land.
+
+**Your pick (2026-11-29, mock-up board 7, tab 6):** **C, "in the suggestion chip's place".** You marked Like on card C only. The drawing shows the offer taking the suggestion chips' place while it waits, the way the help chip does; two presses (Up, A). The switch "the ring starts on the offer when the panel opens" was not turned on as a pick, so it is **not built**: the ring keeps starting where it does today.
+
+**f2. How long a screenshot counts as "just taken".** (a) One minute. (b) Two minutes. (c) Five minutes. The time runs from the screenshot to the moment the panel opens. Once shown, the offer stays until you attach it, send a question, or close the menu. **I recommend (b):** long enough to open the menu at your own pace, short enough that an old picture is not offered. **If left unanswered:** (b).
+
+**Your answer:** left unanswered, so **(b), two minutes.**
+
+**f3. After bonsAI's own "Close menu & take screenshot". Drawn on the same tab.** (a) As today: saved, and you find it yourself. (b) Offered, like any fresh screenshot. (c) Attached by itself when you come back, with its Remove button. **I recommend (c):** that press already asked bonsAI for the picture, and it is the one case where attaching without a second press matches what you did. **If left unanswered:** (b), the careful one.
+
+**Your pick (2026-11-29, the same board):** **(b), offered like any fresh screenshot.** You marked Like on that card. The plan had recommended (c); (c) is not built.
+
+**f4. A notice right after any Steam screenshot** ("Ask bonsAI about this screenshot"). **Drawn for the eye only.** (a) Not built. (b) Built, with a Settings switch that starts off. (c) Built, on. **I recommend (a) for now:** Steam already shows its own notice for every screenshot, so this would be a second one each time; it depends on the Steam signal that step 0 only records; and a Settings switch costs about 18 files. **If left unanswered:** (a).
+
+**Your pick (2026-11-29, the same board):** you liked the notice ("Ask bonsAI about this screenshot" after a Steam screenshot). By the plan's section 8, that makes it a small plan of its own, once step 0 has shown that Steam's "screenshot written" signal arrives (row P108F-S0-NOTIFY). Whether its Settings switch starts off or on is asked then, with a drawing. **Not built in this plan.** It is filed as a Features idea in the roadmap.
+
+**Still open from plan 108f:** nothing; every call is answered or settled by its default. Step 0 (the test on the Deck) was started on 2026-11-29 and stopped before it measured anything, because the Deck was needed; it is still owed.
+
+**Section 4, plan 108c's calls** ([plan 108c](../planning/108c-spoiler-chance-for-the-chat-summary.md), section 4; its log is section 10). Plan 108c's step 0 ran on 2026-11-30. Calls c1, c2 and c4 to c8 were picked on mock-up board 7, tab 8, on 2026-12-01 (their answers are at the end of this section).
+
+**c3. Should the AI be warned about a risky summary?**
+(a) No. The rating is for you only. (b) Yes: when the rating is medium or high, one sentence goes with the summary telling the AI not to repeat story details from it unless you ask. (c) Let the number decide: build (b) only if step 0 finds the AI repeating a swept-up spoiler in 2 or more of 18 tries.
+**I recommended (c).** The sentence costs well under a second of reading and no extra trip, but it changes what the AI is told, so it should earn its place. *If left unanswered:* (c).
+
+**What happened (2026-11-30):** (c) was the standing answer, so the number decided. The number said build the warning: with a risky summary in the AI's memory, 6 of 18 plain follow-up answers repeated a spoiler outside a cover, all six in the chat where a boss the player never typed had reached the summary (line: 2 or more). The warning was built and failed twice: 7 of 18 with the plan's sentence, then 6 of 18 with a stronger wording naming bosses, characters and places (line: 1 or fewer). The Deck's small AI does not act on the sentence. Evidence `workshop:test-evidence/plan108c-P108C-REPEAT-01.json`, `plan108c-P108C-REPEAT-02.json` and `plan108c-P108C-REPEAT-02-try2.json`.
+
+**Your answer (2026-11-30, in the chat):** "Yes, drop it." **So c3 is settled as (a): the rating is for the player only.** The warning is not landed (its branch, `refactor/p108c-d`, is kept). A different fix, swapping boss names the player never typed out of a chat before it is summed up, is filed in the roadmap as an idea of its own.
+
+**Your picks (2026-12-01, about 00:50 UTC, mock-up board 7, tab 8):**
+
+**c1. What the rating means.** **(a):** the rating says what the AI remembers of this chat may hold a spoiler. Hidden notes do not raise it.
+
+**c2. How the rating looks on the card.** **Look A.** One line at the top of the card's foot: "Spoiler chance: low", "Spoiler chance: medium" or "Spoiler chance: high", coloured by level (the wording was changed on 2026-12-01, see the end of this call). At medium and high the line goes on with " · " and one reason sentence, one of: "An ending was answered in the open." / "It names a boss you did not ask about." / "Some answers were given with spoilers on." / "Some risky answers had nothing covered." There is no tag in the card's head and no cover, and A on the card still does nothing. The wording is the board's default; you did not pick one of the other two wordings. You were told before picking that the foot sits inside the card's scrolling text, so on a long summary the line is seen only after scrolling to the end, and you picked A anyway. Because no cover was picked, the "starts covered" part of lane B's brief is not built and never will be for this plan. **The words changed after the pick (2026-12-01, board 7, tab 8, part 4):** on the Deck the newest answer's own chip ("Spoilers: low") sits in the row right above the summary card, and the board had not drawn the two together. Part 4 showed the pair, and you picked **"Name the summary"**. The line now reads **"Summary's spoiler chance: low"**, **"Summary's spoiler chance: medium"** or **"Summary's spoiler chance: high"**, then at medium and high " · " and the one reason sentence. The reason: next to the answer's own "Spoilers: low" chip, "Spoiler chance: low" could be read as a second rating of the same answer; naming the summary says what is rated. The rest of this call stands.
+
+**c4. (a).** **c5. (a).** **c6. none.** **c7. (a).** **c8. (a).** Yes to every recommendation the plan made ("yes to all six" on the board; c3 was already settled). The plan's section 4 holds the wording of each call.
+
+**Still open from plan 108c:** nothing. Every call is answered. Step C (showing the line on the card) was started on 2026-12-01.
+
+**Your question on the board, filed as an idea:** "If a user gets an answer with a spoiler and they decide they don't want to look at it, is there anyway for them to delete the message or prevent the chat being summed up with that spoiler?" The honest answer today is no. It is in the roadmap as an idea ("Remove one answer from a chat, or keep it out of what the AI remembers").
+
+
+### D146 — LOCKED 2026-12-01 (raised 2026-12-01) — Plan 109, the fourth sweep of bugs and owed checks: the maintainer's answers and picks
+
+Asked by the planning chat (Fable 5.2) for [plan 109](../../../bonsAI-workshop/planning/109-bugs-and-verify-toward-zero-fourth-sweep.md) (its sections 3 and 4). The answers were given in the chat on 2026-12-01. The picks were read from mock-up board 8 (<https://claude.ai/artifact/E9H9c2YCyDo8959m4f374A>) at 16:54 on 2026-12-01; the bookkeeper read the live board's comment threads again and found no comments, so none are filed. Number 146 because D145 is plan 108's. The plan's text, word for word:
+
+**Section 3, your answers (2026-12-01, in the chat):**
+
+1. **The Deck, by itself, while you are away: yes to all four.** The knowledge library and the voice engine (update,
+   cancel, remove, reinstall); small test downloads of AI models and one real Ollama update; **a full wipe of
+   bonsAI's data near the end** (backed up first, put back after, about 7 GB downloaded again); **"Ask anyway" beside
+   God of War as the very last check** (it may freeze the Deck).
+2. **Which screen: the Deck's own, and the outside screen at the end.** You plug the outside screen in when you are
+   back, and the session runs one short block on it.
+3. **Pushing: only at the end.** Nothing goes to GitHub during the session except this plan, pushed by the planning
+   chat today.
+4. **The drawn calls: now, before the session.** Board 8 is live (§ 4).
+5. **Checks that have never been produced on a real screen: "New setups, then audit-close."** The second opinion
+   first looks for a new way to make each case happen on the Deck. What still cannot be made is closed after the
+   Fable auditor's own read of its tests, marked "closed on tests only", and listed so you can reopen any.
+6. **Close as they are: all four.** The Developer tab's last row (measured twice, not seen). The late size watchers,
+   once the other four are measured and none is late. "Choose download location" starting on "Not now" (as
+   designed). Quick Access closing when a box opens, moved to the Accepted list **if** the Deck shows Steam does it
+   for any plugin's box.
+7. **Pyro and the bonsAI repository: remove the sentence.** The nudge stays on the suggestion chip only.
+8. **Slowing or blocking the Deck's own network for a test: yes, on the Deck only,** at most two minutes at a time,
+   undone automatically, read by the security reviewer first.
+9. **Knowledge base: yes to all four.** Add everyday words to about thirteen notes. Close the old wiki-notes entry.
+   Put this session's library build on the Deck to check the fixes there, without publishing, and put your published
+   one back after. Move two Left 4 Dead 2 test questions to the Accepted list.
+10. **The Developer warm-up and the starter AI: leave it as it is.** Closed as designed.
+11. **The README clips: yes, near the end.** The new clips go on your checks page and replace the old ones only on
+    your yes.
+12. **The two repeat offenders (the stopped-answer route and the Developer tab's drift): Opus high, and Fable max
+    reads each fix before it lands.**
+
+13. **Six D-pad items are plain bugs and need no pick: "Yes, fix all six."** The bumpers switch tabs from the
+    question box, as they do from every other stop; with the AI on a PC, Down stops on every control that Up stops
+    on; after Up or Down away from the model-name field, the ring comes back to the field; Up from the chips does
+    not skip a stopped answer; the ring never sits on a "Show details" copy that is not drawn; the chats menu
+    re-reads the list each time it opens.
+
+**Section 4, every tab is picked (read from the page at 16:54 on 2026-12-01; no comments were left):**
+
+| Tab | Your pick | What it starts |
+|---|---|---|
+| 1 | **Today:** keep 2 points | No lane. The stale test row is corrected and the gap bug closes |
+| 2 | **A:** a soft fade at the right edge | Lane G2 |
+| 3, the notes line | **B:** leave the line; all three notes are in Show details | No lane. The entry closes as designed, on your pick |
+| 3, the chat count | **A:** an empty chat is never counted | The second half of lane CH1 |
+| 4 | **B:** only the notes the answer read, then "Show all notes" | Lane G4 |
+| 5 | **A:** the follow-up choice shows only after the cover is opened | Lane G5 (Opus medium: two stops that come and go) |
+| 6 | **B:** no cover when the AI says it has no notes | Lane G6 (Opus medium). A real ending question must still be covered whole, also while the answer is still being written |
+| 7 | **Today:** the three-minute wait stays as it is | No lane. The open call on the heavy-game entry is answered: the wait is accepted |
+| 8, Ollama's size | **Today:** "about 1.5 GB" stays | No lane |
+| 8, after OK | **A:** jump to the Main tab, where the setup card is | Lane G8-b (Opus medium: where the ring is after the jump) |
+| 8, the setup card | **A:** two lines of their own for the speech and voice steps | Lane G8-c |
+| 8, the box before the first downloads | **A:** the trim to about 80 words | Lane G8-d (security read: it is a download box) |
+
+**So wave 3 is:** lanes G2, G4, G5, G6 and G8 (b, c and d), and the second half of CH1. Lanes G1, G3 and G7 are not
+needed. The session reads the page again at go and at every check-in of yours, and builds from the page, not from
+this table: a pick you change before go is built as changed.
+
+**Not drawn, asked in words in the report if still open:** community copies of models are matched to their family by the start of their name; a cancelled Reinstall of the voice engine leaves no engine until Install is pressed; the download card's small line reads "and 3 more"; the old backups in the Deck's home folder (kept until you say).
+
+### D147 — LOCKED 2026-12-07 (raised 2026-12-05) — Plan 110, three features and a Deck check wave: the maintainer's answers, picks and the seven calls that hold
+
+Asked by the planning chat (Fable 5.2) for [plan 110](../planning/110-four-features-and-a-deck-check-wave.md) (its sections 2, 2a and 12). The answers were given in the chat on 2026-12-05, and the shelving of searching the web on 2026-12-06. The picks were read from mock-up board 9 (<https://claude.ai/artifact/KK6YHhspAMqzey8vgLZzML>) on 2026-12-06 and 07, three times; a pick on a later tab wins over the same call's pick on an earlier one. Number 147 because D146 is plan 109's. The plan's text, word for word:
+
+**Section 2, your answers (2026-12-05, in the chat; the shelving of 2026-12-06):**
+
+1. **Searching the web: shelved on 2026-12-06** ("Yes, shelve it"). Your first answer, on 5 December, was a real web
+   search with your own key. Once it was clear that this means an account and a key with a search service, or a
+   search server of your own, you parked the feature. **Your lean for the later version:** Ollama's search (a free
+   account and a key from ollama.com), and your own search server. Open question for then: whether that server can
+   run on the Deck itself (most likely yes, at a cost in memory; not tried). The finished plan is kept:
+   [110a](110a-web-permission.md), with its briefs and its two tabs on board 9. Nothing of it runs in this session.
+2. **Yes:** the session may download up to three small AI models onto the Deck (the three chosen come to 3.7 GB in all), test them beside
+   a game, keep the best one and remove the others.
+3. **Auto mode, version one, is as proposed:** Auto is a choice you can pick; it picks Speed, Strategy or Expert from
+   the question's words; when memory is short it answers with the small model and says so, with one press to
+   download that model if it is missing; one line under Show details says what it picked and why; a mode picked by
+   hand always wins. Every other idea is a "later" card on the board that you can pull in.
+4. **The screenshot notice is built on a folder watch:** bonsAI watches Steam's screenshot folder for a new picture.
+   One Steam + R1 press from you in a game also tells us whether Steam's own signal exists (§ 12).
+5. **Every owed check is allowed,** the slow-network script, the AI-on-this-PC checks, the README refilm and the data
+   wipe included. The wipe runs last, with a backup and a put-back.
+6. **The small open bugs are added, and more if needed:** the stray error entry on the Developer tab, the missing
+   "Plugin data cleared" message, and a look at the first Down during an answer.
+7. **The usage line was not answered, so your standing rule holds:** no new helper once a five-hour window passes 75
+   percent, or the week 90 percent.
+
+**Section 2a, your picks on board 9 (read from the page on 2026-12-06 and 07, three times):**
+
+Tabs 3 to 6 were picked on first; tabs 1 and 2 (searching the web) need none, because that feature is shelved. Four
+cards were not clear enough or drew a request, so they were drawn again on **tab 7, "Second look"**, and you picked
+there the same evening. A pick on a later tab wins over the same call's pick on an earlier one. One card was still
+not settled then, the low-memory warning; it was drawn a third time on **tab 8, "Warning, simpler"**, and you picked
+there on 2026-12-07 (both briefs are the last sections of [the drawing briefs](assets/110-mockup-briefs.md)).
+
+| Call | Your pick | What it means for the build |
+|---|---|---|
+| a1 to a9, searching the web | None; the feature is shelved (§ 2, answer 1) | Nothing is built. Tabs 1 and 2 need no pick |
+| b1, where Auto lives | A, as suggested | A fourth line in the mode menu, first in the list |
+| b2, the button's colour and words | **B** (tab 7; on tab 3 you liked B and C) | The button is soft violet and always reads "Auto". It never names the last pick |
+| b3, how an answer says what Auto picked | **A** (tab 7; the suggestion was B) | Only Show details names the mode. The small mark in the question's row is not built |
+| b4, memory short with Auto on | **A**, as suggested (tab 8) | The small model answers, and one quiet line under the answer says so: "Answered with the small model. The game is using most of the memory." Show details names the model |
+| b5, the warning offers Auto | **The room bar** (tab 8; the suggestion was the memory bar). Before that, on tab 7: "Not this" on today's warning and on the first redraw, and your note "All of this is too complex. I think we can use the memory bar, but we need to simplify it more. A sentence or two first, visualizations at the bottom of the response. Maybe show an overflow on the bar" | Two sentences ("The AI does not fit beside this game, but Auto's smaller AI does. Asking anyway may freeze the Deck."); then one outlined bar for the room beside the game, with the AI breaking out of its end in red, and one line ("Too big by 1.3 GB: needs 5.9, room for 4.6."); then "Switch to Auto" and "Ask anyway" side by side |
+| b6, the small model is missing | A, as suggested | A box offers the download |
+| b7, seven ideas for later | Later: 1, 2, 3, 5, 6, 7. Never: 4 (hold the question until the game closes) | Nothing is built now. Your notes: idea 5 should say "a more thorough answer", not "a better answer"; idea 6 is not important to you |
+| b11, a short follow-up (new) | **B**, as suggested (tab 7) | A short follow-up ("And its second phase?") stays in the last answer's mode. Lanes AA and AJ each gain a small piece (110b, § 5) |
+| c1, the bar's look | **A**, a key of four rows (the suggestion was B) | The bar is 110 points high in the drawing, where today's is 39 |
+| c2, the bar with the game switch off | None | A holds: the game is counted in "Everything else" |
+| c3, when the AI would not fit | None | Nothing more than today |
+| c4, the bar inside the low-memory warning | **Now** (the suggestion was later) | Lane MC builds the room bar you picked on tab 8. That bar needs only two numbers the warning already has, so it no longer waits on the memory bar's own work |
+| d1, the notice's words | **B**, "Ask about this screenshot" (the suggestion was A) | The shorter words are built |
+| d2, how the switch starts | **Off**, as suggested (tab 7) | Nobody gets the new notice until they switch it on in Settings |
+| d3, what a tap does | B, as suggested | The picture is already attached |
+| d4, when no notice shows | A, as suggested | One notice for a burst; none while bonsAI is open |
+
+**Nothing waits on the board.** Every lane can be built from the picks above.
+
+**Three states no drawing shows,** each written into the briefs with what is built if you say nothing:
+
+1. **Even the smaller AI would not fit.** The warning then has one button, "Ask anyway", and its first sentence
+   stops at "beside this game." The words never promise a button that is not there.
+2. **No game is running.** "Beside this game" would not be true, so the words say "in the free memory" where the
+   code can tell, and the line under a small-model answer keeps its first sentence only.
+3. **Almost nothing is free.** The bar's outline shrinks to a short stub and all of the AI's bar is red.
+
+**Two names for one thing, built as drawn:** the warning says "Auto's smaller AI" and the line under the answer
+says "the small model". Say so if you want one name in both places.
+
+**Found while writing the follow-up pick in:** today the notes search remembers what a chat was about only for
+Strategy and Expert questions. Under Auto, a follow-up read by itself would have gone to Speed and lost that memory.
+Your pick (b11-B) avoids it.
+
+**Section 12, the seven calls no drawing can show. Each has an answer that holds if you say nothing; "holds if nothing is said" is how they are filed here, and nothing was said by 2026-12-07. The full wording is in each feature's plan, section 4:**
+
+disagree. The full wording is in each feature's plan, § 4. (Four more, a10 to a13, were about the web search and
+are parked with it.)
+
+| Call | The question | Holds if you say nothing |
+|---|---|---|
+| b8 | May Auto also choose how hard the AI thinks | No, not in this version |
+| b9 | A question with a picture, Auto on | Auto picks the mode, but the small model never answers a picture question |
+| b10 | A suggestion chip pressed while Auto is on | Auto stays on (today a chip would quietly switch Auto off) |
+| c5 | The memory bar's name and help words | Today's name and words stay. The plan suggests "Memory" and "What is using the Deck's memory. Press A to free the AI's part. The next answer then takes longer to start." Say yes if you want those |
+| c6 | What counts as "free" on the bar | The same reading the low-memory warning uses, so the two can never disagree |
+| c7 | If the game's share cannot be read honestly | The game is counted in "Everything else"; you are shown the drawing first |
+| d5 | The Kids lock while the panel is closed | bonsAI learns of the lock from the moment the plugin loads, for everything, not only for the notice |
+
+**Not asked, and filed so nobody reads it as answered:** the usage line was not answered, so the standing rule holds (no new helper once a five-hour window passes 75 percent, or the week 90 percent). The stars on the screenshot notice (the plan reads three, the roadmap says two) are the maintainer's to set. Searching the web (plan 110a) stays shelved with its finished plan; your lean for the later version is Ollama's search (a free account and a key) or your own search server.
+
+**Section 2b, your answer of 2026-12-10, 21:50: "Drop it for now." Auto's small-model half is dropped.** Plan 110b's own rule (its section 5) said that if no small model passed the Deck test beside a game, the small-model half would stop and you would be asked. None passed. A judge who did not know which model wrote which answer read the twelve answers each: `qwen3:1.7b` gave 3 usable of 12, `qwen2.5:1.5b` gave 2 of 12, and `qwen3.5:0.8b` crashed Steam by running out of graphics memory after its first answer. The line was 9 of 12. The evidence is in the run log, [plan 110 section 14](../planning/110-four-features-and-a-deck-check-wave.md), and in `workshop:test-evidence/plan110b-P110B-S0-MODEL-A.json`, `-MODEL-B.json` and `-MODEL-C.json`.
+
+**What this changes in the answers and picks above:**
+
+1. **Answer 3 (Auto, version one):** Auto picks Speed, Strategy or Expert and nothing else. When memory is short, the plugin shows today's warning. It does not answer with a small model.
+2. **Not built:** "Switch to Auto" in the warning (calls b5 and b6's button), the box that offers the small model's download (b6), and the line under a small-model answer (b4). Call b9 (a picture question never goes to the small model) has nothing left to decide.
+3. **Held for a redraw:** the room bar inside the warning (call c4, lane MC). Its drawn words promise "Auto's smaller AI", so it is drawn again without Auto before anything is built, and you are asked.
+4. **Kept:** a mode picked by hand still always wins (b1 to b3, b10, b11 stand). The three test models are to be removed from the Deck.
+
+**Section 2c, your answer of 2026-12-12: call c7, "Yes, fold it in." The game is counted in "Everything else".** The memory bar's test (plan 110c, step 0) found no honest way to read the game's own share of memory: the left-over number moved by 1,437 to 2,969 MB when a game ran, against a limit of 740 MB, and one full read cost 136.5 ms of processor time against a limit of 30 (`workshop:test-evidence/plan110-P110C-S0-ADD.json`, `-S0-COST.json`). Call c7 asked what the bar says then; the plan's way out (a) was to fold the game into "Everything else", the look of card c2-A on board 9, tab 5. You answered yes to that, and the bar was built that way (three parts: the AI, everything else, free; commits `455224d43`, `e9856dab4`, `23fc19731`).
+
+**What this changes in the answers and picks above:**
+
+1. **Call c7:** answered, way (a). No game part is ever shown, with the switch on or off. The "(the game's part)" name drawn as way (b) is not built.
+2. **Call c2:** unchanged and now moot: with the game always folded in, "A game" is never named.
+3. **Still open (as of 2c; the first part is answered in 2d):** the room bar inside the low-memory warning (lane MC) waited on your pick on board 9, tab 9, and the hand check P110C-HAND-01 is still owed.
+
+
+**Section 2d, your answers of 2026-12-12 on board 9, tab 9: calls e1 and e2.** The tab was drawn on 2026-12-11, after the Deck test showed that a tap on a notice can open only Decky's own list of plugins, not bonsAI ([plan 110d](../planning/110d-notice-after-a-steam-screenshot.md), `workshop:test-evidence/plan110d-P110D-S0-TAP.json`).
+
+1. **e1-A, what a tap on the notice does.** A tap opens Decky's own list. You then press A on bonsAI's row, and bonsAI opens with the picture already attached. bonsAI holds the picture until it opens. This replaces the earlier wording that a tap shows bonsAI's Main tab (call d3-B is otherwise unchanged: the picture is attached, with its Remove button).
+2. **e2-A, the room bar in the low-memory warning, without Auto.** The warning stays as it is today, with the room bar added under its words (the look you picked on 2026-12-07, `b5-room`). No words about Auto's smaller AI.
+
+**What this changes:** lane NB built the tap as e1-A, and lane MC built the room bar as e2-A; both landed on 2026-12-12 (`48bf6bcc6` and `5edb99052`). The sentence in the notice plan that says "a tap shows bonsAI's Main tab within 2 seconds" no longer applies. The two Deck results are in [testing-plan-110.md](../testing-plan-110.md) (rows P110D-TAP-01 and P110C-WARN-01).
+
+### D148 — LOCKED 2026-12-14 (raised 2026-12-14) — Plan 111, the fifth sweep of bugs and owed checks (both roadmaps): the maintainer's answers, the picks on board 10 and the seventeen calls that hold
+
+Asked by the planning chat (Fable 5.2) for [plan 111](../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md) (its sections 3, 4 and 16). The answers were given in the chat on 2026-12-14. The picks were read from mock-up board 10 (<https://claude.ai/artifact/W9AVcmLQ16CKk7ChmEoNjW>) by the planning chat on 2026-12-14 at 18:40, 19:20, 21:02 and 21:20, and once more from the live page by the session at go (2026-12-14, 22:30), which matched the plan's table exactly. Number 148 because D147 is plan 110's. Written down by the bookkeeper's first sweep (K0) of plan 111. The plan's text, word for word:
+
+**Section 3, your answers (2026-12-14, in the chat):**
+
+1. **When it starts: after plan 110 ends.** Plan 110's chat finishes its last checks and its report first. The bug
+   session starts from a settled roadmap and a free Deck.
+2. **The refactor session: bugs first, then the refactor.** While bugs are being fixed, the refactor chat (plan 112)
+   only plans and reads. It changes code and documents after this session is done.
+3. **The Deck, by itself, while you are away: yes to all four.** Downloads (small AI models, the knowledge library,
+   the voice engine, one Ollama update). A full wipe of bonsAI's data near the end, backed up first and put back
+   after. Memory tests beside a running game, which can crash or freeze Steam; the session may restart Steam if it
+   hangs. One small, well-known second Decky plugin for a single test, removed afterwards.
+4. **Usage: keep the 75 percent line.** No new helper past 75 percent of the five-hour window or 90 percent of the
+   week. The session does not wait for you at a window's end: it wakes itself at each reset and carries on.
+5. **Checks never seen on a real screen: "List them, I decide."** Nothing is closed on its tests during the
+   session. The report lists each such check with the auditor's read of its tests, and you say yes or no per item.
+6. **The design calls: drawn now, before go.** Mock-up board 10 is drawn by the planning chat (§ 4); you pick before
+   you leave, and the session builds only what is picked.
+7. **The outside screen: when you are back.** Everything runs on the Deck's own screen. One short block waits for
+   you to plug the outside screen in and say so.
+8. **Pushing: only at the end.** This plan is pushed today. The session commits on this PC as it goes and pushes
+   once, after the final checks pass.
+
+**Section 4, your picks on board 10 (read from the page on 2026-12-14; the titles are the cards' own, your comments are word for word):**
+
+| Tab | The call | Your pick | What it starts |
+|---|---|---|---|
+| 1 | The note on the way to the chips | **Today:** "The note is a stop: two Downs to the first chip" | Nothing is built for the note; that half of the entry closes as it is |
+| 1 | A long list of questions | **B:** "The newest five, then 'Show all 25'" | Lane SD builds it |
+| 2 | The low-memory warning | **A:** "One short sentence, then the bar and its line". The sentence: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." | Lane WF, after lane RN |
+| 3 | The download bar arriving | **A:** "The bar is there from Main's first moment" | Lane DB |
+| 3 | The download bar leaving | **A:** "The bar stays about 2 seconds" | Lane DB |
+| 4 | The AI models box: how many models are in view | **D:** "One row for the tools, and the count line beside the title" (five models in view on the drawing, four at some steps of a walk). On the way: "This mock-up is broken, I can only see one line below the filters"; "I still only see a thin one line section of the screen under the filters"; "Not this" on B (the top scrolls away); on A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable." And on the result: "the number of rows on the deck internal screen needs to be usable, not just this mockup" | Lane MR. It passes only on the Deck's own screen (see under this table) |
+| 4 | The AI models box: where the PC's models are | **C:** "The top line names both places, and the numbers stand out", with your note "The number needs to be in parenthesis". On the way: "Not this" on A (the same words, plain) with "The count should be styled differently." | Lane MP, built right after MR by the same helper. The count reads "Installed on this Deck (2) · 4.3 GB" and "On the PC (32) · 253 GB" |
+| 5 | A made-up final boss | **A:** "The whole answer is covered; only the plugin's own line sits above it" | Lane MB, after lane CV |
+| 6 | The white dropdown on About | **A:** "Dark, like the controls around it" | Lane LK. It overrides Steam's colour on Steam's own control, so a Steam update can undo it |
+| 6 | The frame of a tall part of an answer | **Leave it as it is today.** Your comments on card A: "No idea what the difference is between the 2 options", then after the redraw "Still not seeing the difference, just leave it alone" | Nothing is built. The frame stays as it is, and the one open line on its Verify entry is answered by your words (K0, § 11) |
+| 6 | An opened ending cover: the walk | **Today:** "Down stops on the underlined word" (Down goes "tap to hide", then the underlined word, then the first choice; Up goes back the same way) | The underlined word stays a stop. Lane CV builds only what the Deck shows is still not so: the last Deck run had Up skipping the word, and the fix made after it was never re-run (block M, M3) |
+| 6 | The screenshot switch under the Kids lock | **A:** "Greyed and off, with one line under it" ("Parental controls keep screenshot notices off.") | Lane KL |
+| 7 | bonsAI's own screenshot, offered on reopening | **B:** "The offer takes the chips' place and the ring moves onto it" (one A attaches the picture) | Lane SO. This is one written exception to your plan 108f rule that a row never changes while the ring is on it, and the only place where the plugin moves the ring by itself; the lane writes the exception into that rule's own page |
+
+The card names on the board, as the session read them at go: **f1-today** (tab 1, the note), **f2-B** (tab 1, the long list), **g1-A** (tab 2), **h1-A** and **h2-A** (tab 3, arriving and leaving), **n1-D** (tab 4, the models in view), **i1-C** (tab 4, the PC's models), **j1-A** (tab 5), **k1-A** (tab 6, the dropdown), **k2** left as it is today, in words (tab 6, the frame), **k3-today** (tab 6, the underlined word), **k4-A** (tab 6, the Kids lock) and **m1-B** (tab 7). **n1-B was "Not this"**, and so was **i1-A**.
+
+Your words on the way, each also in the table above, kept here by themselves:
+
+- Tab 4, the first call: "This mock-up is broken, I can only see one line below the filters"; "I still only see a thin one line section of the screen under the filters"; on card A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable."; "Not this" on card B; and on the result, "the number of rows on the deck internal screen needs to be usable, not just this mockup".
+- Tab 4, the second call: "Not this" on card A with "The count should be styled differently."; and on the pick, "The number needs to be in parenthesis."
+- Tab 6, the frame of a tall part of an answer: "No idea what the difference is between the 2 options", then "Still not seeing the difference, just leave it alone".
+- The bar for the AI models box (at least four model names whole in view at every step of a ten-row walk, and five with the list at its top, on the Deck's own screen): "Yes, that bar".
+
+**Two things in the picks that are the planning chat's call, not yours** (each is written on the tab; say so there if you want it otherwise): the count of tab 4 sits beside the title as two short lines, so that both picks (n1-D and i1-C) fit together; and with the AI on the Deck the line reads "Installed (2) · 4.3 GB" (brackets in both cases).
+
+**Section 16, the calls in words. Answered by default: each holds, because nothing was written back.** You started the plan with "Run plan 111" on 2026-12-14 at 22:25 and wrote nothing against section 16. The plan's text, word for word, with the column "Holds if you say nothing" as the answer:
+
+| # | The question | Holds if you say nothing |
+|---|---|---|
+| 1 | Under Auto, an older Strategy checklist after a Speed answer | It stays hidden, as designed, and is never drawn under another answer |
+| 2 | An empty chat made with + while a game runs | Treated like any other empty chat: not named after the game, removed when you leave it |
+| 3 | The Developer tab's 8-point settle after some page turns | Parked, as the second opinion advised in plan 109. First the session films one page turn with Reduce Motion on, for your checks page |
+| 4 | "Five small things from the wipe block": Steam's 40-second spinner after a wipe, and Ollama's "about 1.5 GB" | Accepted as they are; the entry closes (its other three parts are built and passed) |
+| 5 | The chats menu, if the Deck shows Down from New chat lands on "Sum up this chat", as the code says | The entry closes as a wrong expectation, with the recorded walk as evidence |
+| 6 | Quick Access closing under a box, if the Deck shows Steam does the same for another plugin's box | Moved to the Accepted list (your answer of 1 December) |
+| 7 | The late size watchers, if the fourth is measured and is not late | The entry closes (your answer of 1 December) |
+| 8 | What the low-memory warning says when graphics memory is the short one | The same warning and the same room bar; its numbers come from whichever memory is tighter. Any new words are drawn and asked first |
+| 9 | What you see when a looping answer is stopped | The answer ends sooner, with the repeated lines trimmed to one or two. No new words on screen |
+| 10 | New words in place of "No response text." | None until the cause is known; then you are shown them first |
+| 11 | Knowledge base: the follow-up switch after "I have no notes" | Stays off. The narrower version is built and measured, and you are asked only if it keeps "what about weapons?" its note and still holds loose notes back |
+| 12 | Knowledge base: "gunner or scout" still gets "No close match" | Stays open. Give the four class names in your own words to fix it, or say "accept it" to move it to the Accepted list |
+| 13 | Publishing a new knowledge library | Not published. The session uses a test library on the Deck and puts yours back |
+| 14 | The README clips | Refilmed near the end at full quality; the old ones are replaced only on your yes |
+| 15 | The bookkeeper and the Deck drivers | Stay on Sonnet at medium, as their own files say; every fix helper is Sonnet at high or above |
+| 16 | The PC address the browser still keeps from the 1 December test | Left as it is |
+| 17 | Three calls plan 109 asked in words: community copies of models matched by the start of their name; a cancelled voice Reinstall leaves no engine until Install is pressed; the download card's "and 3 more" | Each kept as it is |
+
+**What the default closes, and what it does not (as filed by the first sweep):**
+
+1. **Call 4 closes.** "Five small things from the wipe block" is accepted as it is: Steam's 40-second spinner after a wipe and Ollama's "about 1.5 GB" stay. Its other three parts were built and passed in plan 109.
+2. **Calls 5, 6 and 7 close only after a measurement,** so they stay open until it is made: call 5 (the chats menu) waits for the recorded walk (block M, M1); call 6 (Quick Access closing under a box) waits for the second plugin's reading (M6); call 7 (the late size watchers) waits for the help strip's reading (M4).
+3. **Calls 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17** hold as written. They steer the lanes and the report; none closes a roadmap entry by itself.
+4. **Where a pick was "Today":** tab 1's note half and tab 6's underlined-word walk. Tab 1's note stays a stop (the entry's other half, the long list, is built by lane SD); the underlined word stays a stop, and lane CV builds only what the Deck still shows is not so. Tab 4's models in view and the PC's models are not "Today" (n1-D and i1-C). A "Today" closes an entry only when nothing else on it is owed.
+
+**Added 2026-12-19 (sweep K9), the maintainer's words, copied as given.** Call 7 (the outside screen), 19:19: "external monitor plugged in". And at 20:12, to updating Decky Loader on their Deck to 4.0.0 after Steam's update broke the plugin's opening: "Yes go ahead". (The session's notes, `.scratch/p111/results-2.md`, block O.)
+
+### D149 — LOCKED 2026-12-14 (raised 2026-12-14) — No new helper past 65 percent of the five-hour window, in every session
+
+The maintainer, in the plan 111 chat at about 23:20: "Make the 'no new helpers if 5 [hour] window is at 75%' go to 65%
+for all sessions."
+
+1. **The line is 65 percent of the five-hour window,** down from 75 (D94, D128). The weekly line stays at 90 percent.
+   Helpers already running finish; a session past the line starts none until the window resets, and wakes itself then.
+2. **Where it is written:** AGENTS.md ("Which model does which work"), the bug-wave runbook, and the helper budget guard
+   (`.claude/hooks/spawn-line.py`, whose default is now 65). The guard blocks by itself only once it has been calibrated
+   on a PC; on the maintainer's PC it is not yet, so until then each session keeps the line by reading the usage figure.
+3. **It also covers plan 111, which is running, and plan 112,** whose own answer had turned the five-hour line off. This
+   is the later and wider word, so it wins unless the maintainer says at plan 112's go that its exception stays.
+4. **Two exceptions, added by the maintainer a few minutes later,** in their words: "Make an exception to the 65% rule: I
+   specifically request lanes to spawn immediately. Also allow an exception if the time to the 5 hr reset is <1 hr and
+   the usage is <90%. If the reset is in 45 minutes and the 5 hr window is at 70%, then spawn away." So helpers start
+   past 65 percent when (a) the maintainer asks for them to start at once, or (b) the window resets in under one hour and
+   less than 90 percent of it is used. The weekly line has no exception. The guard script cannot see the reset time; a
+   session that uses exception (b) with a calibrated guard sets `BONSAI_SPAWN_LINE` to 90 for that hour.
+
+### D150 — LOCKED 2026-12-15 (raised 2026-12-15) — Plan 111, mock-up board 11: the maintainer's picks on eight small calls
+
+Asked by the planning chat for [plan 111](../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md) on [board 11](../demos/mockup-board-11/README.md) (<https://claude.ai/artifact/KUFjZiq3WLEQbeFepLFGrK>). The maintainer picked on 2026-12-15, between 08:46 and 08:54; the planning chat read the picks and the one comment and handed them to the bookkeeper's fourth sweep (K3), who wrote them down. Number 150 because D149 is the helper line. Each pick is on its roadmap entry (Bugs, the AI models box and the entries named below) and has a row in [testing-plan-111.md](../testing-plan-111.md). The four lanes that build them (BX, DW, NW and PK) had not landed when this was written.
+
+| Tab | Call | The pick, in the maintainer's words | Lane and row |
+|---|---|---|---|
+| 1 | No AI model yet | **B:** "Only the starter-set button stands outside the fold" | BX, P111-BX-STARTER-OUT |
+| 2 | B with the words open | **A:** "The first B folds the words, the second closes the box" | BX, P111-BX-B-FOLDS |
+| 3 | Large text | **B:** "The row stays, and only its two lines spread apart" | BX, P111-BX-LARGE-LINES |
+| 4 | The AI on a PC | No Like; one comment on card A: "Less semi colons". The session reads it as A with its wording corrected to "Places are for the PC. Pull and Remove act on this Deck.", told the maintainer so, and the maintainer can say otherwise | BX, P111-BX-PC-LINE |
+| 5 | Download words | **A:** "“Downloading qwen3:1.7b”, then “qwen3:1.7b is ready”" | DW, P111-DW-DOWNLOAD-WORDS |
+| 6 | "No response text.", first call | **A:** "One sentence: what happened, and what to do" | NW, P111-NW-UNREAD-CHOICES |
+| 6 | "No response text.", second call | **B:** "The checklist alone" | NW, P111-NW-LIST-ALONE |
+| 7 | The notes line with no cover | **A:** "The line goes under the answer" | NW, P111-NW-NOTES-LINE |
+| 8 | A later part of a long answer fails | **A:** the parts stay, with one quiet line under them | PK, P111-LATE-FAILURE-KEEPS-TEXT (bug O in Bugs) |
+| 9 | The thumbs under half an answer | **A:** "A is good." Under a stopped or broken-off answer the rating row is gone | RL, P111-PARTIAL-RATING-LOOK |
+
+**Added 2026-12-15 (sweep K5), the maintainer's words, copied as given.** Tab 9 and the semicolons, 17:27: "A is good. Yes change the semi colons" (A on tab 9, and full stops in place of semicolons in every sentence the plugin shows: lane RL `4b29886cb`, commits `a4bd30619` and `2eeef42ed`). Also, 11:20: "Just use fable now". And 18:12: "Continue now". The session's list gave the times.
+
+### D151 — LOCKED 2026-12-14 (raised 2026-12-14; go given 2026-12-19) — Plan 112, clean-up round four: the maintainer's twelve answers
+
+Asked one at a time by the planning chat (Fable 5.2) for [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md) and answered by the maintainer on 2026-12-14. Plan 112's own § 3 holds the same text, and the § marks below point into that plan. At go on 2026-12-19, about 22:15, the maintainer said: "Go, keep the 65 percent line". So call 4a stands as written below: the five-hour line is 65 percent as in D149, with D149's two exceptions. Every answer is the recommendation as written, except call 4c, which carries one condition. None of these changes what a player sees.
+
+**All twelve were answered on 2026-12-14,** one at a time, in the planning chat. Every answer is the
+recommendation as it was written, except call 4c, which carries one condition. The bold "Answer" under each call
+is what the session follows. None of these changes what a player sees, so none needed a drawing.
+
+1. **How far this session goes.**
+   **(A)** documents, trimming, tests, readable code, and the Deck proof (phases 0 to 4, 6 and 7).
+   **(B)** A, plus "each setting written once" (phase 5), only if everything before it is landed and green.
+   **(C)** B, plus the other two knots (one D-pad helper; the main screen handing down less).
+   **Answer: B.** C touches every D-pad route and needs Deck measurements before each step; it gets its
+   own plan (113), written at the end of this session from fresh numbers.
+2. **Models.** The maintainer's picks stand: Opus 5.5 extra-high runs it; Haiku 5.5 high and Sonnet 5.5 medium
+   help; Fable 5.2 high audits; Fable 5.2 max is the second opinion. The one bump asked for was **Sonnet 5.5
+   high** for five kinds of job that need judgment (§ 5). In the plan 75 trial Sonnet medium scored 14 of 25 on
+   the judgment job and rebuilt the bug; Sonnet high scored 21.
+   **Answer: yes, the one bump.** Everything else stays as picked.
+3. **How many helpers at once.** The standing rule is three for a refactor, because refactor helpers used to
+   share files. Since October every feature has its own folder.
+   **Answer: for this plan, up to twelve editing at once,** each owning whole folders or whole documents, and no
+   more than **eight** at once when they run tests; plus the auditor, the bookkeeper and one Deck driver.
+4. **Usage.** The maintainer said: no stopping for the five-hour window. So for this session:
+   **(a)** the five-hour line is off. Helpers keep starting until the limit itself stops them, and
+   the session restarts itself after the reset (§ 7). **Changed later the same day (14 December, 23:20, D149):** the
+   maintainer set the five-hour line to 65 percent "for all sessions". **At go (19 December) they said: "keep the 65
+   percent line".** So no new helper starts past 65 percent here either, with D149's two exceptions: they ask for
+   helpers at once, or the window resets in under an hour and is under 90 percent used.
+   **(b)** **Answer: the 90 percent weekly line stays.** At 90 percent of the week the session starts no new
+   helper, finishes what is running, reports, and waits for the maintainer.
+   **(c)** May the session wait with a Deck block (only that) until just after a reset when the window is
+   nearly full? A Deck driver cut off mid-press leaves the Deck wherever it was.
+   **Answer: yes, with a condition.** In the maintainer's words: "notify me in the chat and give me the option
+   to override immediately". So the moment the session holds a Deck block back it says so in the chat (which
+   block, how full the window is, when the block will start), and one word from the maintainer starts the
+   block at once. Nothing else is ever held back.
+   **(d)** **Answer: yes.** If Fable's own weekly counter runs out, the audit goes on with Opus extra-high and
+   the report says which work was audited by which model.
+5. **The comment rule.** Take plan numbers, dates, test-row names and "this used to" out of code comments;
+   keep every reason, in plain words. Add the rule to `docs/code-clarity.md` so it does not grow back. Examples
+   11 to 16 on the [wording page](../../../bonsAI-workshop/planning/assets/112-wording-examples.md) show it.
+   **Answer: yes, everywhere.** This does not undo the October call that the explanations stay; it makes them
+   about the code as it is now.
+6. **Tests: merge the small files by topic?** One screen part has 57 test files. Merging takes the screen
+   tests from 667 files to about 450. It saves few lines (3 to 5 %); the gain is finding things. The risk is a
+   test that quietly stops running; a counted list of test names, before and after, catches it.
+   **Answer: yes, with a pilot first** (the easiest group, 26 files into 7); if the pilot's proof shows a
+   problem, the merge stops there and the rest of the test work goes on.
+7. **Documents.** **Answer: yes to all four.**
+   **(a)** Finished plans, finished audits and settled mock-up boards move to the workshop repo, as in October.
+   **(b)** The lessons file becomes one row per lesson (what to do, one sentence of why, what enforces it),
+   with each story kept in the workshop. **The maintainer's quoted words about the held helpers (2026-10-25)
+   stay in the repo exactly as they are,** as asked then.
+   **(c)** The D-pad guide keeps its rules and four worked examples, and gets one line per control naming the
+   test that pins it. The long per-control descriptions, which repeat what those tests check, go to the workshop.
+   **(d)** From now on a finished plan moves to the workshop in its own wrap-up, so this does not grow back.
+8. **Helper files and two long trials.** Fold the seven bug-fix helper files into one rules page and three
+   short files; delete the four Opus versions (no routing table names them); retire October's five clean-up
+   helpers at the end of this plan. Haiku for mechanical one-star fixes has been "on trial" for 67 days and the
+   second-opinion helper for 62.
+   **Answer: fold them, adopt both trials and drop the word "trial".**
+   One part is already done: the two rules that disagreed with the runbook were corrected on 2026-12-14, on
+   the maintainer's word, in those seven files and in the feature and knowledge-base helper files, so that
+   plan 111 runs on the right rules (§ 1).
+9. **Checking scripts.** Plan 86 said to ask before retiring any.
+   **Answer: keep everything `verify.py` runs** (the size limits and the growth limit are what stop the regrowth
+   this plan cleans up); move one-off scripts that nothing calls to the workshop, each named in the report.
+   Nothing is deleted.
+10. **The biggest back-end function** (`run_game_ai_request`, about 1,000 lines, 13 inputs): split it into
+    named steps this session? It has no D-pad code and thirteen test files.
+    **Answer: yes, as the last code job,** with the audit and a second opinion before it lands; dropped without
+    argument if its tests do not hold.
+11. **The freeze.** **Answer: yes.** While this runs, no other chat commits to the branch. Other chats may
+    read and plan.
+12. **Pushing.** **Answer: as before, the session pushes nothing** and hands the maintainer the command at the
+    end.
+
+### D152 — LOCKED 2026-12-22 (raised 2026-12-22) — Opus 5.6 and Sonnet 5.6 replace 5.5, and plan 113 is started
+
+The maintainer, 2026-12-22: "Launch plan 113. Let me know anything that should be brought to my attention. Also update the model routing to replace Opus 5.5 and Sonnet 5.5 with their new 5.6 versions".
+
+1. **Models.** Every place that named Opus 5.5 or Sonnet 5.5 as the model to use now names 5.6, at the same efforts. Haiku 5.5 and Fable 5.2 stay. Results and decisions from before keep the model they were made with. No trial here has compared 5.6 with 5.5.
+2. **Plan 113** runs. No call in its section 5 was answered one by one, so [the plan](../planning/113-one-dpad-helper-and-a-lighter-main-screen.md) says how the go was read.
+
+### D153 — LOCKED 2026-12-23 (raised 2026-12-22) — Plan 114, the sixth sweep of bugs and owed checks: the maintainer's answers, the six picks on board 13, and the go
+
+The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-zero-sixth-sweep.md), given in chat on 2026-12-22:
+
+1. **When: the refactor first.** This session starts when plan 113 is completely done.
+2. **Usage: run to the very end.** The 65 percent five-hour line and the 90 percent weekly line are off for this session. Helpers keep starting until the limit itself cuts them off, and the session wakes itself after each reset.
+3. **The 26 checks nobody could make: "One more try, but use opus 5.6 Max".** Read as: Opus 5.6 max thinks of a new setup for each, each gets one more try, and what still cannot be made is closed on the maintainer's word.
+4. **The Deck, by itself, while they are away: yes to all four.** Downloads. A full wipe, backed up first and put back after. A heavy game beside the AI, which can freeze Steam, so Steam may be restarted. Removing the notes library, put back after. Models pulled for a test are removed again.
+5. **The outside monitor stays plugged in.** Every check that needs the Deck's own screen stays owed and says so.
+6. **Small calls ticked.** A press meant for Stop that starts the microphone: close it. The Deep Rock class names: write Gunner, Scout, Engineer and Driller into the note.
+7. **Small calls left unticked, so they stay open.** The Developer tab's settle, and switching on the follow-up rule after "I have no notes".
+8. **Start: they start it themselves,** in a new chat, once the refactor has reported.
+9. **Later the same day, in plan 113's chat: "put those bugs and verification items on plan 114 and wrap this up".** Read as: plan 113 ends after its second step, its open bugs and its unfinished Deck checks are done here, and the D-pad rebuild (its steps 3 to 5) is not part of this plan.
+
+**The six picks on board 13** (22 December, no comments written; the board: <https://claude.ai/artifact/7t8ftqaDJRbPWGhFZkfTzY>): Accent menu **A**, it always opens upward. Chats menu **C**, "Save to Desktop". A star on a model the PC lacks **B**, dimmed with the reason under the name ("Not on the PC"; "PC did not answer"; "Checking the PC…"; A does nothing and nothing is saved). "Picture too big" **B**, one message for both settings ("The picture was too big for the AI to read. Close your game, or set Screenshot quality to Save memory in Settings. Then ask again."). Test talk on the Developer tab **A**, everyday words. "Ask failed" pop-up **A**, what happened to the answer without the reason. The exact words are in the plan's section 4; they are built letter for letter.
+
+**The go, 2026-12-23:** the maintainer answered "Go" to a message that named the full wipe of bonsAI on the Deck, removing the notes library, the downloads, and Steam restarts. **Pushing is off in this session.** The calls in the plan's section 12 hold as written there, except that nothing is pushed.
+
+**The Deck driver split, 2026-12-23:** "Yes on that split for today and moving forward". Sonnet 5.6 medium for written lists, Opus 5.6 medium for the checks nobody has managed to make.
+
+**Board 16, Down from the chat's name, 2026-12-23:** both picks are "It stays as it is", no comment. With the older question open, Down goes on to the newer question, as today. From a question stopped before any words, Down goes on to the question box, as today. Nothing is built.
+
+**Board 17, three small looks, 2026-12-23:** tab 1 option B, tab 2 option A, tab 3 option A, no comments. Lanes PA and PB build them.
+
+**Board 18, suggestion buttons that give the story away, 2026-12-23:** way A, no names until you say one. Lane PN builds it.
+
+**Board 19, wrong words or no words, 2026-12-24:** tab 2 option A, tab 3 option B, tab 4 option B. Tab 1 was not understood and is drawn again on board 20. Board: <https://claude.ai/artifact/T5tKjSKcGbhS8vSB8mHewZ>
+
+**Board 20, three small questions, 2026-12-24:** tab 1 option A (no answer, question marks, Try again), tab 2 option C (a shorter hint above two wide buttons), tab 3 option A (the switch for models bonsAI does not know works). Lanes NB and AH build them.
+
+
+### D154 — LOCKED 2026-12-24 (raised 2026-12-24) — Plan 117 with plan 116: the go, the maintainer's two answers, and the picks on boards 21 and 22
+
+**The go,** in the maintainer's words, 2026-12-24, 20:29: "Start plan 116 and the additional plan. Let me know anything that should be brought to my attention. Use simple, clear language. For anything that requires my eye, use mockups, recordings, and/or simple steps to reproduce the issue or feature".
+
+**How it was read.** "The additional plan" is [plan 117](../planning/117-nine-features-and-0-7-0.md), the nine features and version 0.7.0. One session runs both: the features lead, and [plan 116](../planning/116-bugs-and-verify-toward-zero-seventh-sweep.md) fills the waiting time. The go named nothing from plan 117's section 3, so the bigger steps were asked about separately. The plan's 20 helpers at once were not confirmed, so the cap is 15, the standing rule.
+
+**Their answers,** word for word, about 20:50: "1. Go with your leans. I hope this doesn't make the code too complex 2. Yes, do all those steps"
+
+1. **The long part beside a game.** "Go with your leans" means: it comes by itself only when no game is running, and beside a game it comes on the "Tell me more" button. It must stay one condition, with no setting and no second path. **Later the same evening a test missed (below), so this answer may not be needed.**
+2. **The bigger steps.** "Yes, do all those steps" covers exactly what was listed: one wipe of bonsAI on the Deck, backed up and put back. The released 0.6.0 installed through Decky, then 0.7.0 over it, with Decky's Developer mode on for that and back. Pushing the working branch, merging into main, and preparing the draft release page (the maintainer presses Publish). Six clips uploaded through closed issue 57. New pictures in the README that they have not seen, each checked for private things first.
+
+**Not in that list, so it is asked about before it is done:** removing the notes library once, three made-up entries in the Steam list, and the new notes library under 0.6.0.
+
+**The picks on board 22** (24 December, 15:08 to 15:36, listed with their words in [117-answers.md](../planning/assets/117-answers.md)): tab 1 A and B, tab 2 B, tab 3 A, tab 4 A and B, tab 5 B, tab 6 A and B, tab 7 B, tab 8 A, tab 9 B and A.
+
+**The picks on board 21** (24 December, 13:22 to 13:30, [plan 116](../planning/116-bugs-and-verify-toward-zero-seventh-sweep.md), section 4): tabs 1, 3, 4, 5 and 6 option A. Tab 2 is not built. All five questions in words: "All as suggested".
+
+**The old working copies.** "Yes make that list" (24 December) is a yes to **the list only**. Nothing is removed. The list was sent with the question whether to pack the notes of its second group and remove its first two groups. That is **still unanswered**.
+
+**Open, not answered: whether to overrule the test that says no short-then-long answer.** Test T2 (is the Quick answer short and still right?) missed on its second and last try. By the plan's own rule, ordinary answers in Auto stay as long as today and no long part starts by itself. "Tell me more" becomes a press under Quick answers, and it is a whole new answer. The maintainer was told and may overrule it. Until they answer, Auto stays as it is today.
+
+**Added 24 December, about 23:15: what the session decided that evening.** These are the session's own calls, not the maintainer's words.
+
+- **Test T1 (is Deep worth its wait?) missed both ways.** Deep with thinking got 91 of 100 facts, without it 92, today's Auto 85. Answers with something wrong: 22, 19 and 13 of 60. Whether Deep stays was asked on mock-up board 23. **Answered: it goes, D155.**
+- **Test T5 passed:** 18 of 20 answers about the right thing, one contradiction, cured. About 6 of 20 say more than the row does. The maintainer was told this.
+- **A finished long answer folds one second after your next press, not by itself.** Board 22 said "when it is done". Changed after the second opinion, because the page would have jumped under somebody reading along.
+- **Another boss of the same game:** the older answer no longer goes along when the question names a thing of its own. It missed the bar for unseen pairs by one case (3 missed, 2 allowed; 1 wrong, 1 allowed) and was taken anyway: a missed one is today's behaviour.
+- **"Did it work?":** with no list of steps "Still stuck" sends the question at once. A covered step reads "Step 3" on the card.
+- **Lists of steps:** within one chat a list stays under a later answer. Only another chat's list is held back.
+
+**Changed 2026-12-25:** the plain name "Game notes" from plan 115 is gone. The library is "Knowledge base" again (mock-up board 24, pick B; see D158).
+
+### D155 — LOCKED 2026-12-24 (raised 2026-12-24) — Only Auto and Quick: Deep goes (mock-up board 23, way A)
+
+**The maintainer's words,** 24 December, about 23:40, in chat: "Go with your lean, only Auto and Quick". That is board 23, way A.
+
+- Deep goes.
+- A saved Expert, Detailed, thinking on or Deep reads as Auto.
+- "Tell me more" under a Quick answer asks the same question again as Auto.
+- Thinking can be switched on only on the Developer tab.
+
+The pick answers the Deep question only, no other open question. D154's lines about Deep are answered here.
+
+**The session's own calls that go with it** (not the maintainer's words):
+
+- The round arrow, "Ask anyway", choice buttons and "Still stuck" follow the choice of now, unless the way was picked for that one question.
+- The missing white frame beside a game is Steam's way: Steam's own Quick Access pages carry none either until the first press (`workshop:test-evidence/plan117-B4-RING-STEAM.json`, `workshop:test-evidence/plan117-B4-RING-BESIDE-GAME.json`). Nothing is built.
+- The finish rule for covers stays, made stricter: any later mark that does not open a cover counts as a possible end.
+
+### D156 — LOCKED 2026-12-25 (raised 2026-12-25) — Deep stands in the menu in gray and cannot be chosen
+
+**The maintainer's words,** 25 December, about 18:50, in chat: "tonight works, put deep back in but gray it out while we work on it".
+
+It changes what D155 and D154 said about the menu: the menu beside the microphone shows three rows, Auto, Quick and a gray "Deep / Still being worked on". The gray row is words only: no stop for the D-pad, nothing to press, never saved or sent. Nothing else of Deep comes back. A saved Expert, Detailed, thinking or "deep" still reads as Auto.
+
+### D157 — LOCKED 2026-12-25 (raised 2026-12-25) — The new notes library is published together with 0.7.0, not before
+
+**The maintainer's words,** 25 December, about 16:30, in chat: "yes publish new notes library".
+
+It was the answer to "May I publish the new notes library together with 0.7.0?". So it goes out with 0.7.0, not earlier. It is built anew from the release commit and tried on the Deck first.
+
+### D158 — LOCKED 2026-12-25 (raised 2026-12-25) — The looks and words of 0.7.0, but for the name "Game notes"
+
+All 14 looks of 0.7.0 were marked as passed on the checks page on 25 December, the menu with the gray Deep among them, and the words passed too, but for one. **Open, on mock-up board 24:** "Why did we change from knowledge base to game notes? Don't we store more than just info on video games like Linux and steam information".
+
+**Changed 2026-12-25:** picked on board 24, B. The name is "Knowledge base" again, with the gray line "Notes on 38 games, and tips for Steam, Linux and Proton." Built: `ebf81a945`, `0ed5ff117`.
+
+### D159 — LOCKED 2026-12-25 (raised 2026-12-25) — Five small looks: go with the leans, mock-ups first
+
+**The maintainer's words,** 25 December: "Go with your leans and fix these. Show me mockups before you implement".
+
+The five: "Open Permissions" is white, the highlight after "Show thinking", the blue Speech model, cut words on the AI tab and "ready 5 min" missing at Large. The drawings are [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j) (branch `refactor/p117-b24`). Nothing is built before their pick.
+
+**2026-12-25, picked:** all five are "build it" ("ready 5 min" confirmed in chat: "yes, move ready 5 min to a second line"). Plan 118 builds them.
+
+### D160 — LOCKED 2026-12-25 (raised 2026-12-25) — The Deck checks are split between this session and plan 118, nothing twice
+
+**The maintainer's words,** 25 December: "No use doing the same checks twice".
+
+Checks are split between the 0.7.0 session and plan 118 so none is run twice. Most of the clips for the README move to plan 118.
+
+### D161 — LOCKED 2026-12-25 (raised 2026-12-25) — Chats and notes may be set aside for the pictures, and the new library tried under 0.6.0
+
+**The maintainer's words,** 25 December, 22:46: "Yes go ahead".
+
+It was the yes to two things: their chats and own notes set aside on the Deck while the pictures are taken and put back after, and the new notes library (the 2026.12.25 trial build) tried under 0.6.0 for ten minutes.

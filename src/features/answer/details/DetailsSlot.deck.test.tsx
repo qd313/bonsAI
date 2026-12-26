@@ -5,7 +5,8 @@
  *          the level the Deck check looks at: what the slot above the question box shows (the computed
  *          visibility, with the plugin's real stylesheet) at each place in the chat, where the ring is
  *          after each press, where the real line sits on screen, and whether the details opened in the
- *          chat under the real line.
+ *          chat under the real line. Also Left on both lines, the slot's and the answer's own, with the help
+ *          chip up as on the Deck (two Lefts hold, the third reaches Steam's menu; plan 105 C5, plan 106 F2).
  * Used for: DetailsSlot.tsx, detailsSlotStore.ts, buildReplyActionsElement.tsx (the real line) and
  *           useMainTabAskBarFocus.ts (Up from the question box), rendered together in the real MainTab.
  * Solves: jsdom has no layout, so every box is given in the Deck's numbers (the pane from y 88 to 366,
@@ -19,6 +20,7 @@
  */
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubReducedMotion } from "../../../test-harness/reducedMotion";
 import { act, cleanup, render } from "@testing-library/react";
 
 import { MainTab } from "../../main-tab/MainTab";
@@ -31,6 +33,7 @@ import { buildBonsaiScopeStylesheet } from "../../../styles/bonsaiScopeStyleshee
 import { buildDetailsSlotSection } from "./detailsSlotStyles";
 import { PANE_TOP } from "../../../test-harness/deckAnswerWalk";
 import { resetDetailsSlotStore } from "./detailsSlotStore";
+import { DIR_RIGHT, hearPress, pressLeft, type LeftResult } from "../../../test-harness/steamLeftPress";
 import { PRESET_CHIP_HEIGHT_PX } from "../../preset-carousel/presetRowLayout";
 
 type Handlers = Partial<Record<"onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight" | "onOKButton" | "onCancelButton", (e?: unknown) => unknown>>;
@@ -72,6 +75,9 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, Focusable: withNav(stubs.Focusable), TextField: withNav(stubs.TextField) };
 });
 
+/* These walks read a long answer whole; folding has its own (MainTabChatTranscript.answerFold.test.tsx). */
+vi.mock("../fold/whereAnswerFolds", () => ({ whereAnswerFolds: () => null }));
+
 /* ---------- the Deck's numbers ---------- */
 const DOCK_TOP = 290;
 const PANE_BOTTOM = 366;
@@ -82,8 +88,8 @@ const HEADER: Box = [100, 130];
 const SECTIONS: Box[] = [[140, 320], [328, 508], [516, 696]];
 const RATING: Box = [704, 736];
 const LINE: Box = [744, 759];
-const TABS: Box = [767, 800];
-const LADDER: Box = [808, 1100];
+/* The panel's chips and their box, under the line (the "This answer | Session" row above them went in plan 105). */
+const LADDER: Box = [767, 1100];
 /** The slot's two faces share the chip's height (read from the chip, never typed here as a number). */
 const SLOT_FACE: Box = [DOCK_TOP, DOCK_TOP + PRESET_CHIP_HEIGHT_PX];
 const ASK_BAR: Box = [DOCK_TOP + PRESET_CHIP_HEIGHT_PX + 2, PANE_BOTTOM];
@@ -96,7 +102,7 @@ function rect(top: number, bottom: number): DOMRect {
   return { top, bottom, left: 0, right: 300, width: 300, height: bottom - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
 }
 function panelOpen(): boolean {
-  return Boolean(pane.querySelector(".bonsai-details-tabs-row"));
+  return Boolean(pane.querySelector(".bonsai-chip-ladder"));
 }
 /** The box the Deck would give `el`: fixed in the dock, scrolling everywhere else. */
 function screenBox(el: Element): Box {
@@ -111,7 +117,6 @@ function screenBox(el: Element): Box {
 }
 function pageBox(el: Element): Box {
   if (el.closest(".bonsai-chat-details-divider")) return LINE;
-  if (el.closest(".bonsai-details-tabs-row")) return TABS;
   if (el.closest(".bonsai-chip-ladder")) return LADDER;
   const stop = el.closest(".bonsai-answer-stop");
   if (stop) {
@@ -186,7 +191,8 @@ function snapshot(): TransparencySnapshot {
 
 /** `live`: the answer is the live turn (still asking, settling, or finished before the chat's reload). */
 type LiveTurn = { text: string; asking: boolean; streaming: boolean };
-function Harness({ asking = false, prompts, live }: { asking?: boolean; prompts?: string[]; live?: LiveTurn }) {
+/** `helpChip`: the "How to use bonsAI" chip still up, so the Main tab draws it in place of the slot (MainTabPresetRow). */
+function Harness({ asking = false, prompts, live, helpChip = false }: { asking?: boolean; prompts?: string[]; live?: LiveTurn; helpChip?: boolean }) {
   const expanded = "t1";
   const turn: AskThreadCollapsedTurn = { id: "t1", question: QUESTION, answer: ANSWER, transparency: snapshot() };
   const props = {
@@ -197,13 +203,13 @@ function Harness({ asking = false, prompts, live }: { asking?: boolean; prompts?
     lastExchange: { question: QUESTION, answer: ANSWER }, transparencySnapshot: snapshot(),
     liveReplyFeedbackRating: null, onReplyFeedback: () => {}, onReplyMicroAction: () => {},
     onAskOllama: async () => {}, onTurnActivate: () => {}, onRetryLastResponse: () => {},
-    suggestedPrompts: (prompts ?? ["How can I optimize for battery life?"]).map((text) => ({ text })), showPluginHelpChip: false,
-    presetChipAnimation: "static", recentScreenshots: [],
+    suggestedPrompts: (prompts ?? ["How can I optimize for battery life?"]).map((text) => ({ text })), showPluginHelpChip: helpChip,
+    recentScreenshots: [],
     setUnifiedInput: () => {}, presetCarouselInject: null, setIsUnifiedInputFocused: () => {},
     isUnifiedInputFocused: false, ollamaIp: "127.0.0.1",
     onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
     setSelectedAttachment: () => {}, clearUnifiedInput: () => {}, showSearchClearButton: false, mediaError: "",
-    onAskModeChange: () => {}, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
+    answerMenu: { control: "auto", onPick: () => {} }, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
     unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
     unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
     askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },
@@ -219,7 +225,7 @@ function Harness({ asking = false, prompts, live }: { asking?: boolean; prompts?
   return <MainTab {...props} />;
 }
 
-function renderChat(asking = false, live?: LiveTurn) {
+function renderChat(asking = false, live?: LiveTurn, helpChip = false) {
   const scope = document.createElement("div");
   scope.className = "bonsai-scope";
   pane = document.createElement("div");
@@ -228,7 +234,7 @@ function renderChat(asking = false, live?: LiveTurn) {
   Object.defineProperty(pane, "clientHeight", { value: PANE_BOTTOM - PANE_TOP, configurable: true });
   scope.appendChild(pane);
   document.body.appendChild(scope);
-  const view = render(<Harness asking={asking} live={live} />, { container: pane });
+  const view = render(<Harness asking={asking} live={live} helpChip={helpChip} />, { container: pane });
   pane.querySelectorAll<HTMLElement>('[data-decky-ui="Focusable"], [data-decky-ui="TextField"]').forEach((el) => {
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
   });
@@ -321,6 +327,10 @@ function focusQuestionBox() {
 }
 
 beforeEach(() => {
+
+  /* The row decodes its chips unless the system asks for less motion (plan 105); this test reads plain chips. */
+
+  stubReducedMotion(true);
   vi.useFakeTimers();
   resetUiDocument();
   resetNavFocusRegistry();
@@ -344,6 +354,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   document.head.innerHTML = "";
   document.body.innerHTML = "";
@@ -371,6 +382,30 @@ describe("what the slot above the question box holds as the chat scrolls (the dr
       [470, "chip"], // coming back up: still wholly on screen, so the chip stays
       [300, "line: Show details ↓"],
     ]);
+  });
+
+  /*
+   * Plan 105 (plan105-P105-ANSWER-END-01.json, Deck 2026-11-17): after a long answer the page came up to
+   * its very end, the real line stood 3 px above the dock, and the slot kept showing "Show details" for
+   * a minute: 8 px of holding on at the edge, asked of a pane that cannot scroll one pixel further.
+   */
+  it("brings the chip back when the page has come up to its end, the line 1 px inside the dock", () => {
+    renderChat();
+    scrollChatTo(300); // the answer is read, its line behind the dock: the slot holds the line
+    expect(slotHolds()).toBe("line: Show details ↓");
+
+    /* The page ends here: the line is on screen by 1 px, as at 470 in the walk above, and cannot go further. */
+    Object.defineProperty(pane, "scrollHeight", { value: 470 + (PANE_BOTTOM - PANE_TOP), configurable: true });
+    scrollChatTo(470);
+
+    expect(slotHolds()).toBe("chip");
+  });
+
+  it("keeps the line for a page that still scrolls on, the same 1 px inside the dock", () => {
+    renderChat();
+    scrollChatTo(300);
+    scrollChatTo(470);
+    expect(slotHolds()).toBe("line: Show details ↓");
   });
 
   it("keeps the dock the same height: both faces sit in one cell as tall as a suggestion chip", () => {
@@ -423,10 +458,19 @@ describe("the ring around the slot", () => {
     focusQuestionBox();
     press("onMoveUp");
     expect(nameOf(ring())).toBe("slot line");
+    /* Whether the chip was drawn at the instant the ring arrived on it, not only once things settled (plan 109 FA). */
+    const drawnOnArrival: boolean[] = [];
+    const onArrive = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(".bonsai-details-slot__chips")) drawnOnArrival.push(visible(slotChips()));
+    };
+    document.addEventListener("focusin", onArrive, true);
     scrollChatTo(560); // a finger scrolls the chat: the real line comes on screen
+    document.removeEventListener("focusin", onArrive, true);
     expect(slotHolds()).toBe("chip");
     expect(nameOf(ring())).toBe("chip");
     expect(ringVisible()).toBe(true);
+    expect(drawnOnArrival.length, "the ring was handed to a chip").toBeGreaterThan(0);
+    expect(drawnOnArrival, "the chip was hidden when the ring arrived on it").not.toContain(false);
     scrollChatTo(300);
     expect(nameOf(ring())).toBe("slot line");
     expect(ringVisible()).toBe(true);
@@ -452,6 +496,56 @@ describe("the ring around the slot", () => {
   );
 });
 
+/*
+ * Plan 109 FA (the second opinion's call): the ring is never left on the slot's copy of the line while it is not drawn.
+ * The hand-over above runs only at a swap, so a ring that reaches the copy while it is already hidden (Steam reads no
+ * CSS, and its own step can land there) was never moved. The slot's regular check hands it to the chips, else to the
+ * question box, within one tick (a third of a second), also when the answer has no live line to stand in for.
+ */
+describe("the ring is never left on the slot's copy while it is hidden", () => {
+  /** Steam's own step onto the copy: the ring lands on it with no handler of ours asked. */
+  const landOnCopy = () => act(() => slotLine().focus());
+  const THIRD_OF_A_SECOND = 333;
+
+  it("ring on the shown copy, the ring leaves, the copy hides, the ring put back: a chip within a third of a second", () => {
+    renderChat();
+    scrollChatTo(300);
+    focusQuestionBox();
+    press("onMoveUp");
+    expect(nameOf(ring())).toBe("slot line");
+    focusQuestionBox(); // the ring leaves the copy
+    scrollChatTo(560); // the real line comes on screen: the slot shows the chip, the copy is hidden
+    expect(slotHolds()).toBe("chip");
+    landOnCopy();
+    expect(visible(slotLine()), "the copy is hidden").toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(THIRD_OF_A_SECOND);
+    });
+    expect(nameOf(ring())).toBe("chip");
+    expect(ringVisible()).toBe(true);
+  });
+
+  it("with no live line to stand in for (a question being answered greys it), the ring on the hidden copy goes to a chip", () => {
+    renderChat(true);
+    scrollChatTo(300);
+    expect(slotHolds()).toBe("chip");
+    landOnCopy();
+    act(() => {
+      vi.advanceTimersByTime(THIRD_OF_A_SECOND);
+    });
+    expect(nameOf(ring())).toBe("chip");
+  });
+
+  it("leaves a ring on the shown copy where it is", () => {
+    renderChat();
+    scrollChatTo(300);
+    expect(slotHolds()).toBe("line: Show details ↓");
+    landOnCopy();
+    settle();
+    expect(nameOf(ring())).toBe("slot line");
+  });
+});
+
 describe("A, B and Hide details ↑ on the slot's line", () => {
   it.each(["top", "padded"] as const)(
     "A opens the details under the real line, puts that line 8 px from the top, and the ring ends on it (%s glide)",
@@ -469,10 +563,10 @@ describe("A, B and Hide details ↑ on the slot's line", () => {
       expect(hoisted.transfers.map(nameOf)).toContain("real line");
       expect(nameOf(ring())).toBe("real line");
       // The details opened in the chat, right under the real line, not in the dock.
-      const tabs = pane.querySelector(".bonsai-details-tabs-row");
-      expect(tabs).not.toBeNull();
-      expect(tabs!.closest(".bonsai-main-tab-dock")).toBeNull();
-      expect(realLine().compareDocumentPosition(tabs!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const chips = pane.querySelector(".bonsai-chip-ladder");
+      expect(chips).not.toBeNull();
+      expect(chips!.closest(".bonsai-main-tab-dock")).toBeNull();
+      expect(realLine().compareDocumentPosition(chips!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(realLine().textContent).toContain("Hide details ↑");
       // The real line sits 8 px below the top of the reading area.
       expect(realLine().getBoundingClientRect().top).toBe(PANE_TOP + 8);
@@ -488,9 +582,9 @@ describe("A, B and Hide details ↑ on the slot's line", () => {
     focusQuestionBox();
     press("onMoveUp");
     press("onOKButton");
-    expect(pane.querySelector(".bonsai-details-tabs-row")).not.toBeNull();
+    expect(pane.querySelector(".bonsai-chip-ladder")).not.toBeNull();
     press("onCancelButton");
-    expect(pane.querySelector(".bonsai-details-tabs-row")).toBeNull();
+    expect(pane.querySelector(".bonsai-chip-ladder")).toBeNull();
     expect(nameOf(ring())).toBe("real line");
   });
 
@@ -513,7 +607,7 @@ describe("A, B and Hide details ↑ on the slot's line", () => {
 
     press("onOKButton");
 
-    expect(pane.querySelector(".bonsai-details-tabs-row")).toBeNull();
+    expect(pane.querySelector(".bonsai-chip-ladder")).toBeNull();
     expect(realLine().textContent).toContain("Show details ↓");
     expect(nameOf(ring())).toBe("real line");
     expect(realLine().getBoundingClientRect().top).toBe(PANE_TOP + 8);
@@ -950,5 +1044,104 @@ describe("an answer finishing while the ring is on a chip, size watchers live", 
     } finally {
       globalThis.ResizeObserver = StandIn;
     }
+  });
+});
+
+/* ---------- Left out to Steam's menu (plan 105, lane C5) ---------- */
+/** Steam's ring for steamLeftPress.ts: the page's focus, moved by Steam's own step. */
+const leftWorld = { ring: () => (ring() === document.body ? null : ring()), move: (el: HTMLElement) => el.focus() };
+/** Up to `n` Lefts as Steam delivers them (steamLeftPress.ts), each followed by Steam's glide; stops once one moves. */
+function threeLefts(n = 3): LeftResult[] {
+  const out: LeftResult[] = [];
+  for (let i = 0; i < n && out[out.length - 1] !== "moved" && out[out.length - 1] !== "out"; i++) {
+    let r: LeftResult = "held";
+    act(() => {
+      r = pressLeft(leftWorld).result;
+    });
+    steamGlide(ring());
+    settle();
+    out.push(r);
+  }
+  return out;
+}
+
+describe("Left out to Steam's menu from the dock's slot (plan 105, lane C5, row P105-LEFT-TO-MENU-01)", () => {
+  it.each(["top", "padded"] as const)("on the slot's line two Lefts hold and the third reaches Steam's menu (%s glide)", (r) => {
+    rule = r;
+    renderChat();
+    scrollChatTo(300);
+    focusQuestionBox();
+    press("onMoveUp");
+    expect(nameOf(ring())).toBe("slot line");
+    expect(threeLefts()).toEqual(["held", "held", "out"]);
+    expect(ring()?.getAttribute("aria-label")).toBe("Steam's menu");
+  });
+
+  it("Left, Right (held), Left, Left on the slot's line keeps the ring there: the Right starts the run again", () => {
+    renderChat();
+    scrollChatTo(300);
+    focusQuestionBox();
+    press("onMoveUp");
+    expect(threeLefts(1)).toEqual(["held"]);
+    act(() => hearPress(ring()!, DIR_RIGHT));
+    expect(press("onMoveRight")).toBe(true);
+    expect(nameOf(ring())).toBe("slot line");
+    expect(threeLefts()).toEqual(["held", "held", "out"]);
+  });
+});
+
+/*
+ * Plan 106 lane F2. The "Show details" line plan 105's block D3b pressed was the answer's own, in the chat: the help
+ * chip was still up, so the Main tab drew it and no slot at all (the page held no "details-slot" element,
+ * workshop:test-evidence/plan105-P105-ANSWER-END-01-d3b.json; the picture -show-details-out.png shows the line above the
+ * help chip). Up from the question box met the help chip, the next Up that line, and its first Left went out
+ * (plan105-P105-LEFT-TO-MENU-01-d3b.json). Only the slot's copy counted Left; the answer's own line left it to Steam.
+ */
+describe("Left out to Steam's menu from the answer's own Show details line (plan 106 lane F2, row P105-LEFT-TO-MENU-01)", () => {
+  /** The Deck's walk in block D3b: help chip up, chat at the newest answer, Up and Up from the question box. */
+  function ringOnTheLineTheDeckPressed(r: "top" | "padded" = "top") {
+    rule = r;
+    renderChat(false, undefined, true);
+    scrollChatTo(560);
+    expect(pane.querySelector(".bonsai-details-slot")).toBeNull();
+    focusQuestionBox();
+    press("onMoveUp");
+    expect(ring()?.getAttribute("aria-label")).toBe("How to use bonsAI — open quick start");
+    press("onMoveUp");
+    expect(nameOf(ring())).toBe("real line");
+  }
+
+  it.each(["top", "padded"] as const)(
+    "help chip up, as on the Deck: Up, Up from the question box reaches the answer's own line, where two Lefts hold and the third reaches Steam's menu (%s glide)",
+    (r) => {
+      ringOnTheLineTheDeckPressed(r);
+      expect(threeLefts()).toEqual(["held", "held", "out"]);
+      expect(ring()?.getAttribute("aria-label")).toBe("Steam's menu");
+    },
+  );
+
+  it("Left, Right, Left, Left on the answer's own line keeps the ring there: the Right heard at the page starts the run again", () => {
+    ringOnTheLineTheDeckPressed();
+    expect(threeLefts(1)).toEqual(["held"]);
+    act(() => hearPress(ring()!, DIR_RIGHT));
+    press("onMoveRight");
+    expect(nameOf(ring())).toBe("real line");
+    expect(threeLefts()).toEqual(["held", "held", "out"]);
+  });
+
+  it("a Left held down on the answer's own line never leaves", () => {
+    ringOnTheLineTheDeckPressed();
+    const out: LeftResult[] = [];
+    for (let i = 0; i < 12; i++) act(() => void out.push(pressLeft(leftWorld, i > 0).result));
+    expect(out).toEqual(Array(12).fill("held"));
+    expect(nameOf(ring())).toBe("real line");
+  });
+
+  it("suggestion chips up instead: the answer's own line counts the same", () => {
+    renderChat();
+    scrollChatTo(560);
+    expect(slotHolds()).toBe("chip");
+    ringOnRealLine();
+    expect(threeLefts()).toEqual(["held", "held", "out"]);
   });
 });

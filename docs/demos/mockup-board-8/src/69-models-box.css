@@ -1,0 +1,115 @@
+<style>
+/* ============================================================
+   Board 8, tab 9 (plan 109): the AI models box, before and after the list-room fix (commit 4af884764).
+   Sizes and colours are the box's own stylesheet (gamepadAndPullModels.ts, buildPullModelsStylesheet) at the
+   Deck's own screen, 854 by 534 points. The places of the title, Advanced, the word line and the footer are taken
+   from the Deck pictures plan109-M-PULL-*.png (1280 by 800, divided by 1.5); with them the body is 230.1 tall in
+   all four states, as on the Deck, and the list's window is the number the fix's test computes. Everything .b8t9-.
+   ============================================================ */
+
+/* the Deck's screen, with Steam's top and bottom bars */
+.b8t9-screen { position: relative; width: 854px; height: 534px; overflow: hidden; background: radial-gradient(120% 90% at 30% 40%, #1d2733, #0b0f14 70%);
+  font-family: var(--q-font); color: #dcdedf; text-align: left; display: flex; align-items: center; justify-content: center; }
+.b8t9-top, .b8t9-foot-bar { position: absolute; left: 0; right: 0; height: 40px; display: flex; align-items: center; padding: 0 16px; box-sizing: border-box; background: rgba(0,0,0,.55); font-size: 13px; color: #fff; }
+.b8t9-top { top: 0; justify-content: flex-end; gap: 22px; }
+.b8t9-foot-bar { bottom: 0; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.b8t9-foot-bar b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; margin: 0 6px 0 16px; color: #fff; }
+.b8t9-foot-bar b.a { background: #2a9d3a; } .b8t9-foot-bar b.b { background: #c0392b; }
+
+/* the box: 657 wide, its words 604 wide (24 in from the left, 29 from the right) */
+.b8t9-modal { position: relative; z-index: 1; width: 657px; box-sizing: border-box; padding: 22px 29px 25px 24px; background: #0f141a; border: 2px solid #343a42; border-radius: 2px; }
+.b8t9-title { font-size: 21px; font-weight: 700; line-height: 32px; color: #fff; }
+.b8t9-adv-row { display: flex; justify-content: flex-end; margin-top: 9px; height: 23px; }
+.b8t9-adv { display: inline-flex; align-items: center; padding: 0 8px; font-size: 10px; font-weight: 700; color: #9ce7ff; border: 1px solid rgba(255,255,255,.18); border-radius: 3px; background: rgba(255,255,255,.04); }
+
+/* the body: header line, then the strip, the try-order row and the list. Gaps 6 before the fix, 4 after. */
+.b8t9-shell { margin-top: 11px; display: flex; flex-direction: column; gap: 6px; }
+.b8t9-main { display: flex; flex-direction: column; gap: 6px; }
+.b8t9-now .b8t9-shell, .b8t9-now .b8t9-main { gap: 4px; }
+.b8t9-head-line { display: flex; gap: 8px 14px; font-size: 11px; line-height: 15px; height: 15px; color: #b8cce0; }
+.b8t9-strip { display: flex; flex-direction: column; gap: 4px; }
+.b8t9-sws { display: flex; align-items: center; gap: 6px; }
+.b8t9-sw { flex: 1 1 0; min-width: 0; height: 30px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; font: inherit; font-size: 11.5px;
+  color: #dcdedf; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); border-radius: 4px; }
+.b8t9-knob { position: relative; width: 30px; height: 16px; border-radius: 8px; background: #1a9fff; flex: none; }
+.b8t9-knob::after { content: ""; position: absolute; top: 1px; left: 15px; width: 14px; height: 14px; border-radius: 50%; background: #fdfeff; }
+.b8t9-count { flex: none; font-size: 11px; font-weight: 700; color: #9ce7ff; padding: 0 2px; white-space: nowrap; }
+.b8t9-find { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: 4px; }
+.b8t9-now .b8t9-find { padding-top: 2px; }
+.b8t9-flabel { flex-basis: 100%; font-size: 9.5px; line-height: 20px; height: 20px; color: #8fa8c4; }
+.b8t9-words { flex-basis: 100%; display: flex; gap: 4px; overflow: hidden; }
+.b8t9-word { flex: none; height: 22px; padding: 0 9px; font: inherit; font-size: 10.5px; white-space: nowrap; border-radius: 11px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: #dce8f4; }
+.b8t9-word.more { color: #9ce7ff; border-style: dashed; }
+.b8t9-chip { flex: none; min-height: 24px; height: 24px; padding: 2px 8px; font: inherit; font-size: 9px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #dce8f4; box-sizing: border-box; }
+.b8t9-chip.on { border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.18); color: #e0f2fe; }
+
+/* "Type a name" open: Steam drew the field 46 tall before the fix; now it is one 26 line like its Pull and x */
+.b8t9-frow { flex-basis: 100%; display: flex; align-items: center; gap: 6px; height: 46px; }
+.b8t9-now .b8t9-frow { height: 26px; }
+.b8t9-field { flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; padding: 0 16px; box-sizing: border-box; background: #2a2f37; border: 0; border-radius: 2px;
+  font: inherit; font-size: 11px; font-style: italic; color: #7d8794; text-align: left; }
+.b8t9-now .b8t9-field { padding: 0 8px; }
+.b8t9-frow .b8t9-chip { height: 26px; padding: 2px 10px; }
+
+/* the try-order row */
+.b8t9-try { display: flex; align-items: center; gap: 6px; height: 24px; }
+.b8t9-trylabel { font-size: 10px; color: #8fa8c4; }
+.b8t9-saved { flex: 1 1 0; min-width: 0; font-size: 10px; line-height: 1.2; color: #9fb7d5; }
+
+/* the list: the window. Its height is set from the script, as the fix's test computes it. */
+.b8t9-list { position: relative; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.b8t9-list::-webkit-scrollbar { display: none; }
+.b8t9-table { flex: none; display: flex; flex-direction: column; }
+.b8t9-row { display: grid; grid-template-columns: 26px minmax(150px, 2.4fr) 92px minmax(120px, 1.8fr) 56px 64px 24px; gap: 4px; align-items: center;
+  padding: 5px 4px; box-sizing: border-box; height: 34.7px; border-bottom: 1px solid rgba(72,98,124,.22); background: rgba(12,20,30,.55); }
+.b8t9-row:nth-child(even) { background: rgba(12,20,30,.72); }
+.b8t9-row.installed { border-left: 2px solid rgba(156,231,255,.45); }
+.b8t9-row.head { position: sticky; top: 0; z-index: 1; height: 25.6px; padding: 5px 4px 7px; background: rgba(8,14,22,.96); border-bottom: 1px solid rgba(72,98,124,.45);
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8fa8c4; }
+.b8t9-row.head .md { font-size: 9px; } .b8t9-row.head .ft { font-size: 8px; text-align: center; }
+.b8t9-c { min-width: 0; font-size: 10px; color: #dce8f4; line-height: 1.3; overflow: hidden; white-space: nowrap; }
+.b8t9-c.pull { display: flex; justify-content: center; }
+.b8t9-c.del { display: flex; justify-content: flex-end; }
+.b8t9-mline { display: grid; grid-template-columns: minmax(0, 1fr) 48px; align-items: center; gap: 4px; }
+.b8t9-tag { font-weight: 700; color: #f0f6fc; overflow: hidden; text-overflow: ellipsis; }
+.b8t9-c.size { font-size: 9px; color: #9fb7d5; }
+.b8t9-c.modes { font-size: 9.5px; line-height: 1.15; color: #9fb7d5; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.b8t9-c.stars { font-size: 8px; color: #fcd34d; text-align: center; }
+.b8t9-row.dim .b8t9-tag, .b8t9-row.dim .size, .b8t9-row.dim .modes, .b8t9-row.dim .stars { opacity: .5; }
+.b8t9-pill { justify-self: start; font-size: 9px; line-height: 1.2; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(74,222,128,.45); color: #bbf7d0; background: rgba(255,255,255,.06); }
+.b8t9-pill.amber { border-color: rgba(251,191,36,.55); color: #fde68a; font-size: 8px; line-height: 1.1; padding: 1px 2px; white-space: normal; text-align: center; max-width: 100%; box-sizing: border-box; }
+.b8t9-slot { width: 24px; height: 24px; padding: 0; font-family: monospace; font-size: 14px; font-weight: 700; line-height: 1; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.28); color: #c5d4e3; border-radius: 3px; }
+.b8t9-slot.pinned { color: #fcd34d; }
+.b8t9-c.try { display: flex; align-items: center; gap: 3px; overflow: visible; }
+.b8t9-place { min-width: 14px; text-align: center; font-size: 11px; font-weight: 700; color: #fcd34d; }
+.b8t9-place.none { color: #6b7c90; font-weight: 400; }
+.b8t9-pbtn { width: 22px; height: 22px; padding: 0; font: inherit; font-size: 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #dce8f4; }
+.b8t9-pbtn.end { opacity: .4; }
+.b8t9-x { width: 24px; height: 24px; padding: 0; font: inherit; font-size: 11px; font-weight: 700; color: #f87171; border: 1px solid rgba(248,113,113,.45); background: rgba(48,24,26,.6); border-radius: 3px; }
+.b8t9-group { font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #8fa8c4; margin: 4px 0 2px; text-transform: uppercase; }
+
+/* the colour key: under the list before the fix, after the last model now */
+.b8t9-legend { flex: none; font-size: 9.5px; line-height: 1.3; color: #8fa8c4; white-space: nowrap; }
+.b8t9-now .b8t9-legend { padding: 4px 2px 2px; }
+.b8t9-legend i { font-style: normal; color: #fbbf24; }
+
+/* the footer */
+.b8t9-footer { display: flex; gap: 28px; margin: 26px -4px 0 0; }
+.b8t9-fbtn { flex: 1 1 0; height: 40px; font: inherit; font-size: 15px; color: #dcdedf; background: #3a3f47; border: 0; border-radius: 2px; }
+
+/* the ring: Steam's white edge */
+.b8t9-screen [data-stop].ring { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 5px 2px rgba(255,255,255,.25); }
+.b8t9-screen .b8t9-field[data-stop].ring { outline-offset: -2px; }
+
+/* under the drawing */
+.b8t9-read { margin: 8px 4px 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--ink, #fff) 6%, transparent); font-size: 13px; line-height: 1.45; color: var(--ink-2, #c7d1db); min-height: 3.2em; }
+.b8t9-read b { color: var(--ink, #fff); }
+.b8t9-read .cut { color: #f87171; font-weight: 700; }
+.b8t9-read .whole { color: #4ade80; font-weight: 700; }
+.b8t9-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 4px 0; }
+.b8t9-ctl button { font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--card-line, #3d4450); background: transparent; color: var(--ink-2, #c7d1db); cursor: pointer; }
+.b8t9-ctl button:hover { color: var(--ink, #fff); }
+.b8t9-ctl button.go { border-color: color-mix(in srgb, var(--focus, #1a9fff) 70%, transparent); color: var(--ink, #fff); }
+.b8t9-note { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 8px 4px 0; line-height: 1.45; }
+.b8t9-note b { color: var(--ink, #fff); }
+</style>

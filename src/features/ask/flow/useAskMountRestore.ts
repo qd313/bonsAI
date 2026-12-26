@@ -8,13 +8,13 @@
  *         running and puts the spinner and the poll back.
  * Does not: Poll on its own after the first check — startBackgroundStatusPolling (handed in)
  *           takes over from there, the same as every other pending status.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-24. It must stay at exactly
+ * Caution: Called from useBonsaiAskOrchestration. It must stay at exactly
  *          this point in the Ask hook's own hook list — React matches hooks by the order
  *          they run, not by name. Its effect deliberately runs only once (an empty
  *          dependency list): the callbacks it needs change identity on every render (they
  *          close over the Ask hook's own args object), and depending on them directly
  *          re-fires this effect every render — a status RPC, a re-apply, a state change,
- *          another render — a loop the original file's own comments say was measured
+ *          another render — a loop that was measured
  *          directly (~15ms, 19k dbg log entries). Latest callbacks are read through a ref.
  */
 import { useEffect, useRef } from "react";
@@ -47,7 +47,7 @@ export function useAskMountRestore(a: UseAskMountRestoreArgs): void {
       .then((status) => {
         const f = restoreFnsRef.current;
         if (!f.isRequestActive(seq)) return;
-        // Plan 68: a Sum up job still running is picked up by useChatSumUpJob, not the Ask.
+        // A Sum up job still running is picked up by useChatSumUpJob, not the Ask.
         if (status.kind === "sum_up") return;
         // `true`: this read describes a question that may be long over, so the game line takes Steam's word.
         f.applyBackgroundStatusToUi(status, "", true);

@@ -1,13 +1,14 @@
 /**
- * Title: Update AI & models with Internet downloads off shows the failed line and the permission box
+ * Title: Update the AI with Internet downloads off shows the failed line and the permission box
  *
  * Purpose: Pin the maintainer's ask (2026-10-10): with the plugin's Internet downloads permission off,
- * a press on "Update AI & models" shows both "Failed (check the Internet downloads permission?)" under
+ * a press on "Update the AI" shows both "Failed (check the Internet downloads permission?)" under
  * the button and the "Turn on internet downloads?" box, the way the Install buttons ask. The real
  * section is drawn with models installed and the button pressed, then read as a person would see it:
  * the line on the tab, the box that opened, what its yes does (turns the permission on, then the update
- * starts), and where the ring goes when the box closes. With the permission on the update just runs,
- * and where no box can open (parental lock) no "return the ring here" note is left behind.
+ * starts), and where the ring goes when the box closes. With the permission on the box is "Update Ollama?" (plan 107
+ * lane X1; OllamaWhereAiRunsSection.updateAsksFirst.test.tsx pins its words), and where no box can open (parental lock)
+ * no "return the ring here" note is left behind and a message says why.
  *
  * Does not: prove the ring on the device (jsdom has no Steam ring); the Deck row does.
  */
@@ -16,18 +17,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as Array<{ props: Record<string, unknown> }> }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modals.push(content as { props: Record<string, unknown> });
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modals.push(content as { props: Record<string, unknown> });
+  }),
+);
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
+import { resetHeldDownloadsOffLineForTests } from "./useLocalOllamaSetupFlow";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import {
@@ -78,7 +75,7 @@ const calls = (method: string) => getRpcCallLog().filter((c) => c.method === met
 
 async function pressUpdate() {
   await screen.findByText("Installed: 1");
-  const btn = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+  const btn = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
   await act(async () => void fireEvent.click(btn));
   return btn;
 }
@@ -87,6 +84,7 @@ beforeEach(() => {
   resetFakeDeckyRpc();
   resetSettingsLoadedSignalForTests();
   resetModalReturnFocusRegistry();
+  resetHeldDownloadsOffLineForTests();
   setDownloadPermissionBridge(null);
   hoisted.modals = [];
   setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.40.2", models: ["a:1"] }));
@@ -95,7 +93,7 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("Update AI & models with Internet downloads off", () => {
+describe("Update the AI with Internet downloads off", () => {
   it("shows the failed line and opens the 'Turn on internet downloads?' box together", async () => {
     bridge({ enabled: false });
     draw();
@@ -152,18 +150,22 @@ describe("Update AI & models with Internet downloads off", () => {
   });
 });
 
-describe("Update AI & models when no box should open", () => {
-  it("with Internet downloads on it just runs: no box, no failed line", async () => {
+describe("Update the AI when the box is not the permission question", () => {
+  it("with Internet downloads on the box is 'Update Ollama?': nothing starts until its yes, and no failed line shows", async () => {
     bridge({ enabled: true });
     draw();
     await pressUpdate();
     await later(20);
-    expect(hoisted.modals).toHaveLength(0);
-    expect(calls("start_local_ollama_setup")).toHaveLength(1);
+    expect(hoisted.modals).toHaveLength(1);
+    expect(drawConfirmBox(hoisted.modals[0]).title).toBe("Update Ollama?");
+    expect(calls("start_local_ollama_setup")).toHaveLength(0);
     expect(screen.queryByText(FAILED_LINE)).toBeNull();
+    await act(async () => void (hoisted.modals[0].props.onAction as () => void)());
+    await later(20);
+    expect(calls("start_local_ollama_setup")).toHaveLength(1);
   });
 
-  it("under the parental lock no box opens, no return note is left behind, and the failed line still names the permission", async () => {
+  it("under the parental lock no box opens, nothing starts, and no return note is left behind (a message says why)", async () => {
     bridge({ enabled: false, kidsLockActive: true });
     setRpcHandler("start_local_ollama_setup", () => ({
       accepted: false,
@@ -176,6 +178,6 @@ describe("Update AI & models when no box should open", () => {
     await later(120);
     expect(hoisted.modals).toHaveLength(0);
     expect(peekModalReturnFocus()).toBeNull();
-    expect(screen.getByText(FAILED_LINE)).toBeTruthy();
+    expect(calls("start_local_ollama_setup")).toHaveLength(0);
   });
 });

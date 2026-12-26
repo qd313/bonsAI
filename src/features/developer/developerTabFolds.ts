@@ -1,12 +1,11 @@
 /**
  * Title: The Developer tab's folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Developer tab (plan 91 § 2b, plan 92 lane T2) says about itself: the five
- * sections in order (Knowledge base, Diagnostics, Navigation, Logging & exports, Animations),
+ * Purpose: What the folded Developer tab says about itself: the five
+ * sections in order (Answer tuning, Knowledge base, Diagnostics, Navigation, Logging & exports),
  * each one's summary line from the current settings, the labels the tab's choice rows
- * show, and the longer text of each row that the strip shows, word for word as the tab used to print it
- * under or above the row (the density board's data file, docs/demos/mockup-board-2/src/42-tabs-data.js,
- * lists every one).
+ * show, and the longer text of each row that the strip shows (the density board's data file,
+ * docs/demos/mockup-board-2/src/42-tabs-data.js, lists every one).
  *
  * Used for: DeveloperTab.tsx and the Developer section files (the sections and summaries, the rows'
  * text), and developerTabFolds.test.ts (which checks the words against the board's data file).
@@ -20,21 +19,24 @@
 import {
   TAB_RESUME_RECENT_WINDOW_MS,
   type DesktopAppLogLevel,
-  type StreamScrambleColor,
-  type StreamScrambleStyle,
   type TabResumeMode,
+  type TuneLength,
+  type TuneMode,
+  type TuneThinking,
 } from "../settings/bonsaiSettingsSchema";
-import { summarizeSection, type SummaryRow } from "../folded-tabs/sectionSummary";
+import { ASK_THINK_EFFORT_LABELS } from "../settings/askThinkEffort";
+import { summarizeSection } from "../folded-tabs/sectionSummary";
+import { FROZEN_TEST_CHIPS_MIN } from "../preset-carousel/presets";
 
 /** The Developer tab's id, as its TabBodyFocusRoot and the fold store know it. */
 export const DEVELOPER_FOLD_TAB = "developer";
 
 export const DEVELOPER_SECTIONS = [
+  { id: "tune", title: "Answer tuning" },
   { id: "kb", title: "Knowledge base" },
   { id: "diagnostics", title: "Diagnostics" },
   { id: "navigation", title: "Navigation" },
   { id: "logging", title: "Logging & exports" },
-  { id: "animations", title: "Animations" },
 ] as const;
 
 export type DeveloperSectionId = (typeof DEVELOPER_SECTIONS)[number]["id"];
@@ -47,6 +49,11 @@ export function developerSectionsShown(hasSeedKb: boolean): (typeof DEVELOPER_SE
 export function developerSectionTitle(id: DeveloperSectionId): string {
   return DEVELOPER_SECTIONS.find((s) => s.id === id)?.title ?? id;
 }
+
+/* The words of the Answer tuning choices (mock-up board 22, tab 4). */
+export const tuneModeLabel: Record<TuneMode, string> = { auto: "Auto", speed: "Speed", strategy: "Strategy", expert: "Expert" };
+export const tuneLengthLabel: Record<TuneLength, string> = { auto: "Auto", terse: "Terse", balanced: "Balanced", detailed: "Detailed" };
+export const tuneThinkingLabel: Record<TuneThinking, string> = { auto: "Auto", ...ASK_THINK_EFFORT_LABELS };
 
 export const desktopAppLogLevelLabel: Record<DesktopAppLogLevel, string> = {
   off: "Off",
@@ -61,8 +68,8 @@ export const desktopAppLogLevelDescription: Record<DesktopAppLogLevel, string> =
 
 const TAB_RESUME_RECENT_WINDOW_MINUTES = Math.round(TAB_RESUME_RECENT_WINDOW_MS / 60000);
 
-// Labelled by roadmap option letter on purpose: this control exists to compare D15 A/B/C
-// on-device, so the mapping back to the decision record should be readable from the Deck.
+// Labelled by option letter on purpose: this control exists to compare the three modes
+// on-device, so the mapping back to the option list should be readable from the Deck.
 export const tabResumeModeLabel: Record<TabResumeMode, string> = {
   always_main: "A · Main",
   resume: "B · Resume",
@@ -74,54 +81,29 @@ export const tabResumeModeDescription: Record<TabResumeMode, string> = {
   resume_recent: `Reopen resumes the tab within ${TAB_RESUME_RECENT_WINDOW_MINUTES} minutes, then falls back to Main.`,
 };
 
-export const streamScrambleStyleLabel: Record<StreamScrambleStyle, string> = {
-  settle: "Settle",
-  chip: "Chip pace",
-  tail: "Fixed tail",
-};
-export const streamScrambleStyleDescription: Record<StreamScrambleStyle, string> = {
-  settle: "Each letter scrambles for a moment after it arrives, then settles.",
-  chip: "Letters settle one at a time at the decode chips' pace, so a long answer stays scrambled until near the end.",
-  tail: "The last 10 letters are always scrambled.",
-};
-
-export const streamScrambleColorLabel: Record<StreamScrambleColor, string> = {
-  same: "Same",
-  dim: "Dimmer",
-  green: "Green",
-  cyan: "Cyan",
-};
-export const streamScrambleColorAriaLabel: Record<StreamScrambleColor, string> = {
-  same: "Same as text",
-  dim: "Dimmer",
-  green: "bonsAI green",
-  cyan: "Streaming cyan",
-};
-
 /** The rows' names, as the tab draws them and the summary writes them. */
 export const DEVELOPER_ROW_LABELS = {
+  answerStyle: "Answer style",
+  answerLength: "Length",
+  thinking: "Thinking",
   installSeedKb: "Install seed knowledge base",
   hybrid: "Hybrid retrieval (meaning search)",
   hud: "On-screen debug HUD",
   warm: "Warm the Ask model at boot",
   steamInput: "Jump to Steam Input (running game)",
   tabToOpenOn: "Tab to open on",
+  openSectionsAsYouWalk: "Open sections as you walk",
   appLog: "App activity logging to Desktop",
   autoSave: "Auto-save chat to Desktop notes",
   verbose: "Verbose Ask logging to Desktop notes",
   forceChips: "Force session RAG chips",
   frozenChips: "Frozen test chips",
-  presetAnimation: "Preset suggestions",
-  scramble: "Scramble animation",
-  howLettersSettle: "How letters settle",
-  settleTime: "How long each letter scrambles",
-  scrambleColour: "Scrambled letter colour",
 } as const;
 
 /** The rows' longer text (the strip shows it while the ring is on the row), as the tab printed it before it folded. */
 export const DEVELOPER_ROW_HELP = {
   installSeedKb:
-    "Public HF/GitHub download is not live yet. build.ps1 copies a seed corpus (DRG Survivor + OoT alias sample) to the Deck. Install it into ~/.bonsai/rag for Phase 1 testing. Hybrid retrieval also needs vectorized seed + nomic-embed-text on your Ask Ollama host.",
+    "Installs the library built with this plugin, for testing. Players download the library from the AI tab.",
   hybrid:
     "On, the knowledge base ranks cards by keyword match and meaning together. Off, it uses keyword match only — cards still attach, and Show details says Keyword search (hybrid disabled). Turn it off to tell a retrieval problem apart from an embedding one.",
   hud: "Shows a small translucent log at the bottom of the plugin (focus, tab changes, ingest). Off by default so Settings and connection UI stay readable.",
@@ -129,19 +111,26 @@ export const DEVELOPER_ROW_HELP = {
   steamInput:
     "Experimental: opens per-game controller configuration for the running game. Requires a focused/running title.",
   tabToOpenOnTail: "Takes effect the next time you close and reopen the plugin.",
+  openSectionsAsYouWalk:
+    "With the D-pad, reaching the last setting of a section opens the next one, and the one you left closes once you reach the next one's second setting. Going up works the same way. Off by default.",
   appLogTail: "Writes bonsai-app-YYYY-MM-DD.log under Desktop/bonsAI_logs/.",
-  appLogNeedsPermission: "Enable Save files to Desktop in Permissions to save logs.",
+  appLogNeedsPermission: "Enable Save files to Desktop in Settings, under Permissions, to save logs.",
   autoSave: "Append Q+A to Desktop/bonsAI_logs/bonsai-chat-YYYY-MM-DD.md (UTC). Needs Save files to Desktop.",
   verbose: "Full Ollama trace to bonsai-ask-trace-*.md under Desktop/bonsAI_logs. Can be large/sensitive.",
   forceChips:
-    "Always fill preset carousel slots from the knowledge base instead of a 30% chance each, and reseed the chips immediately. For verifying SESSION-RAG-CHIPS-01 without waiting on the roll. Needs Use local knowledge base on and a covered game running.",
+    "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use the knowledge base on, and a running game that has notes.",
   frozenNone:
-    "None pinned — the carousel is sampling normally. A pinned batch replaces the carousel with exact questions in order and stops it reseeding, so a QA row is one press per case instead of typing the sentence. Set the list from the host while preparing a run.",
+    "No list is pinned, so the chips are picked as usual. A pinned list shows its own questions, in order, and they stay put. The list is set from a PC, for testing.",
   frozenPinned: (count: number) =>
-    `${count} pinned. The carousel is showing these and will not reseed. Session RAG chips are suppressed while a batch is active, so corpus-chip checks cannot pass until you clear it.`,
-  scramble:
-    "New answer text scrambles through symbols for a moment before it settles into letters, like the decode chips. Off by default.",
+    count < FROZEN_TEST_CHIPS_MIN
+      ? `A list works from ${FROZEN_TEST_CHIPS_MIN} questions on, and this one has ${count}. Until then the chips are picked as usual. Add more from a PC.`
+      : `${count} pinned. The chips show these questions, in order, and stay put. No chips come from the game's notes until you clear the list.`,
 } as const;
+
+/** The frozen-chips row's own value for a list that is not empty: a list too short to work says how many it takes. */
+export function frozenPinnedValue(count: number): string {
+  return count < FROZEN_TEST_CHIPS_MIN ? `${count} of ${FROZEN_TEST_CHIPS_MIN} pinned` : `${count} pinned`;
+}
 
 /** The strip's words for "Tab to open on": the picked mode's line, then when it takes effect. */
 export function tabToOpenOnHelp(mode: TabResumeMode): string {
@@ -156,6 +145,9 @@ export function appLogHelp(level: DesktopAppLogLevel, filesystemWrite: boolean):
 
 /** The values the section summaries read: the tab's current settings, nothing else. */
 export interface DeveloperFoldValues {
+  tuneMode: TuneMode;
+  tuneLength: TuneLength;
+  tuneThinking: TuneThinking;
   hasSeedKb: boolean;
   ragHybridRetrievalEnabled: boolean;
   showOnscreenDebugHud: boolean;
@@ -165,26 +157,14 @@ export interface DeveloperFoldValues {
   desktopDebugNoteAutoSave: boolean;
   desktopAskVerboseLogging: boolean;
   devForceSessionRagChips: boolean;
-  presetChipAnimation: string;
-  scrambleEnabled: boolean;
-}
-
-/**
- * The animations section's summary rows: the preset animation and the scramble switch. The scramble's own
- * three rows (how letters settle, for how long, their colour) are details of the switch, shown only while it is
- * on, and are left out of the line so it stays short.
- */
-function animationsSummaryRows(v: DeveloperFoldValues): SummaryRow[] {
-  return [
-    { kind: "choice", label: DEVELOPER_ROW_LABELS.presetAnimation, value: v.presetChipAnimation },
-    { kind: "switch", label: DEVELOPER_ROW_LABELS.scramble, on: v.scrambleEnabled },
-  ];
 }
 
 /** Each section's summary line, from the tab's current settings. */
 export function developerSectionSummaries(v: DeveloperFoldValues): Record<DeveloperSectionId, string> {
   const title = developerSectionTitle;
   return {
+    /* One word for the three: either the control beside the microphone decides, or something here does. */
+    tune: v.tuneMode === "auto" && v.tuneLength === "auto" && v.tuneThinking === "auto" ? "Auto" : "changed",
     kb: summarizeSection(title("kb"), [
       { kind: "button", label: DEVELOPER_ROW_LABELS.installSeedKb },
       { kind: "switch", label: DEVELOPER_ROW_LABELS.hybrid, on: v.ragHybridRetrievalEnabled },
@@ -194,6 +174,7 @@ export function developerSectionSummaries(v: DeveloperFoldValues): Record<Develo
       { kind: "switch", label: DEVELOPER_ROW_LABELS.warm, on: v.devPreloadAskModel },
       { kind: "button", label: DEVELOPER_ROW_LABELS.steamInput },
     ]),
+    /* The Open sections as you walk switch is left out, so the line stays the drawn one and short. */
     navigation: summarizeSection(title("navigation"), [
       { kind: "choice", label: DEVELOPER_ROW_LABELS.tabToOpenOn, value: tabResumeModeLabel[v.tabResumeMode] },
     ]),
@@ -203,6 +184,5 @@ export function developerSectionSummaries(v: DeveloperFoldValues): Record<Develo
       { kind: "switch", label: DEVELOPER_ROW_LABELS.verbose, on: v.desktopAskVerboseLogging },
       { kind: "switch", label: DEVELOPER_ROW_LABELS.forceChips, on: v.devForceSessionRagChips },
     ]),
-    animations: summarizeSection(title("animations"), animationsSummaryRows(v)),
   };
 }

@@ -3,9 +3,14 @@
  * Purpose: Inline popover for AI character accent intensity (Light / Default / Strong / Unleashed).
  * Used for: SettingsTab character roleplay row; mirrors MainTabAskModeMenuPopover paint model.
  * Solves: Deck-safe anchored menu without breaking Steam compositing on dark glass backgrounds.
- * Does not: Build system prompts — intensity ids sync to backend ai_character_service.
+ * Does not: Build system prompts — intensity ids sync to backend ai_character_service. Does not scroll the page: when
+ *           the row is so high in the pane that the menu's first row is above its top, the ring landing on that row
+ *           slides the page down (useTabBodyFocusScroll.ts, then Steam's own scroll-into-view).
+ * Gotchas: The menu always opens upward, placed the way the mode menu and the paperclip's menu are: hidden until its
+ *          height is known, then a negative top with no lower clamp. Below its row there is often no room: with the
+ *          Data section shut the page is at its end, and the last choice lay under the bar with Open all.
  */
-import React, { useLayoutEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import {
@@ -21,6 +26,7 @@ import {
   type AiCharacterAccentIntensityId,
 } from "./aiCharacterAccentIntensity";
 import { textPx } from "../../styles/textPx";
+import { menuRowMoves } from "../../shared/dpad/menuRowMoves";
 
 export type SettingsTabAccentIntensityMenuPopoverProps = {
   open: boolean;
@@ -40,20 +46,45 @@ const ACCENT_MENU_ROW_GAP_PX = 0;
 export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIntensityMenuPopoverProps) {
   const { open, firstMenuItemRef, selectedId, onSelect, onRequestClose, onFocusTrigger } = props;
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-  // A pick or B removes the rows with the ring on one of them; nothing owned the ring afterwards and
-  // the first LB was swallowed (plan76-S3C.json). Once the menu is gone with the ring in it, the
+  const surfaceRef = useRef<HTMLDivElement | null>(null);
+  /** The menu's top, from the top of the accent row it is placed in; null until the menu's height is known. */
+  const [menuTop, setMenuTop] = useState<number | null>(null);
+  // A pick or B removes the rows with the ring on one of them. If nothing owns the ring afterwards, the
+  // next LB press is swallowed. Once the menu is gone with the ring in it, the
   // ring goes to the accent control (onFocusTrigger: Steam's own transfer, then a focus fallback).
   const floaterRef = useHandRingOnGone(() => {
     onFocusTrigger();
   });
 
   useLayoutEffect(() => {
-    if (!open) return;
-    const id = requestAnimationFrame(() => {
-      itemRefs.current[0]?.focus();
-    });
+    if (!open) {
+      setMenuTop(null);
+      return;
+    }
+    const measure = (): boolean => {
+      const menuH = surfaceRef.current?.offsetHeight ?? 0;
+      if (menuH > 0) setMenuTop(-menuH - DECK_MENU_GAP_PX);
+      return menuH > 0;
+    };
+    /* Stay hidden until there is a height, or one frame would paint in the wrong place. Ask again every frame till then. */
+    let id = 0;
+    const measureNextFrame = () => {
+      id = requestAnimationFrame(() => {
+        if (!measure()) measureNextFrame();
+      });
+    };
+    measure();
+    measureNextFrame();
     return () => cancelAnimationFrame(id);
   }, [open]);
+
+  /* The ring goes to the first row only once the menu is placed: a browser ignores focus() on a hidden row. */
+  const placed = open && menuTop !== null;
+  useLayoutEffect(() => {
+    if (!placed) return;
+    const id = requestAnimationFrame(() => itemRefs.current[0]?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [placed]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -76,18 +107,19 @@ export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIn
       className="bonsai-accent-intensity-menu-floater"
       style={{
         position: "absolute",
-        top: "100%",
+        top: menuTop ?? 0,
         left: 0,
-        marginTop: DECK_MENU_GAP_PX,
         minWidth: `max(100%, ${ACCENT_MENU_PANEL_MIN_WIDTH_PX}px)`,
         width: "max-content",
         zIndex: 100,
         pointerEvents: "auto",
         isolation: "isolate",
         boxSizing: "border-box",
+        visibility: menuTop === null ? "hidden" : "visible",
       }}
     >
       <div
+        ref={surfaceRef}
         className="bonsai-accent-intensity-menu-surface"
         style={{
           backgroundColor: DECK_MENU_PANEL_BG,
@@ -133,22 +165,10 @@ export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIn
                   if (i === 0) firstMenuItemRef.current = el;
                 }}
                 {...({
-                  onMoveUp: () => {
-                    if (i === 0) {
-                      onRequestClose();
-                      onFocusTrigger();
-                      return true;
-                    }
-                    itemRefs.current[i - 1]?.focus();
-                    return true;
-                  },
-                  onMoveDown: () => {
-                    if (i === AI_CHARACTER_ACCENT_INTENSITY_OPTIONS.length - 1) return true;
-                    itemRefs.current[i + 1]?.focus();
-                    return true;
-                  },
-                  onMoveLeft: () => true,
-                  onMoveRight: () => true,
+                  ...menuRowMoves(i, AI_CHARACTER_ACCENT_INTENSITY_OPTIONS.length, itemRefs, () => {
+                    onRequestClose();
+                    onFocusTrigger();
+                  }),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     evt.stopPropagation();
                     onSelect(opt.id);

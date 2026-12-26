@@ -8,8 +8,7 @@ This file spots a menu that still carries the example's wording and drops it, so
 no menu instead of a wrong one.
 
 Used for: `drop_branch_menu_copying_the_worked_example()` is called by game_ai_request.py after the
-model's menu has been read. It is also importable through response_verify.py, where it used to
-live.
+model's menu has been read. It is also importable through response_verify.py, which re-exports it.
 
 Solves: The example's wording in the prompt (ollama_prompts.py, the bonsai-strategy-branches
 worked example) keeps being copied into real answers; asking the model harder did not stop it.
@@ -46,7 +45,7 @@ _WORKED_EXAMPLE_OPTION_LABELS_PLACEHOLDER = {
 }
 _WORKED_EXAMPLE_MARKERS_PLACEHOLDER = ("this game",)
 # The same placeholders with a real title swapped in: "<a place early in Deep Rock Galactic
-# Survivor>" (Deck, 2026-09-25) -- the model filled in the title and kept the rest, which the
+# Survivor>" (seen on the Deck) -- the model filled in the title and kept the rest, which the
 # exact-words check above cannot see. A bracketed phrase starting with a letter never belongs in a
 # real menu, and neither does the example's own wording in front of any title.
 _PLACEHOLDER_BRACKETS = re.compile(r"<[a-z][^<>]*>")

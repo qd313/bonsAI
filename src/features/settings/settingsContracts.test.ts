@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { repoRoot } from "../../test-harness/repoPaths";
 import { REPLY_LANGUAGE_FOLLOW_SYSTEM } from "../../shared/i18n/replyLanguage";
 import {
   DEFAULT_AI_CHARACTER_ACCENT_INTENSITY,
@@ -8,10 +11,6 @@ import {
   DEFAULT_REPLY_VERBOSITY,
   DEFAULT_SCREENSHOT_ATTACHMENT_PRESET,
   DEFAULT_STRATEGY_SPOILER_MASKING_ENABLED,
-  DEFAULT_STREAM_SCRAMBLE_SETTLE_MS,
-  STREAM_SCRAMBLE_SETTLE_MS_CHOICES,
-  STREAM_SCRAMBLE_SETTLE_MS_MAX,
-  STREAM_SCRAMBLE_SETTLE_MS_MIN,
   type DesktopAppLogLevel,
   type AskThinkEffortId,
   type TabResumeMode,
@@ -25,17 +24,17 @@ import {
 import { toBonsaiSettingsPayload } from "./settingsPayload";
 import { buildResponseText, formatAppliedTuningBannerText } from "../power/appliedTuningText";
 
+const REMOVED_ANIMATION_KEYS = [
+  "preset_chip_animation",
+  "preset_chip_fade_animation_enabled",
+  "stream_scramble_enabled",
+  "stream_scramble_style",
+  "stream_scramble_color",
+  "stream_scramble_settle_ms",
+];
+
 /** Regression tests for normalization bounds and response formatting behavior. */
 describe("settings contracts", () => {
-  it("the Developer tab's settle-time buttons are all inside the clamp range and include the default", () => {
-    for (const choice of STREAM_SCRAMBLE_SETTLE_MS_CHOICES) {
-      expect(choice).toBeGreaterThanOrEqual(STREAM_SCRAMBLE_SETTLE_MS_MIN);
-      expect(choice).toBeLessThanOrEqual(STREAM_SCRAMBLE_SETTLE_MS_MAX);
-    }
-    expect(STREAM_SCRAMBLE_SETTLE_MS_CHOICES).toContain(DEFAULT_STREAM_SCRAMBLE_SETTLE_MS);
-  });
-
-
   it("normalizeSettings: a settings file saved with removed settings (voice replies, UI scale) still loads and the old keys are not carried", () => {
     const loaded = normalizeSettings({
       voice_reply_mode: "always",
@@ -65,6 +64,23 @@ describe("settings contracts", () => {
     expect("steam_web_api" in loaded.capabilities).toBe(false);
     expect(loaded.capabilities.filesystem_write).toBe(true);
     expect(loaded.latency_warning_seconds).toBe(45);
+  });
+
+  /**
+   * Plan 105: chips always decode and answers always scramble, so the six animation settings are gone. A
+   * settings file a Deck saved before that, with all six at non-default values, must load with no error, bring
+   * none of them back, and keep its ordinary values (the Python half is in tests/test_settings_service.py).
+   */
+  it("normalizeSettings: a saved file that still carries the six removed animation settings loads, and none comes back", () => {
+    const saved = JSON.parse(
+      readFileSync(resolve(repoRoot(), "tests", "contracts", "settings-old-animation-keys.json"), "utf-8"),
+    ) as Record<string, unknown>;
+    for (const key of REMOVED_ANIMATION_KEYS) expect(key in saved, `fixture lacks ${key}`).toBe(true);
+    const loaded = normalizeSettings(saved as never);
+    for (const key of REMOVED_ANIMATION_KEYS) expect(key in loaded, key).toBe(false);
+    expect(loaded.latency_warning_seconds).toBe(20);
+    expect(loaded.reply_verbosity).toBe("detailed");
+    expect(loaded.desktop_app_log_level).toBe("verbose");
   });
 
   it("normalizes latency warning to configured bounds and step", () => {
@@ -125,7 +141,6 @@ describe("settings contracts", () => {
     expect(settings.ai_character_preset_id).toBe("");
     expect(settings.ai_character_custom_text).toBe("");
     expect(settings.ai_character_accent_intensity).toBe(DEFAULT_AI_CHARACTER_ACCENT_INTENSITY);
-    expect(settings.preset_chip_fade_animation_enabled).toBe(true);
     expect(settings.input_sanitizer_user_disabled).toBe(false);
     expect(settings.ask_mode).toBe(DEFAULT_ASK_MODE);
     expect(settings.ollama_keep_alive).toBe(DEFAULT_OLLAMA_KEEP_ALIVE);
@@ -136,6 +151,7 @@ describe("settings contracts", () => {
     expect(settings.ollama_local_on_deck).toBe(true);
     expect(settings.ollama_local_autostart).toBe(false);
     expect(settings.chat_text_size).toBe("normal");
+    expect(settings.spoiler_tier).toBe("default");
   });
 
   it("normalizes model_allow_high_vram_fallbacks: only explicit true enables", () => {
@@ -167,13 +183,25 @@ describe("settings contracts", () => {
     expect("terse_mode" in old({})).toBe(false);
   });
 
-  it("normalizes chat_text_size: missing key reads as normal; only small, normal, large are kept", () => {
+  it("normalizes chat_text_size: missing key reads as normal; only tiny, small, normal, large are kept", () => {
     expect(normalizeSettings({}).chat_text_size).toBe("normal");
+    expect(normalizeSettings({ chat_text_size: "tiny" }).chat_text_size).toBe("tiny");
+    expect(normalizeSettings({ chat_text_size: " tiny " }).chat_text_size).toBe("tiny");
     expect(normalizeSettings({ chat_text_size: "small" }).chat_text_size).toBe("small");
     expect(normalizeSettings({ chat_text_size: "large" }).chat_text_size).toBe("large");
     expect(normalizeSettings({ chat_text_size: " large " }).chat_text_size).toBe("large");
     for (const garbled of ["huge", "LARGE", "", 2, null, [], {}]) {
       expect(normalizeSettings({ chat_text_size: garbled as unknown as "small" }).chat_text_size).toBe("normal");
+    }
+  });
+
+  it("normalizes spoiler_tier: missing key reads as default; only strict, default, open are kept", () => {
+    expect(normalizeSettings({}).spoiler_tier).toBe("default");
+    expect(normalizeSettings({ spoiler_tier: "strict" }).spoiler_tier).toBe("strict");
+    expect(normalizeSettings({ spoiler_tier: "open" }).spoiler_tier).toBe("open");
+    expect(normalizeSettings({ spoiler_tier: " strict " }).spoiler_tier).toBe("strict");
+    for (const garbled of ["paranoid", "OPEN", "", 2, null, [], {}]) {
+      expect(normalizeSettings({ spoiler_tier: garbled as unknown as "open" }).spoiler_tier).toBe("default");
     }
   });
 
@@ -221,6 +249,8 @@ describe("settings contracts", () => {
   it("normalizes ask_mode to allowed ids", () => {
     expect(normalizeSettings({ ask_mode: "expert" }).ask_mode).toBe("expert");
     expect(normalizeSettings({ ask_mode: "deep" }).ask_mode).toBe("expert");
+    expect(normalizeSettings({ ask_mode: "auto" }).ask_mode).toBe("auto");
+    expect(normalizeSettings({ ask_mode: "AUTO" as unknown as string }).ask_mode).toBe(DEFAULT_ASK_MODE);
     expect(normalizeSettings({ ask_mode: "bogus" as unknown as string }).ask_mode).toBe(DEFAULT_ASK_MODE);
   });
 
@@ -288,16 +318,6 @@ describe("settings contracts", () => {
     expect(normalizeSettings({}).show_developer_tab).toBe(false);
   });
 
-  it("normalizes preset chip fade: only explicit false disables", () => {
-    expect(normalizeSettings({ preset_chip_fade_animation_enabled: false }).preset_chip_fade_animation_enabled).toBe(
-      false
-    );
-    expect(normalizeSettings({ preset_chip_fade_animation_enabled: true }).preset_chip_fade_animation_enabled).toBe(
-      true
-    );
-    expect(normalizeSettings({}).preset_chip_fade_animation_enabled).toBe(true);
-  });
-
   it("normalizes capability flags to explicit booleans", () => {
     const settings = normalizeSettings({
       capabilities: {
@@ -329,9 +349,13 @@ describe("settings contracts", () => {
       desktopDebugNoteAutoSave: true,
       desktopAskVerboseLogging: false,
       desktopAppLogLevel: "off",
-      presetChipFadeAnimationEnabled: true,
-      presetChipAnimation: "fade",
       presetSingleChip: false,
+      suggestionChips: "two" as const,
+      answerControl: "auto" as const,
+      tuneMode: "auto" as const,
+      tuneLength: "auto" as const,
+      tuneThinking: "auto" as const,
+      logQuestionOff: false,
       inputSanitizerUserDisabled: false,
       capabilities: DEFAULT_CAPABILITIES,
       aiCharacterEnabled: true,
@@ -343,6 +367,7 @@ describe("settings contracts", () => {
       ollamaKeepAlive: "30s",
       replyVerbosity: "detailed",
       chatTextSize: "large",
+      spoilerTier: "strict",
       askThinkEffort: "high",
       replyLanguage: "japanese",
       showDeveloperTab: true,
@@ -355,16 +380,14 @@ describe("settings contracts", () => {
       strategySpoilerAutoRevealAfterConsent: false,
       showOnscreenDebugHud: false, devForceSessionRagChips: false, devPreloadAskModel: false, devFrozenTestChips: [],
       tabResumeMode: "resume",
+      sectionsOpenAsYouWalk: false,
+      screenshotNoticeEnabled: false,
       namedOllamaHosts: [],
       voiceSttModel: "tiny.en",
       useLocalKnowledgeBase: false,
       ragHybridRetrievalEnabled: true,
       ragCorpusPath: "",
       ragCorpusVersion: "",
-      streamScrambleEnabled: false,
-      streamScrambleStyle: "settle",
-      streamScrambleColor: "green",
-      streamScrambleSettleMs: 400,
       textModelRoutingOrder: [],
       visionModelRoutingOrder: [],
     });
@@ -378,6 +401,7 @@ describe("settings contracts", () => {
     expect(p.reply_verbosity).toBe("detailed");
     expect("terse_mode" in p).toBe(false);
     expect(p.chat_text_size).toBe("large");
+    expect(p.spoiler_tier).toBe("strict");
     expect(p.reply_language).toBe("japanese");
     expect(p.model_allow_high_vram_fallbacks).toBe(true);
     expect(p.ollama_local_on_deck).toBe(true);
@@ -396,9 +420,13 @@ describe("settings contracts", () => {
       desktopDebugNoteAutoSave: false,
       desktopAskVerboseLogging: false,
       desktopAppLogLevel: "off" as const,
-      presetChipFadeAnimationEnabled: true,
-      presetChipAnimation: "fade" as const,
       presetSingleChip: false,
+      suggestionChips: "two" as const,
+      answerControl: "auto" as const,
+      tuneMode: "auto" as const,
+      tuneLength: "auto" as const,
+      tuneThinking: "auto" as const,
+      logQuestionOff: false,
       inputSanitizerUserDisabled: false,
       capabilities: DEFAULT_CAPABILITIES,
       aiCharacterEnabled: true,
@@ -410,6 +438,7 @@ describe("settings contracts", () => {
       ollamaKeepAlive: DEFAULT_OLLAMA_KEEP_ALIVE,
       replyVerbosity: DEFAULT_REPLY_VERBOSITY,
       chatTextSize: "normal" as const,
+      spoilerTier: "default" as const,
       askThinkEffort: "off" as const,
       replyLanguage: REPLY_LANGUAGE_FOLLOW_SYSTEM,
       showDeveloperTab: false,
@@ -422,16 +451,14 @@ describe("settings contracts", () => {
       strategySpoilerAutoRevealAfterConsent: false,
       showOnscreenDebugHud: false, devForceSessionRagChips: false, devPreloadAskModel: false, devFrozenTestChips: [],
       tabResumeMode: "resume" as const,
+      sectionsOpenAsYouWalk: false,
+      screenshotNoticeEnabled: false,
       namedOllamaHosts: [],
       voiceSttModel: "tiny.en" as const,
       useLocalKnowledgeBase: false,
       ragHybridRetrievalEnabled: true,
       ragCorpusPath: "",
       ragCorpusVersion: "",
-      streamScrambleEnabled: false,
-      streamScrambleStyle: "settle" as const,
-      streamScrambleColor: "green" as const,
-      streamScrambleSettleMs: 400,
       textModelRoutingOrder: [],
       visionModelRoutingOrder: [],
     };
@@ -542,9 +569,13 @@ describe("settings contracts", () => {
       desktopDebugNoteAutoSave: normalized.desktop_debug_note_auto_save,
       desktopAskVerboseLogging: normalized.desktop_ask_verbose_logging,
       desktopAppLogLevel: normalized.desktop_app_log_level,
-      presetChipFadeAnimationEnabled: normalized.preset_chip_fade_animation_enabled,
-      presetChipAnimation: normalized.preset_chip_animation,
       presetSingleChip: normalized.preset_single_chip,
+      suggestionChips: normalized.suggestion_chips,
+      answerControl: normalized.answer_control,
+      tuneMode: normalized.tune_mode,
+      tuneLength: normalized.tune_length,
+      tuneThinking: normalized.tune_thinking,
+      logQuestionOff: normalized.log_question_off,
       inputSanitizerUserDisabled: normalized.input_sanitizer_user_disabled,
       capabilities: normalized.capabilities,
       aiCharacterEnabled: normalized.ai_character_enabled,
@@ -556,6 +587,7 @@ describe("settings contracts", () => {
       ollamaKeepAlive: normalized.ollama_keep_alive,
       replyVerbosity: normalized.reply_verbosity,
       chatTextSize: normalized.chat_text_size,
+      spoilerTier: normalized.spoiler_tier,
       askThinkEffort: normalized.ask_think_effort,
       replyLanguage: normalized.reply_language,
       showDeveloperTab: normalized.show_developer_tab,
@@ -571,16 +603,14 @@ describe("settings contracts", () => {
       devPreloadAskModel: normalized.dev_preload_ask_model,
       devFrozenTestChips: normalized.dev_frozen_test_chips,
       tabResumeMode: normalized.tab_resume_mode,
+      sectionsOpenAsYouWalk: normalized.sections_open_as_you_walk,
+      screenshotNoticeEnabled: normalized.screenshot_notice_enabled,
       namedOllamaHosts: normalized.named_ollama_hosts,
       voiceSttModel: normalized.voice_stt_model,
       useLocalKnowledgeBase: normalized.use_local_knowledge_base,
       ragHybridRetrievalEnabled: normalized.rag_hybrid_retrieval_enabled,
       ragCorpusPath: normalized.rag_corpus_path,
       ragCorpusVersion: normalized.rag_corpus_version,
-      streamScrambleEnabled: normalized.stream_scramble_enabled,
-      streamScrambleStyle: normalized.stream_scramble_style,
-      streamScrambleColor: normalized.stream_scramble_color,
-      streamScrambleSettleMs: normalized.stream_scramble_settle_ms,
       textModelRoutingOrder: normalized.text_model_routing_order ?? [],
       visionModelRoutingOrder: normalized.vision_model_routing_order ?? [],
     });

@@ -18,8 +18,16 @@
 import React from "react";
 
 import type { AskAttachment, OllamaContextUi } from "../../../types/bonsaiUi";
-import type { AskModeId } from "./askMode";
-import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
+import type { AnswerControl } from "../../settings/bonsaiSettingsSchema";
+import { PERMISSION_TOGGLE_LABELS, type BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
+
+/** The mode button and its menu: what is chosen now, and what a pick does. */
+export type AnswerMenu = {
+  control: AnswerControl;
+  onPick: (choice: AnswerControl) => void;
+  /** Something in the Developer tab's tuning wins over the choice: the button carries a dot. */
+  overruled?: boolean;
+};
 
 export type MainTabUnifiedAskBarProps = {
   fullBleedRowStyle: React.CSSProperties;
@@ -56,15 +64,14 @@ export type MainTabUnifiedAskBarProps = {
   aiCharacterAvatarBadgeLetter?: string | null;
   onOpenCharacterPicker?: () => void;
   aiCharacterDebugLine?: string | null;
-  askMode: AskModeId;
-  onAskModeChange: (mode: AskModeId) => void;
+  answerMenu: AnswerMenu;
   onFocusHandlersReady?: (handlers: { focusUnifiedTextField: () => boolean }) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
-  /** The running game, for the game tag in the box's strip (AskStripGameTag.tsx, plan 84). */
+  /** The running game, for the game tag in the box's strip (AskStripGameTag.tsx). */
   ollamaContext?: OllamaContextUi;
 };
 
 export function screenshotMediaErrorCapability(message: string): BonsaiCapabilityKey {
-  if (message.includes("Read game & screenshot context")) return "steam_logs_read";
+  if (message.includes(PERMISSION_TOGGLE_LABELS.game_context_read)) return "steam_logs_read";
   return "media_library_access";
 }

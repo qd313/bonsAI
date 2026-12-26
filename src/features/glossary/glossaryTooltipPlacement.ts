@@ -3,11 +3,11 @@
  * Purpose: Work out where a glossary word's floating definition goes, so it never sits on top of
  *          the word it explains.
  * Used for: DrgGlossaryTermChip, every time the popup opens and every time the page scrolls.
- * Solves: Measured on the Deck 2026-10-03 (plan 81, evidence plan81-P81-LOOK-TOOLTIP-WORDS): in 3
- *         of 14 stops the popup covered its own word, 100 percent of it for "kiting". The popup
- *         was placed once, from where the word stood when the press arrived. Steam then scrolled
- *         the word into view, the popup stayed where it was, and a word that had been under the
- *         dock ended up under its own definition. The fix is in two halves: this file decides the
+ * Solves: A popup placed once, from where the word stood when the press arrived, goes wrong when
+ *         Steam then scrolls the word into view: the popup stays put, and a word that had been
+ *         under the dock ends up under its own definition. On the Deck that covered the word in
+ *         3 of 14 stops, all of it for "kiting"
+ *         (workshop:test-evidence/plan81-P81-LOOK-TOOLTIP-WORDS.json). So this file decides the
  *         side from the word's CURRENT box, and the chip calls it again after every scroll.
  * Does not: Measure anything itself (the caller passes boxes in, so it is pure and testable), and
  *           it does not know where the dock is. The caller reads that from the page (the Main

@@ -1,0 +1,83 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 1000,
+      "game_id": 4,
+      "section_type": "enemy",
+      "name": "Owlbear",
+      "card": "Summary: A cross between a bear and an owl that hugs like a bear and attacks with its beak; Baldur's Gate 3 lists owlbears among its Forgotten Realms monsters.\nTips: In the tabletop lore an owlbear is a meat-eater with a fierce temper. A mated pair shares a cave, and it will go after anything larger than a mouse.",
+      "source_url": "https://en.wikipedia.org/wiki/Owlbear",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1376133251",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1001,
+      "game_id": 4,
+      "section_type": "enemy",
+      "name": "Githyanki Warriors",
+      "card": "Summary: A race of warriors, almost always evil, who attack the mind flayer ship at the start of the game riding red dragons.\nTips: They are after a companion's prism. Tabletop lore calls them ancient enemies of the githzerai, and says they began as the slave army that rose against the mind flayers.",
+      "source_url": "https://en.wikipedia.org/wiki/Githyanki",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1365291468",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1002,
+      "game_id": 4,
+      "section_type": "boss",
+      "name": "Minthara",
+      "card": "Summary: A drow paladin who leads a band of goblins and other creatures for the game's antagonist in the first act and clashes with the Emerald Grove refugee settlement.\nTips: You can join her raid on the grove, fight her and kill her along with her goblins, or skip the raid and spare her: either knock her out with non-lethal damage while you kill her commanders, or simply leave her alone.\nTips: If you skip the raid and spare her, the grove is lost.",
+      "source_url": "https://en.wikipedia.org/wiki/Minthara",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1366636360",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1003,
+      "game_id": 4,
+      "section_type": "enemy",
+      "name": "Goblin Horde",
+      "card": "Summary: Goblins are evil humanoids, a common and weaker monster kind in the tabletop game. In the first act a goblin horde that worships a cult of the Absolute is up against the druids and the tiefling refugees at the Emerald Grove.\nTips: The first-edition tabletop monster book describes goblins as a tribal society in dismal surroundings, and low-level characters often face them. The first act's locations include a goblin camp, and Minthara leads a band of goblins in that act.",
+      "source_url": "https://en.wikipedia.org/wiki/Goblin_(Dungeons_%26_Dragons)",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1376133633",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1004,
+      "game_id": 4,
+      "section_type": "item",
+      "name": "Explosive Barrel",
+      "card": "Summary: A barrel that counts as an item you can store in your camp stash and as an environmental element you can exploit in combat.\nUses: In a fight, explosive barrels are part of the surroundings you can turn to your advantage.\nTips: You can send a barrel to your camp stash and take it out again later.",
+      "source_url": "https://en.wikipedia.org/wiki/Baldur%27s_Gate_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1381526328",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1005,
+      "game_id": 4,
+      "section_type": "item",
+      "name": "Potions",
+      "card": "Summary: Drinkable items, including health potions and one that lets you talk to animals.\nUses: Drinking a potion consumes a bonus action; attacking with a sword or casting a spell consumes an action.\nTips: Actions, bonus actions and movement are separate turn resources, so a potion does not cost you your attack or spell.",
+      "source_url": "https://en.wikipedia.org/wiki/Baldur%27s_Gate_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1381526328",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1006,
+      "game_id": 4,
+      "section_type": "item",
+      "name": "Weapon Poison",
+      "card": "Summary: Poison that weapons can be dipped in, one of the combat options the game lists beside exploiting explosive barrels.\nTips: You apply it by using the poison item itself, much as you would use a health potion. Polygon's reviewer thought that was unintuitive.",
+      "source_url": "https://en.wikipedia.org/wiki/Baldur%27s_Gate_3",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "1381526328",
+      "crawled_at": "2026-10-25"
+    }
+  ]
+}

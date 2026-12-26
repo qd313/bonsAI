@@ -4,7 +4,7 @@
  *          and that the cue it shows is a soft blue fill inside itself — not Steam's white
  *          ring, which the row around the chips has been cutting off since 2026-09-01.
  * Used for: The chips' focus styling in section-4.ts and the shared white ring in
- *           gamepadAndPullModels.ts.
+ *           gamepadFocusRing.ts.
  * Solves: Two things found on the device. The fake focus ring of 2026-08-28 — a chip drew a
  *         highlight while the D-pad was on the tab strip above it, so the maintainer and the QA rig
  *         both read the wrong control. And the measurement of 2026-09-17, which showed the white
@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { buildGamepadFocusRingStylesheet } from "../models/pull-box/gamepadAndPullModels";
+import { buildGamepadFocusRingStylesheet } from "../../styles/gamepadFocusRing";
 import { buildSection4Section } from "../../styles/sections/section-4";
 
 /** Every individual selector in a stylesheet, comments and declarations stripped. */
@@ -66,8 +66,7 @@ describe("preset chip focus cue", () => {
     (_name, css) => {
       const ungated = selectorsOf(css).filter(
         (sel) =>
-          (sel.includes("bonsai-preset-carousel-slot--focus") ||
-            sel.includes("bonsai-preset-glass:focus-visible")) &&
+          sel.includes("bonsai-preset-glass:focus-visible") &&
           !isGatedOnTheRing(sel),
       );
       expect(ungated).toEqual([]);
@@ -145,7 +144,7 @@ describe("preset chip focus cue", () => {
     expect(
       selectors.some(
         (sel) =>
-          sel.includes(":not(:has(.gpfocus))") && sel.includes("bonsai-preset-carousel-slot--focus"),
+          sel.includes(":not(:has(.gpfocus))") && sel.includes("bonsai-preset-glass:focus-visible"),
       ),
     ).toBe(true);
   });

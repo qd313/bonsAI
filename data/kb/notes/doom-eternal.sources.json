@@ -1,0 +1,823 @@
+{
+  "wiki": "DoomWiki.org (https://doomwiki.org/w/api.php)",
+  "licence_printed_by_fetcher": "DoomWiki.org (MediaWiki 1.31.16) licence: CC BY-SA 4.0 International Doom Wiki:Copyrights",
+  "licence_stored": "CC-BY-SA-4.0 (the fetcher prints 'CC BY-SA 4.0 International'; the library stores the versioned form, and data/kb/NOTICE.md lists The Doom Wiki as CC-BY-SA-4.0)",
+  "game_id": 16,
+  "game": "DOOM Eternal",
+  "read_on": "2026-11-10",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py --api https://doomwiki.org/w/api.php --titles <pages> (page text as rendered by the wiki, link markup removed). Every quoted sentence below was checked, by script, to appear word for word in the page text read at the revision named. Each note draws only on the page of its own subject, and only on what that page says about DOOM Eternal. Where a page quotes the game's own text (dossier tips, upgrade names and descriptions, codex lines), the note states the fact in its own words and does not copy it.",
+  "sections": [
+    {
+      "section_id": 4400,
+      "name": "Revenant",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Revenant_(Doom_Eternal)",
+      "main_revision": "525864",
+      "lines": [
+        {
+          "line": "Summary: A flier on a jetpack: once it locks on, its rocket launchers fire a homing barrage. The claw swipe is its only other attack, and much weaker.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Revenant_(Doom_Eternal)",
+              "revision": "525864",
+              "quoted": [
+                "The revenant is able to shoot a barrage of guided missiles at the player if it is able to lock on, and retains its flight capabilities",
+                "leaving it with only its much weaker claw swipe",
+                "The Doom Slayer stabs the revenant's jetpack"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Look for glowing green eyes and rocket launchers shaped like demon mouths.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Revenant_(Doom_Eternal)",
+              "revision": "525864",
+              "quoted": [
+                "its eyeballs now glow green",
+                "new detailing on the rocket launchers that makes them resemble demonic mouths."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Dash or double-jump and its missiles lose you. It sidesteps your fire with dashes of its own.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Revenant_(Doom_Eternal)",
+              "revision": "525864",
+              "quoted": [
+                "Dashing or double-jumping will break its lock-on.",
+                "It can also dash to evade incoming fire."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4401,
+      "name": "Mancubus",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Mancubus_(Doom_Eternal)",
+      "main_revision": "572772",
+      "lines": [
+        {
+          "line": "Summary: A hulking, lumbering heavy demon with 3,500 health (490 staggered). It lobs fireballs from afar and torches you close in, with flamethrowers and a floor blast.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Mancubus_(Doom_Eternal)",
+              "revision": "572772",
+              "quoted": [
+                "Mancubi are big and slow.",
+                "the ability to use dual flamethrowers at short range in addition to its usual fireball launchers.",
+                "Its close range area-of-effect attack has been changed to leave an area of damaging energy on the ground",
+                "Class:Heavy",
+                "Health: 3 500 and 490 (when demon is stagger)"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Damage its arm cannons first: its attacks weaken and the flamethrowers shut off. Chainsaw or glory kill its chest: it explodes, hurting big demons nearby and sometimes killing small ones.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Mancubus_(Doom_Eternal)",
+              "revision": "572772",
+              "quoted": [
+                "the mancubus' arm cannons can be damaged, making the attacks from the aforementioned cannons significantly weaker and disabling the flamethrower function entirely.",
+                "It is best to perform a glory kill or chainsaw on the mancubus' chest as this will cause the mancubus to explode and damage and falter large demons or even kill smaller demons within the vicinity."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Spot the bare, glowing yellow organ in its chest, shaped like a heart, and its greenish eyes.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Mancubus_(Doom_Eternal)",
+              "revision": "572772",
+              "quoted": [
+                "greenish eyes",
+                "a yellow exposed heart-like organ in its chest",
+                "glowing heart-like organ in the mancubus' chest"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Stay at range with heavy weapons; it is too slow to dodge the rocket launcher's rockets. The ballista can pick off its cannons from far away, and never let it corner you.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Mancubus_(Doom_Eternal)",
+              "revision": "572772",
+              "quoted": [
+                "Your best strategy is to use heavy-hitting weapons at range, because when you are closer, the mancubus can use its flamethrowers and AOE to deal you large amounts of damage.",
+                "the rocket launcher (they cannot dodge the rockets as they are too slow)",
+                "the ballista (its high damage potential and projectile velocity make it an good weapon for removing their cannons at long range)",
+                "Avoid letting mancubi corner you"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4402,
+      "name": "Pinky",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Pinky_(Doom_Eternal)",
+      "main_revision": "496262",
+      "lines": [
+        {
+          "line": "Summary: It mostly just charges at you. It has 1,000 health, but tail hits and the blood punch do bonus damage.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pinky_(Doom_Eternal)",
+              "revision": "496262",
+              "quoted": [
+                "The pinky actually has 1000 HP, but increased damage is dealt to the tail, or by the blood punch.",
+                "The pinky's main attack is to charge at the player"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Its tail has no armour, so go round the back and hit that. A direct blood punch kills it outright from any side.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pinky_(Doom_Eternal)",
+              "revision": "496262",
+              "quoted": [
+                "its tail has no armor at all",
+                "A direct blood punch will instantly kill it, even from the front."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Dodge its charge with a dash or double jump, or bait it into a wall to stun it. While it is stunned you can hit the tail, and an ice bomb stops it turning.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pinky_(Doom_Eternal)",
+              "revision": "496262",
+              "quoted": [
+                "The pinky's main attack is to charge at the player, which the player can avoid by double-jumping or dashing.",
+                "The player should try to trick the pinky into charging into walls, which will stun it long enough for the player to attack its tail.",
+                "The pinky can also be frozen with an ice bomb to stop it turning round."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4403,
+      "name": "Baron of Hell",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Baron_of_Hell_(Doom_Eternal)",
+      "main_revision": "559109",
+      "lines": [
+        {
+          "line": "Summary: A fast, aggressive demon with two flaming blades. One direct BFG shot will not kill it.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Baron_of_Hell_(Doom_Eternal)",
+              "revision": "559109",
+              "quoted": [
+                "now equipped with a pair of flaming blades",
+                "it is able to survive a direct shot from the BFG.",
+                "the baron is faster and more aggressive than before."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Look for grey-brown, ash-coloured skin, fiery eyes and flesh that glows from inside like hot coals.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Baron_of_Hell_(Doom_Eternal)",
+              "revision": "559109",
+              "quoted": [
+                "an ashy grey-brown complexion with fiery eyes, inner flesh that glows like embers, and magma for blood."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Stay just outside its leap range and rotate between the rocket launcher, ballista and super shotgun. A blood punch knocks it back for an easier stun, and steady chaingun fire stalls its attacks.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Baron_of_Hell_(Doom_Eternal)",
+              "revision": "559109",
+              "quoted": [
+                "The Slayer's best strategy is to keep their distance, staying just slightly out of its jumping range, and hot-swap between their heaviest ordinance (the ballista, the rocket launcher, and the super shotgun work well).",
+                "The Doom Slayer can knock it back with a blood punch, making it more susceptible to stunning.",
+                "continuous use of the chaingun can stall its attacks."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4404,
+      "name": "Dread knight",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Dread_knight",
+      "main_revision": "507545",
+      "lines": [
+        {
+          "line": "Summary: A tougher cybernetic Hell knight, so anything that beats a Hell knight works on it too. Its arm blades reach farther in melee and throw an energy wave at range.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Dread_knight",
+              "revision": "507545",
+              "quoted": [
+                "It is a cybernetic version of the Hell knight, with two energy blades attached to its arms.",
+                "The dread knight's arm blades give it a longer melee range than the Hell knight; it can also use the blades to throw an energy wave when the Doom Slayer is at a distance",
+                "Although the dread knight has higher health than its Hell knight cousin, it remains vulnerable to all of the techniques that are effective against the Hell knight."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Dodge as soon as it crosses its arms, because an energy wave follows. One rocket lock-on burst staggers it, and rotating with the ballista and super shotgun keeps it flinching.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Dread_knight",
+              "revision": "507545",
+              "quoted": [
+                "it can also use the blades to throw an energy wave when the Doom Slayer is at a distance, but this can be evaded with enough maneuverability, especially because the start-up animation is very obvious (it will cross its arms in front of itself)",
+                "One lock-on burst from the rocket launcher will stagger it, and the ballista and the super shotgun will flinch it. Hot-swapping between these weapons will prevent it from being able to attack you at all."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4405,
+      "name": "Prowler",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Prowler_(Doom_Eternal)",
+      "main_revision": "525679",
+      "lines": [
+        {
+          "line": "Summary: It pops up beside or behind you after a teleport, then pounces with a quick, hard-hitting melee strike. Its health is 1,000, or 250 staggered.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Prowler_(Doom_Eternal)",
+              "revision": "525679",
+              "quoted": [
+                "The prowler employs a stealthy approach, teleporting behind or beside the player before leaping forward for a melee attack, which deals considerable damage and is performed rapidly",
+                "it has a fairly large amount of health, with 1000 HP (250 staggered)."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Up close, a super shotgun blast kills it outright. A direct ballista hit staggers it instantly, and an ice bomb stops it teleporting.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Prowler_(Doom_Eternal)",
+              "revision": "525679",
+              "quoted": [
+                "the ballista will stagger the prowler instantly on a direct hit, and the super shotgun will kill it instantly at point-blank range.",
+                "Ice bombs should be used to keep it locked in place, preventing it from teleporting away."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Purple hide, three eyes crowded mid-face, and bony plates sticking out of its back.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Prowler_(Doom_Eternal)",
+              "revision": "525679",
+              "quoted": [
+                "purple skin, long claws, and a number of bony plates projecting from its back.",
+                "it has a spider-like cluster of three eyes in the center of its face."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Keep checking around you when other demons keep you busy; it strikes while you are distracted. If it feels threatened it teleports away and sets up another ambush.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Prowler_(Doom_Eternal)",
+              "revision": "525679",
+              "quoted": [
+                "makes it especially dangerous if it appears among a group of other monsters, as they may keep the player distracted and unable to notice the prowler's presence until it is ready to strike.",
+                "if it perceives itself to be in danger, it will teleport to safety and try to set up another surprise attack."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4406,
+      "name": "Carcass",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Carcass",
+      "main_revision": "578231",
+      "lines": [
+        {
+          "line": "Summary: Not very tough: 1,200 health, or 240 staggered. It shoots ring lasers, sends floor shockwaves, and can wall itself or other demons behind a force field.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Carcass",
+              "revision": "578231",
+              "quoted": [
+                "The carcass can fire ring-shaped lasers from the concave dish on its waist, create shockwaves along the ground with its arm blaster or create a wall-like force field to protect itself or other monsters",
+                "the carcass is relatively fragile, with 1200 HP (240 staggered)"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: Skip explosives on its force field; a plasma rifle shot or blood punch breaks it easily. Aim at the circular spot on its back tank for an instant kill.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Carcass",
+              "revision": "578231",
+              "quoted": [
+                "The force field is heavily resistant to explosives, but like that of the shield soldiers, it is easily destroyed by the plasma rifle or a blood punch.",
+                "You can instantly kill a carcass by shooting the circle on the tank on its back."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: A zombie's upper body on a three-legged robot frame, with a blaster built into its right arm.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Carcass",
+              "revision": "578231",
+              "quoted": [
+                "It appears to be the upper torso of a zombified human fused with a robotic chassis with three insectile-like legs and a blaster fused into its right arm."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: It usually shields staggered demons to stop your glory kills. A plasma rifle shot detonates a shield beside it; otherwise use two ballista shots or super shotgun blasts.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Carcass",
+              "revision": "578231",
+              "quoted": [
+                "The carcass appears to summon its energy shield most often in front of demons in the stagger state, to prevent the Doom Slayer from being able to easily glory kill them, or when the player is equipped with the rocket launcher or sticky bombs.",
+                "If it summons its shield near itself, use the plasma rifle to detonate it, but otherwise a couple of ballista shots and/or super shotgun blasts should do the trick.",
+                "main goal is to get around its shields and hit it hard with heavy ordinance"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4407,
+      "name": "Pain elemental",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Pain_elemental_(Doom_Eternal)",
+      "main_revision": "574469",
+      "lines": [
+        {
+          "line": "Summary: It flies, and its lost souls do the attacking: homing shots, ground mines or a barrage of three. Its health is close to a baron of Hell's.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pain_elemental_(Doom_Eternal)",
+              "revision": "574469",
+              "quoted": [
+                "The pain elemental retains its ability to spawn lost souls from its classic counterpart.",
+                "they will behave like fast homing projectiles that can be shot down before they hit the player.",
+                "the lost soul remains on the ground as a sort of proximity mine",
+                "generate a trio of lost souls and fire them off in a barrage.",
+                "they have health roughly on par with a baron of Hell"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: The rocket launcher's lock-on burst mod beats it: missiles follow it, and two volleys that land finish it. The ballista does bonus damage to it as well.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pain_elemental_(Doom_Eternal)",
+              "revision": "574469",
+              "quoted": [
+                "The lock-on burst modification for the rocket launcher can effectively deal with pain elementals as they cannot avoid the path of the guided missiles and two unimpeded volleys are sufficient for a kill.",
+                "Like other flying monsters, it takes extra damage from the ballista."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Round, brown and airborne, with one big red eye and a pair of long black horns.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pain_elemental_(Doom_Eternal)",
+              "revision": "574469",
+              "quoted": [
+                "a circular, flying, brown demon with a single large red eye with an orange pupil, two long black horns"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Shoot when it is busy or about to attack, because it air-dashes away from aimed weapons. Skip the meat hook, which may grab a lost soul; its mines splash even when they miss.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Pain_elemental_(Doom_Eternal)",
+              "revision": "574469",
+              "quoted": [
+                "Pain elementals will try to dodge attacks using an air-dash if they notice a weapon being pointed at them, so it is best to wait until it is either distracted or about to attack before shooting it",
+                "Using the meat hook on a pain elemental is not advised, as it may grapple onto a lost soul by accident and leave the player in a potentially fatal position.",
+                "they will inflict splash damage even if a direct hit is avoided."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4408,
+      "name": "Tyrant",
+      "kind": "enemy",
+      "main_page": "https://doomwiki.org/wiki/Tyrant",
+      "main_revision": "525868",
+      "lines": [
+        {
+          "line": "Summary: A cybernetic demon that mostly fires missiles from an arm cannon. It returns as a major enemy, often in pairs later on, and survives one direct BFG hit.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Tyrant",
+              "revision": "525868",
+              "quoted": [
+                "The tyrant mainly attacks by firing missiles from its arm cannon.",
+                "The tyrant is a recurring major enemy",
+                "Later levels frequently have them appear in pairs",
+                "As they have enough health to survive a single direct hit from the BFG-9000",
+                "Both its right leg and left arm are cybernetics-enhanced, with minimal cybernetics along its right arm that can be used to project an energy blade."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Weak points: The Crucible kills it in one hit. Otherwise dash round behind it, since it turns slowly, and use the meat hook and super shotgun there.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Tyrant",
+              "revision": "525868",
+              "quoted": [
+                "It is also slow to turn, so dashing around it is a good way to get a hit in.",
+                "they are vulnerable to the meat hook and the super shotgun so long as the player can stay behind them.",
+                "the most effective way to deal with them is to use the Crucible for an instant kill."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Look for four big horns on its head, yellowish-white eyes and bare ribs.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Tyrant",
+              "revision": "525868",
+              "quoted": [
+                "The tyrant's ribs are exposed, with its intestines replaced with tubing. Its spine appears to be mechanical, with vertebrae jutting out from the flesh. The tyrant has two large horns on each side of its head, and a bulbous cranium.",
+                "they are yellowish-white"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Attack in the pause it takes to aim after it spots you. Three beeps mean its laser is coming, so get behind cover or dash right at the end.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Tyrant",
+              "revision": "525868",
+              "quoted": [
+                "When it sees the player, it takes a moment for it to take aim, so this window of time can be used to attack.",
+                "Occasionally, it will also use the cyberdemon's laser cannon attack (which is preceded by a very obvious triple beeping noise), in which case the player should either take cover or dash at the last moment to ruin its aim."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4409,
+      "name": "Ballista",
+      "kind": "item",
+      "main_page": "https://doomwiki.org/wiki/Ballista",
+      "main_revision": "532382",
+      "lines": [
+        {
+          "line": "Summary: It fires slowly, but each straight-line beam hits harder than any other weapon's before mods. You get it once you return from Doom Hunter Base.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Ballista",
+              "revision": "532382",
+              "quoted": [
+                "it fires an energy beam in a straight line, with a slow fire rate compensated for by high attack power (the highest raw damage per shot of any weapon, excluding mods) and unmatched accuracy.",
+                "can be acquired after returning from the Doom Hunter Base."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Each shot costs 25 cells: save it for faraway weak points and flying demons like the pain elemental. Its beam pierces whatever it kills, so line up fodder.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Ballista",
+              "revision": "532382",
+              "quoted": [
+                "Its shots will pierce through targets if it kills them, making it a good option for lined-up fodder demons.",
+                "As it consumes 25 cells per shot, it is best used either to destroy enemy weak points from distances too far for the heavy cannon or the combat shotgun's sticky bombs to hit, as part of a combo with a different weapon during hot swapping, or against flying enemies such as pain elementals to exploit the bonus damage it does against them."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Arbalest: its dart sticks and blows up later, but you move slower and reload after every shot. Destroyer Blade costs 50 cells but hits a whole cluster with one wide, piercing blast.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Ballista",
+              "revision": "532382",
+              "quoted": [
+                "Following a brief charging period, the ballista will fire a dart-like projectile that lodges into an enemy and explodes after a short time",
+                "it will reduce movement speed when active and needs to be reloaded in between shots.",
+                "After charging, the ballista fires a wide horizontal projectile. The projectile has a piercing effect, allowing it to clear out multiple clustered enemies in one shot.",
+                "It also uses up 50 cells per shot rather than the normal 25.",
+                "Arbalest",
+                "Destroyer Blade"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4410,
+      "name": "Heavy cannon",
+      "kind": "item",
+      "main_page": "https://doomwiki.org/wiki/Heavy_cannon",
+      "main_revision": "525663",
+      "lines": [
+        {
+          "line": "Summary: An automatic rifle that does a bit of everything, with the Precision Bolt and Micro Missiles mods. It is yours from the Hell on Earth level, after the second fight.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Heavy_cannon",
+              "revision": "525663",
+              "quoted": [
+                "The heavy cannon is a multi-purpose automatic rifle",
+                "It is introduced in Hell on Earth, after the second demon encounter.",
+                "Precision Bolt",
+                "Micro Missiles"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Aim at fodder from medium range or farther; two body shots kill most. The Precision Bolt mod hits weak spots hard, enough to wreck an arachnotron's cannon.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Heavy_cannon",
+              "revision": "525663",
+              "quoted": [
+                "The heavy cannon is a reliable weapon at medium to long range, requiring no more than two body shots to kill most fodder monsters.",
+                "The Precision Bolt greatly increases the weapon's accuracy and also deals extra damage to weak spots, enabling one to destroy, for example, the arachnotron's cannon or the revenant's rocket launchers."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Use Precision Bolt on Maykr drones: a headshot makes them drop lots of resources. The cannon is hitscan, which suits fast fodder at long range that the plasma rifle cannot hit.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Heavy_cannon",
+              "revision": "525663",
+              "quoted": [
+                "Using the precision bolt is also the best mod to use to kill Maykr drones as they drop a considerable amount of resources once killed with a headshot.",
+                "The heavy cannon is hitscan, meaning whether the shot fired hits or misses is decided when it is fired.",
+                "This can be of use against faster fodder demons at long ranges, especially ones that are too fast for the plasma rifle."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4411,
+      "name": "Plasma rifle",
+      "kind": "item",
+      "main_page": "https://doomwiki.org/wiki/Plasma_rifle_(Doom_Eternal)",
+      "main_revision": "495514",
+      "lines": [
+        {
+          "line": "Summary: A rapid-fire energy rifle that shoots small blue plasma orbs. It first turns up in Exultia, right after the portal.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Plasma_rifle_(Doom_Eternal)",
+              "revision": "495514",
+              "quoted": [
+                "firing small bright blue compact orbs of plasma at a rapid rate.",
+                "It is first encountered in Exultia, after passing through the trans-dimensional portal."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Plasma fire blows up the energy shields that shield soldiers and carcasses carry, hurting them and nearby enemies. It also switches off a Doom hunter's body shield, but cannot touch arch-vile or marauder shields.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Plasma_rifle_(Doom_Eternal)",
+              "revision": "495514",
+              "quoted": [
+                "Energy shields like the ones used by the shield soldier and carcass will overload and explode if hit by plasma rifle fire, severely damaging the shield's user and damaging other enemies nearby.",
+                "It can also disable the Doom hunter's body shield, exposing it to damage.",
+                "However, it cannot affect the magical shields used by the arch-vile and the marauder."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Several orbs in quick succession make an enemy burst, which can ruin a glory kill. Against a possessed demon, bring the Microwave Beam mod: it is the only thing that kills the spirit.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Plasma_rifle_(Doom_Eternal)",
+              "revision": "495514",
+              "quoted": [
+                "enemies that are hit by several plasma orbs within a short time will explode in a burst of energy",
+                "While helpful against clustered enemies, this effect can be inconvenient if trying to go for a glory kill.",
+                "The Microwave Beam mod for the plasma rifle is the only weapon in the player's arsenal that can eliminate a spirit, so it is important to keep it ready and stocked up with ammo when fighting a possessed demon."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4412,
+      "name": "Ice bomb",
+      "kind": "item",
+      "main_page": "https://doomwiki.org/wiki/Ice_bomb",
+      "main_revision": "517829",
+      "lines": [
+        {
+          "line": "Summary: Shoot it from the shoulder launcher to ice a demon in place until enough damage breaks it apart. A toggle button picks it instead of the frag grenade.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Ice_bomb",
+              "revision": "517829",
+              "quoted": [
+                "Fired from the shoulder-mounted launcher of the Praetor suit, the ice bomb is a projectile that douses the target in \"freezing gasses\", causing a flash freeze.",
+                "The frozen enemy is then left immobile and helpless, and shatters after enough damage has been inflicted upon them.",
+                "It is selected as an ammunition type versus the frag grenade via a toggle key or button"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Freeze a dangerous demon to stop its attacks or to escape, but you cannot glory kill it frozen. Use it on fast whiplashes, or to stop a pinky or spectre so you can hit its back.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Ice_bomb",
+              "revision": "517829",
+              "quoted": [
+                "The ice bomb can be used to hold a target in place while you attack them, keep a dangerous enemy from fighting back, or to make a quick escape when surrounded.",
+                "It is strongly recommended when fighting whiplashes due to their fast movements, and it can be used to hold a pinky or spectre in place while you attack its vulnerable rear side.",
+                "Enemies frozen by an ice bomb cannot be glory killed"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Freezes last 4 seconds on most fodder, 2 on pinkies, 1.5 on mancubi and barons, 1 on tyrants. Possessed or screecher-buffed demons ignore it; cooldown is 45 seconds, or 35 upgraded.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Ice_bomb",
+              "revision": "517829",
+              "quoted": [
+                "|| Fodder/Ambient, except for the riot soldier || 4 || 6",
+                "|| Pinky, spectre, revenant, whiplash, cacodemon, Hell knight, dread knight, and arachnotron || 2 || 4",
+                "|| Mancubus, pain elemental, arch-vile, and baron of Hell || 1.5 || 3",
+                "|| Doom hunter (except in Doom Hunter Base) and tyrant || 1 || 2",
+                "It also has no effect on demons that are possessed by a spirit or have been buffed by a screecher",
+                "The ice bomb has a cooldown of 45 seconds, or 35 seconds with the Faster Cooldown Praetor Suit upgrade."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4413,
+      "name": "Flame belch",
+      "kind": "item",
+      "main_page": "https://doomwiki.org/wiki/Flame_belch",
+      "main_revision": "515758",
+      "lines": [
+        {
+          "line": "Summary: A short blast of flame from the shoulder launcher that sets enemies burning. You get it at the Fortress of Doom, and it works whatever grenade is selected.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Flame_belch",
+              "revision": "515758",
+              "quoted": [
+                "The flame belch fires a short burst of fire",
+                "found in the Fortress of Doom after completing the Hell on Earth level.",
+                "It is mounted on the equipment launcher attached to the Praetor suit's left shoulder",
+                "it is always available as a separate attack in addition to the currently selected grenade type.",
+                "Enemies on fire will take additional damage and drop armor shards; killing an enemy while it is on fire will produce a larger shard drop."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Burning enemies drop armour shards, and more if they die on fire, making it your main armour source. Swing your aim side to side as you fire to hit a group; burning enemies take extra damage.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Flame_belch",
+              "revision": "515758",
+              "quoted": [
+                "Enemies on fire will take additional damage and drop armor shards; killing an enemy while it is on fire will produce a larger shard drop.",
+                "The flame belch is the primary source of armor during battle, making it a vital part of Doom Eternal's \"combat loop\" along with glory kills and the chainsaw.",
+                "turning left and right while firing allows the belch to hit groups of opponents."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Its cooldown is 25 seconds, dropping to 12.5 once upgraded. Spend Sentinel crystals on belch upgrades to shorten it.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Flame_belch",
+              "revision": "515758",
+              "quoted": [
+                "The flame belch has a cooldown of 25 seconds, or 12.5 seconds with the Quickdraw Belch Praetor Suit upgrade.",
+                "By using Sentinel crystals, the player can unlock three upgrades for the flame belch that boost its capabilities",
+                "Quickdraw Belch"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4414,
+      "name": "Blood punch",
+      "kind": "item",
+      "main_page": "https://doomwiki.org/wiki/Blood_punch",
+      "main_revision": "515811",
+      "lines": [
+        {
+          "line": "Summary: Glory kills charge this melee strike, and its shockwave also hits enemies around the target. You first find it as a glowing artifact in Exultia.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Blood_punch",
+              "revision": "515811",
+              "quoted": [
+                "a devastating melee attack which can be unleashed after charging it with glory kills.",
+                "a melee attack that releases a shockwave when hitting a monster, damaging nearby foes in addition to the primary target.",
+                "The blood punch is first acquired in the form of a glowing artifact found in Exultia."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Use it to kill or badly hurt pinkies and spectres, and to break shields, even the arch-vile's. It also tends to hit weak points, and can destroy a cyber-mancubus's armour.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Blood_punch",
+              "revision": "515811",
+              "quoted": [
+                "It can instantly kill (or at least severely damage) pinkies and spectres, and deal heavy damage to stronger monsters as well.",
+                "it can break through enemy shields, even magic ones like that of the arch-vile.",
+                "It has a very high chance of weak point damage, including complete destruction of the cyber-mancubus's armor."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Early on, two glory kills make one charge and you hold one; it upgrades as you clear missions. On a fodder crowd, ice bomb and flame belch them, then punch one to refill health and armour.",
+          "drawn_from": [
+            {
+              "page": "https://doomwiki.org/wiki/Blood_punch",
+              "revision": "515811",
+              "quoted": [
+                "Although it does not require ammo, it must be charged before use by performing glory kills. Two glory kills will provide a single charge, and only one charge can be stored at a time.",
+                "While it is not upgraded directly, the blood punch receives three automatic upgrades upon clearing the following missions:",
+                "If you encounter a large number of fodder enemies in a group, freezing them, flame belching them, and then blood punching one of them is a good way to max out your health and armor"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

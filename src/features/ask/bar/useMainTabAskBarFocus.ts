@@ -16,14 +16,14 @@
  *       │ Down             │ Down
  *       ▼                  ▼
  *     paperclip        the small Ask button at the right end of the box's own
- *       ▲              strip (plan 84), or Stop in the mic's place while an
+ *       ▲              strip, or Stop in the mic's place while an
  *       │ Left         answer is being written
  *       │
  *     question box
  *
  * (The mic button's jump function also serves the strip's own Left and Right,
  * which MainTabUnifiedAskBar.tsx wires; the whole strip is written down in
- * docs/focus-graph.md, "The ask box's strip (plan 84)".)
+ * docs/focus-graph.md.)
  *
  * Used for: MainTab's D-pad wiring, and cross-row navigation elsewhere in the
  * chat screen.
@@ -34,18 +34,21 @@
  * Does not: Wire up the D-pad's own move handlers on each control — callers
  * take these functions and connect them to their own onMoveUp/onMoveDown/etc.
  */
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { takeDetailsSlotLineFocus } from "../../answer/details/detailsSlotStore";
+import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import { takeInjectChipFocus } from "../../preset-carousel/injectChipNav";
+import { takeFreshShotChipFocus } from "../../preset-carousel/freshShotChipNav";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
-import { panelLacksFocus, plainHop, transferHop } from "../../../shared/dpad/lostFocusHop";
+import { panelLacksFocus, plainDockHop, transferHop } from "../../../shared/dpad/lostFocusHop";
+import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 
 export type MainTabAskBarFocusRefs = {
   unifiedInputFieldLayerRef: React.Ref<HTMLDivElement>;
   attachActionHostRef: React.Ref<HTMLDivElement>;
-  /** The small Ask button itself since plan 84 (it was the big Ask row's host); see focusAskPrimary. */
+  /** The small Ask button itself; see focusAskPrimary. */
   askBarHostRef: React.Ref<HTMLElement>;
   presetCarouselHostRef: React.RefObject<HTMLDivElement | null>;
 };
@@ -63,25 +66,30 @@ export type MainTabAskBarFocusRefs = {
  * 1. focusUnifiedTextField() — into the question box. Tries Steam's own
  *    focus transfer first, then falls back to a plain DOM search for the
  *    frames before that transfer is ready, or for mouse and touch. See the
- *    Gotchas note above this comment for why the DOM path is a fallback and
+ *    comment on focusUnifiedTextField for why the DOM path is a fallback and
  *    not the first choice.
  * 2. focusAttachPaperclip() — the paperclip button in the corner of the
  *    input.
  * 3. focusAiCharacterAvatar() — the character picture, when it is showing.
  * 4. focusFirstPresetChip() — up into the suggestion row above the Ask bar:
- *    the still-open help chip if there is one, otherwise the first suggestion
- *    chip, with the same take-Steam's-transfer-first approach as step 1.
+ *    the still-open help chip if there is one, else the screenshot offer
+ *    while it holds the row, otherwise the first suggestion
+ *    chip, with the same take-Steam's-transfer-first approach as step 1. With
+ *    no suggestions in the row, on to the chat, the way Up from a chip goes.
  * 5. focusAskPrimary() — the small Ask button itself, by Steam's transfer onto its
  *    own nav node ("ask-primary", AskStripSendButtons.tsx), else through its own
- *    element (askBarHostRef holds the button since plan 84); never while it rests.
+ *    element (askBarHostRef holds the button); never while it rests.
  *
- * Every plain focus() here goes through lostFocusHop.ts's plainHop: while the
+ * The strip's plain focus() calls here go through lostFocusHop.ts's plainDockHop: while the
  * panel's page has lost the browser's focus a plain focus() does not move Steam's
- * ring (plan 97 block B, workshop:test-evidence/plan97-P97-B-FREEZE-2.json), so
+ * ring (workshop:test-evidence/plan97-P97-B-FREEZE-2.json), so
  * the hop reports false and the press is declined, and Steam moves the ring
  * itself instead of the press dying.
+ * The four that do not (steps 1, 3 and 4) ask for no scroll too: their targets sit in the bottom dock, so the
+ * browser would only slide the answer behind it.
  * 6. focusMicOrStop() — the mic / stop button in the input's other corner.
  * 7. focusAskModeButton() — the button that opens the Ask-mode picker.
+ *    focusGameNameOr() — the running game's name while it is a button.
  * 8. Bundle the question box's four directions and the avatar's two
  *    directions into the two handler objects this hook returns, so a caller
  *    can wire a whole control's D-pad moves in one step.
@@ -92,7 +100,7 @@ export function useMainTabAskBarFocus(
   /**
    * True while a question is in flight. The Ask button greys out for that whole window (the
    * maintainer wants it visible, not gone), but a greyed control still doing nothing when the
-   * D-pad lands on it is its own bug (measured 2026-09-05,
+   * D-pad lands on it is its own bug (measured,
    * workshop:test-evidence/round35-CHECK-stop-press.json: Down from the question box landed the ring
    * on it, then a second Down lost the ring entirely). `focusAskPrimary` and the box's own Down
    * edge both read this so the greyed button never takes the ring from a D-pad move.
@@ -103,9 +111,9 @@ export function useMainTabAskBarFocus(
    * Into the Ask text field from another container (a preset chip, the help chip, the avatar).
    *
    * Steam's own transfer first: the field registers its nav node as "unified-input". A plain
-   * `focus()` across containers only moves `activeElement`; measured on device 2026-09-01, Down
+   * `focus()` across containers only moves `activeElement`; measured on the device, Down
    * from a preset chip on a freshly opened panel put the caret in the field while Steam bounced the
-   * ring to the next chip in the row (runs/PRESET-ONE-LINE-03-carousel-fresh-mount.json, step 12).
+   * ring to the next chip in the row (workshop:test-evidence/PRESET-ONE-LINE-03-carousel-fresh-mount.json, step 12).
    * The DOM fallback stays for the frames before Steam populates the ref and for mouse/touch, and
    * reports whether the ring actually followed, so a caller can let Steam take over when it did not.
    */
@@ -119,7 +127,7 @@ export function useMainTabAskBarFocus(
         : null;
     const field = layer?.querySelector<HTMLTextAreaElement | HTMLInputElement>("textarea, input");
     if (!field) return false;
-    field.focus();
+    field.focus({ preventScroll: true });
     return elementHasGamepadFocus(field);
   }, [refs.unifiedInputFieldLayerRef]);
 
@@ -132,9 +140,9 @@ export function useMainTabAskBarFocus(
         : null;
     const btn = host?.querySelector<HTMLElement>("button.bonsai-unified-input-corner-left");
     if (!btn) return false;
-    /* Steam's transfer onto its own node first (StripNavStop): the box's Left crosses containers (plan 97). */
+    /* Steam's transfer onto its own node first (StripNavStop): the box's Left crosses containers. */
     if (transferHop("ask-paperclip", "to-paperclip", () => btn)) return true;
-    return plainHop(btn, "to-paperclip");
+    return plainDockHop(btn, "to-paperclip");
   }, [refs.attachActionHostRef]);
 
   const focusAiCharacterAvatar = useCallback((): boolean => {
@@ -147,7 +155,7 @@ export function useMainTabAskBarFocus(
         : null;
     const avatar = layer?.querySelector<HTMLElement>(".bonsai-ai-character-avatar");
     if (!avatar) return false;
-    avatar.focus();
+    avatar.focus({ preventScroll: true });
     return true;
   }, [showAiCharacterChrome, refs.unifiedInputFieldLayerRef]);
 
@@ -155,17 +163,23 @@ export function useMainTabAskBarFocus(
    * Up from the Ask bar into the preset row.
    *
    * The carousel is its own `Focusable`, i.e. a separate navigation container, so a plain `focus()`
-   * on a chip only moves `activeElement` — Steam's ring stays where it was. Found on device
-   * 2026-08-28: the ring went to the tab strip while a chip carried the highlight, and A activated
+   * on a chip only moves `activeElement` — Steam's ring stays where it was. Found on the device: the ring went to the tab strip while a chip carried the highlight, and A activated
    * the tab. `takeNavFocus` is Steam's own transfer and is the supported way across that boundary
    * (navFocusRegistry).
    *
    * The DOM ladder stays as the fallback for the frames before Decky has populated the nav ref, and
-   * for mouse and touch where there is no ring to move at all. It now reports whether the ring
-   * actually followed rather than whether the element existed — the same honesty fix
-   * `modalReturnFocusRegistry` needed, and for the same reason.
+   * for mouse and touch where there is no ring to move at all. It reports whether the ring
+   * actually followed rather than whether the element existed, as `modalReturnFocusRegistry` does,
+   * for the same reason.
    */
   const focusFirstPresetChip = useCallback((): boolean => {
+    /*
+     * The button under a refusal, while it shows: "Ask anyway" under the low-memory warning, "Open the AI tab"
+     * under "The AI is not set up". It is the one thing a person reading that answer can do, so it comes before the
+     * chips (Down from it still reaches them). On the Deck "Ask anyway" took two Up presses through a chip
+     * (workshop:test-evidence/plan104-P104-MEMORY-01.json). Steam's transfer, registered by ChatTranscriptHintRows.tsx.
+     */
+    if (takeNavFocus("answer-row-button")) return true;
     /* The AI's own suggestion chip, when it shows, sits nearest the box: it is the first stop up. */
     if (takeInjectChipFocus()) return true;
     const host = refs.presetCarouselHostRef.current;
@@ -173,28 +187,27 @@ export function useMainTabAskBarFocus(
     if (help) {
       /* The help chip is in its own container (MainTabPresetRow.tsx): Steam's transfer first, as for the chips. */
       if (takeNavFocus("preset-carousel")) return true;
-      help.focus();
+      help.focus({ preventScroll: true });
       return elementHasGamepadFocus(help);
     }
+    /* The screenshot just taken, while it holds the chips' place (FreshScreenshotChip.tsx). */
+    if (takeFreshShotChipFocus()) return true;
     /* The Show details line, while it holds the chip's place (DetailsSlot.tsx); else the chips. */
     if (takeDetailsSlotLineFocus()) return true;
     if (takeNavFocus("preset-carousel")) return true;
-    const btn =
-      host?.querySelector<HTMLElement>(
-        ".bonsai-preset-carousel-slot--focus button.bonsai-preset-glass",
-      ) ??
-      host?.querySelector<HTMLElement>(
-        '.bonsai-preset-carousel-slot[data-bonsai-preset-visible="true"] button.bonsai-preset-glass',
-      );
-    if (!btn) return false;
-    btn.focus();
+    const btn = host?.querySelector<HTMLElement>(
+      '.bonsai-preset-carousel-slot[data-bonsai-preset-visible="true"] button.bonsai-preset-glass',
+    );
+    /* The suggestions are off: nothing in the row to stop on, so the press goes where Up from a chip goes. */
+    if (!btn) return chipRowExitUp();
+    btn.focus({ preventScroll: true });
     return elementHasGamepadFocus(btn);
   }, [refs.presetCarouselHostRef]);
 
   /*
-   * The small Ask button in the box's own strip (plan 84). Steam's transfer onto its own nav node first:
-   * the plain focus() this used to be moved the page's focus while the ring stayed on the box whenever the
-   * panel's page had lost the browser's focus, the Down that died on the Deck in plan 97 block B. The plain
+   * The small Ask button in the box's own strip. Steam's transfer onto its own nav node first: a plain
+   * focus() would move the page's focus while the ring stayed on the box whenever the panel's page had
+   * lost the browser's focus, which is a Down that dies on the Deck. The plain
    * focus() on askBarHostRef (filled by the button itself) stays for the frames before Steam fills the node.
    */
   const focusAskPrimary = useCallback((): boolean => {
@@ -208,7 +221,7 @@ export function useMainTabAskBarFocus(
         : null;
     if (!btn) return false;
     if (transferHop("ask-primary", "to-ask", () => btn)) return true;
-    return plainHop(btn, "to-ask");
+    return plainDockHop(btn, "to-ask");
   }, [refs.askBarHostRef, isAskInFlight]);
 
   const focusMicOrStop = useCallback((): boolean => {
@@ -220,7 +233,7 @@ export function useMainTabAskBarFocus(
         : null;
     const btn = host?.querySelector<HTMLElement>("button.bonsai-unified-input-corner-right");
     if (!btn) return false;
-    return plainHop(btn, "to-mic-or-stop");
+    return plainDockHop(btn, "to-mic-or-stop");
   }, [refs.attachActionHostRef]);
 
   const focusAskModeButton = useCallback((): boolean => {
@@ -233,41 +246,49 @@ export function useMainTabAskBarFocus(
     const btn = host?.querySelector<HTMLElement>("button.bonsai-ask-mode-trigger");
     if (!btn) return false;
     if (transferHop("ask-mode", "to-mode", () => btn)) return true;
-    return plainHop(btn, "to-mode");
+    return plainDockHop(btn, "to-mode");
   }, [refs.attachActionHostRef]);
+
+  /* The game's name, between the paperclip and the mode button, while it is a button; `next` when it is plain
+     words. A hop that declined stays declined and never runs `next`, which would jump over the name. */
+  const gameNameRef = useRef<HTMLElement | null>(null);
+  const focusGameNameOr = useCallback((next: () => boolean): boolean => {
+    const btn = gameNameRef.current;
+    if (!btn) return next();
+    return transferHop("ask-game", "to-game", () => btn) || plainDockHop(btn, "to-game");
+  }, []);
 
   const unifiedInputDeckNavHandlers = useMemo(
     () =>
       ({
         onMoveUp: () => focusFirstPresetChip(),
-        /* The paperclip rests while an answer is written but still takes the ring on the Deck: hold still. */
-        onMoveLeft: () => (isAskInFlight ? true : focusAttachPaperclip()),
+        /* The paperclip rests while an answer is written but still takes the ring on the Deck: hold still,
+           and the third Left in a row goes to Steam's menu (leftEdge.ts). */
+        onMoveLeft: (evt: unknown) => (isAskInFlight ? leftAtEdge("question-box", evt) : focusAttachPaperclip()),
         onMoveDown: () => {
           /*
-           * The box's Down since plan 84: the small Ask button sits in the strip right under the box,
-           * so landing on it skips nothing (the maintainer's 2026-10-06 rule that sent Down to the
-           * mode button was about the big Ask button below the strip; docs/focus-graph.md, "The ask
-           * box's strip"). Down then A sends what was typed.
+           * The box's Down: the small Ask button sits in the strip right under the box, so landing
+           * on it skips nothing (docs/focus-graph.md). Down then A sends what was typed.
            *
            * The Ask button is greyed out while a question is in flight, so Down must not land the
-           * ring on it. This used to swallow the press instead, which meant Down did nothing at
-           * all for the whole time an answer took to arrive.
+           * ring on it. Swallowing the press instead would mean Down did nothing at
+           * all for the whole time an answer takes to arrive.
            *
-           * Measured on the device 2026-09-20
-           * (runs/plan62-ASKBAR-FOCUS-TRAP-reproduced-after-send.json): press Ask, the ring lands
+           * Measured on the device
+           * (workshop:test-evidence/plan62-ASKBAR-FOCUS-TRAP-reproduced-after-send.json): press Ask, the ring lands
            * on the emptied question box, and two Downs moved nothing. The moment the answer
            * landed, Down worked again
-           * (runs/plan62-ASKBAR-FOCUS-TRAP-after-answer-finished.json). On a twenty-second answer
+           * (workshop:test-evidence/plan62-ASKBAR-FOCUS-TRAP-after-answer-finished.json). On a twenty-second answer
            * a dead Down reads exactly like being stuck, and it is very likely part of why the
            * "Down stops half way and the Ask button is out of reach" reports kept coming back --
            * during that window there is no Ask button to reach, only a Stop.
            *
-           * The old comment said nothing else sat below. Something does: the Stop button, which
-           * takes the microphone's place while asking, and which is the one control a person
-           * actually wants then -- the same reasoning that keeps Retry live on a stopped answer.
-           * So hand the ring to Stop, and only hold it still if even that is missing.
+           * Something does sit under the box then: the Stop button, which takes the microphone's
+           * place while asking, and which is the one control a person actually wants -- the same
+           * reasoning that keeps Retry live on a stopped answer. So hand the ring to Stop, and
+           * only hold it still if even that is missing.
            */
-          /* Hold still only while the page has its focus: without it a declined hop must reach Steam (plan 97). */
+          /* Hold still only while the page has its focus: without it a declined hop must reach Steam. */
           if (isAskInFlight) return focusMicOrStop() || !panelLacksFocus();
           return focusAskPrimary();
         },
@@ -301,6 +322,8 @@ export function useMainTabAskBarFocus(
     focusAskPrimary,
     focusMicOrStop,
     focusAskModeButton,
+    focusGameNameOr,
+    gameNameRef,
     unifiedInputDeckNavHandlers,
     avatarDeckNavHandlers,
   };

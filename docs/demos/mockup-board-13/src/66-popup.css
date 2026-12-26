@@ -1,0 +1,12 @@
+<style>
+/* Board 13, tab 6: Steam's pop-up over the game, in the corner of the Deck's screen (853 by 533 points; the pop-up's place
+   from plan111-P111-W22-WIPE-01-film.mkv). Only the lower right corner of the screen is drawn. */
+.m6-scr { position: relative; width: 340px; height: 190px; overflow: hidden; border-radius: 4px; background: radial-gradient(120px 80px at 30% 45%, #38506b, transparent), linear-gradient(180deg, #18222f, #0d1219 70%); font-family: var(--q-font); }
+.m6-scr::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: linear-gradient(170deg, transparent 20%, #06090d 22%); }
+.m6-scr .pop { position: absolute; right: 0; bottom: 49px; }
+.m6-scr .pop.go { animation: m6in .3s ease-out; }
+@keyframes m6in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .m6-scr .pop.go { animation: none; } }
+.m6-game { position: absolute; left: 12px; top: 10px; font-size: 11px; color: rgba(255,255,255,.5); }
+@media (max-width: 400px) { .m6-scr { width: 310px; } }
+</style>

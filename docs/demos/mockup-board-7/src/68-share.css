@@ -1,0 +1,159 @@
+<style>
+/* ============================================================
+   Board 7, tab 6 (plan 108f, calls f1, f3 and f4): where the "screenshot you just took" offer sits.
+   Every rule here starts with .b7t6 so it cannot touch another tab.
+   Sizes and colours are the plugin's own, read 2026-11-29:
+     the suggestion chip: 26 tall, 8 side padding, 11 px words, the glass gradient and the pale blue ring tint
+       (preset-carousel/presetRowLayout.ts, styles/sections/section-6.ts and section-4.ts)
+     the row above the box: chips, then the AI's own chip under them with an 8 point gap (section-4.ts,
+       .bonsai-preset-row-host gap: 8px), 6 points of shadow room as the kit draws it
+     the paperclip: a 20 by 20 button, its icon 15, the "1" badge when a picture is attached (ask/bar/MainTabUnifiedAskBar.tsx)
+     the attached row: min 38 tall, 8 round, the blue-grey border and gradient, 5 by 8 padding, picture 58 by 34,
+       name 11 px, size 8 px, the X 36 by 34 (MainTabUnifiedAskBar.tsx, the selectedAttachment row)
+     the paperclip's menu: rgb(28,36,44), 6 round, rows 8 by 10 padding, 13 px, weight 500, line 1.5, #a8b4c4,
+       at least 168 wide, 6 from the paperclip (ask/bar/MainTabAttachMenuPopover.tsx, shared/constants.ts)
+     the picker: 10 padding, 8 gaps, Back and Refresh 52 by 34, two columns of tiles 144 tall with a 94 tall
+       picture, name 10 px, time 9 px, size 10 px bold (media/MainTabScreenshotBrowser.tsx)
+   ============================================================ */
+.b7t6 [hidden] { display: none !important; }
+.b7t6 .qam { position: relative; }
+
+/* the row above the question box: the two chips, and (B) the offer under them */
+.b7t6-host { flex: none; display: grid; gap: 8px; padding-bottom: 6px; min-width: 0; }
+.b7t6-chips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; height: 26px; }
+.b7t6-chip, .b7t6-offer { height: 26px; min-width: 0; border-radius: 4px; font-size: 11px; line-height: 1.2; color: #c4d3e2;
+  background: linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 3px rgba(0,0,0,.4); }
+.b7t6-chip { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.b7t6-offer { display: flex; align-items: center; gap: 7px; width: 100%; padding: 0 8px 0 3px; text-align: left; white-space: nowrap; overflow: hidden; }
+.b7t6-offer span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.b7t6-thumb { flex: none; width: 34px; height: 21px; border-radius: 2px; object-fit: cover; display: block; }
+.qam .b7t6-chip[data-stop].ring, .qam .b7t6-offer[data-stop].ring { outline: none; color: #eef7fd;
+  background: linear-gradient(rgba(56,189,248,.20), rgba(56,189,248,.20)), linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 3px rgba(0,0,0,.4); }
+
+/* the strip: the paperclip is a stop here (the box's Left reaches it), the mode is a button */
+.b7t6 .b7t6-clip { width: 20px; height: 20px; position: relative; align-items: center; justify-content: center; color: #dbe6f3; }
+.b7t6 .b7t6-clipi { display: inline-flex; width: 15px; height: 15px; }
+.b7t6 .b7t6-clipi svg { width: 15px; height: 15px; display: block; }
+.b7t6-dot { position: absolute; right: -1px; top: 0; width: 7px; height: 7px; border-radius: 50%; background: #9ce7ff; box-shadow: 0 0 0 1.5px #131a22; }
+.b7t6-badge { position: absolute; right: -8px; top: -8px; min-width: 14px; height: 14px; border-radius: 999px; background: #dfeaf6; color: #1d2a38; font-size: 9px; line-height: 14px; font-weight: 700; text-align: center; }
+.b7t6 button.k2-mode { border: 0; }
+.b7t6 button.k2-ic { cursor: pointer; }
+
+/* "Closing this menu and capturing a game screenshot…" */
+.b7t6-status { flex: none; font-size: 11px; line-height: 1.4; color: #9cb0c6; padding: 1px 2px; }
+
+/* the attached row, and D's offer row in the same place and the same look */
+.b7t6-att, .b7t6-orow { flex: none; display: flex; align-items: center; gap: 10px; min-height: 38px; border-radius: 8px;
+  border: 1px solid rgba(150,187,223,.62); background: linear-gradient(180deg, rgba(64,93,124,.42) 0%, rgba(48,71,95,.42) 100%);
+  color: #e3edf7; padding: 5px 8px; }
+.b7t6-big { flex: none; width: 58px; height: 34px; border-radius: 4px; object-fit: cover; background: rgba(255,255,255,.06); display: block; }
+.b7t6-att-pv { flex: 1; min-width: 0; min-height: 30px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: #e3edf7; text-align: left; }
+.b7t6-att-i { flex: none; display: inline-flex; width: 17px; height: 17px; }
+.b7t6-att-i svg { width: 17px; height: 17px; display: block; }
+.b7t6-att-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.b7t6-att-n { display: block; font-size: 11px; color: #dbe7f3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b7t6-att-s { display: block; font-size: 8px; color: #cfdeed; font-weight: 600; margin-top: 2px; }
+.b7t6-att-x { flex: none; width: 36px; min-width: 36px; height: 34px; padding: 0; border: 0; background: transparent; color: #dce8f4; display: flex; align-items: center; justify-content: center; }
+.b7t6-att-x svg { width: 18px; height: 18px; display: block; }
+.b7t6-orow-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.b7t6-orow-w { font-size: 11px; line-height: 13px; color: #dbe7f3; }
+.b7t6-orow-b { display: flex; gap: 6px; }
+.b7t6-orow-b button { height: 20px; padding: 0 9px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; font-size: 11px; font-weight: 600; }
+
+/* the paperclip's menu (drawn opening upward from the paperclip; see the note in the script) */
+.b7t6-menu { position: absolute; z-index: 30; min-width: 168px; width: max-content; max-width: 284px; display: flex; flex-direction: column;
+  background: rgb(28,36,44); border: 1px solid rgba(255,255,255,.08); border-radius: 6px; box-shadow: 0 8px 22px rgba(0,0,0,.55); overflow: hidden; }
+.b7t6-menu.measure { visibility: hidden; pointer-events: none; left: 0; top: 0; }
+.b7t6-mrow { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 0; background: rgb(28,36,44);
+  font-size: 13px; font-weight: 500; line-height: 1.5; color: #a8b4c4; text-align: left; white-space: nowrap; }
+.qam .b7t6-mrow[data-stop].ring { outline: none; background: rgb(40,50,62); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); }
+
+/* the picker, under the question box */
+.b7t6-pick { position: absolute; left: 0; right: 0; bottom: 0; height: 360px; z-index: 25; display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  background: #0e141b; border-top: 1px solid rgba(255,255,255,.12); box-shadow: 0 -8px 20px rgba(0,0,0,.5); }
+.b7t6-pk-top { flex: none; display: flex; gap: 8px; }
+.b7t6-pk-btn, .b7t6-tile { border-radius: 4px; color: #dcdedf; border: 1px solid rgba(255,255,255,.10);
+  background: linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+.b7t6-pk-btn { height: 34px; padding: 0 12px; font-size: 12px; }
+.b7t6-pk-btn.sq { width: 52px; padding: 0; display: grid; place-items: center; }
+.b7t6-pk-btn.sq svg { width: 20px; height: 20px; display: block; }
+.b7t6-pk-list { padding: 2px; min-height: 0; }
+.b7t6-pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.b7t6-tile { min-height: 144px; padding: 6px; display: flex; flex-direction: column; gap: 4px; text-align: left; min-width: 0; }
+.b7t6-tile img { width: 100%; height: 94px; object-fit: cover; border-radius: 4px; background: rgba(255,255,255,.04); display: block; }
+.b7t6-tile span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b7t6-tile .n { font-size: 10px; } .b7t6-tile .t { font-size: 9px; color: #8ea2b8; } .b7t6-tile .s { font-size: 10px; color: #d9e6f4; font-weight: 700; }
+.qam .b7t6-tile[data-stop].ring, .qam .b7t6-pk-btn[data-stop].ring { outline-offset: -2px; }
+
+/* a notice, the game behind the closed panel, the screenshot's flash */
+.b7t6-toast { position: absolute; left: 8px; right: 8px; top: 6px; z-index: 60; display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border-radius: 4px;
+  background: linear-gradient(180deg, #2c3644, #1f2731); box-shadow: 0 6px 18px rgba(0,0,0,.6); color: #fff; animation: b7t6-in .25s ease-out; }
+.b7t6-toast b { display: block; font-size: 12px; line-height: 1.3; }
+.b7t6-toast span:not(.b7t6-toast-i) { display: block; font-size: 11px; line-height: 1.35; color: #b8bcbf; }
+.b7t6-toast-i { flex: none; width: 18px; height: 18px; color: #52d88a; display: inline-flex; margin-top: 1px; }
+.b7t6-toast-i svg { width: 18px; height: 18px; }
+@keyframes b7t6-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.b7t6-game { position: absolute; inset: 0; z-index: 40; background: #000; }
+.b7t6-game img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qam .b7t6-reopen { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; padding: 7px 12px; border-radius: 6px;
+  border: 1px dashed rgba(255,255,255,.7); background: rgba(0,0,0,.62); color: #fff; font-size: 11px; font-weight: 600; }
+.b7t6-flashfx { position: absolute; inset: 0; z-index: 45; background: #fff; pointer-events: none; animation: b7t6-flash .6s ease-out forwards; }
+@keyframes b7t6-flash { from { opacity: .85; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .b7t6-toast, .b7t6-flashfx { animation: none; } .b7t6-flashfx { opacity: 0; } }
+
+/* the story above the cards */
+.b7t6-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b7t6-recs { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+.b7t6-recs b { color: var(--leaf); }
+.b7t6-rec { justify-self: start; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  color: var(--leaf-ink); background: var(--leaf); }
+
+/* the presses, as keys that light up while Show me plays them */
+.b7t6-caps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.b7t6-cap { min-width: 30px; height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--card-line); display: inline-grid; place-items: center;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink); transition: background .2s, color .2s, border-color .2s; }
+.b7t6-cap.pre { font-family: inherit; font-weight: 500; color: var(--ink-3); border-style: dashed; }
+.b7t6-cap.wait { font-family: inherit; font-weight: 500; font-style: italic; }
+.b7t6-cap.done { border-color: var(--leaf); color: var(--leaf); }
+.b7t6-cap.on { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+.b7t6-caps .b7t6-count { font-weight: 700; color: var(--ink); }
+
+/* under each panel: Show me, Start again, the switch, the go-away buttons, and what just happened */
+.b7t6-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.b7t6-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.b7t6-ctl button.b7t6-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.b7t6-ctl .b7t6-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.b7t6-ctl .b7t6-gone { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.b7t6-sw { display: inline-flex; align-items: center; gap: 8px; }
+.b7t6-sw button { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.b7t6-sw .b7t6-pill { width: 36px; height: 20px; border-radius: 10px; background: #3d4450; position: relative; flex: none; }
+.b7t6-sw .b7t6-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 120ms; }
+.b7t6-sw [aria-pressed="true"] .b7t6-pill { background: #1a9fff; }
+.b7t6-sw [aria-pressed="true"] .b7t6-pill::after { left: 18px; }
+.b7t6-meas { margin: 0; font-size: 14px; color: var(--ink); }
+.b7t6-meas b { font-family: var(--font-mono); color: var(--leaf); font-weight: 600; }
+.b7t6-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+.b7t6-cost { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b7t6-cost b { color: var(--leaf); }
+
+/* f4: the whole Deck screen at its true size in the panel's points (1280 by 800 at 1.5 to 1), with two notices */
+.b7t6-screen-wrap { overflow-x: auto; padding: 4px 0 8px; }
+.b7t6-screen { position: relative; width: 853px; height: 533px; border-radius: 4px; overflow: hidden; background: #000; font-family: var(--q-font); }
+.b7t6-screen > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.b7t6-notes { position: absolute; right: 14px; bottom: 14px; width: 270px; display: flex; flex-direction: column; gap: 8px; }
+.b7t6-note { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 4px; background: rgba(35,38,46,.96); box-shadow: 0 6px 18px rgba(0,0,0,.6); color: #fff;
+  opacity: 0; transform: translateX(110%); transition: opacity .35s, transform .35s ease-out; }
+.b7t6-note.in { opacity: 1; transform: none; }
+.b7t6-note b { display: block; font-size: 13px; line-height: 1.3; }
+.b7t6-note small { display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+.b7t6-note-pic { flex: none; width: 56px; height: 35px; border-radius: 2px; object-fit: cover; }
+.b7t6-note-logo { flex: none; width: 35px; height: 35px; border-radius: 4px; display: grid; place-items: center; background: #1b2a22; color: #52d88a; }
+.b7t6-note-logo svg { width: 24px; height: 24px; }
+.b7t6-scrflash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.b7t6-scrflash.go { animation: b7t6-flash .6s ease-out forwards; }
+</style>

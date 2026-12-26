@@ -130,7 +130,7 @@ export function patchPendingSessionSettingsSnapshot(
   /*
    * The restored copy is patched on its own: the screen that came back has already taken the note, and is
    * waiting on its settings load to fill itself from that copy. Returning early when no note is waiting left
-   * this copy stale (plan 93, the library's Remove switch).
+   * this copy stale (seen with the library's Remove switch).
    */
   if (restoredSettingsSnapshot) {
     restoredSettingsSnapshot = { ...restoredSettingsSnapshot, ...patch };

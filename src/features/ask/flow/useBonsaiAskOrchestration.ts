@@ -61,16 +61,17 @@
  *    plugin last closed, by asking get_background_game_ai_status once and
  *    resuming polling if it is still pending.
  * 5. Everything else here — the archived-turn history, the strategy branch
- *    and checklist state, the reply-feedback chips (lifted into
+ *    and checklist state, the reply-feedback chips (kept in
  *    useReplyFeedbackChips), and session restore — is state this hook keeps
  *    so the screen files can stay simple.
  *
  * This file's own argument type lives beside its return type, in
- * ../types/askOrchestrationArgs.ts and ../types/askOrchestration.ts. The Ask box's game tag's
+ * askOrchestrationArgs.ts and askOrchestration.ts, in this folder. The Ask box's game tag's
  * own running-game poll is useOllamaGameContextSync, and the Show-details refresh is
  * useInputTransparencyRefresh. The mount-time restore effect itself (point 4 below) is
  * useAskMountRestore, and the Strategy Guide branch-pick and checklist-toggle callbacks are
- * useStrategyBranchActions.
+ * useStrategyBranchActions. What each status does to the screen's state, step by step, is
+ * applyBackgroundStatus, in its own file.
  *
  * Gotchas:
  * - The mount-time restore effect runs exactly once (an empty dependency
@@ -88,22 +89,29 @@ import { toaster } from "@decky/api";
 import { Router } from "@decky/ui";
 
 import type { AskAttachment } from "../../../types/bonsaiUi";
-import type { BonsaiAskOrchestration } from "./askOrchestration";
-import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
-import { type AskModeId } from "../../settings/bonsaiSettingsSchema";
-import { ASK_MODE_IDS } from "../bar/askMode";
-import { buildResponseText } from "../../power/appliedTuningText";
-import { detectPromptCategory } from "../../preset-carousel/presets";
-import { STRATEGY_FOLLOWUP_PREFIX } from "../../strategy/strategyGuideFollowup";
-import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
-import { paintAnswerChecklist } from "../../strategy/strategyChecklistAnswer";
+import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
+import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
+import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
+import { wayAskedWith } from "./answerWay";
+import { picturesAskedWith } from "./picturesAskedWith";
+import { isUntouchedFollowUp, mayGoBackIntoTheBox, noteQuestionSent } from "./whoseWords";
+import { wordsAskedWith } from "./wordsAskedWith";
 import {
-  normalizeStrategyChecklist,
-  strategyChecklistToAskPayload,
-} from "../../strategy/strategyChecklist";
+  beginAsk,
+  cancelAskOnItsWay,
+  holdLogQuestion,
+  picturesInTheBox,
+  putHeldLogQuestionBack,
+  shouldAskForLogs,
+  takeHeldLogQuestion,
+} from "./heldLogQuestion";
+import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
+import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
+import { ASK_MODE_IDS } from "../bar/askMode";
+import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
+import { checklistIsFromElsewhere, strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
 import { clearStrategyChecklistSession } from "../../strategy/strategyChecklistPersistence";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
-import { stripSoftContinueCue } from "./stripSoftContinueCue";
 import { uiActiveElement } from "../../../shared/dpad/uiDocument";
 import { BACKGROUND_STREAM_POLL_MS, useBackgroundGameAi } from "./useBackgroundGameAi";
 import type {
@@ -125,21 +133,16 @@ import type {
   AskThreadCollapsedTurn,
   AskThreadExpandedTurnKey,
 } from "../../../types/bonsaiUi";
-import { hasResponseAutosaved } from "../../user-notes/desktopChatAutosave";
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
-import { normalizePresetCarouselInject } from "../../preset-carousel/presetCarouselInject";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
-import { keepIfUnchanged } from "./keepIfUnchanged";
-import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
-import { reasoningFromFinishedStatus } from "../../answer/reasoning/reasoningDisplay";
-import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkingPhases";
+import { receiveAnswerWait } from "../../answer/reasoning/answerWaitStore";
+import { isPendingPlaceholderResponse } from "./askThinkingPhases";
 import { useSmoothStreamReveal } from "../../answer/stream/useSmoothStreamReveal";
 import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
 import {
   initialExpandedTurnKeyFromSurvival,
   resolveInitialOllamaContext,
-  gameFieldsFromStatus,
 } from "./askOrchestrationRestore";
 import { type ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
 import { startAskCompletionWatch, stopAskCompletionWatch } from "./bonsaiAskCompletionWatch";
@@ -152,9 +155,7 @@ import { useInputTransparencyRefresh } from "../../answer/details/useInputTransp
 import { useAskMountRestore } from "./useAskMountRestore";
 import { useStrategyBranchActions } from "../../strategy/useStrategyBranchActions";
 import { useAskSessionSnapshotActions } from "./useAskSessionSnapshotActions";
-import { receiveStatusOffer } from "../../user-notes/userNotesStore";
-
-export type { AskThreadExpandedTurnKey } from "../../../types/bonsaiUi";
+import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext } from "./applyBackgroundStatus";
 
 /**
  * How long Stop keeps polling for the `cancelled` status that carries the kept draft, before
@@ -163,13 +164,13 @@ export type { AskThreadExpandedTurnKey } from "../../../types/bonsaiUi";
  */
 const STOP_STATUS_GRACE_MS = 4000;
 
-// Both moved to ../utils/askOrchestrationRestore.ts — pure functions, testable with no React.
-// Re-exported so the existing import in this hook's own test file keeps working unchanged.
+// Both live in askOrchestrationRestore.ts — pure functions, testable with no React.
+// Re-exported so this hook's own test file can import them from here.
 export { resolveInitialOllamaContext } from "./askOrchestrationRestore";
 
-// UseBonsaiAskOrchestrationArgs now lives in ../types/askOrchestrationArgs, beside the
-// return-type it pairs with. Re-exported so the existing import in this hook's own test
-// file keeps working unchanged.
+// UseBonsaiAskOrchestrationArgs lives in askOrchestrationArgs.ts, beside the
+// return-type it pairs with. Re-exported so this hook's own test
+// file can import it from here.
 export type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 
 /*
@@ -195,8 +196,10 @@ export type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
  *    strategy panels, and a handful of refs used to survive a re-render or a
  *    remount without losing track of an in-flight question.
  * 2. Build applyBackgroundStatusToUi, the function every poll result passes
- *    through: it reads a status object's `status` field and writes the
- *    matching React state for pending, cancelled, completed or failed.
+ *    through. It hands the status, with the state setters and refs it writes,
+ *    to applyBackgroundStatus (applyBackgroundStatus.ts), which reads the
+ *    status object's `status` field and writes the matching React state for
+ *    pending, cancelled, completed or failed.
  * 3. Wire up useBackgroundGameAi, the polling engine, feeding it
  *    applyBackgroundStatusToUi as the callback it drives.
  * 4. On mount, try once to resume a question that was already running
@@ -211,7 +214,7 @@ export type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
  * 8. Return the whole bundle described in Out above.
  */
 export function useBonsaiAskOrchestration(
-  a: UseBonsaiAskOrchestrationArgs,
+  args: UseBonsaiAskOrchestrationArgs,
 ): BonsaiAskOrchestration {
   const survivalPeek = peekBonsaiSessionPendingRestore();
 
@@ -222,7 +225,7 @@ export function useBonsaiAskOrchestration(
     strategyChecklistRef,
     hydrateStrategyChecklistFromDisk,
     trackedRunningAppId,
-  } = useStrategyChecklistSession(a.askMode);
+  } = useStrategyChecklistSession(args.askMode);
 
   // --- Presentation state (survival restore on mount) ---
   const [ollamaResponse, setOllamaResponse] = useState(() => survivalPeek?.ollamaResponse ?? "");
@@ -258,23 +261,31 @@ export function useBonsaiAskOrchestration(
   const [shortcutSetupVariant, setShortcutSetupVariant] = useState<NonNullable<
     BackgroundRequestStatus["shortcut_setup"]
   > | null>(() => survivalPeek?.shortcutSetupVariant ?? null);
+  /*
+   * Blanks the three things that hang off a finished answer: the Strategy Guide branch picker,
+   * the model-policy notice and the preset-carousel injection. Several places blank exactly
+   * these three, in this order. The shortcut-setup notice is not part of it: only some of those
+   * places also blank it, so they do that on the next line. It is a plain function, not a hook,
+   * so it adds nothing to the hook order.
+   */
+  const clearAnswerExtras = () => {
+    setStrategyGuideBranches(null);
+    setModelPolicyDisclosure(null);
+    setPresetCarouselInject(null);
+  };
   const lastStrategyAskQuestionRef = useRef<string>("");
   const pendingReplyFollowUpRef = useRef<ReplyFollowUpPending | null>(null);
   /*
    * What THIS open of the panel pressed Ask with. Both stay null until Ask is pressed here: on a
    * fresh open (Quick Access closed and reopened) nothing in this hook knows what the question on
    * screen was asked with, and a made-up "Speed, no screenshots" there is worse than "unknown" --
-   * it dropped the Strategy checklist and sent refine chips out in the wrong mode (plan 78).
+   * it drops the Strategy checklist and sends refine chips out in the wrong mode.
    */
-  const lastAskContextRef = useRef<{
-    attachments: AskAttachmentSnapshot[] | null;
-    askMode: AskModeId | null;
-    rawQuestion: string;
-  }>({ attachments: null, askMode: null, rawQuestion: "" });
+  const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "", shownAs: "" });
 
   // --- Ask thread archive refs ---
-  // The shape moved to PendingArchiveTurn in ../types/backgroundAsk.ts, so it can be shared
-  // with useStrategyBranchActions below without a second, drifting copy of it.
+  // The shape is PendingArchiveTurn in src/types/backgroundAsk.ts, so it can be shared
+  // with useStrategyBranchActions without a second, drifting copy of it.
   const pendingArchiveTurnRef = useRef<PendingArchiveTurn | null>(null);
   const pendingThreadQuestionDisplayRef = useRef<string | null>(null);
   /** Last request_id whose completion already re-seeded suggested prompts (reseed is randomized). */
@@ -312,6 +323,9 @@ export function useBonsaiAskOrchestration(
   const [isForeignPendingAsk, setIsForeignPendingAsk] = useState(false);
   /** Set on Stop until the `cancelled` status lands, so a late terminal result cannot overwrite it. */
   const stopRequestedRef = useRef(false);
+  /* What the question box holds now, for a question that comes back from a wait. */
+  const boxNowRef = useRef(args.unifiedInput);
+  boxNowRef.current = args.unifiedInput;
 
   // Read inside onCancelAsk without making the callback churn on every keystroke.
   const ollamaResponseRef = useRef(ollamaResponse);
@@ -320,7 +334,7 @@ export function useBonsaiAskOrchestration(
   askThreadDisplayQuestionRef.current = askThreadDisplayQuestion;
 
   // --- Running game context (Ollama app_id chip) ---
-  // Lifted into useOllamaGameContextSync. It must stay at exactly this point in the list:
+  // Lives in useOllamaGameContextSync. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const syncOllamaContextFromRunningApp = useOllamaGameContextSync({
     trackedRunningAppId,
@@ -329,7 +343,7 @@ export function useBonsaiAskOrchestration(
   });
 
   // --- Preset carousel + session RAG chips ---
-  // Lifted into useSuggestedPromptChips. It must stay at exactly this point in the list:
+  // Lives in useSuggestedPromptChips. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const {
     lastApplied,
@@ -340,9 +354,11 @@ export function useBonsaiAskOrchestration(
   } = useSuggestedPromptChips({
     survivalPeek,
     trackedRunningAppId,
-    useLocalKnowledgeBase: a.useLocalKnowledgeBase,
-    settingsLoaded: a.settingsLoaded,
-    devForceSessionRagChips: a.devForceSessionRagChips,
+    useLocalKnowledgeBase: args.useLocalKnowledgeBase,
+    settingsLoaded: args.settingsLoaded,
+    devForceSessionRagChips: args.devForceSessionRagChips,
+    spoilerSetting: args.spoilerSetting,
+    saveSettingsNow: args.saveSettingsNow,
   });
 
   // --- Stream reveal + slow-warning timers ---
@@ -365,17 +381,15 @@ export function useBonsaiAskOrchestration(
    * Restored from the note the panel leaves behind when it closes, so a panel closed mid-think and
    * reopened still shows the lines rather than dropping back to the stock waiting phrase. It is
    * written on EVERY poll, not only when the answer finishes: a per-turn fact that only reaches the
-   * screen at the end shows up on screen as a flicker at the end — plan 54 needed a whole extra
-   * commit for exactly that on the live answer bubble.
+   * screen at the end shows up on screen as a flicker at the end, on the live answer bubble.
    */
   const [liveReasoning, setLiveReasoning] = useState<LiveReasoningSnapshot | null>(
     () => survivalPeek?.liveReasoning ?? null
   );
   /**
-   * Plan 58 phase 1: the "From the notes" block's own material for the live turn, read off
+   * The "From the notes" block's own material for the live turn, read off
    * every "pending" poll the same reason `liveReasoning` above is -- a per-turn fact that only
-   * reaches the screen once the reply finishes shows up as a flicker at the end (plan 54's own
-   * lesson). Not carried in the session-survival snapshot: a panel closed mid-stream and
+   * reaches the screen once the reply finishes shows up as a flicker at the end. Not carried in the session-survival snapshot: a panel closed mid-stream and
    * reopened falls back to the stock waiting phrase the same as `thinkingSummary` does, not to a
    * stale note list.
    */
@@ -401,41 +415,38 @@ export function useBonsaiAskOrchestration(
 
   const streamDisplayText = useSmoothStreamReveal({
     targetText: ollamaResponse,
-    // While a game runs each status check's text shows as it lands, unsmoothed (plan 70).
+    // While a game runs each status check's text shows as it lands, unsmoothed.
     enabled: streamRevealActive && smoothRevealFor(gameIsRunning(ollamaContext)),
-    done: !isAsking && !isStreamSettling,
+    /* Also while it settles: the finished text can lack a block from its middle, and revealing on from there would
+       draw half the answer for a moment and pull the page up. */
+    done: !isAsking,
   });
 
   /*
    * `waiting` is a finished reply painted while the two switches are still at their first-render
    * defaults (the panel reopened and the reply was already done). Whether to save it is not known
-   * yet, so it waits here and is settled the moment the settings arrive (plan 78, finding 6). It
+   * yet, so it waits here and is settled the moment the settings arrive. It
    * lives in this ref, not a ref of its own, so the Ask hook's recorded hook order stays as it was.
    */
-  const desktopAutoSavePrefsRef = useRef<{
-    autoSave: boolean;
-    fsWrite: boolean;
-    settingsLoaded: boolean | undefined;
-    waiting: { rid: number; answer: string; question: string } | null;
-  }>({
-    autoSave: a.desktopDebugNoteAutoSave,
-    fsWrite: a.filesystemWrite,
-    settingsLoaded: a.settingsLoaded,
+  const desktopAutoSavePrefsRef = useRef<DesktopAutoSavePrefs>({
+    autoSave: args.desktopDebugNoteAutoSave,
+    fsWrite: args.filesystemWrite,
+    settingsLoaded: args.settingsLoaded,
     waiting: null,
   });
   useEffect(() => {
     const { waiting } = desktopAutoSavePrefsRef.current;
-    const settled = a.settingsLoaded !== false;
+    const settled = args.settingsLoaded !== false;
     desktopAutoSavePrefsRef.current = {
-      autoSave: a.desktopDebugNoteAutoSave,
-      fsWrite: a.filesystemWrite,
-      settingsLoaded: a.settingsLoaded,
+      autoSave: args.desktopDebugNoteAutoSave,
+      fsWrite: args.filesystemWrite,
+      settingsLoaded: args.settingsLoaded,
       waiting: settled ? null : waiting,
     };
-    if (waiting && settled && a.desktopDebugNoteAutoSave && a.filesystemWrite) {
-      saveReplyToDesktopNote(waiting.rid, waiting.answer, waiting.question);
+    if (waiting && settled && args.desktopDebugNoteAutoSave && args.filesystemWrite) {
+      saveReplyToDesktopNote(waiting.rid, waiting.answer, waiting.question, waiting.checklist);
     }
-  }, [a.desktopDebugNoteAutoSave, a.filesystemWrite, a.settingsLoaded]);
+  }, [args.desktopDebugNoteAutoSave, args.filesystemWrite, args.settingsLoaded]);
 
   useEffect(() => {
     if (!lastExchange?.question?.trim()) return;
@@ -453,12 +464,13 @@ export function useBonsaiAskOrchestration(
       appName: lastExchange.appName || undefined,
       askedEntity: lastExchange.askedEntity || undefined,
       spoilerConsentEffective: lastExchange.spoilerConsentEffective === true,
-      slotId: a.activeSlotIdRef?.current ?? null,
+      attachments: lastExchange.attachments,
+      slotId: args.activeSlotIdRef?.current ?? null,
     };
-  }, [lastExchange, ollamaContext?.app_id, a.activeSlotIdRef]);
+  }, [lastExchange, ollamaContext?.app_id, args.activeSlotIdRef]);
 
   // --- Input transparency (Show details chip) ---
-  // Lifted into useInputTransparencyRefresh. It must stay at exactly this point in the list:
+  // Lives in useInputTransparencyRefresh. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const refreshInputTransparency = useInputTransparencyRefresh({
     setLastTransparency,
@@ -468,408 +480,45 @@ export function useBonsaiAskOrchestration(
   // --- Poll bridge: map get_background_game_ai_status → UI state ---
   const applyBackgroundStatusToUi = useCallback(
     (status: BackgroundRequestStatus, fallbackQuestion: string = "", fromMountRead: boolean = false) => {
-      /* Plan 68: the Sum up button's own job has no question and no answer to paint (useChatSumUpJob). */
-      if (status.kind === "sum_up") return;
-      const appId = status.app_id ?? "";
-      const appContext = status.app_context === "active" ? "active" : "none";
-      // The line's game: this status's, unless it names none while Steam has one running (PLAN76-L6).
-      const statusGame = gameFieldsFromStatus(
-        appId,
-        appContext,
-        status.app_name ?? "",
-        fromMountRead && status.status !== "pending",
-      );
-
-      /*
-       * After Stop, only `cancelled` may still touch this turn. The poll is left running on purpose
-       * so the kept draft can arrive, but a `completed`/`failed` result that was already in flight
-       * must not resurrect the answer the user just stopped — and a `pending` one must not put the
-       * spinner back. The loop re-arms only while pending, so terminal statuses end it either way.
-       */
-      if (stopRequestedRef.current && status.status !== "cancelled") {
-        return;
-      }
-
-      /*
-       * Which slot these tokens belong to. Until the backend started sending `chat_slot_id`
-       * the frontend could not tell, so cycling slots mid-stream painted slot A's answer into
-       * slot B. When it is foreign we actively write the quiet values rather than merely
-       * skipping the paint: nothing else clears A's paint after a switch — `selectSlot` /
-       * `applySlotTranscript` reset the archived thread but not the live paint.
-       */
-      const payloadSlotId = typeof status.chat_slot_id === "string" ? status.chat_slot_id : null;
-      const activeSlotIdNow = a.activeSlotIdRef?.current ?? null;
-      /*
-       * With no chat open at all, an answer that names a chat is nobody's on screen: the chat it came
-       * from was deleted or is not the one remembered. The panel is rebuilt as the Delete chat box
-       * closes and this read runs on every start, so the answer the back end still held came back
-       * under a blank question, drawn as "..." (the last chat deleted, plan 93 lane B8). The safer
-       * rule is to refuse it, finished or pending: a chat to put the answer in always exists before a
-       * question is sent (`ensureActiveSlotForAsk`), and an answer asked with no chat carries no
-       * `chat_slot_id`, so it is not refused. Only when the hook was given the chat pointer at all.
-       */
-      if (payloadSlotId && a.activeSlotIdRef && !activeSlotIdNow) return;
-      const paintsForeignSlot = Boolean(
-        payloadSlotId && activeSlotIdNow && payloadSlotId !== activeSlotIdNow,
-      );
-
-      if (status.status === "pending") {
-        // keepIfUnchanged: this arrives as a new object on every 150 ms poll; the same one must
-        // not re-render the whole plugin (keepIfUnchanged.ts has the Deck measurement).
-        setOllamaContext((prev) => keepIfUnchanged(prev, {
-          // Plan 54 gap 1/2: the pending poll is the only source of these while the answer is
-          // still streaming — lastExchange stays empty until completion.
-          ...statusGame,
-          asked_entity: status.strategy_spoiler_asked_entity ?? "",
-          // The same fact the finished status carries, known from the first poll so the live
-          // bubble never covers a hidden block the person said they were fine seeing.
-          spoiler_consent: status.strategy_spoiler_consent_effective === true,
-        }));
-        setIsAsking(true);
-        setIsForeignPendingAsk(paintsForeignSlot);
-        a.onGeneratingSlotChange?.(payloadSlotId);
-        if (paintsForeignSlot) {
-          // Returning to the origin slot flips this back to false and the next poll repaints
-          // question, partial and caret on its own — that is the restore-on-return behavior.
-          setOllamaResponse("");
-          setThinkingSummary(null);
-          setLiveReasoning(null);
-          setIsStreamingPreview(false);
-          setIsStreamSettling(false);
-          setLastApplied(null);
-          setElapsedSeconds(null);
-          setStrategyGuideBranches(null);
-          setModelPolicyDisclosure(null);
-          setPresetCarouselInject(null);
-          return;
-        }
-        /*
-         * Refill the live header only when it is blank. A remount mid-Ask (QAM close/reopen
-         * while still thinking) starts askThreadDisplayQuestion over at "" — the in-memory ref
-         * that would normally hold it does not survive the remount — so this poll is the only
-         * source left. Guarding on "currently blank" means a normal in-session poll, which
-         * already has the right value (set synchronously at submit), is never overwritten with
-         * a plainer caption than the one the app substituted for some presets.
-         */
-        const polledQuestion = typeof status.question === "string" ? status.question.trim() : "";
-        if (polledQuestion) {
-          setAskThreadDisplayQuestion((prev) => prev || polledQuestion);
-        }
-        /*
-         * Python is the only writer. When a poll carries no summary — a remount mid-Ask, or a
-         * status read before the opener was published — keep whatever is on screen rather than
-         * composing a replacement, and fall back to the placeholder only if nothing is there.
-         * Recomposing here is what let the client disagree with the backend about both the
-         * template and the intent pool (06-thinking-blurbs-review.md § 2.1, § 2.2).
-         */
-        const polledThinking = sanitizeThinkingSummary(
-          typeof status.thinking_summary === "string" ? status.thinking_summary : "",
-        );
-        if (polledThinking) {
-          setThinkingSummary(polledThinking);
-        } else {
-          setThinkingSummary((prev) => prev || THINKING_BLURB_PLACEHOLDER);
-        }
-        /*
-         * The model's own newest thinking, read on every poll beside the partial answer.
-         *
-         * A poll that carries nothing leaves what is already on screen alone. Two reasons: the
-         * computer side stops republishing the slice once the answer starts, and a poll can land
-         * before the first piece of thinking has been written. Blanking here would make the lines
-         * flash away and the fold row's seconds disappear the moment the answer began.
-         */
-        const polledReasoning =
-          typeof status.reasoning_partial === "string" ? status.reasoning_partial : "";
-        const polledReasoningSeconds =
-          typeof status.reasoning_seconds === "number" && Number.isFinite(status.reasoning_seconds)
-            ? status.reasoning_seconds
-            : null;
-        if (polledReasoning.trim() || polledReasoningSeconds !== null) {
-          setLiveReasoning((prev) => keepIfUnchanged(prev, {
-            partial: polledReasoning.trim() ? polledReasoning : prev?.partial ?? "",
-            seconds: polledReasoningSeconds ?? prev?.seconds ?? null,
-          }));
-        }
-        /*
-         * Plan 58 phase 1: the "From the notes" block's own material, read on every poll the
-         * same way the reasoning slice above is. Unlike that slice this is not "keep the old
-         * value when a poll carries nothing new" -- retrieval decides this once per turn and the
-         * published value is stable for the rest of it, so an empty array here is itself the
-         * correct, current fact ("nothing attached this turn"), not a gap to paper over.
-         */
-        if (Array.isArray(status.kb_attached_notes)) {
-          setKbAttachedNotes((prev) => keepIfUnchanged(prev, status.kb_attached_notes ?? []));
-        }
-        const partialRaw =
-          typeof status.partial_response === "string" ? status.partial_response : "";
-        const streamingActive = status.streaming === true;
-        if (streamingActive || partialRaw.trim()) {
-          setOllamaResponse(partialRaw);
-          setIsStreamingPreview(streamingActive);
-          setIsStreamSettling(false);
-        } else {
-          const raw = status.response?.trim() ? status.response : "";
-          setOllamaResponse(isPendingPlaceholderResponse(raw) ? "" : raw);
-          setIsStreamingPreview(false);
-        }
-        setLastApplied(null);
-        setElapsedSeconds(null);
-        setStrategyGuideBranches(null);
-        setModelPolicyDisclosure(null);
-        setPresetCarouselInject(null);
-        return;
-      }
-
-      if (status.status === "cancelled") {
-        stopRequestedRef.current = false;
-        setThinkingSummary(null);
-        /* Stopped on purpose: the kept draft stays, the thinking lines go with the waiting phrase. */
-        setLiveReasoning(null);
-        const partialKeep =
-          typeof status.partial_response === "string" && status.partial_response.trim()
-            ? stripSoftContinueCue(status.partial_response).trim()
-            : "";
-        // `response` carries the kept draft (Plugin._cancelled_response_text); it falls back to a
-        // stop status only when nothing readable had arrived, and that belongs in the notice.
-        const cancelledText =
-          partialKeep && !isPendingPlaceholderResponse(partialKeep)
-            ? partialKeep
-            : (status.response ?? "").trim();
-        const cancelledBody = isStopNoticeResponse(cancelledText) ? "" : cancelledText;
-        setIsStreamSettling(false);
-        setIsStreamingPreview(false);
-        setAskStopped(true);
-        setOllamaContext({
-          ...statusGame,
-          asked_entity: status.strategy_spoiler_asked_entity ?? "",
-        });
-        setIsAsking(false);
-        setShortcutSetupVariant(null);
-        setOllamaResponse(cancelledBody);
-        setLastApplied(null);
-        setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
-        setLastExchange(null);
-        setStrategyGuideBranches(null);
-        setModelPolicyDisclosure(null);
-        setPresetCarouselInject(null);
-        pendingArchiveTurnRef.current = null;
-        pendingThreadQuestionDisplayRef.current = null;
-        void refreshInputTransparency();
-        a.onGeneratingSlotChange?.(null);
-        a.onSlotTurnsChanged?.();
-        return;
-      }
-
-      if (status.status === "completed" || status.status === "failed") {
-        const applied = status.applied ?? null;
-        /*
-         * The whole thinking, as the computer side kept it. From here on this is what the fold row
-         * and the block it opens read, so the newest-600-characters slice the poll was publishing
-         * is no longer needed — and an answer that came back with no thinking at all clears it,
-         * which is what keeps the row off a turn that has nothing behind it.
-         */
-        const finishedReasoning = reasoningFromFinishedStatus(status);
-        setLiveReasoning(null);
-        const terminalText = buildResponseText(status.response ?? "No response text.", applied);
-        setOllamaContext({
-          ...statusGame,
-          asked_entity: status.strategy_spoiler_asked_entity ?? "",
-        });
-        setIsAsking(false);
-        setIsForeignPendingAsk(false);
-        a.onGeneratingSlotChange?.(null);
-        if (paintsForeignSlot && payloadSlotId && status.status === "completed" && status.success) {
-          a.onSlotAnswerFinished?.(payloadSlotId);
-        }
-        if (!paintsForeignSlot) {
-          setShortcutSetupVariant(
-            status.status === "completed" && status.success ? status.shortcut_setup ?? null : null,
-          );
-          setOllamaResponse(terminalText);
-        }
-        setLastApplied(applied);
-        setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
-
-        if (paintsForeignSlot) {
-          // The answer belongs to a slot the user left. Never settle a stream that is not on
-          // screen — `setIsStreamSettling(true)` here would animate slot B's card.
-          setIsStreamingPreview(false);
-          setIsStreamSettling(false);
-        } else if (streamPreviewActiveRef.current) {
-          // T3: snap smooth reveal to full text in stream bubble, then swap to terminal layout (may change later).
-          setIsStreamSettling(true);
-        } else {
-          setThinkingSummary(null);
-          setIsStreamingPreview(false);
-          setIsStreamSettling(false);
-        }
-
-        setLastRequestId(typeof status.request_id === "number" ? status.request_id : null);
-        receiveStatusOffer(status); // plan 92: the offer to keep the question as a note, or none
-        if (status.status === "completed" && status.success) {
-          const q = (status.question || fallbackQuestion || "").trim();
-          // Same blank-only guard as the pending branch above: closes the case where the Ask
-          // finished the remount still holding a blank live header (nothing polled while
-          // pending, or the poll loop was never reached — e.g. the mount-restore effect's
-          // one-shot status.status === "completed" read on reopen). Never fires once a real
-          // caption is already showing.
-          if (q && !paintsForeignSlot) {
-            setAskThreadDisplayQuestion((prev) => prev || q);
-          }
-          const answer = buildResponseText(status.response ?? "No response text.", applied);
-          const disc = status.model_policy_disclosure;
-          setModelPolicyDisclosure(
-            disc && typeof disc === "object" && typeof (disc as ModelPolicyDisclosurePayload).model === "string"
-              ? (disc as ModelPolicyDisclosurePayload)
-              : null,
-          );
-          setPresetCarouselInject(normalizePresetCarouselInject(status.preset_carousel_inject));
-          if (status.thinking_unsupported) {
-            // Say it once per model. Silently doing nothing would leave the Thinking setting
-            // looking broken on a model that simply cannot do it.
-            const warnKey = (status.model || "").trim() || "__unknown_model__";
-            if (!thinkingUnsupportedWarnedRef.current.has(warnKey)) {
-              thinkingUnsupportedWarnedRef.current.add(warnKey);
-              toaster.toast({
-                title: "Thinking not supported",
-                body: status.model
-                  ? `${status.model} answered without it.`
-                  : "This model answered without it.",
-                duration: 4000,
-              });
-            }
-          }
-          if (q) {
-            const category = detectPromptCategory(q);
-            /*
-             * Re-seed suggested prompts at most once per completed request: the same terminal
-             * status can be applied more than once (restore + poll), and getContextualPresets
-             * is randomized — repeated calls churned seedsKey and made the carousel twitch.
-             */
-            const reseedRid = typeof status.request_id === "number" ? status.request_id : null;
-            if (reseedRid === null || promptsReseededForRequestRef.current !== reseedRid) {
-              promptsReseededForRequestRef.current = reseedRid;
-              void reseedSuggestedPrompts("contextual", category, true);
-            }
-            /*
-             * The mode the question was asked in: the finished status says so (the back end knows),
-             * which is the only source left after the panel was closed and reopened mid-answer.
-             * This open's own Ask is the fallback for a back end that does not say. Neither known
-             * leaves it unset, never Speed -- the chip then follows the panel's own mode.
-             */
-            const statusMode = ASK_MODE_IDS.find((m) => m === status.ask_mode);
-            const requestAskMode: AskModeId | undefined =
-              statusMode ?? lastAskContextRef.current.askMode ?? undefined;
-            const displayQ = (pendingThreadQuestionDisplayRef.current?.trim() || q).trim();
-            pendingThreadQuestionDisplayRef.current = null;
-            // Skipped for a foreign slot: otherwise the slot on screen grows a feedback/retry
-            // row that would act on another slot's answer. The origin slot's feedback row stays
-            // empty until a later reload — accepted.
-            if (!paintsForeignSlot) {
-              setLastExchange({
-                question: displayQ,
-                answer,
-                originalQuestion: q,
-                model:
-                  disc && typeof disc === "object" && typeof (disc as ModelPolicyDisclosurePayload).model === "string"
-                    ? (disc as ModelPolicyDisclosurePayload).model
-                    : null,
-                attachments: lastAskContextRef.current.attachments ?? undefined,
-                spoilerConsentEffective: status.strategy_spoiler_consent_effective ?? false,
-                askMode: requestAskMode,
-                appName: status.app_name ?? "",
-                askedEntity: status.strategy_spoiler_asked_entity ?? "",
-                reasoning: finishedReasoning,
-              });
-            }
-            lastStrategyAskQuestionRef.current = q;
-            /*
-             * Tag the payload with the slot that asked it, whether or not that is the slot on
-             * screen right now — CHAT-SLOTS-V3-05a: a Strategy branch block from slot A's poll
-             * used to paint straight into the shared state and show up in slot B, because this
-             * write (unlike `setLastExchange` just above) never checked `paintsForeignSlot`.
-             * The exposed value below hides it again the moment the owner and the active slot
-             * disagree, so it reappears correctly if the user switches back to slot A instead
-             * of leaking into whichever slot happens to be on screen when the poll lands.
-             */
-            const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
-            if (branchesForThisSlot) {
-              strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
-            }
-            setStrategyGuideBranches(branchesForThisSlot);
-            const checklistPayload = normalizeStrategyChecklist(status.strategy_checklist);
-            /*
-             * The mode the REQUEST ran under, not the mode the panel is showing now.
-             *
-             * This read used to be `a.askMode`, and `applyBackgroundStatusToUi` is a `useCallback`
-             * whose deps are `[refreshInputTransparency, syncOllamaContextFromRunningApp]` — neither
-             * changes when the ask mode does, so the prop was frozen at its first-render value.
-             * Settings hydrate after mount, so that value is the default `"speed"` essentially
-             * always: the guard was false on every completed Ask and the checklist could never be
-             * stored, no matter what the user had selected. Measured on device 2026-08-27 through
-             * `dbg_fe_log` — the panel read Strategy, the backend logged `checklist_parsed=True`,
-             * and this line saw `askMode: "speed"`.
-             *
-             * `requestAskMode` (above) comes from the finished status, with `lastAskContextRef`
-             * (written at submit from `askModeForRequest`) as the fallback — the checklist belongs
-             * to the reply, so what matters is the mode that produced it, not what the panel
-             * switched to since. The `lastExchange` write above sources it the same way.
-             */
-            if (checklistPayload && requestAskMode === "strategy") {
-              /*
-               * Only the game this answer was for may have its checklist drawn (plan 78,
-               * finding 3). A game quit or switched while the answer wrote leaves the on-screen
-               * list (and the ticks on it) belonging to another game or to none: merging into it
-               * showed the old game's list under the answer, and its plain "1", "2", "3" item ids
-               * carried ticks across. The list is still saved, under the game it was for, from
-               * nothing but the answer's own items and that game's name.
-               */
-              paintAnswerChecklist({
-                payload: checklistPayload,
-                appId: status.app_id ?? "",
-                statusAppName: status.app_name ?? "",
-                runningAppId: Router.MainRunningApp?.appid?.toString() ?? "",
-                runningAppName: Router.MainRunningApp?.display_name ?? "",
-                readCurrent: () => strategyChecklistRef.current,
-                fromMountRead,
-                draw: setStrategyChecklist,
-              });
-            }
-
-            const { autoSave, fsWrite, settingsLoaded } = desktopAutoSavePrefsRef.current;
-            const rid = status.request_id;
-            if (rid != null && typeof rid === "number" && !hasResponseAutosaved(rid)) {
-              if (settingsLoaded === false) {
-                // The two switches are still the first render's defaults: decide when they load.
-                desktopAutoSavePrefsRef.current.waiting = { rid, answer, question: q };
-              } else if (autoSave && fsWrite) {
-                saveReplyToDesktopNote(rid, answer, q);
-              }
-            }
-          } else {
-            setLastExchange(null);
-            setStrategyGuideBranches(null);
-            pendingArchiveTurnRef.current = null;
-            pendingThreadQuestionDisplayRef.current = null;
-          }
-        } else {
-          setLastExchange(null);
-          setStrategyGuideBranches(null);
-          setModelPolicyDisclosure(null);
-          setPresetCarouselInject(null);
-          pendingArchiveTurnRef.current = null;
-          pendingThreadQuestionDisplayRef.current = null;
-        }
-      void refreshInputTransparency();
-      a.onSlotTurnsChanged?.();
-      return;
-    }
-
-    setIsStreamingPreview(false);
-    syncOllamaContextFromRunningApp();
-    setIsAsking(false);
-    setPresetCarouselInject(null);
-  },
+      applyBackgroundStatus(status, fallbackQuestion, fromMountRead, {
+        args,
+        setOllamaContext,
+        setIsAsking,
+        setIsForeignPendingAsk,
+        setOllamaResponse,
+        setThinkingSummary,
+        setLiveReasoning,
+        setKbAttachedNotes,
+        setIsStreamingPreview,
+        setIsStreamSettling,
+        setLastApplied,
+        setElapsedSeconds,
+        setStrategyGuideBranches,
+        setModelPolicyDisclosure,
+        setPresetCarouselInject,
+        setShortcutSetupVariant,
+        setAskThreadDisplayQuestion,
+        setAskStopped,
+        setLastExchange,
+        setLastRequestId,
+        setStrategyChecklist,
+        clearAnswerExtras,
+        stopRequestedRef,
+        streamPreviewActiveRef,
+        pendingArchiveTurnRef,
+        pendingThreadQuestionDisplayRef,
+        thinkingUnsupportedWarnedRef,
+        promptsReseededForRequestRef,
+        lastAskContextRef,
+        lastStrategyAskQuestionRef,
+        strategyGuideBranchesOwnerSlotIdRef,
+        desktopAutoSavePrefsRef,
+        strategyChecklistRef,
+        refreshInputTransparency,
+        syncOllamaContextFromRunningApp,
+        reseedSuggestedPrompts,
+      });
+    },
     [refreshInputTransparency, syncOllamaContextFromRunningApp],
   );
 
@@ -879,7 +528,7 @@ export function useBonsaiAskOrchestration(
 
   const onBackgroundPollError = useCallback((e: unknown) => {
     const msg = formatDeckyRpcError(e);
-    a.onExternalFailure?.("background_poll", msg);
+    args.onExternalFailure?.("background_poll", msg);
     setIsAsking(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
@@ -889,13 +538,11 @@ export function useBonsaiAskOrchestration(
     setLastApplied(null);
     syncOllamaContextFromRunningApp();
     setLastExchange(null);
-    setStrategyGuideBranches(null);
-    setModelPolicyDisclosure(null);
-    setPresetCarouselInject(null);
+    clearAnswerExtras();
     setShortcutSetupVariant(null);
     pendingArchiveTurnRef.current = null;
     pendingThreadQuestionDisplayRef.current = null;
-  }, [a, syncOllamaContextFromRunningApp]);
+  }, [args, syncOllamaContextFromRunningApp]);
 
   // --- Background status polling (useBackgroundGameAi) ---
   const {
@@ -908,7 +555,7 @@ export function useBonsaiAskOrchestration(
   );
 
   // --- Mount restore: resume pending Ask after plugin remount ---
-  // Lifted into useAskMountRestore. It must stay at exactly this point in the list: React
+  // Lives in useAskMountRestore. It must stay at exactly this point in the list: React
   // matches hooks by the order they run, not by name.
   useAskMountRestore({
     applyBackgroundStatusToUi,
@@ -919,7 +566,7 @@ export function useBonsaiAskOrchestration(
 
   // --- Reply rating + follow-up chips ---
   /*
-   * Lifted into useReplyFeedbackChips. Two things fix it to exactly this point in the list, and
+   * Lives in useReplyFeedbackChips. Two things fix it to exactly this point in the list, and
    * React matches hooks by the order they run rather than by name: it needs `lastRequestId`,
    * declared above, and `clearUnifiedInput` just below wipes the chip error, so the setter has to
    * be in scope before that callback is written. Retry stays behind because it asks again.
@@ -935,8 +582,8 @@ export function useBonsaiAskOrchestration(
   } = useReplyFeedbackChips({
     lastExchange,
     lastRequestId,
-    setUnifiedInput: a.setUnifiedInput,
-    askMode: a.askMode,
+    setUnifiedInput: args.setUnifiedInput,
+    askMode: args.askMode,
     pendingReplyFollowUpRef,
   });
 
@@ -951,19 +598,20 @@ export function useBonsaiAskOrchestration(
       invalidateRequests();
       stopAskCompletionWatch();
       setIsAsking(false);
+      /* Only a question in flight clears the last exchange. A finished answer keeps it, because the
+         "Was this helpful?" row under the answer reads it. */
+      setLastExchange(null);
     }
-    a.setUnifiedInput("");
-    a.setNavigationMessage("");
+    cancelAskOnItsWay();
+    args.setUnifiedInput("");
+    args.setNavigationMessage("");
     setOllamaResponse("");
     setAskStopped(false);
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
-    setLastExchange(null);
-    setStrategyGuideBranches(null);
-    setModelPolicyDisclosure(null);
-    setPresetCarouselInject(null);
+    clearAnswerExtras();
     setShortcutSetupVariant(null);
-    a.setSelectedAttachment(null);
+    args.setSelectedAttachment(null);
     pendingReplyFollowUpRef.current = null;
     setLiveReplyChipError(null);
     setElapsedSeconds(null);
@@ -971,7 +619,7 @@ export function useBonsaiAskOrchestration(
     setIsStreamingPreview(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
-  }, [a, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
 
   const onCancelAsk = useCallback(() => {
     void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
@@ -1012,22 +660,23 @@ export function useBonsaiAskOrchestration(
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      if (pendingQuestion) a.setUnifiedInput(pendingQuestion);
+      /* Words already in the box are the person's own and stay. Only an empty box gets the question back, and never a button's. */
+      if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) args.setUnifiedInput(pendingQuestion);
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
     setElapsedSeconds(null);
     setShowSlowWarning(false);
-    setStrategyGuideBranches(null);
-    setModelPolicyDisclosure(null);
-    setPresetCarouselInject(null);
+    clearAnswerExtras();
     setShortcutSetupVariant(null);
-  }, [a, invalidateRequests, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, syncOllamaContextFromRunningApp]);
 
   const onAskOllama = useCallback(
-    async (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => {
-      // The point here is to dismiss the on-screen keyboard before an Ask, and that is bound to
-      // activeElement — the gamepad ring is the wrong question, not the right one.
+    async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
+      const stillWanted = beginAsk();
+      // Take the page's focus off whatever has it before an Ask, which is a question about
+      // activeElement, not about the gamepad ring. It does not close Steam's keyboard by itself when the
+      // ring goes back to the question box: useAskBarPressHandlers.ts closes that one.
       // focus-patterns-allow: blurring the DOM's focused element, not asking where the ring is.
       const active = uiActiveElement();
       if (active) {
@@ -1040,8 +689,11 @@ export function useBonsaiAskOrchestration(
       }
 
       const followUpPending = pendingReplyFollowUpRef.current;
-      const q = (overrideQuestion ?? a.unifiedInput).trim();
-      const ip = a.effectiveOllamaPcIp;
+      /* Asked again, a suggested reply's short words stand for a longer question, and that one goes out. */
+      const words = (overrideQuestion ?? args.unifiedInput).trim();
+      const asked = opts?.keepQuestionBox ? wordsAskedWith(words, lastAskContextRef.current, askThreadCollapsed) : null;
+      const q = asked?.question ?? words;
+      const ip = args.effectiveOllamaPcIp;
       if (!q) {
         toaster.toast({
           title: "Question required",
@@ -1054,20 +706,81 @@ export function useBonsaiAskOrchestration(
         toaster.toast({ title: "PC IP required", body: "Set your Ollama PC IP before asking.", duration: 4000 });
         return;
       }
+      /* Asked again: the question takes its own pictures along, and the one in the box stays for the next question. */
+      const ownPictures = opts?.keepQuestionBox
+        ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
+        : null;
+      /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped
+         suggestion that wants steps or the full answer, and "Too short" (Quick's own length would win over it), are
+         asked on Auto, this once. With Auto chosen anyway nothing was picked for this one alone, so a later switch to
+         Quick counts for it. A question held back below keeps its own way with it. */
+      const wantsMore = followUpPending?.chipId === "too_short" || (overrideQuestion === undefined && isMarkedForAuto(q));
+      const picked =
+        opts?.answerControl ??
+        (opts?.keepQuestionBox ? wayAskedWith(q, lastAskContextRef.current, askThreadCollapsed) : wantsMore ? "auto" : undefined);
+      const thisOne = picked === args.answerControl ? undefined : picked;
+      const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
+      /*
+       * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
+       * question is sent from there once a fresh chat exists. It stops here, before the thread is
+       * touched, the question box is cleared (that happens only after the send goes out) and
+       * `setIsAsking(true)` runs, so Cancel or B leaves everything as it was, question included.
+       * The other two `setIsAsking(true)` calls are not submit paths: the pending poll repainting an
+       * answer already running, and the "busy" reply to a send that already happened.
+       */
+      if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...kept, attachments: ownPictures } : kept)) return;
+
+      /*
+       * A newly typed crash question beside a game: may bonsAI read the log? The question then waits on that card
+       * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
+       * button under an answer or a question asked again. Like the hold above, nothing in the chat was touched yet.
+       */
+      const typed = !followUpPending && !opts?.keepQuestionBox && !opts?.threadQuestionDisplay;
+      const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
+      let mustWait = false;
+      if (typed && gameId) {
+        mustWait = args.mayAskForLogs !== false && (await shouldAskForLogs(q, gameId));
+        if (!stillWanted()) return;
+      }
+      /*
+       * From here on this question goes ahead. What a press uses up is taken only now: a press given up during the
+       * wait above would take it along, and the newer press would not find it.
+       */
+      if (overrideQuestion === undefined || isMarkedForAuto(q)) dropAutoMark();
+      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left
+         the box. When this one takes over the card, the older one must leave it, with the panel closed too. */
+      const waiting = mustWait ? takeHeldLogQuestion() : putHeldLogQuestionBack();
+      /* Only the question that was sent leaves the box, with its picture. Other words there are the person's own: typed
+         before a button under an answer was pressed, or since. */
+      const emptyTheBox = () => {
+        const inBox = boxNowRef.current.trim();
+        if (inBox === q) {
+          const back = waiting && waiting.question !== q ? waiting : null;
+          args.setUnifiedInput(back?.question ?? "");
+          args.setSelectedAttachment(back?.picture ?? null);
+        } else if (!inBox && !waiting) {
+          /* A picture alone in the box went along with the button's question. */
+          args.setSelectedAttachment(null);
+        }
+      };
+      if (mustWait) {
+        holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
+        emptyTheBox();
+        return;
+      }
 
       const arch = pendingArchiveTurnRef.current;
       /*
-       * Guard added for the "ghost question" bug: this flush exists to replay the just-finished
+       * This guard keeps a "ghost question" out: this flush exists to replay the just-finished
        * turn into `askThreadCollapsed` synchronously, ahead of the disk reload's own race (see
        * the comment below). That is only correct when the flush lands in the SAME chat the turn
        * belongs to. `resetLiveAskPresentation` (a plain chat switch) deliberately leaves this ref
-       * alone, so asking the first question in a brand-new chat used to replay the PREVIOUS
+       * alone, so asking the first question in a brand-new chat would replay the PREVIOUS
        * chat's last question above the new one, for as long as it took that previous chat's own
-       * disk reload to overwrite it — roadmap: "the previous chat's question shows in a brand-new
-       * chat for about 40 seconds". A turn whose slot no longer matches the chat we're asking
-       * into now is simply stale and dropped below, not replayed.
+       * disk reload to overwrite it (about 40 seconds). A turn whose slot no longer matches the
+       * chat we're asking into is simply stale and dropped, not replayed.
        */
-      const archBelongsToActiveSlot = (arch?.slotId ?? null) === (a.activeSlotIdRef?.current ?? null);
+      const archBelongsToActiveSlot = (arch?.slotId ?? null) === (args.activeSlotIdRef?.current ?? null);
       if (arch && archBelongsToActiveSlot && arch.question.trim() && arch.answer.trim()) {
         /*
          * Do not append when the tail already holds this turn, or the previous turn shows up twice
@@ -1075,18 +788,18 @@ export function useBonsaiAskOrchestration(
          *
          * Two writers reach this list and neither knows about the other. When the previous reply
          * landed, `onSlotTurnsChanged` fired `reloadActiveSlotTranscript`, which rebuilt the whole
-         * list from the saved chat — turn N included. This flush then appended turn N a second time
-         * from `pendingArchiveTurnRef`. Measured on device 2026-08-27 mid-Ask: the same question
+         * list from the saved chat — turn N included. This flush would then append turn N a second time
+         * from `pendingArchiveTurnRef`. Measured on the device mid-Ask: the same question
          * appeared twice, once under its slot id and once under a freshly minted `turn-<ts>-<i>` id,
          * which is what named this line as the doubling writer. The next reload flattens it back,
          * so it self-corrects — but only after a generation that runs one to three minutes on this
          * hardware, which is exactly the window a QA pass is looking at.
          *
-         * A row the reload already put there is left exactly as it is (plan 78, finding 2). It
-         * used to be swapped for this flush's own copy, which is thinner: no thinking row, no
+         * A row the reload already put there is left exactly as it is. Swapping it for this
+         * flush's own copy would lose detail, because that copy is thinner: no thinking row, no
          * summary mark, and after a branch pick no game, named boss or spoiler consent either. The
-         * reloaded row reads all of that off disk, including the consent flag (plan 77) and the
-         * AppID, so there is nothing left for this copy to add. Swapping it also re-listed the
+         * reloaded row reads all of that off disk, including the consent flag and the
+         * AppID, so there is nothing left for this copy to add. Swapping it would also re-list the
          * answer twice after a branch pick or a tapped glossary word: the screen's copy is titled
          * with the short caption ("I'm at: ..."), the saved row keeps the long prompt as its
          * question, and a question-text comparison said "different turn".
@@ -1118,6 +831,7 @@ export function useBonsaiAskOrchestration(
               appName: arch.appName,
               askedEntity: arch.askedEntity,
               spoilerConsentEffective: arch.spoilerConsentEffective === true,
+              attachments: arch.attachments,
             },
           ];
         });
@@ -1127,30 +841,33 @@ export function useBonsaiAskOrchestration(
       setExpandedTurnKey("live");
       setAskStopped(false);
       stopRequestedRef.current = false;
-      pendingThreadQuestionDisplayRef.current = opts?.threadQuestionDisplay?.trim() || null;
+      const shown = opts?.threadQuestionDisplay?.trim() || null;
+      pendingThreadQuestionDisplayRef.current = asked && (!shown || shown === q) ? asked.shownAs : shown;
       setAskThreadDisplayQuestion(pendingThreadQuestionDisplayRef.current ?? q);
 
-      const attachments: AskAttachmentSnapshot[] = followUpPending?.attachments?.length
-        ? followUpPending.attachments
-        : a.selectedAttachment
-          ? [
-              {
-                path: a.selectedAttachment.path,
-                name: a.selectedAttachment.name,
-                source: a.selectedAttachment.source,
-                app_id: a.selectedAttachment.app_id ?? "",
-              },
-            ]
-          : [];
+      const attachments: AskAttachmentSnapshot[] = ownPictures
+        ? ownPictures
+        : followUpPending?.attachments?.length
+          ? followUpPending.attachments
+          : picturesInTheBox(args.selectedAttachment);
 
-      const askModeForRequest = followUpPending?.askMode ?? a.askMode;
+      const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
 
       lastAskContextRef.current = {
         attachments: [...attachments],
-        askMode: askModeForRequest,
+        // Only a real answer mode is remembered: "auto" is never an answer's own mode.
+        askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
+        shownAs: pendingThreadQuestionDisplayRef.current ?? q,
+        control: thisOne,
       };
+      noteQuestionSent({
+        sent: q,
+        shown: lastAskContextRef.current.shownAs,
+        fromBox: overrideQuestion === undefined,
+        button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
+      });
 
       if (followUpPending) {
         pendingReplyFollowUpRef.current = null;
@@ -1162,25 +879,21 @@ export function useBonsaiAskOrchestration(
       const appId = runningApp?.appid?.toString() ?? "";
       const appName = runningApp?.display_name ?? "";
 
-      const isStrategyFirstTurn =
-        askModeForRequest === "strategy" && !q.trim().startsWith(STRATEGY_FOLLOWUP_PREFIX);
-      if (isStrategyFirstTurn) {
+      /* A new Strategy question starts a new list. Under Auto the mode is not known until the accept reply. */
+      const startNewChecklist = () => {
         setStrategyChecklist(null);
         strategyChecklistRef.current = null;
         void clearStrategyChecklistSession(appId).catch(() => {});
-      }
+      };
+      if (shouldResetChecklist(askModeForRequest, q)) startNewChecklist();
 
       setIsAsking(true);
-      /*
-       * A constant placeholder, not a composed line. The real opener arrives in the
-       * start_background_game_ai response a round-trip later, woven with the question and the
-       * running title. Composing one here instead meant the first thing the line did was replace
-       * itself with a different template from the same pool — the client counter is per-mount,
-       * the backend's is per-plugin-lifetime, so the two never agreed on which one to pick.
-       */
-      setThinkingSummary(THINKING_BLURB_PLACEHOLDER);
+      /* The screen writes no waiting line of its own, and the last question's line and wait must not linger. */
+      setThinkingSummary(null);
+      receiveAnswerWait(null);
       /* A new question starts with no thinking of its own; the last one's lines must not linger. */
       setLiveReasoning(null);
+      // Not clearAnswerExtras(): this place clears the carousel injection first, so it stays written out.
       setPresetCarouselInject(null);
       setStrategyGuideBranches(null);
       setModelPolicyDisclosure(null);
@@ -1206,9 +919,9 @@ export function useBonsaiAskOrchestration(
        * round trip when one is already selected. Best-effort by design: if slot creation
        * fails the Ask still runs, unpersisted, exactly as it behaved before.
        */
-      let chatSlotIdForRequest = a.activeSlotIdRef?.current ?? null;
+      let chatSlotIdForRequest = args.activeSlotIdRef?.current ?? null;
       try {
-        chatSlotIdForRequest = (await a.ensureActiveSlotForAsk?.(q)) ?? chatSlotIdForRequest;
+        chatSlotIdForRequest = (await args.ensureActiveSlotForAsk?.(q)) ?? chatSlotIdForRequest;
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
@@ -1221,7 +934,7 @@ export function useBonsaiAskOrchestration(
               appId: string;
               appName: string;
               attachments: AskAttachment[];
-              ask_mode: AskModeId;
+              ask_mode: AskModeChoice;
               spoiler_consent: boolean;
               strategy_checklist_state?: ReturnType<typeof strategyChecklistToAskPayload>;
               reply_followup?: {
@@ -1232,7 +945,7 @@ export function useBonsaiAskOrchestration(
               };
               chat_slot_id?: string;
               display_question?: string;
-            },
+            } & AnswerControlFields,
           ],
           BackgroundStartResponse
         >("start_background_game_ai", [
@@ -1244,6 +957,7 @@ export function useBonsaiAskOrchestration(
             attachments: attachments as AskAttachment[],
             ask_mode: askModeForRequest,
             spoiler_consent: spoilerConsentForRequest,
+            ...answerControlFields(args, q, thisOne),
             ...(chatSlotIdForRequest ? { chat_slot_id: chatSlotIdForRequest } : {}),
             /*
              * The friendly caption the user saw, when it differs from the composed prompt (a
@@ -1265,7 +979,10 @@ export function useBonsaiAskOrchestration(
                   },
                 }
               : {}),
-            ...(askModeForRequest === "strategy" && !isStrategyFirstTurn && strategyChecklistRef.current
+            ...(shouldSendChecklistState(askModeForRequest, q, Boolean(strategyChecklistRef.current)) &&
+            strategyChecklistRef.current &&
+            /* The chat as it stood at the press: with a question on screen, its answer is newer than the saved ones. */
+            !checklistIsFromElsewhere(strategyChecklistRef.current, chatSlotIdForRequest, askThreadDisplayQuestion.trim() ? undefined : askThreadCollapsed[askThreadCollapsed.length - 1])
               ? { strategy_checklist_state: strategyChecklistToAskPayload(strategyChecklistRef.current) }
               : {}),
           },
@@ -1307,15 +1024,9 @@ export function useBonsaiAskOrchestration(
 
         startAskCompletionWatch();
 
-        // Swap the placeholder for the backend's woven opener. Absent on older backends and on
-        // the immediate-completion paths below, where the placeholder is about to be cleared.
-        const openingBlurb = sanitizeThinkingSummary(
-          typeof data.thinking_summary === "string" ? data.thinking_summary : "",
-        );
-        if (openingBlurb) setThinkingSummary(openingBlurb);
-
-        a.setUnifiedInput("");
-        a.setSelectedAttachment(null);
+        /* Stopped before it was accepted: the question stays in the box, to be changed and sent again. */
+        if (!opts?.keepQuestionBox && !stopRequestedRef.current) emptyTheBox();
+        if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {
           if (!isRequestActive(seq)) return;
@@ -1334,14 +1045,13 @@ export function useBonsaiAskOrchestration(
             error: null,
             started_at: now,
             completed_at: now,
-            // Null is correct here, and this was filed as a bug on 2026-08-27 for looking like it
-            // was not. `start_background_game_ai` only ever answers "completed" from
-            // `_finalize_immediate_background_local_command` (main.py:2173), whose three call
-            // sites are all guarded by `local_kinds.sanitizer` / `.shortcut` / `.note`
-            // (main.py:2588, :2607, :2627). Those are local commands -- the model is never asked,
-            // so there is no branch picker, no checklist and no policy disclosure to carry. The
-            // old note guessed this path was unreachable only because replies are slow; it is
-            // unreachable for model answers by construction. Do not "fix" this by passing
+            // Null is correct here, though it can look like a missed field. `start_background_game_ai`
+            // only ever answers "completed" from `_finalize_immediate_background_local_command`
+            // (main.py), whose three call sites (backend/ask/background_ask_rpc.py) are all
+            // guarded by `local_kinds.sanitizer` / `.shortcut` / `.note`. Those are local
+            // commands -- the model is never asked, so there is no branch picker, no checklist
+            // and no policy disclosure to carry. This path is not unreachable merely because
+            // replies are slow; it is unreachable for model answers by construction. Do not "fix" this by passing
             // `data.strategy_*` through: that would be dead code on the only path that gets here.
             strategy_guide_branches: null,
             model_policy_disclosure: null,
@@ -1355,17 +1065,17 @@ export function useBonsaiAskOrchestration(
           };
           applyBackgroundStatusToUi(terminal, "");
           if (ip.trim().length > 0) {
-            a.saveIp(ip);
+            args.saveIp(ip);
           }
           if (data.meta === "shortcut_setup") {
             toaster.toast({
               title: "Quick-launch help",
-              body: "In-app guide only; tune the chord in Controller settings. See full recipe in docs.",
+              body: "In-app guide only. Tune the chord in Controller settings. See full recipe in docs.",
               duration: 5000,
             });
           }
           if (data.meta === "sanitizer_keyword") {
-            void a.syncSettingsFromDisk().catch((err) => {
+            void args.syncSettingsFromDisk().catch((err) => {
               console.error("syncSettingsFromDisk failed (sanitizer keyword)", err);
             });
             toaster.toast({
@@ -1382,7 +1092,7 @@ export function useBonsaiAskOrchestration(
           setOllamaResponse(data.response ?? "A request is already in progress.");
         }
 
-        if (data.status === "pending" && a.desktopDebugNoteAutoSave && a.filesystemWrite) {
+        if (data.status === "pending" && args.desktopDebugNoteAutoSave && args.filesystemWrite) {
           const screenshotPaths = attachments.map((at) => at.path).filter((p) => p.trim().length > 0);
           void callDeckyWithTimeout<[AppendDesktopChatEventPayload], AppendDesktopNoteResult>(
             "append_desktop_chat_event",
@@ -1392,13 +1102,13 @@ export function useBonsaiAskOrchestration(
         }
 
         if (ip.trim().length > 0) {
-          a.saveIp(ip);
+          args.saveIp(ip);
         }
         startBackgroundStatusPolling(seq, q);
       } catch (e: unknown) {
         if (!isRequestActive(seq)) return;
         const msg = formatDeckyRpcError(e);
-        a.onExternalFailure?.("ask_ollama", msg);
+        args.onExternalFailure?.("ask_ollama", msg);
         setIsAsking(false);
         setOllamaResponse(`Error: ${msg}`);
         setLastApplied(null);
@@ -1408,7 +1118,9 @@ export function useBonsaiAskOrchestration(
       }
     },
     [
-      a,
+      args,
+      askThreadCollapsed,
+      askThreadDisplayQuestion,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,
@@ -1419,17 +1131,17 @@ export function useBonsaiAskOrchestration(
   );
 
   // --- Strategy branches + checklist toggles ---
-  // Lifted into useStrategyBranchActions. It must stay at exactly this point in the list,
+  // Lives in useStrategyBranchActions. It must stay at exactly this point in the list,
   // after onAskOllama is declared above: React matches hooks by the order they run, not by
   // name, and this closes over onAskOllama rather than reading it through a ref.
   const { onStrategyBranchPick, onStrategyChecklistToggle } = useStrategyBranchActions({
     lastExchange,
     setStrategyGuideBranches,
     setStrategyChecklist,
-    setUnifiedInput: a.setUnifiedInput,
-    unifiedInputFieldLayerRef: a.unifiedInputFieldLayerRef,
-    unifiedInputHostRef: a.unifiedInputHostRef,
-    activeSlotIdRef: a.activeSlotIdRef,
+    setUnifiedInput: args.setUnifiedInput,
+    unifiedInputFieldLayerRef: args.unifiedInputFieldLayerRef,
+    unifiedInputHostRef: args.unifiedInputHostRef,
+    activeSlotIdRef: args.activeSlotIdRef,
     lastFlushedExchangeQuestionRef,
     pendingArchiveTurnRef,
     lastStrategyAskQuestionRef,
@@ -1440,7 +1152,9 @@ export function useBonsaiAskOrchestration(
   const onRetryLastResponse = useCallback(() => {
     pendingReplyFollowUpRef.current = null;
     setLiveReplyChipError(null);
-    const q = (lastExchange?.question || a.unifiedInput || askThreadDisplayQuestion).trim();
+    /* The question beside the arrow comes before the box, which holds whatever the person has typed since. A
+       suggested reply shows short words there: what it really sent is the original question. */
+    const q = (lastExchange?.originalQuestion || lastExchange?.question || askThreadDisplayQuestion || args.unifiedInput).trim();
     if (!q) {
       toaster.toast({
         title: "Nothing to retry",
@@ -1449,11 +1163,15 @@ export function useBonsaiAskOrchestration(
       });
       return;
     }
-    void onAskOllama(q, { threadQuestionDisplay: q });
-  }, [lastExchange?.question, a.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
+    void onAskOllama(q, {
+      threadQuestionDisplay: lastExchange?.question?.trim() || q,
+      keepQuestionBox: true,
+      attachments: lastExchange?.question ? lastExchange.attachments : undefined,
+    });
+  }, [lastExchange?.question, lastExchange?.originalQuestion, lastExchange?.attachments, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
 
   // --- Session survival snapshot restore / reset ---
-  // Lifted into useAskSessionSnapshotActions. It must stay at exactly this point in the list:
+  // Lives in useAskSessionSnapshotActions. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const {
     restoreSessionSnapshot,
@@ -1474,6 +1192,7 @@ export function useBonsaiAskOrchestration(
       setModelPolicyDisclosure,
       strategyGuideBranchesOwnerSlotIdRef,
       setStrategyGuideBranches,
+      lastStrategyAskQuestionRef,
       setStrategyChecklist,
       setElapsedSeconds,
       setLastApplied,
@@ -1498,13 +1217,13 @@ export function useBonsaiAskOrchestration(
     });
 
   /*
-   * The read-side half of CHAT-SLOTS-V3-05a's fix: hide the branch block the instant its owning
+   * The read-side half of the slot tag on the branch block: hide the block the instant its owning
    * slot and the slot on screen disagree, rather than trust every past and future write site to
    * have remembered to check. Missing ids (no chat-slots caller, or a legacy payload with no
    * owner recorded) fall back to showing it — same permissive default `paintsForeignSlot` uses
    * above, so nothing regresses for a caller that never wires slots in.
    */
-  const activeSlotIdForExposure = a.activeSlotIdRef?.current ?? null;
+  const activeSlotIdForExposure = args.activeSlotIdRef?.current ?? null;
   const strategyGuideBranchesOwner = strategyGuideBranchesOwnerSlotIdRef.current;
   const exposedStrategyGuideBranches =
     strategyGuideBranches &&

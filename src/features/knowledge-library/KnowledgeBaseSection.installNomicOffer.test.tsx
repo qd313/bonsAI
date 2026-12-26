@@ -21,16 +21,11 @@ const hoisted = vi.hoisted(() => ({
   modal: null as { props: Record<string, unknown> } | null,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modal = content as { props: Record<string, unknown> };
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modal = content as { props: Record<string, unknown> };
+  }),
+);
 
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { drawConfirmBox } from "../../test-harness/confirmBoxProbe";
@@ -60,7 +55,7 @@ function renderNotInstalled(ollamaLocalOnDeck = true) {
  * landed with the embed model in whatever state the test wants.
  */
 async function finishFreshInstall(finalStatus: Record<string, unknown>) {
-  const primary = await screen.findByText("Download knowledge base");
+  const primary = await screen.findByText("Download");
   fireEvent.click(primary);
 
   // The storage picker is the currently-captured modal; pick internal storage.
@@ -68,13 +63,13 @@ async function finishFreshInstall(finalStatus: Record<string, unknown>) {
   await act(async () => {
     pickerProps.onPick("~/.bonsai/rag", "internal");
   });
-  await screen.findByText("Downloading…");
+  await screen.findByText("Downloading the knowledge base");
 
   setRpcHandler("get_rag_corpus_status", () =>
     ragCorpusStatusFixture({ phase: "done", done: true, ...finalStatus }),
   );
 
-  await waitFor(() => expect(screen.queryByText("Downloading…")).toBeNull(), { timeout: 4000 });
+  await waitFor(() => expect(screen.queryByText("Downloading the knowledge base")).toBeNull(), { timeout: 4000 });
 }
 
 describe("KnowledgeBaseSection meaning-search offer after a fresh install", () => {
@@ -231,9 +226,9 @@ describe("KnowledgeBaseSection meaning-search offer after a fresh install", () =
         onCompleteDeckyModalClose={(close) => close()}
       />,
     );
-    const primary = await screen.findByText("Update knowledge base");
+    const primary = await screen.findByText("Update");
     fireEvent.click(primary);
-    await screen.findByText("Downloading…");
+    await screen.findByText("Updating the knowledge base");
 
     setRpcHandler("get_rag_corpus_status", () =>
       ragCorpusStatusFixture({
@@ -245,7 +240,7 @@ describe("KnowledgeBaseSection meaning-search offer after a fresh install", () =
         embed_model_available: false,
       }),
     );
-    await waitFor(() => expect(screen.queryByText("Downloading…")).toBeNull(), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText("Updating the knowledge base")).toBeNull(), { timeout: 4000 });
 
     expect(hoisted.modal?.props.title).not.toBe("Also download the meaning-search model (about 270 MB)?");
   });

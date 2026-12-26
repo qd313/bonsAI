@@ -63,8 +63,8 @@ def plan_summary(
     """Decide whether ``chat`` has outgrown its room, and if so, how the next summary should
     split its older turns from the newest word-for-word tail.
 
-    "Outgrown its room" (plan 68 section 4): the turns a previous summary does not already cover
-    would be left behind by today's ordinary memory. Reuses ``chat_memory_service.build_chat_memory``
+    "Outgrown its room": the turns a previous summary does not already cover
+    would be left behind by the ordinary memory. Reuses ``chat_memory_service.build_chat_memory``
     to answer that -- it is the exact same allowance-fitting walk an ordinary question's memory
     goes through, run here as a probe rather than to build a prompt.
     """
@@ -72,13 +72,17 @@ def plan_summary(
     # The question being asked right now is already the chat's newest turn (it is saved when the
     # Ask is accepted). It is neither summed up nor one of the kept turns -- the answer's own
     # memory drops it too -- so "the newest two questions and answers" means two finished ones.
+    asked_now: Optional[str] = None  # the question being asked now: a plugin-answered question asked again is left out (plugin_worded_turns.py)
     while turns and str(turns[-1].get("role") or "").strip().lower() == "user":
-        turns.pop()
+        popped = str(turns.pop().get("text") or "")  # always popped first, so the loop ends
+        if asked_now is None:
+            asked_now = popped  # the newest one, even when its text is empty
+    asked_now = asked_now or ""
     previous = chat.get("summary") if isinstance(chat.get("summary"), dict) else None
     not_covered = turns_not_yet_summarized(turns, previous)
 
     allowance = max(0, int(memory_allowance_tokens or 0))
-    probe = build_chat_memory(not_covered, allowance, model_name)
+    probe = build_chat_memory(not_covered, allowance, model_name, asked_now=asked_now)
     if probe.turns_left_out <= 0:
         return SummaryPlan(
             needed=False,
@@ -95,7 +99,7 @@ def plan_summary(
     # line (a stopped answer sitting in the middle is still "reached", just not written out).
     half_allowance = allowance // 2
     _lines, _carried, _left, _hidden, _used, half_scanned = build_memory_lines(
-        not_covered, half_allowance, model_name
+        not_covered, half_allowance, model_name, asked_now=asked_now
     )
     kept_count = max(half_scanned, min(MIN_KEPT_TURNS, len(not_covered)))
     if kept_count:
@@ -118,8 +122,9 @@ def plan_summary(
         covered_turns = []
     newly_unread = len(covered_candidates) - cap_scanned
 
+    # With nothing to cover there is nothing to sum up: the call would cost seconds and save an empty summary.
     return SummaryPlan(
-        needed=True,
+        needed=bool(covered_turns),
         covered_turns=covered_turns,
         kept_turns=kept_turns,
         oldest_turns_unread=newly_unread,

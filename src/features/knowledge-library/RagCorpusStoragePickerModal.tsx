@@ -2,8 +2,8 @@
  * Title: The knowledge base's "Choose download location" box
  *
  * Purpose: The small box that asks where to put the knowledge base before the first download: "Not now",
- * "Internal storage (~N GB free)" and, when a card is in, "SD card (~N GB free)". Moved out of
- * KnowledgeBaseSection.tsx unchanged, so that file stays under its size limit (plan 89).
+ * "Internal storage (~N GB free)" and, when a card is in, "SD card (~N GB free)". Kept out of
+ * KnowledgeBaseSection.tsx so that file stays under its size limit.
  *
  * Used for: KnowledgeBaseSection.tsx, which opens it with showModal() before a first download.
  *
@@ -38,7 +38,7 @@ type StoragePickerModalProps = {
   onClose: () => void;
 };
 
-/** One full-width choice in the picker, wired for both A and a finger, the way the choices always were. */
+/** One full-width choice in the picker, wired for both A and a finger. */
 const StoragePickerChoice: React.FC<{ onChoose: () => void; children: React.ReactNode }> = ({
   onChoose,
   children,
@@ -54,11 +54,11 @@ const StoragePickerChoice: React.FC<{ onChoose: () => void; children: React.Reac
 
 /**
  * Focus: Steam starts the ring on the first button in a box. As a ConfirmModal the storage buttons
- * sat in its text, ahead of its own Close, so the box opened with the ring on "Internal storage" and
- * one A started a download (Deck: plan64-TWO-TAPS-DOWNLOAD-try3.json, plan70-R5.json). A
+ * would sit in its text, ahead of its own Close, so the box would open with the ring on "Internal storage" and
+ * one A would start a download. A
  * ConfirmModal has no safe slot for a third choice -- its Cancel is also B -- so the picker is drawn
  * on ModalRoot, the base a ConfirmModal is built on, with "Not now" first and the two storage
- * choices after it: the download notice's own rule (downloadNotice.tsx), same actions as before.
+ * choices after it: the download notice's own rule (downloadNotice.tsx).
  * B also closes it, downloading nothing.
  */
 export const RagCorpusStoragePickerModal: React.FC<StoragePickerModalProps> = ({

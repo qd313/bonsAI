@@ -39,7 +39,7 @@ class MediaPermissionTests(unittest.IsolatedAsyncioTestCase):
         plugin._settings["capabilities"] = {"media_library_access": False}
         out, prep, post = await self._ask(plugin)
         self.assertFalse(out.get("success"))
-        self.assertIn("media library access", str(out.get("response")))
+        self.assertIn("turn on Screenshots and game logs", str(out.get("response")))
         prep.assert_not_called()
         post.assert_not_called()
 

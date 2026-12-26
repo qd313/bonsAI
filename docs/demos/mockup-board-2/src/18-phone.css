@@ -1,0 +1,49 @@
+<style>
+/* ============================================================
+   The kit on a phone (added 2026-12-24, the maintainer: "looks great on desktop, but is almost unusable on phone").
+   Load this file last. Narrow screens only, a wide one is not touched. 91-phone.js adds the parts named .ph-*.
+   - The tabs are one slim row: a number for each, the name of the open one, an amber dot where a pick is owed.
+   - The cards of a question stand side by side. A swipe changes the card and keeps the height, so the same spot
+     of "Today", A and B is compared. The row of card names under the tabs does the same with a tap.
+   - The D-pad sits under each drawing, never over it.
+   ============================================================ */
+.ph-cards, .ph-pad { display: none; }
+@media (max-width: 700px) {
+  .wrap { padding-inline: 12px; }
+  .masthead .keys, .masthead .zoom, .b6pad { display: none; }
+  .masthead p { font-size: 14.5px; }
+  #wait-line button { display: none; } /* the dots on the tabs say it */
+  body { padding-bottom: 24px; }
+
+  .tabbar { margin-inline: -12px; padding: 6px 12px; }
+  #tablist { display: flex; flex-wrap: nowrap; gap: 6px; }
+  #tablist .tabbtn { position: relative; flex: 0 0 44px; min-width: 0; height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 7px; box-shadow: none; }
+  #tablist .tabbtn[aria-selected="true"] { flex: 1 1 auto; justify-content: flex-start; box-shadow: inset 0 -2px 0 var(--leaf); }
+  #tablist .tabbtn .tab-n { font-size: 0; }
+  #tablist .tabbtn .tab-n::before { content: attr(data-n); font: 700 16px/1 var(--font-display); color: var(--ink); }
+  #tablist .tabbtn .tab-name { display: none; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tablist .tabbtn[aria-selected="true"] .tab-name { display: block; }
+  #tablist .tabbtn .tab-meta { display: none; }
+  #tablist .tabbtn .tab-wait { position: absolute; top: 5px; right: 5px; margin: 0; padding: 0; width: 9px; height: 9px; font-size: 0; border-radius: 50%; }
+  #tablist .tabbtn[data-wait="no"] .tab-wait { background: var(--leaf); }
+
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  .tabpanel { padding-top: 14px; }
+
+  .ph-cards { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 53px); z-index: 19; display: flex; gap: 6px; margin: 0 -12px 10px; padding: 6px 12px; background: var(--board); border-bottom: 1px solid var(--card-line); }
+  .ph-cards button { flex: 1 1 0; min-width: 0; height: 36px; border-radius: 999px; border: 1px solid var(--card-line); background: var(--board-2); color: var(--ink-2); font: 700 14px/1 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+  .ph-cards button[aria-pressed="true"] { background: var(--card-line); color: var(--ink); border-color: var(--ink-2); }
+  .ph-cards button.sug::after { content: " \2605"; color: var(--leaf); }
+  .ph-cards button.like { border-color: var(--leaf); color: var(--leaf); }
+
+  /* relative: the hidden texts inside the cards are placed by it, or they stretch the page to three screens */
+  .opts, .opts.wide { position: relative; display: flex; gap: 10px; align-items: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; scroll-padding-inline: 12px; }
+  .opts::-webkit-scrollbar { display: none; }
+  .opts > .opt, .opts.wide > .opt { flex: 0 0 calc(100vw - 40px); max-width: none; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; padding: 12px; }
+
+  .ph-pad { display: flex; gap: 5px; margin-top: 8px; }
+  .ph-pad button { flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border-radius: 10px; border: 1px solid var(--card-line); background: var(--board-2); color: var(--ink); font: 700 15px/1 var(--font-body); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .ph-pad button:active { background: var(--leaf); color: var(--leaf-ink); border-color: var(--leaf); }
+  .ph-pad i { flex: 0 0 4px; }
+}
+</style>

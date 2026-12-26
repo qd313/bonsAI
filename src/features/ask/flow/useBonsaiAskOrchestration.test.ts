@@ -18,8 +18,10 @@ import {
 import { Router } from "@decky/ui";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
-import { THINKING_BLURB_PLACEHOLDER } from "./thinkingSummaryText";
+import { BACKGROUND_STATUS_POLL_MS } from "./useBackgroundGameAi";
+import { receiveAnswerWait, useAnswerWait } from "../../answer/reasoning/answerWaitStore";
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
+import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import {
   DEFAULT_CAPABILITIES,
   DEFAULT_DESKTOP_APP_LOG_LEVEL,
@@ -46,13 +48,18 @@ function minimalSurvivalSnapshot(
       latencyTimeoutsCustomEnabled: false,
       unifiedInputPersistenceMode: "persist_all",
       chatTextSize: "normal",
+      spoilerTier: "default",
       screenshotAttachmentPreset: "mid",
       desktopDebugNoteAutoSave: false,
       desktopAskVerboseLogging: false,
       desktopAppLogLevel: DEFAULT_DESKTOP_APP_LOG_LEVEL,
-      presetChipFadeAnimationEnabled: true,
-      presetChipAnimation: "fade",
       presetSingleChip: false,
+      suggestionChips: "two" as const,
+      answerControl: "auto" as const,
+      tuneMode: "auto" as const,
+      tuneLength: "auto" as const,
+      tuneThinking: "auto" as const,
+      logQuestionOff: false,
       inputSanitizerUserDisabled: false,
       capabilities: { ...DEFAULT_CAPABILITIES },
       aiCharacterEnabled: true,
@@ -78,16 +85,14 @@ function minimalSurvivalSnapshot(
       devPreloadAskModel: false,
       devFrozenTestChips: [],
       tabResumeMode: "resume",
+      sectionsOpenAsYouWalk: false,
+      screenshotNoticeEnabled: false,
       namedOllamaHosts: [],
       voiceSttModel: "tiny.en",
       useLocalKnowledgeBase: false,
       ragHybridRetrievalEnabled: true,
       ragCorpusPath: "",
       ragCorpusVersion: "",
-      streamScrambleEnabled: false,
-      streamScrambleStyle: "settle",
-      streamScrambleColor: "green",
-      streamScrambleSettleMs: 400,
       textModelRoutingOrder: [],
       visionModelRoutingOrder: [],
     },
@@ -316,125 +321,139 @@ describe("useBonsaiAskOrchestration", () => {
     });
 
     /*
-     * Python is the only writer of thinking copy. These four pin that the client renders what it
-     * is given and never invents a replacement -- the failure they guard against is not a wrong
-     * string, it is the line changing on its own within the first second of an Ask.
+     * The screen writes no waiting line of its own. What the AI is doing is the status's `wait`, which
+     * goes beside the screen's state so that a poll that only moves the clock draws nothing again.
      */
-    it("renders the opener the backend returned, not one of its own", async () => {
-      setRpcHandler("start_background_game_ai", () => ({
-        accepted: true,
-        status: "pending",
-        request_id: 1,
-        thinking_summary: "Log spelunking for why crash on launch. Glamorous.",
-      }));
-      setRpcHandler("get_background_game_ai_status", () => ({
-        ...idleBackgroundStatusFixture(),
-        status: "pending",
-        question: "why crash on launch",
-        request_id: 1,
-      }));
-      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
-
-      await act(async () => {
-        await result.current.onAskOllama("why crash on launch");
-      });
-
-      expect(result.current.thinkingSummary).toBe(
-        "Log spelunking for why crash on launch. Glamorous.",
-      );
+    const waitingStatus = (extra: Partial<BackgroundRequestStatus> = {}) => ({
+      ...idleBackgroundStatusFixture(),
+      status: "pending" as const,
+      question: "why crash on launch",
+      request_id: 1,
+      ...extra,
     });
 
-    /*
-     * Real timers on purpose. onAskOllama waits 50ms for the field blur to settle before it
-     * touches any state, so under fake timers the blur wait and the RPC resolve in the same flush
-     * and the intermediate frame is unobservable. Gating the RPC is the only way to see the state
-     * the user actually sees during the round trip, which is the cost decision 4(a) accepted.
-     */
-    it("shows the placeholder until the backend opener arrives, then swaps it", async () => {
-      let releaseStart = () => {};
-      const gate = new Promise<void>((resolve) => {
-        releaseStart = resolve;
-      });
-      keepRequestPending(1, "why crash on launch");
-      setRpcHandler("start_background_game_ai", async () => {
-        await gate;
-        return { accepted: true, status: "pending", request_id: 1, thinking_summary: "Woven line." };
-      });
-      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
-
-      let pending: Promise<void> | undefined;
+    /** Ask with fake timers, past the box's 50 ms wait and the first status. */
+    async function askAndWaitForFirstPoll(result: { current: ReturnType<typeof useBonsaiAskOrchestration> }) {
+      let asked: Promise<void> | undefined;
       act(() => {
-        pending = result.current.onAskOllama("why crash on launch");
+        asked = result.current.onAskOllama("why crash on launch");
       });
       await act(async () => {
-        await new Promise((r) => setTimeout(r, 80));
+        await vi.advanceTimersByTimeAsync(100);
+        await asked;
       });
-      expect(result.current.thinkingSummary).toBe(THINKING_BLURB_PLACEHOLDER);
+    }
 
-      await act(async () => {
-        releaseStart();
-        await pending;
-      });
-      expect(result.current.thinkingSummary).toBe("Woven line.");
-    });
-
-    it("falls back to the placeholder when the backend returns no opener", async () => {
-      keepRequestPending(1, "why crash on launch");
-      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
-
-      await act(async () => {
-        await result.current.onAskOllama("why crash on launch");
-      });
-
-      expect(result.current.thinkingSummary).toBe(THINKING_BLURB_PLACEHOLDER);
-    });
-
-    it("keeps the current line when a poll carries no summary", async () => {
+    it("has no line of its own while a question waits", async () => {
       vi.useFakeTimers();
-      setRpcHandler("start_background_game_ai", () => ({
-        accepted: true,
-        status: "pending",
-        request_id: 1,
-        thinking_summary: "Reading crash tea leaves.",
-      }));
-      setRpcHandler("get_background_game_ai_status", () => ({
-        ...idleBackgroundStatusFixture(),
-        status: "pending",
-        question: "why crash on launch",
-        request_id: 1,
-        thinking_summary: null,
-      }));
+      keepRequestPending(1, "why crash on launch");
       const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
 
-      let pending: Promise<void> | undefined;
+      await askAndWaitForFirstPoll(result);
+
+      expect(result.current.isAsking).toBe(true);
+      expect(result.current.thinkingSummary).toBeNull();
+    });
+
+    it("hands each status's wait to the line, and empties it when the answer is done", async () => {
+      vi.useFakeTimers();
+      let elapsed = 2000;
+      let done = false;
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () =>
+        done
+          ? waitingStatus({ status: "completed", success: true, response: "Head north." })
+          : waitingStatus({ wait: { stage: "waking", expected_ms: null, elapsed_ms: elapsed } }),
+      );
+      const wait = renderHook(() => useAnswerWait());
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+
+      await askAndWaitForFirstPoll(result);
+      expect(wait.result.current?.wait).toEqual({ stage: "waking", expected_ms: null, elapsed_ms: 2000 });
+
+      elapsed = 3200;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(BACKGROUND_STATUS_POLL_MS);
+      });
+      expect(wait.result.current?.wait.elapsed_ms).toBe(3200);
+
+      done = true;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(BACKGROUND_STATUS_POLL_MS);
+      });
+      expect(wait.result.current).toBeNull();
+    });
+
+    it("does not draw the screen again for polls that only move the clock", async () => {
+      vi.useFakeTimers();
+      let elapsed = 0;
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () => {
+        elapsed += BACKGROUND_STATUS_POLL_MS;
+        return waitingStatus({ wait: { stage: "reading", expected_ms: 30000, elapsed_ms: elapsed } });
+      });
+      let draws = 0;
+      const { result } = renderHook(() => {
+        draws += 1;
+        return useBonsaiAskOrchestration(makeArgs());
+      });
+      await askAndWaitForFirstPoll(result);
+      /* Two polls in, everything the first ones settle has settled. */
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2 * BACKGROUND_STATUS_POLL_MS);
+      });
+      const before = draws;
+      const clock = elapsed;
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10000);
+      });
+
+      expect(elapsed).toBeGreaterThan(clock + 8000);
+      expect(draws).toBe(before);
+    });
+
+    it("forgets the last question's wait at the next Ask, before anything comes back", async () => {
+      vi.useFakeTimers();
+      receiveAnswerWait({ stage: "reading", expected_ms: 9000, elapsed_ms: 8000 });
+      setRpcHandler("start_background_game_ai", () => new Promise(() => {}));
+      const wait = renderHook(() => useAnswerWait());
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+
       act(() => {
-        pending = result.current.onAskOllama("why crash on launch");
+        void result.current.onAskOllama("why crash on launch");
       });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(100);
       });
-      await act(async () => {
-        await pending;
-      });
+
+      expect(result.current.isAsking).toBe(true);
+      expect(wait.result.current).toBeNull();
+    });
+
+    it("keeps the current line when a poll carries no summary", async () => {
+      vi.useFakeTimers();
+      let summary: string | null = "Summing up the chat so far · 3 s";
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () => waitingStatus({ thinking_summary: summary }));
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+      await askAndWaitForFirstPoll(result);
+
+      summary = null;
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2500);
       });
 
-      expect(result.current.thinkingSummary).toBe("Reading crash tea leaves.");
+      expect(result.current.thinkingSummary).toBe("Summing up the chat so far · 3 s");
     });
 
     it("keeps a lazy-opener summary visible rather than blanking the line", async () => {
-      setRpcHandler("start_background_game_ai", () => ({
-        accepted: true,
-        status: "pending",
-        request_id: 1,
-        thinking_summary: "Sure.",
-      }));
+      vi.useFakeTimers();
+      keepRequestPending(1);
+      setRpcHandler("get_background_game_ai_status", () => waitingStatus({ thinking_summary: "Sure." }));
       const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
 
-      await act(async () => {
-        await result.current.onAskOllama("why crash on launch");
-      });
+      await askAndWaitForFirstPoll(result);
 
       expect(result.current.thinkingSummary).toBe("Sure.");
     });
@@ -714,6 +733,34 @@ describe("useBonsaiAskOrchestration", () => {
         await vi.advanceTimersByTimeAsync(100);
       });
       expect(result.current.ollamaContext?.spoiler_consent).toBe(true);
+      vi.useRealTimers();
+    });
+
+    /*
+     * Plan 111 lane RN: a refusal for lack of memory comes back as a failed answer with the four numbers beside
+     * its words. The live bubble draws the room bar from them, so they ride on `ollamaContext` like the consent above;
+     * a wrong set, or an ordinary answer, leaves none, and the bar reads the sentence as it always did.
+     */
+    it.each([
+      ["a refusal's four numbers", "failed", { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 }, { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 }],
+      ["a wrong set of numbers", "failed", { available_mb: "6601", needed_mb: 5872, left_mb: 729, limit_mb: 2000 }, undefined],
+      ["an ordinary finished answer", "completed", null, undefined],
+    ] as const)("puts %s on the live context only when they are real", async (_what, status, sent, expected) => {
+      vi.useFakeTimers();
+      setRpcHandler("get_background_game_ai_status", () => ({
+        ...idleBackgroundStatusFixture(),
+        status,
+        success: status === "completed",
+        question: "how do I beat the troll",
+        request_id: 14,
+        response: "Not enough free memory to start the AI.",
+        low_memory: sent,
+      }));
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
+      });
+      expect(result.current.ollamaContext?.low_memory).toEqual(expected);
       vi.useRealTimers();
     });
 
@@ -1026,6 +1073,67 @@ describe("useBonsaiAskOrchestration", () => {
       expect(result.current.askStopped).toBe(true);
       expect(result.current.ollamaResponse).toBe("Half an answer about the boss");
       vi.useRealTimers();
+    });
+
+    /**
+     * The power suggestion's block can stand in the middle of an answer and is taken out at the end. The screen then
+     * drew only the words before it for a moment, and the page jumped back and forth
+     * (workshop:test-evidence/plan117-C5-FOLD-SMALL.json).
+     */
+    it("draws the whole finished answer at once when a block in its middle is taken out at the end", async () => {
+      vi.useFakeTimers();
+      /* No game: beside one the text is not smoothed, and the short draw never happened. */
+      const router = Router as { MainRunningApp: typeof Router.MainRunningApp };
+      const running = router.MainRunningApp;
+      router.MainRunningApp = undefined as unknown as typeof Router.MainRunningApp;
+      const before = "Lower the resolution first. ".repeat(10);
+      const after = "Then restart the Deck. ".repeat(10);
+      const finished = `${before}\n\n${after}`;
+      setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 8 }));
+      let ended = false;
+      setRpcHandler("get_background_game_ai_status", () => ({
+        ...idleBackgroundStatusFixture(),
+        question: "q",
+        request_id: 8,
+        app_id: "",
+        app_name: "",
+        app_context: "none",
+        ...(ended
+          ? { status: "completed", success: true, response: finished }
+          : {
+              status: "pending",
+              streaming: true,
+              partial_response: `${before}\n\n\`\`\`json\n{"tdp_watts": 10, "gpu_clock_mhz": 1200}\n\`\`\`\n\n${after}`,
+            }),
+      }));
+      /* What the transcript is handed on every draw, as index.tsx picks it. */
+      const drawn: string[] = [];
+      const { result } = renderHook(() => {
+        const hook = useBonsaiAskOrchestration(makeArgs());
+        drawn.push(hook.isStreamingPreview || hook.isStreamSettling ? hook.streamDisplayText : hook.ollamaResponse);
+        return hook;
+      });
+      /* One frame per act: React draws at the end of an act, and it is the draws in between that count. */
+      const pass = async (ms: number) => {
+        for (let t = 0; t < ms; t += 16) {
+          await act(async () => {
+            await vi.advanceTimersByTimeAsync(16);
+          });
+        }
+      };
+      act(() => void result.current.onAskOllama("q"));
+      await pass(4000);
+      expect(drawn[drawn.length - 1], "the whole answer is on screen before it ends").toContain(after.trim());
+
+      ended = true;
+      const from = drawn.length;
+      await pass(2000);
+      expect(result.current.isAsking).toBe(false);
+      const short = drawn.slice(from).filter((text) => !text.includes(after.trim())).map((text) => text.length);
+      expect(short, "draws without the words after the block").toEqual([]);
+      expect(drawn[drawn.length - 1]).toBe(finished);
+      vi.useRealTimers();
+      router.MainRunningApp = running;
     });
 
     it("stops applying poll results after cancelling", async () => {
@@ -2270,5 +2378,112 @@ describe("a branch menu on a Speed answer reaches the screen (Terse mode)", () =
     ]);
 
     vi.useRealTimers();
+  });
+});
+
+/*
+ * Plan 111 lane RN: the low-memory warning's four numbers live on `ollamaContext` beside the game. Closing the game, as
+ * the warning tells the person to, changes the game and must not take the numbers with it; a later answer must not
+ * inherit them.
+ */
+describe("a long answer whose later part failed (plan 111)", () => {
+  const brokeOff = {
+    ...idleBackgroundStatusFixture(),
+    status: "cancelled" as const,
+    success: false,
+    request_id: 31,
+    question: "walk me through the Soul Master fight",
+    response: "Keep moving, and strike only just after he misses.",
+    error: "Could not reach Ollama",
+    chat_slot_id: "slot-a",
+    rest_missing: "lost",
+  };
+  const run = async (status: BackgroundRequestStatus, openChat: string) => {
+    resetFakeDeckyRpc();
+    setRpcHandler("get_background_game_ai_status", () => status);
+    const activeSlotIdRef = { current: openChat };
+    const hook = renderHook(() => useBonsaiAskOrchestration({ ...makeArgs(), activeSlotIdRef }));
+    await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
+    return hook.result.current;
+  };
+
+  it("leaves the part that arrived on screen with the reason beside it, ended like a stopped answer", async () => {
+    const now = await run(brokeOff, "slot-a");
+    expect(now.ollamaResponse).toBe(brokeOff.response);
+    expect([now.askStopped, now.isAsking, now.ollamaContext?.rest_missing]).toEqual([true, false, "lost"]);
+  });
+
+  it("paints nothing into another chat that is on screen when it fails", async () => {
+    const now = await run(brokeOff, "slot-b");
+    expect(now.ollamaResponse).toBe("");
+    expect([now.askStopped, now.isAsking, now.ollamaContext?.rest_missing]).toEqual([false, false, undefined]);
+  });
+
+  it("keeps no reason after an ordinary Stop, or for a word it does not know", async () => {
+    expect((await run({ ...brokeOff, rest_missing: null }, "slot-a")).ollamaContext?.rest_missing).toBeUndefined();
+    expect((await run({ ...brokeOff, rest_missing: "<b>" }, "slot-a")).ollamaContext?.rest_missing).toBeUndefined();
+  });
+});
+
+describe("the low-memory warning's numbers on ollamaContext", () => {
+  const originalMainRunningApp = Router.MainRunningApp;
+  const MARKER = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
+  const refusal = {
+    ...idleBackgroundStatusFixture(),
+    status: "failed" as const,
+    success: false,
+    request_id: 21,
+    question: "how do I beat the troll",
+    response: "Not enough free memory to start the AI.",
+    low_memory: MARKER,
+  };
+
+  afterEach(() => {
+    (Router as { MainRunningApp: typeof Router.MainRunningApp }).MainRunningApp = originalMainRunningApp;
+    vi.useRealTimers();
+  });
+
+  const tick = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+
+  it("survive the game closing: the numbers are still there after the game tag changes", async () => {
+    vi.useFakeTimers();
+    resetFakeDeckyRpc();
+    (Router as { MainRunningApp: typeof Router.MainRunningApp }).MainRunningApp = {
+      appid: 2680160,
+      display_name: "Deep Rock Galactic: Survivor",
+    } as unknown as typeof Router.MainRunningApp;
+    let status: BackgroundRequestStatus = { ...refusal, app_id: "2680160", app_context: "active" };
+    setRpcHandler("get_background_game_ai_status", () => status);
+    const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+    await tick(100);
+    expect(result.current.ollamaContext?.low_memory).toEqual(MARKER);
+    status = idleBackgroundStatusFixture();
+    (Router as { MainRunningApp: typeof Router.MainRunningApp }).MainRunningApp = undefined as unknown as typeof Router.MainRunningApp;
+    await tick(2500);
+    expect(result.current.ollamaContext?.app_context).toBe("none");
+    expect(result.current.ollamaContext?.low_memory).toEqual(MARKER);
+  });
+
+  it("are gone while the next question waits and for a real answer after it", async () => {
+    resetFakeDeckyRpc();
+    let status: BackgroundRequestStatus = refusal;
+    setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 22 }));
+    setRpcHandler("get_background_game_ai_status", () => status);
+    const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+    const wait = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+    await wait(100);
+    expect(result.current.ollamaContext?.low_memory).toEqual(MARKER);
+    status = { ...idleBackgroundStatusFixture(), status: "pending", request_id: 22, question: "and now?", response: "Thinking..." };
+    await act(async () => { await result.current.onAskOllama("and now?"); });
+    await wait(500);
+    expect(result.current.isAsking).toBe(true);
+    expect(result.current.ollamaContext?.low_memory).toBeUndefined();
+    status = { ...idleBackgroundStatusFixture(), status: "completed", success: true, request_id: 22, question: "and now?", response: "Hit its legs.", low_memory: null };
+    await wait(800);
+    expect(result.current.isAsking).toBe(false);
+    expect(result.current.ollamaContext?.low_memory).toBeUndefined();
   });
 });

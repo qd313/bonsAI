@@ -35,7 +35,7 @@ import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 import { DeckyQuickAccessPage, installQuickAccessLayout } from "../../../test-harness/deckyQuickAccessLayout";
 import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 
-const TABS: BonsaiTabId[] = ["main", "ollama", "settings", "permissions", "about"];
+const TABS: BonsaiTabId[] = ["main", "ollama", "settings"];
 
 /** bonsAI's root, reduced to what the height lock and the tab bar need, wired as index.tsx wires them. */
 function BonsaiRoot() {

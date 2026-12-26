@@ -1,0 +1,10 @@
+<style>
+/* Board 21 on a phone, after the kit's own phone file. */
+@media (max-width: 700px) {
+  .masthead { padding-block: 0 10px; gap: 8px; }
+  .masthead h1 { font-size: 24px; }
+  .group-title { margin-top: 18px; }
+  #tablist { gap: 5px; }
+  #tablist .tabbtn { flex-basis: 40px; padding: 0 8px; }
+}
+</style>

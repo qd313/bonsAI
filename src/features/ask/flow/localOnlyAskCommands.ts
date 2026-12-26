@@ -43,7 +43,7 @@ function isShortcutSetupCommand(question: string): boolean {
 }
 
 /**
- * True when the Ask line is a note command: ``remember ...`` or ``note: ...`` (plan 92; same detection as
+ * True when the Ask line is a note command: ``remember ...`` or ``note: ...`` (same detection as
  * ``parse_note_command`` in user_note_commands.py). It is answered with an offer to keep a note, no AI.
  */
 function isNoteCommand(question: string): boolean {

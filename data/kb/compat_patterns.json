@@ -253,7 +253,7 @@
     "platforms": [
       "deck"
     ],
-    "card": "Desktop Mode file manager can delete shader cache and compatdata when games corrupt.",
+    "card": "Game files corrupt: in Desktop Mode, delete that game's shader cache. Copy its numbered folder in steamapps/compatdata, then delete only that numbered folder. Never delete compatdata itself.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -313,7 +313,7 @@
     "platforms": [
       "linux"
     ],
-    "card": "Wine prefix corruption: delete compatdata folder only after backing up saves.",
+    "card": "Wine prefix corruption: copy the game's numbered folder in steamapps/compatdata, then delete only that numbered folder. Never delete compatdata itself.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -768,7 +768,7 @@
     "platforms": [
       "deck"
     ],
-    "card": "Internal storage full: uninstall large shaders and unused games first.",
+    "card": "Internal storage full -- not enough space, no space left, can't add a new game or anything else: uninstall large shaders and unused games first.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -1258,7 +1258,7 @@
     "platforms": [
       "deck"
     ],
-    "card": "On the Deck a crash drops you back to the game library, not to a desktop -- there is no desktop to check.",
+    "card": "On the Deck a crash (the game closes on its own, quits or shuts itself off) drops you back to the game library, the home screen -- not to a desktop. There is no desktop to check.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -1269,7 +1269,7 @@
       "deck",
       "linux"
     ],
-    "card": "Disable Steam overlay and third-party overlays when crashes happen at launch.",
+    "card": "Disable Steam overlay and third-party overlays when crashes happen at launch, or when a game won't even open, won't start, or nothing happens when you launch it.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -1529,7 +1529,7 @@
     "platforms": [
       "deck"
     ],
-    "card": "External monitor blank: try HDMI direct, 1080p60, disable overscan.",
+    "card": "Black screen or blank screen (it goes black, turns black): on an external monitor try HDMI direct, 1080p60, disable overscan. On the built-in screen it may be a crash at launch -- try the crash tips.",
     "source_url": "",
     "source_license": "bonsAI-maintainer"
   },
@@ -1657,5 +1657,215 @@
     "source_url": "https://steamdeckhq.com/tips-and-guides/how-to-set-up-zelda-ocarina-of-time-pc-port-on-steam-deck/",
     "source_license": "bonsAI-maintainer",
     "app_id": "emudeck-oot-n64"
+  },
+  {
+    "pattern_id": 165,
+    "topic": "audio",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: sound coming out of the TV speakers instead of the headphones plugged into the Deck -- check the output device in Quick Settings and pick the headphones.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 166,
+    "topic": "display",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: if the menus sit off the edge of the TV (television) or in the wrong spot, try the external-screen settings -- direct HDMI, 1080p60, overscan off.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 167,
+    "topic": "network",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: if the Deck can't find your PC, use the same home network. On the PC, let Ollama accept other devices and open port 11434 in the firewall; use its address:11434 in bonsAI.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 168,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: to set up mods on the Deck, pick a mod manager such as Mod Organizer 2 or r2modman, or use the game's own Workshop or mod browser if it has one. Back up your saves first.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 169,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Vortex links mods into the game folder when deployed. Mod Organizer 2's virtual file system shows its mods only to a game it starts, keeping them out of the game folder.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 170,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: r2modman keeps mods in its own profiles. They load only when you press Start modded in r2modman; starting the game from Steam gives the plain game.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 171,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Steam Workshop mods need no manager: subscribe on the game's Workshop page and Steam downloads and updates them. The game itself decides which subscribed items it loads.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 172,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Skyrim Special Edition adds mods from its in-game Creations screen, no manager needed (not in the GOG version); some cost Creation Credits. Mods switch off achievements.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 173,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: BepInEx (Unity mods) keeps mods in BepInEx/plugins in the game folder and logs to BepInEx/LogOutput.log. Under Proton it usually needs a winhttp override in Wine's settings.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 174,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Stardew Valley mods run through SMAPI and go in the game's Mods folder. Its log, SMAPI-latest.txt, is in ErrorLogs inside the game's app-data folder, not the install folder.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 175,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: a script extender (SKSE/F4SE) must match the game version. After a patch get it from its own site (SKSE: skse.silverlock.org). Won't start? Move Data/SKSE/Plugins files out",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 176,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Cyberpunk mods sit on frameworks: RED4ext (which Cyber Engine Tweaks, ArchiveXL, TweakXL and Codeware need) and redscript. A game update breaks mods until frameworks update.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 177,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Cyberpunk mod files go by type: .archive in archive/pc/mod, .reds in r6/scripts, .tweak/.yaml in r6/tweaks, CET .lua mods in bin/x64/plugins/cyber_engine_tweaks/mods.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 178,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Cyberpunk mods on the Deck need d3dcompiler_47 and vcrun2022 (add with protontricks) and launch option WINEDLLOVERRIDES=\"winmm,version=n,b\" %command% -- recheck after updates.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 179,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: load order picks the winner when two mods change one file. Cyberpunk: .archive files alphabetically by name, first wins, then REDmods. Skyrim and Fallout use the plugin list.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 180,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: on the Deck a Windows game's AppData and Documents are inside its prefix: steamapps/compatdata/<appid>/pfx/drive_c/users/steamuser/. On Windows they are in your user profile.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 181,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: before changing mods or load order, copy the game's saves and its compatdata/<appid> folder somewhere safe. Never delete a prefix or a save as a first step.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 182,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: Heroic and Lutris games are not in Steam's compatdata; each has its own Wine prefix (Heroic: Games/Heroic/Prefixes in your home folder by default; Lutris: game options).",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 183,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: anti-cheat like BattlEye can block altered files or kick you in multiplayer. Mod single-player or use the game's own mod support; check its rules. bonsAI won't help dodge it.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 184,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: bonsAI cannot see mods a manager has not deployed or switched on, or that sit in the manager's own folder. Tell it which mods you use.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
+  },
+  {
+    "pattern_id": 185,
+    "topic": "mods",
+    "platforms": [
+      "deck"
+    ],
+    "card": "Researched, unconfirmed: if the game crashes after you add mods, switch off half (keep core frameworks like RED4ext on), play, and halve again. Move files aside, don't delete them.",
+    "source_url": "",
+    "source_license": "bonsAI-maintainer"
   }
 ]

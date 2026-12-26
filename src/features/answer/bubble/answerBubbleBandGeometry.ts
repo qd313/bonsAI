@@ -11,8 +11,7 @@
  * the scroll afterwards. `elementIsWithinViewportOf` and `revealBelowDock` are also reached through
  * that file by the reply-buttons code and the test walk.
  *
- * Solves: The navigation file grew past its size limit; this is its self-contained geometry half,
- * moved out unchanged with its explanations.
+ * Solves: keeps the measuring and scrolling apart from the choice of stops, so each can be read on its own.
  *
  * Does not: Choose the next stop, move focus, or hold the walk's memory (`walk`, `boxLandedIn`).
  * That is all in answerBubbleNavigation.ts.
@@ -35,8 +34,8 @@ export const CUT_TOLERANCE_PX = 1;
  * True when `el` overlaps the READABLE band of its scroll container.
  *
  * Readable, not the container's full height: the Main tab's dock is sticky inside the container and
- * covers its bottom, so a section wholly behind the Ask bar used to count as in view and could take
- * the ring (measured 2026-09-06).
+ * covers its bottom, so a section wholly behind the Ask bar would otherwise count as in view and could
+ * take the ring.
  */
 export function elementIsWithinViewportOf(el: HTMLElement, scroll: HTMLElement): boolean {
   const elRect = el.getBoundingClientRect();
@@ -53,10 +52,10 @@ export function elementIsWithinViewportOf(el: HTMLElement, scroll: HTMLElement):
  * jumping its start off screen. Nothing else about the step-by-step scrolling changes.
  *
  * One pass, at the moment of landing. Steam's own focus scroll starts about 30ms AFTER this
- * returns and glides for ~150ms — scroll log on the Deck, 2026-09-06, Up out of the Show details
- * line: Steam smooth-scrolled the whole bubble "nearest", which for a bubble taller than the pane
- * means bottom-aligned, and that dragged the last section under the dock. A second pass a frame
- * later ran before the glide had moved anything and changed nothing. The late correction belongs
+ * returns and glides for ~150ms. Seen on the Deck going Up out of the Show details line: Steam
+ * smooth-scrolled the whole bubble "nearest", which for a bubble taller than the pane means
+ * bottom-aligned, and that dragged the last section under the dock. A second pass a frame later would
+ * run before the glide had moved anything and change nothing. The late correction belongs
  * to useDockClearanceOnFocus, whose settle passes at 150/300/900ms re-measure after the glide.
  */
 export function revealBelowDock(el: HTMLElement, scroll: HTMLElement): boolean {
@@ -111,9 +110,10 @@ export function hasBoxStop(section: HTMLElement): boolean {
  * True when `cover` sits at the head of `section`: its bottom is within the section's first screenful (the
  * section's top just under the header, `SECTION_TOP_PAD_PX` above it, and the whole cover still above the
  * dock), so landing on the cover first leaves no text of the section unread above the header. Every cover
- * the Deck walked in plan 77 and 78 is one (24 px down, its bottom at most 79 px). A deeper one is reached by
+ * the Deck walked is one (24 px down, its bottom at most 79 px). A deeper one is reached by
  * reading the section: on the Deck a cover 383 px into a 446 px section took the ring straight from the line
- * above, and the section's opening was never on screen (plan78-P78-TALL-SECTION-LOOP-BEFORE.json).
+ * before it, and the section's opening was never on screen
+ * (workshop:test-evidence/plan78-P78-TALL-SECTION-LOOP-BEFORE.json).
  */
 export function isCoverAtHead(section: HTMLElement, cover: HTMLElement, scroll: HTMLElement): boolean {
   const reach = cover.getBoundingClientRect().bottom - section.getBoundingClientRect().top;
@@ -164,9 +164,10 @@ export function revealSectionInBand(section: HTMLElement, scroll: HTMLElement, m
 
 /**
  * Up lands on the box of a section taller than the readable band, coming from the section's first word:
- * bring the section's top to the top of the pane, where Down leaves it, so Up is Down reversed. The Deck
- * (plan81-P81-M-K2K3-GAME.json) left a 525 px section where the walk had it, its top 101 px below the pane
- * top with 99 px of earlier content above it: 19% of it showing, against 38% going Down. A section that
+ * bring the section's top to the top of the pane, where Down leaves it, so Up is Down reversed. Without it
+ * the Deck left a 525 px section where the walk had it, its top 101 px below the pane top with 99 px of
+ * earlier content above it: 19% of it showing, against 38% going Down
+ * (workshop:test-evidence/plan81-P81-M-K2K3-GAME.json). A section that
  * fits the band is left to `revealSectionInBand`. Only scrolls the panel; true when it moved.
  */
 export function showTallSectionTop(section: HTMLElement, scroll: HTMLElement): boolean {
@@ -182,9 +183,8 @@ export function showTallSectionTop(section: HTMLElement, scroll: HTMLElement): b
 /**
  * Down: the ring's section is already fully read (its bottom edge is inside the band) and the next one
  * starts below the dock, no more than a screen away. Scroll so the next section's top sits just under
- * the header, so the press that follows can land on it. Before this the press only scrolled 80 px and
- * left the ring on the read section, top under the header, one press later than Up would have been
- * (workshop:test-evidence/plan77-P77-WALK-COVERS-MIRROR-FREEPLAY.json). A section still running past the
+ * the header, so the press that follows can land on it. Without this the press would only scroll 80 px and
+ * leave the ring on the read section, top under the header, one press later than Up would be. A section still running past the
  * dock is not "read": its scroll-only presses are the reading design. Only moves the panel, and only
  * towards a later stop, so it cannot bounce.
  */
@@ -219,7 +219,7 @@ export function hopToSectionAbove(current: HTMLElement, prev: HTMLElement, scrol
 
 /**
  * A section taller than the band, entered going Up from below: show its BOTTOM edge just above the
- * dock, so it is read from its end, upward. Landing on it left it wherever the panel was, which on the
+ * dock, so it is read from its end, upward. Landing on it would leave it wherever the panel was, which on the
  * Deck was top 58 px under the header and bottom 84 px under the dock, so neither edge showed
  * (workshop:test-evidence/plan77-BLOCK2-GAME.json). `revealBelowDock` cannot help, it never scrolls past the
  * section's own top; this does, because for a tall section the top is not what the walk reads first.
@@ -231,7 +231,7 @@ function revealTallFromItsEnd(section: HTMLElement, scroll: HTMLElement): boolea
   const rect = section.getBoundingClientRect();
   if (rect.bottom - rect.top <= bandHeightOf(scroll)) return false;
   const hidden = rect.bottom - readableBottomOf(scroll);
-  /* An end more than 4 px ABOVE the dock comes down to it too, as far as the page goes (scrollTop 0): the plan 78
+  /* An end more than 4 px ABOVE the dock comes down to it too, as far as the page goes (scrollTop 0): a Deck
      test setup left a tall section with 1 to 8 px of it showing under the header, the ring on it. Going Up
      nothing is skipped by this, the section is read from its end upward. */
   if (Math.abs(hidden) <= 4) return false;
@@ -263,7 +263,7 @@ const PRESS_STEP_PX = 80;
  * starts, going Up, less than a whole press away: just that far, so the press stops with the section's
  * bottom on the dock or its top on the header. 0 otherwise. On the Deck a 210 px section, 8 px taller than
  * the band, took a whole 80 px press to show its last 8 px, ending 72 px above the dock
- * (plan78-QA-FREE-PLAY-01-NOGAME-try2.json, answer A). Within 4 px is already read, as everywhere here.
+ * (workshop:test-evidence/plan78-QA-FREE-PLAY-01-NOGAME-try2.json, answer A). Within 4 px is already read, as everywhere here.
  */
 function stepToSectionEdge(section: HTMLElement | undefined, scroll: HTMLElement, dir: "down" | "up"): number {
   if (!section) return 0;

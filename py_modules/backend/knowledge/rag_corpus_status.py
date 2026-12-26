@@ -7,14 +7,10 @@ is there to put one. This file is the one place that works out that whole
 answer.
 Used for: the Knowledge base section, through the one question the screen can
 ask the back end for it.
-Solves: gathering this answer used to live inside the same file that answers
-every other question the screen can ask, as 53 lines sitting in the middle of
-it. Pulling it out into its own file gives it its own tests, without changing
-what it answers.
+Solves: gathering this answer inside the same file that answers every other
+question the screen can ask would bury it in the middle of that file. Its own
+file gives it its own tests.
 Does not: download, install or remove anything -- see rag_corpus_download_service.
-
-Lifted out of main.py on 2026-09-14 with the answers unchanged. It had no test of its
-own before the move; it has one now.
 """
 
 from __future__ import annotations

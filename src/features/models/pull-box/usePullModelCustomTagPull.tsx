@@ -25,7 +25,7 @@ import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
 import { isPlausibleOllamaPullTag } from "./mergePullModelCatalog";
 import { confirmDownload } from "../../downloads/downloadNotice";
-import { modelPullNotice } from "../../downloads/downloadSites";
+import { communityCopyDownloadBox, modelPullNotice } from "../../downloads/downloadSites";
 
 export type UsePullModelCustomTagPullArgs = {
   customTagInput: string;
@@ -70,8 +70,9 @@ export function usePullModelCustomTagPull(a: UsePullModelCustomTagPullArgs): Pul
   const onPullCustomTag = useCallback(async () => {
     const tag = customTagInput.trim();
     if (!tag || !isPlausibleOllamaPullTag(tag) || customPullBusy || pullBusy) return;
-    // A typed name has no size in the bundled catalog.
-    if (!(await confirmDownload([modelPullNotice([tag], null)]))) return;
+    // A typed name has no size in the bundled catalog. A community copy gets its own box every time, naming the
+    // site it really comes from (hf.co is not Ollama's registry).
+    if (!(await confirmDownload([modelPullNotice([tag], null)], communityCopyDownloadBox(tag) ?? undefined))) return;
     setCustomPullBusy(true);
     try {
       const res = await callDeckyWithTimeout<[string[]], { accepted?: boolean; reason?: string }>(

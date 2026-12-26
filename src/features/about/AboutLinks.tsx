@@ -1,23 +1,24 @@
 /**
- * Title: The About tab's links
+ * Title: About's links
  *
- * Purpose: GitHub, Built on Ollama! and Bugs & Feature Requests as three small buttons stacked beside a
- * smaller QR code, captioned "Support my Steam Sale habit" (plan 92, lane T3; the maintainer's pick, round 3
- * option D). The QR block is a stop of its own: A on it opens the support page, as the old "Support my Steam
- * Sale habit" button did.
+ * Purpose: GitHub, Built on Ollama! and Bugs and requests as three small buttons stacked beside a
+ * smaller QR code, captioned "Support my Steam Sale habit". The QR block is a stop of its own: A on it opens
+ * the support page.
  *
- * Used for: AboutTab.tsx, in its Links section.
+ * Used for: About in Settings (settings/sections/AboutSection.tsx), which gives Down from the last stops
+ * (`onDownFromEnd`: on to the floating Open all button) and the last button's own Steam node (`lastStopNav`, for
+ * Up from that button).
  *
- * Solves: The links used to be four full-width rows plus a 132 point QR code (about 300 points). Here they
- * take the height of three small buttons. Steam walks a container's children only along its `flow-children`;
- * a container with none set walks nothing (plan 92's Deck run on build 5d67f9d9: Down from GitHub was dead
- * three presses running, because the block had no flow and the buttons sat in a plain div). So the block is a
+ * Solves: The links take the height of three small buttons, not four full-width rows plus a 132 point QR code
+ * (about 300 points). Steam walks a container's children only along its `flow-children`;
+ * a container with none set walks nothing (on the Deck, Down from GitHub was dead
+ * three presses running when the buttons sat in a plain div). So the block is a
  * row (`flow-children="horizontal"`: the column of buttons, then the QR) and the buttons are a column of their
  * own (`flow-children="vertical"`): Down and Up between the buttons are Steam's own step. Right from any button
  * and Left from the QR are Steam's transfer onto that stop's own nav node (`TakeFocus`), so Left returns to the
  * button the ring came from (kept in a module-level store, so a tab rebuilt by a popup still goes back to the
- * right height). Down from the last button and from the QR holds still. Up from GitHub passes out of the column
- * and the row to the tab's own column, which steps up to Reply language. Down from Reply language is a transfer
+ * right height). Up from GitHub passes out of the column
+ * and the row to the tab's own column, which steps up to Answer language. Down from Answer language is a transfer
  * onto this block (the "about-links" nav id), because the dropdown sits on the right of its row and Steam's own
  * step from there would pick the QR code.
  *
@@ -29,6 +30,7 @@ import { Button, Focusable, Navigation } from "@decky/ui";
 import { toaster } from "@decky/api";
 
 import supportPaypalQr from "../../assets/qrcode.png";
+import { GITHUB_ISSUES_URL, OLLAMA_UPSTREAM_REPO_URL } from "../../shared/storageKeys";
 import {
   refocusPanelWindowIfLost,
   registerNavFocus,
@@ -110,36 +112,39 @@ const ICON_BUG = svg(
   </>,
 );
 
+const LINKS = [
+  { id: "github", label: "GitHub", url: GITHUB_ISSUES_URL.replace(/\/issues$/, ""), toast: "GitHub", icon: ICON_CODE },
+  { id: "ollama", label: "Built on Ollama!", url: OLLAMA_UPSTREAM_REPO_URL, toast: "Ollama", icon: ICON_LLAMA },
+  { id: "bugs", label: "Bugs and requests", url: GITHUB_ISSUES_URL, toast: "Report a Bug", icon: ICON_BUG },
+];
+const LAST = LINKS.length - 1;
+
 type Props = {
-  githubRepoUrl: string;
-  ollamaRepoUrl: string;
-  githubIssuesUrl: string;
+  /** The last button's own Steam node: something outside the block sends the ring straight to it. */
+  lastStopNav: NavRefHolder;
+  /** Down from the last button and from the QR code. */
+  onDownFromEnd: () => boolean;
 };
 
 /**
- * In: the three outbound addresses.
+ * In: the two values above.
  * Out: the block: the three buttons in a column, the QR stop beside them.
  * Can go wrong: openExternal() falls back to a toast with the raw address if Steam's own call throws, so a
  * link never fails silently. A transfer onto a node Steam has not filled in yet returns false and leaves the
  * press to Steam (Right then still reaches the QR by the block's own row).
  */
-export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, githubIssuesUrl }) => {
+export const AboutLinks: React.FC<Props> = ({ lastStopNav, onDownFromEnd }) => {
   /* Steam fills these in: each button's wrapper and the QR's, as places Right and Left send the ring to. */
-  const buttonNavs = useRef<NavRefHolder[]>([{ current: null }, { current: null }, { current: null }]);
+  const buttonNavs = useRef<NavRefHolder[]>([{ current: null }, { current: null }]);
   const qrNav = useRef<NavRefHolder>({ current: null });
-  /* Steam fills this in: the block as a place the ring can be sent to (Down from Reply language). */
+  /* Steam fills this in: the block as a place the ring can be sent to (Down from Answer language). */
   const blockNav = useRef<NavRefHolder["current"]>(null);
   useEffect(() => {
     registerNavFocus("about-links", blockNav);
     return () => unregisterNavFocus("about-links", blockNav);
   }, []);
 
-  const links = [
-    { id: "github", label: "GitHub", url: githubRepoUrl, toast: "GitHub", icon: ICON_CODE },
-    { id: "ollama", label: "Built on Ollama!", url: ollamaRepoUrl, toast: "Ollama", icon: ICON_LLAMA },
-    { id: "bugs", label: "Bugs & Feature Requests", url: githubIssuesUrl, toast: "Report a Bug", icon: ICON_BUG },
-  ];
-  const last = links.length - 1;
+  const navOf = (i: number) => (i === LAST ? lastStopNav : buttonNavs.current[i]);
 
   return (
     <Focusable
@@ -148,7 +153,7 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
       {...({ "flow-children": "horizontal", navRef: blockNav } as Record<string, unknown>)}
     >
       <Focusable className="bonsai-about-links-col" {...({ "flow-children": "vertical" } as Record<string, unknown>)}>
-        {links.map((link, i) => (
+        {LINKS.map((link, i) => (
           /*
             The move handlers sit on a Focusable around each button, not on the Decky Button: a Button does not
             forward onMoveX (AGENTS.md, the focus graph; scripts/check-focus-patterns.mjs rule 17), so a handler
@@ -158,13 +163,13 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
             key={link.id}
             className="bonsai-about-link-wrap"
             {...deckNav({
-              navRef: buttonNavs.current[i],
+              navRef: navOf(i),
               onMoveRight: () => {
                 rememberAboutLinkButton(i);
                 return takeFocusOf(qrNav.current);
               },
-              // The last button has nothing below it: hold still instead of letting Steam pick something.
-              ...(i === last ? { onMoveDown: () => true } : {}),
+              // The last button has nothing below it in the block, so Steam must not pick something itself.
+              ...(i === LAST ? { onMoveDown: onDownFromEnd } : {}),
             })}
           >
             <Button
@@ -185,8 +190,8 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
         className="bonsai-about-qr-wrap"
         {...deckNav({
           navRef: qrNav.current,
-          onMoveLeft: () => takeFocusOf(buttonNavs.current[recallAboutLinkButton()] ?? buttonNavs.current[0]),
-          onMoveDown: () => true,
+          onMoveLeft: () => takeFocusOf(navOf(recallAboutLinkButton()) ?? navOf(0)),
+          onMoveDown: onDownFromEnd,
         })}
       >
         <Button

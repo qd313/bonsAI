@@ -60,11 +60,10 @@ How it works:
    wrapped, or, for a game whose own profile treats bosses as routine gameplay rather than story,
    relax the rule further still.
 4. Once the AI has answered, `format_ai_response()` does one light pass over the reply — it never
-   touches the wording. It used to also append a short `[AttachDebug: ...]` note to the visible
-   answer any time the question carried an attachment at all, whether or not anything actually
-   went wrong with it; that note is gone from the reply now (D104) and, where wired by the
-   caller, the same counts go to the verbose app log instead. A separate note spelling out an
-   actual attachment problem is still added, only when there was one.
+   touches the wording. It does not append a debug note about attachments to the visible answer
+   when nothing went wrong: where wired by the caller, the attachment counts go to the verbose
+   app log instead. A separate note spelling out an actual attachment problem is added, only
+   when there was one.
 5. Separately, `build_reply_followup_context_block()` handles the "this was wrong / too long /
    spoiled something" chips: when a person taps one and asks a refinement, this pastes the
    previous question and answer (trimmed to a safe length) ahead of their new message, so the
@@ -75,21 +74,22 @@ against measured answers on real questions, not just written once and left — a
 to each one that was, explaining what changed and what the numbers were. Changing that wording
 without re-measuring can undo a fix that took real testing to find.
 
-Split note: the named-entity extraction this file used to do (kb_card_names,
-extract_strategy_asked_entity, kb_text_covers_asked_entity, and their phrasing patterns) now
-lives in strategy_entity_extraction.py, the spoiler-policy wording (spoiler consent check,
-low-spoiler-risk title logic, and the actual policy paragraphs) now lives in
-strategy_spoiler_policy.py, the topic classifiers plus their call-out text (Ollama host
-help, model policy tiers, power/TDP, display resolution, troubleshooting) now live in
-ask_topic_instructions.py, the reply verbosity / reply language blocks now live in
-reply_style_blocks.py, and the reply-refinement chip handling (sanitize_reply_followup,
-build_reply_followup_context_block) now lives in reply_followup_blocks.py; all are
-re-exported here.
+Where things live: the named-entity extraction (kb_card_names, extract_strategy_asked_entity,
+kb_text_covers_asked_entity, and their phrasing patterns) is in strategy_entity_extraction.py,
+the spoiler-policy wording (spoiler consent check, low-spoiler-risk title logic, and the
+actual policy paragraphs) is in strategy_spoiler_policy.py, the topic classifiers plus their
+call-out text (Ollama host help, model policy tiers, power/TDP, display resolution,
+troubleshooting) are in ask_topic_instructions.py, the reply verbosity / reply language blocks
+are in reply_style_blocks.py, and the reply-refinement chip handling
+(sanitize_reply_followup, build_reply_followup_context_block) is in reply_followup_blocks.py;
+all are re-exported here.
 """
 
+import os
 import re
-from typing import Callable, Optional, Sequence
+from typing import Callable, Collection, Optional, Sequence
 
+from backend.ask.answer_plan import AnswerPlan
 from backend.power.tdp_intent import is_current_tdp_read_intent
 from backend.strategy.strategy_guide_parse import (
     format_strategy_checklist_state_block,
@@ -129,10 +129,13 @@ from backend.prompts.ask_topic_instructions import (
 )
 from backend.prompts.reply_style_blocks import (
     user_asks_for_detail_depth,
+    build_headline_first_block,
     build_reply_language_block,
     build_reply_verbosity_block,
     build_terse_reply_block,
     terse_reply_applies,
+    build_glance_reply_block,
+    glance_reply_applies,
 )
 from backend.prompts.answer_depth_blocks import build_answer_depth_blocks
 from backend.prompts.reply_followup_blocks import (
@@ -172,9 +175,9 @@ def extract_question_snippet_for_prompt(question: str, max_len: int = 56) -> str
 
     Built from the person's own words only: the "FOLLOW-UP CONTEXT" reminder that
     ``game_ai_request.py`` adds to a follow-up (in front of a typed one, behind a choice button's)
-    is cut out first, or the example status line would quote the reminder's opening words as the
-    question's topic and the model could copy that shape into the line the person reads
-    (plan 81 N2, found 2026-10-03).
+    is cut out first, or the example status line would quote the
+    reminder's opening words as the question's topic and the model could copy that shape into
+    the line the person reads.
     """
     raw = re.sub(r"\s+", " ", _FOLLOWUP_REMINDER_RE.sub(" ", question or "").strip())
     if not raw:
@@ -262,27 +265,185 @@ THIN_CONTEXT_HONESTY_CLAUSE = (
 # Labels the Phase 4 structured enemy/item cards use. Kept here rather than imported from the
 # knowledge base service so the prompt layer takes no dependency on retrieval internals; the
 # two are coupled by the card authoring format, documented in docs/knowledge-base.md.
-_STRUCTURED_CARD_LABELS = ("Weak points:", "Uses:", "Phases:", "Summary:")
+_STRUCTURED_CARD_LABELS = ("Weak points:", "Uses:", "Phases:", "Summary:", "Looks like:")
+
+# The kinds of note that come from versus, co-op, callout,
+# survival and realism play. A card of one of these kinds in the attached block brings one rule
+# about campaign finales (FINALE_RULE_LINE). Found by the card's own header line, the shape
+# kb_attached_notes.py reads: "[Game Title / kind: Name] (trust: tier)".
+FINALE_RULE_NOTE_KINDS = ("versus", "coop", "callout", "survival", "realism")
+_FINALE_RULE_CARD_RE = re.compile(
+    r"\n\[[^/\]]+ / (?:" + "|".join(FINALE_RULE_NOTE_KINDS) + r"): [^\]]+\] \(trust:"
+)
+FINALE_RULE_LINE = (
+    "\nFINALE RULE: Do not volunteer a campaign finale's tactics or layout, and if the player asks "
+    "about one before they are there, help with the problem at hand first and say the finale can wait.\n"
+)
+
+# The honest "I don't know". The back end works out, before the AI is
+# asked, whether one of the two notes footers ("Not in my notes", "No close match") will show on the
+# reply (kb_notes_turn_flags.prompt_turn_flags), and hands the prompt a set of named facts about the
+# turn, ``turn_flags``. The first fact is the constant just after this note; more can join the set without a new argument.
+# Today the footer is the only place the reply says it, and it is the back end's line, not the AI's.
+TURN_FLAG_NOTES_DO_NOT_COVER = "notes_do_not_cover"
+# The second fact, set together with the first on the narrower kind of such a turn: the
+# question names a thing ("the boss called Zorblax", "tame a horse") and no found note names it. The first
+# fact alone means only the two scores doubt the match, and those doubt right notes too.
+TURN_FLAG_NAMED_THING_NOT_IN_NOTES = "named_thing_not_in_notes"
+
+# The switch and the pick. ON, with wording g: the maintainer asked for it. Measured with the answer
+# test, 71 first-turn questions, three tries, two runs, on the real flag: the flag reaches only 6 of 213 answers in the test set (the made-up boss
+# Zorblax and a story-ending question the notes leave out on purpose). With g, 6 of 6 made-up-boss answers
+# opened by saying there are no notes, none invented facts about the boss, and 1 of the 12 flagged answers
+# was long. Every ordinary answer was identical to the switch-off run for the same seed. Forced onto
+# answers the plugin does not flag, the small model still invented facts in 8 of 24 answers, which is why
+# the Speed switch below is off and why the flag is not widened to more turns. The other wordings are
+# kept for later measuring. ``HONEST_UNKNOWN_WORDING`` names the one that is used when it is on. Read when
+# a prompt is built, not when this file loads, so a test or a measuring script can flip them. Each wording
+# is one sentence after its label, and none quotes a phrase for the AI to copy, so what it says is its own.
+HONEST_UNKNOWN_ON = True
+HONEST_UNKNOWN_WORDING = "g"
+# The second switch. The two footer lines never show in Speed mode,
+# so without this the flag is never set there and the sentence above never reaches a Speed turn. With it
+# on, ``prompt_turn_flags`` reads a Speed turn the way it reads a Strategy one; the footer step is not
+# touched and still writes nothing in Speed. Read when a turn is flagged, not when this file loads.
+# Off. It was tried on and is off because it must not
+# sit on while the main switch is off and unproven. What the Speed measurement showed (answer test, 20 ordinary
+# Speed questions plus the 3 Speed questions the notes cannot answer, three tries, two runs, main switch on):
+# no ordinary Speed answer was flagged (0 of 60 both runs), so none carried a remark, and facts kept (46 of 60,
+# 47 of 60) and contradictions (0 of 9 both runs) matched the same questions with this switch off, with wording
+# d and again with wording g. It flagged 3 of the 9 Speed answers the notes cannot answer, the made-up boss
+# Grimthak, and on all 6 of those answers (3 per run) with each of the two wordings the small model still wrote
+# about the boss as if it were real. Turn it on together with ``HONEST_UNKNOWN_ON`` once a wording is proven.
+HONEST_UNKNOWN_IN_SPEED_ON = False
+# What the sentence above could not stop: on the same turn the loosely matching notes are still handed to
+# the AI and the prompt still says to ground the answer in them, so it opened honestly and then borrowed from
+# them (a made-up boss got another boss's weak points). With this on, a turn is sent no notes at all
+# (kb_notes_turn_flags.notes_held_back_from_ai); the screen and the log say the notes were held back.
+# Holding them back on every marked turn was measured and costs too much: of the 39 real test questions
+# that show "No close match", 25 had their right note attached and lost it. So they are held back only on a
+# turn that also carries ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES``: the question names a thing and no found note
+# names it. A turn only the scores doubt keeps its notes.
+# ON, by the rule that it must leave no borrowed detail in at least 5 of 6 made-up-boss answers in both of
+# two runs while ordinary answers keep their facts. Measured on this PC with the answer
+# test, 71 questions, three tries, seeds 0 and 1000, before and after: facts kept 68.4 and 66.7 both times, every
+# one of the 207 answers per run whose prompt did not change word for word the same (69 of 71 prompts did not); the
+# two made-up bosses (Zorblax, Quillgrave) took detail from the found notes in 4 and 3 of 6 answers before and in
+# none after, and opened with the admission in 1 and 3 of 6 before and 6 and 6 after. On 48 questions about eight
+# other made-up names (held back from the design): notes sent 47 times before and 2 after, a word of the found
+# notes in 39 answers before and 7 after, the admission first in 4 before and 39 after. What it costs: of 1,524
+# measured asks that attach their right note, 2 name a thing in words their note never uses ("gunner or scout"
+# for Classes, "romance a woman" for Girlfriends) and lose it. What it does not stop: the model inventing detail
+# with no note at all (the Quillgrave answers still describe made-up phases after the admission).
+# Read when a turn is built, not when this file loads, so a test or a measuring script can flip it.
+NOTES_LEFT_OUT_ON = True
+# The Headline-first order steps aside on every turn that carries the honest sentence, not only
+# on a held-back one. A turn only the two scores doubt keeps its notes and the sentence, and the later order would
+# still ask for a different first sentence. Read when a prompt is built, not when this file loads.
+# ON. The answer test has ONE question on this path: A-CP77-03 (a Cyberpunk ending question) is the
+# only one of the 71 whose prompt changes with this switch. On it, over seeds 0 and 1000 with three tries each, the
+# honest opening went from 1 of 6 answers to 3 of 6. Every other number of the two before-and-after pairs (said so in
+# its own words 8 and 9 of 24 off, 8 and 10 on; facts kept 121 and 118 of 177 off, 120 and 118 on; borrowed detail 3 and
+# 3 of 12 off, 4 and 3 on) came from questions whose prompt did not change, so it is chance and not this change's
+# result: 189 of 210 unchanged prompts gave different words between the two seed-0 runs. Only the one question counts.
+HEADLINE_ASIDE_ON_EVERY_MARKED_TURN = True
+# A second way to stop the borrowing, for the same turns and under the same rule as the switch above: the notes stay in what the AI is
+# sent, but on a marked turn the order "Ground answers in the attached strategy/compat cards when relevant" is swapped for
+# ``NOTES_FENCE_LINE``, one sentence. Only that sentence changes; the order about hiding spoilers and every other line
+# stay. Off while it is measured. Read when a prompt is built, not when this file loads.
+NOTES_FENCED_ON = False
+NOTES_FENCE_LINE = (
+    "The attached cards are about other things in this game, so use one only if it names the thing the player "
+    "asked about, and otherwise take nothing from them."
+)
+HONEST_UNKNOWN_WORDINGS = {
+    "a": (
+        "NOTES GAP: The attached notes do not cover this question, so begin your reply by telling the "
+        "player in your own words that you have no notes on it, then give only general help and say "
+        "where you are guessing."
+    ),
+    "b": (
+        "NOTES GAP: Whatever notes are attached here are at best a loose match for this question and "
+        "are not an answer to it, so do not borrow their facts as if they were; say so first in a "
+        "sentence of your own, then help from general knowledge and mark it as such."
+    ),
+    "c": (
+        "NOTES GAP: This question is not covered by the attached notes, so open with one short sentence "
+        "of your own telling the player that, and if you go on from general knowledge, say you may be wrong."
+    ),
+    # d and e: where the model itself knows the thing asked about, it helps from what it knows
+    # with a few words saying so; where it does not recognise it, it says that plainly and makes
+    # up nothing. Neither asks for an opening admission, so the help comes first.
+    "d": (
+        "NOTES GAP: The attached notes do not cover this question, so if you recognise the thing asked "
+        "about, answer from your own knowledge and say in a few words that this is not from the notes, "
+        "and if you do not recognise it, say that plainly and give only general help marked as general."
+    ),
+    "e": (
+        "NOTES GAP: The attached notes do not cover this question, so help from your own knowledge first "
+        "and add a few words saying so, but if the name asked about is one you have never heard of, say "
+        "that plainly and give no facts about it, only general help marked as general."
+    ),
+    # f and g: the small model obeys an order about WHERE
+    # to say something (a opens with the admission) and mostly ignores a conditional (d and e). So no
+    # conditional here: a's opening order, but one short sentence said once, then help from what the model
+    # itself knows, marked as its own knowledge. g adds one plain order about names it has not heard of.
+    "f": (
+        "NOTES GAP: The attached notes do not cover this question, so open with one short sentence, said once "
+        "and never repeated, saying you have no notes on it, then go straight into help from what you yourself "
+        "know about the game, marked as your own knowledge."
+    ),
+    "g": (
+        "NOTES GAP: The notes do not cover this question, so open with one short sentence, said once, "
+        "saying you have no notes on it, then help from what you yourself know about the game, marked as your "
+        "own knowledge, but never describe or give facts about a name you have not heard of."
+    ),
+}
+
+
+def _headline_steps_aside(turn_flags: Collection[str]) -> bool:
+    """True on a turn whose notes are held back from the AI and that is sent the honest sentence.
+    The Headline-first order (reply_style_blocks) comes later in the prompt and asks for a
+    different first sentence, "keeping every detail from the notes"; the small model obeys the later order, so
+    a made-up boss got a headline about how to beat it instead of the admission (6 answers of 6 in Expert
+    mode, measured on this PC). With no notes on the turn there is no detail to keep, so the order is left
+    out there. With ``HEADLINE_ASIDE_ON_EVERY_MARKED_TURN`` on the order also leaves a marked
+    turn that keeps its notes, because the honest sentence is on that prompt too and the later order outranks it.
+    Every other turn keeps it."""
+    if not _honest_unknown_line(turn_flags):
+        return False
+    if HEADLINE_ASIDE_ON_EVERY_MARKED_TURN:
+        return True
+    return bool(NOTES_LEFT_OUT_ON) and TURN_FLAG_NAMED_THING_NOT_IN_NOTES in turn_flags
+
+
+def _honest_unknown_line(turn_flags: Collection[str]) -> str:
+    """The sentence for a turn whose flag says the notes do not cover it; ``""`` on every other turn
+    and whenever the switch is off. An unknown wording key falls back to the first."""
+    if not HONEST_UNKNOWN_ON or TURN_FLAG_NOTES_DO_NOT_COVER not in turn_flags:
+        return ""
+    wording = HONEST_UNKNOWN_WORDINGS.get(HONEST_UNKNOWN_WORDING) or HONEST_UNKNOWN_WORDINGS["a"]
+    return f"\n{wording}\n"
 
 
 # Matches knowledge_base_service._BLOCK_HEADER exactly. Duplicated rather than imported for the
 # same reason as _STRUCTURED_CARD_LABELS above -- only used to find where to splice the
-# follow-up subject note below (D98).
+# follow-up subject note (the constant that follows).
 _KB_BLOCK_HEADER = "--- Local knowledge base (bonsAI; offline corpus; may be truncated) ---"
 
-# D98 (docs/audit/maintainer-decisions-locked.md): what a bare follow-up gets told when
+# What a bare follow-up gets told when
 # game_ai_request.py's follow-up memory actually supplied a remembered subject for this turn --
-# see build_system_prompt's `followup_subject` parameter below for the gate. Measured
-# 2026-09-12 off the device (runs/plan48-followup-shapes.json), three boss-then-follow-up pairs
+# see build_system_prompt's `followup_subject` parameter for the gate. Measured
+# off the device (workshop:test-evidence/plan48-followup-shapes.json), three boss-then-follow-up pairs
 # from three games, three runs each, every reply read by hand:
 #
-#   Today, before this shipped ......... right boss 0 of 9
+#   Without this sentence .............. right boss 0 of 9
 #   This one sentence added ............ right boss 4 of 9 (2/3 Deep Rock Galactic: Survivor,
 #                                         2/3 Ocarina of Time, 0/3 DOOM Eternal)
 #   Notes narrowed to the subject instead right boss 2 of 9, and neither of those two named the
 #                                         boss even when right -- rejected, not shipped
 #
-# So: a real fix, not a full one. Putting the right note first (already shipped) was not enough
+# So: a real fix, not a full one. Putting the right note first was not enough
 # on its own -- a better-matching *wrong* note was still in the pile and the small model wrote
 # about that instead. Telling it which thing to answer about fixes that on the games where the
 # model can do the job at all (4 of 6, DOOM Eternal set aside). DOOM Eternal got it right zero
@@ -305,6 +466,17 @@ FOLLOWUP_SUBJECT_NOTE_TEMPLATE = (
 )
 
 
+# What a thank-you, a greeting or an off-topic question ("what is the date today")
+# is told instead of the Strategy or Expert orders. Without it the model answered from the chat's
+# boss advice and wrote a fresh branch menu under it (Deck check P100-THANKS-01).
+COURTESY_TURN_REPLY_BLOCK = (
+    "\n\nSHORT REPLY ONLY: this message is a thank-you, a greeting or a question that is not "
+    "about the game. Reply in one friendly sentence of under 25 words. Give no game advice, do not "
+    "repeat anything said earlier, and offer no menu or choices. If you cannot know the answer "
+    "(the time, the date), say so in a few words.\n"
+)
+
+
 def _glossary_clause(game_title: str = "", terms: Sequence[str] = ()) -> str:
     """Tell the model a game's jargon is tap-to-define, so it can use the words without derailing to explain them.
 
@@ -321,6 +493,43 @@ def _glossary_clause(game_title: str = "", terms: Sequence[str] = ()) -> str:
         "where they fit rather than stopping to define them inline; only spell one out in "
         "prose if the player directly asks what it means.\n"
     )
+
+
+# Where a screenshot turn says which game the picture is from. On a turn with a picture and
+# a running game, one plain sentence ("This screenshot is from <game>.") now goes at the front of the question
+# itself, next to the picture; before, the name reached the AI only in the system text. Measured on this PC
+# with the Deck's starter model, 11 pictures, 6 tries each, two runs: it named the right game 91 and 92 times in
+# a hundred, against 67 and 70 (and no more God of War mix-ups); it named the place less often, 29 and 30 against
+# 53 and 52. Set the variable to "today" (or "0") to turn the sentence off, or to "in-question-only" to also
+# drop the system text's own sentence about the picture (100 and 100, place 21 and 24). Read at each turn, so
+# a measuring run can set it per run (scripts/kb/eval_screenshot_reading.py --picture-shape).
+PICTURE_SHAPE_ENV = "BONSAI_PICTURE_GAME_IN_QUESTION"
+_PICTURE_SHAPE_OFF = ("today", "0", "off", "false", "no")
+
+
+def picture_game_shape() -> str:
+    """"today" when switched off, "in-question-only" when asked for, otherwise "in-question" (the default)."""
+    value = os.environ.get(PICTURE_SHAPE_ENV, "").strip().lower()
+    if value in _PICTURE_SHAPE_OFF:
+        return "today"
+    return "in-question-only" if value == "in-question-only" else "in-question"
+
+
+def question_with_picture_game(question: str, app_name: str, has_picture: bool) -> str:
+    """The question as the AI receives it: with a picture and a running game's name, and a shape that asks
+    for it, one sentence naming the game goes first."""
+    name = (app_name or "").strip()
+    if not (has_picture and name) or picture_game_shape() == "today":
+        return question
+    return f"This screenshot is from {name}.\n\n{question}"
+
+
+def picture_user_message(question: str, app_name: str, prepared_images: list) -> dict:
+    """The user's message for /api/chat: the question (see question_with_picture_game) and the pictures on it."""
+    message: dict = {"role": "user", "content": question_with_picture_game(question, app_name, bool(prepared_images))}
+    if prepared_images:
+        message["images"] = [image["image_b64"] for image in prepared_images]
+    return message
 
 
 def build_system_prompt(
@@ -347,6 +556,9 @@ def build_system_prompt(
     user_notes_block: str = "",
     glossary_game_title: str = "",
     glossary_terms: Sequence[str] = (),
+    courtesy_turn: bool = False,
+    turn_flags: Collection[str] = (),
+    answer_plan: Optional[AnswerPlan] = None,
 ) -> str:
     """Build the system message used for Ollama requests from game and attachment context.
 
@@ -358,9 +570,9 @@ def build_system_prompt(
     ``knowledge_block_placement``: ``"early"`` (default) keeps ``early_context_suffix`` where it has
     always spliced in, right after identity. ``"late"`` moves it to immediately before the hardware
     appendix tail instead, so on a prompt that overflows the model's window and loses its start,
-    the attached cards are the part nearest the end that survives (D46).
+    the attached cards are the part nearest the end that survives.
 
-    ``user_notes_block`` (plan 92): the notes the person asked bonsAI to remember, already picked
+    ``user_notes_block``: the notes the person asked bonsAI to remember, already picked
     for this question (``user_notes_service.pick_notes_for_turn``). Spliced right after identity,
     AHEAD of ``early_context_suffix``, and kept there whatever ``knowledge_block_placement`` is:
     the placement setting moves the whole ``early_context_suffix`` late, never the notes.
@@ -373,11 +585,23 @@ def build_system_prompt(
     ``followup_subject``: non-empty only on the exact turn game_ai_request.py's follow-up memory
     used a remembered subject (a bare follow-up naming nothing of its own). Splices
     ``FOLLOWUP_SUBJECT_NOTE_TEMPLATE`` right after the knowledge-base block header line -- see that
-    constant's comment for why the wording and position are fixed, and for the partial-fix numbers
-    (D98). A no-op when blank, or when ``early_context_suffix`` never attached a knowledge-base
+    constant's comment for why the wording and position are fixed, and for the partial-fix numbers.
+    A no-op when blank, or when ``early_context_suffix`` never attached a knowledge-base
     block at all.
 
-    ``reply_verbosity``: the Reply style slider's stop. On its Terse stop (plan 93) the length block
+    ``courtesy_turn``: a thank-you, a greeting or an off-topic question. The
+    prompt is the game line, identity, status line and glossary, then ``COURTESY_TURN_REPLY_BLOCK``
+    and the reply language -- none of the Strategy, Expert or Speed orders, the notes or the menu.
+
+    ``turn_flags``: named facts about this turn that the caller knew before asking the
+    AI. Today one: ``TURN_FLAG_NOTES_DO_NOT_COVER``, set when the reply will end with a "Not in my
+    notes" or "No close match" line. With it set and ``HONEST_UNKNOWN_ON`` on, one sentence after the
+    attached notes tells the AI to say so in its own words; otherwise the prompt is exactly as before.
+
+    ``answer_plan``: how this answer is made (answer_plan.py), or None. Its length is already in
+    ``reply_verbosity``. Nothing here reads the rest yet: ``steps`` is for the list of steps in a first answer.
+
+    ``reply_verbosity``: the Reply style slider's stop. On its Terse stop the length block
     of the other stops is replaced by the three-line rule and the branch-menu requirement
     (reply_style_blocks.build_terse_reply_block), in every Ask mode, first turn and follow-up. A
     Strategy first turn keeps its own branch menu; a Strategy follow-up drops its checklist and
@@ -465,8 +689,18 @@ def build_system_prompt(
     thin_context = not (app_id or "").strip() and not (app_name or "").strip() and not prepared_images
     # These three rules only matter once there is something on screen to read — an unconditional
     # inject spent tokens on every Ask, image or not.
+    # When the running game is named above, the picture is from it. Without this the model weighed the
+    # picture alone against the two-clues rule and sometimes named another game.
+    running_game_picture_line = (
+        " The running game named above is the game in the picture: describe where in it the player is, "
+        "and never name a different game."
+        if app_name and picture_game_shape() != "in-question-only"
+        else ""
+    )
     screenshot_rules = (
-        f" {vision_priority_line} {genre_franchise_cue_line} {game_intent_line}" if prepared_images else ""
+        f" {vision_priority_line}{running_game_picture_line} {genre_franchise_cue_line} {game_intent_line}"
+        if prepared_images
+        else ""
     )
     dynamic_block = (
         f"{game_line} {attachment_game_context_line} {attachment_name_context_line} {vdf_context_line} "
@@ -486,6 +720,11 @@ def build_system_prompt(
         )
     )
     glossary_block = _glossary_clause(glossary_game_title, glossary_terms)
+    if courtesy_turn:
+        return (
+            dynamic_block + general_block + glossary_block + COURTESY_TURN_REPLY_BLOCK
+            + build_reply_language_block(reply_language)
+        )
     strategy_domain = strategy_domain_guidance or ask_mode == "strategy"
     strategy_kb_relaxed = strategy_domain and _strategy_kb_spoiler_clause_suppressed(
         app_id=app_id,
@@ -499,30 +738,44 @@ def build_system_prompt(
         early_stripped = early_stripped.replace(_KB_BLOCK_HEADER, _KB_BLOCK_HEADER + followup_note, 1)
     early_block = f"\n\n{early_stripped}" if early_stripped else ""
     if early_stripped and "Local knowledge base" in early_stripped:
+        # On a marked turn, with its switch on, one sentence stands where the order to ground the
+        # answer in the cards stood. Every other turn reads byte for byte as before.
+        grounding = (
+            NOTES_FENCE_LINE
+            if NOTES_FENCED_ON and TURN_FLAG_NOTES_DO_NOT_COVER in turn_flags
+            else "Ground answers in the attached strategy/compat cards when relevant."
+        )
         early_block += (
-            "\n\nKNOWLEDGE BASE (offline corpus): Ground answers in the attached strategy/compat "
-            "cards when relevant.\n"
+            f"\n\nKNOWLEDGE BASE (offline corpus): {grounding}\n"
             if strategy_kb_relaxed
-            else "\n\nKNOWLEDGE BASE (offline corpus): Ground answers in the attached strategy/compat "
-            "cards when relevant. "
+            else f"\n\nKNOWLEDGE BASE (offline corpus): {grounding} "
             "Put spoilery walkthrough detail inside a hidden block (opening line exactly ```bonsai-spoiler, "
             "closing ``` on its own line) when the user has not opted in.\n"
         )
-        # Phase 4 R1: structured cards carry labelled lines (Summary / Weak points / Uses /
+        # Structured cards carry labelled lines (Summary / Weak points / Uses /
         # Tips / Phases). Keep those labels in the reply as light bullets so an enemy or item
         # answer has a predictable shape a player can scan mid-fight -- plain markdown on
-        # purpose, not a custom UI card, which is a later wave.
+        # purpose, not a custom UI card.
         #
         # Conditional on the block actually containing a structured card. An unconditional
         # instruction would spend tokens on every knowledge-base Ask, and most of them attach
         # prose cards with nothing to label.
         if any(label in early_stripped for label in _STRUCTURED_CARD_LABELS):
+            # "Looks like" joins the list only on a turn whose card has the line, so every other
+            # structured turn reads as it always has.
+            looks_like = " / Looks like" if "Looks like:" in early_stripped else ""
             early_block += (
                 "\nSTRUCTURED CARDS: some attached cards use labelled lines "
-                "(Summary / Weak points / Uses / Tips / Phases). When you draw on one, keep "
+                f"(Summary / Weak points / Uses / Tips / Phases{looks_like}). When you draw on one, keep "
                 "those labels as short bullets rather than dissolving them into a paragraph, "
                 "and drop any label the card does not have.\n"
             )
+        # A versus-style note brings the finale rule; every other turn is unchanged.
+        if _FINALE_RULE_CARD_RE.search(early_stripped):
+            early_block += FINALE_RULE_LINE
+
+    early_block += _honest_unknown_line(turn_flags)
+    headline_block = "" if _headline_steps_aside(turn_flags) else build_headline_first_block(user_notes_block)
 
     placement = knowledge_block_placement if knowledge_block_placement == "late" else "early"
 
@@ -547,12 +800,17 @@ def build_system_prompt(
         "and omit this JSON block."
     )
 
+    # The Quick answer asks for two or three sentences and nothing else, so every order that wants more
+    # (the menu, the headline line, the fuller Expert answer, the three screen sizes) is left out below.
+    glance = glance_reply_applies(reply_verbosity)
+    headline_block = "" if glance else headline_block
+
     if ask_mode != "strategy":
         ollama_q = user_asks_ollama_bonsai_host_or_latency(question)
         model_policy_q = _user_asks_model_policy_tiers_explainer(question)
         sweet = _user_asks_sweet_spot_tuning(question)
         gfx = ""
-        if _user_asks_resolution_relevant_performance(question):
+        if not glance and _user_asks_resolution_relevant_performance(question):
             gfx = GRAPHICS_RESOLUTION_EXPERT if ask_mode == "expert" else GRAPHICS_RESOLUTION_SPEED
         troubleshoot = (
             app_name.strip()
@@ -577,7 +835,11 @@ def build_system_prompt(
             tail = hardware_tdp_appendix
         else:
             tail = hardware_tdp_appendix
-        if terse:
+        if glance:
+            verbosity_block = build_glance_reply_block(
+                question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
+            )
+        elif terse:
             verbosity_block = build_terse_reply_block(
                 question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
             )
@@ -602,7 +864,7 @@ def build_system_prompt(
         middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
         return _assemble(
             dynamic_block + general_block + glossary_block,
-            middle + language_block + verbosity_block,
+            middle + language_block + headline_block + verbosity_block,
             tail,
         )
 
@@ -618,16 +880,19 @@ def build_system_prompt(
         app_id=app_id,
         app_name=app_name,
         title_profile=strategy_title_profile,
+        include_strategy_ui_fences=not glance,
     )
-    if followup and terse:
-        # The Terse rule at the end of the prompt sets the length and ends the reply with a fresh menu,
-        # so the orders below that fight it (no menu, a checklist, a cheat section) are not sent.
+    if followup and (terse or glance):
+        # The Terse or Quick rule at the end of the prompt sets the length (Terse also asks for a fresh menu),
+        # so the orders below that fight it (a checklist, a cheat section) are not sent.
+        length_rule = "QUICK ANSWER" if glance else "TERSE REPLY MODE"
+        ends_it = "how long the reply is" if glance else "how long the reply is and what ends it"
         strategy_block = (
             "\n\nSTRATEGY GUIDE MODE (active — follow-up turn):\n"
             f"{spoiler_policy}"
             "The user's message begins with the plugin's branch selection prefix. They already chose where they are stuck.\n"
             "Give direct, controller-first coaching for that exact beat on a Steam Deck (gamepad; short steps; pause-friendly; no PC keyboard assumptions).\n"
-            "The TERSE REPLY MODE section at the end of this message sets how long the reply is and what ends it.\n"
+            f"The {length_rule} section at the end of this message sets {ends_it}.\n"
         )
     elif followup:
         strategy_block = (
@@ -653,20 +918,28 @@ def build_system_prompt(
             "Do not encourage cheating in multiplayer, competitive, or anti-cheat contexts; no piracy or illegal ROM talk.\n"
             "The **If you want to cheat…** heading and its bullets must be the last characters of your reply — nothing after them.\n"
         )
+    elif glance:
+        strategy_block = (
+            "\n\nSTRATEGY GUIDE MODE (active — first turn):\n"
+            f"{spoiler_policy}"
+            "You are a patient coach for someone playing on a Steam Deck (assume gamepad). Use plain spoken language; avoid jargon unless you explain it.\n"
+            "Infer game title and rough progress from the user's text and any screenshots; state uncertainty honestly.\n"
+            "Lead with the note's tactics in plain text — skip the orientation. No menu of choices and no checklist on this reply.\n"
+        )
     else:
         strategy_block = (
             "\n\nSTRATEGY GUIDE MODE (active — first turn):\n"
             f"{spoiler_policy}"
             "You are a patient coach for someone playing on a Steam Deck (assume gamepad). Use plain spoken language; short steps; avoid jargon unless you explain it.\n"
             "Infer game title and rough progress from the user's text and any screenshots; state uncertainty honestly.\n"
-            # Tactics first, not orientation first. Measured 2026-09-07 on the 61-question answer
+            # Tactics first, not orientation first. Measured on the 61-question answer
             # set, three runs each, both shapes on the same build with the same checks: facts kept
             # 76.6% -> 79.5%, spoilers hidden when due 77.8% -> 88.9%, a whole question clean on
             # all three runs 60.7% -> 67.2%, and the reply twelve words shorter (103 -> 91) at the
             # same speed. The one thing that got worse was contradictions, 94.4% -> 90.7%, and
             # that is one extra question rather than a spread: both failures are the Pikmin 2 day
             # limit, the topic the model already gets wrong on this build. Maintainer's call, made
-            # on those numbers. Plan 48 section 7 carries the full table.
+            # on those numbers.
             "Lead with the note's tactics in plain text first — skip the orientation — then you MUST end the reply with exactly one fenced block so the UI can show choices. "
             "Do not trail off into unrelated topics before the fence; the branch picker is mandatory on this turn.\n"
             "Use this exact opening fence line (no language tag on the fence name) and valid JSON only inside it (2–8 options, each with \"id\" and short \"label\" the player understands):\n"
@@ -702,16 +975,17 @@ def build_system_prompt(
             strategy_tdp_prose = (
                 "\n\nDECK POWER / TDP (strategy first turn): The user did not ask about performance, FPS, TDP, watts, "
                 "GPU clock, battery tuning, or thermal limits. Do not open with hardware or power talk. "
-                "Do not output the ```json TDP/GPU recommendation block on this reply. Focus on gameplay coaching and the branch fence.\n"
+                "Do not output the ```json TDP/GPU recommendation block on this reply. Focus on gameplay coaching"
+                + (".\n" if glance else " and the branch fence.\n")
             )
 
     middle = strategy_block + strategy_tdp_prose
-    if ask_mode == "strategy" and not followup:
-        progress_block = format_strategy_checklist_state_block(strategy_checklist_state)
+    if ask_mode == "strategy" and (not followup or reply_verbosity in ("terse", "glance")):
+        progress_block = format_strategy_checklist_state_block(strategy_checklist_state, short=followup)
         if progress_block:
             middle += progress_block
 
-    if ask_mode == "strategy" and _user_asks_resolution_relevant_performance(question):
+    if ask_mode == "strategy" and not glance and _user_asks_resolution_relevant_performance(question):
         middle += GRAPHICS_RESOLUTION_STRATEGY
     if _user_asks_sweet_spot_tuning(question):
         middle += SWEET_SPOT_QAM_LINE
@@ -723,6 +997,7 @@ def build_system_prompt(
         middle += MODEL_POLICY_TIERS_LINE
     if (
         not followup
+        and not glance
         and not app_name.strip()
         and not app_id
         # "performance overlay" holds the word "performance" but is a question about the overlay,
@@ -738,14 +1013,18 @@ def build_system_prompt(
     if followup and power_topic:
         tail = "\n\n" + hardware_tdp_appendix
     elif not followup and power_topic:
-        tail = (
+        tail = "\n\n" if glance else (
             "\n\nTDP JSON ON THIS FIRST STRATEGY TURN: The user asked about performance or power. "
             "If you recommend TDP/GPU changes, output the required ```json ... ``` block on its own lines immediately above "
             "the opening ```bonsai-strategy-branches line. The branch fence remains last; no characters after its closing ```.\n\n"
         )
         tail += hardware_tdp_appendix
 
-    if terse:
+    if glance:
+        verbosity_block = build_glance_reply_block(
+            question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
+        )
+    elif terse:
         verbosity_block = build_terse_reply_block(
             question, character_roleplay_on=character_roleplay_on, ask_mode=ask_mode
         )
@@ -759,7 +1038,7 @@ def build_system_prompt(
     language_block = build_reply_language_block(reply_language)
     return _assemble(
         dynamic_block + general_block + glossary_block,
-        middle + language_block + verbosity_block,
+        middle + language_block + headline_block + verbosity_block,
         tail,
     )
 
@@ -770,17 +1049,15 @@ def format_ai_response(
     prepared_images: list,
     attachment_errors: list,
 ) -> str:
-    """Append an attachment error suffix so a real problem is preserved for UI rendering.
+    """Add what went wrong with a picture under the answer, as plain sentences, so a real problem is shown.
 
-    D104: every answer to a question that carried an attachment used to end with a
-    `[AttachDebug: requested=1, prepared=1, errors=0]` line, whether or not anything went
-    wrong. Nothing on screen removed it and no setting turned it off. That debug line is gone
-    from the reply entirely now -- a caller that wants the counts logs them itself (verbose
-    app log only), rather than showing them to the person asking. A genuine attachment error
-    is still reported in the reply, since that one is not decoration.
+    A debug line of attachment counts is never added to the reply -- a caller that wants the
+    counts logs them itself (verbose app log only), rather than showing them to the person
+    asking. A genuine attachment error is reported in the reply, since that one is not
+    decoration.
     """
     response_text = text or "No response text."
     if attachment_errors:
-        response_text += "\n\n[Attachment errors: " + "; ".join(attachment_errors) + "]"
+        response_text += "\n\n" + " ".join(attachment_errors)
     return response_text
 

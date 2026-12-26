@@ -1,7 +1,7 @@
 /**
  * Title: The Search tab's list of the person's notes
  *
- * Purpose: What the tab shows before a word is picked (plan 90 § 2b, the drawing's `.s2-notes`): every note
+ * Purpose: What the tab shows before a word is picked: every note
  * the person kept, newest first, narrowed by the game row, each with its on/off switch, and the line "Ask
  * reads the ones that are on. New notes come from what you say in a chat." This is the one home for notes.
  * A on a row flips its switch.

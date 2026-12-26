@@ -2,17 +2,17 @@
  * Title: LT and RT switch chats
  *
  * Purpose: While the Main tab is showing, the left trigger (LT) opens the chat before the open one and
- * the right trigger (RT) the chat after it, in the saved-chats row's own order: the list newest first,
+ * the right trigger (RT) the chat after it, in the chat list's order: newest first,
  * with the new-chat spot before the newest. The ends do not wrap: LT on the new-chat spot and RT on the
- * oldest chat do nothing, as LB and RB did on the old row. The chat's name in Decky's bar shows them as
+ * oldest chat do nothing. The chat's name in Decky's bar shows them as
  * "LT chat 2 of 5 RT".
  *
  * Used for: MainTab.tsx, while the Main tab is drawn. The two moves themselves are the Main tab's
  * (useChatSwitchActions.ts), reached through the chat title store.
  *
- * Solves: Plan 84 § 4, test A (2026-10-08): the Deck passes L2 and R2 to the plugin as gamepad buttons 7
- * and 8, both on the control the ring is on and as `vgp_onbuttondown` at the panel's own document,
- * wherever the ring is, and Steam's menu does nothing of its own with them.
+ * Solves: The Deck passes L2 and R2 to the plugin as gamepad buttons 7 and 8, both on the control the
+ * ring is on and as `vgp_onbuttondown` at the panel's own document, wherever the ring is, and Steam's
+ * menu does nothing of its own with them (measured on the Deck).
  *
  * Why one listener on the panel's document, not a handler on each control: the triggers have to work
  * from anywhere on the Main tab, including from the chat's name, which Decky draws in its own title bar

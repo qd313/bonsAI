@@ -8,7 +8,7 @@
  *
  * Used for: Opened by useStartNewChat.tsx through showModal.
  *
- * Solves: Starting an eleventh chat used to delete the oldest one without a word. Now nothing is
+ * Solves: Starting an eleventh chat never deletes the oldest one without a word. Nothing is
  * deleted unless the person picked that chat and pressed Delete.
  *
  * Does not: delete or make anything, or close itself. The caller passes onPick and onCancel and closes

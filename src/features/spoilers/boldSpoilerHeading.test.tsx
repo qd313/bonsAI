@@ -4,15 +4,13 @@
  * the two asterisks as plain text, because the one-line block was split onto its own lines and the
  * bold pair no longer sat in one paragraph.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
 import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
-
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 const F = "`".repeat(3);
 const SECRET = "Hornet";

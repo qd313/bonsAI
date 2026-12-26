@@ -3,7 +3,7 @@
  *
  * Purpose: Styles the strip of icons along the bottom of the question box
  * (attach, the game tag, Ask mode, the mic, the X and the small Ask button
- * at its right end since plan 84), the two dropdown menus that open from
+ * at its right end), the two dropdown menus that open from
  * that strip (choosing an Ask mode, and choosing what to attach), and the
  * small Ask button itself — including the brighter look it gets once there
  * is something to send, and the dimmed one while an answer is being written.
@@ -36,11 +36,10 @@ import { textPx } from "../textPx";
  * In: nothing.
  * Out: a block of CSS text.
  * Can go wrong: nothing — this always returns the same fixed string, but
- * the comments inside it explain two Deck-only quirks worth knowing before
- * touching it: the CSS engine here predates support for the `:has()`
- * selector, so a menu's open/closed state is toggled by a plain class
- * instead; and stacking order (`z-index`) has to be set by hand in a
- * couple of spots so an open dropdown paints above the Ask row rather than
+ * the comments inside it explain two things worth knowing before
+ * touching it: while a menu is open, useAskBarMenuToggles.ts puts a plain
+ * class on the plugin's root, and the rules hang on that class; and
+ * stacking order (`z-index`) has to be set by hand in a couple of spots so an open dropdown paints above the Ask row rather than
  * being hidden behind it.
  */
 export function buildSection8Section(): string {
@@ -52,8 +51,7 @@ export function buildSection8Section(): string {
         .bonsai-scope .bonsai-unified-input-host { border-radius: 8px; overflow: hidden; }
         /*
          * While the ask-mode dropdown is open: overflow visible for the menu, and raise stacking.
-         * Later rows in the dock paint on top of this host by default (the big ASK row did, until
-         * plan 84 folded it into the strip), and the menu extends over them.
+         * Later rows in the dock paint on top of this host by default, and the menu extends over them.
          */
         .bonsai-scope .bonsai-unified-input-host.bonsai-ask-mode-menu-open,
         .bonsai-scope .bonsai-unified-input-host.bonsai-attach-menu-open {
@@ -77,8 +75,7 @@ export function buildSection8Section(): string {
         }
         /*
           Tab scroll clips absolutely positioned menus that extend outside the input host.
-          NOTE: Deck CEF predates :has() support — these used to be :has(...) selectors and
-          silently never applied on-device; the class is toggled from MainTab instead.
+          useAskBarMenuToggles.ts puts this class on the plugin's root while a menu is open.
         */
         .bonsai-scope.bonsai-ask-menu-open-scope [class*="TabContentsScroll"] {
           overflow: visible !important;
@@ -141,7 +138,7 @@ export function buildSection8Section(): string {
           mix-blend-mode: normal !important;
         }
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item--selected {
-          background-color: rgb(40, 50, 62) !important;
+          background-color: rgb(50, 64, 78) !important;
         }
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item,
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item.Panel.Focusable {
@@ -165,24 +162,11 @@ export function buildSection8Section(): string {
           display: flex !important; flex-direction: column !important;
           align-items: stretch !important; justify-content: flex-start !important;
         }
-        /* Stronger chain beats the rule above so ask-mode menu rows keep horizontal padding (vars from MainTabAskModeMenuPopover surface). */
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface > .bonsai-ask-mode-menu-list.Panel.Focusable {
-          padding-top: var(--bonsai-ask-mode-menu-list-pad-y, 0px) !important;
-          padding-bottom: var(--bonsai-ask-mode-menu-list-pad-y, 0px) !important;
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
+        /* Stronger chain beats the rule above so the mode menu's rows keep their padding, the sentence under the word. */
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item.Panel.Focusable {
-          padding: var(--bonsai-ask-mode-menu-pad-y, 10px) var(--bonsai-ask-mode-menu-pad-x, 13px) !important;
-          flex-direction: row !important;
-          align-items: center !important;
-        }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface > .bonsai-ask-mode-menu-list.Panel.Focusable {
+          padding: 6px 10px !important;
           flex-direction: column !important;
-        }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-list .DialogButton.bonsai-ask-mode-menu-item-btn {
-          flex: 0 0 auto !important;
-          align-self: stretch !important;
+          align-items: stretch !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater .bonsai-attach-menu-surface > .bonsai-attach-menu-list.Panel.Focusable {
           padding-top: var(--bonsai-attach-menu-list-pad-y, 0px) !important;
@@ -214,8 +198,8 @@ export function buildSection8Section(): string {
          * Must include .bonsai-unified-input-host — the section-8 column reset on
          * .bonsai-unified-input-host .Panel.Focusable:not(.bonsai-ask-mode-menu-list):not(.bonsai-attach-menu-list) has higher
          * specificity than .bonsai-unified-input-bottom-actions alone and was stacking paperclip /
-         * mode / mic vertically (see DeckCapture_20260611_201557). Items sit on the row's centre line,
-         * as the plan 84 drawing's strip does, so the game tag's words line up with the icons. */
+         * mode / mic vertically. Items sit on the row's centre line,
+         * so the game tag's words line up with the icons. */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions > .Panel.Focusable,
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions > .Panel.Focusable.bonsai-unified-input-actions-row {
           width: 100% !important; min-height: 100% !important;
@@ -321,8 +305,7 @@ export function buildSection8Section(): string {
           transition: opacity ${ASK_READY_STATE_TRANSITION_MS}ms ease !important;
         }
         /*
-          The small Ask button at the strip's right end (plan 84, AskStripSendButtons.tsx), drawn the way
-          the plan's drawing draws it (.d-askpill in docs/planning/assets/84-vertical-room.html): a
+          The small Ask button at the strip's right end (AskStripSendButtons.tsx): a
           22-point pill with a faint fill and edge, the word in small capitals and a send arrow. Five
           classes deep on purpose: the strip's button reset above squares off every other strip button
           and strips its padding, and section 7 clears every Ask-bar target's background.
@@ -332,7 +315,7 @@ export function buildSection8Section(): string {
           height: 22px !important;
           min-height: 22px !important;
           /* Never narrower than its own word and arrow: the Deck measured the content 5 px wider than the
-             pill (56 in 51; letter-spacing after the last letter), plan 96 F25 (plan96-P96-F25-ASK-PILL.json). */
+             pill (56 in 51; letter-spacing after the last letter). */
           min-width: max-content !important;
           padding: 0 8px !important;
           margin: 0 0 0 3px !important;
@@ -358,18 +341,18 @@ export function buildSection8Section(): string {
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill > span {
           color: inherit !important;
         }
-        /* Words in the box: the brighter, ready look the big Ask button had. */
+        /* Words in the box: the brighter, ready look. */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill.bonsai-ask-primary--ready {
           color: ${ASK_LABEL_READY_COLOR} !important;
           background: rgba(255, 255, 255, 0.14) !important;
         }
-        /* While an answer is being written it rests: dimmed, as drawn, and it cannot be pressed (disabled). */
+        /* While an answer is being written it rests: dimmed, and it cannot be pressed (disabled). */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill.bonsai-ask-pill--resting {
           opacity: 0.38 !important;
         }
         /*
-          Room for a thumb past the drawn pill: the tap area reaches a few points further on every side,
-          into the strip's ring room, so the target is about 31 by 61 points while the pill stays as drawn.
+          Room for a thumb past the pill: the tap area reaches a few points further on every side,
+          into the strip's ring room, so the target is about 31 by 61 points while the pill keeps its own size.
           A ::before, because the mode button already shows Decky's button leaves that one free.
         */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill::before {
@@ -380,6 +363,29 @@ export function buildSection8Section(): string {
           bottom: -5px !important;
           left: -4px !important;
           background: transparent !important;
+        }
+        /*
+          The running game's name while it is a button (AskStripGameTag.tsx): 22 points high, a dark blue fill and
+          edge. It may shrink to its icon in a full strip; the name inside is cut with "...".
+        */
+        .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-strip-game--button {
+          height: 22px !important; min-height: 22px !important; max-width: 100% !important;
+          padding: 0 7px !important; margin: 0 6px 0 7px !important;
+          border: 1px solid rgba(120, 155, 198, 0.4) !important;
+          border-radius: 4px !important;
+          background: #1a2531 !important;
+          display: inline-flex !important; align-items: center !important; justify-content: flex-start !important;
+          gap: 5px !important; box-sizing: border-box !important; overflow: hidden !important;
+          font-size: ${textPx(10)} !important; font-weight: 400 !important; font-style: italic !important;
+          line-height: 1.2 !important; white-space: nowrap !important;
+          color: #e4ecf4 !important;
+        }
+        /* While an answer is being written it rests: the plain name's look in the same room, so nothing moves. */
+        .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-strip-game--resting {
+          border-color: transparent !important;
+          background: transparent !important;
+          color: #8fa8c4 !important;
+          opacity: 1 !important;
         }
         .bonsai-scope .bonsai-askbar-target { transition: background-color 120ms ease, box-shadow 120ms ease; border: none !important; }
         .bonsai-scope .bonsai-askbar-target:focus-visible {

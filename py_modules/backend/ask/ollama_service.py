@@ -50,7 +50,7 @@ How it works:
     the reply a person actually sees
 
 Stopping an in-progress answer keeps the model loaded, so the next question starts warm (the
-maintainer's call, 2026-09-26):
+maintainer's call):
 
     Stop pressed
        |
@@ -71,11 +71,13 @@ maintainer's call, 2026-09-26):
    (`_stream_ollama_chat_once()`), automatically continuing a cut-off answer up to a set number of
    times, and retrying once, silently, if the model turns out not to support "thinking" at all —
    remembered afterward via `mark_model_without_thinking()` so later questions on that model skip
-   straight to asking without it.
+   straight to asking without it. When the answer breaks off, the words that had arrived are kept the
+   way a Stop keeps them, and the reply says why in `rest_missing`; `broke_first` marks a break in the
+   first piece, where the caller may still try another model.
 2. `_stream_ollama_chat_once()` is the one raw HTTP call. It sends the request, reads the AI's
    answer as a stream of small pieces, periodically publishes what has arrived so far to whoever
    is showing the live-typing effect, and checks constantly whether the person has pressed Stop so
-   a long answer can be interrupted promptly rather than only at the very end. That call now lives
+   a long answer can be interrupted promptly rather than only at the very end. That call lives
    in ollama_chat_stream.py and is re-exported here.
 3. Before it sends anything, `clamp_num_predict_to_window()` checks whether the question plus its
    reply budget would be too big for what the model can actually hold in mind at once. If so, it
@@ -108,8 +110,17 @@ from urllib.parse import urlparse
 
 from backend.ollama.ollama_urls import normalize_ollama_base
 
-from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.answer.answer_loop_stop import trim_looping_tail
+from backend.answer.answer_pieces_join import pieces_for_finished_answer, pieces_for_live_view
+from backend.answer.bonsai_stream_tags import (
+    extract_bonsai_status,
+    extract_final_bonsai_status,
+    partial_stream_has_content,
+    status_marks_for_log,
+)
+from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
+from backend.ask.stop_keeps_prose import text_kept_after_stop
 from backend.ask.ollama_chat_stream import (
     OLLAMA_CHAT_READ_CHUNK,
     OLLAMA_DELTA_PARSE_INTERVAL_S,
@@ -135,6 +146,7 @@ from backend.ask.ollama_stop_service import (
     _ollama_http_base_from_pc_ip_field,
     best_effort_abort_ollama_inference,
     close_ollama_chat_response,
+    close_stopped_chat_connection,
     request_ollama_stop_model_via_api,
     spawn_ollama_stop_thread,
     try_ollama_cli_stop_model,
@@ -156,6 +168,7 @@ from backend.ask.ollama_ask_budgets import (
     resolve_ask_token_budgets,
     strip_soft_continue_cue,
 )
+from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 from backend.strategy.strategy_guide_parse import (
     extract_strategy_guide_branches,
     extract_strategy_checklist,
@@ -164,7 +177,10 @@ from backend.strategy.strategy_guide_parse import (
     hide_incomplete_strategy_branch_fence,
     hide_incomplete_strategy_checklist_fence,
 )
+from backend.strategy.unread_menu_block import take_out_unread_branch_block
+from backend.answer.no_words_answers import CHECKLIST_ALONE_TEXT, NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT
 from backend.answer.terse_bare_menu import hide_bare_branch_menu, split_trailing_bare_branch_menu
+from backend.strategy.cut_box_rest import piece_after_dropped_box, piece_finishes_cut_box
 from backend.ollama.token_accounting_service import (
     choose_window_tokens,
     estimate_tokens_from_chars,
@@ -182,8 +198,8 @@ from backend.prompts.ollama_prompts import (
     user_wants_power_or_performance_topic,
 )
 
-# Plan 57: the back end now keeps what a thinking model thinks instead of throwing it away.
-# REASONING_TEXT_CAP_CHARS is the most that gets saved once the answer is done (D108: big enough
+# The back end keeps what a thinking model thinks instead of throwing it away.
+# REASONING_TEXT_CAP_CHARS is the most that gets saved once the answer is done (big enough
 # to hold a whole Deep think in the common case). REASONING_CUT_NOTE is the one line stitched onto
 # the front when a think ran over the cap, so a reopened chat shows an honest "this was trimmed"
 # instead of text that just starts mid-sentence.
@@ -223,6 +239,7 @@ def post_ollama_chat(
     think_effort: str = "off",
     choose_window: bool = False,
     terse_branch_menu: bool = False,
+    on_connection_opened: Optional[Callable[[Any], None]] = None,
 ) -> dict:
     """Execute an Ollama chat attempt with soft continue on ``done_reason=length``.
 
@@ -254,8 +271,8 @@ def post_ollama_chat(
         )
         if requested_window_tokens > 0:
             # What the server reports having loaded is exactly what was asked for -- measured on
-            # the Deck 2026-09-20, including when memory was short enough that part of the model
-            # spilled out of graphics memory. So this is a record of what happened, not a hope.
+            # the Deck, including when memory was short enough that part of the model spilled
+            # out of graphics memory. So this is a record of what happened, not a hope.
             note_window_granted(ollama_base_from_chat_url(url), model_name, requested_window_tokens)
     budgets = resolve_ask_token_budgets(ask_mode, think_effort=think_effort)
     mode = str(budgets.get("ask_mode") or "speed")
@@ -268,15 +285,15 @@ def post_ollama_chat(
     final_done_reason: Any = None
     thinking_fell_back = False
     thinking_retry_done = False
-    # The real token counts, kept instead of thrown away (2026-09-20). Ollama returns the true
-    # size of what it read and what it wrote at the end of every reply; until now all three went
-    # to the log and nothing else. Summed across a soft continue, because two requests really did
-    # cost two prompt readings and the person waited for both.
+    ended_whole = False  # the AI ended the answer itself: no limit, no loop
+    # The real token counts, kept as well as logged. Ollama returns the true size of what it read
+    # and what it wrote at the end of every reply. Summed across a soft continue, because two
+    # requests really do cost two prompt readings and the person waited for both.
     tokens_in_total = 0
     tokens_out_total = 0
     first_segment_prompt_tokens: Optional[int] = None
-    # Plan 57: the model's thinking, carried across a soft continue the same way the visible
-    # answer is (``stitched_raw_parts`` above) -- one buffer, one "first thinking chunk" clock,
+    # The model's thinking, carried across a soft continue the same way the visible
+    # answer is (``stitched_raw_parts``) -- one buffer, one "first thinking chunk" clock,
     # for the whole exchange even when it takes two requests.
     reasoning_buffer_raw = ""
     reasoning_first_ts: Optional[float] = None
@@ -290,13 +307,43 @@ def post_ollama_chat(
             shown = hide_bare_branch_menu(shown)
         return thinking, shown
 
-    def _clear_continue_cue() -> None:
+    def _keep_stopped_answer(
+        stopped_raw: Any, raw_prefix: str, prefix_before_open_fence: str, *, broke_off: bool = False
+    ) -> bool:
+        """Stop landed: clear the "going on" cue and keep the finished pieces plus what the stopped piece wrote.
+
+        The stopped piece is joined and cleaned the way a normal end joins it, so its words are not lost
+        (handing on only the finished pieces would lose them). Nothing is waited for or continued.
+
+        ``broke_off``: a piece failed instead. The same words are kept, and the live text becomes them too,
+        so nothing being read moves. False, with nothing handed on, when there are no words to keep or no live
+        answer to keep them in: then it is an ordinary failure.
+        """
         if not on_delta:
-            return
+            return False
+        parts = list(stitched_raw_parts)
+        piece = str(stopped_raw or "")
+        if piece.strip() and parts:
+            piece = join_continued_piece(raw_prefix, piece)
+            if prefix_before_open_fence != raw_prefix and not piece_finishes_cut_box(raw_prefix, piece):
+                parts = [prefix_before_open_fence + piece_after_dropped_box(piece)]  # not the rest of the cut box
+            else:
+                parts.append(piece)
+        elif piece.strip() and broke_off:
+            parts = [piece]  # the first piece: nothing finished to join it to
+        raw_all = pieces_for_finished_answer(parts)
+        live_text = stitched_visible
+        if broke_off:
+            hide_menu = terse_branch_menu and mode != "strategy"
+            live_text = text_kept_after_stop(raw_all, hide_bare_menu=hide_menu, always=True) or ""
+            if not partial_stream_has_content(end_cut_answer_cleanly(live_text)):
+                return False
         try:
-            on_delta(stitched_visible, False, last_thinking)
+            on_delta(live_text, False, last_thinking, raw_text=raw_all, stopped=bool(parts))
         except Exception:
             logger.exception("ask_ollama: failed to clear soft-continue cue model=%s", model_name)
+            return False
+        return True
 
     while True:
         raw_prefix = "".join(stitched_raw_parts)
@@ -327,16 +374,20 @@ def post_ollama_chat(
             on_http_response_done,
             on_delta,
             raw_prefix=raw_prefix,
+            earlier_pieces=tuple(stitched_raw_parts),
             emit_done_delta=False,
             requested_window_tokens=requested_window_tokens,
             reasoning_prefix=reasoning_buffer_raw,
             reasoning_first_ts=reasoning_first_ts,
             reasoning_frozen_seconds=reasoning_frozen_seconds,
+            on_connection_opened=on_connection_opened,
+            end_on_loop=True,
         )
 
         if not result.get("success"):
+            stopped_raw, why = result.pop("stopped_raw", None), result.pop("broke_off", None)
             if result.get("cancelled"):
-                _clear_continue_cue()
+                _keep_stopped_answer(stopped_raw, raw_prefix, prefix_before_open_fence)
                 return result
             # The model cannot think: retry once with thinking off rather than surfacing a
             # bare HTTP 400. Deliberately NOT a soft continue -- continue_count is untouched,
@@ -355,6 +406,20 @@ def post_ollama_chat(
                     model_name,
                 )
                 continue
+            # The answer broke off: the words that arrived stay, and it ends the way a stopped one does, marked
+            # with why for the screen's line. ``response`` keeps the technical reason. With no words to keep it
+            # is returned as it is.
+            if why and _keep_stopped_answer(
+                stopped_raw, raw_prefix, prefix_before_open_fence, broke_off=True
+            ):
+                logger.warning(
+                    "ask_ollama: the answer broke off, what arrived is kept why=%s continue_index=%d model=%s: %s %s",
+                    why, continue_count, model_name, result.get("response"), str(result.get("body") or "")[:500],
+                )
+                result["cancelled"] = True
+                if not (cancel_requested and cancel_requested()):
+                    result["rest_missing"] = why
+                    result["broke_first"] = not stitched_raw_parts  # another model may still be tried
             return result
 
         part_raw = str(result.get("assistant_raw") or "")
@@ -383,11 +448,11 @@ def post_ollama_chat(
             )
             break
 
-        if prefix_before_open_fence != raw_prefix and "```" not in part_raw:
-            # The wall cut a choice fence open and this piece is plain prose, not the rest of the
-            # JSON. Drop the dead fence so it cannot swallow this piece (the hide helpers cut from
-            # the fence to the end of the text). A piece that carries a closing ``` is the fence
-            # being finished, so it stays whole and the final parse owns it.
+        if prefix_before_open_fence != raw_prefix and not piece_finishes_cut_box(raw_prefix, part_raw):
+            # The wall cut a choice fence open and this piece is not the rest of the JSON (plain
+            # prose, or prose with a cover or a code block of its own). Drop the dead fence so it
+            # cannot swallow this piece (the hide helpers cut from the fence to the end of the
+            # text). A piece that really finishes the fence stays whole and the final parse owns it.
             logger.info(
                 "ask_ollama: dropped a choice fence cut off by the length wall "
                 "continue_index=%d mode=%s dropped_chars=%d",
@@ -395,15 +460,34 @@ def post_ollama_chat(
                 mode,
                 len(raw_prefix) - len(prefix_before_open_fence),
             )
-            stitched_raw_parts = [prefix_before_open_fence + part_raw]
+            stitched_raw_parts = [prefix_before_open_fence + piece_after_dropped_box(part_raw)]
         else:
             stitched_raw_parts.append(part_raw)
-        thinking_now, stitched_visible = _visible_from_raw("".join(stitched_raw_parts))
+        thinking_now, stitched_visible = _visible_from_raw(pieces_for_live_view(stitched_raw_parts))
         if thinking_now:
             last_thinking = thinking_now
 
+        # An answer that ends in a loop (one line written again and again until the length limit)
+        # is cut back to one copy and not continued: the model would only go on looping.
+        looped = trim_looping_tail("".join(stitched_raw_parts))
+        if looped is not None:
+            logger.info(
+                "ask_ollama: answer ends in a loop — trimmed and not continued "
+                "continue_index=%d mode=%s chars_before=%d chars_after=%d",
+                continue_count,
+                mode,
+                len("".join(stitched_raw_parts)),
+                len(looped),
+            )
+            stitched_raw_parts = [looped]
+            thinking_now, stitched_visible = _visible_from_raw(looped)
+            if thinking_now:
+                last_thinking = thinking_now
+
+        ended_whole = looped is None and final_done_reason != "length"
         should_continue = (
-            final_done_reason == "length"
+            looped is None
+            and final_done_reason == "length"
             and continue_count < max_continues
             and bool(part_raw.strip())
         )
@@ -422,11 +506,21 @@ def post_ollama_chat(
         if on_delta:
             cue_text = stitched_visible.rstrip() + "\n\n" + SOFT_CONTINUE_CUE
             try:
-                on_delta(cue_text, False, last_thinking)
+                on_delta(cue_text, False, last_thinking, raw_text="".join(stitched_raw_parts))
             except Exception:
                 logger.exception("ask_ollama: soft-continue cue on_delta failed model=%s", model_name)
 
     assistant_raw = "".join(stitched_raw_parts)
+    # The stream has ended, so a status tag that never closed (or a broken opener or closing tag) is a slip of
+    # the model, not a tag still arriving: its sentences are the answer, only the marks come out.
+    _, ended_visible, broken_tag_cases = extract_final_bonsai_status(pieces_for_finished_answer(stitched_raw_parts))
+    if broken_tag_cases:
+        logger.info(
+            "ask_ollama: status tag marks removed, prose kept case=%s mode=%s", ", ".join(broken_tag_cases), mode
+        )
+        stitched_visible = hide_incomplete_strategy_branch_fence(ended_visible)
+        if terse_branch_menu and mode != "strategy":
+            stitched_visible = hide_bare_branch_menu(stitched_visible)
     visible_raw = strip_soft_continue_cue(stitched_visible)
     if on_delta:
         try:
@@ -441,31 +535,29 @@ def post_ollama_chat(
             "cancelled": True,
         }
 
-    text = visible_raw.strip() or "No response text."
+    text = visible_raw.strip() or NO_RESPONSE_TEXT
     strategy_guide_branches = None
     strategy_checklist = None
     if mode == "strategy" or terse_branch_menu:
-        """
-        Parse the branch fence from the text that still HAS one.
-
-        `stitched_visible` is display text: `_visible_from_raw` runs it through
-        `hide_incomplete_strategy_branch_fence`, which deletes everything from the fence onward so
-        raw JSON never scrolls past the user mid-stream. That helper's own docstring defers the
-        picker to "the final extract" -- but the final extract used to read `stitched_visible` too,
-        i.e. the one string guaranteed not to contain the thing it was looking for. So a
-        perfectly-formed fence logged `branch_marker=False branch_parsed=False branch_options=0`
-        and the buttons could never appear.
-
-        Measured on device 2026-08-27, DRG Survivor running (`appid=2321470`), question "how do i
-        deal with the exploders": the trace's raw API output carried a valid two-option
-        ```bonsai-strategy-branches block and the log line said the model had emitted nothing. That
-        contradiction is what named this line rather than the model or the frontend, after the
-        report had sat open since 2026-08-23 saying "though the model produces it".
-
-        The status tags and soft-continue cue still come off -- they are noise in every path. Only
-        the fence hiding is skipped, and only here.
-        """
-        _, raw_visible = extract_bonsai_status(assistant_raw)
+        # Parse the branch fence from the text that still HAS one.
+        #
+        # `stitched_visible` is display text: `_visible_from_raw` runs it through
+        # `hide_incomplete_strategy_branch_fence`, which deletes everything from the fence onward so
+        # raw JSON never scrolls past the user mid-stream. That helper's own docstring defers the
+        # picker to "the final extract", so the final extract reads `ended_visible` (the text before
+        # the hiding) and not `stitched_visible`, which is the one string guaranteed not to contain
+        # the thing it is looking for. Reading it would log
+        # `branch_marker=False branch_parsed=False branch_options=0` for a perfectly-formed fence, and
+        # the buttons could never appear.
+        #
+        # Seen on the Deck with DRG Survivor running (`appid=2321470`), question "how do i deal with
+        # the exploders": the trace's raw API output carried a valid two-option
+        # ```bonsai-strategy-branches block and the log line said the model had emitted nothing. That
+        # contradiction is what pointed at this line rather than the model or the frontend.
+        #
+        # The status tags and soft-continue cue still come off -- they are noise in every path. Only
+        # the fence hiding is skipped, and only here.
+        raw_visible = ended_visible
         strategy_source = strip_soft_continue_cue(raw_visible or "").strip() or text
 
         # Did the model even try? Checked before extraction, because extraction
@@ -476,7 +568,7 @@ def post_ollama_chat(
 
         visible, strategy_guide_branches = extract_strategy_guide_branches(strategy_source)
         if strategy_guide_branches is None and terse_branch_menu and mode != "strategy" and not branch_marker:
-            # Terse Speed only: a menu written as bare JSON with no fence (Deck 2026-10-08, three of
+            # Terse Speed only: a menu written as bare JSON with no fence (measured on the Deck: three of
             # ten answers showed it as text). Read it like a fenced one and take it out of the text.
             bare_text, bare_branches = split_trailing_bare_branch_menu(strategy_source)
             if bare_text != strategy_source:
@@ -495,9 +587,9 @@ def post_ollama_chat(
             text = visible
 
         # Three failures wear the same face in the UI -- "no branch buttons
-        # anywhere in the transcript" -- and nothing here used to tell them
-        # apart. That is why the branch-picker report sat open with "though the
-        # model produces it" in its title and no way to check the claim.
+        # anywhere in the transcript" -- so this line tells them apart (no fence
+        # at all, a fence that did not parse, a fence with no options) and the
+        # claim "the model produces it" can be checked.
         branch_options = len((strategy_guide_branches or {}).get("options") or [])
         logger.info(
             "ask_ollama: strategy fences branch_marker=%s branch_parsed=%s branch_options=%d "
@@ -517,20 +609,29 @@ def post_ollama_chat(
                 "ask_ollama: strategy branch fence present but did NOT parse; snippet=%r",
                 text[max(0, start - 40) : start + 400],
             )
-            # Now that extraction reads the unhidden text, an unparsed fence would otherwise be
-            # shown to the user as raw JSON. Hide it for display only -- the diagnosis above has
-            # already been logged from the text that still had it.
-            text = hide_incomplete_strategy_branch_fence(text)
+            # Extraction reads the unhidden text, so an unparsed fence would otherwise be shown
+            # to the user as raw JSON. Take the block out for display only -- the diagnosis above has
+            # already been logged from the text that still had it. The sentences around it stay.
+            text, prose_before, prose_after = take_out_unread_branch_block(text)
+            logger.info(
+                "ask_ollama: unread menu block removed, prose before=%s after=%s", prose_before, prose_after
+            )
+            if not checklist_marker and not end_cut_answer_cleanly(text).strip():
+                text = UNREAD_CHOICES_TEXT  # nothing else was written: say so
         if checklist_in_play and checklist_marker and strategy_checklist is None:
-            # Same shape as the branch case above, and it had no twin until 2026-08-28. A rejected
-            # checklist fence stayed in the visible answer, so the user read raw JSON -- and it was
-            # also its own D-pad stop that did nothing on A. Log first, then hide for display.
+            # Same shape as the branch case above. A rejected checklist fence would stay in the
+            # visible answer, so the user would read raw JSON -- and it would also be its own D-pad
+            # stop that did nothing on A. Log first, then hide for display.
             start = text.find("bonsai-strategy-checklist")
             logger.warning(
                 "ask_ollama: strategy checklist fence present but did NOT parse; snippet=%r",
                 text[max(0, start - 40) : start + 400],
             )
             text = hide_incomplete_strategy_checklist_fence(text)
+        if strategy_checklist is not None and not end_cut_answer_cleanly(text).strip():
+            text = CHECKLIST_ALONE_TEXT  # the screen draws the checklist and no answer bubble
+    if ended_whole:
+        text = end_covers_of_a_finished_answer(text)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.
     text = end_cut_answer_cleanly(text)
     text = format_ai_response(
@@ -539,6 +640,27 @@ def post_ollama_chat(
         prepared_images,
         attachment_errors,
     )
+    if attachment_errors:
+        text = text.removeprefix(CHECKLIST_ALONE_TEXT).lstrip()  # the error is words to show: a bubble after all
+    if text in (NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT) and assistant_raw.strip():
+        # The AI wrote something and the person is shown the plugin's own words. Say what its shape was,
+        # in counts and names only, so the next Deck run can tell which of the causes it was.
+        logger.warning(
+            "ask_ollama: answer ended empty though the AI wrote text raw_len=%d after_tags_len=%d %s "
+            "fences=%d menu_marker=%s checklist_marker=%s spoiler_marker=%s thinking_len=%d "
+            "done_reason=%s soft_continues=%d mode=%s",
+            len(assistant_raw),
+            len(ended_visible),
+            status_marks_for_log(assistant_raw),
+            assistant_raw.count("```"),
+            find_branch_fence_name(assistant_raw) >= 0,
+            "bonsai-strategy-checklist" in assistant_raw,
+            "bonsai-spoiler" in assistant_raw,
+            len(reasoning_buffer_raw),
+            final_done_reason,
+            continue_count,
+            mode,
+        )
     if attachment_warnings:
         logger.info("ask_ollama: attachment warnings: %s", "; ".join(attachment_warnings))
     # Learn the real characters-per-token figure from what actually went out. Only the FIRST
@@ -573,7 +695,7 @@ def post_ollama_chat(
         tokens_out_total,
         estimate_at_send_time,
     )
-    # Plan 57: "" / null / 0 when the model never thought (thinking Off, or a model that cannot
+    # "" / null / 0 when the model never thought (thinking Off, or a model that cannot
     # think) -- ``reasoning_buffer_raw`` only ever gains text from a real ``message.thinking``
     # chunk, so an empty buffer here means exactly that, not a bug.
     reasoning_full_len = len(reasoning_buffer_raw)
@@ -589,7 +711,7 @@ def post_ollama_chat(
         "strategy_checklist": strategy_checklist,
         "done_reason": final_done_reason,
         "soft_continue_count": continue_count,
-        # The real counts, for the first time (2026-09-20). ``tokens_in`` is what Ollama actually
+        # The real counts. ``tokens_in`` is what Ollama actually
         # read, ``tokens_out`` what it actually wrote, both summed over a soft continue.
         # ``tokens_in_estimated`` is what the plugin had guessed before sending, kept beside the
         # truth so the gap between them is visible rather than assumed. All three are None-free
@@ -610,7 +732,7 @@ def post_ollama_chat(
             "think": budgets.get("think"),
             "think_effort": budgets.get("think_effort"),
         },
-        # Plan 57: the whole reasoning (capped at 6,000 characters, end kept), the whole seconds
+        # The whole reasoning (capped at 6,000 characters, end kept), the whole seconds
         # from the first thinking chunk to the first answer chunk (or to the end of the stream if
         # the model never answered), and an estimate of its token count from the FULL, uncapped
         # text. See ``cap_reasoning_text`` for the cap rule.

@@ -6,7 +6,7 @@
  * overwritten while the Deck is actually set to talk to that other PC — never while it is set to
  * run models on the Deck itself.
  *
- * Used for: the Ollama tab, and settings save, whenever the Deck is not set to run models
+ * Used for: the AI tab, and settings save, whenever the Deck is not set to run models
  * locally (`ollamaLocalOnDeck` is false).
  *
  * Solves: without this check, switching the Deck to run models locally and back again could

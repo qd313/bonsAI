@@ -3,11 +3,12 @@
  *
  * Purpose: Remembers which tab was showing and which one is showing now, so the page that has just
  * arrived knows which side to slide in from (RB: from the right, LB: from the left), and holds the
- * numbers of the picked motion (plan 97 G1, option A in docs/demos/tab-switch-mockups.html): 180 ms,
+ * numbers of the chosen motion (drawn in docs/demos/tab-switch-mockups.html): 180 ms,
  * the page moving 48 points, the mock-up's own easing.
  *
  * Used for: TabBodyFocusRoot.tsx (asks once, when a tab body is built), TabIndicatorBar.tsx (tells
- * this module which tab it is drawing), tabIndicatorBarStyles.ts (the timings, in the stylesheet).
+ * this module which tab it is drawing), tabIndicatorBarStyles.ts (the timings, in the stylesheet),
+ * tabTurnMotion.ts (the page turn uses the same easing and holds still by the same rule, tabMotionHeld).
  *
  * Solves: The tab bodies are built fresh on every switch, by Steam's own tab carousel, and neither
  * LB/RB path (the bar's own, or Steam's) passes a direction down. The direction is worked out here
@@ -26,7 +27,7 @@ import { ALL_BONSAI_TAB_IDS } from "./tabTitles";
 import { prefersReducedMotion } from "../preset-carousel/presetChipShared";
 import { gameIsRunning, lighterWhileGameRuns } from "../answer/stream/lighterWhileGameRuns";
 
-/** How long the glide takes: the picked mock-up's 180 ms. */
+/** How long the glide takes: the mock-up's 180 ms. */
 export const TAB_GLIDE_MS = 180;
 /** How far the page moves, in points (16 percent of the 300-point column). */
 export const TAB_GLIDE_SHIFT_PX = 48;
@@ -69,6 +70,14 @@ function pageGlideHeldForGame(): boolean {
   return lighterWhileGameRuns(running).steady;
 }
 
+/**
+ * Whether the tabs' motions hold still right now: Steam's Reduce Motion is on, or a game runs and the plugin is in
+ * its lighter mode. The tab slide asks it when a body is built; the page turn (tabTurnMotion.ts) at every turn.
+ */
+export function tabMotionHeld(): boolean {
+  return prefersReducedMotion() || pageGlideHeldForGame();
+}
+
 /** A switch is only a switch for this long; a body built later than that was not made by one. */
 const SWITCH_WINDOW_MS = 1000;
 /** Two builds of the same body this close are one render run twice, not two switches. */
@@ -90,15 +99,14 @@ export function noteTabShown(tab: string, now: number = Date.now()): void {
  */
 export function takeTabGlide(tab: string, now: number = Date.now()): TabGlideDirection | null {
   noteTabShown(tab, now);
-  const still = () => prefersReducedMotion() || pageGlideHeldForGame();
   if (lastTaken && lastTaken.tab === tab && now - lastTaken.at < REPEAT_WINDOW_MS) {
-    return still() ? null : lastTaken.direction;
+    return tabMotionHeld() ? null : lastTaken.direction;
   }
   if (!shown.pending || shown.cur !== tab || shown.prev === null || now - shown.at > SWITCH_WINDOW_MS) return null;
   shown = { ...shown, pending: false };
   const direction = tabGlideDirection(shown.prev as string, tab);
   lastTaken = { tab, at: now, direction };
-  return still() ? null : direction;
+  return tabMotionHeld() ? null : direction;
 }
 
 /** Test seam: forget which tab was showing. */

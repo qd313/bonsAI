@@ -8,7 +8,7 @@
  * These render the answer the way the panel does and count covers and readable words; Copy is
  * checked on the same text.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
@@ -17,8 +17,6 @@ import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import { SPOILER_HIDDEN_COPY_PLACEHOLDER, buildAnswerCopyText } from "../answer/reply-actions/answerCopyText";
 import { toastSafeText } from "../answer/notices/toastAnswerPreview";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
-
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 const F = "`".repeat(3);
 const M = `${F}bonsai-spoiler${F}`;

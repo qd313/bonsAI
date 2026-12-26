@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 1600,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Chain Chomp (Bob-omb Battlefield)",
+      "card": "Summary: A giant Chain Chomp chained to a peg in Bob-omb Battlefield, close to a cell that holds the Power Star of \"Behind Chain Chomp's Gate\".\nWeak points: You cannot beat it, since Chain Chomps are almost entirely invincible, but a Bob-omb or a box stuns it for a moment.\nTips: Keep away from it: when you are close it lunges, and a hit costs three wedges of health. Pound the ground on its post three times and it breaks free, then rushes into the cell beside it, which clears the mission \"Behind Chain Chomp's Gate\".",
+      "source_url": "https://www.mariowiki.com/Chain_Chomp",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5536195",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1601,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Boo (courtyard and Big Boo's Haunt)",
+      "card": "Summary: A small ghost that follows you in the courtyard of Peach's Castle and in Big Boo's Haunt; touching one takes two wedges of health.\nWeak points: Any punch, kick or ground pound beats it. Look at one and it fades to half-visible; look away and it is solid again and carries on following you.\nTips: Each Boo in the courtyard holds a yellow coin, and each one in Big Boo's Haunt holds a blue coin.",
+      "source_url": "https://www.mariowiki.com/Boo",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5532404",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1602,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Big Boo (Big Boo's Haunt)",
+      "card": "Summary: The giant ghost who owns Big Boo's Haunt and leads the Boos; he is the boss of \"Go on a Ghost Hunt\", \"Ride Big Boo's Merry-Go-Round\" and \"Big Boo's Balcony\", and a touch costs three wedges of health.\nWeak points: He takes damage only while he is showing. Drop onto him with a ground pound, or hit him with a punch from the side. Three hits finish him, and each hit leaves him smaller and quicker.\nTips: In the first two missions beat a few of the Boos around him and he appears; in \"Big Boo's Balcony\" he is already waiting. Like the small Boos he vanishes while you look at him and returns when you look away, and leaving before he is beaten resets his health.\nTips: A Big Boo about twice the size of the other Boos waits in a corner of the castle courtyard, and beating it drops a birdcage that leads to Big Boo's Haunt.",
+      "source_url": "https://www.mariowiki.com/Big_Boo_(character)",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5499015",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1603,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Piranha Plant (Whomp's Fortress)",
+      "card": "Summary: A sleepy plant with green lips, found in Whomp's Fortress in the original game, that is always asleep, with a lullaby playing, until you disturb it.\nWeak points: Walk up slowly and it stays asleep; touch it or rush at it and it wakes and bites toward you.\nTips: A bite takes three points of health, or four if you have lost your cap. A defeated Piranha Plant leaves a blue coin.",
+      "source_url": "https://www.mariowiki.com/Piranha_Plant",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5536889",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1604,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Bob-omb (Bob-omb Battlefield)",
+      "card": "Summary: A common walking bomb whose first stop is Bob-omb Battlefield. If it notices you, it ignites its own fuse and runs at you.\nWeak points: Walking into one is harmless, but when it blows up it takes two wedges of health. To beat one, kick it, or grab it from behind and toss it; the blast goes off away from you and a coin is left behind.\nTips: Their blasts also hurt other enemies nearby, and they come back after you leave the area.\nTips: One Bob-omb that operates a cannon will not chase you, but it still goes off if you pick it up. The pink ones, Bob-omb Buddies, are friendly: they give hints and open the cannons.",
+      "source_url": "https://www.mariowiki.com/Bob-omb",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5537321",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1605,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Chuckya (Wet-Dry World, Tall, Tall Mountain and others)",
+      "card": "Summary: A large purple Bob-omb variant that slides about on a metal point and charges you when you come in range; it patrols small areas in Wet-Dry World, Tall, Tall Mountain, Rainbow Ride, the huge side of Tiny-Huge Island and Bowser in the Sky.\nWeak points: Lift it from the back and throw it; it explodes and gives up five coins.\nTips: If a Chuckya grabs you it hurls you in a random direction, which can mean a long throw or a pit. Getting free takes 11 pushes of the Control Stick, each from inside to outside, before the throw.",
+      "source_url": "https://www.mariowiki.com/Chuckya",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5524402",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1606,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Whomp (Whomp's Fortress)",
+      "card": "Summary: A stone slab with an angry face that patrols a small area in Whomp's Fortress and falls on you when you get near; one more waits in Bowser in the Sky.\nWeak points: Its only weak spot is its back: let it fall flat, then ground-pound it while it lies there, and it is defeated and releases five coins.\nTips: Stand on a Whomp's back and it gives up a coin each time you land, five at most. In the original game you can jump while it is falling, slip through it and end up on its back.",
+      "source_url": "https://www.mariowiki.com/Whomp",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5536581",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1607,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Mr. I (Big Boo's Haunt, Lethal Lava Land, Hazy Maze Cave)",
+      "card": "Summary: A huge eyeball that swings round to face you and, if you leave it alone, fires little coloured bubbles your way. You find it in Big Boo's Haunt, Lethal Lava Land and Hazy Maze Cave.\nWeak points: Circle around it: it tries to keep watching you, shrinks a little, and is beaten, leaving a blue coin.\nTips: A larger Big Mr. I waits in the attic of Big Boo's Haunt.",
+      "source_url": "https://www.mariowiki.com/Mr._I",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5529491",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1608,
+      "game_id": 21,
+      "section_type": "enemy",
+      "name": "Tox Box (Shifting Sand Land)",
+      "card": "Summary: A red metal box that rolls along set paths over a small tile maze in Shifting Sand Land, trying to flatten you.\nWeak points: In the original game you cannot beat one. One face of each box is an open square: stand on a tile as the box rolls onto it and the opening spares you, but the rim around the opening still crushes anything beneath it.\nTips: Being squashed by a side costs three wedges of health. Long-jumping into a Tox Box's face over the quicksand loses a life at once, as if you had fallen into the quicksand. The maze has a few Red Coins and the course's only cannon.",
+      "source_url": "https://www.mariowiki.com/Tox_Box",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5536591",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1609,
+      "game_id": 21,
+      "section_type": "item",
+      "name": "Power Star",
+      "card": "Summary: The collectible star that clears a mission and opens more of the castle; there are 120 in the game.\nUses: The star doors and Big Star Doors in the castle need at least the number of Power Stars shown on them, and 70 are needed to enter Bowser in the Sky. Once you hold all 120, the cannon outside the castle opens and takes you onto its roof.\nTips: Every course has seven stars, one of them earned by collecting 100 coins, and fifteen stars in the whole game are Secret Stars, kept in hidden areas or given by Toads. Collecting a course's eight red coins makes a star appear above a Star Marker.\nTips: A star you already have shows as a translucent copy of itself, and collecting it adds nothing to your total.",
+      "source_url": "https://www.mariowiki.com/Power_Star",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5531900",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1610,
+      "game_id": 21,
+      "section_type": "item",
+      "name": "Red Coin",
+      "card": "Summary: A red coin in Super Mario 64 is worth two yellow coins, and eight of them in one area make a Power Star appear over the nearby Star Marker.\nUses: The three cap-switch courses and the three Bowser courses each hold eight, and the two secret courses The Secret Aquarium and Wing Mario Over the Rainbow have one star each from their red coins. The Princess's Secret Slide is the only course with none.\nTips: The red coin missions by course: Bob-omb Battlefield, Find the 8 Red Coins; Whomp's Fortress, Red Coins on the Floating Isle; Jolly Roger Bay, Red Coins on the Ship Afloat; Cool, Cool Mountain, Frosty Slide for 8 Red Coins; Big Boo's Haunt, Seek the 8 Red Coins; Hazy Maze Cave, Elevate for 8 Red Coins; Lethal Lava Land, 8-Coin Puzzle with 15 Pieces; Shifting Sand Land, Free Flying for 8 Red Coins.\nTips: The rest: Dire, Dire Docks, Pole-Jumping for Red Coins; Snowman's Land, Shell Shreddin' for Red Coins; Wet-Dry World, Go to Town for Red Coins; Tall, Tall Mountain, Scary 'Shrooms, Red Coins; Tiny-Huge Island, Wiggler's Red Coins; Tick Tock Clock, Stop Time for Red Coins; Rainbow Ride, Coins Amassed in a Maze.",
+      "source_url": "https://www.mariowiki.com/Red_Coin",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5533785",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1611,
+      "game_id": 21,
+      "section_type": "item",
+      "name": "Blue Coin",
+      "card": "Summary: A darker blue coin worth five yellow coins.\nUses: Most come from ground-pounding a Blue Coin Block, and they last only a limited time: once the timer runs out they cannot be collected. Some defeated enemies drop one: Koopa Troopas, Piranha Plants, Boos, Mr. Is, Bookends, Pokeys and the Small Koopa Troopa, and a Grand Goomba gives one only if you kill it with a ground pound.\nTips: The blue coins on the slides in Cool, Cool Mountain (one) and Tall, Tall Mountain (three) start to move away from you as you get close, unlike still yellow coins.",
+      "source_url": "https://www.mariowiki.com/Blue_Coin",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5531894",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1612,
+      "game_id": 21,
+      "section_type": "item",
+      "name": "1-Up Mushroom",
+      "card": "Summary: A mushroom with a green cap and yellow spots that gives an extra life.\nUses: Reach the top of a pole, open some yellow blocks, touch a butterfly that is not an exploding one, walk into a small patch of flowers, or soar through a ring of coins.\nTips: Some stand still, some move away from you and some move at you. Three sit on the roof of the castle.",
+      "source_url": "https://www.mariowiki.com/1-Up_Mushroom",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5532595",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1613,
+      "game_id": 21,
+      "section_type": "item",
+      "name": "Koopa Shell",
+      "card": "Summary: A rare green shell in Super Mario 64 that you can ride for fast travel.\nUses: Hop on and it carries you quickly, and enemies you ram are defeated outright. While you ride it, water, lava, quicksand and deadly quicksand cannot sink or hurt you. If you grab one underwater you can hold it out in front and swim faster for a short while.\nTips: You get one by hitting certain yellow blocks, or by attacking a Koopa Troopa until it leaves its shell. In the original game the blocks do not refill, but a shell stays until you ride it.\nTips: In the Nintendo 64 version of Tiny-Huge Island you can ride the shell on the wind over the Windswept Valley.",
+      "source_url": "https://www.mariowiki.com/Koopa_Shell",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5523503",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1614,
+      "game_id": 21,
+      "section_type": "item",
+      "name": "Cannon",
+      "card": "Summary: Blue cannons in ten courses and one secret stage fire you to places you cannot normally reach, but each stays covered until you find and talk to that course's Bob-omb Buddy.\nUses: Drop into the hole to climb in, aim with the targeting reticle and press the button to fire. Aim slightly higher than your target, and you take no falling damage from the shot. With a Wing Cap on, you can fly at once after the shot without a triple jump.\nTips: A cannon stays locked until the first mission has been completed. In Bob-omb Battlefield one cannon can never be used because it shoots water bombs.\nTips: In the Whomp's Fortress mission \"Blast Away the Wall\" you shoot yourself out of a cannon to smash the top of a nearby wall and free the star.",
+      "source_url": "https://www.mariowiki.com/Cannon",
+      "source_license": "CC-BY-SA-4.0",
+      "source_version": "5536638",
+      "crawled_at": "2026-11-02"
+    }
+  ]
+}

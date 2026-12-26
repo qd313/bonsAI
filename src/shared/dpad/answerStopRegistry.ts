@@ -132,7 +132,7 @@ export function focusedAnswerStopIndex(stops: HTMLElement[]): number {
  * rule that requires `navRef.current.TakeFocus(true)` applies to *leaving* a container.
  */
 export function focusAnswerStop(el: HTMLElement | null): boolean {
-  /* Plan 97: with the page's focus lost, the section's own nav node by Steam's transfer (focusPerTurnRow.ts). */
+  /* With the page's focus lost, the section's own nav node by Steam's transfer (focusPerTurnRow.ts). */
   return el ? focusStopHonestly(el, "answer-section") : false;
 }
 

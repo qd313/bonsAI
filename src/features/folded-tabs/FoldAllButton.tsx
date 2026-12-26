@@ -2,19 +2,22 @@
  * Title: The floating Open all / Close all button of a folded tab
  *
  * Purpose: A small button in the bottom-right corner of a folded tab, above the help strip when it
- * shows (plan 91 § 2b, round 3 option C), on a band of the panel's colour across the tab's width so
- * it never sits over a row's words (plan 93; foldedTabs.ts draws the band). It reads "⊞ Open all"
+ * shows, on a band of the panel's colour across the tab's width so
+ * it never sits over a row's words (foldedTabs.ts draws the band). It reads "⊞ Open all"
  * while any section is closed and "⊟ Close all" once every section is open; A on it opens or closes
  * every section at once.
  *
- * Used for: TabHelpStrip's corner, on the Ollama tab now and the Settings and Developer tabs next.
+ * Used for: TabHelpStrip's corner, on the Ollama, Settings and Developer tabs.
  *
  * Solves: Opening or closing a whole tab without walking to each line. The D-pad rules:
  *   Right from any section line puts the ring here (FoldedSection's line does it), and so does Down
- *   from the tab's end: the last section's line, or its last control while it is open (plan 93).
+ *   from the tab's end: the last section's line, or its last control while it is open.
  *   A opens or closes every section and keeps the ring here.
- *   Up, Left or B put the ring back on the section line it came from. Down and Right hold still: the
- *   button is the tab's last stop, and Down going back up would walk in a circle.
+ *   Up, Left or B put the ring back on the section line it came from; Up after Down from the tab's end,
+ *   with that last section open, goes on into it from below, onto its last control (otherwise Up would land
+ *   on the line and skip the section's own controls). Right holds still. Down goes on to the
+ *   bar at the bottom of the panel while a download's card is out of sight (downloads/JobBar.tsx),
+ *   and holds still otherwise: the button is then the tab's last stop, and Down going back up would walk in a circle.
  * The section it came from is the last one the ring landed in, kept in foldedTabsStore, so it
  * survives a rebuild of the tab. Every move to and from here is Steam's own transfer onto a registered
  * nav node, never a plain focus() across containers: this button is drawn outside the tab's scroll
@@ -29,36 +32,66 @@ import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { panelLacksFocus } from "../../shared/dpad/lostFocusHop";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { FOLD_ALL_HEIGHT_PX } from "./foldedTabs";
 import {
   allSectionsOpen,
+  foldAllCameFromEnd,
   foldSectionToReturnTo,
   foldedTabsVersion,
+  isSectionOpen,
   setAllSections,
   subscribeFoldedTabs,
 } from "./foldedTabsStore";
-import { foldAllNavId, takeFoldLine } from "./FoldedSection";
+import { chainIds, foldAllNavId, takeFoldLine, type FoldChainSection } from "./FoldedSection";
 import { shoulderSwitchFromPress } from "../../shared/dpad/shoulderSwitch";
+import { takeJobBar } from "../downloads/JobBar";
 
 const FOLD_ALL_OPEN_LABEL = "Open all";
 const FOLD_ALL_CLOSE_LABEL = "Close all";
 
 export type FoldAllButtonProps = {
   tab: string;
-  /** The tab's section ids, in order. */
-  sections: readonly string[];
+  /** The tab's sections in order, as its FoldedSections have them: Up uses the last one's way in from below. */
+  chain: readonly FoldChainSection[];
 };
 
-/** Back to the section line the ring came from (the first line when it came from none). */
-function returnToFoldLine(tab: string, sections: readonly string[]): boolean {
+/** The section the ring came from (the first when it came from none). */
+function sectionToReturnTo(tab: string, sections: readonly string[]): string {
   const section = foldSectionToReturnTo(tab);
-  return takeFoldLine(tab, section && sections.includes(section) ? section : sections[0] ?? "");
+  return section && sections.includes(section) ? section : sections[0] ?? "";
 }
 
-export function FoldAllButton({ tab, sections }: FoldAllButtonProps): React.ReactElement {
+/**
+ * Up from the button: back to the line the ring came from, and, when it came Down from the tab's end with that last
+ * section open, on into it from below, onto the control Down left. First Steam's own transfer onto the line, which is
+ * inside the tab's column; then the section's own way in from below, a plain hop between siblings of that one column,
+ * the same hop Up from the line under an open section makes (FoldedSection). Should that hop not land, the ring stays
+ * on the line. While the panel's page has lost the browser's focus that hop moves nothing, and Up stopped on the line, past
+ * the section's rows (workshop:test-evidence/plan114-B7G-FLOAT-UP-LOST.json): there Steam's transfer goes straight onto
+ * the last control's own node.
+ */
+function upFromButton(tab: string, chain: readonly FoldChainSection[]): void {
+  const sections = chainIds(chain);
+  const section = sectionToReturnTo(tab, sections);
+  const intoSection = foldAllCameFromEnd(tab) && isSectionOpen(tab, sections, section);
+  const last = chain.find((s) => s.id === section);
+  if (intoSection && panelLacksFocus()) {
+    const stop = last?.lastStop?.();
+    const nav = last?.lastNav?.();
+    if (stop && nav && takeStopInTabBody(nav, stop)) return;
+  }
+  if (!takeFoldLine(tab, section) || !intoSection) return;
+  last?.enterFromBottom?.();
+}
+
+/** The button and its registered node: A opens or closes every section; the moves are the ones the header lists. */
+export function FoldAllButton({ tab, chain }: FoldAllButtonProps): React.ReactElement {
   useSyncExternalStore(subscribeFoldedTabs, foldedTabsVersion);
+  const sections = chainIds(chain);
   const allOpen = allSectionsOpen(tab, sections);
   const navRef = useRef<NavRefHolder["current"]>(null);
   useEffect(() => {
@@ -68,7 +101,7 @@ export function FoldAllButton({ tab, sections }: FoldAllButtonProps): React.Reac
   }, [tab]);
 
   const back = (): boolean => {
-    returnToFoldLine(tab, sections);
+    takeFoldLine(tab, sectionToReturnTo(tab, sections));
     return true;
   };
 
@@ -78,8 +111,11 @@ export function FoldAllButton({ tab, sections }: FoldAllButtonProps): React.Reac
       data-bonsai-fold-all={tab}
       {...({
         navRef,
-        onMoveUp: back,
-        onMoveDown: () => true,
+        onMoveUp: () => {
+          upFromButton(tab, chain);
+          return true;
+        },
+        onMoveDown: () => takeJobBar(foldAllNavId(tab)) || true,
         onMoveLeft: back,
         onMoveRight: () => true,
         /* LB and RB switch tabs from here as from anywhere: the dock is outside Steam's own Tabs, which never sees them. */

@@ -32,6 +32,14 @@ vi.mock("../../knowledge-library/kbNoteUsedByAnswer", async (importOriginal) => 
   };
 });
 
+/* Copy goes through one function; the Brotato tests read what it was handed. */
+const clipboard = vi.hoisted(() => ({ writes: [] as string[] }));
+vi.mock("../reply-actions/clipboardWrite", () => ({
+  writeClipboardText: async (text: string) => {
+    clipboard.writes.push(text);
+  },
+}));
+
 import {
   MainTabChatTranscript,
   focusKbNotesBlock,
@@ -42,8 +50,6 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiMarkdownChunk";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 function note(overrides: Partial<KbAttachedNote> = {}): KbAttachedNote {
   return {
@@ -303,7 +309,7 @@ describe("a fenced reply", () => {
         success: true,
         context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, tier_class: "", body: { title: "t", paths: [], bullets: [] } }],
         overflow_skips: [],
-        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki" })],
+        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki", game_title: "Hollow Knight" })],
       },
     };
     const { container } = render(
@@ -322,7 +328,7 @@ describe("a fenced reply", () => {
         success: true,
         context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, tier_class: "", body: { title: "t", paths: [], bullets: [] } }],
         overflow_skips: [],
-        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki" })],
+        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki", game_title: "Hollow Knight" })],
       },
     };
     const { container } = render(
@@ -341,7 +347,7 @@ describe("a fenced reply", () => {
         success: true,
         context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, tier_class: "", body: { title: "t", paths: [], bullets: [] } }],
         overflow_skips: [],
-        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki", card: "The infected husk shaped like you." })],
+        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki", card: "The infected husk shaped like you.", game_title: "Hollow Knight" })],
       },
     };
     const { container } = render(
@@ -370,7 +376,7 @@ describe("a fenced reply", () => {
         success: true,
         context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, tier_class: "", body: { title: "t", paths: [], bullets: [] } }],
         overflow_skips: [],
-        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki" })],
+        kb_attached_notes: [note({ name: "Broken Vessel", source_host: "hollowknight.wiki", game_title: "Hollow Knight" })],
       },
     };
     const { container } = render(
@@ -382,6 +388,152 @@ describe("a fenced reply", () => {
     const hideButton = container.querySelector(".bonsai-spoiler-expanded button");
     expect(hideButton).not.toBeNull();
     fireEvent.click(hideButton as HTMLElement);
+    expect(block(container)).toBeNull();
+  });
+
+  /* Plan 103 S1 piece 3: the wait for a cover to open is one answer's own, not the whole page's. */
+  function coveredTurn(id: string, noteName: string): AskThreadCollapsedTurn {
+    return {
+      id,
+      question: `what should i know about ${noteName}`,
+      answer: `\`\`\`bonsai-spoiler\nThat's ${noteName}.\n\`\`\``,
+      transparency: {
+        route: "ollama",
+        success: true,
+        context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, tier_class: "", body: { title: "t", paths: [], bullets: [] } }],
+        overflow_skips: [],
+        kb_attached_notes: [note({ name: noteName, source_host: "hollowknight.wiki", game_title: "Hollow Knight" })],
+      },
+    };
+  }
+
+  /* Plan 103 S1: a fence the screen already opened by itself (a no-story game, or the person's consent) is no
+     cover: nothing is left to tap, so the notes line must not wait for a tap that can never come. */
+  it("shows the block at once when the screen opened the fence by itself (a no-story game)", () => {
+    const turn = { ...coveredTurn("t1", "Elite Boss"), question: "how do i beat the elite boss", appName: "Brotato" };
+    const { container } = render(
+      <MainTabChatTranscript {...baseProps({ askThreadCollapsed: [turn], expandedTurnKey: "t1", strategySpoilerMaskingEnabled: true })} />
+    );
+    expect(container.querySelector(".bonsai-spoiler-reveal-target")).toBeNull();
+    expect(block(container)?.textContent).toContain("Elite Boss");
+  });
+
+  it("shows the block at once when the person's consent opened the fence", () => {
+    const turn = { ...coveredTurn("t1", "Elite Boss"), spoilerConsentEffective: true };
+    const { container } = render(
+      <MainTabChatTranscript {...baseProps({ askThreadCollapsed: [turn], expandedTurnKey: "t1", strategySpoilerMaskingEnabled: true })} />
+    );
+    expect(container.querySelector(".bonsai-spoiler-reveal-target")).toBeNull();
+    expect(block(container)?.textContent).toContain("Elite Boss");
+  });
+
+  it("still waits when a protected note keeps the cover shut on a no-story game", () => {
+    const base = coveredTurn("t1", "Elite Boss");
+    const turn = {
+      ...base,
+      question: "how do i beat the elite boss",
+      appName: "Brotato",
+      transparency: {
+        ...base.transparency!,
+        kb_attached_notes: [note({ name: "Elite Boss", source_host: "hollowknight.wiki", spoiler_protected: true })],
+      },
+    };
+    const { container } = render(
+      <MainTabChatTranscript {...baseProps({ askThreadCollapsed: [turn], expandedTurnKey: "t1", strategySpoilerMaskingEnabled: true })} />
+    );
+    expect(container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
+    expect(block(container)).toBeNull();
+  });
+
+  /* Plan 103 S1 (call 14): while the cover is shut the answer says notes were used, in neutral words. */
+  const caption = (container: HTMLElement): HTMLElement | null => container.querySelector(".bonsai-kb-notes-covered-caption");
+
+  it("draws a neutral caption, naming no note, under an answer whose cover is still shut", () => {
+    const { container } = render(
+      <MainTabChatTranscript
+        {...baseProps({ askThreadCollapsed: [coveredTurn("t1", "Broken Vessel")], expandedTurnKey: "t1", strategySpoilerMaskingEnabled: true })}
+      />
+    );
+    expect(block(container)).toBeNull();
+    const line = caption(container);
+    expect(line?.textContent).toBe("Notes were used for this answer — show the spoiler to see them");
+    expect(line?.textContent).not.toContain("Broken Vessel");
+    expect(line?.textContent).not.toContain("hollowknight");
+  });
+
+  it("makes the caption no stop for the D-pad: its own parent is the turn slot, nothing focusable inside it", () => {
+    const { container } = render(
+      <MainTabChatTranscript
+        {...baseProps({ askThreadCollapsed: [coveredTurn("t1", "Broken Vessel")], expandedTurnKey: "t1", strategySpoilerMaskingEnabled: true })}
+      />
+    );
+    const line = caption(container) as HTMLElement;
+    /* The only Focusable around it is the turn's own slot (which flows its children); the caption adds none. */
+    expect(line.closest('[data-decky-ui="Focusable"]')?.className).toBe("bonsai-chat-turn-slot");
+    expect(line.querySelector('[data-decky-ui], button, [tabindex]')).toBeNull();
+    expect(line.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("swaps the caption for the real notes line when the cover is opened, and back when it is shut again", () => {
+    const { container } = render(
+      <MainTabChatTranscript
+        {...baseProps({ askThreadCollapsed: [coveredTurn("t1", "Broken Vessel")], expandedTurnKey: "t1", strategySpoilerMaskingEnabled: true })}
+      />
+    );
+    fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button") as HTMLElement);
+    expect(caption(container)).toBeNull();
+    expect(block(container)?.textContent).toContain("Broken Vessel");
+
+    fireEvent.click(container.querySelector(".bonsai-spoiler-expanded button") as HTMLElement);
+    expect(block(container)).toBeNull();
+    expect(caption(container)).not.toBeNull();
+  });
+
+  it("draws no caption when the answer used none of the notes, or covers are off, or there are no notes", () => {
+    const covered = coveredTurn("t1", "Broken Vessel");
+    const props = (turn: AskThreadCollapsedTurn, masking: boolean) =>
+      baseProps({ askThreadCollapsed: [turn], expandedTurnKey: turn.id, strategySpoilerMaskingEnabled: masking });
+    usedRule.countEveryNote = false;
+    try {
+      const unrelated = { ...covered, answer: "```bonsai-spoiler\nUse the dash twice.\n```", question: "what now" };
+      expect(caption(render(<MainTabChatTranscript {...props(unrelated, true)} />).container)).toBeNull();
+    } finally {
+      usedRule.countEveryNote = true;
+    }
+    expect(caption(render(<MainTabChatTranscript {...props(covered, false)} />).container)).toBeNull();
+    const noNotes = { ...covered, transparency: { ...covered.transparency!, kb_attached_notes: [] } };
+    expect(caption(render(<MainTabChatTranscript {...props(noNotes, true)} />).container)).toBeNull();
+  });
+
+  it("draws the caption on the live turn too, while the answer is still writing behind a cover", () => {
+    const { container } = render(
+      <MainTabChatTranscript
+        {...baseProps({
+          isAsking: true,
+          expandedTurnKey: "live",
+          askThreadDisplayQuestion: "what is that boss",
+          ollamaResponse: "```bonsai-spoiler\nThat's Broken Vessel.\n```",
+          liveThinking: { summary: null, reasoning: null, kbAttachedNotes: [note({ name: "Broken Vessel", game_title: "Hollow Knight" })] },
+          transparencySnapshot: null,
+          strategySpoilerMaskingEnabled: true,
+        })}
+      />
+    );
+    expect(block(container)).toBeNull();
+    expect(caption(container)?.textContent).toContain("Notes were used for this answer");
+  });
+
+  it("keeps a second covered answer's notes hidden after a cover was opened on the first", () => {
+    const first = coveredTurn("t1", "Broken Vessel");
+    const second = coveredTurn("t2", "Soul Master");
+    const props = (expanded: string) =>
+      baseProps({ askThreadCollapsed: [first, second], expandedTurnKey: expanded, strategySpoilerMaskingEnabled: true });
+    const { container, rerender } = render(<MainTabChatTranscript {...props("t1")} />);
+    fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button") as HTMLElement);
+    expect(block(container)?.textContent).toContain("Broken Vessel");
+
+    rerender(<MainTabChatTranscript {...props("t2")} />);
+    expect(container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
     expect(block(container)).toBeNull();
   });
 });
@@ -941,5 +1093,97 @@ describe("a protected boss note (the answer has no cover of its own)", () => {
       <MainTabChatTranscript {...archivedTurnProps(turn, { strategySpoilerMaskingEnabled: false })} />
     );
     expect(block(container)?.textContent).toContain("Soul Master");
+  });
+});
+
+/*
+ * Plan 103 S1 piece 1: with nothing running a question has no game id and no game name on the screen. The
+ * notes the back end attached name the game it worked out for the turn (their game_title), so a question
+ * about a no-story game such as Brotato gets its covers opened and its Copy press unwrapped.
+ */
+describe("a turn whose game only the attached notes name (nothing running)", () => {
+  const BODY = "Take the shield.";
+  const ANSWER = `Start with armour.\n\n\`\`\`bonsai-spoiler\n${BODY}\n\`\`\`\n\nThen dodge.`;
+  const turnFor = (gameTitle: string, overrides: Partial<AskThreadCollapsedTurn> = {}): AskThreadCollapsedTurn => ({
+    id: "t1",
+    question: "what should i buy in the shop in wave 5",
+    answer: ANSWER,
+    transparency: {
+      route: "ollama",
+      success: true,
+      context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, tier_class: "", body: { title: "t", paths: [], bullets: [] } }],
+      overflow_skips: [],
+      kb_attached_notes: [note({ name: "Shop basics", game_title: gameTitle, source_host: "" })],
+    },
+    ...overrides,
+  });
+  const draw = (turn: AskThreadCollapsedTurn, extra: Partial<MainTabChatTranscriptProps> = {}) =>
+    render(
+      <MainTabChatTranscript
+        {...baseProps({ askThreadCollapsed: [turn], expandedTurnKey: turn.id, strategySpoilerMaskingEnabled: true, ...extra })}
+      />
+    );
+
+  beforeEach(() => {
+    resetSpoilerFenceOpenCountForTests();
+    clipboard.writes.length = 0;
+  });
+
+  it("opens the cover by itself when the notes name a no-story game, and shows the notes line", () => {
+    const { container } = draw(turnFor("Brotato"));
+    expect(container.querySelector(".bonsai-spoiler-reveal-target")).toBeNull();
+    expect(container.textContent).toContain(BODY);
+    expect(block(container)?.textContent).toContain("Shop basics");
+  });
+
+  it("keeps the cover shut when the notes name a story game, or two different games", () => {
+    expect(draw(turnFor("Hollow Knight")).container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
+    const base = turnFor("Brotato");
+    const mixed = {
+      ...base,
+      transparency: {
+        ...base.transparency!,
+        kb_attached_notes: [note({ game_title: "Brotato" }), note({ name: "Other", game_title: "Hollow Knight" })],
+      },
+    };
+    expect(draw(mixed).container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
+  });
+
+  it("keeps the cover shut under Hide more, and when the question itself names a story game", () => {
+    expect(draw(turnFor("Brotato"), { spoilerTier: "strict" }).container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
+    const named = turnFor("Brotato", { question: "is brotato as good as hades for a first run" });
+    expect(draw(named).container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
+  });
+
+  it("opens the live answer's cover the same way, from the notes the poll carries", () => {
+    const { container } = render(
+      <MainTabChatTranscript
+        {...baseProps({
+          isAsking: true,
+          expandedTurnKey: "live",
+          askThreadDisplayQuestion: "what should i buy in the shop in wave 5",
+          ollamaResponse: ANSWER,
+          liveThinking: { summary: null, reasoning: null, kbAttachedNotes: [note({ name: "Shop basics", game_title: "Brotato" })] },
+          transparencySnapshot: null,
+          strategySpoilerMaskingEnabled: true,
+        })}
+      />
+    );
+    expect(container.querySelector(".bonsai-spoiler-reveal-target")).toBeNull();
+    expect(container.textContent).toContain(BODY);
+  });
+
+  it("copies the opened text, not the hidden-block placeholder, on a Brotato answer", async () => {
+    const { container } = draw(turnFor("Brotato"));
+    fireEvent.click(container.querySelector(".bonsai-reply-copy-corner") as HTMLElement);
+    await vi.waitFor(() => expect(clipboard.writes.length).toBe(1));
+    expect(clipboard.writes[0]).toContain(BODY);
+  });
+
+  it("copies the placeholder on a story game's answer", async () => {
+    const { container } = draw(turnFor("Hollow Knight"));
+    fireEvent.click(container.querySelector(".bonsai-reply-copy-corner") as HTMLElement);
+    await vi.waitFor(() => expect(clipboard.writes.length).toBe(1));
+    expect(clipboard.writes[0]).not.toContain(BODY);
   });
 });

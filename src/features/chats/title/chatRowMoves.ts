@@ -4,7 +4,7 @@
  * Purpose: The name, the + and the delete icon all sit in one row in Decky's title bar and share the same
  * way out: Up to the tab bar, Down to the chat's first stop, LB and RB to the previous or next tab. They
  * are written once here so the three stops cannot drift apart. Every one is Steam's transfer onto a
- * registered nav node (AGENTS.md, "The Steam Deck focus graph"), never a plain `focus()`.
+ * registered nav node (docs/focus-graph.md), never a plain `focus()`.
  *
  * Used for: ChatTitleView.tsx (the name), ChatRowIcons.tsx (the + and the delete icon).
  *

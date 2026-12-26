@@ -25,13 +25,21 @@ HOLLOW_KNIGHT = 15
 BALDURS_GATE_3 = 4
 
 
-def build_keyword_corpus(tmp: tempfile.TemporaryDirectory, game_ids: tuple[int, ...] = ()) -> dict:
+def build_keyword_corpus(
+    tmp: tempfile.TemporaryDirectory, game_ids: tuple[int, ...] = (), *, with_notes_folder: bool = False
+) -> dict:
     """Build the corpus under ``tmp`` and return the ``settings`` dict that reads it.
 
     Pass no ``game_ids`` for the whole library: a word-search score depends on how common a word
     is across the whole corpus, so a test of ranking order should use the library a player has.
+    ``with_notes_folder`` adds the notes in data/kb/notes/ the way the real build does (the
+    Black Mesa Vortigaunt note is only there); left off, the corpus is the seed file alone, which
+    every older test's numbers were measured on.
     """
-    seed = json.loads((REPO_ROOT / "data" / "kb" / "strategy_seed.json").read_text(encoding="utf-8"))
+    if with_notes_folder:
+        seed = load_build_rag_db().load_strategy_seed()
+    else:
+        seed = json.loads((REPO_ROOT / "data" / "kb" / "strategy_seed.json").read_text(encoding="utf-8"))
     wanted = set(game_ids) or {g["game_id"] for g in seed["games"]}
     payload = {
         "games": [g for g in seed["games"] if g["game_id"] in wanted],

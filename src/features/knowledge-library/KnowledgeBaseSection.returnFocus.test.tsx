@@ -6,10 +6,10 @@
  * Decky box rebuilds the tab behind it, so the ring lands wherever Steam puts it: the tab bar. The
  * shell already hands the ring back to whichever button opened a box, when that button signed up in
  * modalReturnFocusRegistry.ts and said "it was me" when pressed ("Browse models..." does). Here:
- *  - "Download knowledge base" opens the location box; B or "Not now" returns to it.
+ *  - "Download" opens the location box; B or "Not now" returns to it.
  *  - "Remove" opens its box; Cancel or B returns to Remove.
  *  - Once Remove has gone (the box's Remove button), the ring goes to the button that now stands
- *    where the controls were: "Download knowledge base".
+ *    where the controls were: "Download".
  *
  * Does not: prove the ring moves on the device (jsdom has no Steam ring); that is the Deck row's
  * job. The shell's own close hook is what calls the restore, and is stood in for by calling it here.
@@ -22,16 +22,11 @@ type BoxProps = { onClose?: () => void; onPick?: (p: string, s: string) => void;
 
 const hoisted = vi.hoisted(() => ({ box: null as BoxProps | null }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: ReactElement<BoxProps>) => {
-      hoisted.box = el.props;
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: ReactElement<BoxProps>) => {
+    hoisted.box = el.props;
+  }),
+);
 
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -56,7 +51,7 @@ async function draw(installed: boolean) {
       onCompleteDeckyModalClose={(close) => close()}
     />,
   );
-  const primary = (await screen.findByText(installed ? "Update knowledge base" : "Download knowledge base")).closest(
+  const primary = (await screen.findByText(installed ? "Update" : "Download")).closest(
     "button",
   ) as HTMLButtonElement;
   const remove = installed ? ((await screen.findByText("Remove")).closest("button") as HTMLButtonElement) : null;
@@ -105,7 +100,7 @@ describe("the library's location box", () => {
   });
 });
 
-describe('"Remove knowledge base?"', () => {
+describe('"Remove the knowledge base?"', () => {
   it("Cancel (or B) returns the ring to Remove", async () => {
     const { remove } = await draw(true);
     fireEvent.click(remove!);

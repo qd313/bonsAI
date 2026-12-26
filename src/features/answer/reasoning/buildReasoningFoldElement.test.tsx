@@ -6,7 +6,7 @@
  * Used for: buildReasoningFoldElement.tsx's buildReasoningOpenBlock.
  * Solves: backticks around a quoted tag showed in the opened reasoning in 3 of 6 Deck tries
  *         (workshop:test-evidence/plan70-THINKING-SPOILER-01-try2.json: '`<bonsai-status>`').
- * Does not: test the fold row or its controller wiring; MainTabChatTranscript.reasoningFold.test.tsx does.
+ * Does not: test the fold row or its controller wiring; MainTabChatTranscript.reasoning.test.tsx does.
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";

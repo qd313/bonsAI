@@ -14,7 +14,7 @@ The room is not always 4,096 -- that is only what this server happens to load
 by default, and the model itself can hold far more. And counting characters
 and dividing by 3.5 makes the plugin's own prompts look about a quarter bigger
 than they are, so the plugin trims replies to make space that was never
-needed. Measured on the Deck 2026-09-20; the numbers are in the comments below.
+needed. Measured on the Deck; the numbers are in the comments below.
 Does not: change how much room anything is given, set the size of the room, or
 decide what gets dropped when something will not fit. It only reports honest
 numbers for those decisions to be made from.
@@ -46,14 +46,13 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 from typing import Any, Optional
 
 # What the Deck loads with when nothing asks for anything different. Measured on the Deck
-# 2026-09-20 with Ollama 0.34.1: gemma4:e2b-it-qat reports context_length 4096 in /api/ps,
+# with Ollama 0.34.1: gemma4:e2b-it-qat reports context_length 4096 in /api/ps,
 # while the model itself advertises 131,072. The 4,096 is the server's default, not a limit
 # of the model or of the machine. Kept as the fallback only -- being wrong low costs reply
 # length, being wrong high loses half the question (see below).
 FALLBACK_WINDOW_TOKENS = 4096
 
-# How much room to ask the server for. Measured on the Deck 2026-09-20 and chosen by the
-# maintainer the same day: the model itself can hold 131,072, and asking for four times the
+# How much room to ask the server for. Measured on the Deck: the model itself can hold 131,072, and asking for four times the
 # default costs 0.6 GB of memory and NOTHING else. Against a fixed graphics load the model parked
 # at 4,096 and at 16,384 scored 17,897 and 17,859 -- the same number twice -- and answers came out
 # at the same 21.7 tokens a second at every size with a game running.
@@ -66,7 +65,7 @@ PREFERRED_WINDOW_TOKENS = 16384
 # every affected question a model reload.
 WINDOW_RELOAD_SECONDS_IDLE = 6
 
-# Measured on the Deck 2026-09-20. A question that does not fit is not trimmed to the edge of
+# Measured on the Deck. A question that does not fit is not trimmed to the edge of
 # the room: the server throws away everything but about HALF the room and answers from that.
 # Sending 4,220 tokens into a 4,096-token room delivered 2,051 of them; sending 19,620 into the
 # same room also delivered 2,051. So there is no gentle slope here, only a cliff -- one token

@@ -1,0 +1,34 @@
+<style>
+/* Board 13, shared: the folded Settings and Developer tabs (tabs 1 and 5). Sizes from the Deck's own page
+   (workshop:audit/clean-up-round-four/before/settings-open-normal.json, developer-open-normal.json) and foldedTabs.ts.
+   --s is the Text size step. Every rule starts with .pg. */
+.pg { --s: 1; }
+.pg .qam { background: #0e141b; }
+.pg .k2-tabbar { position: relative; z-index: 4; background: #0e141b; }
+.pg-pane { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.pg-pane::-webkit-scrollbar { display: none; }
+.pg-in { padding: 24px 0 200px; }
+.pg-sec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #1c2530; }
+.pg-line { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 4px; background: #1b2531; color: #8b929a; text-align: left; font-size: calc(11px * var(--s)); }
+.pg-line b { flex: 0 1 auto; font-size: calc(13px * var(--s)); line-height: 1.4; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #d7dadd; }
+.pg-line span { flex: 1 1 0; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-line i { flex: none; width: 10px; font-style: normal; color: #9ce7ff; }
+.pg-body { position: relative; padding: 2px 16px 0; }
+.pg-sw { display: flex; justify-content: space-between; gap: 8px; margin: 0 -16px; padding: 10px 16px; font-size: calc(16px * var(--s)); line-height: 20px; color: #dcdedf; }
+.pg-sw u { flex: none; width: 38px; height: 22px; border-radius: 11px; background: #32373d; position: relative; text-decoration: none; }
+.pg-sw u::after { content: ""; position: absolute; left: 1px; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: #fdfeff; }
+.pg-sw.on u { background: #1a9fff; } .pg-sw.on u::after { left: 17px; }
+.pg-sec:has(.pg-body) .pg-line b { color: #fff; }
+.pg-sw.ring:not(.on) u { background: #565c64; }
+.qam .pg-sw[data-stop].ring { outline: none; background: #32373d; box-shadow: none; }
+.pg-btns { display: flex; gap: 6px; }
+.pg-btns button, .pg-char { flex: 1 1 0; min-height: 30px; padding: 3px 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #9fb0c0; font-size: calc(12px * var(--s)); font-weight: 600; }
+.pg-btns button.on { border-color: rgba(255,255,255,.45); background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.1)); color: #f0f4f8; }
+.pg-char { display: block; width: 100%; min-height: 32px; margin-top: 7px; padding: 4px 10px; text-align: left; color: #e8eef5; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); }
+.pg-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding-top: 8px; background: #0e141b; }
+.pg-all { display: block; width: 79px; height: 28px; margin: 0 10px 8px auto; border: 1px solid rgba(255,255,255,.22); border-radius: 4px; background: linear-gradient(180deg, #30353b, #1e242b); color: #e8eef5; font-size: calc(11px * var(--s)); font-weight: 700; white-space: nowrap; }
+.pg-strip { background: #23262e; border-top: 1px solid #3d4450; padding: 6px 12px 8px; font-size: calc(11px * var(--s)); line-height: 15px; color: #dcdedf; }
+.pg-strip b { display: block; font-size: calc(10px * var(--s)); line-height: 13px; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+.pg-info { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: none; font-size: calc(12px * var(--s)); color: #9fb7d5; }
+.pg-info b { font-weight: 600; color: #d9d9d9; }
+</style>

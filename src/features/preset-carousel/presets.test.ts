@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT,
@@ -13,6 +15,7 @@ import {
   frozenTestChipsActive,
   SHOW_BETA_PRESET_CHIPS,
 } from "./presets";
+import { repoRoot } from "../../test-harness/repoPaths";
 import { questionBypassesOllamaPcIpRequirement } from "../ask/flow/localOnlyAskCommands";
 
 /** Regression tests for preset sampling and category detection heuristics. */
@@ -32,7 +35,7 @@ describe("presets", () => {
     expect(detectPromptCategory("Diagnose a slow Ollama response")).toBe("ollama");
     expect(detectPromptCategory("How do I find Ollama on my LAN?")).toBe("ollama");
     expect(detectPromptCategory("What should I do if Ask times out?")).toBe("ollama");
-    expect(detectPromptCategory("How do I use Find LAN on the Ollama tab?")).toBe("ollama");
+    expect(detectPromptCategory("How do I use Find LAN to reach Ollama?")).toBe("ollama");
     expect(detectPromptCategory("How do I bind a BonsAI quick-launch chord?")).toBe("controls");
     expect(detectPromptCategory("How do I enable token streaming?")).toBe("general");
     expect(detectPromptCategory("What should I expect while answers stream in?")).toBe("general");
@@ -44,12 +47,42 @@ describe("presets", () => {
     // the exact match ever stopped firing (e.g. a wording change added a "for ..." clause, which
     // detectPromptCategory strips before comparing), these would silently reclassify as
     // "strategy" instead of failing loudly. This test is the tripwire for that.
-    expect(detectPromptCategory("How do I turn on Thinking mode?")).toBe("general");
+    expect(detectPromptCategory("How do I make it think before it answers?")).toBe("general");
     expect(detectPromptCategory("What does Kids master lock do?")).toBe("general");
-    expect(detectPromptCategory("What is Caveman reply style?")).toBe("general");
+    expect(detectPromptCategory("How do I get Caveman to answer me?")).toBe("general");
     expect(detectPromptCategory("Where do your game tips come from?")).toBe("general");
     expect(detectPromptCategory("How do I start a new named chat?")).toBe("general");
     expect(detectPromptCategory("How do I ask about a game that isn't running?")).toBe("general");
+  });
+
+  // One list for both languages: tests/test_power_words_need_company.py reads the same file.
+  // A power button is a suggestion from one of these three topics.
+  const POWER_TOPICS = ["battery", "performance", "thermal"];
+  const { cases } = JSON.parse(
+    readFileSync(resolve(repoRoot(), "tests", "contracts", "power-questions.json"), "utf-8"),
+  ) as { cases: { question: string; power: boolean; button_topic: string }[] };
+
+  it.each(cases.filter((c) => !c.power))("a game question is not a power topic: $question", (c) => {
+    const topic = detectPromptCategory(c.question);
+    expect(topic).toBe(c.button_topic);
+    expect(POWER_TOPICS).not.toContain(topic);
+    // The troubleshooting set has one performance button for every question filed there.
+    if (topic === "troubleshooting") return;
+    for (let i = 0; i < 25; i += 1) {
+      const shown = getContextualPresets(topic, 3);
+      expect(shown.filter((p) => POWER_TOPICS.includes(p.category)).map((p) => p.text)).toEqual([]);
+    }
+  });
+
+  it("a piece of a longer word is not a power word", () => {
+    expect(detectPromptCategory("Is Final Fantasy a long story?")).toBe("general");
+    expect(detectPromptCategory("Where is the village with the red flag?")).toBe("general");
+  });
+
+  it.each(cases.filter((c) => c.power))("a Deck question keeps its power buttons: $question", (c) => {
+    const topic = detectPromptCategory(c.question);
+    expect(topic).toBe(c.button_topic);
+    expect(getContextualPresets(topic, 3).some((p) => POWER_TOPICS.includes(p.category))).toBe(true);
   });
 
   it("returns contextual presets with requested length", () => {
@@ -197,7 +230,7 @@ describe("unfinished chips stay hidden", () => {
     "Open Steam Input config",
     "How do I bind a BonsAI quick-launch chord?",
     "How do I find Ollama on my LAN?",
-    "How do I use Find LAN on the Ollama tab?",
+    "How do I use Find LAN to reach Ollama?",
   ];
   afterEach(() => setFrozenTestChips([]));
 

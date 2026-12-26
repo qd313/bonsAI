@@ -23,6 +23,14 @@ import { Navigation, Router } from "@decky/ui";
 import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSurvival";
+import { kidsLocked } from "../permissions/pressedAllow";
+import { noteOwnCapture, ownCaptureNoticeBody } from "./freshScreenshot";
+import {
+  endOwnCaptureReopening,
+  ownCaptureReopeningHasPicture,
+  startOwnCaptureReopening,
+  useOwnCaptureReopening,
+} from "./ownCaptureReopening";
 
 type RecentScreenshotsResponse = {
   success: boolean;
@@ -92,10 +100,15 @@ export type UseScreenshotBrowserOptions = {
  *    most recent screenshots, then removes duplicates before storing them.
  * 3. `onTakeScreenshot()` checks permission first, asks Steam to take and
  *    save a screenshot, closes the side menu so the flash is not hidden
- *    behind it, shows a toast either way, and reloads the list on success.
+ *    behind it, shows a toast either way, hands the new picture to the
+ *    just-taken-screenshot offer (`freshScreenshot.ts`, Media library
+ *    permission only), and reloads the list on success. It also notes that
+ *    the next opening of the panel follows bonsAI's own capture
+ *    (`ownCaptureReopening.ts`), so the offer may take the ring that once.
  * 4. `onOpenScreenshotBrowser()` opens the panel and loads the list, but
- *    only when permission is granted — otherwise it shows an inline
- *    message instead of calling the backend at all.
+ *    only when permission is granted — otherwise the panel asks for it
+ *    (useScreenshotAllowCard.tsx), and under the Kids lock an inline message
+ *    says why, without calling the backend at all.
  * 5. `onCloseScreenshotBrowser()` closes the panel and clears any error.
  * 6. `onSelectRecentScreenshot()` marks a screenshot as the pending
  *    attachment for the next question, closes the panel, and confirms
@@ -126,6 +139,7 @@ export function useScreenshotBrowser({
     () => peekBonsaiSessionPendingRestore()?.selectedAttachment ?? null,
   );
   const screenshotBrowserHostRef = useRef<HTMLDivElement>(null);
+  useOwnCaptureReopening();
 
   const loadRecentScreenshots = useCallback(async (limit: number = 24) => {
     const runningApp = Router.MainRunningApp;
@@ -157,7 +171,7 @@ export function useScreenshotBrowser({
     setMediaError("");
     if (!mediaLibraryAccess && !filesystemWrite) {
       const permissionMsg =
-        "Enable Read game & screenshot context in Permissions to save game screenshots.";
+        "Enable Screenshots and game logs in Settings, under Permissions, to save game screenshots.";
       setMediaError(permissionMsg);
       toaster.toast({ title: "Screenshot not saved", body: permissionMsg, duration: 4500 });
       return;
@@ -165,6 +179,7 @@ export function useScreenshotBrowser({
     const runningApp = Router.MainRunningApp;
     const appId = runningApp?.appid?.toString() ?? "";
     setIsCapturingScreenshot(true);
+    startOwnCaptureReopening();
     try {
       const rpcPromise = callDeckyWithTimeout<
         [string],
@@ -173,6 +188,7 @@ export function useScreenshotBrowser({
       Navigation.CloseSideMenus();
       const response = await rpcPromise;
       if (!response?.success || !response.item?.path) {
+        endOwnCaptureReopening();
         const failMsg = response?.error ?? "Could not save a game screenshot.";
         setMediaError(failMsg);
         toaster.toast({
@@ -183,13 +199,21 @@ export function useScreenshotBrowser({
         return;
       }
       setMediaError("");
+      // Attaching needs the Media library permission, so only then is the picture offered.
+      if (mediaLibraryAccess) {
+        ownCaptureReopeningHasPicture(response.item.name);
+        noteOwnCapture(response.item);
+      } else {
+        endOwnCaptureReopening();
+      }
       toaster.toast({
         title: "Screenshot saved",
-        body: "Find it under Attach → Attach recent screenshot.",
+        body: mediaLibraryAccess ? ownCaptureNoticeBody() : "Find it under Attach → Attach recent screenshot.",
         duration: 3200,
       });
       await loadRecentScreenshots(24);
     } catch (e: unknown) {
+      endOwnCaptureReopening();
       const errMsg = formatDeckyRpcError(e);
       setMediaError(errMsg);
       toaster.toast({
@@ -207,7 +231,7 @@ export function useScreenshotBrowser({
     setIsScreenshotBrowserOpen(true);
     setMediaError("");
     if (!mediaLibraryAccess) {
-      setMediaError("Enable Media library access in Permissions to attach screenshots.");
+      if (kidsLocked()) setMediaError("Enable Screenshots and game logs in Settings, under Permissions, to attach screenshots.");
       return;
     }
     await loadRecentScreenshots(24);

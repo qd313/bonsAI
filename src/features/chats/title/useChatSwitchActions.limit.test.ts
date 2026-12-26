@@ -15,14 +15,14 @@ import { useChatSwitchActions } from "./useChatSwitchActions";
 
 const chats = (n: number) => Array.from({ length: n }, (_, i) => chatRow(`c${i}`, `Chat ${i}`));
 
-async function press(count: number, step: "previous" | "next", active: string) {
+async function press(count: number, step: "previous" | "next", active: string, atCreate = false) {
   const setAtCreate = vi.fn();
   const onSelectSlot = vi.fn(async () => undefined);
   const { result } = renderHook(() =>
     useChatSwitchActions({
       summaries: chats(count),
       activeSlotId: active,
-      atCreate: false,
+      atCreate,
       setAtCreate,
       onSelectSlot,
     }),
@@ -51,5 +51,19 @@ describe("RT and LT between saved chats at ten", () => {
     expect(next.onSelectSlot).toHaveBeenCalledWith("c1");
     const previous = await press(10, "previous", "c4");
     expect(previous.onSelectSlot).toHaveBeenCalledWith("c3");
+  });
+});
+
+describe("RT from the new-chat spot onto a chat that cannot be read", () => {
+  it("hands the pick a way to put the spot back; from a chat it hands nothing", async () => {
+    /* The spot sits over c1; RT goes to the newest chat, c0, which is not the open one. */
+    const fromSpot = await press(5, "next", "c1", true);
+    expect(fromSpot.onSelectSlot).toHaveBeenCalledWith("c0", { putNewChatBack: expect.any(Function) });
+    fromSpot.setAtCreate.mockClear();
+    (fromSpot.onSelectSlot.mock.calls[0] as unknown as [string, { putNewChatBack: () => void }])[1].putNewChatBack();
+    expect(fromSpot.setAtCreate).toHaveBeenCalledWith(true);
+
+    const fromChat = await press(5, "next", "c1");
+    expect(fromChat.onSelectSlot).toHaveBeenCalledWith("c2");
   });
 });

@@ -1,0 +1,171 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 1500,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Wanted level one star (police)",
+      "card": "Summary: At one star the police do not fire at you, and officers aim to arrest you. It is the one level where that is true.\nWeak points: To shake them, get out of the search circle, roughly two city blocks across at one star, and stay out for several seconds; the police give up and the stars disappear. Until then their cars drive at a moderate pace and try to hem you in rather than hit you.\nTips: One star comes from minor things such as attacking civilians, damaging a vehicle, stealing a car in sight of police or passing a toll booth without paying. On foot you can resist arrest, but that jumps you to two stars and the police start shooting; keeping a one-star level for a while also leads to two stars.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_IV",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082538",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1501,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Wanted level two stars (police shotguns)",
+      "card": "Summary: Two stars is where guns come out, and some officers may carry pump shotguns. In a chase they try to drive past you or push you off the road.\nDanger: Reaching two stars sends extra police cars, and the front-seat passengers, when they are fit-type officers, get out holding pump shotguns. After a crash, expect the cars to close in and trap you.\nTips: Two stars come from firing a gun or setting off an explosion near an officer, punching an officer again and again, killing many people quickly, wrecking a gas station's fuel pump or a Gruppe 6 Securicar, and resisting arrest.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_IV",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082538",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1502,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Wanted level three stars (NOOSE, Police Maverick)",
+      "card": "Summary: NOOSE joins in at three stars. Its Cruisers and Patriots hunt you down, closing off bridges and main roads with roadblocks, and a Patriot may charge straight at you. A Police Maverick also arrives; after dark it keeps a spotlight on you, and its officers shoot whenever they have a clear line of fire.\nWeak points: The helicopter now and then quits the chase if you vanish underground, if you kill the two riflemen aboard, or if you stay shut inside some large structure for a good while.\nTips: From three stars you can no longer board the subway, and Police Predator patrol boats are sent if you are in or near water. Three stars come from killing or wounding an officer with a gun, or from carrying on with the damage and fighting back at the police.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_IV",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082538",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1503,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Wanted level four stars (FIB, NOOSE Tactical Response Unit)",
+      "card": "Summary: Four stars adds a heavier response: either the FIB or the NOOSE Tactical Response Unit, riding in Enforcer armored vans or FIB Buffalo sedans with four officers apiece. The search area grows to about the size of Bohan.\nDanger: Carbine rifles are what they mostly use, with some carrying SMGs or pump shotguns, and their body armor means more of your gunfire is needed to put them down.\nTips: They can take around 30 seconds to arrive. Driving fast or switching vehicles all the time seems to make the FIB more likely to turn up. Four stars also come from going onto the runway at Francis International Airport or into the Civilization Committee grounds in Algonquin.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_IV",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082538",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1504,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Wanted level five and six stars (Annihilators, snipers)",
+      "card": "Summary: At five stars two NOOSE Annihilator helicopters replace the Police Mavericks, and in the main game every officer fires on you while chasing.\nDanger: Chasing officers get more skilled behind the wheel and will try a PIT Maneuver to send you spinning. The two forces, FIB and NOOSE, are present in equal numbers. Sniper officers with Combat Sniper rifles take shots at you from among tall buildings whenever they can see you.\nWeak points: RPGs, assault rifles and other Annihilators hurt an Annihilator badly, and a lone rocket into its fuselage can bring it down.\nTips: At six stars the search area covers roughly the borough of Broker and Dukes. No military units are sent, and officers with PSG-1 sniper rifles keep spawning.",
+      "source_url": "https://gta.fandom.com/wiki/Wanted_Level_in_GTA_IV",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2082538",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1505,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Police Maverick",
+      "card": "Summary: Three stars brings a Police Maverick with a pilot and two riflemen aboard. The riflemen carry carbine rifles and open fire as soon as they see you.\nWeak points: Shoot the people in the front seats from a high spot or with an assault rifle; the cockpit is exposed. Its lower windows may be a weak spot too when it flies directly over you.\nTips: At four stars NOOSE crew replace the officers aboard if NOOSE is sent, and from five stars an Annihilator can replace the helicopter. Shooting the pilot lets it drift down undamaged about half the time; otherwise it spins and explodes.",
+      "source_url": "https://gta.fandom.com/wiki/Police_Maverick_(HD_Universe)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2062574",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1506,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Yardies",
+      "card": "Summary: Jamaican posses that act as one loose group. You will meet them mostly around Beechwood City in Broker, and less in Schottler and Willis. Their cars are painted green, black and gold, like the Jamaican flag.\nWeapons: Expect pistols, Micro Uzis and pump shotguns from the members on the street.\nTips: Do not attack them before the mission Shadow, or they turn hostile. They welcome you onto their turf, and once Shadow is done they defend you if you get into a fight or a pedestrian attacks you.",
+      "source_url": "https://gta.fandom.com/wiki/Yardies",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2073171",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1507,
+      "game_id": 19,
+      "section_type": "enemy",
+      "name": "Spanish Lords",
+      "card": "Summary: A Puerto Rican gang and one of the biggest street gangs in the game. They hold South Bohan, Cerveza Heights, East Holland and Alderney City, plus Fortside but only at night, and dress in black and gold or red and blue.\nWeapons: At night expect Micro SMGs and pistols. If you hit a car with one of them inside, he may get out holding a knife.\nTips: In Alderney City they share turf with the Korean Mob and do not fight each other; they sometimes ride in the same car, and both attack you if that car is damaged, and they turn on each other if you start a shoot-out.",
+      "source_url": "https://gta.fandom.com/wiki/Spanish_Lords",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2070202",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1508,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "Body Armor",
+      "card": "Summary: Body armor is, in most cases, drawn as a blue vest. On the HUD it is a blue half-circle meter beside the radar, next to the green health meter. Aim at a target in armor, usually a NOOSE or FIB agent, and a small light blue circle shows by the reticle.\nUses: It soaks up gunfire, explosions and fire so your health lasts longer. It does not protect you from falls, from being hit by a vehicle on foot, or from melee attacks.\nWhere to get it: The underground gun shops sell it for $500 once the mission Do You Have Protection? is done. It also lies around the city with a red glow, and an Enforcer van gives you only about a third of a full vest.",
+      "source_url": "https://gta.fandom.com/wiki/Body_Armor",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2083689",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1509,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "Health packs and food",
+      "card": "Summary: Health packs look like medical kits and are scattered across Liberty City: mostly in quiet corners, and also in hospitals and subway stations.\nUses: Food from Cluckin' Bell, Burger Shot, street vendors or vending machines puts health back by varying amounts, and drinks usually give back less.\nTips: Dial 911, then 2, to call an ambulance; the paramedics restore your health and charge up to $950, depending on how hurt you are. You cannot raise your maximum health in GTA IV, and saving the game also refills it.",
+      "source_url": "https://gta.fandom.com/wiki/Health",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2063152",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1510,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "Underground Gun Shops",
+      "card": "Summary: Three underground gun shops stand in Downtown Broker, Chinatown in Algonquin and Port Tudor in Alderney, and they open with the mission Do You Have Protection?.\nUses: You walk up to a table to look at a gun; ammo costs less than the gun, and the stock grows as the story goes on. A Pistol costs $600, a Pump Shotgun or Micro SMG $1,200, and an Assault Rifle $3,500.\nTips: You cannot enter with a wanted level, because the door stays locked. Do not shoot the clerk: guards loitering at the entrance defend the shop, and if you kill the owner they attack with Combat Shotguns and SMGs and the shop will not sell to you for a while.",
+      "source_url": "https://gta.fandom.com/wiki/Underground_Gun_Shops",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2063857",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1511,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "Car Bomb",
+      "card": "Summary: Four blocks of explosive with a phone wired to them, planted under a vehicle and set off by calling Packie and choosing Detonate.\nUses: Setting it off gives you no wanted level, which makes it a handy way to destroy Securicars.\nTips: Packie sends car bombs to wherever you are as a friend favor. The bombs can only be planted under a car, a bus or a light van.",
+      "source_url": "https://gta.fandom.com/wiki/Car_Bomb",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2071122",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1512,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "RPG",
+      "card": "Summary: Nothing else in the game is as powerful. One direct hit destroys any target, and the blast also hurts everyone close by.\nUses: A rocket that travels as far as it can go detonates on its own. If its tip strikes a solid structure at around 25 degrees it is deflected instead. You aim over the shoulder, which lets you strafe while aiming and shoot from behind cover.\nTips: To buy one, finish the mission Babysitting and visit the underground gun shops: $15,000, then $5,000 per extra rocket. The easiest free pickup is on a big rock in the water, just north of Northwood. Against a helicopter, a near miss can be enough, since the blast can make the pilot lose control and crash.",
+      "source_url": "https://gta.fandom.com/wiki/RPG_(HD_Universe)",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2039240",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1513,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "Molotov Cocktail",
+      "card": "Summary: A thrown bottle of Cherenkov Vodka that sets things on fire, and the only fire-based weapon you can use.\nUses: One bottle sets an enemy on fire and drops him for a short time, and a second can burn him to death; armored NOOSE and FIB agents may need a third, because body armor suppresses the fire.\nTips: Underground gun shops sell them for $500 after the mission The Master and the Molotov. From a car it is hard to use, as the bottle has to hit the target directly, but four bottles set a car ablaze and six destroy it or leave it unusable.",
+      "source_url": "https://gta.fandom.com/wiki/Molotov_Cocktails",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2076588",
+      "crawled_at": "2026-11-02"
+    },
+    {
+      "section_id": 1514,
+      "game_id": 19,
+      "section_type": "item",
+      "name": "Grenade",
+      "card": "Summary: A thrown grenade you can drop at your feet, hold to cook before throwing, or throw back; if you hold it too long it beeps and then explodes in your hand.\nUses: Your own grenades threaten you more than the enemy: an enemy standing at any real distance from the blast will probably live. Enemies also retreat when a grenade is about to go off.\nTips: Dropped from a moving car they beat Molotov Cocktails, because of their far larger blast, but keep driving so your own car is not caught. The underground gun shops sell them for $1,000 after the mission Deconstruction for Beginners.",
+      "source_url": "https://gta.fandom.com/wiki/Grenades",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "2087377",
+      "crawled_at": "2026-11-02"
+    }
+  ]
+}

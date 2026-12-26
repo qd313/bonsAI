@@ -1,0 +1,409 @@
+{
+  "game_id": 4,
+  "licence": "CC-BY-SA-4.0 (Wikipedia, read 2026-10-25 through scripts/kb/fetch_wiki_live_pages.py)",
+  "sections": [
+    {
+      "section_id": 1000,
+      "name": "Owlbear",
+      "page": "Owlbear",
+      "revision": "1376133251",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "A cross between a bear and an owl that hugs like a bear and attacks with its beak; Baldur's Gate 3 lists owlbears among its Forgotten Realms monsters.",
+          "from": [
+            {
+              "page": "Owlbear",
+              "revision": "1376133251",
+              "quote": "An owlbear is depicted as a cross between a bear and an owl, which \"hugs\" like a bear and attacks with its beak.",
+              "quote_sits": "editors' prose",
+              "quote_at": "lead section"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "The game features monsters from the Forgotten Realms, including owlbears, gnolls, and mind flayers.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Setting"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "In the tabletop lore an owlbear is a meat-eater with a fierce temper. A mated pair shares a cave, and it will go after anything larger than a mouse.",
+          "from": [
+            {
+              "page": "Owlbear",
+              "revision": "1376133251",
+              "quote": "owlbears are carnivorous creatures, famed for their aggression and ferocity; they live in mated pairs in caves and hunt any creature bigger than a mouse.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Concept"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 1001,
+      "name": "Githyanki Warriors",
+      "page": "Githyanki",
+      "revision": "1365291468",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "A race of warriors, almost always evil, who attack the mind flayer ship at the start of the game riding red dragons.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "the ship comes under attack from githyanki warriors riding red dragons",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Plot"
+            },
+            {
+              "page": "Githyanki",
+              "revision": "1365291468",
+              "quote": "Alignment || Almost always any evil",
+              "quote_sits": "table cell",
+              "quote_at": "infobox"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "They are after a companion's prism. Tabletop lore calls them ancient enemies of the githzerai, and says they began as the slave army that rose against the mind flayers.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Shadowheart's mysterious prism, a device that is sought after by the githyanki",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Plot"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Of the ten companions, six can be chosen as the player character in the character creator.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Characters"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Shadowheart is a half-human, half-high elf cleric of Shar",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Characters"
+            },
+            {
+              "page": "Githyanki",
+              "revision": "1365291468",
+              "quote": "They are cousins and ancient enemies to the githzerai.",
+              "quote_sits": "editors' prose",
+              "quote_at": "lead section"
+            },
+            {
+              "page": "Githyanki",
+              "revision": "1365291468",
+              "quote": "The illithid empire was shattered by the slave rebellion",
+              "quote_sits": "editors' prose",
+              "quote_at": "Fictional history"
+            },
+            {
+              "page": "Githyanki",
+              "revision": "1365291468",
+              "quote": "Having won the war, Gith continued to treat her people (who would become known as the githyanki",
+              "quote_sits": "editors' prose",
+              "quote_at": "Fictional history"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 1002,
+      "name": "Minthara",
+      "page": "Minthara",
+      "revision": "1366636360",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "A drow paladin who leads a band of goblins and other creatures for the game's antagonist in the first act and clashes with the Emerald Grove refugee settlement.",
+          "from": [
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "Race || Drow",
+              "quote_sits": "table cell",
+              "quote_at": "infobox"
+            },
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "Class || Paladin",
+              "quote_sits": "table cell",
+              "quote_at": "infobox"
+            },
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "she leads a band of goblins and other creatures in service of the game's antagonist",
+              "quote_sits": "editors' prose",
+              "quote_at": "Appearances"
+            },
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "This brings her into conflict with a refugee settlement called the Emerald Grove",
+              "quote_sits": "editors' prose",
+              "quote_at": "Appearances"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "You can join her raid on the grove, fight her and kill her along with her goblins, or skip the raid and spare her: either knock her out with non-lethal damage while you kill her commanders, or simply leave her alone.",
+          "from": [
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "the player may either help her raid it or oppose and kill her and her goblins",
+              "quote_sits": "editors' prose",
+              "quote_at": "Appearances"
+            },
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "the player may avoid the raid entirely and keep her alive by either knocking her out with non-lethal damage while killing her commanders or ignoring her entirely",
+              "quote_sits": "editors' prose",
+              "quote_at": "Appearances"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "If you skip the raid and spare her, the grove is lost.",
+          "from": [
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "though this option will cause the grove to be slaughtered off-screen",
+              "quote_sits": "editors' prose",
+              "quote_at": "Appearances"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 1003,
+      "name": "Goblin Horde",
+      "page": "Goblin (Dungeons & Dragons)",
+      "revision": "1376133633",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "Goblins are evil humanoids, a common and weaker monster kind in the tabletop game. In the first act a goblin horde that worships a cult of the Absolute is up against the druids and the tiefling refugees at the Emerald Grove.",
+          "from": [
+            {
+              "page": "Goblin (Dungeons & Dragons)",
+              "revision": "1376133633",
+              "quote": "goblins are a common and fairly weak race of evil humanoid monsters",
+              "quote_sits": "editors' prose",
+              "quote_at": "lead section"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "local druids and tiefling refugees face off against the goblin horde that worships a cult of the \"Absolute\"",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Plot"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "The first-edition tabletop monster book describes goblins as a tribal society in dismal surroundings, and low-level characters often face them. The first act's locations include a goblin camp, and Minthara leads a band of goblins in that act.",
+          "from": [
+            {
+              "page": "Goblin (Dungeons & Dragons)",
+              "revision": "1376133633",
+              "quote": "The goblin appears in the first edition Monster Manual (1977), where it is described as having a tribal society and dwelling in dismal surroundings.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Publication history > Advanced Dungeons & Dragons 1st edition (1977–1988)"
+            },
+            {
+              "page": "Goblin (Dungeons & Dragons)",
+              "revision": "1376133633",
+              "quote": "Goblins are non-human monsters that low-level player characters often face in combat.",
+              "quote_sits": "editors' prose",
+              "quote_at": "lead section"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Players have access to several locations, including a druids' grove, goblin camp, and a monastery",
+              "quote_sits": "editors' prose",
+              "quote_at": "Narrative > Setting"
+            },
+            {
+              "page": "Minthara",
+              "revision": "1366636360",
+              "quote": "she leads a band of goblins and other creatures in service of the game's antagonist",
+              "quote_sits": "editors' prose",
+              "quote_at": "Appearances"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 1004,
+      "name": "Explosive Barrel",
+      "page": "Baldur's Gate 3",
+      "revision": "1381526328",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "A barrel that counts as an item you can store in your camp stash and as an environmental element you can exploit in combat.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Environmental elements like explosive barrels can be exploited",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Combat"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Items, like explosive barrels, can be sent to a camp stash and retrieved later.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Quests and exploration"
+            }
+          ]
+        },
+        {
+          "label": "Uses",
+          "text": "In a fight, explosive barrels are part of the surroundings you can turn to your advantage.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Environmental elements like explosive barrels can be exploited",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Combat"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "You can send a barrel to your camp stash and take it out again later.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Items, like explosive barrels, can be sent to a camp stash and retrieved later.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Quests and exploration"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 1005,
+      "name": "Potions",
+      "page": "Baldur's Gate 3",
+      "revision": "1381526328",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "Drinkable items, including health potions and one that lets you talk to animals.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Using a spell or potion, players can speak to any encountered animal",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Quests and exploration"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "as if they are a health potion",
+              "quote_sits": "editors' prose",
+              "quote_at": "Reception"
+            }
+          ]
+        },
+        {
+          "label": "Uses",
+          "text": "Drinking a potion consumes a bonus action; attacking with a sword or casting a spell consumes an action.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Major instructions to a character, like attacking with a sword or casting a spell, consume an action. Smaller commands, like jumping or drinking a potion, consume a bonus action.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Combat"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "Actions, bonus actions and movement are separate turn resources, so a potion does not cost you your attack or spell.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "The primary resources are actions, bonus actions, and movement.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Combat"
+            },
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Major instructions to a character, like attacking with a sword or casting a spell, consume an action. Smaller commands, like jumping or drinking a potion, consume a bonus action.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Combat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 1006,
+      "name": "Weapon Poison",
+      "page": "Baldur's Gate 3",
+      "revision": "1381526328",
+      "lines": [
+        {
+          "label": "Summary",
+          "text": "Poison that weapons can be dipped in, one of the combat options the game lists beside exploiting explosive barrels.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Environmental elements like explosive barrels can be exploited, and weapons can be dipped in poison.",
+              "quote_sits": "editors' prose",
+              "quote_at": "Gameplay > Combat"
+            }
+          ]
+        },
+        {
+          "label": "Tips",
+          "text": "You apply it by using the poison item itself, much as you would use a health potion. Polygon's reviewer thought that was unintuitive.",
+          "from": [
+            {
+              "page": "Baldur's Gate 3",
+              "revision": "1381526328",
+              "quote": "Polygon's Maddy Myers criticised some elements as unintuitive, citing how weapons are dipped in poison by interacting with them as if they are a health potion instead of the \"dip weapon\" function",
+              "quote_sits": "editors' prose",
+              "quote_at": "Reception"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

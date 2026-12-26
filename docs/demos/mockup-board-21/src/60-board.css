@@ -1,0 +1,81 @@
+<style>
+/* Board 21. Every name starts with t21. The first block is board 20's: each tab brings its own few lines. */
+.brief { display: block; margin-bottom: 6px; }
+.brief > section, .brief > .note-box, .brief > .summary, .brief h2 small, .tabbtn .tab-stars, .overall > p { display: none; }
+.brief h2 { margin-bottom: 14px; }
+.brief p.t21-lead { font-size: 17px; line-height: 1.45; color: var(--ink); max-width: 62ch; margin: 0 0 8px; }
+.opt { grid-template-columns: minmax(0, 1fr); }
+.opt-desc:empty { display: none; }
+.t21-line { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.t21-sug > span { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--leaf-ink); background: var(--leaf); }
+.t21-go { display: block; width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: 10px; background: #1a9fff; color: #fff; font: 700 17px/1.2 var(--font-body); cursor: pointer; touch-action: manipulation; }
+.t21-go.again { background: var(--card-line); color: var(--ink); }
+.t21-photo { margin: 4px 0 0; }
+.t21-photo img { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 8px; border: 1px solid var(--card-line); }
+.t21-photo figcaption { font-size: 16px; line-height: 1.4; color: var(--ink); margin-bottom: 6px; }
+
+/* one piece of the panel: the dark ground and Steam's letters */
+.t21-cut { position: relative; overflow: hidden; border: 2px solid #272d36; border-radius: 6px; background: #0e141b; color: #dcdedf; font-family: var(--q-font); }
+.t21-ring { outline: 3px solid #fff; outline-offset: -1px; }
+
+/* tab 1: a long answer, the line under it and the question box */
+.t21-read { position: relative; height: 262px; overflow: hidden; padding: 0 12px; }
+.t21-step { display: flex; gap: 10px; margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; background: #16202b; font-size: 16px; line-height: 1.35; }
+.t21-step b { flex: none; min-width: 1.5em; color: #9ce7ff; }
+.t21-step.end { background: #1d2a1f; color: #cfe8d2; }
+.t21-dock { border-top: 1px solid #2b3846; background: #131b24; padding: 8px 12px 12px; display: grid; gap: 8px; }
+.t21-dock div { border-radius: 6px; padding: 8px 10px; font-size: 15px; line-height: 1.3; }
+.t21-dock .det { color: #9ce7ff; text-align: center; }
+.t21-dock .box { background: #2b3038; color: #8b929a; }
+.t21-says { margin: 8px 0 0; min-height: 2.8em; font-size: 16px; line-height: 1.4; color: var(--ink-2); }
+.t21-says b { color: #fbbf24; }
+.t21-says b.good { color: var(--leaf); }
+
+/* tab 2: the end of an answer */
+.t21-ans { padding: 12px; display: grid; gap: 10px; min-height: 212px; align-content: start; }
+.t21-ans p { margin: 0; padding: 10px 12px; border-radius: 6px; background: #16202b; font-size: 16px; line-height: 1.4; }
+.t21-rate { display: flex; gap: 8px; }
+.t21-rate span { flex: 1 1 0; text-align: center; padding: 8px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); font-size: 15px; }
+.t21-ans .warn { background: none; padding: 0 2px; display: flex; gap: 8px; color: #fbbf24; font-size: 15.5px; }
+.t21-pop { position: absolute; right: 8px; bottom: 8px; left: 40px; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 6px; background: #23262e; box-shadow: 0 6px 18px rgba(0,0,0,.6); font-size: 15px; line-height: 1.35; transition: transform .35s, opacity .35s; }
+.t21-pop.off { transform: translateY(130%); opacity: 0; }
+.t21-pop b { display: block; color: #fff; }
+.t21-pop i { flex: none; width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; background: #2f6b3a; color: #fff; font: 700 18px/1 var(--q-font); }
+
+/* tab 3: the round arrow and the two pictures */
+.t21-ask { padding: 12px; display: grid; gap: 14px; }
+.t21-ask small { display: block; margin-bottom: 4px; font-size: 14px; color: #8fa8c4; }
+.t21-q { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 6px; background: #1d3a57; font-size: 16px; line-height: 1.35; }
+.t21-q > span:nth-child(2) { flex: 1 1 auto; }
+.t21-arrow { flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; }
+.t21-arrow svg { display: block; width: 100%; height: 100%; }
+.t21-pic { flex: none; width: 46px; height: 46px; border-radius: 6px; display: grid; place-items: center; font: 700 24px/1 var(--q-font); color: #fff; }
+.t21-pic.p1 { background: linear-gradient(160deg, #3f8f5a, #17402a); }
+.t21-pic.p2 { background: linear-gradient(160deg, #b45f3a, #4a1f13); }
+.t21-pic.none { background: none; border: 2px dashed #4b5866; color: #8b98a6; font-size: 13px; }
+.t21-field { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; background: #2b3038; color: #8b929a; font-size: 15.5px; min-height: 46px; }
+.t21-got { display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: 16px; line-height: 1.35; }
+.t21-got em { font-style: normal; color: #fbbf24; }
+.t21-got em.good { color: #7ee2a0; }
+
+/* tab 4: the connection line, one and a half times its size */
+.t21-conn { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); }
+.t21-conn i { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.t21-conn b { display: block; font-size: 18px; line-height: 1.3; color: #e8eef5; }
+.t21-conn small { display: block; font-size: 15px; line-height: 1.35; color: #9fb7d5; }
+.t21-pad { padding: 14px; display: grid; gap: 12px; }
+.t21-pad > p { margin: 0; font-size: 15px; line-height: 1.4; color: #8fa8c4; }
+
+/* tabs 5 and 6: a box that asks */
+.t21-box { padding: 16px; }
+.t21-box h5 { margin: 0 0 8px; font-size: 21px; line-height: 1.25; font-weight: 700; color: #fff; }
+.t21-box p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; color: #9fb7d5; }
+.t21-box p b { color: #dce8f4; }
+.t21-box p u { text-decoration: none; color: #9ce7ff; }
+.t21-btns { display: flex; gap: 10px; margin-top: 14px; }
+.t21-btns span { flex: 1 1 0; display: grid; place-items: center; min-height: 46px; padding: 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); font-size: 16px; line-height: 1.25; text-align: center; color: #e8eef5; }
+.t21-btns span.red { border-color: rgba(248,113,113,.6); color: #fecaca; }
+
+@media (min-width: 701px) { .t21-line { min-height: 2.9em; } }
+@media (min-width: 1100px) { .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

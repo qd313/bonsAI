@@ -1,7 +1,7 @@
 /**
  * Title: A button that paints its own fill must carry a ring class
  * Purpose: Stop the invisible focus ring coming back. Roadmap "The highlight goes invisible on some
- *          tabs, starting with Down from 'Update AI & models'": the maintainer said it keeps coming
+ *          tabs, starting with Down from 'Update the AI'": the maintainer said it keeps coming
  *          back, and on 2026-10-02 the Deck showed why (plan79-P79-M2-OLLAMA-INVISIBLE.json). Steam
  *          shows focus on its own buttons by changing their fill through its `gpfocus` class. A
  *          button that sets `background` inline (the glass look, a tint) wins over that class rule,
@@ -14,7 +14,7 @@
  *          (FOCUS_RING_BTN_CLASS counts). The ring classes are read from the stylesheet itself, so
  *          a class with no focus rule does not pass.
  *          A second check covers the buttons that paint NO fill of their own (plain Steam buttons):
- *          on the Settings, Developer, About, Ollama and Permissions tabs every one must also carry a ring
+ *          on the Settings, Developer and AI tabs every one must also carry a ring
  *          class, and every Steam button row (ButtonItem) must sit inside the ring host div. Deck walk
  *          2026-10-03 (plan81-P81-RING-WALK-SETTINGS-DEV.json) found "Apply UI scale" with the
  *          browser's default outline and "Jump to Steam Input" with none, both plain.
@@ -124,12 +124,11 @@ describe("buttons that paint their own fill still show the D-pad ring", () => {
   });
 });
 
-/** The files that draw the Settings, Developer, Ollama and Permissions tabs' buttons. */
+/** The files that draw the Settings, Developer and AI tabs' buttons. */
 const TAB_FILES = findSrcFiles([
   "SettingsTab.tsx",
   "DeveloperTab.tsx",
-  "AboutTab.tsx",
-  "PermissionsTab.tsx",
+  "AboutLinks.tsx",
   "PermissionDenyAction.tsx",
   "OllamaSavedHostsRows.tsx",
   "OllamaWhereAiRunsSection.tsx",

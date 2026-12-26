@@ -14,7 +14,7 @@
  *
  * Does not: Actually set up a connection to the AI, or check whether one
  * is already working — it only tells a person to go do that themselves,
- * on the Ollama tab.
+ * on the AI tab.
  */
 import React from "react";
 import { textPx } from "../../styles/textPx";
@@ -42,16 +42,21 @@ export function PluginQuickStartInstructionsBody() {
         }}
       >
         <strong style={{ display: "block", marginBottom: 6, color: "#fff" }}>
-          Set where Ollama runs on the Ollama tab first
+          First, choose where the AI runs
         </strong>
-        Ollama usually runs on your <strong>main rig</strong> (not only on the Deck). On the{" "}
-        <strong>Ollama</strong> tab, under <strong>Where AI runs</strong>, enter that PC&apos;s{" "}
-        <strong>LAN IP</strong> (for example{" "}
+        The AI can run in one of two places. Pick one on the <strong>AI</strong> tab.
+        <br />
+        <strong>On this Deck:</strong> switch on <strong>Run the AI on this Deck</strong>, then press{" "}
+        <strong>Install Ollama</strong>. It works anywhere, but it is slower while a game is running.
+        <br />
+        <strong>On a PC at home:</strong> install Ollama on that PC. Then type its address into{" "}
+        <strong>PC address</strong> (for example{" "}
         <code style={{ fontSize: textPx(12), color: "#b8dcc8" }}>
-          192.168.1.50
+          http://192.168.1.50:11434
         </code>
-        ) or enable <strong>Ollama on this Deck</strong> for local inference.{" "}
-        <strong>You must do this — if the address is empty or wrong, every ask will fail with a connection error.</strong>
+        ) and press <strong>Test connection</strong>. It is much faster.
+        <br />
+        Until one of these is set, every ask fails with a connection error.
       </p>
     <ul
       style={{
@@ -64,24 +69,25 @@ export function PluginQuickStartInstructionsBody() {
       }}
     >
       <li style={itemStyle}>
-        <strong>Ask</strong> from the main tab: type in the bar and send; the plugin talks to{" "}
-        <strong>Ollama</strong> using the base URL on the <strong>Ollama</strong> tab.
+        <strong>Ask</strong> from the main tab: type in the bar and send. The plugin talks to{" "}
+        <strong>Ollama</strong> using the base URL on the <strong>AI</strong> tab.
       </li>
       <li style={itemStyle}>
-        <strong>Speed / Strategy / Expert</strong> pick different model fallbacks; <strong>Strategy</strong> is tuned for
-        gameplay coaching (spoilers-aware, checklist, branch choices).
+        <strong>Auto / Quick</strong>, beside the microphone, set how you are answered. <strong>Auto</strong> picks
+        what fits your question, <strong>Quick</strong> gives a few sentences,
+        with <strong>Tell me more</strong> under them.
       </li>
       <li style={itemStyle}>
-        <strong>Preset chips</strong> above the bar suggest common prompts; tap one to fill the bar (game context is added when
+        <strong>Suggestion chips</strong> above the bar suggest common prompts. Tap one to fill the bar (game context is added when
         available).
       </li>
       <li style={itemStyle}>
-        <strong>Screenshots:</strong> attach a Steam shot for vision asks; use <strong>Permissions</strong> if attach is
-        blocked. Pick attachment quality under Settings.
+        <strong>Screenshots:</strong> attach a Steam shot for vision asks. If attaching is blocked, turn on{" "}
+        <strong>Screenshots and game logs</strong>. Set <strong>Picture quality</strong> in Settings.
       </li>
       <li style={{ marginBottom: 0 }}>
-        Other tabs: <strong>Ollama</strong> (connection, models, timing), <strong>Settings</strong> (voice, character),{" "}
-        <strong>Permissions</strong> (gates), <strong>About</strong> (links).
+        Other tabs: <strong>AI</strong> (connection, models, knowledge base), <strong>Settings</strong> (voice, characters,
+        permissions, about).
       </li>
     </ul>
     </>

@@ -14,13 +14,13 @@ did not already look like a troubleshooting one, and a strategy question must no
 display tip stapled onto it for sharing one stray word. This file owns the cut-offs
 that keep those two apart.
 
-Also reads what the question MEANS (plan 81): a question that avoids the tip's own words
+Also reads what the question MEANS: a question that avoids the tip's own words
 ("the words on screen look blurry" for a tip written about "text") still finds it, when the
 embedding model is installed and the Ask mode is allowed to use it.
 
 Does not: Search the rest of the tips, rank or blend notes, or format the block the AI
-reads -- knowledge_base_search.py and knowledge_base_service.py own those. Moved out of
-knowledge_base_service.py unchanged in plan 81 so the service file stays under its growth limit.
+reads -- knowledge_base_search.py and knowledge_base_service.py own those. Lives here, not in
+knowledge_base_service.py, so the service file stays under its growth limit.
 """
 
 from __future__ import annotations
@@ -63,12 +63,11 @@ def _compat_tips_for_app_keys(
     exclude_ids: set[int],
     top_k: int,
 ) -> list[KnowledgeCard]:
-    """A resolved game's own tips (D29 / Phase 4 track 3's per-game field), whether or not
-
+    """A resolved game's own tips (the per-game ``app_id`` field), whether or not
     they share a word with the Ask -- the same recall-path shape as the routed-topic pull
     just above it in the compat branch, and preferred the same way (RRF_W_TOPIC, not a new
-    weight) per planning/18-phase4-track3-per-game-compat-tips.md: measure before adding a
-    second weight, and reuse ``preferred_ids`` rather than a new mechanism until then.
+    weight): measure before adding a second weight, and reuse ``preferred_ids`` rather than a
+    new mechanism until then.
     """
     if not app_keys:
         return []
@@ -80,8 +79,8 @@ def _compat_tips_for_app_keys(
             app_keys,
         ).fetchall()
     except sqlite3.OperationalError:
-        # A library built before schema v4 has no per-game ``app_id`` column. Since plan 70's
-        # reroute calls this on every question, raising here emptied the whole answer's notes
+        # A library built before schema v4 has no per-game ``app_id`` column. The
+        # reroute calls this on every question, so raising here would empty the whole answer's notes
         # on such a library, strategy questions included -- no tips is the right answer.
         return []
     out: list[KnowledgeCard] = []
@@ -94,7 +93,7 @@ def _compat_tips_for_app_keys(
     return out
 
 
-# --- Per-game tip reroute floor (plan 70, helper E2, 2026-09-26) --------------------------
+# --- Per-game tip reroute floor ------------------------------------------------------------
 #
 # Scoped to one resolved game's own tiny tip set (usually a single row), NOT the whole tip
 # sheet -- BM25_RELEVANCE_FLOOR (1.0) is calibrated for that far bigger, more competitive pool
@@ -201,15 +200,14 @@ def _reroute_to_game_tip_if_it_fits(
 ) -> tuple[bool, Optional[int]]:
     """Should this turn use the resolved game's own tips even though nothing routed it there?
 
-    D29's per-game tips (Fallout 4's F4SE launch option, Deep Rock Galactic: Survivor's Render
-    Scale fix, ...) used to reach an answer only once ``should_retrieve_knowledge()`` had
-    already called the question troubleshooting -- and Strategy mode locks the domain before
+    A game's own tips (Fallout 4's F4SE launch option, Deep Rock Galactic: Survivor's Render
+    Scale fix, ...) would otherwise reach an answer only once ``should_retrieve_knowledge()``
+    had already called the question troubleshooting -- and Strategy mode locks the domain before
     the question is even read, while neither the phrase gate nor the topic router recognised
-    two of the three real Deck questions this was measured against
-    (workshop:test-evidence/plan70-R-R4-try2.json): "the text on screen looks blurry" matches no
-    gamescope rule without the word "scaling" or "resolution", and "what launch options should
-    I use" matches no rule at all. The tips sat in the installed library and were never
-    searched.
+    two of the three real Deck questions this was measured against: "the text on screen looks
+    blurry" matches no gamescope rule without the word "scaling" or "resolution", and "what
+    launch options should I use" matches no rule at all. The tips would sit in the installed
+    library and never be searched.
 
     This checks the resolved game's own small tip set -- and only those, never the whole tip
     sheet -- against ``GAME_TIP_REROUTE_FLOOR``, a keyword floor measured for exactly this
@@ -217,7 +215,7 @@ def _reroute_to_game_tip_if_it_fits(
     question ("how do I beat the dreadnought") shares no real vocabulary with a display-scaling
     tip, so it is not rerouted and its own strategy notes are untouched.
 
-    Words first, then meaning (plan 81). The keyword floor alone missed a real paraphrase on the
+    Words first, then meaning. The keyword floor alone missed a real paraphrase on the
     Deck -- "the words on screen look blurry" scored 2.0 against a tip a question saying "the
     text" scores 4.9 on. So when no tip clears the keyword floor, ``tip_by_meaning`` (when the
     caller gives one) is asked which of this game's tips, if any, the question means; the caller
@@ -253,14 +251,13 @@ def _reroute_to_game_tip_if_it_fits(
     return False, None
 
 
-# --- Finding the tip by meaning (plan 81, lane G, 2026-10-03) --------------------------------
+# --- Finding the tip by meaning ---------------------------------------------------------------
 #
 # The word search above misses a question that avoids the tip's own words: "the words on screen
 # look blurry" scores 2.0 against Deep Rock Galactic: Survivor's Render Scale tip (the cut-off is
-# 4.0) while "the text looks blurry" scores 4.9. This is the rescue by meaning that plan 70 measured
-# and left for later.
+# 4.0) while "the text looks blurry" scores 4.9. This is the rescue by meaning.
 #
-# Measured 2026-10-03 against the library built that day (nomic-embed-text, cosine against each
+# Measured against the library of the day (nomic-embed-text, cosine against each
 # game's own stored tip vector, the question put through the same _expand_query the Ask uses):
 #
 #   - 114 strategy questions in kb_eval_v2.json for the four games that ship a tip: the strongest
@@ -307,8 +304,8 @@ class SharedQueryEmbedding:
     """One question's embedding, made at most once per Ask and shared by everyone who needs it.
 
     The tip check runs before the notes search and both need the question's vector. Embedding
-    twice would double the round trip every Strategy and Expert Ask for a covered game pays (the
-    cost a past comment here refused to add), so the first caller embeds and the rest reuse it.
+    twice would double the round trip every Strategy and Expert Ask for a covered game pays, so
+    the first caller embeds and the rest reuse it.
     A failure is remembered too, and raised again unchanged for each caller to handle as before,
     so a down embed model is not retried several times in one Ask.
     """

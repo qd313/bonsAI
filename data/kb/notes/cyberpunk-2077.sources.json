@@ -1,0 +1,852 @@
+{
+  "wiki": "Cyberpunk Wiki (https://cyberpunk.fandom.com/api.php)",
+  "licence_printed_by_fetcher": "Cyberpunk Wiki (MediaWiki 1.43.10) licence: CC-BY-SA https://www.fandom.com/licensing",
+  "licence_stored": "CC-BY-SA-3.0 (the fetcher prints 'CC-BY-SA' with no version; the library stores the versioned form its older Cyberpunk notes carry, and data/kb/NOTICE.md lists the Cyberpunk Wiki as CC-BY-SA-3.0)",
+  "game_id": 8,
+  "game": "Cyberpunk 2077",
+  "read_on": "2026-11-09",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py --api https://cyberpunk.fandom.com/api.php --titles <pages> (page text as rendered by the wiki, link markup removed; the pages are kept in build/wiki-live/cyberpunk-fandom/). Every quoted passage below was checked, by script, to appear word for word in the page text read at the revision named (white space collapsed). A quote that starts 'from the table: ' is a table cell or row of the page (or cells joined in reading order); it appears on the page only once the wiki's table markers are taken out, so a plain word-for-word search will not find it. The wiki also covers the tabletop games and the anime; every page used here describes the video game, and a line states a video-game fact only where the page says so for Cyberpunk 2077. Where a page marks something as needing verification, or mentions an ending or a late quest, the note leaves it out. Quotes are the wiki editors' own sentences or short stat cells; the game's own text on the pages (database entries, scanner and tooltip text, item descriptions) and the artbook passages the wiki quotes are not used.",
+  "sections": [
+    {
+      "section_id": 2700,
+      "name": "Mantis Blades",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Mantis_Blades",
+      "main_revision": "307995",
+      "lines": [
+        {
+          "line": "Summary: Arasaka arm blades that count as melee weapons. They deal Physical damage with a 10-20% chance to cause bleeding.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Mantis_Blades",
+              "revision": "307995",
+              "quoted": [
+                "The Daikon NT Mantis Blades are manufactured by Arasaka.",
+                "The Mantis Blades are Cyberware for the Arms in Cyberpunk 2077.",
+                "This implant allows you to deal more Physical damage in melee combat, and has a 10-20% chance to apply a Bleed effect."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "melee weapons are classified as either Blade, Blunt or Throwable",
+                "Bladed weapons include Katanas, Machetes, and the Mantis Blades."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: You can leap at enemies in range for a big hit. Each Reflexes point adds 0.5% damage with them.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Mantis_Blades",
+              "revision": "307995",
+              "quoted": [
+                "While using the Mantis Blades, you can leap to enemies within range to deal massive damage.",
+                "Reflexes Attuned +0.5% damage with this cyberware per Attribute Point."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Buy them at a Ripperdoc once you hit level 10; quality rises every 10 levels. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Mantis_Blades",
+              "revision": "307995",
+              "quoted": [
+                "Can be purchased from any Ripperdoc after reaching level 10. Quality increases every 10 levels."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware",
+              "revision": "308973",
+              "quoted": [
+                "Arms (1 slot)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2701,
+      "name": "Monowire",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Monowire",
+      "main_revision": "309164",
+      "lines": [
+        {
+          "line": "Summary: Arm cyberware that deals Physical damage, with a 10-20% bleed chance and 0.5% more damage per Intelligence point.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Monowire",
+              "revision": "309164",
+              "quoted": [
+                "The Monowire is Cyberware for the Arms in Cyberpunk 2077.",
+                "Deal Physical damage.",
+                "10-20% Bleeding chance",
+                "Intelligence Attuned +0.5% damage with this cyberware per Attribute Point."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Its empty slot takes a Control quickhack once you unlock the Jailbreak Relic perk. Charged attacks upload that quickhack to whatever they hit.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Monowire",
+              "revision": "309164",
+              "quoted": [
+                "Empty Quickhack Slot",
+                "This quickhack will be uploaded to targets that are hit with a charged attack."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks",
+              "revision": "288796",
+              "quoted": [
+                "With the Jailbreak Relic perk, Control Quickhacks can be installed into a Monowire."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Ripperdocs sell it from level 10; quality rises every 10 levels and tops out at Tier 5. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Monowire",
+              "revision": "309164",
+              "quoted": [
+                "Can be purchased from any Ripperdoc after reaching level 10. Quality increases every 10 levels, up to Tier 5."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware",
+              "revision": "308973",
+              "quoted": [
+                "Arms (1 slot)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2702,
+      "name": "Projectile Launch System",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Projectile_Launch_System",
+      "main_revision": "307975",
+      "lines": [
+        {
+          "line": "Summary: Arasaka arm cyberware that launches explosive projectiles.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Projectile_Launch_System",
+              "revision": "307975",
+              "quoted": [
+                "from the table: Mfr. Arasaka",
+                "The Projectile Launch System is Cyberware for the Arms in Cyberpunk 2077.",
+                "Projectiles can be charged, and gain 30% increased damage, 25% increased explosion radius and have a 40% increased chance to dismember."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Charge a shot for 30% more damage, 25% more explosion radius and 40% more dismember chance. Each Technical Ability point adds 0.5% damage.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Projectile_Launch_System",
+              "revision": "307975",
+              "quoted": [
+                "Projectiles can be charged, and gain 30% increased damage, 25% increased explosion radius and have a 40% increased chance to dismember.",
+                "Technical Ability Attuned +0.5% damage with this cyberware per Attribute Point."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Ripperdocs sell it from level 10, and quality rises every 5 levels. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Projectile_Launch_System",
+              "revision": "307975",
+              "quoted": [
+                "Can be purchased from any Ripperdoc after reaching level 10. Quality increases every 5 levels."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware",
+              "revision": "308973",
+              "quoted": [
+                "Arms (1 slot)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2703,
+      "name": "Gorilla Arms",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Gorilla_Arms",
+      "main_revision": "307846",
+      "lines": [
+        {
+          "line": "Summary: Arasaka arm cyberware that counts as a blunt melee weapon. It deals Physical damage with a 10-20% chance to cause bleeding.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Gorilla_Arms",
+              "revision": "307846",
+              "quoted": [
+                "from the table: Mfr. Arasaka",
+                "The Gorilla Arms are Cyberware for the Arms in Cyberpunk 2077.",
+                "This implant allows you to deal more Physical damage in melee combat, and have a 10-20% chance to apply a Bleed effect."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "melee weapons are classified as either Blade, Blunt or Throwable",
+                "Blunt weapons include Hammers, One and Two-Handed Clubs, Gorilla Arms, and unarmed/bare fists."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Fight in melee with them; each Body point adds 0.5% damage.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Gorilla_Arms",
+              "revision": "307846",
+              "quoted": [
+                "Body Attuned +0.5% damage with this cyberware per Attribute Point."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Blunt weapons include Hammers, One and Two-Handed Clubs, Gorilla Arms, and unarmed/bare fists."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Ripperdocs sell them from level 10, and quality rises every 10 levels. The Arms slot holds one cyberware piece, so you pick one arm implant.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Gorilla_Arms",
+              "revision": "307846",
+              "quoted": [
+                "Can be purchased from any Ripperdoc after reaching level 10. Quality increases every 10 levels."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware",
+              "revision": "308973",
+              "quoted": [
+                "Arms (1 slot)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2704,
+      "name": "Smart weapons",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+      "main_revision": "304721",
+      "lines": [
+        {
+          "line": "Summary: Smart weapons steer their bullets onto targets by themselves, but only with the Smart Link cyberware.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Smart weapons aim for the wielder by using smart rounds that lock on and seek out their targets, though they need to be within the weapons's tracking box.",
+                "The Smart Link cyberware is required to enable smart-targeting"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Keep the target inside the gun's tracking box. Shots bend around obstacles but fly slower than normal, and you cannot fit a suppressor or scope.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "though they need to be within the weapons's tracking box.",
+                "Smart bullets can curve around obstacles to hit their target, but travel slower than conventional rounds.",
+                "Smart weapons do not accept either suppressors or scopes."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Smart Link (Hands) adds 10-20% target-lock duration and 5-15% crit damage for Smart weapons from Tier 3. Against Tyger Claws, smart shots miss 50% of the time because of their Masking Ink tattoos.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Smart_Link",
+              "revision": "278451",
+              "quoted": [
+                "The Smart Link is Cyberware for the Hands in Cyberpunk 2077.",
+                "At Tier 3 and above it will increase target-lock duration by 10-20% and Crit Damage with Smart Weapons by 5-15%."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Members of the Tyger Claws gang use Masking Ink in their tattoos that jams the smart-targeting ability, giving them a 50% chance to cause smart projectiles to miss."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2705,
+      "name": "Tech weapons",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+      "main_revision": "304721",
+      "lines": [
+        {
+          "line": "Summary: Railgun-style guns whose shots are driven by an electromagnetic charge.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Tech weapons are weapons that use railgun technology, firing projectiles that are propelled with an electromagnetic charge."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Charge a shot so it passes through obstacles. Perks for them live under Technical Ability, and using Tech weapons trains the Engineer skill.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Tech weapons can be charged to fire a bullet capable of penetrating obstacles.",
+                "Perks specifically applying to Tech weapons can be found in the Technical Ability Attribute, and utilizing Tech weapons grants experience for the Engineer skill."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: You cannot attach a suppressor to a Tech weapon, but most let you add a custom sight.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Tech weapons cannot be fitted with a suppressor, but most of them accept a custom sight."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2706,
+      "name": "Cyberdeck",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Cyberdeck",
+      "main_revision": "301139",
+      "lines": [
+        {
+          "line": "Summary: Your Neuroport takes this datashard, which is what lets you quickhack and run Breach Protocol. Without a deck you cannot start Breach Protocol.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberdeck",
+              "revision": "301139",
+              "quoted": [
+                "cyberdecks have evolved to be a type of datashard that is installed in one's Neuroport system, and allows its users to perform Netrunner abilities, such as quickhacks and Breach Protocol."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Quickhacking",
+              "revision": "307980",
+              "quoted": [
+                "thus a cyberdeck is mandatory in order to make use of Breach Protocol."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: Quickhacks spend RAM. Buffer size caps the Code Matrix characters you can pick in Breach, and better decks have bigger ones.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberdeck",
+              "revision": "301139",
+              "quoted": [
+                "In order to perform quickhacks, you require base RAM.",
+                "The buffer size is used during Breach Protocol, and determines the amount of characters you can select from the Code Matrix.",
+                "The buffer size can be increased by equipping higher quality cyberdecks."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Spent RAM returns after 60 seconds outside combat. Quickhacking perks and Frontal Cortex cyberware change your RAM, and resistant enemies cost more to hack.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberdeck",
+              "revision": "301139",
+              "quoted": [
+                "Once a RAM unit has been used, it will take 60 seconds outside of combat to recover.",
+                "can be modified by perks in the Quickhacking skill tree in the Intelligence attribute or by installing Frontal Cortex cyberware.",
+                "Certain enemies may have quickhack resistance, increasing the amount of base RAM required for them to be hacked."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2707,
+      "name": "MaxDoc and Bounce Back",
+      "kind": "item",
+      "main_page": "https://cyberpunk.fandom.com/wiki/MaxDoc",
+      "main_revision": "297812",
+      "lines": [
+        {
+          "line": "Summary: Two healing consumables: the Trauma Team MaxDoc inhaler and the Bounce Back injector.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/MaxDoc",
+              "revision": "297812",
+              "quoted": [
+                "The MaxDoc is an inhaler manufactured by Trauma Team."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Bounce_Back",
+              "revision": "297811",
+              "quoted": [
+                "from the table: Type Injector"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Uses: The MaxDoc heals 50-126 Health when used. The Bounce Back heals 10-30 at once, then 6-17 more every second for 10 seconds.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/MaxDoc",
+              "revision": "297812",
+              "quoted": [
+                "It allows the user to restore 50-126 Health when used."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Bounce_Back",
+              "revision": "297811",
+              "quoted": [
+                "The Bounce Back allows the user to instantly restore 10-30 Health, and then regenerating an additional 6-17 Health per second for 10 seconds."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: You can find both in caches and on enemies. Vendors sell the MaxDoc, Meds Vendors sell the Bounce Back, and your inventory stacks them to 150.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/MaxDoc",
+              "revision": "297812",
+              "quoted": [
+                "Can be acquired from caches, Enemies, and Vendors."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Bounce_Back",
+              "revision": "297811",
+              "quoted": [
+                "Can be acquired from caches, Enemies, and Meds Vendors."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Consumables",
+              "revision": "280993",
+              "quoted": [
+                "These items have a max stack of 150 in your inventory"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2708,
+      "name": "Enemies with Kerenzikov or a Sandevistan",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+      "main_revision": "300063",
+      "lines": [
+        {
+          "line": "Summary: Kerenzikov and Sandevistan are abilities some enemies have, and Sandevistan comes in Mk.1, Mk.2 and Mk.3.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+              "revision": "300063",
+              "quoted": [
+                "Sandevistan Mk.1",
+                "Sandevistan Mk.2",
+                "Sandevistan Mk.3"
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Wraiths_Revenant",
+              "revision": "287476",
+              "quoted": [
+                "from the table: Sandevistan Mk.1 Charge Jump Kerenzikov"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Wraiths' Revenant (fast melee) has Kerenzikov and Sandevistan Mk.1; a Kang Tao sniper has a Sandevistan. MaxTac officers use Sandevistan Mk.3 and Kerenzikov.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Wraiths_Revenant",
+              "revision": "287476",
+              "quoted": [
+                "from the table: Type Fast Melee",
+                "from the table: Sandevistan Mk.1 Charge Jump Kerenzikov"
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Sniper_(Kang_Tao)",
+              "revision": "296614",
+              "quoted": [
+                "from the table: Type Fast Sniper",
+                "from the table: Charge Jump Sandevistan"
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/MaxTac",
+              "revision": "308854",
+              "quoted": [
+                "For cyberware, officers make regular use of Sandevistan Mk. 3 and Kerenzikov."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2709,
+      "name": "Enemy netrunners",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Voodoo_Boys_Netrunner",
+      "main_revision": "289193",
+      "lines": [
+        {
+          "line": "Summary: Enemy netrunners use quickhacks. The Voodoo Boys Netrunner (Tier 2) uses Cyberware Malfunction, Reboot Optics, Ping and Overheat.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Voodoo_Boys_Netrunner",
+              "revision": "289193",
+              "quoted": [
+                "The Netrunner is a Tier 2 enemy affiliated with the Voodoo Boys in Cyberpunk 2077.",
+                "*Uses the Cyberware Malfunction, Reboot Optics and Ping quickhacks.",
+                "from the table: Netrunner Overheat Charge Jump"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Overheat is a combat quickhack that ignites its target and keeps hurting it with Thermal damage. The Voodoo Boys Netrunner also carries EMP grenades and drops Tier 2 to Tier 5 quickhack components.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Overheat",
+              "revision": "303444",
+              "quoted": [
+                "A Tier 1 combat quickhack that sets the enemy on fire, dealing Thermal damage over time."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Voodoo_Boys_Netrunner",
+              "revision": "289193",
+              "quoted": [
+                "EMP Grenades",
+                "6-8 Tier 2 Quickhack Components",
+                "3-6 Tier 3 Quickhack Components",
+                "3-5 Tier 4 Quickhack Components",
+                "1 Tier 5 Quickhack Components"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2710,
+      "name": "Robots, mechs and drones",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+      "main_revision": "300063",
+      "lines": [
+        {
+          "line": "Summary: Robots, mechs and drones always have to be destroyed. Human foes can be subdued without killing them.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+              "revision": "300063",
+              "quoted": [
+                "human enemies can be taken down both lethally or non-lethally, while robots, mechs, and drones can only be destroyed."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An enemy's icon colour shows its threat: white or grey is very low, and red is very high.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Enemies",
+              "revision": "300063",
+              "quoted": [
+                "Enemies' threat levels are indicated by the color of their enemy type icon, within the yellow border, ranging from white/ grey (very low threat), through green, yellow, orange, up to red (very high threat)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2711,
+      "name": "Tyger Claws",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Tyger_Claws",
+      "main_revision": "304844",
+      "lines": [
+        {
+          "line": "Summary: One of Night City's largest gangs, based in Japantown but also holding ground in Westbrook and Watson.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Tyger_Claws",
+              "revision": "304844",
+              "quoted": [
+                "During the 2070s, the Tyger Claws were a ruthless territorial gang based in Japantown.",
+                "During the 2070s, the Tyger Claws were one of the largest criminal groups in Night City, controlling vast swaths of land in Westbrook and Watson."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Glowing tattoos and katanas mark them out.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Tyger_Claws",
+              "revision": "304844",
+              "quoted": [
+                "Tyger foot soldiers were easily recognized by their Asian luminous tattoos, fast street bikes, katanas, and tantos."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Their Masking Ink tattoos make smart-weapon shots miss 50% of the time. Its Hunter is a melee enemy at Tier 2; the gang also uses reflex boosters and pain editors.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons",
+              "revision": "304721",
+              "quoted": [
+                "Members of the Tyger Claws gang use Masking Ink in their tattoos that jams the smart-targeting ability, giving them a 50% chance to cause smart projectiles to miss."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Tyger_Claws_Hunter",
+              "revision": "286948",
+              "quoted": [
+                "The Hunter is a Tier 2 enemy affiliated with the Tyger Claws in Cyberpunk 2077.",
+                "from the table: Type Melee"
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Tyger_Claws",
+              "revision": "304844",
+              "quoted": [
+                "Cyberware used by the gang included reflex boosters, augmented cyberlimbs, pain editors, and electronic countermeasures (ECM) systems disguised as tattoos."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2712,
+      "name": "Maelstrom",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Maelstrom",
+      "main_revision": "304651",
+      "lines": [
+        {
+          "line": "Summary: A boostergang controlling much of Watson's Northside Industrial District. Its Goon (ranged or melee) and Ironstormer (heavy ranged) are both Tier 2.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Maelstrom",
+              "revision": "304651",
+              "quoted": [
+                "Maelstrom was a dangerous, violent boostergang",
+                "They controlled much of the Northside Industrial District in Watson, but their influence extended further south."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Maelstrom_Goon",
+              "revision": "283492",
+              "quoted": [
+                "The Goon is a Tier 2 enemy affiliated with Maelstrom in Cyberpunk 2077.",
+                "The Goon can either be a Ranged or a Melee enemy."
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Maelstrom_Ironstormer",
+              "revision": "289152",
+              "quoted": [
+                "The Ironstormer is a Tier 2 enemy affiliated with Maelstrom in Cyberpunk 2077.",
+                "from the table: Type Heavy Ranged"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Chrome-heavy bodies and occult-style tattoos, looking more machine than human.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Maelstrom",
+              "revision": "304651",
+              "quoted": [
+                "Their physical appearance was distinguished by their dehumanizing heavy cyberware augmentations and occult-inspired tattoos.",
+                "No one joined them without undergoing an extensive cyberware implantation that not only changed their looks to appear less human and more machine-like, but also enhanced their bodies."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Ranged Goons carry frag grenades. The Ironstormer also wears Medium Subdermal Armor.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Maelstrom_Goon",
+              "revision": "283492",
+              "quoted": [
+                "The Goon can either be a Ranged or a Melee enemy.",
+                "Ranged",
+                "Frag Grenades"
+              ]
+            },
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Maelstrom_Ironstormer",
+              "revision": "289152",
+              "quoted": [
+                "Medium Subdermal Armor"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2713,
+      "name": "Scavengers",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/Scavengers",
+      "main_revision": "304833",
+      "lines": [
+        {
+          "line": "Summary: Scavs kidnap people and take their cyberware by force. You can meet them all over Night City.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Scavengers",
+              "revision": "304833",
+              "quoted": [
+                "They are known for kidnapping people and forcibly harvesting their cyberware.",
+                "Scavengers can be found all over Night City."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Looks like: Tracksuits and Soviet cyberware give them away.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Scavengers",
+              "revision": "304833",
+              "quoted": [
+                "Scavengers are recognized by their tracksuits, Soviet cyberware, and criminal tattoos."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Vultures are Tier 2 heavy ranged Scavs, equipped with frag grenades and Medium Subdermal Armor.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/Scavengers_Vulture",
+              "revision": "285638",
+              "quoted": [
+                "The Vulture is a Tier 2 enemy affiliated with the Scavengers in Cyberpunk 2077.",
+                "from the table: Type Heavy Ranged",
+                "from the table: Frag Grenades Medium Subdermal Armor Charge Jump"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 2714,
+      "name": "MaxTac",
+      "kind": "enemy",
+      "main_page": "https://cyberpunk.fandom.com/wiki/MaxTac",
+      "main_revision": "308854",
+      "lines": [
+        {
+          "line": "Summary: The NCPD's cyberpsycho hunters come for you at five wanted stars, the last enemy type to do so. On higher difficulties a few shots can kill you at any level.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/MaxTac",
+              "revision": "308854",
+              "quoted": [
+                "At some point during or after the Time of the Red, MAX-TAC was reincorporated into the NCPD.",
+                "In 2077, MaxTac continued to live up to their reputation, hunting down any cyberpsychos and lawbreakers too powerful for the regular officers to handle.",
+                "reaching a maximum wanted rating (five stars) will result in the deployment MaxTac officers, who serve as the final enemy type to hunt V down while wanted.",
+                "On higher difficulties, they are capable of killing V in just a few shots regardless of character level."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Squads have four officers, each in one of these roles: Assault, Mantis, Heavy, Netrunner or Sniper. Mantis officers have the second highest armor, and officers often use Sandevistan Mk.3 and Kerenzikov.",
+          "drawn_from": [
+            {
+              "page": "https://cyberpunk.fandom.com/wiki/MaxTac",
+              "revision": "308854",
+              "quoted": [
+                "MaxTac officers operate in squads of four each and contain an operator for each of four different roles:",
+                "Assault - Frontline fighters who utilize the Ajax and Defender.",
+                "Mantis - Close-quarter specialists who utilize MaxTac-built mantis blades and the Omaha as backup weapons. They hold the second highest armor rating.",
+                "Heavy - Walking tanks in exosuits who utilize the Defender to dish out large amounts of damage in seconds.",
+                "Netrunner - Field hackers who typically avoid direct combat in favor of utilizing quickhacks that are slow to upload, but cause high amounts of damage.",
+                "Sniper - Long-range specialists armed with the Ashura to attack V from a distance. These officers make significantly more use of their Sandevistan.",
+                "For cyberware, officers make regular use of Sandevistan Mk. 3 and Kerenzikov."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

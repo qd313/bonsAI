@@ -84,7 +84,7 @@ export const SPOILER_HIDDEN_CREDITS_TEXT = "Sources hidden — open the notes to
  * (buildKbNotesBlockElement.tsx), which owns the notes block this follows:
  * - `hidden`: the protected note is in the turn's "From the notes" block and the block is still
  *   closed -- the whole credit line gives way to SPOILER_HIDDEN_CREDITS_TEXT until the person opens
- *   the block (maintainer's call, 2026-09-27).
+ *   the block.
  * - `renames`: protected notes the answer never used, so no block will ever show them -- their name
  *   in the credit line becomes the block's own neutral title ("Boss note (spoiler)"), so nothing
  *   leaks and nothing points at a block that is not there. Keyed by note name.
@@ -117,11 +117,4 @@ export function tierBorderColor(tierClass: string): string {
   if (tierClass === "open_weight") return "rgba(251, 146, 60, 0.92)";
   if (tierClass === "non_foss") return "rgba(248, 113, 113, 0.92)";
   return "rgba(58, 76, 96, 0.85)";
-}
-
-export function tierBackground(tierClass: string): string {
-  if (tierClass === "foss") return "rgba(18, 48, 32, 0.92)";
-  if (tierClass === "open_weight") return "rgba(52, 32, 14, 0.92)";
-  if (tierClass === "non_foss") return "rgba(48, 20, 24, 0.92)";
-  return "rgba(26, 34, 44, 0.88)";
 }

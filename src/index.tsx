@@ -5,8 +5,8 @@
  * person opens from the Quick Access Menu. `definePlugin()` at the very
  * bottom hands Decky the plugin's name, icon, and its whole React tree;
  * everything above that builds the tree. `Content` is that tree: it wires
- * together every setting and every tab — Main, Ollama, Settings,
- * Permissions, Developer, About — and the many hooks each one needs, then
+ * together every setting and every tab — Search, Main, AI, Settings,
+ * Developer — and the many hooks each one needs, then
  * draws the tab strip and whichever tab is open.
  *
  *     Decky Quick Access Menu
@@ -48,22 +48,6 @@
  * ones too one-off to belong in any more specific hook. See main.py for the
  * backend side of everything this file wires up.
  *
- * Split note (plan 65): the empty starting snapshot moved to
- * features/plugin-shell/initialSessionSnapshot.ts; the two "clear the session" /
- * "clear everything" actions moved to features/plugin-shell/useSessionResetActions.tsx; the
- * post-remount session restore moved to
- * features/plugin-shell/useSessionRestoreAfterRemount.ts; the chat-slot activity refs moved to
- * features/plugin-shell/useChatSlotActivityState.ts; the accent and Text size scope style moved to
- * features/plugin-shell/useBonsaiScopeStyle.ts; voice input plus its Ask glue moved to
- * features/voice/useVoiceAskWithReadAloud.ts; the two Developer-tab actions moved to
- * features/plugin-shell/useDeveloperToolActions.ts; the slow-warning timer and the unified-input
- * persistence effects moved to features/plugin-shell/useUnifiedInputBehaviors.ts; the two
- * leave-the-panel navigation actions (and the SteamUrlApi type) moved to
- * features/plugin-shell/useExternalNavigationActions.ts; the desktop-log prefs, captured
- * frontend errors, and the tab-open log line moved to
- * features/plugin-shell/useAppLogPrefsAndCapturedErrors.ts; the two small settings-driven guard
- * effects moved to features/plugin-shell/useTabAndModeGuardEffects.ts.
- *
  * How it works:
  * 1. Load every hook Content depends on: settings, the one-time disclaimer
  *    and local-AI warning pop-ups, kids-lock, chat slots, intent
@@ -80,13 +64,13 @@
  *    be thrown away on purpose.
  * 4. Build one useXxxTabPayload() call per tab — useSearchTabPayload,
  *    useMainTabPayload, useSettingsTabPayload, useOllamaTabPayload,
- *    usePermissionsTabPayload, useDeveloperTabPayload, useAboutTabPayload — each one turning the state
+ *    useDeveloperTabPayload — each one turning the state
  *    gathered above into exactly the props that tab's own components need.
- * 5. Assemble deckyTabs, the list Steam's own Tabs component draws from, and
- *    render the tab strip above it.
+ * 5. Hand the finished tab bodies to useDeckyTabs, which builds the list Steam's own Tabs
+ *    component draws from, and render the tab strip above it.
  * 6. definePlugin(), at the very end, is the actual handoff to Decky: the
  *    plugin's name, its title (ChatTitleView: the chat's name on the Main
- *    tab, plan 84) and icon, and content: <Root />.
+ *    tab) and icon, and content: <Root />.
  *
  * Gotchas:
  * - The order these hooks are declared in matters. Several are declared
@@ -116,25 +100,31 @@ import {
   peekBonsaiSessionPendingRestore,
   type BonsaiSessionSurvivalSnapshot,
 } from "./features/plugin-shell/bonsaiSessionSurvival";
-import { consumePendingFocusMainTab, useReplySurfaceVisibility } from "./features/answer/notices/bonsaiReplySurface";
+import {
+  consumePendingFocusMainTab,
+  useBonsaiPanelVisibility,
+  useReplySurfaceVisibility,
+} from "./features/answer/notices/bonsaiReplySurface";
 import {
   BonsaiSvgIcon,
 } from "./shared/icons/icons";
 import { useUnifiedInputSurface } from "./features/ask/bar/useUnifiedInputSurface";
 import { PluginErrorBoundary } from "./features/plugin-shell/PluginErrorBoundary";
-import { DECKY_TAB_TITLES, type BonsaiTabId } from "./features/plugin-shell/tabTitles";
+import { startGameSessionWatch } from "./features/ai-connection/gameSessionWatch";
+import { startKidsLockReport } from "./features/permissions/kidsLockAtLoad";
+import { startScreenshotNoticeWatch } from "./features/media/screenshotNoticeWatch";
+import { type BonsaiTabId } from "./features/plugin-shell/tabTitles";
+import { useDeckyTabs } from "./features/plugin-shell/useDeckyTabs";
 import { TabIndicatorBar } from "./features/plugin-shell/TabIndicatorBar";
 import { HiddenTabHeaderTrap } from "./features/plugin-shell/useHiddenTabHeaderTrap";
 import { SteamTabRowGuard } from "./features/plugin-shell/useSteamTabRowGuard";
-import { TabBodyFocusRoot } from "./features/plugin-shell/TabBodyFocusRoot";
 import { takeNavFocus } from "./shared/dpad/navFocusRegistry";
 import { loadSavedSearchQuery, persistSearchQuery, saveIp } from "./features/plugin-shell/pluginStorage";
 import { saveSettingsNowOrPatch } from "./features/ai-connection/first-run/saveSettingsNowOrPatch";
 import { useOllamaConnectionState } from "./features/ai-connection/useOllamaConnectionState";
 import { useDeveloperTabPayload } from "./features/plugin-shell/tabs/useDeveloperTabPayload";
-import { useAboutTabPayload } from "./features/plugin-shell/tabs/useAboutTabPayload";
 import { useSearchTabPayload } from "./features/plugin-shell/tabs/useSearchTabPayload";
-import { usePermissionsTabPayload } from "./features/plugin-shell/tabs/usePermissionsTabPayload";
+import { achievementForQuestion, useAskAboutAchievement } from "./features/achievements/askedAchievement";
 import { useSettingsTabPayload } from "./features/plugin-shell/tabs/useSettingsTabPayload";
 import { useOllamaTabPayload } from "./features/plugin-shell/tabs/useOllamaTabPayload";
 import { useMainTabPayload } from "./features/plugin-shell/tabs/useMainTabPayload";
@@ -142,7 +132,6 @@ import { useQamPanelHeightGuard } from "./features/plugin-shell/useQamPanelHeigh
 import { useQamPanelSideBleed } from "./features/plugin-shell/useQamPanelSideBleed";
 import { useTabStripBodyOffset } from "./features/plugin-shell/useTabStripBodyOffset";
 import { usePluginSettings } from "./features/settings/usePluginSettings";
-import type { StreamScrambleSettings } from "./features/answer/stream/streamScrambleContext";
 import { useReplyLanguage } from "./shared/i18n/useReplyLanguage";
 import { useIntentPacks } from "./features/search-tab/useIntentPacks";
 import { useScreenshotBrowser } from "./features/media/useScreenshotBrowser";
@@ -150,6 +139,7 @@ import { useSteamSettingsSearch } from "./features/search-tab/useSteamSettingsSe
 import { useBonsaiPluginShell } from "./features/plugin-shell/useBonsaiPluginShell";
 import { usePermissionJump } from "./features/permissions/usePermissionJump";
 import { effectiveCapabilities, useKidsLock } from "./features/permissions/useKidsLock";
+import { publishScreenshotNoticeLock } from "./features/settings/screenshotNoticeSignal";
 import { useDownloadPermissionBridge } from "./features/downloads/downloadNotice";
 import { useVoiceAskWithReadAloud } from "./features/voice/useVoiceAskWithReadAloud";
 import { useDeveloperToolActions } from "./features/developer/useDeveloperToolActions";
@@ -158,8 +148,11 @@ import { useOllamaModelsHubModal } from "./features/models/useOllamaModelsHubMod
 import { useCharacterPickerModal } from "./features/characters/useCharacterPickerModal";
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
+import { useQuestionBoxForHeldQuestion } from "./features/ask/flow/heldLogQuestion";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
+import { hasAcceptedThinkingNotice } from "./features/ai-connection/useThinkingNoticeGate";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
+import { useAskAtChatLimit } from "./features/chats/slots/useAskAtChatLimit";
 import { useDisclaimerAndLocalRuntimeGates } from "./features/plugin-shell/useDisclaimerAndLocalRuntimeGates";
 import { useSessionResetActions } from "./features/settings/useSessionResetActions";
 import { useSessionRestoreAfterRemount } from "./features/plugin-shell/useSessionRestoreAfterRemount";
@@ -173,6 +166,7 @@ import { useTabAndModeGuardEffects } from "./features/plugin-shell/useTabAndMode
 import { ChatTitleView } from "./features/chats/title/ChatTitleView";
 import { setChatTitleLitColor } from "./features/chats/title/chatTitleStore";
 import { tabBarExitDownFor, useTopStripTabBar } from "./features/chats/title/useTopStripTabBar";
+import { JobBar } from "./features/downloads/JobBar";
 
 /*
  * In: nothing — no props. Every value Content needs, it reads from settings,
@@ -226,6 +220,7 @@ const Content: React.FC = () => {
   const quickAccessVisible = useQuickAccessVisible();
 
   useReplySurfaceVisibility(quickAccessVisible && currentTab === "main");
+  useBonsaiPanelVisibility(quickAccessVisible); // no screenshot notice while the panel shows
 
   useLayoutEffect(() => {
     if (consumePendingFocusMainTab()) {
@@ -234,6 +229,8 @@ const Content: React.FC = () => {
   }, [setCurrentTab]);
 
   const pendingSessionRestoreFinalizeRef = useRef(false);
+  /* Ten chats and none open: the Ask asks which chat to delete first (useAskAtChatLimit, filled in below). */
+  const holdAskAtChatLimitRef = useRef<((question: string, opts?: { threadQuestionDisplay?: string }) => boolean) | null>(null);
   const pluginDataClearSeenRef = useRef(getPluginDataClearedGeneration());
 
   // --- Unified input/search state ---
@@ -277,6 +274,8 @@ const Content: React.FC = () => {
     unifiedInputPersistenceMode,
     chatTextSize,
     setChatTextSize,
+    spoilerTier,
+    setSpoilerTier,
     screenshotAttachmentPreset,
     desktopDebugNoteAutoSave,
     desktopAskVerboseLogging,
@@ -301,18 +300,20 @@ const Content: React.FC = () => {
     setDesktopAskVerboseLogging,
     desktopAppLogLevel,
     setDesktopAppLogLevel,
-    presetChipAnimation,
-    setPresetChipAnimation,
-    presetSingleChip,
-    setPresetSingleChip,
-    askMode,
-    setAskMode,
+    suggestionChips,
+    setSuggestionChips,
+    answerControl,
+    setAnswerControl,
+    tuneMode,
+    setTuneMode,
+    tuneLength,
+    setTuneLength,
+    tuneThinking,
+    setTuneThinking,
+    logQuestionOff,
+    setLogQuestionOff,
     ollamaKeepAlive,
     setOllamaKeepAlive,
-    replyVerbosity,
-    setReplyVerbosity,
-    askThinkEffort,
-    setAskThinkEffort,
     replyLanguage,
     setReplyLanguage,
     showDeveloperTab,
@@ -351,14 +352,6 @@ const Content: React.FC = () => {
     ragHybridRetrievalEnabled,
     setRagHybridRetrievalEnabled,
     ragCorpusVersion,
-    streamScrambleEnabled,
-    setStreamScrambleEnabled,
-    streamScrambleStyle,
-    setStreamScrambleStyle,
-    streamScrambleColor,
-    setStreamScrambleColor,
-    streamScrambleSettleMs,
-    setStreamScrambleSettleMs,
     settingsLoaded,
     settingsFirstRun,
     hydrateFromSettings,
@@ -378,6 +371,8 @@ const Content: React.FC = () => {
   }, [devFrozenTestChips]);
 
   const kidsLockActive = useKidsLock();
+  // The Settings switch for the screenshot notice greys and reads off while the lock is on (screenshotNoticeSignal.ts).
+  useEffect(() => publishScreenshotNoticeLock(kidsLockActive), [kidsLockActive]);
   const gatedCapabilities = useMemo(
     () => effectiveCapabilities(capabilities, kidsLockActive),
     [capabilities, kidsLockActive]
@@ -496,7 +491,11 @@ const Content: React.FC = () => {
     desktopDebugNoteAutoSave,
     filesystemWrite: gatedCapabilities.filesystem_write,
     strategySpoilerMaskingEnabled,
-    askMode,
+    /* The mode the screen itself works in: "auto" unless the Developer tab's tuning names one. Never saved. */
+    askMode: tuneMode,
+    answerControl,
+    thinkingOk: hasAcceptedThinkingNotice(),
+    mayAskForLogs: !gatedCapabilities.steam_logs_read && !logQuestionOff && !kidsLockActive,
     unifiedInput,
     setUnifiedInput,
     unifiedInputPersistenceMode,
@@ -519,9 +518,13 @@ const Content: React.FC = () => {
     useLocalKnowledgeBase,
     settingsLoaded,
     devForceSessionRagChips,
+    spoilerSetting: `${spoilerTier} ${strategySpoilerMaskingEnabled}`,
+    saveSettingsNow: persistChangedSettingsNow,
+    achievementForQuestion,
     activeSlotIdRef,
     ensureActiveSlotForAsk: (question) =>
       ensureActiveSlotForAskRef.current?.(question) ?? Promise.resolve(null),
+    holdAskAtChatLimit: (question, opts) => holdAskAtChatLimitRef.current?.(question, opts) ?? false,
     onSlotTurnsChanged: () => {
       void reloadSlotTranscriptRef.current?.();
     },
@@ -545,10 +548,20 @@ const Content: React.FC = () => {
     resetLiveAskPresentation,
     restoreLastExchange: restoreLastExchangeFromSavedChat,
     isSlotGenerating,
+    isAskInFlight: () => isAskingRef.current,
     ollamaPcIp: effectiveOllamaPcIp,
   });
   reloadSlotTranscriptRef.current = chatSlots.reloadActiveSlotTranscript;
   ensureActiveSlotForAskRef.current = chatSlots.ensureActiveSlotForAsk;
+  holdAskAtChatLimitRef.current = useAskAtChatLimit({
+    summaries: chatSlots.summaries,
+    activeSlotIdRef,
+    createSlot: chatSlots.createSlot,
+    deleteSlot: chatSlots.deleteSlot,
+    ask: onAskOllama,
+    onBeforeNestedDeckyModal: captureSessionBeforeModal,
+    onCompleteNestedDeckyModalClose: finalizeShowModalAndRestoreActiveTab,
+  });
 
   useEffect(() => {
     void chatSlots.refreshSummaries();
@@ -599,7 +612,7 @@ const Content: React.FC = () => {
     aiCharacterCustomText,
     textScaleStyle,
   });
-  /* The chat's name in Decky's bar is drawn outside this box (plan 84 step 5): it learns the
+  /* The chat's name in Decky's bar is drawn outside this box: it learns the
      character's lit colour (the tab bar's own) through its store, not through props; the tab showing
      goes the same way, with the tab bar's data (useTopStripTabBar, below). */
   const tabLitColor = (bonsaiScopeStyle as Record<string, unknown>)["--bonsai-ui-tab-lit"];
@@ -613,14 +626,11 @@ const Content: React.FC = () => {
     showDeveloperTab,
     currentTab,
     setCurrentTab,
-    askMode,
+    askMode: tuneMode,
     setStrategyGuideBranches,
   });
 
-  const { jumpToPermission, returnFromPermissionJump, permissionJumpReturnTab } = usePermissionJump({
-    currentTab,
-    setCurrentTab,
-  });
+  const jumpToPermission = usePermissionJump({ currentTab, returnTabRef: characterPickerReturnTabRef });
 
   const goToOllamaTab = useCallback(() => {
     setCurrentTab("ollama");
@@ -737,12 +747,21 @@ const Content: React.FC = () => {
     onAskOllama,
   });
 
+  /* A crash question that still waits on its card is put back into the box as the panel opens. After everything that fills the box. */
+  useQuestionBoxForHeldQuestion(
+    { words: unifiedInput, setWords: setUnifiedInput, setPicture: setSelectedAttachment },
+    settingsLoaded,
+    quickAccessVisible,
+  );
+
   const showSearchClearButton = Boolean(unifiedInput.trim());
 
   const openDesktopNoteSaveModal = useDesktopNoteSaveModal({
     filesystemWrite: gatedCapabilities.filesystem_write,
     lastExchange,
     loadedTurns: askThreadCollapsed,
+    strategyChecklist,
+    activeSlotId: chatSlots.activeSlotId,
     jumpToPermission,
     currentTab,
     finalizeShowModalAndRestoreActiveTab,
@@ -766,7 +785,7 @@ const Content: React.FC = () => {
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
     [ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks],
   );
-  const { openOllamaModelsHub, onApplyTier2MultimodalPolicy } = useOllamaModelsHubModal({
+  const { openOllamaModelsHub } = useOllamaModelsHubModal({
     modelPolicyTier,
     modelPolicyNonFossUnlocked,
     modelAllowHighVramFallbacks,
@@ -788,39 +807,25 @@ const Content: React.FC = () => {
   // TAB CONTENT
   // =====================================================================
 
-  /*
-   * Grouped into one value and one change function, rather than the four settings and four
-   * setters travelling separately, so the Main tab and the Developer tab below each cost this
-   * screen one thing to hand down instead of four -- see streamScrambleContext.ts for why that
-   * count matters here.
-   */
-  const streamScramble: StreamScrambleSettings = useMemo(
-    () => ({
-      enabled: streamScrambleEnabled,
-      style: streamScrambleStyle,
-      color: streamScrambleColor,
-      settleMs: streamScrambleSettleMs,
-    }),
-    [streamScrambleEnabled, streamScrambleStyle, streamScrambleColor, streamScrambleSettleMs],
-  );
-  const onStreamScrambleChange = useCallback(
-    (patch: Partial<StreamScrambleSettings>) => {
-      if (patch.enabled !== undefined) setStreamScrambleEnabled(patch.enabled);
-      if (patch.style !== undefined) setStreamScrambleStyle(patch.style);
-      if (patch.color !== undefined) setStreamScrambleColor(patch.color);
-      if (patch.settleMs !== undefined) setStreamScrambleSettleMs(patch.settleMs);
-    },
-    [setStreamScrambleEnabled, setStreamScrambleStyle, setStreamScrambleColor, setStreamScrambleSettleMs],
-  );
-
   const mainTab = useMainTabPayload({
     suggestedPrompts,
     showPluginHelpChip: !pluginHelpDismissed,
     useLocalKnowledgeBase,
     onOpenPluginHelp: openPluginHelpModal,
-    presetChipAnimation,
-    presetSingleChip,
-    streamScramble,
+    savedChoices: {
+      suggestionChips,
+      setSuggestionChips,
+      answerControl,
+      setAnswerControl,
+      tuneMode,
+      setTuneMode,
+      tuneLength,
+      setTuneLength,
+      tuneThinking,
+      setTuneThinking,
+      logQuestionOff,
+      setLogQuestionOff,
+    },
     onRetryLastResponse,
     liveReplyFeedbackRating,
     onReplyFeedback,
@@ -871,7 +876,6 @@ const Content: React.FC = () => {
     canSaveDesktopNote: desktopNoteExchangeFor(lastExchange, askThreadCollapsed) !== null,
     onOpenDesktopNoteSave: openDesktopNoteSaveModal,
     mediaLibraryEnabled: gatedCapabilities.media_library_access,
-    gameContextReadEnabled: gatedCapabilities.media_library_access && gatedCapabilities.steam_logs_read,
     onNavigateToPermissions: jumpToPermission,
     onNavigateToOllama: goToOllamaTab,
     micPermissionDenied,
@@ -890,13 +894,10 @@ const Content: React.FC = () => {
         persistSearchQuery(text);
       }
     },
-    askMode,
-    onAskModeChange: setAskMode,
     strategyGuideBranches,
     strategyChecklist,
     onStrategyChecklistToggle,
     onStrategyBranchPick,
-    onPresetPreferAskMode: setAskMode,
     askThreadCollapsed,
     askThreadDisplayQuestion,
     expandedTurnKey,
@@ -906,13 +907,14 @@ const Content: React.FC = () => {
     shortcutSetupVariant,
     onOpenControllerSettings: onOpenControllerSettingsForShortcut,
     strategySpoilerMaskingEnabled,
+    spoilerTier,
     strategySpoilerAutoRevealAfterConsent,
     presetCarouselInject,
     isStreamingPreview: isStreamingPreview || isStreamSettling,
     streamDisplayText,
     askStopped,
     isForeignPendingAsk,
-    /* The waiting phrase, the model's own thinking, and (plan 58 phase 1) the "From the notes"
+    /* The waiting phrase, the model's own thinking, and the "From the notes"
        block's own material all travel together while the live turn still streams — see
        LiveThinkingSnapshot. */
     liveThinking: { summary: thinkingSummary, reasoning: liveReasoning, kbAttachedNotes },
@@ -938,12 +940,23 @@ const Content: React.FC = () => {
     [chatTextSize, setChatTextSize],
   );
 
+  const spoilerTierSetting = useMemo(
+    () => ({ value: spoilerTier, set: setSpoilerTier }),
+    [spoilerTier, setSpoilerTier],
+  );
+
+  const suggestionChipsSetting = useMemo(
+    () => ({ value: suggestionChips, set: setSuggestionChips }),
+    [suggestionChips, setSuggestionChips],
+  );
+
   const settingsTab = useSettingsTabPayload({
     screenshotAttachmentPreset,
     setScreenshotAttachmentPreset,
     unifiedInputPersistenceMode,
     setUnifiedInputPersistenceMode,
     chatTextSizeSetting,
+    spoilerTierSetting,
     aiCharacterEnabled,
     setAiCharacterEnabled,
     aiCharacterRandom,
@@ -964,8 +977,22 @@ const Content: React.FC = () => {
     onCompleteDeckyModalClose: finalizeShowModalAndRestoreActiveTab,
     onResetSession: resetPluginSession,
     onClearAllPluginData,
-    presetSingleChip,
-    setPresetSingleChip,
+    suggestionChipsSetting,
+    movedSections: {
+      permissions: {
+        capabilities,
+        setCapabilities,
+        kidsLockActive,
+      },
+      about: {
+        replyLanguage,
+        onReplyLanguageChange: setReplyLanguage,
+        onReplyLanguageMenuOpened: captureSessionBeforeModal,
+        effectiveLang,
+        steamClientLanguageLabel,
+        t: uiT,
+      },
+    },
   });
 
   const ollamaTab = useOllamaTabPayload({
@@ -991,23 +1018,10 @@ const Content: React.FC = () => {
     setRequestTimeoutSeconds,
     ollamaKeepAlive,
     setOllamaKeepAlive,
-    replyVerbosity,
-    setReplyVerbosity,
-    askThinkEffort,
-    setAskThinkEffort,
     modelPolicyTier,
-    onApplyTier2MultimodalPolicy,
     useLocalKnowledgeBase,
     setUseLocalKnowledgeBase,
     ragCorpusVersion,
-  });
-
-  const permissionsTab = usePermissionsTabPayload({
-    capabilities,
-    setCapabilities,
-    permissionJumpReturnTab,
-    onReturnFromPermissionJump: returnFromPermissionJump,
-    kidsLockActive,
   });
 
   const { onSteamInputPhase1Jump, installSeedKnowledgeBase } = useDeveloperToolActions({
@@ -1015,6 +1029,7 @@ const Content: React.FC = () => {
   });
 
   const developerTab = useDeveloperTabPayload({
+    tuning: { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking, boxHooks: { onBeforeDeckyModal: captureSessionBeforeModal, onCompleteDeckyModalClose: finalizeShowModalAndRestoreActiveTab } },
     capturedErrors,
     setCapturedErrors,
     onSteamInputPhase1Jump,
@@ -1027,8 +1042,6 @@ const Content: React.FC = () => {
     setDesktopAppLogLevel,
     filesystemWrite: gatedCapabilities.filesystem_write,
     onJumpToPermission: jumpToPermission,
-    presetChipAnimation,
-    setPresetChipAnimation,
     showOnscreenDebugHud,
     setShowOnscreenDebugHud,
     devForceSessionRagChips,
@@ -1043,19 +1056,9 @@ const Content: React.FC = () => {
     setTabResumeMode,
     installSeedKnowledgeBase,
     showDeveloperTab,
-    streamScramble,
-    onStreamScrambleChange,
   });
 
-  const aboutTab = useAboutTabPayload({
-    replyLanguage,
-    onReplyLanguageChange: setReplyLanguage,
-    onReplyLanguageMenuOpened: captureSessionBeforeModal,
-    effectiveLang,
-    steamClientLanguageLabel,
-    t: uiT,
-  });
-
+  const onAskAchievement = useAskAboutAchievement(onAskOllama, isAsking);
   const searchTab = useSearchTabPayload({
     active: currentTab === "search",
     isAsking,
@@ -1064,106 +1067,30 @@ const Content: React.FC = () => {
     currentTab,
     selectTab,
     selectSlot: chatSlots.selectSlot,
+    onAskAchievement,
   });
 
-  const deckyTabs = useMemo(
-    () => {
-      const rows: Array<{ id: string; title: React.ReactElement; content: React.ReactNode }> = [
-        // Search is the first tab, left of Main (plan 92, D129 call 3).
-        {
-          id: "search",
-          title: DECKY_TAB_TITLES.search,
-          content: (
-            <TabBodyFocusRoot id="search">
-              <div
-                className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight"
-                data-bonsai-tab-panel="search"
-              >
-                {searchTab}
-              </div>
-            </TabBodyFocusRoot>
-          ),
-        },
-        {
-          id: "main",
-          title: DECKY_TAB_TITLES.main,
-          // `display: contents` rather than the panel shell the other tabs use. Main lays out
-          // with `bonsai-full-bleed-row` and negative margins, and the `--tight` modifier sets
-          // `overflow-x: hidden` (styles/sections/scopeBase.ts), which would clip it. A
-          // contents box generates no box at all, so this is queryable with provably zero
-          // layout effect — it exists only so `snapshotDom` can scope to this panel.
-          content: (
-            <div data-bonsai-tab-panel="main" style={{ display: "contents" }}>
-              {mainTab}
-            </div>
-          ),
-        },
-        // Every body but Main sits in a TabBodyFocusRoot so the tab bar can hand the
-        // ring down into it and the body can hand it back up (plan 30 W4). Main hands the ring to
-        // the chat's own first stop (tabBarExitDown below), and the top of the chat hands it back.
-        {
-          id: "ollama",
-          title: DECKY_TAB_TITLES.ollama,
-          content: <TabBodyFocusRoot id="ollama">{ollamaTab}</TabBodyFocusRoot>,
-        },
-        {
-          id: "settings",
-          title: DECKY_TAB_TITLES.settings,
-          content: <TabBodyFocusRoot id="settings">{settingsTab}</TabBodyFocusRoot>,
-        },
-        {
-          id: "permissions",
-          title: DECKY_TAB_TITLES.permissions,
-          content: (
-            <TabBodyFocusRoot id="permissions">
-              <div
-                className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight bonsai-settings-section-stack"
-                data-bonsai-tab-panel="permissions"
-              >
-                {permissionsTab}
-              </div>
-            </TabBodyFocusRoot>
-          ),
-        },
-      ];
-      if (showDeveloperTab) {
-        rows.push({
-          id: "developer",
-          title: DECKY_TAB_TITLES.developer,
-          content: <TabBodyFocusRoot id="developer">{developerTab}</TabBodyFocusRoot>,
-        });
-      }
-      rows.push({
-        id: "about",
-        title: DECKY_TAB_TITLES.about,
-        content: (
-          <TabBodyFocusRoot id="about">
-            <div
-              className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight"
-              data-bonsai-tab-panel="about"
-            >
-              {aboutTab}
-            </div>
-          </TabBodyFocusRoot>
-        ),
-      });
-      return rows;
-    },
-    [showDeveloperTab, searchTab, mainTab, ollamaTab, settingsTab, permissionsTab, developerTab, aboutTab]
-  );
-  /** The bar's dash count follows the mounted tabs — six without Developer, seven with. */
+  const deckyTabs = useDeckyTabs({
+    showDeveloperTab,
+    searchTab,
+    mainTab,
+    ollamaTab,
+    settingsTab,
+    developerTab,
+  });
+  /** The bar's dash count follows the mounted tabs — four without Developer, five with. */
   const tabBarIds = useMemo(() => deckyTabs.map((row) => row.id as BonsaiTabId), [deckyTabs]);
   /**
-   * Down from the tab bar (plan 30 W4). On Main, the chat's first stop, or the question box
-   * when the chat is empty (plan 84 step 5: the saved-chats row that used to sit there is gone; the Main
-   * tab's own action, through the chat title store). Every other body is wrapped in a TabBodyFocusRoot.
+   * Down from the tab bar. On Main, the chat's first stop, or the question box
+   * when the chat is empty (the Main tab's own action, through the chat title store). Every other body
+   * is wrapped in a TabBodyFocusRoot.
    * False when the target is not registered, and the bar lets Steam decide (the hidden-header trap
    * covers that landing).
    */
   const tabBarExitDown = useCallback(() => tabBarExitDownFor(currentTab), [currentTab]);
   /**
-   * The tab bar in Steam's strip at the top of the panel, drawn by the title view in Decky's bar (plan 84
-   * step 6): true once Decky's bar has been reshaped for it. Until then, and whenever Decky's bar is not
+   * The tab bar in Steam's strip at the top of the panel, drawn by the title view in Decky's bar:
+   * true once Decky's bar has been reshaped for it. Until then, and whenever Decky's bar is not
    * the shape that needs, the bar is drawn here in bonsAI's box as before.
    */
   const barInStrip = useTopStripTabBar({
@@ -1175,7 +1102,7 @@ const Content: React.FC = () => {
   /**
    * B inside a tab body. Steam's `Tabs` would focus its own header — hidden now, so that is the
    * ghost stop — unless `cancelSkipTabHeader` is set, in which case the press reaches this handler on
-   * the page's outer Focusable (read from Steam's source 2026-09-02, plan 30 § 8). The bar takes the
+   * the page's outer Focusable (read from Steam's source). The bar takes the
    * ring and the press is consumed the way DrgGlossaryTermChip consumes B; if the bar is not
    * registered the press is left alone and Steam backs out of the panel as it always could.
    */
@@ -1189,14 +1116,15 @@ const Content: React.FC = () => {
     <BonsaiPluginShell scopeRef={bonsaiScopeRef} scopeStyle={bonsaiScopeStyle}>
       <BonsaiDebugOverlay enabled={showOnscreenDebugHud} />
       {/*
-        data-bonsai-active-tab drives the persistent active-tab marker in section-1.ts.
-        Measured on device 2026-08-04: SteamOS does not put `.Active` on these tab buttons, it
-        uses a build-hashed class, so the marker cannot be keyed on Steam's own classes. This
+        data-bonsai-active-tab names the tab showing. The folded tabs' dock uses it to show only its own
+        tab's strip (foldedTabs.ts), and the download bar reads it when it is not told the tab (JobBar.tsx).
+        Measured on device: SteamOS does not put `.Active` on these tab buttons, it
+        uses a build-hashed class, so nothing can be keyed on Steam's own classes. This
         attribute is the only thing that changes on a tab switch — DECKY_TAB_TITLES stays
         referentially identical, so the strip itself does not re-render.
       */}
       {/*
-        The tab bar (plan 30) and the tabs root share one fragment, and the bar comes before the
+        The tab bar and the tabs root share one fragment, and the bar comes before the
         root so the scope's flex column puts it on top; Steam's own header inside the root is hidden
         by section-1.ts.
       */}
@@ -1222,6 +1150,8 @@ const Content: React.FC = () => {
               onCancelFromTabHeader,
             } as Record<string, unknown>)}
           />
+          {/* A download's bar while its card is out of sight, on every tab: last in the column, under the pane. */}
+          <JobBar activeTab={currentTab} />
         </div>
       </React.Fragment>
     </BonsaiPluginShell>
@@ -1236,9 +1166,12 @@ const Root: React.FC = () => (
 );
 
 export default definePlugin(() => {
+  const stopGameSessionWatch = startGameSessionWatch(); // Steam's game notices reach the back end while the panel is closed
+  const stopKidsLockReport = startKidsLockReport(); // the back end hears Steam's Kids lock from load, panel open or not
+  const stopScreenshotNotice = startScreenshotNoticeWatch(); // bonsAI's notice after a Steam screenshot
   return {
     name: "bonsAI",
-    /* The chat's name on the Main tab, the bonsAI wordmark elsewhere (plan 84 step 5). */
+    /* The chat's name on the Main tab, the bonsAI wordmark elsewhere. */
     titleView: <ChatTitleView />,
     content: <Root />,
     icon: (
@@ -1246,6 +1179,10 @@ export default definePlugin(() => {
         <BonsaiSvgIcon size={26} />
       </span>
     ),
-    onDismount() {},
+    onDismount() {
+      stopGameSessionWatch();
+      stopKidsLockReport();
+      stopScreenshotNotice();
+    },
   };
 });

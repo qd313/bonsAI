@@ -4,7 +4,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ReplyCopyButton } from "./ReplyCopyButton";
 import { writeClipboardText } from "./clipboardWrite";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 vi.mock("./clipboardWrite", () => ({
   writeClipboardText: vi.fn(),
 }));

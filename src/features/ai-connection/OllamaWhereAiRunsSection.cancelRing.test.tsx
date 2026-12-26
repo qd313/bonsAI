@@ -5,7 +5,7 @@
  * Cancel stopped the run, the Cancel button was taken away with the ring on it, and no control held the
  * ring until the next Down. The real "Where AI runs" section is drawn on a Deck with a setup running,
  * the ring is put on Cancel, the back end then reports the run ended (cancelled, finished or failed),
- * and the ring has to be on "Update AI & models" once Cancel is gone.
+ * and the ring has to be on "Update the AI" once Cancel is gone.
  *
  * Does not: model Steam's own transfer. The test hands the Update row's `navRef` a TakeFocus that
  * focuses the button, the way Steam's node does; a second case has no TakeFocus at all, to pin the
@@ -115,22 +115,18 @@ describe("Cancel ends the run with the ring on it", () => {
     await waitFor(() => expect(here()).toBe(UPDATE), { timeout: 2000 });
   });
 
-  it("when the ring was somewhere else (Update), the run ending does not move it", async () => {
+  it("when the ring was somewhere else (the switch above the card), the run ending does not move it", async () => {
     setRpcHandler("get_local_ollama_setup_status", () => ({ phase: "running", stage: "install", log_tail: [] }));
     draw();
     await screen.findByLabelText(CANCEL);
-    giveUpdateRowASteamNode(true);
-    const takeFocus = vi.fn();
-    for (const [el, props] of hoisted.focusables) {
-      const holder = props.navRef as { current: unknown } | undefined;
-      if (holder && el.contains(byLabel(UPDATE))) holder.current = { TakeFocus: takeFocus };
-    }
-    await act(async () => void byLabel(UPDATE)!.focus());
+    const boot = document.querySelector<HTMLElement>('[data-bonsai-help-label="Start the AI with the Deck"]')!;
+    const switchEl = boot.querySelector<HTMLElement>('[data-decky-ui="ToggleField"]')!;
+    switchEl.setAttribute("tabindex", "0");
+    await act(async () => void switchEl.focus());
 
     setRpcHandler("get_local_ollama_setup_status", () => ({ phase: "cancelled", stage: "", log_tail: [] }));
     await waitFor(() => expect(byLabel(CANCEL)).toBeNull(), { timeout: 5000 });
     await act(async () => new Promise((r) => setTimeout(r, 400)));
-    expect(takeFocus).not.toHaveBeenCalled();
-    expect(here()).toBe(UPDATE);
+    expect(document.activeElement).toBe(switchEl);
   });
 });

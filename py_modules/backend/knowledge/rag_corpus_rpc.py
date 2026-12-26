@@ -1,16 +1,17 @@
 """Title: The knowledge base's own download, update and remove buttons
 
 Purpose: The offline knowledge base is a folder of notes downloaded once and kept on
-disk. This file is the screen's eight calls for that: check its status, start the
+disk. This file is the screen's calls for that: check its status, start the
 download, cancel one in progress, check for and pull an update, remove it, install one
 from a local folder for testing, pull the preset-chip suggestions it can offer for
-the game you're playing, and read that game's tap-to-define words. Each stays a
-method of the same name on the plugin class in main.py; the method's body is now a
-one-line hand-off to the function here.
+the game you're playing, read that game's tap-to-define words, rank a note lower
+(or take that back) after a thumbs-down, and list or clear every such mark. Each stays a method of the same name on the
+plugin class in main.py; the method's body is a one-line hand-off to the function here.
 
 Used for: get_rag_corpus_status, start_rag_corpus_download, cancel_rag_corpus_download,
 update_rag_corpus, remove_rag_corpus, install_rag_corpus_local,
-get_session_rag_chip_candidates, get_rag_corpus_glossary.
+get_session_rag_chip_candidates, get_rag_corpus_glossary, demote_rag_corpus_note,
+list_rag_corpus_demotes, clear_rag_corpus_demotes.
 
 Solves: Keeps the knowledge-base panel's own RPC bodies -- the background-download
 task, its cancel flag, and the chip-candidate lookup -- out of main.py.
@@ -26,6 +27,7 @@ import os
 import re
 from typing import Any
 
+from backend.chats.chat_slot_service import player_words_in_chat
 from backend.core.async_background_job import new_asyncio_cancel_event
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
 from backend.knowledge.knowledge_base_schema import (
@@ -33,6 +35,8 @@ from backend.knowledge.knowledge_base_schema import (
     resolve_corpus_db_path,
     sanitize_corpus_install_dir,
 )
+from backend.knowledge.kb_demote_store import clear_demotes, list_demotes, record_demote
+from backend.knowledge.knowledge_base_cards import read_in_own_thread
 from backend.knowledge.knowledge_base_glossary import (  # noqa: F401 -- main.py reaches it here
     get_rag_corpus_glossary,
 )
@@ -51,10 +55,64 @@ from backend.knowledge.rag_corpus_download_service import (
 )
 from backend.knowledge.rag_corpus_local_install import install_rag_corpus_from_local_dir
 from backend.knowledge.rag_corpus_status import build_rag_corpus_status
+from backend.notes.kb_tip_suggestion_service import suggest_tip_sync
 
 import decky
 
 logger = decky.logger
+
+
+async def demote_rag_corpus_note(
+    self, section_id: Any = 0, kind: Any = "", reason: Any = "", undo: Any = False
+):
+    """Rank one note or shared tip lower after a thumbs-down, or take the newest mark back.
+
+    ``kind`` is "note" or "tip" (their numbers overlap, so both travel); ``reason`` is one of
+    wrong_tip, outdated, wrong_edition. Answers ``{ok, downs, excluded}`` -- how many marks it
+    holds now and whether that is enough to leave it out of answers. Never raises.
+    """
+    return await asyncio.to_thread(record_demote, section_id, kind, reason, undo is True)
+
+
+_SUGGEST_TIP_REFUSAL = "Saving files is off. Turn on Save files to Desktop in Settings, under Permissions."
+
+
+async def suggest_rag_corpus_tip(
+    self, question: Any = "", answer: Any = "", app_id: Any = "", app_name: Any = "", kind: Any = ""
+):
+    """Save a good answer as a proposed library note under Desktop/bonsAI_logs/suggested-tips.
+
+    The only guard between a caller and a file write, so it goes in this order: the "Save files to Desktop"
+    permission first (before the home folder or any argument is read), then the home folder from the plugin's
+    own setting, then the five named arguments turned into text. No folder, path or time ever comes from the
+    caller; a sixth argument is a TypeError. Answers ``{ok, file, issue_url, error}`` with the file's bare name.
+    """
+    settings = await self.load_settings()
+    if not capability_enabled(settings, "filesystem_write"):
+        await self._maybe_app_log(
+            "capability.denied",
+            "filesystem_write denied for suggest_rag_corpus_tip",
+            level="verbose",
+        )
+        return {"ok": False, "file": "", "issue_url": "", "error": _SUGGEST_TIP_REFUSAL}
+    home = getattr(decky, "DECKY_USER_HOME", None) or decky.HOME
+    text = ["" if v is None else str(v) for v in (question, answer, app_id, app_name, kind)]
+    return await asyncio.to_thread(suggest_tip_sync, home, *text)
+
+
+async def list_rag_corpus_demotes(self):
+    """Every note and tip ranked lower by a thumbs-down, for the Knowledge base section's
+    "Lowered notes: N" row. Answers ``{ok, count, notes}``; ``notes`` holds ``{kind, id, downs,
+    reasons, updated}`` per entry, newest first. Never raises."""
+    notes = await asyncio.to_thread(list_demotes)
+    return {"ok": True, "count": len(notes), "notes": notes}
+
+
+async def clear_rag_corpus_demotes(self):
+    """Take back every thumbs-down mark at once (the row's Clear, after its confirm box), so
+    every note ranks as if never marked. Answers ``{ok, cleared}`` with how many notes and tips
+    held a mark, or ``{ok: False, error}`` when the file could not be written. Never raises."""
+    return await asyncio.to_thread(clear_demotes)
 
 
 async def get_rag_corpus_status(self, data: Any = None):
@@ -90,7 +148,10 @@ async def start_rag_corpus_download(self, data: Any = None):
     async with self._rag_corpus_download_lock:
         existing = self._rag_corpus_download_task
         if existing is not None and not existing.done():
-            return {"accepted": False, "reason": "Knowledge base download already running."}
+            return {"accepted": False, "reason": "The knowledge base is already downloading."}
+        # The switch may have gone off while the lock was waited on: check again right before starting.
+        if not capability_enabled(await self.load_settings(), "internet_downloads"):
+            return downloads_off_refusal()
 
         self._rag_corpus_cancel_event = new_asyncio_cancel_event()
         self._rag_corpus_download_state = new_rag_corpus_download_state()
@@ -164,8 +225,9 @@ async def update_rag_corpus(self):
     Every call ends in one of five ``outcome`` values the screen shows in the row's
     status line -- up_to_date, installed_newer, download_started, download_not_started,
     check_failed --
-    and writes exactly one plugin-log line saying which. On the Deck an Update that
-    found nothing new used to leave no trace at all (plan70-R5.json).
+    and writes exactly one plugin-log line saying which. An Update that
+    finds nothing new must still leave a trace in the log: without the line, nothing on the
+    Deck would say the check ran.
     """
     settings = await self.load_settings()
     local_ver = str(settings.get("rag_corpus_version") or "")
@@ -248,15 +310,29 @@ async def get_session_rag_chip_candidates(
     app_name: str = "",
     shortcut_name: str = "",
 ):
-    """Preset-chip prompts drawn from the offline KB for the running game."""
+    """Preset-chip prompts drawn from the offline KB for the running game.
+
+    What the player said in the chat last asked in goes along: a boss, an enemy or a place gets its
+    button in a story game only once the player has named it. Before the first question since the
+    plugin started there is no such chat, and nothing counts as named.
+    """
     settings = await self.load_settings()
     try:
+        asked = getattr(self, "_background_state", None) or {}
+        player_words = await asyncio.to_thread(
+            player_words_in_chat,
+            self._chat_slots_settings_dir(),
+            str(asked.get("chat_slot_id") or "").strip(),
+            str(asked.get("question") or ""),
+        )
         result = await asyncio.to_thread(
+            read_in_own_thread,
             suggest_chip_candidates,
             settings,
             app_id=str(app_id or "").strip(),
             app_name=str(app_name or "").strip(),
             shortcut_name=str(shortcut_name or "").strip(),
+            player_words=player_words,
         )
     except Exception:
         logger.exception("get_session_rag_chip_candidates failed")

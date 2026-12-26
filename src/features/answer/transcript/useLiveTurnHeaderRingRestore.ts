@@ -11,23 +11,24 @@
  * Used for: MainTabChatTranscript.tsx, beside its answer-section restore (liveAnswerRingStopRef),
  * which covers the answer's own sections and nothing above them.
  *
- * Solves: workshop:test-evidence/plan70-QA-FREE-PLAY-01.json: ring on the live question's Retry while
- * the answer arrived; in 3 of 4 tries nothing held the ring after the finish, and within about 3 s
- * the view slid to the end of the answer (useStreamScrollPin delivers the end when it finds no ring
- * in the transcript), leaving Retry 196-356 px above the pane.
+ * Solves: with the ring on the live question's Retry while the answer arrived, nothing held the ring
+ * after the finish (3 of 4 tries on the Deck, workshop:test-evidence/plan70-QA-FREE-PLAY-01.json), and
+ * within about 3 s the view slid to the end of the answer (useStreamScrollPin delivers the end when it
+ * finds no ring in the transcript), leaving Retry 196-356 px above the pane.
  *
  * Does not: Move a ring that is anywhere else at the finish (Ask, Stop, the chips, an answer
  * section) — like the section restore, it only ever returns the ring to where it already was.
  *
  * The move: Steam's own transfer onto the target header's nav node first (`TakeFocus`), then a
  * plain focus() onto the stop inside that header — the same shape as `focusAnswerChunkAtIndex`,
- * which the Deck proved for the section restore (plan64-STREAM-WALK-REC-01-try4-run2.json).
+ * which the section restore already uses on the Deck.
  *
  * Also, since this hook holds every question row's nav node: while the newest question is closed
  * (an older one open), its row is registered as "newest-closed-question", so the suggestion chips'
- * Up can hand Steam's ring to it (plan 79; `syncNewestClosedRow`).
+ * Up can hand Steam's ring to it (`syncNewestClosedRow`).
  */
 import { useLayoutEffect, useRef, type MutableRefObject } from "react";
+import { focusStopHonestly } from "../../../shared/dpad/focusPerTurnRow";
 import { registerNavFocus, unregisterNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import { elementHasFocus, getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
@@ -45,7 +46,10 @@ function focusHeaderStop(parts: HeaderParts | undefined, header: HTMLElement | n
   }
   const retry = getReplyStop("retry");
   if (stop === "retry" && retry && header.contains(retry) && focusRegisteredReplyStop("retry")) return true;
-  /* The question text; a header with no Retry is one stop, the header itself. */
+  /* The question's text by name: with the page's focus gone the transfer above left Steam's ring on the row's first
+     control, Retry, and a plain focus() would not carry it on to the text (focusStopHonestly does). */
+  if (parts.body?.isConnected && focusStopHonestly(parts.body, "question-text")) return true;
+  /* A header with no Retry is one stop, the header itself. */
   const target = parts.body?.isConnected ? parts.body : header;
   try {
     target.focus({ preventScroll: true });

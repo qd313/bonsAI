@@ -1,7 +1,7 @@
 /**
- * Title: Settings tab -- the AI voice & personality section's rows
+ * Title: Settings tab -- the Characters section's rows
  *
- * Purpose: The rows inside the folded "AI voice & personality" section (plan 91 § 2b, plan 92 T1): the
+ * Purpose: The rows inside the folded "Characters" section: the
  * on/off switch, the character picker button (which opens its own popup), and the Accent intensity row
  * with its popover menu. One line each. This file also owns the one piece of local state here, whether the
  * accent menu is open, and keeps it across a rebuild of the tab (leaving Settings and coming back).
@@ -32,11 +32,11 @@ import { formatAiCharacterSelectionLine } from "./characterCatalog";
 import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { accentIntensityHelp, SETTINGS_ROW_HELP } from "../settings/settingsTabFolds";
 import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { ASK_LABEL_COLOR_50 } from "../../shared/constants";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import {
   consumeSettingsTabLocalPending,
   peekSettingsTabLocalPending,
@@ -122,18 +122,13 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
   }, []);
   const closeAccentIntensityMenu = useCallback(() => setAccentIntensityMenuOpen(false), []);
   const focusAccentIntensityTrigger = useCallback((): boolean => {
-    // focus-patterns-allow: element-scoped query on the accent row's own ref, the sanctioned pattern (it moved here from SettingsTab.tsx unchanged).
+    // focus-patterns-allow: element-scoped query on the accent row's own ref, the sanctioned pattern.
     const btn = accentIntensityMenuAnchorRef.current?.querySelector<HTMLElement>("button.bonsai-accent-intensity-trigger");
     if (!btn) return false;
     // The menu's rows are removed with the ring on one of them (a pick, or B), so nothing would own
-    // the ring (plan76-S3C.json). Steam's own transfer to the control first, its own focus if that
+    // the ring. Steam's own transfer to the control first, its own focus if that
     // did not land it.
-    try {
-      accentTriggerNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    if (!elementHasGamepadFocus(btn.parentElement ?? btn)) focusInTabBody(btn);
+    if (!takeStopInTabBody(accentTriggerNavRef, btn, btn.parentElement ?? btn)) focusInTabBody(btn);
     return true;
   }, []);
 
@@ -148,7 +143,7 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
           style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box" }}
         >
           <DenseSwitchRow
-            label="AI voice & personality"
+            label="Answer as a character"
             help={SETTINGS_ROW_HELP.character}
             checked={aiCharacterEnabled}
             onChange={(checked) => setAiCharacterEnabled(checked)}

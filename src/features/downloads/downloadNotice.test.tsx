@@ -19,23 +19,22 @@ const hoisted = vi.hoisted(() => ({
   calls: [] as { method: string; args: unknown[] }[],
   toasts: [] as unknown[],
   patches: [] as unknown[],
+  failSave: false,
+  hold: null as Promise<void> | null,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modal = content;
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modal = content;
+  }),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: (t: unknown) => hoisted.toasts.push(t) } }));
 vi.mock("../../shared/deckyCall", () => ({
   DECKY_RPC_TIMEOUT_MS: 1000,
   callDeckyWithTimeout: async (method: string, args: unknown[]) => {
     hoisted.calls.push({ method, args });
+    if (hoisted.hold) await hoisted.hold;
+    if (hoisted.failSave) throw new Error("save failed");
     return {};
   },
 }));
@@ -46,7 +45,12 @@ vi.mock("../plugin-shell/bonsaiSessionSurvival", () => ({
 import {
   confirmDownload,
   downloadNoticeLine,
+  internetDownloadsAreOff,
+  internetDownloadsAreOn,
+  internetDownloadsSwitchState,
+  sendDownloadsOnAgain,
   setDownloadPermissionBridge,
+  setInternetDownloadsFromSwitch,
   DOWNLOAD_SITES_SEEN_STORAGE_KEY,
 } from "./downloadNotice";
 
@@ -75,6 +79,8 @@ beforeEach(() => {
   hoisted.calls = [];
   hoisted.toasts = [];
   hoisted.patches = [];
+  hoisted.failSave = false;
+  hoisted.hold = null;
   window.localStorage.clear();
   setDownloadPermissionBridge(null);
 });
@@ -117,7 +123,7 @@ describe("confirmDownload", () => {
     expect(box.text).toContain(line);
     const explanation = box.text.slice(box.text.indexOf(line) + line.length).replace(/Cancel.*$/, "");
     expect(explanation).toContain("Internet downloads are off. Turning them on lets bonsAI download only when you press a download button.");
-    expect(explanation).toContain("You can turn them off in Permissions.");
+    expect(explanation).toContain("You can turn them off in Settings, under Permissions.");
     expect(explanation.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
     box.pressCancel();
     await answer;
@@ -200,5 +206,69 @@ describe("confirmDownload as a button's own box (always)", () => {
     box.pressAction();
     await expect(answer).resolves.toBe(true);
     expect(setCaps).toHaveBeenCalled();
+  });
+});
+
+describe("the first-time setup's Internet downloads switch (plan 105, lane D3)", () => {
+  it("on: saves the whole permissions block now, and the permission reads on at once", async () => {
+    const setCaps = bridge(false);
+    await expect(setInternetDownloadsFromSwitch(true)).resolves.toBe(true);
+    expect(hoisted.calls).toEqual([
+      { method: "save_settings", args: [{ capabilities: { ...DEFAULT_CAPABILITIES, microphone_access: true, internet_downloads: true } }] },
+    ]);
+    expect(setCaps).toHaveBeenLastCalledWith(expect.objectContaining({ internet_downloads: true }));
+    expect(hoisted.patches).toEqual([{ capabilities: expect.objectContaining({ internet_downloads: true }) }]);
+    expect(internetDownloadsAreOn()).toBe(true);
+    expect(internetDownloadsSwitchState()).toEqual({ on: true, kidsLock: false });
+  });
+
+  it("on, with the save failing: back to off on screen and in the session note, and a message says so", async () => {
+    const setCaps = bridge(false);
+    hoisted.failSave = true;
+    await expect(setInternetDownloadsFromSwitch(true)).resolves.toBe(false);
+    expect(setCaps).toHaveBeenLastCalledWith(expect.objectContaining({ internet_downloads: false }));
+    expect(hoisted.patches[hoisted.patches.length - 1]).toEqual({ capabilities: expect.objectContaining({ internet_downloads: false }) });
+    expect(hoisted.toasts).toEqual([expect.objectContaining({ title: "Could not save the setting", body: expect.stringContaining("still off") })]);
+    expect(internetDownloadsAreOn()).toBe(false);
+  });
+
+  it("off: saves off, and a failed save leaves it on with its own message", async () => {
+    bridge(true);
+    await expect(setInternetDownloadsFromSwitch(false)).resolves.toBe(false);
+    expect(internetDownloadsAreOff()).toBe(true);
+    bridge(true);
+    hoisted.failSave = true;
+    await expect(setInternetDownloadsFromSwitch(false)).resolves.toBe(true);
+    expect(hoisted.toasts).toEqual([expect.objectContaining({ body: expect.stringContaining("still on") })]);
+  });
+
+  it("under the parental lock changes nothing and says why", async () => {
+    bridge(false, true);
+    await expect(setInternetDownloadsFromSwitch(true)).resolves.toBe(false);
+    expect(hoisted.calls).toHaveLength(0);
+    expect(hoisted.toasts).toEqual([expect.objectContaining({ title: "Downloads are off" })]);
+    expect(internetDownloadsSwitchState()).toEqual({ on: false, kidsLock: true });
+  });
+});
+
+describe("turning Internet downloads off while that save is still on its way", () => {
+  it("reads as off at once, so the one-time 'send it again' can never turn it back on", async () => {
+    bridge(true);
+    let release = () => {};
+    hoisted.hold = new Promise<void>((r) => (release = r));
+    const turningOff = setInternetDownloadsFromSwitch(false);
+    expect(internetDownloadsAreOn()).toBe(false);
+    await expect(sendDownloadsOnAgain()).resolves.toBe(false);
+    expect(hoisted.calls.filter((c) => JSON.stringify(c.args).includes('"internet_downloads":true'))).toHaveLength(0);
+    release();
+    await expect(turningOff).resolves.toBe(false);
+    expect(internetDownloadsAreOn()).toBe(false);
+  });
+
+  it("a failed off puts the permission back on, as the file still says", async () => {
+    bridge(true);
+    hoisted.failSave = true;
+    await expect(setInternetDownloadsFromSwitch(false)).resolves.toBe(true);
+    expect(internetDownloadsAreOn()).toBe(true);
   });
 });

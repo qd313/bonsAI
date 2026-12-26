@@ -53,7 +53,7 @@ type ParentalApi = {
   ) => ParentalUnregisterable;
 };
 
-/** Default wait for first callback when Steam is silent. Spike KML-0.1 default until measured. */
+/** Default wait for first callback when Steam is silent. A starting guess until measured. */
 export const STEAM_PARENTAL_INITIAL_TIMEOUT_MS = 2000;
 
 function getParentalApi(): ParentalApi | undefined {

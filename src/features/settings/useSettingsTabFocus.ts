@@ -3,8 +3,10 @@
  *
  * Purpose: Lists the Settings tab's sections in order with where the ring enters each one from above
  * (its first control) and from below (its last), which the section lines use for Down into an open
- * section and Up into the open section above (plan 91 § 6; FoldedSection.tsx). Also hands each section
- * body a ref, so those two entries find their control inside that body and nowhere else.
+ * section and Up into the open section above (FoldedSection.tsx). Also hands each section
+ * body a ref, so those two entries find their control inside that body and nowhere else. Each entry also
+ * carries finders for the same two controls (`firstStop`, `lastStop`), which find without moving: "Open
+ * sections as you walk" (autoFold.ts) reads them to know a section's first and last setting.
  *
  * Used for: SettingsTab.tsx.
  *
@@ -19,21 +21,33 @@
  * these.
  *
  * Gotchas: A control is "the innermost thing Steam navigates": a Focusable wrapped around a button is not
- * a stop of its own, the button inside it is. The three single-row choice sections enter on their first
- * button from either side, so Up from the line below does not land on the far end of the row.
+ * a stop of its own, the button inside it is. A section that ends in a row of buttons names the one it is entered on
+ * from below, so Up from the line below does not land on the far end of the row.
  */
 import { useCallback, useMemo, useRef } from "react";
 
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { FoldChainSection } from "../folded-tabs/FoldedSection";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
+import { ABOUT_LAST_STOP } from "./sections/AboutSection";
 import { settingsSectionIds, type SettingsSectionId } from "./settingsTabFolds";
 
 /** What Steam navigates inside a section body. */
 const STOP_SELECTOR = "[tabindex], button, input";
 
-/** Sections that are one row of buttons: the ring enters on the first button from above and from below. */
-const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["screenshot", "textsize"]);
+/**
+ * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,
+ * the ring enters on that button (Default, in the spoiler tier row), not on the far end of the row. The value is the
+ * entry button's own marker, read inside the section body only. Reset and developer is entered from below on Clear cache..., the
+ * button Down leaves from. About is entered from below on its last link button, not on the QR code beside the
+ * buttons, which the walk reaches only sideways.
+ */
+const ENTRY_BUTTON_OF_LAST_ROW: Readonly<Partial<Record<SettingsSectionId, string>>> = {
+  spoilers: '[data-bonsai-spoiler-tier-row="true"] [data-bonsai-choice-entry="true"]',
+  data: '.bonsai-settings-cache-row [data-bonsai-choice-entry="true"]',
+  about: '[data-bonsai-about-link="bugs"]',
+};
 
 /** The stops inside `host`, top to bottom: the innermost matches only. */
 function stopsIn(host: HTMLElement): HTMLElement[] {
@@ -43,10 +57,19 @@ function stopsIn(host: HTMLElement): HTMLElement[] {
   return all.filter((el) => !el.querySelector(STOP_SELECTOR));
 }
 
-function focusStop(host: HTMLElement | null | undefined, last: boolean): boolean {
-  if (!host) return false;
+/** The stop a section is entered on, found without moving anything (the walk's rule reads it too, autoFold.ts). */
+function findStop(host: HTMLElement | null | undefined, last: boolean, entryOfLastRow?: string): HTMLElement | null {
+  if (!host) return null;
   const stops = stopsIn(host);
-  const target = last ? stops[stops.length - 1] : stops[0];
+  // A section ending in a row of buttons enters on that row's entry button from below.
+  // focus-patterns-allow: element-scoped query on the section body's own ref, the sanctioned pattern (useOllamaTabFocus.ts).
+  const entry = entryOfLastRow && last ? host.querySelector<HTMLElement>(entryOfLastRow) : null;
+  return (entry && stops.includes(entry) ? entry : last ? stops[stops.length - 1] : stops[0]) ?? null;
+}
+
+
+function focusStop(host: HTMLElement | null | undefined, last: boolean, entryOfLastRow?: string): boolean {
+  const target = findStop(host, last, entryOfLastRow);
   if (!target) return false;
   return plainHop(target, last ? "settings-line-up-into-section" : "settings-line-down", () => focusInTabBody(target));
 }
@@ -74,7 +97,11 @@ export function useSettingsTabFocus() {
       settingsSectionIds().map((id) => ({
         id,
         enterFromTop: () => focusStop(hosts.current.get(id), false),
-        enterFromBottom: () => focusStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id)),
+        enterFromBottom: () => focusStop(hosts.current.get(id), true, ENTRY_BUTTON_OF_LAST_ROW[id]),
+        firstStop: () => findStop(hosts.current.get(id), false),
+        lastStop: () => findStop(hosts.current.get(id), true, ENTRY_BUTTON_OF_LAST_ROW[id]),
+        /* Only the tab's last section needs its last row's Steam node: Up from the floating button, the page's focus lost. */
+        ...(id === "about" ? { lastNav: () => bonsaiSettingRowNav(ABOUT_LAST_STOP) } : null),
       })),
     [],
   );

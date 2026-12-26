@@ -17,7 +17,6 @@ import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 import { TEST_GLOSSARY_APP_ID, TEST_GLOSSARY_TERMS, clearGlossary } from "../../../test-harness/glossaryTestTerms";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 vi.mock("../../../shared/deckyCall", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../shared/deckyCall")>()),
   callDeckyWithTimeout: vi.fn(),

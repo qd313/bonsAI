@@ -35,7 +35,7 @@ export const BACKGROUND_STREAM_POLL_MS = 150;
  * `streamPollMs`, when given, is the pace while text streams, asked at every check: the Ask hook
  * slows it while a game runs (lighterWhileGameRuns.ts), because every check that brings text is a
  * redraw of the whole plugin, and with a game running the panel drew about 11 frames a second
- * while an answer arrived (plan 70).
+ * while an answer arrived (workshop:test-evidence/plan70-FPS-baseline.json).
  */
 export function useBackgroundGameAi(
   applyBackgroundStatusToUi: (status: BackgroundRequestStatus, fallbackQuestion?: string) => void,

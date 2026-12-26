@@ -6,15 +6,14 @@
  * made there (which tier of model is allowed, and whether bigger models
  * are allowed on lower-memory hardware).
  *
- * Used for: The Ollama tab's models hub button, and a one-tap shortcut
- * elsewhere on that tab that turns on picture-capable models directly.
+ * Used for: The AI tab's models hub button.
  *
  * Solves: Refuses to save "any installed model" as a choice unless its
  * separate unlock switch is already on, so a person cannot end up with a
  * setting that looks chosen but was never actually allowed.
  *
  * Opens it once: a request while the popup is already open, from any of its buttons, does nothing
- * (two were found stacked on the Deck, plan92-P92-M-MODELS-MAP.json).
+ * (two popups could otherwise stack).
  *
  * Does not: Draw the hub's contents — see the OllamaModelsHubModal
  * component for that. This hook only opens it and saves what it returns.
@@ -63,18 +62,15 @@ export type UseOllamaModelsHubModalArgs = {
 
 export type OllamaModelsHubController = {
   openOllamaModelsHub: (opts?: { initialSection?: OllamaModelsHubSection }) => void;
-  /** Also passed to the Ollama tab, which offers this as a one-tap fix. */
-  onApplyTier2MultimodalPolicy: () => Promise<void>;
 };
 
 /**
  * In: the current model policy settings, the setters and save plumbing
  * for them, and the tab-restore functions every popup uses.
- * Out: `openOllamaModelsHub()` to open the popup, and
- * `onApplyTier2MultimodalPolicy()`, a shortcut that turns on picture-aware
- * models without opening the popup at all.
+ * Out: `openOllamaModelsHub()` to open the popup. The popup is also handed a
+ * shortcut that turns on picture-aware models, for its Browse list.
  * Can go wrong: choosing "any installed model" without its own unlock
- * switch on is refused with a toast and a jump to the Ollama tab, rather
+ * switch on is refused with a toast and a jump to the AI tab, rather
  * than being saved in a half-allowed state.
  */
 export function useOllamaModelsHubModal({
@@ -96,12 +92,12 @@ export function useOllamaModelsHubModal({
 }: UseOllamaModelsHubModalArgs): OllamaModelsHubController {
   const onCommitOllamaModelsHub = useCallback(
     async (patch: ModelPolicyPatch) => {
-      // Tier 3 without its explicit unlock is not a persistable pair — send the user to the
-      // Advanced section rather than silently downgrading the choice.
+      // "Any installed model" without its own switch is not a pair the save keeps. The box never sends one; if anything
+      // else does, it is refused, so nothing but that switch can turn the level on.
       if (patch.modelPolicyTier === "non_foss" && !patch.modelPolicyNonFossUnlocked) {
         toaster.toast({
-          title: "Unlock required",
-          body: "Turn on Tier 3 unlock under Advanced before Any installed model.",
+          title: "Not saved",
+          body: "Turn on “Use models bonsAI does not know” in AI models, under Advanced.",
           duration: 5000,
         });
         goToOllamaTab();
@@ -189,5 +185,5 @@ export function useOllamaModelsHubModal({
     ]
   );
 
-  return { openOllamaModelsHub, onApplyTier2MultimodalPolicy };
+  return { openOllamaModelsHub };
 }

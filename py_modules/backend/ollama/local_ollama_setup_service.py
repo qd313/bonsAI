@@ -43,8 +43,10 @@ How it works:
 2. It first makes sure the `ollama` program itself is present, installing it with
    `_install_or_update_ollama_binary()` if not — which normally runs Ollama's own official
    installer via `run_official_linux_install()`, but on the Deck's locked-down system folders
-   falls back to `run_tarball_user_local_install()`, unpacking Ollama into the person's own home
-   folder instead. `_prefer_user_prefix_ollama_install_linux()` is what checks, ahead of time,
+   falls back to `run_tarball_user_local_install()`, which puts Ollama into the person's own home
+   folder instead (ollama_binary_install.py: fetched to a spare file, checked against Ollama's
+   published check number, unpacked to a spare folder, swapped in only if all of that worked; a
+   Stop is heard at any moment, and any problem leaves the old Ollama in place). `_prefer_user_prefix_ollama_install_linux()` is what checks, ahead of time,
    whether the normal location can even be written to, so this never wastes time trying the
    locked path first.
 3. Next it makes sure the local Ollama server is actually listening
@@ -54,16 +56,18 @@ How it works:
    serve` by hand and waits for it whenever it finds it not already running.
 4. It then works out which model tags the chosen profile needs, and downloads each one in turn
    with `run_ollama_pull()`, which streams the AI download's own progress lines back to the tab
-   as they arrive. If a pull fails, `_format_ollama_pull_failure()` cleans up the raw output —
+   as they arrive. If a pull fails, `_format_ollama_pull_failure()` (ollama_pull_failure_text.py) cleans up the raw output —
    Ollama's progress display redraws the same line over and over with a spinner, which is noise
    for a person reading it — and puts the one useful sentence first.
    After an Update replaced the program file, the Ollama that is already running is still the OLD
    one until it is restarted, so the "restart" stage (`restart_server_onto_new_binary()`, in
    ollama_server_restart.py) stops it and starts it again, and the run ends by writing the
    version now answering and one plain result sentence into the status for the tab to show.
-5. Cancelling is checked constantly throughout every stage, and anything that goes wrong, or gets
+5. Cancelling is checked constantly throughout every stage (including once more before the restart), and anything that goes wrong, or gets
    cancelled, is caught by one wrapping try/except and turned into a plain status a person can
-   read on the tab, rather than an unhandled error.
+   read on the tab, rather than an unhandled error. After a person's Cancel, once that status is
+   set, what the cancelled model download had fetched is deleted (ollama_cancelled_pull_cleanup.py), so the
+   disk space is free again and a later download of that model starts from zero.
 
 Gotchas: The normal system install locations on the Deck cannot be written to, and the Deck's
 Ollama does not run as an always-on background service the ordinary way — both of those are
@@ -75,9 +79,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-import re
 import shutil
-import signal
 import subprocess
 import sys
 import time
@@ -91,9 +93,24 @@ from backend.ollama.ollama_routing import (
     setup_recommended_pull_tags,
 )
 from backend.ollama.ollama_reply_limits import read_json_capped
+from backend.ollama.ollama_tags_read_state import clears_failure_first, failed_read, tags_read_failed_on_this_thread
 from backend.ollama.ollama_urls import normalize_ollama_base
 from backend.ollama.local_setup_progress_text import progress_text_from_line
+from backend.ollama.ollama_answering_check import answered_before_the_run, answers_twice
+from backend.ollama.ollama_binary_install import (
+    InstallProblem,
+    InstallStopped,
+    install_ollama_from_release,
+    run_cancellable,
+)
+from backend.ollama import ollama_pull_resume_service
+from backend.ollama.ollama_pull_cancel_watch import CancelWatch
+from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
+from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
+from backend.ollama.ollama_pull_failure_words import note_plain_pull_end
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
+from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
+from backend.ollama.ollama_catalog_service import keep_own_library_for_update
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
@@ -104,12 +121,6 @@ from backend.ollama.ollama_server_restart import (
 OLLAMA_OFFICIAL_INSTALL_SH = "https://ollama.com/install.sh"
 DEFAULT_BASE = normalize_ollama_base("127.0.0.1:11434")[2]
 MAX_LOG_TAIL_LINES = 120
-_ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\].*?\x07")
-
-
-def strip_ansi_escape_sequences(text: str) -> str:
-    return _ANSI_ESCAPE_RE.sub("", text or "")
-
 
 _LD_STRIP_KEYS = frozenset(
     (
@@ -155,10 +166,9 @@ def _is_steam_deck_hardware() -> bool:
 # How many models Ollama keeps loaded at once, for both ways bonsAI starts it: the
 # start-with-the-Deck service (ollama_local_autostart_service.py) and the plugin starting
 # it directly (below). Two lets the answering model and the note-searching model stay
-# loaded together, which turns a ~700ms swap on every question into ~24ms (measured
-# runs/plan48-R6-deck-model-eviction.json). The two paths used to disagree -- the service
-# wrote 2, the direct start 1 -- so the same Deck behaved differently depending on how
-# Ollama had been started. Read live on the Deck 2026-09-23: the service's copy runs with 2.
+# loaded together, which turns a ~700ms swap on every question into ~24ms (measured,
+# workshop:test-evidence/plan48-R6-deck-model-eviction.json). Both paths must use this one number, or the same Deck
+# behaves differently depending on how Ollama was started.
 OLLAMA_MAX_LOADED_MODELS_DEFAULT = "2"
 
 
@@ -216,6 +226,18 @@ def terminate_setup_started_ollama_serve() -> None:
             proc.kill()
         except Exception:
             pass
+
+
+def forget_setup_started_ollama_serve() -> None:
+    """Stop treating the engine setup started as setup's own, without ending it.
+
+    Once a run is over, an engine it started is the person's everyday AI (on a Deck with no systemd unit it
+    is the only one). A later run that reuses it, or a Stop on that later run, must not end it; only the run
+    that started an engine may end it, and only when that same run is stopped.
+    """
+    global _OLLAMA_SERVE_PROC, _OLLAMA_SERVE_STARTED_BY_SETUP
+    _OLLAMA_SERVE_PROC = None
+    _OLLAMA_SERVE_STARTED_BY_SETUP = False
 
 
 def ensure_ollama_server_listening_before_pull(
@@ -354,7 +376,16 @@ def ensure_ollama_cli_home_ready(
     _stop_local_ollama_listener(env)
     terminate_setup_started_ollama_serve()
     _ollama_state_home_dir().mkdir(parents=True, exist_ok=True)
+    ok = _make_ollama_keys(shell_log, ollama_bin, cancelled, key)
+    if not ok and cancelled():
+        _leave_ai_running(shell_log, ollama_bin)
+    return ok
 
+
+def _make_ollama_keys(
+    shell_log: Callable[[str], None], ollama_bin: str, cancelled: Callable[[], bool], key: Path
+) -> bool:
+    """The part of ensure_ollama_cli_home_ready after the running Ollama was stopped: start a fresh one, wait for the keys."""
     if not ensure_ollama_server_listening_before_pull(
         shell_log,
         ollama_bin,
@@ -373,14 +404,9 @@ def ensure_ollama_cli_home_ready(
 
     if not key.is_file():
         try:
-            subprocess.run(
-                [ollama_bin, "list"],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                check=False,
-                env=_env_for_ollama_cli(ollama_bin),
-            )
+            run_cancellable([ollama_bin, "list"], env=_env_for_ollama_cli(ollama_bin), timeout=60, cancelled=cancelled)
+        except InstallStopped:
+            return False  # ensure_ollama_cli_home_ready sees the Stop and leaves an AI running
         except Exception as exc:
             shell_log(f"[bonsAI] ollama list warm-up note: {exc}")
 
@@ -390,6 +416,35 @@ def ensure_ollama_cli_home_ready(
 
     shell_log("[bonsAI] Could not create Ollama keys under ~/.ollama — try ``ollama serve`` in Konsole.")
     return False
+
+
+def _a_persons_stop(task_cancelled: bool) -> bool:
+    """False when the run ended because its task was cancelled or the plugin is unloading (not a person's Stop)."""
+    if task_cancelled or ollama_pull_resume_service.is_unloading():
+        return False
+    task = asyncio.current_task()
+    cancelling = getattr(task, "cancelling", None)  # Python 3.11+: a cancel that arrived in the clean-up code itself
+    return not (callable(cancelling) and cancelling())
+
+
+def _leave_ai_running(shell_log: Callable[[str], None], ollama_bin: str) -> None:
+    """A Stop came after setup had stopped the person's running Ollama: make sure one is running when it ends.
+
+    If nothing answers, start the user unit, then ``ollama serve`` if the unit did not. Whatever answers is then
+    handed back (forget_setup_started_ollama_serve), so Stop's own clean-up does not end it.
+    """
+    try:
+        if not answers_twice(probe_ollama_http_ok, DEFAULT_BASE):  # a busy AI is not a stopped one
+            shell_log("[bonsAI] Stopped while Ollama was being set up again — starting Ollama again so it keeps running.")
+            try_restart_ollama_user_service(shell_log)
+            time.sleep(1.0)
+            if ollama_bin and not probe_ollama_http_ok(DEFAULT_BASE, timeout_seconds=1.5):
+                ensure_ollama_server_listening_before_pull(
+                    shell_log, ollama_bin, lambda: False, max_listen_probe_iterations=40
+                )
+    except Exception as exc:
+        shell_log(f"[bonsAI] Could not start Ollama again after Stop: {exc}")
+    forget_setup_started_ollama_serve()
 
 
 def recover_loopback_ollama_listening(
@@ -459,25 +514,20 @@ def probe_ollama_http_ok(base_http: str, timeout_seconds: float = 2.5) -> bool:
         return False
 
 
+@clears_failure_first
 def list_installed_ollama_tags(base_http: str, timeout_seconds: float = 5.0) -> list[str]:
-    """Return model tag names from ``GET {base}/api/tags`` (empty on error)."""
+    """Return model tag names from ``GET {base}/api/tags`` (empty on error; a failed read is also noted
+    in ``ollama_tags_read_state`` so a caller that remembers the answer can tell it from "none installed")."""
     url = f"{base_http}/api/tags"
     try:
         req = urllib.request.Request(url, method="GET")
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
             data = read_json_capped(resp, what="/api/tags reply")
         models = data.get("models") if isinstance(data, dict) else None
-        if not isinstance(models, list):
-            return []
-        tags: list[str] = []
-        for m in models:
-            if isinstance(m, dict):
-                name = str(m.get("name") or "").strip()
-                if name:
-                    tags.append(name)
-        return tags
+        models = models if isinstance(models, list) else []
+        return [n for m in models if isinstance(m, dict) and (n := str(m.get("name") or "").strip())]
     except Exception:
-        return []
+        return failed_read()
 
 
 def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0) -> dict[str, int]:
@@ -485,7 +535,7 @@ def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0
 
     Ollama's own /api/tags already reports each installed model's real size on disk -- the size
     the AI models screen's header and its "remove this model" box both need. A model outside the
-    curated catalog (nomic-embed-text, the meaning-search model that plan 70's own knowledge base
+    curated catalog (nomic-embed-text, the meaning-search model that the knowledge base
     installs) has no entry in the bundled catalog to fall back on, and registry.ollama.ai does not
     answer for it either, so asking there left its size unknown ("?", and undercounted in the
     header total -- workshop:test-evidence/plan70-ROUTING-MERGE-SIZE-01.json). This is the same
@@ -583,63 +633,42 @@ def _prepend_home_local_bin_to_environ(shell_log: Callable[[str], None]) -> None
         shell_log(f"[bonsAI] Prepended ~/.local/bin to PATH ({lbs}).")
 
 
-def run_tarball_user_local_install(shell_log: Callable[[str], None]) -> tuple[bool, str]:
-    """Download official Ollama tarball into ``~/.local`` (writable) when ``/usr`` is immutable."""
-    child_env = _env_for_host_system_tools()
-    home = Path.home()
-    dst = home / ".local"
-    lb = dst / "bin"
-    lb.mkdir(parents=True, exist_ok=True)
-    stem = _ollama_linux_download_stem()
-    base = "https://ollama.com/download"
-    zst_url = f"{base}/{stem}.tar.zst"
-    tgz_url = f"{base}/{stem}.tgz"
-    bash_w = _bash_exe()
-    have_zstd = shutil.which("zstd") is not None
-    shell_log(f"[bonsAI] Immutable /usr — installing Ollama user prefix under {dst} …")
-    if have_zstd:
-        inner = f'set -e; mkdir -p "{lb}" && curl -fsSL "{zst_url}" | zstd -d | tar -xf - -C "{dst}"'
-    else:
-        inner = f'set -e; mkdir -p "{lb}" && curl -fsSL "{tgz_url}" | tar -xzf - -C "{dst}"'
-        shell_log("[bonsAI] zstd not found; using .tgz fallback (slower/larger download).")
+def run_tarball_user_local_install(
+    shell_log: Callable[[str], None], cancelled: Callable[[], bool] = lambda: False
+) -> tuple[bool, str]:
+    """Put Ollama into ``~/.local`` (writable) when ``/usr`` is immutable.
 
-    cmd = [bash_w, "-lc", inner]
+    The fetch, check, unpack and swap are in ollama_binary_install.py. Returns (False, "Cancelled.") after a
+    Stop. A problem (no check number, bad download, failed unpack) is raised as ``InstallProblem`` with a plain
+    message; the old Ollama is left untouched in every case.
+    """
+    stem = _ollama_linux_download_stem()
+    shell_log(f"[bonsAI] Immutable /usr — installing Ollama user prefix under {Path.home() / '.local'} …")
     try:
-        completed = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=600,
-            check=False,
-            env=child_env,
+        install_ollama_from_release(
+            home=Path.home(),
+            file_stem=stem,
+            env=_env_for_host_system_tools(),
+            bash=_bash_exe(),
+            shell_log=shell_log,
+            cancelled=cancelled,
         )
-        stderr = completed.stderr.strip() if completed.stderr else ""
-        stdout = completed.stdout.strip() if completed.stdout else ""
-        ox = lb / "ollama"
-        if ox.is_file():
-            try:
-                os.chmod(str(ox), 0o755)
-            except OSError:
-                pass
-        if stdout:
-            shell_log(stdout)
-        if stderr:
-            shell_log(stderr)
-        if completed.returncode != 0:
-            return False, stderr or stdout or "user-prefix tarball install exited non-zero"
-        if not ox.is_file():
-            return False, f"No ollama binary at {ox} after extract."
         return True, ""
-    except subprocess.TimeoutExpired:
-        return False, "Ollama download/extract timed out (try Desktop Konsole on good Wi‑Fi)."
+    except InstallStopped:
+        shell_log("[bonsAI] Ollama install stopped; nothing was changed.")
+        return False, "Cancelled."
+    except InstallProblem:
+        raise
     except Exception as exc:
         return False, str(exc)
 
 
-def run_official_linux_install(shell_log: Callable[[str], None]) -> tuple[bool, str]:
-    """Install Ollama via official ``install.sh``. Returns (ok, stderr_or_message)."""
+def run_official_linux_install(
+    shell_log: Callable[[str], None], cancelled: Callable[[], bool] = lambda: False
+) -> tuple[bool, str]:
+    """Install Ollama via official ``install.sh``. Returns (ok, stderr_or_message); a Stop gives (False, "Cancelled.")."""
     if _prefer_user_prefix_ollama_install_linux():
-        ok, err = run_tarball_user_local_install(shell_log)
+        ok, err = run_tarball_user_local_install(shell_log, cancelled)
         if ok:
             _prepend_home_local_bin_to_environ(shell_log)
         return ok, err
@@ -660,7 +689,7 @@ def run_official_linux_install(shell_log: Callable[[str], None]) -> tuple[bool, 
         except Exception:
             sudo_nopass_rc = -1
     bash_w = _bash_exe()
-    inner = f'curl -fsSL "{OLLAMA_OFFICIAL_INSTALL_SH}" | sh'
+    inner = f'set -o pipefail; curl -fsSL "{OLLAMA_OFFICIAL_INSTALL_SH}" | sh'
     child_env = _env_for_host_system_tools()
     use_sudo_nopass = (
         os.name != "nt"
@@ -677,14 +706,7 @@ def run_official_linux_install(shell_log: Callable[[str], None]) -> tuple[bool, 
         if sudo_nopass_rc is not None and sudo_nopass_rc != 0:
             shell_log("[bonsAI] Hint: sudo -n unavailable; install needs root — may fail unless you use Desktop Konsole.")
     try:
-        completed = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=600,
-            check=False,
-            env=child_env,
-        )
+        completed = run_cancellable(cmd, env=child_env, timeout=600, cancelled=cancelled)
         stdout = completed.stdout.strip() if completed.stdout else ""
         stderr = completed.stderr.strip() if completed.stderr else ""
         if stdout:
@@ -695,61 +717,12 @@ def run_official_linux_install(shell_log: Callable[[str], None]) -> tuple[bool, 
             return False, stderr or stdout or "install script exited non-zero"
         _prepend_home_local_bin_to_environ(shell_log)
         return True, ""
+    except InstallStopped:
+        return False, "Cancelled."
     except subprocess.TimeoutExpired:
         return False, "Installation timed out (try installing Ollama from Desktop Konsole)."
     except Exception as exc:
         return False, str(exc)
-
-
-"""Braille spinner frames Ollama draws while it works. Ordinary characters, so the ANSI strip
-leaves them; a failure after ten redraws otherwise repeats one word ten times."""
-_SPINNER_FRAME_RE = re.compile(r"[⠀-⣿]+")
-_REPEATED_BLANKS_RE = re.compile(r"\s{2,}")
-"""A phrase repeated back to back, which is what a redraw looks like once the spinner frame
-between the copies is gone. Ollama redraws with a carriage return rather than a newline, so the
-repeats sit inside one line and splitting on lines does not see them. Bounded to 38 characters so
-the backtracking stays cheap on the 480-character tail this is used on."""
-_REPEATED_PHRASE_RE = re.compile(r"(?<!\S)(\S.{1,38}?\S)(?:\s+\1)+(?!\S)")
-
-
-def _format_ollama_pull_failure(tag: str, code: int, tail_lines: list[str]) -> str:
-    """Human-readable pull failure: what to do about it first, the raw output after.
-
-    The order matters now, and it did not before. Until the pull picker grew a field for typing
-    any model name, every pull came from a curated list, so a tag that does not exist was nearly
-    unreachable and almost nobody saw this line. Measured on the Deck 2026-09-05 (PULL-CUSTOM-02):
-    a made-up name produced a message opening with ``ollama pull ... failed with exit code 1. Last
-    output: pulling manifest ⠋ pulling manifest ⠙ pulling manifest ⠹ ...`` and ending with the one
-    sentence a person can act on. Spinner frames first, the answer last.
-
-    So the advice leads, the command's own words follow, and the spinner frames are dropped —
-    they are animation, repeated once per redraw, and carry nothing.
-    """
-    # Ollama animates progress by redrawing the same line with a different spinner frame, so the
-    # tail is mostly the same words over and over. Strip the frames (ordinary characters, so the
-    # ANSI strip leaves them) and then drop consecutive repeats, which is what a redraw is.
-    cleaned: list[str] = []
-    for raw_line in strip_ansi_escape_sequences("\n".join(tail_lines)).splitlines():
-        line = _REPEATED_BLANKS_RE.sub(" ", _SPINNER_FRAME_RE.sub("", raw_line)).strip()
-        if line and (not cleaned or cleaned[-1] != line):
-            cleaned.append(line)
-    tail_text = _REPEATED_PHRASE_RE.sub(r"\1", " ".join(cleaned))
-    tail_snip = tail_text[-480:] if tail_text else ""
-
-    low = tail_text.casefold()
-    advice = ""
-    if "id_ed25519" in low and "no such file" in low:
-        advice = (
-            "Ollama’s ~/.ollama folder is missing keys (often after Clear all data). "
-            "Tap Install Ollama on the Ollama tab, or run ``ollama serve`` once in Konsole."
-        )
-    elif "manifest" in low and ("not exist" in low or "does not exist" in low):
-        advice = f"Tag «{tag}» is not on the Ollama library — try gemma4:e2b-it-qat or qwen3.5:4b."
-
-    detail = f"ollama pull {tag} failed with exit code {code}"
-    if tail_snip:
-        detail += f". Last output: {tail_snip}"
-    return f"{advice} {detail}" if advice else detail
 
 
 def run_ollama_pull(
@@ -765,7 +738,7 @@ def run_ollama_pull(
     if not ensure_ollama_cli_home_ready(shell_log, ollama_bin, cancelled):
         return (
             False,
-            "Ollama home is missing (~/.ollama/id_ed25519). Tap Install Ollama on the Ollama tab.",
+            "Ollama home is missing (~/.ollama/id_ed25519). Tap Install Ollama on the AI tab.",
         )
     tail_lines: list[str] = []
     try:
@@ -778,19 +751,15 @@ def run_ollama_pull(
             env=_env_for_ollama_cli(ollama_bin),
         )
         assert proc.stdout is not None
-        for line in proc.stdout:
-            if cancelled():
-                proc.send_signal(signal.SIGTERM)
-                try:
-                    proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                return False, "Cancelled."
-            line = line.rstrip("\n")
-            if line:
-                shell_log(line)
-                tail_lines.append(line)
-        code = proc.wait()
+        with CancelWatch(proc, cancelled):  # ends the program on Cancel even while it prints nothing
+            for line in proc.stdout:
+                line = line.rstrip("\n")
+                if line:
+                    shell_log(line)
+                    tail_lines.append(line)
+            code = proc.wait()
+        if cancelled():
+            return False, "Cancelled."
         if code != 0:
             return False, _format_ollama_pull_failure(tag, code, tail_lines)
         return True, ""
@@ -819,7 +788,9 @@ async def _install_or_update_ollama_binary(
     else:
         log("[bonsAI] ollama not found on PATH; running official installer…")
 
-    ok, err = await asyncio.to_thread(lambda: run_official_linux_install(log))
+    ok, err = await asyncio.to_thread(lambda: run_official_linux_install(log, cancelled))
+    if cancelled():
+        raise RuntimeError("Cancelled.")
     if not ok:
         raise RuntimeError(
             "Could not install Ollama automatically. "
@@ -848,17 +819,27 @@ async def run_local_setup(
     on_verbose_line: Optional[Callable[[str], None]] = None,
     speech_download: Optional[Callable[[Callable[[str], None], Callable[[str], None], Any], dict[str, str]]] = None,
     microphone_enabled: bool = False,
+    engine_build: Optional[Callable[[Callable[[str], None], Callable[[str], None], Any], str]] = None,
+    leave_out: tuple[str, ...] = (),
 ) -> None:
     """Populate ``state`` while installing / pulling models. Plain dict for JSON-RPC compatibility.
 
+    ``leave_out`` (the starter set only, starter_left_out.py) names the pieces the person unticked on the
+    first-time setup: the note-search model leaves the pull list, and the run's status keeps a record of how
+    far each piece got (``starter_pieces``) and its closing line says what was left out.
+
     For the "tier1_essentials" profile (the starter set) a model already installed is not downloaded again,
     a download that fails does not stop the others, and ``speech_download`` (the voice engine's own path,
-    handed in by the RPC) fetches the speech models after the Ollama ones. The run then ends "failed" with a
-    sentence naming each piece that did not download; see starter_set_extras.py.
+    handed in by the RPC) fetches the speech models after the Ollama ones, and ``engine_build`` (the voice
+    engine's own install) builds the voice engine last. The run then ends "failed" with a sentence naming each
+    piece that did not download or build; see starter_set_extras.py.
     """
 
     prof = (profile or "").strip()
     last_stage_emitted = ""
+    forget_setup_started_ollama_serve()  # an engine started before this run (the connection test's wake-up) is not this run's
+    ai_was_running = await answered_before_the_run(probe_ollama_http_ok, DEFAULT_BASE, cancel_event)  # the person's AI, before this run touches it (asked twice before a "no" counts)
+    ollama_bin: Optional[str] = None
 
     async def emit_stage(stage: str, extra: Optional[dict[str, Any]] = None) -> None:
         nonlocal last_stage_emitted
@@ -888,6 +869,10 @@ async def run_local_setup(
     def cancelled() -> bool:
         return cancel_event.is_set()
 
+    leftovers = PullLeftovers()  # a cancelled model download's part is deleted at the end of the run
+    pull_one = leftovers.wrap(lambda t: run_ollama_pull(ollama_bin, t, log, cancelled), cancelled)
+
+    task_cancelled = False  # the task itself was cancelled (plugin unload, Clear all data), not a person's Stop
     try:
         state.setdefault("phase", "running")
         state["stage"] = "check"
@@ -909,6 +894,9 @@ async def run_local_setup(
                 tags = resolve_tier2_multimodal_pull_tags()
             if not tags:
                 raise RuntimeError(f"Unknown pull profile: {profile!r}.")
+            if prof == "tier1_essentials":
+                tags = drop_left_out_tags(tags, leave_out)
+                state["starter_pieces"] = starter_pieces_at_start(leave_out)
         state["pull_tags"] = list(tags)
         state["total_pull_steps"] = len(tags)
         models_dir = os.environ.get("OLLAMA_MODELS") or str(Path.home() / ".ollama" / "models")
@@ -938,11 +926,14 @@ async def run_local_setup(
                 cancelled=cancelled,
                 force_reinstall=is_update_installed,
             )
+            mark_piece(state, "ollama", "done")
         installed_now = state.get("stage") == "install"
         await emit_stage(state.get("stage", "install"))
+        if cancelled():  # a Stop during the install must not go on to restart the Deck's running AI
+            raise RuntimeError("Cancelled.")
 
         # The new program file does nothing until the server that is already running is replaced
-        # (Deck 2026-10-09: file 0.40.2, server still 0.34.1 after three days).
+        # (seen on the Deck: file 0.40.2, server still 0.34.1 after three days).
         restart_info: dict[str, Any] = {}
         if installed_now and probe_ollama_http_ok(DEFAULT_BASE):
             state["stage"] = "restart"
@@ -953,10 +944,14 @@ async def run_local_setup(
         await emit_stage("service")
         if not probe_ollama_http_ok(DEFAULT_BASE):
             log("[bonsAI] Ollama not responding on localhost:11434; trying user systemd unit…")
-            await asyncio.to_thread(lambda: try_restart_ollama_user_service(log))
+            await asyncio.to_thread(lambda: try_restart_ollama_user_service(log, cancelled))
+            if cancelled():
+                raise RuntimeError("Cancelled.")
             await asyncio.sleep(1.0)
 
         ok_listen = await asyncio.to_thread(lambda: ensure_ollama_server_listening_before_pull(log, ollama_bin, cancelled))
+        if not ok_listen and cancelled():  # a Stop is a Stop, not a failure to start
+            raise RuntimeError("Cancelled.")
         if not ok_listen:
             raise RuntimeError(
                 "Ollama server is not running on localhost:11434 — ``ollama pull`` needs the API. "
@@ -964,26 +959,27 @@ async def run_local_setup(
             )
 
         ok_home = await asyncio.to_thread(lambda: ensure_ollama_cli_home_ready(log, ollama_bin, cancelled))
+        if not ok_home and cancelled():  # a Stop is a Stop, not a failure to start
+            raise RuntimeError("Cancelled.")
         if not ok_home:
             raise RuntimeError(
                 "Ollama home directory could not be initialized (~/.ollama/id_ed25519 missing). "
-                "Tap Install Ollama on the Ollama tab or run ``ollama serve`` once in Konsole."
+                "Tap Install Ollama on the AI tab or run ``ollama serve`` once in Konsole."
             )
 
+        skipped_copies = 0
         if is_update_installed:
             tags = await asyncio.to_thread(lambda: list_installed_ollama_tags(DEFAULT_BASE))
+            tags, skipped_copies = keep_own_library_for_update(tags, log)  # a community copy is left as it is
             state["pull_tags"] = list(tags)
             state["total_pull_steps"] = len(tags)
             if not tags:
-                log(
-                    "[bonsAI] No models installed locally — nothing to update. "
-                    "Use Browse models (or the starter set there) to install one first."
-                )
+                log("[bonsAI] No models from Ollama's own library to update. Use AI models (on the AI tab), or the starter set there, to install one.")
                 state["stage"] = "complete"
                 state["phase"] = "done"
                 state["done"] = True
                 state["current_tag"] = ""
-                record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin))
+                record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
                 log("[bonsAI] Local Ollama update finished (binary refresh only).")
                 await emit_stage("complete")
                 return
@@ -995,7 +991,7 @@ async def run_local_setup(
         # The starter set pulls its own way (starter_set_extras.py); every other profile stops at the first failure.
         starter = (await run_starter_downloads(
             state, tags, lambda: list_installed_ollama_tags(DEFAULT_BASE),
-            lambda t: run_ollama_pull(ollama_bin, t, log, cancelled), log, cancelled, speech_download, cancel_event)
+            pull_one, log, cancelled, speech_download, cancel_event, engine_build)
             if prof == "tier1_essentials" else None)
         for i, tag in enumerate(tags if starter is None else []):
             if cancelled():
@@ -1003,7 +999,7 @@ async def run_local_setup(
             state["pull_step"] = i + 1
             state["current_tag"] = tag
             state["progress_text"] = ""
-            ok, err = await asyncio.to_thread(lambda t=tag: run_ollama_pull(ollama_bin, t, log, cancelled))
+            ok, err = await asyncio.to_thread(pull_one, tag)
             if cancelled():
                 raise RuntimeError("Cancelled.")
             if not ok:
@@ -1013,16 +1009,21 @@ async def run_local_setup(
         state["phase"] = "done"
         state["done"] = True
         state["current_tag"] = ""
-        record_result(state, prof, starter["pulled"] if starter else tags, restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin))
+        record_result(state, prof, starter["pulled"] if starter else tags, restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
         if starter:
-            apply_starter_outcome(state, starter, microphone_enabled)
+            apply_starter_outcome(state, {**starter, "left_out": leave_out}, microphone_enabled)
         log("[bonsAI] Local Ollama setup finished." if state["phase"] == "done" else f"[bonsAI] Setup finished with a problem: {state['error']}")
         await emit_stage(state["stage"], {"error": state["error"][:200]} if state["phase"] == "failed" else None)
 
+    except asyncio.CancelledError:
+        task_cancelled = True
+        raise
     except Exception as exc:
         msg = str(exc)
         log(f"[bonsAI] Setup stopped: {msg}")
         is_cancelled = cancel_event.is_set()
+        if prof == "custom":  # a plain pull's end in plain words: why it failed, or which asked names are installed after all
+            await note_plain_pull_end(state, msg, is_cancelled, lambda: list_installed_ollama_tags(DEFAULT_BASE, 2.0), tags_read_failed_on_this_thread)
         state["phase"] = "cancelled" if is_cancelled else "failed"
         state["error"] = msg
         state["done"] = True
@@ -1034,7 +1035,18 @@ async def run_local_setup(
                 pass
     finally:
         if cancel_event.is_set():
+            if ai_was_running:
+                if _a_persons_stop(task_cancelled):
+                    # The run may have replaced the person's AI (the restart step, the keys step): a Stop must leave one running.
+                    await asyncio.to_thread(_leave_ai_running, log, ollama_bin or resolve_ollama_executable() or "")
+                else:
+                    # An unload or Clear all data: start nothing (a restart may still be running, and Clear all data
+                    # deletes Ollama a moment later); leave whatever is up as it is.
+                    forget_setup_started_ollama_serve()
             terminate_setup_started_ollama_serve()
+            if _a_persons_stop(task_cancelled):  # not an unload: a reload carries the download on from its part
+                await asyncio.to_thread(leftovers.clean_up)
+        forget_setup_started_ollama_serve()
 
 
 def run_ollama_rm(ollama_bin: str, tag: str) -> tuple[bool, str]:

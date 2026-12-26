@@ -31,14 +31,21 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
-import subprocess
 import threading
 import time
 import urllib.request
-from typing import Any, Callable, Optional
+from contextlib import contextmanager
+from typing import Any, Callable, Iterator, Optional
 
 from backend.ollama.local_ollama_setup_service import _env_for_host_system_tools
 from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
+from backend.core.abort_blocked_read import LiveResponse, abort_when_cancelled, read_some
+from backend.core.call_unless_cancelled import CancelledWhileWaiting
+from backend.core.open_unless_cancelled import open_unless_cancelled
+from backend.voice.voice_file_growth import report_file_growth
+from backend.voice.voice_stoppable_run import run_stoppable
+
+CANCELLED_LINE = "Download cancelled."
 
 VALID_VOICE_STT_MODELS = frozenset({"tiny.en", "base.en"})
 DEFAULT_VOICE_STT_MODEL = "base.en"
@@ -177,24 +184,30 @@ def _download_model_file(
     curl = shutil.which("curl")
     env = _env_for_host_system_tools()
     if curl:
-        proc = subprocess.run(
-            [
-                curl,
-                "-fL",
-                "--retry",
-                "3",
-                "--retry-delay",
-                "2",
-                *(["--max-filesize", str(max_bytes)] if max_bytes else []),
-                "-o",
-                tmp_path,
-                url,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=900,
-            env=env,
-        )
+        # Run curl so a Cancel is heard within half a second (voice_stoppable_run), not after up to 15 minutes.
+        try:
+            # Curl says nothing while it works: the half file's growing size is the card's progress.
+            with report_file_growth(tmp_path, max_bytes, on_progress):
+                proc = run_stoppable(
+                    [
+                        curl,
+                        "-fL",
+                        "--retry",
+                        "3",
+                        "--retry-delay",
+                        "2",
+                        *(["--max-filesize", str(max_bytes)] if max_bytes else []),
+                        "-o",
+                        tmp_path,
+                        url,
+                    ],
+                    env=env,
+                    timeout=900,
+                    cancel_event=cancel_event,
+                )
+        except RuntimeError:
+            _remove_quietly(tmp_path)
+            raise RuntimeError(CANCELLED_LINE) from None
         if proc.returncode == 0 and os.path.isfile(tmp_path) and os.path.getsize(tmp_path) > 1024:
             if max_bytes and os.path.getsize(tmp_path) > max_bytes:
                 _remove_quietly(tmp_path)
@@ -207,26 +220,75 @@ def _download_model_file(
         except OSError:
             pass
 
+    if cancel_event.is_set():
+        raise RuntimeError(CANCELLED_LINE)
+    try:
+        _download_with_python(url, tmp_path, cancel_event, on_progress, max_bytes)
+    except RuntimeError:
+        if cancel_event.is_set():
+            _remove_quietly(tmp_path)
+        raise
+
+
+def _open_or_cancel(req: urllib.request.Request, cancel_event: threading.Event) -> Any:
+    """Open the address, or end as cancelled the moment the flag goes up.
+
+    The open waits for the site's first reply (up to 120 s) before there is a response to shut, so it runs
+    where a Cancel can walk away from it. The abandoned open closes its own connection if it ever answers.
+    """
+    try:
+        return open_unless_cancelled(
+            lambda: urlopen_with_ca_fallback(req, timeout=120, give_up=cancel_event.is_set), cancel_event
+        )
+    except CancelledWhileWaiting:
+        raise RuntimeError(CANCELLED_LINE) from None
+
+
+def _download_with_python(
+    url: str,
+    tmp_path: str,
+    cancel_event: threading.Event,
+    on_progress: Optional[Callable[[int], None]],
+    max_bytes: Optional[int],
+) -> None:
+    """Python's own download, for when curl is missing or failed.
+
+    On a quiet connection a read does not return, so a thread shuts the socket when the flag is set; the
+    blocked read then ends and the loop's look at the flag ends the download as cancelled.
+    """
     req = urllib.request.Request(url, headers={"User-Agent": "bonsAI/1.0"})
-    with urlopen_with_ca_fallback(req, timeout=120) as resp:
-        total = int(resp.headers.get("Content-Length") or 0)
-        if max_bytes and total > max_bytes:
-            raise RuntimeError("The speech model download is larger than expected and was refused.")
-        read = 0
-        chunk_size = 256 * 1024
-        with open(tmp_path, "wb") as out:
-            while True:
-                if cancel_event.is_set():
-                    raise RuntimeError("Download cancelled.")
-                chunk = resp.read(chunk_size)
-                if not chunk:
-                    break
-                out.write(chunk)
-                read += len(chunk)
-                if max_bytes and read > max_bytes:
-                    raise RuntimeError("The speech model download is larger than expected and was stopped.")
-                if total > 0 and on_progress:
-                    on_progress(min(99, int(read * 100 / total)))
+    connection = LiveResponse()
+    with abort_when_cancelled(cancel_event, connection), _open_or_cancel(req, cancel_event) as resp:
+        connection.register(resp)
+        try:
+            total = int(resp.headers.get("Content-Length") or 0)
+            if max_bytes and total > max_bytes:
+                raise RuntimeError("The speech model download is larger than expected and was refused.")
+            read = 0
+            with open(tmp_path, "wb") as out:
+                while True:
+                    if cancel_event.is_set():
+                        raise RuntimeError(CANCELLED_LINE)
+                    try:
+                        chunk = read_some(resp, 256 * 1024)
+                    except Exception:
+                        # A Cancel shuts the socket under a blocked read, which then ends in an error.
+                        if cancel_event.is_set():
+                            raise RuntimeError(CANCELLED_LINE) from None
+                        raise
+                    # A read cut short by the Cancel comes back empty: never take that for a whole file.
+                    if cancel_event.is_set():
+                        raise RuntimeError(CANCELLED_LINE)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    read += len(chunk)
+                    if max_bytes and read > max_bytes:
+                        raise RuntimeError("The speech model download is larger than expected and was stopped.")
+                    if total > 0 and on_progress:
+                        on_progress(min(99, int(read * 100 / total)))
+        finally:
+            connection.clear()
 
 
 def _remove_quietly(path: str) -> None:
@@ -261,7 +323,45 @@ def _check_downloaded_model(tmp_path: str, spec: dict[str, Any]) -> None:
         )
 
 
+# One guard for the speech model files. A download holds it from its first look at the file to its last move, and a
+# reinstall holds it while it removes the model, so the two can never be at the same file at once. A starter set's
+# download and the voice install's own do not share the install lock, which is why this is its own guard.
+_MODEL_FILES_LOCK = threading.Lock()
+MODEL_GUARD_POLL_SECONDS = 0.2
+
+
+@contextmanager
+def model_files_guard(cancel_event: Any = None, wait: bool = True) -> Iterator[bool]:
+    """Hold the speech model files' guard for a block; yields whether it was taken.
+
+    `wait` True waits for it, hearing a Cancel every 0.2 seconds (the Cancel error is raised); `wait` False takes it
+    only if nobody holds it. The block must end on the thread that began it."""
+    got = _MODEL_FILES_LOCK.acquire(blocking=False)
+    while not got and wait:
+        if cancel_event is not None and cancel_event.is_set():
+            raise RuntimeError(CANCELLED_LINE)
+        got = _MODEL_FILES_LOCK.acquire(timeout=MODEL_GUARD_POLL_SECONDS)
+    try:
+        yield got
+    finally:
+        if got:
+            _MODEL_FILES_LOCK.release()
+
+
 def download_voice_model(
+    plugin_root: str,
+    settings_dir: str,
+    model_id: str,
+    state: dict[str, Any],
+    cancel_event: threading.Event,
+    on_stage: Optional[Callable[[str, dict[str, Any]], None]] = None,
+) -> None:
+    """Download the chosen speech model, holding the model files' guard for the whole download."""
+    with model_files_guard(cancel_event):
+        _download_voice_model(plugin_root, settings_dir, model_id, state, cancel_event, on_stage)
+
+
+def _download_voice_model(
     plugin_root: str,
     settings_dir: str,
     model_id: str,
@@ -302,6 +402,9 @@ def download_voice_model(
         )
         stage("verifying")
         _check_downloaded_model(tmp_path, spec)
+        # A stop that came while the file was being checked: do not install what was asked to stop.
+        if cancel_event.is_set():
+            raise RuntimeError(CANCELLED_LINE)
         os.replace(tmp_path, dest_path)
         state.update({"phase": "done", "done": True, "error": "", "progress_pct": 100})
         stage("model_ready")
@@ -312,6 +415,8 @@ def download_voice_model(
                 os.remove(tmp_path)
         except OSError:
             pass
-        state.update({"phase": "failed", "done": True, "error": str(exc)[:500]})
-        stage("failed", error=str(exc)[:200])
+        # A stop is not a failure: with the cancel flag set the screen must never read "failed", not even for a moment.
+        outcome = "cancelled" if cancel_event.is_set() else "failed"
+        state.update({"phase": outcome, "done": True, "error": str(exc)[:500]})
+        stage(outcome, error=str(exc)[:200])
         raise

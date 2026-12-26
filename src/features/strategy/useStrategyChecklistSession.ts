@@ -22,20 +22,21 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
 
-import type { AskModeId } from "../settings/bonsaiSettingsSchema";
+import type { AskModeChoice } from "../settings/bonsaiSettingsSchema";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import {
   clearStrategyChecklistSession,
   loadStrategyChecklistSession,
 } from "./strategyChecklistPersistence";
 import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSurvival";
+import { modeChangeClearsChecklist } from "../ask/auto/effectiveAskMode";
 
 /**
  * Owns the checklist state, its disk load and the running-game poll for the Ask hook. Returns the
  * state and its setter (every write through it is counted, see `writesRef`), the ref that mirrors
  * the state, the disk loader and the running game's AppID.
  */
-export function useStrategyChecklistSession(askMode: AskModeId) {
+export function useStrategyChecklistSession(askMode: AskModeChoice) {
   const survivalPeek = peekBonsaiSessionPendingRestore();
   const [strategyChecklist, setStrategyChecklistRaw] = useState<StrategyChecklistState | null>(
     () => survivalPeek?.strategyChecklist ?? null,
@@ -44,7 +45,7 @@ export function useStrategyChecklistSession(askMode: AskModeId) {
    * Counts every write made by anything but the disk load below. A disk load that was already in
    * flight when one of those writes landed is older than it and must not overwrite it: on a fresh
    * panel open the load starts first and can finish AFTER the checklist of an answer that finished
-   * while the panel was shut has been painted, which wiped that checklist (plan 78, finding 1).
+   * while the panel was shut has been painted, which would wipe that checklist.
    */
   const writesRef = useRef(0);
   const setStrategyChecklist = useCallback((next: SetStateAction<StrategyChecklistState | null>) => {
@@ -93,7 +94,7 @@ export function useStrategyChecklistSession(askMode: AskModeId) {
   useEffect(() => {
     const prev = prevAskModeRef.current;
     prevAskModeRef.current = askMode;
-    if (prev === "strategy" && askMode !== "strategy") {
+    if (modeChangeClearsChecklist(prev, askMode)) {
       const appId = Router.MainRunningApp?.appid?.toString() ?? "";
       setStrategyChecklist(null);
       void clearStrategyChecklistSession(appId).catch(() => {});

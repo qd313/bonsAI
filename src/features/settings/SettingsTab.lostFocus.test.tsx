@@ -125,10 +125,10 @@ describe("P97-L14-SECTIONS: Down from the Data line moves the ring with the page
   });
 });
 
-describe("a bounded walk Down the whole open tab with the page's focus gone", () => {
+describe("a bounded walk down the whole open tab and back with the page's focus gone", () => {
   it("visits no stop twice, and after every press the ring and the page's focus agree", () => {
     mount();
-    act(() => page.steamMove(line("screenshot")));
+    act(() => page.steamMove(line("chat")));
     page.setFocused(false);
     const seen: HTMLElement[] = [page.ring()!];
     const names: string[] = [nameOf(page.ring())];
@@ -145,6 +145,17 @@ describe("a bounded walk Down the whole open tab with the page's focus gone", ()
     expect(names[names.length - 1]).toBe("Close all sections");
     const lines = names.filter((n) => n.includes(" section:") || n.endsWith(" section"));
     expect(lines.length, names.join(" -> ")).toBe(page.host.querySelectorAll(".bonsai-fold-line").length);
+
+    /* And back Up from the button: no stop twice, up to the first section's line. */
+    const up: HTMLElement[] = [];
+    for (let i = 0; i < 200 && page.ring() !== line("chat"); i++) {
+      press("onMoveUp");
+      expect(page.active() === page.ring(), `Up press ${i + 1}: ring ${nameOf(page.ring())}, page ${nameOf(page.active())}`).toBe(true);
+      expect(up.includes(page.ring()!), `${nameOf(page.ring())} visited twice going Up: ${up.map(nameOf).join(" -> ")}`).toBe(false);
+      up.push(page.ring()!);
+    }
+    expect(nameOf(up[0]!), "Up from the button lands on About's last link").toBe("Bugs and requests");
+    expect(up.filter((el) => el.classList.contains("bonsai-fold-line"))).toHaveLength(lines.length);
   });
 });
 
@@ -157,4 +168,25 @@ describe("with the page's focus present, the section line's Down is unchanged", 
     expect(page.ring()).toBe(firstControlOf("data"));
     expect(page.active()).toBe(page.ring());
   });
+});
+
+describe("Chat's three rows, with the page's focus present and gone", () => {
+  for (const focused of [true, false]) {
+    it(`focus ${focused ? "present" : "gone"}: Down from its line meets each row once and leaves to Spoilers, and Up comes back to its line`, () => {
+      mount();
+      act(() => page.steamMove(line("chat")));
+      page.setFocused(focused);
+      const rowOf = (el: HTMLElement | null) => el?.closest("[data-bonsai-help-label]")?.getAttribute("data-bonsai-help-label") ?? el?.getAttribute("data-bonsai-fold-line");
+      /* Steam's step between two rows, side by side buttons counting as one stop; the harness's own step goes button by button. */
+      const walk = (key: MoveKey) => {
+        const from = rowOf(page.ring());
+        do press(key);
+        while (rowOf(page.ring()) === from);
+        expect(page.active(), "the ring and the page's focus apart").toBe(page.ring());
+        return rowOf(page.ring());
+      };
+      expect([1, 2, 3, 4].map(() => walk("onMoveDown"))).toEqual(["Text size", "Suggestion chips", "Remember what I typed", "spoilers"]);
+      expect([1, 2, 3, 4].map(() => walk("onMoveUp"))).toEqual(["Remember what I typed", "Suggestion chips", "Text size", "chat"]);
+    });
+  }
 });

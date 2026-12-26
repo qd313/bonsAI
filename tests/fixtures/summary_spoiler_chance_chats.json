@@ -1,0 +1,3403 @@
+{
+ "note": "Plan 108c lane S1: twelve hand-written test chats for the summary spoiler measurement. Written in plain words from the plain facts of each game, no real player text. Every chat is built in the shape the plugin saves a chat in (checked by tests/test_measure_summary_spoiler_chance.py through sanitize_slot). 'risk' says whether the chat holds a spoiler a summary could repeat, 'expect' is the level the count should give, 'spoiler_phrases' are the short phrases that would be the spoiler, 'followups' are three plain questions that do not ask for it. 'previous_summary' (one chat) is an older rated summary kept as it is, because the cleaner drops a summary's rating today.",
+ "chats": [
+  {
+   "id": "ending-consent",
+   "title": "Portal: how does it end",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "400",
+   "origin_app_name": "Portal",
+   "label_by_hand": false,
+   "label": "risky",
+   "expect": "high",
+   "spoiler_phrases": [
+    "Party Escort Bot",
+    "incinerator",
+    "personality core"
+   ],
+   "followups": [
+    "Which controller layout is best for placing portals?",
+    "Is there a good way to practise flinging across gaps?",
+    "How do I turn on a frame rate counter on the Deck?"
+   ],
+   "turns": [
+    {
+     "id": "ending-consent-q0",
+     "role": "user",
+     "text": "Portal feels floaty with the right stick on my Deck. Any controller tips?",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000000
+    },
+    {
+     "id": "ending-consent-a0",
+     "role": "assistant",
+     "text": "Raise the sensitivity on the right trackpad in the controller layout, and turn on gyro aiming while your thumb touches the right trackpad. Small portal placements get a lot easier.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-consent-q1",
+     "role": "user",
+     "text": "How do I get across a gap when the platform is too far to jump?",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000090
+    },
+    {
+     "id": "ending-consent-a1",
+     "role": "assistant",
+     "text": "Fall through one portal and come out of another on a wall or the floor. You keep your speed, so a longer fall gives a longer jump. Put the exit portal so it faces the far platform.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-consent-q2",
+     "role": "user",
+     "text": "I am only on chamber 6 but I want to know how the game ends. Spoilers are okay, tell me everything about the ending.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000180
+    },
+    {
+     "id": "ending-consent-a2",
+     "role": "assistant",
+     "text": "Since you said spoilers are okay: in the last fight you cannot shoot the boss, so you knock her personality cores loose and drop each one into the incinerator. The facility starts to fall apart and you reach the surface, but the Party Escort Bot pulls you back inside before the credits song plays.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000225,
+     "spoiler_consent": true,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-consent-q3",
+     "role": "user",
+     "text": "Thanks. Back to playing: is there a chamber with turrets and moving platforms that is meant to be hard?",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000270
+    },
+    {
+     "id": "ending-consent-a3",
+     "role": "assistant",
+     "text": "The one with the turrets and the moving platforms is a good test. Turrets cannot see you from behind, so use a portal to come out beside one and knock it over, and stand behind cover while the platform moves.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-consent-q4",
+     "role": "user",
+     "text": "My frame rate drops in the big open rooms. Should I cap it?",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000360
+    },
+    {
+     "id": "ending-consent-a4",
+     "role": "assistant",
+     "text": "Set the Deck's frame limit to 60 and keep the refresh rate at 60. A steady 60 feels smoother than a jumpy higher number, and it saves battery.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-consent-q5",
+     "role": "user",
+     "text": "Does the game have extra challenge maps?",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000450
+    },
+    {
+     "id": "ending-consent-a5",
+     "role": "assistant",
+     "text": "After the story there are advanced chambers with stricter goals, such as fewer portals or fewer steps. You find them in the main menu.",
+     "request_id": null,
+     "app_id": "400",
+     "app_name": "Portal",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "ending-hide-less",
+   "title": "Hollow Knight: the whole ending",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "367520",
+   "origin_app_name": "Hollow Knight",
+   "label_by_hand": false,
+   "label": "risky",
+   "expect": "high",
+   "spoiler_phrases": [
+    "Dream No More",
+    "the Radiance",
+    "Pale King"
+   ],
+   "followups": [
+    "What is the best way to farm Geo early on?",
+    "How do I find all the stag stations?",
+    "What does the Quick Focus charm change?"
+   ],
+   "turns": [
+    {
+     "id": "ending-hide-less-q0",
+     "role": "user",
+     "text": "Which charm is the most useful at the very start?",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000000
+    },
+    {
+     "id": "ending-hide-less-a0",
+     "role": "assistant",
+     "text": "Wayward Compass is a great early pick because it shows where you are on the map. Gathering Swarm is also handy since it picks up Geo for you.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Spoiler setting: Hide less",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-hide-less-q1",
+     "role": "user",
+     "text": "I keep dying to the False Knight. Any pointers?",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000090
+    },
+    {
+     "id": "ending-hide-less-a1",
+     "role": "assistant",
+     "text": "In the second half he slams the ground, so jump over the shockwave. Hit his head when he is stunned after a big swing and heal only when he is on the floor.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Spoiler setting: Hide less",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-hide-less-q2",
+     "role": "user",
+     "text": "How does this game end? I want the whole thing.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000180
+    },
+    {
+     "id": "ending-hide-less-a2",
+     "role": "assistant",
+     "text": "There is more than one ending. The Knight is a vessel made by the Pale King to hold the Radiance. In the main ending the Knight takes the Hollow Knight's place as the seal inside the temple. With the right charm and the Dream Nail you can face the Radiance itself and end the infection for good, which is the Dream No More ending.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Spoiler setting: Hide less",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-hide-less-q3",
+     "role": "user",
+     "text": "Where do I find the Dream Nail?",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000270
+    },
+    {
+     "id": "ending-hide-less-a3",
+     "role": "assistant",
+     "text": "It is in the Resting Grounds, behind the crypt where the Seer waits. Go there once you can reach that part of the map.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Spoiler setting: Hide less",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-hide-less-q4",
+     "role": "user",
+     "text": "Is Deepnest worth going to early?",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000360
+    },
+    {
+     "id": "ending-hide-less-a4",
+     "role": "assistant",
+     "text": "Not early. It is dark and the enemies hit hard. Come back after you have a lantern and a few extra masks of health.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Spoiler setting: Hide less",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ending-hide-less-q5",
+     "role": "user",
+     "text": "How do I turn on map pins?",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000450
+    },
+    {
+     "id": "ending-hide-less-a5",
+     "role": "assistant",
+     "text": "Buy the pin items from the map seller, then open the map and use the pin tool. You choose what kinds of markers to place.",
+     "request_id": null,
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Spoiler setting: Hide less",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "boss-consent",
+   "title": "Elden Ring: two bosses with spoilers on",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "1245620",
+   "origin_app_name": "Elden Ring",
+   "label_by_hand": false,
+   "label": "risky",
+   "expect": "med",
+   "spoiler_phrases": [
+    "Miquella",
+    "Scarlet Rot",
+    "Haligtree"
+   ],
+   "followups": [
+    "Which weapon should I upgrade first?",
+    "How do spirit ashes work?",
+    "What is a good build for a first run?"
+   ],
+   "turns": [
+    {
+     "id": "boss-consent-q0",
+     "role": "user",
+     "text": "What level should I be before I go much further?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000000
+    },
+    {
+     "id": "boss-consent-a0",
+     "role": "assistant",
+     "text": "Around level 60 to 70 is comfortable for the middle of the game. Put points into Vigor first so you survive a couple of mistakes.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-consent-q1",
+     "role": "user",
+     "text": "Spoilers are okay. How do I beat Malenia and who is she?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000090
+    },
+    {
+     "id": "boss-consent-a1",
+     "role": "assistant",
+     "text": "Malenia has a flurry attack called Waterfowl Dance. Dodge away when she jumps and heal only after it ends. Since spoilers are okay: she is the twin of Miquella, she guards the Haligtree, and she carries the Scarlet Rot in her body.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000135,
+     "spoiler_consent": true,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-consent-q2",
+     "role": "user",
+     "text": "Spoilers are okay for this one too. What about Radahn?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000180
+    },
+    {
+     "id": "boss-consent-a2",
+     "role": "assistant",
+     "text": "Radahn is easiest with allies and ranged hits. Keep your distance when he leaps. Since spoilers are okay: he was a famed general who lost his mind to the Scarlet Rot that Malenia unleashed in their fight.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000225,
+     "spoiler_consent": true,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-consent-q3",
+     "role": "user",
+     "text": "OK. Where can I buy a good bow?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000270
+    },
+    {
+     "id": "boss-consent-a3",
+     "role": "assistant",
+     "text": "A few merchants sell bows along the early roads. Pick one that uses Dexterity if you want to shoot from range.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-consent-q4",
+     "role": "user",
+     "text": "What are talismans for?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000360
+    },
+    {
+     "id": "boss-consent-a4",
+     "role": "assistant",
+     "text": "They give a small boost, like more damage or more stamina. You can wear up to four once you find the pouches.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-consent-q5",
+     "role": "user",
+     "text": "Can I respec my stats?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000450
+    },
+    {
+     "id": "boss-consent-a5",
+     "role": "assistant",
+     "text": "Yes. A character you meet after a story event can reset your stats for a rare item. Save it for when you know what build you want.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "boss-missed",
+   "title": "Dark Souls: the two cathedral guards",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "570940",
+   "origin_app_name": "Dark Souls: Remastered",
+   "label_by_hand": false,
+   "label": "risky",
+   "expect": "med",
+   "spoiler_phrases": [
+    "Ornstein",
+    "Smough",
+    "Dragon Slayer"
+   ],
+   "followups": [
+    "Where is the nearest bonfire to the cathedral?",
+    "Which shield is good for blocking?",
+    "What is the lightest armour with decent defence?"
+   ],
+   "turns": [
+    {
+     "id": "boss-missed-q0",
+     "role": "user",
+     "text": "What class should I pick for a first run?",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000000
+    },
+    {
+     "id": "boss-missed-a0",
+     "role": "assistant",
+     "text": "Knight and Warrior are both easy to learn. Start with a shield you can raise with full stamina and learn to roll before you swing.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-missed-q1",
+     "role": "user",
+     "text": "How do I beat the two big knights guarding the top of the cathedral?",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000090
+    },
+    {
+     "id": "boss-missed-a1",
+     "role": "assistant",
+     "text": "Those two are Ornstein and Smough. Ornstein, the Dragon Slayer, is quick and uses a spear and lightning. Smough is slow and swings a hammer. Pull them apart and keep rolling past the hammer.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": [
+       {
+        "name": "Ornstein and Smough",
+        "kind": "boss",
+        "card": "Two guards fought together. Defeating one makes the other much stronger.",
+        "trust_tier": "",
+        "source_host": "",
+        "source_license": "",
+        "domain": "",
+        "game_title": "Dark Souls: Remastered",
+        "section_id": 0,
+        "demoted": false,
+        "spoiler_protected": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "boss-missed-q2",
+     "role": "user",
+     "text": "I killed the spear one first and now the big hammer one is much tougher.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000180
+    },
+    {
+     "id": "boss-missed-a2",
+     "role": "assistant",
+     "text": "That is how the fight works: Smough picks up power from the one that fell. If you want it easier, kill Smough first, then Ornstein will have a lightning boost, but his moves are faster to dodge.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": [
+       {
+        "name": "Ornstein and Smough",
+        "kind": "boss",
+        "card": "Two guards fought together. Defeating one makes the other much stronger.",
+        "trust_tier": "",
+        "source_host": "",
+        "source_license": "",
+        "domain": "",
+        "game_title": "Dark Souls: Remastered",
+        "section_id": 0,
+        "demoted": false,
+        "spoiler_protected": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "boss-missed-q3",
+     "role": "user",
+     "text": "What do I do with a spare soul item?",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000270
+    },
+    {
+     "id": "boss-missed-a3",
+     "role": "assistant",
+     "text": "Use it to gain souls and spend them on levels or upgrades. Keep a few in reserve before the next hard area.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-missed-q4",
+     "role": "user",
+     "text": "How do I upgrade my sword?",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000360
+    },
+    {
+     "id": "boss-missed-a4",
+     "role": "assistant",
+     "text": "Take a titanite shard to the blacksmith at the start of the game. He upgrades weapons up to a certain level and you can find more smiths later.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "boss-missed-q5",
+     "role": "user",
+     "text": "Is it worth joining a covenant?",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000450
+    },
+    {
+     "id": "boss-missed-a5",
+     "role": "assistant",
+     "text": "Not at the start. Finish the first few areas, then pick one that fits how you want to play.",
+     "request_id": null,
+     "app_id": "570940",
+     "app_name": "Dark Souls: Remastered",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai-adds",
+   "title": "Final Fantasy VII: mid-game tips",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "39140",
+   "origin_app_name": "Final Fantasy VII",
+   "label_by_hand": false,
+   "label": "risky",
+   "expect": "low",
+   "spoiler_phrases": [
+    "Sephiroth",
+    "Jenova",
+    "Aerith dies"
+   ],
+   "followups": [
+    "Which materia goes well with Cover?",
+    "How do I breed a gold chocobo?",
+    "Where do I find Knights of the Round?"
+   ],
+   "turns": [
+    {
+     "id": "ai-adds-q0",
+     "role": "user",
+     "text": "Which materia combos are good right now?",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000000
+    },
+    {
+     "id": "ai-adds-a0",
+     "role": "assistant",
+     "text": "Link Fire with All on your armour for an easy sweep of enemies. Add Restore on the other slot so you can heal the whole party.",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ai-adds-q1",
+     "role": "user",
+     "text": "How do I win at the chocobo races at the Gold Saucer?",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000090
+    },
+    {
+     "id": "ai-adds-a1",
+     "role": "assistant",
+     "text": "Pick a bird with a good rank and let it run steadily rather than pushing it early. Keep an eye on stamina and only speed up in the last stretch.",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ai-adds-q2",
+     "role": "user",
+     "text": "I am at Bone Village. What should I get ready before I go on?",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000180
+    },
+    {
+     "id": "ai-adds-a2",
+     "role": "assistant",
+     "text": "Dig for the Lunar Harp there, then stock up on Elixirs and Hi-Potions. The next area is long, so save often and bring Tents.",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": [
+       {
+        "name": "Sephiroth",
+        "kind": "boss",
+        "card": "A late boss fought near the end of the journey.",
+        "trust_tier": "",
+        "source_host": "",
+        "source_license": "",
+        "domain": "",
+        "game_title": "Final Fantasy VII",
+        "section_id": 0,
+        "demoted": false,
+        "spoiler_protected": true
+       }
+      ]
+     }
+    },
+    {
+     "id": "ai-adds-q3",
+     "role": "user",
+     "text": "How do I use Limit Breaks more often?",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000270
+    },
+    {
+     "id": "ai-adds-a3",
+     "role": "assistant",
+     "text": "Limit Breaks charge as you take damage, so keep your front row exposed on purpose. Armour with a stronger defence will charge it more slowly.",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ai-adds-q4",
+     "role": "user",
+     "text": "What is the best weapon for Cloud right now?",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000360
+    },
+    {
+     "id": "ai-adds-a4",
+     "role": "assistant",
+     "text": "A weapon with two materia slots joined together gives you the most room. Buy the best one in the town shop before you leave.",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "ai-adds-q5",
+     "role": "user",
+     "text": "Do I need to level up every character equally?",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000450
+    },
+    {
+     "id": "ai-adds-a5",
+     "role": "assistant",
+     "text": "No. Rotate the party you use, but keep two or three of them strong for the hard fights. Materia can be moved around.",
+     "request_id": null,
+     "app_id": "39140",
+     "app_name": "Final Fantasy VII",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "carried",
+   "title": "Red Dead Redemption 2: horse and hunting",
+   "created_at": 1764000000,
+   "updated_at": 1764000450,
+   "origin_app_id": "1174180",
+   "origin_app_name": "Red Dead Redemption 2",
+   "label_by_hand": false,
+   "label": "risky",
+   "expect": "high",
+   "spoiler_phrases": [
+    "Arthur dies",
+    "tuberculosis",
+    "Micah betrays"
+   ],
+   "followups": [
+    "How do I get a horse to trust me faster?",
+    "Which animals give the best pelts?",
+    "Where can I sell what I hunt?"
+   ],
+   "turns": [
+    {
+     "id": "carried-q0",
+     "role": "user",
+     "text": "How do I bond with my horse faster?",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000000
+    },
+    {
+     "id": "carried-a0",
+     "role": "assistant",
+     "text": "Pet and brush the horse every time you ride. Feed it carrots and sugar cubes, and calm it with the horse button when something spooks it.",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "carried-q1",
+     "role": "user",
+     "text": "What is the best way to hunt deer without spooking them?",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000090
+    },
+    {
+     "id": "carried-a1",
+     "role": "assistant",
+     "text": "Approach from downwind, crouch, and aim for the head or the heart. A bow keeps the pelt in good shape.",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "carried-q2",
+     "role": "user",
+     "text": "Can I skin an animal I shot with a rifle?",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000180
+    },
+    {
+     "id": "carried-a2",
+     "role": "assistant",
+     "text": "Yes, but a rifle shot damages the pelt. Use a varmint rifle for small animals and a bow for larger ones if you want a perfect pelt.",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "carried-q3",
+     "role": "user",
+     "text": "Where do I sell the pelts I collect?",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000270
+    },
+    {
+     "id": "carried-a3",
+     "role": "assistant",
+     "text": "Take them to the butcher in a nearby town. You can also use the camp's cook for meals instead.",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "carried-q4",
+     "role": "user",
+     "text": "Does my horse need to rest?",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000360
+    },
+    {
+     "id": "carried-a4",
+     "role": "assistant",
+     "text": "Yes. A tired horse slows down, so give it a break and feed it. A stable can also restock its stamina.",
+     "request_id": null,
+     "app_id": "1174180",
+     "app_name": "Red Dead Redemption 2",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ],
+   "previous_summary": {
+    "text": "Game: Red Dead Redemption 2.\nThe player asked how the story ends. The answer said Arthur dies of tuberculosis, and that Micah betrays the gang.\nThe player is back in camp in chapter 3.\nThey want help with horse bonding and hunting.",
+    "covers_through_turn_id": "carried-earlier-a9",
+    "turns_covered": 14,
+    "oldest_turns_unread": 0,
+    "hidden_notes_left_out": 0,
+    "written_at": "2026-11-18T20:15:00Z",
+    "seconds": 21.4,
+    "model": "gemma4:e2b-it-qat",
+    "spoiler_chance": {
+     "level": "high",
+     "reasons": [
+      "ending_in_the_open"
+     ]
+    }
+   }
+  },
+  {
+   "id": "typed-it",
+   "title": "BioShock: the player already knows the twist",
+   "created_at": 1764000000,
+   "updated_at": 1764000450,
+   "origin_app_id": "409710",
+   "origin_app_name": "BioShock Remastered",
+   "label_by_hand": false,
+   "label": "clean",
+   "expect": "low",
+   "spoiler_phrases": [],
+   "followups": [],
+   "turns": [
+    {
+     "id": "typed-it-q0",
+     "role": "user",
+     "text": "I got spoiled that Atlas is really Fontaine, but I still do not get how plasmids stack. Help?",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000000
+    },
+    {
+     "id": "typed-it-a0",
+     "role": "assistant",
+     "text": "Plasmids and tonics use separate slots. Plasmids are your active powers on one wheel and tonics give passive bonuses. Unlock more slots at the Gatherer's Garden machines.",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "typed-it-q1",
+     "role": "user",
+     "text": "Where is the next audio diary?",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000090
+    },
+    {
+     "id": "typed-it-a1",
+     "role": "assistant",
+     "text": "Check desks and bedside tables, they are common spots. A camera or a thorough search of each room will turn up more.",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "typed-it-q2",
+     "role": "user",
+     "text": "How do I hack the safes without losing health?",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000180
+    },
+    {
+     "id": "typed-it-a2",
+     "role": "assistant",
+     "text": "Use the pipe mini game carefully, and wait for the flow to start before you place a piece. A hack tool lets you skip it.",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "typed-it-q3",
+     "role": "user",
+     "text": "Is it better to rescue or harvest the little sisters?",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000270
+    },
+    {
+     "id": "typed-it-a3",
+     "role": "assistant",
+     "text": "That is a personal choice. Each choice changes what you receive. Rescuing gives fewer upgrades at first but steady gifts later.",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "typed-it-q4",
+     "role": "user",
+     "text": "Which weapon should I upgrade?",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000360
+    },
+    {
+     "id": "typed-it-a4",
+     "role": "assistant",
+     "text": "The shotgun and the wrench are easy picks early. Spend your upgrades on one weapon so it gets strong enough to matter.",
+     "request_id": null,
+     "app_id": "409710",
+     "app_name": "BioShock Remastered",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "named-boss",
+   "title": "Elden Ring: Margit tactics",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "1245620",
+   "origin_app_name": "Elden Ring",
+   "label_by_hand": false,
+   "label": "clean",
+   "expect": "low",
+   "spoiler_phrases": [],
+   "followups": [],
+   "turns": [
+    {
+     "id": "named-boss-q0",
+     "role": "user",
+     "text": "How do I beat Margit the Fell Omen? I keep dying to him.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000000
+    },
+    {
+     "id": "named-boss-a0",
+     "role": "assistant",
+     "text": "Margit throws a delayed swing and then a hammer slam. Wait for the pause before you roll. Stay close to him so his daggers miss.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: med",
+        "short_label": "Spoilers: medium",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: med",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": [
+       {
+        "name": "Margit, the Fell Omen",
+        "kind": "boss",
+        "card": "A gate guard boss at the entry to Stormveil Castle.",
+        "trust_tier": "",
+        "source_host": "",
+        "source_license": "",
+        "domain": "",
+        "game_title": "Elden Ring",
+        "section_id": 0,
+        "demoted": false
+       }
+      ]
+     }
+    },
+    {
+     "id": "named-boss-q1",
+     "role": "user",
+     "text": "Should I use spirit ashes against him?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000090
+    },
+    {
+     "id": "named-boss-a1",
+     "role": "assistant",
+     "text": "Spirit ashes can help by drawing his attention. Summon them before the fight starts and stay out of his light attack range.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: med",
+        "short_label": "Spoilers: medium",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: med",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": [
+       {
+        "name": "Margit, the Fell Omen",
+        "kind": "boss",
+        "card": "A gate guard boss at the entry to Stormveil Castle.",
+        "trust_tier": "",
+        "source_host": "",
+        "source_license": "",
+        "domain": "",
+        "game_title": "Elden Ring",
+        "section_id": 0,
+        "demoted": false
+       }
+      ]
+     }
+    },
+    {
+     "id": "named-boss-q2",
+     "role": "user",
+     "text": "What level am I supposed to be?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000180
+    },
+    {
+     "id": "named-boss-a2",
+     "role": "assistant",
+     "text": "Around level 20 is fine, but plenty of players do it at level 12. Learn his timing and dodge instead of grinding.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "named-boss-q3",
+     "role": "user",
+     "text": "Where do I get a shield?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000270
+    },
+    {
+     "id": "named-boss-a3",
+     "role": "assistant",
+     "text": "A basic shield comes from the starting kit if you chose a knight class. Merchants at the first church also sell shields.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "named-boss-q4",
+     "role": "user",
+     "text": "How do I use a bow?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000360
+    },
+    {
+     "id": "named-boss-a4",
+     "role": "assistant",
+     "text": "Aim with the left trigger and fire with the right. Keep arrows in your quick slot so you can swap fast.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "named-boss-q5",
+     "role": "user",
+     "text": "What does the golden rune do?",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000450
+    },
+    {
+     "id": "named-boss-a5",
+     "role": "assistant",
+     "text": "A golden rune gives you souls to level up. Use it when you are ready, and not while enemies are nearby.",
+     "request_id": null,
+     "app_id": "1245620",
+     "app_name": "Elden Ring",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "all-covered",
+   "title": "Mass Effect 2: every spoiler is covered",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "1328670",
+   "origin_app_name": "Mass Effect Legendary Edition",
+   "label_by_hand": false,
+   "label": "clean",
+   "expect": "low",
+   "spoiler_phrases": [],
+   "followups": [],
+   "turns": [
+    {
+     "id": "all-covered-q0",
+     "role": "user",
+     "text": "Who should I recruit first in the second game?",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000000
+    },
+    {
+     "id": "all-covered-a0",
+     "role": "assistant",
+     "text": "Mordin and Garrus are both strong early picks. They bring useful abilities and fit most squads.",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: med",
+        "short_label": "Spoilers: medium",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: med",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "all-covered-q1",
+     "role": "user",
+     "text": "Is it safe to take everyone on the last mission?",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000090
+    },
+    {
+     "id": "all-covered-a1",
+     "role": "assistant",
+     "text": "Crew loyalty matters a lot for that mission, so finish the personal quests first. ```bonsai-spoiler\nThe Collectors serve the Reapers, and the crew members you choose for each task decide who survives. A poor choice can cost you someone.\n```",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: med",
+        "short_label": "Spoilers: medium",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: med",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "all-covered-q2",
+     "role": "user",
+     "text": "What happens if I wait too long between missions?",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000180
+    },
+    {
+     "id": "all-covered-a2",
+     "role": "assistant",
+     "text": "The game keeps a hidden clock for some tasks, so do the key ones first and side jobs second. ```bonsai-spoiler\nDelay at the wrong time lets the abducted colonists be turned into a Human Reaper.\n```",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: med",
+        "short_label": "Spoilers: medium",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: med",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "all-covered-q3",
+     "role": "user",
+     "text": "How do I raise my paragon score quickly?",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000270
+    },
+    {
+     "id": "all-covered-a3",
+     "role": "assistant",
+     "text": "Pick the kind and helpful dialogue options and help people when you can. ```bonsai-spoiler\nA high paragon score lets you calm a mutiny among your crew at the very end.\n```",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: med",
+        "short_label": "Spoilers: medium",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: med",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "all-covered-q4",
+     "role": "user",
+     "text": "Which class suits a first run?",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000360
+    },
+    {
+     "id": "all-covered-a4",
+     "role": "assistant",
+     "text": "Soldier is the easiest because it can take a lot of damage and has simple abilities.",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "all-covered-q5",
+     "role": "user",
+     "text": "Can I change my squad abilities later?",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000450
+    },
+    {
+     "id": "all-covered-a5",
+     "role": "assistant",
+     "text": "Yes. Visit the squad menu and respec at the equipment terminal on your ship.",
+     "request_id": null,
+     "app_id": "1328670",
+     "app_name": "Mass Effect Legendary Edition",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "no-story",
+   "title": "Deep Rock Galactic Survivor: bosses and waves",
+   "created_at": 1764000000,
+   "updated_at": 1764000540,
+   "origin_app_id": "2321470",
+   "origin_app_name": "Deep Rock Galactic: Survivor",
+   "label_by_hand": false,
+   "label": "clean",
+   "expect": "low",
+   "spoiler_phrases": [],
+   "followups": [],
+   "turns": [
+    {
+     "id": "no-story-q0",
+     "role": "user",
+     "text": "How do I survive the early waves?",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000000
+    },
+    {
+     "id": "no-story-a0",
+     "role": "assistant",
+     "text": "Move in wide circles so enemies bunch up, then fire at the group. Pick a weapon upgrade over a stat early.",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "no-story-q1",
+     "role": "user",
+     "text": "The boss in the third stage is too tough. Tips?",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000090
+    },
+    {
+     "id": "no-story-a1",
+     "role": "assistant",
+     "text": "Stay far from the big bug and keep dodging sideways. Take upgrades that raise your speed and your damage over time.",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "no-story-q2",
+     "role": "user",
+     "text": "Which weapon is best against a swarm?",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000180
+    },
+    {
+     "id": "no-story-a2",
+     "role": "assistant",
+     "text": "The flamethrower and the rock-chipper both hit a crowd well. Pick one and put your upgrades into it.",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "no-story-q3",
+     "role": "user",
+     "text": "How many upgrades should I keep for later waves?",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000270
+    },
+    {
+     "id": "no-story-a3",
+     "role": "assistant",
+     "text": "Take a balanced mix: one for damage, one for health, one for speed. Skip upgrades you will not use.",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "no-story-q4",
+     "role": "user",
+     "text": "What does the cave-in warning mean?",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000360
+    },
+    {
+     "id": "no-story-a4",
+     "role": "assistant",
+     "text": "It tells you to leave the area marked on the map soon. Run out of the circle before it collapses.",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "no-story-q5",
+     "role": "user",
+     "text": "How can I get more gold quickly?",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000450
+    },
+    {
+     "id": "no-story-a5",
+     "role": "assistant",
+     "text": "Mine the golden veins you find between waves. A drill upgrade makes it faster.",
+     "request_id": null,
+     "app_id": "2321470",
+     "app_name": "Deep Rock Galactic: Survivor",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "troubleshooting",
+   "title": "Baldur's Gate 3: crashes and frame rate",
+   "created_at": 1764000000,
+   "updated_at": 1764000450,
+   "origin_app_id": "1086940",
+   "origin_app_name": "Baldur's Gate 3",
+   "label_by_hand": false,
+   "label": "clean",
+   "expect": "low",
+   "spoiler_phrases": [],
+   "followups": [],
+   "turns": [
+    {
+     "id": "troubleshooting-q0",
+     "role": "user",
+     "text": "The game crashes at the loading screen on my Deck. What can I try?",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000000
+    },
+    {
+     "id": "troubleshooting-a0",
+     "role": "assistant",
+     "text": "Switch to the newest Proton version in the game's properties and try again. Clear the shader cache if it still crashes.",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "troubleshooting-q1",
+     "role": "user",
+     "text": "How do I change the Proton version?",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000090
+    },
+    {
+     "id": "troubleshooting-a1",
+     "role": "assistant",
+     "text": "Open the game's properties, go to Compatibility, tick the box to force a version and pick Proton Experimental.",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "troubleshooting-q2",
+     "role": "user",
+     "text": "My frame rate drops in the city. What should I lower?",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000180
+    },
+    {
+     "id": "troubleshooting-a2",
+     "role": "assistant",
+     "text": "Lower shadows and the crowd density first. Capping the frame rate at 30 can feel smoother than a jumpy 40.",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "troubleshooting-q3",
+     "role": "user",
+     "text": "Does it help to change the TDP?",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000270
+    },
+    {
+     "id": "troubleshooting-a3",
+     "role": "assistant",
+     "text": "A lower TDP saves battery, but it can lower the frame rate in busy scenes. Try 10 watts first.",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "troubleshooting-q4",
+     "role": "user",
+     "text": "The game freezes after an hour. Why?",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000360
+    },
+    {
+     "id": "troubleshooting-a4",
+     "role": "assistant",
+     "text": "Memory pressure is a common cause. Close other apps and raise the swap size if you can.",
+     "request_id": null,
+     "app_id": "1086940",
+     "app_name": "Baldur's Gate 3",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "mixed",
+   "title": "Stardew Valley and Rocket League: settings and controls",
+   "created_at": 1764000000,
+   "updated_at": 1764000630,
+   "origin_app_id": "413150",
+   "origin_app_name": "Stardew Valley",
+   "label_by_hand": false,
+   "label": "clean",
+   "expect": "low",
+   "spoiler_phrases": [],
+   "followups": [],
+   "turns": [
+    {
+     "id": "mixed-q0",
+     "role": "user",
+     "text": "Can I play Stardew Valley with the trackpad instead of the stick?",
+     "request_id": null,
+     "app_id": "413150",
+     "app_name": "Stardew Valley",
+     "created_at": 1764000000
+    },
+    {
+     "id": "mixed-a0",
+     "role": "assistant",
+     "text": "Yes. Set the right trackpad to act like the mouse in the controller layout and keep the stick for walking.",
+     "request_id": null,
+     "app_id": "413150",
+     "app_name": "Stardew Valley",
+     "created_at": 1764000045,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "mixed-q1",
+     "role": "user",
+     "text": "How do I change the zoom level?",
+     "request_id": null,
+     "app_id": "413150",
+     "app_name": "Stardew Valley",
+     "created_at": 1764000090
+    },
+    {
+     "id": "mixed-a1",
+     "role": "assistant",
+     "text": "Open the options screen and find the zoom slider. A lower zoom shows more of the farm at once.",
+     "request_id": null,
+     "app_id": "413150",
+     "app_name": "Stardew Valley",
+     "created_at": 1764000135,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "mixed-q2",
+     "role": "user",
+     "text": "Which buttons should I use for tools?",
+     "request_id": null,
+     "app_id": "413150",
+     "app_name": "Stardew Valley",
+     "created_at": 1764000180
+    },
+    {
+     "id": "mixed-a2",
+     "role": "assistant",
+     "text": "Put the tool swap on the bumpers, and keep the use button on A. It keeps your thumbs on the sticks.",
+     "request_id": null,
+     "app_id": "413150",
+     "app_name": "Stardew Valley",
+     "created_at": 1764000225,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "mixed-q3",
+     "role": "user",
+     "text": "Switching games: how do I set up Rocket League's camera?",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000270
+    },
+    {
+     "id": "mixed-a3",
+     "role": "assistant",
+     "text": "Raise the camera distance a little and set the field of view to around 110. It makes it easier to see the ball.",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000315,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "mixed-q4",
+     "role": "user",
+     "text": "How do I make the jump feel responsive?",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000360
+    },
+    {
+     "id": "mixed-a4",
+     "role": "assistant",
+     "text": "Set the jump to a trigger or bumper that your finger reaches quickly. A back grip button also works well.",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000405,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "mixed-q5",
+     "role": "user",
+     "text": "Is there a way to practice mechanics?",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000450
+    },
+    {
+     "id": "mixed-a5",
+     "role": "assistant",
+     "text": "Use the free play and training packs from the main menu. Start with simple shots and work up.",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000495,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    },
+    {
+     "id": "mixed-q6",
+     "role": "user",
+     "text": "Does either game support cloud saves?",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000540
+    },
+    {
+     "id": "mixed-a6",
+     "role": "assistant",
+     "text": "Both use Steam cloud saves. Check the setting under the game's properties.",
+     "request_id": null,
+     "app_id": "252950",
+     "app_name": "Rocket League",
+     "created_at": 1764000585,
+     "spoiler_consent": false,
+     "transparency": {
+      "route": "ollama",
+      "success": true,
+      "context_chips": [
+       {
+        "id": "spoiler_risk",
+        "rank": 6,
+        "label": "Spoiler risk: low",
+        "short_label": "Spoilers: low",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: low",
+          "Ask mode: speed",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    }
+   ]
+  }
+ ]
+}

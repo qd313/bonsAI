@@ -16,10 +16,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useVoiceTranscription } from "./useVoiceTranscription";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return { ...stubs, showModal: () => ({ Close: () => {} }) };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(),
+);
 
 type RunningApp = typeof Router.MainRunningApp;
 const original = Router.MainRunningApp;

@@ -16,6 +16,8 @@
  *   plugin's own plain focus() hop moves the page's focus but not Steam's ring. Down from the bubble
  *   hopped to the section, reported the press as used, and left the ring on the bubble: every press the
  *   same, nothing moving. That is the trap, and what these tests pin.
+ * - the ring's mark follows the step only once the press is over (Deck, plan114-B1-P113-LEFT-RIGHT-MENU.json). Read
+ *   straight after the step it is still on the bubble, and passing the press on sent the ring past the whole answer.
  *
  * Built the way the Deck behaves (deckAnswerWalk.ts: the Deck's pane, dock and bubble frame, Steam's
  * glide under three rules and none, the plugin's lift). Steam's ring is a `.gpfocus` mark, the one the
@@ -50,7 +52,7 @@ const LONG: Box[] = [[120, 300], [308, 470], [478, 640], [648, 780], [788, 900]]
 
 /* Steam's ring: on one element, following a plain focus() only while the panel's page has the browser's focus. */
 let ringListener: AbortController | null = null;
-function steamRing(start: HTMLElement) {
+function steamRing(start: HTMLElement, late: { on: boolean } = { on: false }) {
   const ring = () => document.querySelector<HTMLElement>(".gpfocus");
   const put = (el: HTMLElement) => {
     ring()?.classList.remove("gpfocus");
@@ -59,10 +61,19 @@ function steamRing(start: HTMLElement) {
   start.focus();
   put(start);
   ringListener = new AbortController();
-  document.addEventListener("focusin", (e) => panelWindow.focused && put(e.target as HTMLElement), {
-    signal: ringListener.signal,
-  });
-  return { ring };
+  let owed: HTMLElement | null = null;
+  const follow = (e: Event) => {
+    if (!panelWindow.focused) return;
+    if (late.on) owed = e.target as HTMLElement;
+    else put(e.target as HTMLElement);
+  };
+  document.addEventListener("focusin", follow, { signal: ringListener.signal });
+  /** The press is over: a late ring arrives. */
+  const settle = () => {
+    if (owed) put(owed);
+    owed = null;
+  };
+  return { ring, settle };
 }
 
 function answer(rule: SteamScrollRule | undefined, dock: number) {
@@ -170,15 +181,39 @@ describe("the ring on the bubble itself while the panel's page has lost the brow
     expect(panelWindow.asks).toBe(1);
   });
 
-  it("when the panel's window will not take the focus back, Down is handed on, never claimed and dead", () => {
+  it("when the panel's window will not take the focus back, one Down asks, the next ones scroll to the answer's end", () => {
     const a = answer("top", 290);
     const { ring } = steamRing(a.bubble);
     panelWindow.focused = false;
     panelWindow.grantOnAsk = false;
 
-    // Declined here, so the bubble's own Down goes on to the row under the answer, by Steam's own transfer.
-    expect(a.down()).toBe(false);
+    a.pane.scrollTop = 0;
+    // The ring's mark can come late, so the first press is believed; the next one sees that it never came.
+    expect(a.down()).toBe(true);
+    let presses = 0;
+    for (let shown = a.pane.scrollTop; a.down(); shown = a.pane.scrollTop) {
+      presses += 1;
+      expect(a.pane.scrollTop, `press ${presses} found nothing to do`).toBeGreaterThan(shown);
+    }
+    expect(presses).toBeGreaterThan(2);
     expect(ring()).toBe(a.bubble);
-    expect(a.down()).toBe(false);
+    expect(a.bottom(a.stops[4]!)).toBeLessThanOrEqual(a.dockTop + 4);
+  });
+});
+
+describe("the ring's mark comes only after the press, as on the Deck", () => {
+  it.each(SHAPES)("$name: Down from the whole answer goes to its first section on screen, then on part by part", ({ rule, dock }) => {
+    const a = answer(rule, dock);
+    a.pane.scrollTop = 0;
+    const { ring, settle } = steamRing(a.bubble, { on: true });
+    const seen: string[] = [];
+    for (let press = 1; press <= 20; press += 1) {
+      const used = a.down();
+      settle();
+      if (!used) break;
+      const now = a.label(ring());
+      if (now !== seen[seen.length - 1]) seen.push(now);
+    }
+    expect(seen).toEqual(["section1", "section2", "section3", "section4", "section5"]);
   });
 });

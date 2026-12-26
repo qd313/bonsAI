@@ -1,11 +1,11 @@
 /**
  * Title: What the + and the delete icon on the chat's name row do
  *
- * Purpose: The + and the delete icon (plan 87 F5) are drawn in Decky's title bar, a separate React tree
+ * Purpose: The + and the delete icon are drawn in Decky's title bar, a separate React tree
  * with no shared context, but what they do belongs to the Main tab: new chat, and the "Delete chat?" box
  * for the open chat. The Main tab hands those two calls in here while it is drawn (useChatRowActions.ts),
  * and the icons read them when pressed. The same arrangement as chatTitleStore.ts, kept as a file of its
- * own so the store (and the Main tab's chat-switch actions) stay as they were.
+ * own, apart from the store.
  *
  * Used for: ChatRowIcons.tsx (reads), useChatRowActions.ts (writes).
  *

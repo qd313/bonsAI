@@ -1,0 +1,15 @@
+<style>
+/* ============================================================
+   Board 7, tab 1, round 3 (plan 108b follow-up): what the memory bar says when you press it.
+   The bar is round 2's .b7r-mem look, as built (OllamaMemoryBar.tsx); everything new starts with .b7w.
+   ============================================================ */
+.b7w .b7r-mem-fill { transition: width 700ms ease; }
+.b7w-words { display: block; }
+.b7w-l { display: block; }
+.b7w-sub { margin-top: 1px; color: #cdd9e6; }
+/* "Freeing memory…" in the slider's blue; the result in the built bar's green; "Nothing was loaded" grey-blue */
+.b7w .b7r-mem b.b7w-go { color: #9ce7ff; }
+.b7w .b7r-mem b.b7w-ok { color: #86efac; }
+.b7w .b7r-mem b.b7w-none { color: #9fb7d5; }
+@media (prefers-reduced-motion: reduce) { .b7w .b7r-mem-fill { transition: none; } }
+</style>

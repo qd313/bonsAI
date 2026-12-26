@@ -1,0 +1,2379 @@
+{
+  "wiki": "Left 4 Dead Wiki (https://left4dead.fandom.com/api.php)",
+  "licence_printed_by_fetcher": "Left 4 Dead Wiki (MediaWiki 1.43.10) licence: CC-BY-SA https://www.fandom.com/licensing",
+  "licence_stored": "CC-BY-SA-3.0 (the fetcher prints 'CC-BY-SA' with no version; the library stores the versioned form, and data/kb/NOTICE.md lists the Left 4 Dead Wiki as CC-BY-SA-3.0)",
+  "game_id": 3,
+  "game": "Left 4 Dead 2",
+  "read_on": "2026-11-10 (notes 4500 to 4514), 2026-11-15 (notes 4515 and up)",
+  "how_read": "scripts/kb/fetch_wiki_live_pages.py --api https://left4dead.fandom.com/api.php --titles <pages> (page text as rendered by the wiki, link markup removed). Every quoted sentence below was checked, by script, to appear word for word in the page text read at the revision named (curly apostrophes read as straight), inside the named part of the page. The finale chapter of every campaign is left out of every note on purpose (plan 17's rule). Several pages carry both Left 4 Dead and Left 4 Dead 2 facts; a line states a Left 4 Dead 2 fact only where the page says so or the thing is new in Left 4 Dead 2. Notes 4515 and up (plan 104 lane V5) were read on 2026-11-15 the same way, from the Versus, Tactics, Scavenge Mode, The Hunter, The Smoker, The Jockey, The Passing, Hard Rain and The Parish pages; every quote sits in the wiki editors' own prose or a bare list, none in a quote block or description box, and the finale chapter is left out of every note.",
+  "sections": [
+    {
+      "section_id": 4500,
+      "name": "Versus scoring and distance",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: In Left 4 Dead 2 versus, only the team on the survivor side scores, and most of its points come from distance. Each survivor is credited with the furthest spot they get to, so one who turns back and dies keeps the ground already covered.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "(opening)",
+              "quoted": [
+                "Points are only awarded to teams playing as the Survivors."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Scoring / Left 4 Dead 2",
+              "quoted": [
+                "The distance traveled by each Survivor is the primary source of points for the Survivors.",
+                "The farthest distance a Survivor reaches is the score that Survivor gets (i.e., if a Survivor backtracks and dies, they will receive points for how far they traveled before backtracking)."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A survivor who is alive when the chapter ends is worth 25 more points to the team, unless they die in the safe room before its door shuts. Health and carried items no longer change the score, and reviving a dead survivor with a defibrillator costs 25 points.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Scoring / Left 4 Dead 2",
+              "quoted": [
+                "Every Survivor that lives at the end of the chapter gets a 25-point bonus for their team.",
+                "If the Survivor makes it into the safe room and dies before the saferoom door closes, the 25-point bonus will not count.",
+                "The health or items of the Survivors no longer affects the score.",
+                "Reviving dead Survivors using a Defibrillator results in a 25-point penalty."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A tie where every survivor reached the safe room on both sides is settled by damage: the team whose infected players did more gets 25 bonus points. That tiebreaker does not apply when someone died, even if the scores are equal. Both sides are told whenever the survivors pass another 25% of the distance.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Scoring / Left 4 Dead 2",
+              "quoted": [
+                "In the event that both teams reach the safe room with no deaths, a 25-point tiebreak bonus is given to the team who did the most damage as Infected.",
+                "If both teams earn the same score in a level, but not everyone makes it to the safe room (i.e. someone dies), this tiebreaker does not occur.",
+                "The Infected and Survivor sides are notified at 25% intervals of the distance the Survivors have traveled."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The wiki's Tactics page tells survivors to focus on making progress rather than tracking down a Hunter, and says this matters most in versus. Its Realism Versus page adds that moving slowly and carefully can sometimes beat racing ahead when you are going for team points.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Hunter / The Survivors",
+              "quoted": [
+                "your focus should be on progressing, not finding and killing the Hunter. This is especially true in Versus"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Realism_Versus_Mode",
+              "revision": "171548",
+              "part_of_page": "Strategy / Survivors",
+              "quoted": [
+                "sometimes moving slowly and cautiously is much better than trying to blaze ahead and get team points for the team"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4501,
+      "name": "Versus special infected spawn order and mixes",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: When a versus infected player's wait to respawn is over, the AI Director assigns which special infected they become.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "The AI Director determines which Special Infected \"class\" each player will spawn as once their spawn timer runs out and they enter spawn mode."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In Left 4 Dead 2 versus, the four infected players nearly always get four different specials. The Director seldom deals out four pinners (Smoker, Charger, Hunter, Jockey), which keeps the team from pinning all four survivors in one move; Boomer and Spitter support instead of pinning.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "In Left 4 Dead 2, the Infected team will almost always consist of four different Special Infected.",
+                "The Director rarely chooses a combination of four \"pinning\" Special Infected.",
+                "\"Pinning\" Infected are the Smoker, Charger, Hunter and the Jockey",
+                "This is so the Infected team cannot simply pin all four players at once, ending the round.",
+                "The Spitter and the Boomer do not pin in their attacks; instead, they play a support role to the other Infected"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Tank is a random extra, at most one per level, and your chance of getting him rises with your score. After the sides swap, the other team usually starts with the same specials in the same places and order.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "The Tank is a special spawn, randomly occurring, with a maximum of one instance per level",
+                "Control of the Tank is given to a player on the Infected team randomly, with the odds of selection increasing with the player's score."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Director",
+              "revision": "172830",
+              "part_of_page": "Difficulty and Game Modes / Versus Mode",
+              "quoted": [
+                "players on the infected team will usually spawn in the same locations and sequence at the enemy team did.",
+                "if the last round began with a jockey, a boomer, a smoker, and a spitter, the other team will start with the same special infected after the swap."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: With fewer than three infected players, bots fill the empty slots and the Director may spawn two of the same type, or all the bot specials at once. With four infected players the respawn wait can reach 30 seconds, about 20 on average.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Notes",
+              "quoted": [
+                "in the case of less than three Infected players, two Special Infected of the same type may spawn",
+                "The Director can also spawn all of the AI Special Infected at the same time."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "an update in Left 4 Dead 2 has added Special Infected bots in its Versus mode"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "When there are four Infected, players can wait up to 30 seconds to respawn, although the average is closer to 20 seconds."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4502,
+      "name": "Versus ghost mode and spawning",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: When the respawn timer runs out, a versus infected player becomes a ghost: the screen takes on a blue tint, and they choose where to appear. Survivors cannot see a ghost; its teammates see it outlined in blue.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "the Infected player will enter spawn mode which is indicated by a blue tint on screen.",
+                "The player must choose where they want to spawn.",
+                "The Infected player cannot be seen by the Survivor team.",
+                "Other Infected see spawning players as a blue outline."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: You can appear on any clear ground at a middling distance from the survivors (not right beside them and not far off), out of their view and outside a restricted zone. The starting safe room counts as restricted until the survivors have left it.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "can spawn in any unblocked space, provided that they are not too close to the Survivors or too far from them, they are not in the Survivors' line of sight, and they are not in a restricted area",
+                "the starting safe room prior to the Survivors vacating it"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A ghost can slip through doors, smashable objects and certain barricades, and nobody can damage it. Falling into a zone that kills on contact still ends it, and the respawn timer starts over just as it would after a normal death.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "Unspawned \"ghost\" infected can move through destructible objects and physics objects, such as doors and certain barricades.",
+                "These unspawned Infected cannot be harmed by other players, either Infected or Survivor",
+                "they will be killed without spawning if they fall into instant-kill zones",
+                "Infected who \"die\" in ghost mode restart their spawn timer as though they had actually died"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: An infected player who falls well behind the survivors is offered a jump up to the group's position, which puts them in spawn mode there. Survivors deny a spot by watching it or standing near it, and a sudden dash that puts an important spot in view before the infected player there can react and spawn can wreck an ambush, though it is risky.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Infected",
+              "quoted": [
+                "When an Infected gets to far behind the Survivors, a message will appear giving the Infected the option of moving closer to the group.",
+                "By pressing this, you will be in the respawn mode at the Survivors' location."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "getting a spot into you or your teammates' line of sight or close proximity, denies your opponents spawning in that location.",
+                "It is possible, although risky, to suddenly rush and get a vital location into a Survivor's line of sight before an Infected player at that location has time to react and spawn, ruining the entire ambush plan."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4503,
+      "name": "Using the Witch as the infected team",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Witch",
+      "main_revision": "173466",
+      "lines": [
+        {
+          "line": "Summary: In versus nobody can be the Witch, yet she is a useful trap: a single hit from her incapacitates a survivor on any difficulty, so the infected team can work her into its plans and send survivors toward her.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "You cannot play as the Witch, Common Infected, or Uncommon Infected."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Witch",
+              "revision": "173466",
+              "part_of_page": "Mechanics / Aggression and Attacks",
+              "quoted": [
+                "On all difficulties, getting hit by a Witch will deal 100 damage, resulting in instant incapacitation."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Witch",
+              "revision": "173466",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "you can use her in your tactics"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Smoker can pull a survivor over to the Witch, and a Jockey can steer one toward her. A Spitter can protect her by spitting acid close to her; survivors hurrying out of the puddles may bump into her or end up next to her.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Witch",
+              "revision": "173466",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "Smokers can drag Survivors to the Witch.",
+                "Jockeys can steer Survivors towards the Witch.",
+                "Spitters can protect the Witch by spitting acid near her.",
+                "Survivors will usually attempt to get away from the acid puddles quickly, which may cause them to touch the Witch or get near the Witch"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Hunter or Boomer crouching in front of her blocks the survivors' view of her. If a Boomer dies while the survivors are fairly near her, the burst startles her and she goes after the one who killed it. In versus, a non-Tank infected player can also claw her once on spotting a survivor, which leaves her nearly enraged.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Witch",
+              "revision": "173466",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "Hunters and Boomers can crouch in front of the Witch, obscuring her from the Survivors' sight.",
+                "if a Boomer is killed while the Survivors are relatively close to the Witch, the explosion will startle her, sending her after the person who killed the Boomer."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Witch",
+              "revision": "173466",
+              "part_of_page": "Mechanics / Growling Rage",
+              "quoted": [
+                "In Versus, non-Tank infected players can claw the Witch once upon spotting a Survivor, upon which she becomes near enraged."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Skilled Hunters tend to wait, crouched and out of view, near the Witch; when a survivor rushes in to hit her, they leap on that survivor just before he can shoot. If a Hunter pounces on a survivor the Witch has already downed and is attacking, the Hunter takes no damage and the survivor dies twice as quickly. The infected see a calm Witch outlined in white, and the outline shifts toward red as she gets closer to being startled.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / Witch / The Infected",
+              "quoted": [
+                "Experienced Hunter players normally crouch just out of sight near the Witch, waiting until a player runs up to attack the Witch and pouncing them just before they get a chance to fire."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Witch",
+              "revision": "173466",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "If you pounce a Survivor as a Hunter while the Witch has already incapacitated someone and is attacking, you will not be damaged, and the Survivor will die twice as fast."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Docile Witches will have a white outline.",
+                "Witches in the process of being startled will have an outline that slowly changes from white to red"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4504,
+      "name": "Answering combined special attacks in versus",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: How versus survivors counter the infected team's Boomer and Smoker combo, the bile and the grabs that follow: spread out enough that one burst cannot catch everyone, hold fire while blinded, stay close together, and break a grab quickly.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Boomer / The Survivors",
+              "quoted": [
+                "Avoid being too bunched up with the other Survivors.",
+                "Hold your fire! Since you can't see, friendly fire is the most likely result. Shove instead"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Smoker / The Survivors",
+              "quoted": [
+                "When you or one of your teammates hear a Smoker, stay close together and watch out for each other.",
+                "simply shove the Survivor free or shoot the tongue"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Do not stand too close together when a Boomer is around, so a single burst of bile cannot cover all four survivors. If he gets near, shove him back and retreat before firing, and only shoot once he is well clear of you and your teammates.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Boomer / The Survivors",
+              "quoted": [
+                "Avoid being too bunched up with the other Survivors.",
+                "There's no sense in all four of you getting puked on at once.",
+                "If the Boomer is too close, it's a good idea to melee-shove them, which will push them back to some degree, then back away to a safe distance before shooting",
+                "Only if the Boomer is sufficiently far away from both yourself and all other Survivors should you shoot them."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: While you are covered in bile you cannot see, so shooting is likely to hit a teammate; shove instead and head for the nearest corner you can defend. The others should stay near the biled survivor, and a thrown pipe bomb can distract the horde.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Boomer / The Survivors",
+              "quoted": [
+                "Hold your fire! Since you can't see, friendly fire is the most likely result. Shove instead",
+                "Immediately find the nearest defensible corner",
+                "Stay close to the stricken Survivor.",
+                "Throw a pipe bomb to distract the horde"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A survivor who is alone and far from the group is an easy target for a Smoker, so keep close together when you hear one. A grabbed survivor has only a few seconds to shoot their way free.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Smoker / The Survivors",
+              "quoted": [
+                "If any of the Survivors are alone and too far away from the group, they make an easy target for the Smoker.",
+                "When a Smoker grabs you, you will have a few seconds to free yourself by shooting the Smoker."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4505,
+      "name": "Charger ledge charges in versus",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Charger",
+      "main_revision": "173623",
+      "lines": [
+        {
+          "line": "Summary: A Charger that sweeps survivors over a high drop can incapacitate or kill them, and the wiki calls his charge deadly near cliffs and ledges.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots",
+              "quoted": [
+                "Your charge is deadly near ledges and cliffs."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "Avoid situations where the Charger can knock other Survivors off a high ledge, as it will either kill or incapacitate them."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "If there's an area where there's a long drop or lethal area with no boundaries (such as a cliff or the top of a building), you should attempt to charge someone off"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: As the Charger, ambush instead of charging from far off, because a long run gives survivors time to react and dodge. You can start a charge from a raised spot without stopping first. A survivor clipped sideways beside a high drop may be left hanging and incapacitated, and one sent far enough past the edge may plunge to their death.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "Avoid charges from a long distance. The Survivors will react quickly enough to dodge you",
+                "Ambushes will maximize your chance at successfully charging an enemy.",
+                "Chargers can begin their charge from a high place without stopping.",
+                "Survivors that are knocked aside might be incapacitated by hanging if they are close to a high ledge when they are hit.",
+                "if they are knocked far enough past the ledge, they may fall to their deaths."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Survivors should not jump away from an oncoming Charger, since even a small drop in height can cause heavy fall damage or sudden death. Bots never attempt to avoid a charge, so keep them well away from him. Melee shoves have no effect, as he is immune to them; only explosives stumble him, and the grenade launcher is the one explosive that does not.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Charger / Survivors",
+              "quoted": [
+                "never try to jump when a Charger is charging. Even a slight height difference can result in catastrophic fall damage or even instant death."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "Bots do not make any attempt to dodge a Charger's charge, so keep them away from the Charger if one is present.",
+                "The Charger is completely immune to melee shoves, so don't try to shove him."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Abilities",
+              "quoted": [
+                "only explosives",
+                "other than the Grenade Launcher",
+                "will work in stumbling him."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4506,
+      "name": "Surviving Hunters and Jockeys",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: In versus, when a Hunter pins someone or a Jockey jumps on one, survivors standing nearby are thrown back, and in some places that leaves them dangling from a ledge. Stay a little apart, just far enough that the knockback does not reach your teammates.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "On Versus and Survival modes, the Hunter's pounce will generate knockback to nearby Survivors if it manages to pin someone. Try to stay away from each other, just to the point where the Hunter won't knockback nearby Survivors if he grabs someone."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Jockey",
+              "revision": "172739",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "On Versus and Survival, if a Jockey jumps on someone, nearby Survivors will be knocked back, similar to a Hunter pouncing a Survivor with others nearby. In some areas, this can cause Survivors to hang onto a ledge."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Stay near at least one teammate. A crouching Hunter gives off a telltale growl just before he leaps; when you hear it, warn the other survivors. Hunters in versus, and on harder difficulties, tend to claw rather than leap, so a survivor whose health meter falls oddly fast is probably being attacked by one close by.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Hunter / The Survivors",
+              "quoted": [
+                "Always have at least one buddy close at hand.",
+                "Listen for the distinctive growl the Hunter makes when he is crouched and ready to pounce.",
+                "Once you hear the cues, remind the other Survivors of the Hunter's presence",
+                "On higher difficulties, and in Versus, the Hunter will often use their claw attack instead of pouncing the Survivors.",
+                "If someone's health meter drops unusually fast, it is usually an indicator that a Hunter is attacking nearby."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Against a Jockey, a melee shove knocks him off and stuns him, which gives you time to shoot. Moving constantly makes you harder to land on. If one is already riding you, steer against the direction he is pulling; that leaves you moving very slowly and gives teammates time to knock him off. When hazards like fire are close, deal with the Jockeys first.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Jockey / The Survivors",
+              "quoted": [
+                "Use melee shove to knock Jockeys off. They will be stunned so you can shoot them.",
+                "Keep moving so you are a difficult target to pounce on.",
+                "Move in the opposite direction of where the Jockey is steering you. This will make you move extremely slowly, allowing teammates to come and knock the Jockey off.",
+                "prioritize Jockeys if there are any hazards nearby, such as fire"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4507,
+      "name": "Surviving Smokers and Spitters",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: In versus a Smoker hurts his victim while pulling them along. A Spitter has little health, so any weapon can drop her in a handful of shots.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "The Smoker now deals damage when he is dragging the Survivor."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Spitter / The Survivors",
+              "quoted": [
+                "A Spitter does not have a lot of health, so a few shots from any weapon can kill her instantly."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Smoker usually attacks from behind you or from higher ground, though a few appear ahead of you. A grabbed teammate can be freed by killing the Smoker, shoving him, or breaking the tongue; a cut tongue regrows slowly and can strike again after about 15 seconds.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Smoker / The Survivors",
+              "quoted": [
+                "Smokers tend to attack from behind or above your location, but some will spawn in front of you"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Abilities",
+              "quoted": [
+                "Survivors can be rescued by killing/shoving the Smoker, or by attacking and breaking the tongue.",
+                "The Smoker's tongue will slowly grow back after being cut off and can be used to attack again after around 15 seconds."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: At long range, either a Hunting Rifle or a Sniper Rifle deals with a Spitter easily. When she dies she leaves a puddle of acid, a small one; hold back until it has gone, since neither detouring around it nor jumping over it works.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Spitter / The Survivors",
+              "quoted": [
+                "Using a Hunting Rifle or a Sniper Rifle should take care of her easily at long range.",
+                "When the Spitter dies, she will leave a small pool of acid around her corpse.",
+                "Wait for the acid to disappear before moving further down.",
+                "Never try to go around a Spitter's acid",
+                "Jumping does not work either."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In a tight hallway, a versus Spitter that cannot hit survivors directly will spit across their route. They either push through the acid and get hurt, or hold back until it is gone, and holding back gives the Spitter's teammates time to respawn.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Spitter",
+              "revision": "173128",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "If you are for some reason unable to spit on the Survivors directly in a tight hallway on Versus, spit in their path.",
+                "They will have two choices: Go through the acid and take damage, or wait until it disappears. If they choose to wait, this will allow your teammates time to respawn."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4508,
+      "name": "Surviving the Tank",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: A versus Tank starts with 6000 health. As soon as the survivors walk into the area the Director picked for him, an infected player takes him over, and he is aggressive from the first moment.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "The Tank has 6000 health points. The Director will also spawn them on the map when the Survivors enter a designed area, and let an Infected player take control immediately"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Tank",
+              "revision": "173469",
+              "part_of_page": "Infected",
+              "quoted": [
+                "The Tank is immediately aggressive"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Fire does more good than explosives: setting him alight with a Molotov or gas can keeps hurting him over time, though in versus burning no longer slows him down.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Tank / The Survivors",
+              "quoted": [
+                "Set the Tank on fire by using either a molotov or a gas can.",
+                "great for limited big damage, but not as effective as fire, which always does guaranteed damage over time to the Tank"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "this loss of speed from fire in Versus was removed by patches in both games in October 2010"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Stay away from the Tank whenever you can, and never let him trap you in a corner, since there is nowhere to go and you will probably be taken down.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Tank / The Survivors",
+              "quoted": [
+                "Keep your distance from the Tank if at all possible.",
+                "Never let the Tank back you into a corner as you can't go anywhere, and most likely you will be taken down."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: When he is beating on a downed teammate, a survivor who shoves him or strikes him from behind can draw his attention away; shooting him does not do that. Any melee weapon deals 500 damage per swing, and explosives deal about 750.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Tank / The Survivors",
+              "quoted": [
+                "another Survivor can aggravate the Tank and possibly draw its attention from its target by shoving and hitting it in the back.",
+                "Shooting a Tank won't have the same effect",
+                "Melee weapons deal 500 damage per swing at the Tank, regardless of what type.",
+                "Explosives deal around 750 damage to the Tank."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4509,
+      "name": "Infected team combinations",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: Coordinating their attacks is the most important thing for the infected side, according to the wiki: a Hunter pouncing alone is shot down before he does much harm, and a Smoker's catch gets freed with little trouble.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Infected",
+              "quoted": [
+                "Coordinating Your Attacks:",
+                "This is by far the most important factor in a Left 4 Dead Versus match.",
+                "If a Hunter pounces on his own, he will just get killed before he can do any real damage.",
+                "If a Smoker tries to constrict a Survivor they will just get freed without any real effort"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Boomer should lead off, covering as many survivors in bile as possible. The Hunters then spring out of their hiding places and the Smoker pulls one survivor away. Should the bile land on a single survivor, go for the other three, who are clean, with pounces and the Smoker.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Infected",
+              "quoted": [
+                "The best tactic for coordinating your attacks is to let the Boomer vomit on as many people as he can.",
+                "Then, have the Hunters pounce from their hiding spots and make the Smoker pull someone away.",
+                "If the Boomer vomits on one person, then pounce or constrict the other three who haven't got Boomer bile on them!"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A Smoker that drags someone through a horde leaves a gap, and a Charger can use that gap to frighten off the survivors rushing to help. A Spitter should follow another special and spit on a survivor it has just pinned, particularly a Charger's or Hunter's. A Charger also does well to attack right after bile lands, picking survivors with no bile on them.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Smoker / The Infected",
+              "quoted": [
+                "Smokers can drag a Survivor through a horde, creating a passage. The same passage can be used by a Charger to scare off the Survivors who rush to help their ensnared ally."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Spitter / The Infected",
+              "quoted": [
+                "follow an another attacker Special Infected and immediately spit over a survivor they've just pinned especially from the likes of a Charger or Hunter"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "Attacking when Boomer bile has just covered the Survivors is a useful tactic. Aim for the Survivors who aren't covered"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: As a rule, the Boomer belongs out in front of the survivors, where he can lie in wait, and the Smoker behind them, where he can drag someone back; Hunters stay close to one of the two and exploit the confusion they cause. Hunters also do much better with something in front of them, such as the horde, a Charger or a Tank.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Infected",
+              "quoted": [
+                "In general, the Boomer should spawn ahead of the Survivors so he can properly ambush while the Smoker should spawn behind to pull someone back. Hunters should be near the Smoker or the Boomer"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Special Infected / The Hunter / The Infected",
+              "quoted": [
+                "Hunters work significantly better with a meat shield (the horde, Charger, Tank)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4510,
+      "name": "Dead Center versus ambush spots",
+      "kind": "callout",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Charger",
+      "main_revision": "173623",
+      "lines": [
+        {
+          "line": "Summary: Charger ambush spots for the infected team on the first three chapters of Dead Center, The Hotel, The Streets and The Mall. Chargers do best on survivors squeezed into a narrow spot, lined up or bunched together.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots",
+              "quoted": [
+                "always attack Survivors that are in a narrow area, in a straight line, or otherwise tight clump."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dead Center",
+              "quoted": [
+                "The Hotel",
+                "The Streets",
+                "The Mall"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Hotel: charge a survivor standing beside a window with no railing on its ledge and they fall to their death. Try to pin someone in the fire lying between the lobby and the kitchen; it hurts far more than usual, and teammates reviving the downed survivor take heavy damage from it too.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dead Center",
+              "quoted": [
+                "If a Survivor is by a window that doesn't have a railing on the ledge, charge at them, and you should bring the Survivor to their death.",
+                "try to pin them in the fire.",
+                "The fire between the kitchen and the main lobby does significantly increased damage",
+                "Teammates that are reviving the incapacitated Survivor will take massive damage from the fire as well"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Streets: haul one survivor a long way from his teammates. The path leading up to the gun store is a long straight run, with little space for survivors to dodge. When they are on the ladder up the dumpster, climb up yourself and charge; this normally knocks every one of them back.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dead Center",
+              "quoted": [
+                "The best you can do is try to carry a Survivor far away from the group.",
+                "Before the gun store, there is a long straight path to charge the Survivors with little room of dodging.",
+                "While the Survivors climb a ladder on the dumpster, climb up and charge at them; this will usually knock all of them back."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Mall: take survivors over the edge of the upper floors. On an escalator, wait until all of them are riding it, then drive through the whole line the instant the front one reaches the far end; those sent flying may take fall damage.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dead Center",
+              "quoted": [
+                "Try to carry the Survivors off of the higher floors.",
+                "Wait for all of them to start going up/down, and as soon as the first Survivor reaches the end of the escalator, charge straight into the escalator and through all of them.",
+                "The teammates who are sent flying might receive fall damage."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4511,
+      "name": "Dark Carnival versus ambush spots",
+      "kind": "callout",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Charger",
+      "main_revision": "173623",
+      "lines": [
+        {
+          "line": "Summary: Charger ambush spots for the infected team on the first four chapters of Dark Carnival: The Highway, The Fairgrounds, The Coaster and The Barns.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dark Carnival",
+              "quoted": [
+                "The Highway",
+                "The Fairgrounds",
+                "The Coaster",
+                "The Barns"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Highway: in the motel, grab a survivor on the upper walkway and pull them off it, which delays and hurts them. Charge whoever is at the back just before the group leaps down the slope toward the swamp, and the victim is stranded and eventually dies. Toward the finish of the level you can also drive a survivor right back down that slope.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dark Carnival",
+              "quoted": [
+                "In the motel, try to grab a Survivor that is on the upper walkway. Pull them off to delay and damage them.",
+                "Charging the last Survivor before they can jump down the hill into the swamp will cause your victim to be stranded and will eventually perish.",
+                "Charge a Survivor all the way back down the hill near the end of the level."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Fairgrounds: once the survivors have climbed the building past Kiddie Land, a ramp sits behind the ladder, and you can charge them down it back toward Kiddie Land, which costs them a large amount of time or one of their team.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dark Carnival",
+              "quoted": [
+                "When the Survivors climb to the top of the building after Kiddie Land, there is a ramp behind the ladder that makes it possible to charge them back into Kiddie Land; this either makes them lose a lot of time or a fellow Survivor."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Coaster: just as the survivors step out of the safe room by the Tunnel of Love and climb the stairs, come at them from the far side of the staircase and smash the lot of them against the wall. A variation is to spawn inside the safe room and charge toward the tunnel from the other direction, because the survivors are expecting a charge to come out of the tunnel.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dark Carnival",
+              "quoted": [
+                "At the start of the Tunnel of Love, when the Survivors open the safe room door and go up the stairs, charge from the opposite side of the stairs, slamming all of them into the wall",
+                "A good variation on this is to spawn in the safe room, charge from the opposite direction towards the tunnel, because everyone is expecting a charge from the tunnel."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Barns: rooftops make a great spot to send survivors over the side. Survivors often line up in the long alley after the Crescendo Event, and concealing yourself in a crowd of common infected helps with that.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Dark Carnival",
+              "quoted": [
+                "The rooftops are a great place to charge Survivors off of.",
+                "survivors will often line up and allow you to bowl through them. Hiding in the swarms of Common Infected can make this easier"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4512,
+      "name": "Swamp Fever versus ambush spots",
+      "kind": "callout",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Charger",
+      "main_revision": "173623",
+      "lines": [
+        {
+          "line": "Summary: Charger ambush spots for the infected team on the first three chapters of Swamp Fever: Plank Country, The Swamp and Shanty Town.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Swamp Fever",
+              "quoted": [
+                "The Plank Country",
+                "The Swamp",
+                "Shanty Town"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Plank Country: when the survivors stand on the dock ahead of the Crescendo Event, seize one or, better still, send one tumbling into deep water; the one you grabbed and any you struck die at once. The same trick works when they step off the ferry on the far side of the map: wait behind a tree, then charge one of them off the dock. On the walkways, getting them to drop into the swamp slows them down a lot.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Swamp Fever",
+              "quoted": [
+                "When the Survivors are on the dock right before the Crescendo Event, try to grab, or better yet, knock one into the deep water. This will kill the Survivor you grabbed and the ones you hit instantly.",
+                "as soon as they exit the ferry at the other side of the map. Hide behind one of the trees then attempt to ambush and charge one of the survivors off the dock.",
+                "while the Survivors are on the walkways, try to get them to fall down into the swamp. This will slow them down considerably."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Swamp: dunking survivors in the water pays off, since their whole team is slowed.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Swamp Fever",
+              "quoted": [
+                "Taking the Survivors into the water is useful because their team will be slowed down by the water."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Shanty Town: you are not slowed by the water as the survivors are, so go after a survivor who is on their own. There are also a few cramped places to dash in and strike with a melee attack.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Charger",
+              "revision": "173623",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Swamp Fever",
+              "quoted": [
+                "The water will slow down Survivors, but not you. Use this to charge lone Survivors.",
+                "There are a few tight points that you can rush in and use your melee attack."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4513,
+      "name": "Holding out in Survival mode",
+      "kind": "survival",
+      "main_page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+      "main_revision": "172812",
+      "lines": [
+        {
+          "line": "Summary: Survival is a mode in both Left 4 Dead games: wave after wave of infected keeps coming until every survivor is dead or incapacitated. It cannot be won; the aim is to last as long as possible and set records.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+              "revision": "172812",
+              "part_of_page": "(opening)",
+              "quoted": [
+                "This game mode throws waves and waves of the Infected at the Survivors until they get fully overwhelmed via every survivor dying or getting incapacitated.",
+                "There is no way to win, as instead the goal is to survive as long as you can and set new records."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+              "revision": "172812",
+              "part_of_page": "Gameplay / Left 4 Dead 2",
+              "quoted": [
+                "Survival mode gameplay in Left 4 Dead 2 remains similar to Left 4 Dead's survival mode"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Before you start the horde, gather as many supplies as you can and settle on the best spot. Set up the special ammo, and put gas cans or propane tanks somewhere secure, so the team can grab them quickly in a Tank attack when no Molotovs are in hand.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+              "revision": "172812",
+              "part_of_page": "Strategy",
+              "quoted": [
+                "It is always best to hole up by gathering as much resources and finding the best spot possible before setting off the Horde.",
+                "preparing special ammo boxes and placing Gas Cans/Propane Tanks in a secure spot can allow the team to grab it quickly in the event of a Tank attack if they do not have any Molotovs on hand"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+              "revision": "172812",
+              "part_of_page": "Tips and Tricks",
+              "quoted": [
+                "Place everything you need in the place you plan to hold out in, so you do not have to leave your area for supplies and risk getting attacked easily."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: To choose where to hold out, check the ammo and supplies nearby, the entrances, escape routes, high ground and how far you can see. Aim for just one or two ways in, so that two survivors can cover each of them.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+              "revision": "172812",
+              "part_of_page": "Tips and Tricks",
+              "quoted": [
+                "Ammunition:",
+                "Supplies:",
+                "Points of Entry:",
+                "Escape Routes:",
+                "High Ground:",
+                "Line of Sight:",
+                "Try to keep the number of entry points down to two or one, if possible, so that at least two survivors are covering each entrance."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The wiki's Survival tips give steady times for Tanks and hordes within the first 12 minutes: the first Tank at 0:40, and two together at both 5:30 and 11:30. New common-infected hordes stop for roughly 3:50 to 4:25, 9:00 to 9:35 and 12:00 to 12:30; only special infected can appear then, which makes those windows good for healing or an ammo run.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Survival_Mode",
+              "revision": "172812",
+              "part_of_page": "Tips and Tricks",
+              "quoted": [
+                "Tanks and hordes spawn at consistent times during the first 12 minutes.",
+                "Tanks will consistently spawn at 0:40,",
+                "Take note of the double Tank spawns at 5:30 and 11:30",
+                "New hordes of common infected do not spawn from approximately 3:50-4:25, 9:00-9:35, and 12:00-12:30; this means that, during those times, the only infected that can spawn are Special Infected, making those times ideal for ammo runs, healing, or other actions that would be risky otherwise."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4514,
+      "name": "Realism Versus",
+      "kind": "realism",
+      "main_page": "https://left4dead.fandom.com/wiki/Realism_Versus_Mode",
+      "main_revision": "171548",
+      "lines": [
+        {
+          "line": "Summary: Realism Versus is ordinary versus with the same scoring, but the survivor side plays under Realism rules, which make common infected tougher and let a Witch kill with a single hit.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Realism_Versus_Mode",
+              "revision": "171548",
+              "part_of_page": "(opening)",
+              "quoted": [
+                "Realism Versus follows normal rules for Versus in terms of gameplay style and scoring, but makes things harder for the Survivors as they are bound by Realism rules.",
+                "Common Infected are tougher, there are no glows around Survivors or items, and the Witch can kill in one hit"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: As a survivor, never go off alone: if you are in trouble away from the group, your teammates will probably not get to you in time. A Hunter's growl and a Smoker's cough are the sounds to catch; call them out when you hear them. Talk through a microphone rather than typing, since typing leaves you unable to defend yourself. Resist the pull of the top-tier special weapons such as the Grenade Launcher or M60 when you can; smart infected will sit on those spots and ambush whoever turns up.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Realism_Versus_Mode",
+              "revision": "171548",
+              "part_of_page": "Strategy / Survivors",
+              "quoted": [
+                "Never run off. Ever.",
+                "since visibility through walls is removed, teammates will probably never make it to the ailing player in time.",
+                "Listen carefully for the growl of a Hunter, or the cough of a Smoker.",
+                "It's highly recommended to use a microphone to communicate with the teammates as typing with a keyboard always renders the Survivor vulnerable to any Infected attack.",
+                "Don't rush off for the Special Tier weapons like the Grenade Launcher or M60 if you can help it",
+                "if the Special Infected get smart, they'll camp those spots and wait for players to run into the ambush."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Playing the infected, a survivor on their own is an easy kill. Camp spots where tier 2 weapons lie or healing supplies can be plainly seen, since survivors very often run to them. Infected hit harder in this mode, so even a few hits from a Charger can badly hurt the team. A Jockey can put any survivor down, whatever their health, because teammates first have to find the victim before they can shove him off.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Realism_Versus_Mode",
+              "revision": "171548",
+              "part_of_page": "Strategy / Infected",
+              "quoted": [
+                "Lone Survivors are always easy fodder.",
+                "Try to camp Tier 2 weapon locations or spots with clearly visible healing supplies, as the chances of Survivors rushing to those spots are extremely high.",
+                "Infected damage is increased here so even if a player only gets in a couple of hits as a Charger, the attack could cripple their team greatly."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Realism_Versus_Mode",
+              "revision": "171548",
+              "part_of_page": "Strategy / Infected / The Jockey",
+              "quoted": [
+                "in Realism Versus, a Jockey can easily incapacitate a Survivor regardless of health, since the other players first need to find the victim to shove the Jockey off."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Infected players still see survivor auras as usual, except that the Tank cannot see the red auras on cars and other objects he could throw at survivors. Realism Versus later lost every defibrillator to a patch, along with every first aid kit except the starting kits survivors are given at the beginning of a map.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Notes",
+              "quoted": [
+                "Players on the Infected team will still see auras normally, except that the Tank will not see red auras around cars and other objects that he can punch at the Survivors.",
+                "A later patch removed all Defibrillators from Realism Versus, as well as all First aid kits other than the ones that the Survivors begin each map with."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4515,
+      "name": "Versus rounds, turns and who plays survivors first",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: A versus round is one turn on each side: team A plays the survivors while team B plays the infected, then they trade places. Each team has up to four players.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "(opening)",
+              "quoted": [
+                "Two separate teams of 4 players take turns playing as the Survivors and the Infected, competing for the most points."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "Each Round of a versus game consists of two turns. One team plays as the Survivors and the other plays as the Infected. When the turn ends, the teams switch sides."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Before the match, the person leading the lobby chooses the campaign, and each player picks the side they want to begin on.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "(opening)",
+              "quoted": [
+                "Before a game starts, the lobby leader chooses a specific campaign to play and the players can choose which team to play on by choosing whether to start as Infected or Survivors."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The survivors' turn is over as soon as they reach the end of the chapter, or when all of them are down or dead. Once the round is done, both teams see their running totals.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "The teams switch sides as soon as the Survivors reach the end or they are all incapacitated or killed.",
+                "At the end of each round, all players see their current team scores."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The team with the better total takes the survivor side first next round. After a tie nothing changes: the team that opened the last round as survivors opens the next one that way too. Normal difficulty applies throughout.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "After a chapter end for both teams, whichever team currently has the highest score will play as Survivors first in the next round. In the event of a tie, the team that played the Survivors first for the previous round will play them first again in the next.",
+                "Versus games are played on Normal difficulty."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4516,
+      "name": "Versus chapters repeat for both teams",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: Because both teams play every chapter, the second team to play will find weapons, healing items and other objects in exactly the same places, and the Witch and Tank in much the same spots, give or take a little.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "Since each chapter of a campaign is played through twice (once for both teams)",
+                "weapons, healing items, and other objects will spawn in exactly the same place for both teams when they play as Survivors, and the Witch and the Tank will usually spawn in similar places for both teams, though slight variation does occur"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Survivors do not keep their weapons, health, gnomes or items from the previous map, and the first couple of chapters hand out tier 1 weapons. Supplies in the safe room that were used last round are back again.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Survivors",
+              "quoted": [
+                "they will not retain any weapons, health, gnomes, or items from the previous map, and they will begin with Tier 1 weapons at the beginning couple of chapters",
+                "Items from the safe room that were used during the previous round are respawned as well."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Nobody returns from a rescue closet in versus, unlike in the campaign. A dead survivor can only be brought back with a defibrillator.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Survivors",
+              "quoted": [
+                "Survivors do not respawn in Rescue Closets when they die, unlike the Campaign mode.",
+                "a dead Survivor can be brought back to life if another Survivor happens to have a Defibrillator"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Some versus maps are altered a little to stop survivors camping forever: closets and similar hold-out areas are taken out.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "Some maps are also slightly changed to make it harder for the Survivors, such as removing closets or areas where Survivors can hold out for an indefinite amount of time."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4517,
+      "name": "Survivor outline colours the infected see",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: As an infected player in versus, a survivor's outline colour shows how hurt they are, so you can pick out the weakest at a glance. Red is the worst off.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Survivors who have health over 40 (permanent and temporary) will have a green outline.",
+                "Survivors who have health lower than 10 (permanent and temporary) or incapacitated will have a red outline."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In Left 4 Dead 2, counting permanent and temporary health together: red is under 10 health or incapacitated, orange is under 25, yellow is 25 to 39, and green is over 40. A survivor sitting on a single point of health after going down, and not healed since, also shows red.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Survivors who have health over 40 (permanent and temporary) will have a green outline.",
+                "Survivors who have health between 10 and 39 (permanent and temporary) will have a yellow outline (between 25 and 39 health in Left 4 Dead 2).",
+                "Survivors in Left 4 Dead 2 who have health lower than 25 will have an orange outline.",
+                "Survivors who have health lower than 10 (permanent and temporary) or incapacitated will have a red outline.",
+                "Survivors in Left 4 Dead 2 who have exactly 1 health after being incapacitated without healing or are currently incapacitated will have a red outline."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Purple overrides the health colours: a survivor covered in Boomer bile shows purple whatever their health.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Survivors who are covered in boomer bile, regardless of their health, will have a purple outline."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4518,
+      "name": "What gives a versus survivor away to the infected",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: The infected only see a survivor's outline while that survivor is noisy or out in the open. To stay hidden, stand still, walk or crouch-walk and do not fire or shove, unless an infected player has you in sight or you are covered in bile.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "In Versus mode, if you are not firing a weapon or shoving and you are either crouch-walking, walking or standing still, your outline will not be seen by the enemy Infected.",
+                "Note that this will not apply to Survivors in sight of Infected players or Survivors covered in Boomer bile."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: To stay unseen, walk or crouch-walk, and do not fire, swing, shove or use up an item such as pills. Your flashlight's beam can be seen too, so turn it off. You also light up when you are pinned, ridden, covered in bile or under attack.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Shooting with any weapon.",
+                "Using their melee weapon.",
+                "Using their Melee shove.",
+                "Using consumable items.",
+                "Moving without crouching or holding the walk key.",
+                "Being pinned, constricted, pummeled, ridden, or covered in boomer bile.",
+                "Under attack."
+              ]
+            },
+            {
+              "page": "bonsAI-maintainer",
+              "read_on": "2026-12-24",
+              "note": "The flashlight is the maintainer's own knowledge from playing. No page of the wiki says it for versus (searched 2026-12-24)."
+            }
+          ]
+        },
+        {
+          "line": "Tips: What your character says gives you away too, both the lines the game sets off and the ones you pick as a voice command. On low health they keep saying so. Using a microphone or having the chat box open counts as well.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Using a microphone.",
+                "Talking - either by scenario, interaction with the environment or Infected, or voice command.",
+                "Using the chatter box.",
+                "Note that the outline will appear once the box is active and will last until the message is sent.",
+                "Note that when Survivors are low on health, they will constantly comment about their health condition and give away their location."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Safe actions: reloading, jumping, using doors, and picking up or throwing items do not show you, although a survivor may call out what they are doing, and drifting sideways in mid-air does show you. Starting a Crescendo event does not either, but events that make you shoot, melee or talk still give you away. What one infected player sees is not passed on to the others.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected / Controls of the Infected",
+              "quoted": [
+                "Reloading; however, Survivors will sometimes yell out",
+                "Jumping.",
+                "Note that moving horizontally mid air without crouching or holding the walk key will still give away their location.",
+                "Opening or closing doors.",
+                "Picking up, releasing, or throwing items.",
+                "Starting a Crescendo event",
+                "Although some Crescendo events require player to shoot, melee, or talk, and will still give away their locations.",
+                "Staying in sight of a Special Infected; the Infected team does not share their vision of Survivors."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4519,
+      "name": "How special infected attacks differ when people play them",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: Played by people in versus, the Boomer and the Hunter get tricks their campaign versions lack, and any human infected attacks without the delay that bots have.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "Some of the Special Infected also have different attacking mechanics from Campaign mode in Normal:",
+                "As human-controlled Special Infected, there is no delay when spotting a Survivor to attack them."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Boomer: tilt your aim upward and the bile arcs over, so you can soak survivors from far off or from where they cannot see you. Moving the aim while you spew can bring survivors you missed at first into the splash.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "The Boomer can aim upward to let the puke fly in an arc, splashing the Survivors from a further place, sometimes even from where the Survivors cannot see him.",
+                "He can also move his aiming reticule mid-puke to alter the trajectory of the outbound puke; doing so can let him hit Survivors who he had initially missed."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Hunter: wall-jumping several times lets you pounce from a greater height, but a Hunter who has done that loses the quick jump away when he comes under fire.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "Experienced players can also do multiple wall jumps to attack the Survivor from higher positions; however, they lose the ability to jump away instantly when being attacked."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A human-run special infected strikes as soon as it sees a survivor, while a bot-run one still pauses before attacking.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Players / Infected",
+              "quoted": [
+                "As human-controlled Special Infected, there is no delay when spotting a Survivor to attack them.",
+                "AI-controlled Special Infected will still have their attacks delayed."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4520,
+      "name": "Short-handed versus games",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Versus",
+      "main_revision": "172372",
+      "lines": [
+        {
+          "line": "Summary: Versus works with as few as two players, one per team, because bots take the empty places on both sides. A game still needs at least one human on each team or it ends.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Versus Gameplay",
+              "quoted": [
+                "so now it is possible to have very few players (two players minimum, one on each team), while bots on both teams fill in the missing player slots",
+                "Both teams need at least one human player in order for the game to start or continue properly"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Few humans on the survivor side is a real handicap: once the last human survivor is killed the round is over, because bot survivors cannot get through a level by themselves.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Notes",
+              "quoted": [
+                "A team short on players can face a significant disadvantage during the game while playing as Survivors.",
+                "If all human-controlled Survivors are killed, the round will end, since the computer-controlled Survivors cannot continue through the level by themselves."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In versus the bots playing Ellis and Zoey pick up shotguns rather than the hunting or sniper rifles they favour in the campaign, to keep things balanced.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Notes",
+              "quoted": [
+                "they instead take shotguns in Versus (and Survival) mode for balancing reasons.",
+                "usually take the Hunting Rifle and Sniper Rifle in campaign mode"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A bot-controlled Hunter hit from range cannot spring clear as it does in the campaign, so it simply flees and you can finish it off.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Versus",
+              "revision": "172372",
+              "part_of_page": "Notes",
+              "quoted": [
+                "Since the jump ability is not available in Versus, he will simply run away, making him an easy kill."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4521,
+      "name": "Fooling the infected team at ambush spots",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: The infected in versus are people, so survivors can bluff them: halting or stepping back as you near a likely ambush spot may make an infected player spawn or attack too soon.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "Keep in mind that the enemies are human players, and use specific strategies against them.",
+                "A common trick is the Survivor suddenly stops or back away while approaching supposed ambush spots, such as a corner, a one way drop, or a Witch."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Think like the infected team. Corners, one-way drops and Witches are the classic bait spots. If the bluff works, the early attacker dies more safely, or the team slips past while that player's special attack is still recharging.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "In Versus mode, think as the infected team would think.",
+                "This can easily trick the enemy team to spawn or attack too early, allowing the team to dispose of them more safely, or rush through while their special attack is still in cooldown."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Spawn denial works best with good coordination over a microphone: the wiki says a survivor team can then keep watch on spawn spots until it has passed them, so the infected must wait or settle for a worse position.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "With good coordination via microphone, a survivor team can keep locations where enemies can spawn for good advantages in check until they get pass, forcing the opponents to either delay their attack or choose an inferior location."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4522,
+      "name": "Survivor weapons for versus: the mix and the Grenade Launcher",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Tactics",
+      "main_revision": "173476",
+      "lines": [
+        {
+          "line": "Summary: The wiki wants a survivor team's guns and throwables varied rather than four copies of one kind, and rates the Grenade Launcher a poor pick for most of versus.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "A team with all shotguns or all sniper rifles is far less balanced than one with a good mix of armaments.",
+                "Left 4 Dead 2's Grenade Launcher is not very useful on most maps when playing in Versus mode."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Give everyone something that reaches both near and far, and cover the gaps: a sniper-rifle player needs a melee weapon for when a horde closes in, and an auto-shotgun player may prefer a magnum, which can free a teammate a Smoker has grabbed.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "ideally each team member will have something that is capable of hitting both near and far targets.",
+                "If you prefer an auto-shotgun as your primary weapon, it might be advisable to take a magnum instead of a melee weapon so you can potentially rescue a fellow Survivor pulled by a Smoker.",
+                "Likewise if you prefer a sniper rifle, you could find yourself in real trouble without a melee weapon if you get surrounded by a horde."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Spread the throwables too and match them to the moment: bile bombs to slow the Tank or pull common infected off a teammate; pipe bombs to clear open ground, break up a horde or help a teammate who has been biled.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "Try to have a good mix of pipebombs, bile bombs, and molotovs.",
+                "Use the pipe bomb during horde attacks, when a survivor has been vomited on, or to clear out large open areas so the team can move faster.",
+                "Use bile to slow down a tank, draw common infected away from players"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Weigh the Grenade Launcher carefully: it hits hard with one shot, but once reload time counts almost any other weapon does more against one big target like a Tank, its ammo is limited, and its splash easily hurts teammates. If you carry it, use it briefly in a panic event and swap it out afterwards.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Tactics",
+              "revision": "173476",
+              "part_of_page": "Team tactics / The Survivors",
+              "quoted": [
+                "The grenade launcher can do a lot of damage with one shot",
+                "when you count in the reload time it's very possible to do more damage to a single target (such as a Tank) in the same amount of time with almost any other weapon in the game.",
+                "the ammo is limited",
+                "the potential for friendly fire damage is high",
+                "best used temporarily during a panic event",
+                "swapped out for something that makes less collateral damage"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4523,
+      "name": "Scavenge rounds, timers and winning",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+      "main_revision": "173082",
+      "lines": [
+        {
+          "line": "Summary: Scavenge is a Left 4 Dead 2 mode where one team's survivors race to pour gas cans (up to 22 on the map) into a generator while the other team plays the infected. The host sets 1, 3 or 5 rounds, and every round has two turns with the sides trading places.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "(opening)",
+              "quoted": [
+                "Scavenge Mode is a competitive gameplay mode released in Left 4 Dead 2. It is a round-based game in which Survivors attempt to find up to 22 gas cans to refuel a generator (or car), while fighting against player-controlled Special Infected much like in a Versus game.",
+                "Before a game starts, the host can choose the amount of rounds to play (1 round, 3 rounds, 5 rounds)."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gameplay",
+              "quoted": [
+                "Each round of a game consists of two turns."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: A worked turn: team A spawns beside the generator with 30 seconds to gear up while the infected look for spots. When that runs out, or as soon as a survivor wanders off, the clock starts at 1 minute 30 seconds, and every can brought to the generator adds 20 seconds. In this example team A gets four cans to the generator before time or a wipe-out ends their turn.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gameplay",
+              "quoted": [
+                "At the start of a round, the Survivors spawn next to the generator and will have 30 seconds to set up and grab their supplies, while the Infected find locations to spawn.",
+                "The timer will start and the Infected will spawn as soon as the set-up time runs out or if a Survivor leaves the designated area around the generator.",
+                "Once the game starts, the Survivors have 1 minute and 30 seconds to find gas cans, with an additional 20 seconds added for each can they bring to the generator.",
+                "When the time runs out or all the Survivors are incapacitated, the teams switch sides."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: In this example team B then plays the survivors and needs five cans to win the round, one more than team A's four. If both bring in four, the faster team takes it, and if neither pours a can the round goes to whoever lasted longer.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gameplay",
+              "quoted": [
+                "Next turn, the previously Infected will become the Survivors and will have to get one more gas can than the other team to win the round and end it.",
+                "If both teams collect the same amount of gas cans, the team that did it faster wins the round.",
+                "In the case that both teams do not collect any gas cans, the round goes to the team who held out longer."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Round two opens with the team that lost round one as survivors, the reverse of versus, where the losers start as infected. The match goes to whoever wins the most rounds, not the most cans, and it stops as soon as the trailing team cannot catch up, so a 3-round game is over at two wins.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gameplay",
+              "quoted": [
+                "Next round, the losing team will start as the Survivors (the opposite of Versus, in which the losing team is Infected first).",
+                "The team that wins the most rounds wins the game.",
+                "In other words, a team can win even if, overall, they collected fewer gas cans than their opponents as long as they win more rounds.",
+                "The game will end as soon as it is impossible for the losing team to win."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4524,
+      "name": "Scavenge gas cans, pouring and overtime",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+      "main_revision": "173082",
+      "lines": [
+        {
+          "line": "Summary: Scavenge cans sit in fixed spots and shine white until someone drops one, then orange. Emptying a can into the generator takes about 2.5 seconds, and the count starts over if infected or flames hurt the pourer, but not if a teammate does.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gas cans and pouring",
+              "quoted": [
+                "Gas cans have a white aura, so Survivors can see them anywhere on the map. If they are picked up and dropped they will have an orange aura. Gas cans always spawn in the same location on the map.",
+                "It takes about 2.5 seconds to pour fuel into the generator. However, any damage from Infected or from fire will instantly restart the pour timer (friendly fire will not), so a Survivor must not be under attack in order to complete the process."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Spitter acid is the one infected attack that wrecks cans, and only a can someone has lifted and put down. A can under acid blinks and then goes off, and a survivor who reaches it during the blink can still save it. Wrecked cans return to their original spot after a while.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gas cans and pouring",
+              "quoted": [
+                "The only Infected that can destroy gas cans with its attack is the Spitter. However, the attack only works if the gas can has been previously picked up and dropped.",
+                "While flashing, Survivors will have time to pick up the gas cans before they explode.",
+                "If they get destroyed, they will eventually respawn back at the location they originated."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: If the clock hits zero while a survivor is holding a can, the timer flashes red and the turn goes into overtime: pour another can to extend it, with no limit on how long that takes as long as someone keeps hold of a can. Once every can is on the floor the turn ends. Overtime can happen several times in one round.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gameplay",
+              "quoted": [
+                "During a game, overtime will occur if the time limit runs out, but at least one Survivor is holding a gas can.",
+                "Overtime is indicated by the timer flashing red.",
+                "During overtime, the Survivors have an indefinite amount of time to pour another gas can into the generator and extend the time, so long as at least one Survivor is holding a gas can at all times. If all the gas cans are dropped, the Survivors' round is over.",
+                "Overtime can occur multiple times during a single round."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Adrenaline makes pouring faster and lets a survivor keep pouring under attack. A bot Spitter is no threat to dropped cans.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Gas cans and pouring",
+              "quoted": [
+                "Adrenaline shots speed up the pouring speed and let Survivors pour in while being attacked."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Notes",
+              "quoted": [
+                "Bot-controlled Spitters cannot burn dropped cans in Scavenge."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4525,
+      "name": "Scavenge as the infected team",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+      "main_revision": "173082",
+      "lines": [
+        {
+          "line": "Summary: On the infected side of Scavenge, putting every survivor down is only one route: interrupting their fuel runs while the clock drains can end their turn as well.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "In Scavenge Mode, it isn't just about incapacitating all of the Survivors. If the timer is low, preventing them from grabbing fuel with simple attacks can help end the Survivors' turn."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Know what each attack does to a pour: any hit from an infected player restarts it, a plain claw or punch only delays it, and a pounce, tongue, charge or ride on a lone pourer also makes them drop the can. In overtime a dropped can ends the survivors' turn at once.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "Try to focus your attacks on Survivors either carrying or pouring the gas cans. Any type of attack by an Infected will reset the pour timer for a Survivor.",
+                "If a lone Survivor is pouring a gas can, pounce, pull, charge, or ride them. This will not only delay the pouring, but make them drop the can.",
+                "This is particularly important in overtime, because the instant the gas cans are dropped, the Survivor's turn ends.",
+                "The basic Special Infected claw or punch attack will also delay pouring (though it does not make the player drop the gas can)."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Acid also holds a pour up without forcing a drop, but it needs lead time, since it travels and spreads before it hurts: spit while the survivors are still on their way to the generator.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "Spitter acid will also delay a Survivor from fueling the generator (though it does not make the player drop the gas can). Make sure to spit a few seconds before they reach the generator.",
+                "it takes a short amount of time for the spit to travel and when the spit hits the ground, it takes a little bit more time to spread, before it does any damage."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Be patient: when set-up ends, do not rush to spawn, since survivors may head somewhere you did not expect. Lone survivors far from their team and the generator are the best targets, carrying a can or not, and enclosed can spots are good places to wait for a lone collector.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Infected",
+              "quoted": [
+                "After set-up time ends, don't be too eager to spawn. The Survivors may go to an area nowhere near where you were planning to spawn.",
+                "If there's an opportunity, go for any Survivors that are by themselves and very far away from both the rest of the Survivors and the generator, whether or not they have a gas can.",
+                "Many gas cans are enclosed and hard to reach or see from most spots. These are good areas to camp in case a lone Survivor comes by to grab a gas can."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4526,
+      "name": "Scavenge as the survivor team",
+      "kind": "versus",
+      "main_page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+      "main_revision": "173082",
+      "lines": [
+        {
+          "line": "Summary: Scavenge survivors stay close to a teammate, deal with attackers before they pour, pick guns for range, and decide which cans to take first by how strong their team looks.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "Always have at least one other Survivor near you at all times.",
+                "Don't try to pour fuel into the generator when you are being hit.",
+                "If you start the round as Survivors, go for the farthest gas cans first, while your team has very good health and supply slots are filled."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Keep within reach of at least one teammate, and kill whatever is hitting you before you pour, since a hit restarts the pour.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "Always have at least one other Survivor near you at all times.",
+                "it is best to kill any Infected attacking you first before you put the fuel in."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Long-range guns such as the Combat Rifle or Sniper Rifle suit the mode, because there are few common infected and distance helps against special infected that pull survivors away from the group. Which cans to take first depends on the matchup: the far ones early when health is good and supply slots are full, the near ones when your team is shaky or the infected are strong.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "Use long-range weapons, such as the Combat Rifle or Sniper Rifle. There are not that many Common Infected on the maps and using a long-range weapon is better suited for killing Special Infected, especially if they can move Survivors far away from the group.",
+                "If you start the round as Survivors, go for the farthest gas cans first, while your team has very good health and supply slots are filled. However, if your team is not good and/or the Infected team is very good, go for the closest gas cans first."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: Juggling is a way to move several cans at near running speed: toss one ahead, grab the next, toss that ahead and keep leapfrogging them along. Done right, you can handle four or five at only a little less than a normal run, and gathering several groups before heading back is far quicker than one trip per group.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Scavenge_Mode",
+              "revision": "173082",
+              "part_of_page": "Tactics / Survivors",
+              "quoted": [
+                "Instead of running with a single can in hand, you can \"juggle\" gas cans.",
+                "Done right, and you can juggle 4 or 5 cans at a speed only slightly less than a normal run",
+                "It is significantly faster to collect multiple groups of cans at the same time instead of running back to the generator for each group of cans."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4527,
+      "name": "The Passing versus ambush spots",
+      "kind": "callout",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Hunter",
+      "main_revision": "173041",
+      "lines": [
+        {
+          "line": "Summary: Ambush spots for the infected on the first two chapters of The Passing, The Riverbank and The Underground: high buildings for Hunters, and the last survivor in line for Smokers.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Passing",
+              "revision": "173167",
+              "part_of_page": "References",
+              "quoted": [
+                "The Riverbank / The Underground / The Port"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Riverbank",
+              "quoted": [
+                "There are a few high buildings around here that you can use to pounce on a Survivor."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Underground",
+              "quoted": [
+                "Snag the last Survivor as they attempt to jump."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Riverbank: Hunters can use the tall buildings around. The Bride Witch is a weapon too: stand behind her and survivors will shoot at you out of reflex and startle her, and anyone who steps out of the footlocker tents is easy prey. She stands in the open, so a Smoker cannot pull survivors to her, but it can pull away whoever goes after her.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Riverbank",
+              "quoted": [
+                "The Bride Witch is one of your greatest assets here. Sneak up behind her and stay there — the Survivors will shoot you on instinct, which will startle the Witch.",
+                "The Survivors may hide in the tents with the footlockers. Pounce on the one that comes out."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Riverbank",
+              "quoted": [
+                "The Bride Witch is out in an open area, so attempting to pull Survivors to her is out of the question. Instead, pull Survivors away that attempt to kill her"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Underground: plenty of high buildings, and the lone survivor is the target. As the group goes from the pool hall toward the construction site, the last one through is the Smoker's catch, taken from a window. The plank three storeys up gives two pulling points: the alley below, the usual choice, which needs a distraction first so survivors do not target you at once, or the roof above.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Underground",
+              "quoted": [
+                "There are a lot of high buildings that you can use to your advantage.",
+                "Pounce on the loner."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Underground",
+              "quoted": [
+                "When Survivors cross the pool hall down to the construction site, pull the last Survivor away from the window.",
+                "Survivors have to cross on a plank of wood three stories above the ground.",
+                "The alleyway is the most common, so have some kind of distraction beforehand so the Survivors won't instantly target you."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Underground's Crescendo Event: the water hides a Hunter, who can pounce the survivor furthest from the rest. A Smoker can snare whoever is last to drop into the sewer, a drop they cannot undo, and a Hunter pouncing the dragged victim makes it very lethal.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Underground",
+              "quoted": [
+                "At the Crescendo Event, pounce on the furthest Survivor — you'll be hidden by the water."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Passing / The Underground",
+              "quoted": [
+                "When Survivors activate the Gauntlet Crescendo, they have to drop into the sewer water again, a point of no return. Snag the last Survivor as they attempt to jump. This strategy is very lethal if you have a Hunter to pounce the victim after you snag and drag them back"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4528,
+      "name": "Hard Rain versus ambush spots",
+      "kind": "callout",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Hunter",
+      "main_revision": "173041",
+      "lines": [
+        {
+          "line": "Summary: Ambush spots for the infected on the first four chapters of Hard Rain: The Milltown, The Sugar Mill, Mill Escape and Return to Town. Roofs and other high ground do most of the work, and the cane field hides a Hunter once bile has landed.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/Hard_Rain",
+              "revision": "173634",
+              "part_of_page": "References",
+              "quoted": [
+                "The Milltown / The Sugar Mill / Mill Escape / Return To Town / Town Escape"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / The Sugar Mill",
+              "quoted": [
+                "The broken-down buildings offer some high vantage points.",
+                "Instead, wait for a Boomer shower, because this disables their ability to see the auras around their teammates, which makes you effectively invisible within the sugar cane."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Milltown: the houses are Hunter perches, best when survivors must pass between two-storey ones. The Burger Tank's roof has a large gap where a Smoker is safe unless survivors climb the outside ladder. There is always an alarmed car: the first, second and fourth armed ones sit on the main path near good spots, and a survivor dragged into one may set it off or shoot you and set it off.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / The Milltown",
+              "quoted": [
+                "There are houses all over this map — use this for some high-damage pounces, especially when the Survivors are forced to walk between two-story ones."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / The Milltown",
+              "quoted": [
+                "When entering the Burger Tank, there is a large hole in the roof that Smokers can snare Survivors from without being vulnerable (unless the Survivors climb the ladder outside to kill you).",
+                "There is always an alarmed car in this chapter. The ones you can take advantage of are the first, second and fourth trigger-armed cars as they follow the main path and are near a good area.",
+                "This may trigger it or cause a foolish Survivor to shoot you and trigger the alarm."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Sugar Mill: broken buildings, catwalks, vats and the three-storey mill are launch points, and a Hunter can leap onto the pipes along the tops of some walls leading up to the mill, which are higher still. In the cane field, wait for bile to land, or else pounce from the top of the mill. After bile, a Smoker can snare a clean survivor, or snare one off the edge into the middle of the building where the Crescendo Event is triggered and leave them hanging.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / The Sugar Mill",
+              "quoted": [
+                "There are also catwalks and vats lining the Survivors' path which serve as excellent launch points, as well as the 3-story mill itself.",
+                "it is possible to leap up and land on them",
+                "These are at least twice as high as the vats and catwalks",
+                "If there is no Boomer, then pounce from the top of the sugar mill"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / The Sugar Mill",
+              "quoted": [
+                "Have a Boomer vomit on the Survivors and take ones that haven't been puked on",
+                "If you can manage to ensnare a Survivor off the edge into the center hole of the building where they must trigger the Crescendo Event, you could leave the victim hanging as their teammates frantically try to help them up while avoiding the massive Hordes."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: For Mill Escape the wiki sends Hunters back to the Sugar Mill's spots, and for Return to Town to the Milltown's. In Return to Town a Smoker can wait on any roof or in any alley.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / Mill Escape",
+              "quoted": [
+                "The tactics in The Sugar Mill apply here as well"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / Return to Town",
+              "quoted": [
+                "The tactics in The Milltown apply here as well"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / Hard Rain / Return to Town",
+              "quoted": [
+                "Any rooftop or alleyway will do"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": 4529,
+      "name": "The Parish versus ambush spots",
+      "kind": "callout",
+      "main_page": "https://left4dead.fandom.com/wiki/The_Hunter",
+      "main_revision": "173041",
+      "lines": [
+        {
+          "line": "Summary: Ambush spots for the infected on the first four chapters of The Parish: The Waterfront, The Park, The Cemetery and The Quarter. The tips cover the Hunter, the Smoker and, in the Cemetery, the Jockey.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Parish",
+              "revision": "172733",
+              "part_of_page": "References",
+              "quoted": [
+                "The Waterfront / The Park / The Cemetery / The Quarter / The Bridge"
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Cemetery",
+              "quoted": [
+                "The alarmed car area is the Survivors' worst nightmare."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Cemetery",
+              "quoted": [
+                "There are many \"points-of-no-return\" in this map"
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Waterfront: plenty of tall buildings to jump from, and the alarmed car near the end of the chapter hides a Hunter well, since anyone who walks close gets pounced. A Smoker on the kitchen roof can reach survivors through the hole while they are inside.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Waterfront",
+              "quoted": [
+                "There are a lot of high buildings here that you can jump off of.",
+                "Hide behind the alarmed car at the end of the level and pounce anyone who comes near."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Waterfront",
+              "quoted": [
+                "There is a hole in the roof of the kitchen. Get on the roof and grab Survivors when they are in there."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Park: crouch in the bushes and wait for a survivor to split from the group. A Boomer's bile on the pounced survivor then surrounds them with common infected, which makes rescue harder. The alarm tower is a perch for pounces of 10 damage or more, and the last survivor running to switch the alarm off is a good target.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Park",
+              "quoted": [
+                "Hide in the bushes. Wait until a Survivor is separated from the rest of the group while you stand in the bushes, hidden, and then pounce on them.",
+                "This tactic works extremely well if the Boomer and the Hunter work in unison, with the Boomer vomiting on the pounced Survivor, effectively creating a shield of Common Infected.",
+                "Pouncing from the tower with the alarm is a nice spot for 10-plus damage pounces.",
+                "Pounce on the last Survivor running to shut off the alarm — it'll slow the team down trying to save your victim."
+              ]
+            }
+          ]
+        },
+        {
+          "line": "Tips: The Cemetery: water covers a Hunter in the dark sewers, and the cars of the alarmed area hide one too. The Impound Lot is a Smoker's playground: a victim pulled against a car there may draw the team's fire onto the car, and a Jockey who rides someone into its alarmed cars calls several hordes. The Quarter: during its Crescendo Event, pulling a survivor down to ground level costs them heavy fall damage.",
+          "drawn_from": [
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Hunter",
+              "revision": "173041",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Cemetery",
+              "quoted": [
+                "Pounce on a Survivor in the sewers — it's dark and vast under there, and you'll be covered by the water.",
+                "Hiding behind one of the cars and pouncing a Survivor as they come near is a good tactic here."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Cemetery",
+              "quoted": [
+                "The Impound Lot. This is the major playground for many Specials, especially the Smoker. Drag an unlucky Survivor into a car and hope that the others shoot the car and not you."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Smoker",
+              "revision": "173272",
+              "part_of_page": "Good Ambush Spots / Left 4 Dead 2 / The Parish / The Quarter",
+              "quoted": [
+                "The Crescendo Event will create absolute chaos. Try dragging a Survivor down to the ground, causing them to take a lot of fall damage."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/The_Jockey",
+              "revision": "172739",
+              "part_of_page": "Level Specific Strategy / The Parish / The Cemetery",
+              "quoted": [
+                "Grabbing a Survivor in the Impound Lot and leading them into the alarmed cars will spawn several hordes that will harass and slow the survivors, giving you and your teammates more time to attack them."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

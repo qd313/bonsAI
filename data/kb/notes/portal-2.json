@@ -1,0 +1,161 @@
+{
+  "games": [],
+  "aliases": [],
+  "sections": [
+    {
+      "section_id": 1300,
+      "game_id": 12,
+      "section_type": "enemy",
+      "name": "Sentry Turret",
+      "card": "Summary: The standard turret: a white tripod robot with one red eye that deploys its guns and opens fire once you step into its view, and keeps firing until you are dead or out of sight.\nWeak points: Knock it over - pick it up and drop it, or tip it with any object - and it flails, fires wildly, then switches off. A Thermal Discouragement Beam makes it heat up and explode, and a Material Emancipation Grill destroys it. Repulsion Gel makes it bounce until it disables or falls away, and Propulsion Gel makes it slippery, so it is easier to knock over.\nTips: Its red laser beam is always visible, so you can see where it is looking. In Portal 2 it does not shoot at you through glass, though it still tracks you with the beam (with two panes between you it sometimes still shoots), and a Hard Light Bridge stops it detecting you at all.",
+      "source_url": "https://theportalwiki.com/wiki/Sentry_Turret",
+      "source_license": "CC-BY-4.0",
+      "source_version": "193100",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1301,
+      "game_id": 12,
+      "section_type": "enemy",
+      "name": "Defective Turret",
+      "card": "Summary: A turret with no white casing, so its insides show. It is harmless to Chell: it has no bullets and only clicks, and after a while it catches fire and explodes.\nTips: In co-op course 5 the turrets look like defective ones but work and speak properly, so treat those as normal turrets.",
+      "source_url": "https://theportalwiki.com/wiki/Defective_Turret",
+      "source_license": "CC-BY-4.0",
+      "source_version": "185504",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1302,
+      "game_id": 12,
+      "section_type": "enemy",
+      "name": "Crusher",
+      "card": "Summary: A large grey panel covered in steel spikes. If you touch one you are forced into the nearest hard surface and killed instantly.\nWeak points: A loud crunching noise plays while one is active, warning you that you are close so you can keep away.\nTips: You meet more Crushers as the game nears its end, and they turn up a lot in co-op. In co-op, if you touch one while you are floating in an Excursion Funnel, the damage keeps coming at intervals until you get away from it or die.",
+      "source_url": "https://theportalwiki.com/wiki/Crusher",
+      "source_license": "CC-BY-4.0",
+      "source_version": "188619",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1303,
+      "game_id": 12,
+      "section_type": "enemy",
+      "name": "Goo",
+      "card": "Summary: The brown liquid hazard in test chambers. Any contact does continuous damage that kills you within a few seconds.\nTips: Almost everything that falls in is lost; only radios float. If a cube you need falls in, a replacement may be issued at once, but if a button works the dropper you may have to press the button again.",
+      "source_url": "https://theportalwiki.com/wiki/Goo",
+      "source_license": "CC-BY-4.0",
+      "source_version": "191434",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1304,
+      "game_id": 12,
+      "section_type": "enemy",
+      "name": "Laser Field",
+      "card": "Summary: A field of lethal beams shot from the same kind of housing a Material Emancipation Grill uses. If you touch the beams you die at once.\nTips: A Discouragement Redirection Cube cannot redirect any of the field's beams.",
+      "source_url": "https://theportalwiki.com/wiki/Laser_Field",
+      "source_license": "CC-BY-4.0",
+      "source_version": "193070",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1305,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Weighted Storage Cube",
+      "card": "Summary: The plain test cube. In Portal 2 it has a blue ring in the centre, and it can turn yellow when placed on a Super Button.\nUses: Cubes are used to press buttons, disable turrets or redirect lasers. The Companion Cube works the same way.\nTips: A Discouragement Redirection Cube also works as a Weighted Storage Cube, so it can hold down a Super Button too.",
+      "source_url": "https://theportalwiki.com/wiki/Cubes",
+      "source_license": "CC-BY-4.0",
+      "source_version": "191371",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1306,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Discouragement Redirection Cube",
+      "card": "Summary: A cube with a round glass lens on every side. One lens is more curved than the others, and the beam leaves through it when it enters through any other side.\nUses: It focuses a Thermal Discouragement Beam and redirects it through its lens. Like all cubes it can hold down buttons.\nTips: In co-op, when you aim the beam at a receptacle and it gets close enough, it auto-aims into the centre of the receptacle, which makes aiming slightly easier.",
+      "source_url": "https://theportalwiki.com/wiki/Discouragement_Redirection_Cube",
+      "source_license": "CC-BY-4.0",
+      "source_version": "169917",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1307,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Propulsion Gel",
+      "card": "Summary: The bright orange gel. It cuts friction on a surface and adds speed, so you and cubes slide around and are moved more easily.\nUses: Best on long, straight stretches, where it lets you build speed to jump large gaps or move quickly past (or through) things like Crushers. Used with Repulsion Gel it carries you a long way where portals cannot be used.\nTips: Crouching slows you down while you are on it. It can go on nearly any surface, and you can put it somewhere else with carefully placed portals.",
+      "source_url": "https://theportalwiki.com/wiki/Propulsion_Gel",
+      "source_license": "CC-BY-4.0",
+      "source_version": "193076",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1308,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Conversion Gel",
+      "card": "Summary: The white gel that lets you place portals on surfaces that normally refuse them.\nUses: Paint a surface with it, then put a portal on it. If the gel is washed off later, a portal already placed stays where it is.\nTips: A surface that is not flat or not big enough for a portal stays closed to portals even with the gel on it, so a gel-covered cube is not a portal surface.",
+      "source_url": "https://theportalwiki.com/wiki/Conversion_Gel",
+      "source_license": "CC-BY-4.0",
+      "source_version": "185601",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1309,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Cleansing Gel",
+      "card": "Summary: A gel that looks like plain water. It washes other gels off surfaces and off anything they coated.\nUses: It is destroyed the moment it touches anything and has no other gameplay effect, so it does nothing to a surface that has no other gel on it.\nTips: A surface or object takes on only the gel that coated it last. Gel cannot be put on glass, and it passes through grating without painting it.",
+      "source_url": "https://theportalwiki.com/wiki/Gels",
+      "source_license": "CC-BY-4.0",
+      "source_version": "191504",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1310,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Portal Gun",
+      "card": "Summary: The Handheld Portal Device, the main tool you are equipped with to complete test chambers. It places two linked portals, and it also picks up and holds objects in front of it.\nUses: It places portals on immobile surfaces, or on surfaces covered with Conversion Gel that are big enough. Only two portals exist at once: a new portal of a colour you already have closes the old one. Shooting at an enemy or an object does nothing.\nTips: The glass chamber and a light on top glow with the colour of the portal you placed last. In Portal 2 it can no longer slightly launch or drop a held object with the fire buttons.",
+      "source_url": "https://theportalwiki.com/wiki/Handheld_Portal_Device",
+      "source_license": "CC-BY-4.0",
+      "source_version": "193075",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1311,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Material Emancipation Grill",
+      "card": "Summary: A shimmering light-blue field, also called a fizzler. Cubes, turrets and other objects that pass through it are destroyed, while you and your Portal Gun go through safely.\nUses: Walking through it shakes your Portal Gun and clears every portal you had placed. Portals cannot pass through it either.\nTips: In Portal 2 the grill lights up bright when something gets close, as a warning that the object will be destroyed if it touches the field.",
+      "source_url": "https://theportalwiki.com/wiki/Material_Emancipation_Grill",
+      "source_license": "CC-BY-4.0",
+      "source_version": "188569",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1312,
+      "game_id": 12,
+      "section_type": "mechanic",
+      "name": "Portal-able surfaces",
+      "card": "Summary: Portals can be placed on any flat surface that is light in colour; bumpy or dark ones will not take a portal.\nUses: In Portal 2 the surfaces that take a portal tend to be white panels, and the ones that refuse them are black with grey lines.\nTips: Glass, though flat, repels both portals and gel. In Portal 2, gel is the only way past some puzzles that have no surface that takes a portal.",
+      "source_url": "https://theportalwiki.com/wiki/Surfaces",
+      "source_license": "CC-BY-4.0",
+      "source_version": "182535",
+      "crawled_at": "2026-10-25"
+    },
+    {
+      "section_id": 1313,
+      "game_id": 12,
+      "section_type": "item",
+      "name": "Frankenturret",
+      "comes_late": true,
+      "card": "Summary: A hybrid of a Sentry Turret and a Weighted Storage Cube, with legs. It does not speak; it makes odd chirping sounds.\nUses: It cannot hurt you and you can use it like any cube; when it is not sitting on a button it just hops about with no purpose.\nTips: When you pick one up, its legs fold into the cube. Knocked onto its side or upside down, it waves its legs about trying to right itself.",
+      "source_url": "https://theportalwiki.com/wiki/Turrets",
+      "source_license": "CC-BY-4.0",
+      "source_version": "192928",
+      "crawled_at": "2026-10-25"
+    }
+  ]
+}

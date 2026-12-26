@@ -2,13 +2,13 @@
  * Title: The green line under the current tab
  *
  * Purpose: Keeps a 2-point line under the current tab of the tab bar and moves it to the next tab when
- * the tab changes (plan 97 G1, option A). The place is measured from the bar's own layout; the line
+ * the tab changes. The place is measured from the bar's own layout; the line
  * moves by a transform alone and the glide itself is the stylesheet's transition.
  *
  * Used for: TabIndicatorBar.tsx.
  *
- * Solves: The bar draws the current tab in colour, but until now nothing travelled between tabs, so
- * the eye had to find the new place by itself.
+ * Solves: The bar draws the current tab in colour; the line travels between tabs, so the eye does not
+ * have to find the new place by itself.
  *
  * Does not: Wait for the glide. A new press moves the line's goal at once and the stylesheet carries
  * it on from wherever it is. The first drawing, and a re-measure after the bar's own size changes,
@@ -55,7 +55,7 @@ export function useTabMarker(currentTab: string): React.RefObject<HTMLElement | 
         The line is TAB_BAR_MARKER_BASE_PX wide in the stylesheet and scaled to the tab's width from
         there, not a 1-point line scaled up: the screen draws a 1-point line as one whole screen pixel
         before scaling it, and on the Deck a point is 1.28 pixels, so the stretched line came out about
-        a fifth short of the name's end (the maintainer's screenshots, 2026-10-22).
+        a fifth short of the name's end (seen in screenshots from the Deck).
       */
       marker.style.transform = `translateX(${x}px) scaleX(${w / TAB_BAR_MARKER_BASE_PX})`;
     };

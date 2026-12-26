@@ -29,6 +29,7 @@ if "decky" not in sys.modules:
 from backend.ask.game_ai_request import run_game_ai_request
 from backend.prompts.ollama_prompts import extract_strategy_asked_entity
 from backend.characters.spy_confession_service import SPY_LIES_TAG_CLOSE, SPY_LIES_TAG_OPEN
+from fake_ollama_stream import ask_with_fake_pieces
 
 
 class StripTdpRecommendationBlockTests(unittest.TestCase):
@@ -79,6 +80,25 @@ class StripTdpRecommendationBlockTests(unittest.TestCase):
             '{"tdp_watts": 10, "gpu_clock_mhz": 1000}\n```\n'
         )
         self.assertEqual(strip_tdp_recommendation_block(text), text)
+
+    def test_a_cover_after_a_code_box_and_a_bare_power_line_stays_a_cover(self):
+        power = '{"tdp_watts": 8, "gpu_clock_mhz": 800}'
+        code = "```ini\nfps=40\n```"
+        cover = "```bonsai-spoiler\nThe king is the last boss.\n```"
+        box = f"```json\n{power}\n```"
+        for parts in (
+            [code, power, cover],
+            [cover, power, cover],
+            [power, cover],
+            [cover, power],
+            [code, box, cover],
+            [cover, box, cover],
+            [cover, box, power, code, cover],
+        ):
+            with self.subTest(parts=[p.split("\n")[0] for p in parts]):
+                kept = [p for p in parts if p not in (power, box)]
+                result = strip_tdp_recommendation_block("\n\n".join(["Set this:", *parts, "The end."]))
+                self.assertEqual(result, "\n\n".join(["Set this:", *kept, "The end."]))
 
     def test_empty_text_is_returned_unchanged(self):
         self.assertEqual(strip_tdp_recommendation_block(""), "")
@@ -553,6 +573,46 @@ class SpyLyingWiringTests(unittest.TestCase):
         # Both fields are also handed to build_ollama_route_snapshot's ollama_result argument
         # here; whether the Show details record itself stores them is transparency_service.py's
         # own concern and is tested in test_transparency_service.py.
+
+    def test_a_confession_the_model_really_streams_is_hidden_and_its_lies_reach_show_details(self):
+        lies = ["Said 4 watts always helps", "Said the boss fears fire"]
+        block = "\n".join([SPY_LIES_TAG_OPEN, *lies, SPY_LIES_TAG_CLOSE])
+        answer = "<bonsai-status>Checking</bonsai-status>\nDrop your TDP to 4 watts.\nThen use fire."
+        cases = {
+            "as the prompt asks": [f"{answer}\n\n{block}"],
+            "after a broken status mark": [f"<bons asking\n{answer}\n{block}"],
+            "with a broken status mark after it": [f"{answer}\n{block}\n<bonsai-status>Done"],
+            "no closing mark": [f"{answer}\n{block.removesuffix(SPY_LIES_TAG_CLOSE)}"],
+            "cut in two by the length limit": [f"{answer}\n<bonsai-sp", f"{block[len('<bonsai-sp'):]}"],
+        }
+        for level in ("heavy", "unleashed"):
+            for name, parts in cases.items():
+                for mode in ("speed", "strategy"):
+                    with self.subTest(level=level, shape=name, mode=mode):
+                        plugin = _FakePlugin(self._spy_settings(level))
+                        plugin._ollama_result = {**ask_with_fake_pieces(*parts, mode=mode), "model": "test-model"}
+                        result = _run(plugin, question="What should I do next in this game?")
+                        shown = result.get("response", "")
+                        self.assertIn("Drop your TDP to 4 watts.\nThen use fire.", shown)
+                        for gone in (*lies, "bonsai", "Checking", "Done"):
+                            self.assertNotIn(gone, shown)
+                        chips = plugin.persisted_snapshots[-1]["context_chips"]
+                        spy = next(chip for chip in chips if chip["id"] == "spy")
+                        self.assertEqual(spy["body"]["bullets"], ["The Spy was on", *lies])
+
+    def test_a_list_of_lies_cut_between_two_parts_is_still_all_lies(self):
+        # The Spy writes his list last, so what follows a cut inside it is the rest of the list, never the answer.
+        lies = ["Said 4 watts always helps", "Said the boss fears fire", "Said to skip the shop"]
+        block = "\n".join([SPY_LIES_TAG_OPEN, *lies, SPY_LIES_TAG_CLOSE])
+        for cut in range(1, len(block)):
+            with self.subTest(first=block[:cut], second=block[cut:]):
+                plugin = _FakePlugin(self._spy_settings("heavy"))
+                parts = (f"Then use fire.\n\n{block[:cut]}", block[cut:])
+                plugin._ollama_result = {**ask_with_fake_pieces(*parts), "model": "test-model"}
+                result = _run(plugin, question="What should I do next in this game?")
+                self.assertEqual(result.get("response"), "Then use fire.")
+                spy = next(c for c in plugin.persisted_snapshots[-1]["context_chips"] if c["id"] == "spy")
+                self.assertEqual(spy["body"]["bullets"], ["The Spy was on", *lies])
 
     def test_tag_is_left_alone_below_a_lying_level(self):
         plugin = _FakePlugin(self._spy_settings("balanced"))

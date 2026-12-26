@@ -19,9 +19,11 @@ import re
 import unittest
 from pathlib import Path
 
+from src_paths import find_src_file
+
 REPO = Path(__file__).resolve().parents[1]
 CONTRACT = REPO / "tests/contracts/ask-hook-order.json"
-MAIN = "src/features/ask/flow/useBonsaiAskOrchestration.ts"
+MAIN = "useBonsaiAskOrchestration.ts"
 MAIN_FN = "export function useBonsaiAskOrchestration("
 
 # The type argument between the hook name and the bracket -- useRef<string | undefined>( --
@@ -53,7 +55,7 @@ def hook_sequence(text: str, start_marker: str) -> list[str]:
 def flattened_order() -> list[str]:
     """The Ask hook's hooks, with each extracted sub-hook spliced in where it is called."""
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    sequence = hook_sequence((REPO / MAIN).read_text(encoding="utf-8"), MAIN_FN)
+    sequence = hook_sequence(find_src_file(MAIN).read_text(encoding="utf-8"), MAIN_FN)
     for sub in contract["extracted_sub_hooks"]:
         name, path = sub["name"], sub["file"]
         positions = [i for i, e in enumerate(sequence) if e.endswith(f":{name}")]
@@ -62,7 +64,7 @@ def flattened_order() -> list[str]:
         if len(positions) > 1:
             raise AssertionError(f"{name} is called {len(positions)} times; expected once")
         inner = hook_sequence(
-            (REPO / path).read_text(encoding="utf-8"), f"export function {name}("
+            find_src_file(Path(path).name).read_text(encoding="utf-8"), f"export function {name}("
         )
         at = positions[0]
         sequence = sequence[:at] + inner + sequence[at + 1 :]
@@ -94,8 +96,7 @@ class AskHookOrderTests(unittest.TestCase):
         contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
         for sub in contract["extracted_sub_hooks"]:
             with self.subTest(sub=sub["name"]):
-                path = REPO / sub["file"]
-                self.assertTrue(path.exists(), f"{sub['file']} is gone")
+                path = find_src_file(Path(sub["file"]).name)
                 self.assertIn(f"export function {sub['name']}(", path.read_text(encoding="utf-8"))
 
 

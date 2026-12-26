@@ -2,7 +2,7 @@
  * Title: Deck focus slider
  *
  * Purpose: The slider control drawn on several rows in Settings and the
- * Ollama tab — how long to keep the model warm, how long to wait
+ * AI tab — how long to keep the model warm, how long to wait
  * for a reply before giving up, how detailed replies should be. It draws a
  * horizontal track with a fill bar and, sometimes, tick marks, plus one
  * round thumb: drag it with a finger or mouse, or grab it with the D-pad and
@@ -18,9 +18,10 @@
  * so a new slider row does not have to reinvent any of it.
  *
  * Does not: Join the vertical focus graph on its own. Whatever screen uses
- * this slider still has to wire a Focusable bridge above it — see the
- * repo's decky-ui-focus policy — or D-pad Up/Down here will not lead
- * anywhere.
+ * this slider still has to pass `onMoveUp` / `onMoveDown` (and a
+ * `thumbHostRef`, so the stops above and below can hop onto the knob) — see
+ * the repo's decky-ui-focus policy — or D-pad Up/Down here will not lead
+ * where the screen means it to.
  *
  * How it works:
  * 1. `DeckFocusSlider()` draws the track shell, the rail, the fill bar, and
@@ -31,9 +32,12 @@
  *    jumps the thumb straight there.
  * 3. The thumb's D-pad handlers are built once by `buildDeckThumbNavHandlers()`,
  *    which turns `onStepLeft`/`onStepRight` into Left/Right presses that
- *    always claim the move, and passes `onMoveUp`/`onMoveDown` straight
+ *    claim the move, and passes `onMoveUp`/`onMoveDown` straight
  *    through so a parent section can bridge the slider into its own
- *    vertical flow.
+ *    vertical flow. A Left that steps the value never counts towards
+ *    leaving; at the first stop (`onStepLeft` says false) Left is a dead
+ *    end, so the third Left in a row there goes to Steam's menu
+ *    (leftEdge.ts).
  * 4. `DeckFocusSliderThumb()` wraps the visible dot in its own Focusable,
  *    tracks whether it is focused, dragging, or being edited, and forwards
  *    pointer drags on the dot itself back through `onPointerSelect` — the
@@ -48,7 +52,9 @@
  */
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
+import { leftActedInPlace, leftAtEdge } from "../../shared/dpad/leftEdge";
 
 export type DeckSliderThumbVisualState = {
   focused: boolean;
@@ -57,7 +63,8 @@ export type DeckSliderThumbVisualState = {
 };
 
 export type DeckFocusSliderThumbNavProps = {
-  onMoveLeft: () => boolean | void;
+  /** Handed Steam's press when Steam passes one (leftEdge.ts reads its repeat mark). */
+  onMoveLeft: (evt?: unknown) => boolean | void;
   onMoveRight: () => boolean | void;
   onMoveUp?: () => boolean | void;
   onMoveDown?: () => boolean | void;
@@ -79,8 +86,8 @@ function assignDeckSliderThumbHostRef(
 
 /**
  * Left/Right must claim the move on `onMoveLeft`/`onMoveRight` themselves rather than step the
- * value from inside `onButtonDown`. Measured on device 2026-09-03 (ONBUTTONDOWN-AUDIT-01): stepping
- * from `onButtonDown` still let Steam's own navigation carry that same press out of the container,
+ * value from inside `onButtonDown`. Measured on the Deck: stepping
+ * from `onButtonDown` still lets Steam's own navigation carry that same press out of the container,
  * because `onButtonDown`'s return value does not consume a direction the way a `Focusable` move
  * handler does -- so Left stepped the value once and then the ring left the plugin for the Quick
  * Access rail. Defaulting to `true` claims the move even when the callback returns void, the same
@@ -90,7 +97,7 @@ export function buildDeckThumbNavHandlers(nav: DeckFocusSliderThumbNavProps): Re
   return {
     onMoveUp: () => nav.onMoveUp?.() ?? false,
     onMoveDown: () => nav.onMoveDown?.() ?? false,
-    onMoveLeft: () => nav.onMoveLeft() ?? true,
+    onMoveLeft: (evt?: unknown) => nav.onMoveLeft(evt) ?? true,
     onMoveRight: () => nav.onMoveRight() ?? true,
   };
 }
@@ -103,6 +110,8 @@ export type DeckFocusSliderThumbProps = {
   onBlur: (ev: React.FocusEvent) => void;
   onActivate?: () => void;
   nav: DeckFocusSliderThumbNavProps;
+  /** Filled with the knob's Steam node, for a transfer onto it. */
+  navRef?: NavRefHolder;
   onPointerSelect: (clientX: number) => void;
   getDotStyle: (state: DeckSliderThumbVisualState) => React.CSSProperties;
   hostRef?: React.Ref<HTMLDivElement>;
@@ -116,7 +125,7 @@ const THUMB_BOX_W = 32;
 /**
  * The white ring while the thumb has focus, drawn by the knob itself. Steam's own ring is switched
  * off on the thumb (`noFocusRing`) because Steam places it once, when the thumb takes focus, and does
- * not re-measure when the knob steps: on the Deck (2026-10-07, plan82-M3-SLIDER-RING) the frame sat
+ * not re-measure when the knob steps: on the Deck the frame sat
  * one step behind the knob, and it was drawn around the whole 42 px box. An outline on the dot cannot
  * lag or be wider than the dot. Same white as the plugin's other controls' ring.
  */
@@ -135,6 +144,7 @@ export function DeckFocusSliderThumb(props: DeckFocusSliderThumbProps) {
     onBlur,
     onActivate,
     nav,
+    navRef,
     onPointerSelect,
     getDotStyle,
     hostRef,
@@ -202,6 +212,7 @@ export function DeckFocusSliderThumb(props: DeckFocusSliderThumbProps) {
         flow-children="vertical"
         noFocusRing
         {...thumbNav}
+        {...(navRef ? ({ navRef } as Record<string, unknown>) : null)}
         onActivate={onActivate}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -243,26 +254,31 @@ export type DeckFocusSliderProps = {
   thumbHostRef?: React.Ref<HTMLDivElement>;
   thumbHostProps?: React.HTMLAttributes<HTMLDivElement> & Record<string, unknown>;
   onSelectClientX: (clientX: number) => void;
-  onStepLeft: () => void;
+  /** One stop left; false when the knob is already at its first stop and nothing moved. */
+  onStepLeft: () => boolean | void;
   onStepRight: () => void;
   onMoveUp?: () => boolean;
   onMoveDown?: () => boolean;
+  /** Filled with the knob's Steam node, for a transfer onto it. */
+  thumbNavRef?: NavRefHolder;
   editToggle?: boolean;
-  /** When a parent focus bridge owns D-pad, keep thumb visuals in sync. */
-  thumbFocusedExternal?: boolean;
-  thumbEditingExternal?: boolean;
   getThumbDotStyle: (state: DeckSliderThumbVisualState) => React.CSSProperties;
   belowTrack?: React.ReactNode;
   description?: React.ReactNode;
 };
 
-const TRACK_SHELL_STYLE: React.CSSProperties = {
+/**
+ * The card around a slider's track. The knob's middle sits on the track's end, so at the first and last
+ * place half the knob and its white ring (14 from the middle) stick out past the track. The side padding
+ * is that reach plus 2 to spare; with less, the ring was drawn across the card's border.
+ */
+export const TRACK_SHELL_STYLE: React.CSSProperties = {
   width: "100%",
   minWidth: 0,
   borderRadius: 8,
   border: "1px solid rgba(255,255,255,0.16)",
   background: "rgba(255,255,255,0.04)",
-  padding: "14px 10px 10px 10px",
+  padding: "14px 16px 10px 16px",
   boxSizing: "border-box",
 };
 
@@ -300,9 +316,8 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
     onStepRight,
     onMoveUp,
     onMoveDown,
+    thumbNavRef,
     editToggle = false,
-    thumbFocusedExternal = false,
-    thumbEditingExternal = false,
     getThumbDotStyle,
     belowTrack,
     description,
@@ -321,8 +336,6 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
   const [editing, setEditing] = useState(false);
-  const thumbFocused = focused || thumbFocusedExternal;
-  const thumbEditing = editing || thumbEditingExternal;
 
   const onTrackPointerDown = useCallback(
     (ev: React.PointerEvent<HTMLDivElement>) => {
@@ -362,8 +375,9 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
 
   const thumbNav = useMemo(
     (): DeckFocusSliderThumbNavProps => ({
-      onMoveLeft: () => {
-        onStepLeft();
+      onMoveLeft: (evt?: unknown) => {
+        if (onStepLeft() === false) return leftAtEdge("slider", evt);
+        leftActedInPlace();
         return true;
       },
       onMoveRight: () => {
@@ -445,8 +459,8 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
           />
           <DeckFocusSliderThumb
             pct={thumbPct}
-            focused={thumbFocused}
-            editing={thumbEditing}
+            focused={focused}
+            editing={editing}
             onFocus={() => setFocused(true)}
             onBlur={onThumbBlur}
             onActivate={
@@ -457,6 +471,7 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
                 : undefined
             }
             nav={thumbNav}
+            navRef={thumbNavRef}
             onPointerSelect={onSelectClientX}
             getDotStyle={getThumbDotStyle}
             hostRef={thumbHostRef}

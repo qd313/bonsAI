@@ -1,7 +1,7 @@
 /**
  * Title: Ollama tab — Find LAN beside the PC address, for everyone
  * Purpose: Plan 96 (the maintainer, 2026-10-18): Find LAN, the "Found on LAN" list and its status line show
- *          for every player whenever the AI runs on a PC (the "Run AI on this Deck" switch is off), beside
+ *          for every player whenever the AI runs on a PC (the "Run the AI on this Deck" switch is off), beside
  *          the PC address box and Test connection. With the AI on this Deck they are hidden, since there is
  *          nothing to find. The Developer tab no longer matters. Pressing it asks first, then searches;
  *          a found PC is listed and "Use" fills the address; an empty search says so.
@@ -13,16 +13,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ boxes: [] as unknown[] }));
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.boxes.push(el);
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.boxes.push(el);
+  }),
+);
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -88,8 +83,8 @@ describe("OllamaWhereAiRunsSection Find LAN", () => {
     expect(screen.queryByText("Find LAN")).toBeNull();
     act(() => publishDeveloperTabShown(true));
     expect(screen.queryByText("Find LAN")).toBeNull();
-    // The rest of the connection row stays.
-    expect(screen.getByText("Test connection")).toBeTruthy();
+    // The connection line stands in for the row on this Deck (plan 105, lane D4): one line that is the Test button.
+    expect(document.querySelector("[data-bonsai-connection-line]")).not.toBeNull();
   });
 
   it("asks first, searches, lists the PC it found, and Use fills the address", async () => {

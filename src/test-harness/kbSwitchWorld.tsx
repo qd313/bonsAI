@@ -1,14 +1,14 @@
 /**
  * Title: The plugin screen around the library section, with a back end stand-in that has a disk
  *
- * Purpose: Draws what the Deck draws around the library section for the "Use local knowledge base" switch
+ * Purpose: Draws what the Deck draws around the library section for the "Use the knowledge base" switch
  * tests: the real settings hook (the switch is read from it, not from the section), the real session note
  * the hook is refilled from when a Decky box rebuilds the screen (bonsaiSessionSurvival.ts), and a back end
  * stand-in whose settings, library folder and download state live in one "disk" object. A test mounts the
  * screen, opens a box, lets `rebuild()` throw the screen away and build a fresh one (as a box closing does),
  * and reads the switch off the page.
  *
- * Used for: KnowledgeBaseSection.removeSwitchHook.test.tsx and KnowledgeBaseSection.downloadSwitch.test.tsx.
+ * Used for: KnowledgeBaseSection.removeSwitch.test.tsx and KnowledgeBaseSection.downloadRemount.test.tsx.
  *
  * Solves: Two tests about the same switch needing the same stage; one copy keeps them from drifting apart.
  *
@@ -29,7 +29,7 @@ import {
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "./fakeDeckyRpc";
 import { defaultSettingsFixture } from "./rpcFixtures";
 
-const SWITCH = '[label="Use local knowledge base"]';
+const SWITCH = '[label="Use the knowledge base"]';
 
 /** What the switch reads, off the page (the stub switch keeps `checked` as a property, not an attribute). */
 export const switchIsOn = () =>

@@ -7,9 +7,9 @@
  *
  * Used for: The Main tab's "save this exchange" action.
  *
- * Solves: If the plugin has not been allowed to write files, shows a
- * message explaining that and a shortcut to turn it on, instead of the
- * save button silently doing nothing.
+ * Solves: If the plugin has not been allowed to write files, asks there and
+ * then (AllowSaveBox.tsx) and opens the save box after Allow. Under the Kids
+ * lock it shows a message and a shortcut to the switch instead.
  *
  * Does not: Save the whole chat. It saves one question and answer: this
  * session's newest, or, for an older chat with nothing asked yet this
@@ -19,9 +19,15 @@ import { useCallback } from "react";
 import { showModal } from "@decky/ui";
 import { toaster } from "@decky/api";
 
+import { AllowSaveBox } from "./AllowSaveBox";
 import { DesktopNoteSaveModal } from "./DesktopNoteSaveModal";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
+import { kidsLocked } from "../permissions/pressedAllow";
+import { permissionBridge } from "../permissions/savePermission";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { desktopNoteAnswer } from "./desktopNoteAnswer";
+import { checklistIsFromElsewhere } from "../strategy/strategyChecklist";
+import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 
 type AppendDesktopNoteResult = {
@@ -40,9 +46,9 @@ type DesktopNoteExchange = {
  * In: this session's newest question and answer (or null), and the chat's turns as loaded from its
  * file, oldest first.
  * Out: the one question and answer the Desktop note saves, or null when the chat has no answer at
- * all (an empty chat) -- the chat row draws its save icon only when this is not null.
- * Plan 72 job E: this used to be this session's answer alone, so an older saved chat (the Deck's
- * "Hades" chat, every answer from earlier sessions) had nothing to save and showed no icon.
+ * all (an empty chat) -- the chats menu's Save to Desktop note is greyed out when this is null.
+ * It is not this session's answer alone: an older saved chat (the Deck's "Hades" chat, every answer
+ * from earlier sessions) still has an answer to save.
  */
 export function desktopNoteExchangeFor(
   lastExchange: DesktopNoteExchange | null,
@@ -60,12 +66,15 @@ export function desktopNoteExchangeFor(
 const NO_TURNS: readonly DesktopNoteExchange[] = [];
 
 export type UseDesktopNoteSaveModalArgs = {
-  /** `filesystem_write` capability; without it the action explains and redirects. */
+  /** `filesystem_write` capability; without it the action asks first. */
   filesystemWrite: boolean;
   /** Most recent question/answer pair from this session, or null. */
   lastExchange: DesktopNoteExchange | null;
   /** The chat's turns as loaded from its file, oldest first; the fallback when `lastExchange` is null. */
   loadedTurns?: readonly DesktopNoteExchange[];
+  /** The checklist on hand: what a checklist-only answer is saved as, unless another chat than the open one left it. */
+  strategyChecklist?: StrategyChecklistState | null;
+  activeSlotId?: string | null;
   jumpToPermission: (capability: BonsaiCapabilityKey) => void;
   currentTab: string;
   finalizeShowModalAndRestoreActiveTab: (close: () => void) => void;
@@ -84,19 +93,66 @@ export function useDesktopNoteSaveModal({
   filesystemWrite,
   lastExchange,
   loadedTurns = NO_TURNS,
+  strategyChecklist = null,
+  activeSlotId = null,
   jumpToPermission,
   currentTab,
   finalizeShowModalAndRestoreActiveTab,
   returnTabRef,
 }: UseDesktopNoteSaveModalArgs): () => void {
+  const ownChecklist = strategyChecklist && !checklistIsFromElsewhere(strategyChecklist, activeSlotId) ? strategyChecklist : null;
+  /* The box that saves one question and answer. It asks nothing about permissions: by the time it opens saving is
+     allowed, though the render that made this function may still read it as off. */
+  const openNoteBox = useCallback(
+    (ex: DesktopNoteExchange) => {
+      // Deliberately does not call captureSessionBeforeModal(), matching the behavior this was
+      // extracted from. The other showModal openers do capture first; whether this one should
+      // is tracked separately rather than changed inside a behavior-preserving move.
+      returnTabRef.current = currentTab;
+      const handle = showModal(
+        <DesktopNoteSaveModal
+          strDescriptionPrefix={
+            "This appends to a file on your Steam Deck Desktop (not the PC running Ollama).\n\n" +
+            "Folder: Desktop/bonsAI_logs/\n" +
+            "Existing notes are never replaced. New entries are appended with a timestamp.\n\n" +
+            "Proceed only if you want this question and answer saved there."
+          }
+          defaultStem="bonsai-debug"
+          onCancel={() => finalizeShowModalAndRestoreActiveTab(() => handle.Close())}
+          onConfirm={async (stem) => {
+            if (!stem) {
+              toaster.toast({ title: "Note name required", body: "Enter a name for the note file.", duration: 3200 });
+              return;
+            }
+            try {
+              const result = await callDeckyWithTimeout<
+                [{ stem: string; question: string; response: string }],
+                AppendDesktopNoteResult
+              >("append_desktop_debug_note", [{ stem, question: ex.question, response: desktopNoteAnswer(ex.answer, ownChecklist) }]);
+              if (result.success) {
+                toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
+                finalizeShowModalAndRestoreActiveTab(() => handle.Close());
+              } else {
+                toaster.toast({ title: "Save failed", body: result.error ?? "Unknown error.", duration: 5000 });
+              }
+            } catch (e: unknown) {
+              toaster.toast({ title: "Save failed", body: formatDeckyRpcError(e), duration: 5000 });
+            }
+          }}
+        />,
+      );
+    },
+    [ownChecklist, currentTab, finalizeShowModalAndRestoreActiveTab, returnTabRef],
+  );
+
   return useCallback(() => {
-    if (!filesystemWrite) {
+    if (!filesystemWrite && kidsLocked()) {
       returnTabRef.current = currentTab;
       const handle = showModal(
         <div style={{ padding: 16, maxWidth: 420 }}>
           <PermissionDenyAction
             capability="filesystem_write"
-            message="Enable Save files to Desktop in the Permissions tab to save notes to Desktop."
+            message="Enable Save files to Desktop in Settings, under Permissions, to save notes to Desktop."
             onJump={(capability) => {
               jumpToPermission(capability);
               finalizeShowModalAndRestoreActiveTab(() => handle.Close());
@@ -110,46 +166,27 @@ export function useDesktopNoteSaveModal({
     if (!ex) {
       return;
     }
-    // Deliberately does not call captureSessionBeforeModal(), matching the behavior this was
-    // extracted from. The other showModal openers do capture first; whether this one should
-    // is tracked separately rather than changed inside a behavior-preserving move.
+    if (filesystemWrite) {
+      openNoteBox(ex);
+      return;
+    }
     returnTabRef.current = currentTab;
+    /* The panel goes away under a Steam box: note what it holds, so the yes is still there when it comes back. */
+    permissionBridge()?.onBeforeDeckyModal();
     const handle = showModal(
-      <DesktopNoteSaveModal
-        strDescriptionPrefix={
-          "This appends to a file on your Steam Deck Desktop (not the PC running Ollama).\n\n" +
-          "Folder: Desktop/bonsAI_logs/\n" +
-          "Existing notes are never replaced; new entries are appended with a timestamp.\n\n" +
-          "Proceed only if you want this question and answer saved there."
-        }
-        defaultStem="bonsai-debug"
-        onCancel={() => finalizeShowModalAndRestoreActiveTab(() => handle.Close())}
-        onConfirm={async (stem) => {
-          if (!stem) {
-            toaster.toast({ title: "Note name required", body: "Enter a name for the note file.", duration: 3200 });
-            return;
-          }
-          try {
-            const result = await callDeckyWithTimeout<
-              [{ stem: string; question: string; response: string }],
-              AppendDesktopNoteResult
-            >("append_desktop_debug_note", [{ stem, question: ex.question, response: ex.answer }]);
-            if (result.success) {
-              toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
-              finalizeShowModalAndRestoreActiveTab(() => handle.Close());
-            } else {
-              toaster.toast({ title: "Save failed", body: result.error ?? "Unknown error.", duration: 5000 });
-            }
-          } catch (e: unknown) {
-            toaster.toast({ title: "Save failed", body: formatDeckyRpcError(e), duration: 5000 });
-          }
+      <AllowSaveBox
+        onAllowed={() => {
+          handle.Close();
+          openNoteBox(ex);
         }}
+        onClose={() => finalizeShowModalAndRestoreActiveTab(() => handle.Close())}
       />,
     );
   }, [
     lastExchange,
     loadedTurns,
     filesystemWrite,
+    openNoteBox,
     jumpToPermission,
     currentTab,
     finalizeShowModalAndRestoreActiveTab,

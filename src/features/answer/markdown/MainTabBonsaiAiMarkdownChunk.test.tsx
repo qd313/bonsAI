@@ -11,12 +11,6 @@ import {
 import { TEST_GLOSSARY_APP_ID, clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
 import { SCRAMBLE_SLOT_MARK } from "../stream/streamScrambleMath";
 
-/*
- * `@decky/ui`'s `Focusable` has to render as a real DOM node with a working `ref`, or this suite
- * would pass for the wrong reason — see src/test-harness/fakeDeckyUi.tsx.
- */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const SPOILER_SOURCE =
   "Opening line.\n\n```bonsai-spoiler\nSecret content here.\n```\n\nHere's the lowdown: more text.";
 

@@ -11,36 +11,62 @@
  * both a streaming and a finished answer; and answerCopyText.ts, so Copy hides such a block
  * exactly as the screen does.
  *
- * A third shape (plan 77): the opening marker glued onto the end of a sentence, the block's text on
+ * A third shape: the opening marker glued onto the end of a sentence, the block's text on
  * the lines below ("The```bonsai-spoiler"). Markdown reads a marker that is not at the start of a
  * line as the start of inline code, so the words below were drawn in plain view, and while the
- * answer streamed they showed as text. The marker gets its own line, so the block is a block.
+ * answer streamed they showed as text. The marker gets its own line, so the block is a block. A longer
+ * marker (four backticks or more) keeps all its backticks, here and in every other shape.
  *
- * A fourth shape (plan 78): the label between two sets of backticks with nothing between them
+ * A fourth shape: the label between two sets of backticks with nothing between them
  * ("```bonsai-spoiler```"), used by a small model as both the opening and the closing mark. The page
  * showed the word twice as plain text, drew no cover, and the words between were readable. Such a
  * mark is never text: outside a hidden block it opens one, inside it closes it. It is turned into
  * the usual opener or closer on its own line, before the rules above see the text.
  *
- * A fifth shape (plan 97): the hidden block sits inside bold marks on one line ("**7. ```bonsai-spoiler
+ * A fifth shape: the hidden block sits inside bold marks on one line ("**7. ```bonsai-spoiler
  * Name```**"). The marker gets its own lines, which cut the bold pair in two, and Markdown then
  * drew both pairs of stars as plain text. The bold is closed just before the block and, if the line
  * closed it again after the block, reopened there (or dropped when nothing else follows).
  *
+ * Last, a cover inside a code block ends that block (setCoversApart.ts).
+ *
  * Does not: touch a block already written the usual way (the opening marker alone on its line, or
  * after only indent, quote marks or list markers), or any other kind of fenced block.
  */
+import { setCoversApart } from "./setCoversApart";
 
-/** A whole one-line block: opening marker, a space, its text, closing marker, on one line. */
-const ONE_LINE_BLOCK_RE = /```bonsai-spoiler[ \t]+([^\n`][^\n]*?)```/g;
+/** An opening marker with its first words beside it: the closing marker is on the same line, on a later one, or has
+ *  not arrived yet (mid-stream). */
+const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/;
 
-/** An opening marker with text after it on its own line: the closing marker is on a later line or
- * has not arrived yet (mid-stream). */
-const OPENER_WITH_TEXT_RE = /```bonsai-spoiler[ \t]+(?=[^\s`])/g;
+/**
+ * Where the hidden words that start `rest` end on their line: at the first marker with no partner of the same length
+ * before the next cover, or null. A marker with a partner is code inside a sentence ("Use ```noclip``` here"). The
+ * back end reads marks the same way (py_modules/backend/spoilers/code_in_a_sentence.py).
+ */
+function closerOnTheLine(rest: string): { at: number; length: number } | null {
+  const next = rest.search(/`{3,}[ \t]*bonsai-/i);
+  const waiting = new Map<number, number>();
+  for (const run of (next < 0 ? rest : rest.slice(0, next)).matchAll(/`{3,}/g)) {
+    if (!waiting.delete(run[0].length)) waiting.set(run[0].length, run.index);
+  }
+  const first = [...waiting].sort((a, b) => a[1] - b[1])[0];
+  return first ? { at: first[1], length: first[0] } : null;
+}
 
-/** Every opening marker, with the text before it on its line. (A marker with another backtick
- *  right before it is the tail of a longer fence mark, not a glued one: left alone.) */
-const OPENER_ANYWHERE_RE = /^(.*?)```bonsai-spoiler/gm;
+/** Give the words beside a cover's opening marker, and its closing marker, lines of their own. */
+function openOut(line: string): string {
+  const opener = OPENER_WITH_TEXT_RE.exec(line);
+  if (!opener) return line;
+  const start = `${line.slice(0, opener.index)}\n${opener[1]}bonsai-spoiler\n`;
+  const rest = line.slice(opener.index + opener[0].length);
+  const closer = closerOnTheLine(rest);
+  if (!closer) return start + openOut(rest);
+  return `${start}${rest.slice(0, closer.at)}\n${opener[1]}\n${openOut(rest.slice(closer.at + closer.length))}`;
+}
+
+/** Every opening marker with all its backticks (three or more), and the text before it on its line. */
+const OPENER_ANYWHERE_RE = /^(.*?)(`{3,})bonsai-spoiler/gm;
 
 /** What may stand before an opening marker on its own line: indent, quote marks, list markers. */
 const LINE_START_ONLY_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$/;
@@ -88,8 +114,6 @@ function repairEmptyLabelMarks(text: string): string {
     .join("\n");
 }
 
-/** A whole one-line block at the very start of the text. */
-const ONE_LINE_BLOCK_AT_START_RE = /^```bonsai-spoiler[ \t]+[^\n`][^\n]*?```/;
 const BOLD_MARK = "**";
 const boldMarkCount = (s: string): number => s.split(BOLD_MARK).length - 1;
 
@@ -102,29 +126,37 @@ function shutBoldBefore(before: string): string {
  *  lines cannot cut the pair in two; what follows the block gets the bold back, or loses a lone
  *  closing pair. A line whose bold is balanced before the block is left alone. */
 function closeBoldBeforeBlock(line: string): string {
-  const at = line.indexOf("```bonsai-spoiler");
+  const at = line.search(/`{3,}bonsai-spoiler/);
   if (at <= 0 || boldMarkCount(line.slice(0, at)) % 2 === 0) return line;
   const before = shutBoldBefore(line.slice(0, at).trimEnd());
   const rest = line.slice(at);
-  const closer = ONE_LINE_BLOCK_AT_START_RE.exec(rest);
-  if (!closer) {
+  const mark = /^`{3,}bonsai-spoiler[ \t]+(?=[^\s`])/.exec(rest)?.[0];
+  const closer = mark ? closerOnTheLine(rest.slice(mark.length)) : null;
+  if (!mark || !closer) {
     // The closing marker has not arrived (mid-stream), or this is an empty-label mark.
     const bare = rest.trimEnd();
     return `${before}\n${bare.endsWith(BOLD_MARK) ? bare.slice(0, -2) : rest}`;
   }
-  let after = rest.slice(closer[0].length);
+  const end = mark.length + closer.at + closer.length;
+  let after = rest.slice(end);
   if (after.trim() === BOLD_MARK) after = "";
   else if (boldMarkCount(after) % 2 === 1) after = BOLD_MARK + after.trimStart();
-  return `${before}\n${closer[0]}${after}`;
+  return `${before}\n${rest.slice(0, end)}${after}`;
 }
 
-export function expandOneLineSpoilerFences(text: string): string {
-  if (!text.includes("```bonsai-spoiler")) return text;
+/** A cover's name with a colon stuck to it, which makes it another name to Markdown. */
+const NAME_WITH_COLON_RE = /((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):/gi;
+
+export function expandOneLineSpoilerFences(written: string): string {
+  const text = written.replace(NAME_WITH_COLON_RE, "$1 ");
+  if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
-  return repairEmptyLabelMarks(closed)
-    .replace(ONE_LINE_BLOCK_RE, (_m, body: string) => `\n\`\`\`bonsai-spoiler\n${body}\n\`\`\`\n`)
-    .replace(OPENER_WITH_TEXT_RE, "\n```bonsai-spoiler\n")
-    .replace(OPENER_ANYWHERE_RE, (whole, before: string) =>
-      LINE_START_ONLY_RE.test(before) || before.endsWith("`") ? whole : `${before}\n\`\`\`bonsai-spoiler`
+  const ownLines = repairEmptyLabelMarks(closed)
+    .split("\n")
+    .map(openOut)
+    .join("\n")
+    .replace(OPENER_ANYWHERE_RE, (whole, before: string, marks: string) =>
+      LINE_START_ONLY_RE.test(before) ? whole : `${before}\n${marks}bonsai-spoiler`
     );
+  return setCoversApart(ownLines);
 }

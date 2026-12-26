@@ -1,0 +1,171 @@
+{
+ "games": [],
+ "aliases": [],
+ "sections": [
+  {
+   "section_id": 3900,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Looter",
+   "card": "Summary: An enemy that runs away from you instead of fighting. Catch and kill it and it drops a Loot Crate plus 8 materials.\nTips: It can only appear from wave 3. Each time it gets a chance to appear, the odds are 10%: the first chance comes 25 seconds after a wave begins, and another every 15 seconds after that.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3901,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Gobbler",
+   "card": "Summary: An enemy that hunts down materials, eats them, and grows as it eats.\nWeak points: Its first version is fast but fragile.\nTips: Killing it drops the materials it ate: all of them from its first version, twice as many from the second and three times as many from the third. The later versions are slower but have more health. It has only a 3% chance to appear, and the chance is rolled 10 seconds after a wave begins.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3902,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Slasher Egg and Slasher",
+   "card": "Summary: A Slasher Egg sits still. Do not leave it alone: if it is still alive after 5 seconds, a Slasher hatches from it. A Slasher follows you but backs off when you get close, and hits with a vertical slash from medium range.\nWeak points: An egg only hatches if it is still alive when its 5 seconds run out, so killing it first means no Slasher.\nTips: Neither appears on Danger 0: both start on Danger 1, Slashers from wave 4 and eggs from wave 7. A Slasher starts with 50 health and gains 25 each wave, while an egg starts with 5 and gains 3.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3903,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Pursuer",
+   "card": "Summary: A chaser that hurts you on touch and gets faster with every second it keeps chasing you.\nTips: It first appears at wave 11, with 250 health (10 to start plus 24 for each wave after the first), and 40% more than that on Danger 5. Its speed climbs from 150 up to 600, against your own base speed of 450, and the wave and the Danger level do not change its speed.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3904,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Fly",
+   "card": "Summary: An enemy that moves around you. When your ranged weapons hit it, it answers half the time by shooting out projectiles in random directions.\nTips: The 50% chance applies to ranged hits only, because hits from melee weapons do not make it fire. It starts with 15 health and gains 4 each wave, moves at a random speed between 325 and 375, and is only met from Danger 1 up, starting at wave 4.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3905,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Monk",
+   "card": "Summary: An Elite enemy (Danger 2 and up) that opens by putting 15 Slasher Eggs on the field, then shoots at you, and later runs away while spawning Tentacles.\nTips: Its eggs hatch into Slashers after 5 seconds unless they are killed first. From 10 seconds in it fires 5 shots a second at you, and from the 30-second mark it spends 10 seconds running away and spawning Tentacles before going back to shooting. A Tentacle follows you, backs off if you get close, and attacks in a V shape at medium range. Killing the Monk drops a Legendary Loot Crate holding a guaranteed Legendary (tier 4) item.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3906,
+   "game_id": 36,
+   "section_type": "enemy",
+   "name": "Gargoyle",
+   "card": "Summary: An Elite enemy (Danger 2 and up) that attacks by throwing out circles and bursts of projectiles, in three stages.\nTips: At first it wanders at random, putting out a big circle of projectiles around itself every 0.3 seconds. From 60% health or 30 seconds in, it chases you and fires 12 projectiles around itself at random, every 0.4 seconds. From 30% health or 45 seconds in, it chases you and shoots projectiles off in random directions, once every 0.01 to 0.15 seconds. Killing it drops a Legendary Loot Crate holding a guaranteed Legendary (tier 4) item.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Enemies",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8787",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3907,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Bait",
+   "card": "Summary: A cheap Tier 2 damage item with a catch: it sends Lampreys after you at the beginning of the next wave.\nUses: It gives +8% damage and costs 25. Killing the Lampreys it brings pays 7 to 8 extra materials.\nTips: Between 7 and 8 Lampreys come at you, and they are dangerous. A Lamprey charges at you every 1.5 seconds and fires projectiles out to either side as it goes.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Bait",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "5577",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3908,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Metal Detector",
+   "card": "Summary: A Tier 2 economy item that gives the materials you pick up a chance to count double.\nUses: Each one adds 5% to the chance that a picked-up material is worth double, both as money and as experience. It also gives +6 Luck and +2 Engineering and takes away 5% damage. It costs 40, and you can hold up to 20.\nTips: A bagged material paid out when a wave starts is worth 4 times its value if this triggers on it, so on average you collect the same total whether or not materials get bagged. Buccaneer's double materials reach 4 times in the same way. It is very strong in Endless Mode, where extra materials matter most.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Metal_Detector",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8463",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3909,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Recycling Machine",
+   "card": "Summary: A Tier 2 economy item that raises how much you get back when you recycle weapons and items.\nUses: Without it, recycling returns 25% of an item's price. The machine adds 35%, so you get 60% back. It costs 35, and you can only hold one.\nTips: Entrepreneur's +25% stacks with it for 85% back. The payout is worked out from the item's price at the moment you recycle: inflation raises it and Coupons lower it.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Recycling_Machine",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "4583",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3910,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Piggy Bank",
+   "card": "Summary: A Tier 2 economy item that adds 20% to the materials you carry out of the shop at the start of every wave.\nUses: Leave the shop holding 100 materials and the wave starts with 120. The bonus is money only, with no experience. It costs 40 and you can hold one. In Endless Mode it stops working after wave 20.\nTips: The gain compounds: materials you leave unspent are more than twice as much after four waves, and around 6.2 times as much after ten. It is best bought early, and you may do better without it if you cannot hold materials back from round to round. It suits Demon and Streamer, and Saver begins with it.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Piggy_Bank",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "6405",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3911,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Scared Sausage",
+   "card": "Summary: A Tier 1 item that gives your hits a chance to set enemies on fire.\nUses: Each one gives hits a 25% chance to burn, so holding 4 reaches 100%. The burn deals 1 + (100%) damage every second, lasting at most 3 seconds. It costs 25 and the limit is 4.\nTips: It also adds 1 to the damage of any other burn, such as the Flamethrower or Incendiary Turret, but a point of Elemental Damage is cheaper than the item, so it is not worth buying just for that. Engineering structures can burn enemies, and so can explosions from Bull, Landmines and Rocket Launcher. Baby Elephant, Cyberball and Riposte cannot, and neither can explosions from Spicy Sauce or Rip and Tear.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Scared_Sausage",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "8579",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3912,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Silver Bullet",
+   "card": "Summary: A Tier 3 damage item that raises your damage versus Elites and bosses.\nUses: Each one raises your damage versus Elites and bosses by 25%. It costs 70.\nTips: Worked example: an attack that does 100 damage reaches 200 with 100% Damage, then 250 with one Silver Bullet, and 400 with four. Jack's +125% bonus versus bosses and Elites is the same effect, and the two add together.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Silver_Bullet",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "7601",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3913,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Coupon",
+   "card": "Summary: A cheap Tier 1 economy item that makes the items in the shop cost less.\nUses: Each Coupon takes 5% off shop item prices, and you can hold up to 5 for 25% off. It costs 15.\nTips: No other item changes shop prices, and this one does not change what rerolls cost. With the character Entrepreneur and 5 Coupons the cut reaches 50%, the most possible. Players buy it almost every time they see it, except when it first shows up late, around wave 16 to 18 or after.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Coupon",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "6412",
+   "crawled_at": "2026-11-10"
+  },
+  {
+   "section_id": 3914,
+   "game_id": 36,
+   "section_type": "item",
+   "name": "Medikit",
+   "card": "Summary: A Tier 4 healing item that gives a large amount of health regeneration, and more of it as each wave goes on.\nUses: It gives +10 HP Regeneration, plus another +2 for every 5 seconds that pass in a wave until that wave ends, and takes away 10 Luck. It costs 95 and is unlocked by winning a run with Doctor.\nTips: By the 85-second mark the extra regeneration reaches +34, which makes it a strong healer in the wave 20 boss fight, a 90-second fight.",
+   "source_url": "https://brotato.wiki.spellsandguns.com/Medikit",
+   "source_license": "CC-BY-SA-4.0",
+   "source_version": "6024",
+   "crawled_at": "2026-11-10"
+  }
+ ]
+}

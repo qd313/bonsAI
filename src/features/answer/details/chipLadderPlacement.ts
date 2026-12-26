@@ -2,21 +2,20 @@
  * Title: Show details chips: keeping the open chip's details readable
  *
  * Purpose: Work out how far to scroll the pane so the chip holding the ring and the end of its details box
- *          are both on screen above the dock, and do that scroll smoothly (plan 87 F3, the maintainer's
- *          call 6: "the details must stay readable, with a smooth scroll, even if the row moves a little").
+ *          are both on screen above the dock, and do that scroll smoothly, even if the row moves a little.
  * Used for: useChipLadderReveal.ts (after every step and on the ring's arrival) and ContextChipLadder.tsx
  *           (Down on a chip whose box is too tall to show with it).
- * Solves: With the row held perfectly still, a box opened low in the pane ran behind the suggestion chips and
- *         the question box and was never scrolled to: Spoiler risk's box ended 46.2 px under the question box's
- *         top on the Deck, 2026-10-09 (plan87-M3-CHIPS.json; roadmap: "the last lines of some chips' boxes sit
- *         behind the question box", "walking the chips does not keep the chip's details in view").
+ * Solves: with the row held perfectly still, a box opened low in the pane would run behind the suggestion chips and
+ *         the question box and never be scrolled to: Spoiler risk's box ended 46.2 px under the question box's
+ *         top on the Deck (workshop:test-evidence/plan87-M3-CHIPS.json).
  * Does not: Move the ring, or scroll for anything already readable: a step whose box already ends above the
  *           dock leaves the row exactly where it is.
  *
  * Why it never fights Steam or the lift: all three agree on where the chip may be. Steam glides a stop that takes
  * focus with its top above the line it keeps 116 px below the pane's top down until its top is on that line: off
- * screen, wholly inside that margin, or only partly (the Deck, 2026-10-10: chip 2 at 144.1 to 168.5 moved 23.5,
- * the toggle above the grid 57.8, and a row 0.8 px over the line 0.8; plan87-P87-F3-CHIPS-GRID-try2.json). The
+ * screen, wholly inside that margin, or only partly (on the Deck: chip 2 at 144.1 to 168.5 moved 23.5,
+ * the stop above the grid 57.8, and a row 0.8 px over the line 0.8;
+ * workshop:test-evidence/plan87-P87-F3-CHIPS-GRID-try2.json). The
  * plugin's lift moves a focused element whose bottom is behind the dock. This scroll keeps the chip above the dock
  * and lifts it no higher than its bottom on Steam's line. A chip that lands over the line goes, on the first look,
  * exactly where Steam's glide puts it, and on the later looks everything a walk back up can reach (the grid's top
@@ -24,6 +23,7 @@
  * of the others finds anything to do, and every later pass of this one measures and stops.
  */
 import { findScrollablePanel, panelScrollMax, readableBottomOf } from "../../../shared/dpad/chatPanelScroll";
+import { elementHasFocus, elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 
 /** Steam's own scroll area keeps this much clear at its top (docs/lessons-learned.md § 3). */
 const STEAM_TOP_MARGIN_PX = 116;
@@ -49,7 +49,7 @@ export type PlacementGeometry = {
   readableBottom: number;
   /** The top of the grid's top row (the chip's own top when that is not known). */
   firstRowTop?: number;
-  /** The top of the small stop drawn just above the ladder (the "This answer | Session" toggle), when there is one. */
+  /** The top of the small stop drawn just before the ladder, when there is one. */
   aboveTop?: number;
   /**
    * The first look after the ring lands, which may run before Steam's own glide: a chip over Steam's line goes
@@ -68,13 +68,13 @@ export type PlacementGeometry = {
  *    keeps clear): go exactly where Steam's own glide takes it, its top on the line.
  * 2. The later looks at such a landing, or whenever this chip or the grid's top row lies wholly over the line:
  *    Steam would glide every stop a walk back up can land on (the grid's top row, the stop drawn just above the
- *    grid) as the ring reached it (the Deck, 2026-10-10: 73.4, 29.7, 31.2 and 28.9 px walking Left back from a
+ *    grid) as the ring reached it (on the Deck: 73.4, 29.7, 31.2 and 28.9 px walking Left back from a
  *    tall box; then, with the grid brought down only to its top row's bottom, 23.5 at the second chip and 57.8 at
- *    the toggle). So bring them all down in one move, until the highest one's top is on the line, as far as the
+ *    the stop above the grid). So bring them all down in one move, until the highest one's top is on the line, as far as the
  *    open box's end stays readable, and at the least a chip lying wholly over the line until its bottom meets
  *    it. Never up: a box end left hidden shows on the first Down, and a pass that scrolled up after Steam's glide
  *    came down would be a bounce. The stop above the grid alone never starts this: a box lifted on the way in may
- *    leave the toggle over the line, and the walk on must hold the row.
+ *    leave that stop over the line, and the walk on must hold the row.
  * 3. A chip behind the dock: lift it just clear.
  * 4. Then the box's end: if it is behind the dock, scroll it up to just above the dock, but no further than
  *    the chip's bottom meeting Steam's line. A box too tall for that shows its end on the next Down instead.
@@ -117,7 +117,7 @@ export function placementDelta(g: PlacementGeometry): number {
  *
  * A scroll past the pane's end is made possible first: `hold` (the empty block after the details box) grows by
  * the shortfall. The ladder is often the last thing above the dock, with less content after it than the dock is
- * tall, so without this a box at the pane's end could never clear the dock (the Deck, 2026-10-10: Developer
+ * tall, so without this a box at the pane's end could never clear the dock (on the Deck: Developer
  * details' end stuck 20 px behind the Hide details line, and every later Down asked for a scroll the pane could
  * not give, and so did nothing).
  */
@@ -148,8 +148,7 @@ type PlacementPass = {
   /** The empty block after the details box, grown when a scroll needs room past the pane's end. */
   hold?: HTMLElement | null;
   /**
-   * The chips' own root: the stop drawn just before it (the "This answer | Session" toggle; a session row in the
-   * Session tab) is where Up and Left from the top row go, so it is measured too, never focused.
+   * The chips' own root: the stop drawn just before it (when there is one) is where Up and Left from the top row go, so it is measured too, never focused.
    */
   ladder?: HTMLElement | null;
   firstPass?: boolean;
@@ -157,19 +156,39 @@ type PlacementPass = {
 };
 
 /**
- * Place the open chip and its box (placementDelta), measuring them now. Does nothing when the chip or its box has
- * no box yet (not drawn) or there is no pane. Returns how far it asked the pane to scroll (0: it did not).
+ * How far to lift a chip that has no chip box of its own (the Session chip): just clear of the dock when it
+ * lies behind it, else nothing, and never down. Its box is the Session view, which keeps its own scrolls (the card,
+ * the reason line and Sum up bring themselves out from behind the dock, keeping the chip on screen, scrolling up);
+ * a pass that also brought the chip down onto Steam's line, as placementDelta does for a chip, would pull against
+ * those, one up and one down at every settle pass. Lifting only, the two always agree. Only while the chip itself
+ * holds the ring (the page's focus or Steam's marker): a landing inside its box (A on the summed-up note puts the
+ * ring on Sum up) is the Session view's to place, and it keeps the note above on screen.
+ */
+function liftChipAloneDelta(g: Pick<PlacementGeometry, "chipTop" | "chipBottom" | "readableBottom">): number {
+  const lowestChipTop = g.readableBottom - DOCK_CLEARANCE_PX - (g.chipBottom - g.chipTop);
+  return Math.max(0, g.chipTop - lowestChipTop);
+}
+
+/**
+ * Place the open chip and its box (placementDelta), measuring them now. A chip with no box (the Session chip, whose
+ * box is the Session view) is only lifted clear of the dock (liftChipAloneDelta). Does nothing when the chip has no
+ * box on screen yet (not drawn) or there is no pane. Returns how far it asked the pane to scroll (0: it did not).
  */
 export function placeOpenChip(
   chip: HTMLElement | null | undefined,
   box: HTMLElement | null | undefined,
   pass: PlacementPass = {},
 ): number {
-  if (!chip || !box) return 0;
+  if (!chip) return 0;
   const pane = findScrollablePanel(chip);
   if (!pane) return 0;
   const c = chip.getBoundingClientRect();
   if (!(c.bottom - c.top > 0)) return 0;
+  if (!box) {
+    if (!elementHasFocus(chip) && !elementHasGamepadFocus(chip)) return 0;
+    const lift = liftChipAloneDelta({ chipTop: c.top, chipBottom: c.bottom, readableBottom: readableBottomOf(pane) });
+    return lift > 0 && scrollPaneSmoothlyBy(pane, lift, pass.hold) ? lift : 0;
+  }
   const grid = chip.parentElement?.getBoundingClientRect();
   const delta = placementDelta({
     chipTop: c.top,

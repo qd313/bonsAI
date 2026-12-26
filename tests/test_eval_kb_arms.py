@@ -32,6 +32,24 @@ def _load_eval_module():
     return load_script("eval_kb_embed_models", register=True)
 
 
+def _all_card_sections():
+    """Every section the library builder merges: the seed's, then each data/kb/notes/*.json's.
+
+    The builder reads the notes folder as well as the seed since plan 98, so a label may
+    name a card from either. Source sidecars (*.sources.json) are not notes and are skipped.
+    """
+    kb_dir = REPO_ROOT / "data" / "kb"
+    seed = json.loads((kb_dir / "strategy_seed.json").read_text(encoding="utf-8"))
+    sections = list(seed["sections"])
+    notes_dir = kb_dir / "notes"
+    if notes_dir.is_dir():
+        for path in sorted(notes_dir.glob("*.json")):
+            if path.name.endswith(".sources.json"):
+                continue
+            sections.extend(json.loads(path.read_text(encoding="utf-8")).get("sections", []))
+    return sections
+
+
 class EvalArmsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -196,8 +214,7 @@ class EvalArmsTests(unittest.TestCase):
         query from" -- the exact inflation R1 exists to prevent. Adding a card whose title
         leaks into its own query must fail here, not pass review.
         """
-        path = REPO_ROOT / "tests" / "fixtures" / "kb_eval_v2.json"
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = load_script("kb_eval_fixture").load_eval_fixture()
         leaks = []
         for row in data["queries"]:
             normalized = re.sub(r"[^a-z0-9 ]+", " ", row["query"].lower())
@@ -221,13 +238,8 @@ class EvalArmsTests(unittest.TestCase):
         right answer) -- this walks both shapes so a phantom name hiding inside a list cannot
         slip past the check the single-name case already had.
         """
-        data = json.loads(
-            (REPO_ROOT / "tests" / "fixtures" / "kb_eval_v2.json").read_text(encoding="utf-8")
-        )
-        seed = json.loads(
-            (REPO_ROOT / "data" / "kb" / "strategy_seed.json").read_text(encoding="utf-8")
-        )
-        card_names = {s["name"] for s in seed["sections"]}
+        data = load_script("kb_eval_fixture").load_eval_fixture()
+        card_names = {s["name"] for s in _all_card_sections()}
         phantom = []
         for row in data["queries"]:
             raw = row.get("expect_section")
@@ -240,35 +252,59 @@ class EvalArmsTests(unittest.TestCase):
         self.assertEqual(phantom, [], f"labels naming no card in the seed: {phantom}")
 
     def test_fixture_status_tracks_whether_every_title_is_carded(self):
-        """Unsigned while any title lacks cards; approved once the 13-title seed is complete."""
-        data = json.loads(
-            (REPO_ROOT / "tests" / "fixtures" / "kb_eval_v2.json").read_text(encoding="utf-8")
-        )
+        """Unsigned while any title lacks cards; approved once the 13-title seed is complete.
+
+        Holds for the main file and for every file in tests/fixtures/kb_eval/ (a file with no
+        status of its own takes the main file's).
+        """
+        data = load_script("kb_eval_fixture").load_eval_fixture()
         seed = json.loads(
             (REPO_ROOT / "data" / "kb" / "strategy_seed.json").read_text(encoding="utf-8")
         )
-        carded = {s["game_id"] for s in seed["sections"]}
+        carded = {s["game_id"] for s in _all_card_sections()}
         uncarded = [g["canonical_title"] for g in seed["games"] if g["game_id"] not in carded]
-        if uncarded:
-            self.assertEqual(
-                data["status"],
-                "awaiting_maintainer_signoff",
-                f"fixture claims sign-off while these titles have no cards: {uncarded}",
-            )
-        else:
-            self.assertEqual(
-                data["status"],
-                "approved_for_rebuild_and_bakeoff",
-                "every title is carded — fixture must be approved before PR2 bake-off",
-            )
+        for entry in data["files"]:
+            if uncarded:
+                self.assertEqual(
+                    entry["status"],
+                    "awaiting_maintainer_signoff",
+                    f"{entry['file']} claims sign-off while these titles have no cards: {uncarded}",
+                )
+            else:
+                self.assertEqual(
+                    entry["status"],
+                    "approved_for_rebuild_and_bakeoff",
+                    f"{entry['file']}: every title is carded — fixture must be approved before PR2 bake-off",
+                )
 
     def test_v2_fixture_has_tune_and_holdout_labeled_cases(self):
-        cases = self.mod._load_fixture(
-            REPO_ROOT / "tests" / "fixtures" / "kb_eval_v2.json", "kb_eval_v2"
-        )
+        cases = self.mod._load_v2_cases()
         labeled = [c for c in cases if self.mod._case_is_labeled(c)]
         self.assertTrue(any(c.split == "tune" for c in labeled))
         self.assertTrue(any(c.split == "holdout" for c in labeled))
+
+    def test_v2_cases_include_every_file_in_the_question_folder(self):
+        """A question written in a new file under tests/fixtures/kb_eval/ is searched and counted."""
+        row = lambda rid, **extra: {  # noqa: E731 - a local shorthand, not an abstraction
+            "id": rid, "domain": "strategy", "query": f"question {rid}", "expect_section": "Card A", **extra
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            base = Path(tmp_dir)
+            (base / "kb_eval").mkdir()
+            (base / load_script("kb_eval_fixture").MAIN_FIXTURE_NAME).write_text(
+                json.dumps({"default_split": "tune", "queries": [row("M-1")]}), encoding="utf-8"
+            )
+            (base / "kb_eval" / "new-game.json").write_text(
+                json.dumps({"default_split": "holdout", "queries": [row("N-1"), row("N-2", split="tune")]}),
+                encoding="utf-8",
+            )
+            with mock.patch.object(self.mod, "FIXTURES", base):
+                cases = self.mod._load_v2_cases()
+        self.assertEqual(
+            [(c.case_id, c.split, c.suite) for c in cases],
+            [("M-1", "tune", "kb_eval_v2"), ("N-1", "holdout", "kb_eval_v2"), ("N-2", "tune", "kb_eval_v2")],
+        )
+        self.assertTrue(all(self.mod._case_is_labeled(c) for c in cases))
 
     def _rows(self, spec):
         """spec: list of (hit, fts_empty) -> QueryResult rows."""
@@ -651,6 +687,72 @@ class EvalArmsTests(unittest.TestCase):
             self.assertEqual(db_path.read_text(encoding="utf-8"), "rebuilt")
             self.assertIn("rebuilding", captured.getvalue())
 
+    def _repo_with_library_data(self, tmp_dir):
+        """A stand-in repo folder holding every data file the library is built from, all dated 1000."""
+        root = Path(tmp_dir) / "repo"
+        files = {
+            "data/kb/strategy_seed.json": "{}",
+            "data/kb/compat_patterns.json": "[]",
+            "data/kb/glossary_terms.json": "[]",
+            "data/kb/notes/old-game.json": "{}",
+            "data/kb/notes/old-game.sources.json": "{}",
+            "data/kb/glossary/old-game.json": "[]",
+        }
+        for rel, text in files.items():
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            os.utime(path, (1000, 1000))
+        return root
+
+    def test_the_watched_inputs_include_every_notes_file_and_glossary_file(self):
+        """The saved copy is judged against the notes and glossary folders, not only the two big files."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = self._repo_with_library_data(tmp_dir)
+            watched = {
+                p.relative_to(root).as_posix() for p in self.mod._default_stale_check_paths(root)
+                if root in p.parents
+            }
+        self.assertEqual(watched, {
+            "data/kb/strategy_seed.json",
+            "data/kb/compat_patterns.json",
+            "data/kb/glossary_terms.json",
+            "data/kb/notes/old-game.json",
+            "data/kb/glossary/old-game.json",
+        })  # the .sources.json file is a note of where rows came from, not library content
+
+    def test_a_new_notes_file_makes_the_saved_copy_stale(self):
+        """A copy built before a new notes file was added is rebuilt, not reused."""
+        mod = self.mod
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = self._repo_with_library_data(tmp_dir)
+            out_dir = Path(tmp_dir) / "out"
+            out_dir.mkdir()
+            db_path = out_dir / "corpus.db"
+            db_path.write_text("old copy", encoding="utf-8")
+            copy_time = mod.BUILDER_SCRIPT.stat().st_mtime + 1000  # newer than the builder itself
+            os.utime(db_path, (copy_time, copy_time))
+            calls = []
+
+            def fake_run(cmd, *, check, cwd):
+                calls.append(cmd)
+                db_path.write_text("rebuilt", encoding="utf-8")
+
+            def ensure():
+                with mock.patch.object(mod, "REPO_ROOT", root), mock.patch.object(
+                    mod.subprocess, "run", fake_run
+                ), mock.patch.object(mod, "_ollama_reachable", lambda base, **kw: True):
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        mod._ensure_seed_db(out_dir, ollama_base="http://example.invalid")
+
+            ensure()
+            self.assertEqual(calls, [])  # nothing is newer than the copy: reused
+            new_notes = root / "data" / "kb" / "notes" / "new-game.json"
+            new_notes.write_text("{}", encoding="utf-8")
+            os.utime(new_notes, (copy_time + 10, copy_time + 10))
+            ensure()
+            self.assertEqual(len(calls), 1)  # a notes file newer than the copy: rebuilt
+
     def test_ensure_seed_db_refuses_a_stale_rebuild_when_ollama_is_unreachable(self):
         """Rule: never fall back to measuring the old copy just because Ollama is down."""
         mod = self.mod
@@ -819,6 +921,143 @@ class EvalArmsTests(unittest.TestCase):
         self.assertIn("2026.09.07", header)
         self.assertIn("293", header)
         self.assertIn("156", header)
+
+
+class RecallReadsRunVectorsTests(unittest.TestCase):
+    """The recall pass must compare the question with this run's note vectors, not baked ones."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = _load_eval_module()
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.modules.pop("eval_kb_embed_models", None)
+
+    def test_loader_returns_the_run_vectors_for_requested_ids_only(self):
+        mod = self.mod
+        run = {1: [1.0, 0.0], 2: [0.0, 1.0]}
+        with mod._recall_reads_run_vectors(run):
+            got = mod.kb_service._load_section_vectors(None, [1, 2, 3])
+        self.assertEqual(got, {1: [1.0, 0.0], 2: [0.0, 1.0]})
+        self.assertNotIn(3, got)
+
+    def test_stock_loader_is_back_after_the_block(self):
+        mod = self.mod
+        stock = mod.kb_service._load_section_vectors
+        with mod._recall_reads_run_vectors({1: [1.0, 0.0]}):
+            self.assertIsNot(mod.kb_service._load_section_vectors, stock)
+        self.assertIs(mod.kb_service._load_section_vectors, stock)
+
+    def test_stock_loader_is_back_after_the_block_raises(self):
+        mod = self.mod
+        stock = mod.kb_service._load_section_vectors
+        with self.assertRaises(RuntimeError):
+            with mod._recall_reads_run_vectors({1: [1.0, 0.0]}):
+                raise RuntimeError("boom")
+        self.assertIs(mod.kb_service._load_section_vectors, stock)
+
+    def test_hybrid_retrieve_recall_pass_sees_the_run_vectors(self):
+        mod = self.mod
+        case = mod.QueryCase(
+            case_id="c1",
+            query="how do I beat the boss",
+            ask_mode="chat",
+            domain="strategy",
+            app_id="123",
+            shortcut="Some Game",
+            expect_topic="t",
+            expect_section="s",
+            suite="s",
+        )
+        seen = {}
+
+        def fake_recall(conn, **kwargs):
+            seen["loaded"] = mod.kb_service._load_section_vectors(conn, [7])
+            return [], {}
+
+        with (
+            mock.patch.object(mod, "_vector_recall_sections", fake_recall),
+            mock.patch.object(mod, "_resolve_game_id", return_value=(1, "note")),
+            mock.patch.object(mod, "_search_sections", return_value=[]),
+            mock.patch.object(mod, "_fuse_cards_by_rrf", return_value=[]),
+        ):
+            mod._hybrid_retrieve(
+                None,
+                case,
+                query_vector=[1.0, 0.0],
+                vectors_by_id=mod.DomainVectors(compat={}, strategy={7: [0.5, 0.5]}),
+                fts_k=5,
+                top_k=3,
+                with_recall=True,
+            )
+        self.assertEqual(seen["loaded"], {7: [0.5, 0.5]})
+
+
+class BakeoffReportFlagTests(unittest.TestCase):
+    """--no-write-report must leave the research folder untouched, the JSON file included."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = _load_eval_module()
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.modules.pop("eval_kb_embed_models", None)
+
+    def _payload(self):
+        # The fields the report and the saved file read; no model is called.
+        return {
+            "date": "2026-11-02",
+            "ollama_base": "http://example.invalid",
+            "corpus_db": "corpus.db",
+            "corpus_version": "test",
+            "corpus_note_count": 0,
+            "corpus_tip_count": 0,
+            "models": [],
+            "keyword_baseline": {"top1_pct": 0, "top3_pct": 0, "fts_empty_pct": 0},
+            "english": {"bare": {}, "prompted": {}},
+            "arms": {},
+            "per_case": [],
+            "gate": {},
+            "spanish_probe": {},
+            "winner": "none",
+            "recommendation": "none",
+        }
+
+    def _save(self, research_dir, *, write_report, suffix):
+        payload = self._payload()
+        captured = io.StringIO()
+        with contextlib.redirect_stderr(captured):
+            self.mod._save_bakeoff_files(
+                payload,
+                research_dir=research_dir,
+                suffix=suffix,
+                write_report=write_report,
+                winner="none",
+                recommendation="none",
+            )
+        return payload, captured.getvalue()
+
+    def test_flag_off_writes_no_file_into_the_research_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            research = Path(tmp) / "archive" / "research"
+            research.mkdir(parents=True)
+            payload, log = self._save(research, write_report=False, suffix="-arms")
+            self.assertEqual(sorted(p.name for p in research.iterdir()), [])
+            self.assertEqual(payload["json_path"], "")
+            self.assertIn("not written", log)
+
+    def test_flag_on_writes_both_the_json_and_the_markdown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            research = Path(tmp) / "archive" / "research"
+            research.mkdir(parents=True)
+            payload, _ = self._save(research, write_report=True, suffix="-arms")
+            self.assertEqual(
+                sorted(p.name for p in research.iterdir()),
+                ["kb-embed-bakeoff-2026-11-02-arms.json", "kb-embed-bakeoff-2026-11-02-arms.md"],
+            )
+            self.assertTrue(payload["json_path"].startswith("workshop:"))
 
 
 if __name__ == "__main__":

@@ -33,7 +33,9 @@ FROZEN: dict[str, dict[str, str | None]] = {
         "_budget_for_mode": "(ask_mode: 'str') -> 'tuple[int, int]'",
         "_dot_similarity": "(a: 'list[float]', b: 'list[float]') -> 'float'",
         "_expand_query": "(question: 'str', app_name: 'str', *, game_resolved: 'bool' = False) -> 'str'",
-        "_fuse_cards_by_rrf": "(cards: 'list[KnowledgeCard]', query_vector: 'list[float]', vectors_by_id: 'dict[int, list[float]]', *, question: 'str' = '', top_k: 'int', recall_cards: 'Optional[list[KnowledgeCard]]' = None, preferred_ids: 'Optional[set[int]]' = None) -> 'list[KnowledgeCard]'",
+        # Plan 107 lane KB (2026-11-20): added ``vector_without_game_name``, optional and last, so
+        # every existing caller is unchanged. Only the last-seat step reads it (CROWDING_LAST_SEAT_ON).
+        "_fuse_cards_by_rrf": "(cards: 'list[KnowledgeCard]', query_vector: 'list[float]', vectors_by_id: 'dict[int, list[float]]', *, question: 'str' = '', top_k: 'int', recall_cards: 'Optional[list[KnowledgeCard]]' = None, preferred_ids: 'Optional[set[int]]' = None, meaning_found_ids: 'Optional[set[int]]' = None, vector_without_game_name: 'Optional[list[float]]' = None) -> 'list[KnowledgeCard]'",
         "_resolve_game_id": "(conn: 'sqlite3.Connection', *, app_id: 'str', app_name: 'str', shortcut_name: 'str', text_resolved_title: 'str' = '') -> 'tuple[Optional[int], str]'",
         # Plan 70 helper P (2026-09-26): added ``own_app_keys`` so a general tip search can
         # tell a shared tip from another game's own -- see knowledge_base_search.py's
@@ -53,7 +55,9 @@ FROZEN: dict[str, dict[str, str | None]] = {
         "session_rag_chip_candidates_to_rpc": "(result: 'SessionRagChipCandidatesResult') -> 'dict[str, Any]'",
         "should_retrieve_knowledge": "(*, use_local_knowledge_base: 'bool', ask_mode: 'str', question: 'str', app_id: 'str', app_name: 'str', text_resolved_title: 'str' = '') -> 'tuple[bool, str]'",
         "stack_context_blocks": "(*, proton_text: 'str', knowledge_text: 'str', max_total_bytes: 'int' = 102400) -> 'StackedContext'",
-        "suggest_chip_candidates": "(settings: 'dict', *, app_id: 'str', app_name: 'str', shortcut_name: 'str' = '') -> 'SessionRagChipCandidatesResult'",
+        # Plan 114 lane PN (2026-12-23): added ``player_words``, optional and last, so every existing
+        # caller is unchanged. What the player said in the chat, for the buttons that wait to be named.
+        "suggest_chip_candidates": "(settings: 'dict', *, app_id: 'str', app_name: 'str', shortcut_name: 'str' = '', player_words: 'str' = '') -> 'SessionRagChipCandidatesResult'",
         "summarize_kb_coverage": "(settings: 'dict', *, app_id: 'str', app_name: 'str', shortcut_name: 'str' = '', text_resolved_title: 'str' = '') -> 'KbCoverageSummary'",
     },
     # prompt building
@@ -62,7 +66,14 @@ FROZEN: dict[str, dict[str, str | None]] = {
         "_user_asks_resolution_relevant_performance": "(question: str) -> bool",
         "append_deck_tdp_sysfs_grounding": "(system_text: str, *, read_tdp: bool = False, cap_w: Optional[int] = None, grounding_requested: bool = False) -> str",
         "build_reply_followup_context_block": "(chip_id: str, parent_question: str, parent_answer: str) -> str",
-        "build_system_prompt": "(question: str, app_id: str, app_name: str, normalized_attachments: list, prepared_images: list, lookup_app_name: Callable[[str], str], lookup_screenshot_vdf_metadata: Callable[[str], dict], ask_mode: str = 'speed', early_context_suffix: str = '', followup_subject: str = '', strategy_spoiler_consent: bool = False, strategy_spoiler_asked_entity: str = '', strategy_spoiler_kb_entity_match: bool = False, strategy_domain_guidance: bool = False, strategy_title_profile: str = '', character_roleplay_on: bool = False, strategy_checklist_state: Optional[dict] = None, reply_verbosity: str = 'balanced', reply_language: str = 'english', knowledge_block_placement: str = 'early', user_notes_block: str = '', glossary_game_title: str = '', glossary_terms: Sequence[str] = ()) -> str",
+        # Plan 100 lane M2: added ``courtesy_turn`` (default False, so every existing caller is
+        # unchanged) -- a thank-you or off-topic turn gets one short-reply instruction in place of
+        # the mode's orders.
+        # Plan 103 lane R2: added ``turn_flags`` (default empty, so every existing caller is unchanged) --
+        # named facts about the turn; with the notes-do-not-cover fact set and the switch on, one sentence is added.
+        # Plan 117 lane G4: added ``answer_plan``, optional and last, so every existing caller is unchanged --
+        # the one decision about an answer sent as Auto or Quick.
+        "build_system_prompt": "(question: str, app_id: str, app_name: str, normalized_attachments: list, prepared_images: list, lookup_app_name: Callable[[str], str], lookup_screenshot_vdf_metadata: Callable[[str], dict], ask_mode: str = 'speed', early_context_suffix: str = '', followup_subject: str = '', strategy_spoiler_consent: bool = False, strategy_spoiler_asked_entity: str = '', strategy_spoiler_kb_entity_match: bool = False, strategy_domain_guidance: bool = False, strategy_title_profile: str = '', character_roleplay_on: bool = False, strategy_checklist_state: Optional[dict] = None, reply_verbosity: str = 'balanced', reply_language: str = 'english', knowledge_block_placement: str = 'early', user_notes_block: str = '', glossary_game_title: str = '', glossary_terms: Sequence[str] = (), courtesy_turn: bool = False, turn_flags: Collection[str] = (), answer_plan: Optional[backend.ask.answer_plan.AnswerPlan] = None) -> str",
         "extract_strategy_asked_entity": "(question: str, *, known_entities=(), game_name: str = '') -> str",
         "format_ai_response": "(text: str, normalized_attachments: list, prepared_images: list, attachment_errors: list) -> str",
         "kb_card_names": "(kb_text: str) -> list[str]",
@@ -85,8 +96,10 @@ FROZEN: dict[str, dict[str, str | None]] = {
         "voice_whisper_cli_path": "(plugin_root: 'str', settings_dir: 'str') -> 'str'",
         "voice_whisper_runtime_env": "(plugin_root: 'str', settings_dir: 'str') -> 'dict[str, str]'",
         "voice_whisper_server_path": "(plugin_root: 'str', settings_dir: 'str') -> 'str'",
-        "whisper_binary_usable": "(plugin_root: 'str', settings_dir: 'str') -> 'Optional[str]'",
-        "whisper_server_binary_usable": "(plugin_root: 'str', settings_dir: 'str') -> 'Optional[str]'",
+        # 2026-11-19: the voice install passes its cancel flag so a Cancel ends the "does the engine start"
+        # check; callers that pass nothing are unchanged.
+        "whisper_binary_usable": "(plugin_root: 'str', settings_dir: 'str', cancel_event: 'Any' = None) -> 'Optional[str]'",
+        "whisper_server_binary_usable": "(plugin_root: 'str', settings_dir: 'str', cancel_event: 'Any' = None) -> 'Optional[str]'",
     },
     # voice capture
     "backend.voice.voice_transcription_service": {

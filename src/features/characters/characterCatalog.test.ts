@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALL_PRESET_IDS,
+  CHARACTER_CATALOG_SECTIONS,
   findCatalogEntry,
   formatAiCharacterSelectionLine,
   isValidPresetId,
@@ -8,6 +9,8 @@ import {
   resolveMainTabAvatarBadgeLetter,
   resolveMainTabAvatarPresetId,
 } from "./characterCatalog";
+import { CHARACTER_PROPS } from "./characterPropGlyphAppearance";
+import { CHARACTER_UI_ACCENT_MAIN_BY_PRESET } from "./characterUiAccent";
 
 describe("characterCatalog", () => {
   it("exposes a non-empty allowlist of preset ids", () => {
@@ -93,5 +96,18 @@ describe("characterCatalog", () => {
         customText: "… 123",
       })
     ).toBe("?");
+  });
+
+  it("lists Caveman under Other, after the two that were there", () => {
+    const found = findCatalogEntry("caveman");
+    expect(found?.workTitle).toBe("Other");
+    expect(found?.entry.label).toBe("Caveman");
+    const other = CHARACTER_CATALOG_SECTIONS.find((s) => s.workTitle === "Other");
+    expect(other?.entries.map((e) => e.label)).toEqual(["Ali G", "Fuu", "Caveman"]);
+  });
+
+  it("gives Caveman a colour and a picture of its own", () => {
+    expect(CHARACTER_UI_ACCENT_MAIN_BY_PRESET.caveman).toBe("#c9a27a");
+    expect(CHARACTER_PROPS.caveman).toMatchObject({ prop: "club", tint: "#c9a27a" });
   });
 });

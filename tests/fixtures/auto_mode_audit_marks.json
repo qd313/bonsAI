@@ -1,0 +1,285 @@
+{
+ "_note": "Plan 110b, the auditor's 40 questions for the choosing rules (2026-12-11), marked by the auditor before any was run. 'last' is the chat's last mode (null = none), 'want' the mode by the plan's meaning.",
+ "questions": [
+  {
+   "id": 1,
+   "group": "step by step",
+   "last": null,
+   "q": "Give me a step-by-step strategy for the final boss",
+   "want": "strategy"
+  },
+  {
+   "id": 2,
+   "group": "step by step",
+   "last": null,
+   "q": "explain the crafting system step by step",
+   "want": "expert"
+  },
+  {
+   "id": 3,
+   "group": "step by step",
+   "last": null,
+   "q": "STEP BY STEP TIPS FOR THE WATER TEMPLE!!!",
+   "want": "strategy"
+  },
+  {
+   "id": 4,
+   "group": "step by step",
+   "last": null,
+   "q": "Can you give me tips, step-by-step, for the Capra Demon?",
+   "want": "strategy"
+  },
+  {
+   "id": 5,
+   "group": "step by step",
+   "last": null,
+   "q": "Give me the full step-by-step guide to the Fire Temple",
+   "want": "expert"
+  },
+  {
+   "id": 6,
+   "group": "step by step",
+   "last": null,
+   "q": "How do I beat Margit step by step?",
+   "want": "strategy"
+  },
+  {
+   "id": 7,
+   "group": "step by step",
+   "last": null,
+   "q": "Take me through the planetarium puzzle step by step",
+   "want": "strategy"
+  },
+  {
+   "id": 8,
+   "group": "step by step",
+   "last": null,
+   "q": "what's the best route through the swamp, step by step",
+   "want": "strategy"
+  },
+  {
+   "id": 9,
+   "group": "step by step",
+   "last": null,
+   "q": "Step by step guide to installing mods on the Deck",
+   "want": "expert"
+  },
+  {
+   "id": 10,
+   "group": "step by step",
+   "last": null,
+   "q": "step  by   step tips??",
+   "want": "strategy"
+  },
+  {
+   "id": 11,
+   "group": "crash with step/guide",
+   "last": null,
+   "q": "My game keeps crashing, give me step by step tips to fix it",
+   "want": "expert"
+  },
+  {
+   "id": 12,
+   "group": "crash with step/guide",
+   "last": null,
+   "q": "Step by step guide to fix the game crashing on launch",
+   "want": "expert"
+  },
+  {
+   "id": 13,
+   "group": "crash with step/guide",
+   "last": null,
+   "q": "Give me a step by step plan to stop the stuttering",
+   "want": "expert"
+  },
+  {
+   "id": 14,
+   "group": "crash with step/guide",
+   "last": null,
+   "q": "tips for when it freezes? step by step pls",
+   "want": "expert"
+  },
+  {
+   "id": 15,
+   "group": "crash with step/guide",
+   "last": null,
+   "q": "Step-by-step: how do I check the logs?",
+   "want": "expert"
+  },
+  {
+   "id": 16,
+   "group": "crash with step/guide",
+   "last": null,
+   "q": "step by step walkthrough for forcing proton experimental",
+   "want": "expert"
+  },
+  {
+   "id": 17,
+   "group": "new fact after an answer",
+   "last": "strategy",
+   "q": "How long to beat it?",
+   "want": "speed"
+  },
+  {
+   "id": 18,
+   "group": "new fact after an answer",
+   "last": "expert",
+   "q": "Does it have controller support?",
+   "want": "speed"
+  },
+  {
+   "id": 19,
+   "group": "new fact after an answer",
+   "last": "strategy",
+   "q": "Can I play it offline?",
+   "want": "speed"
+  },
+  {
+   "id": 20,
+   "group": "new fact after an answer",
+   "last": "expert",
+   "q": "Who made it?",
+   "want": "speed"
+  },
+  {
+   "id": 21,
+   "group": "new fact after an answer",
+   "last": "strategy",
+   "q": "How much is it?",
+   "want": "speed"
+  },
+  {
+   "id": 22,
+   "group": "new fact after an answer",
+   "last": "strategy",
+   "q": "When did it come out?",
+   "want": "speed"
+  },
+  {
+   "id": 23,
+   "group": "new fact after an answer",
+   "last": "expert",
+   "q": "Is it on Game Pass?",
+   "want": "speed"
+  },
+  {
+   "id": 24,
+   "group": "new fact after an answer",
+   "last": "strategy",
+   "q": "Is it 2 player?",
+   "want": "speed"
+  },
+  {
+   "id": 25,
+   "group": "new fact after an answer",
+   "last": "expert",
+   "q": "Is it Deck verified?",
+   "want": "expert"
+  },
+  {
+   "id": 26,
+   "group": "real follow-up",
+   "last": "strategy",
+   "q": "Is it weak to fire?",
+   "want": "strategy"
+  },
+  {
+   "id": 27,
+   "group": "real follow-up",
+   "last": "strategy",
+   "q": "What does that do?",
+   "want": "strategy"
+  },
+  {
+   "id": 28,
+   "group": "real follow-up",
+   "last": "strategy",
+   "q": "How do I dodge it?",
+   "want": "strategy"
+  },
+  {
+   "id": 29,
+   "group": "real follow-up",
+   "last": "expert",
+   "q": "Where do I find that file?",
+   "want": "expert"
+  },
+  {
+   "id": 30,
+   "group": "real follow-up",
+   "last": "strategy",
+   "q": "How many phases does it have?",
+   "want": "strategy"
+  },
+  {
+   "id": 31,
+   "group": "real follow-up",
+   "last": "strategy",
+   "q": "Does it cost stamina?",
+   "want": "strategy"
+  },
+  {
+   "id": 32,
+   "group": "real follow-up",
+   "last": "expert",
+   "q": "Could a mod cause that?",
+   "want": "expert"
+  },
+  {
+   "id": 33,
+   "group": "real follow-up",
+   "last": "expert",
+   "q": "Does that happen offline too?",
+   "want": "expert"
+  },
+  {
+   "id": 34,
+   "group": "real follow-up",
+   "last": "strategy",
+   "q": "And... its second phase?",
+   "want": "strategy"
+  },
+  {
+   "id": 35,
+   "group": "tell me more",
+   "last": "strategy",
+   "q": "tell me more about the second phase",
+   "want": "strategy"
+  },
+  {
+   "id": 36,
+   "group": "tell me more",
+   "last": "expert",
+   "q": "Tell me more about that log",
+   "want": "expert"
+  },
+  {
+   "id": 37,
+   "group": "tell me more",
+   "last": "strategy",
+   "q": "GO ON...",
+   "want": "strategy"
+  },
+  {
+   "id": 38,
+   "group": "tell me more",
+   "last": "expert",
+   "q": "ok thanks, tell me more",
+   "want": "expert"
+  },
+  {
+   "id": 39,
+   "group": "tell me more",
+   "last": null,
+   "q": "tell me more",
+   "want": "speed"
+  },
+  {
+   "id": 40,
+   "group": "thank-you",
+   "last": "expert",
+   "q": "cheers, that fixed it",
+   "want": "speed"
+  }
+ ]
+}

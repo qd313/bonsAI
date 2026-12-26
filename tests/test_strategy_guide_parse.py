@@ -224,6 +224,20 @@ class StrategyGuideParseTests(unittest.TestCase):
         self.assertIn("Phase 1", block)
         self.assertIn("Phase 2", block)
 
+    def test_the_checklist_state_says_to_leave_out_what_was_tried(self):
+        from backend.strategy.strategy_guide_parse import format_strategy_checklist_state_block
+
+        state = {"title": "Boss", "items": [{"id": "a", "label": "Phase 1"}], "checked_ids": ["a"]}
+        full = format_strategy_checklist_state_block(state)
+        self.assertIn("already tried", full)
+        self.assertIn("Revise the ```bonsai-strategy-checklist fence", full)
+        # A short answer writes no list, so it is told what was tried and not to revise one.
+        short = format_strategy_checklist_state_block(state, short=True)
+        self.assertIn("already tried", short)
+        self.assertIn("done: Phase 1", short)
+        self.assertNotIn("bonsai-strategy-checklist", short)
+        self.assertEqual(format_strategy_checklist_state_block(None, short=True), "")
+
 
 class HideIncompleteChecklistFenceTests(unittest.TestCase):
     """

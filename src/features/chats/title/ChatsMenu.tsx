@@ -2,30 +2,31 @@
  * Title: The chats menu
  *
  * Purpose: The menu that drops down over the answer when A (or a tap) lands on the chat's name in
- * Decky's bar (plan 84 step 5, the drawing's `chatSheet` and frame "R4"). It covers the answer and
+ * Decky's bar. It covers the answer and
  * stops at the dock's top edge, so the question box stays in view. It lists every saved chat, newest
  * first: the open one with a lit left edge, a green dot on any with a reply waiting, a hollow cyan ring
  * on one still being written, and when each last changed. Under them, five actions: New chat, Rename
- * chat, Sum up this chat, Save to Desktop note and Delete chat (in red). It does everything the
- * saved-chats row at the top of the chat did, and adds Sum up as a second way in to the Session tab's
- * own button. A press on its greyed Sum up entry pops up why (the grid has no room for a line).
+ * chat, Sum up this chat, Save to Desktop note and Delete chat (in red). Sum up here is a second way
+ * in to the Session tab's own button. A press on its greyed Sum up entry pops up why (the grid has no room for a line).
  *
  * Used for: MainTab.tsx draws it inside the dock while the chat title store says it is open. It is drawn
  * in bonsAI's own box, so it gets bonsAI's styling and focus graph; only the name that opens it sits in
  * Decky's bar.
  *
- * Solves: The saved-chats row took 54 points at the top of every chat; its jobs move here.
+ * Solves: No saved-chats row is needed at the top of the chat (it would take 54 points of every
+ * chat): switching, New chat, Rename, Delete, Save and Sum up are all here.
  *
- * Does not: Load, switch, rename or delete a chat itself: each action calls exactly what the row called
- * (the Main tab's `onChatSlot*` callbacks, the save window, the Sum up job). Does not decide whether Sum
- * up or Save are allowed: the Session tab's own rules (`sumUpButtonView`) and the row's rules (there is an
- * answer to save; without the permission the window asks for it) do.
+ * Does not: Load, switch, rename or delete a chat itself: each action calls the Main tab's `onChatSlot*`
+ * callbacks, the save window or the Sum up job. Does not decide whether Sum up or Save are allowed:
+ * the Session tab's own rules (`sumUpButtonView`) and the save rules (there is an answer to save;
+ * without the permission the window asks for it) do.
  *
- * Focus (docs/focus-graph.md, "The chat's name and the chats menu (plan 84 step 5)"):
+ * Focus (docs/focus-graph.md):
  *   - In: Steam's transfer from the name onto the open chat's row (each stop has its own nav node),
  *     retried until it lands, because Steam fills a new node a moment after it mounts.
- *   - Inside: every stop is a sibling in one container, so a move is a plain focus(); the moves
- *     themselves are chatsMenuModel.ts's.
+ *   - Inside: every stop is a sibling in one container, so a move is a plain focus(). While the panel's
+ *     page lacks the browser's focus that leaves Steam's ring behind (lostFocusHop.ts), so there it is
+ *     Steam's transfer onto the stop's own nav node. The moves themselves are chatsMenuModel.ts's.
  *   - Out: Up from the first chat, B anywhere, or any action: Steam's transfer back onto the name
  *     (chatNameNav.ts), then the menu closes. An action that opens a box (rename, delete, save, and New
  *     chat at ten chats, which opens the picker) hands
@@ -38,10 +39,12 @@ import { Focusable } from "@decky/ui";
 
 import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
+import { noteLostFocusHop, panelLacksFocus, plainHop } from "../../../shared/dpad/lostFocusHop";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { useChatSlotDeleteConfirm } from "../slots/useChatSlotDeleteConfirm";
 import { useStartNewChat } from "../slots/useStartNewChat";
+import type { SelectChatSlotOptions } from "../slots/useChatSlots";
 import { useChatSlotRenameModal } from "../slots/useChatSlotRenameModal";
 import { MENU_REASON_NOTHING_TO_SUM, REASON_NOTHING_TO_SUM, sumUpButtonView, type ChatSumUpState } from "../sum-up/chatSumUpModel";
 import {
@@ -60,13 +63,13 @@ export type ChatsMenuProps = {
   /** The saved chat underneath; still set while the new-chat spot is showing. */
   activeSlotId: string | null;
   setAtCreate: (atCreate: boolean) => void;
-  onSelectSlot?: (slotId: string | null) => Promise<void>;
+  onSelectSlot?: (slotId: string | null, options?: SelectChatSlotOptions) => Promise<void>;
   onCreateSlot?: () => Promise<unknown>;
   onRenameSlot?: (slotId: string, label: string) => Promise<boolean>;
   onDeleteSlot?: (slotId: string) => Promise<boolean>;
   onBeforeNestedDeckyModal?: () => void;
   onCompleteNestedDeckyModalClose?: (close: () => void) => void;
-  /** The chat has an answer to save (the row's own rule). */
+  /** The chat has an answer to save. */
   canSaveChat: boolean;
   /** Saving is allowed; when not, Save is greyed and its window asks for the permission. */
   saveChatEnabled: boolean;
@@ -78,6 +81,15 @@ export type ChatsMenuProps = {
 
 /** Steam fills a new stop's nav node a moment after it mounts; the transfer in is retried until then. */
 const ENTRY_RETRY_MS = [0, 60, 150, 300, 600];
+
+/** Scrolls the menu just enough to show `el` whole, with the menu's own 6 points of padding. Moves no ring. */
+function showWhole(menu: HTMLElement | null, el: HTMLElement | null | undefined): void {
+  if (!menu || !el) return;
+  const m = menu.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (r.top < m.top + 6) menu.scrollTop -= m.top + 6 - r.top;
+  else if (r.bottom > m.bottom - 6) menu.scrollTop += r.bottom - (m.bottom - 6);
+}
 
 /** Hand the ring back to the chat's name in Decky's bar, then close the menu. */
 function leaveToName(): void {
@@ -93,7 +105,7 @@ function leaveToName(): void {
  * 2. Hand the ring in, onto the open chat's row (the first chat at the new-chat spot, New chat with no
  *    chats), retrying until Steam has the stop's node.
  * 3. Walk the stops with chatsMenuModel.ts's moves; B, or Up from the first chat, leaves for the name.
- * 4. A on a chat opens it; A on an action does what the old row did; either way the ring goes back to
+ * 4. A on a chat opens it; A on an action runs that action; either way the ring goes back to
  *    the name and the menu closes.
  */
 export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
@@ -116,6 +128,20 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
     if (r > 40) setRoom(Math.floor(r));
   }, []);
 
+  /**
+   * Steam's transfer onto stop `i`: the way in, and every move while the page lacks the browser's focus. In that
+   * state the page's own scroll to a focused row is not relied on, so the menu shows the row itself.
+   */
+  const transferOnto = (i: number): boolean => {
+    const lost = panelLacksFocus();
+    if (!takeHolderFocus(navFor(i))) return false;
+    if (lost) {
+      noteLostFocusHop("chats-menu", "transfer", stopEls.current[i]);
+      showWhole(rootRef.current, stopEls.current[i]);
+    }
+    return true;
+  };
+
   /* 2. In: onto the open chat. */
   const entry = Math.max(0, chats.findIndex((c) => c.current));
   useEffect(() => {
@@ -128,7 +154,7 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
         done = true;
         return;
       }
-      takeHolderFocus(navFor(target));
+      transferOnto(target);
     };
     const frame = window.requestAnimationFrame(attempt);
     const timers = ENTRY_RETRY_MS.map((ms) => window.setTimeout(attempt, ms));
@@ -201,7 +227,11 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
   const openChat = (id: string) => {
     leaveToName();
     props.setAtCreate(false);
-    if (id !== activeSlotId) void props.onSelectSlot?.(id);
+    /* A pick that fails says so itself (useChatSlots.ts); a throw must not become an unhandled rejection.
+       From the new-chat spot, a pick that fails puts the spot back (the press above cleared it). */
+    if (id === activeSlotId) return;
+    const fromSpot = atCreate ? { putNewChatBack: () => props.setAtCreate(true) } : undefined;
+    (fromSpot ? props.onSelectSlot?.(id, fromSpot) : props.onSelectSlot?.(id))?.catch(() => undefined);
   };
 
   /* 3. Moves. */
@@ -213,9 +243,13 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
         leaveToName();
         return true;
       }
-      stopEls.current[m.to]?.focus();
-      return true;
+      const el = stopEls.current[m.to];
+      if (!el) return true;
+      if (panelLacksFocus() && transferOnto(m.to)) return true;
+      /* False only when the ring stayed behind: Steam then makes the move itself. */
+      return plainHop(el, "chats-menu");
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- transferOnto reads only refs
     [chats.length],
   );
 
@@ -237,7 +271,7 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
       onMoveLeft: () => move(i, "left"),
       onMoveRight: () => move(i, "right"),
       /* B goes back to the chat; only onCancelButton really keeps Steam from backing out too
-         (ContextChipLadder.tsx, measured 2026-08-28). */
+         (ContextChipLadder.tsx). */
       onCancelButton: (e: unknown) => {
         leaveToName();
         (e as { preventDefault?: () => void })?.preventDefault?.();

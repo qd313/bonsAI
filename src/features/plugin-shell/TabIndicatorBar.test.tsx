@@ -58,15 +58,15 @@ function barProps(): Record<string, (...args: unknown[]) => unknown> {
 /** The shape `deckButtonId` reads: a GamepadEvent with `detail.button`. LB = 5, RB = 6. */
 const press = (button: number) => ({ detail: { button } });
 
-/** Seven tabs with the Developer tab on, six without: Search is the first tab since plan 92. */
-const SEVEN = ALL_BONSAI_TAB_IDS;
-const SIX: readonly BonsaiTabId[] = SEVEN.filter((id) => id !== "developer");
+/** Five tabs with the Developer tab on, four without: Search is the first tab. */
+const FIVE = ALL_BONSAI_TAB_IDS;
+const FOUR: readonly BonsaiTabId[] = FIVE.filter((id) => id !== "developer");
 
 /** The bar with its two callbacks stubbed; tests that care pass their own. */
 function bar(props: Partial<React.ComponentProps<typeof TabIndicatorBar>> = {}) {
   return (
     <TabIndicatorBar
-      tabIds={SEVEN}
+      tabIds={FIVE}
       currentTab="main"
       selectTab={vi.fn()}
       exitDown={() => true}
@@ -152,14 +152,14 @@ describe("the tab bar as T3 (plan 84 step 4)", () => {
     expect(current.querySelector(".bonsai-tab-bar__name")?.textContent).toBe("Settings");
     expect(current.firstElementChild?.className).toBe("bonsai-tab-bar__current-icon");
     expect(getComputedStyle(container.querySelector(".bonsai-tab-bar__name") as HTMLElement).textTransform).toBe("uppercase");
-    rerender(bar({ currentTab: "about" }));
-    expect(container.querySelector(".bonsai-tab-bar__name")?.textContent).toBe("About");
-    expect(container.querySelector(".bonsai-tab-bar")?.getAttribute("data-bonsai-tab-bar-tab")).toBe("about");
+    rerender(bar({ currentTab: "developer" }));
+    expect(container.querySelector(".bonsai-tab-bar__name")?.textContent).toBe("Developer");
+    expect(container.querySelector(".bonsai-tab-bar")?.getAttribute("data-bonsai-tab-bar-tab")).toBe("developer");
   });
 
   it.each([
-    ["six", SIX],
-    ["seven", SEVEN],
+    ["four", FOUR],
+    ["five", FIVE],
   ] as const)("at %s tabs, every current tab draws all the tabs left to right in the strip's own order, the current one at its own place (plan 87 F4)", (_n, ids) => {
     for (const [index, current] of ids.entries()) {
       const { container, unmount } = render(bar({ tabIds: ids, currentTab: current }), { container: host() });
@@ -171,9 +171,9 @@ describe("the tab bar as T3 (plan 84 step 4)", () => {
       ).toEqual([...ids]);
       expect(drawn.findIndex(([, isCurrent]) => isCurrent), `${current}: where the current tab sits`).toBe(index);
       expect(drawn.filter(([, isCurrent]) => isCurrent)).toHaveLength(1);
-      // Search is the first thing after LB and About the last before RB, whichever tab is showing.
+      // Search is the first thing after LB and the last tab the last before RB, whichever tab is showing.
       expect(drawn[0][0]).toBe("search");
-      expect(drawn[drawn.length - 1][0]).toBe("about");
+      expect(drawn[drawn.length - 1][0]).toBe(ids[ids.length - 1]);
       for (const peek of Array.from(container.querySelectorAll(".bonsai-tab-bar__peek"))) {
         expect(peek.querySelector("svg")).not.toBeNull();
         expect(peek.getAttribute("aria-label")).toBe(BONSAI_TAB_SHORT_NAMES[peek.getAttribute("data-bonsai-tab") as BonsaiTabId]);
@@ -182,7 +182,7 @@ describe("the tab bar as T3 (plan 84 step 4)", () => {
     }
   });
 
-  it("does not wrap round: on Search nothing is drawn before it, on About nothing after it; on Main only Search is before it", () => {
+  it("does not wrap round: on Search nothing is drawn before it, on the last tab nothing after it; on Main only Search is before it", () => {
     const search = render(bar({ currentTab: "search" }), { container: host() });
     expect(search.container.querySelector(".bonsai-tab-bar__tabs")!.firstElementChild!.className).toBe("bonsai-tab-bar__current");
     expect(search.container.querySelector(".bonsai-tab-bar__name")?.textContent).toBe("Search");
@@ -192,12 +192,12 @@ describe("the tab bar as T3 (plan 84 step 4)", () => {
     expect(mainSides[0]!.getAttribute("data-bonsai-tab")).toBe("search");
     expect(mainSides[1]!.className).toBe("bonsai-tab-bar__current");
     main.unmount();
-    const about = render(bar({ currentTab: "about" }), { container: host() });
-    expect(about.container.querySelector(".bonsai-tab-bar__tabs")!.lastElementChild!.className).toBe("bonsai-tab-bar__current");
+    const last = render(bar({ currentTab: "developer" }), { container: host() });
+    expect(last.container.querySelector(".bonsai-tab-bar__tabs")!.lastElementChild!.className).toBe("bonsai-tab-bar__current");
   });
 
   it("lights nothing and names nothing for a tab that is not mounted, so a stale id never claims a tab", () => {
-    const { container } = render(bar({ tabIds: SIX, currentTab: "developer" }), { container: host() });
+    const { container } = render(bar({ tabIds: FOUR, currentTab: "developer" }), { container: host() });
     expect(container.querySelector(".bonsai-tab-bar__name")?.textContent).toBe("");
     expect(container.querySelector(".bonsai-tab-bar__current-icon")).toBeNull();
     expect(container.querySelectorAll(".bonsai-tab-bar__peek")).toHaveLength(0);
@@ -255,11 +255,11 @@ describe("the tab bar's presses and taps (plan 84 step 4)", () => {
     const selectTab = vi.fn();
     const first = render(bar({ selectTab, currentTab: "search" }));
     expect(barProps().onMoveLeft()).toBe(true);
-    expect(selectTab).toHaveBeenLastCalledWith("about");
+    expect(selectTab).toHaveBeenLastCalledWith("developer");
     expect(barProps().onButtonDown(press(5))).toBe(true);
-    expect(selectTab).toHaveBeenLastCalledWith("about");
+    expect(selectTab).toHaveBeenLastCalledWith("developer");
     first.unmount();
-    render(bar({ selectTab, currentTab: "about" }));
+    render(bar({ selectTab, currentTab: "developer" }));
     expect(barProps().onMoveRight()).toBe(true);
     expect(selectTab).toHaveBeenLastCalledWith("search");
     expect(barProps().onButtonDown(press(6))).toBe(true);
@@ -301,15 +301,15 @@ describe("the tab bar's presses and taps (plan 84 step 4)", () => {
     const selectTab = vi.fn();
     const first = render(bar({ selectTab, currentTab: "search" }));
     fireEvent.click(first.container.querySelector(".bonsai-tab-bar__shoulder--l") as HTMLElement);
-    expect(selectTab).toHaveBeenLastCalledWith("about");
+    expect(selectTab).toHaveBeenLastCalledWith("developer");
     first.unmount();
-    const last = render(bar({ selectTab, currentTab: "about" }));
+    const last = render(bar({ selectTab, currentTab: "developer" }));
     fireEvent.click(last.container.querySelector(".bonsai-tab-bar__shoulder--r") as HTMLElement);
     expect(selectTab).toHaveBeenLastCalledWith("search");
   });
 
   it("a tap on a side icon opens that tab", () => {
-    for (const ids of [SIX, SEVEN]) {
+    for (const ids of [FOUR, FIVE]) {
       const selectTab = vi.fn();
       const { container, unmount } = render(bar({ tabIds: ids, selectTab, currentTab: "settings" }));
       const peeks = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-tab-bar__peek"));
@@ -449,7 +449,7 @@ describe("nothing of the tab bar can be left drawn over the chip row (plan 84 st
   it.each(SEQUENCES.map((s) => [s.join(", "), s] as const))(
     "after %s, the bar draws exactly what it drew at rest, with no strip anywhere",
     (_label, sequence) => {
-      for (const tabIds of [SEVEN, SIX]) {
+      for (const tabIds of [FIVE, FOUR]) {
         const host = scope.appendChild(document.createElement("div"));
         const { container, unmount } = render(bar({ tabIds, currentTab: "settings" }), { container: host });
         const root = container.querySelector(".bonsai-tab-bar") as HTMLElement;

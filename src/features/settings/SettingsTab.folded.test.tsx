@@ -73,19 +73,20 @@ describe("the Settings tab with every section closed", () => {
     );
     const summary = (id: string) =>
       container.querySelector(`[data-bonsai-fold-line="${id}"] .bonsai-fold-line__summary`)?.textContent;
-    expect(summary("screenshot")).toBe("Best detail");
-    expect(summary("voiceinput")).toBe("STT model: base.en");
-    expect(summary("data")).toBe("Show Developer tab on");
+    expect(summary("chat")).toBe("Normal text");
+    expect(summary("screenshot")).toBe("best detail");
+    expect(summary("voiceinput")).toBe("more accurate");
+    expect(summary("data")).toBe("");
   });
 
   it("opens a section on A and closes it again, the others untouched", () => {
     closeAllSettingsSections();
     const { container } = render(<SettingsTab {...props()} />);
-    const line = container.querySelector<HTMLElement>('[data-bonsai-fold-line="textsize"]')!;
+    const line = container.querySelector<HTMLElement>('[data-bonsai-fold-line="chat"]')!;
     expect(container.querySelector('[data-bonsai-chat-text-size-row="true"]')).toBeNull();
     fireEvent.click(line);
     expect(container.querySelector('[data-bonsai-chat-text-size-row="true"]')).not.toBeNull();
-    expect(lines(container).filter((l) => l.dataset.open === "true").map((l) => l.dataset.bonsaiFoldLine)).toEqual(["textsize"]);
+    expect(lines(container).filter((l) => l.dataset.open === "true").map((l) => l.dataset.bonsaiFoldLine)).toEqual(["chat"]);
     fireEvent.click(line);
     expect(container.querySelector('[data-bonsai-chat-text-size-row="true"]')).toBeNull();
   });
@@ -96,13 +97,14 @@ describe("the Settings tab with every section open: one line per setting, longer
 
   it("carries every row's words for the strip, word for word", () => {
     const { container } = render(<SettingsTab {...props({ showDeveloperTab: true, aiCharacterEnabled: true })} />);
-    expect(helpOf(container, "Screenshot quality")).toBe(SETTINGS_ROW_HELP.screenshot);
+    expect(helpOf(container, "Picture quality")).toBe(SETTINGS_ROW_HELP.screenshot);
     expect(helpOf(container, "Text size")).toBe(SETTINGS_ROW_HELP.textSize);
     expect(helpOf(container, "Remember what I typed")).toBe(SETTINGS_ROW_HELP.remember);
     expect(helpOf(container, "Hide spoilers until I tap")).toBe(SETTINGS_ROW_HELP.spoilers);
-    expect(helpOf(container, "Show one chip instead of two")).toBe(SETTINGS_ROW_HELP.chips);
-    expect(helpOf(container, "STT model")).toBe(SETTINGS_ROW_HELP.voiceInput);
-    expect(helpOf(container, "AI voice & personality")).toBe(SETTINGS_ROW_HELP.character);
+    expect(helpOf(container, "How much to hide")).toBe(SETTINGS_ROW_HELP.spoilerTier);
+    expect(helpOf(container, "Suggestion chips")).toBe(SETTINGS_ROW_HELP.chips);
+    expect(helpOf(container, "Speech model")).toBe(SETTINGS_ROW_HELP.voiceInput);
+    expect(helpOf(container, "Answer as a character")).toBe(SETTINGS_ROW_HELP.character);
     expect(helpOf(container, "Accent intensity")).toBe(accentIntensityHelp("balanced"));
     expect(helpOf(container, "Show Developer tab")).toBe(SETTINGS_ROW_HELP.developerTab);
   });
@@ -115,6 +117,7 @@ describe("the Settings tab with every section open: one line per setting, longer
       SETTINGS_ROW_HELP.textSize,
       SETTINGS_ROW_HELP.remember,
       SETTINGS_ROW_HELP.spoilers,
+      SETTINGS_ROW_HELP.spoilerTier,
       SETTINGS_ROW_HELP.chips,
       SETTINGS_ROW_HELP.voiceInput,
       SETTINGS_ROW_HELP.character,
@@ -123,6 +126,13 @@ describe("the Settings tab with every section open: one line per setting, longer
       expect(text, words).not.toContain(words);
     }
     expect(container.querySelector(".bonsai-prose")).toBeNull();
+  });
+
+  it("draws the speech model row's name over its two buttons, which say Faster and More accurate", () => {
+    const { container } = render(<SettingsTab {...props()} />);
+    const row = rowFor(container, "Speech model")!;
+    expect(Array.from(row.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Faster", "More accurate"]);
+    expect(row.textContent).toBe("Speech modelFasterMore accurate");
   });
 
   it("still opens the character picker's popup, remembering the button for the ring's return", () => {
@@ -149,48 +159,40 @@ describe("the Settings tab's moves out of a section", () => {
 
   const nav = (el: Element | null) => (el as SteamEl | null)?.__nav ?? {};
 
-  it("Up from each section's first row goes to its line, Down from its last to the next line (the rows that are one control each)", () => {
-    const { container } = render(<SettingsTab {...props({ showDeveloperTab: true })} />);
-    const ids = settingsSectionIds();
-    const firstControl = (label: string): SteamEl => {
-      const row = rowFor(container, label)!;
-      return (row.querySelector('[data-decky-ui="ToggleField"], [flow-children="horizontal"]') ?? row) as SteamEl;
-    };
-    const rows: Array<[string, string]> = [
-      ["Screenshot quality", "screenshot"],
-      ["Text size", "textsize"],
-      ["Remember what I typed", "remember"],
-      ["Hide spoilers until I tap", "spoilers"],
-      ["Show one chip instead of two", "chips"],
-    ];
-    for (const [label, id] of rows) {
-      const control = firstControl(label);
-      act(() => putSteamRingOn(control));
-      act(() => void nav(control).onMoveUp?.());
-      expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line"), `${label} Up`).toBe(id);
-      act(() => putSteamRingOn(control));
-      act(() => void nav(control).onMoveDown?.());
-      const next = ids[ids.indexOf(id as (typeof ids)[number]) + 1];
-      expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line"), `${label} Down`).toBe(next);
-    }
+  it("Chat's three rows: Up from Text size goes to its line, Down from Remember what I typed to Spoilers, and nothing else is written", () => {
+    const { container } = render(<SettingsTab {...props()} />);
+    const set = (el: Element | null) => Object.keys(nav(el)).filter((k) => nav(el)[k]);
+    const size = container.querySelector<SteamEl>('[data-bonsai-chat-text-size-row="true"]')!;
+    const chips = container.querySelector<SteamEl>('[data-bonsai-suggestion-chips-row="true"]')!;
+    const remember = rowFor(container, "Remember what I typed")!.querySelector('[data-decky-ui="ToggleField"]') as SteamEl;
+    const moves = remember.closest('[data-bonsai-switch-moves="true"]') as SteamEl;
+    expect(set(size)).toEqual(["onMoveUp"]);
+    expect(set(chips)).toEqual([]);
+    expect(set(remember)).toEqual([]);
+    expect(set(moves)).toEqual(["onMoveDown"]);
+    act(() => putSteamRingOn(size.querySelector("button")));
+    act(() => void nav(size).onMoveUp?.());
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chat");
+    act(() => putSteamRingOn(remember));
+    act(() => void nav(moves).onMoveDown?.());
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("spoilers");
   });
 
-  it("Down from the last section's last control (the Clear buttons) goes on to the floating Open all button (plan 93)", () => {
+  it("Spoilers has two rows: the switch hands Up to the line and Down to Default, the tier row hands Down to the next line and nothing else", () => {
     const { container } = render(<SettingsTab {...props()} />);
-    const pair = container.querySelector<SteamEl>(".bonsai-settings-cache-row")!;
-    act(() => putSteamRingOn(pair.querySelector("button")));
-    let claimed: unknown;
-    act(() => {
-      claimed = pair.__nav?.onMoveDown?.();
-    });
-    expect(claimed).toBe(true);
-    expect(steamRingHolder()).toBe(container.querySelector(`[data-bonsai-fold-all="${SETTINGS_FOLD_TAB}"] button`));
-  });
-
-  it("gives the Text size row only Up and Down: no Left or Right handler to swallow a press", () => {
-    const { container } = render(<SettingsTab {...props()} />);
-    const handlers = nav(container.querySelector('[data-bonsai-chat-text-size-row="true"]'));
-    expect(Object.keys(handlers).filter((k) => handlers[k])).toEqual(["onMoveUp", "onMoveDown"]);
+    const toggle = rowFor(container, "Hide spoilers until I tap")!.querySelector('[data-decky-ui="ToggleField"]') as SteamEl;
+    // The moves sit on the Focusable around the switch: Steam overrules a ToggleField's own Down handler (Deck 2026-10-25).
+    const moves = toggle.closest('[data-bonsai-switch-moves="true"]') as SteamEl;
+    const tier = container.querySelector<SteamEl>('[data-bonsai-spoiler-tier-row="true"]')!;
+    expect(Object.keys(nav(toggle)).filter((k) => nav(toggle)[k])).toEqual([]);
+    expect(Object.keys(nav(moves)).filter((k) => nav(moves)[k])).toEqual(["onMoveUp", "onMoveDown"]);
+    expect(Object.keys(nav(tier)).filter((k) => nav(tier)[k])).toEqual(["onMoveDown"]);
+    act(() => putSteamRingOn(toggle));
+    act(() => void nav(moves).onMoveUp?.());
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("spoilers");
+    act(() => putSteamRingOn(tier.querySelector("button")));
+    act(() => void nav(tier).onMoveDown?.());
+    expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("character");
   });
 
   it("walks Down out of a closed section line to the next line, and into an open one", () => {
@@ -199,13 +201,13 @@ describe("the Settings tab's moves out of a section", () => {
     const line = (id: string) => container.querySelector<SteamEl>(`[data-bonsai-fold-line="${id}"]`)!;
     act(() => putSteamRingOn(line("screenshot")));
     act(() => void line("screenshot").__nav?.onMoveDown?.());
-    expect(steamRingHolder()).toBe(line("textsize"));
-    act(() => toggleSection(SETTINGS_FOLD_TAB, settingsSectionIds(), "textsize"));
-    act(() => putSteamRingOn(line("textsize")));
-    act(() => void line("textsize").__nav?.onMoveDown?.());
+    expect(steamRingHolder()).toBe(line("voiceinput"));
+    act(() => toggleSection(SETTINGS_FOLD_TAB, settingsSectionIds(), "chat"));
+    act(() => putSteamRingOn(line("chat")));
+    act(() => void line("chat").__nav?.onMoveDown?.());
     /* Into an open section the tab hops with its own focus (focusInTabBody), onto the row's first button. */
     expect(document.activeElement?.closest('[data-bonsai-chat-text-size-row="true"]')).not.toBeNull();
-    expect(document.activeElement?.textContent).toBe("Small");
+    expect(document.activeElement?.textContent).toBe("Tiny");
   });
 });
 

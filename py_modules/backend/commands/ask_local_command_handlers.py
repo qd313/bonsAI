@@ -61,7 +61,7 @@ async def try_handle_shortcut_setup_command(self, question: str, app_id: str) ->
     if variant is None:
         return None
     app_context = "active" if app_id else "none"
-    # 0.6.0 (plan 72): the quick-launch chord is shelved; Developer tab only. No shortcut_setup, no button.
+    # The quick-launch chord is shelved: this command answers only while the Developer tab is on. No shortcut_setup, no button.
     if not (await self.load_settings()).get("show_developer_tab"):
         return {"success": True, "response": "That command isn't available in this version.", "app_id": app_id,
                 "app_context": app_context, "applied": None, "elapsed_seconds": 0.0}

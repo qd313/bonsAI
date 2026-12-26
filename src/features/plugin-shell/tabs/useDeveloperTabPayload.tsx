@@ -11,10 +11,14 @@
  * Solves: Keeps this one very large list of values — about two dozen —
  * and its rebuild list out of the main plugin screen's own code.
  *
+ * One rule lives here and not in the tab, because the tab is not on screen
+ * when it applies: with the Developer tab hidden, the three Answer tuning
+ * values go back to Auto.
+ *
  * Does not: Own any of the values it displays — every one is supplied by
  * the caller and simply passed through to the Debug tab itself.
  */
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 import { DeveloperTab } from "../../developer/DeveloperTab";
@@ -52,8 +56,6 @@ export function useDeveloperTabPayload({
   desktopAppLogLevel,
   setDesktopAppLogLevel,
   filesystemWrite,
-  presetChipAnimation,
-  setPresetChipAnimation,
   showOnscreenDebugHud,
   setShowOnscreenDebugHud,
   devForceSessionRagChips,
@@ -66,12 +68,22 @@ export function useDeveloperTabPayload({
   setRagHybridRetrievalEnabled,
   tabResumeMode,
   setTabResumeMode,
+  tuning,
   installSeedKnowledgeBase,
   showDeveloperTab,
   onJumpToPermission,
-  streamScramble,
-  onStreamScrambleChange,
 }: UseDeveloperTabPayloadArgs): React.ReactElement {
+  const { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking, boxHooks } = tuning;
+
+  /* With the tab hidden nobody can see or undo a tuning value, so none may go on overruling the answer control.
+     Until the settings load, all three are Auto already. */
+  useEffect(() => {
+    if (showDeveloperTab) return;
+    setTuneMode("auto");
+    setTuneLength("auto");
+    setTuneThinking("auto");
+  }, [showDeveloperTab, tuneMode, tuneLength, tuneThinking]);
+
   // Dependency list preserved verbatim from index.tsx: the settings setters are stable
   // identities from usePluginSettings and were deliberately left out.
   return useMemo(
@@ -89,8 +101,6 @@ export function useDeveloperTabPayload({
         setDesktopAppLogLevel={setDesktopAppLogLevel}
         filesystemWrite={filesystemWrite}
         onJumpToPermission={onJumpToPermission}
-        presetChipAnimation={presetChipAnimation}
-        setPresetChipAnimation={setPresetChipAnimation}
         showOnscreenDebugHud={showOnscreenDebugHud}
         setShowOnscreenDebugHud={setShowOnscreenDebugHud}
         devForceSessionRagChips={devForceSessionRagChips}
@@ -103,9 +113,8 @@ export function useDeveloperTabPayload({
         setRagHybridRetrievalEnabled={setRagHybridRetrievalEnabled}
         tabResumeMode={tabResumeMode}
         setTabResumeMode={setTabResumeMode}
+        tuning={tuning}
         onInstallSeedKnowledgeBase={showDeveloperTab ? installSeedKnowledgeBase : undefined}
-        streamScramble={streamScramble}
-        onStreamScrambleChange={onStreamScrambleChange}
       />
     ),
     [
@@ -116,18 +125,21 @@ export function useDeveloperTabPayload({
       desktopAskVerboseLogging,
       desktopAppLogLevel,
       filesystemWrite,
-      presetChipAnimation,
       showOnscreenDebugHud,
       devForceSessionRagChips,
       devPreloadAskModel,
       devFrozenTestChips,
       ragHybridRetrievalEnabled,
       tabResumeMode,
+      tuneMode,
+      tuneLength,
+      tuneThinking,
+      // The box hooks remember the tab to come back to, so a stale pair would come back to the wrong one.
+      boxHooks?.onBeforeDeckyModal,
+      boxHooks?.onCompleteDeckyModalClose,
       installSeedKnowledgeBase,
       showDeveloperTab,
       onJumpToPermission,
-      streamScramble,
-      onStreamScrambleChange,
     ]
   );
 }

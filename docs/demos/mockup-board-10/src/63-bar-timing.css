@@ -1,0 +1,82 @@
+<style>
+/* ============================================================
+   Board 10, tab 3 (plan 111): the download bar at the foot of the panel, when it comes and when it goes.
+   Every rule here starts with .hb so it cannot touch another tab.
+   The bar and the job card are the plugin's own look, copied from src/features/downloads/jobLook.ts at Normal
+   text (bar 56 points: border 1, padding 6 and 9, title row 26, gap 1, line 13; card 110 points), not from
+   board 5, whose drawing that file was made from. The Ollama tab's rows use the kit's compact rows (k-sec,
+   k-row, k-sw, k-btn from board 2's 43-tabs.css).
+   ============================================================ */
+.hb [hidden] { display: none !important; }
+.hb .qam { position: relative; }
+
+/* ---------- the bar (JobBar.tsx; jobLook.ts .bonsai-job-bar) ---------- */
+.hb-bar { position: relative; flex: none; display: flex; flex-direction: column; gap: 1px; box-sizing: border-box; height: 56px; min-height: 56px;
+  overflow: hidden; padding: 6px 10px 9px; background: #18232f; border-top: 1px solid rgba(56,189,248,.5); z-index: 6; }
+.hb-bar[data-tone="bad"] { border-top-color: rgba(248,113,113,.6); }
+.hb-row { display: flex; align-items: center; gap: 8px; height: 26px; min-width: 0; }
+.hb-spin { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(224,242,254,.3); border-top-color: #e0f2fe;
+  animation: hb-turn .8s linear infinite; }
+@keyframes hb-turn { to { transform: rotate(360deg); } }
+.hb-mark { flex: none; width: 12px; font-size: 11px; color: #9fb7d5; }
+.hb-bar[data-tone="ok"] .hb-mark { color: #86efac; }
+.hb-title { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-line { height: 13px; line-height: 13px; padding-left: 20px; font-size: 10px; color: #8fa0b4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; overflow: hidden; background: rgba(255,255,255,.1); }
+.hb-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(56,189,248,.42), rgba(56,189,248,.68)); }
+
+/* Cancel, on the bar and on the card (jobLook.ts .bonsai-job-cancel) */
+.hb-cancel { flex: none; height: 28px; min-height: 28px; min-width: 0; padding: 0 10px; border-radius: 4px; border: 1px solid rgba(248,113,113,.5);
+  background: rgba(48,24,26,.6); color: #fecaca; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+.hb-bar .hb-cancel { height: 26px; min-height: 26px; padding: 0 9px; }
+.hb-cancel[data-stopping="true"] { background: rgba(248,113,113,.28); }
+.qam .hb-cancel[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* ---------- the job card on the Ollama tab (JobCard.tsx; 110 points in every state) ---------- */
+.hb-card { box-sizing: border-box; height: 110px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 9px; margin: 4px 12px 6px;
+  border: 1px solid rgba(56,189,248,.4); border-radius: 6px; background: rgba(10,24,36,.75); min-width: 0; }
+.hb-chead { display: flex; align-items: center; gap: 8px; height: 28px; flex: none; }
+.hb-ctitle { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; color: #e8eef5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-cbar { position: relative; flex: none; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.12); }
+.hb-zone { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hb-zone div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-z1 { height: 15px; line-height: 15px; font-size: 11px; color: #9ce7ff; }
+.hb-z2 { height: 13px; line-height: 13px; font-size: 10px; color: #8fa0b4; }
+.hb-z3 { height: 13px; line-height: 13px; font-size: 10px; color: #6b7c90; }
+
+/* slow motion: the spinner turns five times slower too */
+.hb-slow .hb-spin { animation-duration: 4s; }
+
+/* the board's own mark (not the plugin's): where the question box's top was before the jump */
+.hb-was { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #f0abfc; z-index: 30; pointer-events: none; transition: opacity .6s; }
+.hb-was span { position: absolute; left: 4px; top: -15px; font-size: 9px; line-height: 12px; padding: 0 4px; border-radius: 3px; color: #f0abfc; background: rgba(0,0,0,.7); }
+.hb-was.fade { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .hb-spin { animation: none; } .hb-was { transition: none; } }
+
+/* ---------- on the page, around each drawing ---------- */
+.hb-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.hb-sug { margin: 0; font-size: 14px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.hb-sug-mark { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--leaf-ink, #0e141b); background: var(--leaf, #86efac); }
+.hb-caps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.hb-cap { min-height: 30px; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--card-line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+  touch-action: manipulation; transition: background .2s, color .2s, border-color .2s; }
+.hb-cap.done { border-color: var(--leaf); color: var(--leaf); }
+.hb-cap.on { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+.hb-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.hb-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.hb-ctl button.hb-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.hb-ctl label { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; cursor: pointer; color: var(--ink); }
+.hb-ctl input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--leaf); }
+.hb-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.hb-read { margin: 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; color: var(--ink-2); background: color-mix(in srgb, var(--ink, #fff) 6%, transparent); min-height: 2.9em; }
+.hb-read b { color: var(--ink); }
+.hb-note-p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.hb-note-p b { color: var(--ink); }
+.hb-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+@media (max-width: 420px) {
+  #tab-p111-t3 .opt { padding: 12px 6px; }
+  #tab-p111-t3 .deck-wrap { padding: 10px 0; }
+}
+</style>

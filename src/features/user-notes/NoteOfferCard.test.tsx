@@ -15,18 +15,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[], closed: 0, call: vi.fn() }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return {
-    ...stubs,
-    Focusable: SteamRingFocusable,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       hoisted.modals.push(el);
-      return { Close: () => void (hoisted.closed += 1) };
     },
-  };
-});
+    { ring: true, onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 vi.mock("../../shared/deckyCall", () => ({ callDeckyWithTimeout: hoisted.call }));
 
 import { NoteOfferCard } from "./NoteOfferCard";
@@ -40,6 +36,7 @@ import {
   simulateScreenReload,
 } from "./userNotesStore";
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { pressLeft, type LeftResult } from "../../test-harness/steamLeftPress";
 import { REPLY_STOP_ORDER, registerReplyStop } from "../../shared/dpad/replyStopRegistry";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
 
@@ -211,6 +208,42 @@ describe("the note card", () => {
     expect(container.querySelector("[aria-label^='Keep this note']")).not.toBeNull();
   });
 
+  it("Keep reads Saving… at the press, the button stays and keeps the ring, and a second press sends nothing", async () => {
+    let answer: (v: unknown) => void = () => {};
+    hoisted.call.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    receiveStatusOffer({ note_offer: OFFER, request_id: 1, chat_slot_id: "" });
+    const { container } = mountCard();
+    const keep = stop(container, "Keep this note");
+    await act(async () => keep.__nav?.onOKButton?.());
+    expect(stop(container, "Keep this note")).toBe(keep);
+    expect(keep.textContent).toBe("Saving…");
+    expect(ringOn()).toBe("Keep this note");
+    await act(async () => keep.__nav?.onOKButton?.());
+    expect(hoisted.call).toHaveBeenCalledTimes(1);
+    await act(async () => answer({ ok: true, note: KEPT_NOTE }));
+    await flush();
+    expect(container.querySelector(".bonsai-note-card--kept")?.textContent).toBe(
+      "Kept. Ask reads it on every Hollow Knight question from now on.",
+    );
+  });
+
+  it("a refused Keep goes back to reading Keep with the back end's words, and can be pressed again", async () => {
+    let answer: (v: unknown) => void = () => {};
+    hoisted.call.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    receiveStatusOffer({ note_offer: OFFER, request_id: 1, chat_slot_id: "" });
+    const { container } = mountCard();
+    await act(async () => stop(container, "Keep this note").__nav?.onOKButton?.());
+    expect(stop(container, "Keep this note").textContent).toBe("Saving…");
+    await act(async () => answer({ ok: false, error: "That's one note too many. Remove one first.", code: "too_many" }));
+    await flush();
+    expect(stop(container, "Keep this note").textContent).toBe("Keep");
+    expect(container.querySelector("[role='alert']")?.textContent).toBe("That's one note too many. Remove one first.");
+    hoisted.call.mockResolvedValue({ ok: true, note: KEPT_NOTE });
+    await act(async () => stop(container, "Keep this note").__nav?.onOKButton?.());
+    await flush();
+    expect(hoisted.call).toHaveBeenCalledTimes(2);
+  });
+
   it("a failed call says the note could not be saved", async () => {
     hoisted.call.mockRejectedValue(new Error("RPC timeout"));
     receiveStatusOffer({ note_offer: OFFER, request_id: 1, chat_slot_id: "" });
@@ -367,6 +400,23 @@ describe("the D-pad on the card", () => {
     expect(press("onMoveLeft")).toBe(true);
     expect(press("onMoveRight")).toBe(true);
     expect(ringOn()).toMatch(/^Who this note is for/);
+  });
+
+  /* Plan 105, lane C5: Left as Steam delivers it (heard at the page, then the handlers, then Steam's own step). */
+  it("at Keep and on the For line two Lefts hold and the third reaches Steam's menu", () => {
+    start();
+    const world = { ring: () => steamRingHolder(), move: putSteamRingOn };
+    const three = (): LeftResult[] =>
+      [0, 1, 2].map(() => {
+        let r: LeftResult = "held";
+        act(() => void (r = pressLeft(world).result));
+        return r;
+      });
+    expect(three()).toEqual(["held", "held", "out"]);
+    putSteamRingOn(document.querySelector<HTMLElement>('[aria-label="Keep this note"]'));
+    press("onMoveDown");
+    expect(ringOn()).toMatch(/^Who this note is for/);
+    expect(three()).toEqual(["held", "held", "out"]);
   });
 
   it("every stop carries and claims all four directions, none visited twice on a full walk", () => {

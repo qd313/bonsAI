@@ -90,13 +90,13 @@ describe("closing the AI models screen after a box inside it used up the remembe
   });
 
   it("the Browse screen's own Cancel does the same", () => {
-    rememberModalReturnFocus("ollama-models-hub-settings");
+    rememberModalReturnFocus("ollama-models-hub");
     const seenAtClose = draw();
     aBoxInsideClosesThroughTheShell();
 
     act(() => (hoisted.pullModelsProps?.onCancel as () => void)());
 
-    expect(seenAtClose).toEqual(["ollama-models-hub-settings"]);
+    expect(seenAtClose).toEqual(["ollama-models-hub"]);
   });
 
   it("Done does the same", async () => {

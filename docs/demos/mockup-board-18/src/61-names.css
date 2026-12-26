@@ -1,0 +1,20 @@
+<style>
+/* Board 18. Every name starts with t8. The chat is board 16's (.dn), the buttons and the list are board 17's (.t7). */
+.t8-cover { margin: 0; padding: 7px 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; background: rgba(8,10,14,.85); text-align: left; }
+.t8-cover b { display: block; font-size: 11px; color: #e8eef4; }
+.t8-cover span { font-size: 10.5px; color: #9fb0c2; }
+.t8.dn .k2-mode { color: #facc15; background: rgba(250,204,21,.1); }
+/* the list: amber gives something away, green is the same button made safe */
+.t8-list li.amber { background: color-mix(in srgb, #f5b942 14%, transparent); }
+.t8-list li.amber .t7-tag { color: #f5b942; }
+.t8-list li.safe .t7-tag { color: var(--leaf); }
+.t8-list li.none { display: block; color: var(--leaf); font-weight: 700; }
+.t8-all { border: 1px solid var(--card-line); border-radius: 10px; font-size: 14.5px; line-height: 1.4; color: var(--ink); }
+.t8-all summary { min-height: 44px; display: flex; align-items: center; padding: 4px 12px; cursor: pointer; color: var(--ink-2); touch-action: manipulation; }
+.t8-all summary::before { content: "▸"; margin-right: 8px; }
+.t8-all[open] summary::before { content: "▾"; }
+.t8-all ul { margin: 0; padding: 0 12px 10px 30px; }
+.t8-all li + li { margin-top: 3px; }
+.brief .t7-top .t8-cap { font-size: 14px; color: var(--ink-3); }
+@media (min-width: 1180px) { .t8-list { min-height: 214px; } }
+</style>

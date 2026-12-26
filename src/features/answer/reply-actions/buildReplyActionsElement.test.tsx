@@ -22,8 +22,6 @@ import {
 import { registerReplyStop, setReplyStopUnavailable } from "../../../shared/dpad/replyStopRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 afterEach(() => {
   cleanup();
 });
@@ -342,7 +340,7 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
     expect(moveUpFromReplyOf(el)()).toBe(false);
   });
 
-  it("still prefers a DRG glossary chip in view over the bubble's last section", () => {
+  it("still prefers a DRG glossary chip in the bubble's last section over the section itself", () => {
     const stops = registerBubbleWithStops(2);
     const bubble = document.querySelector(".bonsai-chat-ai-bubble") as HTMLElement;
 
@@ -356,7 +354,7 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
 
     const chip = document.createElement("div");
     stubRect(chip, 100, 150); // inside the 0-250 viewport band
-    stops[0]!.appendChild(chip);
+    stops[stops.length - 1]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
 
     // The ring's own rect matters to findNextDrgGlossaryTermChipInView's reading-order check: a ring
@@ -415,9 +413,9 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
     expect(document.activeElement).toBe(branchButton);
   });
 
-  /* Plan 68: the summed-up note sits between the answer and the thumbs, so Up reaches it first. */
-  it("reaches the summed-up note before the bubble's last section, when the answer has one", () => {
-    registerBubbleWithStops(2);
+  /* Plan 107 T1: the summed-up note is drawn above the answer now, so Up from the thumbs goes into the answer past it. */
+  it("goes into the bubble's last section, not onto a summed-up note above the answer, when the answer has one", () => {
+    const sections = registerBubbleWithStops(2);
     const note = document.createElement("div");
     note.tabIndex = -1;
     document.body.appendChild(note);
@@ -430,7 +428,8 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
         showFeedback: true,
       });
       expect(moveUpFromReplyOf(el)()).toBe(true);
-      expect(document.activeElement).toBe(note);
+      expect(document.activeElement).not.toBe(note);
+      expect(document.activeElement).toBe(sections[sections.length - 1]);
     } finally {
       registerReplyStop("summary-note", null);
     }
@@ -493,7 +492,7 @@ describe("buildReplyActionsElement Up skips the greyed thumbs pair", () => {
       rating: null,
       onRate: () => {},
       showFeedback: true,
-      ratingUnavailable: true, // greys Helpful / Not really, same as a stopped reply
+      askInFlight: true, // greys Helpful / Not really while the next answer is asked for
     });
 
     const row = findByClassName(el, "bonsai-chat-reply-actions-row");
@@ -565,13 +564,13 @@ describe("buildReplyActionsElement Left/Right in the thumbs row", () => {
     return row!.props as Record<string, unknown>;
   }
 
-  it("swallows Left and Right when the thumbs are greyed on a stopped reply", () => {
+  it("swallows Left and Right when the thumbs are greyed while an ask runs", () => {
     const el = buildReplyActionsElement({
       replyKey: "live",
       rating: null,
       onRate: () => {},
       showFeedback: true,
-      ratingUnavailable: true,
+      askInFlight: true,
     });
     const props = thumbsRowOf(el);
     expect((props.onMoveLeft as () => boolean)()).toBe(true);

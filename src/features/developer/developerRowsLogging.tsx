@@ -2,8 +2,8 @@
  * Title: The Developer tab's Navigation and Logging & exports rows
  *
  * Purpose: The rows of the third and fourth Developer sections as lists for SectionRows: which tab the plugin
- * reopens on; the app log level, the Open Permissions button (only while Save files to Desktop is off and a
- * way to the Permissions tab was passed in), the auto-save and verbose-log switches, the Force session RAG
+ * reopens on and the Open sections as you walk switch; the app log level, the Open Permissions button (only while Save files to Desktop is off and a
+ * way to Permissions in Settings was passed in), the auto-save and verbose-log switches, the Force session RAG
  * chips switch, and the frozen test chips (their state, the pinned list, the Clear button). One line per
  * setting; the words that change with a pick change with it in the help strip.
  *
@@ -16,6 +16,7 @@ import { PanelSectionRow } from "@decky/ui";
 
 import {
   DEVELOPER_ROW_HELP,
+  frozenPinnedValue,
   DEVELOPER_ROW_LABELS,
   appLogHelp,
   desktopAppLogLevelDescription,
@@ -31,12 +32,24 @@ import {
   type TabResumeMode,
 } from "../settings/bonsaiSettingsSchema";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
+import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
 import { DeveloperOptionRow } from "./DeveloperOptionRow";
 import { DevButtonRow, DevInfoStop, type DevRow } from "./developerRows";
 import { DevSwitchRow } from "./developerRowsDiagnostics";
 
-export function navigationRows(args: { tabResumeMode: TabResumeMode; setTabResumeMode: (v: TabResumeMode) => void }): DevRow[] {
+/**
+ * The Navigation section's rows: which tab the plugin reopens on, then the Open sections as you walk switch
+ * (its value and change function come from openSectionsAsYouWalkSignal.ts through the tab).
+ */
+export function navigationRows(args: {
+  tabResumeMode: TabResumeMode;
+  setTabResumeMode: (v: TabResumeMode) => void;
+  openSectionsAsYouWalk: boolean;
+  setOpenSectionsAsYouWalk: (v: boolean) => void;
+}): DevRow[] {
   return [
     {
       key: "tab-to-open-on",
@@ -57,12 +70,30 @@ export function navigationRows(args: { tabResumeMode: TabResumeMode; setTabResum
         />
       ),
     },
+    {
+      key: "open-sections-as-you-walk",
+      stop: true,
+      render: (nav) => (
+        <DevSwitchRow
+          label={DEVELOPER_ROW_LABELS.openSectionsAsYouWalk}
+          help={DEVELOPER_ROW_HELP.openSectionsAsYouWalk}
+          checked={args.openSectionsAsYouWalk}
+          onChange={args.setOpenSectionsAsYouWalk}
+          nav={nav}
+        />
+      ),
+    },
   ];
 }
 
+/** The Frozen test chips line's own Steam node: Clear goes away on its press, and the ring goes there. */
+export const frozenLineNav: NavRefHolder = { current: null };
+/** The Clear frozen test chips button's: empty while no chip is pinned, as the button is not drawn then. */
+export const frozenClearNav: NavRefHolder = { current: null };
+
 /**
  * The Logging & exports section's rows, in order: the app log level, Open Permissions (only while Save files
- * to Desktop is off and a way to the Permissions tab was passed in), the auto-save, verbose and Force switches,
+ * to Desktop is off and a way to Permissions in Settings was passed in), the auto-save, verbose and Force switches,
  * the frozen test chips line and, while some are pinned, their list and the Clear button.
  */
 export function loggingRows(args: {
@@ -110,6 +141,7 @@ export function loggingRows(args: {
           label="Open Permissions"
           help={DEVELOPER_ROW_HELP.appLogNeedsPermission}
           nav={nav}
+          navRef={bonsaiSettingRowNav("dev-open-permissions")}
           onClick={() => jump("filesystem_write")}
         >
           Open Permissions
@@ -163,9 +195,10 @@ export function loggingRows(args: {
       render: (nav) => (
         <DevInfoStop
           label={DEVELOPER_ROW_LABELS.frozenChips}
-          value={args.frozenChips.length === 0 ? "None pinned" : `${args.frozenChips.length} pinned`}
+          value={args.frozenChips.length === 0 ? "None pinned" : frozenPinnedValue(args.frozenChips.length)}
           help={args.frozenChips.length === 0 ? DEVELOPER_ROW_HELP.frozenNone : DEVELOPER_ROW_HELP.frozenPinned(args.frozenChips.length)}
           nav={nav}
+          navRef={frozenLineNav}
         />
       ),
     },
@@ -192,7 +225,13 @@ export function loggingRows(args: {
         key: "frozen-clear",
         stop: true,
         render: (nav) => (
-          <DevButtonRow label="Clear frozen test chips" nav={nav} onClick={() => args.setFrozenChips([])}>
+          <DevButtonRow
+            label="Clear frozen test chips"
+            nav={nav}
+            navRef={frozenClearNav}
+            onClick={() => args.setFrozenChips([])}
+            handRingOn={() => void takeHolderFocus(frozenLineNav)}
+          >
             Clear frozen test chips
           </DevButtonRow>
         ),

@@ -1,17 +1,18 @@
 /**
  * Title: An answer's text, scrambling into place as it streams
  *
- * Purpose: Draws one section of an answer the way the markdown renderer always has, except that,
- * with the Developer tab's Scramble animation switch on, the newest letters churn through symbols
- * for a moment before settling into the real ones -- the decode chips' look, on the live answer
- * (plan 69 step 3, the maintainer's mockup). With the switch off, under reduced motion, or for any
- * section with nothing to scramble, it renders exactly what the bubble rendered before.
+ * Purpose: Draws one section of an answer the way the markdown renderer does, except that,
+ * while the scramble is on (always, unless the Deck's test switch asks the lighter drawing to skip
+ * it while a game runs), the newest letters churn through symbols for a moment before settling
+ * into the real ones -- the decode chips' look, on the live answer. With the scramble off, under
+ * reduced motion, or for any section with nothing to scramble, it renders exactly what the bubble
+ * renders without it.
  *
  * Used for: buildAnswerBubbleElement.tsx, for the live tail of a streaming answer and for every
  * other section, streaming or finished (a finished section only scrambles while the stream's last
  * letters are still settling, for at most 0.6 s after the end).
  *
- * Solves: The scramble must not cost the panel frames (plan 69, D119: not worse than today). So:
+ * Solves: The scramble must not cost the panel frames (it must not be worse than without it). So:
  *   - everything it changes moves on the answer's beat (streamBeat.ts), about 9 times a second, and
  *     in the same frame as the reveal's text: the reveal's render for a beat also settles, hands the
  *     markdown its catch-up and reshuffles the symbols. Each frame the answer changes in is a frame
@@ -27,7 +28,7 @@
  *
  * How it works:
  * 1. While streaming, every letter's arrival is timed when a render first shows it. The settle
- *    point moves forward per the chosen style (streamScrambleMath.ts); letters before it are real.
+ *    point moves forward as each letter outlives its scramble time (streamScrambleMath.ts); letters before it are real.
  * 2. The span holds the letters the markdown has not been handed yet, each invisible with a symbol
  *    drawn over it, so the line never re-wraps as symbols change. The symbols reshuffle once per
  *    beat. A letter that settles stays there until the markdown draws it, in the same frame.
@@ -49,21 +50,18 @@ import { StreamMarkdownPieces } from "./StreamMarkdownPieces";
 import { prefersReducedMotion } from "../../preset-carousel/presetChipShared";
 import { StreamScrambleContext } from "./streamScrambleContext";
 import {
-  SCRAMBLE_CHAR_MS,
   SCRAMBLE_CHURN_MS,
   finishProbeAt,
   lettersSettledInFinish,
   locateSettlePoint,
   settledMarkdownWithSlot,
   settlePointAfterMoment,
-  settlePointChipPace,
-  settlePointFixedTail,
 } from "./streamScrambleMath";
 import { freshCells, syncChurnCells, type ChurnCells } from "./churnCells";
 import { beginFinish, continuesShownAnswer, pendingFinish, rememberLiveText } from "./liveScrambleMemo";
 
 export type ScrambledAnswerTextProps = Omit<MainTabBonsaiAiMarkdownChunkProps, "source" | "scrambleSlotRef"> & {
-  /** Exactly what this section renders with no scramble -- today's source, unchanged. */
+  /** Exactly what this section renders with no scramble. */
   plain: string;
   /** The section's raw text: the live tail before inline closers are added, or a finished section. */
   raw: string;
@@ -83,6 +81,9 @@ type Finish = { start: number; startedAt: number; handed?: number };
  */
 const BEAT_SLACK_MS = 20;
 
+/** The unsettled letters are drawn in the plugin's green (answerBubble.ts has the rule). */
+const CHURN_CLASS = "bonsai-stream-scramble-churn bonsai-stream-scramble-churn--green";
+
 function commonPrefixLength(a: string, b: string): number {
   const n = Math.min(a.length, b.length);
   let i = 0;
@@ -92,7 +93,7 @@ function commonPrefixLength(a: string, b: string): number {
 
 /*
  * In: one section's plain source, its raw text and whether it is the live tail, plus the markdown
- * chunk's own props; the four scramble settings and the stopped flag come from the context.
+ * chunk's own props; the two scramble settings and the stopped flag come from the context.
  * Out: the markdown chunk -- with a scramble slot in it while letters are unsettled, plain
  * otherwise. Memoised like the chunk itself: the bubble is rebuilt on every reveal beat, and a
  * section whose props did not change has nothing to redo.
@@ -115,8 +116,6 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
   const rawRef = useRef(raw);
   const arrivalsRef = useRef<number[]>([]);
   const settledRef = useRef(0);
-  const creditRef = useRef(0);
-  const lastTickRef = useRef(0);
   const markdownSettledRef = useRef<number | null>(null);
   const finishRef = useRef<Finish | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -138,9 +137,9 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
    * (syncChurnCells). `reshuffle` draws new symbols (the timer's tick); a render, which can come
    * every frame, only adds and removes letters. A letter that is due to settle stays in the span,
    * laid out as the markdown will lay it out, until the markdown draws it: settled text written
-   * into the span as bare text was laid out as raw lines (an empty line for a paragraph break, no
-   * bullet or margin for a list item) and the answer grew, then fell back when the markdown
-   * caught up (Deck, 2026-10-22: +48 px, then back over half a second).
+   * into the span as bare text would be laid out as raw lines (an empty line for a paragraph break, no
+   * bullet or margin for a list item) and the answer would grow, then fall back when the markdown
+   * caught up (on the Deck: +48 px, then back over half a second).
    */
   const paint = useCallback((reshuffle: boolean) => {
     const churn = churnNodeRef.current;
@@ -149,8 +148,7 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
     const f = finishRef.current;
     const from = f ? f.handed ?? f.start : markdownSettledRef.current ?? text.length;
     syncChurnCells(churn, cellsRef.current, text, from, reshuffle);
-    const className = `bonsai-stream-scramble-churn bonsai-stream-scramble-churn--${settingsRef.current.color}`;
-    if (churn.className !== className) churn.className = className;
+    if (churn.className !== CHURN_CLASS) churn.className = CHURN_CLASS;
   }, []);
 
   /** The span the markdown renderer made for the slot mark; it is rebuilt whenever the slot moves. */
@@ -211,17 +209,7 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
     }
     const text = rawRef.current;
     const settings = settingsRef.current;
-    let point = settledRef.current;
-    if (settings.style === "chip") {
-      const step = settlePointChipPace(text, point, creditRef.current + (now - lastTickRef.current) / SCRAMBLE_CHAR_MS);
-      point = step.point;
-      creditRef.current = step.credit;
-    } else if (settings.style === "tail") {
-      point = Math.max(point, settlePointFixedTail(text));
-    } else {
-      point = settlePointAfterMoment(arrivalsRef.current, point, now, settings.settleMs);
-    }
-    lastTickRef.current = now;
+    const point = settlePointAfterMoment(arrivalsRef.current, settledRef.current, now, settings.settleMs);
     settledRef.current = Math.min(point, text.length);
     const handed = markdownSettledRef.current;
     if (handed !== settledRef.current) {
@@ -258,8 +246,6 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
       /* First streaming render of this section: plain if it continues an answer already on screen. */
       arrivalsRef.current = new Array<number>(raw.length).fill(now);
       settledRef.current = continuesShownAnswer(raw) ? raw.length : 0;
-      creditRef.current = 0;
-      lastTickRef.current = now;
       cellsRef.current = freshCells();
       setMarkdownSettled(settledRef.current);
     } else if (raw.startsWith(previous)) {
@@ -348,7 +334,7 @@ export const ScrambledAnswerText = memo(function ScrambledAnswerText(props: Scra
     );
   }
   /* A live tail with no scramble: piece by piece, so an update parses only its growing end
-     (plan 70: the whole answer re-parsed on every update, and the panel slowed as it grew). */
+     (otherwise the whole answer is re-parsed on every update, and the panel slows as it grows). */
   if (streaming) return <StreamMarkdownPieces {...markdownProps} source={plain} />;
   return <MainTabBonsaiAiMarkdownChunk {...markdownProps} source={plain} />;
 });

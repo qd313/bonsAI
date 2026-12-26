@@ -4,16 +4,19 @@
  * Purpose: The small pop-up list that opens when someone taps the paperclip
  * next to the Ask bar. It offers two things: close the menu and take a new
  * screenshot, or attach a screenshot already on the system. It draws itself
- * just below the paperclip and moves the D-pad ring onto its first row —
+ * just above the paperclip and moves the D-pad ring onto its first row —
  * skipping whichever one is greyed out — the moment it opens.
  *
  * Used for: The unified Ask bar, wherever the paperclip sits, on both the
  * Steam Deck and desktop.
  *
  * Solves: Like the mode menu next to it, this has to float in exactly the
- * right spot below a small icon inside a cramped row, so it is its own
+ * right spot above a small icon inside a cramped row, so it is its own
  * small popover, positioned by reading the paperclip's own on-screen
- * position rather than relying on Steam's own menu placement.
+ * position rather than relying on Steam's own menu placement. The Ask row is
+ * the last thing in the panel, so there is no room under it: opened downward,
+ * the menu would be out of sight whenever the answer was scrolled to its middle
+ * (seen on the Deck).
  *
  * Does not: Take the screenshot or open the screenshot browser itself, and
  * does not talk to the backend at all. It only reports which of the two
@@ -23,6 +26,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@decky/ui";
 import {
   ASK_LABEL_COLOR,
+  ASK_LABEL_COLOR_50,
   DECK_MENU_FONT_PX,
   DECK_MENU_GAP_PX,
   DECK_MENU_PANEL_BG,
@@ -30,6 +34,8 @@ import {
   DECK_MENU_ROW_PAD_Y_PX,
 } from "../../../shared/constants";
 import { textPx } from "../../../styles/textPx";
+import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
+import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 
 export type AttachMenuActionId = "take_screenshot" | "browse_recent";
 
@@ -60,7 +66,7 @@ type MenuPosition = {
 };
 
 /**
- * Inline attach menu below the paperclip — host-relative absolute positioning (no portal).
+ * Inline attach menu above the paperclip — host-relative absolute positioning (no portal).
  */
 export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
   const {
@@ -77,13 +83,22 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
 
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
+  /** True once this opening has put the ring on a row. */
+  const ringPlacedRef = useRef(false);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
+
+  /** Up from the first row and B both close the menu and give the ring back to the paperclip. */
+  const handRingBack = () => {
+    onRequestClose();
+    onFocusPaperclip();
+  };
 
   const isItemDisabled = (id: AttachMenuActionId) =>
     id === "take_screenshot" ? takeScreenshotDisabled : browseDisabled;
 
   useLayoutEffect(() => {
     if (!open) {
+      ringPlacedRef.current = false;
       setMenuPos(null);
       return;
     }
@@ -99,7 +114,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
       if (menuH === 0) return;
       const nextPos: MenuPosition = {
         left: Math.max(0, a.left - h.left),
-        top: a.bottom - h.top + DECK_MENU_GAP_PX,
+        top: a.top - h.top - menuH - DECK_MENU_GAP_PX, // upward, like the mode menu: negative, over the box
         minWidth: menuW,
       };
       setMenuPos(nextPos);
@@ -108,6 +123,13 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
     const id = requestAnimationFrame(() => {
       measure();
       const firstEnabled = ATTACH_MENU_ITEMS.findIndex((item) => !isItemDisabled(item.id));
+      /* This runs again when a row is greyed or ungreyed (a screenshot finishing). The ring then moves only off a row that
+         can no longer be used, and only if another can. */
+      if (ringPlacedRef.current) {
+        const onUsableRow = ATTACH_MENU_ITEMS.some((item, i) => !isItemDisabled(item.id) && elementHasGamepadFocus(itemRefs.current[i]));
+        if (onUsableRow || firstEnabled < 0) return;
+      }
+      ringPlacedRef.current = true;
       const idx = firstEnabled >= 0 ? firstEnabled : 0;
       itemRefs.current[idx]?.focus();
     });
@@ -186,22 +208,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                   if (i === 0) firstMenuItemRef.current = el;
                 }}
                 {...({
-                  onMoveUp: () => {
-                    if (i === 0) {
-                      onRequestClose();
-                      onFocusPaperclip();
-                      return true;
-                    }
-                    itemRefs.current[i - 1]?.focus();
-                    return true;
-                  },
-                  onMoveDown: () => {
-                    if (i === ATTACH_MENU_ITEMS.length - 1) return true;
-                    itemRefs.current[i + 1]?.focus();
-                    return true;
-                  },
-                  onMoveLeft: () => true,
-                  onMoveRight: () => true,
+                  ...menuRowMoves(i, ATTACH_MENU_ITEMS.length, itemRefs, handRingBack),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     if (disabled) return;
                     evt.stopPropagation();
@@ -209,8 +216,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                     onRequestClose();
                   },
                   onCancelButton: () => {
-                    onRequestClose();
-                    onFocusPaperclip();
+                    handRingBack();
                     return true;
                   },
                 } as Record<string, unknown>)}
@@ -233,11 +239,11 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                   borderRadius: 0,
                   border: "none",
                   backgroundColor: DECK_MENU_PANEL_BG,
-                  color: ASK_LABEL_COLOR,
+                  /* A row that cannot be used fades its words only: fading the row would fade its highlight too. */
+                  color: disabled ? ASK_LABEL_COLOR_50 : ASK_LABEL_COLOR,
                   cursor: disabled ? "default" : "pointer",
                   boxSizing: "border-box",
                   textAlign: "left",
-                  opacity: disabled ? 0.45 : 1,
                 }}
               >
                 {item.label}

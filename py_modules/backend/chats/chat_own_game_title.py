@@ -23,16 +23,15 @@ CHAT_OWN_GAME_LOOKBACK_TURNS = 12
 
 
 def chat_own_game_title(settings: dict, chat: dict, resolve_title: Callable[[dict, str], str]) -> str:
-    """The chat's own game, for the case D19 itself cannot resolve: nothing running and the
-    question naming nothing either (plan 68 step 2, the first memory-check failure from plan
-    68's own § 1 -- fixed here per its § 8 question 1 default). A running game and a title the
-    question names both still win over this; the caller only reaches here once both are absent.
+    """The chat's own game, for the case the question's own words cannot resolve: nothing running
+    and the question naming nothing either. A running game and a title the question names both
+    still win over this; the caller only reaches here once both are absent.
 
     Walks the chat's own turns newest first, at most the newest 12, for the first of: a turn's
-    own ``app_name`` (resolved against the corpus the same way D19 resolves the question itself,
+    own ``app_name`` (resolved against the corpus the same way the question itself is resolved,
     or used as written when it does not resolve to anything), or a user turn's own text resolved
     the same way. The chat's ``origin_app_name`` is the last resort. "" when none of that turns
-    up anything -- today's behaviour, unchanged.
+    up anything, which is the same as having no chat game at all.
     """
     turns = chat.get("turns")
     if isinstance(turns, list) and turns:
@@ -52,14 +51,14 @@ def chat_own_game_title(settings: dict, chat: dict, resolve_title: Callable[[dic
 def text_resolved_title_for_turn(
     settings: dict, title_text: str, chat: dict, resolve_title: Callable[[dict, str], str], log: Any
 ) -> str:
-    """D19 (plus plan 68 step 2): with nothing running and Steam giving no name, the game this
+    """With nothing running and Steam giving no name, the game this
     question is about -- the title its own words name, else the chat's own game. "" when neither.
     The caller only asks once it knows no game is running. ``log`` is the caller's logger."""
     resolved = resolve_title(settings, title_text)
     if resolved:
         return resolved
-    # Plan 68 step 2: with no game running and the question naming nothing, the knowledge-base
-    # search used to get no game at all. Falls back to the chat's own game.
+    # With no game running and the question naming nothing, the knowledge-base search would get
+    # no game at all. Falls back to the chat's own game.
     chat_own_title = chat_own_game_title(settings, chat, resolve_title)
     # A question naming some other well-known game the library has nothing on is not a bare
     # follow-up: attach no game's notes rather than the chat's own.

@@ -1,12 +1,9 @@
-# whisper-cli binary (maintainer)
+# The plugin's bin folder is empty on purpose
 
-Place a prebuilt **whisper.cpp** `whisper-cli` (or `main`) binary here for local speech-to-text on Steam Deck / Linux:
+No speech program goes in this folder. Do not place a `whisper-cli` or `main` here: the plugin ignores a program in this folder, and one on the search path (`PATH`) or in a system folder too.
 
-- `bin/whisper-cli` — preferred name (chmod +x)
-- `bin/main` — alternate whisper.cpp build output name
+The voice engine is built on the Deck itself. In the plugin, open Settings, then Voice input, then press **Install voice engine**. That compiles a CPU-safe `whisper-cli` from a **digest-pinned** podman image (see `WHISPER_CPP_IMAGE` in `py_modules/backend/voice/voice_transcription_service.py` and [workshop:archive/voice-input-follow-up.md](../../bonsAI-workshop/archive/voice-input-follow-up.md)) and keeps it in the settings folder's `voice_bin`. Only the engine in `voice_bin` is ever run.
 
-Build for **x86_64** (Steam Deck LCD/OLED). The plugin also checks `whisper-cli` on `PATH` if the bundled binary is absent.
+GGUF speech models are **not** bundled either; they are downloaded from the same Settings, Voice input section after you turn on the microphone permission.
 
-GGUF models are **not** bundled; users download them from Settings → Voice input after enabling the microphone permission.
-
-On-device install compiles a CPU-safe `whisper-cli` from a **digest-pinned** podman image (see `WHISPER_CPP_IMAGE` in `py_modules/backend/voice/voice_transcription_service.py` and [workshop:archive/voice-input-follow-up.md](../../bonsAI-workshop/archive/voice-input-follow-up.md)).
+This file stays so the plugin zip keeps a `bin/` folder and the zip check passes.

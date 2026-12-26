@@ -45,6 +45,7 @@ vi.mock("@decky/ui", async () => {
 
 import { PullModelsModal } from "./PullModelsModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
+import { openModelWords } from "../../../test-harness/openModelWords";
 
 describe("PullModelsModal -- B while typing a model name closes just that row", () => {
   beforeEach(() => resetPullModelsBoxMemory());
@@ -52,8 +53,8 @@ describe("PullModelsModal -- B while typing a model name closes just that row", 
 
   it("gives the custom-tag row an onCancelButton that closes only the field", async () => {
     const onCancel = vi.fn();
-    const { container } = render(
-      <PullModelsModal activeRoutingTag={null} onCancel={onCancel} onPullAccepted={vi.fn()} embedded />
+    const { container } = openModelWords(
+      render(<PullModelsModal activeRoutingTag={null} onCancel={onCancel} onPullAccepted={vi.fn()} embedded />)
     );
 
     const chip = await waitFor(() => {
@@ -68,7 +69,7 @@ describe("PullModelsModal -- B while typing a model name closes just that row", 
       expect(el).not.toBeNull();
       return el!;
     });
-    expect(container.querySelector(".bonsai-pullmodels-filtercol")!.contains(row)).toBe(true);
+    expect(container.querySelector(".bonsai-pullmodels-strip")!.contains(row)).toBe(true);
     const onCancelButton = hoisted.propsByEl.get(row)?.onCancelButton as ((evt: unknown) => boolean) | undefined;
     expect(typeof onCancelButton).toBe("function");
 

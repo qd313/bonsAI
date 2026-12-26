@@ -8,11 +8,14 @@
  *   MainTabBonsaiAiMarkdownChunk renders, minus internal tags and hidden spoiler bodies, plus a
  *   blank line wherever the screen cut one long paragraph into separate blocks.
  */
+import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineAboveCover";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { mayHoldFence, replaceSpoilerFences } from "../markdown/markdownFenceReader";
+import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { splitResponseIntoChunks } from "../markdown/splitResponseIntoChunks";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
 import { unwrapAskedEntitySpoilerFences, type UnwrapSpoilerOpts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
+import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 
 /** Shown in place of a fence the UI still renders masked — never leak unrevealed spoiler text. */
 export const SPOILER_HIDDEN_COPY_PLACEHOLDER = "[Spoiler hidden — reveal it on screen to copy]";
@@ -25,13 +28,15 @@ export type BuildAnswerCopyTextArgs = {
   spoilerMaskingEnabled?: boolean;
   askQuestion?: string;
   appId?: string | null;
-  /** Active game's display name — for a title reachable only by name (plan 54 gap 1). */
+  /** Active game's display name — for a title reachable only by name. */
   appName?: string | null;
-  /** The thing the backend worked out the question named (plan 54 gap 2). */
+  /** The thing the backend worked out the question named. */
   askedEntity?: string | null;
   spoilerConsentEffective?: boolean;
-  /** This turn's protected names (D112 #7): a cover naming one is never opened. */
+  /** This turn's protected names: a cover naming one is never opened. */
   protectedNames?: readonly string[] | null;
+  /** Settings -> "How much to hide": Copy follows the screen, so a cover Hide more keeps shut is not copied open. */
+  spoilerTier?: SpoilerTier | null;
 };
 
 /**
@@ -49,15 +54,17 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
     askedEntity = null,
     spoilerConsentEffective = false,
     protectedNames = null,
+    spoilerTier = null,
   } = args;
 
+  if (isChecklistAloneAnswer(body)) return CHECKLIST_ALONE_SHOWN;
   let text = expandOneLineSpoilerFences(stripAssistantDisplayTags(body || ""));
 
   /*
    * One long paragraph with no line break and no fence is cut by the screen into pieces of about
    * 300 letters at sentence ends, each drawn as its own block (splitResponseIntoChunks'
-   * length-only path). Copy gives the same breaks the reader sees, not one run-on block
-   * (plan72-Z-FREEPLAY.json, finding 13). Only this shape: every other answer keeps its own
+   * length-only path). Copy gives the same breaks the reader sees, not one run-on block.
+   * Only this shape: every other answer keeps its own
    * breaks, and with no fence there is nothing for the spoiler steps below to change.
    */
   if (!text.includes("\n") && !mayHoldFence(text)) {
@@ -71,8 +78,10 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
     askedEntity,
     spoilerConsentEffective,
     protectedNames,
+    spoilerTier,
   };
-  text = unwrapAskedEntitySpoilerFences(text, opts);
+  /* The notes line where the screen draws it: at the foot once nothing under it is covered. */
+  text = notesLineToFootWhenUncovered(unwrapAskedEntitySpoilerFences(text, opts), text, spoilerMaskingEnabled);
 
   /*
    * Hidden blocks are found the way the panel finds them (markdownFenceReader), so a ~~~ block, a

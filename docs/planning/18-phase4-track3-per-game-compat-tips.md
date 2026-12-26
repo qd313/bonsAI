@@ -3,7 +3,7 @@
 **Status: BLOCKED on a schema change, written up 2026-08-19.** Tracks 1 and 2 of Phase 4
 shipped the same day; this one did not, and the reason is structural rather than effort.
 
-Locked spec: [knowledge-base.md](../knowledge-base.md) § Phase 4 — *"Track 3 retrieval (P1):
+Locked spec: `workshop:archive/knowledge-base-history-2026-12.md` § Phase 4 — *"Track 3 retrieval (P1):
 prefer per-game AppID tips first; fall back to shared `compat_patterns`"*, *"Tip volume (T1):
 ~3–5 tips each for the sample titles"*, *"Per-game hybrid: same FTS→vector hybrid as shared
 tips"*, *"No running game (N1): shared tips only"*.

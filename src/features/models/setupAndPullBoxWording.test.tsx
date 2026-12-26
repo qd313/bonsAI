@@ -12,7 +12,7 @@ import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PullModelEntry } from "./pullModelCatalog";
-import { starterSetBoxBody } from "./localOllamaStarterSet";
+import { starterSetBoxWords } from "./localOllamaStarterSet";
 
 const hoisted = vi.hoisted(() => ({
   opts: null as Record<string, unknown> | null,
@@ -55,15 +55,21 @@ beforeEach(() => {
 
 describe("wording of the install and pull boxes", () => {
   it("the starter models box does not call the default model FOSS", () => {
-    const { container } = render(<div>{starterSetBoxBody(true)}</div>);
-    expect(container.textContent).toContain("answer model");
+    const words = starterSetBoxWords(true);
+    const { container } = render(
+      <div>
+        {words.lead}
+        {words.after}
+      </div>,
+    );
+    expect(container.textContent).toContain("About 6.9 GB in all:");
     expect(container.textContent).not.toMatch(/FOSS/);
     // Cancel is how a person declines (the "Not now" button is gone); the sentence says what it does.
-    expect(container.textContent).toContain("Cancel or B installs Ollama only, with no models");
+    expect(container.textContent).toContain("Cancel or B installs Ollama only.");
     expect(container.textContent).not.toContain("Not now");
   });
 
-  it("the Enable Tier 2 pull box explains Tier 1 in plain words", async () => {
+  it("the pull box that turns “Open source only” off names the switch, not a tier", async () => {
     const catalog = [{ tag: "gemma3:4b", sizeGb: 3.3, licenseClass: "open_weight" }] as unknown as PullModelEntry[];
     const hook = renderHook(() =>
       usePullModelSubmitSelected({
@@ -80,7 +86,8 @@ describe("wording of the install and pull boxes", () => {
     await act(() => hook.onPullSelected());
     expect(hoisted.pullBox).not.toBeNull();
     const { container } = render(<div>{hoisted.pullBox!.body}</div>);
-    expect(container.textContent).toContain("open-source license");
+    expect(container.textContent).toContain("This turns “Open source only” off.");
+    expect(container.textContent).not.toMatch(/Tier \d/);
     expect(container.textContent).not.toMatch(/FOSS/);
   });
 
@@ -89,6 +96,6 @@ describe("wording of the install and pull boxes", () => {
     expect(notice).not.toMatch(/FOSS/);
     expect(notice).not.toContain("Install Tier 1");
     expect(notice).not.toContain("Install Gemma 4");
-    expect(MODEL_POLICY_SETTINGS_INTRO).not.toMatch(/FOSS/);
+    expect(MODEL_POLICY_SETTINGS_INTRO).not.toMatch(/FOSS|Tier/);
   });
 });

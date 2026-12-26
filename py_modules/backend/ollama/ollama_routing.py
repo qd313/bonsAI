@@ -28,7 +28,7 @@ How it works:
    installed, it falls back to `build_host_fallback_tail()` — whatever else is installed,
    least-safe tags last, capped at five.
 4. If nothing usable is left even after that, `no_installed_routing_models_message()` writes the
-   plain-language explanation shown to the person, naming what is installed and what to pull instead.
+   plain-language explanation shown to the person: which model was passed over and why, or that none can chat.
 5. Whenever a model is pulled or removed, `merge_pulled_tag()` and
    `remove_tag_from_routing_orders()` keep the order saved in Settings in sync with reality.
    A model removed outside the plugin (`ollama rm`) is caught the next time the models list is
@@ -47,7 +47,7 @@ Gotchas:
 
 from typing import Any, Collection
 
-from backend.core.constants import OLLAMA_TAB_WHERE_AI_RUNS
+from backend.ollama.model_policy import classify_ollama_model_name, filter_model_list, is_community_copy
 
 
 def _dedupe_preserve_order(tags: list[str]) -> list[str]:
@@ -61,8 +61,7 @@ def _dedupe_preserve_order(tags: list[str]) -> list[str]:
     return out
 
 
-# --- Essentials routing: the starter model first (gemma4:e2b-it-qat since the maintainer's call of
-# 2026-10-13, for text and for pictures: it reads both), then older picks and the open-weight fallbacks.
+# --- Essentials routing: the starter model first (gemma4:e2b-it-qat, for text and for pictures: it reads both), then older picks and the open-weight fallbacks.
 # Ask mode (speed/strategy/expert) differs by prompt and token budget only — not separate tag lists.
 # These seeds only order models that are already installed, and only when the person has not saved an
 # order by hand ("Automatic", a fresh install). The same order is copied in src/features/models/modelRoutingOrder.ts;
@@ -132,7 +131,7 @@ _VISION_HIGH_VRAM_DEEP: list[str] = [
 ]
 
 # Deck essentials — the starter model, one multimodal pull. Keep in sync with README and
-# deckEssentialsTags.ts (tests/test_starter_tag_parity.py fails if they drift). Since 2026-10-13 it is
+# deckEssentialsTags.ts (tests/test_starter_tag_parity.py fails if they drift). It is
 # Gemma 4 (Apache 2.0), not qwen2.5vl:3b, whose own licence is research-only.
 STARTER_NOTE_SEARCH_TAG = "nomic-embed-text"
 # The starter set: the answer model first, then the note-search model (both through Ollama). The two speech
@@ -491,10 +490,14 @@ def prune_routing_orders_to_installed(
     return patch, pruned
 
 
-def build_host_fallback_tail(user_chain: list[str], installed: list[str]) -> list[str]:
-    """Remaining installed tags not in user chain, deprioritized, capped."""
-    chain_set = set(user_chain)
-    remaining = [t for t in installed if t not in chain_set and not is_embedding_only_tag(t)]
+def build_host_fallback_tail(
+    user_chain: list[str], installed: list[str], allowed: Collection[str] | None = None
+) -> list[str]:
+    """Remaining installed tags not in user chain, deprioritized, capped. Only ``allowed`` ones count toward the cap."""
+    skip = set(user_chain)
+    if allowed is not None:
+        skip |= set(installed) - set(allowed)
+    remaining = [t for t in installed if t not in skip and not is_embedding_only_tag(t)]
     return sort_models_deprioritized_last(remaining)[:HOST_FALLBACK_TAIL_CAP]
 
 
@@ -503,6 +506,7 @@ def build_effective_models_to_try(
     installed: list[str],
     *,
     user_chain_before_policy: list[str] | None = None,
+    allowed: Collection[str] | None = None,
 ) -> tuple[list[str], str]:
     """
     Prefer what is actually installed on the Ollama host.
@@ -521,12 +525,12 @@ def build_effective_models_to_try(
     chain_for_tail = (
         user_chain_before_policy if user_chain_before_policy is not None else models_after_policy
     )
-    return build_host_fallback_tail(chain_for_tail, installed), "installed_host_fallback"
+    return build_host_fallback_tail(chain_for_tail, installed, allowed), "installed_host_fallback"
 
 
-# The screen's "Open the Ollama tab" row looks for this exact opening, so the two sit in step: the
-# same words are kept in src/features/answer/transcript/noAiSetUpNotice.ts, and a Python test
-# (tests/test_ollama_ask_service.py) reads that file to prove they match.
+# The screen looks for this exact opening to draw its button to the AI tab under the answer, so the
+# two sit in step: the same words are kept in src/features/answer/transcript/noAiSetUpNotice.ts, and
+# a Python test (tests/test_ollama_ask_service.py) reads that file to prove they match.
 AI_NOT_SET_UP_MESSAGE_START = "The AI is not set up on this Deck yet."
 
 
@@ -534,29 +538,51 @@ def ai_not_set_up_message() -> str:
     """The answer when Ollama is not installed or cannot be reached, so no model can be named at all.
 
     A Deck with no Ollama has an empty installed list and no saved try order, so there is nothing
-    for a policy tier to filter. Naming the tier there blamed the wrong thing (plan 94,
-    P94-ASK-NO-AI); the real cause is that the AI itself is not set up.
+    for a policy tier to filter. Naming the tier there would blame the wrong thing; the real cause is that the AI itself is not set up.
     """
     return (
-        f"{AI_NOT_SET_UP_MESSAGE_START} Open the Ollama tab and use Install Ollama, "
+        f"{AI_NOT_SET_UP_MESSAGE_START} Open the AI tab and use Install Ollama, "
         "or point bonsAI at a PC running Ollama."
     )
 
 
-def no_installed_routing_models_message(installed: list[str], requires_vision: bool) -> str:
-    """Actionable error when the host has models but none match the Ask routing chain."""
-    kind = "vision " if requires_vision else ""
-    if installed:
-        shown = ", ".join(installed[:4])
-        if len(installed) > 4:
-            shown += f", +{len(installed) - 4} more"
-        installed_clause = f"Installed on this host: {shown}. "
+def no_installed_routing_models_message(
+    installed: list[str], tier: str, non_foss_unlocked: bool, on_pc: bool
+) -> str:
+    """The answer when the AI is there but none of its models may be used: which one was passed over, and why.
+
+    The screen knows these words and draws its button to the AI tab under them (noAiSetUpNotice.ts);
+    tests/contracts/passed-over-messages.json holds them for both sides. A model is only sent to the
+    "Open source only" switch when turning it off would let it be used. The other models need the
+    Advanced switch "Use models bonsAI does not know", and the answer names that page.
+    "and 2 more" counts only the models the reason given is true of.
+    """
+    chat = [t for t in installed if not is_embedding_only_tag(t)]
+    if not chat:
+        if on_pc:
+            return "No AI model on your PC can chat yet. Put a model on the PC."
+        return "No AI model on this Deck can chat yet. Install the starter set in AI models."
+    passed = [t for t in chat if not filter_model_list([t], tier, non_foss_unlocked)] or chat
+    freed = [t for t in passed if filter_model_list([t], "open_weight", False)]
+    unknown = [t for t in passed if classify_ollama_model_name(t) == "unknown"]
+    counted = freed or unknown or passed
+    first, several = counted[0], len(counted) > 1
+    subject = first + (f" and {len(counted) - 1} more" if several else "") + (" on your PC" if on_pc else "")
+    start = f"{subject} {'were' if several else 'was'} not used."
+    if freed:
+        if several:
+            every_copy = all(is_community_copy(t) for t in counted)
+            why = "They are community copies" if every_copy else "None of them is open source"
+        else:
+            why = "It is a community copy" if is_community_copy(first) else "It is not open source"
+        way_out = "put another model on the PC." if on_pc else "install the starter set there."
+        return f"{start} {why}, and “Open source only” is on. Turn that off in AI models, or {way_out}"
+    if several:
+        why = "bonsAI does not know any of them." if unknown else "None of them is open source."
+    elif not unknown:
+        why = "It is not open source."
+    elif is_community_copy(first):
+        why = "It is a community copy of a model bonsAI does not know."
     else:
-        installed_clause = "Ollama reports no installed models. "
-    essential = "gemma4:e2b-it-qat"
-    return (
-        f"No {kind}model in bonsAI's routing list is installed on this Ollama host. "
-        f"{installed_clause}"
-        f"Open {OLLAMA_TAB_WHERE_AI_RUNS} and use Install Ollama or Browse models (Install the starter set), or pull {essential} "
-        "(one small multimodal model for chat and screenshots)."
-    )
+        why = "bonsAI does not know this model."
+    return f"{start} {why} Allow {'them' if several else 'it'} in AI models, under Advanced."

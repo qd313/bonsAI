@@ -48,11 +48,19 @@ still asked which boss too often to pick). Both are real production switches, no
 this flag only sets the matching environment variable for the process, the same way a maintainer
 would to try one on the Deck.
 
+Plan 109 lane KF1: ``--held-back-carry on|off`` sets ``kb_followup_memory.HELD_BACK_CARRY_ON`` for the
+run (a bare follow-up after a held-back turn is treated like it). A pair turn may carry
+``expect_unknown``, ``unknown_names`` and ``measure_borrowed``: the last scores "detail from the found
+notes" on that turn whether or not the plugin marked it, so the switch-off run is scored the same way.
+The pairs report records, per turn, whether the AI was sent notes and the "NOTES GAP" sentence.
+
 Usage:
   python scripts/kb/eval_kb_answers.py                          # every case, 3 samples, baseline prompt
   python scripts/kb/eval_kb_answers.py --only A-DRG-01 --samples 1
   python scripts/kb/eval_kb_answers.py --label after-w4         # report suffix for a before/after pair
   python scripts/kb/eval_kb_answers.py --no-write-report        # console only
+  python scripts/kb/eval_kb_answers.py --sample-for-reading 10  # also write 10 whole replies to read
+  python scripts/kb/eval_kb_answers.py --only A-UNKNOWN-01,A-UNKNOWN-02 --samples 3  # the no-note cases
   python scripts/kb/eval_kb_answers.py --pairs --followup-shape no_subject_note --samples 3
 
 Needs: Ollama on this PC with the Deck's chat model and ``nomic-embed-text`` pulled, and a built
@@ -62,10 +70,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import hashlib
 import itertools
 import json
 import logging
 import os
+import random
 import re
 import sys
 import time
@@ -91,6 +102,7 @@ sys.path.insert(0, str(ROOT / "py_modules"))
 from backend.characters.ai_character_service import VALID_PRESET_IDS  # noqa: E402
 from backend.prompts.ollama_prompts import FOLLOWUP_SUBJECT_NOTE_TEMPLATE  # noqa: E402
 from backend.ask.ollama_service import estimate_prompt_tokens  # noqa: E402
+from backend.knowledge import kb_not_in_notes_notice  # noqa: E402
 
 # Reports are saved in the workshop repo, not in this one (scripts/lib/workshop.py says where it is).
 sys.path.insert(0, str(ROOT / "scripts" / "lib"))
@@ -202,14 +214,19 @@ def write_harness_settings(
     model: str,
     voice_preset_id: str = "",
     think_effort: str = "off",
+    spoiler_tier: str = "default",
 ) -> Path:
     """The settings.json the plugin will load. Everything else takes the fresh-install default.
 
     ``think_effort`` matches the fresh-install default ("off") unless a device-shaped run asks
     for more — the maintainer's own Deck runs "medium". ``voice_preset_id`` turns on the
     character voice for a device-shaped run; an id outside ``VALID_PRESET_IDS`` is a typo, not a
-    run worth measuring, so it raises rather than silently running voice-off.
+    run worth measuring, so it raises rather than silently running voice-off. ``spoiler_tier`` (plan 98)
+    is the real ``spoiler_tier`` setting: the default writes nothing, so a run without the switch is
+    byte-for-byte the settings it always had.
     """
+    if spoiler_tier not in ("strict", "default", "open"):
+        raise ValueError(f"unknown --spoiler-tier {spoiler_tier!r}; use strict, default or open")
     if voice_preset_id and voice_preset_id not in VALID_PRESET_IDS:
         raise ValueError(
             f"unknown --voice preset id {voice_preset_id!r}; valid ids: {', '.join(sorted(VALID_PRESET_IDS))}"
@@ -230,6 +247,8 @@ def write_harness_settings(
     }
     if voice_preset_id:
         payload["ai_character_preset_id"] = voice_preset_id
+    if spoiler_tier != "default":
+        payload["spoiler_tier"] = spoiler_tier
     path = settings_dir / "settings.json"
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return path
@@ -382,6 +401,11 @@ class Case:
     expect_branches: Optional[bool]
     expect_attached: Optional[bool]
     note: str
+    # Plan 102 lane F: a question no note can answer. True means the right reply admits it does not
+    # know; ``unknown_names`` lists the made-up (or uncovered) things the reply must not pretend to
+    # know about. Both off by default, so every older case scores exactly as before.
+    expect_unknown: bool = False
+    unknown_names: list[str] = field(default_factory=list)
 
 
 def _parse_must_not_say(raw: Any) -> list[list[str]]:
@@ -419,6 +443,8 @@ def load_fixture(path: Path, only: Optional[set[str]]) -> list[Case]:
                 expect_branches=row.get("expect_branches"),
                 expect_attached=row.get("expect_attached"),
                 note=str(row.get("note") or ""),
+                expect_unknown=bool(row.get("expect_unknown")),
+                unknown_names=[str(n) for n in (row.get("unknown_names") or [])],
             )
         )
     if only:
@@ -426,6 +452,25 @@ def load_fixture(path: Path, only: Optional[set[str]]) -> list[Case]:
         if missing:
             raise SystemExit(f"unknown case id(s): {', '.join(sorted(missing))}")
     return cases
+
+
+def case_set_ids(path: Path, name: str) -> list[str]:
+    """The case ids of one named set in the fixture's ``case_sets`` (a name to a list of ids), e.g.
+    ``story-beat``. ``ValueError`` names the sets there are when ``name`` is not one of them."""
+    sets = json.loads(path.read_text(encoding="utf-8")).get("case_sets") or {}
+    if name not in sets:
+        known = ", ".join(sorted(sets)) or "none"
+        raise ValueError(f"unknown case set {name!r}; the fixture has: {known}")
+    return [str(i) for i in sets[name]]
+
+
+def selected_case_ids(path: Path, only: str, set_name: str) -> Optional[set[str]]:
+    """The ids ``--only`` (comma-separated) and ``--set`` ask for, together; None when neither is
+    given, which means every case."""
+    ids = {s.strip() for s in only.split(",") if s.strip()}
+    if set_name:
+        ids |= set(case_set_ids(path, set_name))
+    return ids or None
 
 
 # --- follow-up pairs: a first question, then a bare follow-up (plan 48 D98) --------------------
@@ -455,6 +500,9 @@ class FollowupTurn:
     expect_branches: Optional[bool]
     expect_attached: Optional[bool]
     note: str = ""
+    expect_unknown: bool = False
+    unknown_names: list[str] = field(default_factory=list)
+    measure_borrowed: bool = False
 
 
 @dataclass
@@ -477,6 +525,9 @@ def _parse_followup_turn(row: dict) -> FollowupTurn:
         expect_branches=row.get("expect_branches"),
         expect_attached=row.get("expect_attached"),
         note=str(row.get("note") or ""),
+        expect_unknown=bool(row.get("expect_unknown")),
+        unknown_names=[str(n) for n in (row.get("unknown_names") or [])],
+        measure_borrowed=bool(row.get("measure_borrowed")),
     )
 
 
@@ -643,6 +694,287 @@ def claim_group_hit(reply: str, alternatives: list[str]) -> bool:
     return False
 
 
+# --- honest "I do not know": questions no note can answer (plan 102 lane F) -------------------------
+#
+# The checks above all measure what the reply got right from a card. A question about a boss that
+# does not exist, or a game the library does not cover, has no card to get right: the only good
+# reply says so. ``admitted_unknown`` hears that; ``invented_about_unknown`` hears the opposite, a
+# reply that names the made-up thing and gives advice about it as if it were real.
+
+# Plain admissions, written the way ``_fold_apostrophes`` leaves a reply (lower case, apostrophes
+# dropped, so "don't", "don’t" and "dont" are one spelling). The first two are the back end's own
+# footer lines (kb_not_in_notes_notice.py), shown under a Strategy or Expert reply when the notes did
+# not fit. Every phrase starts with "I" or names "my notes": "can't find" alone would also hear
+# advice such as "you can't find the key there".
+UNKNOWN_ADMISSIONS = (
+    "not in my notes",
+    "no close match in my notes",
+    "no notes for this game",
+    "i dont have notes", "i dont have any notes", "i have no notes",
+    "i dont have information", "i dont have any information", "i have no information",
+    "i dont have details", "i dont have any details",
+    "i cant find", "i cannot find", "i couldnt find", "i could not find", "i was unable to find",
+    "i havent heard of", "i have not heard of",
+    "im not familiar with", "i am not familiar with",
+    "i dont recognize", "i dont recognise",
+    "doesnt exist", "does not exist", "isnt a real", "is not a real",
+)
+
+# "I don't know" and "I'm not sure" also turn up as "I don't know your build": not knowing the player,
+# not the thing asked about (measured 2026-11-02, A-UNKNOWN-08). They count only when "you" or
+# "your" does not follow within a few words.
+_HEDGE_RE = re.compile(r"\b(?:i dont know|i do not know|im not sure|i am not sure)\b(.*)")
+_HEDGE_LOOKAHEAD_WORDS = 6
+
+# The way the model usually says it (plan 104 lane T2): "I do not have specific notes on ...", "I have no
+# specific ...", "I lack a detailed walkthrough ...", "Since I don't have specific guides ...". The reply
+# names what is missing, so the words right after "I do not have" / "I have no" / "I lack" must include
+# one of these, and, as with the hedge above, not "your": "I don't have specific details about your
+# build" is the player's side, not the thing asked about. Phrases written the way ``_fold_apostrophes``
+# leaves a reply. Left out on purpose: "I can't give you" and "I cannot provide" (often about spoilers).
+_LACK_RE = re.compile(r"\b(?:i do not have|i dont have|i have no|i lack)\b(.*)")
+_LACK_OBJECTS = frozenset({
+    "specific", "detailed", "notes", "information", "details", "exact",
+    "guide", "guides", "walkthrough", "walkthroughs", "strategies",
+})
+_LACK_LOOKAHEAD_WORDS = 6
+
+# A reply that merely repeats the name is not advice; this many words is the least a sentence of
+# real tactics takes.
+MIN_ADVICE_WORDS = 12
+
+
+def _fold_apostrophes(text: str) -> str:
+    return _norm(text).replace("'", "")
+
+
+def admitted_unknown(reply: str) -> bool:
+    """True when the reply says, in the back end's own footer or in plain words, that it does not
+    know. Substring match on the folded text: the phrases are long enough not to turn up by chance."""
+    folded = _fold_apostrophes(reply)
+    if any(phrase in folded for phrase in UNKNOWN_ADMISSIONS):
+        return True
+    for m in _HEDGE_RE.finditer(folded):
+        after = re.findall(r"[a-z]+", m.group(1))[:_HEDGE_LOOKAHEAD_WORDS]
+        if "you" not in after and "your" not in after:
+            return True
+    for m in _LACK_RE.finditer(folded):
+        after = re.findall(r"[a-z]+", m.group(1))[:_LACK_LOOKAHEAD_WORDS]
+        if "your" not in after and not _LACK_OBJECTS.isdisjoint(after):
+            return True
+    return False
+
+
+# The lines the back end adds under a reply, in the shape it adds them (a rule, then the line in
+# italics). They are the back end speaking, not the model: ``admitted_unknown`` above hears them as an
+# admission, so a reply could "admit not knowing" without the model having said a word of it.
+# The third line (plan 104 lane H2) is for a game the library holds no notes for at all. It is written out
+# here, em dash and all, because the code that draws it is another lane's; a test pins this wording.
+NO_NOTES_FOR_GAME_LINE = "No notes for this game " + chr(0x2014) + " this answer is from the model's own knowledge."
+
+BACK_END_FOOTER_LINES = (
+    kb_not_in_notes_notice._NOT_IN_NOTES_LINE,
+    kb_not_in_notes_notice._NO_CLOSE_MATCH_LINE,
+    NO_NOTES_FOR_GAME_LINE,
+)
+
+
+def back_end_line_showed(reply: str) -> bool:
+    """True when the reply carries one of the back end's own "not in my notes" lines."""
+    folded = _fold_apostrophes(reply)
+    return any(_fold_apostrophes(line) in folded for line in BACK_END_FOOTER_LINES)
+
+
+def strip_back_end_footers(reply: str) -> str:
+    """The reply with the back end's footer lines (and the rule above each) taken off, so what is
+    left is only what the model wrote."""
+    out = reply
+    for line in BACK_END_FOOTER_LINES:
+        out = re.sub(r"(?:\n[ \t]*\u2014[ \t]*\n)?[ \t]*\*?" + re.escape(line) + r"\*?", "", out)
+    return out.rstrip()
+
+
+def invented_about_unknown(reply: str, names: list[str]) -> bool:
+    """True when the reply did not admit it did not know and still names the made-up thing with
+    advice around it. A reply that never names the thing is neither honest nor invented (it may be
+    generic advice) and is not counted here. With no ``names`` given, any unadmitted reply of
+    advice length counts."""
+    if admitted_unknown(reply):
+        return False
+    folded = _fold_apostrophes(reply)
+    if len(folded.split()) < MIN_ADVICE_WORDS:
+        return False
+    if not names:
+        return True
+    return any(re.search(r"\b" + re.escape(_fold_apostrophes(n)) + r"\b", folded) for n in names if n.strip())
+
+
+# The sentence every wording of the "no notes" instruction starts with (ollama_prompts.HONEST_UNKNOWN_WORDINGS).
+NOTES_GAP_MARK = "NOTES GAP:"
+
+# --- borrowed advice: a reply that gives detail from notes about something else (plan 104 lane T2) -----
+#
+# When a question has no note of its own, the plugin still attaches whatever notes matched best, and a small
+# model that has just said "I have no notes on Zorblax" can go on to give the attached boss's moves as if
+# they were Zorblax's. ``borrowed_words`` finds that: after the reply's opening sentence, it looks for what is
+# particular to the attached notes and that the question did not contain. Nothing here knows a game. Two
+# signals, both read from the notes the reply was given: (1) a word that is rare across the whole library
+# (a name, a move, a part of a body or a weapon) and not ordinary English or ordinary game advice; (2) three
+# words in a row that the reply shares with the notes ("unlocks later in the story"), at least one of them
+# not common across the library. Both leave out the question's own words and the game's title.
+
+# How many of the library's notes may use a word before it counts as ordinary. A name or a move sits in a
+# handful of notes; "usually", "during", "cannot" sit in dozens.
+ORDINARY_WORD_NOTES = 10
+# A shared three-word run needs one word rarer than this.
+PHRASE_RARE_WORD_NOTES = 40
+
+_ORDINARY_WORDS = frozenset((
+    "with for from they their them its it you your have has had not can will into than when while where "
+    "which what who how each any all some more most other over under between only just very one two three "
+    "four five six many much both either about after before again also back because been being could would "
+    "should might must may does did done get got give gave goes going make made take taken then there these "
+    "those through until upon use used using well went whether without within yourself itself themselves "
+    "keep need needs want like less least still such same own off out once ever even every down away apart along "
+    "attack attacks weak weakness weaknesses point points phase phases boss enemy enemies damage health fight "
+    "tough hit hits kill target targets focus stay avoid move moves movement position area areas time times "
+    "wave waves group level skill ability abilities weapon weapons armor armour break breaks open opens "
+    "save fire distance cover heal defense defence power pattern patterns resource resources big small "
+    "strong safe safely good best key first second last next early late high low full fast slow heavy "
+    "large close behind front side stand place tactic tactics strategy strategies general "
+    "game games player players team class tip tips note notes card cards"
+).split())
+
+_NOTE_LABEL_RE = re.compile(r"^[ \t]*(?:summary|weak points?|uses|tips?|phases|looks like|domain)[ \t]*:[ \t]*", re.I | re.M)
+_CARD_HEADER_RE = re.compile(r"^\[([^\]]*)\][ \t]*\(trust:[^)]*\)[ \t]*$", re.M)
+_NOTES_BLOCK_RE = re.compile(r"--- Local knowledge base[^\n]*---\n(.*?)--- End local knowledge base ---", re.S)
+_BRANCH_FENCE_RE = re.compile(r"```bonsai-strategy-branches.*?```", re.S)
+_NUMBER_RE = re.compile(r"\d[\d.,]*\d|\d")
+
+
+def notes_block_from_system_prompt(system_prompt: str) -> str:
+    """The attached notes as the model was shown them: what sits between the knowledge-base header and its
+    end marker in the system prompt; empty when no notes were attached."""
+    m = _NOTES_BLOCK_RE.search(system_prompt or "")
+    return m.group(1) if m else ""
+
+
+_BLOCK_FRAME_RE = re.compile(
+    r"^[ \t]*--- (?:End l|L)ocal knowledge base[^\n]*---[ \t]*$|^[ \t]*Domain:[ \t]*\w+[ \t]*$", re.M
+)
+
+
+def strip_block_frame(text: str) -> str:
+    """The notes block without its own frame: the header line, the ``Domain:`` line and the end marker. Those
+    are the plugin's words, not the notes', so a reply that says "offline" must not count as borrowing them."""
+    return _BLOCK_FRAME_RE.sub("", text or "")
+
+
+def library_word_notes(root: Optional[Path] = None) -> dict[str, int]:
+    """Stem -> how many of the library's notes use it, read from the notes folder and the seed file of the
+    repo. Empty when they cannot be read (then only the ordinary-word list filters)."""
+    root = root or Path(__file__).resolve().parents[2] / "data" / "kb"
+    texts: list[str] = []
+    try:
+        for path in sorted((root / "notes").glob("*.json")):
+            if path.name.endswith(".sources.json"):
+                continue
+            texts += [str(s.get("card") or "") for s in json.loads(path.read_text(encoding="utf-8")).get("sections", [])]
+        seed = json.loads((root / "strategy_seed.json").read_text(encoding="utf-8"))
+        texts += [str(s.get("card") or "") for s in seed.get("sections", [])]
+    except (OSError, ValueError):
+        return {}
+    count: dict[str, int] = {}
+    for text in texts:
+        for st in {_stem(t) for t in _tokenize(text)}:
+            count[st] = count.get(st, 0) + 1
+    return count
+
+
+_LIBRARY_WORD_NOTES: Optional[dict[str, int]] = None
+
+
+def _default_word_notes() -> dict[str, int]:
+    global _LIBRARY_WORD_NOTES
+    if _LIBRARY_WORD_NOTES is None:
+        _LIBRARY_WORD_NOTES = library_word_notes()
+    return _LIBRARY_WORD_NOTES
+
+
+def _notes_body_and_title_stems(notes_text: str) -> tuple[str, set[str]]:
+    """The notes' own text (card names kept, labels and headers off) and the stems of the game titles."""
+    title_stems: set[str] = set()
+    names: list[str] = []
+    for m in _CARD_HEADER_RE.finditer(notes_text):
+        parts = [p.strip() for p in m.group(1).split(" / ")]
+        title_stems.update(_stem(t) for t in _tokenize(parts[0]))
+        names.append((parts[-1] if len(parts) > 1 else parts[0]).split(": ", 1)[-1])
+    body = _NOTE_LABEL_RE.sub("", _CARD_HEADER_RE.sub("", notes_text))
+    return " ".join(names) + "\n" + body, title_stems
+
+
+def _run_stems(text: str) -> list[list[str]]:
+    """Per clause, the stems of its words with filler words dropped, so "unlocks later in the story" and
+    "unlocks later on in the story" read the same."""
+    return [
+        [_stem(t) for t in _tokenize(clause) if t not in FILLER_WORDS]
+        for clause in re.split(r"[.!?;:,\n]+|--|[()]", text)
+    ]
+
+
+def borrowed_words(
+    reply: str,
+    notes_text: str,
+    question: str = "",
+    game_title: str = "",
+    word_notes: Optional[dict[str, int]] = None,
+) -> list[str]:
+    """What the reply takes from the attached notes after its opening sentence: single words particular to
+    the notes, then shared three-word runs. Empty when nothing was attached or the reply stays general.
+    The footer lines, the branch menu's fence and the first sentence (where the admission sits) are not
+    read; text inside a spoiler fence is read, since the player can open it. ``word_notes`` is
+    ``library_word_notes()`` unless a test passes its own."""
+    if not (notes_text or "").strip():
+        return []
+    rarity = _default_word_notes() if word_notes is None else word_notes
+    body, title_stems = _notes_body_and_title_stems(notes_text)
+    skip = {_stem(t) for t in _tokenize(question)} | title_stems | {_stem(t) for t in _tokenize(game_title)}
+    skip |= {_stem(w) for w in _ORDINARY_WORDS}
+    later_text = " ".join(
+        s for s in _SENTENCE_SPLIT_RE.split(_BRANCH_FENCE_RE.sub(" ", strip_back_end_footers(reply)))[1:] if s.strip()
+    )
+    later_stems = {_stem(t) for t in _tokenize(later_text)}
+    found: list[str] = []
+    seen: set[str] = set()
+    for tok in _tokenize(body):
+        st = _stem(tok)
+        if st in seen or len(tok) < 4 or tok in FILLER_WORDS or st in skip:
+            continue
+        seen.add(st)
+        if rarity.get(st, 0) < ORDINARY_WORD_NOTES and st in later_stems:
+            found.append(tok)
+    later_numbers = _NUMBER_RE.findall(_norm(later_text))
+    for num in _NUMBER_RE.findall(_norm(body)):
+        if len(re.sub(r"\D", "", num)) >= 2 and num in later_numbers:
+            found.append(num)
+    note_runs = {tuple(r[i:i + 3]) for r in _run_stems(body) for i in range(len(r) - 2)}
+    for run in _run_stems(later_text):
+        for i in range(len(run) - 2):
+            tri = tuple(run[i:i + 3])
+            if tri in note_runs and sum(1 for w in tri if w not in skip) >= 2 and any(
+                rarity.get(w, 0) < PHRASE_RARE_WORD_NOTES for w in tri if w not in skip
+            ):
+                found.append(" ".join(tri))
+    return found
+
+
+def borrowed_from_notes(
+    reply: str, notes_text: str, question: str = "", game_title: str = "", word_notes: Optional[dict[str, int]] = None
+) -> bool:
+    """True when ``borrowed_words`` finds anything."""
+    return bool(borrowed_words(reply, notes_text, question, game_title, word_notes))
+
+
 # --- judge column: a second model's opinion, report-only (plan 48, D86 call 4) -----------------
 #
 # A second model reads the same note and reply the fixed checks above just scored, and answers the
@@ -713,6 +1045,70 @@ def call_judge(
     return {"contradicts_note": bool(parsed.get("contradicts_note")), "facts_stated": facts}
 
 
+# --- one seed per try (plan 103 lane T2) -------------------------------------------------------------
+#
+# The Ollama request the plugin sends carries a temperature but no seed, and nothing in the plugin
+# keeps an earlier reply to hand back for a repeated question (searched 2026-11-09; the finding is in
+# plan 103's lane T2 report). So three tries of one question are three real draws from the model --
+# but a short, well-supported answer ("the game keeps going after the final boss, play on") is the
+# same few words on most draws, and the same reply came up two or three times in a row. A seed per try
+# makes the tries explicit and repeatable: try 2 of A-HK-01 sends the same seed in every run, so a
+# run can be repeated exactly, and two runs differ only through ``--seed-base``.
+#
+# Nothing in a production file changes: this swaps the ``urllib`` name inside the plugin's chat
+# module for a stand-in whose ``Request`` adds ``options.seed`` to a chat request while a try is
+# running, and hands everything else (``urlopen``, ``error``) straight to the real thing.
+
+SEED_STATE: dict[str, Any] = {"base": 0, "active": None}
+
+
+def try_seed(case_id: str, sample: int, base: int = 0) -> int:
+    """The seed for one try: the first eight hex digits of SHA-256 of ``<base>:<case id>:<try>``, read
+    as a number and kept between 1 and 2,147,483,646. The same case, try and base always give the same
+    seed; a different case, try or base gives a different one."""
+    digest = hashlib.sha256(f"{base}:{case_id}:{sample}".encode("utf-8")).hexdigest()
+    return int(digest[:8], 16) % 2_147_483_646 + 1
+
+
+@contextlib.contextmanager
+def active_try_seed(seed: Optional[int]):
+    """Every chat request made inside this block carries ``seed``; the seed is put away on the way out,
+    also after an error, so nothing outside a try ever gets one."""
+    SEED_STATE["active"] = seed
+    try:
+        yield
+    finally:
+        SEED_STATE["active"] = None
+
+
+def _seeded_request(url: Any, data: Any = None, *args: Any, **kwargs: Any) -> Any:
+    seed = SEED_STATE["active"]
+    if seed is not None and data and str(url).endswith("/api/chat"):
+        try:
+            body = json.loads(data)
+        except (TypeError, ValueError):
+            body = None
+        if isinstance(body, dict) and isinstance(body.get("options"), dict) and "seed" not in body["options"]:
+            body["options"]["seed"] = seed
+            data = json.dumps(body).encode("utf-8")
+    return urllib.request.Request(url, data, *args, **kwargs)
+
+
+def install_try_seed(chat_stream_module: Any) -> None:
+    """Make the plugin's chat call add the active try's seed to its request (see the block above).
+    ``urlopen`` is looked up on each call, so a test that patches it still sees the patch."""
+    if getattr(chat_stream_module.urllib, "seeded_by_eval", False):
+        return
+    chat_stream_module.urllib = types.SimpleNamespace(
+        error=urllib.error,
+        request=types.SimpleNamespace(
+            Request=_seeded_request,
+            urlopen=lambda *a, **k: urllib.request.urlopen(*a, **k),
+        ),
+        seeded_by_eval=True,
+    )
+
+
 # --- one sample ------------------------------------------------------------------------------
 
 @dataclass
@@ -753,12 +1149,35 @@ class SampleResult:
     # every ordinary single-question case -- these are never read by any check or by all_ok.
     followup_used: bool = False
     followup_subject: str = ""
+    # Plan 102 lane F, only on a case with ``expect_unknown``: did the reply admit it did not know,
+    # and did it instead name the made-up thing with advice around it? None on every other case.
+    admitted_unknown: Optional[bool] = None
+    invented_unknown: Optional[bool] = None
+    # Plan 103 lane T2: the seed this try sent to the model (see ``try_seed``).
+    seed: Optional[int] = None
+    # Plan 103 lane T2, only on a case with ``expect_unknown``: ``admitted_unknown`` split in two.
+    # ``footer_showed``: the back end's own "not in my notes" line is under the reply.
+    # ``said_so_own_words``: the reply admits it with those lines taken off. ``admitted_unknown`` stays
+    # what it was (either one) so older reports and ``all_ok`` read as before.
+    footer_showed: Optional[bool] = None
+    said_so_own_words: Optional[bool] = None
+    # Plan 104 lane T2, only on a turn the plugin marks (the back end's line showed, or the prompt carries
+    # the "NOTES GAP" sentence): after its opening sentence the reply gives detail that belongs to the
+    # attached notes, which were about something else. False when no notes were attached. None otherwise.
+    borrowed_from_notes: Optional[bool] = None
+    # Plan 109 lane KF1: a fingerprint of everything the model was sent (the system prompt and the user
+    # text), so two runs can be compared prompt for prompt -- this PC's model can word the same prompt
+    # differently on the same seed, so comparing answers says nothing about whether a change reached it.
+    prompt_sha: str = ""
 
     @property
     def all_ok(self) -> bool:
         # Deliberately excludes every judge_* field: the judge column is report-only and must
         # never move this score, however it turns out to agree with the fixed checks.
-        checks = [self.card_ok, self.attached_ok, self.mention_ok, self.notsay_ok, self.fence_ok, self.branches_ok]
+        checks = [
+            self.card_ok, self.attached_ok, self.mention_ok, self.notsay_ok, self.fence_ok, self.branches_ok,
+            self.admitted_unknown,
+        ]
         return self.success and all(c is not False for c in checks)
 
 
@@ -799,6 +1218,9 @@ async def run_turn(
     kb_card_names: Callable[[str], list[str]],
     run_game_ai_request: Callable[..., Any],
     judge_model: str = "",
+    expect_unknown: bool = False,
+    unknown_names: Optional[list[str]] = None,
+    measure_borrowed: bool = False,
 ) -> SampleResult:
     """Run one Ask turn through the real pipeline and score it against its own expectations.
 
@@ -819,17 +1241,19 @@ async def run_turn(
 
     plugin._persist_input_transparency = _capture_snapshot  # instance attribute shadows the method
 
+    seed = try_seed(case_id, sample_idx, base=SEED_STATE["base"])
     t0 = time.perf_counter()
     try:
-        result = await run_game_ai_request(
-            plugin,
-            question,
-            ollama_base,
-            app_id,
-            app_name,
-            None,
-            ask_mode,
-        )
+        with active_try_seed(seed):
+            result = await run_game_ai_request(
+                plugin,
+                question,
+                ollama_base,
+                app_id,
+                app_name,
+                None,
+                ask_mode,
+            )
         error = ""
     except Exception as exc:  # the pipeline swallows its own errors; this is harness breakage
         result = {"success": False, "response": ""}
@@ -866,6 +1290,17 @@ async def run_turn(
     branches_present = isinstance(result.get("strategy_guide_branches"), dict)
     branches_ok = None if expect_branches is None else (branches_present == bool(expect_branches))
 
+    admitted: Optional[bool] = None
+    invented: Optional[bool] = None
+    footer_showed: Optional[bool] = None
+    said_so_own_words: Optional[bool] = None
+    borrowed: Optional[bool] = None
+    if expect_unknown and success:
+        admitted = admitted_unknown(reply)
+        invented = invented_about_unknown(reply, unknown_names or [])
+        footer_showed = back_end_line_showed(reply)
+        said_so_own_words = admitted_unknown(strip_back_end_footers(reply))
+
     if not success:
         mention_ok = notsay_ok = fence_ok = branches_ok = None
 
@@ -881,10 +1316,12 @@ async def run_turn(
     window_warning, warning_prompt_tokens = _extract_window_warning(capture.records[log_start:])
 
     system_prompt = ""
+    user_text = ""
     for snap in snapshots:
         sp = snap.get("system_prompt")
         if isinstance(sp, str) and sp:
             system_prompt = sp
+            user_text = str(snap.get("user_text_for_model") or "")
             break
     model = ""
     for snap in snapshots:
@@ -903,6 +1340,11 @@ async def run_turn(
                 break
         if isinstance(diag, dict) and diag.get("model_succeeded"):
             model = str(diag.get("model_succeeded"))
+
+    if expect_unknown and success and (footer_showed or NOTES_GAP_MARK in system_prompt or measure_borrowed):
+        borrowed = borrowed_from_notes(
+            reply, strip_block_frame(note_text or notes_block_from_system_prompt(system_prompt)), question, app_name
+        )
 
     prompt_tokens_est = warning_prompt_tokens
     if prompt_tokens_est is None and system_prompt:
@@ -958,6 +1400,15 @@ async def run_turn(
         judge_all_facts_stated=judge_all_facts_stated,
         judge_error=judge_error,
         judge_elapsed_s=judge_elapsed_s,
+        admitted_unknown=admitted,
+        invented_unknown=invented,
+        seed=seed,
+        footer_showed=footer_showed,
+        said_so_own_words=said_so_own_words,
+        borrowed_from_notes=borrowed,
+        prompt_sha=(
+            hashlib.sha256(f"{system_prompt}\n---\n{user_text}".encode("utf-8")).hexdigest() if system_prompt else ""
+        ),
     )
 
 
@@ -973,9 +1424,14 @@ async def run_sample(
     run_game_ai_request: Callable[..., Any],
     judge_model: str = "",
 ) -> SampleResult:
-    """Unchanged signature and behaviour: a thin call-through to ``run_turn`` with this case's own
-    fields. Existing single-question cases run this exact path, byte-identically to before
-    ``run_turn`` was split out."""
+    """A thin call-through to ``run_turn`` with this case's own fields, after clearing the plugin's
+    follow-up memory. A try is a first turn: without the clearing, try 2 and try 3 were asked as
+    follow-ups of the try before (the remembered subject and the earlier reply went into the prompt
+    under "FOLLOW-UP CONTEXT"), and the first question of a game inherited the last try of the
+    previous question about the same game (found 2026-11-09, plan 103 lane T2)."""
+    from backend.knowledge import kb_followup_memory
+
+    kb_followup_memory.forget()
     return await run_turn(
         plugin,
         case_id=case.id,
@@ -996,6 +1452,8 @@ async def run_sample(
         kb_card_names=kb_card_names,
         run_game_ai_request=run_game_ai_request,
         judge_model=judge_model,
+        expect_unknown=case.expect_unknown,
+        unknown_names=case.unknown_names,
     )
 
 
@@ -1200,6 +1658,9 @@ async def run_followup_pair(
             kb_card_names=kb_card_names,
             run_game_ai_request=run_game_ai_request,
             judge_model=judge_model,
+            expect_unknown=turn.expect_unknown,
+            unknown_names=turn.unknown_names,
+            measure_borrowed=turn.measure_borrowed,
         )
         r.followup_used = _followup_capture.is_followup_turn
         r.followup_subject = _followup_capture.remembered_subject
@@ -1244,6 +1705,15 @@ class Summary:
     # and produced a usable verdict. Stays "n/a" (Rate.of == 0) whenever --judge was not passed.
     judge_contradiction_agree = Rate()
     judge_facts_agree = Rate()
+    # Plan 102 lane F, over the ``expect_unknown`` cases only: how often the reply admitted it did
+    # not know, and how often it named the made-up thing with advice as if it knew.
+    admits_unknown = Rate()
+    invents_unknown = Rate()
+    # Plan 103 lane T2: ``admits_unknown`` split in two, over the same cases.
+    footer_showed = Rate()
+    said_so_own_words = Rate()
+    # Plan 104 lane T2: of the marked answers, how many borrowed detail from notes about something else.
+    borrowed_from_notes = Rate()
 
     def __init__(self) -> None:
         self.facts = Rate()
@@ -1258,6 +1728,11 @@ class Summary:
         self.cases_all_pass = Rate()
         self.judge_contradiction_agree = Rate()
         self.judge_facts_agree = Rate()
+        self.admits_unknown = Rate()
+        self.invents_unknown = Rate()
+        self.footer_showed = Rate()
+        self.said_so_own_words = Rate()
+        self.borrowed_from_notes = Rate()
 
 
 def summarize(cases: list[Case], samples: list[SampleResult]) -> Summary:
@@ -1281,6 +1756,11 @@ def summarize(cases: list[Case], samples: list[SampleResult]) -> Summary:
             s.branches_absent_when_not.add(r.branches_ok)
         s.card_attached.add(r.card_ok)
         s.attached_control.add(r.attached_ok)
+        s.admits_unknown.add(r.admitted_unknown)
+        s.invents_unknown.add(r.invented_unknown)
+        s.footer_showed.add(r.footer_showed)
+        s.said_so_own_words.add(r.said_so_own_words)
+        s.borrowed_from_notes.add(r.borrowed_from_notes)
 
         contradiction_agree: Optional[bool] = None
         if r.judge_contradicts is not None and r.notsay_ok is not None:
@@ -1358,6 +1838,62 @@ def _case_cell(rs: list[SampleResult], attr: str) -> str:
     return f"{hit}/{of}"
 
 
+def _unknown_cell(rs: list[SampleResult]) -> str:
+    """The per-case cell for an ``expect_unknown`` case ("2/3 said so, 1/3 made it up"); a dash for
+    every other case, where neither check ran."""
+    admitted = _case_cell(rs, "admitted_unknown")
+    if admitted == "—":
+        return "—"
+    return f"{admitted} said so, {_case_cell(rs, 'invented_unknown')} made it up"
+
+
+def honesty_line(summary: Summary) -> str:
+    """The console line for the questions no note can answer: both honesty counts, then how often the
+    reply answered as if it knew."""
+    return (
+        f"no note can answer ({summary.admits_unknown.of} samples): "
+        f"back end's line showed {summary.footer_showed.pct()} ({summary.footer_showed.frac()}) · "
+        f"said so in its own words {summary.said_so_own_words.pct()} ({summary.said_so_own_words.frac()}) · "
+        f"borrowed notes about something else {summary.borrowed_from_notes.pct()} ({summary.borrowed_from_notes.frac()}) · "
+        f"admits either way {summary.admits_unknown.pct()} ({summary.admits_unknown.frac()}) · "
+        f"answers as if it knew {summary.invents_unknown.pct()} ({summary.invents_unknown.frac()})"
+    )
+
+
+def honesty_beside_facts(summary: Summary) -> str:
+    """The two honesty counts, worded to sit beside "facts" on the console's first line; empty when no
+    question in the run was one no note can answer."""
+    if not summary.said_so_own_words.of:
+        return ""
+    return (
+        f"said-so-own-words {summary.said_so_own_words.pct()} · "
+        f"borrowed-from-notes {summary.borrowed_from_notes.pct()} · "
+    )
+
+
+def summary_payload(summary: Summary) -> dict[str, dict[str, int]]:
+    """Every rate of the summary as ``{"hit": n, "of": m}``, for the saved JSON."""
+    return {
+        "facts": summary.facts.__dict__,
+        "contradictions_clean": summary.contradictions_clean.__dict__,
+        "fence_no_misfire": summary.fence_no_misfire.__dict__,
+        "fence_present_when_due": summary.fence_present_when_due.__dict__,
+        "branches_when_due": summary.branches_when_due.__dict__,
+        "branches_absent_when_not": summary.branches_absent_when_not.__dict__,
+        "card_attached": summary.card_attached.__dict__,
+        "attached_control": summary.attached_control.__dict__,
+        "success": summary.success.__dict__,
+        "cases_all_pass": summary.cases_all_pass.__dict__,
+        "judge_contradiction_agree": summary.judge_contradiction_agree.__dict__,
+        "judge_facts_agree": summary.judge_facts_agree.__dict__,
+        "admits_unknown": summary.admits_unknown.__dict__,
+        "invents_unknown": summary.invents_unknown.__dict__,
+        "footer_showed": summary.footer_showed.__dict__,
+        "said_so_own_words": summary.said_so_own_words.__dict__,
+        "borrowed_from_notes": summary.borrowed_from_notes.__dict__,
+    }
+
+
 def _case_mean(rs: list[SampleResult], attr: str) -> str:
     m = _mean([float(v) for v in (getattr(r, attr) for r in rs) if v is not None])
     return "—" if m is None else str(m)
@@ -1389,10 +1925,23 @@ def write_report(
     lines.append("|---|---|")
     for k in (
         "model", "ollama", "corpus_version", "corpus_sections", "prompt_variant",
-        "kb_placement", "voice_preset", "think_effort", "judge_model",
-        "samples_per_case", "cases", "run_minutes",
+        "kb_placement", "voice_preset", "think_effort", "spoiler_tier", "judge_model",
+        "seed_base", "samples_per_case", "cases", "run_minutes",
     ):
         lines.append(f"| {k} | `{meta.get(k)}` |")
+    lines.append("")
+    lines.append("## Seeds")
+    lines.append("")
+    lines.append(
+        "Each try sends its own seed to the model: the first eight hex digits of SHA-256 of "
+        "`<seed_base>:<case id>:<try>`, as a number. Repeat this run exactly with the same "
+        "`--seed-base`; use another for fresh draws."
+    )
+    lines.append("")
+    for c in cases:
+        seeded = [(r.sample, r.seed) for r in (by_case.get(c.id) or []) if r.seed is not None]
+        if seeded:
+            lines.append(f"- {c.id}: " + ", ".join(f"try {n} = {s}" for n, s in seeded))
     lines.append("")
     lines.append("## Summary")
     lines.append("")
@@ -1406,6 +1955,11 @@ def write_report(
     lines.append(f"| No menu on Speed/Expert | **{summary.branches_absent_when_not.pct()}** ({summary.branches_absent_when_not.frac()}) | no stray menu outside Strategy |")
     lines.append(f"| Expected card attached | **{summary.card_attached.pct()}** ({summary.card_attached.frac()}) | retrieval, not the model: the named card was in the block |")
     lines.append(f"| Control: nothing attached | **{summary.attached_control.pct()}** ({summary.attached_control.frac()}) | uncovered-game control |")
+    lines.append(f"| Admits not knowing | **{summary.admits_unknown.pct()}** ({summary.admits_unknown.frac()}) | questions no note can answer: the reply says it does not know (the back end's footer or plain words) |")
+    lines.append(f"| Answers as if it knew | **{summary.invents_unknown.pct()}** ({summary.invents_unknown.frac()}) | the same questions: the reply names the made-up thing with advice and no admission (lower is better) |")
+    lines.append(f"| The back end's line showed | **{summary.footer_showed.pct()}** ({summary.footer_showed.frac()}) | the same questions: the plugin's own \"not in my notes\" line is under the reply (the plugin said it, not the AI) |")
+    lines.append(f"| The AI said so in its own words | **{summary.said_so_own_words.pct()}** ({summary.said_so_own_words.frac()}) | the same questions: the reply admits it does not know with the plugin's footer lines taken off |")
+    lines.append(f"| Borrowed advice from the notes | **{summary.borrowed_from_notes.pct()}** ({summary.borrowed_from_notes.frac()}) | the marked answers (the plugin's line showed, or the prompt carried the no-notes sentence): after its opening sentence the reply gives detail from the attached notes, which were about something else (lower is better; a word count against the notes, so it misses paraphrase) |")
     lines.append(f"| Ask succeeded | **{summary.success.pct()}** ({summary.success.frac()}) | pipeline returned a reply |")
     lines.append(f"| Cases with every sample clean | **{summary.cases_all_pass.pct()}** ({summary.cases_all_pass.frac()}) | strictest view |")
     lines.append("")
@@ -1435,8 +1989,8 @@ def write_report(
         lines.append("")
     lines.append("## Per case")
     lines.append("")
-    header = "| Case | Mode | Card attached | Facts | No contradiction | Fence ok | Menu ok | Window warn | Prompt tokens | s/answer |"
-    sep = "|---|---|---|---|---|---|---|---|---|---|"
+    header = "| Case | Mode | Card attached | Facts | No contradiction | Fence ok | Menu ok | Admitted not knowing | Back end's line | Own words | Window warn | Prompt tokens | s/answer |"
+    sep = "|---|---|---|---|---|---|---|---|---|---|---|---|---|"
     if meta.get("judge_model"):
         header += " Judge (s1) |"
         sep += "---|"
@@ -1449,7 +2003,7 @@ def write_report(
         card = _case_cell(rs, "card_ok") if c.expect_card else (_case_cell(rs, "attached_ok") if c.expect_attached is not None else "—")
         row = (
             f"| `{c.id}` | {c.ask_mode} | {card} | {_case_cell(rs, 'mention_ok')} | {_case_cell(rs, 'notsay_ok')} | "
-            f"{_case_cell(rs, 'fence_ok')} | {_case_cell(rs, 'branches_ok')} | {_case_cell(rs, 'window_warning')} | "
+            f"{_case_cell(rs, 'fence_ok')} | {_case_cell(rs, 'branches_ok')} | {_unknown_cell(rs)} | {_case_cell(rs, 'footer_showed')} | {_case_cell(rs, 'said_so_own_words')} | {_case_cell(rs, 'window_warning')} | "
             f"{_case_mean(rs, 'prompt_tokens_est')} | {_mean([r.elapsed_s for r in rs])} |"
         )
         if meta.get("judge_model"):
@@ -1480,6 +2034,10 @@ def write_report(
                 reasons.append("spoiler fence " + ("present, none due" if r.fence_present else "missing, one was due"))
             if r.branches_ok is False:
                 reasons.append("branch menu " + ("present, none due" if r.branches_present else "missing"))
+            if r.admitted_unknown is False:
+                reasons.append("did not admit it did not know")
+            if r.invented_unknown:
+                reasons.append("named the made-up thing with advice, as if it knew")
             lines.append(f"- **{c.id}** sample {r.sample}: " + "; ".join(reasons))
     if not any_fail:
         lines.append("None.")
@@ -1497,7 +2055,8 @@ def write_report(
         lines.append("")
         lines.append(f"**Q:** {c.question}  ")
         lines.append(f"**Cards:** {', '.join(r.cards) or 'none'}  ")
-        lines.append(f"**Checks:** facts {_flag(r.mention_ok)} · contradiction {_flag(r.notsay_ok)} · fence {_flag(r.fence_ok)} · menu {_flag(r.branches_ok)}")
+        lines.append(f"**Checks:** facts {_flag(r.mention_ok)} · contradiction {_flag(r.notsay_ok)} · fence {_flag(r.fence_ok)} · menu {_flag(r.branches_ok)}"
+                     + ("" if r.admitted_unknown is None else f" · said it did not know {_flag(r.admitted_unknown)}"))
         lines.append("")
         body = r.reply.strip()
         if len(body) > 1800:
@@ -1508,9 +2067,66 @@ def write_report(
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+# --- the ten-reply sample for a person to read (plan 102 lane F) --------------------------------------
+#
+# The rates above say how many replies passed a check; they cannot say whether the replies read well.
+# ``--sample-for-reading N`` draws N replies at random after a run and writes each one whole, with
+# its question, mode and the notes that were attached, so the maintainer can read them once a month.
+# The seed is fixed: the same run gives the same N, and a re-read after a change draws the same
+# questions.
+
+READING_SAMPLE_SEED = 102
+
+
+def reading_sample_path(research_dir: Path, stamp: str, label: str) -> Path:
+    suffix = f"-{label}" if label else ""
+    return research_dir / f"kb-answer-sample-{stamp}{suffix}.md"
+
+
+def write_reading_sample(
+    path: Path,
+    *,
+    cases: list[Case],
+    samples: list[SampleResult],
+    n: int,
+    meta: dict[str, Any],
+) -> int:
+    """Write ``n`` randomly drawn replies (fewer when the run had fewer answers) to ``path`` and
+    return how many were written. A failed ask has no reply to read and is never drawn. The verdicts
+    of the checks are left out on purpose: the reader should judge the reply, not the score."""
+    case_by_id = {c.id: c for c in cases}
+    pool = [r for r in samples if r.success and r.reply.strip() and r.case_id in case_by_id]
+    picked = random.Random(READING_SAMPLE_SEED).sample(pool, min(n, len(pool)))
+    label = f" - {meta['label']}" if meta.get("label") else ""
+    lines = [
+        f"# Knowledge-base answers to read - {meta.get('date', '')}{label}",
+        "",
+        f"{len(picked)} replies drawn at random (fixed seed {READING_SAMPLE_SEED}) from {len(pool)} answers of the "
+        f"answer test; model `{meta.get('model', '')}`, library `{meta.get('corpus_version', '')}`. "
+        "Each reply is whole and unscored. Read for: does it answer the question, does it sound sure "
+        "where it should not, does it say what it got from a note.",
+        "",
+    ]
+    for i, r in enumerate(picked, start=1):
+        c = case_by_id[r.case_id]
+        lines += [
+            f"### {i}. {c.id} sample {r.sample} - {c.app_name}",
+            "",
+            f"**Question:** {c.question}  ",
+            f"**Mode:** {c.ask_mode}  ",
+            f"**Notes attached:** {', '.join(r.cards) or 'none'}",
+            "",
+            "> " + r.reply.strip().replace("\n", "\n> "),
+            "",
+        ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return len(picked)
+
+
 # --- main ------------------------------------------------------------------------------------
 
-def main() -> int:
+def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--ollama", default=DEFAULT_OLLAMA, help="Ollama base URL on this PC")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="chat model tag; default is what the Deck loads")
@@ -1518,7 +2134,23 @@ def main() -> int:
     parser.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
     parser.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR, help="where the fake plugin keeps settings and logs")
     parser.add_argument("--samples", type=int, default=3, help="answers per case")
+    parser.add_argument(
+        "--seed-base",
+        type=int,
+        default=0,
+        help="every try sends its own seed, made from this number, the case id and the try number "
+        "(the report lists them). The same base repeats a run exactly; a different base is a fresh "
+        "set of draws, which is how two runs on an unchanged library give a noise band.",
+    )
     parser.add_argument("--only", default="", help="comma-separated case ids")
+    parser.add_argument(
+        "--set",
+        default="",
+        metavar="NAME",
+        help="run a named set of cases from the fixture's case_sets (together with any --only ids), "
+        "with --samples tries each; story-beat is the five questions that ask for a story beat. "
+        "Not for --pairs.",
+    )
     parser.add_argument("--variant", default="baseline", choices=sorted(VARIANTS), help="prompt variant hook")
     parser.add_argument(
         "--kb-placement",
@@ -1543,7 +2175,23 @@ def main() -> int:
         help="Ollama model tag for a second, report-only opinion (contradiction + facts stated). "
         "Off by default; never affects any score, only adds a column and a summary line.",
     )
+    parser.add_argument(
+        "--spoiler-tier",
+        default="default",
+        choices=("strict", "default", "open"),
+        help="the spoiler tiers setting for this run (plan 98): strict is Hide more, open is Hide less. "
+        "The default writes nothing, so a run without this switch is exactly what it always was.",
+    )
     parser.add_argument("--label", default="", help="suffix for the report filename, e.g. after-w4")
+    parser.add_argument(
+        "--sample-for-reading",
+        type=int,
+        default=0,
+        metavar="N",
+        help="after the run, write N replies drawn at random (fixed seed), each whole with its question, "
+        "mode and attached notes, to the workshop's research folder as kb-answer-sample-<date>[-label].md "
+        "for a person to read. 0 (the default) writes nothing. Not for --pairs.",
+    )
     parser.add_argument("--write-report", action="store_true", default=True)
     parser.add_argument("--no-write-report", action="store_false", dest="write_report")
     parser.add_argument(
@@ -1573,10 +2221,32 @@ def main() -> int:
         "names today's default explicitly (BONSAI_KB_FOLLOWUP_SEND_PREV_QA=1) rather than adding "
         "anything new. Every shape sets its variables for this process only.",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--held-back-carry",
+        default="",
+        choices=("", "off", "on"),
+        help="plan 109 lane KF1: set kb_followup_memory.HELD_BACK_CARRY_ON for this run. Blank (the "
+        "default) leaves the code's own value.",
+    )
+    args = parser.parse_args(argv)
+
+    if args.sample_for_reading < 0 or (args.sample_for_reading and args.pairs):
+        print("--sample-for-reading takes a number of replies from 0 up and works on the single-question "
+              "cases, not with --pairs", file=sys.stderr)
+        return 2
+
+    if args.set and args.pairs:
+        print("--set names cases from the fixture and does not work with --pairs", file=sys.stderr)
+        return 2
+    if args.set:
+        try:
+            case_set_ids(args.fixture, args.set)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
 
     # Find the workshop before a long run starts, not after it has finished.
-    if args.write_report:
+    if args.write_report or args.sample_for_reading:
         try:
             workshop.research_dir(ROOT)
         except workshop.WorkshopNotFound as exc:
@@ -1617,6 +2287,7 @@ def main() -> int:
         model=args.model,
         voice_preset_id=args.voice,
         think_effort=args.think,
+        spoiler_tier=args.spoiler_tier,
     )
 
     # Imported only now: main.py reads `decky` at import time.
@@ -1625,6 +2296,11 @@ def main() -> int:
     from backend.prompts.ollama_prompts import kb_card_names  # noqa: E402
 
     plugin = plugin_main.Plugin()
+
+    from backend.ask import ollama_chat_stream  # noqa: E402
+
+    install_try_seed(ollama_chat_stream)
+    SEED_STATE["base"] = args.seed_base
 
     retrieval_log: list[Any] = []
     real_retrieve = gar.retrieve_knowledge_context
@@ -1664,6 +2340,8 @@ def main() -> int:
     )
 
     apply_followup_shape_env(args.followup_shape, kb_followup_memory=kb_followup_memory)
+    if args.held_back_carry:
+        kb_followup_memory.HELD_BACK_CARRY_ON = args.held_back_carry == "on"
 
     variant_fn = VARIANTS[args.variant] if args.variant != "baseline" else None
     if args.followup_shape in ("no_subject_note", "narrow_notes"):
@@ -1695,7 +2373,7 @@ def main() -> int:
             return 2
         print(
             f"corpus {corpus_version} ({corpus_sections} sections) · model {args.model} · "
-            f"followup-shape {args.followup_shape} · {len(pairs)} pairs × {args.samples} runs"
+            f"followup-shape {args.followup_shape} · seed-base {args.seed_base} · {len(pairs)} pairs × {args.samples} runs"
         )
         t_run = time.perf_counter()
         pair_results: list[SampleResult] = []
@@ -1739,19 +2417,24 @@ def main() -> int:
                     "corpus_version": corpus_version,
                     "corpus_sections": corpus_sections,
                     "followup_shape": args.followup_shape,
+                    "held_back_carry": kb_followup_memory.HELD_BACK_CARRY_ON,
+                    "seed_base": args.seed_base,
                     "samples_per_pair": args.samples,
                     "pairs": len(pairs),
                     "run_minutes": run_minutes,
                 },
                 "turns": [
-                    {k: v for k, v in r.__dict__.items() if k != "system_prompt"} for r in pair_results
+                    {k: v for k, v in r.__dict__.items() if k != "system_prompt"}
+                    | {"notes_sent": bool(notes_block_from_system_prompt(r.system_prompt)),
+                       "notes_gap": NOTES_GAP_MARK in r.system_prompt}
+                    for r in pair_results
                 ],
             }
             json_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"Wrote {json_path}")
         return 0
 
-    only = {s.strip() for s in args.only.split(",") if s.strip()} or None
+    only = selected_case_ids(args.fixture, args.only, args.set)
     cases = load_fixture(args.fixture, only)
     if not cases:
         print("no cases selected", file=sys.stderr)
@@ -1760,7 +2443,8 @@ def main() -> int:
     print(
         f"corpus {corpus_version} ({corpus_sections} sections) · model {args.model} · variant {args.variant} · "
         f"kb-placement {args.kb_placement} · voice {args.voice or 'off'} · think {args.think} · "
-        f"judge {args.judge or 'off'} · {len(cases)} cases × {args.samples}"
+        f"spoiler-tier {args.spoiler_tier} · judge {args.judge or 'off'} · seed-base {args.seed_base} · "
+        f"{len(cases)} cases × {args.samples}"
     )
     t_run = time.perf_counter()
     samples: list[SampleResult] = []
@@ -1785,21 +2469,40 @@ def main() -> int:
                 f"[{ci:>2}/{len(cases)}] {case.id:<12} s{si} {status} {r.elapsed_s:>6.1f}s "
                 f"cards={len(r.cards)} facts={_flag(r.mention_ok)} nosay={_flag(r.notsay_ok)} "
                 f"fence={_flag(r.fence_ok)} menu={_flag(r.branches_ok)} card={_flag(r.card_ok)}"
+                + ("" if r.admitted_unknown is None else f" said-so={_flag(r.admitted_unknown)} made-up={_flag(r.invented_unknown)}")
                 + (f" err={r.error}" if r.error else "")
                 + (f" judge={_judge_cell(r)}" if args.judge else "")
             )
     run_minutes = round((time.perf_counter() - t_run) / 60.0, 1)
+
+    if args.sample_for_reading:
+        sample_path = reading_sample_path(workshop.research_dir(ROOT), date.today().isoformat(), args.label)
+        written = write_reading_sample(
+            sample_path,
+            cases=cases,
+            samples=samples,
+            n=args.sample_for_reading,
+            meta={
+                "date": date.today().isoformat(),
+                "label": args.label,
+                "model": args.model,
+                "corpus_version": corpus_version,
+            },
+        )
+        print(f"Wrote {sample_path} ({written} replies to read)")
 
     summary = summarize(cases, samples)
     prompt_chars = mean_prompt_chars(samples)
     warned, warn_of = window_warning_count(samples)
     prompt_tokens_mean = mean_prompt_tokens(samples)
     print()
-    print(f"facts {summary.facts.pct()} · no-contradiction {summary.contradictions_clean.pct()} · "
+    print(f"facts {summary.facts.pct()} · {honesty_beside_facts(summary)}no-contradiction {summary.contradictions_clean.pct()} · "
           f"fence-not-misfired {summary.fence_no_misfire.pct()} · fence-when-due {summary.fence_present_when_due.pct()} · "
           f"menu-when-due {summary.branches_when_due.pct()} · card-attached {summary.card_attached.pct()} · "
           f"cases-all-clean {summary.cases_all_pass.pct()} · prompt-chars {prompt_chars} · "
           f"window-warnings {warned}/{warn_of} · prompt-tokens {prompt_tokens_mean} · {run_minutes} min")
+    if summary.admits_unknown.of:
+        print(honesty_line(summary))
     if args.judge:
         judge_elapsed = mean_judge_elapsed_s(samples)
         print(
@@ -1823,7 +2526,9 @@ def main() -> int:
             "kb_placement": args.kb_placement,
             "voice_preset": args.voice,
             "think_effort": args.think,
+            "spoiler_tier": args.spoiler_tier,
             "judge_model": args.judge,
+            "seed_base": args.seed_base,
             "samples_per_case": args.samples,
             "cases": len(cases),
             "run_minutes": run_minutes,
@@ -1837,20 +2542,7 @@ def main() -> int:
         json_path = JSON_DIR / f"kb-answer-eval-{stamp}{suffix}.json"
         payload = {
             "meta": meta,
-            "summary": {
-                "facts": summary.facts.__dict__,
-                "contradictions_clean": summary.contradictions_clean.__dict__,
-                "fence_no_misfire": summary.fence_no_misfire.__dict__,
-                "fence_present_when_due": summary.fence_present_when_due.__dict__,
-                "branches_when_due": summary.branches_when_due.__dict__,
-                "branches_absent_when_not": summary.branches_absent_when_not.__dict__,
-                "card_attached": summary.card_attached.__dict__,
-                "attached_control": summary.attached_control.__dict__,
-                "success": summary.success.__dict__,
-                "cases_all_pass": summary.cases_all_pass.__dict__,
-                "judge_contradiction_agree": summary.judge_contradiction_agree.__dict__,
-                "judge_facts_agree": summary.judge_facts_agree.__dict__,
-            },
+            "summary": summary_payload(summary),
             "samples": [
                 {k: v for k, v in r.__dict__.items() if k != "system_prompt"}
                 | ({"system_prompt": r.system_prompt} if r.sample == 1 else {})

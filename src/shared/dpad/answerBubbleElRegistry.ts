@@ -37,11 +37,12 @@
  *     fires and the wrong bubble gets noted down under the new reply's key. Everything downstream
  *     trusts that wrong note — a hidden-spoiler fence that is genuinely on screen is never found
  *     inside it, so pressing Down walks straight past the hidden text to the row of reply actions
- *     instead of revealing it. Measured on device 2026-08-26 (`runs/SPOILER-REVEAL-reachability.json`):
- *     a ten-step walk went bubble -> Helpful -> Retry -> ... and never reached a fence that should
- *     have been reachable. Turned out to be the same underlying bug as one already being tracked
- *     (MICRO-04), just one file further up the chain than first guessed.
+ *     instead of revealing it. Measured on the Deck: a ten-step walk went bubble -> Helpful -> Retry
+ *     -> ... and never reached a fence that should have been reachable. It is the same defect as
+ *     asking `activeElement` which reply stop has focus (see uiDocument's `elementHasGamepadFocus`),
+ *     one file further up the chain.
  */
+import { forgetAnswerPartLeft } from "./answerPartLeft";
 import { rememberUiDocument, uiGamepadFocusElement } from "./uiDocument";
 
 const bubbleByKey = new Map<string, HTMLElement>();
@@ -70,6 +71,7 @@ export function registerAnswerBubbleNav(answerKey: string, holder: BubbleNavHold
  * — that verification, not this call, is what reports success.
  */
 export function takeAnswerBubbleNavFocus(answerKey: string): void {
+  forgetAnswerPartLeft();
   try {
     bubbleNavByKey.get(answerKey)?.current?.TakeFocus?.(true);
   } catch {
@@ -81,7 +83,7 @@ export function registerAnswerBubbleEl(answerKey: string, el: HTMLElement | null
   if (!answerKey) return;
   // `el.isConnected` asks the node about its own tree. The previous `document.contains(el)` asked
   // SharedJSContext's shell document, which never contains our nodes, so nothing was ever stored
-  // and every registry lookup missed (measured on device 2026-08-04).
+  // and every registry lookup missed (measured on the Deck).
   if (el && el.isConnected) {
     rememberUiDocument(el);
     bubbleByKey.set(answerKey, el);
@@ -112,11 +114,12 @@ export function getRegisteredAnswerBubble(answerKey: string): HTMLElement | null
  * screen and focusable, so the masked-spoiler diversion in `handleAnswerBubbleMoveDown` finds
  * nothing and Down walks straight past to the reply actions.
  *
- * That is the shape measured on device 2026-08-26 (`runs/SPOILER-REVEAL-reachability.json`): a
+ * That is the shape measured on the Deck: a
  * 10-step walk went bubble -> Helpful -> Retry -> ... and never reached a fence whose own
  * preconditions — Focusable, tabindex 0, inViewport, inScroller — all held.
  *
- * Same defect as MICRO-04, one file further up the chain than the roadmap's lead guessed.
+ * Same defect as asking `activeElement` which reply stop has focus (see uiDocument's
+ * `elementHasGamepadFocus`), one file further up the chain.
  */
 export function resolveFocusedAnswerBubble(): HTMLElement | null {
   const active = uiGamepadFocusElement();

@@ -1,14 +1,12 @@
 /**
  * Title: Settings tab
  *
- * Purpose: The Settings tab — screenshot quality, text size, whether the Ask bar remembers
- * what you typed, story spoiler masking, how many suggestion chips show,
- * voice input settings, the AI's voice & personality
- * picker, whether the Developer tab is visible, and two buttons for
- * clearing cached data or wiping everything back to a fresh install.
- * Nothing about talking to Ollama lives here — that is the whole Ollama tab.
+ * Purpose: The Settings tab: the chat's own settings (how big the words are, how many suggestions show, whether the
+ * question box remembers), spoilers, characters, screenshots, voice input, the four permissions, the
+ * Developer tab's switch with the two buttons that clear things, and About.
+ * Nothing about the AI itself lives here: that is the AI tab.
  *
- * Folded (plan 91 § 2b, plan 92 T1): each of the nine sections is one line (FoldedSection) showing a summary
+ * Folded: each section is one line (FoldedSection) showing a summary
  * of its values; A opens or closes it, several can be open at once. Inside, one line per setting; a row's
  * longer text shows in the help strip at the bottom of the panel while the ring is on it; the floating
  * Open all button opens or closes every section.
@@ -16,35 +14,31 @@
  * Used for: The Settings tab in index.tsx.
  *
  * Solves: One tab for every general plugin setting that is not about
- * Ollama itself, each section wired into the next so the D-pad has a
+ * the AI itself, each section wired into the next so the D-pad has a
  * predictable path all the way down.
  *
- * Does not: Host anything about the Ollama connection, models, or the
+ * Does not: Host anything about the connection to the AI, its models, or the
  * knowledge base — see OllamaTab for that.
  *
  * How it works:
  *
- *     ┌─ Settings tab ─────────────────────────────────────┐
- *     │ Screenshot quality     <- Save memory / Balanced /    │
- *     │                           Best detail                 │
- *     │ Text size              <- Small / Normal / Large,     │
- *     │                           its own file, see           │
- *     │                           SettingsTabChatTextSizeRow  │
- *     │ Remember what I typed  <- one on/off switch           │
- *     │ Story spoilers         <- hide-until-tap toggle       │
- *     │ Suggestion chips       <- one chip vs two toggle      │
- *     │ Voice input            <- its own file, see           │
- *     │                           VoiceInputSettingsSection   │
- *     │ AI voice & personality <- its own file, see           │
- *     │                           SettingsTabCharacterSection │
- *     │ Data                   <- its own file, see           │
- *     │                           SettingsTabDataSection      │
- *     └───────────────────────────────────────────────────────┘
+ *     ┌─ Settings tab ─────────────────────────────────────────┐
+ *     │ Chat                 <- Text size, Suggestion chips,   │
+ *     │                         Remember what I typed          │
+ *     │ Spoilers             <- hide until I tap, how much     │
+ *     │ Characters           <- characters/SettingsTab-        │
+ *     │                         CharacterSection               │
+ *     │ Screenshots          <- quality, the notice's switch   │
+ *     │ Voice input          <- VoiceInputSettingsSection      │
+ *     │ Permissions          <- sections/PermissionsSection    │
+ *     │ Reset and developer  <- SettingsTabDataSection         │
+ *     │ About                <- sections/AboutSection          │
+ *     └────────────────────────────────────────────────────────┘
  *
- * 1. The sections and their words live in features/folded-tabs/settingsTabFolds.ts; the chain the D-pad
+ * 1. The sections and their words live in settingsTabFolds.ts; the chain the D-pad
  *    follows between them in useSettingsTabFocus.ts. This file wraps each section's rows in a
  *    FoldedSection inside one FoldedColumn and hands each section's first control Up (to its line) and its
- *    last control Down (to the next line).
+ *    last control Down (to the next line). Between two rows of one section Steam steps along the column.
  * 2. Most rows here are a plain switch or a row of buttons built from a fixed option list, each one
  *    reading and writing a setting directly with no local state of its own.
  * 3. Clear cache and Clear all data both open a Steam ConfirmModal before doing anything (see
@@ -63,11 +57,17 @@ import { VoiceInputSettingsSection } from "../voice/VoiceInputSettingsSection";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { SettingsTabChatTextSizeRow, type ChatTextSizeSetting } from "./SettingsTabChatTextSizeRow";
 import { SettingsTabChoiceRow } from "./SettingsTabChoiceRow";
+import { SettingsTabSuggestionChipsRow, type SuggestionChipsSetting } from "./SettingsTabSuggestionChipsRow";
+import { SettingsTabScreenshotNoticeRow } from "./SettingsTabScreenshotNoticeRow";
+import { SettingsTabSpoilerTierRow, type SpoilerTierSetting } from "./SettingsTabSpoilerTierRow";
 import { SettingsTabCharacterSection } from "../characters/SettingsTabCharacterSection";
 import { SettingsTabDataSection } from "./SettingsTabDataSection";
 import { useSettingsTabFocus } from "./useSettingsTabFocus";
+import { PermissionsSection, type PermissionsSectionProps } from "./sections/PermissionsSection";
+import { AboutSection, type AboutSectionProps } from "./sections/AboutSection";
 import type { VoiceSttModelId } from "./bonsaiSettingsSchema";
-import { chainIds, FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
+import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
+import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 import { FoldAllButton } from "../folded-tabs/FoldAllButton";
 import { TabHelpStrip } from "../folded-tabs/TabHelpStrip";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
@@ -87,8 +87,11 @@ export type SettingsTabProps = {
   unifiedInputPersistenceMode: UnifiedInputPersistenceMode;
   setUnifiedInputPersistenceMode: (v: UnifiedInputPersistenceMode) => void;
 
-  /** How big the words are, everywhere in the plugin: small, normal or large (plan 87 call 3, plan 89). */
+  /** How big the words are, everywhere in the plugin: tiny, small, normal or large. */
   chatTextSizeSetting: ChatTextSizeSetting;
+
+  /** How much a Strategy answer hides: Hide more, Default or Hide less. */
+  spoilerTierSetting: SpoilerTierSetting;
 
   aiCharacterEnabled: boolean;
   setAiCharacterEnabled: (v: boolean) => void;
@@ -104,9 +107,8 @@ export type SettingsTabProps = {
   strategySpoilerMaskingEnabled: boolean;
   setStrategySpoilerMaskingEnabled: (v: boolean) => void;
 
-  /** One suggestion chip with the whole column instead of two side by side. Off by default (D43). */
-  presetSingleChip: boolean;
-  setPresetSingleChip: (v: boolean) => void;
+  /** How many suggestion buttons sit above the question box: Two, One or Off. */
+  suggestionChipsSetting: SuggestionChipsSetting;
 
   voiceSttModel: VoiceSttModelId;
   setVoiceSttModel: (v: VoiceSttModelId) => void;
@@ -119,6 +121,9 @@ export type SettingsTabProps = {
   onCompleteDeckyModalClose: (close: () => void) => void;
   onResetSession: () => void;
   onClearAllPluginData: () => void | Promise<void>;
+
+  /** What Permissions and About need, as one bundle. */
+  movedSections: { permissions: PermissionsSectionProps; about: AboutSectionProps };
 };
 
 /**
@@ -140,6 +145,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   unifiedInputPersistenceMode,
   setUnifiedInputPersistenceMode,
   chatTextSizeSetting,
+  spoilerTierSetting,
   aiCharacterEnabled,
   setAiCharacterEnabled,
   aiCharacterRandom,
@@ -151,8 +157,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   setShowDeveloperTab,
   strategySpoilerMaskingEnabled,
   setStrategySpoilerMaskingEnabled,
-  presetSingleChip,
-  setPresetSingleChip,
+  suggestionChipsSetting,
   voiceSttModel,
   setVoiceSttModel,
   microphoneAccessEnabled,
@@ -162,29 +167,27 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onCompleteDeckyModalClose,
   onResetSession,
   onClearAllPluginData,
+  movedSections: { permissions, about },
 }) => {
   const { chain, bodyRef } = useSettingsTabFocus();
   const summaries = settingsSectionSummaries({
-    screenshotAttachmentPreset,
     chatTextSize: chatTextSizeSetting.value,
-    rememberTyped: unifiedInputPersistenceMode === "persist_all",
     spoilerMasking: strategySpoilerMaskingEnabled,
-    singleChip: presetSingleChip,
-    voiceSttModel,
     aiCharacterEnabled,
-    showDeveloperTab,
+    screenshotAttachmentPreset,
+    voiceSttModel,
+    permissions,
   });
   /** Up from a section's first control goes to its line; Down from its last goes to the next line. */
   const up = (id: SettingsSectionId) => () => takeFoldLine(SETTINGS_FOLD_TAB, id);
   const down = (id: SettingsSectionId) => () => foldLineBelow(SETTINGS_FOLD_TAB, chain, id);
-  const both = (id: SettingsSectionId) => ({ onMoveUp: up(id), onMoveDown: down(id) });
   const fold = (id: SettingsSectionId, children: React.ReactNode) => (
     <FoldedSection
       key={id}
       tab={SETTINGS_FOLD_TAB}
       chain={chain}
       id={id}
-      title={SETTINGS_SECTIONS.find((x) => x.id === id)?.title ?? id}
+      title={SETTINGS_SECTIONS.find((x) => x.id === id)!.title}
       summary={summaries[id]}
     >
       <div ref={bodyRef(id)}>{children}</div>
@@ -198,40 +201,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     >
       <FoldedColumn>
         {fold(
-          "screenshot",
+          "chat",
           <PanelSection>
-            <SettingsTabChoiceRow
-              label="Screenshot quality"
-              help={SETTINGS_ROW_HELP.screenshot}
-              options={SCREENSHOT_ATTACHMENT_PRESET_OPTIONS.map((option) => ({
-                id: option,
-                label: SCREENSHOT_PRESET_LABEL[option],
-                ariaLabel: `Set screenshot quality to ${SCREENSHOT_PRESET_LABEL[option]}`,
-              }))}
-              value={screenshotAttachmentPreset}
-              onPick={setScreenshotAttachmentPreset}
-              nav={both("screenshot")}
-            />
-          </PanelSection>,
-        )}
-
-        {fold(
-          "textsize",
-          <PanelSection>
-            <SettingsTabChatTextSizeRow setting={chatTextSizeSetting} nav={both("textsize")} />
-          </PanelSection>,
-        )}
-
-        {fold(
-          "remember",
-          <PanelSection>
+            <SettingsTabChatTextSizeRow setting={chatTextSizeSetting} nav={{ onMoveUp: up("chat") }} />
+            <SettingsTabSuggestionChipsRow setting={suggestionChipsSetting} />
             <PanelSectionRow>
               <DenseSwitchRow
                 label="Remember what I typed"
                 help={SETTINGS_ROW_HELP.remember}
                 checked={unifiedInputPersistenceMode === "persist_all"}
                 onChange={(checked) => setUnifiedInputPersistenceMode(checked ? "persist_all" : "no_persist")}
-                nav={both("remember")}
+                nav={{ onMoveDown: down("chat") }}
+                navOnWrapper
               />
             </PanelSectionRow>
           </PanelSection>,
@@ -246,37 +227,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 help={SETTINGS_ROW_HELP.spoilers}
                 checked={strategySpoilerMaskingEnabled}
                 onChange={(checked) => setStrategySpoilerMaskingEnabled(checked)}
-                nav={both("spoilers")}
+                nav={{ onMoveUp: up("spoilers"), onMoveDown: () => takeNavFocus("spoiler-tier-default") }}
+                navOnWrapper
               />
             </PanelSectionRow>
+            <SettingsTabSpoilerTierRow setting={spoilerTierSetting} nav={{ onMoveDown: down("spoilers") }} />
           </PanelSection>,
-        )}
-
-        {fold(
-          "chips",
-          <PanelSection>
-            <PanelSectionRow>
-              <DenseSwitchRow
-                label="Show one chip instead of two"
-                help={SETTINGS_ROW_HELP.chips}
-                checked={presetSingleChip}
-                onChange={(checked) => setPresetSingleChip(checked)}
-                nav={both("chips")}
-              />
-            </PanelSectionRow>
-          </PanelSection>,
-        )}
-
-        {fold(
-          "voiceinput",
-          <VoiceInputSettingsSection
-            voiceSttModel={voiceSttModel}
-            setVoiceSttModel={setVoiceSttModel}
-            microphoneAccessEnabled={microphoneAccessEnabled}
-            onJumpToPermission={onJumpToPermission}
-            onMoveUpFromFirst={up("voiceinput")}
-            onMoveDownFromLast={down("voiceinput")}
-          />,
         )}
 
         {fold(
@@ -296,6 +252,43 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         )}
 
         {fold(
+          "screenshot",
+          <PanelSection>
+            <SettingsTabChoiceRow
+              label="Picture quality"
+              help={SETTINGS_ROW_HELP.screenshot}
+              options={SCREENSHOT_ATTACHMENT_PRESET_OPTIONS.map((option) => ({
+                id: option,
+                label: SCREENSHOT_PRESET_LABEL[option],
+                ariaLabel: `Set picture quality to ${SCREENSHOT_PRESET_LABEL[option]}`,
+              }))}
+              value={screenshotAttachmentPreset}
+              onPick={setScreenshotAttachmentPreset}
+              nav={{ onMoveUp: up("screenshot") }}
+            />
+            {/* The screenshot notice's switch sits right under the buttons. Down from the buttons to it is Steam's own step. */}
+            <SettingsTabScreenshotNoticeRow nav={{ onMoveDown: down("screenshot") }} onJumpToPermission={onJumpToPermission} />
+          </PanelSection>,
+        )}
+
+        {fold(
+          "voiceinput",
+          <VoiceInputSettingsSection
+            voiceSttModel={voiceSttModel}
+            setVoiceSttModel={setVoiceSttModel}
+            microphoneAccessEnabled={microphoneAccessEnabled}
+            onJumpToPermission={onJumpToPermission}
+            onMoveUpFromFirst={up("voiceinput")}
+            onMoveDownFromLast={down("voiceinput")}
+          />,
+        )}
+
+        {fold(
+          "permissions",
+          <PermissionsSection {...permissions} onMoveUpFromFirst={up("permissions")} onMoveDownFromLast={down("permissions")} />,
+        )}
+
+        {fold(
           "data",
           <SettingsTabDataSection
             showDeveloperTab={showDeveloperTab}
@@ -308,12 +301,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             onMoveDownFromLast={down("data")}
           />,
         )}
+
+        {fold(
+          "about",
+          <AboutSection {...about} onMoveUpFromFirst={up("about")} onMoveDownFromLast={down("about")} />,
+        )}
       </FoldedColumn>
 
       {/* Room under the last line, so the last rows can scroll up clear of the strip and the button. */}
       <div className="bonsai-fold-tail" aria-hidden="true" />
       <TabHelpStrip tab={SETTINGS_FOLD_TAB}>
-        <FoldAllButton tab={SETTINGS_FOLD_TAB} sections={chainIds(chain)} />
+        <FoldAllButton tab={SETTINGS_FOLD_TAB} chain={chain} />
       </TabHelpStrip>
     </div>
   );

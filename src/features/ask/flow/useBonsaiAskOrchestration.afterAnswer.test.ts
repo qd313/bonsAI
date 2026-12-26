@@ -315,3 +315,40 @@ describe("a checklist whose game is no longer running (plan 78, finding 3)", () 
     });
   });
 });
+
+describe("an answer is never labelled Auto (plan 110)", () => {
+  beforeEach(() => {
+    resetFakeDeckyRpc();
+  });
+
+  /** Ask one question with the panel on `askMode`; the back end's reply carries no mode of its own. */
+  async function askWithPanelOn(askMode: "auto" | "strategy") {
+    setRpcHandler("start_background_game_ai", () => ({
+      accepted: true,
+      status: "completed",
+      success: true,
+      response: "Hit the left arm first.",
+      request_id: 61,
+      app_id: "570",
+    }));
+    const hook = renderHook(() => useBonsaiAskOrchestration(makeArgs({ askMode })));
+    await act(async () => {
+      await hook.result.current.onAskOllama("where is the key");
+    });
+    return hook.result.current.lastExchange;
+  }
+
+  it("sends the question as Auto but leaves the answer's own mode unset, so a reply chip follows the panel", async () => {
+    const exchange = await askWithPanelOn("auto");
+    expect(getRpcCallLog().find((c) => c.method === "start_background_game_ai")?.args[0]).toMatchObject({
+      ask_mode: "auto",
+    });
+    expect(exchange?.answer).toContain("Hit the left arm first.");
+    expect(exchange?.askMode).toBeUndefined();
+  });
+
+  it("still remembers a real answer mode the same way", async () => {
+    const exchange = await askWithPanelOn("strategy");
+    expect(exchange?.askMode).toBe("strategy");
+  });
+});

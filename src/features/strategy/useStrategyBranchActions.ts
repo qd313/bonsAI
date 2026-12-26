@@ -12,7 +12,7 @@
  * Does not: Ask anything on its own — onStrategyBranchPick hands its composed question to the
  *           Ask hook's own onAskOllama, handed in here. Does not own the checklist's per-game
  *           disk sync — see useStrategyChecklistSession for that.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-24. It must stay at exactly this
+ * Caution: Called from useBonsaiAskOrchestration. It must stay at exactly this
  *          point in the Ask hook's own hook list, after onAskOllama is declared — React
  *          matches hooks by the order they run, not by name, and this reads onAskOllama by
  *          closure rather than through a ref, so it must run after that callback exists.
@@ -25,6 +25,9 @@ import {
   STRATEGY_FOLLOWUP_PREFIX,
 } from "./strategyGuideFollowup";
 import { scheduleStrategyChecklistSessionSave } from "./strategyChecklistPersistence";
+import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
+import { wayToKeep } from "../ask/flow/answerWay";
+import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import type { LastExchangeSnapshot, PendingArchiveTurn } from "../../types/backgroundAsk";
 import type {
   StrategyChecklistState,
@@ -46,12 +49,13 @@ export type UseStrategyBranchActionsArgs = {
   /** The last question actually sent under Strategy mode, quoted back as "Earlier I asked". */
   lastStrategyAskQuestionRef: RefObject<string>;
   /** Sends the composed follow-up. Declared above this hook's call site in the Ask hook. */
-  onAskOllama: (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => Promise<void> | void;
+  onAskOllama: (overrideQuestion?: string, opts?: Pick<AskOllamaOpts, "threadQuestionDisplay" | "answerControl">) => Promise<void> | void;
 };
 
 export interface StrategyBranchActions {
   onStrategyBranchPick: (opt: { id: string; label: string }) => void;
-  onStrategyChecklistToggle: (itemId: string, checked: boolean) => void;
+  /** `how` "reveal" shows a covered route step (saved beside the ticks) and ticks nothing. */
+  onStrategyChecklistToggle: (itemId: string, checked: boolean, how?: "reveal") => void;
 }
 
 /**
@@ -117,9 +121,13 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
         .filter((line) => line.length > 0)
         .join("\n");
       /* Not written into the question box: the Ask takes the text as its override and clears the box
-         when the request starts, so the box only ever showed the raw prompt the model is sent, for as
-         long as the start took (KB-FOLLOWUP-QUOTE-02, plan 76 Deck run). */
-      void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}` });
+         when the request starts, so writing it there would show the raw prompt the model is sent, for as
+         long as the start took. */
+      /* With Quick chosen, a choice under an answer that was asked on Auto that once still brings its steps. */
+      void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}`, answerControl: wayToKeep(lastExchange?.way) });
+      /* The choices go away with the send, so the highlight goes to the question box. After the send has begun: that takes
+         the page's focus off whatever has it. */
+      takeNavFocus("unified-input");
     },
     [
       lastExchange,
@@ -135,9 +143,16 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
     ],
   );
 
-  const onStrategyChecklistToggle = useCallback((itemId: string, checked: boolean) => {
+  const onStrategyChecklistToggle = useCallback((itemId: string, checked: boolean, how?: "reveal") => {
     setStrategyChecklist((prev) => {
       if (!prev) return prev;
+      if (how === "reveal") {
+        const shown = prev.revealedIds ?? [];
+        if (shown.includes(itemId)) return prev;
+        const withShown: StrategyChecklistState = { ...prev, revealedIds: [...shown, itemId] };
+        scheduleStrategyChecklistSessionSave(withShown);
+        return withShown;
+      }
       const set = new Set(prev.checkedIds);
       if (checked) set.add(itemId);
       else set.delete(itemId);

@@ -18,7 +18,7 @@ import { DIR_LEFT, hearPress } from "./steamLeftPress";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../features/answer/transcript/MainTabChatTranscript";
 
 export const PARTS = 22;
-const ANSWER = Array.from({ length: PARTS }, (_, i) => `Part ${i + 1} ` + "and the advice runs on for a while. ".repeat(17)).join("\n\n");
+export const ANSWER = Array.from({ length: PARTS }, (_, i) => `Part ${i + 1} ` + "and the advice runs on for a while. ".repeat(17)).join("\n\n");
 /** The Deck's pane, the answer's box in it at rest, its height, and how far Steam slid the page on the way back. */
 export const [PANE_TOP, PANE_BOTTOM, STEAM_SLIDE] = [52, 765, 98];
 const [ANSWER_TOP, ANSWER_PX] = [150, 6253];
@@ -59,10 +59,13 @@ function box(top: number, height: number): DOMRect {
 
 /** Main is drawn only while it is the tab on screen: leaving it takes the answer out of the page. */
 let showMain: (on: boolean) => void = () => {};
+let changeProps: (changed: Partial<MainTabChatTranscriptProps>) => void = () => {};
 function MainOnScreen(p: MainTabChatTranscriptProps) {
   const [on, setOn] = useState(true);
+  const [changed, setChanged] = useState<Partial<MainTabChatTranscriptProps>>({});
   showMain = setOn;
-  return on ? <MainTabChatTranscript {...p} /> : null;
+  changeProps = setChanged;
+  return on ? <MainTabChatTranscript {...p} {...changed} /> : null;
 }
 
 export type LongAnswerOptions = {
@@ -151,14 +154,17 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
     owed = null;
     await settle();
   };
-  /** Main in the page again, Steam's ring round the whole answer and the page at `slideTo`, at once. */
-  const drawMain = (slideTo = STEAM_BACK_AT) => {
-    act(() => showMain(true));
+  /** Steam's ring round the whole answer, and the page scrolled for it to `slideTo`. */
+  const steamRingsAnswer = (slideTo = STEAM_BACK_AT) =>
     act(() => {
       page.steamMove(answer());
       scroll = slideTo;
       (answer() as PanelNavEl).__nav?.onGamepadFocus?.();
     });
+  /** Main in the page again, Steam's ring round the whole answer and the page at `slideTo`, at once. */
+  const drawMain = (slideTo = STEAM_BACK_AT) => {
+    act(() => showMain(true));
+    steamRingsAnswer(slideTo);
   };
   return {
     page,
@@ -203,6 +209,11 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
       await settle();
     },
     drawMain,
+    steamRingsAnswer,
+    /** Main in the page again, Steam's ring still outside it. On the Deck that lasts about 350 ms. */
+    drawMainOnly: () => act(() => showMain(true)),
+    /** The chat's props change, also while Main is off the screen. */
+    change: (changed: Partial<MainTabChatTranscriptProps>) => act(() => changeProps(changed)),
     /** Main goes off the screen: its answer is out of the page, and the ring is on something outside the chat. */
     async leaveMain() {
       act(() => showMain(false));

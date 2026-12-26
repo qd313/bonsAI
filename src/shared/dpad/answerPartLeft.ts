@@ -17,6 +17,8 @@
  * menu also goes when the tab changes. One for another tab goes a second after Main is back, if the ring did not come to
  * the answer by then. An old note then never pulls the ring away from where a later press put it.
  *
+ * An answer that is saved gets a new key, also while Main is off the screen: `renameAnswerPartLeft()` takes the note along.
+ *
  * Gotcha: the answer is drawn anew when Main comes back (read on the Deck on 24 December, 3 of 3). So the note names the
  * part by its number, and the element that held the ring is good only for the way back from Steam's menu.
  */
@@ -61,6 +63,11 @@ export function rememberAnswerPartLeft(note: AnswerPartLeft): void {
 
 export function answerPartLeft(): AnswerPartLeft | null {
   return left;
+}
+
+/** The answer drawn under the key `from` is drawn under `to` now: the note goes with it (answerBubbleElRegistry.ts). */
+export function renameAnswerPartLeft(from: string, to: string): void {
+  if (left?.answerKey === from) left.answerKey = to;
 }
 
 /** Every Up or Down inside an answer, and every move of the plugin into one, says so here: the way back is over. */

@@ -42,7 +42,7 @@
  *     asking `activeElement` which reply stop has focus (see uiDocument's `elementHasGamepadFocus`),
  *     one file further up the chain.
  */
-import { forgetAnswerPartLeft } from "./answerPartLeft";
+import { forgetAnswerPartLeft, renameAnswerPartLeft } from "./answerPartLeft";
 import { rememberUiDocument, uiGamepadFocusElement } from "./uiDocument";
 
 const bubbleByKey = new Map<string, HTMLElement>();
@@ -70,6 +70,17 @@ export function answerBubbleNav(answerKey: string): BubbleNavHolder {
     if (answerKey) bubbleNavByKey.set(answerKey, holder);
   }
   return holder;
+}
+
+/**
+ * The answer drawn under the key `from` is drawn under `to` from now on: a written answer that was saved. What is kept
+ * about it goes along: Steam's node, and the place in it that a person left for another tab or for Steam's menu.
+ */
+export function renameAnswer(from: string, to: string): void {
+  const holder = bubbleNavByKey.get(from);
+  if (holder) bubbleNavByKey.set(to, holder);
+  bubbleNavByKey.delete(from);
+  renameAnswerPartLeft(from, to);
 }
 
 /**

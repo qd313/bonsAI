@@ -4,6 +4,7 @@ import {
   answerBubbleNav,
   getRegisteredAnswerBubble,
   registerAnswerBubbleEl,
+  renameAnswer,
   resolveFocusedAnswerBubble,
   takeAnswerBubbleNavFocus,
 } from "./answerBubbleElRegistry";
@@ -32,6 +33,15 @@ describe("Steam's node of an answer", () => {
     expect(answerBubbleNav("again")).toBe(first);
     takeAnswerBubbleNavFocus("again");
     expect(TakeFocus).toHaveBeenCalledOnce();
+  });
+
+  it("goes along when the written answer gets its saved name, and the next answer starts with an empty one", () => {
+    const [holder, TakeFocus] = [answerBubbleNav("live"), vi.fn()];
+    holder.current = { TakeFocus };
+    renameAnswer("live", "turn-9");
+    takeAnswerBubbleNavFocus("turn-9");
+    expect(TakeFocus).toHaveBeenCalledOnce();
+    expect(answerBubbleNav("live")).not.toBe(holder);
   });
 });
 

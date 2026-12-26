@@ -87,7 +87,8 @@ export type MainTabAskBarFocusRefs = {
  * itself instead of the press dying.
  * The four that do not (steps 1, 3 and 4) ask for no scroll too: their targets sit in the bottom dock, so the
  * browser would only slide the answer behind it.
- * 6. focusMicOrStop() — the mic / stop button in the input's other corner.
+ * 6. focusMicOrStop() — the mic / stop button in the input's other corner, by Steam's transfer onto the node the two
+ *    share ("ask-mic") first.
  * 7. focusAskModeButton() — the button that opens the Ask-mode picker.
  *    focusGameNameOr() — the running game's name while it is a button.
  * 8. Bundle the question box's four directions and the avatar's two
@@ -233,6 +234,9 @@ export function useMainTabAskBarFocus(
         : null;
     const btn = host?.querySelector<HTMLElement>("button.bonsai-unified-input-corner-right");
     if (!btn) return false;
+    /* Steam's transfer onto their shared node first (StripNavStop): with the page's focus gone a plain hop declined, and
+       Steam's own step then took Down from the box to the resting Ask, past Stop. */
+    if (transferHop("ask-mic", "to-mic-or-stop", () => btn)) return true;
     return plainDockHop(btn, "to-mic-or-stop");
   }, [refs.attachActionHostRef]);
 

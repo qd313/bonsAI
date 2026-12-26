@@ -9,7 +9,7 @@
  *          Every new button copied from a glass one repeated it.
  * Used for: Every `<Button>` / `<DialogButton>` in src/ (tests excluded).
  * How it works: reads each file with the TypeScript parser, finds buttons whose inline `style` sets a
- *          background (directly or by spreading SETTINGS_GLASS_BTN), and asks whether the button's
+ *          background (directly, or by spreading SETTINGS_GLASS_BTN or choiceButtonPaint), and asks whether the button's
  *          `className` names a class the plugin's real stylesheet draws a `.gpfocus` rule for
  *          (FOCUS_RING_BTN_CLASS counts). The ring classes are read from the stylesheet itself, so
  *          a class with no focus rule does not pass.
@@ -87,7 +87,7 @@ function buttonsWithoutRing(rings: Set<string>): Offender[] {
             if (attr.name.getText(sf) === "style") style = attr.initializer.getText(sf);
             if (attr.name.getText(sf) === "className") className = attr.initializer.getText(sf);
           }
-          const paintsFill = /\bbackground(Color|Image)?\s*:|\.\.\.SETTINGS_GLASS_BTN/.test(style);
+          const paintsFill = /\bbackground(Color|Image)?\s*:|\.\.\.(SETTINGS_GLASS_BTN|choiceButtonPaint)/.test(style);
           const words: string[] = className.match(/[\w-]+/g) ?? [];
           const ringed = words.includes("FOCUS_RING_BTN_CLASS") || words.some((w) => rings.has(w));
           if (paintsFill && !ringed) {

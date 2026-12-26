@@ -6,18 +6,18 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What happens | How many |
 |---|---|
-| Build | 89 |
-| Build after your pick | 19 |
+| Build | 91 |
+| Build after your pick | 15 |
 | The Deck looks first | 17 |
 | A test decides | 6 |
-| Close on paper | 6 |
+| Close on paper | 7 |
 | Leave as it is | 4 |
 | Only you | 1 |
-| The 0.7.0 chat | 3 |
+| The 0.7.0 chat | 4 |
 
 **Where from:** M main roadmap, K notes roadmap, F seen on test builds 4 to 8, N found on 25 December while checking.
 
-**The first half** (68 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (63).
+**The first half** (67 entries) is packages 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 18, 21, 27, 29, 32, 37. The rest is the second half (62).
 
 ## 1. The power line
 
@@ -62,7 +62,6 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | What a person notices | From | What happens |
 |---|---|---|
 | Asking about a place counts as naming its boss | N | Build |
-| When the notes are held back from the AI, a boss's name can be read while the answer is written | N | Build |
 | "Hornet" does not match "Hornet in Greenpath" | M | Build |
 | "Stuck" and "better" are taken for names | M | Build |
 | A boss's name is covered on the buttons but not in a list's title or steps | M | Build |
@@ -110,7 +109,6 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | What a person notices | From | What happens |
 |---|---|---|
 | "Where is the key?" is answered about the plugin's own screen | M | Build |
-| The AI reads "Local knowledge base" over the notes | M | Build |
 | "copy the ..." counts as a backup, whatever is copied | M | Build |
 | The Deck's power range leaks into game answers | M | Build |
 | A kept note ("never use spells") is read and ignored | F | A test decides |
@@ -279,10 +277,10 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 
 | What a person notices | From | What happens |
 |---|---|---|
-| "Open Permissions" is always white | M | Build after your pick |
-| After "Show thinking" the highlight is on the wrong level | F | Build after your pick |
-| The chosen Speech model is blue, not grey | F | Build after your pick |
-| "Open source only (recommen..." is cut | F | Build after your pick |
+| "Open Permissions" is always white | M | Build |
+| After "Show thinking" the highlight is on the wrong level | F | Build |
+| The chosen Speech model is blue, not grey | F | Build |
+| "Open source only (recommen..." is cut | F | Build |
 | "ready 5 min" is missing at Large | F | Build after your pick |
 
 ## 33. Tests: the PC's own AI
@@ -335,7 +333,9 @@ Written 2026-12-25 for [plan 118](../118-bugs-first-and-settings-by-asking.md) b
 | What a person notices | From | What happens |
 |---|---|---|
 | Taking the power line out of an answer can open a cover (cured the same evening) | N | The 0.7.0 chat |
+| When the notes are held back from the AI, a boss's name can be read while the answer is written (cured the same evening) | N | The 0.7.0 chat |
 | Harmless words readable for 0.75 s before their cover | F | Leave as it is |
+| The AI reads "Local knowledge base" over the notes (the screen says Knowledge base again) | M | Close on paper |
 | One wording in three gets no honesty line | K | Leave as it is |
 | A description you typed is erased by the Caveman change | M | Leave as it is |
 | An answer over 8 million letters loses its words | M | Leave as it is |

@@ -74,7 +74,7 @@ TABS.push({
       build: () => [t22Line("bonsAI has a list of phrases for such questions. In a test, more than half of the ways to ask were not on it."), s5Story(S5_STORY, {}), t22Cap("Lantern Vale is a made-up game, so nothing real is given away.")] },
     { id: "b5-A", group: "b5", label: "A", sug: true, title: "bonsAI compares it with example questions", desc: "",
       build: () => [t22Line("More story answers start under a cover. You wait no longer than today.", true), ...t22Views([["A story question", () => s5Story(S5_STORY, { cover: true })], ["Covered for nothing", () => [s5Story(S5_PLAIN, { cover: true }), h("p", { class: "t22-says" }, "This happens now and then. One tap on the cover opens it.")]]]),
-        t22Cap("It needs the small helper model that searches your game notes. Without that model all stays as today.")] },
+        t22Cap("It needs the small helper model that searches the knowledge base. Without that model all stays as today.")] },
     { id: "b5-B", group: "b5", label: "B", title: "The AI is asked first: is this about the ending?", desc: "",
       build: () => [t22Line("Every question in a story game waits a few seconds longer. Press “Show me”."), ...t22Views([["A story question", () => s5Story(S5_STORY, { check: true, cover: true })], ["Any other question", () => s5Story(S5_OIL, { check: true })]]),
         t22Cap("It works without the helper model. But the AI can be wrong too. The seconds here are an example.")] },

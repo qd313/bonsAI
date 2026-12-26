@@ -14,17 +14,17 @@ Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that n
 
 | What happens to them | How many |
 |---|---|
-| Build, the cause is known | 89 |
-| Build after your pick on a drawing | 19 |
+| Build, the cause is known | 91 |
+| Build after your pick on a drawing | 15 |
 | The Deck looks first, then build | 17 |
 | A test decides, no promise | 6 |
-| Close on paper, already fixed or not a fault | 6 |
+| Close on paper, already fixed or not a fault | 7 |
 | Leave as it is, my suggestion | 4 |
-| The 0.7.0 chat does it | 3 |
+| The 0.7.0 chat does it, or has done it | 4 |
 | Only you can check it | 1 |
 
-**That is 131 to work on, in two halves.** The first half has 68: what people notice, and every place where hidden story words can be read. The second has 63, mostly small.
-**I expect about 50 of the first 68 to be finished and seen on the Deck, and about 45 of the other 63 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
+**That is 129 to work on, in two halves.** The first half has 67: what people notice, and every place where hidden story words can be read. The second has 62, mostly small.
+**I expect about 50 of the first 67 to be finished and seen on the Deck, and about 45 of the other 62 if you let it run on.** Those are guesses from the last two sessions: about eight in ten fixes held, and one Deck check in seven missed at the first try.
 
 **One new feature: change bonsAI's settings by asking.** You type or say "make the text bigger". A small card names the setting, what it is and what it becomes. Nothing changes until you press yes, and "Undo" puts it back. Ask where the microphone is, and it takes you there.
 It works with the AI off. Only plain, common wordings at first: about half of what people think of will bring the card, the rest goes to the AI as today.
@@ -33,7 +33,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 
 ## 2. What comes first
 
-1. **Hidden words.** Six ways they can still be read. Two were found tonight: asking about a place counts as naming its boss, and a name can show while an answer is written if bonsAI kept its notes back from the AI. (A seventh, also found tonight, the 0.7.0 chat has cured already.)
+1. **Hidden words.** Five ways they can still be read. One was found tonight: asking about a place counts as naming its boss. (Two more, also found tonight, the 0.7.0 chat has cured already.)
 2. **Answers while they are written.** Words that vanish, a raw line of power settings, a rest that is swallowed.
 3. **What you typed.** Buttons that write over it, pictures that go along with the wrong question.
 4. **When the AI is silent.** "Install Ollama" for an AI that is installed, raw error texts.
@@ -45,7 +45,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 **Before go**
 
 - **Board 25: your picks.** Nine tabs, the first is the feature. The star is what I would take.
-- **Board 24: your picks.** The name of the library (it may still go into 0.7.0) and five small looks, built here.
+- **Board 24: picked on 25 December.** "Knowledge base" comes back and goes into 0.7.0. Four of the five small looks are built here. The fifth is shown to you again.
 
 **Four things to leave as they are, unless you say no**
 
@@ -132,7 +132,7 @@ Agreed between the two chats on 25 December.
 ## 9. For the one running the session
 
 - **At go:** read the 0.7.0 chat's last state, its report, `results-4.md`, `STATE.md` (lines with FILE), `books-3.md` and `.scratch/p118/finds-from-117.md`. Add what is new to `.scratch/p118/make_list.py` and run it with `write`. Read the picks of boards 24 and 25. Decision numbers start at D162.
-  **Bring this branch over only when `.scratch/p117/STATE.md` says "0.7.0 MERGED".** Look there for "CV6" too: if the 0.7.0 chat cured the names of held-back notes, strike that entry from package 6. The finds of builds 4 to 8 are on the roadmap by then (126 open bugs on 25 December), and `docs/roadmap.md` stood at 96.4 of its 100 KB, so make room before filing more.
+  **Bring this branch over only when `.scratch/p117/STATE.md` says "0.7.0 MERGED".** The finds of builds 4 to 8 are on the roadmap by then (126 open bugs on 25 December), and `docs/roadmap.md` stood at 96.4 of its 100 KB, so make room before filing more.
   Check every file and line of the packages at the new tip (one lookup helper for each part of the facts page, only the lines that moved).
 - **The second opinion has read the work packages** (25 December, Opus 5.6 max): "go after changes". All fifteen are in. At go it reads only what 0.7.0 changed since, and the packages it took as they stood (the page names them).
 - **The way of working is plan 117's** ([its section 10](117-nine-features-and-0-7-0.md)): three copies (`p118-all` to join, `p118-gate` for full checks, `p118-deck` for the build on the Deck), landing is moving straight ahead to a green commit, a journey in place of single checks. `experimental` is moved only by this session.
@@ -161,4 +161,5 @@ Agreed between the two chats on 25 December.
 - **22:31 to 22:43.** Seven read-only helpers checked every open bug and the feature. The paper was behind on six, 12 new ones found.
 - **22:41.** One of the new ones checked by hand (the power line and the cover): true. Given to the 0.7.0 chat, which cured it within minutes (`15f163da8`).
 - **22:59, the second opinion** (Opus 5.6 max, 11 minutes): "go after changes", fifteen of them. The biggest: two packages would have left story names readable, because a note that is not sent takes its cover away while the answer is written. Checked in the code: true. The new feature lost its back-end part and writes nothing into the chat. The test for Deep now also asks whether the question was answered.
+- **23:14, your picks on board 24:** the name "Knowledge base" and four looks. By then the 0.7.0 chat had cured the names of held-back notes too (`fb0c81137`).
 - **22:42, your word in the 0.7.0 chat:** no check twice. Ten films, the P84 rows on the own screen and the check with the monitor plugged in come here.

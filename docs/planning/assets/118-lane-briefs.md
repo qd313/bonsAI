@@ -14,7 +14,7 @@ A start message is short: the package's number, the copy's path, the tip it was 
 2. **The hidden-words rule:** a change may shut a cover too early. It never opens one, not for a moment, not while the answer is being written. A package marked **HW** proves it with the made-up-answer comparison plan 117's cover lane used
    (every old answer and 3,000 made-up ones, before and after), and the second opinion reads it before it lands.
 3. **Drawn things are copied letter for letter** from the board's source: `docs/demos/mockup-board-25/src/` and, for package 32, `docs/demos/mockup-board-24/src/`. The tab's `settled` list counts too. No pick, no build.
-4. New names only: AI, Waiting and memory, Spoilers, Speech model, Characters. The library's name is whatever board 24, tab 1 says by then.
+4. New names only: AI, Waiting and memory, Spoilers, Speech model, Characters. The library is called **Knowledge base** (picked on 25 December, in 0.7.0). Where the facts page proposes "Game notes", write "Knowledge base".
 5. New code goes in new files. No growth limit is raised. A new hook in the Ask hook: `tests/test_ask_hook_order.py` and `tests/contracts/ask-hook-order.json` in the same commit.
 6. Anything that moves the highlight: a walk test with Steam's own scroll, one with the panel's focus lost (`src/test-harness/lostFocusPanel.tsx`), a line in `docs/focus-graph.md`.
 7. Anything that changes what is sent to the AI is measured on this PC, one change at a time: the questions are written first, by a helper who has not seen the change, and kept from the builder. Three answers each, before and after, judged without knowing which is
@@ -29,7 +29,7 @@ A start message is short: the package's number, the copy's path, the tip it was 
 
 **This page was read by the second opinion on 25 December** ("go after changes", fifteen of them, all in). Not read closely by it: 4, 10, 12, 18 to 24, 26, 28, 30 to 36, 39, 40.
 
-**How a name gets its cover, because four packages touch it:** the names come from the titles of the notes found for the question (`strategy_spoiler_policy.py:422-491`). The finished answer takes them from the found notes, **the live answer from the text sent to the AI** (`response_verify.py:555`). So a note that is not sent takes its cover away while the answer is written. Package 6 mends that first: the live cover gets the names handed over, not read out of the text. 27 builds on it.
+**How a name gets its cover, because four packages touch it:** the names come from the titles of the notes found for the question (`strategy_spoiler_policy.py:422-491`). The finished answer takes them from the found notes, **the live answer from the text sent to the AI** (`response_verify.py:555`). So a note that was not sent took its cover away while the answer was written. **The 0.7.0 chat cured that the same evening (`fb0c81137`).** Read that commit before 6 and 27. 27 leaves notes out in a new way, so it must hand its names over the same way.
 
 ## Order, because of shared files
 
@@ -70,9 +70,9 @@ Test at the Deck's level: replay the recorded frames of build 6 (`plan117-C6-JUM
 
 **5. Status marks. HW. S-xh. First of all.** Take `b93f7d16e` as it is (it applies), run its tests. Then the misspelled closing mark: only spellings of the status mark, never the cover's or the Spy's. Then a wrong closing mark on the next line, while writing, **never reading past a cover's marks.** Deck: six crash questions beside Hollow Knight.
 
-**6. Names of bosses. HW. O-h. At go.** Order: the live cover gets the names handed over (above). Then "Name in Place" titles, **both halves together:** the short name counts as asked for, the place alone stops counting (a leak today), and the short name is what gets covered in the answer, the thinking, the buttons and the list. Title by title: "Dragons in Skyrim" must not cover every dragon. **The one opening that is allowed:** a name the person typed opens that one note. Then the everyday words, the same swap in a list's title and steps, the sentence about buttons in Quick. Of the 75 titles with " in " a list of all of them goes into
+**6. Names of bosses. HW. O-h. At go.** Order: "Name in Place" titles first, **both halves together:** the short name counts as asked for, the place alone stops counting (a leak today), and the short name is what gets covered in the answer, the thinking, the buttons and the list. Title by title: "Dragons in Skyrim" must not cover every dragon. **The one opening that is allowed:** a name the person typed opens that one note. Then the everyday words, the same swap in a list's title and steps, the sentence about buttons in Quick. Of the 75 titles with " in " a list of all of them goes into
 the report, each marked name-and-place or not, for the session to read. A swapped step must not lose its tick: compare the words before the swap. The last one changes what is sent: rule 7, no more open story words than before on 20 new questions.
-Deck: "where do I go in Greenpath?" with a scripted answer that names Hornet, read letter by letter as it comes. Then the buttons above the box.
+Deck: "where do I go in Greenpath?" with a scripted answer that names Hornet, read letter by letter as it comes. Then the buttons above the box. And the row the 0.7.0 chat still owes: notes held back, a scripted answer that names a boss, read while it is written.
 
 **7. The question box. O-h. At go.** One builder, in this order, one commit each: typed words (`ed7167d48`, mend the one import line and the recorded order, and a picture attached after the press wins), two crash questions, the refused second question, busy (not cleared before it is accepted), Stop gives the picture back together with the words, never without them and never a button's own picture,
 a choice button and "Explain" send their own question's picture and leave the box alone, "no picture" is written as an empty list and forgotten on a chat change, recording: stop it first on every button, and place the highlight after the send has started.
@@ -104,7 +104,7 @@ A miss gets one more try with the second opinion, then it stays out. Deck: five 
 
 **17 (its rows) before 37.** See the second half.
 
-**32. Board 24's looks. S-h. After its picks.** Tabs 2 to 6 as picked. Read the picks first: slug `2956aa4d-ccaf-446f-ac14-859b05bb5282`. The white button is one component used in four places. Deck: a look at Normal and Large.
+**32. Board 24's looks. S-h. At go.** Tabs 2 to 5 are picked as drawn. Tab 6 ("ready 5 min") is open: the maintainer did not see the difference, the 0.7.0 chat shows it again. Read the pick first: slug `2956aa4d-ccaf-446f-ac14-859b05bb5282`. The white button is one component used in four places. Deck: a look at Normal and Large.
 
 **37. Settings by asking. Two builders. After the pick on board 25, tab 1, after 7, and after the rows of 17.** Cut down by the second opinion: no back-end part, nothing written into the chat.
 
@@ -124,7 +124,7 @@ A miss gets one more try with the second opinion, then it stays out. Deck: five 
 **10. What a chat remembers. O-h.** Two sure ones first (a question that only points back takes the game of the question before it, a summary knows its games). Then three trials under rule 7, each alone: the last two questions written into "which of the two", earlier crash questions without their answers, less of a short earlier answer.
 Bars: "asks which two" from 4 of 4 to at most 3 of 15 new chats, the longest shared run under 20 words in 9 of 10 chains, no more wrong answers than before. A trial that misses stays out and its entry is accepted with its numbers.
 
-**11. What the AI is told. HW. S-xh.** "copy" counts as a backup only for saves, files, data or a folder. The word-list note says nothing of screens or tapping. The heading takes the library's name of board 24 (three places, `ollama_prompts.py:740` reads it as a signal). One line after the game notes: the person's own notes win.
+**11. What the AI is told. HW. S-xh.** "copy" counts as a backup only for saves, files, data or a folder. The word-list note says nothing of screens or tapping. The heading over the notes stays: it says "Local knowledge base", and that fits the name again. One line after the game notes: the person's own notes win.
 **The power range: way (2), copied sentences are cut out of the answer, live and finished,** when the question is not about power. Only plain text outside every box and cover is cut, with the marks read in order: a clean-up of this kind opened a cover before. `6132f9c23` and `e99f77c38` are not used, because they lose the limits on 5 of 30 power questions. Bar: no saved leak left, no power question changed.
 
 **12. Mods. S-xh.** A question about a mod and a crash gets the "switch off half" tip first and not the overlay tip. "A mod broke my game" and "my modded Skyrim crashes" count as mod questions. Bar: on 15 new questions the first advice is about mods in 12.

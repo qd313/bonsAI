@@ -1,6 +1,6 @@
 /* ============================================================
    Tab 6: where an answer comes from. Store id b25-t6. Facts: .scratch/p118/facts/ai-words.md, "Find 14", "Find 12" and the achievement block.
-   Words from the code: the three lines under an answer (py_modules/backend/knowledge/kb_not_in_notes_notice.py), "Game notes", "Use the game notes" and its help
+   Words from the code: the three lines under an answer (py_modules/backend/knowledge/kb_not_in_notes_notice.py), "Knowledge base", "Use the knowledge base" (the name picked on board 24, 25 December) and its help
    (src/features/ai-connection/ollamaTabFolds.ts, KnowledgeBaseSection.tsx). Words from the Deck: the troll answer (workshop:test-evidence/
    plan117-N-COVER-ASKED.png), the achievement answer (plan117-B4-ACH-ASK-3.png). What stands under the cover here is the plugin's own note on the False Knight.
    ============================================================ */
@@ -23,12 +23,12 @@ const s6Troll = () => s6Panel("How do I beat the fi…", S6_TROLL, 440, "The key
 const s6Other = () => s6Panel("How do I beat the fi…", S6_TROLL, 372, "This is about God of War, not Hollow Knight.", "I have no notes on that fight. Keep your distance first and watch how the troll swings. Hit back right after he misses.",
   s6Line("No notes for this game — this answer is from the model's own knowledge."));
 
-const S6_OFF = "Game notes are off — this answer is from the model's own knowledge.";
+const S6_OFF = "The knowledge base is off — this answer is from the model's own knowledge.";
 const s6Charm = (line) => s6Panel("What does Wayward C…", "What does Wayward Compass do?", 306, "It is a charm. It shows where you are on the map.", line ? s6Line(S6_OFF) : null);
 const s6Battery = () => s6Panel("How do I save batte…", "How do I save battery?", 306, "Turn the screen’s brightness down first. Then set a lower frame limit in Quick Access.");
 const s6Tab = () => vPanel({ high: 250 }, vTabs(2, V_FOUR), h("div", { class: "v-pane cut" }, vSection({ t: "AI and models", sum: "on this Deck", rows: [{ p: "Closed in this drawing." }] }),
-  vSection({ t: "Game notes", open: true, sum: (rows) => (rows[0].on ? "on" : "off"), rows: [{ s: "Use the game notes", on: false }] }), vSection({ t: "Waiting and memory", sum: "ready 5 min", rows: [{ p: "Closed in this drawing." }] })),
-  h("div", { class: "v-strip2" }, h("b", {}, "Use the game notes"), "Answers lean on notes saved on this Deck. No internet needed."));
+  vSection({ t: "Knowledge base", open: true, sum: (rows) => (rows[0].on ? "on" : "off"), rows: [{ s: "Use the knowledge base", on: false }] }), vSection({ t: "Waiting and memory", sum: "ready 5 min", rows: [{ p: "Closed in this drawing." }] })),
+  h("div", { class: "v-strip2" }, h("b", {}, "Use the knowledge base"), "Answers lean on notes saved on this Deck. No internet needed."));
 
 const s6Ach = (line) => s6Panel("How do I get “Obses…", "How do I get “Obsession”?", 392, "To get the Obsession achievement, you need to defeat the Collector. I do not have specific notes on the exact steps for this achievement. Generally, this implies you need to find and defeat the Collector within the game world.", s6Line(line));
 TABS.push({
@@ -41,7 +41,7 @@ TABS.push({
       build: () => [t22Line("The answer does not tell you. Only the box under it gives it away. Tap the cover."), s6Troll(), t22Cap("The open words are from your Deck, 25 December, made shorter.")] },
     { id: "a6-A", group: "a6", label: "A", sug: true, title: "You get God of War, and a line says so", desc: "",
       build: () => [t22Line("This is an exception to your rule that the running game picks the notes.", true), s6Other(), t22Cap("The last line is one bonsAI already has. What the AI says about the other game can still be wrong.")] },
-    { id: "b6-today", group: "b6", groupTitle: "You switched the game notes off", today: true, label: "Today", title: "Nothing says so", desc: "",
+    { id: "b6-today", group: "b6", groupTitle: "You switched the knowledge base off", today: true, label: "Today", title: "Nothing says so", desc: "",
       build: () => [t22Line("The answer comes from the AI’s memory. You cannot see that."), s6Charm(false)] },
     { id: "b6-A", group: "b6", label: "A", sug: true, title: "One line under the answer", desc: "",
       build: () => [t22Line("It stands only under questions about a game.", true), ...t22Views([["About a game", () => s6Charm(true)], ["About the Deck", s6Battery]])] },

@@ -133,7 +133,7 @@ ollama run gemma4:e2b-it-qat "Hello from bonsAI"
 | `py_modules/backend/` | The back end, one package per area. Decky puts `py_modules` on the import path, so imports read `from backend.<package>.<module> import ...`. Keep the name `backend`. |
 | `tests/` | Python tests (`test_*.py`) and their helpers. `tests/contracts/` holds files that both languages test against (see [What not to break](#what-not-to-break)). Screen tests sit beside the code they test. |
 | `scripts/` | Build, deploy, the checks and the move tools. See [Scripts](#scripts). |
-| `data/` | Files the back end reads at run time: the settings-search targets and the starter search pack. `data/kb/` is source material for the separate knowledge library and never ships in the plugin zip. |
+| `data/` | Files the back end reads at run time: the settings-search targets and the starter search pack. `data/kb/` is source material for the separate knowledge base and never ships in the plugin zip. |
 | `packages/bonsai-mcp/` | The in-repo tool server for AI tools: policies, workflows, personas, and generated maps. See [mcp-setup.md](mcp-setup.md). |
 | `plugin.json`, `package.json` | Decky's manifest (the version is set here), and the Node project file. |
 | `docs/` | The documents. See [Docs and references](#docs-and-references). |
@@ -157,7 +157,7 @@ ollama run gemma4:e2b-it-qat "Hello from bonsAI"
 | `downloads/` | The job card and the job bar for a running download, with Cancel. Also the notice before each download, and each download's sites and sizes. |
 | `folded-tabs/` | The folded-section layout the Settings, Ollama and Developer tabs share: section lines, one-line rows, the help strip, Open all. |
 | `glossary/` | The underlined game words that explain themselves on a tap. |
-| `knowledge-library/` | The knowledge library on screen: download, update and remove. The "From the notes" block. Lowering a note. Suggesting a tip. |
+| `knowledge-library/` | The knowledge base on screen: download, update and remove. The "From the notes" block. Lowering a note. Suggesting a tip. |
 | `main-tab/` | The main tab's shell and the first-time setup card on the empty chat. |
 | `media/` | Screenshots: the browser, attaching from the clipboard, and the notice after a Steam screenshot. |
 | `models/` | The AI models box: which models to try and in what order, licence levels, the starter set. `pull-box/` is the Pull Models list inside it. |
@@ -186,7 +186,7 @@ Outside `features/`: `src/shared/` is used by several features (see [Shared help
 | `chats/` | Saved chats, what a chat remembers, and summing a chat up. |
 | `commands/` | Questions the Deck answers by itself, cleaning up what was typed, and shortcut setup. |
 | `core/` | The shared floor: constants, the five permissions (`capabilities.py`), and the plumbing for long downloads and Cancel. |
-| `knowledge/` | The game-notes library: finding and ranking notes for a question, and downloading, installing and checking the library. |
+| `knowledge/` | The knowledge base: finding and ranking notes for a question, and downloading, installing and checking it. |
 | `media/` | Screenshots and the clipboard. |
 | `notes/` | The notes a person keeps, saving to the Desktop, and suggesting a tip. |
 | `ollama/` | Everything about Ollama itself: which model to try and in what order (`ollama_routing.py`), whether it is there, installing it, pulling models, the memory guard, and the starter set. |
@@ -239,7 +239,7 @@ Use these before writing your own. Search for a name, then open the file for its
 | Maps and inventories | `code_map.py`, `py_import_graph.py`, `architecture_maps.py` (builds the maps the checks and the tool server read), `code_line_count.py` |
 | Helper sessions | `worktree.py`, `land_lane.sh` (one branch), `land_queue.py` (several branches as one group, with the checks each kind of change needs), `keep_awake.py` |
 | The Deck | `deck/` (device scripts), `screenshot-deck.sh`, `record-deck.sh`, `reverse-tunnel-deck-ingest.sh`, the `deck_*` scripts |
-| The knowledge library | `kb/` (build, check, publish and measure the library), the `measure_*` scripts |
+| The knowledge base | `kb/` (build, check, publish and measure it), the `measure_*` scripts |
 
 ## How a question travels
 
@@ -248,7 +248,7 @@ flowchart LR
   UI["src/ React UI in the panel"] -->|"callDeckyWithTimeout"| RPC["main.py (Decky RPC)"]
   RPC --> Ask["backend/ask (game_ai_request)"]
   Ask --> Cmds["backend/commands (typed text, local answers)"]
-  Ask --> KB["backend/knowledge (game notes)"]
+  Ask --> KB["backend/knowledge (knowledge base)"]
   Ask --> Prompts["backend/prompts (instructions to the AI)"]
   Ask --> Route["backend/ollama (which model, in what order)"]
   Ask -->|"HTTP 11434"| Ollama["Ollama on the Deck or a PC"]
@@ -272,7 +272,7 @@ Other pointers:
 - **Input sanitizer:** `src/features/ask/flow/inputSanitizerCommands.ts` must match `py_modules/backend/commands/input_sanitizer_service.py`. The setting is `input_sanitizer_user_disabled`.
 - **Input transparency:** the RPC `get_input_transparency`, and an optional Desktop trace from `py_modules/backend/notes/desktop_note_service.py`.
 - **Model policy tiers:** `src/features/models/modelPolicy.ts` and `py_modules/backend/ollama/model_policy.py`.
-- **The knowledge library:** [knowledge-base.md](knowledge-base.md).
+- **The knowledge base:** [knowledge-base.md](knowledge-base.md).
 - **The voice input design:** `workshop:archive/voice-input-follow-up.md`.
 
 ## Build and deploy (same Deck)
@@ -530,7 +530,7 @@ Where a change is most likely to break something, and what covers it. There are 
 | D-pad and focus (`src/shared/dpad/`, any tab's focus hook) | One wrong hop strands the ring on the Deck, and a jsdom test cannot see it. | `pnpm run test:focus`, the walk tests under `src/test-harness/`, and [testing-manual.md](testing-manual.md) rows. Always check the D-pad on the device. |
 | The answer on screen (`src/features/answer/`) | Streaming text, covers over spoilers, and the answer bubble's moves all interact. | The tests beside each file. Device check for anything the ring touches. |
 | The AI models box (`src/features/models/pull-box/`) | A big box with focus, a catalog and a memory of its own. | The tests beside it, and `tests/test_pull_model_catalog_parity.py`. |
-| The knowledge library (`backend/knowledge/`) | Changes to how notes are found shift every answer that uses them. | `tests/test_knowledge_base_*.py`, and the measurements in [knowledge-base.md](knowledge-base.md). |
+| The knowledge base (`backend/knowledge/`) | Changes to how notes are found shift every answer that uses them. | `tests/test_knowledge_base_*.py`, and the measurements in [knowledge-base.md](knowledge-base.md). |
 | Ollama install, models and memory (`backend/ollama/`) | It runs shell steps and downloads on the Deck. | `tests/test_model_routing_order.py` and the tests named after each file. Check on the device. |
 | Permissions and files (`core/capabilities.py`, `backend/notes/`) | Permission gates and file paths. | `tests/test_capabilities.py` and `tests/test_desktop_note_service.py`. Keep the gate in `main.py` and `capabilities.py`. |
 | Smaller services (characters, commands, strategy, spoilers, power) | Small, but they shape what the AI is told. | The test file named after each service; open it while you edit. |
@@ -552,7 +552,7 @@ When you mark a feature **complete**, update the same change set (see the "Befor
 - [focus-graph.md](focus-graph.md): the D-pad rules and worked examples
 - [design-language.md](design-language.md) and [design-tokens.md](design-tokens.md): layout rules and values
 - [code-clarity.md](code-clarity.md) and [glossary.md](glossary.md): file headers, and the words used in them
-- [knowledge-base.md](knowledge-base.md): the offline knowledge library
+- [knowledge-base.md](knowledge-base.md): the offline knowledge base
 - [troubleshooting.md](troubleshooting.md): setup and fixes
 - [testing.md](testing.md), [testing-automated.md](testing-automated.md), [testing-manual.md](testing-manual.md): checks and Deck rows
 - [roadmap.md](roadmap.md): planning and status

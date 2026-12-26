@@ -53,7 +53,7 @@ const ROWS: Array<[name: string, help: string, saved: Array<keyof BonsaiCapabili
   ["Screenshots and game logs", "Lets bonsAI attach them to your questions for the AI.", ["media_library_access", "steam_logs_read"]],
   ["Save files to Desktop", "Saves notes and logs in the folder bonsAI_logs.", ["filesystem_write"]],
   ["Microphone", "You speak your question. The sound stays on this Deck and is never saved.", ["microphone_access"]],
-  ["Internet downloads", "Lets bonsAI download the AI, its models and the game notes. Off: nothing downloads.", ["internet_downloads"]],
+  ["Internet downloads", "Lets bonsAI download the AI, its models and the knowledge base. Off: nothing downloads.", ["internet_downloads"]],
 ];
 const NAMES = ROWS.map(([name]) => name);
 const all = (on: boolean): BonsaiCapabilities => ({

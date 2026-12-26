@@ -78,8 +78,8 @@ describe("the wait in one line", () => {
     pass(1000);
     expect(line(container)).toBeNull();
     pass(200);
-    expect(said(container)).toBe("Looking in your game notes · about 19 s left");
-    expect(line(container)!.querySelector("b")!.textContent).toBe("Looking in your game notes");
+    expect(said(container)).toBe("Looking in the knowledge base · about 19 s left");
+    expect(line(container)!.querySelector("b")!.textContent).toBe("Looking in the knowledge base");
   });
 
   it("shows at once for a wait that is already older than that, as after closing the panel", () => {
@@ -91,21 +91,21 @@ describe("the wait in one line", () => {
   it("counts on by itself between two polls, then follows the next poll", () => {
     const { container } = render(<MainTabChatTranscript {...props()} />);
     poll(wait({ elapsed_ms: 2000 }));
-    expect(said(container)).toBe("Looking in your game notes · about 18 s left");
+    expect(said(container)).toBe("Looking in the knowledge base · about 18 s left");
     pass(1000);
-    expect(said(container)).toBe("Looking in your game notes · about 17 s left");
+    expect(said(container)).toBe("Looking in the knowledge base · about 17 s left");
     pass(2000);
-    expect(said(container)).toBe("Looking in your game notes · about 15 s left");
+    expect(said(container)).toBe("Looking in the knowledge base · about 15 s left");
     /* The poll is a little behind the line's own count: the time goes up by that and no more. */
     poll(wait({ elapsed_ms: 4000 }));
-    expect(said(container)).toBe("Looking in your game notes · about 16 s left");
+    expect(said(container)).toBe("Looking in the knowledge base · about 16 s left");
   });
 
   it("says longer than usual when the usual time is up", () => {
     const { container } = render(<MainTabChatTranscript {...props()} />);
     poll(wait({ elapsed_ms: 19000 }));
     pass(1100);
-    expect(said(container)).toBe("Looking in your game notes · longer than usual");
+    expect(said(container)).toBe("Looking in the knowledge base · longer than usual");
   });
 
   it("says the first time takes a minute or two", () => {

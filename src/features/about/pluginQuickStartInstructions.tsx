@@ -86,7 +86,7 @@ export function PluginQuickStartInstructionsBody() {
         <strong>Screenshots and game logs</strong>. Set <strong>Picture quality</strong> in Settings.
       </li>
       <li style={{ marginBottom: 0 }}>
-        Other tabs: <strong>AI</strong> (connection, models, game notes), <strong>Settings</strong> (voice, characters,
+        Other tabs: <strong>AI</strong> (connection, models, knowledge base), <strong>Settings</strong> (voice, characters,
         permissions, about).
       </li>
     </ul>

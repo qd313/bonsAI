@@ -106,8 +106,8 @@ async function landAndRead(
 }
 
 describe("the ringed row read at every frame after a landing that changes a section above it", () => {
-  it("Up onto Use the game notes: Where AI runs reopens above and draws its late status line; the row never moves", async () => {
-    const { w, l, base, readings } = await landAndRead(OLLAMA_CASE, "up", "Use the game notes");
+  it("Up onto Use the knowledge base: Where AI runs reopens above and draws its late status line; the row never moves", async () => {
+    const { w, l, base, readings } = await landAndRead(OLLAMA_CASE, "up", "Use the knowledge base");
     expect(Math.abs(l.held), "Where AI runs opened above the ring and the row was held").toBeGreaterThan(1);
     /* The late line did come in during the frames read, above the row. */
     const where = w.container.querySelector<HTMLElement>('[data-bonsai-fold-section="where"]')!;
@@ -160,10 +160,10 @@ describe("the ringed row read at every frame after a landing that changes a sect
     const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
     w.enter();
     w.walk("down", BOUND);
-    pressUntil(w, "up", "Use the game notes");
+    pressUntil(w, "up", "Use the knowledge base");
     w.press("down");
     await settle();
-    expect(w.press("up")?.name).toBe("Use the game notes");
+    expect(w.press("up")?.name).toBe("Use the knowledge base");
     /* The next press comes before the reply that draws Where AI runs' late line. */
     expect(w.press("up")).not.toBeNull();
     const scroll = w.scrollTop();

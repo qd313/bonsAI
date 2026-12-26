@@ -1,7 +1,7 @@
 /**
  * Title: The boxes of the Remove button and the Lowered notes row
  *
- * Purpose: Check the two confirm boxes of the library section: "Remove the game notes?" (Cancel and Remove
+ * Purpose: Check the two confirm boxes of the library section: "Remove the knowledge base?" (Cancel and Remove
  * only, opening on Cancel) and "Clear lowered notes?" from the "Lowered notes: N" row, with what each press
  * does. Each block below says what it pins.
  *
@@ -38,9 +38,9 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
-// Title: "Remove the game notes?" shows Cancel and Remove only, and opens on Cancel
+// Title: "Remove the knowledge base?" shows Cancel and Remove only, and opens on Cancel
 //
-// Purpose: Pin this bug: "Remove the game notes?" opened with the ring on "Remove", not "Cancel". Steam puts the ring on the first button of a box, and this box
+// Purpose: Pin this bug: "Remove the knowledge base?" opened with the ring on "Remove", not "Cancel". Steam puts the ring on the first button of a box, and this box
 // had "Remove" there, so one A press deleted the whole library (seen on six Deck runs:
 // plan74-P74-SAFE-FIRST-PICKER.json, t75-1 to t75-5-Q6-REMOVE-KB-SAFE-FIRST.json). It then had three
 // buttons (Not now / Remove / Cancel) because Steam adds its own Cancel; it is now the shared
@@ -72,7 +72,7 @@ beforeEach(() => {
     return drawConfirmBox(hoisted.box);
   }
 
-  describe('"Remove the game notes?"', () => {
+  describe('"Remove the knowledge base?"', () => {
     beforeEach(() => {
       resetFakeDeckyRpc();
       resetKbDownloadInFlightForTests();
@@ -82,17 +82,17 @@ beforeEach(() => {
 
     it("shows Cancel and Remove only, Cancel first where the ring lands", async () => {
       const box = await openBox();
-      expect(box.title).toBe("Remove the game notes?");
+      expect(box.title).toBe("Remove the knowledge base?");
       expect(box.labels).toEqual(["Remove", "Cancel"]);
     });
 
     it("says it deletes the library and no longer claims to turn the switch off (the Deck kept it on)", async () => {
       const box = await openBox();
-      expect(box.text).toContain("Deletes the game notes from disk.");
-      expect(box.text).toContain("Answers won't use them until you download them again.");
+      expect(box.text).toContain("Deletes the knowledge base from disk.");
+      expect(box.text).toContain("Answers won't use it until you download it again.");
       expect(box.text).not.toMatch(/grounding/i);
       expect(box.text).not.toMatch(/turns off/i);
-      expect(box.text).not.toContain("Use the game notes");
+      expect(box.text).not.toContain("Use the knowledge base");
     });
 
     it("Cancel (the ring's first stop) closes the box and deletes nothing", async () => {

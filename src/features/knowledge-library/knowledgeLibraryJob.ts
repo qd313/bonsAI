@@ -3,7 +3,7 @@
  *
  * Purpose: Turns the library download's status (the back end's `get_rag_corpus_status`) into the job card's words
  * (downloads/runningJobs.ts): the
- * title ("Updating the library" with a library already installed, "Downloading the library" without), what it is
+ * title ("Updating the knowledge base" with one already installed, "Downloading the knowledge base" without), what it is
  * doing, how far, the sites it comes from, and how it ended. While no knowledge library section is on screen to read
  * the status (its section folded shut, another tab, a Decky box rebuilding the tab) the job reads the status itself
  * every 1.5 seconds, so the bar at the bottom of the panel follows the download and goes when it ends.
@@ -46,35 +46,35 @@ let kind: "update" | "download" = "download";
 const mb = (bytes: number | undefined): number => Math.round((bytes ?? 0) / MIB);
 
 function face(st: KbJobStatus | null): JobFace {
-  const title = kind === "update" ? "Updating the library" : "Downloading the library";
+  const title = kind === "update" ? "Updating the knowledge base" : "Downloading the knowledge base";
   const base = { title, stoppingTitle: "Stopping the download", sites: KB_LIBRARY_SITES };
   if (st?.stage === "download" && (st.bytes_total ?? 0) > 0) {
     const far = `${mb(st.bytes_downloaded)} of ${mb(st.bytes_total)} MB`;
     const pct = Math.min(100, Math.max(0, Math.round(((st.bytes_downloaded ?? 0) * 100) / (st.bytes_total ?? 1))));
     const fraction = Math.min(1, Math.max(0, (st.bytes_downloaded ?? 0) / (st.bytes_total ?? 1)));
-    return { ...base, line1: "Downloading the game notes", line2: far, fraction, barLine: `${pct}% · ${far}` };
+    return { ...base, line1: "Downloading the files", line2: far, fraction, barLine: `${pct}% · ${far}` };
   }
   if (st?.stage === "complete") return { ...base, line1: "Finishing up", line2: KEEP_AWAKE_LINE, fraction: 1 };
-  return { ...base, line1: "Looking up the newest library", line2: KEEP_AWAKE_LINE, fraction: null };
+  return { ...base, line1: "Looking up the newest version", line2: KEEP_AWAKE_LINE, fraction: null };
 }
 
 /**
  * What the lines under the buttons say once a download has installed: one sentence for a first download and for an
  * update, so a reload cannot change it. The tick is drawn in front of it, so there is none here.
  */
-export const kbLibraryDoneSentence = (): string => "Library ready.";
+export const kbLibraryDoneSentence = (): string => "Knowledge base ready.";
 
 /** How the run ended, for the bar when its card was out of sight (its own sentences). */
 function result(st: KbJobStatus): JobResult | undefined {
   const error = (st.error ?? "").replace(/`+/g, "").trim();
   if (st.phase === "done" && !error) {
-    return { tone: "ok", title: "Library download finished", sentence: kbLibraryDoneSentence() };
+    return { tone: "ok", title: "Knowledge base download finished", sentence: kbLibraryDoneSentence() };
   }
   if (st.phase === "cancelled") {
-    return { tone: "quiet", title: "Library download cancelled", sentence: "Download cancelled. Nothing was installed — start it again whenever you like." };
+    return { tone: "quiet", title: "Knowledge base download cancelled", sentence: "Download cancelled. Nothing was installed — start it again whenever you like." };
   }
   if (st.phase === "failed") {
-    return { tone: "bad", title: "Library download failed", sentence: error ? `Download failed: ${error}` : "Download failed." };
+    return { tone: "bad", title: "Knowledge base download failed", sentence: error ? `Download failed: ${error}` : "Download failed." };
   }
   return undefined;
 }

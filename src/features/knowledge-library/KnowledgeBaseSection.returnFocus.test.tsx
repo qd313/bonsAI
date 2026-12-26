@@ -100,7 +100,7 @@ describe("the library's location box", () => {
   });
 });
 
-describe('"Remove the game notes?"', () => {
+describe('"Remove the knowledge base?"', () => {
   it("Cancel (or B) returns the ring to Remove", async () => {
     const { remove } = await draw(true);
     fireEvent.click(remove!);

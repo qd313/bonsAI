@@ -18,7 +18,7 @@
  * predictable path all the way down.
  *
  * Does not: Host anything about the connection to the AI, its models, or the
- * game notes — see OllamaTab for that.
+ * knowledge base — see OllamaTab for that.
  *
  * How it works:
  *

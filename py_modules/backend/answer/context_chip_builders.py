@@ -108,9 +108,9 @@ def kb_coverage_chip_label(*, status: str, section_count: int = 0) -> str:
 
 def kb_coverage_detail_bullets(*, status: str, section_count: int = 0, reason: str = "") -> list[str]:
     if status == "kb_off":
-        return ["Game notes are off. Turn on Use the game notes on the AI tab."]
+        return ["The knowledge base is off. Turn on Use the knowledge base on the AI tab."]
     if status == "corpus_missing":
-        return ["No game notes are installed."]
+        return ["The knowledge base is not installed."]
     if status == "no_app":
         return ["No game is running, so there is nothing to look up."]
     if status == "app_unresolved":
@@ -377,7 +377,7 @@ def kb_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
     chip_label = (
         kb_retrieval_chip_label(retrieval_method)
         if snapshot.get("kb_attached")
-        else "Game notes (skipped)"
+        else "Knowledge base (skipped)"
     )
     return {
         "id": "kb",
@@ -387,7 +387,7 @@ def kb_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
         "attached": bool(snapshot.get("kb_attached")),
         "tier_class": "",
         "body": _chip_body(
-            title="Game notes",
+            title="Knowledge base",
             bullets=kb_bullets,
             # `paths` only ever held plain strings, and retrieval has always emitted
             # dicts, so every source was filtered out here and no card was ever
@@ -416,7 +416,7 @@ def kb_coverage_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, 
         "attached": kb_coverage_status == "sections" and kb_section_count > 0,
         "tier_class": "",
         "body": _chip_body(
-            title="Game notes coverage",
+            title="Knowledge base coverage",
             bullets=kb_coverage_detail_bullets(
                 status=kb_coverage_status,
                 section_count=kb_section_count,

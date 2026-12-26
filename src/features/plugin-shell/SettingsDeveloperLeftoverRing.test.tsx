@@ -97,7 +97,7 @@ describe("the last Steam buttons draw the white ring", () => {
     );
     const labels = [
       /^Jump to Steam Input/,
-      /^Install seed game notes$/,
+      /^Install seed knowledge base$/,
       /^Clear \(1\)$/,
       /^Clear frozen test chips$/,
     ];

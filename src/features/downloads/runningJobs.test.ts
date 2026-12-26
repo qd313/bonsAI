@@ -77,7 +77,7 @@ describe("the bar's view", () => {
 
   it("two jobs out of sight: the newest, a count of 2, and the switch to the other and back", () => {
     publishJob("old", FACE, () => {}, 1000);
-    publishJob("new", { ...FACE, title: "Updating the library" }, () => {}, 2000);
+    publishJob("new", { ...FACE, title: "Updating the knowledge base" }, () => {}, 2000);
     expect(barView(3000)).toMatchObject({ job: { id: "new" }, count: 2 });
     switchBarJob();
     expect(barView(3000).job?.id).toBe("old");

@@ -92,7 +92,7 @@ A clock that says Christmas night is fine.
    plugin's settings folder into `~/p117-film-aside/`, then reload the plugin. The chat list must be empty and
    the Search tab must show no notes. Do not move `settings.json` (it also clears what the screen remembers)
    or `answer_waits.json` (the waiting line reads its times from it).
-4. **AI on the Deck** (as it stands): "Run the AI on this Deck" on. Game notes installed, up to date, switched on.
+4. **AI on the Deck** (as it stands): "Run the AI on this Deck" on. Knowledge base installed, up to date, switched on.
 5. Microphone for the talk clip: October's runbook § 1, step 10. New sentence:
    "My Gunner falls apart once the big waves start. How should I spend my early gold?"
 6. Masters go to `recordings/p117/` in the shared checkout, so October's masters stay. Log in
@@ -112,7 +112,7 @@ One game start and one switch of the AI. Part A needs no game. Part B runs Deep 
 | **A** | **No game** | | | | | |
 | 1 | `wiki-notes.gif` | panel clip | Deck | README, "Wiki notes" | new (chat 1) | 60 s |
 | 2 | `ai-models.png` | picture | Deck | guide, "AI models and licences" | none | |
-| 3 | `knowledge-library.png` | picture | Deck | guide, "The knowledge library" | none | |
+| 3 | `knowledge-library.png` | picture | Deck | guide, "The knowledge base" | none | |
 | 4 | `permissions.png` | picture | Deck | guide, "Permissions" | none | |
 | | *switch the AI to the PC* | | | | | |
 | 5 | `show-details.gif`, `top-answer.png`, `top-details.png` | **one take, three files** | PC | README, "Show details" and the top | new (chat 2) | 40 s |
@@ -144,7 +144,7 @@ Off camera before part B, so there are ten chats at the end, ask each in its own
 
 ### 1. `wiki-notes.gif`
 
-- **Beside it:** "The knowledge library is a one-time download. An answer that uses a note says where it came
+- **Beside it:** "The knowledge base is a one-time download. An answer that uses a note says where it came
   from, and you can open the note under the answer." Under the clip: "With the AI on the Deck itself."
 - **Shows:** an answer from the AI on the Deck, its waiting line, and the wiki note opening under it.
 - **Prepare:** no game. Free the AI (A on the memory bar on the AI tab). Ask one throwaway question off
@@ -166,10 +166,11 @@ Off camera before part B, so there are ten chats at the end, ask each in its own
 ### 3. `knowledge-library.png` (must be replaced: today it shows two home addresses)
 
 - **Beside it (alt):** "The Knowledge base (offline) section of the Ollama tab" (changes, § 9).
-- **Shows:** the Game notes section on the AI tab.
-- **Prepare:** AI on the Deck. AI tab, "AI and models" **shut**, **Game notes** open.
+- **Shows:** the Knowledge base section on the AI tab.
+- **Prepare:** AI on the Deck. AI tab, "AI and models" **shut**, **Knowledge base** open.
 - **Presses:** Down to Update (do not press it). Take a screenshot.
-- **In:** "Use the game notes" on, the "Installed" line with its version and game count, Update, Remove.
+- **In:** "Use the knowledge base" on, the "Installed" line with its version, the gray line with the number of games,
+  Update, Remove.
   **Out:** any address at all.
 
 ### 4. `permissions.png` (one picture now, not two)
@@ -479,7 +480,7 @@ in the place of the `<img>`.
 | `ask-about-a-screenshot.gif` | README, "Screenshots" | fold: "Reopen the menu, press **Up** and then **A** to attach the picture you just took. (The paperclip's **Attach recent screenshot** has older ones.)" alt: "Taking a screenshot from the paperclip menu, attaching the one just taken and asking what is on screen" |
 | `search.gif`, `reply-ready.gif`, `saved-chats.gif`, `talk.gif`, `show-details.gif` | README | none, if the clip matches the words |
 | `attach-menu.png` | guide, "Screenshots" | none |
-| `knowledge-library.png` | guide, "The knowledge library" | alt: "The Game notes section of the AI tab" |
+| `knowledge-library.png` | guide, "The knowledge base" | alt: "The Knowledge base section of the AI tab" |
 | `ai-models.png` | guide, "AI models and licences" | none |
 | `permissions.png` | guide, "Permissions" | one `<img>` instead of two, alt "The Permissions section of Settings". `git rm assets/readme/permissions-2.png` |
 | `achievements.png` | guide, "What am I missing?" | new line: `<img src="../assets/readme/achievements.png" alt="The achievements still missing, with hidden ones covered" width="300">` |

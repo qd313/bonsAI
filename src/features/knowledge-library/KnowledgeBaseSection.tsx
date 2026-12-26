@@ -1,7 +1,7 @@
 /**
- * Title: Game notes section
+ * Title: Knowledge base section
  *
- * Purpose: The "Game notes" panel on the AI tab. A
+ * Purpose: The "Knowledge base" panel on the AI tab. A
  * toggle turns on grounding Strategy and troubleshooting answers with a
  * downloaded set of offline strategy cards; below it, a status line and a
  * button that reads Download or Update depending on what is already
@@ -26,8 +26,8 @@
  *
  * How it works:
  *
- *     ┌─ Game notes ──────────────────────────────────┐
- *     │ [ Use the game notes ]        toggle            │
+ *     ┌─ Knowledge base ──────────────────────────────┐
+ *     │ [ Use the knowledge base ]    toggle            │
  *     │ status: Installed vX / Not installed             │
  *     │   (+ nomic-embed-text hint/button when needed)   │
  *     │ [ Download / Update ]   [ Remove ]               │  <- two-button row, or one job card
@@ -40,7 +40,7 @@
  *    done, failed, or cancelled. With vectors installed and nothing
  *    running, it also re-reads every 10 seconds so the nomic hint follows
  *    a model removed or added outside this screen.
- * 2. Toggling "Use the game notes" only flips the setting — it does
+ * 2. Toggling "Use the knowledge base" only flips the setting — it does
  *    not start a download by itself.
  * 3. Pressing the primary button calls openStoragePicker() when nothing is
  *    installed yet (choose internal storage or an SD card, then
@@ -122,6 +122,7 @@ import { SETTINGS_GLASS_BTN, SETTINGS_GLASS_BTN_DANGER } from "../../styles/sett
 import { TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
 import { KnowledgeBaseButtonLabel } from "./KnowledgeBaseButtonLabel";
 import { RagCorpusStoragePickerModal, type RagStorageOption } from "./RagCorpusStoragePickerModal";
+import { whatIsInside } from "./whatIsInside";
 import { DownloadArrowIcon, RefreshArrowIcon, TrashBinIcon } from "../../shared/icons/icons";
 import {
   clearModalReturnFocus,
@@ -422,8 +423,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       ) {
         sessionStorage.setItem(KB_UNAVAILABLE_SESSION_KEY, "1");
         toaster.toast({
-          title: "Game notes unavailable",
-          body: "Answers get no game notes until you download them or turn off Use the game notes.",
+          title: "Knowledge base unavailable",
+          body: "Answers get nothing from the knowledge base until you download it or turn off Use the knowledge base.",
           duration: 6000,
         });
       }
@@ -495,7 +496,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             if (sessionStorage.getItem(KB_FAILURE_TOAST_KEY) !== errKey) {
               sessionStorage.setItem(KB_FAILURE_TOAST_KEY, errKey);
               toaster.toast({
-                title: "Game notes download failed",
+                title: "Knowledge base download failed",
                 body: st.error,
                 duration: 12000,
               });
@@ -570,14 +571,14 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         setDownloadBusy(false);
         toaster.toast({
           title: "Download not started",
-          body: out?.reason ?? "Could not start the game notes download.",
+          body: out?.reason ?? "Could not start the knowledge base download.",
           duration: 8000,
         });
         return;
       }
       kbLibraryJobAccepted();
       toaster.toast({
-        title: "Downloading game notes",
+        title: "Downloading the knowledge base",
         body: "A small download, it should finish quickly.",
         duration: 6000,
       });
@@ -734,7 +735,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         if (out.outcome === "installed_newer" && out.version && out.remote_version) {
           setUpdateNote({
             kind: "current",
-            text: `You have ${out.version}. The published library is ${out.remote_version}. Nothing to do.`,
+            text: `You have ${out.version}. The published knowledge base is ${out.remote_version}. Nothing to do.`,
           });
           return;
         }
@@ -779,10 +780,10 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     onBeforeDeckyModal();
     const handle = showModal(
       <TwoButtonConfirmModal
-        title="Remove the game notes?"
+        title="Remove the knowledge base?"
         body={
           <div className="bonsai-prose" style={{ fontSize: textPx(12), lineHeight: 1.45, color: "#cdd9e6", textAlign: "left" }}>
-            Deletes the game notes from disk. Answers won&apos;t use them until you download them
+            Deletes the knowledge base from disk. Answers won&apos;t use it until you download it
             again.
           </div>
         }
@@ -850,7 +851,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       <PanelSectionRow>
         <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
           <DenseSwitchRow
-            label="Use the game notes"
+            label="Use the knowledge base"
             help={OLLAMA_ROW_HELP.useKnowledgeBase}
             hostRef={toggleHost}
             checked={useLocalKnowledgeBase}
@@ -868,9 +869,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             <>
               <span style={{ color: "#7dcea0", fontWeight: 600 }}>Installed</span>
               {displayedVersion ? ` — version ${displayedVersion}` : null}
-              {typeof status?.game_count === "number" && status.game_count > 0
-                ? `${displayedVersion ? "," : " —"} ${status.game_count} ${status.game_count === 1 ? "game" : "games"}`
-                : null}
+              <span style={{ display: "block", marginTop: 4, color: "#8fa0b4" }}>{whatIsInside(status?.game_count)}</span>
               {status?.corpus_path ? (
                 <span style={{ display: "block", marginTop: 4, color: "#8fa0b4" }}>{status.corpus_path}</span>
               ) : null}
@@ -947,7 +946,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         {job ? (
           <JobCard
             job={job}
-            cancelLabel="Cancel the library download"
+            cancelLabel="Cancel the knowledge base download"
             cancelNavRef={cancelNavRef}
             // Up and Down are Steam's own, as they were from the buttons the card stands in for.
             onMoveUp={() => false}

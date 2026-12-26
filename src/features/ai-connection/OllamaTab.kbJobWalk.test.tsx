@@ -32,7 +32,7 @@ import { leftsDownWalk, steamRingWorld } from "../../test-harness/steamLeftPress
 
 const DECK_PANE = 430;
 const RULES: SteamFocusScroll[] = ["nearest", "centerIfHidden", "center"];
-const CANCEL = "Cancel the library download";
+const CANCEL = "Cancel the knowledge base download";
 const MIB = 1024 * 1024;
 const RING_REACH = 4;
 let backend: "running" | "done" = "running";
@@ -79,16 +79,16 @@ describe("the Ollama tab while the knowledge library downloads", () => {
       const order = names(down);
       expect(order.filter((n) => n === CANCEL), order.join(" | ")).toHaveLength(1);
       expect(order.some((n) => /^Update$|^Download$|^Remove/.test(n))).toBe(false);
-      // Between "Use the game notes" and the next section's line.
+      // Between "Use the knowledge base" and the next section's line.
       const at = order.indexOf(CANCEL);
-      expect(order[at - 1], order.join(" | ")).toBe("Use the game notes");
+      expect(order[at - 1], order.join(" | ")).toBe("Use the knowledge base");
       expect(order[at + 1], order.join(" | ")).toMatch(/^Waiting and memory/);
       checkLandings(down, `${steam} down`);
       const up = w.walk("up");
       expect(repeats(up), names(up).join(" | ")).toBe(0);
       expect(names(up).filter((n) => n === CANCEL)).toHaveLength(1);
       const upAt = names(up).indexOf(CANCEL);
-      expect(names(up)[upAt + 1], names(up).join(" | ")).toBe("Use the game notes");
+      expect(names(up)[upAt + 1], names(up).join(" | ")).toBe("Use the knowledge base");
       checkLandings(up, `${steam} up`);
       w.unmount();
     });

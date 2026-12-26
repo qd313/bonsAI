@@ -78,7 +78,7 @@ export type ModalReturnFocusId =
    */
   | "ollama-find-lan"
   /**
-   * The Game notes section's two buttons whose boxes rebuild the tab on close:
+   * The Knowledge base section's two buttons whose boxes rebuild the tab on close:
    * the Download / Update button (its "Choose download location" box; also where the ring goes once
    * Remove has removed the library, since the Remove button is gone by then) and Remove itself.
    * On the Deck the ring went to the AI tab bar without them.

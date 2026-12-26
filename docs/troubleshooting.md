@@ -33,7 +33,7 @@ Words in **bold** are labels you see on screen. The tabs are Search, bonsAI, AI 
   - [A download will not start](#a-download-will-not-start)
   - [Permissions grayed out (parental lock)](#permissions-grayed-out-parental-lock)
   - [Game logs on troubleshooting questions](#game-logs-on-troubleshooting-questions)
-- [Game notes (the knowledge base)](#game-notes-the-knowledge-base)
+- [Knowledge base](#knowledge-base)
   - [Download, update and remove](#download-update-and-remove)
   - [Better search: Keyword + meaning](#better-search-keyword--meaning)
   - [A troubleshooting question attaches no tips](#a-troubleshooting-question-attaches-no-tips)
@@ -70,7 +70,7 @@ Words in **bold** are labels you see on screen. The tabs are Search, bonsAI, AI 
 - [For builders](#for-builders)
   - [3. Build & Deploy (`scripts/build.ps1` / `scripts/setup-dev.ps1`)](#3-build--deploy-scriptsbuildps1--scriptssetup-devps1)
   - [`TypeError: Failed to fetch` in the plugin](#typeerror-failed-to-fetch-in-the-plugin)
-  - [The knowledge library: test one you built](#the-knowledge-library-test-one-you-built)
+  - [The knowledge base: test one you built](#the-knowledge-base-test-one-you-built)
   - [Voice: raising the pinned image](#voice-raising-the-pinned-image)
   - [Steam Input jump (Developer tab)](#steam-input-jump-developer-tab)
   - [Search packs (extra words for the Search tab)](#search-packs-extra-words-for-the-search-tab)
@@ -303,7 +303,7 @@ The switches are in Settings, under **Permissions**. That section opens with: "E
 | **Screenshots and game logs** | "Lets bonsAI attach them to your questions for the AI." |
 | **Save files to Desktop** | "Saves notes and logs in the folder bonsAI_logs." |
 | **Microphone** | "You speak your question. The sound stays on this Deck and is never saved." |
-| **Internet downloads** | "Lets bonsAI download the AI, its models and the game notes. Off: nothing downloads." |
+| **Internet downloads** | "Lets bonsAI download the AI, its models and the knowledge base. Off: nothing downloads." |
 
 Opening a link or a Steam settings page needs no permission.
 
@@ -316,12 +316,12 @@ Opening a link or a Steam settings page needs no permission.
 
 ### A download will not start
 **What you see:** A message that internet downloads are off.
-**Fix:** In Settings, under **Permissions**, turn on **Internet downloads**. This covers Ollama, models, the game notes and the voice engine. The first download box can also offer to turn it on for you. A Steam parental lock turns it off too (next entry).
+**Fix:** In Settings, under **Permissions**, turn on **Internet downloads**. This covers Ollama, models, the knowledge base and the voice engine. The first download box can also offer to turn it on for you. A Steam parental lock turns it off too (next entry).
 
 ### Permissions grayed out (parental lock)
 **What you see:** Every switch is off and grayed out. A banner reads "Parental controls active: every switch here is off. Ask still works with your local AI. The switches come back when Steam unlocks. bonsAI does not filter what the AI says."
 
-**Why:** Steam reports that parental controls are locked on the signed-in account. bonsAI then keeps every permission off for that session, including file saves, screenshots and game logs, the microphone and downloads. Ask with a local or home-network Ollama and the offline game notes still work.
+**Why:** Steam reports that parental controls are locked on the signed-in account. bonsAI then keeps every permission off for that session, including file saves, screenshots and game logs, the microphone and downloads. Ask with a local or home-network Ollama and the offline knowledge base still work.
 
 **Fix:** Unlock parental controls in **Steam**. bonsAI has no PIN of its own. When Steam reports unlocked, the switches go back to your saved settings by themselves.
 
@@ -330,24 +330,24 @@ Opening a link or a Steam settings page needs no permission.
 ### Game logs on troubleshooting questions
 With **Screenshots and game logs** on, a troubleshooting question about a game attaches a short piece of that game's Steam and Proton logs (the error lines, under 4 KB). There is no separate switch for it. Only the standard Steam log places for that one game are read.
 
-## Game notes (the knowledge base)
+## Knowledge base
 
 Notes and tips kept on the Deck for game help and troubleshooting. It is small, a few megabytes. How it is built and searched: [knowledge-base.md](knowledge-base.md).
 
 ### Download, update and remove
-1. On the **AI** tab, under **Game notes**, press the download button. A box lists where the download comes from first. Then a **Choose download location** box offers **Not now**, **Internal storage** and, with a microSD card in, **SD card**. No Ask text is uploaded.
+1. On the **AI** tab, under **Knowledge base**, press the download button. A box lists where the download comes from first. Then a **Choose download location** box offers **Not now**, **Internal storage** and, with a microSD card in, **SD card**. No Ask text is uploaded.
 2. While it downloads, one card shows the progress and **Cancel**. Stay on Wi‑Fi. When it ends, the section reads "Installed — version …" with the place on disk.
-3. **Use the game notes** turns on by itself after an install. Turning it on by hand does not start a download.
+3. **Use the knowledge base** turns on by itself after an install. Turning it on by hand does not start a download.
 4. Once installed, the same button reads **Update**. It checks for a newer version ("Checking for a newer version…") and says "Already up to date" or that a newer version is downloading.
-5. **Remove** asks first. Then it deletes the library and turns the switch off.
+5. **Remove** asks first. Then it deletes the knowledge base and turns the switch off.
 
-A game that has notes in the library gets suggestion chips of its own, mixed in with the usual ones. With **Use the game notes** off, none of them come from the notes.
+A game that has notes in the knowledge base gets suggestion chips of its own, mixed in with the usual ones. With **Use the knowledge base** off, none of them come from the notes.
 
 **Lowered notes:** If you tap a thumbs-down on notes, a **Lowered notes: N** row appears under the buttons. **Clear** asks first, then takes every mark back.
 
-**What you see:** A notice that the library is unavailable (once per session) when the switch is on but nothing is installed. No notes are used until you download the library or turn the switch off.
+**What you see:** A notice that the knowledge base is unavailable (once per session) when the switch is on but nothing is installed. No notes are used until you download the knowledge base or turn the switch off.
 
-**Clear all data** also removes the installed library.
+**Clear all data** also removes the installed knowledge base.
 
 ### Better search: Keyword + meaning
 The optional model `nomic-embed-text` lets bonsAI search the notes by meaning as well as by keyword. Without it, **Keyword search** still works. bonsAI offers the model and asks first. It never pulls it by itself and never blocks an Ask.
@@ -355,19 +355,19 @@ The optional model `nomic-embed-text` lets bonsAI search the notes by meaning as
 Press **Show details** under an answer to see which search ran. The line says **Keyword + meaning**, **Keyword search**, **Keyword search (embed unavailable)** or **Keyword search (hybrid disabled)**. With troubleshooting tips it also says **Source: shared troubleshooting tips**.
 
 #### Show details says "Keyword search (embed unavailable)" and `nomic-embed-text` is installed
-**Why:** Either the library you downloaded was built in an older format than this plugin searches, or the AI that answers could not turn the question into a meaning search (the model is not on that computer). bonsAI will not mix an old library with new questions, because the answers would look right and be wrong. It falls back to keyword search.
-**Fix:** Press **Update** under **Game notes** to get the newest library. Make sure `nomic-embed-text` is installed on the computer that answers, the Deck or the PC. There is no way to convert an old library. You download it again. Keyword search keeps working in the meantime.
+**Why:** Either the knowledge base you downloaded was built in an older format than this plugin searches, or the AI that answers could not turn the question into a meaning search (the model is not on that computer). bonsAI will not mix an old knowledge base with new questions, because the answers would look right and be wrong. It falls back to keyword search.
+**Fix:** Press **Update** under **Knowledge base** to get the newest version. Make sure `nomic-embed-text` is installed on the computer that answers, the Deck or the PC. There is no way to convert an old one. You download it again. Keyword search keeps working in the meantime.
 
 #### Show details says "Keyword search (hybrid disabled)"
 **Why:** That is a setting, not a fault. The Developer tab switch **Hybrid retrieval (meaning search)** is off. The words are different from "embed unavailable" on purpose, so you do not hunt for a broken Ollama.
-**Fix:** Turn on **Show Developer tab** (in Settings, under **Reset and developer**). Then on the **Developer** tab, under **Game notes**, turn **Hybrid retrieval (meaning search)** on. Notes still attach while it is off. Only the meaning half of the ranking stops.
+**Fix:** Turn on **Show Developer tab** (in Settings, under **Reset and developer**). Then on the **Developer** tab, under **Knowledge base**, turn **Hybrid retrieval (meaning search)** on. Notes still attach while it is off. Only the meaning half of the ranking stops.
 
 ### A troubleshooting question attaches no tips
-A troubleshooting question reaches the shared tips when your question names a topic the library covers, in any wording. Meaning search covers the tips too. Questions about a boss or a place go by the running game instead.
+A troubleshooting question reaches the shared tips when your question names a topic the knowledge base covers, in any wording. Meaning search covers the tips too. Questions about a boss or a place go by the running game instead.
 If nothing attaches, no tip scored high enough. Name the thing instead of the symptom, for example "SD card", "controller layout" or "remote play".
 
 ### The download fails
-bonsAI reads the library's list file from Hugging Face first and from a GitHub release second. If neither answers, the download stops with an error. Check your Wi‑Fi and that **Internet downloads** is on. Then try again.
+bonsAI reads the knowledge base's list file from Hugging Face first and from a GitHub release second. If neither answers, the download stops with an error. Check your Wi‑Fi and that **Internet downloads** is on. Then try again.
 
 ## Voice input (speech to text)
 
@@ -473,7 +473,7 @@ Answers with choices or lists of steps keep their code-fence names and `id` keys
 **Note:** The achievement pictures load only while **Internet downloads** is on. Without it you see a small trophy.
 
 ### bonsAI never asks "Did it work?"
-**Why:** It asks only after an answer about a boss you named that used a boss note from the game notes. At least five minutes must pass, and you must close bonsAI and open it again. It asks once per boss in a chat.
+**Why:** It asks only after an answer about a boss you named that used a boss note from the knowledge base. At least five minutes must pass, and you must close bonsAI and open it again. It asks once per boss in a chat.
 
 ### No suggestions above the question box
 **Why:** **Suggestion chips** may be set to **One** or **Off** (in Settings, under **Chat**).
@@ -530,7 +530,7 @@ When you ask about frame rate or battery life, bonsAI may suggest a power limit,
 | `~/homebrew/settings/bonsAI/` | `settings.json` (settings, permissions, Ollama address), your chats (`chat_slots/`), search packs (`intent_packs.json`), the voice engine and speech models (`voice_bin/` and friends), the feedback log |
 | `~/homebrew/data/bonsAI/` | Runtime cache (for example screenshot captures) |
 | `~/homebrew/logs/bonsAI/` | The plugin's log files |
-| `~/.bonsai/rag/` (or `.bonsai/rag` on an SD card) | The knowledge library |
+| `~/.bonsai/rag/` (or `.bonsai/rag` on an SD card) | The knowledge base |
 | `~/.ollama`, and Ollama under `~/.local/bin` and `~/.local/lib` | The AI models and the engine, when bonsAI installed them on the Deck |
 | Browser keys that start with `bonsai` | The PC address you typed, first-run popup answers, "already warned" flags |
 | `~/Desktop/bonsAI_logs/` | Notes and logs you saved. **Not** removed by Clear all data |
@@ -542,7 +542,7 @@ In Settings, under **Reset and developer**, there are two buttons:
 - **Clear all data...** asks "Clear all plugin data?" and puts bonsAI back to a **fresh install**. Its action button is **Clear all data**, and it reads "Clearing…" while it works. This can take minutes, because it deletes models. The box stays up and ignores Cancel until it is done. It:
   - wipes everything in `~/homebrew/settings/bonsAI/` (settings, permissions, chats, notes, voice files, feedback log, search packs, checklist session) and writes the defaults again,
   - clears `~/homebrew/data/bonsAI/` and the log files in `~/homebrew/logs/bonsAI/`,
-  - removes the installed knowledge library,
+  - removes the installed knowledge base,
   - clears the browser keys that start with `bonsai`,
   - removes `~/.bonsai/cache/` and `~/.bonsai/proton_experiment_journal.json`,
   - when **Run the AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), the Ollama program under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
@@ -556,7 +556,7 @@ It does **not** delete anything under `~/Desktop/bonsAI_logs/`.
 1. In bonsAI: **Clear all data...**, in Settings under **Reset and developer** (or skip this and delete the folders by hand).
 2. In Decky: uninstall bonsAI.
 3. If you want, delete `~/homebrew/settings/bonsAI`, `~/homebrew/data/bonsAI` and `~/homebrew/logs/bonsAI`.
-4. In Desktop Mode, `scripts/wipe-bonsai-data.sh` removes those three folders and `~/.bonsai/cache` in one go. It does not remove the knowledge library or Ollama's files, so use **Clear all data** in the plugin first for those.
+4. In Desktop Mode, `scripts/wipe-bonsai-data.sh` removes those three folders and `~/.bonsai/cache` in one go. It does not remove the knowledge base or Ollama's files, so use **Clear all data** in the plugin first for those.
 
 **If Clear all data still leaves old settings:** Make sure you pressed the in-plugin button, not a Decky plugin reload. Reopen the Quick Access Menu and check that the permissions are off.
 
@@ -635,10 +635,10 @@ If the script shows no output or progress for about 60 seconds, stop it (Ctrl+C)
 **Why:** The Deck's browser (Chromium) blocks the request (CORS or browser security).
 **Rule:** Never call `fetch()` from a `.tsx` file to reach the PC. Always go through the Python back end, for example `call("ask_game_ai", { ... })`.
 
-### The knowledge library: test one you built
-- Build one: `python scripts/kb/build_rag_db.py --seed --out build/knowledge-base`. Then install it from **Developer** → **Game notes** → **Install seed game notes** (or with the `install_rag_corpus_local` call). This works without a network.
-- A library built before the current format (`schema_version` 4 and `embedding_variant` `nomic-prefixed-v1`) is refused for meaning search. Rebuild it.
-- Publishing: `scripts/kb/publish_corpus.py`. The maintainer must publish the library and its list file before a player can download it. How all of this works: [knowledge-base.md](knowledge-base.md).
+### The knowledge base: test one you built
+- Build one: `python scripts/kb/build_rag_db.py --seed --out build/knowledge-base`. Then install it from **Developer** → **Knowledge base** → **Install seed knowledge base** (or with the `install_rag_corpus_local` call). This works without a network.
+- A knowledge base built before the current format (`schema_version` 4 and `embedding_variant` `nomic-prefixed-v1`) is refused for meaning search. Rebuild it.
+- Publishing: `scripts/kb/publish_corpus.py`. The maintainer must publish the knowledge base and its list file before a player can download it. How all of this works: [knowledge-base.md](knowledge-base.md).
 
 ### Voice: raising the pinned image
 The voice install pins `WHISPER_CPP_IMAGE` by **digest**, not by `:main`. To raise it: pull a whisper.cpp image on a Deck or Linux box, run `podman inspect … --format '{{.Digest}}'`, update `WHISPER_CPP_IMAGE` in `py_modules/backend/voice/voice_engine_build_service.py`, delete `~/homebrew/settings/bonsAI/voice_bin/` (or reinstall the voice engine), then check the mic and the preview text. Never copy ready-made binaries out of the image without a build and an inference test on a Deck. More notes: workshop `archive/voice-input-follow-up.md`.

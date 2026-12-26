@@ -18,9 +18,9 @@ bonsAI is free and open source, and it is made in spare time. Here are the easy 
    files are on the Deck in `~/homebrew/logs/bonsAI/`. If that is too much, send the report without it.
 3. Have an idea instead of a bug? Open an issue the same way and say what you would like.
 
-## Suggest a game for the knowledge library
+## Suggest a game for the knowledge base
 
-The [knowledge library](guide.md#the-knowledge-library) is a set of notes about games that the
+The [knowledge base](guide.md#the-knowledge-base) is a set of notes about games that the
 AI uses to answer. It has no list to sign up for. To ask for a game:
 
 1. [Open an issue](https://github.com/qd313/bonsAI/issues/new) and put the game's name in the title.
@@ -28,7 +28,7 @@ AI uses to answer. It has no list to sign up for. To ask for a game:
 3. If a fan wiki covers the game well, add its link. The notes are reworded from fan wikis, and each
    one keeps a link back to its source.
 
-Press **Update knowledge base** on the **Ollama** tab now and then to pick up the games added since
+Press **Update** under **Knowledge base** on the **AI** tab now and then to pick up the games added since
 your last download.
 
 ## Free and open source

@@ -143,7 +143,7 @@ export async function sendDemotes(
     picked.map(async (note) => {
       try {
         const result = await demoteNote(note.section_id ?? 0, demoteKind(note), reason, undo);
-        return result?.ok ? null : "the library did not keep it";
+        return result?.ok ? null : "the knowledge base did not keep it";
       } catch (e: unknown) {
         return formatDeckyRpcError(e);
       }

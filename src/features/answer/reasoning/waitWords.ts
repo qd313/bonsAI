@@ -21,7 +21,7 @@ export function timeLeftWords(expectedMs: number | null, elapsedMs: number): str
 }
 
 function stageWords(stage: AnswerWaitStatus["stage"], hasNotes: boolean): string {
-  if (stage === "notes") return "Looking in your game notes";
+  if (stage === "notes") return "Looking in the knowledge base";
   if (stage === "log") return "Reading the log";
   if (stage === "waking") return "Waking the AI";
   return hasNotes ? "Reading the notes" : "Reading your question";

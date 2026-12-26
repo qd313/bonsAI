@@ -34,7 +34,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
 {
   const MIB = 1024 * 1024;
   const BAR = "[data-bonsai-job-bar]";
-  const BAR_CANCEL = "Cancel: Updating the library";
+  const BAR_CANCEL = "Cancel: Updating the knowledge base";
   let backend: "idle" | "running" | "done" | "cancelled" = "idle";
 
   const section = () => (
@@ -65,7 +65,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
 
   async function pressUpdate() {
     fireEvent.click(await screen.findByText("Update"));
-    await screen.findByLabelText("Cancel the library download");
+    await screen.findByLabelText("Cancel the knowledge base download");
   }
 
   describe("the library download on the card and the bar", () => {
@@ -91,7 +91,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
     it("shows the card while you are on the tab, and no bar", async () => {
       render(<Panel onOllama />);
       await pressUpdate();
-      expect(screen.getByText("Updating the library")).toBeTruthy();
+      expect(screen.getByText("Updating the knowledge base")).toBeTruthy();
       expect(bar()).toBeNull();
     });
 
@@ -100,13 +100,13 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       await pressUpdate();
       view.rerender(<Panel onOllama={false} />);
       await waitFor(() => expect(bar()).not.toBeNull());
-      expect(bar()!.textContent).toContain("Updating the library");
+      expect(bar()!.textContent).toContain("Updating the knowledge base");
       // The drawing's one line: how far, then how much.
       expect(bar()!.textContent).toContain("30% · 62 of 210 MB");
       expect(screen.getByLabelText(BAR_CANCEL)).toBeTruthy();
       view.rerender(<Panel onOllama />);
       await waitFor(() => expect(bar()).toBeNull());
-      expect(screen.getByText("Updating the library")).toBeTruthy();
+      expect(screen.getByText("Updating the knowledge base")).toBeTruthy();
     });
 
     it("the done sentence is the same after a first download as after an update", () => {
@@ -118,7 +118,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       const update = kbLibraryDoneSentence();
       resetKbLibraryJobForTests();
       expect(update).toBe(firstDownload);
-      expect(firstDownload).toBe("Library ready.");
+      expect(firstDownload).toBe("Knowledge base ready.");
     });
 
     it("Cancel from the bar stops the download, and the bar reads stopping", async () => {
@@ -138,12 +138,12 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       view.rerender(<Panel onOllama={false} />);
       await waitFor(() => expect(bar()).not.toBeNull());
       backend = "done";
-      await waitFor(() => expect(bar()?.textContent).toContain("Library download finished"), { timeout: 4000 });
-      expect(bar()!.textContent).toContain("Library ready.");
+      await waitFor(() => expect(bar()?.textContent).toContain("Knowledge base download finished"), { timeout: 4000 });
+      expect(bar()!.textContent).toContain("Knowledge base ready.");
       expect(screen.queryByLabelText(BAR_CANCEL)).toBeNull();
       view.rerender(<Panel onOllama />);
       expect(await screen.findByText(/version 2026\.09\.30/)).toBeTruthy();
-      expect(screen.queryByLabelText("Cancel the library download")).toBeNull();
+      expect(screen.queryByLabelText("Cancel the knowledge base download")).toBeNull();
       expect(screen.getByText("Update")).toBeTruthy();
     });
 
@@ -153,7 +153,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       view.rerender(<Panel onOllama={false} />);
       await waitFor(() => expect(bar()).not.toBeNull());
       backend = "cancelled";
-      await waitFor(() => expect(bar()?.textContent).toContain("Library download cancelled"), { timeout: 4000 });
+      await waitFor(() => expect(bar()?.textContent).toContain("Knowledge base download cancelled"), { timeout: 4000 });
       expect(bar()!.dataset.tone).toBe("quiet");
       expect(bar()!.textContent).toContain("Nothing was installed");
     });
@@ -171,8 +171,8 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
 // Does not: move the ring (KnowledgeBaseSection.cardRing.test.tsx pins where it goes when the card ends).
 {
   const MIB = 1024 * 1024;
-  const CANCEL = "Cancel the library download";
-  const BAR_CANCEL = "Cancel: Updating the library";
+  const CANCEL = "Cancel the knowledge base download";
+  const BAR_CANCEL = "Cancel: Updating the knowledge base";
   const BAR = "[data-bonsai-job-bar]";
   let backend: "idle" | "running" | "cancelled" = "idle";
 
@@ -260,7 +260,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       expect(document.querySelector(BAR)!.textContent).toContain("Stopping the download");
       await advance(400);
       expect(document.querySelector(BAR)!.textContent).not.toContain("Stopping");
-      expect(document.querySelector(BAR)!.textContent).toContain("Library download cancelled");
+      expect(document.querySelector(BAR)!.textContent).toContain("Knowledge base download cancelled");
     });
   });
 }

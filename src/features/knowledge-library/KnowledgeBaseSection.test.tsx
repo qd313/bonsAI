@@ -60,7 +60,7 @@ beforeEach(() => {
    * for the same state.
    */
   const MIB = 1024 * 1024;
-  const CANCEL = "Cancel the library download";
+  const CANCEL = "Cancel the knowledge base download";
   /** What the back end says once the update's download has started. */
   let running = false;
 
@@ -99,7 +99,7 @@ beforeEach(() => {
 
       expect(screen.getByLabelText(CANCEL)).toBeTruthy();
       // The card stands in for the whole row: no Update, no Remove, no disabled "Downloading…".
-      expect(screen.getByText("Updating the library")).toBeTruthy();
+      expect(screen.getByText("Updating the knowledge base")).toBeTruthy();
       expect(screen.queryByText("Update")).toBeNull();
       expect(screen.queryByText("Remove")).toBeNull();
       expect(screen.queryByText("Downloading…")).toBeNull();
@@ -108,7 +108,7 @@ beforeEach(() => {
     it("says what it is doing, how far, and where the download comes from", async () => {
       await startDownloadViaUpdate();
 
-      await screen.findByText("Downloading the game notes");
+      await screen.findByText("Downloading the files");
       expect(screen.getByText("62 of 210 MB")).toBeTruthy();
       expect(screen.getByText("From huggingface.co or github.com")).toBeTruthy();
       expect(document.querySelector<HTMLElement>(".bonsai-job-progress__fill")!.style.width).toBe("29.5%");
@@ -243,11 +243,10 @@ beforeEach(() => {
   });
 }
 
-// Title: The installed library line says how many games it holds
-// Purpose: Pin this: on the Deck the line read "Installed - version 2026.10.17" with no count, though the
-//          file holds 38 games. The line now ends with ", 38 games" when the back end reports one, and is
-//          unchanged when it does not.
-// Used for: KnowledgeBaseSection.tsx (the line under the use-local switch).
+// Title: The installed line, and the gray line under it that says what is inside
+// Purpose: Pin this: "Installed — version X", then "Notes on 38 games, and tips for Steam, Linux and Proton."
+//          with the real number. No number from the back end: "Notes on games, ...". Not installed: no gray line.
+// Used for: KnowledgeBaseSection.tsx (the lines under the use switch) and whatIsInside.ts.
 // Does not: Test the counting itself (tests/test_rag_corpus_status.py).
 {
   function renderWith(extra: Record<string, unknown>) {
@@ -267,26 +266,34 @@ beforeEach(() => {
     );
   }
 
-  describe("the installed library line", () => {
+  describe("the installed line and what is inside", () => {
     beforeEach(() => {
       resetFakeDeckyRpc();
       resetKbDownloadInFlightForTests();
     });
 
-    it("shows the game count after the version", async () => {
+    const inside = (words: string) => `Notes on ${words}, and tips for Steam, Linux and Proton.`;
+
+    it("puts the number of games in the gray line, not after the version", async () => {
       renderWith({ game_count: 38, section_count: 414 });
-      expect(await screen.findByText(/version 2026\.10\.17, 38 games/)).toBeTruthy();
+      expect(await screen.findByText(inside("38 games"))).toBeTruthy();
+      expect(screen.getByText(/version 2026\.10\.17$/)).toBeTruthy();
     });
 
     it("says '1 game' for one", async () => {
       renderWith({ game_count: 1 });
-      expect(await screen.findByText(/version 2026\.10\.17, 1 game$/)).toBeTruthy();
+      expect(await screen.findByText(inside("1 game"))).toBeTruthy();
     });
 
-    it("still shows just the version when the back end sends no count", async () => {
+    it("says 'games' with no number when the back end sends none", async () => {
       renderWith({});
-      const line = await screen.findByText(/version 2026\.10\.17/);
-      expect(line.textContent).not.toMatch(/games?/);
+      expect(await screen.findByText(inside("games"))).toBeTruthy();
+    });
+
+    it("has no gray line when nothing is installed", async () => {
+      renderWith({ installed: false });
+      expect(await screen.findByText(/Not installed/)).toBeTruthy();
+      expect(screen.queryByText(/tips for Steam, Linux and Proton/)).toBeNull();
     });
   });
 }

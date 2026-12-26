@@ -34,7 +34,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
-// Title: After a library download finishes, "Use the game notes" reads on, as the file does
+// Title: After a library download finishes, "Use the knowledge base" reads on, as the file does
 //
 // Purpose: Pin this: on the Deck, after Remove and then Download, the back end saved the switch on, but the screen still read OFF, also
 // after leaving the tab and returning, until a Text size change a minute later
@@ -56,7 +56,7 @@ beforeEach(() => {
     act(() => rebuild());
     expect(await screen.findByText("Download")).toBeTruthy();
     await act(async () => hoisted.releaseNotice!(true));
-    await waitFor(() => expect(screen.getByText("Downloading the library")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Downloading the knowledge base")).toBeTruthy());
   }
 
   describe("after Download, with the switch read from the settings hook and the box rebuilding the screen", () => {
@@ -142,13 +142,13 @@ beforeEach(() => {
 
       // The notice says yes; the download starts (in the old copy's own code).
       await act(async () => hoisted.releaseNotice!(true));
-      await waitFor(() => expect(screen.getByText("Downloading the library")).toBeTruthy());
-      expect(screen.getByLabelText("Cancel the library download")).toBeTruthy();
+      await waitFor(() => expect(screen.getByText("Downloading the knowledge base")).toBeTruthy());
+      expect(screen.getByLabelText("Cancel the knowledge base download")).toBeTruthy();
 
       backend = "done";
       await waitFor(() => expect(screen.getByText("Update")).toBeTruthy(), { timeout: 5000 });
-      expect(screen.queryByLabelText("Cancel the library download")).toBeNull();
-      expect(screen.queryByText("Downloading the library")).toBeNull();
+      expect(screen.queryByLabelText("Cancel the knowledge base download")).toBeNull();
+      expect(screen.queryByText("Downloading the knowledge base")).toBeNull();
       expect(screen.getByText(/Installed/)).toBeTruthy();
     });
   });

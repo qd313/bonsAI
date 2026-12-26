@@ -168,17 +168,17 @@ describe("the ring and the bar", () => {
 describe("two jobs at once", () => {
   it("the newest and a \"2 jobs\" chip: Left from Cancel reaches it, A switches, Right goes back", () => {
     noteOllamaSetupStatus(RUNNING as never, true);
-    publishJob("kb-download", { title: "Updating the library", stoppingTitle: "Stopping the download", line1: "Downloading the game notes", line2: "", sites: "From huggingface.co", fraction: 0.3 }, () => {}, Date.now() + 10);
+    publishJob("kb-download", { title: "Updating the knowledge base", stoppingTitle: "Stopping the download", line1: "Downloading the files", line2: "", sites: "From huggingface.co", fraction: 0.3 }, () => {}, Date.now() + 10);
     render(
       <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="settings">
         <JobBar />
       </div>,
     );
-    expect(bar()!.textContent).toContain("Updating the library");
+    expect(bar()!.textContent).toContain("Updating the knowledge base");
     const chip = screen.getByLabelText("Show the other running job");
     expect(chip.textContent).toBe("2 jobs");
-    const cancelHost = screen.getByLabelText("Cancel: Updating the library").closest<SteamEl>(".bonsai-job-bar__host")!;
-    act(() => putSteamRingOn(screen.getByLabelText("Cancel: Updating the library")));
+    const cancelHost = screen.getByLabelText("Cancel: Updating the knowledge base").closest<SteamEl>(".bonsai-job-bar__host")!;
+    act(() => putSteamRingOn(screen.getByLabelText("Cancel: Updating the knowledge base")));
     act(() => void cancelHost.__nav?.onMoveLeft?.());
     expect(ringName()).toBe("Show the other running job");
     act(() => chip.click());
@@ -198,8 +198,8 @@ describe("Left on the bar (plan 105 lane C5)", () => {
       </div>,
     );
     expect(leftsAt(screen.getByLabelText(BAR_CANCEL), steamRingWorld)).toEqual(["held", "held", "out"]);
-    act(() => publishJob("kb-download", { title: "Updating the library", stoppingTitle: "Stopping", line1: "", line2: "", sites: "", fraction: null }, () => {}, Date.now() + 10));
-    expect(leftsAt(screen.getByLabelText("Cancel: Updating the library"), steamRingWorld)).toEqual(["moved"]);
+    act(() => publishJob("kb-download", { title: "Updating the knowledge base", stoppingTitle: "Stopping", line1: "", line2: "", sites: "", fraction: null }, () => {}, Date.now() + 10));
+    expect(leftsAt(screen.getByLabelText("Cancel: Updating the knowledge base"), steamRingWorld)).toEqual(["moved"]);
     expect(leftsAt(screen.getByLabelText("Show the other running job"), steamRingWorld)).toEqual(["held", "held", "out"]);
   });
 });

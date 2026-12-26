@@ -60,7 +60,7 @@ describe("the note marks", () => {
     const h = setup(async () => ({ ok: false }));
     act(() => h.view.result.current.actions.choose("wrong_tip", [NOTE]));
     await h.settle();
-    expect(h.state()).toEqual({ phase: "reasons", reason: "wrong_tip", error: "Could not mark the note: the library did not keep it" });
+    expect(h.state()).toEqual({ phase: "reasons", reason: "wrong_tip", error: "Could not mark the note: the knowledge base did not keep it" });
   });
 
   it("with no stand-in it makes the real plugin call, section id, kind, reason, undo in that order", async () => {
@@ -146,7 +146,7 @@ describe("the note marks", () => {
       phase: "done",
       reason: "outdated",
       picked: [NOTE, proton],
-      error: "Could not mark every note: the library did not keep it",
+      error: "Could not mark every note: the knowledge base did not keep it",
     });
     act(() => h.view.result.current.actions.undo());
     await h.settle();

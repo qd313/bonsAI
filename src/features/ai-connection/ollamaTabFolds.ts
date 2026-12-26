@@ -2,7 +2,7 @@
  * Title: The AI tab's three folded sections: their names, their summaries, and the rows' longer text
  *
  * Purpose: What the folded AI tab says about itself: the three sections in order
- * (AI and models; Game notes; Waiting and memory), each one's
+ * (AI and models; Knowledge base; Waiting and memory), each one's
  * summary line from the current settings, and the longer text of each row that the strip shows.
  *
  * Used for: OllamaTab.tsx (the sections and summaries), OllamaWhereAiRunsSection.tsx and
@@ -29,7 +29,7 @@ export const OLLAMA_FOLD_TAB = "ollama";
 
 export const OLLAMA_SECTIONS = [
   { id: "where", title: "AI and models" },
-  { id: "kb", title: "Game notes" },
+  { id: "kb", title: "Knowledge base" },
   { id: "tuning", title: "Waiting and memory" },
 ] as const;
 

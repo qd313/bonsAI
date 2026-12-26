@@ -2,7 +2,7 @@
  * Title: The AI tab's hand-wired D-pad hops
  *
  * Purpose: The refs the AI tab's rows register, and the small "put the ring on that row's control"
- * helpers the tab hands from one section to the next (the game notes switch, the timeout and
+ * helpers the tab hands from one section to the next (the knowledge base switch, the timeout and
  * keep-models-loaded knobs, Test connection). Kept out of OllamaTab.tsx so that file is only the layout.
  *
  * Used for: OllamaTab.tsx.
@@ -138,7 +138,7 @@ export function useOllamaTabFocus() {
   const focusKbToggle = useCallback(() => hopOnto(findKbToggle), [findKbToggle]);
   const focusKbLast = useCallback(() => hopOnto(findKbLast), [findKbLast]);
   /*
-   * Up from the Game notes line into AI and models. With the AI on a PC its last control is AI models, a row of its
+   * Up from the Knowledge base line into AI and models. With the AI on a PC its last control is AI models, a row of its
    * own: the button's own `take`, Steam's transfer onto its node, so the ring follows with the page's focus gone too
    * (a plain focus() there is dead then, lostFocusHop.ts). The connection line keeps the tab's plain hop.
    */

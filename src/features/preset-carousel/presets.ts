@@ -163,7 +163,7 @@ export const TEMP_CAROUSEL_FROZEN_TEXTS: readonly string[] = [
 
 /** Static seed nudging users to turn on the KB; excluded from sampling when the setting is on. */
 export const LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT =
-  "Turn on the game notes for better game tips";
+  "Turn on the knowledge base for better tips";
 
 export type PresetSamplerOptions = {
   /**

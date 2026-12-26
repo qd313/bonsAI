@@ -199,7 +199,7 @@ describe("the folded Ollama tab, every section open", () => {
     for (const l of [w.enter(), ...w.walk("down")]) seen.set(l.name, l.stripText);
     expect(seen.has("Terse mode")).toBe(false);
     expect(seen.get("Run the AI on this Deck")).toBe("Run the AI on this DeckOff: use a PC on your home network. On: AI runs on this device.");
-    expect(seen.get("Use the game notes")).toMatch(/Answers lean on notes saved on this Deck\./);
+    expect(seen.get("Use the knowledge base")).toMatch(/Answers lean on notes saved on this Deck\./);
     expect(seen.get("AI models")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
     w.unmount();
@@ -267,7 +267,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     await new Promise((r) => setTimeout(r, 0));
   });
   const kbStops = (landings: FoldedLanding[]) =>
-    names(landings).filter((n) => /Use the game notes|^Update$|Remove|Clear|^Waiting and memory/.test(n));
+    names(landings).filter((n) => /Use the knowledge base|^Update$|Remove|Clear|^Waiting and memory/.test(n));
 
   beforeEach(() => {
     resetFakeDeckyRpc();
@@ -291,7 +291,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
       const down = [w.enter(), ...w.walk("down")];
       expect(repeats(down), names(down).join(" | ")).toBe(0);
       expect(kbStops(down)).toEqual([
-        "Use the game notes",
+        "Use the knowledge base",
         "Update",
         "Clear",
         expect.stringMatching(/^Waiting and memory/),
@@ -303,7 +303,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
         expect.stringMatching(/^Waiting and memory/),
         "Clear",
         "Update",
-        "Use the game notes",
+        "Use the knowledge base",
       ]);
       checkLandings(up, DECK_PANE, `${steam} up`);
       w.unmount();
@@ -317,7 +317,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     const down = [w.enter(), ...w.walk("down")];
     expect(repeats(down)).toBe(0);
     expect(kbStops(down)).toEqual([
-      "Use the game notes",
+      "Use the knowledge base",
       "Update",
       expect.stringMatching(/^Waiting and memory/),
     ]);
@@ -325,7 +325,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     expect(kbStops(up)).toEqual([
       expect.stringMatching(/^Waiting and memory/),
       "Update",
-      "Use the game notes",
+      "Use the knowledge base",
     ]);
     w.unmount();
   });

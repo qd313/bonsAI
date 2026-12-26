@@ -1,7 +1,7 @@
 /**
  * Title: Where the highlight is when the library's removal ends
  *
- * Purpose: When "Removing the library…" ends, Remove goes and "Update" turns into "Download knowledge
+ * Purpose: When "Removing the knowledge base…" ends, Remove goes and "Update" turns into "Download knowledge
  * base". With the highlight on Remove nothing held it afterwards until one Down (on the Deck,
  * plan114-B46-LIBRARY-REMOVE.json). Read Steam's own ring (the `gpfocus` marker the stand-in moves only on Steam's
  * transfer) for each place the highlight may stand at that moment: on Remove it goes to Download; anywhere else it
@@ -52,12 +52,12 @@ const ringText = () => {
 /** Past both of the hand-over's looks (0 ms and 150 ms). */
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 220)));
 
-/** The library installed, the delete out and unanswered, "Removing the library…" on screen, the ring on `el`. */
+/** The library installed, the delete out and unanswered, "Removing the knowledge base…" on screen, the ring on `el`. */
 async function removingWithRingOn(el: () => HTMLElement) {
   const out = view();
   await screen.findByText("Remove");
   await act(async () => removeKbLibrary());
-  await screen.findByText("Removing the library…");
+  await screen.findByText("Removing the knowledge base…");
   act(() => putSteamRingOn(el()));
   return out;
 }
@@ -112,9 +112,9 @@ describe("the highlight when the library's removal ends", () => {
   });
 
   it("on the switch above: it stays", async () => {
-    await removingWithRingOn(() => screen.getByLabelText("Use the game notes"));
+    await removingWithRingOn(() => screen.getByLabelText("Use the knowledge base"));
     await end();
-    expect(ringText()).toBe("Use the game notes");
+    expect(ringText()).toBe("Use the knowledge base");
   });
 
   it("on a control outside the section: it stays", async () => {
@@ -159,7 +159,7 @@ describe("the highlight when a first download ends", () => {
         : ragCorpusStatusFixture({ installed: true, corpus_version: "1.0.0", phase: "done", done: true }),
     );
     view();
-    const cancel = await screen.findByLabelText("Cancel the library download");
+    const cancel = await screen.findByLabelText("Cancel the knowledge base download");
     act(() => putSteamRingOn(cancel));
     running = false;
     await screen.findByText("Remove", {}, { timeout: 8000 });

@@ -2,7 +2,7 @@
  * Title: The PC address row's walk: address, Test connection, Find LAN
  *
  * Purpose: Plan 96 (Deck 2026-10-18, plan96-P96-FINDLAN.json): Down from the PC address box skipped Test
- * connection and Find LAN every time (Up from the Game notes line reached Test connection, then Right
+ * connection and Find LAN every time (Up from the Knowledge base line reached Test connection, then Right
  * reached Find LAN). The section is drawn for an AI on a PC and walked through the move handlers Steam
  * really calls (a Focusable's, and the address box's own, never a Decky Button's): Down from the address
  * lands on Test connection, Right on Find LAN, Left back, and Down from either leaves the row once. With

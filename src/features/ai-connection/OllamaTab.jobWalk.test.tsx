@@ -74,7 +74,7 @@ describe("the Ollama tab while an install or update runs", () => {
       const order = names(down);
       /* AI models stays under the card (plan 107 lane M2): the box can still be opened while a run goes. */
       expect(order.slice(0, 6)).toEqual([expect.stringMatching(/^AI and models/), "Run the AI on this Deck", "Start the AI with the Deck", CANCEL, "AI models", TEST]);
-      expect(order[6]).toMatch(/^Game notes/);
+      expect(order[6]).toMatch(/^Knowledge base/);
       expect(order.some((n) => /Update AI|Install Ollama|Browse/.test(n))).toBe(false);
       checkLandings(down, `${steam} down`);
       const up = w.walk("up");

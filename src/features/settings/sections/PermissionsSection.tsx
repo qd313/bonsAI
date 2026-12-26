@@ -47,7 +47,7 @@ const KIDS_LOCK_BANNER =
   "The switches come back when Steam unlocks. bonsAI does not filter what the AI says.";
 
 /** The Internet downloads switch's longer line; the first-time setup shows the same. */
-export const INTERNET_DOWNLOADS_HELP = "Lets bonsAI download the AI, its models and the game notes. Off: nothing downloads.";
+export const INTERNET_DOWNLOADS_HELP = "Lets bonsAI download the AI, its models and the knowledge base. Off: nothing downloads.";
 
 /** The four switches, in order. The first one is two saved permissions, and is on only with both. */
 const ROWS: ReadonlyArray<{ id: PermissionFocusTargetId; saves: readonly BonsaiCapabilityKey[]; help: string }> = [

@@ -4,8 +4,8 @@ Purpose: The answers keep a boss the player has not named under a cover, and a s
 words before anything is asked. This file decides, for one request, whether a note's name may stand on a
 button: a boss, an enemy or a place only once the player has said it, everything else always. A few notes are
 stored as an ordinary rule or item but give the story away by their name alone (something that opens after the
-ending, say). The library marks those, and they wait the same way. It also decides which words a boss's button
-takes: "How do I beat X?" only once the player has asked how to beat X, else "What should I know about X?".
+ending, say). The library marks those, and they wait the same way. It also decides which words the button of a boss
+or an enemy takes: "How do I beat X?" only once the player has asked how to beat X, else "What should I know about X?".
 
 Used for: knowledge_base_chips.py, when it picks the running game's own buttons and when it moves the notes
 closest to the last question to the front.
@@ -83,10 +83,10 @@ class ChipNameRule:
         return name_appears_in_text(self.player_words, name)
 
     def worded_as(self, kind: str, name: str) -> str:
-        """The kind whose words this note's button takes. "How do I beat X?" says that X is fought, so where
-        names are covered a boss keeps those words only once one question both names it and asks how to win.
-        Otherwise it takes the plain words ("What should I know about X?")."""
-        if kind.lower() != "boss" or not self.covered:
+        """The kind whose words this note's button takes. "How do I beat X?" and "How do I deal with X?" say
+        that X is fought, so where names are covered a boss or an enemy keeps those words only once one question both
+        names it and asks how to win. Otherwise it takes the plain words ("What should I know about X?")."""
+        if kind.lower() not in ("boss", "enemy") or not self.covered:
             return kind
         asked = any(
             _ASKS_HOW_TO_WIN.search(line) and name_appears_in_text(line, name)

@@ -32,6 +32,7 @@ from script_loader import load_script  # noqa: E402
 
 HADES = ("1145360", "Hades")
 PORTAL_2 = ("620", "Portal 2")
+HOLLOW_KNIGHT = ("367520", "Hollow Knight")
 NO_STORY = ("2321470", "Deep Rock Galactic: Survivor")
 NAMING_KINDS = ("boss", "enemy", "area", "dungeon", "quest")
 SHORTER_ROWS = {  # the games with fewer than ten notes that give nothing away
@@ -227,6 +228,15 @@ class StoryGameButtonTests(StoryGameButtonBase):
 
     async def test_asking_who_somebody_is_does_not_bring_a_button_that_says_to_beat_him(self) -> None:
         self.assertEqual(await self._wheatley("Who is Wheatley?"), ["What should I know about Wheatley?"])
+
+    async def test_asking_who_an_enemy_is_does_not_bring_a_button_that_says_to_deal_with_it(self) -> None:
+        for question, button in (
+            ("what is a primal aspid", "What should I know about Primal Aspid?"),
+            ("how do i beat the primal aspid", "How do I deal with Primal Aspid?"),
+        ):
+            with self.subTest(question=question):
+                self._asked(("user", question))
+                self.assertEqual([b for b in await self._buttons(HOLLOW_KNIGHT) if "Aspid" in b], [button])
 
     async def test_once_asked_how_to_beat_him_the_button_says_beat_even_a_question_later(self) -> None:
         got = await self._wheatley("How do I beat Wheatley?", "how do i save battery")

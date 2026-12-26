@@ -150,8 +150,36 @@ function plainLines(lines: string[], rules: LineRule[]): string[] {
   return out;
 }
 
+/** How Auto read the question, in a few words, for each reason it gives (auto_mode_rules.py, AUTO_REASONS). */
+const AUTO_KIND_WORDS: Record<string, string> = {
+  "This carries on a Strategy answer.": "follow-up",
+  "This carries on the last answer.": "follow-up",
+  "This reads like a quick question.": "quick question",
+  "This reads like a crash or log question.": "crash or log",
+  "You asked for every detail.": "every detail",
+  "This reads like a boss question.": "boss",
+  "This reads like you are stuck.": "stuck",
+  "This reads like a choice between upgrades.": "upgrade choice",
+  "This reads like a level or puzzle question.": "level or puzzle",
+  "This reads like you want a plan or tips.": "plan or tips",
+};
+
+/**
+ * Auto's chip: "Auto · boss" instead of "Auto · Strategy", as the menu only knows Auto and Quick. The mode's old name
+ * stays in the box, under the reason, for people who want it.
+ */
+function plainAutoChip(chip: ContextChip): ContextChip {
+  const mode = /^Auto picked (\w+)$/.exec(chip.label)?.[1];
+  const why = chip.body?.bullets?.[0];
+  if (!mode || !why) return chip;
+  const kind = AUTO_KIND_WORDS[why];
+  const name = kind ? `Auto · ${kind}` : "Auto";
+  return { ...chip, label: name, short_label: name, body: { ...chip.body, title: name, paths: chip.body.paths, bullets: [why, `Mode: ${mode}`] } };
+}
+
 /** The chip as it is drawn. The saved chip is left as it is. */
 export function plainChip(chip: ContextChip): ContextChip {
+  if (chip.id === "auto") return plainAutoChip(chip);
   const rules = BULLET_RULES[chip.id];
   const body = chip.body;
   const coverage = chip.id === "kb_coverage";

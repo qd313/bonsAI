@@ -9,7 +9,8 @@
  * chosen language and its chevron and no label of its own (the section draws one above it);
  * while the ring is on it, the hint text opens
  * under it and spells out which language is actually in effect right now, so
- * "Same as Steam" is never a guess. The hint closes when the ring leaves.
+ * "Same as Steam" is never a guess. The hint closes when the ring leaves. Once
+ * Steam's list closes, by a pick or by B, the ring comes back to this row.
  *
  * Used for: About in Settings (settings/sections/AboutSection.tsx).
  *
@@ -32,6 +33,7 @@ import {
 import { t as translate } from "../../shared/i18n/i18n";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { useRevealWhileRinged } from "./AboutRevealRow";
+import { useLanguageRowReturn } from "./languageRowReturn";
 import { scaledSteamWords } from "../../shared/text-size/scaledSteamWords";
 
 type Props = {
@@ -91,9 +93,10 @@ export const ReplyLanguagePicker: React.FC<Props> = ({
       : null;
 
   const { open, focusProps } = useRevealWhileRinged();
+  const { rowRef, noteListOpened } = useLanguageRowReturn();
 
   return (
-        <div className="bonsai-about-item" data-bonsai-about-item="language">
+        <div ref={rowRef} className="bonsai-about-item" data-bonsai-about-item="language">
           <Focusable
             className="bonsai-about-lang"
             data-bonsai-about-language-dropdown="1"
@@ -103,7 +106,10 @@ export const ReplyLanguagePicker: React.FC<Props> = ({
             <Dropdown
               rgOptions={options}
               selectedOption={selectedOption}
-              onMenuOpened={() => onReplyLanguageMenuOpened?.()}
+              onMenuOpened={() => {
+                noteListOpened();
+                onReplyLanguageMenuOpened?.();
+              }}
               onChange={(opt) => onReplyLanguageChange((opt.data as ReplyLanguageId) ?? REPLY_LANGUAGE_FOLLOW_SYSTEM)}
               strDefaultLabel={shownLabel}
               renderButtonValue={() => scaledSteamWords(shownLabel, 16)}

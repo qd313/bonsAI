@@ -100,6 +100,8 @@ export type ModalReturnFocusId =
   /** Settings -> Data's two confirm-modal openers. */
   | "settings-clear-cache"
   | "settings-clear-all-data"
+  /** About's Answer language row, for Steam's own list of languages (languageRowReturn.ts). */
+  | "settings-answer-language"
   /** The Session context strip's own Clear button. */
   | "session-context-clear"
   /**

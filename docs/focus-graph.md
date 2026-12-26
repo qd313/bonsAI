@@ -875,9 +875,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   GitHub is left to Steam, which passes out of the column to the list. The remembered height lives in a module store
   (`rememberAboutLinkButton`), because closing a Decky popup rebuilds the tab. The moves sit on a `Focusable` around each
   `Button` (rule 3). The list's hint is drawn under the row while it holds the ring (`onGamepadFocus` and `onFocus`)
-  and nothing is remembered. A on a link opens it, and A on the QR opens the support page. Owner: `sections/AboutSection.tsx`,
+  and nothing is remembered. A on the list opens Steam's own list over the whole screen. When it closes, by a pick or by
+  B, Steam leaves the ring on the Settings tab, so the row takes it back by transfer once the page shows again
+  (`languageRowReturn.ts`), unless a press comes first. A on a link opens it, and A on the QR opens the support page. Owner: `sections/AboutSection.tsx`,
   `AboutLinks.tsx`, `ReplyLanguagePicker.tsx`. Pinned by `SettingsTab.aboutSection.walk.test.tsx`,
-  `SettingsTab.aboutSection.lostFocus.test.tsx` and `AboutLinks.test.tsx`.
+  `SettingsTab.aboutSection.lostFocus.test.tsx` (also the ring after Steam's list) and `AboutLinks.test.tsx`.
 - **Page turns on the plain tabs are drawn.** On Search, the AI tab, Settings and Developer, a D-pad
   press that turns the page is drawn as a short hop and then a 180 ms slide (`tabTurnMotion.ts`, called by
   `useTabBodyFocusScroll.ts`). The page's real place never changes: `scrollTop` is written once, at the same press and to

@@ -59,10 +59,17 @@ const bubbleByKey = new Map<string, HTMLElement>();
 type BubbleNavHolder = { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null };
 const bubbleNavByKey = new Map<string, BubbleNavHolder>();
 
-/** Called during buildAnswerBubbleElement's render; the holder fills in when Decky mounts it. */
-export function registerAnswerBubbleNav(answerKey: string, holder: BubbleNavHolder): void {
-  if (!answerKey) return;
-  bubbleNavByKey.set(answerKey, holder);
+/**
+ * The one lasting holder of this answer's node, for the bubble's `navRef`. A new empty one at each redraw relied on Steam
+ * filling it again, and an empty one turns a hand-over into a press that does nothing.
+ */
+export function answerBubbleNav(answerKey: string): BubbleNavHolder {
+  let holder = bubbleNavByKey.get(answerKey);
+  if (!holder) {
+    holder = { current: null };
+    if (answerKey) bubbleNavByKey.set(answerKey, holder);
+  }
+  return holder;
 }
 
 /**

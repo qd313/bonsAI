@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  answerBubbleNav,
   getRegisteredAnswerBubble,
   registerAnswerBubbleEl,
   resolveFocusedAnswerBubble,
+  takeAnswerBubbleNavFocus,
 } from "./answerBubbleElRegistry";
 import { resetUiDocument } from "./uiDocument";
 
@@ -22,6 +24,16 @@ function makeBubble(doc: Document): HTMLElement {
 function setActiveElement(doc: Document, el: Element | null): void {
   Object.defineProperty(doc, "activeElement", { value: el, configurable: true });
 }
+
+describe("Steam's node of an answer", () => {
+  it("is asked through one holder, however often the answer is drawn anew", () => {
+    const [first, TakeFocus] = [answerBubbleNav("again"), vi.fn()];
+    first.current = { TakeFocus };
+    expect(answerBubbleNav("again")).toBe(first);
+    takeAnswerBubbleNavFocus("again");
+    expect(TakeFocus).toHaveBeenCalledOnce();
+  });
+});
 
 describe("answer bubble element registry", () => {
   beforeEach(() => {

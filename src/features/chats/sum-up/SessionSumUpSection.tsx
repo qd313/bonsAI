@@ -52,6 +52,7 @@ import {
 import { isDownDeckButtonEvent, isUpDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { highlightCalls } from "../../../shared/dpad/highlightCalls";
+import { leftAtSessionPanel } from "./sumUpDirectionHandlers";
 import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import {
@@ -338,6 +339,7 @@ export function SessionSumUpSection(props: {
    * twice: the pairing the answer's own sections use (buildAnswerBubbleElement.tsx, focusNavigation.ts).
    */
   const cardMoves = {
+    onMoveLeft: leftAtSessionPanel,
     onMoveDown: downOnCard,
     onMoveUp: upOnCard,
     onButtonDown: (evt: unknown) => {
@@ -366,6 +368,7 @@ export function SessionSumUpSection(props: {
           if (sumUpReasonEl) revealBelowKeepingAsItSettles(sumUpReasonEl, () => sumUpButtonEl);
         })}
         {...(directionHandlers(() => sumUpButtonEl, onMoveUpFromButton, downFromButton) as Record<string, unknown>)}
+        {...({ onMoveLeft: leftAtSessionPanel } as Record<string, unknown>)}
       >
         {view.busy ? <ThinkingSpinnerIcon size={14} className="bonsai-thinking-spinner" /> : null}
         <span>{view.label}</span>

@@ -15,7 +15,9 @@
  *         bonsAI first drawn under the keyboard), and Steam's bars above and below the panel coming or going
  *         with a game, which would leave every limit off by their 40 points. Every look also asks whether the
  *         page ends above its place, so a wrong height never outlives the next opening. While Steam has the
- *         menu put away nothing is read and nothing is written.
+ *         menu put away, or shows another of its pages, nothing is read and nothing is written. That can last
+ *         far longer than any number of looks, so one watcher tells when bonsAI comes into view, and all of
+ *         this is done then. Without it bonsAI stayed empty when Quick Access opened on another page.
  * Does not: Measure tab strip reserve — see useTabStripBodyOffset and tabBodyViewport.
  */
 import { useLayoutEffect, useRef } from "react";
@@ -34,7 +36,10 @@ import {
   refitDeckyPage,
   regrowDeckyPage,
   subscribeDeckyHeader,
+  syncDeckyHeaderShape,
 } from "../chats/title/deckyHeaderShape";
+import { getChatTitleState } from "../chats/title/chatTitleStore";
+import { sizeObserverOf } from "../../shared/sizeObserverOf";
 import { syncTabBodyViewportHeight } from "./tabBodyViewport";
 
 const QAM_HOST_MIN_PX = 320;
@@ -213,6 +218,7 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
        report "ResizeObserver loop completed with undelivered notifications" (seen 14 times in the
        Developer tab's log on the Deck). The next frame takes the write out of that pass. */
     let syncRaf = 0;
+    /* Made in the plugin's own page, so it is silent on the Deck (sizeObserverOf.ts). Left so on purpose. */
     const ro = new ResizeObserver(() => {
       cancelAnimationFrame(syncRaf);
       syncRaf = requestAnimationFrame(() => syncTabBodyViewportHeight(scope));
@@ -315,6 +321,32 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
       followFor(FOLLOW_FRAMES);
     };
     view?.addEventListener("resize", onPageResize);
+
+    /* Steam does not draw bonsAI while another Quick Access page is in front, and the window's resize came long
+       before. This watcher is the panel page's own, so it does report on the Deck. It only looks for the change
+       from not drawn (0 wide) to drawn, so nothing written here can set it off again, and it stays quiet while an
+       answer is written. The height does not count: unlocked, this box is 0 high in full view. */
+    const isDrawn = () => scope.getBoundingClientRect().width > 0;
+    let drawn = isDrawn();
+    let shownRaf = 0;
+    const onShown = () => {
+      /* Decky's bar cannot be reshaped while it is not drawn, if that was the first time. */
+      syncDeckyHeaderShape(getChatTitleState().tab);
+      onPageResize();
+      applyLock();
+      resyncTabContents();
+    };
+    const PanelObserver = sizeObserverOf(scope);
+    const shownWatcher = PanelObserver
+      ? new PanelObserver(() => {
+          const before = drawn;
+          drawn = isDrawn();
+          if (before || !drawn) return;
+          cancelAnimationFrame(shownRaf);
+          shownRaf = requestAnimationFrame(onShown);
+        })
+      : null;
+    shownWatcher?.observe(scope);
     /* Decky's bar changed shape: measure again now, and once more after it settles. */
     const stopHeader = subscribeDeckyHeader(() => {
       applyLock();
@@ -329,6 +361,8 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
       cancelAnimationFrame(settleRaf);
       cancelAnimationFrame(lateRaf);
       cancelAnimationFrame(syncRaf);
+      cancelAnimationFrame(shownRaf);
+      shownWatcher?.disconnect();
       ro.disconnect();
       structureObserver.disconnect();
       scope.removeEventListener("pointerenter", onPointer);

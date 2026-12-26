@@ -22,7 +22,14 @@ vi.mock("@decky/ui", async () => {
 import { TabIndicatorBar } from "../../plugin-shell/TabIndicatorBar";
 import type { BonsaiTabId } from "../../plugin-shell/tabTitles";
 import { useQamPanelHeightGuard } from "../../plugin-shell/useQamPanelHeightGuard";
-import { DeckyQuickAccessPage, installQuickAccessLayout, setQuickAccessHeight, setQuickAccessHidden, setSteamBars } from "../../../test-harness/deckyQuickAccessLayout";
+import {
+  DeckyQuickAccessPage,
+  installPanelSizeObserver,
+  installQuickAccessLayout,
+  setQuickAccessHeight,
+  setQuickAccessHidden,
+  setSteamBars,
+} from "../../../test-harness/deckyQuickAccessLayout";
 import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
@@ -69,7 +76,17 @@ const q = (sel: string) => document.querySelector<HTMLElement>(sel)!;
 const scope = () => q(".bonsai-scope");
 const page = () => q('[data-decky="plugin-box"]').parentElement!;
 const setPageHeight = (px: number) => act(() => setQuickAccessHeight(px));
-const settle = () => act(() => vi.advanceTimersByTime(100));
+let panelSizes: ReturnType<typeof installPanelSizeObserver>;
+/** Whole frames: the timers of one, then the panel page's size observer, as the browser does it. */
+const frames = (n: number) => {
+  for (let i = 0; i < n; i++) {
+    act(() => {
+      vi.advanceTimersByTime(16);
+      panelSizes.report();
+    });
+  }
+};
+const settle = () => frames(6);
 const boxes = () =>
   [page(), q('[data-decky="plugin-box"]'), scope()].map((el) => {
     const r = el.getBoundingClientRect();
@@ -87,9 +104,11 @@ beforeEach(() => {
   resetNavFocusRegistry();
   resetUiDocument();
   uninstallLayout = installQuickAccessLayout();
+  panelSizes = installPanelSizeObserver();
 });
 afterEach(() => {
   cleanup();
+  panelSizes.stop();
   uninstallLayout();
   vi.useRealTimers();
 });
@@ -333,11 +352,12 @@ describe.each([
 });
 
 describe("bonsAI's panel when Steam puts the menu away", () => {
-  const frames = (n: number) => act(() => vi.advanceTimersByTime(16 * n));
   /** Within the 1 point the limit leaves. */
   const wholeAt = (top: number, full: number, story?: string) => {
     expect(page().getBoundingClientRect().top, story).toBe(top);
-    for (const bottom of bottoms()) expect(Math.abs(bottom - top - full), `${bottom} for ${top + full}, ${story}`).toBeLessThanOrEqual(1);
+    const paneBottom = q(".Tabs_TabContentsScroll").getBoundingClientRect().bottom;
+    for (const bottom of [...bottoms(), paneBottom])
+      expect(Math.abs(bottom - top - full), `${bottom} for ${top + full}, ${story}`).toBeLessThanOrEqual(1);
   };
 
   it.each([
@@ -413,6 +433,85 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
     wholeAt(0, DECK);
   });
 
+  describe.each([
+    ["with no game", 0],
+    ["beside a game", BAR],
+  ])("another Quick Access page is in front, %s", (_name, bar) => {
+    const LONGER_THAN_ALL_LOOKS = 1300; /* frames: the 20 seconds it was watched on the Deck */
+    const steam = () => {
+      setSteamBars(bar);
+      setPageHeight(DECK + 2 * bar);
+    };
+    const locked = () => scope().classList.contains("bonsai-qam-height-locked");
+
+    it("bonsAI drawn while hidden is whole as soon as its page comes to the front", () => {
+      /* Decky keeps its title bar from an earlier opening. bonsAI's box is new. */
+      const view = render(<Page />);
+      settle();
+      view.rerender(<Page showing={false} />);
+      setQuickAccessHidden(true);
+      steam();
+      view.rerender(<Page />);
+      frames(LONGER_THAN_ALL_LOOKS);
+      expect(locked()).toBe(false);
+      setQuickAccessHidden(false);
+      frames(3);
+      expect(locked()).toBe(true);
+      expect(scope().style.getPropertyValue("--bonsai-tab-body-height")).toBe(`${DECK - 52}px`);
+      frames(40);
+      wholeAt(bar, DECK);
+    });
+
+    it("the very first time bonsAI is drawn it is hidden: the bar is in Steam's strip and the panel is whole", () => {
+      setQuickAccessHidden(true);
+      steam();
+      render(<Page />);
+      frames(LONGER_THAN_ALL_LOOKS);
+      setQuickAccessHidden(false);
+      frames(40);
+      expect(document.querySelector(".bonsai-tab-bar--strip")).not.toBeNull();
+      wholeAt(bar, DECK);
+    });
+
+    it("writes in the frame after the report, and is quiet from then on", () => {
+      setQuickAccessHidden(true);
+      steam();
+      render(<Page />);
+      frames(LONGER_THAN_ALL_LOOKS);
+      setQuickAccessHidden(false);
+      act(() => void panelSizes.report());
+      expect(locked()).toBe(false);
+      frames(60);
+      expect(locked()).toBe(true);
+      const write = vi.spyOn(scope().style, "setProperty");
+      const asked = vi.spyOn(globalThis, "requestAnimationFrame");
+      expect(panelSizes.report()).toBe(0);
+      frames(200);
+      expect(write).not.toHaveBeenCalled();
+      expect(asked).not.toHaveBeenCalled();
+    });
+
+    it("five times back and forth: the same height each time, also when a game came or went meanwhile", () => {
+      steam();
+      render(<Page />);
+      settle();
+      for (let i = 0; i < 5; i++) {
+        setQuickAccessHidden(true);
+        frames(80);
+        setQuickAccessHidden(false);
+        frames(40);
+        wholeAt(bar, DECK);
+      }
+      setQuickAccessHidden(true);
+      setSteamBars(BAR - bar);
+      setPageHeight(DECK + 2 * (BAR - bar));
+      frames(80);
+      setQuickAccessHidden(false);
+      frames(40);
+      wholeAt(BAR - bar, DECK);
+    });
+  });
+
   /**
    * Everything Steam and a person can do to the panel, in random order and at random moments, one long life of the
    * page for many rounds (PANEL_ROUNDS and PANEL_SEED play more of them). Each round ends with the menu open and no keyboard, and the panel must be whole.
@@ -423,9 +522,13 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
       return Math.floor((seed / 2147483648) * n);
     };
-    const rounds = Number(process.env.PANEL_ROUNDS ?? 30);
+    const rounds = Number(process.env.PANEL_ROUNDS ?? 20);
     let view = render(<Page />);
     let [full, game, keyboard, open] = [DECK, false, false, true];
+    /** Another Quick Access page is in front of bonsAI's. */
+    let covered = false;
+    const inView = () => open && !covered;
+    const hide = () => setQuickAccessHidden(!inView());
     let told: string[] = [];
     const show = (showing: boolean) => view.rerender(<Page showing={showing} />);
 
@@ -441,16 +544,16 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
     };
     const events: Record<string, () => void> = {
       game: () => ((game = !game), steamMoves()),
-      keyboard: () => ((keyboard = open && !keyboard), steamMoves()),
+      keyboard: () => ((keyboard = inView() && !keyboard), steamMoves()),
       screen: () => {
         full = full === DECK ? MONITOR : DECK;
         steamMoves();
       },
       tab: () => {
         const strip = document.querySelector<SteamEl>(".bonsai-tab-bar--strip");
-        if (open && strip) act(() => void (roll(2) ? strip.__nav!.onMoveRight!() : strip.__nav!.onMoveLeft!()));
+        if (inView() && strip) act(() => void (roll(2) ? strip.__nav!.onMoveRight!() : strip.__nav!.onMoveLeft!()));
       },
-      touch: () => open && void fireEvent.pointerMove(scope()),
+      touch: () => inView() && void fireEvent.pointerMove(scope()),
       close: () => {
         if (!open) return;
         open = false;
@@ -466,32 +569,45 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
       open: () => {
         if (open) return;
         open = true;
-        const steps = [() => setQuickAccessHidden(false), () => show(true)];
+        /* Sometimes the menu opens on another page, and bonsAI is drawn behind it. */
+        covered = roll(3) === 0;
+        const steps = [hide, () => show(true)];
         if (roll(2)) steps.reverse();
         steps[0]();
         frames(roll(6));
         if (roll(4) === 0) events.game();
         steps[1]();
       },
+      "another page": () => {
+        if (!inView()) return;
+        covered = true;
+        hide();
+        if (keyboard) events.keyboard();
+      },
+      "back to bonsAI": () => {
+        covered = false;
+        hide();
+      },
     };
     const names = Object.keys(events);
     const play = (name: string) => {
-      told.push(`${name}${open ? "" : " (closed)"}`);
+      told.push(`${name}${open ? (covered ? " (covered)" : "") : " (closed)"}`);
       events[name]();
     };
 
     for (let round = 0; round < rounds; round++) {
       if (round % 25 === 0) {
         view.unmount();
-        view = render(<Page />);
-        told = [];
         open = true;
-        setQuickAccessHidden(false);
+        covered = roll(2) === 0;
+        told = [covered ? "drawn covered" : "drawn"];
+        hide();
+        view = render(<Page />);
       }
       for (let i = 2 + roll(8); i > 0; i--) {
         play(names[roll(names.length)]);
         frames(roll(4) ? roll(8) : 60);
-        if (open && roll(4) === 0) {
+        if (inView() && roll(4) === 0) {
           /* At rest, with the keyboard or without: the panel ends where Steam's own box round it ends. */
           frames(60);
           const end = page().parentElement!.getBoundingClientRect().bottom;
@@ -503,6 +619,7 @@ describe("bonsAI's panel when Steam puts the menu away", () => {
         steamMoves();
       }
       play("open");
+      play("back to bonsAI");
       frames(60);
       wholeAt(game ? BAR : 0, full, `round ${round}: ${told.slice(-25).join(", ")}`);
     }

@@ -33,7 +33,10 @@ export function setSteamBars(px: number): void {
   steamBar = px;
 }
 
-/** Steam has put the whole Quick Access menu away (`display: none`): every box in it reads 0. */
+/**
+ * Steam does not draw Decky's page (`display: none`): the menu is put away, or another Quick Access page is in
+ * front. Every box in it reads 0.
+ */
 let menuHidden = false;
 
 export function setQuickAccessHidden(hidden: boolean): void {
@@ -130,12 +133,72 @@ function layout(el: Element): Rect | null {
     return { top: rowTop, height: 28, left: 66, width: 218 };
   }
   if (cls.contains("bonsai-chat-title")) return { top: rowTop, height: rowShown ? 28 : 0, left: 66, width: 218 };
-  if (cls.contains("bonsai-decky-tabs-root") || cls.contains("Tabs_TabContentsScroll")) {
+  const pane = cls.contains("Tabs_TabContentsScroll");
+  if (pane || cls.contains("bonsai-decky-tabs-root")) {
     const barInBox = !!scope?.querySelector(":scope > .bonsai-tab-bar");
     const top = scopeTop + (barInBox ? 20 : 0);
-    return full(top, scopeTop + scopeH - top);
+    const room = scopeTop + scopeH - top;
+    /* A tab's scrolling part has the height the plugin wrote for it (section-3.ts), once it has. */
+    const written = pane ? px(scope?.style.getPropertyValue("--bonsai-tab-body-height")) : null;
+    return full(top, written === null ? room : Math.min(written, fit(scope, "--bonsai-tab-body-fit")));
   }
   return null;
+}
+
+/**
+ * The panel page's own size observer, the only one that reports on the Deck. A test has one window for both pages,
+ * so the document hands out a second face of it that differs in the observer alone. The plugin page's stays
+ * setup.ts's stub, which never reports. `report` is what the browser does once in every frame: tells each watcher whose element has
+ * another size than it was last told, starting from 0 by 0. It returns how many watchers it told.
+ */
+export function installPanelSizeObserver(): { report: () => number; stop: () => void } {
+  const watchers = new Set<{ seen: Map<Element, string>; tell: () => void }>();
+  const PanelObserver = class implements ResizeObserver {
+    private readonly mine: { seen: Map<Element, string>; tell: () => void };
+    constructor(tell: ResizeObserverCallback) {
+      this.mine = { seen: new Map(), tell: () => tell([], this) };
+      watchers.add(this.mine);
+    }
+    observe(el: Element) {
+      this.mine.seen.set(el, "0x0");
+    }
+    unobserve(el: Element) {
+      this.mine.seen.delete(el);
+    }
+    disconnect() {
+      watchers.delete(this.mine);
+    }
+  };
+  const win = document.defaultView!;
+  const panelWindow = new Proxy(win, {
+    get: (target, name) => {
+      if (name === "ResizeObserver") return PanelObserver;
+      const value = Reflect.get(target, name) as unknown;
+      /* The window's own methods work on the window only. A class is left as it is. */
+      return typeof value === "function" && /^[a-z]/.test(String(name)) ? value.bind(target) : value;
+    },
+  });
+  Object.defineProperty(document, "defaultView", { configurable: true, get: () => panelWindow });
+  return {
+    report: () => {
+      let told = 0;
+      for (const { seen, tell } of [...watchers]) {
+        let changed = false;
+        for (const [el, was] of seen) {
+          const { width, height } = el.getBoundingClientRect();
+          if (`${width}x${height}` === was) continue;
+          seen.set(el, `${width}x${height}`);
+          changed = true;
+        }
+        if (changed) tell();
+        if (changed) told += 1;
+      }
+      return told;
+    },
+    stop: () => {
+      Object.defineProperty(document, "defaultView", { configurable: true, get: () => win });
+    },
+  };
 }
 
 /** Where the tab's own content starts: the tabs root's top plus its reserve under the bar. */

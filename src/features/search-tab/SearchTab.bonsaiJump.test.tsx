@@ -130,12 +130,12 @@ describe("A on a bonsAI setting, with the real tabs", () => {
     await waitFor(() => expect(ringIn("[data-bonsai-chat-text-size-row]")).not.toBeNull(), { timeout: 3000 });
   });
 
-  it("Clear cache: the Reset and developer section open, the ring on the pair of Clear buttons", async () => {
+  it("Clear session: the Reset and developer section open, the ring on the pair of Clear buttons", async () => {
     await searchFor("cache");
-    pressA("Clear cache, bonsAI Settings > Reset and developer");
+    pressA("Clear session, bonsAI Settings > Reset and developer");
     await waitFor(() => expect(lineOpen("data")).toBe("true"));
     await waitFor(() => expect(ringIn(".bonsai-settings-cache-row")).not.toBeNull(), { timeout: 3000 });
-    expect(steamRingHolder()?.textContent).toBe("Clear cache...");
+    expect(steamRingHolder()?.textContent).toBe("Clear session...");
   });
 
   /* Plan 111, P111-JUMP-CLEAR-ALL: the Deck put the ring on the neighbour, because both entries shared the pair's one nav node. */

@@ -538,7 +538,7 @@ When you ask about frame rate or battery life, bonsAI may suggest a power limit,
 | `~/.bonsai/proton_experiment_journal.json` | Left over from a removed feature. Safe to delete |
 
 In Settings, under **Reset and developer**, there are two buttons:
-- **Clear cache...** asks "Clear session cache?". It clears the **current session** from memory (your input, the reply, the thread, branches, attachments, timers). It does not touch `settings.json`, Ollama or picture files on disk.
+- **Clear session...** asks "Clear this session?". It clears the **current session** from memory (your input, the reply, the thread, branches, attachments, timers). It does not touch `settings.json`, Ollama or picture files on disk.
 - **Clear all data...** asks "Clear all plugin data?" and puts bonsAI back to a **fresh install**. Its action button is **Clear all data**, and it reads "Clearing…" while it works. This can take minutes, because it deletes models. The box stays up and ignores Cancel until it is done. It:
   - wipes everything in `~/homebrew/settings/bonsAI/` (settings, permissions, chats, notes, voice files, feedback log, search packs, checklist session) and writes the defaults again,
   - clears `~/homebrew/data/bonsAI/` and the log files in `~/homebrew/logs/bonsAI/`,

@@ -103,7 +103,7 @@ describe("B on the tab a bonsAI setting jump went to", () => {
   });
 
   it("does nothing while a box that asked for the ring back is open (the Clear boxes)", () => {
-    startBonsaiSettingJump(entry("Clear cache"), { word: "clear", game: null, matchKey: "bonsai:Clear cache" });
+    startBonsaiSettingJump(entry("Clear session"), { word: "clear", game: null, matchKey: "bonsai:Clear session" });
     switched.length = 0;
     render(<Harness tab="settings" />);
     rememberModalReturnFocus("settings-clear-cache");

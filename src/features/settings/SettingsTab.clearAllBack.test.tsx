@@ -2,7 +2,7 @@
  * Title: B on the "Clear all plugin data?" box leaves the panel on Settings
  *
  * Purpose: On the Deck, closing the "Clear all plugin data?" box with B (or Cancel, or "Keep my data", as the box was then)
- * put the panel on the Main tab with the ring on "Main tab". The "Clear cache..." button tells the
+ * put the panel on the Main tab with the ring on "Main tab". The "Clear session..." button tells the
  * plugin shell which tab to come back to before it opens its box; "Clear all data..." did not, so the
  * shell came back to its default, Main. Checked here with the real shell hook and the real Settings
  * tab, at the level the Deck check looks at: after the box closes, which tab is showing and which
@@ -99,8 +99,8 @@ async function openAndClose(button: string, how: "onCancel" | "onAction", clearA
 describe.each([
   ["Clear all data...", "onCancel (B and the Cancel button)"],
   ["Clear all data...", "onAction (the wipe)"],
-  ["Clear cache...", "onAction (the clearing)"],
-  ["Clear cache...", "onCancel (B and the Cancel button)"],
+  ["Clear session...", "onAction (the clearing)"],
+  ["Clear session...", "onCancel (B and the Cancel button)"],
 ] as const)("%s, closing with %s", (button, how) => {
   const key = how.split(" ")[0] as "onCancel" | "onAction";
 

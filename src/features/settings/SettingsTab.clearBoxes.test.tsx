@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 
 describe.each([
-  ["Clear cache...", "Clear", "onResetSession"],
+  ["Clear session...", "Clear", "onResetSession"],
   ["Clear all data...", "Clear all data", "onClearAllPluginData"],
 ] as const)("the %s box", (button, clearLabel, prop) => {
   it("shows the action and Cancel only: two buttons, the action on the left and Cancel on the right", () => {
@@ -110,7 +110,7 @@ function bodyWords(container: HTMLElement): string {
 
 describe("the Clear cache box, as drawn (mock-up board 21, tab 6)", () => {
   it("asks about this session, says what goes, and says the saved chats stay", () => {
-    const { box } = openBox("Clear cache...", { onResetSession: vi.fn() });
+    const { box } = openBox("Clear session...", { onResetSession: vi.fn() });
     expect(box.container.querySelector(".bonsai-prose")?.children[0]?.textContent).toBe("Clear this session?");
     expect(bodyWords(box.container)).toBe(
       "Empties the screen. bonsAI forgets what you were talking about and which steps you ticked.Your saved chats stay.",
@@ -152,7 +152,7 @@ describe("the Clear all data box while the wipe runs", () => {
   });
 
   it("the Clear cache box keeps its Clear label (it closes at once)", () => {
-    const { buttons, box } = openBox("Clear cache...", { onResetSession: vi.fn() });
+    const { buttons, box } = openBox("Clear session...", { onResetSession: vi.fn() });
     fireEvent.click(buttons.find((b) => b.textContent === "Clear")!);
     expect(Array.from(box.container.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Clear", "Cancel"]);
   });

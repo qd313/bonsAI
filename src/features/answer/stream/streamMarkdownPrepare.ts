@@ -19,12 +19,11 @@ type StreamWaitChip = {
 };
 
 export type StreamMarkdownPrepareResult = {
-  /** Safe frozen prefix segments (complete prose paragraphs / closed fences). */
-  closedBlocks: string[];
-  /** Live open prose tail (stay-open inline normalized); null when wait chip owns the open region. */
-  liveTail: string | null;
-  /** The same tail before the inline closers are added -- what the scramble times letter by letter. */
-  liveTailRaw: string | null;
+  /** Everything there is to draw as text, stay-open closers added; "" when the part so far is one open block. */
+  shown: string;
+  /** The same text before the closers are added -- what the scramble times letter by letter. */
+  shownRaw: string;
+  /** The box under that text while a block is still open, or null. */
   waitChip: StreamWaitChip | null;
 };
 
@@ -112,87 +111,62 @@ export function settleRevealCut(target: string, cut: number): number {
   return end;
 }
 
-function flushProseBuffer(buffer: string[], closedBlocks: string[]): void {
-  const joined = buffer.join("\n").trim();
-  if (joined) closedBlocks.push(joined);
-  buffer.length = 0;
+/**
+ * Where the last fenced block of `text` ends: the start of the line after its closing mark, the end of the text
+ * when it is still open or closes the text, 0 when there is none. The scramble never reaches back past it.
+ */
+export function endOfLastFence(text: string): number {
+  let open: OpenFence | null = null;
+  let end = 0;
+  let pos = 0;
+  while (pos < text.length) {
+    const nl = text.indexOf("\n", pos);
+    const next = nl === -1 ? text.length : nl + 1;
+    const step = stepFence(text.slice(pos, nl === -1 ? text.length : nl), open);
+    if (step.kind === "close") end = next;
+    open = step.open;
+    pos = next;
+  }
+  return open ? text.length : end;
 }
 
 /**
- * Partition revealed assistant text for live markdown rendering.
+ * What to draw of an answer's growing part: every finished word and block in it as written (the same text the
+ * finished answer will draw, so nothing moves when the part closes), and under them the words still arriving, or
+ * the waiting box of a block that is still open. An open block's own words are never in the result.
  */
 export function prepareStreamMarkdown(
   source: string,
   opts: PrepareStreamMarkdownOpts = {}
 ): StreamMarkdownPrepareResult {
-  const text = source;
-  if (!text.trim()) {
-    return { closedBlocks: [], liveTail: null, liveTailRaw: null, waitChip: null };
+  let open: { start: number; info: string; fence: OpenFence; bodyStart: number } | null = null;
+  /* Where the last closed block ends: only the words after it may hold a bold mark still being written. */
+  let settled = 0;
+  let pos = 0;
+  while (pos < source.length) {
+    const nl = source.indexOf("\n", pos);
+    const next = nl === -1 ? source.length : nl + 1;
+    const step = stepFence(source.slice(pos, nl === -1 ? source.length : nl), open?.fence ?? null);
+    if (step.kind === "open" && !open) open = { start: pos, info: step.info, fence: step.open, bodyStart: next };
+    else if (step.kind === "close") {
+      open = null;
+      settled = next;
+    }
+    pos = next;
   }
 
-  const lines = text.split("\n");
-  const closedBlocks: string[] = [];
-  const proseBuffer: string[] = [];
-
-  let i = 0;
-  let openFence: OpenFence | null = null;
-  let fenceIsSpoiler = false;
-  const fenceLines: string[] = [];
-
-  while (i < lines.length) {
-    const line = lines[i]!;
-
-    const step = stepFence(line, openFence);
-
-    if (!openFence && step.kind === "open") {
-      flushProseBuffer(proseBuffer, closedBlocks);
-      openFence = step.open;
-      fenceIsSpoiler = isSpoilerInfo(step.info);
-      fenceLines.length = 0;
-      fenceLines.push(line);
-      i++;
-      continue;
-    }
-
-    if (openFence) {
-      fenceLines.push(line);
-      if (step.kind === "close") {
-        closedBlocks.push(fenceLines.join("\n"));
-        openFence = null;
-        fenceLines.length = 0;
-      }
-      i++;
-      continue;
-    }
-
-    proseBuffer.push(line);
-    i++;
+  let waitChip: StreamWaitChip | null = null;
+  let shownRaw = source;
+  if (open) {
+    shownRaw = source.slice(0, open.start);
+    if (!isSpoilerInfo(open.info)) waitChip = { kind: "fence", label: FENCE_STREAM_WAIT_LABEL };
+    else if (opts.unwrapOpenSpoilerFence?.(source.slice(open.start))) shownRaw += source.slice(open.bodyStart).trim();
+    else waitChip = { kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL };
   }
-
-  if (openFence) {
-    if (fenceIsSpoiler) {
-      const openFenceText = fenceLines.join("\n");
-      if (opts.unwrapOpenSpoilerFence?.(openFenceText)) {
-        const body = fenceLines.slice(1).join("\n").trim();
-        const liveTail = body.length > 0 ? normalizeIncompleteInline(body) : null;
-        return { closedBlocks, liveTail, liveTailRaw: liveTail ? body : null, waitChip: null };
-      }
-      return {
-        closedBlocks,
-        liveTail: null,
-        liveTailRaw: null,
-        waitChip: { kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL },
-      };
-    }
-    return {
-      closedBlocks,
-      liveTail: null,
-      liveTailRaw: null,
-      waitChip: { kind: "fence", label: FENCE_STREAM_WAIT_LABEL },
-    };
-  }
-
-  const tailRaw = proseBuffer.join("\n").trim();
-  const liveTail = tailRaw.length > 0 ? normalizeIncompleteInline(tailRaw) : null;
-  return { closedBlocks, liveTail, liveTailRaw: liveTail ? tailRaw : null, waitChip: null };
+  shownRaw = shownRaw.trimEnd();
+  /* Words above a waiting box are finished: they get no closers, as in the finished answer. */
+  const shown = waitChip
+    ? shownRaw
+    : shownRaw.slice(0, settled) + normalizeIncompleteInline(shownRaw.slice(settled));
+  return { shown, shownRaw, waitChip };
 }

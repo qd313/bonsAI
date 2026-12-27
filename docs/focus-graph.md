@@ -402,7 +402,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **New chat at ten chats: the picker** (`ChatSlotPickerModal.tsx`: the ten chats, newest first, then Cancel). It has no
   move handlers of its own, so Steam's own Up and Down walk the rows, and the ring opens on the first (the newest). A on a
   chat opens the Delete chat? box and deletes nothing. B anywhere keeps all ten chats, and from the box it closes the box and
-  the picker under it. Delete removes the picked chat and only if that worked makes the new chat. The ring lands on the
+  the picker under it. Delete removes the picked chat and only if that worked shows the new chat, which is saved when something is asked in it (a question held by Ask is sent then). The ring lands on the
   chat's name after Delete, Cancel and B alike, by the registry under id `chat-slot-rename`. The back end refuses a create
   at ten (`chat_limit`), so no path deletes a chat to make room. Owner: `useStartNewChat.tsx`, `ChatSlotPickerModal.tsx`.
   Pinned by `chatsMenuNewChatAtTen.test.tsx` (the list and Cancel last, every outcome) and `nameRowIcons.test.tsx` (the +

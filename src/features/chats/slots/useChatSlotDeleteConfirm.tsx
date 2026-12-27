@@ -30,7 +30,7 @@ import {
 
 /** What the picker adds to the plain box. */
 export type DeleteConfirmOptions = {
-  /** Run once, only after the chat was deleted: makes the new chat. The box stays open until it is done. */
+  /** Run once, only after the chat was deleted: starts the new chat. The box stays open until it is done. */
   replaceWith?: () => Promise<unknown>;
   /** Closed together with the box, whichever button closes it (the picker the box was opened over). */
   alsoClose?: () => void;

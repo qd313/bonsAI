@@ -45,7 +45,7 @@ let createInFlight: Promise<void> | null = null;
 export type UseStartNewChatArgs = {
   /** Every saved chat, newest first (the Main tab's list; the chat title store's `chats`). */
   chats: ReadonlyArray<ChatPickRow>;
-  /** Starts the new chat: `openNewChat` (saves nothing) from New chat, `createSlot` for a held question. */
+  /** Starts the new chat: useChatSlots' `openNewChat`, which saves nothing (a held question saves it). */
   createSlot: () => Promise<unknown>;
   deleteSlot: (slotId: string) => Promise<boolean>;
   /** Leaves the new-chat spot, if the caller has one, once a chat is really being made. */
@@ -59,8 +59,8 @@ export type UseStartNewChatArgs = {
  * `returnFocusEl` is where the ring goes when the picker or the box closes and `returnTransfer` is
  * Steam's transfer onto it when it sits outside the plugin's own box (the chat's name).
  *
- * 1. Fewer than ten chats: make the chat now; "made" is what comes back. A press while a create is already
- *    on its way does nothing more; a create that fails says so in a toast.
+ * 1. Fewer than ten chats: start the new chat now; "made" is what comes back. A press while one is already
+ *    on its way does nothing more; one that fails says so in a toast.
  * 2. Ten: open the picker and hand back "asking". The rest happens in the boxes.
  */
 export function useStartNewChat({

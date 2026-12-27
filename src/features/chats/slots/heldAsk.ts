@@ -5,7 +5,7 @@
  * (useAskAtChatLimit.tsx). The question cannot wait in a React hook: closing a Decky box rebuilds the
  * plugin's screen, so the hook that held it may be gone by the time the new chat exists. This file keeps
  * the question in module memory, and sends it once, to whichever screen is alive, after the boxes have
- * closed and a chat has really been made.
+ * closed and a chat has really been deleted to make room.
  *
  * Used for: useAskAtChatLimit.tsx (the only caller).
  *
@@ -13,19 +13,19 @@
  * going away and once by the screen that replaced it).
  *
  * Does not: Open any box, make or delete any chat, or decide whether the list is needed. Nothing is sent
- * when the person pressed Cancel or B, when the delete did not go through, or when the new chat was not
- * made: the question then stays in the question box, untouched.
+ * when the person pressed Cancel or B or when the delete did not go through: the question then stays in the
+ * question box, untouched.
  *
- * Gotchas: "Made" and "closed" are two separate facts and both must be true. The send waits a short while
- * after the last box closes so a rebuilt screen is already up, and it also waits for the screen to know
- * which chat is open (it must be the new one, or the ask would try to make an eleventh chat). A held
+ * Gotchas: "Room made" and "closed" are two separate facts and both must be true. The send waits a short
+ * while after the last box closes so a rebuilt screen is already up, and it also waits for that screen to show
+ * the new chat with room in its list (or the ask would open the list again, or go into another chat). A held
  * question that nobody could send within a few seconds is dropped rather than sent minutes later.
  */
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 
 export type HeldAskOptions = AskOllamaOpts;
 
-/** The live screen's way to send a question, and whether it already knows which chat is open. */
+/** The live screen's way to send a question, and whether it is on the new chat with room for it. */
 type LiveAsk = {
   ask: (question: string, opts?: HeldAskOptions) => unknown;
   ready: () => boolean;
@@ -34,8 +34,8 @@ type LiveAsk = {
 type Held = {
   question: string;
   opts?: HeldAskOptions;
-  made: boolean;
-  /** When the last box closed with a chat made; null until then. */
+  roomMade: boolean;
+  /** When the last box closed with room made; null until then. */
   settledAt: number | null;
 };
 
@@ -75,12 +75,12 @@ function trySend(): void {
 /** A question is now waiting on the list. A second one replaces it. */
 export function holdAsk(question: string, opts?: HeldAskOptions): void {
   clearTimer();
-  held = { question, opts, made: false, settledAt: null };
+  held = { question, opts, roomMade: false, settledAt: null };
 }
 
-/** The chat was made after the delete went through. */
-export function noteHeldAskChatMade(): void {
-  if (held) held.made = true;
+/** The delete went through and the new chat is showing. */
+export function noteHeldAskRoomMade(): void {
+  if (held) held.roomMade = true;
 }
 
 /** A box closed (the list, or the Delete chat? box and the list under it). Sends or drops the question. */
@@ -90,7 +90,7 @@ export function noteHeldAskBoxClosed(): void {
   timer = setTimeout(() => {
     timer = null;
     if (!held) return;
-    if (!held.made) {
+    if (!held.roomMade) {
       held = null;
       return;
     }

@@ -560,7 +560,7 @@ const Content: React.FC = () => {
   holdAskAtChatLimitRef.current = useAskAtChatLimit({
     summaries: chatSlots.summaries,
     activeSlotIdRef,
-    createSlot: chatSlots.createSlot,
+    openNewChat: chatSlots.openNewChat,
     deleteSlot: chatSlots.deleteSlot,
     ask: onAskOllama,
     onBeforeNestedDeckyModal: captureSessionBeforeModal,

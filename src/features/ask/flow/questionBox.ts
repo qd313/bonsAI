@@ -34,6 +34,8 @@ let kept: { words: string; picture: AskAttachment | null }[] = [];
 let filledWith = "";
 /** The unsent question that was put back last: unchanged, nobody is typing there, and another may take its place. */
 let putBack = "";
+/** A question that was accepted while no box was on screen: the next box may still hold a saved copy of it. */
+let sentMeanwhile = "";
 
 export function questionBoxOnScreen(): QuestionBox | null {
   return box?.current ?? null;
@@ -42,9 +44,22 @@ export function questionBoxOnScreen(): QuestionBox | null {
 /** Out: takes this box off the screen again, unless a newer one is there. */
 export function showQuestionBox(mine: { current: QuestionBox }): () => void {
   box = mine;
+  if (sentMeanwhile) takeSentQuestionOut(sentMeanwhile);
+  sentMeanwhile = "";
   return () => {
     if (box === mine) box = null;
   };
+}
+
+/** The screen that sent this question is gone. It leaves whatever box shows it, now or when the panel opens again. */
+export function takeSentQuestionOut(question: string): void {
+  const now = questionBoxOnScreen();
+  if (!now) {
+    sentMeanwhile = question;
+    return;
+  }
+  if (now.words.trim() === question) now.setPicture(null);
+  now.setWords((there) => (there.trim() === question ? "" : there));
 }
 
 /** Keeps what the person typed, and its picture, before `next` is written over it. */
@@ -99,6 +114,7 @@ export function dropKeptWords(): void {
   kept = [];
   filledWith = "";
   putBack = "";
+  sentMeanwhile = "";
 }
 
 /**

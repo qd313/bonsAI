@@ -112,7 +112,7 @@ import {
   shouldAskForLogs,
   takeHeldLogQuestion,
 } from "./heldLogQuestion";
-import { noteQuestionPutBack, questionBoxOnScreen } from "./questionBox";
+import { noteQuestionPutBack, questionBoxOnScreen, takeSentQuestionOut } from "./questionBox";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -1016,7 +1016,11 @@ export function useBonsaiAskOrchestration(
           },
         ]);
 
-        if (!isRequestActive(seq)) return;
+        if (!isRequestActive(seq)) {
+          /* The panel was closed right after the press. The question is on its way, so it must not be sent twice. */
+          if (data.accepted && !boxStays && !stopRequestedRef.current) takeSentQuestionOut(q);
+          return;
+        }
 
         if (data.status === "invalid") {
           setIsAsking(false);

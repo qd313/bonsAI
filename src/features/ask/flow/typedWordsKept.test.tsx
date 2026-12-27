@@ -251,6 +251,41 @@ it("the panel closed and opened: they come back when the box is empty, and wait 
   expect(panel.picture).toEqual(SHOT);
 });
 
+it.each(["before the panel opens again", "after it"])("Ask, then the panel closed at once: the question is accepted %s, and does not stand in the box again", async (when) => {
+  let accept = () => {};
+  setRpcHandler("start_background_game_ai", () => new Promise((r) => (accept = () => r({ accepted: true, status: "pending", request_id: 1 }))));
+  const first = render(<Panel />);
+  type(TYPED);
+  chip(CHIP);
+  await pressAsk();
+  first.unmount();
+  const yes = () => act(async () => accept());
+  if (when !== "after it") await yes();
+  /* The saved copy of the box still holds the question. */
+  render(<Panel start={CHIP} />);
+  await settle();
+  if (when === "after it") await yes();
+  await settle();
+  expect(panel.box, "the typed words are back, not the question that was sent").toBe(TYPED);
+  expect(sent()).toHaveLength(1);
+});
+
+it("Ask, then the panel closed at once: words typed since, and a question turned down, stay in the box", async () => {
+  for (const [reply, inBox] of [[{ accepted: true, status: "pending", request_id: 1 }, "something newer"], [{ status: "blocked" }, CHIP]] as const) {
+    let answer = () => {};
+    setRpcHandler("start_background_game_ai", () => new Promise((r) => (answer = () => r(reply))));
+    const first = render(<Panel />);
+    type(CHIP);
+    await pressAsk();
+    first.unmount();
+    await act(async () => answer());
+    const second = render(<Panel start={inBox} />);
+    await settle();
+    expect(panel.box).toBe(inBox);
+    second.unmount();
+  }
+});
+
 it("a chip's crash question waits on its card; B gives it back, and the typed words after it", async () => {
   (Router as { MainRunningApp?: unknown }).MainRunningApp = { appid: 548430, display_name: "Deep Rock Galactic" };
   setRpcHandler("check_ask_log_permission", () => ({ ask: true }));

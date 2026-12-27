@@ -1,50 +1,71 @@
-"""A protected name after a block the back end misread stays under a cover.
+"""A protected name after a hidden block of tildes in a list stays under a cover.
 
-Two shapes left the name in plain view: a cover of tildes behind a bullet or a number (the back end read its closing
-mark as the start of a new box), and a code box closed by a mark four blanks in (the mark was thrown away, so the box
-never closed and the name stood inside it). No name is covered inside a box, and a code box shows its words.
+The back end sees no block open behind a bullet or a number, so it took such a cover's closing mark for the start of a
+new box, where no name is covered. What follows the cover is now read again. That only adds covers: nothing moves, so
+a later mark pairs up as it did, and nothing that was shut before is opened.
 """
 import unittest
 
 from backend.answer.response_verify import cover_named_spoilers
+from backend.spoilers.tilde_cover_in_list import cover_below_tilde_covers_in_lists
 
 F = "`" * 3
 T = "~" * 3
 NAMES = ["Hollow Knight"]
 NAMED = "The Hollow Knight wakes."
 COVERED = f"{F}bonsai-spoiler\n{NAMED}\n{F}"
+COVER = f"1. {T}bonsai-spoiler\n   The boss is near.\n   {T}\n"
+
+
+def both_ways(answer):
+    """``answer`` as the finished answer and as the answer still being written."""
+    return [cover_named_spoilers(answer, NAMES, hold_back_incomplete_trailing=live) for live in (False, True)]
 
 
 class NameAfterATildeCoverInAList(unittest.TestCase):
     def test_covered_after_a_number_and_after_a_bullet(self):
-        for lead, inside in (("1. ", "   "), ("- ", "  "), ("* - ", "  ")):
+        for lead, inside in (("1. ", "   "), ("- ", "  "), ("* ", "  ")):
             answer = f"{lead}{T}bonsai-spoiler\n{inside}The boss is near.\n{inside}{T}\n{NAMED}"
-            for live in (False, True):
-                with self.subTest(lead=lead, live=live):
-                    shown = cover_named_spoilers(answer, NAMES, hold_back_incomplete_trailing=live)
+            for shown in both_ways(answer):
+                with self.subTest(lead=lead, shown=shown):
+                    self.assertTrue(shown.startswith(f"{lead}{T}bonsai-spoiler\n{inside}The boss is near."), shown)
                     self.assertIn(COVERED, shown)
 
-    def test_the_tilde_cover_keeps_its_own_words(self):
-        answer = f"1. {T}bonsai-spoiler\n   The boss is near.\n   {T}\n{NAMED}"
-        shown = cover_named_spoilers(answer, NAMES)
-        self.assertIn(f"{T}bonsai-spoiler\n   The boss is near.\n   {T}", shown)
+    def test_covered_between_two_covers_and_in_front_of_a_later_code_box(self):
+        for below in (COVER, f"\n{T}\ncode\n{T}"):
+            for shown in both_ways(f"{COVER}{NAMED}\n{below}"):
+                with self.subTest(below=below, shown=shown):
+                    self.assertIn(f"{F}bonsai-spoiler\n{NAMED}", shown)
 
-    def test_a_closing_mark_four_blanks_in_leaves_the_opening_one_where_it_is(self):
-        # Read right already: moved to its own line, this cover would never close and would hide the whole rest.
-        answer = f"10. {T}bonsai-spoiler\n    The boss is near.\n    {T}\n- Hollow Knight: down smash"
-        shown = cover_named_spoilers(answer, NAMES)
-        self.assertTrue(shown.startswith(f"10. {T}bonsai-spoiler\n"), shown)
-        self.assertIn(f"{F}bonsai-spoiler\n- Hollow Knight: down smash\n{F}", shown)
+    def test_a_second_closing_mark_does_not_put_the_name_in_a_box(self):
+        for second in (T, T + "~"):
+            for shown in both_ways(f"{COVER}{second}\n{NAMED}"):
+                with self.subTest(second=second, shown=shown):
+                    self.assertIn(COVERED, shown)
 
-    def test_a_tilde_cover_written_on_one_line_stays_in_its_list_item(self):
-        # On its own line it would never close, and the words after the list would be hidden with it.
-        answer = f"1. {T}bonsai-spoiler the boss {T}\n\nLook by the stairs.\n{NAMED}"
-        shown = cover_named_spoilers(answer, NAMES)
-        self.assertTrue(shown.startswith(f"1. {T}bonsai-spoiler the boss {T}\n"), shown)
+    def test_a_tab_before_the_closing_mark_hides_nothing_more(self):
+        answer = f"-\t{T}bonsai-spoiler\n\tHe dies.\n\t{T}\n\nTake the gold."
+        self.assertEqual(both_ways(answer)[0], answer)
 
-    def test_a_quote_keeps_its_mark_where_it_is(self):
-        answer = f"> {T}bonsai-spoiler\n> The boss is near.\n> {T}\n\n{NAMED}"
-        self.assertIn(f"> {T}bonsai-spoiler\n> The boss is near.", cover_named_spoilers(answer, NAMES))
+    def test_nothing_is_read_again_where_the_list_has_no_closed_cover(self):
+        answers = (
+            f"10. {T}bonsai-spoiler\n    The boss is near.\n    {T}\nTake the gold.",
+            f"1. {T}bonsai-spoiler the boss {T}\n\nTake the gold.",
+            f"> {T}bonsai-spoiler\n> The boss is near.\n> {T}\n\nTake the gold.",
+        )
+        for answer in answers:
+            with self.subTest(answer=answer):
+                self.assertEqual(cover_named_spoilers(answer, NAMES), answer)
+
+    def test_what_stands_in_a_box_or_behind_a_list_that_ended_is_read_once(self):
+        answers = (
+            f"{F}\n1. {T}bonsai-spoiler\n   He dies.\n   {T}\n{F}",
+            f"1. {T}bonsai-spoiler\nHe dies.\n   {T}\n{NAMED}",
+        )
+        for answer in answers:
+            read = []
+            cover_below_tilde_covers_in_lists(answer, lambda text: read.append(text) or text)
+            self.assertEqual(read, [answer])
 
 
 class ACodeBoxClosedTooFarIn(unittest.TestCase):

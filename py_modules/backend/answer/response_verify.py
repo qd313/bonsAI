@@ -31,6 +31,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+from functools import partial
 from typing import Any, Callable, NamedTuple, Optional, Sequence
 
 from backend.ollama.ollama_reply_limits import read_json_capped
@@ -46,6 +47,7 @@ from backend.spoilers.protected_name_matching import (
     unit_mentions_protected_name,
 )
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
+from backend.spoilers.tilde_cover_in_list import cover_below_tilde_covers_in_lists
 from backend.spoilers.thinking_covers import hide_covers_in_thinking, hide_marked_pairs
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
@@ -414,6 +416,12 @@ def cover_named_spoilers(
         return response_text
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole)
+    cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
+    return cover_below_tilde_covers_in_lists(response_text, cover)
+
+
+def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomplete_trailing: bool) -> str:
+    """``cover_named_spoilers`` once every mark has its line: the sentences outside every block that name one."""
     segments = _split_fenced_segments(response_text)
     if not segments:
         return response_text

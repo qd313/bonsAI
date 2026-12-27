@@ -434,7 +434,7 @@ Before counting, it leaks on purpose: every cover in the new code's answers beco
 
 Saved real answers are read from `.scratch/hidden_words_saved/` in the main checkout, else from the workshop (`--saved` names another place). They are private: never copy them into this repo.
 
-**What it cannot see:** the choice buttons under an answer, the status line, the step list, Show details, Copy, the toast, what Stop keeps, and the footers and notices added under an answer. Its answers are made up from shapes that have leaked before, so a new shape needs a line in `scripts/hidden_words/hw_answers.py`. And a zero only means "no more than before": a leak the old code already had stays quiet.
+**What it cannot see:** how a cover is drawn once a box is marked as one (it trusts the mark), every single letter of an answer being written (it looks near the marks and the names, and every ninth letter), the choice buttons under an answer, the status line, the step list, Show details, Copy, the toast, what Stop keeps, and the footers and notices added under an answer. Its answers are made up from shapes that have leaked before, so a new shape needs a line in `scripts/hidden_words/hw_answers.py`. And a zero only means "no more than before": a leak the old code already had stays quiet.
 
 ## What not to break
 

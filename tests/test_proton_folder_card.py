@@ -110,7 +110,7 @@ class CardTests(SteamOnDisk):
 
     def test_looking_it_up_gives_the_drawn_line_with_the_folder(self):
         self.assertEqual(
-            looked_up_line("367520", home=str(self.home))["line"],
+            looked_up_line("367520", "Hollow Knight", home=str(self.home))["line"],
             "**bonsAI safety check:** The Proton data for Hollow Knight is in "
             "`~/.local/share/Steam/steamapps/compatdata/367520`. If you delete it, delete only that folder, never "
             "all of compatdata. Saves can be inside it, so copy it somewhere else first.",
@@ -118,14 +118,25 @@ class CardTests(SteamOnDisk):
 
     def test_looking_up_a_game_with_no_folder_says_there_is_none(self):
         self.assertEqual(
-            looked_up_line("413150", home=str(self.home))["line"],
+            looked_up_line("413150", "Stardew Valley", home=str(self.home))["line"],
             "**bonsAI safety check:** I found no Proton folder for Stardew Valley on this Deck. Do not delete another "
             "game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you "
             "delete anything.",
         )
 
-    def test_looking_up_a_game_that_is_not_steams_gives_nothing(self):
-        self.assertEqual(looked_up_line("3217054920", home=str(self.home)), {"line": ""})
+    def test_a_game_that_left_steams_list_since_the_answer_says_no_folder_was_found(self):
+        # The SD card was pulled, or the game removed, between the card and the press.
+        (self.card / "steamapps").rename(self.card / "pulled")
+        for app_id, name in (("1593500", "God of War"), ("620", "Portal 2")):
+            with self.subTest(name):
+                line = looked_up_line(app_id, name, home=str(self.home))["line"]
+                self.assertIn(f"I found no Proton folder for {name} on this Deck.", line)
+                self.assertNotIn(app_id, line)
+
+    def test_looking_up_a_game_the_player_added_or_no_number_gives_nothing(self):
+        for app_id, name in (("3217054920", "Emerald Rogue"), ("", "Hollow Knight"), ("../1", "x"), ("620", "")):
+            with self.subTest(app_id=app_id, name=name):
+                self.assertEqual(looked_up_line(app_id, name, home=str(self.home)), {"line": ""})
 
     def test_the_screens_first_words_of_the_line_are_the_lines(self):
         # The screen only calls when the answer holds these words (src/features/proton-folder/).
@@ -145,9 +156,9 @@ class PluginMethodTests(SteamOnDisk, unittest.IsolatedAsyncioTestCase):
             plugin = Plugin()
             offer = await plugin.check_proton_folder_card(QUESTION, "367520", "Hollow Knight", ANSWER)
             self.assertEqual((offer["app_id"], offer["name"]), ("367520", "Hollow Knight"))
-            got = await plugin.look_up_proton_folder(offer["app_id"])
+            got = await plugin.look_up_proton_folder(offer["app_id"], offer["name"])
             self.assertIn("steamapps/compatdata/367520", got["line"])
-            self.assertEqual(await plugin.look_up_proton_folder(None), {"line": ""})
+            self.assertEqual(await plugin.look_up_proton_folder(None, None), {"line": ""})
             self.assertEqual(await plugin.check_proton_folder_card(None, None, None, None), {})
 
 

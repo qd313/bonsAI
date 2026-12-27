@@ -35,6 +35,8 @@ const FOUND =
   `**bonsAI safety check:** The Proton data for Hollow Knight is in \`${PATH}\`. If you delete it, delete only that ` +
   "folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first.";
 
+const NONE_FOR = "**bonsAI safety check:** I found no Proton folder for";
+
 const folderTurn = (more: Partial<AskThreadCollapsedTurn> = {}): AskThreadCollapsedTurn => ({
   ...turn("b", "How do I reset the Proton prefix for this game?"),
   answer: `1. Verify the game files.\n2. Try another Proton version.\n\n—\n${GENERAL}`,
@@ -148,7 +150,7 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     expect(words()).toContain("Looking in Steam’s list…");
     await wait(900);
     expect(ring(s)).toBe(BOX);
-    expect(calls("look_up_proton_folder").map((c) => c.args)).toEqual([["367520"]]);
+    expect(calls("look_up_proton_folder").map((c) => c.args)).toEqual([["367520", "Hollow Knight"]]);
     expect(words()).toContain(`The Proton data for Hollow Knight is in ${PATH}. If you delete it`);
     expect(words()).not.toContain("Each game has its own folder");
     expect(words()).not.toContain("Looking in Steam’s list");
@@ -156,6 +158,19 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     const code = page().host.querySelector(".bonsai-proton-path")!;
     expect(code.textContent).toBe(PATH);
     expect(code.querySelector("b")!.textContent).toBe("367520");
+  });
+
+  it("a game that has left Steam's list since the answer: Look it up says no folder was found", async () => {
+    /* As the back end does: it can only word that line when it is told the game's name. */
+    setRpcHandler("look_up_proton_folder", (_appId, name) => ({ line: name ? `${NONE_FOR} ${String(name)} on this Deck.` : "" }));
+    const s = await cardComes(focused);
+    await s.press("onMoveLeft");
+    await s.button("onOKButton");
+    await wait(900);
+    expect(ring(s)).toBe(BOX);
+    expect(words()).toContain("I found no Proton folder for Hollow Knight on this Deck.");
+    expect(words()).not.toContain("Each game has its own folder");
+    expect(page().host.querySelector(".bonsai-proton-path")).toBeNull();
   });
 
   it("a back end that gives no line leaves the general one", async () => {

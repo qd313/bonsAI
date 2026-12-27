@@ -793,10 +793,10 @@ class Plugin:
             card_for_answer, str(question or ""), str(app_id or ""), str(app_name or ""), str(answer or ""), home=home
         )
 
-    async def look_up_proton_folder(self, app_id: Any = "") -> dict:
+    async def look_up_proton_folder(self, app_id: Any = "", name: Any = "") -> dict:
         """The person pressed "Look it up": the line with that game's folder, else an empty one."""
         home = getattr(decky, "DECKY_USER_HOME", None) or decky.HOME
-        return await asyncio.to_thread(looked_up_line, str(app_id or ""), home=home)
+        return await asyncio.to_thread(looked_up_line, str(app_id or ""), str(name or ""), home=home)
 
     async def save_settings(self, data: Any = None):
         """Persist plugin settings to Decky's settings directory."""

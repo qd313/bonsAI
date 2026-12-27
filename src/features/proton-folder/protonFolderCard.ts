@@ -94,9 +94,10 @@ export function takeOffer(answerId: string): ProtonFolderOffer | null {
 export async function lookUp(answerId: string, offer: ProtonFolderOffer, notBefore: Promise<unknown>): Promise<void> {
   looking.add(answerId);
   changed();
-  const got = await callDeckyWithTimeout<[string], { line?: string }>("look_up_proton_folder", [offer.appId]).catch(
-    () => null,
-  );
+  const got = await callDeckyWithTimeout<[string, string], { line?: string }>("look_up_proton_folder", [
+    offer.appId,
+    offer.name,
+  ]).catch(() => null);
   await notBefore;
   if (got?.line) {
     const path = /`([^`]+)`/.exec(got.line)?.[1];

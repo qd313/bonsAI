@@ -182,3 +182,13 @@ Agreed between the two chats on 25 December.
 - **17:00.** Fifteen builders running: packages 5, 2, 3, 4, 6, 7, 8, 9, 10, 17, 21, 22, 28, 29 and 32.
 - **About 17:03.** Deck block 0 started.
 - **The test for Deep is not run here.** Another of your chats does it, as plan 119 on branch `refactor/deep-b26`.
+- **17:10 to 17:50.** The first pieces came back and were joined. The full check before them was green. The app refused some helpers their own copy, so those worked in spare copies.
+- **About 17:18.** 0.7.0 is public. By about 17:40 you had looked at it on the Deck, so a new test build could go on.
+- **17:56.** Your last pick on board 25: "How it read your question".
+- **17:50 to 18:25.** What missed its bar stayed out: the wider crash rule, the rule for mods, "which game is meant" and three memory trials. No new helpers after 17:58, the usage limit was near.
+- **About 17:58.** A full check found three red tests between the joined pieces. The tests were put right; a player would have met nothing.
+- **18:08.** Deck block 0 done: six readings, the seventh half. The Deck was put back and let go.
+- **18:10.** The chat working on Deep finished ([section 1](#1-what-you-get) has its numbers).
+- **18:32.** The full check was green and `experimental` moved to `e2f5579e9`.
+- **About 18:35 to 21:50.** The usage limit: nothing ran.
+- **21:54.** Test build 1 (`e2f5579e9`) is on the Deck. Second readers, the last builders and a Deck driver started.

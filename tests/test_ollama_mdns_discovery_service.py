@@ -33,7 +33,7 @@ class TestOllamaMdnsDiscoveryService(unittest.TestCase):
         out = discover_mdns_ollama_hosts(timeout_seconds=3.0)
         self.assertFalse(out.get("ok"))
         self.assertEqual(out.get("hosts"), [])
-        self.assertIn("mDNS", str(out.get("error", "")))
+        self.assertIn("could not search your network", str(out.get("error", "")))
 
     @patch("backend.ollama.ollama_mdns_discovery_service.socket.socket")
     def test_empty_mdns_returns_hint_not_scan(self, mock_socket_cls) -> None:

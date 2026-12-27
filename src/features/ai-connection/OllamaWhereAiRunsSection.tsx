@@ -106,7 +106,7 @@ import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocu
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
 import { checkThatFailed, deckAiState, needsRepair, type DeckAiState } from "./deckAiState";
-import { RealError } from "../../shared/failureWords";
+import { FailureLines, RealError } from "../../shared/failureWords";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
 import { lastRunningOllamaSetupStatus, noteOllamaSetupStatus, useOllamaSetupStatusReader } from "./ollamaSetupJob";
@@ -965,7 +965,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
         {findLanShown && mdnsDiscoveryMessage ? (
           <PanelSectionRow>
             <div className="bonsai-prose bonsai-settings-bleed" style={{ fontSize: textPx(11), color: "#8fa0b4" }}>
-              {mdnsDiscoveryMessage}
+              <FailureLines text={mdnsDiscoveryMessage} />
             </div>
           </PanelSectionRow>
         ) : null}

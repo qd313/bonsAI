@@ -18,6 +18,7 @@ import type { CSSProperties, ReactElement } from "react";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 import { sitesLine } from "../downloads/siteLine";
 import { DOWNLOADS_OFF_FAILED_LINE } from "../downloads/downloadNotice";
+import { FailureLines, RealError, splitFailure } from "../../shared/failureWords";
 import { textPx } from "../../styles/textPx";
 import { pullResultWords } from "./pullRunWords";
 
@@ -45,6 +46,7 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
       <div className="bonsai-prose bonsai-settings-bleed" style={{ ...LINE, color }} aria-live="polite">
         {pull.tone === "ok" ? <span aria-hidden="true">✓ </span> : null}
         <span>{pull.sentence ? `${pull.title}. ${pull.sentence}` : `${pull.title}.`}</span>
+        {pull.tone === "bad" ? <RealError text={splitFailure(status.error ?? "").error} /> : null}
       </div>
     );
   }
@@ -64,7 +66,11 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
       style={{ ...LINE, color: quiet ? "#9fb7d5" : "tomato", whiteSpace: "pre-wrap" }}
       aria-live="polite"
     >
-      {quiet || status.error === DOWNLOADS_OFF_FAILED_LINE ? plainWords(status.error) : `Failed: ${plainWords(status.error)}`}
+      {quiet || status.error === DOWNLOADS_OFF_FAILED_LINE ? (
+        plainWords(status.error)
+      ) : (
+        <FailureLines text={`Failed: ${plainWords(status.error)}`} />
+      )}
     </div>
   );
 }

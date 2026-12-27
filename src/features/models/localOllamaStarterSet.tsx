@@ -19,6 +19,8 @@
  */
 import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { toastFailure } from "../../shared/failureToast";
+import { failureText } from "../../shared/failureWords";
 import { STARTER_NOTE_SEARCH_TAG, TIER1_ESSENTIALS_TAG } from "./deckEssentialsTags";
 import {
   confirmDownload,
@@ -181,7 +183,11 @@ export function startLocalOllamaSetup(
     });
   void start(false)
     .catch((e: unknown) => {
-      refuse(formatDeckyRpcError(e), "Setup RPC failed");
+      const error = formatDeckyRpcError(e);
+      console.error("[bonsAI] start_local_ollama_setup", error);
+      // On a screen the pair is drawn whole. With no screen it is a pop-up: the plain words, then the error.
+      if (onRefused) refuse(failureText("bonsAI could not start the setup.", error), "Setup did not start");
+      else toastFailure("Setup did not start", error, 6000);
     })
     .finally(() => onAnswered?.());
 }

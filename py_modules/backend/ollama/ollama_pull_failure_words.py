@@ -15,7 +15,8 @@ Also says which of a cancelled run's names are installed after all (`still_insta
 that finished just as Cancel landed, must not be reported as "not kept".
 
 Does not: Run anything or read any file itself (the readers are handed in). Errors from before the download starts (Ollama not found, its server not running,
-a Cancel) are not download failures: they get no sentence here and keep their own words.
+a Cancel) are not download failures: they get no sentence here and keep their own words. The two of those that
+bonsAI finds itself (the AI did not start, its keys were not made) are written here as constants.
 """
 
 from __future__ import annotations
@@ -24,12 +25,23 @@ import asyncio
 from typing import Any, Callable, Optional
 
 from backend.core.constants import DEFAULT_OLLAMA_PORT
+from backend.core.failure_words import pair
 
 NO_CONNECTION = "No connection to the download site. Try again."
 NO_ROOM = "There is not enough room on the Deck for this model. Free some space and try again."
 NOT_IN_LIBRARY = "That name is not in the Ollama library. Check the spelling and try again."
 KEYS_MISSING = "Ollama's key files are missing. Press Install Ollama on the AI tab, then try again."
 DID_NOT_FINISH = "The download did not finish. Try again."
+
+# The two ends of a run before any download: plain words, then the real error (the screen draws them apart).
+AI_DID_NOT_START = pair(
+    "The AI on this Deck did not start. Restart the Deck and try again.",
+    "ollama serve did not answer, and ollama pull needs it.",
+)
+KEYS_NOT_MADE = pair(
+    "The AI on this Deck could not finish setting up. Restart the Deck and try again.",
+    "Its key file id_ed25519 was not made.",
+)
 
 _MARK = "Last output:"
 _NO_ROOM_WORDS = ("no space left on device", "not enough space", "disk quota exceeded")

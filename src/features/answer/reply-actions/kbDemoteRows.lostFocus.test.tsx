@@ -26,6 +26,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 
 import { mountPanelPage, type MoveKey, type PanelNavEl, type PanelPage } from "../../../test-harness/lostFocusPanel";
+import { leftsAt } from "../../../test-harness/steamLeftPress";
 import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 import { resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry";
 import { REPLY_STOP_ORDER, registerReplyStop, setReplyStopUnavailable } from "../../../shared/dpad/replyStopRegistry";
@@ -283,5 +284,24 @@ describe("P102-UNDO-FOCUS-01: Down from Undo past the notes block, Show details 
     /* The notes block's own hops decline, so the press is Steam's: its own Down, onto the first chip here. */
     expect(walkDown(FIRST_CHIP)).toEqual(WALK);
     expect(page.doc.hasFocus()).toBe(false);
+  });
+});
+
+describe.each([["present", true], ["gone", false]] as const)("three Lefts at the choices, the page's focus %s", (_name, focused) => {
+  const lefts = (name: string) => leftsAt(byName(name), { ring: page.ring, move: page.steamMove });
+
+  it("at Undo, a row's only stop, the first and second hold and the third goes to Steam's menu", async () => {
+    panelWindow(false);
+    await markWrongTip(focused);
+    expect(lefts("Undo, the note ranks as before")).toEqual(["held", "held", "out"]);
+  });
+
+  it("at Wrong tip, the first of the note's reasons, the same, and beside it Left goes back along the row", async () => {
+    mount();
+    act(() => page.steamMove(byName("Mark reply not helpful")));
+    await pressA();
+    page.setFocused(focused);
+    expect(lefts("Wrong tip")).toEqual(["held", "held", "out"]);
+    expect(lefts("Outdated")).toEqual(["moved"]);
   });
 });

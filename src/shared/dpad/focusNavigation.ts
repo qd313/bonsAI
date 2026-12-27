@@ -96,6 +96,19 @@ export function isUpDeckButtonEvent(button: unknown): boolean {
   return isUpDeckButton(String(button ?? ""));
 }
 
+/**
+ * The same for the sides: a press by its name (a test's, a desktop keyboard's), never Steam's own, which is a number. For the
+ * `onButtonDown` of a control that has move handlers too: Steam sends one press to both, `onButtonDown` first, and a
+ * control that acts on both acts twice.
+ */
+export function isLeftDeckButtonEvent(button: unknown): boolean {
+  return isLeftNavigationKey(String(button ?? ""));
+}
+
+export function isRightDeckButtonEvent(button: unknown): boolean {
+  return isRightNavigationKey(String(button ?? ""));
+}
+
 /*
  * `onButtonDown` does not receive a key string.
  *

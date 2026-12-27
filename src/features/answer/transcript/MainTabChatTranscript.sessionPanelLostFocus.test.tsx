@@ -101,7 +101,7 @@ describe.each([
     },
   );
 
-  it.each([SUM_UP, CARD, FIRST, SECOND])("Left holds twice on %s and the third goes to Steam's menu", async (name) => {
+  it.each([SUM_UP, CARD, "Rename", FIRST, SECOND])("Left holds twice on %s and the third goes to Steam's menu", async (name) => {
     const { page, walk } = await drawOnSessionChip();
     page.setFocused(focused);
     expect(leftsAt(walk.byName(name), { ring: page.ring, move: page.steamMove })).toEqual(["held", "held", "out"]);

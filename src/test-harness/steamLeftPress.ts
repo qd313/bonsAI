@@ -4,7 +4,9 @@
  *          the same control, on another bonsAI control, or out on Steam's side menu (the icon column left of the
  *          panel, workshop:test-evidence/plan105-P105-M-LEFT-EDGES.json). This presses Left that way: first the press
  *          is heard at the panel's page (`vgp_onbuttondown` on the ringed control, bubbling, with Steam's repeat
- *          mark), then the ringed control's own `onMoveLeft` and its containers' in turn, as Steam calls them; a
+ *          mark) and by every `onButtonDown` on the way up, whose answer counts for nothing (steamui; a control that
+ *          counted the press there and in its move never let Left out, plan118-T7-THREE-LEFTS.json), then the ringed
+ *          control's own `onMoveLeft` and its containers' in turn, as Steam calls them; a
  *          press none of them claims is Steam's own Left, which moves to the stop before it in a sideways row
  *          (`flow-children="horizontal"`) and, at a left edge, out to Steam's menu.
  * Used for: the Left-out tests of the ask strip, the chat, the folded tabs and the Search tab. Works with every
@@ -97,6 +99,8 @@ export function pressLeft(world: SteamLeftWorld, repeat = false): { result: Left
   // focus-patterns-allow: the test reads the page's own focus to tell a plain hop from a held press.
   const active = doc.activeElement;
   hearPress(from, DIR_LEFT, repeat);
+  const heard = { detail: { button: DIR_LEFT, is_repeat: repeat } };
+  for (let el: NavEl | null = from as NavEl; el; el = el.parentElement as NavEl | null) el.__nav?.onButtonDown?.(heard);
   let claimed = false;
   for (let el: NavEl | null = from as NavEl; el && !claimed; el = el.parentElement as NavEl | null) {
     claimed = el.__nav?.onMoveLeft?.() === true;

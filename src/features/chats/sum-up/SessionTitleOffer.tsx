@@ -29,7 +29,7 @@
 import React from "react";
 import { Focusable } from "@decky/ui";
 
-import { isDeckDirectionLeftEvent, isDeckDirectionRightEvent } from "../../../shared/dpad/focusNavigation";
+import { isLeftDeckButtonEvent, isRightDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
@@ -71,8 +71,9 @@ function buttonHandlers(
     onButtonDown: (evt: unknown) => {
       const el = self();
       if (el && !elementHasGamepadFocus(el)) return false;
-      if (isDeckDirectionLeftEvent(evt)) return moves.left();
-      if (isDeckDirectionRightEvent(evt)) return moves.right();
+      /* Named presses only: Steam's own comes to the moves above as well, and a Left counted twice never left Rename. */
+      if (isLeftDeckButtonEvent(evt)) return moves.left();
+      if (isRightDeckButtonEvent(evt)) return moves.right();
       return (shared.onButtonDown as (e: unknown) => boolean)(evt);
     },
   };

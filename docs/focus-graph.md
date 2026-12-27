@@ -1035,7 +1035,9 @@ a dead end (bonsAI holds Left, nothing moves)
   without counting, and so does a press the page heard nothing of. The very first press after the page is new counts, since nothing
   could listen before it.
 - **The hand-off is a declined press**, the step Steam took before. No transfer, no `focus()`, no page search, and the
-  `onButtonDown` twins never count. Steam's step from the mode button or the question box while an answer is written lands on
+  `onButtonDown` twins never count: they hear named presses only (`isLeftDeckButtonEvent`). *Why:* Steam sends one press to
+  both. At Rename, the note card and the "Wrong tip" choices the twin counted it, its "leave" went unheard, and the move
+  then held, so Left never left (3 of 3, 2026-12-27). Steam's step from the mode button or the question box while an answer is written lands on
   the greyed paperclip, which passes Left straight on.
 - **Pinned by** `leftEdge.test.ts` (the count and what starts it again), `MainTabUnifiedAskBar.lostFocus.test.tsx`,
   `MainTabChatTranscript.chatListWalks.test.tsx` (a bounded Up walk, Steam's scroll three ways), `DetailsSlot.deck.test.tsx`,

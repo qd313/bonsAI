@@ -459,8 +459,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The question's text and Retry** (a Retry icon on the question's left, only on the newest question). **Left from the
   question reaches Retry and Right comes back. Up and Down never land on Retry,** with one known fault: the first Up out of
   a freshly drawn answer does (roadmap, 2026-12-22). Down from the text enters the answer, or
-  the notes line or the Show reasoning line when the turn has one. Left is greyed during an answer. Owner:
-  `buildTurnHeaderElement.tsx`. Pinned by `buildTurnHeaderElement.test.tsx`,
+  the notes line or the Show reasoning line when the turn has one. Retry is greyed while an answer is on its way: Left
+  holds twice then, and the third goes to Steam's menu. Owner: `buildTurnHeaderElement.tsx`. Pinned by
+  `buildTurnHeaderElement.test.tsx`, `MainTabChatTranscript.leftWhileWriting.test.tsx`,
   `MainTabChatTranscript.retryNotAStop.test.tsx` and `MainTabChatTranscript.headerRingRestore.test.tsx` (the live row
   replaced: the ring goes to the same stop on the saved question, and only if nothing else holds it). *Why:* Retry rides on the question above the answer, so an Up or Down that tried it first looped.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
@@ -972,7 +973,7 @@ a dead end (bonsAI holds Left, nothing moves)
 ```
 
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
-  while an answer is written), an answer's sections, the open reasoning block, the notes block, the Show details line (and its
+  while an answer is written), the newest question's text while an answer is on its way, an answer's sections, the open reasoning block, the notes block, the Show details line (and its
   copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
   the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back

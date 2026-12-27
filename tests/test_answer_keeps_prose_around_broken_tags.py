@@ -183,5 +183,50 @@ class EmptyAnswerShapeIsLogged(unittest.TestCase):
         self.assertNotIn("ended empty", self._lines(PROSE))
 
 
+class AMisspelledClosingMarkGoesToo(unittest.TestCase):
+    MARKS = ("</bonsai-stauts>", "</bonsai-statuss>", "</bonsai-stat>", "</bonsai_status>", "</bonsai status>",
+             "</bonsaistatus>", "</bonsai-sattus>", "</BONSAI-STATS>", "</bosnai-status>", "</bonsai>", "</bons>")
+
+    def test_the_finished_answer_holds_no_part_of_it(self) -> None:
+        for mark in self.MARKS:
+            for answer in (f"{mark}\n{PROSE}", f"{PROSE}{mark}", f"{PROSE}\n{mark}", f"{PROSE}\n{mark[:-1]}"):
+                with self.subTest(answer):
+                    self.assertEqual(_ask(answer)["response"], PROSE)
+
+    def test_the_screen_holds_no_part_of_it_once_it_is_whole(self) -> None:
+        for mark in self.MARKS:
+            with self.subTest(mark):
+                self.assertEqual(extract_bonsai_status(f"{mark}\n{PROSE}")[1], PROSE)
+
+    def test_the_marks_of_a_cover_and_of_the_spy_and_other_words_stay(self) -> None:
+        for mark in ("</bonsai-spoiler>", "</bonsai-spoiler-risk>", "</bonsai-spy-lies>", "</bonsai-strategy-branches>",
+                     "</bonsai-s>", "</bonsai-spoi", "</stats>", "</bonsais tree>"):
+            answer = f"{PROSE}\n{mark}\n{PROSE}"
+            with self.subTest(mark):
+                self.assertEqual(_ask(answer)["response"], answer)
+
+    def test_two_of_them_under_each_other_both_go(self) -> None:
+        self.assertEqual(_ask(f"</bonsai-stats>\n</bonsai-stauts>\n{PROSE}")["response"], PROSE)
+
+    def test_it_stays_where_the_next_tag_would_swallow_a_cover(self) -> None:
+        # Alone at the start of a block, a tag line is raw markup to the panel: the cover's opening mark under it
+        # would be read as part of it, and the hidden words would show.
+        cover = f"{'`' * 3}bonsai-spoiler\nThe boss is your father\n{'`' * 3}"
+        for junk in ("</bonsai-stauts>\n</bonsai>", "</bonsai-stauts>\n</bonsai-spoiler>\n", "</bonsai></bonsai-stauts>\n"):
+            with self.subTest(junk):
+                self.assertIn("</bonsai-stauts>", _ask(junk + cover)["response"])
+
+    def test_it_stays_where_taking_it_out_could_end_a_cover(self) -> None:
+        for fence in ("`" * 3, "~" * 3):
+            cover = f"{fence}bonsai-spoiler\nThe boss is your father\n"
+            for answer in (
+                f"{cover}{fence}</bonsai-stauts>\nand he is blind\n{fence}",
+                f"{cover}</bonsai-stauts>{fence}\nand he is blind\n{fence}",
+                f"</bonsai-stauts>\n    {fence}\n{cover}{fence}",
+            ):
+                with self.subTest(answer):
+                    self.assertEqual(_ask(answer)["response"], answer)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -59,6 +59,7 @@ from backend.ollama.ollama_reply_limits import (
 from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.answer_pieces_join import pieces_for_live_view
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.answer.copied_status_example import CopiedStatusExample
 from backend.ask.live_answer_feed import LiveAnswerFeed
 from backend.ask.ollama_loading_line import start_model_stream
 from backend.ask.ollama_stream_failures import (
@@ -252,6 +253,7 @@ def _stream_ollama_chat_once(
     )
     # What the model has written in this piece so far: read at a Stop too, so a later piece's words are not lost.
     deltas: list[str] = []
+    opening = CopiedStatusExample(messages, first_piece=not raw_prefix)
     waiting = start_model_stream(ask_mode, think_wire)  # told the first word, and Ollama's own times at the end
     req = urllib.request.Request(
         url,
@@ -343,7 +345,7 @@ def _stream_ollama_chat_once(
                         if local_first_thinking_ts is None:
                             local_first_thinking_ts = time.monotonic()
                     if got_content:
-                        deltas.append(mc)
+                        deltas.append(opening.feed(mc))
                         # First answer chunk of the whole exchange: freeze the "first thinking to
                         # first answer" clock right here. A thinking chunk that arrives later is
                         # still appended to the buffer, but this number does not move again — the
@@ -360,6 +362,7 @@ def _stream_ollama_chat_once(
                         waiting.heard(got_thinking, deltas)
                         feed.piece()
                     if jo.get("done"):
+                        deltas.append(opening.rest())
                         done_flag = True
                         for _k in ("done_reason", "eval_count", "prompt_eval_count", "load_duration", "prompt_eval_duration"):
                             if jo.get(_k) is not None:

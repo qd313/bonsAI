@@ -1,9 +1,9 @@
 """Title: What the Ask does with each piece of the AI's answer as it streams in
 
 Purpose: Build the one callback the model call hands every flush of the answer to. It tells the screen
-    the AI has stopped connecting and started writing (once), covers protected words in the answer and
-    the thinking, writes both into the live snapshot the screen polls, and keeps what a Stop would
-    keep (see backend.ask.stop_keeps_prose).
+    the AI has stopped connecting and started writing (once), keeps the AI's power block off the screen,
+    covers protected words in the answer and the thinking, writes both into the live snapshot the screen
+    polls, and keeps what a Stop would keep (see backend.ask.stop_keeps_prose).
 Used for: backend.ask.ollama_ask_service, once per Ask that streams (`token_stream_request_id` given).
 Solves: The callback grew inside `run_ask_ollama` until that file passed the code-size guard; it
     closes over a dozen values, so it is built here from the few it really needs.
@@ -15,8 +15,24 @@ import threading
 from functools import partial
 from typing import Any, Callable, Optional
 
+from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE, strip_soft_continue_cue
 from backend.ask.stop_keeps_prose import hold_catch_up, keep_text_for_stop, store_next_at_once
+from backend.power.tdp_block import hide_power_block_while_writing, take_out_power_block
 from backend.spoilers.ending_question_cover import cover_whole_answer
+
+
+def _without_power_block(text: str, done: bool) -> str:
+    """``text`` as the screen is handed it, without the AI's power block, whole or half written. The
+    "going on" cue under a long answer is set aside first, so the words in front of it count as the end."""
+    if done:
+        return take_out_power_block(text)
+    words = strip_soft_continue_cue(text)
+    shown = hide_power_block_while_writing(words)
+    if shown == words:
+        return text
+    if words == text:
+        return shown
+    return "\n\n".join(part for part in (shown.rstrip(), SOFT_CONTINUE_CUE) if part)
 
 
 def make_delta_publisher(
@@ -52,8 +68,9 @@ def make_delta_publisher(
         if not announced_generating and not done and not thinking_summary and (text or "").strip():
             announced_generating = True
             plugin._publish_thinking_phase_key(stream_rid, "generating", **phase_args)
+        words = _without_power_block(text, done)
         # The spoiler safety net -- the live half, both the answer and the thinking.
-        display_text = cover_live_spoilers.answer(cover_whole_answer(text, done=done) if cover_ending else text, done)
+        display_text = cover_live_spoilers.answer(cover_whole_answer(words, done=done) if cover_ending else words, done)
         covered_reasoning = cover_live_spoilers.thinking(reasoning_partial, done)
         # The model's own thinking, kept in the same poll snapshot the screen already
         # reads every second — so the live lines can move before any answer text exists.

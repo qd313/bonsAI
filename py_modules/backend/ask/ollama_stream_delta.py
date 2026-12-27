@@ -84,7 +84,7 @@ def make_delta_publisher(
             announced_generating = True
             plugin._publish_thinking_phase_key(stream_rid, "generating", **phase_args)
         words = _without_power_block(text, done)
-        # The spoiler safety net -- the live half, both the answer and the thinking.
+        # The spoiler safety net -- the live half: the answer, the status line and the thinking.
         display_text = cover_live_spoilers.answer(cover_whole_answer(words, done=done) if cover_ending else words, done)
         # Copied power limits go last, so only words outside every cover are cut.
         cut = partial(cut_copies, answer=text)
@@ -96,7 +96,7 @@ def make_delta_publisher(
             stream_rid,
             display_text,
             done,
-            thinking_summary,
+            cover_live_spoilers.status(thinking_summary),
             reasoning_partial=covered_reasoning,
             reasoning_seconds=reasoning_seconds,
         )

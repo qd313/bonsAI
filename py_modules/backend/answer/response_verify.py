@@ -46,7 +46,7 @@ from backend.spoilers.protected_name_matching import (
     unit_mentions_protected_name,
 )
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
-from backend.spoilers.thinking_covers import hide_covers_in_thinking
+from backend.spoilers.thinking_covers import hide_covers_in_thinking, hide_marked_pairs
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
     partial_fence_tail_match,
@@ -56,11 +56,17 @@ from backend.spoilers.strategy_spoiler_policy import (
 
 
 class LiveSpoilerCover(NamedTuple):
-    """The pair of live-cover functions ``build_live_spoiler_cover`` hands back for one turn --
-    ``answer`` for the markdown-rendered reply, ``thinking`` for the plain-text thinking line."""
+    """The live-cover functions ``build_live_spoiler_cover`` hands back for one turn -- ``answer`` for
+    the markdown-rendered reply, ``thinking`` for the plain-text thinking line, ``status`` for the short
+    line the AI writes about what it is doing."""
 
     answer: Callable[[str, bool], str]
     thinking: Callable[[Optional[str], bool], Optional[str]]
+    status: Callable[[Optional[str]], Optional[str]]
+
+
+# The status line is cut at this length (bonsai_stream_tags), which can leave half a name at its end.
+_STATUS_LINE_CHARS = 240
 
 
 _MAX_VERIFY_EXCERPT_CHARS = 1500
@@ -520,10 +526,9 @@ def build_live_spoiler_cover(
     names_to_cover: Sequence[str] = (),
 ) -> LiveSpoilerCover:
     """One call, at turn setup, folding the whole spoiler-cover policy lookup (was a cover promised
-    this turn, and on which names) plus the two coverers themselves behind a pair of functions
-    the caller runs every flushed chunk through -- so ``ollama_ask_service.py``'s own `_on_delta`
-    needs only this call plus one line per flush for the answer and one for the thinking, not
-    the policy lookup inlined there too.
+    this turn, and on which names) plus the coverers themselves behind functions the caller runs
+    every flushed chunk through -- so ``ollama_ask_service.py``'s own `_on_delta` needs only this
+    call plus one line per flush for each of them, not the policy lookup inlined there too.
 
     ``names_to_cover``: the names the finished answer will be covered by, worked out from the notes
     found. They count beside the names in ``system_content``, since notes held back from the AI are
@@ -552,7 +557,14 @@ def build_live_spoiler_cover(
             return text
         return cover_thinking_text(text, names, hold_back_incomplete_trailing=not done)
 
-    return LiveSpoilerCover(answer=_answer, thinking=_thinking)
+    def _status(text: Optional[str]) -> Optional[str]:
+        # Plain text like the thinking, so covered like it. The AI only ever hands over a whole line.
+        if not text or not (cover_needed or covers_stay_shut):
+            return text
+        covered = cover_thinking_text(text, names, hold_back_incomplete_trailing=len(text) >= _STATUS_LINE_CHARS)
+        return hide_marked_pairs(covered, _THINKING_REDACTION) or _THINKING_REDACTION
+
+    return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status)
 
 
 def maybe_append_verifier_notice(response_text: str, verify_result: dict[str, Any]) -> str:

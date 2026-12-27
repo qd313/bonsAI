@@ -1,8 +1,10 @@
 """Title: A cover the AI writes in its thinking
 
 Purpose: The thinking is drawn as plain text, so no cover can be drawn there. The words of one are swapped for a
-short placeholder instead, under every spelling of the cover's name.
-Used for: response_verify.cover_thinking_text, on the live thinking line and the saved reasoning.
+short placeholder instead, under every spelling of the cover's name. The same for the pair the AI is told to write
+round a word in its short status line ([[spoiler]]...[[/spoiler]]).
+Used for: response_verify.cover_thinking_text, on the live thinking line and the saved reasoning, and
+build_live_spoiler_cover's status line.
 Solves: The marks were taken off and the words that were to be hidden stood there in plain text.
 Does not: Decide what is a spoiler, or hide a sentence that only speaks of the mark ("in ```bonsai-spoiler fences").
 
@@ -21,6 +23,17 @@ _COVER_RE = re.compile(rf"(`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}:?", re.IGNORECASE)
 # What may stand before a mark that starts its line: indent, quote marks, list marks.
 _LEAD_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+[ \t>]*)*")
 _SPOKEN_OF_RE = re.compile(r"[ \t]*(?:`{3}|~{3}|(?:fence|block|tag|marker|format|syntax)s?\b)")
+
+# The pair round a word in the status line (ollama_prompts.py teaches it), and near spellings of it.
+_PAIR_OPEN = r"(?:\[{1,2}[ \t]*spoilers?[ \t]*\]{1,2}|<[ \t]*spoilers?[ \t]*>)"
+_PAIR_CLOSE = r"(?:\[{1,2}[ \t]*[/\\][ \t]*spoilers?[ \t]*\]{1,2}|<[ \t]*[/\\][ \t]*spoilers?[ \t]*>)"
+_PAIR_RE = re.compile(rf"{_PAIR_OPEN}[\s\S]*?(?:{_PAIR_CLOSE}|\Z)", re.IGNORECASE)  # never closed: all that follows
+_STRAY_CLOSE_RE = re.compile(_PAIR_CLOSE, re.IGNORECASE)
+
+
+def hide_marked_pairs(text: str, placeholder: str) -> str:
+    """``text`` with every marked word of the status line swapped for ``placeholder``."""
+    return _STRAY_CLOSE_RE.sub("", _PAIR_RE.sub(placeholder, text))
 
 
 def _closing_line(mark: str) -> "re.Pattern[str]":

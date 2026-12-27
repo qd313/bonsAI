@@ -2,7 +2,7 @@
 
 Purpose: An answer about a game's Proton data carries the plugin's general line, which names no folder.
 Step one says which game the screen may ask about, after the answer. Step two, only after the person
-pressed "Look it up", gives the line with that game's folder, or the line that says there is none.
+pressed "Look it up", gives the line with that game's folder, or the line that says why there is none.
 Used for: check_proton_folder_card() and look_up_proton_folder() in main.py, which the screen's card
 calls (src/features/proton-folder/).
 Solves: An answer must never name a folder nobody confirmed: a wrong one deletes somebody's saves.
@@ -25,18 +25,22 @@ def card_for_answer(question: str, app_id: str, app_name: str, answer: str, *, h
     """``{"app_id", "name", "line_now"}`` for the card, or ``{}`` for none.
 
     ``line_now`` is the general line as it stands in ``answer``, for the screen to swap out later. No
-    card for an answer without it.
+    card for an answer without it, or when which folder the game uses cannot be told.
     """
     general = proton_data_line()
     if general not in str(answer or ""):
         return {}
     games = installed_games(steam_libraries(home))
     asked = game_asked_about(question, app_id, app_name, games)
-    return {"app_id": asked, "name": games[asked], "line_now": general} if asked else {}
+    folder = folder_of(asked, home=home) if asked else None
+    if folder is None or folder.unsure:
+        return {}
+    return {"app_id": asked, "name": folder.name, "line_now": general}
 
 
 def looked_up_line(app_id: str, name: str, *, home: str) -> dict:
-    """``{"line": ...}`` with the game's folder or "found none"; ``{"line": ""}`` for no game of Steam's.
+    """``{"line": ...}`` with the game's folder or why none is named. ``{"line": ""}``, so the general
+    line stays, for no game of Steam's and when which folder it uses cannot be told.
 
     ``name`` is the one the card showed. A game that has left Steam's list since (SD card pulled, game
     removed) is said to have left it. A folder a removed game left behind is not looked for.
@@ -46,6 +50,8 @@ def looked_up_line(app_id: str, name: str, *, home: str) -> dict:
         aid = str(app_id or "").strip()
         gone = bool(name) and aid.isdigit() and not is_added_game(aid)
         return {"line": proton_data_gone_line(name) if gone else ""}
+    if folder.unsure:
+        return {"line": ""}
     if not folder.path:
-        return {"line": proton_data_none_line(folder.name)}
-    return {"line": proton_data_found_line(folder.name, folder.path, folder.where)}
+        return {"line": proton_data_none_line(folder.name, folder.leftover)}
+    return {"line": proton_data_found_line(folder.name, folder.path, folder.where, folder.older)}

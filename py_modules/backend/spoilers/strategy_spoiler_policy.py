@@ -27,6 +27,7 @@ strategy_entity_extraction.py and spoiler_title_profiles.py respectively.
 import re
 from typing import Any, Iterable, Optional, Sequence
 
+from backend.spoilers.protected_name_matching import swap_names_as_read
 from backend.spoilers.name_in_place_titles import names_of_title
 from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict_tier_wording
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
@@ -576,7 +577,8 @@ def _neutralizing_pattern(name: str) -> "re.Pattern[str]":
 
 
 def words_without_protected_names(text: str, protected_names: Sequence[str]) -> str:
-    """``text`` with each protected name replaced by a neutral phrase ("this boss"/"the boss")."""
+    """``text`` with each protected name replaced by a neutral phrase ("this boss"/"the boss"), however it is
+    written."""
 
     def _replace(m: "re.Match[str]") -> str:
         article = (m.group(1) or "").lower()
@@ -585,7 +587,7 @@ def words_without_protected_names(text: str, protected_names: Sequence[str]) -> 
     for name in protected_names:
         if name.strip():
             text = _neutralizing_pattern(name.strip()).sub(_replace, text)
-    return text
+    return swap_names_as_read(text, protected_names, "the boss", _NEUTRAL_BOSS_PHRASE)
 
 
 def neutralize_protected_names_in_branch_menu(

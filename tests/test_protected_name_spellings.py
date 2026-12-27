@@ -10,6 +10,8 @@ from pathlib import Path
 
 from backend.answer.response_verify import cover_named_spoilers, cover_thinking_text
 from backend.spoilers.name_reading import reads_as_name
+from backend.spoilers.step_list_names import step_list_without_protected_names
+from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
 
 TABLE = json.loads((Path(__file__).parent / "contracts" / "protected-name-spellings.json").read_text(encoding="utf-8"))
 SEEN = re.compile(r"[\u00ad\u200b-\u200f]|&#?\w+;|[*~`_\[\]\\]")
@@ -84,6 +86,31 @@ class TheAnswer(unittest.TestCase):
     def test_an_address_that_was_covered_before_still_is(self):
         out = cover_named_spoilers("See https://example.com/wiki/Hornet today.", ["Hornet"])
         self.assertNotIn("hornet", outside_covers(out))
+
+
+class TheButtonsAndTheStepList(unittest.TestCase):
+    def test_a_name_in_any_spelling_is_swapped(self):
+        for case in TABLE["named"]:
+            label = case["text"]
+            with self.subTest(case["why"], text=case["text"]):
+                menu = neutralize_protected_names_in_branch_menu(
+                    {"question": label, "options": [{"id": "a", "label": label}]}, [case["name"]]
+                )
+                steps = step_list_without_protected_names({"title": label, "items": [{"label": label}]}, [case["name"]])
+                for drawn in (menu["question"], menu["options"][0]["label"], steps["title"], steps["items"][0]["label"]):
+                    shown = SEEN.sub("", drawn).lower()
+                    self.assertFalse(name_shows(case["name"], shown.replace("the boss", "").replace("this boss", "")), drawn)
+
+    def test_the_swap_reads_as_a_sentence(self):
+        for written, swapped in (
+            ("Are you facing the Soul **Master** boss?", "Are you facing the boss?"),
+            ("**Soul** Master's dive", "this boss's dive"),
+            ("Is it a [Soul-Master](x) attack?", "Is it this boss attack?"),
+            ("Keep your soul - master the dodge", "Keep your soul - master the dodge"),
+        ):
+            with self.subTest(written):
+                steps = step_list_without_protected_names({"title": written, "items": []}, ["Soul Master"])
+                self.assertEqual(steps["title"], swapped)
 
 
 class AnOrdinaryAnswerKeepsMoving(unittest.TestCase):

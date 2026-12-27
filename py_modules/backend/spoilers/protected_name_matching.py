@@ -8,7 +8,8 @@ Used for: response_verify.py, for the covers of the live and the finished answer
 Solves: One place for the question "does this name stand here", so the cover, the hold-back and the thinking agree.
 
 Does not: Decide which names are protected (strategy_spoiler_policy.py), or cut the answer into sentences and put the
-covers in (response_verify.py).
+covers in (response_verify.py). The choice buttons and the step list swap a name out instead of covering it
+(strategy_spoiler_policy.words_without_protected_names, which ends with ``swap_names_as_read()``).
 
 How it works: a name is found two ways, and either is enough. As written: a whole word or phrase, letter for letter,
 with or without one more "s". As a person reads it (name_reading.py): marks off, and over a line break, so a name can
@@ -23,6 +24,7 @@ from typing import Callable, Sequence
 from backend.spoilers.name_reading import growing_from, mentions_as_read
 
 _PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
+_CLOSING_MARKS_RE = re.compile(r"(?:[*_~`]|\](?:\([^()\n]*\))?)*")
 
 
 def _protected_name_pattern(name: str) -> "re.Pattern[str]":
@@ -103,3 +105,18 @@ def letters_of_a_forming_name(units: Sequence[str], names: Sequence[str], bare: 
             return len(text) - start
         start += len(unit)
     return 0
+
+
+def swap_names_as_read(text: str, names: Sequence[str], after_the: str, otherwise: str) -> str:
+    """``text`` with every name a person still reads in it swapped out, with the marks around it: ``after_the`` where
+    "the" stood before the name, ``otherwise`` elsewhere. For words that are drawn as they are, such as a button."""
+    found = sorted(mentions_as_read(text, names, r"(?:(the|an?) )?", r"(?: boss)?"))
+    out, done = "", 0
+    for start, end, article in found:
+        if start < done:
+            continue
+        start -= len(text[done:start]) - len(text[done:start].rstrip("*_~`["))
+        end += len(_CLOSING_MARKS_RE.match(text, end).group())
+        out += text[done:start] + (after_the if article == "the" else otherwise)
+        done = end
+    return out + text[done:]

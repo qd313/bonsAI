@@ -228,7 +228,10 @@ class _Plugin:
         self._events.append("plugin.ask_ollama")
         with self._partial_response_lock:
             live = _plain(self._partial_stream_snapshot)
-        self.ai_calls.append({"args": _plain(args), "kwargs": _plain(kwargs), "live_snapshot_at_the_call": live})
+        # The character picked for the question travels with it. The recording leaves it out: it was picked
+        # before the call, and tests/test_one_character_per_question.py covers that it arrives.
+        handed = {k: v for k, v in kwargs.items() if k != "roleplay_meta"}
+        self.ai_calls.append({"args": _plain(args), "kwargs": _plain(handed), "live_snapshot_at_the_call": live})
         if self._turn.get("ai_raises"):
             raise RuntimeError("the AI stand-in broke")
         reply = self._turn.get("reply", "A plain reply.")

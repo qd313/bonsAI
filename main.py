@@ -1785,6 +1785,7 @@ class Plugin:
         turn_flags: Collection[str] = (),
         answer_plan: Optional[AnswerPlan] = None,
         names_to_cover: Collection[str] = (),
+        roleplay_meta: Any = None,
     ):
         """Orchestrate attachment prep, prompt assembly, and model fallback request execution."""
         return await run_ask_ollama(
@@ -1818,6 +1819,7 @@ class Plugin:
             turn_flags=turn_flags,
             answer_plan=answer_plan,
             names_to_cover=names_to_cover,
+            roleplay_meta=roleplay_meta,
         )
 
     def chat_for_request(self, request_id: Any) -> dict:

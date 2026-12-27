@@ -745,6 +745,7 @@ async def run_game_ai_request(
             user_notes_block=user_notes.block,
             courtesy_turn=question_is_courtesy_or_junk, turn_flags=notes_turn_flags, answer_plan=answer_plan,
             names_to_cover=spoiler_protected_names_for_turn,
+            roleplay_meta=rp_meta,  # one character a question: never picked a second time below
         )
         elapsed = round(time.time() - start, 1)
         base_response_text = str(ollama_result.get("response", "") or "No response text.")

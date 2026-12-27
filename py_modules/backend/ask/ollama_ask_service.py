@@ -16,10 +16,10 @@ hands this file a finished prompt to send. Does not decide WHETHER a chat has ou
 room or write its summary -- that is chat_summary_service.py, which this file only calls.
 
 How it works:
-1. Load settings and work out the roleplay character voice, if any, with one call to
-   `build_roleplay_system_suffix_meta()`. This only happens once per question on purpose: the
-   "surprise me" random character rolls a dice, and calling it twice would pick two different
-   characters for the same reply — one for an early status message, one for the real answer.
+1. Load settings and take the roleplay character voice the request already picked (``roleplay_meta``).
+   Only a caller with none has one picked here, with `build_roleplay_system_suffix_meta()`. The pick
+   happens once per question on purpose: the "surprise me" random character rolls a dice, and calling
+   it twice would give two different characters -- one that wrote the answer, one the rest goes by.
 2. Prepare any attached screenshots and build the system prompt (the instructions sent to the
    model along with the question), then, if a character voice was chosen, append it with
    `apply_roleplay_to_system_content()`.
@@ -138,6 +138,7 @@ async def run_ask_ollama(
     courtesy_turn: bool = False, turn_flags: Collection[str] = (),
     answer_plan: Optional[AnswerPlan] = None,
     names_to_cover: Collection[str] = (),
+    roleplay_meta: Any = None,
 ) -> dict[str, Any]:
     """Orchestrate attachment prep, prompt assembly, and model fallback request execution.
 
@@ -159,6 +160,9 @@ async def run_ask_ollama(
     ``names_to_cover``: the names the live answer and thinking are covered by beside those in the text sent
     (``build_live_spoiler_cover``). They never go to the AI.
 
+    ``roleplay_meta``: the character the request picked for this question. None (a script or a test
+    calling on its own): picked here.
+
     ``question_for_display``: the person's own words, exactly as the sanitizer passed them along,
     before the caller may have added a reply_followup chip header or a bare follow-up's own
     reminder text onto ``question`` for the model's benefit. Falls back to ``question`` itself
@@ -173,10 +177,9 @@ async def run_ask_ollama(
 
     url = plugin_inst._build_ollama_chat_url(pc_ip)
     settings = await plugin_inst.load_settings()
-    # Resolved once, before anything reads it. ai_character_random defaults *on* and calls
-    # random.choice, so a second call here would roll a different character -- and this function
-    # would make two, one for the screenshot_prep blurb and one for the reply's actual voice.
-    rp_meta = build_roleplay_system_suffix_meta(settings, ask_mode)
+    # The character the request already picked (roleplay_meta), else picked here, once. A random
+    # character rolls afresh each call, and the request goes by its pick: the Spy's lies above all.
+    rp_meta = roleplay_meta or build_roleplay_system_suffix_meta(settings, ask_mode)
     # Refuses pictures here too when the permission is off: see screen_ask_attachments().
     normalized_attachments, attachment_paths, refused = screen_ask_attachments(settings, attachments)
     if refused:

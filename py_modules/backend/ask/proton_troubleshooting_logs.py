@@ -14,17 +14,18 @@ Solves: without limits on both what is read (under 96 KB scanned) and what is
 attached (under 4 KB), a large Steam log file could push other, more
 important text -- including the AI's own instructions -- out of what the AI
 model actually reads, silently and without anyone being told.
-Does not: read Proton or Steam logs from just anywhere on disk. Only a small,
-fixed set of real Steam log locations for the one game being asked about are
-allowed, checked by following exactly where a file actually points rather
-than trusting its name, so a symbolic link cannot be used to sneak in some
-other file.
+Does not: read Proton or Steam logs from just anywhere on disk. Only the home
+folder's own log and the game's Proton folder in each of Steam's library
+folders (an SD card's too) are allowed, checked by following exactly where a
+file actually points rather than trusting its name, so a symbolic link cannot
+be used to sneak in some other file. What is listed on screen names no
+person's home folder and no drive's long number.
 
 How it works:
-  1. `steam_roots_for_home()` lists the folders where Steam normally lives,
-     and `path_allowed_for_proton_log()` checks a candidate file's real,
-     followed-through location against those exact folders before anything is
-     read from it.
+  1. `steam_libraries.py` lists the folders where Steam normally lives and
+     the libraries Steam lists from there. `path_allowed_for_proton_log()`
+     checks a candidate file's real, followed-through location against those
+     exact folders before anything is read from it.
   2. `collect_proton_troubleshooting_logs()` gathers candidate log files for
      the one game being asked about, newest first, and scans up to 96 KB
      total across all of them -- generous, because scanning is cheap and this
@@ -51,6 +52,8 @@ import re
 import sys
 from typing import Any, Optional
 
+from backend.ask.steam_libraries import shown_folder, steam_libraries
+
 # How much log text is *read and scanned* across all candidate files. Unchanged from the
 # original design: scanning is cheap, and the error-line filter below needs a wide net.
 RAW_READ_BUDGET_BYTES = 96 * 1024
@@ -74,12 +77,14 @@ _ATTACHMENT_HEADER = (
 _ATTACHMENT_FOOTER = "\n--- End attached log excerpts ---"
 
 
-def steam_roots_for_home(home: str) -> list[str]:
-    """Common Steam installation roots for Linux (Deck layout)."""
-    return [
-        os.path.join(home, ".local", "share", "Steam"),
-        os.path.join(home, ".steam", "steam"),
-    ]
+def _shown_log(path: str, app_id: str, home: str, library: str) -> str:
+    """A log as the screen lists it: never a person's home folder or a drive's long number. A blank
+    ``library`` is the log in the home folder itself."""
+    name = os.path.basename(path)
+    if not library:
+        return f"~/{name}"
+    folder, where = shown_folder(library, app_id, home)
+    return f"{folder}/{name}{where}"
 
 
 def path_allowed_for_proton_log(candidate_path: str, app_id: str, home: str) -> bool:
@@ -104,9 +109,9 @@ def path_allowed_for_proton_log(candidate_path: str, app_id: str, home: str) -> 
         return True
 
     # compatdata/<appid>/*.log — direct children only (no pfx walk).
-    for root in steam_roots_for_home(home_rp):
+    for library in steam_libraries(home_rp):
         try:
-            sr = os.path.realpath(root)
+            sr = os.path.realpath(library)
         except OSError:
             continue
         compat = os.path.realpath(os.path.join(sr, "steamapps", "compatdata", aid))
@@ -164,17 +169,19 @@ def collect_proton_troubleshooting_logs(app_id: str, *, home: Optional[str] = No
         return {"text": "", "sources": sources, "warnings": warnings}
 
     candidates: list[str] = []
+    library_of: dict[str, str] = {}  # which library a Proton folder's log was found in
     home_log = os.path.join(expanded_home, f"steam-{aid}.log")
     if os.path.isfile(home_log):
         candidates.append(home_log)
 
     compat_entries: list[tuple[str, float]] = []
-    for steam_root in steam_roots_for_home(expanded_home):
-        compat_dir = os.path.join(steam_root, "steamapps", "compatdata", aid)
-        pattern = os.path.join(compat_dir, "*.log")
+    for library in steam_libraries(expanded_home):
+        compat_dir = os.path.join(library, "steamapps", "compatdata", aid)
+        pattern = os.path.join(glob.escape(compat_dir), "*.log")
         try:
             for path in glob.glob(pattern):
                 if os.path.isfile(path):
+                    library_of[path] = library
                     try:
                         compat_entries.append((path, os.path.getmtime(path)))
                     except OSError:
@@ -197,14 +204,14 @@ def collect_proton_troubleshooting_logs(app_id: str, *, home: Optional[str] = No
         if budget_left <= 0:
             break
         if not path_allowed_for_proton_log(cand, aid, expanded_home):
-            warnings.append(f"Skipped path outside allowlist: {cand}")
+            warnings.append(f"Skipped path outside allowlist: {os.path.basename(cand)}")
             continue
         chunk_budget = min(PER_FILE_TAIL_BYTES, budget_left)
         raw = read_file_tail_bytes(cand, chunk_budget)
         if not raw:
             continue
         text = raw.decode("utf-8", errors="replace")
-        sources.append({"path": cand, "bytes_read": len(raw)})
+        sources.append({"path": _shown_log(cand, aid, expanded_home, library_of.get(cand, "")), "bytes_read": len(raw)})
         header = f"=== {os.path.basename(cand)} ({len(raw)} byte tail) ===\n"
         overhead = len(header.encode("utf-8"))
         if overhead >= budget_left:

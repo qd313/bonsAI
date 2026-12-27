@@ -4,7 +4,9 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from backend.ask import proton_troubleshooting_logs as ptl
 from backend.ask.proton_troubleshooting_logs import (
     collect_proton_troubleshooting_logs,
     path_allowed_for_proton_log,
@@ -101,6 +103,55 @@ class ProtonTroubleshootingLogsTests(unittest.TestCase):
             self.assertEqual(out["text"], "")
             self.assertEqual(out["sources"], [])
             self.assertTrue(any("not Linux" in w for w in out["warnings"]))
+
+
+class LogsInAnotherSteamLibraryTests(unittest.TestCase):
+    """A game on the SD card keeps its Proton folder there (plan 118). Steam's own list names the library."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.home = self.root / "alice"
+        main = self.home / ".local" / "share" / "Steam" / "steamapps"
+        main.mkdir(parents=True)
+        self.card = self.root / "run" / "media" / "alice" / "card"
+        (self.card / "steamapps").mkdir(parents=True)
+        listed = str(self.card).replace("\\", "\\\\")
+        (main / "libraryfolders.vdf").write_text(f'"libraryfolders"\n{{ "1" {{ "path" "{listed}" }} }}\n', encoding="utf-8")
+
+    def _log(self, library: Path, name: str, words: str) -> Path:
+        folder = library / "steamapps" / "compatdata" / "730"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(words, encoding="utf-8")
+        return folder / name
+
+    def _collect(self) -> dict:
+        with patch.object(ptl.sys, "platform", "linux"):
+            return ptl.collect_proton_troubleshooting_logs("730", home=str(self.home))
+
+    def test_the_cards_log_is_read(self) -> None:
+        self._log(self.card, "game.log", "err: the card game fell over\n")
+        out = self._collect()
+        self.assertIn("err: the card game fell over", out["text"])
+        self.assertEqual(out["warnings"], [])
+
+    def test_no_folder_of_a_person_is_shown_or_sent(self) -> None:
+        self._log(self.card, "game.log", "err: one\n")
+        (self.home / "steam-730.log").write_text("err: two\n", encoding="utf-8")
+        out = self._collect()
+        self.assertEqual(
+            sorted(s["path"] for s in out["sources"]),
+            ["steamapps/compatdata/730/game.log on the SD card", "~/steam-730.log"],
+        )
+        self.assertNotIn("alice", out["text"] + repr(out["sources"]) + repr(out["warnings"]))
+
+    def test_a_folder_steam_does_not_list_is_not_read(self) -> None:
+        other = self.root / "somewhere"
+        (other / "steamapps").mkdir(parents=True)
+        stray = self._log(other, "game.log", "err: not Steam's\n")
+        self.assertEqual(self._collect()["text"], "")
+        self.assertFalse(ptl.path_allowed_for_proton_log(str(stray), "730", str(self.home)))
 
 
 if __name__ == "__main__":

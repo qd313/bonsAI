@@ -929,7 +929,7 @@ const Content: React.FC = () => {
     lastExchange,
     chatSlotSummaries: chatSlots.summaries,
     activeChatSlotId: chatSlots.activeSlotId,
-    onChatSlotCreate: chatSlots.createSlot,
+    onChatSlotCreate: chatSlots.openNewChat,
     onChatSlotSelect: chatSlots.selectSlot,
     onChatSlotRename: chatSlots.renameSlot,
     onChatSlotDelete: chatSlots.deleteSlot,

@@ -116,20 +116,41 @@ def _as_text(name: str) -> str:
     return re.sub(r"([\\`*_\[\]<>])", r"\\\1", name)
 
 
-def proton_data_found_line(name: str, path: str, where: str = "") -> str:
-    """The line that names the folder, after the person confirmed the game."""
-    return (
+def proton_data_found_line(name: str, path: str, where: str = "", older: bool = False) -> str:
+    """The line that names the folder, after the person confirmed the game. ``older``: another library
+    holds an earlier folder of it. That is said last, so every "it" before means the folder named."""
+    line = (
         f"**bonsAI safety check:** The Proton data for {_as_text(name)} is in `{path}`{_as_text(where)}. If you delete it, "
         "delete only that folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first."
     )
+    if older:
+        line += " An older one lies in another Steam library, and the game does not use it now."
+    return line
 
 
-def proton_data_none_line(name: str) -> str:
-    """The line for a confirmed game with no Proton folder on this Deck."""
+_NOT_ANOTHERS = (
+    "Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else "
+    "before you delete anything."
+)
+
+
+def proton_data_none_line(name: str, leftover: bool = False) -> str:
+    """The line for a confirmed game with no Proton folder to name. ``leftover``: a folder with its number
+    is there all the same, so the line does not say there is nothing."""
+    found = f"I found no Proton folder for {_as_text(name)} on this Deck."
+    if leftover:
+        found = (
+            f"I found no Proton folder in use for {_as_text(name)} on this Deck. A folder with its Steam number is "
+            "there, but Proton's own files are not in it."
+        )
+    return f"**bonsAI safety check:** {found} {_NOT_ANOTHERS}"
+
+
+def proton_data_gone_line(name: str) -> str:
+    """The line for a game that left Steam's list after the card named it. Its folder is not looked for."""
     return (
-        f"**bonsAI safety check:** I found no Proton folder for {_as_text(name)} on this Deck. Do not delete another "
-        "game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete "
-        "anything."
+        f"**bonsAI safety check:** {_as_text(name)} is no longer in Steam's list of installed games, so I name no "
+        f"folder for it. Its Proton folder may still be there. {_NOT_ANOTHERS}"
     )
 
 

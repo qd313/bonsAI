@@ -1,11 +1,11 @@
 /**
  * Title: Saved chats list and switching
  *
- * Purpose: Owns the list of a person's saved chats — creating a new one,
+ * Purpose: Owns the list of a person's saved chats — starting a new one,
  * switching to a different one, renaming, and deleting — and keeps the
- * "which chat is open right now" pointer in sync everywhere at once. It
- * also quietly deletes a chat that was opened and never used, so the chat
- * list does not fill up with empty "New chat" entries.
+ * "which chat is open right now" pointer in sync everywhere at once. A new
+ * chat is saved only when something is asked in it, so the chat list does
+ * not fill up with empty "New chat" entries.
  *
  * Used for: The plugin's main screen, and the row of saved chats a person
  * picks a chat from.
@@ -124,13 +124,15 @@ export type UseChatSlotsArgs = {
  * 7. `selectSlot()` switches to a different chat: it loads the new chat's
  *    transcript (or clears the screen for "no chat"), then sweeps the
  *    chat just left if it turned out to be unused.
- * 8. `createSlot()` makes a new chat called "New chat", tagged with
- *    whichever game is currently running, then switches to it.
+ * 8. `openNewChat()` is "New chat": it switches to no chat and saves
+ *    nothing. `createSlot()` saves an empty "New chat", tagged with whichever
+ *    game is running, and switches to it; only the held question at ten
+ *    chats uses it, and asks into it at once.
  * 9. `renameSlot()` and `deleteSlot()` rename or remove a chat and refresh
  *    the list; deleting the currently open chat falls back to whichever
  *    chat is now first in the list.
  * 10. `ensureActiveSlotForAsk()` is for typing a question with no chat
- *     open yet — it creates one first, seeded with that question, so
+ *     open (a new chat) — it creates one first, named after that question, so
  *     there is always a chat for the answer to land in. At ten chats the
  *     back end refuses to make another, so the question goes into the
  *     newest chat instead, with a short notice; nothing is deleted.
@@ -349,12 +351,13 @@ export function useChatSlots({
    * quiet read follows to catch up with anything saved since. Going back to no chat needs no rows.
    * Left from a new chat, the words say they are still on a new chat: picked from the new-chat spot
    * (`putNewChatBack`, which the caller is told last, once the chat underneath is back, so it can draw
-   * the spot again), or from a chat made with + that nothing was asked in (`isNewChatNobodyUsed`, the
-   * state itself, so no caller has to remember to say so).
+   * the spot again), from no chat (the +; not the fallback after a delete, `leavingGone`), or from a
+   * saved chat that nothing was asked in (`isNewChatNobodyUsed`, the state itself, so no caller has to
+   * remember to say so).
    */
   const goBackTo = useCallback(
-    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void) => {
-      const wasNewChat = !!putNewChatBack || (!!leavingId && isNewChatNobodyUsed(leavingId, leavingTurnCount));
+    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void, leavingGone = false) => {
+      const wasNewChat = !!putNewChatBack || (leavingId ? isNewChatNobodyUsed(leavingId, leavingTurnCount) : !leavingGone);
       setActiveSlot(leavingId);
       if (!leavingId) lastShownSlotRef.current = null;
       const shown = lastShownSlotRef.current;
@@ -439,7 +442,7 @@ export function useChatSlots({
         if (slot) {
           presentSlot(slot, slotId);
         } else if (!restoring && activeSlotIdRef.current === slotId) {
-          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack);
+          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack, leavingGone);
           /* No sweep: the chat gone back to is open again, not left. */
           return false;
         }
@@ -482,6 +485,14 @@ export function useChatSlots({
     },
     [activeSlotIdRef, selectSlotChecked],
   );
+
+  /*
+   * "New chat" (the + beside the name, and the chats menu's): no chat is open and nothing is saved, so the
+   * title's "not saved yet" is true and none of the ten places is taken. The first question makes the chat,
+   * named after it (`ensureActiveSlotForAsk`). Saving an empty one at the press left it on disk and in the
+   * list whenever the panel was closed there.
+   */
+  const openNewChat = useCallback(() => selectSlot(null), [selectSlot]);
 
   const createSlot = useCallback(async () => {
     const running = Router.MainRunningApp;
@@ -642,6 +653,7 @@ export function useChatSlots({
     selectSlot,
     restoreRememberedSlot,
     createSlot,
+    openNewChat,
     renameSlot,
     deleteSlot,
     ensureActiveSlotForAsk,

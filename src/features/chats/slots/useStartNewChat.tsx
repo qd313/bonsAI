@@ -1,7 +1,8 @@
 /**
  * Title: Start a new chat, asking which chat to drop at the limit
  *
- * Purpose: The one rule for "start a new chat". Below ten chats it makes one at once. At ten it opens
+ * Purpose: The one rule for "start a new chat" (the chats menu's and the + save nothing: their create call
+ * only shows an unsaved one; the held Ask's saves it). Below ten chats it does so at once. At ten it opens
  * the "You have 10 chats" picker (ChatSlotPickerModal.tsx); picking a chat opens the usual Delete chat?
  * box for it (Delete on the left, Cancel on the right); Delete removes that chat and then makes the new chat, which becomes the
  * open one; Cancel and B, in the picker or the box, change nothing. Nothing is ever deleted without the
@@ -44,7 +45,7 @@ let createInFlight: Promise<void> | null = null;
 export type UseStartNewChatArgs = {
   /** Every saved chat, newest first (the Main tab's list; the chat title store's `chats`). */
   chats: ReadonlyArray<ChatPickRow>;
-  /** Makes the chat and opens it (useChatSlots' `createSlot`). */
+  /** Starts the new chat: `openNewChat` (saves nothing) from New chat, `createSlot` for a held question. */
   createSlot: () => Promise<unknown>;
   deleteSlot: (slotId: string) => Promise<boolean>;
   /** Leaves the new-chat spot, if the caller has one, once a chat is really being made. */

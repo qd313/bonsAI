@@ -366,7 +366,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   from the name takes the +, Right takes the delete icon (both by transfer), and Right from delete holds. Left from the +
   is Steam's own, onto Decky's back arrow. Up takes the tab bar and Down takes the chat's first stop from all three, and
   LB and RB switch tabs from all three, with the ring going to the bar first. A or a tap on the name opens the chats menu,
-  on the + makes a new chat (so the picker, at ten chats), and on the delete icon opens the Delete chat? box. B on the
+  on the + shows a new chat, saved only once something is asked in it (the picker first, at ten chats), and on the delete icon opens the Delete chat? box. The ring stays on the +. B on the
   name closes an open menu and is claimed only then, and B on either icon returns the ring to the name. The delete icon is
   greyed at the new-chat spot but stays a stop. After the Delete chat? box, Cancel or B puts the ring on the delete icon,
   and Delete puts it on the name. Owner: `ChatTitleView.tsx`, `ChatRowIcons.tsx`, `chatRowMoves.ts`,

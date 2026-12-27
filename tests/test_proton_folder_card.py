@@ -11,7 +11,7 @@ from plugin_settings_file_harness import Plugin
 from backend.answer.proton_data_advice import append_proton_data_line, proton_data_found_line, proton_data_line
 from backend.ask.proton_data_which_game import game_asked_about, words_of
 from backend.ask.proton_folder_card import card_for_answer, looked_up_line
-from test_proton_data_folder import SteamOnDisk
+from test_proton_data_folder import LOCK, NEW, NEWEST, SteamOnDisk, leftover, prefix
 
 GAMES = {
     "367520": "Hollow Knight",
@@ -128,14 +128,49 @@ class CardTests(SteamOnDisk):
             "delete anything.",
         )
 
-    def test_a_game_that_left_steams_list_since_the_answer_says_no_folder_was_found(self):
+    def looked_up(self, app_id: str, name: str) -> str:
+        return looked_up_line(app_id, name, home=str(self.home))["line"]
+
+    def test_of_two_real_folders_the_line_names_one_and_says_an_older_one_is_left(self):
+        prefix(self.card, "367520", {LOCK: NEWEST})
+        self.assertEqual(
+            self.looked_up("367520", "Hollow Knight"),
+            "**bonsAI safety check:** The Proton data for Hollow Knight is in "
+            f"`{self.card.as_posix()}/steamapps/compatdata/367520`. If you delete it, delete only that folder, never "
+            "all of compatdata. Saves can be inside it, so copy it somewhere else first. An older one lies in another "
+            "Steam library, and the game does not use it now.",
+        )
+
+    def test_with_only_a_leftover_the_line_does_not_say_there_is_nothing(self):
+        leftover(self.steam, "413150")
+        self.assertEqual(
+            self.looked_up("413150", "Stardew Valley"),
+            "**bonsAI safety check:** I found no Proton folder in use for Stardew Valley on this Deck. A folder with "
+            "its Steam number is there, but Proton's own files are not in it. Do not delete another game's folder in "
+            "its place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+        )
+
+    def test_no_card_and_no_folder_when_two_were_used_at_the_same_time(self):
+        prefix(self.card, "367520", {LOCK: NEW})
+        self.assertEqual(self.offered(), {})
+        self.assertEqual(self.looked_up("367520", "Hollow Knight"), "")
+
+    def test_no_card_when_the_times_cannot_be_read(self):
+        with patch("backend.ask.proton_data_folder._used_at", side_effect=PermissionError):
+            self.assertEqual(self.offered(), {})
+            self.assertEqual(self.looked_up("367520", "Hollow Knight"), "")
+
+    def test_a_game_that_left_steams_list_since_the_answer_is_said_to_have_left_it(self):
         # The SD card was pulled, or the game removed, between the card and the press.
         (self.card / "steamapps").rename(self.card / "pulled")
         for app_id, name in (("1593500", "God of War"), ("620", "Portal 2")):
             with self.subTest(name):
-                line = looked_up_line(app_id, name, home=str(self.home))["line"]
-                self.assertIn(f"I found no Proton folder for {name} on this Deck.", line)
-                self.assertNotIn(app_id, line)
+                self.assertEqual(
+                    self.looked_up(app_id, name),
+                    f"**bonsAI safety check:** {name} is no longer in Steam's list of installed games, so I name no "
+                    "folder for it. Its Proton folder may still be there. Do not delete another game's folder in its "
+                    "place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+                )
 
     def test_looking_up_a_game_the_player_added_or_no_number_gives_nothing(self):
         for app_id, name in (("3217054920", "Emerald Rogue"), ("", "Hollow Knight"), ("../1", "x"), ("620", "")):

@@ -218,6 +218,13 @@ _HOW_DOES_END_RE = re.compile(
     r"(?<![a-z0-9])how\s+(?:does|did|will)\s+(?:[^\s?!.,;]+\s+){0,5}?"
     r"(?:ends?|finish|conclude|wrap\s+up|turn\s+out)(?=\s*(?:[?!.,;]|$))"
 )
+# "how does it end this time?", "how does the story end for real": where it can only be the story, words may follow.
+# "how does it end up costing so much" is another thing.
+_HOW_DOES_THE_STORY_END_RE = re.compile(
+    r"(?<![a-z0-9])how\s+(?:does|did|will)\s+"
+    r"(?:it|this|that|(?:the|this)\s+(?:whole\s+)?(?:story|game|plot|tale|campaign))\s+"
+    r"(?:(?:all|really|actually|even|finally)\s+)*(?:ends?|finish|conclude|wrap\s+up|turn\s+out)\b(?!\s+up\b)"
+)
 
 # Things a game has that are never somebody: "does stamina come back", "what happens to ammo".
 _GAME_THINGS = (
@@ -281,7 +288,7 @@ def question_asks_for_the_ending(question: str) -> bool:
     low = " ".join(re.sub(r"[a-z]+", lambda m: _TYPOS.get(m[0], m[0]), low).split())
     if not low:
         return False
-    if any(rule.search(low) for rule in (_PHRASES_RE, _HOW_DOES_END_RE, _REVEAL_RE, _FATE_RE)):
+    if any(rule.search(low) for rule in (_PHRASES_RE, _HOW_DOES_END_RE, _HOW_DOES_THE_STORY_END_RE, _REVEAL_RE, _FATE_RE)):
         return True
     return bool(_LATE_STORY_RE.search(low)) and not _OWN_DOING_RE.search(low)
 

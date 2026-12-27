@@ -96,6 +96,21 @@ class TheEndingQuestionList(unittest.TestCase):
             with self.subTest(question):
                 self.assertTrue(question_asks_for_the_ending(question))
 
+    def test_words_after_the_end_of_the_story_do_not_let_it_slip_through(self) -> None:
+        """Asked on the Deck, 27 December 2026: the ending stood there in plain text."""
+        for question in (
+            "How does it end this time?", "how does it all end for real", "How does the game end if I skip him?",
+            "how does this story end tho",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(question_asks_for_the_ending(question))
+        for question in (
+            "how does it end up costing so much", "how does the day end in stardew valley",
+            "how does the match end when time runs out",
+        ):
+            with self.subTest(question=question):
+                self.assertFalse(question_asks_for_the_ending(question))
+
     def test_false_matches_and_strategy_questions_do_not(self) -> None:
         for question in self.NO_MATCHES:
             with self.subTest(question):

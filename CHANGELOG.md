@@ -97,8 +97,8 @@ All notable changes to this project are documented in this file.
 - Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written.
 - A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe, also in the short line the AI writes while it works, in a suggested chat name and in the summed-up card's warning.
 - Asking about a place no longer gives away the boss who lives there, and a boss you have not named is hidden in the step list too.
-- bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on.
-- A question about how a story ends is answered under a cover, even if you name somebody in it. An opened cover no longer opens the next one or drops a sentence.
+- bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on. Name one of two bosses who fight together, and only that one shows.
+- A question about how a story ends is answered under a cover, even if you name somebody in it. The line that says what the AI is doing, its thinking and the Spy's list no longer tell that ending beside the cover. An opened cover no longer opens the next one or drops a sentence.
 - The back-up warning stays when an answer only tells you to copy a command or new files. It, and the note about a picture that could not be read, are now kept outside a cover.
 
 **Answers**

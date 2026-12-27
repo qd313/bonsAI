@@ -62,14 +62,14 @@ class NamesForTheAnswer(NamedTuple):
 def names_that_count(names: Sequence[str], units: Sequence[str], while_written: bool) -> NamesForTheAnswer:
     """How to take ``names`` for the answer whose sentences are ``units``.
 
-    With a found name, or an unfound one written, all of them cover: one that is not written covers nothing. It must
-    not hold a sentence back, though, which would blink out on every "so" or "a": only its forming words wait."""
+    Once an unfound name is written all of them cover: one that is not written covers nothing. It must not hold a
+    sentence back, though, which would blink out on every "so" or "a": only its forming words wait."""
     if not any(isinstance(name, UnfoundBossName) for name in names):
         return NamesForTheAnswer(names, names)
     found = [name for name in names if not isinstance(name, UnfoundBossName)]
     unfound = [name for name in names if isinstance(name, UnfoundBossName)]
-    if not found and not any(named_units(units, unfound)):
-        return NamesForTheAnswer([], [], unfound if while_written else [])
+    if not any(named_units(units, unfound)):
+        return NamesForTheAnswer(found, found, unfound if while_written else [])
     # Asked by the letters only: asked one by one as they are read, 29 names took most of the time of a step. A name
     # this takes for unwritten still covers its sentence; only its forming words wait, not the whole sentence.
     low = "".join(units).lower()

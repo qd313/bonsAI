@@ -89,6 +89,33 @@ describe("Stop, with another chat on screen than the one being answered", () => 
     vi.useRealTimers();
   });
 
+  it("leaves this chat's own answer to be rated as it is when the other chat's answer ends", async () => {
+    const { result, openChatB } = await chatAIsAnswering();
+    openChatB();
+    act(() => result.current.restoreLastExchangeFromSavedChat({ question: "where is it", answer: "By the lake." }));
+    await pass(400);
+    /* What the transcript is handed while chat A is still being answered. */
+    expect([result.current.isAsking, result.current.isForeignPendingAsk, result.current.lastExchange?.answer]).toEqual([
+      true,
+      true,
+      "By the lake.",
+    ]);
+    setRpcHandler("get_background_game_ai_status", () => ({
+      ...idleBackgroundStatusFixture(),
+      status: "completed",
+      success: true,
+      question: "how do I beat it",
+      response: "Hit it.",
+      request_id: 7,
+      chat_slot_id: "slot-a",
+    }));
+    await pass(3000);
+    expect(result.current.isAsking).toBe(false);
+    expect(result.current.lastExchange?.answer).toBe("By the lake.");
+    /* A rating is kept under this number: the other chat's would wipe the thumb just pressed. */
+    expect(result.current.lastRequestId).toBeNull();
+  });
+
   it("stops the other chat's answer and marks nothing on this one, not for a moment", async () => {
     const { result, openChatB, onGeneratingSlotChange, setUnifiedInput } = await chatAIsAnswering();
     openChatB();

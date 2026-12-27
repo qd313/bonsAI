@@ -1383,7 +1383,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                      exchange to refine"), but alone it would drop the whole row for a turn with a kept answer. */
                   const showFeedbackHere =
                     isNewestArchivedTurn &&
-                    !isAsking &&
+                    (!isAsking || isForeignPendingAsk) && /* another chat's answer takes nothing from this one */
                     (Boolean(lastExchange?.answer?.trim()) || isNewestStoppedArchivedTurn);
                   const transparencyAvailableHere = transparencyUiAvailable(
                     archivedTransparencyFor(turn, turnIndex)
@@ -1419,6 +1419,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                     chipError: showFeedbackHere ? liveReplyChipError : null,
                     onChip: showFeedbackHere ? onReplyMicroAction : undefined,
                     askInFlight: isAsking,
+                    ratingDuringAsk: isForeignPendingAsk,
                     demote: showFeedbackHere
                       ? { ...replyDemote.actions, state: replyDemote.state, notes: kbNotesHere }
                       : undefined,

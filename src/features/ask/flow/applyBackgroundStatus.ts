@@ -489,7 +489,7 @@ export function applyBackgroundStatus(
       setIsStreamSettling(false);
     }
 
-    setLastRequestId(typeof status.request_id === "number" ? status.request_id : null);
+    if (!paintsForeignSlot) setLastRequestId(typeof status.request_id === "number" ? status.request_id : null);
     receiveStatusOffer(status); // the offer to keep the question as a note, or none
     if (status.status === "completed" && status.success) {
       const q = (status.question || fallbackQuestion || "").trim();

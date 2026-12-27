@@ -154,6 +154,8 @@ export type BuildReplyActionsElementArgs = {
   chipError?: string | null;
   onChip?: (chipId: ReplyMicroActionId) => void;
   askInFlight?: boolean;
+  /** The running ask is another chat's: the thumbs stay live, since a rating asks the AI nothing. */
+  ratingDuringAsk?: boolean;
   /** When set, D-pad Up from reply actions focuses strategy chrome before the answer bubble. */
   onMoveUpFromReply?: () => boolean;
   /** Declared, but nothing reads it. */
@@ -357,6 +359,7 @@ export function buildReplyActionsElement(
     chipError = null,
     onChip,
     askInFlight = false,
+    ratingDuringAsk = false,
     onMoveUpFromReply,
     onMoveUpFromChips,
     onMoveDownFromUtility,
@@ -397,7 +400,7 @@ export function buildReplyActionsElement(
   const chipsInactive = chipsDisabled || chipUsed || askInFlight;
   const thumbsLocked = rating !== null;
   /* Same condition as the `disabled` prop below, on both thumbs — greyed for either reason. */
-  const thumbsDisabled = askInFlight || thumbsLocked;
+  const thumbsDisabled = (askInFlight && !ratingDuringAsk) || thumbsLocked;
   /* What fades their words (replyRatingChoices.ts). Not a class: a changed class rewrites the one the ring is drawn by. */
   const greyedThumb = { "data-bonsai-greyed": thumbsDisabled || undefined };
   /*

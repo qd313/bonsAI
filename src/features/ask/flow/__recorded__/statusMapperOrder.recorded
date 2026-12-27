@@ -555,7 +555,6 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 12
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
-  set useBonsaiAskOrchestration.ts:setLastRequestId 124
   call receiveStatusOffer {"request_id":124,"note_offer":{"text":"Keep as a note?","app_id":"570","game_title":"Dota 2"}}
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure {"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"}
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
@@ -572,7 +571,7 @@ step 1: status completed
   set useStrategyChecklistSession.ts:setStrategyChecklistRaw {"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":124,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
 
 ## failed
 step 1: status failed
@@ -611,7 +610,6 @@ step 1: status failed
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 0
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
-  set useBonsaiAskOrchestration.ts:setLastRequestId 126
   call receiveStatusOffer {"request_id":126,"note_offer":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setLastExchange null
   set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
@@ -621,7 +619,7 @@ step 1: status failed
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":126,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":null}
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":null}
 
 ## cancelled, with a kept draft
 step 1: status cancelled
@@ -712,7 +710,6 @@ step 1: status cancelled
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 0
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
-  set useBonsaiAskOrchestration.ts:setLastRequestId 130
   call receiveStatusOffer {"request_id":130,"note_offer":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setLastExchange null
   set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
@@ -722,7 +719,7 @@ step 1: status cancelled
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":130,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":null}
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":null}
 
 ## cancelled by Stop, in a chat that is not on screen
 step 1: status cancelled
@@ -912,7 +909,6 @@ step 2: status completed
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 12
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
-  set useBonsaiAskOrchestration.ts:setLastRequestId 140
   call receiveStatusOffer {"request_id":140,"note_offer":{"text":"Keep as a note?","app_id":"570","game_title":"Dota 2"}}
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure {"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"}
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
@@ -929,7 +925,7 @@ step 2: status completed
   set useStrategyChecklistSession.ts:setStrategyChecklistRaw {"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"Keep your distance and","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":"Looking at the fight.","liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":140,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
+  screen after: {"ollamaResponse":"Keep your distance and","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":"Looking at the fight.","liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
 
 ## streaming, then cancelled
 step 1: status pending

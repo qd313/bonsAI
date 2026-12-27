@@ -16,6 +16,7 @@ A fake model speaks through the real on_delta, piece by piece, and the live stat
 from __future__ import annotations
 
 import json
+import re
 import time
 import unittest
 import unittest.mock
@@ -432,6 +433,47 @@ class TheNamesReadFromTheLibrary(_SmallLibrary, unittest.TestCase):
         most = max((len(protected_spoiler_names("", sorted(names))), game) for game, names in per_game.items())
         self.assertGreater(most[0], 15, "the walk found the notes")
         self.assertLessEqual(most[0], MAX_KB_NAME_ONLY_NOTES, most[1])
+
+
+class WhatTheThirdReaderFound(unittest.TestCase):
+    """Names that stood in view: when the answer was done, or half of one while it was written."""
+
+    F, T = "`" * 3, "~" * 3
+    UNFOUND = [UnfoundBossName("Gruz Mother"), UnfoundBossName("Hornet")]
+
+    def _outside(self, text: str) -> str:
+        """What stands outside every cover, a cover behind a list mark too."""
+        return re.sub(r"(?ms)^[ \t>*+\-\d.)]*([`~]{3,})bonsai-spoiler.*?\1[ \t]*$", "", text)
+
+    def test_a_cover_on_one_line_below_one_left_open_does_not_leave_the_name_in_view(self) -> None:
+        for end in ("\n", self.F + "\n"):
+            written = f"{self.F}bonsai-spoiler\nHe dies.{end}\n{self.F}bonsai-spoiler She falls.{self.F}\n\nThen Gruz Mother rams you."
+            shown = cover_named_spoilers(written, self.UNFOUND)
+            self.assertRegex(shown, rf"{self.F}bonsai-spoiler\nThen Gruz Mother rams you\.\n{self.F}", written)
+
+    def test_no_half_of_a_name_shows_in_code_ticks(self) -> None:
+        for tick in ("`", "``"):
+            written = f"You meet {tick}Gruz Mother{tick} there. Then rest."
+            for end in range(1, len(written)):
+                shown = cover_named_spoilers(written[:end], self.UNFOUND, hold_back_incomplete_trailing=True, answer_is_whole=False)
+                self.assertNotRegex(self._outside(shown), "Gruz", written[:end])
+
+    def test_a_one_line_cover_of_tildes_in_a_list_leaves_no_name_below_it_in_view(self) -> None:
+        for names in (self.UNFOUND, ["Gruz Mother"]):
+            for words in ("He dies.", "He dies.\n  She falls."):
+                written = f"- {self.T}bonsai-spoiler {words}{self.T}\n\nThen Gruz Mother rams you."
+                for text in (written, written.replace(f"{self.T}\n\nThen", f"{self.T}\n  {self.T}\n\nThen")):
+                    shown = cover_named_spoilers(text, names)
+                    self.assertRegex(shown, r"bonsai-spoiler\nThen Gruz Mother rams you\.\n", text)
+
+    def test_three_covers_of_tildes_in_one_list_and_a_name_below(self) -> None:
+        cover = lambda lead, words: f"- {self.T}bonsai-spoiler\n{lead}{words}\n{lead}{self.T}\n"
+        written = cover("  ", "One.") + cover("", "Two.") + cover("  ", "Three.") + "\nThen Gruz Mother rams you. Rest."
+        for end in range(written.index("Then"), len(written) + 1):
+            live = end < len(written)
+            shown = cover_named_spoilers(written[:end], ["Gruz Mother"], hold_back_incomplete_trailing=live, answer_is_whole=not live)
+            below = shown[shown.index("Three.") :]
+            self.assertNotRegex(re.sub(r"(?s)`{3,}bonsai-spoiler.*?`{3,}", "", below), "Gruz Mother", written[:end])
 
 
 if __name__ == "__main__":

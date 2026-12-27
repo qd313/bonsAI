@@ -28,7 +28,9 @@ from backend.spoilers.protected_name_matching import named_units
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
 # Marks still being typed, or just typed, at the very end.
 _TRAILING_MARKS_RE = re.compile(r"\s*[`~]+\s*$")
-_MARK_ON_THEIR_LINE_RE = re.compile(r"[`~]+[ \t]*\Z")  # a mark before the words to take off, on their line
+# A block's mark that starts the line of the words to take off.
+_MARK_ON_THEIR_LINE_RE = re.compile(r"(?m)^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*(?:`{3,}|~{3,})[ \t]*\Z")
+_CODE_MARK_RE = re.compile(r"(?<![`~])[`~]{1,2}\Z")
 _WORD_START_RE = re.compile(r"\b\w")
 
 
@@ -90,6 +92,7 @@ def waiting_letters(handed_on: str, waiting: Sequence[str], split: Callable[[str
     kept = words[: len(words) - found]
     if not found or _MARK_ON_THEIR_LINE_RE.search(kept):
         return 0
+    kept = _CODE_MARK_RE.sub("", kept)  # "`" or "``" right before them goes too: alone it would stand there as a tick
     return len(handed_on) - len(kept)
 
 

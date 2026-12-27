@@ -40,13 +40,15 @@ def _is_marks(words: str, mark: str) -> bool:
     return words.startswith(mark) and not words.strip("~")
 
 
-def _below(lines: list[str], n: int, starts: list[int], bare: list[int], mark: str) -> "tuple[bool, int]":
+def _below(lines: list[str], n: int, starts: list[int], bare: list[int], mark: str) -> "tuple[bool, int, int]":
     """For a block whose words left its list or quote at line ``n``: whether a line further down holds only the closing
-    mark, and where to read again from below it. ``bare`` numbers the lines that hold only tildes."""
+    mark, where to read again from below it, and the line the reader of blocks goes on at: below that mark too, or it
+    would open a box there and miss the covers further down. ``bare`` numbers the lines that hold only tildes."""
     for k in bare[bisect_left(bare, n) :]:
         if _is_marks(lines[k].strip(), mark):
-            return True, starts[k + 1] if _CLOSER_AT_LINE_START_RE.match(lines[k]) else 0
-    return False, 0
+            goes_on = n if any(_OPENER_RE.match(line) for line in lines[n:k]) else k + 1
+            return True, starts[k + 1] if _CLOSER_AT_LINE_START_RE.match(lines[k]) else 0, goes_on
+    return False, 0, n
 
 
 def _read_block(
@@ -59,7 +61,7 @@ def _read_block(
     at, end = starts[n], starts[n + 1]
     mark_end = at + opener.start(3) + name.end() if name else 0
     if name and info[name.end() :].rstrip().endswith(mark):
-        return _Block(at, end, mark_end, True, 0), n + 1
+        return _ended_on_its_line(lines, n, starts, at, mark_end, mark)
     quotes, column = lead.count(">"), len(lead.expandtabs(4))
     listed = bool(lead.strip(" \t>"))
     for k in range(n + 1, len(lines)):
@@ -68,15 +70,26 @@ def _read_block(
         indent = len(head.expandtabs(4))
         # A quote ends with a line that lacks its mark, a list item with a line of words that stands further out.
         if head.count(">") < quotes or (listed and words and indent < column):
-            closed, reread = _below(lines, k, starts, bare, mark)
-            return _Block(at, end, mark_end, closed, reread), k
+            closed, reread, goes_on = _below(lines, k, starts, bare, mark)
+            return _Block(at, end, mark_end, closed, reread), goes_on
         if indent - column <= 3 and _is_marks(words, mark):
             reread = starts[k + 1] if _CLOSER_AT_LINE_START_RE.match(lines[k]) else 0
             return _Block(at, end, mark_end, True, reread), k + 1
         end = starts[k + 1]
         if indent - column <= 3 and words.endswith(mark) and words.strip("~ "):
-            return _Block(at, end, mark_end, True, 0), k + 1
+            return _ended_on_its_line(lines, k, starts, at, mark_end, mark)
     return _Block(at, end, mark_end, False, 0), len(lines)
+
+
+def _ended_on_its_line(
+    lines: list[str], k: int, starts: list[int], at: int, mark_end: int, mark: str
+) -> "tuple[_Block, int]":
+    """A block whose mark stands behind its last words on line ``k``. The one put below it when the answer was done
+    (finished_cover_ends.py) goes with it: read by itself it opens a box, where no name is covered."""
+    if k + 1 < len(lines) and _is_marks(lines[k + 1].strip(), mark):
+        reread = starts[k + 2] if _CLOSER_AT_LINE_START_RE.match(lines[k + 1]) else 0
+        return _Block(at, starts[k + 1], mark_end, True, reread), k + 2
+    return _Block(at, starts[k + 1], mark_end, True, 0), k + 1
 
 
 def _blocks(text: str) -> list[_Block]:

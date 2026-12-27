@@ -102,7 +102,7 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   "Final Fantasy III (USA)", "Final Fantasy II (USA)" and "Super Mario Bros. 2 (Japan)" keep their tag now. No library note exists for them, so no Deck row.
 - ★ `[KB]` **Note cards show "Desktop_mode" and "Steam_input" with the underscore** — **VERIFY, fixed 2026-12-26 (`7f867f6b9`); found 2026-12-25 (plan 117).**
   Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`), and again on test build 1, which lacked the fix (`workshop:test-evidence/plan118-T1-AUTO.json`).
-  Row **T2-DETAILS**.
+  Cured after 0.7.0, which shows it. Rows **T2-DETAILS**, **T5-TIP-NAME**.
 - ★ `[KB]` **The "No close match" check treats British and American spelling as two words** — **VERIFY, fixed 2026-12-26 (`c9363033b`); found 2026-12-26 (plan 118).**
   The search treated them as one already, and the check now does too. No Deck row: tests on the PC.
 - ★★ `[KB]` **"Works with the released plugin" is not proven** — **OPEN, raised 2026-11-16 (plan 104, "Not to be called done").** No errors in 1,464 questions with the new library on the released plugin's code. About sixty questions attach different notes (62 by set, 66 by order), and nobody has judged them. It matters on the day the library is published: check it then, on the Deck.

@@ -808,7 +808,7 @@ def build_system_prompt(
     if ask_mode != "strategy":
         ollama_q = user_asks_ollama_bonsai_host_or_latency(question)
         model_policy_q = _user_asks_model_policy_tiers_explainer(question)
-        sweet = _user_asks_sweet_spot_tuning(question)
+        sweet = _user_asks_sweet_spot_tuning(question, app_name)
         gfx = ""
         if not glance and _user_asks_resolution_relevant_performance(question):
             gfx = GRAPHICS_RESOLUTION_EXPERT if ask_mode == "expert" else GRAPHICS_RESOLUTION_SPEED
@@ -870,7 +870,9 @@ def build_system_prompt(
 
     ollama_q = user_asks_ollama_bonsai_host_or_latency(question)
     model_policy_q = _user_asks_model_policy_tiers_explainer(question)
-    power_topic = user_wants_power_or_performance_topic(question)
+    sweet = _user_asks_sweet_spot_tuning(question, app_name)
+    # A question asked for numbers is a power question too, so it is never also told "power was not asked".
+    power_topic = user_wants_power_or_performance_topic(question) or sweet
     followup = is_strategy_followup_question(question)
     spoiler_policy = _strategy_spoiler_policy_block(
         strategy_spoiler_consent,
@@ -987,7 +989,7 @@ def build_system_prompt(
 
     if ask_mode == "strategy" and not glance and _user_asks_resolution_relevant_performance(question):
         middle += GRAPHICS_RESOLUTION_STRATEGY
-    if _user_asks_sweet_spot_tuning(question):
+    if sweet:
         middle += SWEET_SPOT_QAM_LINE
     if app_name.strip() and _user_asks_deck_troubleshooting_or_compat_line(question) and not ollama_q:
         middle += DECK_TROUBLESHOOT_GAME_SETTINGS_LINE

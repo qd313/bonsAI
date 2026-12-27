@@ -101,6 +101,28 @@ def without_game_senses(text: str) -> str:
     return _GAME_SENSES_RE.sub(" ", str(text or ""))
 
 
+# "Save power" can be a game's own power: a meter or a move saved for the boss, a wire cut to a laser
+# grid, or anything said about Five Nights at Freddy's, whose nights run on a power meter. Only the
+# words up to the thing in the game are cut, so "... so my battery lasts" further on still counts, and
+# "save power for a long flight", "lower power to the GPU" and "on my Deck" stay Deck talk.
+_SAVE_POWER = r"\b(?:save|saving|reduce|lower|cut)\s+(?:some\s+)?power\b"
+_GAME_POWER_RE = re.compile(
+    _SAVE_POWER + r"\s+(?:(?:for|until|till|before|against)\s+(?:[\w']+\s+){0,3}?"
+    r"(?:boss(?:es)?|fight|battle|finale|phase|wave|round|enem(?:y|ies)|raid|duel|ultimate|attack|combo)\b"
+    r"|to\s+(?:the|a|an|that|this)\s+(?!(?:steam\s*)?deck\b|[cgd]pu\b|apu\b|chip\b|screen\b|display\b|fans?\b)\w+)",
+    re.IGNORECASE,
+)
+_POWER_METER_GAME_RE = re.compile(r"\b(?:fnaf|five\s+nights\s+at\s+freddy['’]?s?)\b", re.IGNORECASE)
+
+
+def without_game_power(question: str, game: str = "") -> str:
+    """``question`` without the words that save or cut a game's own power. ``game`` is the one running."""
+    q = _GAME_POWER_RE.sub(" ", str(question or ""))
+    if _POWER_METER_GAME_RE.search(f"{q} {game}") and not re.search(r"\bdeck\b", q, re.IGNORECASE):
+        q = re.sub(_SAVE_POWER, " ", q, flags=re.IGNORECASE)
+    return q
+
+
 # "the deck of the ship" and a bare "deck" (cards) are not the Steam Deck. Its own menu names it too.
 _DECK_NAMED_RE = re.compile(
     r"\bsteam\s*deck\b|\bsteamos\b|\bqam\b|\bquick\s+access\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)",

@@ -98,7 +98,6 @@ All notable changes to this project are documented in this file.
 - "Show reasoning" no longer flashes "1 s" as a thinking answer ends.
 - "My Deck runs hot" now brings the heat tips.
 - Asking how to save power for a boss fight no longer gets you battery settings.
-- "What else can I try?" remembers the last answer, also while another game is running.
 - After a change of game, a summed-up chat no longer sends the old game's summary along.
 - After you rename or delete a chat, or choose an answer language, the highlight is back where you were right away.
 - Search takes you to the setting itself, not to its section's title.

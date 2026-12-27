@@ -447,7 +447,7 @@ verdict does not change.
 
 **How it is counted.** Minutes, tokens and tool calls are as the session noted them at the first report ("-": not noted). "In all", the biggest prompt and dollars at list price are counted from each helper's log by the session's counting script (`count_runs.py` in its scratch folder), on 27 December at about 00:35, repairs and follow-ups included. "Sent back" means the session, a second opinion or the Deck asked for a repair of the package's own piece, also when a fresh helper did it; a missed bar counts; a further job on the same package does not. Package 33 was still at work and is left out, as are the readers, writers, checkers, Deck drivers and bookkeepers. "On the Deck" names rows of [the testing page](../testing-plan-118.md); test build 2 had no result yet.
 
-**So far.** Sent back: 14 of 33 packages (42 percent). Counting the joint repair of the covers (1 and 2) once, 13 of 32. Per package, repairs and second jobs included: Sonnet middle 4.4 dollars (average 4.6, 22 packages), Opus middle 5.9 (average 7.3, 11 packages), all middle 4.8 (average 5.5). The covers' joint repair is split between 1 and 2. All 63 helpers of the session up to then: 250 dollars, of which the 41 builder runs 184.
+**So far.** Sent back: 15 of 33 packages (45 percent). Counting the joint repair of the covers (1 and 2) once, 14 of 32. Per package, repairs and second jobs included: Sonnet middle 4.4 dollars (average 4.6, 22 packages), Opus middle 5.9 (average 7.3, 11 packages), all middle 4.8 (average 5.5). The covers' joint repair is split between 1 and 2. All 63 helpers of the session up to then: 250 dollars, of which the 41 builder runs 184.
 
 Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle 3.0 dollars (average 3.7), Opus middle 7.1 (average 9.1), all middle 4.2 (average 6.1).
 
@@ -459,7 +459,7 @@ Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle
 | 3 live screen | Opus 5.6 high | 39 | 281k | 65 | 83 | 320k | 8.83 | **yes** | not yet |
 | 4 broken choice lists | Sonnet 5.6 extra-high | 54 | 339k | 138 | 85 | 413k | 7.35 | **yes** | not yet |
 | 5 status marks | Sonnet 5.6 extra-high | 35 | 278k | 85 | 92 | 353k | 5.61 | **yes** | not yet |
-| 6 names of bosses | Opus 5.6 high | 30 | 262k | 54 | 36 | 259k | 4.12 | no | not yet |
+| 6 names of bosses | Opus 5.6 high | 30 | 262k | 54 | 36 | 259k | 4.12 | yes, one repair after the second opinion, done by 29's helper | not yet |
 | 7 question box | Opus 5.6 high | 65 | 283k | 70 | 109 | 354k | 12.42 | **yes** | not yet |
 | 8 crash and boss words | Sonnet 5.6 extra-high | 24 + 10 | 267k | 96 | 41 | 264k | 3.26 | **yes** | T1-AUTO passed |
 | 9 Deck or game | Sonnet 5.6 extra-high | 11 + 6 | 203k | 66 | 34 | 275k | 3.72 | **yes** | T1-HOT heat tip passed |

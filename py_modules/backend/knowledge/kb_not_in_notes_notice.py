@@ -2,8 +2,8 @@
 
 Purpose: Output-side notes telling the user a reply came from the model's own training
 knowledge rather than the local knowledge base. Two are about the notes of a game the library
-holds (Strategy/Expert only); the third, "No notes for this game", is for a game it does
-not hold and shows in every mode.
+holds (Strategy/Expert only, and on a Quick answer "No close match" for a named thing); the third,
+"No notes for this game", is for a game it does not hold and shows in every mode.
 There is no line for the tip sheet ("No tip for this"): four cut-offs were measured and none made
 it appear without losing right tips.
 Used for: Post-generation step in run_game_ai_request (game_ai_request.py), run once the KB
@@ -28,6 +28,7 @@ import re
 import sqlite3
 
 from backend.knowledge.kb_other_game_named import other_game_named_in
+from backend.knowledge.kb_spelling import us_spelling_variant
 
 # Wording the maintainer approved word for word -- do not reword it without asking.
 _NOT_IN_NOTES_LINE = "Not in my notes — this answer is from the model's own knowledge."
@@ -36,10 +37,19 @@ _NOT_IN_NOTES_LINE = "Not in my notes — this answer is from the model's own kn
 # italic rather than bold: this is a quiet attribution note, not a safety warning.
 _NOTICE = f"\n\n—\n*{_NOT_IN_NOTES_LINE}*"
 
+# In its place on an achievement question, when Steam's words say what it asks for (board 25, tab 6).
+_NOT_IN_NOTES_FROM_STEAM_LINE = (
+    "Not in my notes. What it asks for comes from Steam. How to get it is from the model's own knowledge."
+)
+
 # Strategy and Expert are the only Ask modes that declare themselves an explicit game ask (see
 # `_DECLARED_GAME_ASK_MODES` in knowledge_base_service.py). Speed never shows this line even on
 # a turn where the other two signals would otherwise qualify.
 _ELIGIBLE_ASK_MODES = frozenset({"strategy", "expert"})
+
+# Quick gets one of the two lines: "No close match", and only for a named thing no found note names.
+# Its search is by words alone, so there is no closeness score for the other half to judge by.
+_QUICK_MODE = "speed"
 
 # `summarize_kb_coverage` (knowledge_base_service.py) returns this status only when the corpus
 # has strategy sections for the resolved game. Its other statuses -- kb_off, corpus_missing,
@@ -75,7 +85,7 @@ def should_show_not_in_notes_notice(
     return kb_coverage_status == _COVERED_STATUS
 
 
-def append_not_in_notes_notice(response_text: str, should_show: bool) -> str:
+def append_not_in_notes_notice(response_text: str, should_show: bool, *, asks_from_steam: bool = False) -> str:
     """Append the fixed attribution line when `should_show`; unchanged otherwise.
 
     Appends after whatever is already in `response_text` -- including a destructive-advice
@@ -84,7 +94,8 @@ def append_not_in_notes_notice(response_text: str, should_show: bool) -> str:
     """
     if not should_show:
         return response_text
-    return (response_text or "").rstrip() + _NOTICE
+    notice = f"\n\n—\n*{_NOT_IN_NOTES_FROM_STEAM_LINE}*" if asks_from_steam else _NOTICE
+    return (response_text or "").rstrip() + notice
 
 
 # --- Was this a tip-sheet turn that came back empty? ------------------------------------------
@@ -311,9 +322,11 @@ def _word_stems(words: set[str]) -> set[str]:
     search already matched them, and a check cruder than the search would call its real match a
     miss. The stemmer is SQLite's own, the one the library's index is built with; where it cannot
     be loaded the words come back as they are (the one-letter plural fold already applied).
+    A British word also counts as its American spelling, as it does in the search.
     """
     if not words:
         return set()
+    words = words | {other for word in words if (other := us_spelling_variant(word))}
     try:
         con = sqlite3.connect(":memory:")
         try:
@@ -653,7 +666,7 @@ def no_close_match_reason(
     False and this requires it to be True, so no tie-break is needed and none is written.
     """
     mode = (ask_mode or "").strip().lower()
-    if mode not in _ELIGIBLE_ASK_MODES:
+    if mode not in _ELIGIBLE_ASK_MODES and mode != _QUICK_MODE:
         return ""
     if not kb_attached:
         return ""
@@ -670,6 +683,8 @@ def no_close_match_reason(
         _question_subject_words(question, kb_game_name), kb_source_titles, kb_source_texts
     ):
         return NO_CLOSE_MATCH_NAMED_THING
+    if mode == _QUICK_MODE:
+        return ""
     # The every-word check: every content word of the question, generic ones
     # included, missing from the notes. A keyword hit is not trusted then, and a note only the
     # meaning half supported gets the line ("How do I beat the boss at the end of the first area
@@ -850,7 +865,8 @@ def append_no_notes_for_game_notice(response_text: str, should_show: bool) -> st
 
 
 def put_notes_line_above_cover(
-    covered_text: str, *, not_in_notes: bool, no_close_match: bool, no_notes_for_game: bool
+    covered_text: str, *, not_in_notes: bool, no_close_match: bool, no_notes_for_game: bool,
+    asks_from_steam: bool = False,
 ) -> str:
     """The line this turn earned, if any, ABOVE an answer that sits whole inside one ending cover.
 
@@ -860,7 +876,7 @@ def put_notes_line_above_cover(
     screen knows the line by these exact words and this shape (notesLineAboveCover.ts).
     """
     for shown, line in (
-        (not_in_notes, _NOT_IN_NOTES_LINE),
+        (not_in_notes, _NOT_IN_NOTES_FROM_STEAM_LINE if asks_from_steam else _NOT_IN_NOTES_LINE),
         (no_close_match, _NO_CLOSE_MATCH_LINE),
         (no_notes_for_game, _NO_NOTES_FOR_GAME_LINE),
     ):

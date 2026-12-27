@@ -372,12 +372,12 @@ class TurnFlagTests(unittest.TestCase):
         self.assertEqual(_flags(_TIP_SHEET_EMPTY, []), frozenset())
         self.assertEqual(_flags(_NOTHING_ATTACHED, [], coverage=_UNCOVERED), frozenset())
 
-    @patch.object(ollama_prompts, "HONEST_UNKNOWN_IN_SPEED_ON", False)  # the footer never shows in Speed; the Speed switch is covered by its own tests below
+    # Speed is left out: its one line (a named thing) is the screen's alone, see the class below.
     def test_the_flag_is_set_exactly_when_the_footer_would_be_added(self):
         cases = itertools.product(
             (_THIN_MATCH, _NOTHING_ATTACHED, _CUT_FOR_ROOM, _TIP_SHEET_EMPTY, _GOOD_MATCH),
             ([], _STRAY_NOTES, _EXPLODER),
-            ("strategy", "expert", "speed"),
+            ("strategy", "expert"),
             (_COVERED, _UNCOVERED),
             ("how do I tame a horse", "how do I beat the exploder"),
             (False, True),
@@ -466,7 +466,8 @@ def _each_speed_case(test, check):
 class TurnFlagInSpeedModeTests(unittest.TestCase):
     """Piece 3 of follow-up H1: Speed mode can have the flag worked out too, behind its own switch.
 
-    The footer lines never show in Speed and still do not: only the flag changes, and only with the switch on.
+    The switch changes only the flag, never the footer: in Speed the reply gets "No close match" for a named
+    thing no found note names, and no other line.
     """
 
     def test_main_switch_on_with_wording_g_and_the_speed_switch_off(self):
@@ -520,9 +521,23 @@ class TurnFlagInSpeedModeTests(unittest.TestCase):
         for mode in ("strategy", "expert"):
             _each_speed_case(self, lambda t, n, a: same_either_way(t, n, a, mode))
 
-    def test_the_footer_lines_still_never_show_in_speed_with_the_switch_on(self):
-        with _speed_switch(True):
-            _each_speed_case(self, lambda t, n, a: self.assertFalse(_footer_added(t, n, mode="speed", **a)))
+    def test_the_switch_changes_no_line_under_a_speed_reply(self):
+        def same_either_way(t, n, a):
+            with _speed_switch(False):
+                off = _footer_added(t, n, mode="speed", **a)
+            with _speed_switch(True):
+                self.assertEqual(_footer_added(t, n, mode="speed", **a), off)
+
+        _each_speed_case(self, same_either_way)
+
+    def test_a_speed_reply_gets_the_line_for_a_named_thing_only_and_the_ai_is_told_nothing(self):
+        named = dict(mode="speed", question="how do I tame a horse")
+        plain = dict(mode="speed", question="what should I bring if the flyers are giving me trouble")
+        with _speed_switch(False):
+            self.assertTrue(_footer_added(_THIN_MATCH, _STRAY_NOTES, **named))
+            self.assertEqual(_flags(_THIN_MATCH, _STRAY_NOTES, **named), frozenset())
+            self.assertFalse(_footer_added(_THIN_MATCH, _STRAY_NOTES, **plain))
+            self.assertFalse(_footer_added(_NOTHING_ATTACHED, [], **named))
 
     def test_a_speed_mode_flag_with_the_main_switch_off_changes_no_saved_fingerprint(self):
         with _switch(False), _speed_switch(True):

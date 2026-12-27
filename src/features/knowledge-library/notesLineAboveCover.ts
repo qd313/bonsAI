@@ -1,7 +1,7 @@
 /**
  * Title: The plugin's own notes line above a covered answer
- * Purpose: An ending question's whole answer sits behind one cover. When the turn earned one of the plugin's three
- *   fixed lines about the notes ("No close match in my notes, ..."), that line stands above the cover. This takes
+ * Purpose: An ending question's whole answer sits behind one cover. When the turn earned one of the plugin's
+ *   four fixed lines about the notes ("No close match in my notes, ..."), that line stands above the cover. This takes
  *   it off again for code that asks what the AI's answer itself starts with, and puts it at the foot of the answer,
  *   after a dash, when no closed cover is drawn.
  * Used for: strategyBranchesBehindCover.ts (does the answer open with a cover?) and kbNoteUsedByAnswer.ts (the line's
@@ -19,6 +19,7 @@ const NOTES_LINE_ABOVE_COVER_RE = new RegExp(
   "^\\s*\\*(?:" +
     [
       "Not in my notes — this answer is from the model's own knowledge\\.",
+      "Not in my notes\\. What it asks for comes from Steam\\. How to get it is from the model's own knowledge\\.",
       "No close match in my notes, this answer leans on the model's own knowledge\\.",
       "No notes for this game — this answer is from the model's own knowledge\\.",
     ].join("|") +

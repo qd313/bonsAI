@@ -77,6 +77,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument(
         "--compare", default="",
         help="With --line-gate: an earlier --line-gate file; print line before / after per group.")
+    p.add_argument(
+        "--ask-mode", default="strategy", choices=("strategy", "speed"),
+        help="With --line-gate: ask as a step-by-step turn or as a Quick one (speed).")
     return p.parse_args()
 
 
@@ -205,7 +208,7 @@ def _game_titles(settings: dict) -> dict[str, str]:
             "select app_id, canonical_title from games where app_id is not null")}
 
 
-def line_probe(settings: dict, question: str, *, app_id: str, pc_ip: str) -> dict:
+def line_probe(settings: dict, question: str, *, app_id: str, pc_ip: str, ask_mode: str = "strategy") -> dict:
     """One ask through the real path, then the real footer decision on what it attached."""
     from backend.answer.transparency_service import build_knowledge_base_transparency
     from backend.knowledge import kb_not_in_notes_notice as notice
@@ -213,12 +216,12 @@ def line_probe(settings: dict, question: str, *, app_id: str, pc_ip: str) -> dic
 
     text_title = "" if app_id.strip() else kb.resolve_title_from_question(settings, question)
     gate, domain = kb.should_retrieve_knowledge(
-        use_local_knowledge_base=True, ask_mode="strategy", question=question, app_id=app_id,
+        use_local_knowledge_base=True, ask_mode=ask_mode, question=question, app_id=app_id,
         app_name="", text_resolved_title=text_title)
     if not gate:
         return {"routed": False, "attached": [], "line": False, "method": "-"}
     res = kb.retrieve_knowledge_context(
-        settings, ask_mode="strategy", question=question, app_id=app_id, app_name="",
+        settings, ask_mode=ask_mode, question=question, app_id=app_id, app_name="",
         shortcut_name="", text_resolved_title=text_title, domain=domain, pc_ip=pc_ip)
     tr = build_knowledge_base_transparency(
         attached=res.attached, trust_tier=res.trust_tier, sources=res.sources, notes=res.notes,
@@ -230,7 +233,7 @@ def line_probe(settings: dict, question: str, *, app_id: str, pc_ip: str) -> dic
         res.text_block or "", kb_domain=domain, sources=res.sources,
         attached_ids=getattr(res, "attached_ids", None)) if res.attached else []
     line = notice.should_show_no_close_match_notice_for_turn(
-        ask_mode="strategy", kb_transparency=tr,
+        ask_mode=ask_mode, kb_transparency=tr,
         kb_coverage_transparency={"kb_coverage_status": "sections"},
         text_resolved_title=text_title, question_for_kb_search=question, kb_attached_notes=notes)
     game = text_title or next((n.get("game_title") for n in notes if n.get("game_title")), "")
@@ -300,7 +303,7 @@ def run_line_gate(settings: dict, args: argparse.Namespace) -> int:
     asks = _gate_asks(_game_titles(settings))
     out: list[dict] = []
     for i, ask in enumerate(asks):
-        r = line_probe(settings, ask["query"], app_id=ask["app_id"], pc_ip=args.pc_ip)
+        r = line_probe(settings, ask["query"], app_id=ask["app_id"], pc_ip=args.pc_ip, ask_mode=args.ask_mode)
         r.update(ask)
         r["right_note"] = bool(ask["want"]) and any(
             ask["want"].lower() == n.lower() for n in r["attached"])

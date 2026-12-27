@@ -340,6 +340,16 @@ class TheLinesThePluginPutsUnderAnAnswer(unittest.TestCase):
         self.assertIn("Not in my notes", covered)
         self.assertEqual(said_to_the_ai(covered), "```bonsai-spoiler\nHe wins.\n```")
 
+    def test_the_achievement_line_is_cut_under_and_above_an_answer(self) -> None:
+        under = append_not_in_notes_notice(THE_AIS_OWN, True, asks_from_steam=True)
+        self.assertIn("comes from Steam", under)
+        self.assertEqual(said_to_the_ai(under), THE_AIS_OWN)
+        above = put_notes_line_above_cover(
+            "```bonsai-spoiler\nHe wins.\n```", not_in_notes=True, no_close_match=False,
+            no_notes_for_game=False, asks_from_steam=True)
+        self.assertIn("comes from Steam", above)
+        self.assertEqual(said_to_the_ai(above), "```bonsai-spoiler\nHe wins.\n```")
+
     def test_the_other_two_notes_lines_are_cut_under_and_above_an_answer(self) -> None:
         cases = (
             (append_no_close_match_notice, "no_close_match", "No close match in my notes"),

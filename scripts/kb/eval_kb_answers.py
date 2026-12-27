@@ -774,6 +774,7 @@ NO_NOTES_FOR_GAME_LINE = "No notes for this game " + chr(0x2014) + " this answer
 
 BACK_END_FOOTER_LINES = (
     kb_not_in_notes_notice._NOT_IN_NOTES_LINE,
+    kb_not_in_notes_notice._NOT_IN_NOTES_FROM_STEAM_LINE,
     kb_not_in_notes_notice._NO_CLOSE_MATCH_LINE,
     NO_NOTES_FOR_GAME_LINE,
 )

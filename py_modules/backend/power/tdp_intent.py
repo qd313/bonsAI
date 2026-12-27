@@ -179,7 +179,7 @@ def _has_power_words(text: str, alone: str, pairs: tuple[tuple[str, str], ...]) 
 
 # "stutter" is a performance complaint and nothing else once "stutter step" is cut out. The answer
 # reader below does not take it: advice about stutter alone is no reason to show a power button.
-_QUESTION_ALONE = _POWER_ALONE + r"|\bstutter(?:ing)?\b"
+_QUESTION_ALONE = _POWER_ALONE + r"|\bstutter(?:s|ed|ing|y)?\b"
 
 
 def question_is_about_power_or_performance(question: str) -> bool:

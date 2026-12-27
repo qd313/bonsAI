@@ -505,7 +505,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   line lands on the block and Down from the block goes into the answer. Up from the block returns to the line. B closes
   the block and leaves the ring on the line. The block places itself once at each landing, its start under the header or its
   end on the dock. Steam's own scroll is switched off for the block (`placedByItself`). Owner: `buildReasoningFoldElement.tsx`. Pinned by `MainTabChatTranscript.reasoningBlockStop.test.tsx` and
-  `reasoningBlock.lostFocus.test.tsx` (three scroll rules, the page's focus gone too).
+  `reasoningBlock.lostFocus.test.tsx` (three scroll rules, the page's focus gone too). A block open when the answer
+  finishes stays open, the line and the block the same elements, so a ring on either stays where it is
+  (`MainTabChatTranscript.reasoningStaysOpen.test.tsx`).
 - **The summed-up note** (one stop, `summary-note`, with its own nav node, drawn above the newest saved answer, after the
   question, the notes line and the reasoning line). Down goes to the answer's first section, Up goes to the line above
   (`focusSummaryRowAboveAnswer`, named, not Steam's guess: on the old layout Steam's own Up from the first section went to

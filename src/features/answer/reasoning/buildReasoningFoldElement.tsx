@@ -103,7 +103,6 @@ export type BuildReasoningFoldRowArgs = {
  * a turn with no thinking gets a row that opens an empty block.
  */
 export function buildReasoningFoldRow({
-  turnId,
   open,
   seconds,
   onToggle,
@@ -137,7 +136,9 @@ export function buildReasoningFoldRow({
 
   return (
     <Focusable
-      key={`reasoning-fold-${turnId}`}
+      /* Not the turn's id: at the finish the live turn takes its saved one and the line must stay the same element,
+         with the ring on it. There is one line per turn's row. */
+      key="reasoning-fold"
       className="bonsai-chat-details-divider bonsai-chat-reasoning-fold"
       ref={(el: HTMLElement | null) => {
         rowEl.current = el;
@@ -206,7 +207,7 @@ export type ReasoningOpenBlockNav = {
  * it from here as from the line. Without `nav` (a test drawing the block alone) nothing hands on.
  */
 export function buildReasoningOpenBlock(
-  turnId: string,
+  _turnId: string,
   text: string,
   nav?: ReasoningOpenBlockNav,
 ): React.ReactElement {
@@ -216,7 +217,7 @@ export function buildReasoningOpenBlock(
   const moveUp = () => stepReasoningBlock(blockEl.current, "up") || showLineInBand(line());
   return (
     <Focusable
-      key={`reasoning-block-${turnId}`}
+      key="reasoning-block"
       className="bonsai-chat-reasoning-block"
       ref={(el: HTMLElement | null) => {
         blockEl.current = el;

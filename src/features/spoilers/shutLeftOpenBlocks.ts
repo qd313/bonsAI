@@ -1,29 +1,34 @@
 /**
- * Title: A code box an extra mark opened after a cover is drawn as a cover
+ * Title: Words a cover's broken marks left in view are covered
  *
- * Purpose: The AI sometimes writes one mark of three backticks too many after a cover. It opens a plain code box
- * that nothing closes, and the words that follow stand in it in view. From that mark on the answer is one cover.
+ * Purpose: Two faults in an answer put words in view that a cover should hold. The AI writes one mark of three
+ * backticks too many after a cover: it opens a plain code box that nothing closes, and the words that follow stand
+ * in it. Or it starts a cover behind a list number where Markdown can start no list ("10." under a line of words):
+ * the mark is read as words and so are the hidden ones. From either place on, the answer is one cover.
  *
  * Used for: withLeftOpenBlocksShut (unwrapAskedEntitySpoilerFences.ts), for the bubble and Copy, on turns that keep
  * covers shut.
  *
  * Solves: Seen on the Deck with a Quick answer, where no name is protected and so nothing else covered those words.
  *
- * Does not: Change anything above that mark. A code box that was closed, has a language's name, or has no cover
+ * Does not: Change anything above that place. A code box that was closed, has a language's name, or has no cover
  * before it is left alone.
  *
- * How it works: the panel's own markdown reader says which boxes are still open. In a finished answer everything
- * from the first such box to the end goes under one cover at the edge, without its marks: with no mark left below
- * it, neither reader can end the cover early, and nothing that was covered can open. Where the cut into the screen's
- * parts would still go through that cover, it starts higher up: at the first cover, or with the whole answer. While
- * the answer writes, the words from that box on only wait, as any code box's do: a cover put up then would have to
- * come down again if a closing mark arrived.
+ * How it works: the panel's own markdown reader says which covers and boxes there are. Everything from the fault to
+ * the end goes under one cover at the edge, without its marks: with no mark left below it, neither reader can end the
+ * cover early, and nothing that was covered can open. Where the cut into the screen's parts would still go through
+ * that cover, the whole answer goes under it (or, for an extra mark, first from the first cover on). While the answer
+ * writes, the words under an extra mark only wait, as any code box's do: a cover put up then would have to come down
+ * again if a closing mark arrived.
  */
 import { hasBalancedFenceMarkers } from "../answer/markdown/markdownFenceReader";
 import { aCutGoesThroughACover, blocksIn, everyBlockIsInOrder, hasWords, lineStart, type Block } from "./setCoversApart";
 
 /** A mark, with the cover's name when it has one. */
 const MARK_RE = /(?:`{3,}|~{3,})(?:[ \t]*bonsai-spoiler)?/gi;
+
+/** A list number, and whatever stands before it, with a cover's mark behind it. */
+const NUMBERED_COVER_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*\d+[.)][ \t]+(?=(?:`{3,}|~{3,})[ \t]*bonsai-spoiler)/gm;
 
 /** `text` with everything from `at` on under one cover, its marks gone and `lead` off the start of its lines. */
 function coveredFrom(text: string, at: number, lead: string): string {
@@ -47,6 +52,23 @@ function firstLeftOpen(blocks: Block[]): Block | undefined {
   });
 }
 
+/** Where the first cover's mark stands that the reader takes for words, or -1. */
+function firstUnreadCover(text: string, blocks: Block[]): number {
+  for (const found of text.matchAll(NUMBERED_COVER_RE)) {
+    const at = found.index + found[0].length;
+    if (!blocks.some((block) => block.cover && block.from <= at && at < block.to)) return at;
+  }
+  return -1;
+}
+
+/** The answer from the cover's mark at `at` on as that cover, on a line of its own. It is the AI's own cover, so a
+ *  finished one is closed and opens by the same rules as any. */
+function coveredFromMark(text: string, at: number, streaming: boolean): string {
+  const close = streaming ? "" : "\n```";
+  const out = coveredFrom(`${text.slice(0, at)}\n${text.slice(at)}`, at + 1, "") + close;
+  return aCutGoesThroughACover(out, !streaming) ? coveredFrom(text, 0, "") + close : out;
+}
+
 export function shutLeftOpenBlocks(text: string, streaming: boolean): string {
   if (!/bonsai-spoiler/i.test(text)) return text;
   // With every mark written the usual way both readers agree: while the answer writes a box still open is already
@@ -54,8 +76,10 @@ export function shutLeftOpenBlocks(text: string, streaming: boolean): string {
   if (everyBlockIsInOrder(text) && (streaming || hasBalancedFenceMarkers(text))) return text;
   const blocks = blocksIn(text);
   const box = firstLeftOpen(blocks);
+  const start = box ? lineStart(text, box.from) : text.length;
+  const unread = firstUnreadCover(text, blocks);
+  if (unread >= 0 && unread < start) return coveredFromMark(text, unread, streaming);
   if (!box) return text;
-  const start = lineStart(text, box.from);
   if (streaming) {
     // The words wait under the box for a code block, whether or not the line reader saw this one open.
     const before = text.slice(0, start);

@@ -466,7 +466,7 @@
     {"name": "a cover of tildes glued to the end of a sentence", "written": "Go left. ~~~bonsai-spoiler\nThe boss is your father.\n~~~\n\nThen rest at the bench.", "shown": ["Go left.", "Then rest at the bench."]}
   ],
   "loose_mark_after_a_cover": {
-    "about": "Answers where an extra mark after a cover opened a plain code box with words in it, on a turn with no name to protect (the first two seen on the Deck with a Quick answer). The back end hands the text on as written, so the screen covers from there on and the words in 'hidden' are never readable there. Where 'named' is given, the back end with that name in play covers them too. Read by the same two test files as the answers above.",
+    "about": "Answers with a cover whose marks went wrong, on a turn with no name to protect (the first two seen on the Deck with a Quick answer): an extra mark that opened a plain code box with words in it, or a cover's mark that Markdown reads as words. The back end hands the text on as written, so the screen covers from there on and the words in 'hidden' are never readable there. Where 'named' is given, the back end with that name in play covers them too. Read by the same two test files as the answers above.",
     "cases": [
       {
         "name": "seen on the Deck: a cover on a bullet, its closing mark four spaces in, then a loose mark",
@@ -505,6 +505,12 @@
         "name": "a cover of tildes with a second closing mark",
         "written": "Go left.\n\n~~~bonsai-spoiler\nPress A.\n~~~\n~~~\nThe boss is your father.\n\nThen rest at the bench.",
         "hidden": "The boss is your father."
+      },
+      {
+        "name": "a cover on a numbered line that Markdown reads as words",
+        "written": "Go left.\n10. ```bonsai-spoiler\n    The boss is your father.\n    ```\n\nThen rest at the bench.",
+        "hidden": "The boss is your father.",
+        "named": "father"
       }
     ]
   }

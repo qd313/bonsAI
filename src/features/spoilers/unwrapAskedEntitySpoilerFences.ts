@@ -134,7 +134,7 @@ function noStoryRuleOpensEverything(opts: UnwrapSpoilerOpts): boolean {
 }
 
 /**
- * `text` with a code box that an extra mark opened after a cover drawn as a cover (shutLeftOpenBlocks.ts), where
+ * `text` with the words a cover's broken marks left in view covered (shutLeftOpenBlocks.ts), where
  * this turn keeps covers shut: not with covers switched off, spoilers allowed, Hide less, or a game with no story.
  * The back end asks the same before it covers anything (spoiler_cover_required).
  */

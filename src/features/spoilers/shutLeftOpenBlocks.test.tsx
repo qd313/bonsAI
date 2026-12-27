@@ -1,8 +1,9 @@
 /**
- * An extra mark after a cover opens a plain code box, and on a turn with no name to protect nothing covered the
- * words that landed in it (seen on the Deck with a Quick answer). Where covers are kept shut, the screen covers from
- * that box on: while the answer writes, after Stop, finished and in Copy. Where the person allowed spoilers, set
- * Hide less, or the game has no story, the words stream as before.
+ * A cover's broken marks can put words in view that it should hold: an extra mark after it opens a plain code box
+ * (seen on the Deck with a Quick answer), or its mark stands behind a list number where Markdown reads it as words.
+ * With no name to protect nothing covered them. Where covers are kept shut, the screen covers from there on: while
+ * the answer writes, after Stop, finished and in Copy. Where the person allowed spoilers, set Hide less, or the
+ * game has no story, the words stream as before.
  *
  * Draws the answers under loose_mark_after_a_cover in tests/contracts/covers-beside-broken-marks.json. The back
  * end reads the same ones in tests/test_covers_beside_broken_marks.py.
@@ -47,7 +48,7 @@ function draw(body: string, streaming: boolean, turn: Turn = {}): HTMLElement {
 /** The words a person can read with every cover shut. */
 const read = (body: string, streaming: boolean, turn?: Turn) => draw(body, streaming, turn).textContent ?? "";
 
-describe("an extra mark after a cover, on a turn with no name to protect", () => {
+describe("a cover whose marks went wrong, on a turn with no name to protect", () => {
   afterEach(cleanup);
 
   for (const c of cases) {

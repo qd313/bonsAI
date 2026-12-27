@@ -116,6 +116,12 @@ export function buildGamepadFocusRingStylesheet(): string {
           outline-offset: 2px !important;
           box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45) !important;
         }
+        /* The same frame inside the button's edge, for one that ends right where the scrolling part does ("Read model
+           policy" in the models box): drawn outside, its bottom line was cut off. The panel's own rule: scopeBase.ts. */
+        .bonsai-scope button.bonsai-settings-focus-btn.bonsai-settings-focus-inset.gpfocus,
+        .bonsai-scope button.bonsai-settings-focus-btn.bonsai-settings-focus-inset:focus-visible {
+          outline-offset: -2px !important;
+        }
         /* The Cancel of a box Steam draws for the plugin (rename a chat, the note boxes, the models
            screen, the help box, the character picker): Steam's own footer, outside the plugin's scope,
            whose plain button turns solid white with dark words under the ring. The box is found by the

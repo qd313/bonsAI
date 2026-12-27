@@ -701,6 +701,8 @@ export function useBonsaiAskOrchestration(
         active.blur();
       }
       await new Promise((r) => setTimeout(r, 50));
+      /* Two presses in a row are one question, the newest. So is a press taken back by X. */
+      if (!stillWanted()) return;
 
       if (overrideQuestion !== undefined) {
         pendingReplyFollowUpRef.current = null;
@@ -746,6 +748,9 @@ export function useBonsaiAskOrchestration(
       const thisOne = picked === args.answerControl ? undefined : picked;
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
+       * THE PLACE FOR WHAT IS NOT A QUESTION: up to here nothing is used up, noted, shown or sent, so words that the
+       * plugin answers by itself must leave above this line. `overrideQuestion === undefined` means typed in the box.
+       *
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
        * question is sent from there once a fresh chat exists. It stops here, before the thread is
        * touched, the question box is cleared (that happens only after the send goes out) and

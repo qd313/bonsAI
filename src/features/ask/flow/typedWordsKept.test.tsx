@@ -323,6 +323,29 @@ it("a waiting question put back while saved words arrive in the box is there aft
   expect(panel.box, "once only").toBe("");
 });
 
+it("two presses in a row send one question: the newest", async () => {
+  render(<Panel />);
+  type(TYPED);
+  await act(async () => (void panel.hook.onAskOllama(), void panel.hook.onAskOllama()));
+  await settle(200);
+  expect(sent().map((s) => s.question)).toEqual([TYPED]);
+  await act(async () => {
+    void panel.hook.onAskOllama("Still stuck", { keepQuestionBox: true });
+    void panel.hook.onAskOllama("What now?", { keepQuestionBox: true });
+  });
+  await settle(200);
+  expect(sent().map((s) => s.question)).toEqual([TYPED, "What now?"]);
+});
+
+it("X right after Ask takes the question back", async () => {
+  render(<Panel />);
+  type(TYPED);
+  await act(async () => (void panel.hook.onAskOllama(), panel.hook.clearUnifiedInput()));
+  await settle(200);
+  expect(sent()).toEqual([]);
+  expect(panel.box).toBe("");
+});
+
 it("typed words are kept every time: also those typed since a crash question waited behind others", async () => {
   (Router as { MainRunningApp?: unknown }).MainRunningApp = { appid: 548430, display_name: "Deep Rock Galactic" };
   setRpcHandler("check_ask_log_permission", () => ({ ask: true }));

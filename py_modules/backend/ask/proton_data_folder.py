@@ -28,6 +28,8 @@ _NAME_RE = re.compile(rf'"name"\s+{_QUOTED}')
 _NOT_GAMES = ("proton ", "steam linux runtime", "steamworks ")
 # A game added by hand gets a number with the top bit set. Steam's own numbers are far below it.
 _FIRST_ADDED_ID = 2**31
+# The names SteamOS gives a drive that has none: a UUID, or the short or long serial of a FAT or NTFS one.
+_LONG_NUMBER = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{4}-[0-9a-f]{4}|[0-9a-f]{16}", re.I)
 
 
 class ProtonFolder(NamedTuple):
@@ -93,20 +95,9 @@ def installed_games(libraries: list[str]) -> dict[str, str]:
     return games
 
 
-def _drive_name(library: str, user: str) -> str:
-    """The drive's own name, the folder under /run/media (or /run/media/<user>) where SteamOS mounts it.
-    "" for a library anywhere else: its last folder is not the drive."""
-    parts = library.split("/")
-    for i in range(len(parts) - 1):
-        if parts[i : i + 2] == ["run", "media"]:
-            under = parts[i + 2 :]
-            under = under[1:] if under[:1] == [user] else under
-            return under[0] if under else ""
-    return ""
-
-
 def _shown(library: str, app_id: str, home: str) -> tuple[str, str]:
-    """``(path, words after it)``: ``~`` for the home folder, and never the user's name."""
+    """``(path, words after it)``: ``~`` for the home folder, never the user's name, and no drive's long
+    number. A drive mounted under /run/media that would show either is called the SD card."""
     folder = f"steamapps/compatdata/{app_id}"
     real_home = os.path.realpath(home)
     real = os.path.realpath(library)
@@ -114,10 +105,11 @@ def _shown(library: str, app_id: str, home: str) -> tuple[str, str]:
         inside = os.path.relpath(real, real_home).replace(os.sep, "/")
         return f"~/{inside}/{folder}", ""
     library = library.replace(os.sep, "/").rstrip("/")
+    parts = library.split("/")
     user = os.path.basename(real_home)
-    if user and user in library.split("/"):
-        drive = _drive_name(library, user)
-        return folder, f" in the Steam library on the drive {drive}" if drive else " in another Steam library"
+    if (user and user in parts) or any(_LONG_NUMBER.fullmatch(part) for part in parts):
+        under_run_media = any(parts[i : i + 2] == ["run", "media"] for i in range(len(parts)))
+        return folder, " on the SD card" if under_run_media else " in another Steam library"
     return f"{library}/{folder}", ""
 
 

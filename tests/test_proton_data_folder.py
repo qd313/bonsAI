@@ -75,32 +75,34 @@ class FolderTests(SteamOnDisk):
         self.assertIsNone(self.folder("../367520"))
         self.assertIsNone(self.folder(""))
 
-    def test_the_user_name_is_not_shown_for_a_card_mounted_under_it(self):
-        card = self.home.parent.parent / "run" / "media" / "deck" / "SDCARD"
-        manifest(card, "620", "Portal 2")
-        prefix(card, "620")
-        library_list(self.steam, card)
-        got = self.folder("620")
-        self.assertNotIn("/deck/", got.path + got.where)
-        self.assertEqual(
-            (got.path, got.where), ("steamapps/compatdata/620", " in the Steam library on the drive SDCARD")
-        )
+    def portal_in(self, *parts: str):
+        library = self.home.parent.parent.joinpath(*parts)
+        manifest(library, "620", "Portal 2")
+        prefix(library, "620")
+        library_list(self.steam, library)
+        return library, self.folder("620")
 
-    def test_a_library_in_a_folder_on_the_card_is_named_by_the_drive_not_the_folder(self):
-        card = self.home.parent.parent / "run" / "media" / "deck" / "My_Card" / "SteamLibrary"
-        manifest(card, "620", "Portal 2")
-        prefix(card, "620")
-        library_list(self.steam, card)
-        self.assertEqual(self.folder("620").where, " in the Steam library on the drive My_Card")
+    def test_a_card_whose_path_holds_the_users_name_or_a_long_number_is_the_sd_card(self):
+        for parts in (
+            ("run", "media", "deck", "SDCARD"),
+            ("run", "media", "deck", "My_Card", "SteamLibrary"),
+            ("run", "media", "deck", "0a1b2c3d-1111-2222-3333-444455556666"),
+            ("run", "media", "0a1b2c3d-5555-6666-7777-888899990000"),
+            ("run", "media", "1A2B-3C4D", "SteamLibrary"),
+        ):
+            with self.subTest(parts=parts):
+                got = self.portal_in(*parts)[1]
+                self.assertEqual((got.path, got.where), ("steamapps/compatdata/620", " on the SD card"))
 
-    def test_a_drive_whose_name_is_not_sure_is_not_named(self):
-        # Not mounted where SteamOS mounts drives, and the path holds the user's name.
-        other = self.home.parent.parent / "srv" / "deck" / "games"
-        manifest(other, "620", "Portal 2")
-        prefix(other, "620")
-        library_list(self.steam, other)
-        got = self.folder("620")
-        self.assertEqual((got.path, got.where), ("steamapps/compatdata/620", " in another Steam library"))
+    def test_a_card_with_a_short_plain_path_keeps_it(self):
+        card, got = self.portal_in("run", "media", "mmcblk0p1")
+        self.assertEqual((got.path, got.where), (f"{card.as_posix()}/steamapps/compatdata/620", ""))
+
+    def test_a_drive_that_is_not_under_run_media_is_not_called_a_card(self):
+        for parts in (("srv", "deck", "games"), ("mnt", "0a1b2c3d-1111-2222-3333-444455556666")):
+            with self.subTest(parts=parts):
+                got = self.portal_in(*parts)[1]
+                self.assertEqual((got.path, got.where), ("steamapps/compatdata/620", " in another Steam library"))
 
     def test_a_home_with_no_steam_in_it_gets_none(self):
         self.assertIsNone(folder_of("367520", home=os.path.join(str(self.home), "nowhere")))

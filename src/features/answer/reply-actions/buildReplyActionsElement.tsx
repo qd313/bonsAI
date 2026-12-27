@@ -294,6 +294,7 @@ function renderChipRow(
         <BonsaiChatSecondaryButton
           key={def!.id}
           disabled={chipsDisabled}
+          {...{ "data-bonsai-greyed": chipsDisabled || undefined }}
           onClick={() => onChip(def!.id)}
           aria-label={def!.label}
           elRef={(el: HTMLElement | null) => {

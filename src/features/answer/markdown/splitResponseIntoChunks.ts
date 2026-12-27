@@ -56,7 +56,7 @@ const SETEXT_UNDERLINE = /^\s{0,3}(=+|-+)\s*$/;
 /** A line that may still become a fence opener, a heading underline or an indent: not yet decided. */
 const UNDECIDED_START = /^\s*$|^\s{0,3}([`~]{1,2}|[-=]+\s*)$/;
 /** A plain line of prose: sentence ends inside it are places to cut. */
-const NOT_PROSE = /^\s*([-*+>#|]|\d{1,9}[.)]\s|[`~]{3})/;
+const NOT_PROSE = /^\s*([-*+](\s|$)|[>#|]|\d{1,9}[.)]\s|[`~]{3})/;
 const isProse = (line: string) => !NOT_PROSE.test(line) && !INDENTED.test(line);
 /** A sentence end, its closing marks, the spaces after it, and the start of the next sentence. */
 const SENTENCE_END = /[.!?]["')\]*_]*\s+(?=[^\s\p{Ll}])/gu;

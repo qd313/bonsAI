@@ -137,7 +137,7 @@ export function StrategyChecklistPanel({
         className="bonsai-strategy-checklist-note"
         style={{ fontSize: textPx(11), color: "#a8b8c8", lineHeight: 1.35, marginBottom: 6 }}
       >
-        Your ticks are saved until you ask a new question about a boss or a place, or use Clear cache or Clear all
+        Your ticks are saved until you ask a new question about a boss or a place, or use Clear session or Clear all
         data in Settings.
       </div>
       {checklist.items.map((item, idx) => {

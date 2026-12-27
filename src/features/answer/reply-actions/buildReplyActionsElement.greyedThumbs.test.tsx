@@ -62,3 +62,45 @@ it("fades the words and icons of both thumbs after a rating, and leaves the high
   expect(before.words).not.toContain("What went wrong?");
   expect(after.words, "the rating given still shows").toContain("What went wrong?");
 });
+
+it("fades a used-up choice and a greyed Suggest as a tip the same way, and leaves their highlight bright", () => {
+  const sheet = document.head.appendChild(document.createElement("style"));
+  sheet.textContent = buildBonsaiScopeStylesheet();
+  const draw = (spent: boolean) => {
+    const { container, unmount } = render(
+      <div className="bonsai-scope">
+        {buildReplyActionsElement({
+          replyKey: "live",
+          rating: "down",
+          onRate: () => {},
+          showFeedback: true,
+          onChip: () => {},
+          chipUsed: spent,
+          askInFlight: spent,
+          onToggleTransparency: () => {},
+          suggestTip: { state: { phase: "idle" }, onSuggest: () => {} },
+        })}
+      </div>,
+    );
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>(".bonsai-chat-reply-actions-row--chips button")];
+    buttons.push(container.querySelector<HTMLButtonElement>('[aria-label="Suggest as a tip"]')!);
+    const looks = buttons.map((b) => {
+      b.classList.add("DialogButton", "gpfocus");
+      if (b.getAttribute("aria-disabled") === "true") b.classList.add("Disabled");
+      const { color, outline, boxShadow } = getComputedStyle(b);
+      return { color, ring: outline + boxShadow };
+    });
+    unmount();
+    return looks;
+  };
+  const live = draw(false);
+  const spent = draw(true);
+  sheet.remove();
+
+  expect(live.length).toBeGreaterThan(5);
+  for (const [i, look] of spent.entries()) {
+    expect(live[i]!.color).toBe("rgb(180, 198, 220)");
+    expect(look.color, `button ${i}`).toBe("rgba(180, 198, 220, 0.45)");
+    expect(look.ring).toContain("255, 255, 255");
+  }
+});

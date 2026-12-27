@@ -31,12 +31,13 @@ from test_game_ai_request_spoiler_cover import _text_outside_spoiler_fences  # n
 from test_game_ai_request_story_game_named import SmallLibraryAskSetup, _FakePlugin  # noqa: E402
 from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
 
-from backend.answer.response_verify import cover_named_spoilers  # noqa: E402
+from backend.answer.response_verify import cover_named_spoilers, cover_thinking_text  # noqa: E402
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.chats.chat_slot_service import MAX_KB_NAME_ONLY_NOTES, _normalize_kb_attached_notes  # noqa: E402
 from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
 from backend.knowledge.boss_names_of_game import boss_titles_of_game  # noqa: E402
 from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names  # noqa: E402
+from backend.spoilers.unfound_boss_names import UnfoundBossName  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 HK = {"app_id": "367520", "app_name": "Hollow Knight"}
@@ -259,6 +260,16 @@ class AnUnfoundBossIsNeverReadable(
         self.assertIn("he jumps.", _readable(result["response"]))
         self.assertNotIn("knight", _readable(result["response"]))
 
+    async def test_a_word_that_might_become_a_name_does_not_blink_the_sentence_out(self) -> None:
+        """"so" can grow into "Soul Master" and "gr" into "Gruz Mother": only that word waits."""
+        for question, answer in ((NOTHING_FOUND, "Go on. Walk past the old well and rest so you can heal."),
+                                 (GRIMTHAK, "Go on. Walk left near the old well and grab a rope.")):
+            polls, _result = await self._ask(question, HK, answer=answer, step=1)
+
+            shown = [_readable(frame) for frame in _frames(polls)]
+            drops = [(a, b) for a, b in zip(shown, shown[1:]) if len(b) < len(a) - 8]
+            self.assertEqual(drops, [], question)
+
     async def test_a_yes_to_spoilers_still_covers_nothing(self) -> None:
         _polls, result = await self._ask(NOTHING_FOUND, HK, spoiler_consent=True)
 
@@ -297,6 +308,14 @@ class ButtonsStepsAndTheChatsName(_SmallLibrary, unittest.IsolatedAsyncioTestCas
                  {"role": "assistant", "text": result["response"], "transparency": result["transparency"]}]
         self.assertTrue(title_names_a_hidden_boss("Gruz Mother help", turns))
         self.assertFalse(title_names_a_hidden_boss("Aspid help", turns))
+
+
+class TheThinkingKeepsBackOneWordOnly(unittest.TestCase):
+    def test_the_sentence_before_a_word_that_might_become_a_name_stays(self) -> None:
+        shown = cover_thinking_text("I will look. Walk left and gr", [UnfoundBossName("Gruz Mother")],
+                                    hold_back_incomplete_trailing=True)
+
+        self.assertEqual(shown, "I will look. Walk left and ")
 
 
 class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):

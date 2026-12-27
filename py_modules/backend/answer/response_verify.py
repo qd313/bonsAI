@@ -400,9 +400,10 @@ def cover_named_spoilers(
         return response_text
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
     counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
+    response_text = response_text[: len(response_text) - counted.kept_back]
     names = [n.strip() for n in counted.names if (n or "").strip()]
     if not names:
-        return response_text[: len(response_text) - counted.kept_back]
+        return response_text
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(
         response_text, answer_is_whole=whole, as_drawn=counted.as_drawn
@@ -490,7 +491,9 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    names = [n.strip() for n in protected_names or () if (n or "").strip()]
+    counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
+    text = text[: len(text) - counted.kept_back]
+    names = [n.strip() for n in counted.names if (n or "").strip()]
     if names:
         text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)
     # The covers last, so a cover never takes away the name its sentence was hidden for.

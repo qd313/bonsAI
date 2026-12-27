@@ -22,13 +22,11 @@ from __future__ import annotations
 import re
 from typing import Callable, Iterable, NamedTuple, Sequence
 
-from backend.spoilers.protected_name_matching import (
-    could_be_growing_into_a_protected_name,
-    letters_of_a_forming_name,
-    named_units,
-)
+from backend.spoilers.name_reading import growing_from
+from backend.spoilers.protected_name_matching import named_units
 
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
+_WORD_START_RE = re.compile(r"\b\w")
 
 
 class UnfoundBossName(str):
@@ -48,8 +46,8 @@ def names_with_unfound(
 
 
 class NamesForTheAnswer(NamedTuple):
-    """``names``: what to cover the answer by. ``kept_back``: letters at its end to hold when there are no names.
-    ``as_drawn``: read the AI's own cover marks the way the screen draws them."""
+    """``names``: what to cover the answer by. ``kept_back``: letters at its end to hold for now. ``as_drawn``:
+    read the AI's own cover marks the way the screen draws them."""
 
     names: Sequence[str]
     kept_back: int = 0
@@ -59,18 +57,35 @@ class NamesForTheAnswer(NamedTuple):
 def names_that_count(names: Sequence[str], units: Sequence[str], while_written: bool) -> NamesForTheAnswer:
     """How to take ``names`` for the answer whose sentences are ``units``.
 
-    With a found name among them, or an unfound one written, all of them count. Otherwise the answer stays as it
-    is, and while it is written only an end that may be becoming a name is kept back."""
+    The found names always count, an unfound one once the answer writes it. Of the unfound ones it does not write,
+    only the words at its end that may become one wait, while it is written: not their sentence, which would blink
+    out on every "so" or "a"."""
     if not any(isinstance(name, UnfoundBossName) for name in names):
         return NamesForTheAnswer(names)
-    plain = [str(name) for name in names]
-    if any(not isinstance(name, UnfoundBossName) for name in names):
-        return NamesForTheAnswer(plain)
-    if any(named_units(units, plain)):
-        return NamesForTheAnswer(plain, as_drawn=True)
-    if not while_written or not units:
-        return NamesForTheAnswer([])
-    kept = letters_of_a_forming_name(units, plain)
-    if not _SENTENCE_ENDED_RE.search(units[-1]) and could_be_growing_into_a_protected_name(units[-1], plain):
-        kept = max(kept, len(units[-1]))
-    return NamesForTheAnswer([], kept)
+    found = [str(name) for name in names if not isinstance(name, UnfoundBossName)]
+    unfound = [str(name) for name in names if isinstance(name, UnfoundBossName)]
+    written: list[str] = []
+    if any(named_units(units, unfound)):
+        written = [name for name in unfound if any(named_units(units, [name]))]
+    kept = _forming_letters(units, [name for name in unfound if name not in written]) if while_written else 0
+    text = "".join(units)
+    if kept and any(named_units([text[-kept:]], [*found, *written])):
+        kept = 0  # those words already name a boss: they stay with their sentence, which is covered
+    return NamesForTheAnswer([*found, *written], kept, as_drawn=bool(written) and not found)
+
+
+def _forming_letters(units: Sequence[str], names: Sequence[str]) -> int:
+    """How many letters at the end of the answer may still become one of ``names``."""
+    if not units or not names:
+        return 0
+    text = "".join(units)
+    place = growing_from(text, names)
+    kept = 0 if place is None else len(text) - place
+    last = units[-1]
+    if not _SENTENCE_ENDED_RE.search(last):
+        wanted = [" ".join(name.lower().split()) for name in names]
+        for word in _WORD_START_RE.finditer(last):
+            tail = " ".join(last[word.start() :].lower().split())
+            if any(len(tail) < len(name) and name.startswith(tail) for name in wanted):
+                return max(kept, len(last) - word.start())
+    return kept

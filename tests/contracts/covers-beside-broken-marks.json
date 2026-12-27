@@ -461,5 +461,8 @@
         "Go left."
       ]
     }
+  ],
+  "glued_tildes": [
+    {"name": "a cover of tildes glued to the end of a sentence", "written": "Go left. ~~~bonsai-spoiler\nThe boss is your father.\n~~~\n\nThen rest at the bench.", "shown": ["Go left.", "Then rest at the bench."]}
   ]
 }

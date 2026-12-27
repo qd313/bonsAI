@@ -144,15 +144,21 @@ function closeBoldBeforeBlock(line: string): string {
   return `${before}\n${rest.slice(0, end)}${after}`;
 }
 
-/** A cover's opening mark in any spelling that is taken for one (tests/contracts/cover-name-spellings.json), and a
- *  colon stuck to the name, which makes it another name to Markdown. The back end does the same in
- *  spell_cover_names. */
-const COVER_NAME_RE = /(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler(:?)/gi;
+/** A cover's opening mark in any spelling that is taken for one (tests/contracts/cover-name-spellings.json), a tail
+ *  on the name included, and a colon stuck to it. The back end does the same in spell_cover_names. */
+const COVER_NAME_RE = /(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler[\p{L}\p{N}_-]*(:?)/giu;
+
+/** The mark and the one name. Anything else stuck to the name would still make it another name to Markdown, so a
+ *  space goes in between: a colon goes, other marks stay as words. */
+function spelled(all: string, mark: string, colon: string, at: number, whole: string): string {
+  const after = whole.charAt(at + all.length);
+  // A cover of tildes glued to a sentence gets its own line; the backticks get theirs further down.
+  const glued = mark[0] === "~" && !LINE_START_ONLY_RE.test(whole.slice(0, at).split("\n").pop() ?? "");
+  return `${glued ? "\n" : ""}${mark}bonsai-spoiler${colon || !/^[ \t\r\n`~]?$/.test(after) ? " " : ""}`;
+}
 
 export function expandOneLineSpoilerFences(written: string): string {
-  const text = written.replace(COVER_NAME_RE, (_all, mark: string, colon: string) =>
-    `${mark}bonsai-spoiler${colon ? " " : ""}`
-  );
+  const text = written.replace(COVER_NAME_RE, spelled);
   if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   const ownLines = repairEmptyLabelMarks(closed)

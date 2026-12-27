@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import asyncio
 import itertools
+import json
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
@@ -32,6 +34,7 @@ from backend.answer.response_verify import (  # noqa: E402
 )
 from backend.ask.ask_answer_cleanup import take_out_power_suggestion_and_cover_ending  # noqa: E402
 from backend.ask.ollama_stream_delta import make_delta_publisher  # noqa: E402
+from backend.power.tdp_block import hide_power_block_while_writing  # noqa: E402
 from backend.power.tdp_intent import strip_tdp_recommendation_block  # noqa: E402
 from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start  # noqa: E402
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence  # noqa: E402
@@ -168,6 +171,53 @@ class PowerLineWhileWrittenTests(unittest.TestCase):
             with self.subTest(tail=tail):
                 for frame in _screen("Set this:\n\n" + tail).writing:
                     self.assertTrue("Set this:".startswith(frame.rstrip()), repr(frame))
+
+
+def _letter_by_letter(text: str) -> list:
+    return [hide_power_block_while_writing(text[:end]) for end in range(1, len(text) + 1)]
+
+
+class PowerLineWithNoEndTests(unittest.TestCase):
+    """A closing brace that never comes: the words after the line are not held until the answer ends."""
+
+    def test_an_empty_line_or_two_hundred_letters_end_the_waiting(self):
+        for text in (
+            'Set this:\n\n{"tdp_watts": 8\n\nThen rest at the bench. Dodge left.',
+            'Set this: {"tdp_watts": 8 and ' + "go on resting at the bench. " * 9 + "Then rest at the bench.",
+            f'Set this:\n\n{F}json\n{{"tdp_watts": 8\n\nThen rest at the bench. Dodge left.',
+        ):
+            with self.subTest(text=text[:40]):
+                shown = _letter_by_letter(text)
+                self.assertIn("Then rest", shown[-5])
+                self.assertEqual(shown[-1], text)
+
+    def test_a_brace_far_below_does_not_take_the_sentences_with_it(self):
+        text = 'A.\n\n{"tdp_watts": 8\n\nThis sentence stays.\n}'
+        self.assertIn("This sentence stays.", strip_tdp_recommendation_block(text))
+
+
+class PowerLineBesideOtherBoxesTests(unittest.TestCase):
+    def test_a_code_box_in_another_language_never_gets_shorter(self):
+        box = "{}\n{{x = 1}}\n{}"
+        for opener, closer in ((f"{F}python", F), (f"{F} lua", F), (f"````c++", "````"), (f"- {F}ini", f"  {F}")):
+            text = f"Try this:\n\n{box.format(opener, closer)}\n\nDone."
+            with self.subTest(opener=opener):
+                shown = _letter_by_letter(text)
+                for before, after in zip(shown, shown[1:]):
+                    self.assertTrue(after.startswith(before), (before, after))
+                self.assertEqual(shown[-1], text)
+
+
+class PowerLineBesideEveryCoverSpellingTests(unittest.TestCase):
+    def test_a_block_below_a_cover_stuck_to_a_word_still_goes(self):
+        openers = json.loads((Path(__file__).parent / "contracts" / "cover-name-spellings.json").read_text("utf-8"))
+        for opener in [o for o in openers["openers"] if o.startswith("`")]:
+            mark = opener[: len(opener) - len(opener.lstrip("`"))]
+            text = f"Look. The{opener}\nHIDDEN WORDS\n{mark}\n\n{POWER}\n\nThe end."
+            with self.subTest(opener=opener):
+                self.assertNotIn("tdp", strip_tdp_recommendation_block(text))
+                for frame in _letter_by_letter(text):
+                    self.assertNotIn("tdp", frame)
 
 
 class PowerLineFinishedTests(unittest.TestCase):

@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import re
 
-_COVER_RE = re.compile(r"(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler:?([^`\n]*)$", re.IGNORECASE)
+from backend.spoilers.fence_marks_on_own_line import COVER_NAME
+
+_COVER_RE = re.compile(rf"(`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}:?([^`\n]*)$", re.IGNORECASE)
 _LIST_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+$")
 # A mark with a sentence beside it: a space, a start that is no small letter (a language's name is), and a full stop.
 _SENTENCE_RE = re.compile(r"^([ \t>]*)(`{3,}|~{3,})([ \t]+[^\sa-z{][^\n]*?[.!?][\"')\]*_]*(?:\s.*)?)$")
@@ -68,7 +70,7 @@ def end_covers_of_a_finished_answer(text: str) -> str:
             opener = _COVER_RE.search(line)
             if opener:
                 before = line[: opener.start()]
-                mark, holds_words = opener.group(1), bool(opener.group(2).strip())
+                mark, holds_words = opener.group(1), bool(re.search(r"\w", opener.group(2)))
                 indent = len(before) if _LIST_RE.match(before) else 0
         out.append(line)
     return "\n".join(out)

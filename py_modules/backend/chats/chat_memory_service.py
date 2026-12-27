@@ -177,7 +177,7 @@ def strip_fenced_blocks(text: str) -> tuple[str, int]:
     A block starts and ends where the covers of an answer do, read by the same code. An answer can be saved with a
     closing marker written twice; the second one goes too, or the rest would read as a code block."""
     raw = str(text or "")
-    if "bonsai-" not in raw.lower():
+    if "bonsai" not in raw.lower():  # a cover's name is also spelled "bonsai_"
         return raw, 0
     removed = 0
     kept: list[str] = []

@@ -21,20 +21,17 @@ const SPACE = "\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\
 const UNSEEN = "\\xad\\u034f\\u180e\\u200b-\\u200f\\u2060-\\u2064\\ufeff";
 const APOSTROPHE = "\\u2018\\u2019\\u201b\\u02bc\\u02bb\\u02b9\\u2032\\xb4\\uff07";
 const DASH = "\\u2010-\\u2013\\u2212\\ufe63\\uff0d";
-const SITE_END = "\\.(?:com|org|net|io|gg|dev|wiki)(?![A-Za-z0-9])";
-
 /* What can stand in a link's brackets. With a plain space in the address it is no link, and a person reads the words. */
 const ADDRESS_PART = `(?:[^()${SPACE}]|\\([^()${SPACE}]*\\))*`;
 
 /** Everything in a block that is not read as it is written. The order counts where two could start at one place. */
-function markup(site: string): RegExp {
+function markup(): RegExp {
   const parts = [
     // where a link goes, finished or still being typed
     `\\]\\([ \\t]*(?:<[^<>\\n]*>|${ADDRESS_PART})(?:[ \\t]+(?:"[^"\\n]*"|'[^'\\n]*')[ \\t]*)?\\)|\\]\\[[^\\]\\n]*\\]`,
     `\\]\\([ \\t]*(?:<[^<>\\n]*|${ADDRESS_PART}(?:\\([^()${SPACE}]*)?)(?:[ \\t]+(?:(?:"[^"\\n]*"?|'[^'\\n]*'?)[ \\t]*)?)?$`,
     "\\]\\[[^\\]\\n]*$",
-    `(?<address>(?:https?://|www\\.)[^${SPACE}<>()\\[\\]\`*]+${site})`,
-    "(?<code>(?<!`)`(?!`)[^`\\n]+`(?!`))",
+    `(?<address>(?:https?://|www\\.)[^${SPACE}<>()\\[\\]\`*]+)`,
     "(?<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar|amp" +
       "|#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6});)",
     `(?<gone>&(?:#[xX]?[0-9A-Fa-f]{0,7}|[a-z]{0,6})$|\\\\(?=[!-/:-@\\[-\`{-~\\r\\n]|$)|!(?=\\[)|[*~\`\\[\\]${UNSEEN}]+)`,
@@ -47,12 +44,7 @@ function markup(site: string): RegExp {
   return new RegExp(parts.join("|"), "g");
 }
 
-const MARKUP = markup("");
-/* A site written without "http" can start with any letter, so only a block that holds one pays for looking. */
-const MARKUP_WITH_SITES = markup(
-  `|(?<![A-Za-z0-9-])[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*${SITE_END}(?:/[^${SPACE}<>()\\[\\]\`*]*)?`
-);
-const HAS_SITE = new RegExp(SITE_END);
+const MARKUP = markup();
 const ANY_SPACE = new RegExp(`[${SPACE}]`);
 const ENTITIES: Record<string, string> = {
   nbsp: " ", ensp: " ", emsp: " ", thinsp: " ", apos: "'", rsquo: "'", lsquo: "'", shy: "", zwnj: "", zwj: "",
@@ -62,12 +54,6 @@ const LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 
 /* The one letter that grows when made small is read as a plain "i", as the back end reads it. */
 const small = (text: string): string => text.replace(/\u0130/g, "i").toLowerCase();
-
-/** True when the words inside code marks are a file name or a path, not words with a mark around them. */
-function isFileName(code: string): boolean {
-  if (ANY_SPACE.test(code)) return false;
-  return /[/\\]|\.[A-Za-z0-9]{1,5}$/.test(code) || (code === code.toLowerCase() && /[-_]/.test(code));
-}
 
 /* The numbers 128 to 159 a web page reads as another character, in order: 146 is a curly apostrophe. */
 const OLD_NUMBERS =
@@ -106,7 +92,7 @@ function readAsSeen(block: string): string {
     if (!(found.startsWith(" ") && read.endsWith(" "))) read += found;
     else read += found.slice(1);
   };
-  const pattern = new RegExp(HAS_SITE.test(block) ? MARKUP_WITH_SITES : MARKUP);
+  const pattern = new RegExp(MARKUP);
   let done = 0;
   for (let found = pattern.exec(block); found; found = pattern.exec(block)) {
     const start = found.index;
@@ -123,10 +109,6 @@ function readAsSeen(block: string): string {
       const after = /^[*~`[\]\\]*/.exec(block.slice(end))![0].length;
       if (LETTER_OR_NUMBER.test(read.slice(-1)) && LETTER_OR_NUMBER.test(block.charAt(end + after))) put("_");
     } else if (kind.address !== undefined) put(small(found[0]).replace(/[-_]/g, "\0"));
-    else if (kind.code !== undefined) {
-      const inner = found[0].slice(1, -1);
-      put(isFileName(inner) ? small(inner).replace(/[-_]/g, "\0") : readAsSeen(inner));
-    }
   }
   put(small(block.slice(done)));
   return read;

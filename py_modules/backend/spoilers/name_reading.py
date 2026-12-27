@@ -21,7 +21,10 @@ How it works:
  2. ``_read()`` turns one block into small letters as they look on screen, and notes where each letter came from.
  3. The name is read the same way, cut into its words, and looked for as whole words.
 
-Gotchas: in a web address, and in a file name inside code marks, a hyphen or underscore does not stand for a space.
+Gotchas: only in an address that starts with "http" or "www.", and in the address of a link, is a name no name: a
+hyphen or underscore there does not stand for a space. Both start before the name, so a name is never read while it is
+typed and then not read any more. A file name or a site without "http" does not say what it is until after the name,
+so it counts as the name.
 Change this file and its twin on the screen together.
 """
 
@@ -47,8 +50,7 @@ _MARKUP = (
     # The same, still being typed:
     r"|\]\([ \t]*(?:<[^<>\n]*|" + _ADDRESS_PART + r"(?:\([^(){space}]*)?)(?:[ \t]+(?:(?:\"[^\"\n]*\"?|'[^'\n]*'?)[ \t]*)?)?\Z"
     r"|\]\[[^\]\n]*\Z)"
-    r"|(?P<address>(?:https?://|www\.)[^{space}<>()\[\]`*]+{site})"
-    r"|(?P<code>(?<!`)`(?!`)[^`\n]+`(?!`))"
+    r"|(?P<address>(?:https?://|www\.)[^{space}<>()\[\]`*]+)"
     r"|(?P<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar|amp"
     r"|#[0-9]{{1,7}}|#[xX][0-9a-fA-F]{{1,6}});)"
     r"|(?P<gone>&(?:#[xX]?[0-9A-Fa-f]{{0,7}}|[a-z]{{0,6}})\Z|\\(?=[!-/:-@\[-`{{-~\r\n]|\Z)|!(?=\[)|[*~`\[\]{unseen}]+)"
@@ -61,16 +63,7 @@ _MARKUP = (
 _PARTS = {"unseen": _UNSEEN, "apostrophe": _APOSTROPHE, "dash": _DASH, "space": _SPACE}
 # The letters any of those can start with: looked at first, the search is three times as quick.
 _MARKUP_RE = re.compile(
-    "(?=[\\]hw`&\\\\!*~\\[_>" + _SPACE + _UNSEEN + _APOSTROPHE + _DASH + "])(?:" + _MARKUP.format(site="", **_PARTS) + ")"
-)
-# A site written without "http" can start with any letter, so only a block that holds one pays for looking.
-_SITE_END = r"\.(?:com|org|net|io|gg|dev|wiki)(?![A-Za-z0-9])"
-_HAS_SITE_RE = re.compile(_SITE_END)
-_MARKUP_WITH_SITES_RE = re.compile(
-    _MARKUP.format(
-        site=r"|(?<![A-Za-z0-9-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*" + _SITE_END + r"(?:/[^" + _SPACE + r"<>()\[\]`*]*)?",
-        **_PARTS,
-    )
+    "(?=[\\]hw`&\\\\!*~\\[_>" + _SPACE + _UNSEEN + _APOSTROPHE + _DASH + "])(?:" + _MARKUP.format(**_PARTS) + ")"
 )
 _AS_SPACE_RE = re.compile("[" + _SPACE + "]")
 _AS_UNSEEN_RE = re.compile("[" + _UNSEEN + "]")
@@ -89,13 +82,6 @@ _ITEM_RE = re.compile(r"[ \t]*(?:[-+*]|[0-9]{1,9}[.)])[ \t]")
 _BETWEEN = r"(?:[-_]+ ?| )"
 _WORD_START_RE = re.compile(r"\b\w")
 _MARKS_RE = re.compile(r"[*~`\[\]\\]*")
-
-
-def _file_name(code: str) -> bool:
-    """True when the words inside code marks are a file name or a path, not words with a mark around them."""
-    if _AS_SPACE_RE.search(code):
-        return False
-    return bool(re.search(r"[/\\]|\.[A-Za-z0-9]{1,5}$", code)) or (code == code.lower() and bool(re.search("[-_]", code)))
 
 
 @lru_cache(maxsize=64)  # small on purpose: one long paragraph, read again with every piece, would pile up
@@ -124,7 +110,7 @@ def _read(block: str) -> tuple[str, tuple[int, ...]]:
             put("\x00" if letter in "-_" else letter.lower()[:1], start + offset)
 
     done = 0
-    for found in (_MARKUP_WITH_SITES_RE if _HAS_SITE_RE.search(block) else _MARKUP_RE).finditer(block):
+    for found in _MARKUP_RE.finditer(block):
         start, end = found.span()
         plain(done, start)
         done = end
@@ -141,13 +127,6 @@ def _read(block: str) -> tuple[str, tuple[int, ...]]:
                 put("_", start)
         elif kind == "address":
             literal(start, end)
-        elif kind == "code":
-            if _file_name(block[start + 1 : end - 1]):
-                literal(start + 1, end - 1)
-            else:
-                inner, inner_places = _read(block[start + 1 : end - 1])
-                for letter, place in zip(inner, inner_places):
-                    put(letter, start + 1 + place)
         elif kind == "entity":
             letter = html.unescape(found.group())[:1]
             if _AS_SPACE_RE.match(letter):

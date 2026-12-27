@@ -90,6 +90,19 @@ class TheAnswer(unittest.TestCase):
         self.assertNotIn("hornet", outside_covers(out))
 
 
+class ACoverOnceShutStaysShut(unittest.TestCase):
+    """While a text is written, no name is read in it and then not read any more, because of what came after."""
+
+    def test_while_an_address_or_a_file_name_is_typed(self):
+        rows = TABLE["named"] + TABLE["not_named"]
+        texts = [case for case in rows if re.search(r"address|domain|file name|path", case["why"])]
+        self.assertGreater(len(texts), 8)
+        for case in texts:
+            with self.subTest(case["why"], text=case["text"]):
+                read = [reads_as_name(case["text"][:end], case["name"]) for end in range(1, len(case["text"]) + 1)]
+                self.assertEqual(read, sorted(read), [case["text"][:end] for end, found in enumerate(read, 1) if found][:1])
+
+
 class TheButtonsAndTheStepList(unittest.TestCase):
     def test_a_name_in_any_spelling_is_swapped(self):
         for case in TABLE["named"]:
@@ -124,7 +137,7 @@ class AnOrdinaryAnswerKeepsMoving(unittest.TestCase):
     def test_marks_and_dashes_at_the_end_hold_nothing_back(self):
         for text in ("Go left. *", "Go left. **", "Use the dash -", "Jump, then -", "Press A.\n- ", "Press A.\n",
                      "Roll. _", "Roll. ~~", "Roll. [", "Fill it, then soul -", "Refill your soul\n\n",
-                     "Refill your soul\n- ", "## Your soul\n", "A soul. ", "See soul-master.wiki."):
+                     "Refill your soul\n- ", "## Your soul\n", "A soul. ", "See www.example.com/soul-master."):
             with self.subTest(text=text):
                 self.assertEqual(self.live(text), text)
 

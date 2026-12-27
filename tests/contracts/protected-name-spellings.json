@@ -1,5 +1,5 @@
 {
- "about": "Which texts name a protected name when read the way a person sees them: marks for bold, italics, struck out, code and links off, apostrophes and white space alike, a single line break inside a paragraph too, hyphen, underscore and space between the words of a name alike. The back end (reads_as_name, tests/test_protected_name_spellings.py) and the screen (readsAsName, src/features/spoilers/protectedNameSpellings.test.tsx) run the same cases. 'named' must be found, 'not_named' must not.",
+ "about": "Which texts name a protected name when read the way a person sees them: marks for bold, italics, struck out, code and links off, apostrophes and white space alike, a single line break inside a paragraph too, hyphen, underscore and space between the words of a name alike. The back end (reads_as_name, tests/test_protected_name_spellings.py) and the screen (readsAsName, src/features/spoilers/protectedNameSpellings.test.tsx) run the same cases. 'named' must be found, 'not_named' must not. A file name or a site written without http counts as the name; only an address with http or www, and the address of a link, do not.",
  "named": [
   {
    "why": "as in the notes",
@@ -340,6 +340,36 @@
    "why": "a number that stands for nothing inside a word",
    "name": "Soul Master",
    "text": "Soul Mas&#1;ter"
+  },
+  {
+   "why": "a bare domain",
+   "name": "Soul Master",
+   "text": "See soul-master.wiki today."
+  },
+  {
+   "why": "a file name in code marks",
+   "name": "Soul Master",
+   "text": "Open `soul-master.lua` first."
+  },
+  {
+   "why": "a plain lower case file name in code marks",
+   "name": "Soul Master",
+   "text": "Open `soul_master` first."
+  },
+  {
+   "why": "a path in code marks",
+   "name": "Soul Master",
+   "text": "Open `mods/Soul-Master/init` first."
+  },
+  {
+   "why": "a bare domain with the name in its path",
+   "name": "Soul Master",
+   "text": "See example.com/Soul_Master today."
+  },
+  {
+   "why": "a path in plain words",
+   "name": "Soul Master",
+   "text": "Open mods/Soul-Master/init first."
   }
  ],
  "not_named": [
@@ -424,29 +454,9 @@
    "text": "See www.example.com/Soul_Master today."
   },
   {
-   "why": "a bare domain",
-   "name": "Soul Master",
-   "text": "See soul-master.wiki today."
-  },
-  {
    "why": "a web address behind a link",
    "name": "Soul Master",
    "text": "See [this page](https://example.com/soul-master) today."
-  },
-  {
-   "why": "a file name in code marks",
-   "name": "Soul Master",
-   "text": "Open `soul-master.lua` first."
-  },
-  {
-   "why": "a plain lower case file name in code marks",
-   "name": "Soul Master",
-   "text": "Open `soul_master` first."
-  },
-  {
-   "why": "a path in code marks",
-   "name": "Soul Master",
-   "text": "Open `mods/Soul-Master/init` first."
   },
   {
    "why": "a short name inside a word",
@@ -477,6 +487,11 @@
    "why": "one letter of a name with an and sign",
    "name": "Q&A",
    "text": "Go to the Q today."
+  },
+  {
+   "why": "a web address inside code marks",
+   "name": "Soul Master",
+   "text": "Type `https://example.com/soul-master` in."
   }
  ]
 }

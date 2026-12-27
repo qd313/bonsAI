@@ -31,6 +31,15 @@ describe("the table of spellings", () => {
   });
 });
 
+describe("a name once read while a text is written", () => {
+  const texts = [...table.named, ...table.not_named].filter(({ why }) => /address|domain|file name|path/.test(why));
+
+  it.each(texts)("is still read at the end: $why", ({ name, text }) => {
+    const read = Array.from(text, (_, end) => readsAsAName(text.slice(0, end + 1), [name]));
+    expect(read.indexOf(true) === -1 || read.slice(read.indexOf(true)).every(Boolean)).toBe(true);
+  });
+});
+
 describe("a cover that names a protected thing", () => {
   /* Both ways a cover opens by itself: the person allowed spoilers, or asked about something the cover also names. */
   const allowed = (name: string) => ({ spoilerConsentEffective: true, protectedNames: [name] });

@@ -50,6 +50,13 @@ class CoversInThinking(unittest.TestCase):
             with self.subTest(text):
                 self._never_shows(text, ["Grey Prince"])
 
+    def test_no_word_shows_that_the_name_check_alone_would_hide(self) -> None:
+        """A cover swallowed the name, and with it the reason its sentence was hidden."""
+        text = f"Ask him about {F}bonsai-spoiler Grey Prince {F} under the bench."
+        self.assertEqual(cover_thinking_text(text, ["Grey Prince"]), "[hidden]")
+        text = f"He sells it.{F}bonsai-spoiler\nGrey Prince.\n{F} at night, says Grey Prince."
+        self.assertNotIn("night", cover_thinking_text(text, ["Grey Prince"]))
+
     def test_a_sentence_that_only_speaks_of_the_mark_is_left_in(self) -> None:
         for text in (
             f"Put it in {F}bonsai-spoiler fences, then write.\nNext line.",

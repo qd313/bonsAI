@@ -482,6 +482,10 @@ _RAW_FENCE_MARKER_RE = re.compile(r"```[a-zA-Z0-9_-]*")
 _THINKING_REDACTION = "[hidden]"
 
 
+def _bare_of_marks(unit: str) -> str:
+    return _RAW_FENCE_MARKER_RE.sub("", unit)
+
+
 def cover_thinking_text(
     text: str,
     protected_names: Sequence[str],
@@ -500,18 +504,19 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    text = _RAW_FENCE_MARKER_RE.sub("", hide_covers_in_thinking(text, _THINKING_REDACTION))
-    if not protected_names:
-        return text
-    names = [n.strip() for n in protected_names if (n or "").strip()]
-    if not names:
-        return text
+    names = [n.strip() for n in protected_names or () if (n or "").strip()]
+    if names:
+        text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)
+    # The covers last, so a cover never takes away the name its sentence was hidden for.
+    return _bare_of_marks(hide_covers_in_thinking(text, _THINKING_REDACTION))
+
+
+def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
+    """Every sentence naming a protected thing swapped for the placeholder. Its fence marks stay, for the covers."""
     units = _split_sentence_units(text)
-    if not units:
-        return text
     hold_back_len = 0
     if hold_back_incomplete_trailing:
-        last_unit = units[-1]
+        last_unit = _bare_of_marks(units[-1]) if units else ""
         if (
             not _trailing_unit_is_terminated(last_unit)
             and not _unit_mentions_protected_name(last_unit, names)
@@ -523,10 +528,11 @@ def cover_thinking_text(
     for i, unit in enumerate(units):
         if hold_back_len and i == last_index:
             continue
-        if _unit_mentions_protected_name(unit, names):
+        if _unit_mentions_protected_name(_bare_of_marks(unit), names):
             stripped = unit.rstrip()
             trailing_ws = unit[len(stripped) :]
-            out.append(f"{_THINKING_REDACTION}{trailing_ws}" if stripped else unit)
+            marks = "".join(re.findall(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?", unit))
+            out.append(f"{marks}{_THINKING_REDACTION}{trailing_ws}" if stripped else unit)
         else:
             out.append(unit)
     return "".join(out)

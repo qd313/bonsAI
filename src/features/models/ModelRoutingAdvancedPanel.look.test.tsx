@@ -7,7 +7,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ModelRoutingAdvancedPanel } from "./ModelRoutingAdvancedPanel";
-import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
+import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 
 function draw(onReadModelPolicy = vi.fn()) {
   render(
@@ -32,6 +32,8 @@ describe("the Read model policy button", () => {
     expect(button.style.color).toBe(glass.style.color);
     expect(button.style.width).toBe("fit-content");
     expect(button.classList.contains(FOCUS_RING_BTN_CLASS)).toBe(true);
+    // The box round it ends at the button's own bottom edge (plan118-T2-GRAY.json): the frame goes inside.
+    expect(button.classList.contains(FOCUS_RING_INSET_CLASS)).toBe(true);
   });
 
   it("still opens the policy on a click", () => {

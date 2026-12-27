@@ -14,7 +14,7 @@ import React from "react";
 import { Button, Focusable, ToggleField } from "@decky/ui";
 import { MODEL_POLICY_SETTINGS_INTRO, type ModelPolicyTierId } from "./modelPolicy";
 import { textPx } from "../../styles/textPx";
-import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
+import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { KIDS_LOCK_ADVANCED_LINE, sayKidsLockKeepsSwitch } from "./kidsLockSwitches";
 
@@ -68,9 +68,10 @@ export function ModelRoutingAdvancedPanel({
         checked={modelAllowHighVramFallbacks}
         onChange={onModelAllowHighVramFallbacksChange}
       />
-      {/* Gray like the plugin's other buttons: with no fill of its own Steam paints it white all the time. */}
+      {/* Gray like the plugin's other buttons: with no fill of its own Steam paints it white all the time. Its frame goes
+          inside its edge, because the box ends right under it. */}
       <Button
-        className={FOCUS_RING_BTN_CLASS}
+        className={`${FOCUS_RING_BTN_CLASS} ${FOCUS_RING_INSET_CLASS}`}
         style={{ ...SETTINGS_GLASS_BTN, width: "fit-content" }}
         onClick={(e) => {
           e.preventDefault();

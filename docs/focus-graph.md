@@ -207,6 +207,10 @@ whatever Down from the utility row already reached (the chip grid, a permission 
   Steam's own scroll (`placedByItself`) and the bar's lift (`liftForFocus`) leave it alone. It draws its own white frame,
   for Steam's kept the size of the closed row. *Why:* Down went straight past the lower 170 points of a 461-point note
   (plan 118, 2026-12-27). Pinned by `openedNoteReading.test.tsx`.
+- **A stop that steps through its own height answers a direction in its move handlers only.** Steam sends every press twice
+  to a control: first the button (`onButtonDown`, a number, its answer ignored), then the direction (`onMoveDown`). So
+  `onButtonDown` reads named presses only there (`isDownDeckButtonEvent`, never `isDeckDirectionDownEvent`). *Why:* the
+  first call read the note on to its end and the second left it, in one press, 3 of 3.
 - **It is registered in a map local to its file** (`kbNotesBlockEls`), because `ReplyStopId` in `replyStopRegistry.ts`
   is a closed list this control could not extend. Its header also has its own Steam nav node (`registerRowNav`), so
   every way onto it is Steam's transfer first, and a plain `focus()` is the fallback. With only the plain `focus()`, the

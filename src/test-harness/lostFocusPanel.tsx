@@ -12,7 +12,9 @@
  *         moves the page's focus, and the ring follows it only while the page has the browser's focus: the
  *         ring hears the focus event, which a page without focus never gets. `press` runs the move handlers
  *         the way Steam calls them (the ringed element's, then its containers'); a press no handler claims is
- *         Steam's own, and the caller says where Steam's own step goes.
+ *         Steam's own, and the caller says where Steam's own step goes. Before that every `onButtonDown` on the way up
+ *         hears the same press, as a numbered button, and its answer counts for nothing (steamui: the button's event is
+ *         sent first, and the direction's event after it to the same control). A control that acts on both acts twice.
  *         After a transfer the mark comes a moment later, as on the Deck (steamMark.ts), the page focused or not.
  *         With `steamCalls` the ring's moves are also told to the controls themselves (`onGamepadFocus`, `onGamepadBlur`),
  *         page focused or not, as the Deck does (plan118-B0-STEAM-CALL: 12 of 12 with the focus lost, 6 of 6 with it).
@@ -31,7 +33,10 @@ export type PanelNavEl = HTMLElement & { __nav?: Handlers };
 export type MoveKey = "onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight";
 
 /** The handlers Steam itself calls on a Focusable, kept on the element for `press`. */
-const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onCancel", "onGamepadFocus", "onGamepadBlur", "fnScrollIntoViewHandler"];
+const KEPT = ["onButtonDown", "onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onCancel", "onGamepadFocus", "onGamepadBlur", "fnScrollIntoViewHandler"];
+
+/** Steam's numbers for the four directions, as `onButtonDown` gets them. */
+const BUTTON: Record<MoveKey, number> = { onMoveUp: 9, onMoveDown: 10, onMoveLeft: 11, onMoveRight: 12 };
 
 export interface PanelPage {
   doc: Document;
@@ -133,8 +138,9 @@ export function mountPanelPage({ steamCalls = false } = {}): PanelPage {
       tellControls(el);
     },
     press(key, steamStep) {
-      let el = page.ring() as PanelNavEl | null;
-      const from = el;
+      const from = page.ring() as PanelNavEl | null;
+      for (let up = from; up; up = up.parentElement as PanelNavEl | null) up.__nav?.onButtonDown?.({ detail: { button: BUTTON[key] } });
+      let el = from;
       while (el) {
         const h = el.__nav?.[key];
         if (h && h({ stopPropagation: () => {} }) === true) return "claimed";

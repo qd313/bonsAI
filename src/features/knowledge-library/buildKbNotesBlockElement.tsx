@@ -30,7 +30,7 @@ import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { focusPerTurnRow, registerRowNav } from "../../shared/dpad/focusPerTurnRow";
 import { highlightCalls } from "../../shared/dpad/highlightCalls";
-import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../shared/dpad/focusNavigation";
+import { isDownDeckButtonEvent, isUpDeckButtonEvent } from "../../shared/dpad/focusNavigation";
 import { focusUpFromBelowContextChipLadder, queryLiveTurnSlot } from "../../shared/dpad/liveTurnFocusGraph";
 import { getReplyStop } from "../../shared/dpad/replyStopRegistry";
 import { setLineRidingUnder } from "../../shared/dpad/useDockClearanceOnFocus";
@@ -459,11 +459,13 @@ export function buildKbNotesBlockElement(args: {
            The first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("notes-block", evt),
         onMoveRight: () => true,
+        /* Named presses only (tests, a desktop keyboard). Steam sends one press here first and to the moves above after,
+           whatever this answers: acting on both read the note on and left it in the same press. */
         onButtonDown: (evt: unknown) => {
           const el = blockEl();
           if (el && !elementHasGamepadFocus(el)) return false;
-          if (isDeckDirectionUpEvent(evt)) return moveUp();
-          if (isDeckDirectionDownEvent(evt)) return moveDown();
+          if (isUpDeckButtonEvent(evt)) return moveUp();
+          if (isDownDeckButtonEvent(evt)) return moveDown();
           return false;
         },
         ...(onCancel

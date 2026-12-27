@@ -163,6 +163,35 @@ class CoversBesideBrokenMarks(unittest.TestCase):
                     self.assertNotIn("Grey Prince", _uncovered(finished), finished)
                     self.assertEqual(cover_named_spoilers(finished, NAMES), finished, "read twice, the same")
 
+    def test_a_cover_deep_in_a_list_ends_at_its_own_mark(self) -> None:
+        # It ran on over the rest, took in the name asked about, and the screen opened it for that name.
+        after = f"- Grimthak is big.\n\n{F}bonsai-spoiler\nHe falls.\n{F}\n\nThen rest."
+        for name, item, blanks in (("step 10", "10. ", 4), ("step 100", "100. ", 5), ("bullets", "- Look\n  - ", 4)):
+            for mark in (F, F + "`"):
+                written = f"Hornet waits.\n\n{item}{mark}bonsai-spoiler\n{' ' * blanks}He dies.\n{' ' * blanks}{mark}\n{after}"
+                for end in range(1, len(written) + 1):
+                    live = end < len(written)
+                    out = cover_named_spoilers(
+                        written[:end], ["Hornet"], hold_back_incomplete_trailing=live, answer_is_whole=not live
+                    )
+                    for kind, part in _split_fenced_segments(out):
+                        if "He dies" in part:
+                            self.assertEqual((kind, "Grimthak" in part), ("fence", False), (name, end, out))
+                self.assertIn("Grimthak is big.", _uncovered(out))
+                self.assertIn("Then rest.", _uncovered(out))
+
+    def test_an_end_mark_further_in_than_the_words_of_its_list_does_not_end_the_cover(self) -> None:
+        for item, blanks in (("- ", 4), ("10. ", 6), ("- Look\n  - ", 5)):
+            written = f"{item}{F}bonsai-spoiler\n    Press A.\n{' ' * blanks}{F}\n{F}\n{HIDDEN}\n\nThen rest."
+            self.assertNotIn(HIDDEN, _uncovered(cover_named_spoilers(written, ["Hornet"])), written)
+
+    def test_a_mark_at_the_end_of_a_cover_that_ran_on_waits_for_what_follows(self) -> None:
+        # The first letters of the next cover's mark look like this one's end, for one step.
+        for end_mark in (f"He dies.{F}", f"He dies.\n    {F}"):
+            written = f"Hornet waits.\n\n{F}bonsai-spoiler\n{end_mark}\n- Grimthak is big.\n\n{F}"
+            out = cover_named_spoilers(written, ["Hornet"], hold_back_incomplete_trailing=True, answer_is_whole=False)
+            self.assertNotIn("He dies", out)
+
     def test_the_next_question_does_not_carry_the_hidden_words(self) -> None:
         """Not in the chat's memory and not in the text its summary is made from, for a whole answer as it is saved
         and for one stopped inside the hidden words; every other word is told."""

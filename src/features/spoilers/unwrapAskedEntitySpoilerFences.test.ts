@@ -415,6 +415,23 @@ describe("a cover opens for the name of the thing asked about, never for an ordi
     expect(opens(FALSE_KNIGHT, "How do I beat the first troll in God of War?")).toBe(false);
   });
 
+  it("stays shut when the cover ran on over the next one, so its words may be anybody's", () => {
+    const opts = { question: "How do I beat Grimthak?" };
+    const fence = "```";
+    const ranOn = `${fence}bonsai-spoiler\nHe dies.\n- Grimthak is big.\n\n${fence}bonsai-spoiler\nHe falls.\n${fence}\n\nThen rest.`;
+    expect(unwrapAskedEntitySpoilerFences(ranOn, opts)).toBe(ranOn);
+    expect(answerKeepsAShutCover(ranOn, true, opts)).toBe(true);
+    expect(shouldUnwrapSpoilerFence(ranOn, opts)).toBe(false);
+    const intoALonger = ranOn.replace(`\n\n${fence}bonsai-spoiler\nHe falls.\n${fence}`, `\n\n${fence}\`bonsai-spoiler\nHe falls.\n${fence}\``);
+    expect(intoALonger).not.toBe(ranOn);
+    expect(unwrapAskedEntitySpoilerFences(intoALonger, opts)).toBe(intoALonger);
+    /* Two covers, each with its own end: only the one that names him opens. */
+    const two = `${fence}bonsai-spoiler\nGrimthak is big.\n${fence}\n\n${fence}bonsai-spoiler\nHe falls.\n${fence}`;
+    expect(unwrapAskedEntitySpoilerFences(two, opts)).toBe(`Grimthak is big.\n\n${fence}bonsai-spoiler\nHe falls.\n${fence}`);
+    /* The person's yes and a game with no story open everything, as before. */
+    expect(unwrapAskedEntitySpoilerFences(ranOn, { ...opts, spoilerConsentEffective: true })).not.toBe(ranOn);
+  });
+
   it("still opens for a boss asked about by name", () => {
     for (const question of [
       "How do I beat the False Knight?",

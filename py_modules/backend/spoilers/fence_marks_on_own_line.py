@@ -91,9 +91,11 @@ def move_midline_fence_openers_to_line_start(
     A mark with a partner on its line is code in a sentence and stays where it is (code_in_a_sentence.py).
     A mark stuck to a word may not end its cover (stuck_closing_mark.py): it goes then, and so do loose marks below
     the cover, which would now be counted the wrong way round. ``answer_is_whole`` is True
-    only when no more of the answer can arrive. A mark too far in to close its block goes too, and behind a bullet or
-    a quote mark the screen does see it as the cover's end: from there no mark alone ends that cover, so the rest of
-    the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
+    only when no more of the answer can arrive. In a bullet inside a bullet, or from step 10 on, a cover's words start
+    four blanks in or more, and a mark right there is its end. Any other mark too far in to close its block goes too,
+    and behind a bullet or a quote mark the screen does see it as the cover's end: from there no mark alone ends that
+    cover, so the rest of the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks
+    what stood closed. After a mark that went, one at the very end of a live answer waits: it may start the next cover.
 
     ``as_drawn``: a cover's marks read as the screen draws an answer nobody has tidied (unfound_boss_names.py). A
     mark stuck to a word under a cover opened on an earlier line stays where it is, as the cover's own text, so
@@ -110,9 +112,11 @@ def move_midline_fence_openers_to_line_start(
     open_length = 0
     in_cover = False
     open_indent = 0
+    words_at = 0  # where the words of the list item start that holds the open cover, when four blanks in or more
     opened_at = 0  # where the line of the open block's mark starts
     on_list = False  # that mark stood behind a bullet, a number or a quote mark
     held = False  # a mark of that cover was thrown away as too far in: no mark alone ends it any more
+    ran_on = False  # any mark of the open cover was thrown away
     thrown = loose = False  # a stuck mark of the open cover went; that cover has ended, and loose marks go too
     opened_behind = ""  # what stood before the open block's mark, bullets blank: a closer may stand behind the same
     for m in _ANY_FENCE_MARKER_RE.finditer(text):
@@ -126,8 +130,9 @@ def move_midline_fence_openers_to_line_start(
             pos = start
             continue
         indent = 0 if before.strip() else len(before)
-        if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
-            held = held or (in_cover and on_list)
+        too_far_in = open_length and indent >= open_indent + 4 and indent != words_at
+        if too_far_in and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            held, ran_on = held or (in_cover and on_list), ran_on or in_cover
             pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
             continue
         # With the stuck mark gone one mark fewer is counted: a loose one below would open a code box, where no
@@ -151,14 +156,16 @@ def move_midline_fence_openers_to_line_start(
         if in_cover and open_length and length >= open_length and not rest_of_line.strip():
             stuck = before.strip() and not _LIST_OR_QUOTE_RE.match(before)
             cover = (opened_at, open_indent, open_length)
-            stays = held or (stuck and mark_leaves_cover_open(text, cover, m, answer_is_whole))
+            waits = ran_on and not answer_is_whole and not text[m.end() :].strip()
+            stays = held or waits or (stuck and mark_leaves_cover_open(text, cover, m, answer_is_whole))
             if stays and not every_mark_ends:
-                thrown = True
+                thrown = ran_on = True
                 pos = m.end()  # the mark goes, and the words below it stay hidden
                 continue
         if not open_length:
             opened_at, on_list, held = start - len(before), bool(_LIST_OR_QUOTE_RE.match(before)), False
-            open_indent = indent
+            open_indent, ran_on = indent, False
+            words_at = len(before) if on_list and named and not re.search(r"[>\t]", before) else 0
             opened_behind = re.sub(r"[^\s>]", " ", before)
         if start > 0 and text[start - 1] != "\n":
             out.append("\n")
@@ -180,5 +187,6 @@ def move_midline_fence_openers_to_line_start(
             pos = start + open_length
             open_length = length - open_length
             opened_at, on_list, held, thrown = start - len(before), False, False, False
+            words_at, ran_on = 0, False
     out.append(text[pos:])
     return set_covers_apart("".join(out))

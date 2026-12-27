@@ -164,6 +164,25 @@
   ],
   "cover_in_a_list": [
     {
+      "name": "a cover on step 10, its end mark where the step's words start",
+      "written": "Go left.\n\n10. ```bonsai-spoiler\n    The boss is your father.\n    ```\n11. Heal first.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Heal first."
+      ]
+    },
+    {
+      "name": "a cover on a bullet inside a bullet, its end mark where the words start",
+      "written": "Go left.\n\n- Look:\n  - ```bonsai-spoiler\n    The boss is your father.\n    ```\n- Heal first.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Look:",
+        "Heal first."
+      ]
+    },
+    {
       "name": "a cover on a bullet, its words not indented",
       "written": "Go left.\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [

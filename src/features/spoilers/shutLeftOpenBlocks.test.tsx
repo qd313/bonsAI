@@ -147,9 +147,12 @@ describe("a cover whose marks went wrong, on a turn with no name to protect", ()
     expect(strategyBranchesCoverState(answer, true, facts)).toBe("shut");
     const notes = [{ name: "Dragonborn" }] as unknown as KbAttachedNote[];
     expect(kbNotesToShow({ question, answer }, true, notes, facts)).toEqual([]);
-    // While it is still arriving the bubble draws those words, and the notes line may stand under them.
-    expect(read(answer, true, { askQuestion: question })).toContain("Alduin wakes");
-    expect(kbNotesToShow({ question, answer, arriving: true }, true, notes, facts)).toHaveLength(1);
+    // While it is still arriving too: nobody knows yet where it ends. With its end the words are drawn, and the notes line.
+    expect(read(answer, true, { askQuestion: question })).not.toContain("Alduin wakes");
+    expect(kbNotesToShow({ question, answer, arriving: true }, true, notes, facts)).toEqual([]);
+    const ended = `${answer}\n${F}\n\nHeal`;
+    expect(read(ended, true, { askQuestion: question })).toContain("Alduin wakes");
+    expect(kbNotesToShow({ question, answer: ended, arriving: true }, true, notes, facts)).toHaveLength(1);
   });
 
   it("leaves a code box readable that was closed, or that no cover stands before", () => {

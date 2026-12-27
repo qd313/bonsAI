@@ -197,6 +197,8 @@ import type {
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { useStreamScrollPin } from "../stream/useStreamScrollPin";
 import { turnPiece, useLiveTurnTwin } from "./useLiveTurnTwin";
+import { holdPlaceOnReturn } from "../bubble/holdPlaceOnReturn";
+import { placeWaitsForMain } from "../../../shared/dpad/answerPartLeft";
 import type { AskModeChoice } from "../../ask/bar/askMode";
 import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../../types/backgroundAsk";
 import type { ReplyMicroActionId } from "../reply-actions/replyMicroActions";
@@ -881,11 +883,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
 
   /* The live turn's row and its saved twin are one element (useLiveTurnTwin.ts). */
   const twin = useLiveTurnTwin(showLiveTurn, askThreadCollapsed.map((t) => t.id), activeChatSlotId);
+  useLayoutEffect(holdPlaceOnReturn, []);
   useEffect(() => {
     /* Not when the chat reload makes the live turn its saved twin: the turn is already where it
        was, and "nearest" from there would scroll a long answer back up to its question. */
     if (!expandedTurnKey || expandedTurnKey === twin.twinNow) return;
     window.requestAnimationFrame(() => {
+      if (placeWaitsForMain()) return; // back from another tab, the page is held where it was left
       const header = getUiDocument().querySelector(
         `[data-bonsai-turn-id="${expandedTurnKey}"]`
       ) as HTMLElement | null;

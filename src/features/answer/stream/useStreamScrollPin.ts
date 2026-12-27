@@ -9,6 +9,7 @@
  * Does not: Find scroll containers — see chatPanelScroll.findTabContentsScroll.
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { placeWaitsForMain } from "../../../shared/dpad/answerPartLeft";
 import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { liftAboveDock } from "../../../shared/dpad/useDockClearanceOnFocus";
 import { sizeObserverOf } from "../../../shared/sizeObserverOf";
@@ -315,6 +316,8 @@ export function useStreamScrollPin(
     const tailBelowFold = () => anchor.getBoundingClientRect().bottom - visibleBottom(scroll);
 
     const follow = () => {
+      /* Back on Main while the answer is still being written: the page is held at the place that was left. */
+      if (enabled && placeWaitsForMain()) return;
       /* While the answer writes, the transcript under a page that follows never gets shorter for a
          moment: at the end of its range the browser would pull the page back by as much (followFloor.ts). */
       if (enabled) keepFollowFloor(anchor, pinnedTopRef.current == null);

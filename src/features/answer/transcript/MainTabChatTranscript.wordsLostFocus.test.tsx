@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { glideEveryPress, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { WALK_RULES, steamBubbleGlide, steamGlide } from "../../../test-harness/deckAnswerWalk";
 import { chatProps } from "../../../test-harness/earlierListTestKit";
-import { registerAnswerBubbleNav } from "../../../shared/dpad/answerBubbleElRegistry";
+import { answerBubbleNav } from "../../../shared/dpad/answerBubbleElRegistry";
 import { clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
 import type { PanelNavEl } from "../../../test-harness/lostFocusPanel";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTabChatTranscript";
@@ -146,7 +146,7 @@ describe.each([
       pane.scrollTop = start;
       /* A transfer onto the whole answer is noted: Steam glides the whole answer after it. */
       const toWholeAnswer = vi.fn(() => true);
-      registerAnswerBubbleNav("live", { current: { TakeFocus: toWholeAnswer } });
+      answerBubbleNav("live").current = { TakeFocus: toWholeAnswer };
       await walk.press("onMoveUp");
       expect(at()).toBe("kiting");
       if (toWholeAnswer.mock.calls.length > 0) steamBubbleGlide(bubble, pane, 48, 765);

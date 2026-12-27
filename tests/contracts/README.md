@@ -18,6 +18,7 @@ cross-runtime plumbing: neither test shells out to the other toolchain.
 | `passed-over-messages.json` | `tests/test_passed_over_message.py` | `src/features/answer/transcript/MainTabChatTranscript.noAiRow.test.tsx` |
 | `power-questions.json` | `tests/test_power_words_need_company.py` | `src/features/preset-carousel/presets.test.ts` |
 | `covers-beside-broken-marks.json` | `tests/test_covers_beside_broken_marks.py` | `src/features/spoilers/coversBesideBrokenMarks.test.tsx` |
+| `protected-name-spellings.json` | `tests/test_protected_name_spellings.py` | `src/features/spoilers/protectedNameSpellings.test.tsx` |
 
 ## `settings-defaults.json`
 

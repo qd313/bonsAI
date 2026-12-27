@@ -21,7 +21,8 @@ How it works: The file holds three separate jobs, each a set of plain functions.
      `cover_thinking_text()`, which does the same for the model's thinking, but swaps the
      sentence for a short placeholder because thinking is shown as plain text. While a reply is
      still arriving, a last sentence that might be growing into a protected name is held back
-     instead of shown.
+     instead of shown. Whether a sentence names one is answered in protected_name_matching.py:
+     letter for letter, and as a person reads it (marks off, over a line break).
 """
 
 from __future__ import annotations
@@ -37,6 +38,12 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 # that reach it through this module keep working unchanged.
 from backend.strategy.branch_menu_example_guard import (  # noqa: F401
     drop_branch_menu_copying_the_worked_example,
+)
+from backend.spoilers.protected_name_matching import (
+    could_be_growing_into_a_protected_name,
+    letters_of_a_forming_name,
+    named_units,
+    unit_mentions_protected_name,
 )
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
 from backend.spoilers.thinking_covers import hide_covers_in_thinking
@@ -190,22 +197,6 @@ def run_verifier_second_pass(
 # names something the caller says is protected, and fence it, leaving anything already fenced
 # (a real cover, a doubled block, the strategy-branches
 # menu) completely alone.
-_PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
-
-
-def _protected_name_pattern(name: str) -> "re.Pattern[str]":
-    pat = _PROTECTED_NAME_RE_CACHE.get(name)
-    if pat is None:
-        pat = re.compile(rf"(?<![a-z0-9]){re.escape(name.lower())}s?(?![a-z0-9])")
-        _PROTECTED_NAME_RE_CACHE[name] = pat
-    return pat
-
-
-def _unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
-    low = unit.lower()
-    return any(_protected_name_pattern(n).search(low) for n in names)
-
-
 # Fences are read the way the panel reads them (src/features/answer/markdown/markdownFenceReader.ts, ``stepFence``):
 # a line starting with three or more backticks OR tildes opens one; only a line holding nothing
 # but the same mark, at least as long as the opener, closes it (indent in front of a closer is
@@ -318,12 +309,15 @@ def _split_sentence_units(text: str) -> list[str]:
     return units
 
 
-def _cover_sentences_in_text(text: str, names: Sequence[str]) -> str:
+def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
     Consecutive protected sentences share a single fence rather than one each -- two fences
     back to back, wrapping the same reply, is exactly the doubled-block shape (a block
     whose markers are written twice); this is what keeps this checker from ever producing that shape itself.
+
+    ``held_back``: letters at the end that are not handed on yet. Which sentences name something is read off the whole
+    text first, so holding back the rest of a name never leaves its first half in view.
     """
     units = _split_sentence_units(text)
     out: list[str] = []
@@ -338,44 +332,18 @@ def _cover_sentences_in_text(text: str, names: Sequence[str]) -> str:
             return
         out.append(f"\n```bonsai-spoiler\n{body}\n```\n")
 
-    for unit in units:
-        if _unit_mentions_protected_name(unit, names):
+    left = len(text) - held_back
+    for unit, named in zip(units, named_units(units, names)):
+        if left <= 0:
+            break
+        left -= len(unit)
+        if named:
             buffer.append(unit)
         else:
             _flush()
             out.append(unit)
     _flush()
     return "".join(out)
-
-
-_WORD_START_RE = re.compile(r"\b\w")
-
-
-def _could_be_growing_into_a_protected_name(unit: str, names: Sequence[str]) -> bool:
-    """True when the still-being-typed tail of ``unit`` could still turn into a protected name
-    once more characters arrive -- "Soul Ma" does not yet match ``_unit_mentions_protected_name``
-    against "Soul Master", so without this check it would show on screen, uncovered, for exactly
-    as long as it takes the rest of the word to arrive.
-
-    Tries every word-boundary-starting suffix of ``unit`` (not just its last single word, so a
-    name's *second* word forming -- "Soul Ma" against "Soul Master" -- is caught too) against
-    being a prefix of a protected name; a suffix already as long as the full name is skipped,
-    since a real match there would already have been caught above.
-    """
-    low = re.sub(r"\s+", " ", unit.strip().lower())
-    if not low:
-        return False
-    for name in names:
-        name_low = re.sub(r"\s+", " ", (name or "").strip().lower())
-        if not name_low:
-            continue
-        for wm in _WORD_START_RE.finditer(low):
-            suffix = low[wm.start() :]
-            if len(suffix) >= len(name_low):
-                continue
-            if name_low.startswith(suffix):
-                return True
-    return False
 
 
 def _trailing_unit_is_terminated(unit: str) -> bool:
@@ -448,10 +416,12 @@ def cover_named_spoilers(
                     last_unit = trailing_units[-1]
                     if (
                         not _trailing_unit_is_terminated(last_unit)
-                        and not _unit_mentions_protected_name(last_unit, names)
-                        and _could_be_growing_into_a_protected_name(last_unit, names)
+                        and not named_units(trailing_units, names)[-1]
+                        and could_be_growing_into_a_protected_name(last_unit, names)
                     ):
                         hold_back_len = len(last_unit)
+            # The same as a person reads it, over line breaks and through half-typed marks.
+            hold_back_len = max(hold_back_len, letters_of_a_forming_name(_split_sentence_units(last_chunk), names))
     out: list[str] = []
     last_index = len(segments) - 1
     for i, (kind, chunk) in enumerate(segments):
@@ -465,10 +435,7 @@ def cover_named_spoilers(
                 continue
             out.append(chunk)
             continue
-        text = chunk
-        if hold_back_len and i == last_index:
-            text = chunk[: len(chunk) - hold_back_len]
-        out.append(_cover_sentences_in_text(text, names))
+        out.append(_cover_sentences_in_text(chunk, names, hold_back_len if i == last_index else 0))
     return "".join(out)
 
 
@@ -514,21 +481,24 @@ def cover_thinking_text(
 def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
     """Every sentence naming a protected thing swapped for the placeholder. Its fence marks stay, for the covers."""
     units = _split_sentence_units(text)
-    hold_back_len = 0
+    named = named_units(units, names, _bare_of_marks)
+    left = len(text)
     if hold_back_incomplete_trailing:
+        hold_back_len = letters_of_a_forming_name(units, names, _bare_of_marks)
         last_unit = _bare_of_marks(units[-1]) if units else ""
         if (
             not _trailing_unit_is_terminated(last_unit)
-            and not _unit_mentions_protected_name(last_unit, names)
-            and _could_be_growing_into_a_protected_name(last_unit, names)
+            and not named[-1]
+            and could_be_growing_into_a_protected_name(last_unit, names)
         ):
-            hold_back_len = len(last_unit)
+            hold_back_len = max(hold_back_len, len(units[-1]))
+        left -= hold_back_len
     out: list[str] = []
-    last_index = len(units) - 1
-    for i, unit in enumerate(units):
-        if hold_back_len and i == last_index:
-            continue
-        if _unit_mentions_protected_name(_bare_of_marks(unit), names):
+    for unit, is_named in zip(units, named):
+        if left <= 0:
+            break
+        left -= len(unit)
+        if is_named:
             stripped = unit.rstrip()
             trailing_ws = unit[len(stripped) :]
             marks = "".join(re.findall(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?", unit))

@@ -10,6 +10,7 @@ import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
 import { coverNamesWhatWasAsked } from "./askedNameInCover";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
 import { isKeptShutCover, shutLeftOpenBlocks } from "./shutLeftOpenBlocks";
+import { readsAsAName } from "./readNamesAsSeen";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import type { KbAttachedNote } from "../../types/inputTransparency";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
@@ -156,8 +157,10 @@ export function withLeftOpenBlocksShut(
  * prepareStreamMarkdown, so the two never drift on what "qualifies" means.
  */
 export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerOpts): boolean {
-  /* Never, whatever else holds: this cover names a protected thing the person did not type. */
-  if ((opts.protectedNames ?? []).some((name) => namesInText(fenceText, name))) return false;
+  /* Never, whatever else holds: this cover names a protected thing the person did not type. Letter for letter, or as
+     a person reads it (marks off, over a line break): either is enough. */
+  const names = opts.protectedNames ?? [];
+  if (names.some((name) => namesInText(fenceText, name)) || readsAsAName(fenceText, names)) return false;
   const consent = opts.spoilerConsentEffective === true;
   if (consent) return true;
   if (noStoryRuleOpensEverything(opts)) return true;

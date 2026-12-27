@@ -29,7 +29,7 @@
  * unclaimed Left holds twice and the third goes to Steam's menu (leftEdge.ts). When a card goes away under the
  * highlight, the highlight goes to the card in its place, else down.
  */
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Focusable, PanelSectionRow } from "@decky/ui";
 
 import { takeChipSlotFocus } from "../details/detailsSlotStore";
@@ -38,6 +38,7 @@ import { takeBottomOfTurns, takeSumUpNote } from "../../../shared/dpad/chatTrans
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
+import { noteChatEndCardElement } from "./landOnChatEndCard";
 import { LogLine } from "./LogLine";
 import type { ChatEndCardNode } from "./useChatEndCardNode";
 
@@ -79,9 +80,16 @@ export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) 
       chatEndCardNode.current = null;
     };
   }, [kind, entryNav, entryNavFromBelow, chatEndCardNode]);
-  const cardRef = useHandRingOnGone(() => {
+  const handOnRef = useHandRingOnGone(() => {
     if (!(kind && takeNavFocus("chat-perm-hint-troubleshoot"))) goDown();
   });
+  const cardRef = useCallback(
+    (el: HTMLElement | null) => {
+      noteChatEndCardElement(el);
+      handOnRef(el);
+    },
+    [handOnRef],
+  );
   if (!card && cards?.words) {
     return (
       <PanelSectionRow>

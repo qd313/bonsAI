@@ -143,7 +143,9 @@ it lands, so it does not replace reading this page first.
     second after the box shows (`useConfirmGap.ts`), and a job's Cancel ignores A in its first half second
     (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. The question
     box ignores A for half a second after Retry, "Tell me more", a choice or "Still stuck" brought the ring there, counted
-    from the ring's arrival, never after a walk there (`takeQuestionBoxAfterPress`, `questionBoxFastPress.ts`). *Why:* a
+    from the ring's arrival, never after a walk there (`takeQuestionBoxAfterPress`, `questionBoxFastPress.ts`). So does a
+    card at the chat's end when the plugin puts the ring on it (`landOnChatEndCard.ts`), for its button sends a question.
+    Both use `ignoreFastA.ts`. *Why:* a
     double press must not start and cancel at once, or stop the second job when it was aimed at the first.
 
 **Proving it**

@@ -478,7 +478,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 have results there; of the last build's rows two have one so far.
+**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 have results there; the second look on build 8 is owed.
 
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
   "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the

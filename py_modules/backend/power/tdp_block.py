@@ -32,7 +32,7 @@ _AFTER_KEY_RE = re.compile(r"(?:\d[^{}`]*\}?|n(?:u(?:l(?:l[^{}`]*\}?)?)?)?)?")
 _LONGEST = 200  # letters; a real block is about 40
 _EMPTY_LINE_RE = re.compile(r"\n[ \t>]*\n")
 # A box mark at the start of a line, after nothing but indent, quote marks and list marks.
-_LEAD = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+[ \t>]*)*"
+_LEAD = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*"
 _MARK_RE = re.compile(rf"^({_LEAD})(`{{3,}}|~{{3,}})(.*)$")
 _COVER_NAME_RE = re.compile(COVER_NAME, re.IGNORECASE)  # every spelling of it, as the cover reader takes them
 _COVER_MARK_RE = re.compile(rf"(?:`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}", re.IGNORECASE)

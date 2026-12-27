@@ -29,7 +29,7 @@ _TOKEN_STREAMING_RE = re.compile(
 _EMPTY_LABEL_RE = re.compile(r"^```bonsai-spoiler[ \t]*`{1,3}$")
 _BARE_CLOSER_LINE_RE = re.compile(r"^[ \t>]*```[ \t]*$")
 # What may stand before a mark on its own line: indent, quote marks, list markers.
-_LINE_START_ONLY_RE = re.compile(r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$")
+_LINE_START_ONLY_RE = re.compile(r"^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 _QUICK_RE = re.compile(r"```bonsai-spoiler[ \t]*`")
 
 

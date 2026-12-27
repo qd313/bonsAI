@@ -23,7 +23,7 @@ from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_
 # A mark that opens or closes a block: at the start of its line, up to three spaces in.
 _MARK_LINE_RE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 # The same, behind quote marks and list marks too.
-_ANY_MARK_LINE_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*(`{3,}|~{3,})(.*)")
+_ANY_MARK_LINE_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*(`{3,}|~{3,})(.*)")
 
 
 def _read(lines: list[str], mark_line: "re.Pattern[str]" = _MARK_LINE_RE) -> tuple[str, bool, set[int]]:

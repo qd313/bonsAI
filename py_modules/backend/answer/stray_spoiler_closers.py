@@ -19,7 +19,7 @@ _CLOSE_RE = re.compile(r"</bonsai[-_]spoiler>", re.IGNORECASE)
 _OPEN_RE = re.compile(r"<bonsai[-_]spoiler(?![-\w])", re.IGNORECASE)
 _MARK_RE = re.compile(r"```|~~~")
 # What may stand before a mark that starts its line: indent, quote marks, list marks.
-_LEAD_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|[0-9]{1,9}[.)])[ \t]+[ \t>]*)*")
+_LEAD_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|[0-9]{1,9}[.)])[ \t][ \t>]*)*")
 _COVER_OPENER = r"(?:`{3,}|~{3,})[ \t]*bonsai[-_]spoiler"
 _COVER_OPENER_RE = re.compile(_COVER_OPENER, re.IGNORECASE)
 _WORDS_END = r"[\w.!?,;:\"')\]]"

@@ -31,7 +31,7 @@ import { aCutGoesThroughACover, blocksIn, everyBlockIsInOrder, hasWords, lineSta
 const MARK_RE = /(?:`{3,}|~{3,})(?:[ \t]*bonsai-spoiler)?/gi;
 
 /** A list number, and whatever stands before it, with a cover's mark behind it. */
-const NUMBERED_COVER_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*\d+[.)][ \t]+(?=(?:`{3,}|~{3,})[ \t]*bonsai-spoiler)/gm;
+const NUMBERED_COVER_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*\d+[.)][ \t]+(?=(?:`{3,}|~{3,})[ \t]*bonsai-spoiler)/gm;
 
 /** The second word of this rule's cover: it never opens for naming the thing asked about, closing mark or not. */
 const KEPT_SHUT = "shut";

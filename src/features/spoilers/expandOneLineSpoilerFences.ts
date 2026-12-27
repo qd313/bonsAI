@@ -69,7 +69,7 @@ function openOut(line: string): string {
 const OPENER_ANYWHERE_RE = /^(.*?)(`{3,})bonsai-spoiler/gm;
 
 /** What may stand before an opening marker on its own line: indent, quote marks, list markers. */
-const LINE_START_ONLY_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$/;
+const LINE_START_ONLY_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$/;
 
 /** One token per backtick run that matters when telling whether a line is inside a hidden block:
  *  the empty-label mark, an ordinary opener, or a bare fence mark. The streaming form also takes a

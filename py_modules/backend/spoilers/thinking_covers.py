@@ -21,7 +21,7 @@ from backend.spoilers.fence_marks_on_own_line import COVER_NAME
 
 _COVER_RE = re.compile(rf"(`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}:?", re.IGNORECASE)
 # What may stand before a mark that starts its line: indent, quote marks, list marks.
-_LEAD_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+[ \t>]*)*")
+_LEAD_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t][ \t>]*)*")
 _SPOKEN_OF_RE = re.compile(r"[ \t]*(?:`{3}|~{3}|(?:fence|block|tag|marker|format|syntax)s?\b)")
 
 # The pair round a word in the status line (ollama_prompts.py teaches it), and near spellings of it.

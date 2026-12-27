@@ -26,7 +26,7 @@ import { parseLikeThePanel, type MdNode } from "../answer/markdown/markdownFence
 import { cutAnswerSections } from "../answer/markdown/splitResponseIntoChunks";
 
 /** A cover's mark at the start of a line, after nothing but indent, quote marks and list marks. */
-const COVER_MARK_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*(`{3,}|~{3,})[ \t]*bonsai-spoiler/i;
+const COVER_MARK_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*(`{3,}|~{3,})[ \t]*bonsai-spoiler/i;
 const LANGUAGE_RE = /^[\w+#.-]*\s*$/;
 
 /** Whether every block in the text is written the usual way: each mark at the very start of its line, each block

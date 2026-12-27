@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 # A mark at the start of a line, after nothing but indent, quote marks and list marks.
-_MARK_LINE_RE = re.compile(r"^([ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*)(`{3,}|~{3,})(.*)$")
+_MARK_LINE_RE = re.compile(r"^([ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*)(`{3,}|~{3,})(.*)$")
 _LANGUAGE_RE = re.compile(r"^[\w+#.-]*\s*$")
 
 

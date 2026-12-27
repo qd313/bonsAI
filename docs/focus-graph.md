@@ -573,6 +573,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `focusUpFromStrategyChecklist` in `liveTurnFocusGraph.ts`. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx`
   (Down from Copy and Up from step 1) and `MainTabChatTranscript.ratingRowWalk.test.tsx` (Down from the corner icons to the
   first choice).
+- **The choice buttons while another chat is being answered.** The finished chat on screen keeps them, greyed, since a
+  press would ask the AI: A on one does nothing. Each is still a stop (rule 7), where it is when live, between the answer
+  and the rating row. Owner: `strategyBranchesReady` in `MainTabChatTranscript.tsx`. Pinned by
+  `MainTabChatTranscript.choicesWhileOtherChatAnswered.test.tsx` (three scroll rules, the page's focus present and gone).
 - **A Strategy checklist** (one stop per step, under the answer's last section). Down from the last section goes to step 1,
   Up from step 1 goes to the last choice or the last section and never to Copy, Down from the last step is Steam's own onto
   the reply row. With no answer bubble at all (the AI wrote only a checklist), Down from the question, the notes line, the

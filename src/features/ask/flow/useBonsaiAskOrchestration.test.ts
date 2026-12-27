@@ -2278,9 +2278,21 @@ describe("strategyGuideBranches stays with the slot that asked (CHAT-SLOTS-V3-05
 
     expect(result.current.strategyGuideBranches).toBeNull();
 
-    // Switching back to slot A brings its own branch block back — it was never lost, just
-    // not slot B's to show.
-    activeSlotIdRef.current = "slot-a";
+    // Back on slot A its block comes from its saved chat, as a chat change reads it (the live answer
+    // is blanked, then the saved newest one is handed in). Nothing of A's was written over B's screen.
+    const branches = {
+      question: "Where are you at in Ravenholm?",
+      options: [{ id: "a", label: "Just starting in the town area" }],
+    };
+    act(() => {
+      activeSlotIdRef.current = "slot-a";
+      result.current.resetLiveAskPresentation();
+      result.current.restoreLastExchangeFromSavedChat({
+        question: "where am i in ravenholm",
+        answer: "You're past the church.",
+        strategyGuideBranches: branches,
+      });
+    });
     rerender();
 
     expect(result.current.strategyGuideBranches?.question).toBe("Where are you at in Ravenholm?");

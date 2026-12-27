@@ -705,7 +705,7 @@ export function useBonsaiAskOrchestration(
     setLastApplied(null);
     setElapsedSeconds(null);
     setShowSlowWarning(false);
-    clearAnswerExtras();
+    if (!isForeignPendingAsk) clearAnswerExtras(); // else they are this chat's own choice buttons
     setShortcutSetupVariant(null);
   }, [args, invalidateRequests, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 

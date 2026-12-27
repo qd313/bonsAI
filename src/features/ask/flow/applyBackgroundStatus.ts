@@ -327,7 +327,9 @@ export function applyBackgroundStatus(
       setIsStreamSettling(false);
       setLastApplied(null);
       setElapsedSeconds(null);
-      clearAnswerExtras();
+      /* Not clearAnswerExtras(): the choice buttons are this chat's own, and stay. */
+      setModelPolicyDisclosure(null);
+      setPresetCarouselInject(null);
       return;
     }
     /*
@@ -576,21 +578,19 @@ export function applyBackgroundStatus(
             way: readAnswerWay(status.answer_plan),
           });
         }
-        lastStrategyAskQuestionRef.current = q;
         /*
-         * Tag the payload with the slot that asked it, whether or not that is the slot on
-         * screen right now: a Strategy branch block from slot A's poll would otherwise paint
-         * straight into the shared state and show up in slot B, because this write (unlike
-         * `setLastExchange` just above) never checks `paintsForeignSlot`.
-         * The exposed value below hides it again the moment the owner and the active slot
-         * disagree, so it reappears correctly if the user switches back to slot A instead
-         * of leaking into whichever slot happens to be on screen when the poll lands.
+         * The choice buttons, and the question a press on one quotes, are the chat on screen's. Another
+         * chat's answer writes neither: its own are saved with it and read back when it is opened. The
+         * slot that asked is noted with them, so a chat changed to without a reload hides them.
          */
-        const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
-        if (branchesForThisSlot) {
-          strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
+        if (!paintsForeignSlot) {
+          lastStrategyAskQuestionRef.current = q;
+          const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
+          if (branchesForThisSlot) {
+            strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
+          }
+          setStrategyGuideBranches(branchesForThisSlot);
         }
-        setStrategyGuideBranches(branchesForThisSlot);
         const checklistPayload = normalizeStrategyChecklist(status.strategy_checklist, status);
         /*
          * The mode the REQUEST ran under, not the mode the panel is showing now.

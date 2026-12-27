@@ -132,7 +132,6 @@ step 1: status pending
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
   set useSuggestedPromptChips.ts:setLastApplied null
   set useBonsaiAskOrchestration.ts:setElapsedSeconds null
-  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   screen after: {"ollamaResponse":"","isAsking":true,"askStopped":false,"isForeignPendingAsk":true,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","spoiler_consent":false},"askThreadDisplayQuestion":"","strategyChecklist":null}
@@ -563,9 +562,6 @@ step 1: status completed
   ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
   set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
-  ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
-  ref useBonsaiAskOrchestration.ts:strategyGuideBranchesOwnerSlotIdRef = "slot-b"
-  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches {"question":"Where are you?","options":[{"id":"a","label":"Early"},{"id":"b","label":"Late"}]}
   call paintAnswerChecklist {"payload":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}]},"appId":"570","statusAppName":"Dota 2","runningAppId":"570","runningAppName":"Dota 2","readCurrent":"<undefined>","fromMountRead":false,"draw":"<undefined>"}
   ref useStrategyChecklistSession.ts:writesRef = 1
   set useStrategyChecklistSession.ts:setStrategyChecklistRaw {"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}
@@ -907,9 +903,6 @@ step 2: status completed
   ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
   set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
-  ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
-  ref useBonsaiAskOrchestration.ts:strategyGuideBranchesOwnerSlotIdRef = "slot-b"
-  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches {"question":"Where are you?","options":[{"id":"a","label":"Early"},{"id":"b","label":"Late"}]}
   call paintAnswerChecklist {"payload":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}]},"appId":"570","statusAppName":"Dota 2","runningAppId":"570","runningAppName":"Dota 2","readCurrent":"<undefined>","fromMountRead":false,"draw":"<undefined>"}
   ref useStrategyChecklistSession.ts:writesRef = 1
   set useStrategyChecklistSession.ts:setStrategyChecklistRaw {"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}

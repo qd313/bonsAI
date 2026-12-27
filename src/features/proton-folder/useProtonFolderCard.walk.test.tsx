@@ -10,14 +10,16 @@
  *
  * Does not: Decide which game is offered (tests/test_proton_folder_card.py), or measure real pixels.
  */
-import { act, cleanup } from "@testing-library/react";
+import { act, cleanup, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUESTION_BOX as BOX, drawDockUnder, glideEveryPress, transcriptPanelEachTest, walkOnScreen } from "../../test-harness/transcriptPanelWalk";
 import type { SteamScrollRule } from "../../test-harness/deckAnswerWalk";
+import type { PanelNavEl } from "../../test-harness/lostFocusPanel";
 import { chatProps, turn } from "../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { resetLeftEdgeForTests } from "../../shared/dpad/leftEdge";
+import { confirmGap } from "../../shared/useConfirmGap";
 import type { AskThreadCollapsedTurn } from "../../types/bonsaiUi";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { chipRowExitUp } from "../preset-carousel/presetRowFocusNav";
@@ -48,7 +50,11 @@ const folderTurn = (more: Partial<AskThreadCollapsedTurn> = {}): AskThreadCollap
 });
 
 const panel = transcriptPanelEachTest();
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  /* The test set-up's own value: the half second off, but for the one test of it. */
+  confirmGap.ms = 0;
+});
 const page = () => panel.page();
 const STAMP = ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-note-card__btn";
 const names = (el: HTMLElement) => {
@@ -158,6 +164,24 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     const code = page().host.querySelector(".bonsai-proton-path")!;
     expect(code.textContent).toBe(PATH);
     expect(code.querySelector("b")!.textContent).toBe("367520");
+  });
+
+  it("Look it up is deaf for half a second after the highlight comes: A and a tap do nothing", async () => {
+    confirmGap.ms = 500;
+    const s = await cardComes(focused);
+    /* Steam's own word that the highlight has reached Another game: the half second runs from there. */
+    act(() => void (page().ring() as PanelNavEl).__nav!.onGamepadFocus!());
+    await s.press("onMoveLeft");
+    expect(await s.button("onOKButton")).toBe(true);
+    act(() => void fireEvent.click(page().ring()!));
+    await wait(100);
+    expect(calls("look_up_proton_folder")).toEqual([]);
+    expect(words()).toContain("Look up the folder of");
+    expect(ring(s)).toBe("Look it up");
+    await wait(500);
+    await s.button("onOKButton");
+    await wait(900);
+    expect(calls("look_up_proton_folder")).toHaveLength(1);
   });
 
   it("a game that has left Steam's list since the answer: Look it up says no folder was found", async () => {

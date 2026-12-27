@@ -325,6 +325,21 @@
    "why": "an and sign written as a code, between spaces and bold",
    "name": "Ornstein & Smough",
    "text": "**Ornstein** &amp; Smough wait"
+  },
+  {
+   "why": "an apostrophe written as an old Windows number",
+   "name": "Hooktail's brother",
+   "text": "Hooktail&#146;s brother"
+  },
+  {
+   "why": "the same number in its other form",
+   "name": "Hooktail's brother",
+   "text": "Hooktail&#x92;s brother"
+  },
+  {
+   "why": "a number that stands for nothing inside a word",
+   "name": "Soul Master",
+   "text": "Soul Mas&#1;ter"
   }
  ],
  "not_named": [

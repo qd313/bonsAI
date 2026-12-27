@@ -69,13 +69,29 @@ function isFileName(code: string): boolean {
   return /[/\\]|\.[A-Za-z0-9]{1,5}$/.test(code) || (code === code.toLowerCase() && /[-_]/.test(code));
 }
 
+/* The numbers 128 to 159 a web page reads as another character, in order: 146 is a curly apostrophe. */
+const OLD_NUMBERS =
+  "\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f" +
+  "\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178";
+
+/** The character a number code stands for, as the back end's html.unescape reads it. */
+function numbered(code: number): string {
+  if (code >= 0x80 && code <= 0x9f) return OLD_NUMBERS.charAt(code - 0x80);
+  if (code === 0x0d) return "\r";
+  if (code === 0 || (code >= 0xd800 && code <= 0xdfff) || code > 0x10ffff) return "\ufffd";
+  /* Numbers that stand for no character at all. */
+  const none = (code <= 0x1f && code !== 9 && code !== 10 && code !== 12) || code === 0x7f;
+  if (none || (code >= 0xfdd0 && code <= 0xfdef) || (code & 0xfffe) === 0xfffe) return "";
+  return String.fromCodePoint(code);
+}
+
 /** The character an entity such as "&nbsp;" stands for, read like any other. */
 function entityAsRead(entity: string): string {
   const body = entity.slice(1, -1);
   let found = ENTITIES[body];
   if (found === undefined) {
     const code = body[1] === "x" || body[1] === "X" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
-    found = code <= 0x10ffff ? String.fromCodePoint(code) : "\ufffd";
+    found = numbered(code);
   }
   if (ANY_SPACE.test(found)) return " ";
   if (new RegExp(`[${UNSEEN}]`).test(found)) return "";

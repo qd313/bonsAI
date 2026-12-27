@@ -63,6 +63,10 @@ class CoversInThinking(unittest.TestCase):
         for word in ("one", "two", "mayor", "bonsai"):
             self.assertNotIn(word, shown)
 
+    def test_a_word_stuck_to_the_closing_mark_goes_with_it(self) -> None:
+        shown = cover_thinking_text(f"A second {F}bonsai-spoiler one {F}bons found.", [])
+        self.assertEqual(shown, "A second [hidden] found.")
+
     def test_a_sentence_that_only_speaks_of_the_mark_is_left_in(self) -> None:
         for text in (
             f"Put it in {F}bonsai-spoiler fences, then write.\nNext line.",

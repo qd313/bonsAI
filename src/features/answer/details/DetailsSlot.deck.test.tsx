@@ -60,6 +60,10 @@ vi.mock("@decky/ui", async () => {
               TakeFocus: () => {
                 const first = el.querySelector<HTMLElement>("button:not([disabled]), [tabindex]");
                 const target = first ?? el;
+                /* The mark, in a test that puts one on: Steam's own, whatever the page's focus does. */
+                const marked = el.ownerDocument.querySelector(".gpfocus");
+                marked?.classList.remove("gpfocus");
+                if (marked) target.classList.add("gpfocus");
                 target.focus();
                 hoisted.transfers.push(target);
                 return true;
@@ -543,6 +547,70 @@ describe("the ring is never left on the slot's copy while it is hidden", () => {
     landOnCopy();
     settle();
     expect(nameOf(ring())).toBe("slot line");
+  });
+});
+
+/*
+ * Coming back to Main by RB from the question box, Steam lands the ring on the first stop of the dock: a chip, also
+ * while the slot holds the line and the chips are hidden. The browser takes the focus off a hidden control a moment
+ * later, the mark goes with it, and nothing had the highlight until the next press (Deck, 4 of 4: 50 to 69 ms).
+ */
+describe("arriving on Main with the slot holding the line, Steam lands the ring on the hidden chip behind it", () => {
+  /** The shortest time the ring stood there on the Deck. */
+  const BROWSER_DROPS_IT_MS = 50;
+  const chipButton = () => slotChips().querySelector<HTMLElement>("button")!;
+  const marked = () => document.querySelector<HTMLElement>(".gpfocus");
+
+  /** Main drawn, then Steam's landing, then the browser's own rule for a control that cannot be seen. */
+  async function arrive(pageHasFocus: boolean) {
+    vi.spyOn(document, "hasFocus").mockReturnValue(pageHasFocus);
+    renderChat();
+    expect(slotHolds()).toBe("line: Show details ↓");
+    const chip = chipButton();
+    hoisted.transfers = [];
+    await act(async () => {
+      if (pageHasFocus) chip.focus();
+      chip.classList.add("gpfocus");
+    });
+    expect(visible(chip), "the chip is hidden").toBe(false);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(BROWSER_DROPS_IT_MS);
+    });
+    if (pageHasFocus && marked() && !visible(marked())) {
+      act(() => {
+        marked()!.classList.remove("gpfocus");
+        (document.activeElement as HTMLElement).blur();
+      });
+    }
+  }
+  afterEach(() => void vi.restoreAllMocks());
+
+  it.each([
+    ["with the page's focus", true],
+    ["with the page's focus gone", false],
+  ])("the ring is handed to the line that is shown, before it is lost, and stays (%s)", async (_label, pageHasFocus) => {
+    await arrive(pageHasFocus);
+    /* Without the page's focus the browser drops nothing: the slot's slow look, a third of a second, is soon enough. */
+    if (!pageHasFocus) settle(333);
+    expect(nameOf(marked())).toBe("slot line");
+    expect(hoisted.transfers.map(nameOf)).toEqual(["slot line"]);
+    settle(3000);
+    expect(nameOf(marked())).toBe("slot line");
+    expect(hoisted.transfers).toHaveLength(1);
+    /* Down goes on to the question box, as from the line at any other time. */
+    press("onMoveDown");
+    expect(nameOf(ring())).toBe("question box");
+  });
+
+  it("with the chips shown, the chip Steam chose keeps the ring", () => {
+    renderChat();
+    scrollChatTo(560);
+    expect(slotHolds()).toBe("chip");
+    hoisted.transfers = [];
+    act(() => chipButton().focus());
+    settle();
+    expect(nameOf(ring())).toBe("chip");
+    expect(hoisted.transfers).toHaveLength(0);
   });
 });
 

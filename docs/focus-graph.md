@@ -659,7 +659,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The dock's slot above the question box** (one stop, `DetailsSlot.tsx`: the suggestion chips, or a copy of the Show
   details line while an answer is read with its own line out of sight). The walk remembers which face it met (the line or
   the chips) for as long as the ring is in the newest answer or the dock, so Up from the box lands on the line, Up again
-  on the answer's own line, and Down from there lands on the slot's line, then the box. Pinned by
+  on the answer's own line, and Down from there lands on the slot's line, then the box. The ring is never left on the face
+  that is hidden: it goes to the one shown. That is also the way back to Main after a round of the tabs, where Steam lands
+  the ring on the hidden chip behind the line and the browser would drop it 50 ms later. Pinned by
   `DetailsSlot.deck.test.tsx`. **With the page in the middle of an answer** (a finger or a stick moved it there: Down
   alone always ends at the answer's end) Up from the slot, either face, goes to the words just above: the lowest section
   that is whole on screen or fills half of it, brought to the middle, a taller one with its start at the top

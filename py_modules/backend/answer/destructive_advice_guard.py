@@ -34,6 +34,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from backend.answer.copy_as_backup import copy_backup_starts
 from backend.answer.no_words_answers import is_checklist_alone_answer, said_to_the_ai
 
 # Sentence-scoped on purpose: "remove the mod" or "delete the shortcut" name no destructive
@@ -107,8 +108,7 @@ _BACKUP_STEP_RE = re.compile(
     r"(?:a\s+(?:good|smart|wise|must)|recommended|important|essential|wise|smart|worth)\b|"
     # "make sure your saves are backed up", "once you've backed it up"
     r"\b(?:make\s+sure|ensure|once|after|until)\b[^.!?\n]{0,50}\bbacked\s+(?:[\w'-]+\s+){0,4}?up\b|"
-    r"\b(?:make\s+sure|ensure)\b[^.!?\n]{0,40}\bback-?up\b|"
-    r"\bmake\s+a\s+copy\b|\bkeep(?:ing)?\s+a\s+copy\b|\bcopy\s+(?:it|them|your|the)\b",
+    r"\b(?:make\s+sure|ensure)\b[^.!?\n]{0,40}\bback-?up\b",
     re.IGNORECASE,
 )
 # Read right before such words: no step for the player ("no need to back up", "Steam Cloud will back up your
@@ -125,7 +125,8 @@ _NO_BACKUP_STEP_RE = re.compile(
 def _tells_to_back_up(text: str) -> bool:
     """Does the reply tell the player to make a backup or a copy, anywhere in it?"""
     plain = text.replace("\u2019", "'")
-    return any(not _NO_BACKUP_STEP_RE.search(plain[: m.start()][-60:]) for m in _BACKUP_STEP_RE.finditer(plain))
+    starts = [m.start() for m in _BACKUP_STEP_RE.finditer(plain)] + copy_backup_starts(plain)
+    return any(not _NO_BACKUP_STEP_RE.search(plain[:start][-60:]) for start in starts)
 
 
 # A sentence that both names a destructive target and tells the user not to touch it -- "you

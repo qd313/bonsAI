@@ -222,6 +222,41 @@ class DestructiveAdviceGuardIgnoresInnocentCasesTests(unittest.TestCase):
                 self.assertFalse(result["flagged"])
                 self.assertTrue(result["has_backup_mention"])
 
+    def test_copying_the_saves_files_data_or_a_folder_counts_as_a_backup(self):
+        for step in (
+            "Copy your save files to another folder first.",
+            "Copy the compatdata folder somewhere safe first.",
+            "Copy your whole Proton prefix to the SD card first.",
+            "Copy over your saves before you go on.",
+            "Copy the contents of that folder first.",
+            "Open your save folder and copy it to Documents first.",
+            "Your saves are in that folder, so copy them somewhere safe.",
+            "Make a copy first.",
+            "Find your save folder and make a copy of it first.",
+        ):
+            with self.subTest(step=step):
+                result = check_destructive_advice(f"{step} Then delete the compatdata folder.")
+                self.assertFalse(result["flagged"])
+
+    def test_copying_anything_else_is_no_backup_and_the_line_shows(self):
+        for step in (
+            "Copy the command below.",
+            "Copy the error message, then search for it.",
+            "Copy your Steam ID first.",
+            "Copy the file path and open it.",
+            "Copy the save folder's name.",
+            "Copy the line that deletes your save data.",
+            "Find the launch options and copy them.",
+            "Copy it into the terminal.",
+            "Make a copy of the error message.",
+            "Open the log file, find the error and copy it.",
+        ):
+            with self.subTest(step=step):
+                text = f"{step} Then delete the compatdata folder."
+                result = check_destructive_advice(text)
+                self.assertTrue(result["flagged"])
+                self.assertIn("bonsAI safety check", append_destructive_advice_notice(text, result))
+
     def test_an_answer_that_only_mentions_backups_still_gets_the_line(self):
         for mention in (
             "Backing up saves means you lose your progress.",

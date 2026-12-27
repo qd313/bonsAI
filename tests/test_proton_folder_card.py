@@ -128,14 +128,20 @@ class CardTests(SteamOnDisk):
             "delete anything.",
         )
 
-    def test_a_game_that_left_steams_list_since_the_answer_says_no_folder_was_found(self):
+    def looked_up(self, app_id: str, name: str) -> str:
+        return looked_up_line(app_id, name, home=str(self.home))["line"]
+
+    def test_a_game_that_left_steams_list_since_the_answer_is_said_to_have_left_it(self):
         # The SD card was pulled, or the game removed, between the card and the press.
         (self.card / "steamapps").rename(self.card / "pulled")
         for app_id, name in (("1593500", "God of War"), ("620", "Portal 2")):
             with self.subTest(name):
-                line = looked_up_line(app_id, name, home=str(self.home))["line"]
-                self.assertIn(f"I found no Proton folder for {name} on this Deck.", line)
-                self.assertNotIn(app_id, line)
+                self.assertEqual(
+                    self.looked_up(app_id, name),
+                    f"**bonsAI safety check:** {name} is no longer in Steam's list of installed games, so I name no "
+                    "folder for it. Its Proton folder may still be there. Do not delete another game's folder in its "
+                    "place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+                )
 
     def test_looking_up_a_game_the_player_added_or_no_number_gives_nothing(self):
         for app_id, name in (("3217054920", "Emerald Rogue"), ("", "Hollow Knight"), ("../1", "x"), ("620", "")):

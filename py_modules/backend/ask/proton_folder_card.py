@@ -11,7 +11,12 @@ Does not: Change the answer, tell the AI any folder, save anything, or delete an
 
 from __future__ import annotations
 
-from backend.answer.proton_data_advice import proton_data_line, proton_data_found_line, proton_data_none_line
+from backend.answer.proton_data_advice import (
+    proton_data_found_line,
+    proton_data_gone_line,
+    proton_data_line,
+    proton_data_none_line,
+)
 from backend.ask.proton_data_folder import folder_of, installed_games, is_added_game, steam_libraries
 from backend.ask.proton_data_which_game import game_asked_about
 
@@ -34,14 +39,13 @@ def looked_up_line(app_id: str, name: str, *, home: str) -> dict:
     """``{"line": ...}`` with the game's folder or "found none"; ``{"line": ""}`` for no game of Steam's.
 
     ``name`` is the one the card showed. A game that has left Steam's list since (SD card pulled, game
-    removed) gets "found none": nothing can be said about it but that. A folder a removed game left
-    behind is not looked for.
+    removed) is said to have left it. A folder a removed game left behind is not looked for.
     """
     folder = folder_of(app_id, home=home)
     if folder is None:
         aid = str(app_id or "").strip()
         gone = bool(name) and aid.isdigit() and not is_added_game(aid)
-        return {"line": proton_data_none_line(name) if gone else ""}
+        return {"line": proton_data_gone_line(name) if gone else ""}
     if not folder.path:
         return {"line": proton_data_none_line(folder.name)}
     return {"line": proton_data_found_line(folder.name, folder.path, folder.where)}

@@ -124,12 +124,22 @@ def proton_data_found_line(name: str, path: str, where: str = "") -> str:
     )
 
 
+_NOT_ANOTHERS = (
+    "Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else "
+    "before you delete anything."
+)
+
+
 def proton_data_none_line(name: str) -> str:
     """The line for a confirmed game with no Proton folder on this Deck."""
+    return f"**bonsAI safety check:** I found no Proton folder for {_as_text(name)} on this Deck. {_NOT_ANOTHERS}"
+
+
+def proton_data_gone_line(name: str) -> str:
+    """The line for a game that left Steam's list after the card named it. Its folder is not looked for."""
     return (
-        f"**bonsAI safety check:** I found no Proton folder for {_as_text(name)} on this Deck. Do not delete another "
-        "game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete "
-        "anything."
+        f"**bonsAI safety check:** {_as_text(name)} is no longer in Steam's list of installed games, so I name no "
+        f"folder for it. Its Proton folder may still be there. {_NOT_ANOTHERS}"
     )
 
 

@@ -296,6 +296,23 @@ describe.each([["present", true], ["gone", false]] as const)("three Lefts at the
     expect(lefts("Undo, the note ranks as before")).toEqual(["held", "held", "out"]);
   });
 
+  it.each(["Bad info", "Spoiled it"])("at %s, the first choice of its row, the same", async (name) => {
+    mount();
+    act(() => page.steamMove(byName("Mark reply not helpful")));
+    await pressA();
+    page.setFocused(focused);
+    expect(lefts(name)).toEqual(["held", "held", "out"]);
+  });
+
+  it("at a choice further along Left is Steam's own step back along the row", async () => {
+    mount();
+    act(() => page.steamMove(byName("Mark reply not helpful")));
+    await pressA();
+    page.setFocused(focused);
+    expect(lefts("Wrong game or topic")).toEqual(["moved"]);
+    expect(lefts("Too short")).toEqual(["moved"]);
+  });
+
   it("at Wrong tip, the first of the note's reasons, the same, and beside it Left goes back along the row", async () => {
     mount();
     act(() => page.steamMove(byName("Mark reply not helpful")));

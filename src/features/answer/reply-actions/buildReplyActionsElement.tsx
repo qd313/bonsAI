@@ -286,12 +286,15 @@ function renderChipRow(
   if (!onChip) return null;
   const defs = chipIds.map((id) => replyMicroActionById(id)).filter(Boolean);
   if (!defs.length) return null;
+  /* Steam steps back along the row by itself and asks here only at its first choice, the left end: the first and second
+     Left in a row hold and the third goes to Steam's menu (leftEdge.ts). One Left used to leave bonsAI at once. */
+  const onMoveLeft = (evt: unknown) => ringChipIndex(parts) === 0 && leftAtEdge("reason-choice", evt);
   return (
     <Focusable
       className={rowClassName}
       flow-children="horizontal"
       ref={rowRef}
-      {...({ navRef: parts.nav, onMoveUp, ...(onMoveDown ? { onMoveDown } : {}) } as Record<string, unknown>)}
+      {...({ navRef: parts.nav, onMoveUp, onMoveLeft, ...(onMoveDown ? { onMoveDown } : {}) } as Record<string, unknown>)}
     >
       {defs.map((def, i) => (
         <BonsaiChatSecondaryButton

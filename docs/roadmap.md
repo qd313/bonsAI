@@ -96,7 +96,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Quick has no choice buttons.
   **Left:** Speed and Expert answers of normal length get the same sentence, and they have no buttons either.
 - ★ `[reply]` **While an answer with a broken status mark is still being written, the words after the mark show only when the answer ends** — **PARTIAL, found 2026-12-15 by the auditor of plan 111 lane NR; older than plan 111.**
-  Row P116-MK-MARKS passed (`workshop:test-evidence/plan117-C5-MK-MARKS.json`). A short model name saved by the old star still stays in the try order.
   [Long notes](roadmap-details.md#while-an-answer-with-a-broken-status-mark-is-still-being-written-moved-by-plan-117)
   **2026-12-26:** words show in more cases (`2043e2220`, `6dc67d1f8`; row **T2-STATUS**). "<bonsai-status>Checking</bonsai-sattus> Go left." still loses words,
   and a mark misspelled the same way at both ends leaves the bubble blank until the end (`bonsai_stream_tags.py:61` and `:175`).
@@ -128,6 +127,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[ui]` **Once, after a plugin reload, bonsAI opened on Settings** — **OPEN, found 2026-12-24 (plan 117); seen once.**
   The seven openings after it were right (`workshop:test-evidence/plan117-B4-OLD-SETTINGS.json`), second test build.
   **2026-12-26:** after a reload it opened on the AI tab on 6 of 10 loads (`workshop:test-evidence/plan118-B0-PLACES.json`).
+  **27 December:** the rig's reload changed the remembered tab by itself (`workshop:test-evidence/plan118-T2-ROUND.json`).
 - ★ `[ui]` **A switched-off character's description is erased when an old Caveman style becomes the character** — **OPEN, found 2026-12-25 (plan 117).**
   After going back to 0.6.0, that version does not know Caveman.
 - ★ `[reply]` **Asked how to change the language or where the microphone is, bonsAI sends you to Steam's settings** — **OPEN, found 2026-12-25 (plan 117).**
@@ -137,6 +137,8 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   With the new heading the AI quoted the new words instead: 8 of 60 answers spoke of their source, 4 before (`8c6da7d1c`, not in).
 - ★ `[QA]` **The app has only been tried with a stand-in for the Kids lock** — **OPEN, found 2026-12-25 (plan 117).**
   The real one needs a child account.
+- ★ `[QA]` **The full check fails on a PC with no meaning model** — **OPEN, found 2026-12-27 (plan 118).**
+  168 library tests skip there, and the check expects every test to have run. Found while guarding the tests.
 - ★ `[focus]` **While an answer is written the page steps back once or twice** — **OPEN, found 2026-12-25 (plan 117).**
   15 to 34 points (`workshop:test-evidence/plan117-C6-FO-RETRY.json`).
   **2026-12-26:** the builder reads the small steps as Steam's own doing (by elimination, not traced). Nothing changed for them.
@@ -150,6 +152,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[reply]` **A scrap of a mark can show for a moment, or stay after Stop** — **PARTIAL, found 2026-12-25 (plan 117); the flash is fixed (`ca1cd17a7`, row T2-COVERS).**
   "Look: bonsai-sp" for 0.2 s, and "``` Watch out." left after a Stop in the middle (`workshop:test-evidence/plan117-C5-CV-COVERS.json`).
   **Left:** "``` Watch out." after a Stop, left as it is on purpose by the builder.
+  **27 December:** a misspelled closing status mark also showed for about half a second (`workshop:test-evidence/plan118-T2-STATUS.json`).
 - ★ `[layout]` **Opened on a monitor, then used on the Deck beside a game, the panel may run too low** — **OPEN, found 2026-12-25 (plan 117).**
   534 instead of 494 points. Old, read from the code only, not seen.
 - ★ `[focus]` **Beside a game, no highlight shows after closing and opening until the first press** — **OPEN, found 2026-12-26 (plan 117).**
@@ -165,6 +168,8 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   and the "seen" mark of a download.
 - ★ `[platform]` **The plugin page's own size watcher does nothing on the Deck** — **OPEN, found 2026-12-26 (plan 117).**
   Nothing a person would notice. A tidy-up for after 0.7.0.
+- ★ `[platform]` **A game's log in a Proton folder on the SD card is never read** — **OPEN, found 2026-12-27 (plan 118).**
+  Logs are read from the main Steam folder alone. The folder card does look on the card.
 - ★ `[reply]` **"A mod broke my game" gets no tips at all** — **OPEN, found 2026-12-25 (plan 118); part of the same rule for mods, which stayed out.**
   "Why does my modded Skyrim crash?" gets crash tips and no mod tips. Tried on this PC.
 - ★ `[reply]` **A few harmless words can be read for under a second before their cover comes** — **OPEN, found 2026-12-25 (plan 117).**
@@ -178,6 +183,12 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[ask]` **Three rare slips of the question box** — **OPEN, found 2026-12-26 (plan 118).**
   A turned-away question's words show above a running answer; "Too long" loses its link after a refusal or Stop; a waiting crash
   question can be lost if the panel closes right after the yes. Read from the code (`useBonsaiAskOrchestration.ts`).
+- ★ `[ask]` **X before any words leaves the question with nothing under it and no "Stopped."** — **OPEN, found 2026-12-27 (plan 118).**
+  The saved chat holds "Request cancelled.", which is not drawn (`workshop:test-evidence/plan118-T3-NEW-CHAT.json`, `workshop:test-evidence/plan118-T2-STOP-NEW.json`).
+- ★ `[ask]` **A choice button sends the question's picture, and it stays in the box too** — **OPEN, waits for your call (plan 118).**
+  So it can go out a second time. Which is right is your call (`workshop:test-evidence/plan118-T2-PICTURE.json`).
+- ★ `[ask]` **"Where do I start in Hollow Knight?" is read as a quick question, so its choices vanish** — **OPEN, waits for your call (plan 118).**
+  As in 0.7.0: "where do I go" counts as a place question, "where do I start" does not (`workshop:test-evidence/plan118-T2-LISTS.json`). Your call.
 - ★ `[chat]` **"What else can I try?" typed beside another game goes to the running game** — **OPEN, waits for your call (plan 118).**
   Your rule of 30 September says a typed question naming no game goes to the running one. A start to change that is on `refactor/p118-10b`.
 - ★ `[chat]` **A question asked with no game running is filed under the chat's starting game** — **OPEN, found 2026-12-26 (plan 118).**
@@ -186,14 +197,28 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Only a chat file longer than the plugin writes (`chat_slot_service.py:507`).
 - ★ `[chat]` **A hidden note written with a space after the backticks may stay in a chat summary** — **OPEN, found 2026-12-26 (plan 118).**
   Read from the code, not tested (`chat_summary_service.py:117`).
+- ★ `[chat]` **At ten chats, a question held for the delete box still makes a "New chat" first** — **OPEN, found 2026-12-27 (plan 118).**
+  X during that answer leaves the name on screen, and leaving the chat then deletes it. Very narrow, from reading the code.
 - ★ `[chips]` **"How do I get through X?" can still give something away** — **OPEN, found 2026-12-26 (plan 118).**
   In a story game, after "who is X" (`knowledge_base_chips.py:292`). Read from the code.
 - ★ `[focus]` **Right on a question row of the Session panel is not held** — **OPEN, found 2026-12-26 (plan 118).**
   Only Left was (`dec5d4cbc`). Read from the code.
 - ★ `[focus]` **After a pick in the paperclip's menu, nothing in the menu hands the highlight back** — **OPEN, found 2026-12-26 (plan 118).**
   Not checked for "take a screenshot", with the focus lost (`MainTabAttachMenuPopover.tsx`).
+- ★ `[focus]` **Up from the question box goes back to "Show details" after you walked the answer** — **OPEN, waits for your call (plan 118).**
+  A rule in the focus notes, as in 0.7.0, not a fault of a lost focus. Whether Up should always stop on the suggestions is your call. A narrow case: the page moving to the end by itself can do the same.
+- ★ `[focus]` **When the question box grows, a reason button sits half behind the "Show details" line** — **OPEN, found 2026-12-27 (plan 118).**
+  `workshop:test-evidence/plan118-T2-GREY.json`.
+- ★ `[focus]` **With the panel's focus lost, Down from the first wait-limit knob stops on the second** — **OPEN, found 2026-12-27 (plan 118).**
+  With the focus kept it steps past the second knob, which stands beside the first (`workshop:test-evidence/plan118-T2-SLIDERS.json`).
 - ★ `[ollama]` **Konsole is still named in three setup messages** — **OPEN, found 2026-12-26 (plan 118).**
   An install that ran out of time, a failed install and a pull with no AI (`local_ollama_setup_service.py` about 723, 797, 920).
+- ★ `[ollama]` **Cancel on "Also install the starter models?" still downloads the AI program** — **OPEN, waits for your call (plan 118).**
+  Only when the AI runs with no models. It goes against your rule that Cancel stops at once. A drawing and your call come first (board 28).
+- ★ `[ollama]` **The update box is titled "Update Ollama?" while the button says "Update the AI"** — **OPEN, found 2026-12-27 (plan 118).**
+  `workshop:test-evidence/plan118-T3-CHECKING.json`.
+- ★ `[ollama]` **With the AI on a PC, the models box heads its list "Installed on this Deck (2)"** — **OPEN, found 2026-12-27 (plan 118).**
+  `workshop:test-evidence/plan118-T2-PC-DEAD.json`.
 - ★ `[perms]` **The Kids lock on the two model switches is held on screen only** — **OPEN, found 2026-12-26 (plan 118).**
   The back end does not refuse a change. Read from the code.
 - ★ `[reply]` **"How do I get from game mode to desktop mode" is not answered** — **OPEN, found 2026-12-26 (plan 118).**
@@ -212,6 +237,28 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   As before.
 - ★ `[reply]` **While an answer is written, the page can step back once** — **PARTIAL, finished words no longer vanish (`9cbc3d834`, `c0a7ee694`); one step left.**
   T2-LIVE passed (`workshop:test-evidence/plan118-T2-LIVE.json`). T2-JUMP failed: one there-and-back step of 58 points for 0.1 s in nine long answers, bar 25, and no text got shorter (`workshop:test-evidence/plan118-T2-JUMP.json`).
+- ★ `[reply]` **Sentences about a picture that was not found go under a shut cover** — **OPEN, found 2026-12-27 (plan 118).**
+  They are added to the end of the answer. Read from the code.
+- ★ `[reply]` **Opening a cover by name takes the first three backticks as its end** — **OPEN, found 2026-12-27 (plan 118).**
+  It can open where the screen does not end the cover. Old, read from the code.
+- ★ `[reply]` **The saved thinking hides covers even when you allowed spoilers** — **OPEN, found 2026-12-27 (plan 118).**
+  Read from the code.
+- ★ `[reply]` **Two stray cover marks with words between them still make a readable code box** — **OPEN, found 2026-12-27 (plan 118).**
+  With or without a name to protect. Left alone on purpose.
+- ★ `[reply]` **A boss name split between a heading and the next line stays readable** — **OPEN, found 2026-12-27 (plan 118).**
+  5 of 400 made-up odd spellings; the screen shows them as two separate things.
+- ★ `[reply]` **A boss name at the very end of unfinished text is covered, then opens again** — **OPEN, found 2026-12-27 (plan 118).**
+  "Soul Mastery" passes through "Soul Master" while it is typed. As in 0.7.0. Whether to hold the word back is open.
+- ★ `[reply]` **A choice button can keep a stray mark around a file name** — **OPEN, found 2026-12-27 (plan 118).**
+  "Open this boss.lua`". Seen in the tests.
+- ★ `[reply]` **The Spy's list of lies under Show details is not covered by name** — **OPEN, found 2026-12-27 (plan 118).**
+  It shows only when you open it.
+- ★ `[reply]` **A reply's "10." list number is lost, and words after a cover can end up inside it** — **OPEN, found 2026-12-27 (plan 118).**
+  The second half is the known price of keeping a badly written cover shut (`workshop:test-evidence/plan118-T3-ALDUIN.json`, `workshop:test-evidence/plan118-T3-TEN.json`).
+- ★ `[reply]` **An external drive with a long name can be called "the SD card" on the Proton line** — **OPEN, found 2026-12-27 (plan 118).**
+  The two cannot be told apart from the folder's path.
+- ★ `[reply]` **No line shows while the AI thinks without headings, for up to 22 s** — **OPEN, found 2026-12-27 (plan 118).**
+  Only the question, Stop and a dot (`workshop:test-evidence/plan118-T3-THINK.json`). A drawing and your call come first (board 28).
 - ★ `[ui]` **A failed word search on the Search tab shows nothing** — **OPEN, found 2026-12-26 (plan 118).**
   A new line there is a new thing on screen: a drawing and your call first. Loading your own search words too.
 - ★ `[ui]` **Delete, rename and open chat, "Sum up" and "Navigation failed" hide the real error** — **OPEN, found 2026-12-26 (plan 118).**
@@ -245,14 +292,13 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 replace it with a specific issue when one exists.
 
 - ★ `[QA]` `[platform]` **The stand-in PC: a deploy makes Decky draw an error screen, and afterwards Steam no longer acts on the rig's Guide button** — **OPEN, seen 2026-11-19 (plan 107). Controller rig and stand-in.**
-  Putting a build on the stand-in PC makes Decky show an error screen for every plugin until Steam restarts, and after that restart Steam ignores the pretend controller's Guide button. So the stand-in block of plan 107 could not run; it is still owed. See also "Finish the controller test rig" and "Stand-in Decks on the maintainer's PC" below. [Long notes](roadmap-details-2.md#the-stand-in-pc-a-deploy-makes-decky-draw-an-error-screen-and-afterwards-steam-no-longer-acts-on-the-rigs-guide-button).
+  [Long notes](roadmap-details-3.md#the-stand-in-pc-draws-an-error-screen-moved-by-plan-118)
 - ★★ `[reply]` **Titles inside long answers, folded one by one** — **OPEN, kept here by you 2026-12-26.**
   Tried for 0.7.0: titles came in 55 of 55 long answers, but with 38 wrong facts against 34. A fair new try needs about 1,100 answers ([plan 117](planning/117-nine-features-and-0-7-0.md#13-the-log)).
 - ★★ `[ask]` **Swap boss names the player never typed out of a chat before it is summed up** — **OPEN, an idea, filed 2026-11-30 from [plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md); not started.**
   [Long notes](roadmap-details-2.md#swap-boss-names-the-player-never-typed-out-of-a-chat-before-it-is-summed-up-moved-by-plan-114)
 - ★★ `[ask]` **Remove one answer from a chat, or keep it out of what the AI remembers** — **OPEN, an idea, filed 2026-12-01 from the maintainer's note on board 7, tab 8 ([plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md)); not started.**
-  The maintainer asked how to delete a spoiler answer or keep it out of the chat's summary; today a chat has no way to remove one answer and no setting to stop summing up ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
-  It is related to plan 108c's call c4 (b), treating "spoilers are okay" answers like hidden notes, which was not picked for now, and to the idea right above. It changes what is seen and pressed, so it gets a mock-up before any build (the house rule of 2026-11-19).
+  [Long notes](roadmap-details-3.md#remove-one-answer-from-a-chat-moved-by-plan-118)
 - ★★ `[chat]` **First-run ghost "New chat" label at the create position** — **OPEN, parked by decision.** The create position is the
   literal `[+]` (re-confirmed on board 8f; no decision heading of its own). Reopen that decision before building it.
   [Detail](roadmap-details.md#first-run-ghost-new-chat-label).
@@ -265,74 +311,70 @@ replace it with a specific issue when one exists.
   The model opens each answer with one short sentence that carries the point and gives nothing away. With it on, more than twice as many first sentences stood alone, but on ending questions the opening line sometimes gave a little away. On the Deck 2026-11-17 two questions passed and the ending question was unclear. Row **P105-HEADLINE-01** in [testing.md](testing.md) stays open. [Long notes](roadmap-details-2.md#headline-first-every-answer-opens-with-one-line-that-stands-alone).
   **2026-12-24:** the answer passed 3 of 3, the pop-up is unclear: one opening line of 129 letters was cut before its point (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`). The first line on an ending question, under its cover, is accepted (the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026); the pop-up is **still owed**.
 - ★★ `[reply]` **The folded reasoning line in the character's own voice** — **OPEN, optional, filed 2026-09-16 ([D106](audit/maintainer-decisions-locked.md#d106--locked-2026-09-16--after-the-fourth-feature-session-the-plain-reasoning-fold-first-the-session-as-a-tab-the-cards-six-rows-a-read-aloud-button-and-one-call-left-open)).**
-  The plain folded line has shipped (Reasoning display, closed 2026-09-18), so this can be picked up. The mockup showed the line written in a character's voice, for example "See the booyakasha · 41 s" for Ali G.
-  Not decided: a fixed phrase per character, or the model asked once each time. It must fall back to the plain line when the character is off or the phrase is missing. [Mockup page](https://claude.ai/artifact/2De58qirE34754PEZVPmdb).
+  [Long notes](roadmap-details-3.md#the-reasoning-line-in-the-characters-voice-moved-by-plan-118)
 - ★★ `[voice]` **Spoilers by voice** — **OPEN, filed 2026-09-08; waits on Voice follow-ups.**
-  When a spoken answer reaches a hidden spoiler it says so and waits; "go on" unhides and reads it, anything else skips it. It needed the spoken answers of Read aloud, which were removed on 2026-10-16, so it waits for a call on whether it stands. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Long notes](roadmap-details-2.md#spoilers-by-voice).
+  [Long notes](roadmap-details-3.md#spoilers-said-aloud-moved-by-plan-118)
 - ★★ `[voice]` **Voice follow-ups** — **OPEN, filed 2026-09-08; Read answers aloud shipped 2026-09-12.**
-  For a few seconds after a spoken answer ends, the mic listens for four words: again, go on, stop, next. Read aloud and the setting this hung off were removed on 2026-10-16, so it waits for a call on a new home or a retirement. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Second look § 3](../../bonsAI-workshop/planning/52-frame-features-second-look.md#3-voice-follow-ups-a-sound-a-short-listen-a-few-words) · [Long notes](roadmap-details-2.md#voice-follow-ups).
+  [Long notes](roadmap-details-3.md#four-words-after-a-spoken-answer-moved-by-plan-118)
+- ★★ `[ollama]` **Let "Repair" first only restart the AI** — **OPEN, an idea, filed 2026-12-27 (plan 118); not started.**
+  A download of about 1.5 GB only when the restart did not help. Seconds instead of minutes, and it works with no network.
 - ★★★ `[ollama]` **How fast is this model on this Deck** — **OPEN, planned 2026-09-06, six calls open ([D75](audit/maintainer-decisions-locked.md#d75--open-raised-2026-09-06--the-model-speed-readout-six-calls-before-anything-is-built)).**
-  Next to each installed model: how fast it answered on this Deck last time, and a button to time it now with one fixed question. A last-ten record per model, a badge in the picker, a plain line under Show details; nothing is reordered. [Plan](../../bonsAI-workshop/planning/43-model-speed-readout.md).
+  [Long notes](roadmap-details-3.md#the-speed-of-each-model-moved-by-plan-118)
 - ★★★ `[ollama]` **Per-mode latency timeouts** — **OPEN, weighed and deliberately not built 2026-09-05.** Separate warning and
-  give-up values per Ask mode. Dropped on purpose: the two values already run through sixteen files each and going per mode
-  triples them, and it changes when a warning shows rather than what the plugin can do.
+  [Long notes](roadmap-details-3.md#waiting-times-for-each-mode-moved-by-plan-118)
 - ★★★ `[ollama]` **What bonsAI costs a running game** — **OPEN, asked for and measured 2026-09-20.**
-  Writing an answer takes about a third of the frame rate in God of War, and the answer itself slows to about a third of its speed. Memory is the other half: an idle AI beside a light game left 1,476 MB free on 2026-11-23, and starting a game now lets the AI go. The real questions: what to reserve, and whether to say plainly what a question costs. Pairs with keep-alive. [Long notes](roadmap-details-2.md#what-bonsai-costs-a-running-game).
-  **2026-12-25:** beside God of War the Deck's swap space went down to 55 MB of 8.4 GB while the AI answered; nothing froze (`workshop:test-evidence/plan117-C6-HEAVY.json`).
+  [Long notes](roadmap-details-3.md#the-cost-to-a-running-game-moved-by-plan-118)
 - ★★★ `[platform]` **bonsAI's own icon in the Quick Access Menu** — **OPEN, re-planned 2026-09-23, was ★★★★★★.**
-  The free plugin Quick Tab already pins any Decky plugin as its own menu icon, so the wait on Decky's team is over. Left: a Deck test, then small fixes.
-  Read from the code, not yet seen: in its own tab the reply-ready notice pops up while you look at the answer, and tapping it opens Decky instead. [Plan 66](planning/66-quick-tab-own-menu-icon.md).
+  [Long notes](roadmap-details-3.md#an-icon-of-its-own-in-the-menu-moved-by-plan-118)
 - ★★★ `[reply]` **The Spy opens as somebody else** — **OPEN, split off 2026-09-15 ([D105](audit/maintainer-decisions-locked.md#d105--locked-2026-09-15--the-fourth-feature-session-two-features-drawn-instead-of-built-the-spys-reveal-the-lighter-clear-and-the-wipe)).**
-  On a random chance his first message introduces him as a different character from the list and he keeps it up. A character has no first message today, so this needs a greeting feature first.
-  Decide before building: how often, whether the picker still shows Spy, and how the reveal reads.
+  [Long notes](roadmap-details-3.md#the-spy-pretends-to-be-somebody-else-moved-by-plan-118)
 - ★★★ `[ui]` **Search density** — **OPEN.** Tighter, more scannable results with highlighted match tokens.
   [Detail](roadmap-details.md#focus--deck-ui-items-with-short-entries-as-filed).
 - ★★★ `[voice]` **Headset mode** — **OPEN, filed 2026-09-08; waits on Wake-word listening and the Frame.**
-  One switch turns on the wake word, reads every new answer aloud, and asks the model to answer for the ear. Read aloud was removed on 2026-10-16, so it waits for a call on whether it stands; no headset is being bought for now. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Long notes](roadmap-details-2.md#headset-mode).
+  [Long notes](roadmap-details-3.md#one-switch-for-a-headset-moved-by-plan-118)
 - ★★★★ `[ask]` **Change bonsAI's own settings by asking** — **OPEN, maintainer's ask 2026-12-24; nothing a player sees is built.**
   Type or say "make the text bigger" and it changes at once, a line says what it is now, and Undo puts it back (picked 26 December, D162, instead of a card that asks first).
   An umbrella entry in three steps: common wordings with no AI (★★★), any wording with the AI's help (★★★★), then advice that ends in an offer (★★★★). Permissions, wiping, downloads and the Kids lock stay out of its reach. Best built after [plan 115](planning/115-the-simpler-app.md), which renames and merges many settings.
   Word rules missed twice on 26 December (0 of 55, then 5 of 60 requests worked, bar 30). [Board 27](demos/mockup-board-27/README.md) asks you how to go on. [Long notes](roadmap-details-3.md#change-bonsais-own-settings-by-asking-filed-2026-12-24)
 - ★★★★ `[ask]` **Connection doctor** — **OPEN, planned 2026-09-05, calls locked; the look picked on the mock-up board 2026-10-11.**
-  When an Ask fails, the answer says what went wrong in one plain line and offers **Fix it for me**: a sheet runs the checks, lists each step it takes with a Stop button, then asks again. It also holds **Save a report**, a read-only report of the setup written to the Desktop. **Pass condition for every Deck check:** Stop must end the run at any step and change nothing after it. [Plan](../../bonsAI-workshop/planning/39-connection-doctor.md) · [Long notes](roadmap-details-2.md#connection-doctor).
+  [Long notes](roadmap-details-3.md#fix-it-for-me-when-an-ask-fails-moved-by-plan-118)
 - ★★★★ `[ask]` **Session context and user stash** — **PARTIAL; the notes half is BUILT 2026-10-12 (phase 1 complete): [plan 90](../../bonsAI-workshop/planning/90-search-tab-and-your-notes.md), built under [plan 92](../../bonsAI-workshop/planning/92-feature-night-search-notes-models-tabs.md). The live half (phase 2, the session bundle) stays on the backlog.**
-  Short notes in your own words that Ask reads, like "I'm on a Steel Soul run", kept from a small card under an answer or by typing "remember …"; every note lives on the Search tab. An answer that read your notes says so in one line. The live half today is the Session context strip, with a turn count and a Clear button. [Long notes](roadmap-details-2.md#session-context-and-user-stash).
+  [Long notes](roadmap-details-3.md#your-notes-and-the-session-strip-moved-by-plan-118)
 - ★★★★ `[layout]` `[tabs]` **Give the reclaimed height to the transcript** — **PARTIAL, steps 2 to 7 built and checked on the Deck's own screen 2026-10-09 ([plan 84](../../bonsAI-workshop/planning/84-more-room-for-the-answer.md)).**
   On the Deck's own screen the answer now has 295 points of height instead of 204. Still owed: the touch check of the tab bar (failed by hand 2026-10-18, row **P84-TABS-02**), the chats menu's New chat, Save to Desktop, Sum up and unread dots (Rename passed by hand 2026-10-18; Delete passed 2026-12-16, `workshop:test-evidence/plan111-P111-CONFIRM-GAP-z.json`) and a reduced-motion look on the Deck, every row on the TV, and step 9 (reading mode, its own short plan). Rows: [testing-manual.md](testing-manual.md#plan-84--more-room-for-the-answer-plan-84). [Long notes](roadmap-details-2.md#give-the-reclaimed-height-to-the-transcript).
 - ★★★★ `[ollama]` **LAN custom model pull** — **OPEN, blocked on a choice among four ways to pull a model onto another computer on your network. No decision recorded.**
-  The picker for typing a custom model name on the Deck itself already shipped. This is the same for a remote Ollama host. The four ways are written out in [the long notes](roadmap-details.md#ask--reply-items-with-short-entries-as-filed).
+  [Long notes](roadmap-details-3.md#pulling-a-model-on-another-computer-moved-by-plan-118)
 - ★★★★ `[platform]` **Llama.cpp provider spike** — **OPEN, research only; stays closed ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip) call 1).**
-  A go or no-go on running models through llama.cpp instead of Ollama on the Deck. Prior study: [llama-cpp-provider.md](../../bonsAI-workshop/archive/spikes/llama-cpp-provider.md) · [Detail](roadmap-details.md#platform--upstream-items-as-filed).
+  [Long notes](roadmap-details-3.md#the-llamacpp-research-moved-by-plan-118)
 - ★★★★ `[platform]` **Steam Input layout parse** — **OPEN, planned 2026-11-19, [Plan 108d](planning/108d-steam-input-layout-parse.md).** Read the controller layout files so Ask knows what each button does in the running game.
   Not in scope: writing or changing controller layouts.
 - ★★★★ `[QA]` `[platform]` **Finish the controller test rig** — **PRIORITY 1 (maintainer, 2026-09-24). PARTIAL: built and driving every Deck session; the rest planned 2026-11-19, [Plan 108e](planning/108e-finish-the-controller-test-rig.md).**
   Left: a second evening of the night run (the first passed 2026-11-23; row **OVERNIGHT-RUN-01** stays open), the maintainer's cold read of the morning page and the safety-stop check by hand, posting the drafted asks, the heavier night steps (each with a backup and a checked put-back), and the scheduled start after ten good nights. The ring read from a picture is parked ([shelved](roadmap-shelved.md)). [Plan 19](planning/19-controller-macro-test-rig.md) · [Program](../../bonsAI-workshop/planning/21-ai-owned-testing-program.md) · [Long notes](roadmap-details-2.md#finish-the-controller-test-rig).
 - ★★★ `[repo]` `[focus]` **One D-pad helper, and a main screen that hands down less** — **OPEN; the tests came first and are done 2026-12-22 (plan 113), the rebuild is not started.**
-  A player notices nothing. Many files remember D-pad stops in their own way, and the main screen hands 201 things to its tabs. Best done just before the next big D-pad change: it costs about six Deck rounds. [Plan 113](planning/113-one-dpad-helper-and-a-lighter-main-screen.md).
+  [Long notes](roadmap-details-3.md#the-one-d-pad-helper-moved-by-plan-118)
 - ★★★★ `[reply]` **A note pinned in space** — **OPEN, filed 2026-09-08; needs the floating panel first.**
-  In a headset, park the answer on a wall or table so it stays there while you play. The pretend headset can show it fixed in the room; a real headset judges whether it reads. No headset is being bought for now ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3); this waits for the Frame. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+  [Long notes](roadmap-details-3.md#an-answer-pinned-in-the-room-moved-by-plan-118)
 - ★★★★ `[reply]` **A wrist panel** — **OPEN, filed 2026-09-08; needs the floating panel first.**
-  In a headset, a small panel rides on one controller: turn your wrist, read, drop your hand and it is gone. Only testable with a real headset and tracked controllers. This waits for the Frame ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3). [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+  [Long notes](roadmap-details-3.md#a-panel-on-the-wrist-moved-by-plan-118)
 - ★★★★ `[ui]` **SteamOS spin hint card** — **OPEN, not started.** Notice a locked-down SteamOS variant and show a card that links to the right troubleshooting.
 - ★★★★★ `[ollama]` **On-Deck model benchmark** — **OPEN, cut down on 2026-09-06; the call to retire it is open.**
-  The idea: rank installed models by measured speed and offer that as the try order. If timings do not hold still it shrinks to a one-time readout, which is now its own three-star entry, [plan 43](../../bonsAI-workshop/planning/43-model-speed-readout.md). Desk study of this quarter's models: [plan 41](../../bonsAI-workshop/planning/41-deck-model-survey.md). [Long notes](roadmap-details-2.md#on-deck-model-benchmark).
+  [Long notes](roadmap-details-3.md#timing-models-on-the-deck-moved-by-plan-118)
 - ★★★★★ `[platform]` **Steam Controller copilot (Ibex gen-2)** — **OPEN, not started.** Answers worded for the new controller and its Steam Input layouts.
   [Detail](roadmap-details.md#the-five-star-and-six-star-platform-items-as-filed).
 - ★★★★★ `[platform]` **The floating panel inside SteamVR** — **OPEN, filed 2026-09-08; the bench works, nothing is built.**
-  bonsAI's panel floating over any VR game, drawn by a small PC program, not a Decky plugin. **Locked rule:** it goes only through SteamVR's own panel door and never touches the game, to avoid an anti-cheat ban. On the bench a sample answer appeared in the headset view; pointing at it needs a real headset. [Findings](../../bonsAI-workshop/planning/53-steamvr-bench-findings.md) · [Long notes](roadmap-details-2.md#the-floating-panel-inside-steamvr).
+  [Long notes](roadmap-details-3.md#the-panel-over-a-vr-game-moved-by-plan-118)
 - ★★★★★ `[QA]` `[platform]` **Stand-in Decks on the maintainer's PC** — **PARTIAL, planned 2026-09-23: one stand-in works, the rest is not built.**
-  Up to four virtual Decks so several AI sessions can test at once instead of queuing for the one Deck. One stand-in works (this PC, since 2026-10-10); a stand-in's result never counts as a Deck pass. The rest comes after the controller test rig. [Plan 67](planning/67-stand-in-decks.md) · [Long notes](roadmap-details-2.md#stand-in-decks-on-the-maintainers-pc).
+  [Long notes](roadmap-details-3.md#four-pretend-decks-moved-by-plan-118)
 - ★★★★★ `[voice]` **Wake-word listening** — **OPEN, beta; planned 2026-11-19, [Plan 108g](planning/108g-wake-word-listening.md); conditional go, tests first.**
   Opt-in, always listening on the Deck for the word "bonsAI", then it hears your question and asks quietly. [Feasibility](../../bonsAI-workshop/planning/10-wake-word-listening-feasibility.md).
 - ★★★★★★ `[platform]` **Deep mod AI hints** — **OPEN; planned in [plan 101](planning/101-deep-mod-ai-hints.md) (2026-10-27), nothing built.** Spot which mod tools a game uses, so answers can be mod-aware: the full look (the manager's own lists, the load order, the loaders' logs, the game's own settings), a Mods screen on the Search tab, a mods icon on the game tag, on SteamOS and on Windows.
   [Feasibility (August study)](../../bonsAI-workshop/planning/12-deep-mod-ai-hints-feasibility.md) · [Plan 101](planning/101-deep-mod-ai-hints.md).
 - ★★★★★★ `[platform]` **One decision for three items: the SteamVR panel, leaving Decky, and reopening llama.cpp** — **OPEN, filed 2026-09-08. Not yet (2026-09-12): nothing is built until the maintainer says.**
-  The question: does bonsAI grow a second way to run? Today the Python side has no network door, so a PC panel would have a screen and no brain. The Python side already runs on a Windows PC; still missing: a starter program and a way for a panel to reach it. [Long notes](roadmap-details-2.md#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp).
+  [Long notes](roadmap-details-3.md#a-second-way-to-run-bonsai-moved-by-plan-118)
 - ★★★★★★ `[platform]` **Remote Play diagnostics layer** — **OPEN, not started.** When you stream a game, answers weigh encoding delay and whether the fix belongs on the host or the client.
   Noted in [09-steam-frame-companion-feasibility.md](../../bonsAI-workshop/archive/09-steam-frame-companion-feasibility.md) § B8.
 - ★★★★★★ `[reply]` **In-game answer surface** — **OPEN, research only.** Read an answer without leaving the game. The full overlay waits on Valve's side.
-  The toast slice has shipped (the answer's first lines in the popup, passed on the Deck 2026-09-28, [archive](archive/roadmap-completed.md#the-answers-first-lines-in-the-reply-ready-toast-closed-2026-09-28)).
-  The same surface in a headset is **The floating panel inside SteamVR**; see [plan 49](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+  [Long notes](roadmap-details-3.md#reading-an-answer-inside-a-game-moved-by-plan-118)
 
 ---
 

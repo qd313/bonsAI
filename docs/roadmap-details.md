@@ -725,6 +725,8 @@ The old entries, word for word.
   Moved from the roadmap 27 December, as written there: "**2026-12-24:** fixed: a wrong closing mark on the note's own line (`08d12d977`), and a two-line status stopped midway (`1b0d67ef3`).
   **2026-12-25:** row P116-MK-MARKS passed. **Still open:** a wrong closing mark on a later line or far away waits for the end."
 
+**Note moved from the roadmap, 2026-12-27 (plan 118):** Row P116-MK-MARKS passed (`workshop:test-evidence/plan117-C5-MK-MARKS.json`). A short model name saved by the old star still stays in the try order.
+
 ### Three rare leftovers of broken status marks (moved by plan 117)
 
 - ★ `[reply]` **Three rare leftovers of broken status marks** — **OPEN, found 2026-12-23 (plan 114, second opinion on lane SM).**

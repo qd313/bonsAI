@@ -29,6 +29,7 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harn
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import { setDownloadPermissionBridge } from "../downloads/downloadNotice";
+import { PANEL_BACK_MS } from "../../shared/onceThePanelIsBack";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 
 const later = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))));
@@ -88,6 +89,8 @@ describe("Turning Internet downloads on when the save fails", () => {
     await later(20);
     await act(async () => void (hoisted.modals[0].props.onAction as () => void)());
     await later(20);
+
+    await later(PANEL_BACK_MS); // the message waits until the box is gone and the panel is back
 
     expect(calls("save_settings")).toHaveLength(1);
     expect(calls("start_local_ollama_setup")).toHaveLength(0);

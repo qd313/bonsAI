@@ -14,6 +14,7 @@ How it works: `_uncovered()` returns what stands outside every block labelled as
 """
 
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -40,6 +41,8 @@ from backend.chats.chat_memory_service import (
     build_memory_lines,
     strip_fenced_blocks,
 )
+from backend.media import screenshot_media
+from backend.prompts.ollama_prompts import format_ai_response
 from backend.knowledge.kb_not_in_notes_notice import (
     append_no_close_match_notice,
     append_no_notes_for_game_notice,
@@ -203,6 +206,31 @@ class ThePluginsOwnLines(unittest.TestCase):
         }
         held = {c["name"]: c["line"] for c in CONTRACT["plugin_lines"]["cases"] if not c.get("earlier")}
         self.assertEqual(held, written)
+
+    def test_each_picture_sentence_is_the_one_the_back_end_writes(self) -> None:
+        def refused(path: str) -> str:
+            return screenshot_media.prepare_attachment_images([{"path": path}], "low")[2][0]
+
+        with tempfile.TemporaryDirectory() as folder:
+            picture, other = Path(folder, "a.jpg"), Path(folder, "a.bmp")
+            picture.write_bytes(b"1234")
+            other.write_bytes(b"1234")
+            written = {
+                "no path": refused(""),
+                "file gone": refused(str(Path(folder, "gone.jpg"))),
+                "a kind that cannot be read": refused(str(other)),
+            }
+            with patch.object(screenshot_media, "MAX_ATTACHMENT_FILE_BYTES", 1):
+                written["too large"] = refused(str(picture))
+            with patch.object(screenshot_media, "_pillow_installed", return_value=False), patch.object(
+                screenshot_media, "encode_image_with_ffmpeg", return_value=(None, None, [])
+            ):
+                written["could not be made smaller"] = refused(str(picture))
+            with patch.object(screenshot_media, "prepare_image_attachment", return_value={"ok": False}):
+                written["no reason given"] = refused(str(picture))
+        self.assertEqual({c["name"]: c["line"] for c in CONTRACT["picture_lines"]["cases"]}, written)
+        two = [written["file gone"], written["no path"]]
+        self.assertEqual(format_ai_response("x", [], [], two), "x\n\n" + " ".join(two))
 
 
     def test_a_stopped_answer_does_not_close_the_box_an_extra_mark_opened(self) -> None:

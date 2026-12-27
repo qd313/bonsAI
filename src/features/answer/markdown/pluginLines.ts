@@ -2,7 +2,7 @@
  * Title: The plugin's own lines at the end of an answer
  *
  * Purpose: Know, word for word, the lines the plugin puts under an answer (the safety line, the Proton folder line,
- * the notes lines), and part them from the AI's words.
+ * the notes lines, what went wrong with a picture), and part them from the AI's words.
  *
  * Used for: shutLeftOpenBlocks.ts (the words are covered, the lines stay below), notesLineAboveCover.ts (the notes
  * lines above a cover), and protonFolderCard.ts, which notes each looked-up line it swaps in.
@@ -11,11 +11,13 @@
  *
  * Does not: write any line into an answer (the back end does, and the folder card), or take off anything that only
  * looks like one: the exact words, under the dash, at the very end. A sentence of the AI's own that merely starts
- * like one stays with its words, and so under their cover.
+ * like one stays with its words, and so under their cover. The sentences about a picture have no dash: they are a
+ * paragraph of their own, holding nothing else, at the end of the AI's words.
  *
  * Gotcha: the wording is the back end's (destructive_advice_guard.py, proton_data_advice.py,
- * kb_not_in_notes_notice.py). Both sides are checked against tests/contracts/covers-beside-broken-marks.json
- * ("plugin_lines") and ending-cover-answers.json ("notes_lines").
+ * kb_not_in_notes_notice.py, and screenshot_media.py for the pictures). Both sides are checked against
+ * tests/contracts/covers-beside-broken-marks.json ("plugin_lines", "picture_lines") and ending-cover-answers.json
+ * ("notes_lines").
  */
 
 /** The four notes lines, drawn in italics. */
@@ -53,7 +55,14 @@ export const forgetSwappedInLines = (): void => swappedIn.clear();
 /** The dash the back end puts over each of its lines. */
 const DASH = "\n\n—\n";
 
-/** `text` as the AI's words and, after them, the plugin's lines with their dashes ("" for none). */
+/* One sentence or more about pictures that could not be read, and nothing else in their paragraph. */
+const PICTURE =
+  "(?:Attachment path is empty\\.|The picture could not be found, so it was not sent\\.|Unsupported image type " +
+  "'\\.?[A-Za-z0-9]{0,10}'\\.|Image is too large \\(\\d+ bytes\\)\\.|This picture is too big to send and could not " +
+  "be made smaller\\.|Failed to prepare attachment\\.)";
+const PICTURE_END_RE = new RegExp(`\\n\\n${PICTURE}(?: ${PICTURE})*$`);
+
+/** `text` as the AI's words and, after them, the plugin's lines, dashes included ("" for none). */
 export function splitPluginLines(text: string): { words: string; lines: string } {
   const whole = text.trimEnd();
   let end = whole.length;
@@ -64,5 +73,6 @@ export function splitPluginLines(text: string): { words: string; lines: string }
     if (!FIXED.has(line) && !swappedIn.has(line)) break;
     end = at;
   }
+  end = PICTURE_END_RE.exec(whole.slice(0, end))?.index ?? end;
   return end === whole.length ? { words: text, lines: "" } : { words: whole.slice(0, end), lines: whole.slice(end) };
 }

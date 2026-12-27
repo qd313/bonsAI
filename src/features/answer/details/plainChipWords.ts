@@ -25,6 +25,32 @@ const starts = (prefix: string, words: (rest: string) => string | null): LineRul
 
 const matches = (pattern: RegExp, words: string | null): LineRule => (line) => (pattern.test(line) ? words : undefined);
 
+/** The knowledge base names a genre by a tag ("bullet-heaven"). These are not simply the tag with spaces. */
+const GENRE_WORDS: Record<string, string> = {
+  "3d-platformer": "3D platformer",
+  "action-adventure": "action-adventure",
+  "co-op": "co-op",
+  "first-person": "first-person",
+  fps: "FPS",
+  "real-time-strategy": "real-time strategy",
+  rpg: "RPG",
+  "single-player": "single-player",
+  "turn-based": "turn-based",
+};
+
+/** The saved genre list as a line of words; no line for an empty list, and text that is no list stays as it is. */
+function genreLine(saved: string): string | null {
+  let tags: unknown = null;
+  try {
+    tags = JSON.parse(saved);
+  } catch {
+    /* Not a list: said as saved. */
+  }
+  if (!Array.isArray(tags)) return `Genres: ${saved}`;
+  const words = tags.map((tag) => GENRE_WORDS[String(tag)] ?? String(tag).replace(/-/g, " ")).join(", ");
+  return words ? `Genres: ${words.charAt(0).toUpperCase()}${words.slice(1)}` : null;
+}
+
 const KB_RULES: LineRule[] = [
   exact({
     "Retrieval: Keyword + meaning": "Found by words and meaning",
@@ -52,6 +78,7 @@ const SPOILER_RULES: LineRule[] = [
   starts("Estimated band:", (word) => `Estimate: ${band(word)}`),
   // The answer mode's internal name; the menu only knows Auto and Quick.
   matches(/^(Answer style|Ask mode): /, null),
+  starts("Genres:", genreLine),
   // Profiles with a setting behind them are already saved as "Spoiler setting: ...".
   matches(/^Title profile: /, null),
   starts("KB sections:", (list) => `Notes used: ${list.replace(/_/g, " ")}`),

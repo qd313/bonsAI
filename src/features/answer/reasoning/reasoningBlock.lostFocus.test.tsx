@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 
 import { mountPanelPage, type MoveKey, type PanelNavEl, type PanelPage } from "../../../test-harness/lostFocusPanel";
-import { steamGlide, WALK_RULES, type Box, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
+import { steamBubbleGlide, steamGlide, WALK_RULES, type Box, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { takeNavFocus, registerNavFocus, resetNavFocusRegistry, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
 vi.mock("@decky/ui", async () => {
@@ -28,6 +28,14 @@ const PANE = { top: 88, bottom: 765, dockTop: 601 };
 const BOXES: Record<"line" | "block" | "answer", Box> = { line: [235, 250], block: [258, 1076], answer: [1097, 1187] };
 type Stop = keyof typeof BOXES;
 
+/**
+ * The Deck's own screen (workshop:test-evidence/plan118-T2-REASONING.json): the pane to 454, the "Show details" strip
+ * at 351, a 926-point block. Page coordinates, scroll 31 as the set-up starts.
+ */
+const DECK: Screen = { pane: { top: 55, bottom: 454, dockTop: 351 }, boxes: { line: [190, 205], block: [212, 1138], answer: [1159, 1249] } };
+type Screen = { pane: typeof PANE; boxes: typeof BOXES };
+const PLAN82: Screen = { pane: PANE, boxes: BOXES };
+
 let page: PanelPage;
 let toggled: number;
 beforeEach(() => {
@@ -40,7 +48,8 @@ afterEach(() => {
   page.remove();
 });
 
-function draw(rule: SteamScrollRule | undefined, focused: boolean) {
+function draw(rule: SteamScrollRule | undefined, focused: boolean, screen: Screen = PLAN82) {
+  const { pane: PANE, boxes: BOXES } = screen;
   const answerNav: NavRefHolder = { current: null };
   registerNavFocus("preset-carousel", answerNav);
   const { container } = render(
@@ -106,7 +115,15 @@ function draw(rule: SteamScrollRule | undefined, focused: boolean) {
   };
   const top = (name: Stop) => els[name].getBoundingClientRect().top;
   const bottom = (name: Stop) => els[name].getBoundingClientRect().bottom;
-  return { els, walk, at, top, bottom, writes, afterwards };
+  /*
+   * Steam's own scroll for a stop taller than its padded band, which runs after the press with the page's focus
+   * present and not without it: "nearest" inside the pane less 116 at the top and 80 at the bottom. Measured on the
+   * Deck: coming up, the block's end at 374 = 454 - 80 while the page had its focus, at the strip without it.
+   */
+  const lateGlide = () => {
+    if (focused && page.ring() === els.block) steamBubbleGlide(els.block, pane, PANE.top, PANE.bottom);
+  };
+  return { els, walk, at, top, bottom, writes, afterwards, lateGlide, pane };
 }
 
 const FOCUS = [["present", true], ["lost", false]] as const;
@@ -141,5 +158,38 @@ describe.each(FOCUS)("the page's focus %s", (_name, focused) => {
     expect(f.at()).toBe("line");
     expect(f.top("line")).toBeGreaterThanOrEqual(PANE.top);
     expect(toggled).toBe(1);
+  });
+});
+
+/* What Steam's own scroll does after the landing, on the Deck's own screen (plan 118, second test build). */
+describe.each(FOCUS)("Steam's own scroll after the landing, the page's focus %s", (_name, focused) => {
+  describe.each(WALK_RULES.map((rule) => [rule ?? "no scroll", rule] as const))("Steam's scroll: %s", (_rule, rule) => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    /** Down to the answer, then Up into the block: the landing from below, with Steam's scroll after it. */
+    function upFromTheAnswer() {
+      const f = draw(rule, focused, DECK);
+      f.walk("onMoveDown", "block");
+      f.walk("onMoveDown", "answer");
+      f.walk("onMoveUp", "block");
+      f.lateGlide();
+      return f;
+    }
+
+    it("coming up from the answer, the block still ends on the strip a moment later", () => {
+      const f = upFromTheAnswer();
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(Math.round(f.bottom("block"))).toBe(DECK.pane.dockTop);
+    });
+
+    it("an Up pressed straight after the landing reads on, and nothing pulls the block back", () => {
+      const f = upFromTheAnswer();
+      act(() => void page.press("onMoveUp"));
+      const after = f.pane.scrollTop;
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(f.at()).toBe("block");
+      expect(f.pane.scrollTop).toBe(after);
+    });
   });
 });

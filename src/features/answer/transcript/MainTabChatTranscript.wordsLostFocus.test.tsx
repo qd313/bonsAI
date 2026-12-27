@@ -109,7 +109,7 @@ describe.each([
     const { page, walk, at } = drawOnHelpful(ANSWERS[0]![1], focused);
     await walk.press("onMoveUp");
     expect(at()).toBe("kiting");
-    await act(async () => void (page.ring() as PanelNavEl).__nav?.onActivate?.());
+    await act(async () => void (page.ring() as PanelNavEl).__nav?.onOKButton?.());
     expect(page.doc.querySelector(".bonsai-drg-glossary-tooltip")?.textContent).toContain("Kiting means backing away");
     await walk.press("onMoveUp");
     expect(at()).toBe("part 1");

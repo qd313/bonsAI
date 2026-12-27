@@ -8,7 +8,8 @@
  * Does not: Build system prompts — intensity ids sync to backend ai_character_service.
  * Page: a row above the band Steam keeps clear at the pane's top has to come down into it, or Steam puts it in the middle
  *       of the pane. The page is turned by just that much before the ring goes there (`nudgeTabBodyTo`), so the menu
- *       opens where the person is looking. A plain focus() here sent the page to its top.
+ *       opens where the person is looking. A plain focus() here sent the page to its top. The box is marked as a popup
+ *       menu (POPUP_MENU_ATTR), so a row lit by any other way turns the page no further either.
  * Gotchas: The menu always opens upward, placed the way the mode menu and the paperclip's menu are: hidden until its
  *          height is known, then a negative top with no lower clamp. Below its row there is often no room: with the
  *          Data section shut the page is at its end, and the last choice lay under the bar with Open all.
@@ -30,7 +31,7 @@ import {
 } from "./aiCharacterAccentIntensity";
 import { textPx } from "../../styles/textPx";
 import { menuRowMoves } from "../../shared/dpad/menuRowMoves";
-import { nudgeTabBodyTo } from "../../shared/dpad/useTabBodyFocusScroll";
+import { nudgeTabBodyTo, POPUP_MENU_ATTR } from "../../shared/dpad/useTabBodyFocusScroll";
 import { useMenuUnderButton, type MenuRow } from "../../shared/dpad/useMenuUnderButton";
 
 export type SettingsTabAccentIntensityMenuPopoverProps = {
@@ -76,6 +77,7 @@ export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIn
     <div
       ref={floaterRef}
       className="bonsai-accent-intensity-menu-floater"
+      {...{ [POPUP_MENU_ATTR]: "" }}
       style={{
         position: "absolute",
         top: menuTop ?? 0,

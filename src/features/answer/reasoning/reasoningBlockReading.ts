@@ -28,6 +28,10 @@
  *     the answer                Up out of the block: back on the line, on screen (`showLineInBand()`)
  *
  * Gotchas:
+ *   - With the page's focus present, Steam scrolls the block itself a moment after the landing and leaves
+ *     its end 80 px above the pane's bottom, under the "Show details" strip (on the Deck at 374 with the strip
+ *     at 351; with the focus lost it does not scroll). The landing looks again after that scroll, and any
+ *     press on the block drops the look (`lookAgainAfterSteamsScroll()`).
  *   - Where the ring came from is read off the geometry, not remembered: going Down the block's top is
  *     on screen just under the line, going Up its end is on screen just over the answer. Steam's own
  *     move from the answer's first section lands here (the block is the stop drawn right above the
@@ -46,6 +50,7 @@ import {
   revealSectionInBand,
   settleUpLanding,
 } from "../bubble/answerBubbleBandGeometry";
+import { SETTLE_PASS_DELAYS_MS } from "../../../shared/dpad/useDockClearanceOnFocus";
 import { focusStopHonestly } from "../../../shared/dpad/focusPerTurnRow";
 import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry";
 import { elementHasFocus } from "../../../shared/dpad/uiDocument";
@@ -61,6 +66,48 @@ const READING_OVERLAP_PX = 32;
 
 /** An edge within this of the band's own edge is already read (the answer walk's own slack). */
 const EDGE_SLACK_PX = 4;
+
+/** What Steam keeps clear at the pane's bottom when it scrolls a stop in: a tall block's end is left that high. */
+const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
+
+/** The looks still to come after a landing. One block has the ring at a time, so one list is enough. */
+let laterLooks: number[] = [];
+
+function dropLaterLooks(): void {
+  laterLooks.forEach((timer) => window.clearTimeout(timer));
+  laterLooks = [];
+}
+
+/** Where Steam's own scroll leaves the end of a block it brought up from below. */
+function steamsEndOf(scroll: HTMLElement): number {
+  return scroll.getBoundingClientRect().bottom - STEAM_SCROLL_PADDING_BOTTOM_PX;
+}
+
+/**
+ * Feature: Steam's own scroll, which runs after the landing, does not leave the block's end behind the strip.
+ *
+ * Looks again as often as the lift off the dock does, and acts only on an end lower than the strip but no
+ * lower than Steam leaves it, so a block that is being read, or was scrolled by a finger, is left alone.
+ * The scroll margin asks Steam to stop at the strip in the first place; whether its scroll heeds it has not
+ * been measured, so the looks are what the landing stands on.
+ */
+function lookAgainAfterSteamsScroll(block: HTMLElement, scroll: HTMLElement): void {
+  dropLaterLooks();
+  block.style.scrollMarginBottom = `${Math.max(0, Math.round(steamsEndOf(scroll) - readableBottomOf(scroll)))}px`;
+  laterLooks = SETTLE_PASS_DELAYS_MS.map((delayMs) =>
+    window.setTimeout(() => {
+      if (!block.isConnected) return;
+      const rect = block.getBoundingClientRect();
+      const fromBelow =
+        rect.top < scroll.getBoundingClientRect().top - CUT_TOLERANCE_PX ||
+        rect.bottom - rect.top <= bandHeightOf(scroll);
+      const behind = rect.bottom - readableBottomOf(scroll);
+      if (fromBelow && behind > EDGE_SLACK_PX && rect.bottom <= steamsEndOf(scroll) + EDGE_SLACK_PX) {
+        settleUpLanding(block, scroll);
+      }
+    }, delayMs),
+  );
+}
 
 /** One press's scroll on the block: the band less the overlap, and never less than half the band. */
 function readingStepOf(scroll: HTMLElement): number {
@@ -109,6 +156,7 @@ export function placeReasoningBlockOnLanding(block: HTMLElement): boolean {
   } else if (rect.bottom <= readableBottomOf(scroll) + EDGE_SLACK_PX) {
     settleUpLanding(block, scroll); // its end to the dock
   }
+  lookAgainAfterSteamsScroll(block, scroll);
   return scroll.scrollTop !== before;
 }
 
@@ -121,6 +169,7 @@ export function placeReasoningBlockOnLanding(block: HTMLElement): boolean {
  * on the dock going Down, or its top on the header going Up, and the next press leaves.
  */
 export function stepReasoningBlock(block: HTMLElement | null, dir: "down" | "up"): boolean {
+  dropLaterLooks(); // the person is reading: nothing moves the block behind their back
   if (!block) return false;
   const scroll = findScrollablePanel(block);
   if (!scroll) return false;
@@ -142,6 +191,7 @@ export function stepReasoningBlock(block: HTMLElement | null, dir: "down" | "up"
  * header, as it does whenever the block has been read past its top, its top is brought just under it.
  */
 export function showLineInBand(line: HTMLElement | null): boolean {
+  dropLaterLooks();
   if (!line || !line.isConnected) return false;
   if (!focusStopHonestly(line, "reasoning-line")) return false;
   const scroll = findScrollablePanel(line);

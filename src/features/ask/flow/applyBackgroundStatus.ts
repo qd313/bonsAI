@@ -91,6 +91,7 @@ import { readAnswerWay } from "./answerWay";
 import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
 import { isListedChat } from "../../chats/slots/keptChatList";
+import { followUnsavedChat } from "../../chats/slots/chatNotSaved";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -287,6 +288,7 @@ export function applyBackgroundStatus(
    * refused. Only when the hook was given the chat pointer at all.
    */
   if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow && !isListedChat(payloadSlotId)) return;
+  followUnsavedChat(status, args.activeSlotIdRef ? activeSlotIdNow : undefined);
   const paintsForeignSlot = Boolean(
     payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );

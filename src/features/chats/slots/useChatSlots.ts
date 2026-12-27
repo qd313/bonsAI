@@ -48,6 +48,7 @@ import { NO_CHAT_MEMORY, rowsWithOpenChatSumUp, type OpenChatMemory } from "../s
 import { useChatSumUpJob } from "../sum-up/useChatSumUpJob";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
 import { chatListToStartWith, keepChatList } from "./keptChatList";
+import { leaveUnsavedChat, noteNewChatNotSaved, screenHoldsUnsaved } from "./chatNotSaved";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
 import { registerChatListRefresh } from "../title/chatTitleStore";
@@ -202,6 +203,8 @@ export function useChatSlots({
    */
   const setActiveSlot = useCallback(
     (id: string | null) => {
+      /* No chat, or another one, takes the screen. The panel coming back to its own chat is neither. */
+      if (id === null || id !== activeSlotIdRef.current) leaveUnsavedChat();
       activeSlotIdRef.current = id;
       saveActiveChatSlotId(id);
       patchPendingSessionActiveSlot(id);
@@ -305,6 +308,8 @@ export function useChatSlots({
      */
     void refreshSummaries();
     const sid = activeSlotIdRef.current;
+    /* Words no file holds: the screen is the only place they are, so nothing is read over them. */
+    if (screenHoldsUnsaved(sid)) return;
     if (!sid) {
       activeSlotTurnCountRef.current = -1;
       setAskThreadCollapsed([]);
@@ -556,11 +561,19 @@ export function useChatSlots({
         return existing;
       }
       const running = Router.MainRunningApp;
-      const slot = await createChatSlot({
-        originAppId: running?.appid?.toString() ?? "",
-        appName: running?.display_name ?? "",
-        firstQuestion: question,
-      });
+      let slot: ChatSlot | null;
+      try {
+        slot = await createChatSlot({
+          originAppId: running?.appid?.toString() ?? "",
+          appName: running?.display_name ?? "",
+          firstQuestion: question,
+        });
+      } catch (e) {
+        /* Storage full, chat folder locked: the question is still asked, and the person is told. */
+        unsavedAskOnScreenRef.current = true;
+        noteNewChatNotSaved(e);
+        return null;
+      }
       if (!slot) {
         /*
          * No new chat is not always a failure: at ten chats the back end refuses, and a

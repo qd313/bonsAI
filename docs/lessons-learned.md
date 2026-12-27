@@ -226,6 +226,18 @@ The new "One" for the suggestions killed the panel on every opening and 9,000 te
 **A rule that opens a cover must need the whole name, never a share of its words.**
 "first" in a question matched "the first real fight" and the covered paragraph stood open (`workshop:test-evidence/plan117-C6-COVER-OPEN.json`). Story: plan 117, 25 December 2026.
 
+**Prove a comparison with a leak you planted yourself before you trust its "nothing opened".** A comparison that looks
+at the wrong thing prints the same good line as one that found nothing. Story: plan 118, 27 December 2026.
+
+**Check hidden words with a name to protect and with none.** With no name the covering code gave up early, so every
+comparison made with a name passed while the Deck showed the words (`workshop:test-evidence/plan118-T2-MARKS.json`).
+Enforced by: `tests/test_covers_beside_broken_marks.py`,
+`test_an_extra_mark_after_a_cover_with_and_without_a_name_to_protect`. Story: plan 118, 27 December 2026.
+
+**No test may reach a real address or start the real AI.** 179 back-end tests did without anyone seeing it, and one
+tried to restart the AI on the PC. Enforced by: `tests/no_real_network.py` and `src/test-harness/noRealNetwork.ts` fail
+the test by name. Story: plan 118, 27 December 2026.
+
 ## 3. The D-pad and Steam's focus ring
 
 Steam places and moves the ring itself. A test that calls your handler and stops can pass while the press does
@@ -761,6 +773,10 @@ does not prove the address is back. Read the box too.
 
 **Ask a real-answer row in a chat with no stand-in answers in it.** The AI copies the test answers above it, so
 the run shows nothing about the answer.
+
+**Where a game is installed does not say which Proton folder it uses.** On the maintainer's Deck 7 games with two
+folders were all installed on the SD card, and all used the one on the Deck's own drive. Name the folder that holds
+Proton's files and was used last. Enforced by: `tests/test_proton_data_folder.py`. Story: plan 118, 27 December 2026.
 
 ## 7. The knowledge library
 

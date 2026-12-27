@@ -285,7 +285,9 @@ describe.each([
       rememberModalReturnFocus("desktop-note-save");
       openSaveBox();
     });
-    const link = (box.opened!.props as { children: React.ReactElement<PermissionDenyActionProps> }).children;
+    /* The link sits inside the box's own wrappers: BonsaiModalScope, which brings the white frame's rule, and a div. */
+    type Wrapper = React.ReactElement<{ children: React.ReactElement<PermissionDenyActionProps> }>;
+    const link = (box.opened!.props as { children: Wrapper }).children.props.children;
     await act(async () => link.props.onJump(link.props.capability));
     expect(box.close).toHaveBeenCalled();
     await wait(1000);

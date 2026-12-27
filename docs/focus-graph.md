@@ -380,8 +380,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Save to Desktop note, Delete chat). A or a tap on the name opens it and hands the ring to the open chat's row by
   transfer, retried for 0.6 seconds. Up and Down walk the chats, Left and Right cross a row of actions and hold at its
   ends, and Left and Right on a chat hold. The moves are plain `focus()` calls, and Steam's transfer onto the stop's own
-  nav node while the page lacks the browser's focus (`ChatsMenu.lostFocus.test.tsx`), with the row scrolled into view. Up from the first chat, B on any stop, and every action put the ring back on the
-  name first (`takeChatNameFocus`), then close the menu. A greyed action is still a stop and A on it does nothing. A box
+  nav node while the page lacks the browser's focus (`ChatsMenu.lostFocus.test.tsx`), with the row scrolled into view. Up from the first chat, B on any stop, and every action but Sum up put the ring back on the
+  name first (`takeChatNameFocus`), then close the menu. Sum up leaves the menu open with the ring on its button, which
+  reads "Summing up" and then "Summed up" and stays a stop (`ChatsMenu.sumUp.test.tsx`). Its looks, and every greyed
+  action's, are `data-` attributes, so Steam's mark on the button is never wiped. A greyed action is still a stop and A on it does nothing. A box
   opened from it (rename, delete, save) gives the ring back to the name by transfer through the box-return registry,
   because Rename then B once left the ring on Decky's back arrow, where one A closes bonsAI. The new screen draws the
   name at once, from the chat list kept while the box was open (`keptChatList.ts`), so the ring has somewhere to go before
@@ -933,6 +935,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `PullModelsModal.listRoom.test.tsx` (the walk with a try-order host, on the Deck and on a PC, on every Text size, five whole
   rows at the top and never under four), `pullModelsStripMove.test.ts` (the pure choice), `pullModelWords.test.ts` and
   `pullModelsListLayout.test.ts`.
+  **Under the Kids lock** "Open source only" is greyed (a `data-` mark, never `disabled`) and stays a stop; A on it changes
+  nothing and says why. On the Advanced screen "Use models bonsAI does not know" is greyed as the Permissions switches are,
+  inside a `Focusable` that answers A (drawn only while locked), and Up and Down there stay Steam's own
+  (`PullModelsFiltersStrip.kidsLock.test.tsx`, `OllamaModelsHubModal.kidsLock.test.tsx`).
   **Try again:** the try-order row's only stop while the Deck's AI is silent. The row carries its Up and Down.
 
 ### 4.6 Left out to Steam's menu

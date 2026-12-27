@@ -364,6 +364,8 @@ replace it with a specific issue when one exists.
   The line stands far below what you see. Picked: the chat does not move, the button says it sums up.
 - ★ `[perms]` **Should the Kids lock cover "Use models bonsAI does not know" and "Open source only"?** — **OPEN, picked on board 25, plan 118 builds it; raised 2026-12-24.**
   Today the lock covers the five permissions, not the model switches. Picked: both gray, and a line says why.
+- ★★ `[reply]` **Titles inside long answers, folded one by one** — **OPEN, kept here by you 2026-12-26.**
+  Tried for 0.7.0: titles came in 55 of 55 long answers, but with 38 wrong facts against 34. A fair new try needs about 1,100 answers ([plan 117](planning/117-nine-features-and-0-7-0.md#13-the-log)).
 - ★★ `[ask]` **Swap boss names the player never typed out of a chat before it is summed up** — **OPEN, an idea, filed 2026-11-30 from [plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md); not started.**
   [Long notes](roadmap-details-2.md#swap-boss-names-the-player-never-typed-out-of-a-chat-before-it-is-summed-up-moved-by-plan-114)
 - ★★ `[ask]` **Remove one answer from a chat, or keep it out of what the AI remembers** — **OPEN, an idea, filed 2026-12-01 from the maintainer's note on board 7, tab 8 ([plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md)); not started.**
@@ -570,7 +572,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★★★ `[ollama]` `[ui]` **The memory bar shows what is using the memory** — **VERIFY, built 2026-12-11 (plan 110c lanes MA and MB; `455224d43`, `e9856dab4`, `23fc19731`); passed on the Deck 2026-12-12 except what is listed.**
   The Ollama tab's bar now reads "Memory: X of Y GB in use" and splits the Deck's memory into bonsAI's AI, everything else and free. The game is counted in "Everything else" (your answer to c7, [D147](audit/maintainer-decisions-locked.md)). **Still owed:** P110C-HAND-01 (your hands: a finger tap, an evening of play). [Long notes](roadmap-details-3.md#the-memory-bar-shows-what-is-using-the-memory-plan-112-third-pass)
 - ★★★ `[reply]` **Long answers show their start and "Show the rest"** — **VERIFY, built 2026-12-24 (plan 117, `5499564d4`); on the second test build.**
-  A finished long answer folds one second after your next press, not by itself. Folded headings are out (the test missed); the maintainer is asked about them for 0.7.1.
+  A finished long answer folds one second after your next press, not by itself.
   Owes rows **P117-FOLD-*** in [testing-plan-117.md](testing-plan-117.md).
   **2026-12-25:** **P117-FOLD-REST**, **-COPY** and **-COVER** passed; **-READING** is unclear in one case, accepted by the session (`workshop:test-evidence/plan117-C5-FOLD-READING.json`).
 - ★★★ `[ui]` **Achievement helper** — **VERIFY, built 2026-12-24 (plan 117, `ea1a44136`, `44725196d`); the list and asking passed on the Deck.**

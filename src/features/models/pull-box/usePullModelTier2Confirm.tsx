@@ -25,6 +25,7 @@ import type { ModelPolicyTierId } from "../modelPolicy";
 import type { PullModelEntry } from "../pullModelCatalog";
 import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { textPx } from "../../../styles/textPx";
+import { kidsLocked } from "../../permissions/pressedAllow";
 
 export type UsePullModelTier2ConfirmArgs = {
   modelPolicyTier: ModelPolicyTierId;
@@ -71,6 +72,8 @@ export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullM
   const confirmOpenWeightTierIfNeeded = useCallback(
     (entry: PullModelEntry, onConfirmed: () => void) => {
       if (
+        // Under the parental lock nothing downloads and "Open source only" stays: there is nothing to ask.
+        kidsLocked() ||
         modelPolicyTier !== "open_source_only" ||
         entry.licenseClass !== "open_weight" ||
         openWeightTierConfirmedRef.current.has(entry.tag)

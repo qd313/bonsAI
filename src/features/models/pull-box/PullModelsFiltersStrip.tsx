@@ -25,6 +25,9 @@
  * (usePullModelTableData.ts does), build the words (pullModelWords.ts does), or decide the licence (a saved setting
  * the box's hub keeps; the switch only proposes a change to it).
  *
+ * Kids lock: "Open source only" is greyed and stays as it was left; a press says why (../kidsLockSwitches.ts). It is
+ * never given `disabled`, so it stays a stop for the D-pad like every greyed button.
+ *
  * Focus: one Focusable (`navRef`, so the try-order switch and the list can hand the ring back by Steam's
  * transfer); every stop is a plain button inside it. Up, Down, Left and Right between stops are plain sibling
  * `focus()` moves to the stop the strip works out from where the stops are drawn at the press (pullModelsStripMove.ts);
@@ -39,6 +42,8 @@ import { Button, Focusable } from "@decky/ui";
 import type { PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import { kidsLocked } from "../../permissions/pressedAllow";
+import { sayKidsLockKeepsSwitch } from "../kidsLockSwitches";
 import { focusAndReveal, type PullModelsSessionFilters } from "./pullModelsBoxMemory";
 import { stripTarget, type StripDirection, type StripStop } from "./pullModelsStripMove";
 import type { PullModelWord } from "./pullModelWords";
@@ -178,7 +183,8 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
 
   const toggleFits = () => changeFilters({ fitsDeck: !filters.fitsDeck });
   const ossOn = tier === "open_source_only";
-  const toggleOss = () => props.onSelectTier?.(ossOn ? "open_weight" : "open_source_only");
+  /* The lock is read at the press, not at the draw: it may have come on while the box was open. */
+  const toggleOss = () => (kidsLocked() ? sayKidsLockKeepsSwitch() : props.onSelectTier?.(ossOn ? "open_weight" : "open_source_only"));
   /** Opening puts the ring on the first word (a sibling in the strip); folding leaves it on the row itself. */
   const toggleFold = () => {
     if (!open) props.focusAfterRedraw(() => focusAndReveal(landings.current.get(shown.length ? wordKey(shown[0].id) : CUSTOM)));
@@ -186,12 +192,14 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
   };
   const pickWord = (id: string) => changeFilters({ word: props.activeWord === id ? null : id });
 
-  const sw = (key: string, label: string, on: boolean, fn: () => void, aria: string) => (
+  const sw = (key: string, label: string, on: boolean, fn: () => void, aria: string, greyed = false) => (
     <Button
       ref={(el: HTMLElement | null) => bind(key)(el)}
       className={`bonsai-pullmodels-switch${on ? " bonsai-pullmodels-switch--on" : ""}`}
       aria-pressed={on}
       aria-label={aria}
+      aria-disabled={greyed || undefined}
+      data-bonsai-kids-locked={greyed ? "true" : undefined}
       onClick={(ev) => {
         ev.stopPropagation();
         ev.preventDefault();
@@ -209,7 +217,7 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
     <Focusable className="bonsai-pullmodels-strip" flow-children="column" {...({ navRef: props.navRef } as Record<string, unknown>)}>
       <div className="bonsai-pullmodels-strip-switches">
         {sw(FITS, "Fits this Deck", filters.fitsDeck, toggleFits, "Fits this Deck: leave out models that are slow or too big for a Deck")}
-        {sw(OSS, "Open source only", ossOn, toggleOss, "Open source only: dim models whose licence is not open source")}
+        {sw(OSS, "Open source only", ossOn, toggleOss, "Open source only: dim models whose licence is not open source", kidsLocked())}
         <Button
           ref={(el: HTMLElement | null) => bind(FOLD)(el)}
           className={`bonsai-pullmodels-chip bonsai-pullmodels-fold${props.activeWord ? " bonsai-pullmodels-chip--active" : ""}`}

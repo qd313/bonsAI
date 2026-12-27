@@ -41,9 +41,9 @@ _LIST_ITEM_RE = re.compile(r"[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)")
 # A block with the closing mark of its box stuck behind it.
 _GLUED_CLOSER_RE = re.compile(rf"[ \t>]*(?:{_BLOCK_RE.pattern})[ \t]*(`{{3,}}|~{{3,}})[ \t]*")
 _PLAIN_WORD_RE = re.compile(r"[A-Za-z0-9_+-]*")
-_BOX_LANGUAGES = ("", "json", "jsonc", "json5")
-# The first marks of a box that may turn out to hold the block: "`", "```", "```js".
-_HALF_OPENER_RE = re.compile(r"[ \t]{0,3}(?:`{1,3}|~{1,3}|(?:```|~~~)j(?:s(?:o(?:n)?)?)?)[ \t]*")
+# The first marks of a box that may turn out to hold the block: "`", "```", "```js". Any plain language name, so a
+# box that is still empty never shows its opening line and then loses it again.
+_HALF_OPENER_RE = re.compile(rf"(?P<lead>{_LEAD})(?:`{{1,2}}|~{{1,2}}|(?:`{{3,}}|~{{3,}})[ \t]*[A-Za-z0-9_+-]*)[ \t]*")
 _HALF_CLOSER_RE = re.compile(r"\n[ \t>]*(?:`{1,2}|~{1,2})[ \t]*\Z")
 
 
@@ -234,11 +234,13 @@ def _held_back_from(text: str) -> int:
         if last.info.lower().startswith("bonsai"):
             return len(text)
         body = _HALF_CLOSER_RE.sub("", "\n" + _body(text, last)).strip()
-        waiting = _may_become_block(body) if body else last.info.lower() in _BOX_LANGUAGES
-        return last.start if waiting else len(text)
+        waiting = _may_become_block(body) if body else _PLAIN_WORD_RE.fullmatch(last.info)
+        # A bullet or a quote mark in front of the box was on screen already, and stays.
+        return last.start + len(_MARK_RE.match(text[last.start :].split("\n", 1)[0]).group(1)) if waiting else len(text)
     outside = 0 if last is None else len(text) if last.end is None else last.end
-    if _HALF_OPENER_RE.fullmatch(text, line_start) and (last is None or last.start == line_start or line_start >= outside):
-        return line_start
+    half = _HALF_OPENER_RE.fullmatch(text, line_start)
+    if half and (last is None or last.start == line_start or line_start >= outside):
+        return half.end("lead")
     at = text.rfind("\n{", max(outside, 0)) + 1  # a bare block, perhaps over several lines
     if at >= outside and _may_become_block(text[at:]):
         return at

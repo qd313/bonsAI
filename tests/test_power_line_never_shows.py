@@ -196,6 +196,18 @@ class PowerLineWithNoEndTests(unittest.TestCase):
         self.assertIn("This sentence stays.", strip_tdp_recommendation_block(text))
 
 
+class PowerLineBesideOtherBoxesTests(unittest.TestCase):
+    def test_a_code_box_in_another_language_never_gets_shorter(self):
+        box = "{}\n{{x = 1}}\n{}"
+        for opener, closer in ((f"{F}python", F), (f"{F} lua", F), (f"````c++", "````"), (f"- {F}ini", f"  {F}")):
+            text = f"Try this:\n\n{box.format(opener, closer)}\n\nDone."
+            with self.subTest(opener=opener):
+                shown = _letter_by_letter(text)
+                for before, after in zip(shown, shown[1:]):
+                    self.assertTrue(after.startswith(before), (before, after))
+                self.assertEqual(shown[-1], text)
+
+
 class PowerLineFinishedTests(unittest.TestCase):
     def test_every_order_comes_out_without_the_block_and_with_its_covers(self):
         for name, parts in ORDERS.items():

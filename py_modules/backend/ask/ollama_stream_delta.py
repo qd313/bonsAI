@@ -1,7 +1,8 @@
 """Title: What the Ask does with each piece of the AI's answer as it streams in
 
 Purpose: Build the one callback the model call hands every flush of the answer to. It tells the screen
-    the AI has stopped connecting and started writing (once), keeps the AI's power block off the screen,
+    the AI has stopped connecting and started writing (once), keeps the AI's power block (and, on a
+    question not about power, copied power limits) off the screen,
     covers protected words in the answer and the thinking, writes both into the live snapshot the screen
     polls, and keeps what a Stop would keep (see backend.ask.stop_keeps_prose).
 Used for: backend.ask.ollama_ask_service, once per Ask that streams (`token_stream_request_id` given).
@@ -17,17 +18,23 @@ from typing import Any, Callable, Optional
 
 from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE, strip_soft_continue_cue
 from backend.ask.stop_keeps_prose import hold_catch_up, keep_text_for_stop, store_next_at_once
+from backend.power.copied_range import cut_copied_power_range
 from backend.power.tdp_block import hide_power_block_while_writing, take_out_power_block
 from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING, cover_whole_answer
 
 
 def _without_power_block(text: str, done: bool) -> str:
-    """``text`` as the screen is handed it, without the AI's power block, whole or half written. The
-    "going on" cue under a long answer is set aside first, so the words in front of it count as the end."""
+    """``text`` as the screen is handed it, without the AI's power block, whole or half written."""
     if done:
         return take_out_power_block(text)
+    return _in_front_of_the_cue(text, hide_power_block_while_writing)
+
+
+def _in_front_of_the_cue(text: str, tidy: Callable[[str], str]) -> str:
+    """``tidy`` applied to an answer still being written. The "going on" cue under a long answer is set
+    aside first, so the words in front of it count as the end."""
     words = strip_soft_continue_cue(text)
-    shown = hide_power_block_while_writing(words)
+    shown = tidy(words)
     if shown == words:
         return text
     if words == text:
@@ -49,6 +56,8 @@ def make_delta_publisher(
     if cover_ending and hasattr(plugin, "_publish_asked_entity"):
         # Before the first word: from here on no name in the question opens the cover.
         plugin._publish_asked_entity(stream_rid, ASKED_FOR_THE_ENDING)
+    question = str(phase_args.get("question") or "")
+    cut_copies = partial(cut_copied_power_range, question=question, writing=True)
 
     def _on_delta(
         text: str,
@@ -74,6 +83,10 @@ def make_delta_publisher(
         words = _without_power_block(text, done)
         # The spoiler safety net -- the live half, both the answer and the thinking.
         display_text = cover_live_spoilers.answer(cover_whole_answer(words, done=done) if cover_ending else words, done)
+        # Copied power limits go last, so only words outside every cover are cut.
+        display_text = (
+            cut_copied_power_range(display_text, question) if done else _in_front_of_the_cue(display_text, cut_copies)
+        )
         covered_reasoning = cover_live_spoilers.thinking(reasoning_partial, done)
         # The model's own thinking, kept in the same poll snapshot the screen already
         # reads every second — so the live lines can move before any answer text exists.
@@ -86,7 +99,10 @@ def make_delta_publisher(
             reasoning_seconds=reasoning_seconds,
         )
         # What Stop keeps when a broken status mark hid the words after it (covered like the live answer).
-        keep_text_for_stop(plugin, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, hide_bare_menu, stopped)
+        keep_text_for_stop(
+            plugin, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, hide_bare_menu, stopped,
+            tidy=partial(cut_copied_power_range, question=question),
+        )
 
     # For the stream's feed (backend.ask.live_answer_feed): hand Stop its catch-up call, and let a text
     # that must not be lost past the store's limit on how often it takes a new one.

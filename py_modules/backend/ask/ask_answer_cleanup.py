@@ -2,7 +2,8 @@
 
 Purpose: The AI's reply is not shown as it came. This file holds the steps that turn it into what the
 person reads. A power-setting suggestion the AI wrote as a small block of data is read out for the
-"suggestion" chip and removed from the visible words, and an answer to an ending question is put
+"suggestion" chip and removed from the visible words, the Deck's power limits copied into an answer
+that is not about power are cut out, and an answer to an ending question is put
 inside one spoiler cover. The finished reply is then checked for advice that could cost the person
 their saves, which adds a safety notice, and run past a quiet rule-based answer checker that only
 writes to the log. Each step takes the reply so far and hands back the changed reply.
@@ -35,6 +36,7 @@ from backend.answer.proton_data_advice import (
     question_is_about_proton_data,
 )
 from backend.answer.response_verify import verify_ollama_response
+from backend.power.copied_range import cut_copied_power_range
 from backend.power.tdp_intent import (
     parse_tdp_recommendation,
     question_is_about_power_or_performance,
@@ -108,6 +110,8 @@ async def take_out_power_suggestion_and_cover_ending(
     # same raw JSON removed from the text a person reads, because parsing alone leaves it in the
     # reply, which would end in a raw {"tdp_watts": ...} line. A fenced code sample is left alone.
     response_text = strip_tdp_recommendation_block(response_text)
+    # The instructions' own power limits, copied into an answer that is not about power.
+    response_text = cut_copied_power_range(response_text, effective_display_question)
 
     # An ending question's WHOLE answer goes inside one cover (the live half is in
     # ollama_ask_service.py, from the same inputs). The cover goes on before the safety notice

@@ -1,0 +1,184 @@
+"""The Deck's power limits, copied into an answer that is not about power, are cut out of it: in the
+finished answer, at every moment while it is written, and in what Stop keeps. Plan 118, package 11.
+
+Tested where a person reads it. The copied sentences are ones saved from real answers.
+"""
+
+import asyncio
+import tempfile
+import threading
+import unittest
+
+from backend_module_stubs import install_fcntl_and_decky_stubs
+
+install_fcntl_and_decky_stubs()
+
+from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments  # noqa: E402
+from backend.answer.response_verify import build_live_spoiler_cover  # noqa: E402
+from backend.ask.ollama_stream_delta import make_delta_publisher  # noqa: E402
+from backend.ask.stop_keeps_prose import STOPPED_TEXT_KEY  # noqa: E402
+from backend.power.copied_range import cut_copied_power_range, question_may_be_about_power  # noqa: E402
+from test_user_notes_in_ask import _ask, _FakePlugin  # noqa: E402
+
+COPY = "The Steam Deck APU supports a TDP range of 3-15 watts and a GPU clock of 200-1600 MHz."
+GAME_Q = "what changes if I turn on hardcore mode?"
+POWER_Q = "what settings stop my Deck getting hot in Hades?"
+LEAK = (
+    "Hardcore mode makes hunger matter.\n\n"
+    f"Food spoils faster too. {COPY} You must stay within these hardware limits.\n\n"
+    "Hardware appendix\n"
+    f"{COPY}"
+)
+CLEAN = "Hardcore mode makes hunger matter.\n\nFood spoils faster too."
+
+
+class FinishedAnswerTests(unittest.TestCase):
+    def _screen(self, question, answer):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+
+        class Plugin(_FakePlugin):
+            async def ask_ollama(self, *args, **kwargs):
+                return {"success": True, "response": answer, "model": "test-model"}
+
+        return _ask(Plugin(tmp.name), question=question)["response"]
+
+    def test_a_game_answer_loses_the_copied_limits(self):
+        self.assertEqual(self._screen(GAME_Q, LEAK), CLEAN)
+
+    def test_a_power_question_keeps_every_word(self):
+        self.assertIn(COPY, self._screen(POWER_Q, f"Cap the frame rate at 40. {COPY}"))
+
+    def test_ordinary_talk_of_limits_stays(self):
+        text = "This is usually the game pushing the hardware limits. Lower the draw distance."
+        self.assertEqual(self._screen("why does it crash in dogtown?", text), text)
+
+    def test_an_answer_that_is_only_a_copy_is_not_emptied(self):
+        self.assertIn("TDP range", self._screen(GAME_Q, COPY))
+
+
+class _LivePlugin:
+    def __init__(self):
+        self.shown = []
+        self._partial_response_lock = threading.Lock()
+        self._partial_stream_snapshot = {"request_id": 1}
+
+    def _publish_thinking_phase_key(self, *args, **kwargs):
+        pass
+
+    def _update_partial_response(self, rid, text, done, *args, **kwargs):
+        self.shown.append(text)
+
+
+def _publisher(plugin, question, names=()):
+    cover = build_live_spoiler_cover(
+        consent=False, strategy_domain=bool(names), app_name="Hades", question=question,
+        system_content="", names_to_cover=names,
+    )
+    return make_delta_publisher(
+        plugin, 1, threading.Event(), {"question": question, "app_name": "Hades"}, cover, False, False
+    )
+
+
+class WhileWrittenTests(unittest.TestCase):
+    def _write(self, question, answer, names=()):
+        plugin = _LivePlugin()
+        on_delta = _publisher(plugin, question, names)
+        for upto in range(1, len(answer) + 1):
+            on_delta(answer[:upto], False, raw_text=answer[:upto])
+        on_delta(answer, True)
+        return plugin.shown
+
+    def test_no_moment_shows_the_copied_limits(self):
+        shown = self._write(GAME_Q, LEAK)
+        for text in shown:
+            for word in ("TDP", "APU", "200-1600", "3-15", "appendix", "hardware limits"):
+                self.assertNotIn(word, text)
+        self.assertEqual(shown[-1], CLEAN)
+
+    def test_a_power_question_is_written_as_before(self):
+        answer = f"Cap the frame rate at 40. {COPY}"
+        self.assertEqual(self._write(POWER_Q, answer)[-1], answer)
+        self.assertIn("Cap the frame rate at 40. The Steam Deck APU", self._write(POWER_Q, answer)[60])
+
+    def test_stop_keeps_no_copy_either(self):
+        plugin = _LivePlugin()
+        on_delta = _publisher(plugin, GAME_Q)
+        raw = f"Hardcore mode makes hunger matter. {COPY} And"
+        on_delta(raw, False, raw_text=raw, stopped=True)
+        kept = plugin._partial_stream_snapshot[STOPPED_TEXT_KEY]
+        self.assertIn("hunger matter", kept)
+        self.assertNotIn("TDP", kept)
+
+    def test_a_covered_name_stays_covered_at_every_moment(self):
+        answer = f"Start with the sword. {COPY} Megaera is the first boss.\n\nDash often."
+        for text in self._write("who is first?", answer, names=("Megaera",)):
+            self.assertNotIn("Megaera", _readable(text))
+
+
+def _readable(text):
+    return "".join(
+        chunk for kind, chunk in _split_fenced_segments(text + "\n")
+        if not (kind == "fence" and _fence_opener_is_spoiler(chunk))
+    )
+
+
+class CoverAndBoxTests(unittest.TestCase):
+    def test_nothing_inside_a_box_or_cover_is_touched(self):
+        for text in (
+            f"Spoiler below.\n```bonsai-spoiler\n{COPY}\n```\nDone.",
+            f"```\n{COPY}\n```",
+            f"~~~bonsai-spoiler\nThe king dies. {COPY}\n",
+            f"Read on ```bonsai-spoiler\n{COPY}\n```",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(cut_copied_power_range(text, GAME_Q), text)
+
+    def test_a_copy_between_two_covers_goes_and_both_stay_shut(self):
+        text = (
+            f"```bonsai-spoiler\nThe king dies.\n```\n{COPY}\n```bonsai-spoiler\nThe queen lives.\n```\n"
+            f"1. {COPY} Bring water.\n- {COPY}\n- Sleep."
+        )
+        out = cut_copied_power_range(text, GAME_Q)
+        self.assertNotIn("TDP", out)
+        self.assertNotIn("king", _readable(out))
+        self.assertNotIn("queen", _readable(out))
+        self.assertIn("1. Bring water.\n- Sleep.", out)
+
+    def test_an_unfinished_sentence_is_held_back_only_while_it_may_be_a_copy(self):
+        for start in ("The Steam Deck APU", "Hardware appendix", "You can use the TDP"):
+            with self.subTest(start=start):
+                self.assertEqual(cut_copied_power_range(f"Go left. {start}", GAME_Q, writing=True), "Go left.")
+        going_on = "Go left. The Steam Deck controls work well"
+        self.assertEqual(cut_copied_power_range(going_on, GAME_Q, writing=True), going_on)
+
+
+class PowerQuestionTests(unittest.TestCase):
+    def test_power_questions_with_no_power_word_are_still_seen(self):
+        for question in (
+            "My hands are sweating, Hades cooks this thing",
+            "Can I get 45 out of DOOM Eternal?",
+            "DOOM is a slideshow during arenas",
+            "Skyrim input feels delayed",
+            "What should I turn down to make Palworld playable?",
+            "how long will the Deck last playing Brotato",
+            "Hades is lagging",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(question_may_be_about_power(question))
+
+    def test_game_and_crash_questions_are_not(self):
+        for question in (
+            GAME_Q,
+            "how do quickhacks work?",
+            "the whole thing locks up when i pick a boon, have to hold power",
+            "cant join my mates server, it hangs on connecting forever?",
+            "can anything be done about the lag when the family is all home?",
+            "a game won't start since it updated, should I reset its Proton prefix?",
+        ):
+            with self.subTest(question=question):
+                self.assertFalse(question_may_be_about_power(question))
+
+
+if __name__ == "__main__":
+    unittest.main()

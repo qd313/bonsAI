@@ -24,7 +24,7 @@ Does not: Decide what is a spoiler (the caller covers the text the same way it c
 from __future__ import annotations
 
 import re
-from typing import Optional
+from typing import Callable, Optional
 
 from backend.answer.bonsai_stream_tags import extract_final_bonsai_status
 from backend.answer.destructive_advice_guard import append_destructive_advice_notice, check_destructive_advice
@@ -206,14 +206,14 @@ def catch_up_live_text(plugin, request_id) -> None:
 
 def keep_text_for_stop(
     plugin, request_id: int, raw_text: Optional[str], done: bool, live_cover, ending_cover: bool, hide_bare_menu: bool,
-    stopped: bool = False,
+    stopped: bool = False, *, tidy: Callable[[str], str] = str,
 ) -> None:
     """Write what Stop would keep into the live snapshot of this request, beside ``partial_response``.
 
     Called on every flush with ``raw_text`` (the answer as written so far). The text goes through the
     same covers as the live answer (``live_cover`` and, for an ending question, the whole-answer cover),
-    so a protected name never shows. ``stopped`` is the call a Stop in a later piece makes: the text is kept
-    even with no broken mark. A done flush (the answer finished) clears it. A flush with no
+    so a protected name never shows; ``tidy`` is the live view's last cut. ``stopped`` is the call a Stop
+    in a later piece makes: the text is kept even with no broken mark. A done flush (the answer finished) clears it. A flush with no
     words at all (the cue clear after a Stop on the first piece) changes nothing, and a snapshot that
     belongs to another request is left alone.
     """
@@ -221,5 +221,5 @@ def keep_text_for_stop(
         return
     kept = None if done else text_kept_after_stop(raw_text, hide_bare_menu=hide_bare_menu, always=stopped)
     if kept is not None:
-        kept = live_cover.answer(cover_whole_answer(kept, done=False) if ending_cover else kept, False)
+        kept = tidy(live_cover.answer(cover_whole_answer(kept, done=False) if ending_cover else kept, False))
     _set_in_snapshot(plugin, request_id, STOPPED_TEXT_KEY, kept)

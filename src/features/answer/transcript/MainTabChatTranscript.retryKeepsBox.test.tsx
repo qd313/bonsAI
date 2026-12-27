@@ -45,6 +45,9 @@ const screen = {
   attach: (_picture: AskAttachment | null) => {},
 };
 
+/** Makes the chat a question goes into; nothing to wait for unless a test says so. */
+const makeChat = { current: null as (() => Promise<string>) | null };
+
 /** The Ask hook and the transcript it feeds. With `saved`, the chat shows that saved question instead of the live one. */
 function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
   const [box, setBox] = useState("");
@@ -66,6 +69,7 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
     setNavigationMessage: () => {},
     saveIp: () => {},
     useLocalKnowledgeBase: false,
+    ensureActiveSlotForAsk: async () => (await makeChat.current?.()) ?? null,
   }));
   const hook = useBonsaiAskOrchestration({ ...args, unifiedInput: box, selectedAttachment: picture });
   Object.assign(screen, { hook, box, picture, type: setBox, attach: setPicture });
@@ -174,7 +178,10 @@ async function pressArrow() {
   });
 }
 
-beforeEach(() => resetFakeDeckyRpc());
+beforeEach(() => {
+  resetFakeDeckyRpc();
+  makeChat.current = null;
+});
 afterEach(() => cleanup());
 
 describe("the arrow beside a question and the words in the box", () => {
@@ -688,6 +695,41 @@ describe("words typed in the box, when something else is asked or stopped", () =
     expect(screen.box).toBe("");
     expect(screen.picture).toBeNull();
   });
+
+  it.each([
+    ["Stop", 0],
+    ["Stop, more than four seconds before,", 4300],
+    ["X", 0],
+  ])("%s while the question's new chat is still being made: the answer does not run on unseen", async (press, lateBy) => {
+    const calls: string[] = [];
+    let running = false;
+    setRpcHandler("abort_background_game_ai", () => (calls.push("stop"), (running = false), { ok: true }));
+    setRpcHandler("start_background_game_ai", () => (calls.push("start"), (running = true), { accepted: true, status: "pending", request_id: 1 }));
+    setRpcHandler("get_background_game_ai_status", () => ({
+      ...idleBackgroundStatusFixture(),
+      status: calls.includes("start") ? (running ? "pending" : "cancelled") : "idle",
+      question: FIRST,
+      request_id: 1,
+    }));
+    let made: (() => void) | null = null;
+    makeChat.current = () => new Promise((r) => (made = () => r("new chat")));
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await act(async () => void (await vi.waitFor(() => expect(made).not.toBeNull())));
+    expect(screen.hook.isAsking).toBe(true);
+    if (press === "X") act(() => screen.hook.clearUnifiedInput());
+    else await stop();
+    await act(async () => void (await new Promise((r) => setTimeout(r, lateBy))));
+    await act(async () => made!());
+    await started(1);
+    await settled();
+    expect(calls, "the first stop came before there was anything to stop").toEqual(["stop", "start", "stop"]);
+    expect(running).toBe(false);
+    expect(screen.hook.isAsking).toBe(false);
+    expect(screen.box).toBe(press === "X" ? "" : FIRST);
+    expect(screen.picture).toEqual(press === "X" ? null : SHOT);
+  }, 10000);
 
   it("typed over the question before the back end took it, they stay", async () => {
     const accept = await askWithASlowBackEnd();

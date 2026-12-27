@@ -104,6 +104,8 @@ export type LastAskContext = {
   control?: AnswerWay["control"];
   /** The chat it was asked in; null while none is open. */
   slotId: string | null;
+  /** Stop or X was pressed for it. */
+  stopped?: boolean;
 };
 
 export const NOTHING_ASKED: LastAskContext = { attachments: null, askMode: null, rawQuestion: "", shownAs: "", slotId: null };

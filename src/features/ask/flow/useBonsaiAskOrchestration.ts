@@ -600,13 +600,17 @@ export function useBonsaiAskOrchestration(
   });
 
   // --- Submit, cancel, clear Ask field ---
+  /* Noted on the question too: before the back end has it there is nothing to stop yet, and the Ask then stops it as
+     soon as it is there. A plain function, so it adds nothing to the hook order. */
+  const stopTheAnswer = () => {
+    if (lastAskContextRef.current !== NOTHING_ASKED) lastAskContextRef.current.stopped = true;
+    return callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => undefined);
+  };
   const clearUnifiedInput = useCallback(() => {
     if (isAsking) {
       /* Ask-bar ✕ while a request is in flight: abort the backend too (it only reset UI state
          before, so Ollama kept generating — the "x doesn't stop it" regression). */
-      void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
-        /* best-effort RPC */
-      });
+      void stopTheAnswer();
       invalidateRequests();
       stopAskCompletionWatch();
       setIsAsking(false);
@@ -634,9 +638,7 @@ export function useBonsaiAskOrchestration(
   }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
 
   const onCancelAsk = useCallback(() => {
-    void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
-      /* best-effort RPC */
-    });
+    void stopTheAnswer();
     /*
      * Deliberately does NOT invalidate the poll, and does NOT write a cancel literal over the body.
      *
@@ -1016,9 +1018,13 @@ export function useBonsaiAskOrchestration(
           },
         ]);
 
+        /* Stopped before the back end had it: that stop met nothing, so it goes out again, before anything reads how far
+           the answer is. */
+        if (thisAsk.stopped && data.status === "pending") await stopTheAnswer();
+
         if (!isRequestActive(seq)) {
           /* The panel was closed right after the press. The question is on its way, so it must not be sent twice. */
-          if (data.accepted && !boxStays && !stopRequestedRef.current) takeSentQuestionOut(q);
+          if (data.accepted && !boxStays && !thisAsk.stopped) takeSentQuestionOut(q);
           return;
         }
 
@@ -1054,11 +1060,11 @@ export function useBonsaiAskOrchestration(
           return;
         }
 
-        startAskCompletionWatch();
+        if (!thisAsk.stopped) startAskCompletionWatch();
 
         /* Stopped before it was accepted, or turned away while another answer is written: the question stays in the box,
            to be changed and sent again. */
-        if (!stopRequestedRef.current && data.status !== "busy") {
+        if (!thisAsk.stopped && data.status !== "busy") {
           onItsWay = true;
           if (!boxStays) emptyTheBox();
           else if (waiting) giveBackLogQuestion(waiting);

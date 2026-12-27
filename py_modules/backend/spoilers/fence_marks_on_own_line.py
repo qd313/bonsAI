@@ -106,9 +106,10 @@ def move_midline_fence_openers_to_line_start(
     the answer stays hidden. It stays when it can only be the end of a code box: the answer is whole and no mark
     follows. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
 
-    ``as_drawn``: two marks read as the screen draws an answer nobody has tidied (unfound_boss_names.py). No mark
-    stuck to a word ends a cover opened on an earlier line, and a cover written on one line ends at its second
-    mark, the words after it starting a line of their own.
+    ``as_drawn``: a cover's marks read as the screen draws an answer nobody has tidied (unfound_boss_names.py). A
+    mark stuck to a word under a cover opened on an earlier line stays where it is, as the cover's own text, so
+    nothing below is counted differently for it. A cover written on one line ends at its second mark, the words
+    after it starting a line of their own.
 
     No reader here sees a block open behind a list mark, so a cover of tildes there read its own closing mark as the
     start of a box, and no name inside a box is covered.
@@ -155,17 +156,18 @@ def move_midline_fence_openers_to_line_start(
         if named and not in_cover and length - open_length < 3:
             open_length = 0  # a cover ends the code block it stands in
         in_cover = named or (in_cover and open_length > 0)
-        same_line = "\n" not in text[opened_at:start]
-        if (as_drawn and in_cover and same_line and length >= open_length > 0 and rest_of_line.strip()
-                and not rest_of_line.lstrip().lower().startswith("bonsai-")):
-            out.append(("" if text[start - 1] == "\n" else "\n") + m.group(0) + "\n")
-            open_length, in_cover, pos = 0, False, m.end()
-            continue
+        if as_drawn and in_cover and length >= open_length > 0 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            if "\n" not in text[opened_at:start]:  # a cover on one line ends here, and what follows starts a line
+                out.append(("" if text[start - 1] == "\n" else "\n") + m.group(0) + "\n" * bool(rest_of_line.strip()))
+                open_length, in_cover, pos = 0, False, m.end()
+                continue
+            if before.strip() and not _LIST_OR_QUOTE_RE.match(before) and not rest_of_line.strip():
+                pos = start  # stuck to a word: the screen reads it as the cover's own text, and counts it no further
+                continue
         if in_cover and open_length and length >= open_length and not rest_of_line.strip():
             stuck = before.strip() and not _LIST_OR_QUOTE_RE.match(before)
             cover = (opened_at, open_indent, open_length)
-            left = as_drawn and not same_line
-            stays = held or (stuck and (left or mark_leaves_cover_open(text, cover, m, answer_is_whole)))
+            stays = held or (stuck and mark_leaves_cover_open(text, cover, m, answer_is_whole))
             if stays and not every_mark_ends:
                 thrown = True
                 pos = m.end()  # the mark goes, and the words below it stay hidden

@@ -232,6 +232,33 @@ class AnUnfoundBossIsNeverReadable(
             self.assertEqual([w for w in ("knight", "wakes", "hornet") if w in _readable(text)], [], text)
         self.assertIn("jump away.", _readable(result["response"]))
 
+    async def test_a_mark_after_a_stuck_one_is_not_thrown_away(self) -> None:
+        """Dropping a lone mark below would turn a box the screen shuts into plain words."""
+        answer = ("```bonsai-spoiler Your father lies.\nHe was secretly good.```\n- Hornet dives.\n```\n"
+                  "The knight falls.\n```\n1. He buys things")
+
+        _polls, result = await self._ask(NOTHING_FOUND, HK, answer=answer)
+
+        self.assertIn("The knight falls.\n```\n1. He buys things", result["response"])
+        self.assertNotIn("secretly", _readable(result["response"]))
+
+    async def test_a_cover_behind_a_list_mark_or_words_stays_shut(self) -> None:
+        for answer in ("Grimthak is big.\n- ```bonsai-spoiler\n  The knight falls.```\n- He wakes again.\n"
+                       "Then Gruz Mother comes.",
+                       "Jump. ```bonsai-spoiler\nThe knight falls.```\n> He wakes again.\nHornet comes next."):
+            polls, result = await self._ask(NOTHING_FOUND, HK, answer=answer, step=1)
+
+            for text in [result["response"], *_frames(polls)]:
+                self.assertEqual([w for w in ("knight", "wakes", "gruz", "hornet") if w in _readable(text)], [], text)
+
+    async def test_a_cover_on_one_line_by_itself_is_closed(self) -> None:
+        answer = "Hornet waits.\n```bonsai-spoiler The knight falls.```\nHe jumps."
+
+        _polls, result = await self._ask(NOTHING_FOUND, HK, answer=answer)
+
+        self.assertIn("he jumps.", _readable(result["response"]))
+        self.assertNotIn("knight", _readable(result["response"]))
+
     async def test_a_yes_to_spoilers_still_covers_nothing(self) -> None:
         _polls, result = await self._ask(NOTHING_FOUND, HK, spoiler_consent=True)
 

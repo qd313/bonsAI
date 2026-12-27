@@ -611,11 +611,6 @@ step 1: status failed
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
   call receiveStatusOffer {"request_id":126,"note_offer":"<undefined>"}
-  set useBonsaiAskOrchestration.ts:setLastExchange null
-  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
-  set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
-  set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
-  ref useBonsaiAskOrchestration.ts:pendingArchiveTurnRef = null
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   rpc get_input_transparency
   call onSlotTurnsChanged []
@@ -711,11 +706,6 @@ step 1: status cancelled
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
   call receiveStatusOffer {"request_id":130,"note_offer":"<undefined>"}
-  set useBonsaiAskOrchestration.ts:setLastExchange null
-  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
-  set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
-  set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
-  ref useBonsaiAskOrchestration.ts:pendingArchiveTurnRef = null
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   rpc get_input_transparency
   call onSlotTurnsChanged []
@@ -1044,3 +1034,23 @@ step 1: press Stop
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
 step 2: status completed
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
+
+## completed, no question text anywhere, in a chat that is not on screen
+step 1: status completed
+  set useBonsaiAskOrchestration.ts:setLiveReasoning null
+  set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"}
+  set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
+  call onGeneratingSlotChange [null]
+  call onSlotAnswerFinished ["slot-b"]
+  set useSuggestedPromptChips.ts:setLastApplied null
+  set useBonsaiAskOrchestration.ts:setElapsedSeconds 12
+  set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
+  set useBonsaiAskOrchestration.ts:setIsStreamSettling false
+  call receiveStatusOffer {"request_id":145,"note_offer":"<undefined>"}
+  set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
+  set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
+  ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
+  rpc get_input_transparency
+  call onSlotTurnsChanged []
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":null}

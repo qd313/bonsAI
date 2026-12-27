@@ -302,6 +302,7 @@ const SCENARIOS: Scenario[] = [
   /* New scenarios go at the end: each status takes the next request number as this list is built. */
   { name: "after Stop, an answer that had already finished lands as finished", steps: [{ press: "stop" }, { apply: finished() }] },
   { name: "after Stop, a finished answer of another chat is left alone", chat: "slot-a", steps: [{ press: "stop" }, { apply: finished({ chat_slot_id: "slot-b" }) }] },
+  { name: "completed, no question text anywhere, in a chat that is not on screen", chat: "slot-a", steps: [{ apply: finished({ question: "", chat_slot_id: "slot-b" }) }] },
 ];
 
 function makeArgs(over: Partial<UseBonsaiAskOrchestrationArgs>): UseBonsaiAskOrchestrationArgs {

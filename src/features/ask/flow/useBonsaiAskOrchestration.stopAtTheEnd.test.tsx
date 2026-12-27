@@ -7,13 +7,11 @@
 // Used for: applyBackgroundStatus.ts, which useBonsaiAskOrchestration.ts feeds every status to.
 // Does not: Play the back end's own side. What it answers here is what it does: a Stop that comes after the end
 //           changes nothing, and the status stays "completed" (background_ask_rpc.py, abort_background_game_ai).
-import { useState } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "./useBonsaiAskOrchestration";
-import { MainTabChatTranscript } from "../../answer/transcript/MainTabChatTranscript";
-import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
+import { AskScreen, askScreen as screen, pass } from "../../../test-harness/askScreen";
+import { turn } from "../../../test-harness/earlierListTestKit";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 
@@ -21,68 +19,10 @@ const QUESTION = "How do I beat the False Knight?";
 const ANSWER = "Hit the armour until it falls.\n\nThen strike the maggot inside.";
 const CHOICES = { question: "Where are you?", options: [{ id: "a", label: "At the gate" }, { id: "b", label: "Past it" }] };
 
-type Hook = ReturnType<typeof useBonsaiAskOrchestration>;
-const screen = { hook: null as unknown as Hook };
 const onGeneratingSlotChange = vi.fn();
-
-function Screen() {
-  const [args] = useState<UseBonsaiAskOrchestrationArgs>(() => ({
-    desktopDebugNoteAutoSave: false,
-    filesystemWrite: false,
-    strategySpoilerMaskingEnabled: false,
-    askMode: "speed",
-    unifiedInput: "",
-    setUnifiedInput: () => {},
-    unifiedInputPersistenceMode: "no_persist",
-    effectiveOllamaPcIp: "127.0.0.1:11434",
-    selectedAttachment: null,
-    setSelectedAttachment: () => {},
-    syncSettingsFromDisk: async () => undefined,
-    unifiedInputFieldLayerRef: { current: null },
-    unifiedInputHostRef: { current: null },
-    setNavigationMessage: () => {},
-    saveIp: () => {},
-    useLocalKnowledgeBase: false,
-    activeSlotIdRef: { current: "slot-a" },
-    onGeneratingSlotChange,
-  }));
-  const hook = useBonsaiAskOrchestration(args);
-  screen.hook = hook;
-  /* What index.tsx hands the transcript. */
-  return (
-    <MainTabChatTranscript
-      {...chatProps(
-        {
-          isAsking: hook.isAsking,
-          askStopped: hook.askStopped,
-          isStreamingPreview: hook.isStreamingPreview,
-          ollamaResponse: hook.isStreamingPreview || hook.isStreamSettling ? hook.streamDisplayText : hook.ollamaResponse,
-          ollamaContext: (hook.ollamaContext ?? {}) as never,
-          askThreadDisplayQuestion: hook.askThreadDisplayQuestion,
-          lastExchange: hook.lastExchange,
-          transparencySnapshot: hook.lastTransparency,
-          liveReplyFeedbackRating: hook.liveReplyFeedbackRating,
-          strategyGuideBranches: hook.strategyGuideBranches,
-          onStrategyBranchPick: hook.onStrategyBranchPick,
-          onRetryLastResponse: hook.onRetryLastResponse,
-        },
-        hook.askThreadCollapsed,
-        hook.expandedTurnKey,
-      )}
-    />
-  );
-}
 
 /** The back end with one question: still writing, with every word already out, until `finished` is set. */
 const backEnd = { finished: false, stopped: false };
-
-const pass = async (ms: number) => {
-  for (let t = 0; t < ms; t += 50) {
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(50);
-    });
-  }
-};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -114,7 +54,7 @@ afterEach(() => {
 });
 
 async function askAndWaitForTheWords() {
-  const out = render(<Screen />);
+  const out = render(<AskScreen args={{ activeSlotIdRef: { current: "slot-a" }, onGeneratingSlotChange }} />);
   act(() => void screen.hook.onAskOllama(QUESTION));
   await pass(2000);
   expect(screen.hook.ollamaResponse).toBe(ANSWER);

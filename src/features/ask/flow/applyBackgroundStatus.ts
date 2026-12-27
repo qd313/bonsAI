@@ -640,15 +640,20 @@ export function applyBackgroundStatus(
           }
         }
       } else {
-        setLastExchange(null);
-        setStrategyGuideBranches(null);
-        pendingArchiveTurnRef.current = null;
+        /* The answer on screen, its rating row and its choice buttons are this chat's: another chat's takes none. */
+        if (!paintsForeignSlot) {
+          setLastExchange(null);
+          setStrategyGuideBranches(null);
+          pendingArchiveTurnRef.current = null;
+        }
         pendingThreadQuestionDisplayRef.current = null;
       }
     } else {
-      setLastExchange(null);
-      clearAnswerExtras();
-      pendingArchiveTurnRef.current = null;
+      if (!paintsForeignSlot) {
+        setLastExchange(null);
+        clearAnswerExtras();
+        pendingArchiveTurnRef.current = null;
+      }
       pendingThreadQuestionDisplayRef.current = null;
     }
     void refreshInputTransparency();

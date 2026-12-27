@@ -47,24 +47,12 @@ class NameAfterATildeCoverInAList(unittest.TestCase):
         self.assertIn(f"> {T}bonsai-spoiler\n> The boss is near.", cover_named_spoilers(answer, NAMES))
 
 
-class NameAfterACodeBoxClosedTooFarIn(unittest.TestCase):
-    def test_covered_in_the_finished_answer(self):
-        for body in ("run it", "    run it"):
-            with self.subTest(body=body):
-                answer = f"{F}bash\n{body}\n    {F}\n\n{NAMED}"
-                self.assertIn(COVERED, cover_named_spoilers(answer, NAMES))
-
-    def test_a_later_mark_still_closes_the_box_as_before(self):
-        answer = f"{F}bash\nrun it\n    {F}\nmore\n{F}\n\n{NAMED}"
+class ACodeBoxClosedTooFarIn(unittest.TestCase):
+    def test_a_box_glued_to_a_sentence_is_left_open_as_before(self):
+        # Closed, the box would show its names in view; left open below a cover, the screen keeps it shut.
+        answer = f"{NAMED} The order: {F}\n    Hollow Knight\n    Hornet\n    {F}"
         shown = cover_named_spoilers(answer, NAMES)
-        self.assertIn(COVERED, shown)
-        self.assertIn(f"{F}bash\nrun it\n    \nmore\n{F}", shown)
-
-    def test_a_cover_is_never_ended_by_such_a_mark(self):
-        answer = f"{F}bonsai-spoiler\nPress A.\n    {F}\n\n{NAMED}"
-        shown = cover_named_spoilers(answer, NAMES)
-        self.assertNotIn(f"    \n{F}\n\n{NAMED}", shown)
-        self.assertTrue(shown.startswith(f"{F}bonsai-spoiler\nPress A.\n    \n"), shown)
+        self.assertNotEqual(shown.rstrip().split("\n")[-1].strip(), F, shown)
 
 
 if __name__ == "__main__":

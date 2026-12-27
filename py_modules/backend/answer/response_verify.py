@@ -410,7 +410,7 @@ def cover_named_spoilers(
         return response_text[: len(response_text) - waiting_letters(response_text, counted.waiting, _split_sentence_units)]
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(
-        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn
+        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn, two_covers=True
     )
     held = hold_back_incomplete_trailing
     cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, holding=counted.holding, waiting=counted.waiting)

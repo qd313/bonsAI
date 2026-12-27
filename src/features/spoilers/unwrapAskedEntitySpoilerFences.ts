@@ -174,6 +174,24 @@ export function withLeftOpenBlocksShut(
  * prepareStreamMarkdown, so the two never drift on what "qualifies" means.
  */
 export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerOpts): boolean {
+  return opensWhateverItNames(fenceText, opts) ?? namesWhatWasAsked(fenceText, opts);
+}
+
+/**
+ * The same for a cover whose end has not arrived: the name asked about does not open it. Where the AI forgets the end
+ * or sticks it to a word, the answer's own words below stand in the cover too, and name whatever they like.
+ */
+export function shouldShowOpenSpoilerFence(fenceText: string, opts: UnwrapSpoilerOpts): boolean {
+  return opensWhateverItNames(fenceText, opts) === true;
+}
+
+function namesWhatWasAsked(coverText: string, opts: UnwrapSpoilerOpts): boolean {
+  const entity = askedEntityFor(opts);
+  return entity !== "" && coverNamesWhatWasAsked(coverText, entity, opts.appName || "");
+}
+
+/** Whether a cover opens (true) or stays shut (false) whatever it names; null where the name asked about decides. */
+function opensWhateverItNames(fenceText: string, opts: UnwrapSpoilerOpts): boolean | null {
   /* Never, whatever else holds: this cover names a protected thing the person did not type. Letter for letter, or as
      a person reads it (marks off, over a line break): either is enough. */
   const names = opts.protectedNames ?? [];
@@ -185,10 +203,19 @@ export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerO
   if (noStoryRuleOpensEverything(opts)) return true;
   /* A cover put over broken marks holds words nobody can place: a name in them opens nothing. Nor in one that ran on
      over the next cover, its own end mark misplaced: the name may stand in the answer's own words below it. */
-  if (isKeptShutCover(fenceText) || ranOnOverTheNextCover(fenceText)) return false;
-  const entity = askedEntityFor(opts);
-  if (!entity) return false;
-  return coverNamesWhatWasAsked(fenceText, entity, opts.appName || "");
+  return isKeptShutCover(fenceText) || ranOnOverTheNextCover(fenceText) ? false : null;
+}
+
+/**
+ * Of a closed cover's words, those whose names may open it, "" for none. `below` is what follows the three backticks
+ * it ends at. With more on that line they are the start of another block, and this cover ran on over the answer's own
+ * words. While the answer is written, that line must be over first. Not longer: the back end takes the words below away
+ * again while they may become a name, and the cover would shut once more. And a name below an empty line may stand in the
+ * answer's own words too: it waits for the end of the answer.
+ */
+function wordsThatMayOpen(body: string, below: string, arriving: boolean): string {
+  if (!(arriving ? /^`*[ \t]*\n/ : /^`*[ \t]*(?:\n|$)/).test(below)) return "";
+  return arriving ? body.split(/\n[ \t]*\n/, 1)[0]! : body;
 }
 
 /** The turn's facts under the names the unwrap rules read them by. */
@@ -215,24 +242,25 @@ export function answerKeepsAShutCover(
   const eligible =
     opts.spoilerConsentEffective === true ||
     Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
-  let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "")), opts, true);
-  if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts);
+  let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "", arriving)), opts, true);
+  if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts, arriving);
   if (!/```bonsai-spoiler/i.test(text)) return false;
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */
   if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text)) return true;
   const openAt = text.search(/```bonsai-spoiler/i);
-  return !(arriving && eligible && shouldUnwrapSpoilerFence(text.slice(openAt), opts));
+  return !(arriving && eligible && shouldShowOpenSpoilerFence(text.slice(openAt), opts));
 }
 
 /**
  * Convert ```bonsai-spoiler fences into plain prose when:
  * - the user consented to spoilers for this turn,
  * - the title profile is low-narrative (routine boss/tactics), or
- * - the fence body names the thing asked about.
+ * - the fence body names the thing asked about (`wordsThatMayOpen`). `arriving`: the answer is still being written.
  */
 export function unwrapAskedEntitySpoilerFences(
   text: string,
-  questionOrOpts: string | UnwrapSpoilerOpts
+  questionOrOpts: string | UnwrapSpoilerOpts,
+  arriving = false
 ): string {
   const opts: UnwrapSpoilerOpts =
     typeof questionOrOpts === "string" ? { question: questionOrOpts } : questionOrOpts;
@@ -242,9 +270,8 @@ export function unwrapAskedEntitySpoilerFences(
   if (!text) return text;
   if (!consent && !lowNarrativeTitle && !entity) return text;
   return text.replace(SPOILER_FENCE_RE, (full: string, body: string, at: number) => {
-    /* Where the mark it ends at opens the next cover, that mark goes along, so the rule above sees that it ran on. */
-    const next = /^`*[ \t]*bonsai[-_]/i.test(text.slice(at + full.length)) ? "```bonsai-spoiler" : "";
-    if (shouldUnwrapSpoilerFence(full + next, opts) || shouldUnwrapSpoilerFence(body + next, opts)) {
+    const words = wordsThatMayOpen(body, text.slice(at + full.length), arriving);
+    if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(words, opts)) {
       return String(body).replace(/\n$/, "");
     }
     return full;

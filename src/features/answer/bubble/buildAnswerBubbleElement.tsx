@@ -34,7 +34,7 @@
  *    rather than the reader.
  * 2. Spoilers. If the person asked about the very thing being hidden, or has
  *    said yes to spoilers, the covers come off: `unwrapAskedEntitySpoilerFences()`
- *    for text that has finished arriving, and `shouldUnwrapSpoilerFence()` for a
+ *    for text that has finished arriving, and `shouldShowOpenSpoilerFence()` for a
  *    cover still open mid-stream. Both are asked the same question on purpose, so
  *    a spoiler is never masked while it arrives and then revealed the instant it
  *    finishes — which looks like a flicker and gives the answer away anyway.
@@ -107,7 +107,7 @@ import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineA
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
 import {
-  shouldUnwrapSpoilerFence,
+  shouldShowOpenSpoilerFence,
   unwrapAskedEntitySpoilerFences,
   withLeftOpenBlocksShut,
 } from "../../spoilers/unwrapAskedEntitySpoilerFences";
@@ -303,7 +303,7 @@ export function buildAnswerBubbleElement(
     : withLeftOpenBlocksShut(written, spoilerUnwrapOpts, spoilerMaskingEnabled, streaming);
   let displayBody = savedBody;
   if (spoilerUnwrapEligible) {
-    displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);
+    displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts, streaming);
   }
   /* A box the AI left open must not hold the safety line or a notes line the plugin put below its words. */
   if (!streaming) displayBody = linesBelowAnOpenBox(displayBody);
@@ -311,10 +311,10 @@ export function buildAnswerBubbleElement(
   displayBody = notesLineToFootWhenUncovered(displayBody, savedBody, spoilerMaskingEnabled);
   if (!displayBody.trim()) return null;
 
-  /* Same eligibility as the closed-fence unwrap above, so a turn that streams a spoiler fence
-     never masks it only to unmask an identical fence once the stream closes. */
+  /* A cover that opens whatever it names (a yes, a game with no story) shows from its first word, never masked for a
+     moment first. One the asked-about name opens waits for its own end: nobody knows yet what else stands in it. */
   const unwrapOpenSpoilerFence = spoilerUnwrapEligible
-    ? (openFenceText: string) => shouldUnwrapSpoilerFence(openFenceText, spoilerUnwrapOpts)
+    ? (openFenceText: string) => shouldShowOpenSpoilerFence(openFenceText, spoilerUnwrapOpts)
     : undefined;
 
   /* The same sections live and finished (buildAnswerSections.tsx): only the last one is still

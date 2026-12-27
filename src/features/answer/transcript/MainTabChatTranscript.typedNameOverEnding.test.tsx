@@ -34,7 +34,7 @@ function props(question: string, askedEntity: string, more: Partial<MainTabChatT
 }
 
 const live = (q: string, entity: string) =>
-  props(q, entity, { isAsking: true, isStreamingPreview: true, streamDisplayText: `\`\`\`bonsai-spoiler\n${SAID}` });
+  props(q, entity, { isAsking: true, isStreamingPreview: true, streamDisplayText: `\`\`\`bonsai-spoiler\n${SAID}\n\`\`\`\n\nSo` });
 
 /* No notes in any of them, and known: the last poll's empty list is still held after a Stop, and a saved answer has its record. */
 const stopped = (q: string, entity: string) =>

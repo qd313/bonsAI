@@ -3,6 +3,7 @@ import {
   answerKeepsAShutCover,
   extractAskedBeatEntity,
   protectedNamesFromNotes,
+  shouldShowOpenSpoilerFence,
   shouldUnwrapSpoilerFence,
   unwrapAskedEntitySpoilerFences,
 } from "./unwrapAskedEntitySpoilerFences";
@@ -385,7 +386,10 @@ describe("answerKeepsAShutCover", () => {
     for (const opts of [asked, noStory, { ...named, spoilerConsentEffective: true }]) {
       expect(answerKeepsAShutCover(streaming, true, opts)).toBe(true);
     }
-    expect(answerKeepsAShutCover(streaming.replace("tele", "Soul Master tele"), true, asked, true)).toBe(false);
+    /* Still being written it is shut as well: the name asked about opens a cover only once its end has come. */
+    const naming = streaming.replace("tele", "Soul Master tele");
+    expect(answerKeepsAShutCover(naming, true, asked, true)).toBe(true);
+    expect(answerKeepsAShutCover(`${naming}ports.\n\`\`\`\n\nHeal`, true, asked, true)).toBe(false);
   });
 
   it("stays true on a no-story game under Hide more, or when a protected note is named", () => {
@@ -430,6 +434,51 @@ describe("a cover opens for the name of the thing asked about, never for an ordi
     expect(unwrapAskedEntitySpoilerFences(two, opts)).toBe(`Grimthak is big.\n\n${fence}bonsai-spoiler\nHe falls.\n${fence}`);
     /* The person's yes and a game with no story open everything, as before. */
     expect(unwrapAskedEntitySpoilerFences(ranOn, { ...opts, spoilerConsentEffective: true })).not.toBe(ranOn);
+  });
+
+  it("stays shut at every letter when its end mark is forgotten or stuck and he is named below it", () => {
+    const opts = { question: "How do I beat Grimthak?" };
+    const f = "```";
+    const own = "Grimthak is big. Hit his leg.";
+    const shapes = [
+      `${f}bonsai-spoiler\nShe falls.${f}\n\n${own}`,
+      `${f}bonsai-spoiler\nShe falls.\n\n${own}`,
+      `${f}bonsai-spoiler\nShe falls.\n${own}`,
+      `${f}bonsai-spoiler\nShe falls.\n\n${own}\n\n${f}bash\nls\n${f}\n\nDone.`,
+      `${f}bonsai-spoiler\nShe falls.${f}\n\n${own}\n\n${f}\nls\n${f}\n\nDone.`,
+      `${f}bonsai-spoiler\nShe falls.${f}\n\n${own}\n\n${f}bonsai-spoiler\nHe dies.\n${f}\n\nDone.`,
+    ];
+    for (const written of shapes) {
+      for (let end = f.length; end <= written.length; end++) {
+        const live = written.slice(0, end);
+        const shown = unwrapAskedEntitySpoilerFences(live, opts, true);
+        expect(shown, live).toBe(live);
+        expect(shouldShowOpenSpoilerFence(live, opts), live).toBe(false);
+      }
+    }
+    /* Finished, a mark with a word beside it is no end either. */
+    expect(unwrapAskedEntitySpoilerFences(shapes[3]!, opts)).toBe(shapes[3]);
+  });
+
+  it("opens while the answer goes on, a step after its own end, for a name in its first words", () => {
+    const opts = { question: "How do I beat Grimthak?" };
+    const cover = "Go.\n\n```bonsai-spoiler\nGrimthak is quick.\n```";
+    expect(unwrapAskedEntitySpoilerFences(cover, opts, true)).toBe(cover);
+    /* The back end takes "Heal" away again while it may become a name: the line of the end mark alone is enough. */
+    expect(unwrapAskedEntitySpoilerFences(`${cover}\n`, opts, true)).toBe("Go.\n\nGrimthak is quick.\n");
+    expect(unwrapAskedEntitySpoilerFences(`${cover}\n\nHeal`, opts, true)).toBe("Go.\n\nGrimthak is quick.\n\nHeal");
+    expect(unwrapAskedEntitySpoilerFences(cover, opts)).toBe("Go.\n\nGrimthak is quick.");
+    /* Named below an empty line only: when the answer is done. */
+    const later = "```bonsai-spoiler\nHe is quick.\n\nGrimthak jumps.\n```\n\nHeal.";
+    expect(unwrapAskedEntitySpoilerFences(later, opts, true)).toBe(later);
+    expect(unwrapAskedEntitySpoilerFences(later, opts)).toBe("He is quick.\n\nGrimthak jumps.\n\nHeal.");
+  });
+
+  it("shows from its first word, end or no end, with the person's yes and in a game with no story", () => {
+    const open = "```bonsai-spoiler\nShe falls.";
+    expect(shouldShowOpenSpoilerFence(open, { question: "x", spoilerConsentEffective: true })).toBe(true);
+    expect(shouldShowOpenSpoilerFence(open, { question: "x", appId: "2321470" })).toBe(true);
+    expect(shouldShowOpenSpoilerFence(open, { question: "x", appId: "2321470", protectedNames: ["She"] })).toBe(false);
   });
 
   it("still opens for a boss asked about by name", () => {

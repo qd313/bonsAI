@@ -712,28 +712,43 @@ describe("answer bubble section stops", () => {
     expect(container.textContent).not.toContain(SPOILER_STREAM_MASK_LABEL);
   });
 
-  // Gap 2 (plan 54): a name-first question ("wheatley fight") the local regex cannot read must
-  // stream the same way once the backend's named entity is set, or the box would show the mask
-  // chip while streaming and then snap open the instant it finishes.
-  it("streams a fence naming the backend's asked entity as prose instead of a mid-stream mask chip", () => {
-    const body = [
-      "Here is the plan.",
-      "",
-      "```bonsai-spoiler",
-      "Wheatley starts lying the moment you reach the surface",
-    ].join("\n");
-    const el = buildAnswerBubbleElement({
-      body,
-      streaming: true,
-      spoilerMaskingEnabled: true,
-      maxWidthCss: "100%",
-      answerKey: ANSWER_KEY,
-      askQuestion: "wheatley fight",
-      askedEntity: "Wheatley",
-    });
-    const { container } = render(el!);
-    expect(container.textContent).toContain("Wheatley starts lying the moment you reach the surface");
-    expect(container.textContent).not.toContain(SPOILER_STREAM_MASK_LABEL);
+  // Gap 2 (plan 54): a name-first question ("wheatley fight") the local regex cannot read opens the cover too, by the
+  // back end's own reading. Once its end has come, and not before: where the AI forgets that end, the answer's own
+  // words below it name him as well (plan 118).
+  it("opens a cover naming the backend's asked entity once its end has come, not before", () => {
+    const open = "Here is the plan.\n\n```bonsai-spoiler\nWheatley starts lying the moment you reach the surface";
+    const draw = (body: string) => {
+      const el = buildAnswerBubbleElement({
+        body,
+        streaming: true,
+        spoilerMaskingEnabled: true,
+        maxWidthCss: "100%",
+        answerKey: ANSWER_KEY,
+        askQuestion: "wheatley fight",
+        askedEntity: "Wheatley",
+      });
+      const text = render(el!).container.textContent;
+      cleanup();
+      return text;
+    };
+    expect(draw(open)).toContain(SPOILER_STREAM_MASK_LABEL);
+    expect(draw(open)).not.toContain("starts lying");
+    const closed = draw(`${open}.\n\`\`\`\n\nGo`);
+    expect(closed).toContain("Wheatley starts lying the moment you reach the surface");
+    expect(closed).not.toContain(SPOILER_STREAM_MASK_LABEL);
+  });
+
+  it("does not shut that cover again when the back end takes the words below it away for a moment", () => {
+    // "Then h" may become Hornet, so the text handed on goes back to the line break after the end mark.
+    const cover = "```bonsai-spoiler\nGrimthak jumps twice.\n```";
+    for (const body of [`${cover}\n`, `${cover}\n\nThen`, `${cover}\n\n`, `${cover}\n\nThen he`]) {
+      const el = buildAnswerBubbleElement({
+        body, streaming: true, spoilerMaskingEnabled: true, maxWidthCss: "100%", answerKey: ANSWER_KEY,
+        askQuestion: "How do I beat Grimthak?",
+      });
+      expect(render(el!).container.textContent, JSON.stringify(body)).toContain("Grimthak jumps twice.");
+      cleanup();
+    }
   });
 
   it("still shows the mid-stream mask chip on a narrative title with no entity named", () => {

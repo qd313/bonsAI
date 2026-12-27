@@ -38,8 +38,24 @@ describe("a cover the back end kept shut past a broken mark", () => {
       );
       expect(container.textContent).not.toContain("The boss");
       for (const words of c.shown) expect(container.textContent).toContain(words);
-      fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button") as HTMLElement);
+      /* A mark the back end threw away parts the cover in two: the hidden sentence may stand in either. */
+      container.querySelectorAll(".bonsai-spoiler-reveal-target button").forEach((button) => fireEvent.click(button));
       expect(container.textContent).toContain(contract.hidden);
+    });
+
+    it(`stays shut when the thing asked about is named below that mark (${c.name})`, () => {
+      const { container } = render(
+        buildAnswerBubbleElement({
+          body: c.handed_on,
+          streaming: false,
+          spoilerMaskingEnabled: true,
+          maxWidthCss: "100%",
+          answerKey: "cover-marks-asked",
+          askQuestion: "How do I beat Grimthak?",
+        })!
+      );
+      expect(container.textContent).not.toContain("The boss");
+      if (/\n```bonsai-spoiler\n+Grimthak/.test(c.handed_on)) expect(container.textContent).toContain("Grimthak is big.");
     });
   }
 });

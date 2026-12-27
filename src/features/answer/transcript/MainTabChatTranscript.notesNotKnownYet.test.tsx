@@ -34,7 +34,8 @@ const SAID = "Keep your distance.";
 /** Names the boss asked about, so it opens by itself; names Grimthak too, so it must not when his note is protected. */
 const HIDDEN = "Old Hob wakes up when Grimthak plays dead.";
 const COVER = `\`\`\`bonsai-spoiler\n${HIDDEN}\n\`\`\``;
-const ANSWER = `${SAID}\n\n${COVER}`;
+/* Words below the cover: one that ends the live text so far waits a step, its mark may be the start of the next one. */
+const ANSWER = `${SAID}\n\n${COVER}\n\nThen rest.`;
 
 const note = (name: string, extra: Partial<KbAttachedNote> = {}) =>
   ({ name, kind: "boss", card: `${name} hits hard.`, trust_tier: "bonsai_memory", source_host: "", source_license: "", domain: "strategy", game_title: "Bell Tower", ...extra }) as KbAttachedNote;
@@ -189,7 +190,7 @@ describe("the panel is opened again on an answer that finished while it was clos
     };
     await openThePanel(finished());
     await pressCopy();
-    expect(copied()).toBe(`${SAID}\n\n${SPOILER_HIDDEN_COPY_PLACEHOLDER}`);
+    expect(copied()).toBe(`${SAID}\n\n${SPOILER_HIDDEN_COPY_PLACEHOLDER}\n\nThen rest.`);
     await land(withNotes(HARMLESS));
     await pressCopy();
     expect(copied()).toContain(HIDDEN);

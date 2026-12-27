@@ -96,7 +96,7 @@ export function OllamaSetupStatusLine({
     <div style={{ display: "flex", flexDirection: "column", gap: 2, userSelect: "none" }}>
       {result ?? (
         <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#8fa0b4", lineHeight: 1.35 }}>
-          Install the official daemon, restart the service if needed, then pull models. Prefer stable Wi‑Fi.
+          Gets the official AI program, restarts it if needed, then downloads models. Use steady Wi‑Fi.
         </div>
       )}
       <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", lineHeight: 1.35 }}>

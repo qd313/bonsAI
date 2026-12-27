@@ -94,7 +94,7 @@ describe.each([
     expect(screen.getByText(title)).toBeTruthy();
     const line = container.querySelector("[data-bonsai-connection-line]")!.closest("[data-bonsai-help]")!;
     expect(line.getAttribute("data-bonsai-help")).toBe(`${why} ${check.real_error}`);
-    expect(screen.queryByText(/Install the official daemon/)).toBeNull();
+    expect(screen.queryByText(/Gets the official AI program/)).toBeNull();
     expect(screen.queryByText(/Starter setup|PC IP/)).toBeNull();
   });
 

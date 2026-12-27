@@ -6,12 +6,13 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
+  - [Added](#added)
   - [Changed](#changed)
   - [Fixed](#fixed)
 - [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
   - [What you will notice first](#what-you-will-notice-first)
   - [If you update](#if-you-update)
-  - [Added](#added)
+  - [Added](#added-1)
   - [Changed](#changed-1)
   - [Fixed](#fixed-1)
   - [Known limits](#known-limits)
@@ -22,41 +23,41 @@ All notable changes to this project are documented in this file.
   - [Installing over 0.4.9](#installing-over-049)
   - [The full list](#the-full-list)
 - [\[0.5.0\] - 2026-07-15](#050---2026-07-15)
-  - [Added](#added-1)
+  - [Added](#added-2)
   - [Changed](#changed-2)
 - [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
   - [Fixed](#fixed-2)
   - [Changed](#changed-3)
 - [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
-  - [Added](#added-2)
+  - [Added](#added-3)
   - [Fixed](#fixed-3)
   - [Changed](#changed-4)
 - [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
-  - [Added](#added-3)
+  - [Added](#added-4)
   - [Fixed](#fixed-4)
   - [Changed](#changed-5)
 - [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
   - [Fixed](#fixed-5)
   - [Changed](#changed-6)
 - [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
-  - [Added](#added-4)
+  - [Added](#added-5)
   - [Changed](#changed-7)
   - [Fixed](#fixed-6)
 - [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
-  - [Added](#added-5)
+  - [Added](#added-6)
   - [Changed](#changed-8)
   - [Fixed](#fixed-7)
 - [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
-  - [Added](#added-6)
+  - [Added](#added-7)
   - [Changed](#changed-9)
 - [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
-  - [Added](#added-7)
+  - [Added](#added-8)
   - [Changed](#changed-10)
 - [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
-  - [Added](#added-8)
+  - [Added](#added-9)
   - [Changed](#changed-11)
 - [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
-  - [Added](#added-9)
+  - [Added](#added-10)
   - [Changed](#changed-12)
   - [Fixed](#fixed-8)
 - [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
@@ -65,7 +66,7 @@ All notable changes to this project are documented in this file.
   - [Changed](#changed-14)
   - [Docs](#docs)
 - [\[Unreleased\] - 2026-04-19](#unreleased---2026-04-19)
-  - [Added](#added-10)
+  - [Added](#added-11)
   - [Changed](#changed-15)
   - [Fixed](#fixed-9)
   - [Docs](#docs-1)
@@ -73,11 +74,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **A game's exact Proton folder.** Asked how to reset a game's Proton data, bonsAI offers to look up that game's folder, once you confirm which game you mean.
+- **A small picture sign** on a question you sent with a screenshot.
+- **"Repair the AI".** An AI on the Deck that stopped answering can be repaired with one button.
+
 ### Changed
 
 - **"Sum up this chat" keeps the chats menu open,** and the button says when it is done.
 - **Under parental controls** the two AI model switches stay as you left them.
 - **In story games a suggestion button asks "What should I know about ...?"** about somebody you have only asked about, not how to beat them.
+- **When something fails, bonsAI says what did not work** in everyday words, with the real error small below.
+- **"Show details" and note cards use everyday words,** and Auto says how it read your question.
+- An achievement answer says which part comes from Steam, and leaves out a note about something else.
+- A Quick answer says "No close match" when you name something the notes do not have.
+- "Clear cache..." is now "Clear session...", like the box it opens.
 
 ### Fixed
 
@@ -101,6 +113,36 @@ All notable changes to this project are documented in this file.
 - The chosen Speech model is gray like every other choice.
 - The words of the AI models button fit.
 - At Large text "ready 5 min" goes on a second line instead of vanishing.
+- Hidden words stay hidden in many more oddly written answers, also in the AI's thinking.
+- Asking about a place no longer gives away the boss who lives there. A boss you have not named is hidden in the step list too.
+- When you ask how a story ends, the answer stays hidden, even if you name somebody in your question.
+- An opened spoiler cover no longer opens the next one, and no longer drops a sentence.
+- Words you can already read stay put while the rest of the answer is written, and the page no longer jumps up.
+- The power setting's code no longer shows in answers, not while they are written and not as an empty box.
+- Game and crash answers no longer end with the Deck's power limits. Follow-ups about power keep their numbers.
+- Answers no longer start with "Checking Hollow Knight about ..." or keep a broken status tag.
+- A broken list of choices no longer cuts off the rest of an answer, and a list with one small slip shows its buttons again.
+- An answer no longer tells you to select a word on screen.
+- The back-up warning stays when an answer only tells you to copy a command or new files.
+- A long paragraph is no longer one huge D-pad stop, and an arrow shows as an arrow.
+- The question box keeps what you put in it. Words and pictures come back after a suggestion, a Stop or a crash question.
+- A button under an answer uses that answer's own picture.
+- Stop works from the very first moment, and a suggestion tapped while you dictate is no longer overwritten.
+- Pressing A twice by accident no longer opens the keyboard over the answer or sends a question you did not choose.
+- Switch tabs and back, and the answer stands where you left it, even if it was finished in the meantime.
+- After a round through all tabs the highlight is no longer lost.
+- The menus at the question box and the Accent menu work after you close and reopen Quick Access. Down after Ask goes to Stop.
+- After the panel lost its focus, the highlight works again on sliders, opened reasoning, "Sum up", underlined words and covers.
+- One Left in the Session box no longer throws you out of bonsAI.
+- "Which step goes wrong?" is easier to walk with the D-pad.
+- "The game stutters" counts as a speed question. A very short game answer no longer comes with a power button.
+- Power that belongs to a game, such as a laser grid, no longer gets you battery settings.
+- Asking about God of War with no game running no longer brings up another game's notes.
+- A picture taken at Home is no longer filed under your last game.
+- With the AI on a PC, a picture that is too big no longer tells you to close your game.
+- The low-memory warning's numbers agree with each other.
+- Closing the setup window can no longer change where the AI runs.
+- Small looks: the Developer tab's closed lines are whole, a few white buttons are gray, "Well done." stands whole, and the box says "Rename chat".
 
 ## [0.7.0] - 2026-12-26
 

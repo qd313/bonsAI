@@ -631,7 +631,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   wrong?", else a line of words (how the fight went, or the game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
-  picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
+  picks; from below on another one when the card names it (`entryNavFromBelow`, asked for by `chipRowExitUp` as
+  `chat-end-card-from-below`). Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
   else the box. Right holds, and Left holds twice and the third goes to Steam's menu. A card moves the ring between its own
   buttons by itself. When it goes away under the ring, the ring goes to the card in its place, else down. Pinned by
   `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone), and the chain by
@@ -643,7 +644,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
   page's focus present and gone).
 - **"Which step goes wrong?"** (one stop per step, then "Something else", in the same place). After "Still stuck" the
-  plugin hands the ring to the first step. Down and Up go step by step, by transfer. Up from the first, Down from the
+  plugin hands the ring to the first step. Down from above comes in on the first step too, Up from below on "Something
+  else". Down and Up go step by step, by transfer. Up from the first, Down from the
   last, Left and Right are the place's own. A on a step puts the ring on the question box, and one question goes out
   however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on it. Owner:
   `WhichStepCard.tsx` and `useDidItWork.tsx`. Pinned by `useDidItWork.test.tsx` (three scroll rules, the page's focus

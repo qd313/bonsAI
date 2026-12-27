@@ -290,7 +290,7 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     expect(down.filter((x) => steps.includes(x)), down.join(" > ")).toEqual(steps);
     expect(down.at(-1)).toBe(BOX);
     expect(up.at(-1), up.join(" > ")).toBe("section 0");
-    expect(up).toContain(FIRST);
+    expect(up.filter((x) => steps.includes(x)), up.join(" > ")).toEqual([...steps].reverse());
   });
 
   it("B sends nothing and brings the two buttons back, the highlight on one of them", async () => {

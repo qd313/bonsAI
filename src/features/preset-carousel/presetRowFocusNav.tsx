@@ -182,7 +182,7 @@ export function chipRowExitUp(): boolean {
   return (
     takeNavFocus("first-run-setup-card") ||
     takeWordsBeingRead() ||
-    takeNavFocus("chat-perm-hint-troubleshoot") ||
+    takeNavFocus("chat-end-card-from-below") ||
     takeSumUpNote() ||
     takeBottomOfTurns()
   );

@@ -74,6 +74,7 @@ export function useDidItWork(args: Args): HowItWent {
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const sending = useRef(false);
   const firstStepNav = useRef<NavRefHolder["current"]>(null);
+  const lastStepNav = useRef<NavRefHolder["current"]>(null);
 
   const justBeaten = beaten.size;
   const turns = useMemo(
@@ -152,7 +153,16 @@ export function useDidItWork(args: Args): HowItWent {
       showCard && list
         ? {
             entryNav: firstStepNav,
-            element: <WhichStepCard steps={stuckSteps(list)} onPick={(step) => void send(step)} onBack={() => setCardFor(null)} entryNav={firstStepNav} />,
+            entryNavFromBelow: lastStepNav,
+            element: (
+              <WhichStepCard
+                steps={stuckSteps(list)}
+                onPick={(step) => void send(step)}
+                onBack={() => setCardFor(null)}
+                entryNav={firstStepNav}
+                lastNav={lastStepNav}
+              />
+            ),
           }
         : null,
     words: !newest

@@ -32,7 +32,7 @@ const holder = () => ({ current: { TakeFocus: vi.fn(() => true) } });
 describe("Up from a suggestion chip", () => {
   it("goes to the troubleshooting hint when that is the only permission row", () => {
     const hint = holder();
-    navFocusRegistry.registerNavFocus("chat-perm-hint-troubleshoot", hint);
+    navFocusRegistry.registerNavFocus("chat-end-card-from-below", hint);
     expect(upFromChip()).toBe(true);
     expect(hint.current.TakeFocus).toHaveBeenCalledWith(true);
   });

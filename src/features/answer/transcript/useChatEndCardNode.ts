@@ -1,8 +1,9 @@
 /**
  * Title: The nav target of the place at the end of the chat
  *
- * Purpose: Registers one Steam nav target, "chat-perm-hint-troubleshoot" (the name of a note that stood there before),
- * for as long as the transcript is drawn. It answers with the node of the card that stands there (ChatEndSlot.tsx).
+ * Purpose: Registers two Steam nav targets for as long as the transcript is drawn: "chat-perm-hint-troubleshoot" (the
+ * name of a note that stood there before), the way in from above, and "chat-end-card-from-below". Both answer with the
+ * node of the card that stands there (ChatEndSlot.tsx), each with the button the highlight enters on from that side.
  *
  * Used for: MainTabChatTranscript.tsx, which hands the holder to ChatEndSlot.
  *
@@ -17,19 +18,24 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
-/** Set by ChatEndSlot while a card stands there: where the highlight enters that card. */
-export type ChatEndCardNode = MutableRefObject<(() => NavRefHolder["current"]) | null>;
+/** Set by ChatEndSlot while a card stands there: where the highlight enters that card, from above or from below. */
+export type ChatEndCardNode = MutableRefObject<((fromBelow: boolean) => NavRefHolder["current"]) | null>;
 
 export function useChatEndCardNode(): ChatEndCardNode {
   const chatEndCardNode: ChatEndCardNode = useRef(null);
   useEffect(() => {
-    const place: NavRefHolder = {
+    const enteredFrom = (below: boolean): NavRefHolder => ({
       get current() {
-        return chatEndCardNode.current?.() ?? null;
+        return chatEndCardNode.current?.(below) ?? null;
       },
+    });
+    const [above, below] = [enteredFrom(false), enteredFrom(true)];
+    registerNavFocus("chat-perm-hint-troubleshoot", above);
+    registerNavFocus("chat-end-card-from-below", below);
+    return () => {
+      unregisterNavFocus("chat-perm-hint-troubleshoot", above);
+      unregisterNavFocus("chat-end-card-from-below", below);
     };
-    registerNavFocus("chat-perm-hint-troubleshoot", place);
-    return () => unregisterNavFocus("chat-perm-hint-troubleshoot", place);
   }, []);
   return chatEndCardNode;
 }

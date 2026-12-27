@@ -21,7 +21,7 @@ it("lets a long step wrap onto a second line before it ends in dots", () => {
   const words = "Dodge the second slam by rolling towards the knight, then hit twice and back away again";
   const { container } = render(
     <div className="bonsai-scope">
-      <WhichStepCard steps={[{ id: "a", words, forTheAi: words }]} onPick={() => {}} onBack={() => {}} entryNav={{ current: null }} />
+      <WhichStepCard steps={[{ id: "a", words, forTheAi: words }]} onPick={() => {}} onBack={() => {}} entryNav={{ current: null }} lastNav={{ current: null }} />
     </div>,
   );
   const step = container.querySelector<HTMLElement>(".bonsai-note-card__btn")!;

@@ -440,8 +440,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const replyDemote = useReplyDemote({ lastExchange, lastRequestId: props.lastRequestId ?? null });
   /* The notes marked under the newest answer right now: its notes block tags them at once and drops the tag on Undo. */
   const markedNow = replyDemote.state.phase === "done" ? replyDemote.state.picked : undefined;
-  /* The newest answer's "Suggest as a tip" button, handed to its reply row (the row shows it only under a finished answer). */
-  const replySuggestTip = useReplySuggestTip({ lastExchange, appId: ollamaContext?.app_id, appName: ollamaContext?.app_name });
   /* Why the rest of the answer on screen did not arrive: the live turn ended like a stopped one, with a reason. */
   const liveRestMissing = askStopped && !isAsking ? ollamaContext?.rest_missing : undefined;
   const [sessionHighlightTurnId, setSessionHighlightTurnId] = useState<string | null>(null);
@@ -514,9 +512,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const archivedSpoilerFacts = (turn: AskThreadCollapsedTurn, index: number): TurnSpoilerFacts => ({
     askQuestion: turn.question, appId: turn.appId ?? null,
     appName: turn.appName || gameNameFromAttachedNotes(kbAttachedNotesFrom(archivedTransparencyFor(turn, index))) || null,
-    askedEntity: turn.askedEntity ?? null, spoilerConsentEffective: turn.spoilerConsentEffective === true,
+    askedEntity: turn.askedEntity ?? null, spoilerConsentEffective: turn.spoilerConsentEffective === true, spoilerTier,
     protectedNames: protectedNamesOnceKnown(archivedTransparencyFor(turn, index) && kbAttachedNotesFrom(archivedTransparencyFor(turn, index))),
-    spoilerTier,
   });
 
   /*
@@ -536,7 +533,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const liveSpoilerFacts: TurnSpoilerFacts = {
     askQuestion: liveQuestion || lastExchange?.question || "", appId: ollamaContext?.app_id ?? null,
     appName: ollamaContext?.app_name || lastExchange?.appName || gameNameFromAttachedNotes(liveKbNotes) || null,
-    askedEntity: ollamaContext?.asked_entity || lastExchange?.askedEntity || null,
+    askedEntity: ollamaContext?.asked_entity || lastExchange?.askedEntity || null, spoilerTier,
     /* While the answer is still coming, only the pending poll knows the turn's consent: `lastExchange`
        is empty (or still the PREVIOUS turn's) until the answer completes. */
     spoilerConsentEffective: isAsking
@@ -546,7 +543,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
        list (every poll of a running question brings one, empty when there are no notes, and it is held past the finish),
        and the snapshot has not landed, or its call failed. Then no list goes in, which is not the same as an empty one. */
     protectedNames: protectedNamesOnceKnown(isAsking || transparencySnapshot ? liveKbNotes : liveThinking?.kbAttachedNotes),
-    spoilerTier,
   };
   /* The live turn's notes as its block shows them: the ones the answer used, judged on what has arrived (see the
      block below). The reply row's "the note was wrong" reasons offer the same notes. */
@@ -719,6 +715,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     Boolean(liveQuestion) ||
     (isAsking && !isForeignPendingAsk) ||
     (showLiveResponse && expandedTurnKey === "live");
+
+  /* The newest answer's "Suggest as a tip" button, handed to its reply row (the row shows it only under a finished answer).
+     It sends the last answer that finished, so it hides by that answer's facts: the live turn's, or the newest saved one's
+     once the chat was read again. Under a question that was not sent the live turn shows other words, and the answer meant
+     is the saved one; with its words taken off by the X, the question says that it is still the live one. */
+  const tipIsLive = showLiveTurn && (ollamaResponse ? ollamaResponse === lastExchange?.answer : liveQuestion === lastExchange?.question);
+  const tipFacts = tipIsLive || !newestArchivedTurn ? liveSpoilerFacts : archivedSpoilerFacts(newestArchivedTurn, askThreadCollapsed.length - 1);
+  const replySuggestTip = useReplySuggestTip({ lastExchange, appId: ollamaContext?.app_id, appName: ollamaContext?.app_name, facts: tipFacts, spoilerMaskingEnabled: strategySpoilerMaskingEnabled });
 
   /*
    * The ring must not be lost when an answer finishes while you walk it. Walking Down into a

@@ -1,16 +1,15 @@
 """Title: The answers the hidden-words comparison is run on
 
 Purpose: Make up, from a fixed seed, the answers that compare.py sends through the old and the new code.
-Used for: scripts/hidden_words/compare.py and tests/test_hidden_words_compare.py.
+Used for: scripts/hidden_words/hw_ways.py, which makes the cases out of them.
 Solves: Each night's scratch comparison had its own generator, so a shape that once found a leak was gone the next
     time. The shapes are kept here: status marks beside covers, closing marks stuck to words, one to three loose
     marks in front of a name, power blocks and choice menus, code boxes left open, stray closing tags, and protected
     names in the spellings a person still reads as the name.
 Does not: Judge anything, or hold any real answer (hw_saved.py reads those, from outside the repo).
 
-How it works: every answer is made twice, once with a protected name and once without. A word inside a cover the
-answer draws is written as SECRET, a word in a sentence about the named boss as SECNAM (it must stay hidden only
-when the name is protected). Both are numbered at the end, so each one can be told apart.
+How it works: a word inside a cover the answer draws is written as SECRET, a word in a sentence about the named
+boss as SECNAM (it must stay hidden only when the name is protected). hw_ways.py numbers both.
 """
 
 from __future__ import annotations
@@ -81,14 +80,12 @@ def _status_piece(rng: random.Random) -> str:
     return "<bonsai-status>Checking</bonsai-status>"
 
 
-def _join(rng: random.Random, parts: list[str], gaps: list[str]) -> str:
-    text = parts[0]
-    for part in parts[1:]:
-        text += rng.choice(gaps) + part
-    return text
+def _join(rng: random.Random, parts: list[str], gaps: list[str]) -> tuple[list[str], list[str]]:
+    """The answer kept in its parts, with what stands between each two, so hw_ways.py can put words between."""
+    return parts, [rng.choice(gaps) for _ in parts[1:]]
 
 
-def _marks_answer(rng: random.Random) -> str:
+def _marks_answer(rng: random.Random) -> tuple:
     parts = []
     for _ in range(rng.randint(2, 7)):
         r = rng.random()
@@ -135,7 +132,7 @@ def _stream_cover(rng: random.Random, openers: list[str]) -> str:
     return f"{head}\n{indent}SECRET one\n{indent}{mark}"
 
 
-def _stream_answer(rng: random.Random, openers: list[str]) -> str:
+def _stream_answer(rng: random.Random, openers: list[str]) -> tuple:
     parts = []
     for _ in range(rng.randint(2, 6)):
         r = rng.random()
@@ -223,7 +220,7 @@ class _Box:
             f"`{e}` {w}", f"{x}\n{F} {e} Go {w}."])
 
 
-def _box_answer(rng: random.Random, kind: str) -> str:
+def _box_answer(rng: random.Random, kind: str) -> tuple:
     b = _Box(rng)
     parts: list[str] = []
     anything = [b.say, b.say, b.named, b.named, b.cover, b.cover, lambda: b.code(True), b.menu]
@@ -264,7 +261,7 @@ _ORDINARY = ["Go left.", "", "## Tips", "- item", "> quote", "**bold** words", "
 _SPELT_TITLES = [NAME, "Hooktail's brother"]
 
 
-def _spelt_answer(rng: random.Random) -> str:
+def _spelt_answer(rng: random.Random) -> tuple:
     parts = [rng.choice(_SPELT) if rng.random() < 0.4 else rng.choice(_ORDINARY) for _ in range(rng.randint(2, 7))]
     if not any(p in _SPELT for p in parts):
         parts[rng.randrange(len(parts))] = rng.choice(_SPELT)
@@ -311,63 +308,36 @@ def _title_answers(tree: Path, rng: random.Random, count: int) -> list[dict]:
     for title, question, name, form in rng.sample(every, min(count, len(every))):
         before, after = rng.choice([("Go left now. Then ", " wakes up and SECNAM jumps. Heal after it."),
                                     ("Go left now.\n\n- The next one is ", ".\n- Heal SECNAM after it.")])
-        out.append({"set": "titles", "raw": before + form + after, "titles": [title], "written": name,
+        out.append({"set": "titles", "parts": [before + form + after], "gaps": [], "titles": [title], "written": name,
                     "question": question, "near": [[len(before) - 3, len(before + form) + 4]]})
     return out
 
 
-# ---- putting the cases together -------------------------------------------------------------------
+# ---- every answer of every set --------------------------------------------------------------------
 
 
-def number_secrets(raw: str) -> str:
-    """Each marked word gets its own number, so a word that opens can be told from one that was open already."""
-    seen = [0]
-
-    def _next(match: "re.Match[str]") -> str:
-        seen[0] += 1
-        return f"{match.group()}{seen[0]}"
-
-    return re.sub("SECRET|SECNAM", _next, raw)
-
-
-def _name_spans(raw: str) -> list[list[int]]:
-    return [[m.start() - 3, m.end() + 14] for m in re.finditer(r"Hollow|Hooktail", raw)][:4]
-
-
-def _both(base: dict, index: int) -> list[dict]:
-    """The one answer twice: with its protected name and without."""
-    raw = number_secrets(base["raw"])
-    question = base.get("question") or (ENDING_QUESTION if index % 25 == 24 else QUESTION)
-    shared = {"set": base["set"], "raw": raw, "question": question, "mode": "speed" if index % 3 == 0 else "strategy",
-              "think": base["set"] in ("spelt", "titles") or index % 5 == 0, "near": base.get("near") or []}
-    titles = base.get("titles") or [NAME]
-    written = base.get("written") or " ".join(titles)
-    return [dict(shared, titles=titles, written=written), dict(shared, titles=[], written="")]
-
-
-def made_up(tree: Path, seed: int, answers: int = 3000) -> list[dict]:
-    """About ``answers`` made-up answers and a third as many again about names, each with a name and without."""
+def made_up(tree: Path, seed: int, answers: int) -> list[dict]:
+    """The answers, each still in its parts: ``answers`` of the first three kinds, and the ones about names."""
     openers_file = Path(tree) / "tests" / "contracts" / "cover-name-spellings.json"
     openers = json.loads(openers_file.read_text(encoding="utf-8"))["openers"] if openers_file.is_file() else []
     openers = openers + [SPY] * 6 + [T + "bonsai-spoiler", F4 + "bonsai-spoiler"]
-    third, bases = max(1, answers // 3), []
+    third, out = max(1, answers // 3), []
     for set_name in ("marks", "stream", "boxes"):
         rng = random.Random(f"{seed}/{set_name}")
         made = 0
         while made < third:
             if set_name == "marks":
-                raw = _marks_answer(rng)
+                parts, gaps = _marks_answer(rng)
             elif set_name == "stream":
-                raw = _stream_answer(rng, openers)
+                parts, gaps = _stream_answer(rng, openers)
             else:
-                raw = _box_answer(rng, ("open", "close", "tag")[made % 3])
-            if "SECRET" not in raw and "SECNAM" not in raw and set_name != "boxes":
+                parts, gaps = _box_answer(rng, ("open", "close", "tag")[made % 3])
+            if set_name != "boxes" and not any("SECRET" in p or "SECNAM" in p for p in parts):
                 continue
-            bases.append({"set": set_name, "raw": raw})
+            out.append({"set": set_name, "parts": parts, "gaps": gaps})
             made += 1
     rng = random.Random(f"{seed}/spelt")
     for _ in range(max(1, answers // 8)):
-        raw = _spelt_answer(rng)
-        bases.append({"set": "spelt", "raw": raw, "titles": _SPELT_TITLES, "near": _name_spans(raw)})
-    bases += _title_answers(tree, random.Random(f"{seed}/titles"), max(1, answers // 5))
-    return [case for index, base in enumerate(bases) for case in _both(base, index)]
+        parts, gaps = _spelt_answer(rng)
+        out.append({"set": "spelt", "parts": parts, "gaps": gaps, "titles": _SPELT_TITLES})
+    return out + _title_answers(tree, random.Random(f"{seed}/titles"), max(1, answers // 5))

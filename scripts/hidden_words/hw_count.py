@@ -87,7 +87,7 @@ def _shown_at_the_end(word: str, times: int, end: Counter) -> bool:
 
 
 class Tally:
-    """Per (names or not, finished or written, kind): how many answers, and the smallest example."""
+    """Per (surface, kind of question, name or not, finished or written, kind): how many answers, and the smallest."""
 
     def __init__(self) -> None:
         self.rows: dict[str, dict] = {}
@@ -110,11 +110,12 @@ def count_case(tally: Tally, case: dict, surface: str, cuts: list, b_fin, b_live
     """One case on one surface ("answer" or "thinking"). Each reading is (open, shut, the text it was read from)."""
     secret = None if case["set"] == "saved" else secret_test(case["written"])
     who = "name" if case["titles"] else "noname"
+    ask = "asked" if case.get("way", "").startswith("asked") else "plain"
     raw = case["raw"]
 
     def _note(when: str, kind: str, found: list, cut: int, before, after) -> None:
         shown = raw[:cut]
-        tally.add(f"{surface}|{who}|{when}|{kind}", len(shown), lambda: {
+        tally.add(f"{surface}|{ask}|{who}|{when}|{kind}", len(shown), lambda: {
             "set": case["set"], "raw": shown, "words": sorted(found)[:8], "before": before[2], "after": after[2]})
 
     if a_fin is not None:

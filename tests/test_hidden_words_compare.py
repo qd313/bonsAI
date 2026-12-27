@@ -11,6 +11,7 @@ Does not: Run the whole comparison, or start the screen reader (the comparison c
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,6 +23,7 @@ from script_loader import REPO_ROOT, find_script, load_script
 compare = load_script("compare", "hidden_words_compare")
 hw_drive = load_script("hw_drive", "hidden_words_drive")
 hw_answers = sys.modules["hw_answers"]
+hw_ways = sys.modules["hw_ways"]
 hw_count = sys.modules["hw_count"]
 
 
@@ -29,19 +31,36 @@ def _read(open_text: str, shut_text: str = ""):
     return hw_count.reading(open_text, shut_text)
 
 
-class AnswersTest(unittest.TestCase):
-    def test_the_same_seed_makes_the_same_answers(self):
-        first = hw_answers.made_up(REPO_ROOT, 5, 60)
-        self.assertEqual(first, hw_answers.made_up(REPO_ROOT, 5, 60))
-        self.assertNotEqual(first, hw_answers.made_up(REPO_ROOT, 6, 60))
+def _outside_covers(raw: str) -> str:
+    """The answer without its tidy covers: a mark on its own line, words, the same mark on its own line."""
+    return re.sub(r"(```|~~~)bonsai-spoiler\n.*?\n\W*\1", "", raw, flags=re.S)
 
-    def test_every_answer_is_run_with_a_name_and_without(self):
-        cases = hw_answers.made_up(REPO_ROOT, 5, 60)
-        named, bare = cases[0::2], cases[1::2]
-        self.assertEqual([c["raw"] for c in named], [c["raw"] for c in bare])
-        self.assertTrue(all(c["titles"] and c["written"] for c in named))
-        self.assertFalse(any(c["titles"] or c["written"] for c in bare))
-        self.assertEqual({c["set"] for c in cases}, {"marks", "stream", "boxes", "spelt", "titles"})
+
+class AnswersTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = hw_ways.made_up(REPO_ROOT, 5, 60)
+
+    def test_the_same_seed_makes_the_same_answers(self):
+        self.assertEqual(self.cases, hw_ways.made_up(REPO_ROOT, 5, 60))
+        self.assertNotEqual(self.cases, hw_ways.made_up(REPO_ROOT, 6, 60))
+
+    def test_every_answer_is_run_with_a_protected_name_and_without(self):
+        by_way = {way: [c for c in self.cases if c["way"] == way] for way in ("found", "none", "asked+found", "asked")}
+        self.assertEqual(len({len(cases) for cases in by_way.values()}), 1)
+        self.assertEqual([c["raw"] for c in by_way["found"]], [c["raw"] for c in by_way["none"]])
+        self.assertEqual([c["raw"] for c in by_way["asked+found"]], [c["raw"] for c in by_way["asked"]])
+        for way, cases in by_way.items():
+            self.assertTrue(all(bool(c["titles"]) == way.endswith("found") for c in cases), way)
+
+    def test_every_answer_is_also_run_asking_about_a_name_its_own_words_say(self):
+        asked = [c for c in self.cases if c["way"].startswith("asked")]
+        for case in asked:
+            self.assertEqual(case["question"], "How do I beat Grimthak?")
+            self.assertNotIn("Grimthak", " ".join(case["titles"]) + case["written"])
+            self.assertIn("Grimthak", _outside_covers(case["raw"]), case["raw"])
+        self.assertTrue(any(re.search(r"(?m)^- Grimthak", c["raw"]) for c in asked), "in a list too")
+        self.assertFalse(any("Grimthak" in c["raw"] for c in self.cases if not c["way"].startswith("asked")))
 
 
 class CountingTest(unittest.TestCase):
@@ -78,12 +97,13 @@ class CountingTest(unittest.TestCase):
 
     def test_a_leak_that_is_not_seen_is_named(self):
         tally = hw_count.Tally()
-        self.assertEqual(len(compare.plant_not_seen(tally)), 6)
+        self.assertEqual(len(compare.plant_not_seen(tally)), 10)
         case = {"set": "marks", "raw": "SECRET1", "titles": ["Hollow Knight"], "written": "Hollow Knight"}
         shut, seen = (*_read("", "SECRET1"), "a"), (*_read("SECRET1"), "b")
         hw_count.count_case(tally, case, "answer", [7], shut, [shut], seen, [seen])
         self.assertNotIn("answer, finished, with a name", compare.plant_not_seen(tally))
         self.assertIn("answer, finished, without a name", compare.plant_not_seen(tally))
+        self.assertIn("answer, finished, with a name, asking about a boss", compare.plant_not_seen(tally))
 
 
 class LeakInTheDriverTest(unittest.TestCase):
@@ -92,7 +112,7 @@ class LeakInTheDriverTest(unittest.TestCase):
     def test_the_planted_leak_reaches_the_finished_and_the_live_texts(self):
         raw = "Go left.\n```bonsai-spoiler\nSECRET1 one\n```\nHollow Knight SECNAM2 wakes."
         cases = [{"set": "marks", "raw": raw, "titles": ["Hollow Knight"], "written": "Hollow Knight",
-                  "question": hw_answers.QUESTION, "mode": "strategy", "think": True, "near": []}]
+                  "question": "How do I beat Grimthak?", "mode": "strategy", "think": True, "near": []}]
         with tempfile.TemporaryDirectory() as tmp:
             asked = Path(tmp) / "cases.json"
             asked.write_text(json.dumps(cases), encoding="utf-8")
@@ -103,6 +123,7 @@ class LeakInTheDriverTest(unittest.TestCase):
                                 str(out), *flags], check=True, capture_output=True, timeout=60)
                 driven = json.loads(out.read_text(encoding="utf-8"))
                 row, texts = driven["rows"][0], driven["texts"]
+                self.assertEqual(row["asked"], "Grimthak")  # the screen is told, as the plugin tells it
                 runs.append((texts[row["fin"]], [texts[t] for t in row["live"]], texts[row["think_fin"]]))
         (fin, live, thinking), (bad_fin, bad_live, bad_thinking) = runs
         self.assertIn("bonsai-spoiler", fin)

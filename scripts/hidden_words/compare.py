@@ -36,9 +36,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(HERE.parent / "lib")]
 
-import hw_answers  # noqa: E402 -- needs the paths above
-import hw_count  # noqa: E402
+import hw_count  # noqa: E402 -- needs the paths above
 import hw_saved  # noqa: E402
+import hw_ways  # noqa: E402
 
 # What a copy needs to run its back end and its screen reader.
 FOLDERS = ("py_modules", "src", "tests")
@@ -149,16 +149,21 @@ def run_parts(work: Path, jobs: list[tuple[str, dict]], at_once: int) -> dict[st
     return totals
 
 
-def _number(tally: hw_count.Tally, surface: str, who: str, when: str, kind: str) -> int:
-    return tally.rows.get(f"{surface}|{who}|{when}|{kind}", {}).get("count", 0)
+ASKS = (("plain", "asking about nothing the answer names"), ("asked", "asking about a boss its own words name"))
+
+
+def _number(tally: hw_count.Tally, surface: str, ask: str, who: str, when: str, kind: str) -> int:
+    return tally.rows.get(f"{surface}|{ask}|{who}|{when}|{kind}", {}).get("count", 0)
 
 
 def plant_not_seen(tally: hw_count.Tally) -> list[str]:
     """The places the leak put in on purpose should have shown up and did not."""
-    wanted = [("answer", who, when) for who in ("name", "noname") for when in ("finished", "written")]
-    wanted += [("thinking", "name", when) for when in ("finished", "written")]
-    return [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name" for surface, who, when in wanted
-            if not _number(tally, surface, who, when, "opened_new")]
+    both = ("finished", "written")
+    wanted = [("answer", ask, who, when) for ask in ("plain", "asked") for who in ("name", "noname") for when in both]
+    wanted += [("thinking", "plain", "name", when) for when in both]
+    return [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name"
+            + (", asking about a boss" if ask == "asked" else "")
+            for surface, ask, who, when in wanted if not _number(tally, surface, ask, who, when, "opened_new")]
 
 
 _LINES = (("opened_new", "OPENED, and no old finished answer showed it (must be 0)"),
@@ -166,36 +171,49 @@ _LINES = (("opened_new", "OPENED, and no old finished answer showed it (must be 
           ("shut", "covered more than before"), ("lost", "words gone"))
 
 
-def _smallest(tally: hw_count.Tally, surface: str, when: str, kind: str) -> tuple[str, dict] | None:
+def _smallest(tally: hw_count.Tally, surface: str, ask: str, when: str, kind: str) -> tuple[str, dict] | None:
     """The shortest example of one line, with or without a name."""
     found = [(row["size"], who, row["example"]) for who in ("name", "noname")
-             for row in [tally.rows.get(f"{surface}|{who}|{when}|{kind}")] if row]
+             for row in [tally.rows.get(f"{surface}|{ask}|{who}|{when}|{kind}")] if row]
     if not found:
         return None
     _size, who, example = min(found, key=lambda f: (f[0], f[1]))
     return "with a name" if who == "name" else "without a name", example
 
 
-def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str]]:
-    """The table for one group of answers, the smallest example of each line, and how many opened."""
-    out = [f"\n{title}: answers where it happens", f"  {'':62}{'with a name':>24}{'without a name':>24}",
-           f"  {'':62}{'finished':>12}{'written':>12}{'finished':>12}{'written':>12}"]
-    examples, opened = [], 0
+def _table(tally: hw_count.Tally, ask: str, examples: list) -> tuple[int, list[str]]:
+    """The lines for one kind of question; adds the smallest example of each to ``examples``."""
+    out = [f"  {'':62}{'with a name':>22}{'without a name':>22}",
+           f"  {'':62}{'finished':>11}{'written':>11}{'finished':>11}{'written':>11}"]
+    opened = 0
     for surface, label in (("answer", ""), ("thinking", "thinking line: ")):
         for kind, words in _LINES:
-            cells = [_number(tally, surface, who, when, kind) for who in ("name", "noname") for when in ("finished", "written")]
+            cells = [_number(tally, surface, ask, who, when, kind)
+                     for who in ("name", "noname") for when in ("finished", "written")]
             if surface == "thinking":
                 if not any(cells):
                     continue
                 if kind == "lost":  # it is plain text: a cover there puts "[hidden]" in place of the words
                     words = "words covered or gone"
-            out.append(f"  {label + words:62}" + "".join(f"{c:>12}" for c in cells))
+            out.append(f"  {label + words:62}" + "".join(f"{c:>11}" for c in cells))
             if kind == "opened_new":
                 opened += sum(cells)
             for when in ("finished", "written"):
-                found = _smallest(tally, surface, when, kind)
-                if found:
-                    examples.append((label + words, f"{when}, {found[0]}", found[1]))
+                found = _smallest(tally, surface, ask, when, kind)
+                # One example a line is enough; finished and written apart only where something opened.
+                if found and (kind.startswith("opened") or not any(e[0] == label + words for e in examples)):
+                    examples.append((label + words, f"{when}, {found[0]}, {dict(ASKS)[ask]}", found[1]))
+    return opened, out
+
+
+def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str]]:
+    """The tables for one group of answers, the smallest example of each line, and how many opened."""
+    out, examples, opened = [], [], 0
+    for ask, said in ASKS:
+        if not any(f"|{ask}|" in key for key in tally.rows) and ask == "asked":
+            continue
+        count, lines = _table(tally, ask, examples)
+        opened, out = opened + count, out + [f"\n{title}, {said}: answers where it happens", *lines]
     for words, where, example in examples:
         out.append(f"\n  smallest example, {words} ({where}): words {example['words']}")
         if example["set"] == "saved":  # real answers are private: the text stays in the scratch folder
@@ -235,11 +253,12 @@ def compare(args: argparse.Namespace, work: Path) -> int:
         shutil.copy2(REPO / hw_count.READER, tree / hw_count.READER)
     same_reader = screen_code_fingerprint(before) == screen_code_fingerprint(after)
 
-    cases = hw_answers.made_up(after, args.seed, args.answers)
+    cases = hw_ways.made_up(after, args.seed, args.answers)
     place = None if args.no_saved else saved_place(args.saved)
     texts = hw_saved.saved_texts(place) if place else []
     _say(f"Before: {said_before}.  After: {said_after}.")
-    _say(f"{len(cases)} made-up cases (each answer with a protected name and without one), seed {args.seed}.")
+    _say(f"{len(cases)} made-up cases (each answer with a protected name and without one, and again asking about "
+         f"a boss its own words name), seed {args.seed}.")
     _say(f"Saved answers: {len(texts)} from {place.as_posix()}." if texts else
          "Saved answers: none found, so this run is made-up answers only.")
     _say("The screen code is the same on both sides, so only texts that differ are read." if same_reader else

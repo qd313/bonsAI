@@ -38,6 +38,11 @@ export type PrepareStreamMarkdownOpts = {
  * line inside a ~~~ block, or a ``` line inside a four-backtick one, never ends it.
  */
 
+/** A line's list bullets, list numbers and quote marks, with the spaces around them. */
+export const LINE_LEAD_RE = /^[ \t]*(?:(?:>|(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*)*/;
+/** A line, its lead taken off, that begins with a block's mark. */
+const BEGINS_WITH_MARK_RE = /^(?:`{3,}|~{3,})/;
+
 /** Whether the info text after an opening mark labels a hidden block. */
 function isSpoilerInfo(info: string): boolean {
   return info.toLowerCase().startsWith("bonsai-spoiler");
@@ -113,7 +118,9 @@ export function settleRevealCut(target: string, cut: number): number {
 
 /**
  * Where the last fenced block of `text` ends: the start of the line after its closing mark, the end of the text
- * when it is still open or closes the text, 0 when there is none. The scramble never reaches back past it.
+ * when it is still open or closes the text, 0 when there is none. A line that begins with a mark counts in a list
+ * item or a quote too, closed or not: the scramble never stands on it or reaches back past it, and no closer is
+ * added to it -- either one turned the mark into words ("```bonsai-spoiler`" stood in view on the Deck).
  */
 export function endOfLastFence(text: string): number {
   let open: OpenFence | null = null;
@@ -122,8 +129,9 @@ export function endOfLastFence(text: string): number {
   while (pos < text.length) {
     const nl = text.indexOf("\n", pos);
     const next = nl === -1 ? text.length : nl + 1;
-    const step = stepFence(text.slice(pos, nl === -1 ? text.length : nl), open);
-    if (step.kind === "close") end = next;
+    const line = text.slice(pos, nl === -1 ? text.length : nl).replace(LINE_LEAD_RE, "");
+    const step = stepFence(line, open);
+    if (step.kind === "close" || BEGINS_WITH_MARK_RE.test(line)) end = next;
     open = step.open;
     pos = next;
   }
@@ -140,18 +148,13 @@ export function prepareStreamMarkdown(
   opts: PrepareStreamMarkdownOpts = {}
 ): StreamMarkdownPrepareResult {
   let open: { start: number; info: string; fence: OpenFence; bodyStart: number } | null = null;
-  /* Where the last closed block ends: only the words after it may hold a bold mark still being written. */
-  let settled = 0;
   let pos = 0;
   while (pos < source.length) {
     const nl = source.indexOf("\n", pos);
     const next = nl === -1 ? source.length : nl + 1;
     const step = stepFence(source.slice(pos, nl === -1 ? source.length : nl), open?.fence ?? null);
     if (step.kind === "open" && !open) open = { start: pos, info: step.info, fence: step.open, bodyStart: next };
-    else if (step.kind === "close") {
-      open = null;
-      settled = next;
-    }
+    else if (step.kind === "close") open = null;
     pos = next;
   }
 
@@ -164,6 +167,8 @@ export function prepareStreamMarkdown(
     else waitChip = { kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL };
   }
   shownRaw = shownRaw.trimEnd();
+  /* Where the last block or mark's line ends: only the words after it may hold a bold mark still being written. */
+  const settled = endOfLastFence(shownRaw);
   /* Words above a waiting box are finished: they get no closers, as in the finished answer. */
   const shown = waitChip
     ? shownRaw

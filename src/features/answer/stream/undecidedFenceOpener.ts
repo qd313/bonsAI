@@ -5,7 +5,9 @@
  * block that cannot be told yet: a last line that is only fence marks so far ("`", "``", "```",
  * "~~~") or marks and a word still being typed ("```bon", "```bonsai-strategy-bra"), or a plain or
  * "json" block whose body has not reached its first key. The same for marks behind words on the last line
- * ("Look: ```bonsai-sp"). The answer is drawn without it until the line or the first key says what it is.
+ * ("Look: ```bonsai-sp"), for a last line that holds only marks, and for a block opened behind a bullet or a quote
+ * mark that has nothing in it yet -- unless the panel reads the line as closing a box. The answer is drawn without
+ * it until more comes to say what it is.
  *
  * Used for: buildAnswerSections.tsx (answerSectionBodies), on the live text of an answer that is
  * still writing, before it is cut into sections.
@@ -24,8 +26,13 @@
  * is never cut. Take a closing mark for an opener: the back end moves a cover's closing mark on as the
  * covered words grow, and without that last line a cover already on screen would turn back into the waiting box.
  */
-import { stepFence, type OpenFence } from "../markdown/markdownFenceReader";
+import { parseLikeThePanel, stepFence, type MdNode, type OpenFence } from "../markdown/markdownFenceReader";
+import { LINE_LEAD_RE } from "./streamMarkdownPrepare";
 
+/** A line, its bullets and quote marks taken off, that holds nothing but marks. */
+const ONLY_MARKS = /^(`+|~{3,})[ \t]*$/;
+/** Behind a bullet or a quote mark: a block's mark, with or without its name. */
+const OPENER_BEHIND_A_MARK = /^(`{3,}|~{3,})[^`]*$/;
 /** A last line that may still become a fence opener: marks, then at most one word so far. */
 const UNFINISHED_OPENER = /^ {0,3}(`+|~+)[^\s`~]*$/;
 /**
@@ -40,6 +47,35 @@ const HIDDEN_BLOCK_NAME = "bonsai-";
 const MENU_LIKE_INFO = /^(json)?$/i;
 /** A json body that has not reached the end of its first key yet. */
 const BODY_BEFORE_FIRST_KEY = /^(\{\s*("[^"]*)?)?$/;
+
+/** Whether the panel reads the line starting at `at`, which holds only `marks`, as the end of a box begun above it. */
+function closesABox(text: string, at: number, marks: string, node: MdNode = parseLikeThePanel(text)): boolean {
+  const from = node.position?.start.offset;
+  const to = node.position?.end.offset;
+  if (node.type === "code" && from != null && to != null && from < at && to > at) {
+    const opened = /^(`{3,}|~{3,})/.exec(text.slice(from))?.[1];
+    return !!opened && marks.startsWith(opened);
+  }
+  return (node.children ?? []).some((child) => closesABox(text, at, marks, child));
+}
+
+/**
+ * `text` without its last line when that line shows nothing yet but marks, else null. The panel's own reader is
+ * asked whether the line closes a box: behind a list item or a quote a count of marks reads otherwise, and a mark
+ * that only looks like a closing one opens an empty box of its own. `waiting`: a block is open whose waiting box
+ * stands for it as soon as its opening line has ended.
+ */
+function beforeABareLastLine(text: string, waiting: boolean): string | null {
+  const body = text.trimEnd();
+  if (waiting && /\n/.test(text.slice(body.length))) return null;
+  const at = body.lastIndexOf("\n") + 1;
+  const line = body.slice(at);
+  const rest = line.replace(LINE_LEAD_RE, "");
+  const behindAMark = rest.length < line.trimStart().length;
+  const marks = (behindAMark ? OPENER_BEHIND_A_MARK : ONLY_MARKS).exec(rest)?.[1];
+  if (!marks || closesABox(body, at + line.length - rest.length, marks)) return null;
+  return body.slice(0, at).trimEnd();
+}
 
 /**
  * In: the live text of an answer still writing. Out: the same text, or the text before an
@@ -61,6 +97,8 @@ export function withoutUndecidedFenceOpener(text: string): string {
     pos = next;
   }
   const lastBreak = text.lastIndexOf("\n");
+  const cut = beforeABareLastLine(text, open !== null);
+  if (cut !== null) return cut;
   if (!closedByLastLine && UNFINISHED_OPENER.test(text.slice(lastBreak + 1))) {
     return text.slice(0, lastBreak + 1).trimEnd();
   }

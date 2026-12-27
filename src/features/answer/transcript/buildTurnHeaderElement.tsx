@@ -159,6 +159,10 @@ export function focusAboveMissingAnswer(turnId: string): boolean {
   );
 }
 
+/* Steam places its own frame once, on a layer above the panel, and A then moves the row (the question above
+   folds): the frame stayed where the row had been. Each stop draws its own (questionBubble.ts). */
+const OWN_FRAME: Record<string, unknown> = { noFocusRing: true };
+
 /** Plain function — header Focusable is a child of the turn-slot Focusable group. */
 export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.ReactElement {
   const {
@@ -326,6 +330,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         data-bonsai-turn-id={turnId}
         {...headerNavHandlers}
         {...cutCueHandlers}
+        {...OWN_FRAME}
       >
         {/* A second child only when there is a sign to draw: every other question is built as before. */}
         {pictures ? (
@@ -415,6 +420,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         aria-label={QUESTION_ROW_LABEL}
         data-bonsai-turn-id={turnId}
         {...({
+          ...OWN_FRAME,
           navRef: questionTextNav(turnId),
           /*
            * Left is the one way onto Retry: Up and Down never land on it. An unclaimed Up is Steam's,

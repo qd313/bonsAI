@@ -30,6 +30,12 @@ class DrawingsAreReadAtOnce(unittest.TestCase):
         found = [str(path.relative_to(REPO)) for path in files if SHARED_OUT_BLANKS in path.read_text(encoding="utf-8")]
         self.assertEqual(found, [], r"write [ \t][ \t>]* instead: it means the same and is read in one way only")
 
+    def test_an_answer_with_many_small_boxes_is_read_in_a_moment(self):
+        boxes = "Run this:\n```\nls\n```\n" * 230
+        started = time.perf_counter()
+        self.assertEqual(hide_incomplete_strategy_branch_fence(boxes), boxes)
+        self.assertLess(time.perf_counter() - started, 0.2)
+
     def test_an_answer_with_a_drawing_is_read_in_a_moment(self):
         for read in (set_covers_apart, hide_incomplete_strategy_branch_fence, extract_bonsai_status):
             started = time.perf_counter()

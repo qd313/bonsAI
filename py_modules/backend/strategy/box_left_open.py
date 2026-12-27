@@ -60,8 +60,19 @@ def join_after_block(head: str, after: str) -> str:
         as_it_is = {at - start for at in _read(before + rest)[2] if at >= start}
         closed = {at - start - 1 for at in _read(before + [mark] + rest)[2] if at > start}
         if closed < as_it_is:
-            return f"{head}\n{mark}\n\n{after}"
+            return f"{head}\n{_indent_of_the_box(head)}{mark}\n\n{after}"
     return f"{head}\n\n{after}"
+
+
+def _indent_of_the_box(head: str) -> str:
+    """The blanks a mark needs to close the last box of ``head`` where it stands: a box behind a bullet or a number
+    is closed under its first letter. At the line's start the mark would open a new box there."""
+    for line in reversed(head.split("\n")):
+        found = _ANY_MARK_LINE_RE.fullmatch(line)
+        if found:
+            lead = line[: found.start(1)]
+            return " " * len(lead) if lead.strip() and ">" not in lead and "\t" not in lead and len(lead) <= 3 else ""
+    return ""
 
 
 def closes_a_block(text: str, at: int) -> bool:

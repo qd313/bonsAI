@@ -87,5 +87,13 @@ class WordsAreOnlyEverTakenOutOfACodeBox(unittest.TestCase):
                 self.assertEqual(join_after_block(head, after), f"{head}\n\n{after}")
 
 
+class ABoxBehindABullet(unittest.TestCase):
+    def test_the_added_mark_closes_the_box_where_it_stands(self) -> None:
+        """At the line's start it would close nothing: the bullet has ended there, and it opens a new box."""
+        for head, closed in (("- ```bash\n  run it", "  ```"), ("1. ```\n   run it", "   ```"), ("```bash\nrun it", "```")):
+            with self.subTest(head=head):
+                self.assertEqual(join_after_block(head, "Then go left."), f"{head}\n{closed}\n\nThen go left.")
+
+
 if __name__ == "__main__":
     unittest.main()

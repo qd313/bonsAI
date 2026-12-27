@@ -151,10 +151,10 @@ def _hide_one_list(text: str) -> str:
     for jm in reversed(list(_JSON_FENCE_OPEN_RE.finditer(raw))):
         open_line_start = raw.rfind("\n", 0, jm.start()) + 1
         open_line = raw[open_line_start : jm.end()]
-        if "bonsai-strategy" in open_line.lower() or _starts_no_list(raw, jm):
+        if "bonsai-strategy" in open_line.lower():
             continue
         peek = _block_start(raw[jm.end() :])
-        if '"question"' in peek or '"options"' in peek:
+        if ('"question"' in peek or '"options"' in peek) and not _starts_no_list(raw, jm):  # the slow look last
             return raw[: jm.start()].rstrip()
     return raw
 
@@ -182,11 +182,11 @@ def drop_unclosed_strategy_fence(raw: str) -> str:
         return text[:idx].rstrip()
     for jm in reversed(list(_JSON_FENCE_OPEN_RE.finditer(text))):
         open_line_start = text.rfind("\n", 0, jm.start()) + 1
-        if "bonsai-strategy" in text[open_line_start : jm.end()].lower() or _starts_no_list(text, jm):
+        if "bonsai-strategy" in text[open_line_start : jm.end()].lower():
             continue
         tail = text[jm.end() :]
         peek = tail.lstrip()[:80].lower()
-        if ('"question"' in peek or '"options"' in peek) and "```" not in tail:
+        if ('"question"' in peek or '"options"' in peek) and "```" not in tail and not _starts_no_list(text, jm):
             return text[: jm.start()].rstrip()
     return text
 

@@ -118,7 +118,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 - A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe, also in the short line the AI writes while it works, in a suggested chat name and in the summed-up card's warning.
 - Asking about a place no longer gives away the boss who lives there, and a boss you have not named is hidden in the step list too.
 - bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on. Name one of two bosses who fight together, and only that one shows.
-- A question about how a story ends is answered under a cover, even if you name somebody in it. The line that says what the AI is doing, its thinking and the Spy's list no longer tell that ending beside the cover. An opened cover no longer opens the next one or drops a sentence.
+- A question about how a story ends is answered under a cover, even if you name somebody in it. The line that says what the AI is doing, its thinking and the Spy's list no longer tell that ending beside the cover. An opened cover no longer opens the next one or drops a sentence. After you open the panel again, no cover opens by itself before bonsAI knows which names to hide, and "Suggest as a tip" leaves out what is hidden.
 - The back-up warning stays when an answer only tells you to copy a command or new files. It, and the note about a picture that could not be read, are now kept outside a cover.
 
 **Answers**
@@ -157,6 +157,8 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 - After you close and reopen Quick Access, the menus at the question box and the Accent menu work, and the highlight shows again on sliders, opened reasoning, "Sum up", underlined words and covers.
 - Down after Ask goes to Stop, one Left in the Session box no longer throws you out of bonsAI, and "Which step goes wrong?" is easier to walk.
 - The white frame goes with a question when you open it, and bonsAI now tries to keep the last lines of the opened thinking above "Show details".
+- Opening the newest question with A no longer loses the highlight, and shows the start of its answer.
+- A long note under "From the notes" can be read to its end with the D-pad.
 - The Accent menu no longer throws the Settings page to the top.
 - A finger tap on an underlined word shows its short meaning and no longer asks the AI. Its few seconds now start at your finger, also when the page moves.
 

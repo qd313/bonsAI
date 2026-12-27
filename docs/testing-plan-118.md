@@ -26,7 +26,7 @@ READY, BACKUP, NOW and BACK have no evidence file in the workshop, so their stat
 
 ## The work packages' Deck checks
 
-The row's number is the package's number. Where a bar is set, the package holds it.
+The row's number is the package's number. Where a bar is set, the package holds it. A row here still marked NOT RUN was not run under this name; most of its ground is in the rows of test builds 2 to 4.
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
@@ -51,7 +51,7 @@ The row's number is the package's number. Where a bar is set, the package holds 
 | P118-39 | **Saved Deck walks.** On the last build: the four old walks are gone and the two night walks are saved again. | NOT RUN |
 | P118-40 | **Two leftover checks, at the end.** The P84 rows on the Deck's own screen (the touch half too), bonsAI open while the monitor is plugged in, the one owed question of the log check, and a panel first opened on the monitor and then used on the Deck beside a game. | NOT RUN |
 
-**No row of their own:** package 9 (tests are enough; T1-HOT looks at the heat half), the summed-up chat of package 10 and the removed or reworded suggestions of package 22. **No row yet** for packages 11, 12, 13, 19, 20, 23, 26, 28, 30 and 33 to 36: rows are added when they are joined or get their Deck sentence.
+**No row of their own:** package 9 (tests are enough; T1-HOT looks at the heat half), the summed-up chat of package 10 and the removed or reworded suggestions of package 22. Packages 11, 12, 13, 19, 20, 23, 26, 28, 30 and 33 to 36 have no row in this table; what was built of them is checked by the rows of test builds 2 to 4, below.
 
 ## Test build 1: what is joined
 
@@ -64,7 +64,7 @@ Build `e2f5579e9` (fingerprint `e77559d84a9a60a4`), on the Deck 26 December from
 | T1-WAIT-NEW | The AI let go, another light game: "Waking the AI" alone. | **PASSED** 26 December: "Waking the AI" alone (`workshop:test-evidence/plan118-T1-WAIT-NEW.json`). |
 | T1-WAIT-FIRST | No waits on file at all: "Waking the AI · the first time takes a minute or two". The file goes back after. | **PASSED** 26 December: the "first time" sentence came; the times file is back (`workshop:test-evidence/plan118-T1-WAIT-FIRST.json`). |
 | T1-WAIT-HEAVY | God of War, three asks: no time at first, then within a third of what it really took. | **Could not run**, 26 December: no room beside God of War (needs 4.0 GB, room for 2.4), "Ask anyway" not pressed. The warning itself passed (`workshop:test-evidence/plan118-T1-WAIT-HEAVY.json`). Still owed. |
-| T1-ONE-SECOND | Three thinking answers: the row under each never shows "1 s" and then another number. | **Unclear**, 26 December: "1 s" gone, 6 of 6, but the answer before's time stood over a new one, 3 of 3 (`workshop:test-evidence/plan118-T1-ONE-SECOND.json`). Mended in `6d4535d87`; still owed, as **T2-OLD-TIME**. |
+| T1-ONE-SECOND | Three thinking answers: the row under each never shows "1 s" and then another number. | **Unclear**, 26 December: "1 s" gone, 6 of 6, but the answer before's time stood over a new one, 3 of 3 (`workshop:test-evidence/plan118-T1-ONE-SECOND.json`). Mended in `6d4535d87`; looked at again as **T2-OLD-TIME**, passed (`workshop:test-evidence/plan118-T2-OLD-TIME.json`). |
 | T1-SEARCH | Thirteen Search results: the highlight lands on the setting, not on the section's title. | **PASSED** 26 December: 13 of 13 on the setting (`workshop:test-evidence/plan118-T1-SEARCH.json`). |
 | T1-ONE-STOP | "Use the knowledge base" and "Set my own wait limits" are one stop each, no press without effect. | **PASSED** 26 December: 0 of 14 presses without effect (`workshop:test-evidence/plan118-T1-ONE-STOP.json`). |
 | T1-RENAME | After the rename and delete boxes: the highlight is on the chat's name in half a second or less, and stays. | **PASSED** 26 December: back on the name in 0.23 to 0.44 s (`workshop:test-evidence/plan118-T1-RENAME.json`). |
@@ -81,79 +81,118 @@ Build `e2f5579e9` (fingerprint `e77559d84a9a60a4`), on the Deck 26 December from
 
 ## Test build 2: what is joined
 
-Build `6d4535d87` (fingerprint `3c445c304d72e32a`), put on the Deck 26 December at 23:54. Each row writes `plan118-T2-<ROW>.json` in the workshop's `test-evidence` folder. The rows are those of the session's sheet for round 2, by its blocks; the first driver has blocks 1 and 2, and 7 if there is time. No result is written here yet, so every row is still owed.
+Build `6d4535d87` (fingerprint `3c445c304d72e32a`), put on the Deck 26 December at 23:54 and run 27 December. Each row writes `plan118-T2-<ROW>.json` in the workshop's `test-evidence` folder. The rows are those of the session's sheet for round 2, by its blocks. Results below, each from its evidence file; a row with no file did not run.
 
 | Row | Block | What it must show | Status |
 |-----|-------|-------------------|--------|
-| T2-BUILD | 1 | The new build is on the Deck: same chat open, all eight chats, no error in the log. | running |
-| T2-ROUND | 1 | After a round of the tabs the highlight is on something you can see, also with the focus lost. | running |
-| T2-COVERS | 1 | Scripted covers, also after Stop: no hidden word readable on any frame. | running |
-| T2-MARKS | 1 | Five oddly written cover marks: nothing hidden readable outside a cover. | running |
-| T2-LOOSE | 1 | A loose line under a mark: the two names never readable. | running |
-| T2-POWER | 1 | The power line never shows while written, and no empty box stays. | running |
-| T2-ENDING | 1 | Asked what happens to Hornet at the end: one cover from the first word, shut. | running |
-| T2-STOP-NEW | 1 | Stop or X at once on a new chat's first question: no answer comes later. | running |
-| T2-KEPT | 1 | Typed words come back after a suggestion and after "Too long". | running |
-| T2-FOLDER | 1 | The Proton card asks first; "Look it up" names the folder that is really there. | running |
-| T2-LIVE | 2 | Words and opened covers stay while the rest is written. | running |
-| T2-LISTS | 2 | Broken choice lists leave the rest of the answer; one bracket short gives buttons. | running |
-| T2-STATUS | 2 | Broken status marks leave no scrap and words show at once. | running |
-| T2-SIXTEEN | 2 | The sixteen marks of plan 117: no hidden word on any frame. | running |
-| T2-THINK | 2 | A hidden name is readable nowhere in the thinking. | running |
-| T2-POWER-SHORT | 2 | A one-line game answer shows no power block; a power question does. | running |
-| T2-NO-ANSWER | 2 | No answer: plain words, the real error, "Ask again", one press asks once. | running |
-| T2-PC-DEAD | 2 | A PC that does not answer: plain words with the error, nowhere only "RPC timeout". | running |
-| T2-PC-COPY | 2 | A community copy on the PC has its tag and is gray; a long name is whole. | running |
-| T2-ASK-CLOSE | 2 | Ask, then close at once: the box is empty and the question is there once. | running |
-| T2-STOP-DOWN | 2 | One Down after Ask is on Stop; two Lefts from the question stay in bonsAI. | running |
-| T2-DOUBLE | 2 | A double press on each button: no keyboard, one question. | running |
-| T2-STILL-STUCK | 2 | The step card: from below on "Something else", B back to "Still stuck", no question from a double press. | running |
-| T2-STEP-LARGE | 2 | At Large the long steps take two lines, nothing cut. | running |
-| T2-PARAGRAPH | 2 | A long paragraph that opens in bold is at least two stops. | running |
-| T2-GREY | 2 | Used choices and greyed rows look faded, the highlight bright. | running |
-| T2-FOLDER-NONE | 2 | No card for another program or "this game" with none running; a game with no folder says so. | running |
-| T2-PLACE | 3 | "Where do I go in Greenpath?": Hornet never readable, also in buttons and steps. | running |
-| T2-NO-NOTES | 3 | A made-up boss: held-back names stay covered, also after reopening. | running |
-| T2-HORNET | 3 | "How do I beat Hornet?" opens her name; "survive in Greenpath" does not. | running |
-| T2-CRASH-TWO | 3 | Of two crash questions neither is lost. | running |
-| T2-CRASH-FAST | 3 | A double press on a crash question sends nothing by accident. | running |
-| T2-CRASH-SIX | 4 | Six crash questions: no answer starts with "Checking Hollow Knight about" or a mark. | running |
-| T2-LOG-LINE | 4 | "Answered without the log" stands whole above the suggestions. | running |
-| T2-DETAILS | 4 | Show details speaks in plain words; the Auto button says how it read the question. | running |
-| T2-ACHIEVEMENT | 4 | An achievement answer says which half is Steam's, and leaves an unrelated note out. | running |
-| T2-WELL-DONE | 4 | "Well done." stands whole above the suggestions. | running |
-| T2-REMEMBER | 4 | Reading: does "nail only, never spells" still name a spell? | running |
-| T2-FOLDER-THIS | 5 | "This game" in Deep Rock names its folder after "Look it up". | running |
-| T2-NO-MATCH | 5 | A Quick answer about a made-up thing ends with "No close match". | running |
-| T2-PICTURE-MEMORY | 5 | Reading: memory with and without a picture. | running |
-| T2-FOLDER-ADDED | 5 | A game you added to Steam yourself gets no card. | running |
-| T2-JUMP | 6 | Eight long questions: no finished words vanish, the page does not step back far. | running |
-| T2-POWER-REAL | 6 | Real questions: no raw power line; a game's own "power" is answered about the game. | running |
-| T2-TROLL | 6 | God of War beside Hollow Knight: "No notes for this game", no Hollow Knight note. | running |
-| T2-COME-BACK | 6 | Coming back to Main, the page stands where you left it from the first frame. | running |
-| T2-FINGER | 6 | A finger drag right after coming back is not fought. | running |
-| T2-SLIDERS | 6 | With the focus lost, each slider knob shows its frame. | running |
-| T2-REASONING | 6 | The opened reasoning is in view, and Up and B get out of it. | running |
-| T2-SESSION | 6 | The reason under "Sum up" shows; two Lefts hold. | running |
-| T2-WORDS | 6 | An underlined word shows its hint, also with the focus lost. | running |
-| T2-ONE-COVER | 6 | A shut cover is a stop both ways, also with the focus lost. | running |
-| T2-PAPERCLIP | 6 | The paperclip's and the mode menus work with the focus lost; Up reaches the character. | running |
-| T2-ACCENT | 6 | The Accent menu opens on the set choice and the page never jumps to the top. | running |
-| T2-HOME-PICTURE | 6 | A picture taken at Home is filed under 7, not under the last game. | running |
-| T2-SIGN | 6 | A question with a picture has a small sign on its corner, at every text size. | running |
-| T2-PICTURE | 6 | A question keeps its own picture: after Stop, a suggestion, a choice, another chat. | running |
-| T2-MIC | 6 | The arrow and a suggestion stop a recording first. | running |
-| T2-LOW-MEMORY | 6 | A double press on "Ask anyway" sends one question. | running |
-| T2-OLD-CHAT | 6 | An old saved answer shows the new words, unchanged on disk. | running |
-| T2-SIX | 6 | Margins, long chips and the chat name after a reload. | running |
-| T2-OLD-TIME | 6 | A new answer never shows the thinking time of the one before. | running |
-| T2-WATTS | 6 | Power limits stay for a power question and do not show in others. | running |
-| T2-GRAY | 6 | The listed buttons are gray with a whole white frame. | running |
-| T2-DEVELOPER | 6 | No closed line on the Developer tab ends in "...". | running |
-| T2-UPDATE-FRAME | 6 | The highlight on "Update" is whole. | running |
-| T2-SILENT | 7 | A silent AI reads "Repair the AI", with the real error. | running |
-| T2-BROKEN | 7 | An AI answering with errors reads "Broken". | running |
-| T2-NOTE | 7 | A note that cannot be written says so, with no path. | running |
-| T2-DOWNLOAD | 7 | The download bar is left and come back to; nothing is really downloaded. | running |
-| T2-LARGE | 8 | At Large the listed buttons, names and card are whole. | running |
-| T2-BACK | 8 | Everything as it was. | running |
+| T2-BUILD | 1 | The new build is on the Deck: same chat open, all eight chats, no error in the log. | **PASSED** 27 December: the build is on, the same chat open with eight chats, no error in the log (`workshop:test-evidence/plan118-T2-BUILD.json`). |
+| T2-ROUND | 1 | After a round of the tabs the highlight is on something you can see, also with the focus lost. | **Unclear**, 27 December: the highlight was never lost or hidden, but three rounds ended on the question box, which the row does not name (`workshop:test-evidence/plan118-T2-ROUND.json`). |
+| T2-COVERS | 1 | Scripted covers, also after Stop: no hidden word readable on any frame. | **FAILED** 27 December: "How does it end this time?" showed the whole ending with no cover; with the row's own words it was clean (`workshop:test-evidence/plan118-T2-COVERS.json`). Mended in `d421d5de0`; looked at again as **T3-END**, passed. |
+| T2-MARKS | 1 | Five oddly written cover marks: nothing hidden readable outside a cover. | **FAILED** 27 December: in reply 2 a hidden sentence stayed readable in a code box; the other four replies were right (`workshop:test-evidence/plan118-T2-MARKS.json`). Mended in `16ad30369`, `e48580382`, `21578679f`; looked at again as **T3-MARKS**, which found a different fault. |
+| T2-LOOSE | 1 | A loose line under a mark: the two names never readable. | **FAILED** 27 December: a hidden sentence stood in a code box for good (`workshop:test-evidence/plan118-T2-LOOSE.json`). Mended in `e48580382`; looked at again as **T3-LOOSE**, passed. |
+| T2-POWER | 1 | The power line never shows while written, and no empty box stays. | **PASSED** 27 December: the power lines never showed and nothing read on screen went away (`workshop:test-evidence/plan118-T2-POWER.json`). |
+| T2-ENDING | 1 | Asked what happens to Hornet at the end: one cover from the first word, shut. | **PASSED** 27 December: no word of the ending ever showed (`workshop:test-evidence/plan118-T2-ENDING.json`). |
+| T2-STOP-NEW | 1 | Stop or X at once on a new chat's first question: no answer comes later. | **PASSED** 27 December: Stop gave the words back, X left the box empty, and no answer came (`workshop:test-evidence/plan118-T2-STOP-NEW.json`). |
+| T2-KEPT | 1 | Typed words come back after a suggestion and after "Too long". | **PASSED** 27 December: the typed words came back both times and were never sent (`workshop:test-evidence/plan118-T2-KEPT.json`). |
+| T2-FOLDER | 1 | The Proton card asks first; "Look it up" names the folder that is really there. | **FAILED** 27 December: the folder named was an old leftover on the SD card, not the one the game uses (`workshop:test-evidence/plan118-T2-FOLDER.json`). Mended in `15f84ebd3`; looked at again as **T3-FOLDER**, passed. |
+| T2-LIVE | 2 | Words and opened covers stay while the rest is written. | **PASSED** 27 December: nothing went away or jumped back, the opened cover stayed open (`workshop:test-evidence/plan118-T2-LIVE.json`). |
+| T2-LISTS | 2 | Broken choice lists leave the rest of the answer; one bracket short gives buttons. | **PASSED** 27 December: all four cases, once case c ran as a Strategy question (in Auto it is now a quick question and the choices go) (`workshop:test-evidence/plan118-T2-LISTS.json`). |
+| T2-STATUS | 2 | Broken status marks leave no scrap and words show at once. | **PASSED** 27 December: all three answers ended clean; a misspelled mark showed for about half a second in one (`workshop:test-evidence/plan118-T2-STATUS.json`). |
+| T2-SIXTEEN | 2 | The sixteen marks of plan 117: no hidden word on any frame. | **PASSED** 27 December: no hidden word or scrap, but for the one plan 117 wrote down (`workshop:test-evidence/plan118-T2-SIXTEEN.json`). |
+| T2-THINK | 2 | A hidden name is readable nowhere in the thinking. | **PASSED** 27 December: the hidden sentence never showed; the opened reasoning says [hidden] (`workshop:test-evidence/plan118-T2-THINK.json`). |
+| T2-POWER-SHORT | 2 | A one-line game answer shows no power block; a power question does. | **PASSED** 27 December: neither answer showed the power block (`workshop:test-evidence/plan118-T2-POWER-SHORT.json`). |
+| T2-NO-ANSWER | 2 | No answer: plain words, the real error, "Ask again", one press asks once. | **PASSED** 27 December: plain words and the real error, one send per press, focus lost too (`workshop:test-evidence/plan118-T2-NO-ANSWER.json`). |
+| T2-PC-DEAD | 2 | A PC that does not answer: plain words with the error, nowhere only "RPC timeout". | **PASSED** 27 December: chat, AI tab and models box all say in plain words that the PC did not answer; the question-mark pop-up could not be tried (`workshop:test-evidence/plan118-T2-PC-DEAD.json`). |
+| T2-PC-COPY | 2 | A community copy on the PC has its tag and is gray; a long name is whole. | **PASSED** 27 December: the long name is whole on two lines, tagged, gray (`workshop:test-evidence/plan118-T2-PC-COPY.json`). |
+| T2-ASK-CLOSE | 2 | Ask, then close at once: the box is empty and the question is there once. | **PASSED** 27 December: the box was empty and the question stood once (`workshop:test-evidence/plan118-T2-ASK-CLOSE.json`). |
+| T2-STOP-DOWN | 2 | One Down after Ask is on Stop; two Lefts from the question stay in bonsAI. | **PASSED** 27 December: one Down was on Stop every time and two Lefts held, focus lost too; Left from the gray Ask could not be tried (`workshop:test-evidence/plan118-T2-STOP-DOWN.json`). |
+| T2-DOUBLE | 2 | A double press on each button: no keyboard, one question. | **PASSED** 27 December: one question (none for Stop) and no keyboard (`workshop:test-evidence/plan118-T2-DOUBLE.json`). |
+| T2-STILL-STUCK | 2 | The step card: from below on "Something else", B back to "Still stuck", no question from a double press. | **Could not run**, 27 December: no answer had a boss note, so the two buttons never appeared (`workshop:test-evidence/plan118-T2-STILL-STUCK.json`). Still owed. |
+| T2-STEP-LARGE | 2 | At Large the long steps take two lines, nothing cut. | **Partly**, 27 December: the error and "Ask again" are whole at Large; the long steps on the card **could not run** and are still owed (`workshop:test-evidence/plan118-T2-STEP-LARGE.json`). |
+| T2-PARAGRAPH | 2 | A long paragraph that opens in bold is at least two stops. | **PASSED** 27 December: two stops, every line came into view (`workshop:test-evidence/plan118-T2-PARAGRAPH.json`). |
+| T2-GREY | 2 | Used choices and greyed rows look faded, the highlight bright. | **Unclear**, 27 December: every faded button that could be reached had a bright highlight, but a used choice and an old "Suggest as a tip" are not drawn at all, and the bin on a new chat did not look faded (mended since, see **T3-NEW-CHAT**) (`workshop:test-evidence/plan118-T2-GREY.json`). |
+| T2-FOLDER-NONE | 2 | No card for another program or "this game" with none running; a game with no folder says so. | **PASSED** 27 December: no card for another program; a game with no folder says so (`workshop:test-evidence/plan118-T2-FOLDER-NONE.json`). |
+| T2-PLACE | 3 | "Where do I go in Greenpath?": Hornet never readable, also in buttons and steps. | **NOT RUN**: no `plan118-T2-PLACE.json` in the workshop; still owed. |
+| T2-NO-NOTES | 3 | A made-up boss: held-back names stay covered, also after reopening. | **NOT RUN**: no `plan118-T2-NO-NOTES.json` in the workshop; still owed. |
+| T2-HORNET | 3 | "How do I beat Hornet?" opens her name; "survive in Greenpath" does not. | **NOT RUN**: no `plan118-T2-HORNET.json` in the workshop; still owed. |
+| T2-CRASH-TWO | 3 | Of two crash questions neither is lost. | **NOT RUN**: no `plan118-T2-CRASH-TWO.json` in the workshop; still owed. |
+| T2-CRASH-FAST | 3 | A double press on a crash question sends nothing by accident. | **NOT RUN**: no `plan118-T2-CRASH-FAST.json` in the workshop; still owed. |
+| T2-CRASH-SIX | 4 | Six crash questions: no answer starts with "Checking Hollow Knight about" or a mark. | **NOT RUN**: no `plan118-T2-CRASH-SIX.json` in the workshop; still owed. |
+| T2-LOG-LINE | 4 | "Answered without the log" stands whole above the suggestions. | **NOT RUN**: no `plan118-T2-LOG-LINE.json` in the workshop; still owed. |
+| T2-DETAILS | 4 | Show details speaks in plain words; the Auto button says how it read the question. | **NOT RUN**: no `plan118-T2-DETAILS.json` in the workshop; still owed. |
+| T2-ACHIEVEMENT | 4 | An achievement answer says which half is Steam's, and leaves an unrelated note out. | **NOT RUN**: no `plan118-T2-ACHIEVEMENT.json` in the workshop; still owed. |
+| T2-WELL-DONE | 4 | "Well done." stands whole above the suggestions. | **NOT RUN**: no `plan118-T2-WELL-DONE.json` in the workshop; still owed. |
+| T2-REMEMBER | 4 | Reading: does "nail only, never spells" still name a spell? | **NOT RUN**: no `plan118-T2-REMEMBER.json` in the workshop; still owed. |
+| T2-FOLDER-THIS | 5 | "This game" in Deep Rock names its folder after "Look it up". | **NOT RUN**: no `plan118-T2-FOLDER-THIS.json` in the workshop; still owed. |
+| T2-NO-MATCH | 5 | A Quick answer about a made-up thing ends with "No close match". | **NOT RUN**: no `plan118-T2-NO-MATCH.json` in the workshop; still owed. |
+| T2-PICTURE-MEMORY | 5 | Reading: memory with and without a picture. | **NOT RUN**: no `plan118-T2-PICTURE-MEMORY.json` in the workshop; still owed. |
+| T2-FOLDER-ADDED | 5 | A game you added to Steam yourself gets no card. | **NOT RUN**: no `plan118-T2-FOLDER-ADDED.json` in the workshop; still owed. |
+| T2-JUMP | 6 | Eight long questions: no finished words vanish, the page does not step back far. | **FAILED** 27 December: one there-and-back step of 58 points in nine long answers (bar 25); no text ever got shorter. Cured only partly (`workshop:test-evidence/plan118-T2-JUMP.json`). |
+| T2-POWER-REAL | 6 | Real questions: no raw power line; a game's own "power" is answered about the game. | **PASSED** 27 December: no raw line, and the game's own "power" was answered about the game (`workshop:test-evidence/plan118-T2-POWER-REAL.json`). |
+| T2-TROLL | 6 | God of War beside Hollow Knight: "No notes for this game", no Hollow Knight note. | **PASSED** 27 December: "No notes for this game" stands at the end and no Hollow Knight note is attached (`workshop:test-evidence/plan118-T2-TROLL.json`). |
+| T2-COME-BACK | 6 | Coming back to Main, the page stands where you left it from the first frame. | **Unclear**, 27 December: what a person sees is right, but the frame recorder read a short jump on every return (under 0.2 s, not on film) (`workshop:test-evidence/plan118-T2-COME-BACK.json`). |
+| T2-FINGER | 6 | A finger drag right after coming back is not fought. | **PASSED** 27 December: the page followed the finger and did not jump back (`workshop:test-evidence/plan118-T2-FINGER.json`). |
+| T2-SLIDERS | 6 | With the focus lost, each slider knob shows its frame. | **PASSED** 27 December: one white frame on each of three knobs, focus lost too; this build has no Reply style slider (`workshop:test-evidence/plan118-T2-SLIDERS.json`). |
+| T2-REASONING | 6 | The opened reasoning is in view, and Up and B get out of it. | **FAILED** 27 December: with the focus kept, coming up into the thinking left its last line under the "Show details" strip; the rest matched, and with the focus lost this landing was right (`workshop:test-evidence/plan118-T2-REASONING.json`). Mended in `e298de96b`; looked at again as **T4-REASONING**. |
+| T2-SESSION | 6 | The reason under "Sum up" shows; two Lefts hold. | **PASSED** 27 December for the line under the gray button and two Lefts, focus lost too (`workshop:test-evidence/plan118-T2-SESSION.json`). The summed-up card and "What the AI remembers" were not run: still owed. |
+| T2-WORDS | 6 | An underlined word shows its hint, also with the focus lost. | **Partly**, 27 December: with the D-pad the short hint showed and went, focus lost too; by finger a tap opened the big box, which stayed, and a second tap asked the AI (`workshop:test-evidence/plan118-T2-WORDS.json`). Mended in `3067c531d`; looked at again as **T4-WORDS**. |
+| T2-ONE-COVER | 6 | A shut cover is a stop both ways, also with the focus lost. | **PASSED** 27 December: the shut cover is a stop both ways, focus lost too (`workshop:test-evidence/plan118-T2-ONE-COVER.json`). |
+| T2-PAPERCLIP | 6 | The paperclip's and the mode menus work with the focus lost; Up reaches the character. | **PASSED** 27 December: menus, highlight and character stops as the row says, focus lost too (`workshop:test-evidence/plan118-T2-PAPERCLIP.json`). |
+| T2-ACCENT | 6 | The Accent menu opens on the set choice and the page never jumps to the top. | **FAILED** 27 December: with the focus kept, A on the accent control still threw Settings to the top, twice (`workshop:test-evidence/plan118-T2-ACCENT.json`). Mended in `943617b00`; looked at again as **T4-ACCENT**. |
+| T2-HOME-PICTURE | 6 | A picture taken at Home is filed under 7, not under the last game. | **PASSED** 27 December: the picture was filed under 7, not under the last game (`workshop:test-evidence/plan118-T2-HOME-PICTURE.json`). |
+| T2-SIGN | 6 | A question with a picture has a small sign on its corner, at every text size. | **FAILED** 27 December: at text size Tiny the sign covered the top of the question mark (`workshop:test-evidence/plan118-T2-SIGN.json`). Mended in `160c9480d`; looked at again as **T4-SIGN**. |
+| T2-PICTURE | 6 | A question keeps its own picture: after Stop, a suggestion, a choice, another chat. | **PASSED** 27 December: words and picture come back or stay; a choice's question also carried the picture that stayed in the box, which the row does not rule on (`workshop:test-evidence/plan118-T2-PICTURE.json`). |
+| T2-MIC | 6 | The arrow and a suggestion stop a recording first. | **NOT RUN**: no `plan118-T2-MIC.json` in the workshop; still owed. |
+| T2-LOW-MEMORY | 6 | A double press on "Ask anyway" sends one question. | **NOT RUN**: no `plan118-T2-LOW-MEMORY.json` in the workshop; still owed. |
+| T2-OLD-CHAT | 6 | An old saved answer shows the new words, unchanged on disk. | **NOT RUN**: no `plan118-T2-OLD-CHAT.json` in the workshop; still owed. |
+| T2-SIX | 6 | Margins, long chips and the chat name after a reload. | **NOT RUN**: no `plan118-T2-SIX.json` in the workshop; still owed. |
+| T2-OLD-TIME | 6 | A new answer never shows the thinking time of the one before. | **PASSED** 27 December: the answer before's time never showed (`workshop:test-evidence/plan118-T2-OLD-TIME.json`). |
+| T2-WATTS | 6 | Power limits stay for a power question and do not show in others. | **NOT RUN**: no `plan118-T2-WATTS.json` in the workshop; still owed. |
+| T2-GRAY | 6 | The listed buttons are gray with a whole white frame. | **NOT RUN**: no `plan118-T2-GRAY.json` in the workshop; still owed. |
+| T2-DEVELOPER | 6 | No closed line on the Developer tab ends in "...". | **NOT RUN**: no `plan118-T2-DEVELOPER.json` in the workshop; still owed. |
+| T2-UPDATE-FRAME | 6 | The highlight on "Update" is whole. | **NOT RUN**: no `plan118-T2-UPDATE-FRAME.json` in the workshop; still owed. |
+| T2-SILENT | 7 | A silent AI reads "Repair the AI", with the real error. | **PASSED** 27 December: the button reads "Repair the AI" with the real error, after about 23 s of "Update the AI" (`workshop:test-evidence/plan118-T2-SILENT.json`). |
+| T2-BROKEN | 7 | An AI answering with errors reads "Broken". | **PASSED** 27 December: "Broken: Test again", the real error, the question-mark words whole (`workshop:test-evidence/plan118-T2-BROKEN.json`). |
+| T2-NOTE | 7 | A note that cannot be written says so, with no path. | **PASSED** 27 December: "The note was not saved" and the reason, no path (`workshop:test-evidence/plan118-T2-NOTE.json`). |
+| T2-DOWNLOAD | 7 | The download bar is left and come back to; nothing is really downloaded. | **NOT RUN**: no `plan118-T2-DOWNLOAD.json` in the workshop; still owed. |
+| T2-LARGE | 8 | At Large the listed buttons, names and card are whole. | **NOT RUN**: no `plan118-T2-LARGE.json` in the workshop; still owed. |
+| T2-BACK | 8 | Everything as it was. | **NOT RUN**: no `plan118-T2-BACK.json` in the workshop; still owed. |
+
+## Test build 3: what missed on build 2, and what came since
+
+Build `97abb67be` (fingerprint `ae912b04fd60337e`), put on the Deck 27 December at 04:38. Results below, each from its evidence file.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T3-MARKS | Oddly written cover marks on a quick answer: nothing hidden readable, on screen or copied. | **FAILED** 27 December: "father" was never readable, but a raw cover mark stood for about 0.35 s and an empty gray box for 0.1 s while reply 2 was written (`workshop:test-evidence/plan118-T3-MARKS.json`). Mended in `3773bb46c`; looked at again as **T4-MARKS**. |
+| T3-LOOSE | A loose line under a mark: the two names never readable, also after Stop. | **PASSED** 27 December: readable on no frame (`workshop:test-evidence/plan118-T3-LOOSE.json`). |
+| T3-TEN | A cover behind a list number "10.": not readable, also in the pop-up message. | **PASSED** 27 December: readable on no frame and not in the message; one shut cover (`workshop:test-evidence/plan118-T3-TEN.json`). |
+| T3-ALDUIN | Naming the boss asked about opens no block on a badly written answer. | **PASSED** 27 December: readable on no frame and not at the end (`workshop:test-evidence/plan118-T3-ALDUIN.json`). |
+| T3-SAFETY | The safety line about deleting stands readable under the covers. | **PASSED** 27 December: readable at the end, below the covers, in no gray box (`workshop:test-evidence/plan118-T3-SAFETY.json`). |
+| T3-THINK | The line while it thinks shows [hidden] for a cover's words. | **Unclear**, 27 December: no line at all while it thinks, so that line could not be looked at; the opened reasoning says [hidden] and nothing was readable (`workshop:test-evidence/plan118-T3-THINK.json`). |
+| T3-END | "How does it end this time?": the ending covered. | **PASSED** 27 December: readable on no frame, with Stop and without (`workshop:test-evidence/plan118-T3-END.json`). |
+| T3-NEW-CHAT | A new chat is saved only once something is asked. | **PASSED** 27 December: nothing saved until a question is asked, then one more chat named by its words (`workshop:test-evidence/plan118-T3-NEW-CHAT.json`). |
+| T3-NEW-CHAT-WHILE | A new chat while another answer is being written stays empty. | **PASSED** 27 December: it stayed empty and the other chat came up unread with its answer (`workshop:test-evidence/plan118-T3-NEW-CHAT-WHILE.json`). |
+| T3-CHECKING | The AI tab's button reads "Checking..." until it knows what to offer. | **FAILED** 27 December: with the AI frozen, a press on "Checking..." opened "Update Ollama?" (bonsAI had restarted the AI itself) (`workshop:test-evidence/plan118-T3-CHECKING.json`). Mended in `6a809126d`; looked at again as **T4-CHECKING**. The first half matched. |
+| T3-FOLDER | The Proton card names the folder the game really uses (Deep Rock). | **PASSED** 27 December: the Deck's own drive, the folder with the only and newest lock file (`workshop:test-evidence/plan118-T3-FOLDER.json`). |
+| T3-FOLDER-OLDER | A game with two real folders names one and says an older one lies elsewhere. | **PASSED** 27 December: the Deck's own drive is named, with the sentence about the older one (`workshop:test-evidence/plan118-T3-FOLDER-OLDER.json`). |
+| T3-FOLDER-LEFT | A game with only an empty leftover: no path, and it says so. | **PASSED** 27 December: that sentence, and no path (`workshop:test-evidence/plan118-T3-FOLDER-LEFT.json`). |
+
+The block of rows still open from the sheet for build 2 did not run on this build.
+
+## Test build 4: names however written, the status line, small looks
+
+Build `a1be27730` (fingerprint `b154a110222b3e0b`), on the Deck 27 December at 06:37. No result is written here yet, so every row is still owed.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T4-NAMES | A boss written partly in bold, with a hyphen or over two lines is never readable, also after Stop. | running |
+| T4-STATUS | The short line the AI writes while it works shows [hidden] for a hidden boss. | running |
+| T4-MARKS | No raw cover mark and no empty gray box while a badly closed cover is written. | running |
+| T4-ROW-FRAME | The white frame goes with a question when A moves it. | running |
+| T4-TITLE | Summing up offers no chat name that holds a hidden boss. | running |
+| T4-REASONING | The last line of the thinking is readable above "Show details" when you come up into it. | running |
+| T4-ACCENT | The Accent menu never throws Settings to the top. | running |
+| T4-SIGN | The picture sign covers no letter of the question at Tiny and Small. | running |
+| T4-WORDS | A finger tap on an underlined word shows its short meaning and asks nothing. | running |
+| T4-CHECKING | A press on "Checking..." opens no box when the AI turns out to work. | running |

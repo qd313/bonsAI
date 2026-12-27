@@ -25,6 +25,7 @@ import re
 from typing import Any, NamedTuple
 
 from backend.answer.transparency_service import build_proton_log_transparency
+from backend.ask.game_titles_around import titles_around
 from backend.ask.log_question_rule import question_wants_game_log
 from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
 from backend.core.capabilities import capability_enabled, kids_lock_active
@@ -41,19 +42,20 @@ class GameLogs(NamedTuple):
 _EARLIER_ANSWER = re.compile(r"\nPrevious answer:\n.*\n\nAddress the refinement request[^\n]*\n", re.DOTALL)
 
 
-def _log_would_help(question: Any, app_id: Any) -> bool:
+def _log_would_help(question: Any, app_id: Any, titles: tuple[str, ...]) -> bool:
     """A game is running and the question is about it crashing, freezing or stuttering.
 
     A button under an answer ("too long") sends the earlier question and answer in front of the new
     words. The earlier question counts, so a shorter crash answer still has the log. The earlier
-    answer does not: advice about a boss that "crashes into the wall" is not a broken game.
+    answer does not: advice about a boss that "crashes into the wall" is not a broken game. ``titles``:
+    game names, whose words are not things in a game (game_title_words.py).
     """
     if not str(app_id or "").strip():
         return False
-    return question_wants_game_log(_EARLIER_ANSWER.sub("\n", str(question or "")))
+    return question_wants_game_log(_EARLIER_ANSWER.sub("\n", str(question or "")), titles)
 
 
-def should_ask_for_logs(settings: dict, question: Any, app_id: Any) -> bool:
+def should_ask_for_logs(settings: dict, question: Any, app_id: Any, app_name: Any = "") -> bool:
     """Should the screen offer the logs switch before it sends this question?
 
     Yes only when the log would help, the switch is off, and nobody has said "Not now" to it
@@ -63,7 +65,7 @@ def should_ask_for_logs(settings: dict, question: Any, app_id: Any) -> bool:
         not kids_lock_active()
         and not capability_enabled(settings, "steam_logs_read")
         and settings.get("log_question_off") is not True
-        and _log_would_help(question, app_id)
+        and _log_would_help(question, app_id, titles_around(settings, app_name))
     )
 
 
@@ -86,7 +88,7 @@ async def collect_game_logs(
     proton_attachment_text = ""
     proton_sources: list = []
     proton_notes_parts: list[str] = []
-    log_would_help = _log_would_help(question_for_model, app_id)
+    log_would_help = _log_would_help(question_for_model, app_id, titles_around(settings, app_name))
     want_proton_logs = log_would_help and capability_enabled(settings, "steam_logs_read")
     if want_proton_logs:
         if isinstance(active_rid, int) and hasattr(plugin, "_publish_thinking_phase_key"):

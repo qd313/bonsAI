@@ -94,6 +94,22 @@ def resolve_title_from_question(settings: dict, question: str) -> str:
     return best_title
 
 
+def titles_and_names(settings: dict) -> tuple[str, ...]:
+    """Every game's title, and every other name of it that is more than one word ("half life 2"). () without
+    a knowledge base, or one that cannot be read."""
+    db_path = resolve_corpus_db_path(settings)
+    if not db_path:
+        return ()
+    try:
+        rows = _get_connection(db_path).execute(
+            "SELECT canonical_title AS name FROM games UNION ALL "
+            "SELECT alias_normalized AS name FROM aliases WHERE instr(alias_normalized, ' ') > 0"
+        ).fetchall()
+    except sqlite3.Error:
+        return ()
+    return tuple(str(row["name"]) for row in rows if row["name"])
+
+
 def _game_id_by_title(conn: sqlite3.Connection, plain_name: str) -> Optional[int]:
     """The game whose title, without its punctuation, is ``plain_name`` (already normalised).
 

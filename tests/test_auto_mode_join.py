@@ -223,6 +223,41 @@ class OnlyAnAnsweredQuestionMovesTheModeTests(_RealAskHarness):
         self.assertEqual(join.last_mode_for_chat(chat), "expert")
 
 
+class AGamesOwnNameReachesAutoTests(_RealAskHarness):
+    """"Dragon" is an enemy, unless it is the game's own name: the running game, the chat's and the library's."""
+
+    ASKED = "dragon age keeps freezing"
+    GAME = "Dragon Age: Inquisition"
+
+    async def _reason(self, app_name: str = "", chat_id: str = "") -> str:
+        payload = {"question": self.ASKED, "PcIp": DECK, "ask_mode": "auto", "appName": app_name,
+                   "appId": "1222690" if app_name else "", "chat_slot_id": chat_id}
+        accept = await self.plugin.start_background_game_ai(payload)
+        if self.plugin._background_task is not None:
+            await self.plugin._background_task
+        return (accept.get("auto_pick") or {}).get("reason_key", "")
+
+    async def test_with_no_name_known_the_dragon_is_taken_for_an_enemy(self) -> None:
+        self.assertNotEqual(await self._reason(), "trouble")
+
+    async def test_the_running_games_name(self) -> None:
+        self.assertEqual(await self._reason(self.GAME), "trouble")
+
+    async def test_the_game_the_chat_was_started_in(self) -> None:
+        chat = create_slot(self.tmp, label="chat", app_name=self.GAME)["id"]
+        self.assertEqual(await self._reason(chat_id=chat), "trouble")
+
+    async def test_a_game_of_the_knowledge_base(self) -> None:
+        with patch("backend.ask.game_titles_around.library_titles", return_value=(self.GAME,)):
+            self.assertEqual(await self._reason(), "trouble")
+
+    async def test_the_foreground_ask(self) -> None:
+        out = await self.plugin.ask_game_ai(
+            {"question": self.ASKED, "PcIp": DECK, "ask_mode": "auto", "appId": "1222690", "appName": self.GAME})
+        self.assertTrue(out.get("success"), out)
+        self.assertEqual(self.prompt_modes, ["expert"])
+
+
 class ForegroundAskTests(_RealAskHarness):
     """The foreground Ask (not used by the screen today) gets the mode half: the pick, not the report."""
 

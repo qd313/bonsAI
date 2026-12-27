@@ -75,6 +75,33 @@ class LogQuestionRuleTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertIs(question_wants_game_log(question), wanted)
 
+    def test_a_launcher_is_not_read_as_launches(self) -> None:
+        """One letter apart: the typo mender turned "launcher" into "launches" (plan 118)."""
+        for question in ("the launcher keeps closing on me", "the EA launcher froze", "my launcher keeps crashing"):
+            with self.subTest(question=question):
+                self.assertIs(question_wants_game_log(question), True)
+                self.assertEqual(pick_ask_mode(question).reason_key, "trouble")
+        for question in (
+            "i don't have the launcher yet, where is it",
+            "i can't find a rocket launcher",
+            "why don't the launchers hurt the boss",
+        ):
+            with self.subTest(question=question):
+                self.assertIs(question_wants_game_log(question), False)
+                self.assertNotEqual(pick_ask_mode(question).reason_key, "trouble")
+        # A real slip is still mended.
+        self.assertEqual(pick_ask_mode("the game crashes on lanuch").reason_key, "trouble")
+
+    def test_names_one_letter_from_freeze_or_froze_are_left_alone(self) -> None:
+        """A villain, an item and a tool: Freeza, Freezie and a froe were read as freeze words."""
+        for question in ("how do i beat freeza", "where do i find a freezie", "how do i get the froe"):
+            with self.subTest(question=question):
+                self.assertFalse(question_wants_game_log(question))
+                self.assertNotEqual(pick_ask_mode(question).reason_key, "trouble")
+        for slip in ("my game froez", "my game is froen", "the game freeezes"):
+            with self.subTest(slip=slip):
+                self.assertEqual(pick_ask_mode(slip).reason_key, "trouble")
+
     def test_a_game_name_and_a_choice_button_are_not_a_crash(self) -> None:
         self.assertFalse(question_wants_game_log("How do I beat Crash Bandicoot?"))
         self.assertTrue(question_wants_game_log("Crash Bandicoot keeps crashing"))

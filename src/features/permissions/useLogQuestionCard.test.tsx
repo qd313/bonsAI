@@ -155,7 +155,7 @@ describe("the card", () => {
     );
     expect(panel.box).toBe("");
     expect(sent()).toEqual([]);
-    expect(calls("check_ask_log_permission").map((c) => c.args)).toEqual([[CRASH, "548430"]]);
+    expect(calls("check_ask_log_permission").map((c) => c.args)).toEqual([[CRASH, "548430", "Deep Rock Galactic"]]);
   });
 
   it("comes up with an empty box right after a Stop too", async () => {

@@ -781,7 +781,7 @@ export function useBonsaiAskOrchestration(
       const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
       let mustWait = false;
       if (typed && gameId) {
-        mustWait = args.mayAskForLogs !== false && (await shouldAskForLogs(q, gameId));
+        mustWait = args.mayAskForLogs !== false && (await shouldAskForLogs(q, gameId, Router.MainRunningApp?.display_name ?? ""));
         if (!stillWanted()) return;
       }
       /*

@@ -79,6 +79,11 @@ def _build_pattern() -> "re.Pattern[str]":
 _PATTERN = _build_pattern()
 
 
+def well_known_titles() -> tuple[str, ...]:
+    """The names of the short list above, as written there."""
+    return _WELL_KNOWN_OTHER_GAMES
+
+
 def other_game_named_in(question: str) -> str:
     """The normalised title of a well-known game the question names, or "" when it names none.
 

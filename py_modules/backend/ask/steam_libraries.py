@@ -8,12 +8,14 @@ proton_troubleshooting_logs.py (where a game's log may be read) and reply_langua
 language).
 Solves: The log reader looked in the main Steam folder only, though the folder card already knew
 every library. One list for both, and neither file has to import the other for it.
-Does not: Change anything, or open a game's folder. It reads Steam's list of libraries and nothing else.
+Does not: Change anything, open a game's folder, or run a command. It reads Steam's list of libraries,
+and SteamOS's own list of what is mounted where.
 
 How it works: `steam_libraries()` starts from `steam_roots_for_home()`, reads each root's
 libraryfolders.vdf and keeps every listed folder that has a steamapps folder, each real folder once.
-`shown_folder()` writes ``~`` for the home folder, and calls a drive whose path would show a name or a
-long number the SD card or another Steam library.
+`shown_folder()` writes ``~`` for the home folder, and does not show the path of a drive that would show
+a name or a long number. Under /run/media, where SteamOS puts the card and external drives alike,
+`drive_words()` tells them apart by the device: the card reader's are named mmcblk.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ import re
 
 QUOTED = r'"((?:[^"\\]|\\.)*)"'
 _LIBRARY_PATH_RE = re.compile(rf'"path"\s+{QUOTED}')
+# Which device each mounted folder is on. Any program may read it: no command and no permission.
+MOUNTS_FILE = "/proc/self/mounts"
 # The names SteamOS gives a drive that has none: a UUID, or the short or long serial of a FAT or NTFS one.
 _LONG_NUMBER = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{4}-[0-9a-f]{4}|[0-9a-f]{16}", re.I)
 
@@ -67,9 +71,33 @@ def steam_libraries(home: str) -> list[str]:
     return found
 
 
+def _as_written(field: str) -> str:
+    """A field of the mount list: a space in a name is written there as a backslash and a number."""
+    return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), field)
+
+
+def drive_words(path: str, mounts: str) -> str:
+    """What the drive ``path`` is on is called, after a path that is not shown. ``mounts``: the mount list.
+    The words name the card or another drive only when the device says which, and both when it does not."""
+    device, longest = "", 0
+    for line in mounts.splitlines():
+        fields = line.split()
+        if len(fields) < 2:
+            continue
+        point = _as_written(fields[1]).rstrip("/")
+        if point and len(point) >= longest and (path == point or path.startswith(point + "/")):
+            device, longest = _as_written(fields[0]), len(point)
+    name = os.path.basename(os.path.realpath(device)) if device.startswith("/dev/") else ""
+    if name.startswith("mmcblk"):
+        return " on the SD card"
+    if name.startswith(("sd", "nvme")):
+        return " on another drive"
+    return " on an SD card or another drive"
+
+
 def shown_folder(library: str, app_id: str, home: str) -> tuple[str, str]:
     """``(path, words after it)``: ``~`` for the home folder, never the user's name, and no drive's long
-    number. A drive mounted under /run/media that would show either is called the SD card."""
+    number. A drive mounted under /run/media that would show either is named by `drive_words()`."""
     folder = f"steamapps/compatdata/{app_id}"
     real_home = os.path.realpath(home)
     real = os.path.realpath(library)
@@ -80,6 +108,7 @@ def shown_folder(library: str, app_id: str, home: str) -> tuple[str, str]:
     parts = library.split("/")
     user = os.path.basename(real_home)
     if (user and user in parts) or any(_LONG_NUMBER.fullmatch(part) for part in parts):
-        under_run_media = any(parts[i : i + 2] == ["run", "media"] for i in range(len(parts)))
-        return folder, " on the SD card" if under_run_media else " in another Steam library"
+        if not any(parts[i : i + 2] == ["run", "media"] for i in range(len(parts))):
+            return folder, " in another Steam library"
+        return folder, drive_words(real.replace(os.sep, "/"), read_text(MOUNTS_FILE))
     return f"{library}/{folder}", ""

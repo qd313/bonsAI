@@ -176,6 +176,11 @@ _PROTECT_PROGRESSION_TITLES = (
 )
 
 
+def titles_known_by_name() -> tuple[str, ...]:
+    """Every game name the two lists above hold."""
+    return _LOW_NARRATIVE_TITLES + _PROTECT_PROGRESSION_TITLES
+
+
 def _normalize_title(name: str) -> str:
     return " ".join((name or "").strip().lower().split())
 

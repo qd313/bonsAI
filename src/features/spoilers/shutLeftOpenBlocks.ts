@@ -11,17 +11,16 @@
  *
  * Solves: Seen on the Deck with a Quick answer, where no name is protected and so nothing else covered those words.
  *
- * Does not: Change anything above that place. A code box that was closed, has a language's name, or has no cover
+ * Does not: Change the words above that place. A code box that was closed, has a language's name, or has no cover
  * before it is left alone. The plugin's own lines at the end of the answer (pluginLines.ts) are never covered.
  *
  * How it works: the panel's own markdown reader says which covers and boxes there are. The plugin's lines come off
  * the end first. Everything from the fault to the end of the words goes under one cover at the edge, without its
- * marks: neither reader can end the cover early. It, and every cover above it, is marked "shut", so naming the thing
- * asked about opens none of them; it has a closing mark only where the plugin's lines follow below. Where the cut into the screen's parts
- * would still go through that cover, it starts at the
- * first cover instead, and failing that the whole answer goes under it. While the answer writes, the words from the
- * fault on only wait, as any code box's do: a cover put up then would have to come down again if a closing mark
- * arrived.
+ * marks, so neither reader can end that cover early. It, and every cover above it, is marked "shut": naming the
+ * thing asked about opens none of them. It has a closing mark only where the plugin's lines follow below. Where the
+ * cut into the screen's parts would still go through that cover, it starts at the first cover instead, and failing
+ * that the whole answer goes under it. While the answer writes, the words from the fault on only wait, as any code
+ * box's do: a cover put up then would have to come down again if a closing mark arrived.
  */
 import { hasBalancedFenceMarkers } from "../answer/markdown/markdownFenceReader";
 import { splitPluginLines } from "../answer/markdown/pluginLines";

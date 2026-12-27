@@ -38,8 +38,8 @@ def has_cover_mark(text: str) -> bool:
     return _COVER_NAME_RE.search(text) is not None
 
 
-# A cover of tildes behind a bullet or a number, and a line that closes a block of tildes.
-_TILDE_COVER_BEHIND_A_LIST_MARK_RE = re.compile(r"(?m)^([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+)(?=~{3,}bonsai-spoiler)")
+# A cover of tildes behind a bullet or a number (not one written on a single line), and a line that closes such a block.
+_TILDE_COVER_BEHIND_A_LIST_MARK_RE = re.compile(r"(?m)^([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+)(?=~{3,}bonsai-spoiler(?![^\n]*~~~))")
 _TILDE_CLOSER_LINE_RE = re.compile(r"(?m)^([ \t]*)~{3,}[ \t\r]*$")
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")

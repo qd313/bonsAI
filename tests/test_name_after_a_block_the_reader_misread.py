@@ -36,6 +36,12 @@ class NameAfterATildeCoverInAList(unittest.TestCase):
         self.assertTrue(shown.startswith(f"10. {T}bonsai-spoiler\n"), shown)
         self.assertIn(f"{F}bonsai-spoiler\n- Hollow Knight: down smash\n{F}", shown)
 
+    def test_a_tilde_cover_written_on_one_line_stays_in_its_list_item(self):
+        # On its own line it would never close, and the words after the list would be hidden with it.
+        answer = f"1. {T}bonsai-spoiler the boss {T}\n\nLook by the stairs.\n{NAMED}"
+        shown = cover_named_spoilers(answer, NAMES)
+        self.assertTrue(shown.startswith(f"1. {T}bonsai-spoiler the boss {T}\n"), shown)
+
     def test_a_quote_keeps_its_mark_where_it_is(self):
         answer = f"> {T}bonsai-spoiler\n> The boss is near.\n> {T}\n\n{NAMED}"
         self.assertIn(f"> {T}bonsai-spoiler\n> The boss is near.", cover_named_spoilers(answer, NAMES))

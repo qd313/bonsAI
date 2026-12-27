@@ -11,8 +11,9 @@ keeps what is sent as it is.
 Does not: Touch a power question's answer, anything inside a box or a spoiler cover, the power
 suggestion (it is read from the AI's own text first) or the thinking.
 
-How it works: only when the question shows no sign of being about power. The sign list is wide on
-purpose: taking a sign that is not there only leaves a copied sentence, missing one takes limits from
+How it works: only when nothing shows the turn is about power: not the question, not the two
+questions before it in the same chat (a follow-up such as "how low can I go?" names no power), and
+no power suggestion in the answer. The sign list is wide on purpose: taking a sign that is not there only leaves a copied sentence, missing one takes limits from
 a power answer. A sentence goes when it repeats words only the instructions use. The sentences are
 the ones the name cover uses, so cutting one cannot change what is covered around it. The marks are
 read by tdp_block's walk, and every cut is checked with the cover reader: if a person could read a
@@ -22,6 +23,7 @@ unfinished sentence is held back for as long as it may still be a copy.
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from backend.answer.response_verify import _split_sentence_units, _trailing_unit_is_terminated
 from backend.power.tdp_block import (
@@ -32,6 +34,7 @@ from backend.power.tdp_block import (
     _lines,
     _opens_nothing,
     _pulls_a_box_into_a_list,
+    take_out_power_block,
 )
 from backend.power.tdp_intent import question_is_about_power_or_performance, without_game_power
 from backend.prompts.ask_topic_instructions import _user_asks_sweet_spot_tuning
@@ -91,6 +94,9 @@ _OPENINGS = (
 )
 _SHORTEST_OPENING = len("the steam deck")
 
+# Two, so that "what are the limits?" and then "how low can I go?" both keep theirs.
+_EARLIER_QUESTIONS_COUNTED = 2
+
 _MARKER_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]+)?")
 _LEAD_RE = re.compile(rf"{_MARKER_RE.pattern}(?:\*\*|\*|_)?\(?")
 _ONLY_MARKS_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?[*_()\[\]: \t]*")
@@ -109,6 +115,14 @@ def question_may_be_about_power(question: str) -> bool:
         or _WIDE_SIGNS_RE.search(plain)
         or (_LAG_RE.search(plain) and not _NETWORK_RE.search(plain))
     )
+
+
+def earlier_questions(chat_turns: Any) -> tuple[str, ...]:
+    """The last questions of the chat before the one being answered, which is saved as its last turn."""
+    turns = [t for t in chat_turns if isinstance(t, dict)] if isinstance(chat_turns, list) else []
+    if turns and turns[-1].get("role") == "user":
+        turns = turns[:-1]
+    return tuple(str(t.get("text") or "") for t in turns if t.get("role") == "user")[-_EARLIER_QUESTIONS_COUNTED:]
 
 
 def _sentences(line: str) -> list[str]:
@@ -167,14 +181,24 @@ def _spans(text: str, writing: bool) -> list[tuple[int, int, bool]]:
     return found
 
 
-def cut_copied_power_range(text: str, question: str, *, writing: bool = False) -> str:
-    """``text`` without the copied power-range sentences, when ``question`` is not about power.
+def cut_copied_power_range(
+    text: str, question: str, *, writing: bool = False, before: tuple[str, ...] = (), answer: str = ""
+) -> str:
+    """``text`` without the copied power-range sentences, when the turn is not about power.
+
+    ``before`` is ``earlier_questions`` of the chat. ``answer`` is the AI's own text, or as much of it
+    as is written: a whole power suggestion in it means the turn is about power.
 
     ``writing`` is for an answer still being written: its last, unfinished sentence is held back
     while it may still be a copy. A finished answer that is nothing but copies is left as it is,
     since an empty answer would be worse.
     """
-    if not text or not _SIGN_AT_ALL_RE.search(text) or question_may_be_about_power(question):
+    if (
+        not text
+        or not _SIGN_AT_ALL_RE.search(text)
+        or any(question_may_be_about_power(q) for q in (question, *before))
+        or take_out_power_block(answer) != answer
+    ):
         return text
     out = text
     for start, end, whole_line in reversed(_spans(text, writing)):  # from the end, so places stay put

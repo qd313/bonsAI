@@ -57,11 +57,86 @@ class FinishedAnswerTests(unittest.TestCase):
         self.assertIn("TDP range", self._screen(GAME_Q, COPY))
 
 
+LIMITS = "You can go from 3 to 15 watts."
+BLOCK = '{"tdp_watts": 8, "gpu_clock_mhz": null}'
+
+
+def _chat(*questions):
+    """A saved chat as the back end reads it: the last question is the one being asked now."""
+    turns = []
+    for question in questions[:-1]:
+        turns += [{"role": "user", "text": question}, {"role": "assistant", "text": "Sure."}]
+    return {"id": "c1", "turns": turns + [{"role": "user", "text": questions[-1]}]}
+
+
+class FollowUpTests(unittest.TestCase):
+    """A follow-up in a chat about power shows no sign of it, and keeps its limits."""
+
+    def _finished(self, answer, *questions):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+
+        class Plugin(_FakePlugin):
+            def chat_for_request(self, request_id):
+                return _chat(*questions)
+
+            async def ask_ollama(self, *args, **kwargs):
+                return {"success": True, "response": answer, "model": "test-model"}
+
+        return _ask(Plugin(tmp.name), question=questions[-1])["response"]
+
+    def _both(self, answer, *questions):
+        """What is on screen at the last moment of writing, and when finished."""
+        plugin = _LivePlugin(_chat(*questions))
+        on_delta = _publisher(plugin, questions[-1])
+        for upto in range(1, len(answer) + 1):
+            on_delta(answer[:upto], False, raw_text=answer[:upto])
+        written = plugin.shown[-1]
+        on_delta(answer, True)
+        return written, plugin.shown[-1], self._finished(answer, *questions)
+
+    def test_the_question_before_was_about_power(self):
+        for questions in (
+            ("What TDP for Hades?", "what are the limits?"),
+            ("What TDP for Hades?", "how low can I go?"),
+            ("What TDP for Hades?", "what are the limits?", "how low can I go?"),
+        ):
+            with self.subTest(questions=questions):
+                answer = f"It depends. {LIMITS}"
+                self.assertEqual(self._both(answer, *questions), (answer, answer, answer))
+
+    def test_a_game_chat_is_still_cut(self):
+        written, done, finished = self._both(f"It depends. {LIMITS}", "who is the first boss?", "how low can I go?")
+        self.assertEqual((written, done, finished), ("It depends.",) * 3)
+
+    def test_a_power_question_long_ago_does_not_count(self):
+        chat = ("What TDP for Hades?", "who is the first boss?", "where is the key?", "how low can I go?")
+        self.assertEqual(self._finished(f"It depends. {LIMITS}", *chat), "It depends.")
+
+    def test_an_answer_with_a_power_suggestion_keeps_its_limits(self):
+        answer = f"It depends. {LIMITS}\n{BLOCK}"
+        written, done, finished = self._both(answer, "how low can I go?")
+        for text in (written, done, finished):
+            self.assertIn(LIMITS, text)
+            self.assertNotIn("tdp_watts", text)
+
+    def test_stop_keeps_them_too(self):
+        plugin = _LivePlugin(_chat("What TDP for Hades?", "what are the limits?"))
+        on_delta = _publisher(plugin, "what are the limits?")
+        raw = f"It depends. {LIMITS} And"
+        on_delta(raw, False, raw_text=raw, stopped=True)
+        self.assertIn(LIMITS, plugin._partial_stream_snapshot[STOPPED_TEXT_KEY])
+
+
 class _LivePlugin:
-    def __init__(self):
+    def __init__(self, chat=None):
+        self.chat = chat or {}
         self.shown = []
         self._partial_response_lock = threading.Lock()
         self._partial_stream_snapshot = {"request_id": 1}
+
+    def chat_for_request(self, request_id):
+        return self.chat
 
     def _publish_thinking_phase_key(self, *args, **kwargs):
         pass

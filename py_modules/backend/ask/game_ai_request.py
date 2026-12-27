@@ -767,7 +767,7 @@ async def run_game_ai_request(
         if ollama_result.get("success"):
             response_text, applied, ending_covered = await take_out_power_suggestion_and_cover_ending(
                 response_text, base_response_text, read_tdp, pyro_asshole, effective_display_question,
-                ending_cover_consent, strategy_title_profile, logger,
+                ending_cover_consent, strategy_title_profile, logger, request_chat.get("turns"),
             )
 
         verify_result: Optional[dict[str, Any]] = None

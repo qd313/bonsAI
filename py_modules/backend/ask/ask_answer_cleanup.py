@@ -36,7 +36,7 @@ from backend.answer.proton_data_advice import (
     question_is_about_proton_data,
 )
 from backend.answer.response_verify import verify_ollama_response
-from backend.power.copied_range import cut_copied_power_range
+from backend.power.copied_range import cut_copied_power_range, earlier_questions
 from backend.power.tdp_intent import (
     parse_tdp_recommendation,
     question_is_about_power_or_performance,
@@ -57,6 +57,7 @@ async def take_out_power_suggestion_and_cover_ending(
     ending_cover_consent: bool,
     strategy_title_profile: str,
     logger: Any,
+    chat_turns: Any = None,
 ) -> tuple[str, Optional[dict], bool]:
     """``(response_text, applied, ending_covered)``: the reply with a power suggestion taken out of
     its words and an ending question's whole answer covered, the suggestion read from it for the
@@ -111,7 +112,10 @@ async def take_out_power_suggestion_and_cover_ending(
     # reply, which would end in a raw {"tdp_watts": ...} line. A fenced code sample is left alone.
     response_text = strip_tdp_recommendation_block(response_text)
     # The instructions' own power limits, copied into an answer that is not about power.
-    response_text = cut_copied_power_range(response_text, effective_display_question)
+    response_text = cut_copied_power_range(
+        response_text, effective_display_question,
+        before=earlier_questions(chat_turns), answer=base_response_text,
+    )
 
     # An ending question's WHOLE answer goes inside one cover (the live half is in
     # ollama_ask_service.py, from the same inputs). The cover goes on before the safety notice

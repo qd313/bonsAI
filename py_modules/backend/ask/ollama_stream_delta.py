@@ -18,7 +18,7 @@ from typing import Any, Callable, Optional
 
 from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE, strip_soft_continue_cue
 from backend.ask.stop_keeps_prose import hold_catch_up, keep_text_for_stop, store_next_at_once
-from backend.power.copied_range import cut_copied_power_range
+from backend.power.copied_range import cut_copied_power_range, earlier_questions
 from backend.power.tdp_block import hide_power_block_while_writing, take_out_power_block
 from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING, cover_whole_answer
 
@@ -57,7 +57,10 @@ def make_delta_publisher(
         # Before the first word: from here on no name in the question opens the cover.
         plugin._publish_asked_entity(stream_rid, ASKED_FOR_THE_ENDING)
     question = str(phase_args.get("question") or "")
-    cut_copies = partial(cut_copied_power_range, question=question, writing=True)
+    # The chat's earlier questions, read once: a follow-up in a chat about power keeps its limits.
+    chat_for = getattr(plugin, "chat_for_request", None)
+    before = earlier_questions(chat_for(stream_rid).get("turns") if chat_for else None)
+    cut_copies = partial(cut_copied_power_range, question=question, before=before)
 
     def _on_delta(
         text: str,
@@ -84,9 +87,8 @@ def make_delta_publisher(
         # The spoiler safety net -- the live half, both the answer and the thinking.
         display_text = cover_live_spoilers.answer(cover_whole_answer(words, done=done) if cover_ending else words, done)
         # Copied power limits go last, so only words outside every cover are cut.
-        display_text = (
-            cut_copied_power_range(display_text, question) if done else _in_front_of_the_cue(display_text, cut_copies)
-        )
+        cut = partial(cut_copies, answer=text)
+        display_text = cut(display_text) if done else _in_front_of_the_cue(display_text, partial(cut, writing=True))
         covered_reasoning = cover_live_spoilers.thinking(reasoning_partial, done)
         # The model's own thinking, kept in the same poll snapshot the screen already
         # reads every second — so the live lines can move before any answer text exists.
@@ -101,7 +103,7 @@ def make_delta_publisher(
         # What Stop keeps when a broken status mark hid the words after it (covered like the live answer).
         keep_text_for_stop(
             plugin, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, hide_bare_menu, stopped,
-            tidy=partial(cut_copied_power_range, question=question),
+            tidy=partial(cut_copies, answer=raw_text or ""),
         )
 
     # For the stream's feed (backend.ask.live_answer_feed): hand Stop its catch-up call, and let a text

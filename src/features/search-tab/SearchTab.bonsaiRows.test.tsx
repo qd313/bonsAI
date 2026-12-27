@@ -59,7 +59,7 @@ const WANT: Record<string, RegExp> = {
   "developer-tab": /^Show Developer tab/,
   "run-on-deck": /^Run the AI on this Deck/,
   autostart: /^Start the AI with the Deck/,
-  "install-ollama": /^(Install Ollama|Update AI)/,
+  "install-ollama": /^(Install Ollama|Update AI|Checking the AI)/,
   "test-connection": /^Test(ing)? (Ollama )?connection/,
   "find-on-lan": /^Find Ollama on LAN/,
   "use-kb": /^Use the knowledge base/,

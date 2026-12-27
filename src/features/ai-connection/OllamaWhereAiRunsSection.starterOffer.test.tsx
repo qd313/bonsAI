@@ -160,10 +160,10 @@ describe("Install pressed before the quiet connection check has answered (plan 1
   it("waits for the check, then offers the starter models on a Deck with none; it never starts the engine-only update", async () => {
     const reply = slowCheck();
     drawOnDeck();
-    await pressInstall("Update the AI");
+    await pressInstall("Checking…");
     expect(setupProfiles()).toEqual([]);
     expect(hoisted.modals).toHaveLength(0);
-    expect(screen.getByLabelText("Update AI engine and installed models").textContent).toBe("Checking…");
+    expect(screen.getByLabelText("Checking the AI on this Deck").textContent).toBe("Checking…");
     await reply({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true });
     await settle();
     expect(hoisted.modals).toHaveLength(1);
@@ -174,7 +174,7 @@ describe("Install pressed before the quiet connection check has answered (plan 1
   it("a second press while it waits starts nothing more; with models found one \"Update Ollama?\" box opens and its yes runs the update once", async () => {
     const reply = slowCheck();
     drawOnDeck();
-    await pressInstall("Update the AI");
+    await pressInstall("Checking…");
     await pressInstall("Checking…");
     await reply({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] });
     await settle();

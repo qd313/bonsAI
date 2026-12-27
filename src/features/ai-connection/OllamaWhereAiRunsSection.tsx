@@ -105,7 +105,7 @@ import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll"
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
-import { checkThatFailed, deckAiState, needsRepair, type DeckAiState } from "./deckAiState";
+import { checkThatFailed, deckAiState, needsRepair, noteDeckAiCheck, type DeckAiState } from "./deckAiState";
 import { FailureLines, RealError } from "../../shared/failureWords";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
@@ -236,6 +236,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const recordStatus = (status: ConnectionStatus | null, testedAddress: string | null | undefined) => {
     const next = { status, address: testedAddress };
     latestTestedRef.current = next;
+    noteDeckAiCheck(status, testedAddress);
     setTested(next);
   };
   /** The check running now, so an Install press made before it answered can wait for it. */
@@ -580,7 +581,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // re-runs from the settingsLoaded dependency and probes exactly once, for the real values.
   useEffect(() => {
     if (!settingsLoaded) return;
-    if (autoProbeModeRef.current === ollamaLocalOnDeck) return;
+    // Back on this Deck with nothing held for it (a PC's test took its place): check again, or the button stays "Checking…".
+    const nothingHeld = ollamaLocalOnDeck && !probeInFlightRef.current && statusForAddress(latestTestedRef.current, address) == null;
+    if (autoProbeModeRef.current === ollamaLocalOnDeck && !nothingHeld) return;
     const target = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
     if (!target) return;
     autoProbeModeRef.current = ollamaLocalOnDeck;

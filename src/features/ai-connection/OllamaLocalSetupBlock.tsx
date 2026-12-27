@@ -2,7 +2,8 @@
  * Title: The AI tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
  *
  * Purpose: The part of "AI and models" that installs and updates Ollama on the Deck. With no run going:
- * "Update the AI" ("Install Ollama" where there is none, "Repair the AI" while it does not work), "AI models" (the one way into the AI models box), and under them the last result and
+ * "Update the AI" ("Install Ollama" where there is none, "Repair the AI" while it does not work, "Checking…" while nothing is
+ * known), "AI models" (the one way into the AI models box), and under them the last result and
  * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
  * or the starter models question; the flow's); the box's yes swaps Update for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
@@ -39,7 +40,7 @@ import { useRunningJob } from "../downloads/runningJobs";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import type { ModelPolicyTierId } from "../models/modelPolicy";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
-import { deckAiState, needsRepair, setupButtonWords } from "./deckAiState";
+import { buttonAiState, needsRepair, setupButtonWords } from "./deckAiState";
 import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 import { OllamaSetupStatusLine } from "./OllamaSetupStatusLine";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
@@ -107,7 +108,7 @@ export function OllamaLocalSetupBlock({
   onMoveDownOut,
   entryRef,
 }: OllamaLocalSetupBlockProps): React.ReactElement {
-  const state = deckAiState(connectionStatus);
+  const state = buttonAiState(connectionStatus);
   const words = setupButtonWords(state);
   const job = useRunningJob(OLLAMA_SETUP_JOB);
   const card = localSetupBusy && job !== null;

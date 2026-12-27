@@ -208,8 +208,8 @@ describe("the Ollama tab walked with the D-pad", () => {
         expect(at, order.join(" | ")).toBeLessThan(kbLine);
         expect(order.filter((n) => n === MODELS)).toHaveLength(1);
         if (s.over.ollamaLocalOnDeck) {
-          /* In Browse models' place: under Update (Install, with nothing answering yet), above the connection line. */
-          expect(order[at - 1]).toBe("Update AI engine and installed models");
+          /* In Browse models' place: under the setup button ("Checking…", with nothing answering yet), above the connection line. */
+          expect(order[at - 1]).toBe("Checking the AI on this Deck");
           expect(at + 2).toBe(kbLine);
         } else {
           /* After the connection row, the section's last stop. */

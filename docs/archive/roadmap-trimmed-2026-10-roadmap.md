@@ -948,3 +948,11 @@ The lines closed on 25 December, moved out of [roadmap.md](../roadmap.md) to mak
 - ★★★ `[reply]` **"Did it work?"** — **DONE 2026-12-25** (plan 117). "I beat" and "Still stuck" come after five minutes, and a new list starts with no tick (`workshop:test-evidence/plan117-C5-WORK-ASKS.json`, `workshop:test-evidence/plan117-C5-WORK-STUCK.json`, `workshop:test-evidence/plan117-C6-TICK.json`).
 - ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stayed open over the answer until B** — **DONE 2026-12-25** (plan 117). It goes within a second, sent once (`workshop:test-evidence/plan117-B4-KE-ENTER.json`, `workshop:test-evidence/plan117-B4-KE-CARD.json`), rig, outside monitor, test builds 3 and 2.
 - ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **DONE 2026-12-25** (plan 117). Two, One and Off show the right number, and One opened 12 of 12 times (`workshop:test-evidence/plan117-B4-CHIPS-LIVE.json`, `workshop:test-evidence/plan117-B4-CHIPS-ONE.json`), second test build. Its help words were not drawn, for your eye.
+
+## Done lines moved out, 2026-12-26 (plan 118, second sweep)
+
+- ★ `[layout]` **The question box stood 39 points too high over an empty strip after a game** — **DONE 2026-12-26** (plan 117, `76a4303fd`; rows P117-GAP-AFTER-GAME and P117-H9-GAP, `workshop:test-evidence/plan117-H12-GAP.json`). New in 0.7.0, never released.
+- ★★★ `[layout]` **bonsAI was empty, only the tab bar, after a game ended while it was open** — **DONE 2026-12-26** (plan 117, `165b814f2`, `7ac7034fa`; whole 16 of 16, `workshop:test-evidence/plan117-H12-END-OPEN.json`). New in 0.7.0, never released.
+- ★ `[layout]` **Beside a game, with the keyboard open, Steam's lower bar covered the Ask row** — **DONE 2026-12-26** (plan 117, `165b814f2`; `workshop:test-evidence/plan117-H12-LONG.json`).
+- ★★★ `[layout]` **bonsAI was empty when Quick Access opened on another page** — **DONE 2026-12-26** (plan 117, found 2026-12-25, `db538c9c5`, `c388ab055`; 7 of 7 and 9 of 9 whole, `workshop:test-evidence/plan117-H12-OTHER-PAGE.json`, `workshop:test-evidence/plan117-H12-OTHER-PAGE-GAME.json`). 0.6.0: not known.
+- ★ `[docs]` **Two pictures in the docs need replacing** — **DONE 2026-12-26** (plan 117, `63694cc24`): new knowledge library and AI models pictures, filmed on the Deck.

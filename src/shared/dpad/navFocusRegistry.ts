@@ -66,6 +66,8 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   | "ask-primary" | "ask-strip-clear"
   /** The paperclip and the mode button in the same strip: Left and Right from the question box. */
   | "ask-paperclip" | "ask-mode"
+  /** The character picture at the question box's left end, while a character answers: Up from the paperclip. */
+  | "ask-character"
   /** The running game's name in the same strip, while it is a button (AskStripGameTag.tsx): the strip's own Left and
    *  Right, and the way back from the list of missing achievements. */
   | "ask-game"

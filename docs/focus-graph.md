@@ -709,7 +709,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 
 - **The question box and the strip** (the box, then the paperclip, mode button, mic or Stop, X only while the box has words,
   and the small Ask. The game tag is a label, not a stop, until the game has an achievement missing: next entry). Down from the box lands on Ask, or on Stop while an answer is
-  being written (Ask rests then). Up from the mode button, the mic or Stop, the X and Ask lands on the box by transfer. Up from the paperclip goes to the character picture when it shows, else it is Steam's own step onto the box (the test pins the case with no character). Right walks
+  being written (Ask rests then), both by transfer: every hop onto the mic or Stop is one, page focused or not (`ask-mic`). Up from the mode button, the mic or Stop, the X and Ask lands on the box by transfer. Up from the paperclip goes to the character picture when it shows, by transfer (`ask-character`, with Down from the picture back; `MainTabUnifiedAskBar.character.test.tsx`, page focused or not), else it is Steam's own step onto the box (the test pins the case with no character). Right walks
   paperclip, mode, mic or Stop, X, Ask and holds on Ask, and Left walks back and holds on the paperclip, the third Left in a
   row going to Steam's menu. While an answer is written Ask and the paperclip rest, so the walk ends on Stop or on the X, and
   its left end is the mode button. Down from the strip is left to Steam, with the download bar's Cancel the one exception
@@ -736,11 +736,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   chosen now, asked for only once the menu is placed. Up and Down walk the rows, Down on the last holds, Up from the first,
   B, or A on a row closes the menu and hands the ring back to the mode button, and Left and Right do nothing. Each row is a
   `Focusable` with its own nav node, so every hop is Steam's transfer (rules 3 and 21). Pinned by
-  `MainTabAskModeMenuPopover.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
+  `askBarMenus.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
 - **The paperclip's menu** opens upward with the ring on its first row that can be used. Up from the first row or B closes
-  it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. Pinned by
-  `MainTabAttachMenuPopover.test.tsx` (standing wholly above the paperclip, its keys, and the row it asks for: the first
-  that can be used, or the first when both are greyed). **Not pinned:** that Steam's ring follows to that row.
+  it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. A greyed
+  row stays a stop. Its rows are built as the mode menu's, on the shared `useMenuUnderButton.ts`. Pinned by
+  `askBarMenus.ring.test.tsx` (the same walk, the page's focus present and gone) and `MainTabAttachMenuPopover.test.tsx`
+  (standing wholly above the paperclip, its keys, and the row it asks for: the first that can be used, or the first when both are greyed).
 
 ### 4.4 The other tabs
 
@@ -831,6 +832,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The Settings tab** (eight sections: Chat, Spoilers, Characters, Screenshots, Voice input, Permissions, Reset and
   developer, About). Chat is three rows: Text size, Suggestion chips, the "Remember what I typed" switch. About has an
   entry of its own (below).
+  **The accent menu** (Characters, "Accent intensity") opens upward with the ring on the choice that is set. Up and Down walk
+  the four, Down on the last holds, Up from the first, B or a pick closes it and hands the ring back to the accent control,
+  and Down from that control goes into the menu while it is open. Built on `useMenuUnderButton.ts`, as the question box's
+  menus are. The page turns only as far as the lit choice needs (`nudgeTabBodyTo`). Pinned by `accentMenu.ring.test.tsx` (the page's focus present and gone, three scroll rules).
   **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
   but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
   download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:

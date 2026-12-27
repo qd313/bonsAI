@@ -118,19 +118,6 @@ export function buildSection7Section(): string {
           border-top: none !important;
           border-bottom: none !important;
         }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn.DialogButton,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn > div,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn > span {
-          background-color: rgb(28, 36, 44) !important;
-          background-image: none !important;
-          box-shadow: none !important;
-          opacity: 1 !important;
-          mix-blend-mode: normal !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          box-sizing: border-box !important;
-        }
 
         `;
 }

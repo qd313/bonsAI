@@ -75,10 +75,6 @@ export function buildGamepadFocusRingStylesheet(): string {
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item:focus-visible {
           ${ringInset}
         }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn.gpfocus,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn:focus-visible {
-          ${ringInset}
-        }
         /* The character picker's tiles. These are Decky Buttons with no class
            of their own, so no rule here matched them and they fell back to the browser's own hairline
            focus ring, a different look from every other control in the plugin (yellow, where every

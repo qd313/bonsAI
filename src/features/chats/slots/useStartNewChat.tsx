@@ -21,18 +21,17 @@
  * (modalReturnFocusRegistry.ts, under the id the chat boxes always used) keeps them outside React.
  */
 import { useCallback } from "react";
-import { toaster } from "@decky/api";
 import { showModal } from "@decky/ui";
 
 import { ChatSlotPickerModal, type ChatPickRow } from "./ChatSlotPickerModal";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
 import { useChatSlotDeleteConfirm } from "./useChatSlotDeleteConfirm";
-import { formatDeckyRpcError } from "../../../shared/deckyCall";
 import {
   rememberModalReturnFocus,
   registerModalReturnFocusOwner,
   type ModalReturnTransfer,
 } from "../../../shared/dpad/modalReturnFocusRegistry";
+import { toastFailure } from "../../../shared/failureToast";
 
 /*
  * The create that is on its way, if any. Kept outside the hook on purpose: the chats menu, the + beside
@@ -86,7 +85,7 @@ export function useStartNewChat({
           try {
             await createSlot();
           } catch (e) {
-            toaster.toast({ title: "Could not start a new chat", body: formatDeckyRpcError(e), duration: 4000 });
+            toastFailure("The new chat could not be made", e, 4000);
           } finally {
             createInFlight = null;
           }

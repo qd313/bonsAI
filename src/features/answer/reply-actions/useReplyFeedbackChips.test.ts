@@ -87,7 +87,7 @@ describe("useReplyFeedbackChips", () => {
     expect(toastTitles()).toEqual([]);
     breakSaving();
     await act(async () => void (await view.result.current.onReplyFeedback("up", { quiet: true })));
-    expect(toastTitles()).toEqual(["Feedback not saved"]);
+    expect(toastTitles()).toEqual(["Your feedback was not saved"]);
   });
 
   it("remembers which way you rated it and tells you it was saved", async () => {
@@ -105,7 +105,7 @@ describe("useReplyFeedbackChips", () => {
       breakSaving();
       const t = setup();
       await t.rate("down");
-      expect(toastTitles()).toContain("Feedback not saved");
+      expect(toastTitles()).toContain("Your feedback was not saved");
     });
 
     it("clears the rating when a different reply arrives", async () => {

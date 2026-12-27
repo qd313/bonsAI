@@ -14,6 +14,7 @@
  * says on success (useReplySuggestTip.ts does).
  */
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { failureText } from "../../shared/failureWords";
 /** What a press sends: the player's question, the answer as Copy gives it, the game, and the kind of note. */
 export type SuggestTipRequest = {
   question: string;
@@ -48,6 +49,6 @@ export async function suggestRagCorpusTip(req: SuggestTipRequest): Promise<Sugge
     }
     return { ok: false, error: typeof res?.error === "string" && res.error.trim() ? res.error : FALLBACK_WORDS };
   } catch (e) {
-    return { ok: false, error: `${FALLBACK_WORDS.slice(0, -1)}: ${formatDeckyRpcError(e)}` };
+    return { ok: false, error: failureText(FALLBACK_WORDS, formatDeckyRpcError(e)) };
   }
 }

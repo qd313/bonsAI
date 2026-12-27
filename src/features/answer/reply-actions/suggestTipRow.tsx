@@ -37,6 +37,7 @@ import { replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { textPx } from "../../../styles/textPx";
 import { suggestTipLine, type ReplySuggestTipView } from "./useReplySuggestTip";
+import { FailureLines } from "../../../shared/failureWords";
 
 export type SuggestTipRowArgs = {
   view: ReplySuggestTipView;
@@ -92,7 +93,7 @@ export function renderSuggestTipRow(a: SuggestTipRowArgs): React.ReactElement {
             overflowWrap: "anywhere",
           }}
         >
-          {line}
+          <FailureLines text={line} />
         </div>
       ) : null}
     </React.Fragment>

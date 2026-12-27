@@ -127,6 +127,7 @@ import {
 import { UnderAnswerSlot, pickUnderAnswerRow, type UnderAnswerRows } from "../transcript/UnderAnswerSlot";
 import { renderSuggestTipRow } from "./suggestTipRow";
 import type { ReplySuggestTipView } from "./useReplySuggestTip";
+import { FailureLines } from "../../../shared/failureWords";
 
 /* Two short-worded chips on top, three below. */
 const CHIP_ROW_REFINE: ReplyMicroActionId[] = ["bad_information", "misidentified_game"];
@@ -792,7 +793,7 @@ export function buildReplyActionsElement(
           style={{ color: "#f2a0a0", fontSize: textPx(11), lineHeight: 1.35, marginTop: 2 }}
           role="alert"
         >
-          {chipError}
+          <FailureLines text={chipError} />
         </div>
       ) : null}
       {/* The note card: on the newest answer only, never on the live turn (it is archived the moment the

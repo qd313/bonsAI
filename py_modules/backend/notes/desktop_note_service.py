@@ -67,6 +67,8 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from backend.core.failure_words import file_error
+
 logger = logging.getLogger(__name__)
 
 # Entries use UTC ISO-8601 timestamps (suffix Z) for deterministic, locale-independent logs.
@@ -100,9 +102,9 @@ def _desktop_write_failure_result(exc: BaseException) -> dict[str, Any]:
         return {"ok": False, "error": str(exc)}
     if isinstance(exc, OSError):
         logger.warning("desktop_note_service: write failed", exc_info=True)
-        return {"ok": False, "error": DESKTOP_NOTE_WRITE_OS_ERROR_MESSAGE}
+        return {"ok": False, "error": DESKTOP_NOTE_WRITE_OS_ERROR_MESSAGE, "real_error": file_error(exc)}
     logger.exception("desktop_note_service: unexpected error during write")
-    return {"ok": False, "error": DESKTOP_NOTE_WRITE_OS_ERROR_MESSAGE}
+    return {"ok": False, "error": DESKTOP_NOTE_WRITE_OS_ERROR_MESSAGE, "real_error": file_error(exc)}
 
 
 def sanitize_note_stem(name: str) -> str:

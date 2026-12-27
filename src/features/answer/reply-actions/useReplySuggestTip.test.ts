@@ -110,7 +110,7 @@ describe("Suggest as a tip", () => {
     });
     h.press();
     await h.settle();
-    expect(h.state()).toEqual({ phase: "refused", error: "Could not save the tip: RPC timeout after 15000ms" });
+    expect(h.state()).toEqual({ phase: "refused", error: "Could not save the tip.\n\nRPC timeout after 15000ms" });
     h.press();
     await h.settle();
     expect(calls).toEqual([1, 2]);

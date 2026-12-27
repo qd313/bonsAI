@@ -2,11 +2,13 @@
  * Title: Stream markdown preparer
  * Purpose: Progressive markdown layout for token streaming with closed-block safety and wait chips.
  * Used for: buildAnswerBubbleElement live tail rendering during partial_response polls.
- * Solves: Open spoiler/code fences never leak body mid-stream; burst reveal after fence close.
+ * Solves: Open spoiler/code fences never leak body mid-stream; burst reveal after fence close; the words after a block
+ *   behind a list mark are not held back as if they stood in a new block.
  * Does not: Split chunks for D-pad navigation — see splitResponseIntoChunks.
  */
 
-import { hasBalancedFenceMarkers, stepFence, type OpenFence } from "../markdown/markdownFenceReader";
+import { hasBalancedFenceMarkers, stepFence, type FenceStep, type OpenFence } from "../markdown/markdownFenceReader";
+import { blocksIn, lineStart } from "../../spoilers/setCoversApart";
 
 export const SPOILER_STREAM_MASK_LABEL = "Spoiler hidden until complete…";
 export const FENCE_STREAM_WAIT_LABEL = "Code block incoming…";
@@ -43,6 +45,61 @@ export const LINE_LEAD_RE = /^[ \t]*(?:(?:>|(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*)*/
 /** A line, its lead taken off, that begins with a block's mark. */
 const BEGINS_WITH_MARK_RE = /^(?:`{3,}|~{3,})/;
 
+/** A block's mark somewhere on a line that begins with a list bullet or number: the quick test before the slow look. */
+const MARK_ON_A_LIST_LINE_RE = /^[ \t>]*(?:[-*+]|\d{1,9}[.)])[ \t].*?(?:`{3}|~{3})/m;
+const LIST_MARK_RE = /[-*+]|\d[.)]/;
+/** A closing mark as the back end takes one too: further in than three blanks it throws the mark away. */
+const PLAIN_CLOSER_RE = /^ {0,3}(`{3,}|~{3,})[ \t\r]*$/;
+const ANY_MARK_RE = /`{3}|~{3}/;
+/** A line that can close a block behind a list mark: inside the item, and no further in than a plain closer. */
+const ITEM_CLOSER_LINES_RE = /^ {2,3}(?:`{3,}|~{3,})[ \t\r]*$/gm;
+/* The last few answers looked at: the typing effect asks about the same text on every beat. */
+const listedSpansKnown = new Map<string, Array<[number, number]>>();
+
+/**
+ * Where each block stands that the panel draws behind a list mark and that is closed the plainest way: it has words,
+ * no other mark inside, and ends on its own mark, three blanks in at most. An empty block, or a stray or longer mark,
+ * can end the block here while the words meant for it stand below, so those stay held.
+ */
+function closedListedBlocks(text: string): Array<[number, number]> {
+  if (!MARK_ON_A_LIST_LINE_RE.test(text)) return [];
+  /* Only what stands up to the last such line is read: the answer grows below it, and that part no longer changes. */
+  let end = 0;
+  for (const line of text.matchAll(ITEM_CLOSER_LINES_RE)) end = line.index + line[0].length;
+  if (!end) return [];
+  const head = text.slice(0, end);
+  let spans = listedSpansKnown.get(head);
+  if (!spans) {
+    spans = blocksIn(head)
+      .filter((b) => {
+        const body = b.rows.slice(0, -1);
+        return (
+          b.closed &&
+          LIST_MARK_RE.test(head.slice(lineStart(head, b.from), b.from)) &&
+          PLAIN_CLOSER_RE.exec(b.rows[b.rows.length - 1] ?? "")?.[1] === b.mark &&
+          body.some((row) => /\S/.test(row)) &&
+          !body.some((row) => ANY_MARK_RE.test(row))
+        );
+      })
+      .map((b): [number, number] => [b.from, b.to]);
+    if (listedSpansKnown.size > 3) listedSpansKnown.clear();
+    listedSpansKnown.set(head, spans);
+  }
+  return spans;
+}
+
+/**
+ * stepFence over the lines of `text`, each asked with where it starts. A line inside a plainly closed block behind a
+ * list mark does nothing: stepFence sees no opener there, so it took the block's closing mark for the opening of a
+ * new block, and every word after it waited behind a box until the answer ended. Only the panel's own reader says
+ * that such a block is closed. Every other one is read line by line as before.
+ */
+export function fenceStepsOf(text: string): (line: string, at: number, open: OpenFence | null) => FenceStep {
+  const listed = closedListedBlocks(text);
+  return (line, at, open) =>
+    listed.some(([from, to]) => at > from && at < to) ? { kind: "none", open } : stepFence(line, open);
+}
+
 /** Whether the info text after an opening mark labels a hidden block. */
 function isSpoilerInfo(info: string): boolean {
   return info.toLowerCase().startsWith("bonsai-spoiler");
@@ -54,7 +111,8 @@ function isSpoilerInfo(info: string): boolean {
 export function normalizeIncompleteInline(source: string): string {
   let t = source;
   const doubleStars = (t.match(/\*\*/g) || []).length;
-  if (doubleStars % 2 === 1) t += "**";
+  /* One of the two closing stars has arrived: only the other is missing, or the stars show for a moment. */
+  if (doubleStars % 2 === 1) t += /[^*\s]\*$/.test(t) ? "*" : "**";
   const withoutDouble = t.replace(/\*\*/g, "");
   const singleStars = (withoutDouble.match(/\*/g) || []).length;
   if (singleStars % 2 === 1) t += "*";
@@ -96,12 +154,13 @@ export function didNonSpoilerFenceJustClose(prevTarget: string, nextTarget: stri
 export function settleRevealCut(target: string, cut: number): number {
   let end = Math.max(0, Math.min(cut, target.length));
   let open: { start: number; spoiler: boolean; fence: OpenFence } | null = null;
+  const stepAt = fenceStepsOf(target);
   let pos = 0;
   while (pos < target.length && (pos < end || open)) {
     const nl = target.indexOf("\n", pos);
     const next = nl === -1 ? target.length : nl + 1;
     const line = target.slice(pos, nl === -1 ? target.length : nl);
-    const step = stepFence(line, open?.fence ?? null);
+    const step = stepAt(line, pos, open?.fence ?? null);
     if (step.kind !== "none") {
       if (end > pos && end < next) end = next;
       if (step.kind === "open") {
@@ -148,11 +207,12 @@ export function prepareStreamMarkdown(
   opts: PrepareStreamMarkdownOpts = {}
 ): StreamMarkdownPrepareResult {
   let open: { start: number; info: string; fence: OpenFence; bodyStart: number } | null = null;
+  const stepAt = fenceStepsOf(source);
   let pos = 0;
   while (pos < source.length) {
     const nl = source.indexOf("\n", pos);
     const next = nl === -1 ? source.length : nl + 1;
-    const step = stepFence(source.slice(pos, nl === -1 ? source.length : nl), open?.fence ?? null);
+    const step = stepAt(source.slice(pos, nl === -1 ? source.length : nl), pos, open?.fence ?? null);
     if (step.kind === "open" && !open) open = { start: pos, info: step.info, fence: step.open, bodyStart: next };
     else if (step.kind === "close") open = null;
     pos = next;
@@ -166,7 +226,8 @@ export function prepareStreamMarkdown(
     else if (opts.unwrapOpenSpoilerFence?.(source.slice(open.start))) shownRaw += source.slice(open.bodyStart).trim();
     else waitChip = { kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL };
   }
-  shownRaw = shownRaw.trimEnd();
+  /* Stars just typed, with no word behind them yet, are left off: they would stand as stars until the word came. */
+  shownRaw = shownRaw.trimEnd().replace(/(^|\s)\*{1,2}$/, "$1").trimEnd();
   /* Where the last block or mark's line ends: only the words after it may hold a bold mark still being written. */
   const settled = endOfLastFence(shownRaw);
   /* Words above a waiting box are finished: they get no closers, as in the finished answer. */

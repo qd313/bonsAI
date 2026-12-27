@@ -22,7 +22,8 @@
  *
  * How it works: One pass down the status.
  * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn, or
- *    a `completed` one of the chat on screen: the answer was finished before the Stop reached it. With
+ *    one that says the answer was over before the Stop reached it: `completed` for the chat on screen,
+ *    `completed` or `failed` for another. With
  *    no chat open, a status that names a chat no longer saved is refused. A status for a chat other than the one on screen
  *    is never painted: while it is pending the quiet values are written instead, and when it finishes the
  *    answer text, the stream and the finished-answer row are left alone and the Strategy Guide picker it
@@ -292,11 +293,15 @@ export function applyBackgroundStatus(
    * it means the answer was finished, and saved whole in its chat, before the Stop got there. The
    * words may still have been typing out. Ignored, "Stopped — partial answer kept." stood over the
    * whole answer with nothing to press under it, until the panel was opened again.
+   *
+   * For another chat than the one on screen a `failed` one gets through too: nothing of it is drawn
+   * here, and ignored, that chat went on counting as being written, with no "new answer" mark.
    */
   if (stopRequestedRef.current && status.status !== "cancelled") {
-    if (status.status !== "completed" || paintsForeignSlot) return;
+    const overElsewhere = paintsForeignSlot && status.status === "failed";
+    if (status.status !== "completed" && !overElsewhere) return;
     stopRequestedRef.current = false;
-    setAskStopped(false);
+    if (!paintsForeignSlot) setAskStopped(false);
   }
   receiveAnswerWait(status.wait);
 

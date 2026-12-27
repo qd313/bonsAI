@@ -40,7 +40,7 @@ import {
   VOICE_STT_MODEL_FULL_LABEL,
   VOICE_STT_MODEL_SHORT_LABEL,
 } from "../settings/settingsTabFolds";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
 import { choiceButtonPaint } from "../settings/choiceButtonStyle";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
@@ -74,6 +74,7 @@ import {
   voiceInstallInStartGrace,
   voiceInstallMarkerActive,
 } from "./voiceInstallBusyStore";
+import { toastFailure } from "../../shared/failureToast";
 
 type VoiceEngineStatus = {
   model_id?: string;
@@ -323,11 +324,7 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
       voiceInstallJobRefused();
       takeVoiceInstallMarker();
       setInstallBusy(false);
-      toaster.toast({
-        title: "Download failed",
-        body: formatDeckyRpcError(e),
-        duration: 5000,
-      });
+      toastFailure("Voice input was not set up", e);
     }
   };
 

@@ -33,12 +33,12 @@ import { Button, Focusable } from "@decky/ui";
 import type { ScreenshotItem } from "../../types/bonsaiUi";
 import { formatBytes, formatScreenshotTimestamp, toFileUri } from "./mediaFormat";
 import { readClipboardText, sanitizeClipboardStashText } from "./clipboardStash";
-import { formatDeckyRpcError } from "../../shared/deckyCall";
 import { BackChevronIcon, RefreshArrowIcon } from "../../shared/icons/icons";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { useScreenshotAllowCard } from "./useScreenshotAllowCard";
 import { textPx } from "../../styles/textPx";
+import { toastFailure } from "../../shared/failureToast";
 
 export type MainTabScreenshotBrowserProps = {
   fullBleedRowStyle: React.CSSProperties;
@@ -122,7 +122,7 @@ export function MainTabScreenshotBrowser({
       onCloseScreenshotBrowser();
       toaster.toast({ title: "Pasted from clipboard", body: "", duration: 2200 });
     } catch (e: unknown) {
-      toaster.toast({ title: "Clipboard unavailable", body: formatDeckyRpcError(e), duration: 4000 });
+      toastFailure("The clipboard could not be read", e, 4000);
     } finally {
       pasteRunning.current = false;
     }

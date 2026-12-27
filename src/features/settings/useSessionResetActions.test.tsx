@@ -142,3 +142,22 @@ describe("a crash question that still waits on its card", () => {
     expect(result.current).toMatchObject({ box: "", waits: false });
   });
 });
+
+describe.each([
+  ["RPC timeout after 15000ms: load_settings\n  at /home/deck/x", "RPC timeout after 15000ms: load_settings at ~/x"],
+  ["Traceback (most recent call last):\n  File y\nOSError: gone at /home/deck/x", "OSError: gone at ~/x"],
+])("Clear all data that fails", (error, shown) => {
+  it("puts the real error under the title on one line, with no home folder", async () => {
+    setRpcHandler("clear_plugin_data", () => {
+      throw new Error(error);
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(toaster.toast).mockClear();
+    const { result } = renderHook(() => useSessionResetActions(makeArgs()));
+    await act(async () => {
+      await result.current.onClearAllPluginData();
+    });
+    expect(vi.mocked(toaster.toast).mock.calls.map((c) => c[0])).toEqual([expect.objectContaining({ body: shown })]);
+    vi.restoreAllMocks();
+  });
+});

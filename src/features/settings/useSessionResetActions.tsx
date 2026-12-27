@@ -23,7 +23,7 @@
 import { useCallback } from "react";
 import { call, toaster } from "@decky/api";
 
-import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout } from "../../shared/deckyCall";
 import {
   acknowledgePluginDataClearHandled,
   clearBonsaiSessionSurvival,
@@ -44,6 +44,7 @@ import type { useScreenshotBrowser } from "../media/useScreenshotBrowser";
 import type { useDisclaimerAndLocalRuntimeGates } from "../plugin-shell/useDisclaimerAndLocalRuntimeGates";
 import type { usePluginSettings } from "./usePluginSettings";
 import type { OllamaConnectionState } from "../ai-connection/useOllamaConnectionState";
+import { toastFailure } from "../../shared/failureToast";
 
 type AskOrchestration = ReturnType<typeof useBonsaiAskOrchestration>;
 type ChatSlots = ReturnType<typeof useChatSlots>;
@@ -227,11 +228,7 @@ export function useSessionResetActions({
         duration: 4500,
       });
     } catch (e: unknown) {
-      toaster.toast({
-        title: uiT("toast.clearFailed.title"),
-        body: formatDeckyRpcError(e),
-        duration: 5000,
-      });
+      toastFailure(uiT("toast.clearFailed.title"), e);
     }
   }, [
     syncSettingsFromDisk,

@@ -46,6 +46,7 @@ import { chatListToStartWith, keepChatList } from "./keptChatList";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
 import { registerChatListRefresh } from "../title/chatTitleStore";
+import { noteQuestionPictures } from "../../ask/flow/questionPictures";
 
 type OpenChatMemory = {
   slotId: string | null;
@@ -218,7 +219,8 @@ export function useChatSlots({
    */
   const applySlotTranscript = useCallback(
     (turns: Parameters<typeof turnsToCollapsedTurns>[0], fallbackAppId = "", fallbackAppName = "") => {
-      const { collapsed, pendingQuestion } = turnsToCollapsedTurns(turns, fallbackAppId, fallbackAppName);
+      const { collapsed, pendingQuestion, pendingPictures } = turnsToCollapsedTurns(turns, fallbackAppId, fallbackAppName);
+      if (pendingQuestion) noteQuestionPictures(pendingPictures, pendingQuestion);
       /* A pending question counts: a slot whose first answer is still being written is in use. */
       activeSlotTurnCountRef.current = collapsed.length + (pendingQuestion ? 1 : 0);
       setAskThreadCollapsed(collapsed);

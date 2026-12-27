@@ -167,6 +167,7 @@ import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
 import { checklistIsFromElsewhere } from "../../strategy/strategyChecklist";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
+import { picturesOfLiveQuestion } from "../../ask/flow/questionPictures";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
 import { buildReplyActionsElement } from "../reply-actions/buildReplyActionsElement";
 import { useReplyDemote } from "../reply-actions/useReplyDemote";
@@ -1279,6 +1280,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   : buildCollapsedTurnTitle(turn.questionDisplay || turn.question),
               expanded: expandedTurnKey === turn.id,
               tag: earlier.rowTag(turn.id),
+              pictures: turn.attachments?.length,
               /* Only the OPEN turn's title can overflow its cap — measuring a closed, single-line
                  ellipsis title would be meaningless, so no ref is handed to the rest. */
               titleRef: expandedTurnKey === turn.id ? measureTitleOverflow(turn.id) : undefined,
@@ -1508,6 +1510,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               expanded: expandedTurnKey === "live",
               titleRef: expandedTurnKey === "live" ? measureTitleOverflow("live") : undefined,
               titleOverflowing: overflowingTitles.live ?? false,
+              pictures: picturesOfLiveQuestion(liveQuestion, isAsking ? null : lastExchange),
               headerRef: (el: HTMLElement | null) => {
                 turnHeaderElRefs.current.live = el;
               },

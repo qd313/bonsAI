@@ -22,6 +22,7 @@ import { resetLeftEdgeForTests } from "../../shared/dpad/leftEdge";
 import { confirmGap } from "../../shared/useConfirmGap";
 import type { AskThreadCollapsedTurn } from "../../types/bonsaiUi";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
+import { showQuestionBox } from "../ask/flow/questionBox";
 import { chipRowExitUp } from "../preset-carousel/presetRowFocusNav";
 import { resetProtonFolderForTests } from "./protonFolderCard";
 import { useProtonFolderCard } from "./useProtonFolderCard";
@@ -233,6 +234,18 @@ describe("when the card stays away, or leaves the highlight alone", () => {
     await wait(200);
     expect(ring(s)).toBe("section 0");
     expect(words()).toContain("Hollow Knight?");
+  });
+
+  it("leaves the highlight on the question box while the next question stands in it", async () => {
+    const gone = showQuestionBox({
+      current: { words: "How do I beat Hor", setWords: () => {}, picture: null, setPicture: () => {} },
+    });
+    const s = draw();
+    s.put(BOX);
+    await wait(200);
+    expect(words()).toContain("Hollow Knight?");
+    expect(ring(s)).toBe(BOX);
+    gone();
   });
 
   it.each([

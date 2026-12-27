@@ -20,6 +20,7 @@ import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegis
 import { getUiDocument, uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 import type { AskThreadCollapsedTurn } from "../../types/bonsaiUi";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
+import { questionBoxOnScreen } from "../ask/flow/questionBox";
 import { landOnChatEndCard } from "../answer/transcript/landOnChatEndCard";
 import { AllowCard } from "../permissions/AllowCard";
 import { handOnFromCard, stayAfterPress } from "../permissions/pressedCard";
@@ -36,8 +37,10 @@ import {
   withFolderLines,
 } from "./protonFolderCard";
 
-/* The highlight is free to be moved: on nothing, or down on the question box and its row. Not while somebody reads. */
+/* The highlight is free to be moved: on nothing, or down on the question box and its row. Not while somebody reads, and
+   not while words stand in the box: the card comes by itself, and would close the keyboard on the next question. */
 function ringIsResting(): boolean {
+  if (questionBoxOnScreen()?.words.trim()) return false;
   const owner = uiGamepadFocusElement();
   if (!owner?.isConnected || owner === getUiDocument().body) return true;
   return Boolean(owner.closest(".bonsai-main-tab-dock"));

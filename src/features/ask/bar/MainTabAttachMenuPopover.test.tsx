@@ -14,16 +14,23 @@
  */
 import React from "react";
 import { cleanup, render, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
+vi.mock("@decky/ui", async () => {
+  const stubs = await import("../../../test-harness/fakeDeckyUi");
+  /* Decky stamps tabindex="0" on what Steam navigates, and without it focus() lands nowhere. */
+  const Focusable = React.forwardRef<HTMLDivElement, Record<string, unknown>>(function Focusable(props, ref) {
+    return <stubs.Focusable tabIndex={0} {...props} ref={ref} />;
+  });
+  return { ...stubs, Focusable };
+});
 
 import { DECK_MENU_GAP_PX } from "../../../shared/constants";
 import { buildBonsaiScopeStylesheet } from "../../../styles/bonsaiScopeStylesheet";
-import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
 import { MainTabAttachMenuPopover, type MainTabAttachMenuPopoverProps } from "./MainTabAttachMenuPopover";
 
 const MENU_HEIGHT = 71;
+const isGreyed = (row: Element) => row.getAttribute("aria-disabled") === "true";
 
 /** The question box with its strip, the paperclip in it, and the page's height, as read on the Deck. */
 const SCREENS = [
@@ -45,9 +52,9 @@ function place(box: readonly [number, number], left: number, right: number): HTM
 function buildProps(overrides: Partial<MainTabAttachMenuPopoverProps>): MainTabAttachMenuPopoverProps {
   return {
     open: true,
-    anchorRef: { current: null },
-    hostRef: { current: null },
-    firstMenuItemRef: { current: null },
+    anchorRef: { current: place([738, 758], 56, 76) },
+    hostRef: { current: place([691, 759], 48, 348) },
+    startRowRef: { current: null },
     onSelect: vi.fn(),
     onRequestClose: vi.fn(),
     onFocusPaperclip: vi.fn(() => true),
@@ -65,7 +72,7 @@ function rows(node: React.ReactNode, out: React.ReactElement[] = []): React.Reac
   if (Array.isArray(node)) node.forEach((child) => rows(child, out));
   else if (React.isValidElement(node)) {
     const props = node.props as { className?: string; children?: React.ReactNode };
-    if (props.className?.split(" ").includes("bonsai-attach-menu-item-btn")) out.push(node);
+    if (props.className?.split(" ").includes("bonsai-attach-menu-item")) out.push(node);
     rows(props.children, out);
   }
   return out;
@@ -73,6 +80,8 @@ function rows(node: React.ReactNode, out: React.ReactElement[] = []): React.Reac
 const key = (row: React.ReactElement, name: string) => (row.props as Record<string, () => unknown>)[name];
 
 describe("the paperclip's menu", () => {
+  /* The menu asks for no row before it has a height. */
+  beforeEach(() => void vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(MENU_HEIGHT));
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
@@ -82,7 +91,6 @@ describe("the paperclip's menu", () => {
 
   for (const screen of SCREENS) {
     it(`stands wholly in view above the paperclip on ${screen.name}`, () => {
-      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(MENU_HEIGHT);
       const host = place(screen.host, 48, 348);
       const clip = place(screen.clip, 56, 76);
       const { container } = render(
@@ -99,6 +107,7 @@ describe("the paperclip's menu", () => {
   }
 
   it("stays hidden until its height is known, so it never flashes in a wrong place", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(0);
     const { container } = render(
       <MainTabAttachMenuPopover
         {...buildProps({ anchorRef: { current: place([738, 758], 56, 76) }, hostRef: { current: place([691, 759], 48, 348) } })}
@@ -107,8 +116,7 @@ describe("the paperclip's menu", () => {
     expect(container.querySelector<HTMLElement>(".bonsai-attach-menu-floater")!.style.visibility).toBe("hidden");
   });
 
-  /* A greyed Decky button still takes the ring on the Deck, and the stand-in's takes focus too, so a menu that
-     opened on a greyed row would be seen doing it. */
+  /* A greyed row still takes the ring, so a menu that opened on one would be seen doing it. */
   for (const opens of [
     { when: "neither row is greyed", greyed: {}, rows: [false, false], on: 0 },
     { when: "the first row is greyed", greyed: { takeScreenshotDisabled: true }, rows: [true, false], on: 1 },
@@ -118,8 +126,8 @@ describe("the paperclip's menu", () => {
       const paperclip = document.body.appendChild(document.createElement("button"));
       paperclip.focus();
       const { container } = render(<MainTabAttachMenuPopover {...buildProps(opens.greyed)} />);
-      const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
-      expect(lines.map(isGreyedDeckyButton)).toEqual(opens.rows);
+      const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item"));
+      expect(lines.map(isGreyed)).toEqual(opens.rows);
 
       await waitFor(() => expect(lines).toContain(document.activeElement));
       expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(opens.on);
@@ -128,17 +136,17 @@ describe("the paperclip's menu", () => {
 
   it("leaves the ring where the person put it when a screenshot finishes while the menu is open", async () => {
     const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true })} />);
-    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item"));
     await waitFor(() => expect(document.activeElement).toBe(lines[1]));
 
     rerender(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: false })} />);
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    expect(lines.map(isGreyedDeckyButton), "the first row can be used now").toEqual([false, false]);
+    expect(lines.map(isGreyed), "the first row can be used now").toEqual([false, false]);
     expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(1);
   });
 
   /* jsdom runs the CSS cascade, so this is the row as drawn: the plugin's real stylesheet on the real rows, with the classes
-     Steam puts on its own buttons. Fading the whole row would fade its highlight with it, so only the words fade. */
+     Steam puts on its own stops. Fading the whole row would fade its highlight with it, so only the words fade. */
   it("draws a row that cannot be used with faded words, and its highlight at full strength", () => {
     const sheet = document.head.appendChild(document.createElement("style"));
     sheet.textContent = buildBonsaiScopeStylesheet();
@@ -149,8 +157,8 @@ describe("the paperclip's menu", () => {
         </div>
       </div>,
     );
-    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
-    lines.forEach((line) => line.classList.add("DialogButton", "gpfocus"));
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item"));
+    lines.forEach((line) => line.classList.add("Panel", "Focusable", "gpfocus"));
     const [greyed, usable] = lines.map((line) => getComputedStyle(line));
 
     expect(greyed!.outline, "the highlight is drawn").toContain("solid");
@@ -167,7 +175,7 @@ describe("the paperclip's menu", () => {
 
   it("moves the ring to the first usable row when the row it is on turns grey", async () => {
     const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({})} />);
-    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item"));
     await waitFor(() => expect(document.activeElement).toBe(lines[0]));
     lines[1]!.focus();
 
@@ -177,7 +185,7 @@ describe("the paperclip's menu", () => {
 
   it("leaves the ring where it is when every row turns grey", async () => {
     const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({})} />);
-    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item"));
     await waitFor(() => expect(document.activeElement).toBe(lines[0]));
     lines[1]!.focus();
 
@@ -188,7 +196,7 @@ describe("the paperclip's menu", () => {
 
   it("opens on its first usable row again the next time", async () => {
     const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true })} />);
-    const lines = () => Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    const lines = () => Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item"));
     await waitFor(() => expect(document.activeElement).toBe(lines()[1]));
     rerender(<MainTabAttachMenuPopover {...buildProps({ open: false })} />);
     rerender(<MainTabAttachMenuPopover {...buildProps({})} />);

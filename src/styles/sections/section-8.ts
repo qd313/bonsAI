@@ -180,10 +180,6 @@ export function buildSection8Section(): string {
           flex-direction: row !important;
           align-items: center !important;
         }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater .bonsai-attach-menu-list .DialogButton.bonsai-attach-menu-item-btn {
-          flex: 0 0 auto !important;
-          align-self: stretch !important;
-        }
 
         /* Bottom icon strip: hug left/right corners (independent of ai-character text indent), with
            room on both sides and underneath for the focus ring the question box would clip. */

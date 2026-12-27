@@ -48,7 +48,7 @@ Gotchas:
  - "final boss" alone is NOT on the list: "how do I beat the final boss" is a strategy question. Only the
    asking-who forms ("who is the final boss") match.
  - The screen opens a cover by itself in three cases (consent, a game on the no-story list, a boss the
-   person named in the question). Those rules are the screen's own and are left as they are.
+   person named in the question). The first two hold here too. The third does not: ``ASKED_FOR_THE_ENDING``.
 """
 
 from __future__ import annotations
@@ -67,6 +67,12 @@ from backend.spoilers.strategy_spoiler_policy import (
     partial_fence_tail_match,
     user_consents_strategy_spoilers,
 )
+
+# Stands in for the asked-about name on a turn whose whole answer is covered. The screen opens a cover that names
+# what the person asked about, and "What happens to Hornet at the end?" names Hornet: a typed name must never open
+# the cover over an ending. An empty name would not do, because the screen then reads a name out of the question.
+# The same words stand in src/features/spoilers/unwrapAskedEntitySpoilerFences.ts.
+ASKED_FOR_THE_ENDING = "*the ending*"
 
 # Typos seen often enough to matter, each put right before anything is matched.
 _TYPOS = {
@@ -311,6 +317,19 @@ def _inner_fence_lines(chunk: str, opener_info: str) -> list[str]:
     return out
 
 
+# A line that starts with a run of backticks, behind any indent, quote or list marks.
+_LINE_STARTS_WITH_TICKS = re.compile(r"^([ \t>*+-]*)(`{3,})(.*)$", re.MULTILINE)
+
+
+def _tame_line_start_ticks(line: "re.Match[str]") -> str:
+    """The same line with nothing in it that could end the outer cover: code in a sentence keeps its words
+    between single backticks, and a fence mark becomes tildes."""
+    before, ticks, rest = line.groups()
+    if ticks in rest:
+        return before + "`" + rest.replace(ticks, "`")
+    return before + "~" * len(ticks) + rest
+
+
 def cover_whole_answer(text: str, *, done: bool) -> str:
     """Put ``text`` (the whole answer so far) inside one ```bonsai-spoiler``` cover.
 
@@ -335,6 +354,8 @@ def cover_whole_answer(text: str, *, done: bool) -> str:
         tail = partial_fence_tail_match(body)
         if tail:
             body = body[: tail.start()]
+    # Marks inside a cover the model drew with tildes came through the loop as they were.
+    body = _LINE_STARTS_WITH_TICKS.sub(_tame_line_start_ticks, body)
     body = (body.rstrip() if done else body).strip("\n")
     if not body.strip():
         return text

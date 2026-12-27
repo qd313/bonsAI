@@ -166,6 +166,16 @@ describe("both icons are on the name row, with spoken names and no words", () =>
     expect(bin(title.container).getAttribute("data-off")).toBe("true");
     expect(plus(title.container).getAttribute("data-off")).toBeNull();
   });
+
+  it("the greyed delete icon fades its picture, not the button, so the highlight stays bright", () => {
+    const { title } = mount(null);
+    title.container.classList.add("bonsai-scope");
+    const icon = bin(title.container);
+    icon.classList.add("gpfocus");
+    expect(getComputedStyle(icon.querySelector("svg")!).opacity).toBe("0.45");
+    expect(getComputedStyle(icon).opacity).not.toBe("0.45");
+    expect(getComputedStyle(icon).boxShadow).toContain("255, 255, 255");
+  });
 });
 
 describe("Left and Right from the name reach the icons, one stop at a time", () => {

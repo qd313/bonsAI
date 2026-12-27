@@ -14,6 +14,8 @@
  *         the way Steam calls them (the ringed element's, then its containers'); a press no handler claims is
  *         Steam's own, and the caller says where Steam's own step goes.
  *         After a transfer the mark comes a moment later, as on the Deck (steamMark.ts), the page focused or not.
+ *         With `steamCalls` the ring's moves are also told to the controls themselves (`onGamepadFocus`, `onGamepadBlur`),
+ *         page focused or not, as the Deck does (plan118-B0-STEAM-CALL: 12 of 12 with the focus lost, 6 of 6 with it).
  * Does not: Walk Steam's spatial navigation: a test hands `press` the stop Steam's own step would pick. Does not
  *           model the window ever taking focus back: `window.focus()` here is refused, as the readings show.
  */
@@ -27,7 +29,7 @@ export type PanelNavEl = HTMLElement & { __nav?: Handlers };
 export type MoveKey = "onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight";
 
 /** The handlers Steam itself calls on a Focusable, kept on the element for `press`. */
-const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onGamepadFocus"];
+const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onCancel", "onGamepadFocus", "onGamepadBlur"];
 
 export interface PanelPage {
   doc: Document;
@@ -55,8 +57,8 @@ export interface PanelPage {
 
 let current: PanelPage | null = null;
 
-/** Mount the panel's page: focused to begin with. Pair with `remove()`. */
-export function mountPanelPage(): PanelPage {
+/** Mount the panel's page: focused to begin with. Pair with `remove()`. `steamCalls`: see the top of this file. */
+export function mountPanelPage({ steamCalls = false } = {}): PanelPage {
   const frame = document.createElement("iframe");
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
@@ -77,6 +79,15 @@ export function mountPanelPage(): PanelPage {
     },
     true,
   );
+  /* The control Steam last told that it holds the ring. */
+  let told: PanelNavEl | null = null;
+  const tellControls = (to: HTMLElement) => {
+    if (!steamCalls || told === to) return;
+    const before = told;
+    told = to;
+    if (before?.isConnected) before.__nav?.onGamepadBlur?.();
+    told.__nav?.onGamepadFocus?.();
+  };
   const host = doc.createElement("div");
   doc.body.appendChild(host);
   rememberUiDocument(host);
@@ -97,6 +108,7 @@ export function mountPanelPage(): PanelPage {
       state.transferTo = el;
       el.focus();
       state.transferTo = null;
+      tellControls(el);
     },
     // focus-patterns-allow: the test stand-in reading Steam's ring marker, which is the measurement.
     ring: () => (settleMark(doc), doc.querySelector<HTMLElement>(".gpfocus")),
@@ -108,6 +120,7 @@ export function mountPanelPage(): PanelPage {
     steamMove(el) {
       markNow(doc, el);
       el.focus();
+      tellControls(el);
     },
     press(key, steamStep) {
       let el = page.ring() as PanelNavEl | null;

@@ -12,8 +12,10 @@ entity over-fences somebody who did name the boss. A *wrong* entity un-fences co
 never asked about and drops the bogus string straight into the prompt.
 """
 
+import json
 import re
 import unittest
+from pathlib import Path
 
 from script_loader import load_script
 
@@ -21,6 +23,7 @@ from backend.prompts.ollama_prompts import (
     extract_strategy_asked_entity,
     kb_card_names,
 )
+from backend.spoilers.strategy_entity_extraction import _ENTITY_EVERYDAY_WORDS, _ENTITY_FILLER
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
 
 FIXTURE = load_script("kb_eval_fixture")
@@ -407,6 +410,48 @@ class FixtureWideInvariantTests(unittest.TestCase):
         strategy = [r for r in self.rows if r["domain"] == "strategy"]
         found = [r for r in strategy if extract_strategy_asked_entity(r["query"])]
         self.assertGreaterEqual(len(found), 18)
+
+
+class EverydayWordsAreNotNames(unittest.TestCase):
+    """Plan 118: "better" and "stuck" were taken for the name of a boss."""
+
+    def test_a_catch_of_everyday_words_only_is_refused(self):
+        for question in (
+            "how do I fight better?",
+            "how do I fight better in Greenpath?",
+            "how to survive longer",
+            "how do I fight harder enemies?",
+            "stuck help",
+            "still stuck help",
+            "I'm stuck strategy",
+            "I\u2019m still stuck tips",
+            "how do I kill everything faster?",
+        ):
+            self.assertEqual(extract_strategy_asked_entity(question), "", question)
+
+    def test_a_place_alone_is_not_what_was_fought(self):
+        for question in ("How do I survive in Greenpath?", "how to survive in the Fog Canyon", "how do I fight in here"):
+            self.assertEqual(extract_strategy_asked_entity(question), "", question)
+        self.assertEqual(extract_strategy_asked_entity("how do I beat Hornet in Greenpath?"), "Hornet in Greenpath")
+        self.assertEqual(extract_strategy_asked_entity("how do I beat Infected Vessel?"), "Infected Vessel")
+
+    def test_a_name_beside_an_everyday_word_still_counts(self):
+        for question, name in (
+            ("how do I fight Megaera better?", "Megaera better"),
+            ("how do I beat the first boss?", "first boss"),
+            ("how do I kill the Stronger Clicker", "Stronger Clicker"),
+            ("tank fight", "tank"),
+        ):
+            self.assertEqual(extract_strategy_asked_entity(question), name, question)
+
+    def test_no_boss_or_enemy_of_the_library_is_refused(self):
+        kb = Path(__file__).resolve().parents[1] / "data" / "kb"
+        files = [kb / "strategy_seed.json", *(p for p in (kb / "notes").glob("*.json") if ".sources." not in p.name)]
+        notes = [note for path in files for note in json.loads(path.read_text(encoding="utf-8"))["sections"]]
+        titles = {n["name"] for n in notes if n["section_type"] in ("boss", "enemy")}
+        for title in titles:
+            words = set(title.lower().split())
+            self.assertTrue(words - _ENTITY_EVERYDAY_WORDS - _ENTITY_FILLER, title)
 
 
 if __name__ == "__main__":

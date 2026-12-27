@@ -27,6 +27,7 @@ strategy_entity_extraction.py and spoiler_title_profiles.py respectively.
 import re
 from typing import Any, Iterable, Optional, Sequence
 
+from backend.spoilers.name_in_place_titles import names_of_title
 from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict_tier_wording
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
@@ -48,11 +49,13 @@ def _name_pattern(name: str) -> "re.Pattern[str]":
 
 
 def name_appears_in_text(haystack: str, name: str) -> bool:
-    """True when ``name`` (case-insensitive, plural-tolerant) shows up in ``haystack``."""
+    """True when ``name`` (case-insensitive, plural-tolerant) shows up in ``haystack``. For a note titled
+    by a name and a place the name alone is enough ("Hornet" for "Hornet in Greenpath"), the place never is."""
     n = (name or "").strip()
     if not n:
         return False
-    return bool(_name_pattern(n).search((haystack or "").lower()))
+    low = (haystack or "").lower()
+    return any(_name_pattern(one).search(low) for one in names_of_title(n))
 
 
 def user_consents_strategy_spoilers(question: str) -> bool:
@@ -183,6 +186,7 @@ def _strategy_spoiler_policy_block(
     app_name: str = "",
     title_profile: str = "",
     include_strategy_ui_fences: bool = True,
+    quick_answer: bool = False,
 ) -> str:
     """Injected after STRATEGY GUIDE MODE header; defines ```bonsai-spoiler fences and ordering.
 
@@ -190,6 +194,9 @@ def _strategy_spoiler_policy_block(
     ``"open_tier"`` (Hide less) writes the open paragraph and nothing else, ``"strict_tier"`` (Hide more)
     rewrites the avoid lines and fence rules below to cover bosses, endings and chapters in every game.
     Every other value is the long-standing wording, byte for byte.
+
+    ``quick_answer``: a Quick answer never has choice buttons, so the words that make an exception for
+    them ("unless essential for branching ... until the player picks a branch") are left out.
     """
     if title_profile == TIER_PROFILE_OPEN:
         return open_tier_policy_block(followup=followup, include_strategy_ui_fences=include_strategy_ui_fences)
@@ -242,6 +249,8 @@ def _strategy_spoiler_policy_block(
         followup_avoid, first_turn_avoid, strict_fence_rules = strict_tier_wording(
             entity, include_strategy_ui_fences
         )
+    if quick_answer:
+        first_turn_avoid = first_turn_avoid.split(" unless essential for branching")[0].rstrip() + ".\n"
     if consent:
         lines = (
             "STRATEGY SPOILER POLICY (user opted in): The user explicitly consented to spoilers for this turn "
@@ -327,6 +336,7 @@ def _strategy_spoiler_constitution_compact_block(
     app_name: str = "",
     title_profile: str = "",
     terse_branch_menu: bool = False,
+    quick_answer: bool = False,
 ) -> str:
     """Short constitution inject for Speed/Expert turns with strategy KB cards attached.
 
@@ -334,6 +344,7 @@ def _strategy_spoiler_constitution_compact_block(
     branch menu (reply_style_blocks.build_terse_reply_block). The closing line then bans only the
     checklist; banning the menu too gave the model two orders that clash on exactly the
     knowledge-base questions Terse mode's ten-question test asks.
+    ``quick_answer``: see _strategy_spoiler_policy_block.
     """
     policy = _strategy_spoiler_policy_block(
         consent,
@@ -344,6 +355,7 @@ def _strategy_spoiler_constitution_compact_block(
         app_name=app_name,
         title_profile=title_profile,
         include_strategy_ui_fences=False,
+        quick_answer=quick_answer,
     )
     if terse_branch_menu:
         closing = (
@@ -441,6 +453,9 @@ def protected_spoiler_names(question: str, kb_card_titles: Iterable[str]) -> lis
     player already chose to know about (the "NAMED-ENTITY CONSENT" carve-out above covers that
     one on purpose); every other attached boss or enemy is "protected" for the safety net,
     whether or not the model remembers to fence it.
+
+    A note titled by a name and a place is protected under both: the title marks the note, and the
+    name alone is what an answer writes, so it is what gets covered (name_in_place_titles.py).
     """
     out: list[str] = []
     for title in kb_card_titles or ():
@@ -449,7 +464,7 @@ def protected_spoiler_names(question: str, kb_card_titles: Iterable[str]) -> lis
             continue
         if name_appears_in_text(question, name):
             continue
-        out.append(name)
+        out += [one for one in names_of_title(name) if one not in out]
     return out
 
 
@@ -560,6 +575,19 @@ def _neutralizing_pattern(name: str) -> "re.Pattern[str]":
     return pat
 
 
+def words_without_protected_names(text: str, protected_names: Sequence[str]) -> str:
+    """``text`` with each protected name replaced by a neutral phrase ("this boss"/"the boss")."""
+
+    def _replace(m: "re.Match[str]") -> str:
+        article = (m.group(1) or "").lower()
+        return "the boss" if article == "the" else _NEUTRAL_BOSS_PHRASE
+
+    for name in protected_names:
+        if name.strip():
+            text = _neutralizing_pattern(name.strip()).sub(_replace, text)
+    return text
+
+
 def neutralize_protected_names_in_branch_menu(
     branches: Optional[dict[str, Any]], protected_names: Sequence[str]
 ) -> Optional[dict[str, Any]]:
@@ -573,21 +601,11 @@ def neutralize_protected_names_in_branch_menu(
     if not names:
         return branches
 
-    def _replace(m: "re.Match[str]") -> str:
-        article = (m.group(1) or "").lower()
-        return "the boss" if article == "the" else _NEUTRAL_BOSS_PHRASE
-
-    def _neutralize(text: str) -> str:
-        out = text
-        for name in names:
-            out = _neutralizing_pattern(name).sub(_replace, out)
-        return out
-
     changed = False
     question = branches.get("question")
     new_question = question
     if isinstance(question, str):
-        new_question = _neutralize(question)
+        new_question = words_without_protected_names(question, names)
         changed = changed or new_question != question
 
     options = branches.get("options")
@@ -596,7 +614,7 @@ def neutralize_protected_names_in_branch_menu(
         rebuilt = []
         for opt in options:
             if isinstance(opt, dict) and isinstance(opt.get("label"), str):
-                new_label = _neutralize(opt["label"])
+                new_label = words_without_protected_names(opt["label"], names)
                 if new_label != opt["label"]:
                     opt = {**opt, "label": new_label}
                     changed = True

@@ -45,6 +45,9 @@ const screen = {
   attach: (_picture: AskAttachment | null) => {},
 };
 
+/** Makes the chat a question goes into; nothing to wait for unless a test says so. */
+const makeChat = { current: null as (() => Promise<string>) | null };
+
 /** The Ask hook and the transcript it feeds. With `saved`, the chat shows that saved question instead of the live one. */
 function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
   const [box, setBox] = useState("");
@@ -66,6 +69,7 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
     setNavigationMessage: () => {},
     saveIp: () => {},
     useLocalKnowledgeBase: false,
+    ensureActiveSlotForAsk: async () => (await makeChat.current?.()) ?? null,
   }));
   const hook = useBonsaiAskOrchestration({ ...args, unifiedInput: box, selectedAttachment: picture });
   Object.assign(screen, { hook, box, picture, type: setBox, attach: setPicture });
@@ -174,7 +178,10 @@ async function pressArrow() {
   });
 }
 
-beforeEach(() => resetFakeDeckyRpc());
+beforeEach(() => {
+  resetFakeDeckyRpc();
+  makeChat.current = null;
+});
 afterEach(() => cleanup());
 
 describe("the arrow beside a question and the words in the box", () => {
@@ -292,7 +299,7 @@ const SHOWN = "I'm at: The vault";
 const sent = () =>
   getRpcCallLog()
     .filter((c) => c.method === "start_background_game_ai")
-    .map((c) => c.args[0] as { question: string; display_question?: string });
+    .map((c) => c.args[0] as { question: string; display_question?: string; attachments: AskAttachment[] });
 
 async function pickTheSuggestedReply(count: number) {
   await act(async () => {
@@ -484,6 +491,9 @@ describe("a Stop before any words, on a question a button asked", () => {
 
 describe("words typed in the box, when something else is asked or stopped", () => {
   const SHOT: AskAttachment = { path: "/shots/a.jpg", name: "a.jpg", source: "recent", app_id: "" };
+  const NEWER: AskAttachment = { ...SHOT, path: "/shots/b.jpg", name: "b.jpg" };
+  const settled = () => act(async () => void (await new Promise((r) => setTimeout(r, 60))));
+  const waitForBox = (words: string) => act(async () => void (await vi.waitFor(() => expect(screen.box).toBe(words))));
   const TERM = { term: "Overclock", gameTitle: "Deep Rock Galactic" } as DrgGlossaryTerm;
 
   it("stay after a choice button, with their picture, during its answer and after it", async () => {
@@ -513,12 +523,65 @@ describe("words typed in the box, when something else is asked or stopped", () =
     expect(screen.box).toBe(TYPED);
   });
 
-  it("with no words in the box, the picture that went along with a choice button leaves it", async () => {
+  it("a picture in the box stays there after a choice button, and does not go along", async () => {
     backEnd();
     render(<Screen />);
     act(() => screen.attach(SHOT));
     await pickTheSuggestedReply(1);
-    expect(screen.picture).toBeNull();
+    await settled();
+    expect(sent()[0]!.attachments).toEqual([]);
+    expect(screen.picture).toEqual(SHOT);
+    expect(screen.box).toBe("");
+  });
+
+  const explain = () =>
+    act(async () => {
+      void screen.hook.onAskOllama(composeDrgGlossaryExplainFurtherQuestion(TERM), {
+        threadQuestionDisplay: drgGlossaryExplainFurtherThreadDisplay(TERM),
+      });
+    });
+
+  it.each([
+    ["a choice button", () => pickTheSuggestedReply(2)],
+    ["a tapped word's Explain", explain],
+  ])("%s sends its own question's picture, not the newer one in the box", async (_what, press) => {
+    const server = backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+    act(() => (screen.type(TYPED), screen.attach(NEWER)));
+    await press();
+    await started(2);
+    await settled();
+    expect(sent()[1]!.attachments.map((a) => a.path)).toEqual([SHOT.path]);
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toEqual(NEWER);
+  });
+
+  it("Explain in an earlier answer sends that answer's picture", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+    await askFromTheBox(TYPED);
+    await started(2);
+    server.finish();
+    await answered();
+    await explain();
+    await started(3);
+    expect(sent()[2]!.attachments, "the newest answer had none").toEqual([]);
+    server.finish();
+    await answered();
+    act(() => screen.hook.setExpandedTurnKey(screen.hook.askThreadCollapsed[0]!.id));
+    await explain();
+    await started(4);
+    expect(sent()[3]!.attachments.map((a) => a.path)).toEqual([SHOT.path]);
   });
 
   /** Asks FIRST from the box, and holds the back end's first reply until the returned function is called. */
@@ -540,6 +603,133 @@ describe("words typed in the box, when something else is asked or stopped", () =
     expect(screen.box).toBe(FIRST);
     expect(screen.picture).toEqual(SHOT);
   });
+
+  it("stay with their picture when an answer is still being written, and can be sent once it is there", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    const start = "start_background_game_ai";
+    setRpcHandler(start, () => ({ accepted: false, status: "busy", request_id: 1, response: "A request is already in progress." }));
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(TYPED);
+    await started(2);
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toEqual(SHOT);
+    server.finish();
+    await answered();
+    expect(screen.box).toBe(TYPED);
+    setRpcHandler(start, () => ({ accepted: true, status: "pending", request_id: 2 }));
+    await act(async () => void screen.hook.onAskOllama());
+    await started(3);
+    expect(sent()[2]).toMatchObject({ question: TYPED, attachments: [{ path: SHOT.path }] });
+    await act(async () => void (await new Promise((r) => setTimeout(r, 50))));
+    expect(screen.box).toBe("");
+  });
+
+  it("after a Stop before any words the question is back with its picture, and goes out with it again", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    await waitForBox("");
+    expect(screen.picture).toBeNull();
+    await stop();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(SHOT);
+    await act(async () => void screen.hook.onAskOllama());
+    await started(2);
+    expect(sent()[1]).toMatchObject({ question: FIRST, attachments: [{ path: SHOT.path }] });
+  });
+
+  it("the same with the panel closed and opened again while the answer was being written", async () => {
+    backEnd();
+    const first = render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    first.unmount();
+    render(<Screen />);
+    await answering();
+    await stop();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(SHOT);
+  });
+
+  it("a Stop never brings the picture back without its question, nor over a newer one", async () => {
+    backEnd();
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(1);
+    await waitForBox("");
+    act(() => screen.type(TYPED));
+    await stop();
+    expect(screen.box).toBe(TYPED);
+    expect(screen.picture).toBeNull();
+
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await started(2);
+    await waitForBox("");
+    act(() => screen.attach(NEWER));
+    await stop();
+    expect(screen.box).toBe(FIRST);
+    expect(screen.picture).toEqual(NEWER);
+  });
+
+  it("a Stop on a button's question brings no picture into the box", async () => {
+    backEnd();
+    render(<Screen />);
+    await act(async () => {
+      void screen.hook.onAskOllama("[Strategy follow-up] I'm at: The vault.", {
+        threadQuestionDisplay: SHOWN,
+        keepQuestionBox: true,
+        attachments: [{ path: SHOT.path, name: SHOT.name, source: "recent", app_id: "" }],
+      });
+    });
+    await started(1);
+    await stop();
+    expect(screen.box).toBe("");
+    expect(screen.picture).toBeNull();
+  });
+
+  it.each([
+    ["Stop", 0],
+    ["Stop, more than four seconds before,", 4300],
+    ["X", 0],
+  ])("%s while the question's new chat is still being made: the answer does not run on unseen", async (press, lateBy) => {
+    const calls: string[] = [];
+    let running = false;
+    setRpcHandler("abort_background_game_ai", () => (calls.push("stop"), (running = false), { ok: true }));
+    setRpcHandler("start_background_game_ai", () => (calls.push("start"), (running = true), { accepted: true, status: "pending", request_id: 1 }));
+    setRpcHandler("get_background_game_ai_status", () => ({
+      ...idleBackgroundStatusFixture(),
+      status: calls.includes("start") ? (running ? "pending" : "cancelled") : "idle",
+      question: FIRST,
+      request_id: 1,
+    }));
+    let made: (() => void) | null = null;
+    makeChat.current = () => new Promise((r) => (made = () => r("new chat")));
+    render(<Screen />);
+    act(() => screen.attach(SHOT));
+    await askFromTheBox(FIRST);
+    await act(async () => void (await vi.waitFor(() => expect(made).not.toBeNull())));
+    expect(screen.hook.isAsking).toBe(true);
+    if (press === "X") act(() => screen.hook.clearUnifiedInput());
+    else await stop();
+    await act(async () => void (await new Promise((r) => setTimeout(r, lateBy))));
+    await act(async () => made!());
+    await started(1);
+    await settled();
+    expect(calls, "the first stop came before there was anything to stop").toEqual(["stop", "start", "stop"]);
+    expect(running).toBe(false);
+    expect(screen.hook.isAsking).toBe(false);
+    expect(screen.box).toBe(press === "X" ? "" : FIRST);
+    expect(screen.picture).toEqual(press === "X" ? null : SHOT);
+  }, 10000);
 
   it("typed over the question before the back end took it, they stay", async () => {
     const accept = await askWithASlowBackEnd();

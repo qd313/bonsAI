@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 
+import { forgetAnswerPartLeft, rememberAnswerPartLeft } from "../../../shared/dpad/answerPartLeft";
 import { useStreamScrollPin } from "./useStreamScrollPin";
 
 /*
@@ -368,6 +369,18 @@ describe("stream scroll follow", () => {
 
     act(() => vi.advanceTimersByTime(600));
 
+    expect(t.scrollTop).toBe(150);
+  });
+
+  it("does not follow while a place waits for the way back from another tab, and follows again after it", () => {
+    const t = makeTranscript({ contentBottom: 400 });
+    rememberAnswerPartLeft({ via: "tab", answerKey: "live", stop: t.anchor, index: 1, top: 0, returning: false });
+    const { rerender } = mount(t);
+    commit(rerender, { text: "first tokens" });
+    expect(t.scrollTop).toBe(0);
+
+    forgetAnswerPartLeft();
+    commit(rerender, { text: "first tokens, and more" });
     expect(t.scrollTop).toBe(150);
   });
 

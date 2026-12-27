@@ -129,7 +129,7 @@ describe("the folded Settings tab, every section open", () => {
     "Internet downloads",
     /^Reset and developer/,
     "Show Developer tab",
-    "Clear cache...",
+    "Clear session...",
     /^About/,
     /* The answer language list: its stand-in draws no words. */
     "",
@@ -220,7 +220,7 @@ describe("the folded Settings tab, every section open", () => {
     expect(seen.get("Show Developer tab")).toBe(`Show Developer tab${SETTINGS_ROW_HELP.developerTab}`);
     expect(seen.get("Set text size to Tiny")).toBe(`Text size${SETTINGS_ROW_HELP.textSize}`);
     expect(seen.get("Set picture quality to Save memory")).toBe(`Picture quality${SETTINGS_ROW_HELP.screenshot}`);
-    expect(seen.get("Clear cache...")).toBe("");
+    expect(seen.get("Clear session...")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
     w.unmount();
   });

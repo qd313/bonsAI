@@ -68,6 +68,7 @@ import { earlierPillNavHandlers, takeHolderFocus } from "../../../shared/dpad/ch
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { EarlierListLine } from "../transcript/EarlierListLine";
 import { SessionSumUpSection, focusLastSumUpStop } from "../../chats/sum-up/SessionSumUpSection";
+import { leftAtSessionPanel } from "../../chats/sum-up/sumUpDirectionHandlers";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
 
@@ -299,7 +300,7 @@ export function SessionContextTabBody({
             if (isFirst) firstSessionRowEl = el;
             registerRowNav(el, navOfRow(row.id));
           }}
-          {...({ navRef: navOfRow(row.id) } as Record<string, unknown>)}
+          {...({ navRef: navOfRow(row.id), onMoveLeft: leftAtSessionPanel } as Record<string, unknown>)}
           onActivate={() => {
             setActiveId(row.id);
             onHighlightClear?.();

@@ -240,15 +240,33 @@ describe("P97-L14-FREEZE: Down from the question box moves the ring with the pag
     }
   });
 
-  it("while an answer is arriving, Down from the box declines instead of holding still on a dead press", () => {
-    mount({ isAsking: true });
+  /* On the Deck a declined Down went to the resting Ask, 3 of 3 (plan118-B0-LOST-MENUS.json): that is Steam's step here. */
+  it.each([
+    ["present", true],
+    ["gone", false],
+  ])("while an answer is arriving, one Down from the box is on Stop, with the page's focus %s", (_name, focused) => {
+    const { rerender } = mount({ unifiedInput: "how do I parry", showSearchClearButton: true });
     act(() => page.steamMove(box()));
-    page.setFocused(false);
+    page.setFocused(focused);
+    /* Ask is pressed: the microphone turns into Stop and the box is emptied. */
+    rerender(<MainTabUnifiedAskBar {...buildProps({ isAsking: true })} />);
 
-    expect(press("onMoveDown", () => byLabel(STOP))).toBe("declined");
+    expect(press("onMoveDown", () => byLabel(ASK))).toBe("claimed");
 
     expect(nameOf(page.ring())).toBe(STOP);
     expectTogether("Down while asking");
+    expect(page.transfers.map(nameOf)).toEqual([STOP]);
+  });
+
+  it("while an answer is arriving, Left from the resting Ask is on Stop, by Steam's transfer", () => {
+    mount({ isAsking: true });
+    act(() => page.steamMove(byLabel(ASK)));
+    page.setFocused(false);
+
+    expect(press("onMoveLeft", () => null)).toBe("claimed");
+
+    expect(nameOf(page.ring())).toBe(STOP);
+    expectTogether("Left from the resting Ask");
   });
 
   it("walks the strip one stop at a time both ways, no stop twice, and Up comes back to the box", () => {

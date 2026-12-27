@@ -133,8 +133,9 @@ ${M} .bonsai-chats-menu__action--danger,
 ${M} .bonsai-chats-menu__action--danger svg {
   color: #f16a5a;
 }
-/* Greyed: still a stop, A does nothing (or, for Save without the permission, A asks for it). */
-${M} .bonsai-chats-menu__action[data-off="true"] {
+/* Greyed: still a stop, A does nothing (or, for Save without the permission, A asks for it). Only the words and
+   icon fade: fading the button would fade its highlight too. */
+${M} .bonsai-chats-menu__action[data-off="true"] > * {
   opacity: 0.45;
 }
 /* Sum up, from the press to "Summed up" (board 25, tab 9, B). */

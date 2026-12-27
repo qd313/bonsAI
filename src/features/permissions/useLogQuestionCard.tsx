@@ -115,7 +115,7 @@ export function useLogQuestionCard(
     const stillWanted = beginAsk();
     const saved = await savePermission({ steam_logs_read: true, media_library_access: true });
     if (saved && stillWanted()) return send(taken, "allowed");
-    giveBackLogQuestion(taken);
+    giveBackLogQuestion(taken, true);
     if (!saved) toaster.toast(NOT_SAVED_TOAST);
   };
   const notNow = () => {

@@ -321,6 +321,7 @@ async def run_ask_ollama(
         reply_language=reply_language,
     )
     ollama_extras["ask_diagnostics"] = ask_diagnostics
+    ollama_extras["whole_answer_covered"] = cover_ending  # whatever becomes of the answer
     if not installed_tags:
         # Ollama is not installed or cannot be reached: whatever the try order or the policy tier
         # says, there is no model to try. Say the AI is not set up (the screen offers a button to

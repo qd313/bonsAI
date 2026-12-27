@@ -134,17 +134,23 @@ class ArticleLastTests(_CorpusCase):
                 self.assertIsNone(self.found_id(name))
 
 
+def made_up_library(test: unittest.TestCase, games: list) -> sqlite3.Connection:
+    """A library holding only ``games`` (id and title), for one test."""
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    test.addCleanup(conn.close)
+    conn.execute("CREATE TABLE games (game_id INTEGER, app_id TEXT, canonical_title TEXT)")
+    conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
+    conn.executemany("INSERT INTO games VALUES (?, NULL, ?)", games)
+    return conn
+
+
 class FullNameFirstTests(unittest.TestCase):
     """A made-up library holding two games told apart only by what is in the brackets."""
 
     def setUp(self):
-        self.conn = sqlite3.connect(":memory:")
-        self.conn.row_factory = sqlite3.Row
-        self.addCleanup(self.conn.close)
-        self.conn.execute("CREATE TABLE games (game_id INTEGER, app_id TEXT, canonical_title TEXT)")
-        self.conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
-        self.conn.executemany(
-            "INSERT INTO games VALUES (?, NULL, ?)",
+        self.conn = made_up_library(
+            self,
             [(1, "Resident Evil 4"), (2, "Resident Evil 4 (2005)"), (3, "Sonic (Europe)"), (4, "Sonic"),
              (5, "Thing, The"), (6, "The Thing")],
         )
@@ -167,6 +173,30 @@ class FullNameFirstTests(unittest.TestCase):
 
     def test_the_shortcuts_full_name_beats_the_running_name_with_its_tags_cut(self):
         self.assertEqual(self.found_id("Sonic (USA)", shortcut_name="Sonic (Europe)"), 3)
+
+
+class NumberedGamesThatShareAPlainName(unittest.TestCase):
+    """The US "Final Fantasy III" and "II" and the Japanese "Super Mario Bros. 2" are other games than
+    the plain names. A library note for the plain name must not reach them."""
+
+    def setUp(self):
+        self.conn = made_up_library(self, [(1, "Final Fantasy III"), (2, "Final Fantasy II"), (3, "Super Mario Bros. 2")])
+
+    def found_id(self, app_name: str):
+        return _resolve_game_id(self.conn, app_id="", app_name=app_name, shortcut_name="")[0]
+
+    def test_the_three_keep_their_tag_and_get_no_note_of_the_plain_name(self):
+        for name in ("Final Fantasy III (USA)", "Final Fantasy III (U) [!]", "Final Fantasy III (USA) (Rev 1)",
+                     "Final Fantasy II (USA)", "Super Mario Bros. 2 (Japan)", "Super Mario Bros. 2 (J) (V1.0)"):
+            with self.subTest(name=name):
+                self.assertIsNone(self.found_id(name))
+
+    def test_the_same_tag_of_another_country_still_comes_off(self):
+        for name, own_id in (("Final Fantasy III (Japan)", 1), ("Final Fantasy II (Japan)", 2),
+                             ("Super Mario Bros. 2 (USA)", 3), ("Final Fantasy III", 1),
+                             ("Final Fantasy III (Rev 1)", 1)):
+            with self.subTest(name=name):
+                self.assertEqual(self.found_id(name), own_id)
 
 
 if __name__ == "__main__":

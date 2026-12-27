@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
   answerKeepsAShutCover,
   extractAskedBeatEntity,
+  protectedNamesFromNotes,
   shouldUnwrapSpoilerFence,
   unwrapAskedEntitySpoilerFences,
 } from "./unwrapAskedEntitySpoilerFences";
 
 describe("unwrapAskedEntitySpoilerFences", () => {
+  it("does not take a place alone for the thing asked about", () => {
+    expect(extractAskedBeatEntity("How do I survive in Greenpath?")).toBe("");
+    const hidden = "```bonsai-spoiler\nHornet waits in Greenpath.\n```";
+    expect(unwrapAskedEntitySpoilerFences(hidden, { question: "How do I survive in Greenpath?", askedEntity: "" })).toBe(hidden);
+    expect(extractAskedBeatEntity("How do I beat Hornet in Greenpath?")).toBe("Hornet in Greenpath");
+  });
+
   it("extracts Glyphid Dreadnought from beat phrasing", () => {
     expect(extractAskedBeatEntity("How do I beat Glyphid Dreadnought?")).toBe(
       "Glyphid Dreadnought"
@@ -467,5 +475,29 @@ describe("a cover opens for the name of the thing asked about, never for an ordi
   ];
   it.each(ORDINARY)("stays shut when only ordinary words match: %s", (asked, cover) => {
     expect(opens(cover, `How do I beat ${asked}?`)).toBe(false);
+  });
+});
+
+describe("a protected note titled by a name and a place", () => {
+  const note = {
+    name: "Hornet in Greenpath",
+    kind: "boss",
+    card: "She lunges.",
+    trust_tier: "",
+    source_host: "",
+    source_license: "",
+    domain: "strategy",
+    game_title: "Hollow Knight",
+    spoiler_protected: true,
+  };
+  /* The AI wrote the cover itself, and the question holds the place the cover also names. */
+  const cover = "```bonsai-spoiler\nIn Greenpath waits Hornet.\n```";
+  const question = "how do I beat Greenpath?";
+
+  it("keeps a cover on the name alone shut", () => {
+    expect(unwrapAskedEntitySpoilerFences(cover, { question, protectedNames: [note.name] })).not.toContain("```");
+    const protectedNames = protectedNamesFromNotes([{ ...note, spoiler_short_name: "Hornet" }]);
+    expect(protectedNames).toEqual(["Hornet in Greenpath", "Hornet"]);
+    expect(unwrapAskedEntitySpoilerFences(cover, { question, protectedNames })).toBe(cover);
   });
 });

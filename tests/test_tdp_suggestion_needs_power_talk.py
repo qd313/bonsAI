@@ -33,6 +33,45 @@ POWER_ANSWER = (
 )
 
 
+BLOCK = '```json\n{"tdp_watts": 10, "gpu_clock_mhz": null}\n```'
+
+# Game advice short enough to pass for a lead-in (plan 118, package 9).
+SHORT_GAME_ANSWERS = (
+    "Hit the mask with a down slash, then heal.",
+    "Bomb the cracked wall behind the statue.",
+    "Use the glowing lever, then run for the door before it shuts.",
+)
+# Short words that only hand the block over, or that name a setting: the block still counts.
+SHORT_POWER_LEAD_INS = (
+    "",
+    "Sure thing.",
+    "Here you go:",
+    "Here is what I would try for this one:",
+    "**Try these settings.**",
+    "This will keep your Deck cooler.",
+    "This should save some battery while you play.",
+    "Try 8 W and a 40 FPS cap.",
+)
+
+
+# Ten short replies to a power block. Six show by their own words that the block belongs there; four
+# do not, and keep it only because the person asked about power.
+HANDED_OVER_PLAINLY = (
+    "Sure thing!",
+    "Got it.",
+    "Here are the settings:",
+    "Set TDP to 9.",
+    "A 40 FPS cap works well here.",
+    "This should help with battery life.",
+)
+HANDED_OVER_IN_OTHER_WORDS = (
+    "Sure, here's what I'd do.",
+    "Lower the limit a bit and you're good.",
+    "Here is a good starting point.",
+    "Give this a go and see how it feels.",
+)
+
+
 def _ask(response: str, question: str):
     plugin = _FakePlugin({"latency_timeouts_custom_enabled": False, "input_sanitizer_user_disabled": False, "capabilities": {}})
     plugin._ollama_result = {"success": True, "response": response, "model": "test-model"}
@@ -65,6 +104,43 @@ class BossAnswerGivesNoPowerSuggestion(unittest.TestCase):
         self.assertEqual(
             parse_tdp_recommendation(text, 3, 15, 200, 1600), {"tdp_watts": 8, "gpu_clock_mhz": None}
         )
+
+    def test_a_very_short_game_answer_shows_no_wattage(self):
+        """The level the Deck check looks at: what the screen receives. The raw block is gone too."""
+        for words in SHORT_GAME_ANSWERS:
+            with self.subTest(words=words):
+                result = _ask(f"{words}\n\n{BLOCK}", "How do I beat this boss in Hollow Knight")
+                applied = result.get("applied") or {}
+                self.assertFalse(applied.get("suggestion"), applied)
+                self.assertNotIn("tdp_watts", result.get("response") or "")
+
+    def test_a_short_hand_over_or_a_named_setting_still_counts(self):
+        for words in SHORT_POWER_LEAD_INS:
+            with self.subTest(words=words):
+                rec = parse_tdp_recommendation(f"{words}\n{BLOCK}", 3, 15, 200, 1600)
+                self.assertEqual(rec, {"tdp_watts": 10, "gpu_clock_mhz": None})
+
+    def test_a_power_question_keeps_the_button_on_every_short_reply(self):
+        for words in HANDED_OVER_PLAINLY + HANDED_OVER_IN_OTHER_WORDS:
+            with self.subTest(words=words):
+                applied = _ask(f"{words}\n{BLOCK}", "How do I get more battery life?").get("applied") or {}
+                self.assertEqual((applied.get("suggestion") or {}).get("tdp_watts"), 10)
+
+    def test_a_game_question_keeps_the_button_only_when_the_reply_shows_it(self):
+        """Power that is a game's own does not make it a power question either."""
+        for question in (
+            "How do I beat this boss in Hollow Knight",
+            "How do I save power for the boss?",
+            "How do I cut power to the laser grid?",
+        ):
+            for words in HANDED_OVER_PLAINLY + HANDED_OVER_IN_OTHER_WORDS:
+                with self.subTest(question=question, words=words):
+                    applied = _ask(f"{words}\n{BLOCK}", question).get("applied") or {}
+                    self.assertEqual(bool(applied.get("suggestion")), words in HANDED_OVER_PLAINLY, applied)
+
+    def test_a_long_answer_about_something_else_still_shows_none_after_a_power_question(self):
+        applied = _ask(BOSS_ANSWER, "How do I get more battery life?").get("applied") or {}
+        self.assertFalse(applied.get("suggestion"), applied)
 
     def test_a_long_answer_about_power_in_plain_words_keeps_its_suggestion(self):
         """Power wording that has nothing to do with the word 'tdp' still counts."""

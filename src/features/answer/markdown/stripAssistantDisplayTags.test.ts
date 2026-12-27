@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { stripAssistantDisplayTags } from "./stripAssistantDisplayTags";
 
 describe("stripAssistantDisplayTags", () => {
+  it("draws the AI's math-style arrow as an arrow, not as code", () => {
+    expect(stripAssistantDisplayTags("Settings $\\rightarrow$ Display $ \\rightarrow $ Brightness.")).toBe(
+      "Settings \u2192 Display \u2192 Brightness.",
+    );
+    expect(stripAssistantDisplayTags("It costs $5, then $rightarrow$ stays.")).toBe("It costs $5, then $rightarrow$ stays.");
+  });
+
   it("removes closed bonsai-status tags", () => {
     const raw = "<bonsai-status>Checking GPU</bonsai-status>\n\nHello.";
     expect(stripAssistantDisplayTags(raw)).toBe("Hello.");

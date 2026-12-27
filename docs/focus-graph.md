@@ -47,7 +47,7 @@ it lands, so it does not replace reading this page first.
    (`DeckFocusSlider.tsx`).** *Why:* stepping the value from `onButtonDown` let Steam's own move carry the same press out
    to the Quick Access rail, because `onButtonDown`'s return value does not consume a direction (ONBUTTONDOWN-AUDIT-01,
    2026-09-03). The knob draws its own ring and Steam's is switched off, because Steam places its ring once and the knob
-   moves after it (2026-10-07).
+   moves after it (2026-10-07). It hears of the ring through `highlightCalls` (rule 21), so its frame also shows with the page's focus gone.
 5. **A handler that returns `true` claims the press, and one that returns `false` hands it to Steam. Never claim a press
    that moved nothing, and never let a handler throw.** *Why:* a throw hands the press back to Steam, which then steps
    along its own order (the Search tab, build 649daecc). A container's last stop that claims Down unconditionally
@@ -127,6 +127,9 @@ it lands, so it does not replace reading this page first.
     page's focus present and gone (`uiWindowMissingFocus`). *Why:* a plain step claimed the press and left the ring behind
     (the chip grid, the answer's sections, the suggestion chips), and Down was stuck in a long answer until the panel was
     closed and opened again.
+    **Whatever a control does when the ring lands on it hangs on `highlightCalls` (`highlightCalls.ts`), never on `onFocus`
+    alone.** *Why:* the page's focus event does not come then, Steam's own call (`onGamepadFocus`) does, 12 of 12 times, 4 to
+    29 ms after the button. With the focus present both come, and `highlightCalls` makes them one landing.
 22. **A dead end holds Left and Right, and the third Left in a row goes out to Steam's menu.** An unclaimed Left carries the
     ring into Steam's Quick Access rail, and an unclaimed Right at the last control carries it out of the plugin. So a
     stop with nothing to its side claims the press. Since plan 105 the third Left in a row at such a stop is declined on
@@ -138,7 +141,9 @@ it lands, so it does not replace reading this page first.
     control whose A costs something: "Ask anyway" sends a question the warning says may freeze the Deck.
 24. **Two presses must not do two things.** The acting button of a confirm box swallows A, OK, Enter and a tap for half a
     second after the box shows (`useConfirmGap.ts`), and a job's Cancel ignores A in its first half second
-    (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. *Why:* a
+    (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. The question
+    box ignores A for half a second after Retry, "Tell me more", a choice or "Still stuck" brought the ring there, counted
+    from the ring's arrival, never after a walk there (`takeQuestionBoxAfterPress`, `questionBoxFastPress.ts`). *Why:* a
     double press must not start and cancel at once, or stop the second job when it was aimed at the first.
 
 **Proving it**
@@ -456,8 +461,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The question's text and Retry** (a Retry icon on the question's left, only on the newest question). **Left from the
   question reaches Retry and Right comes back. Up and Down never land on Retry,** with one known fault: the first Up out of
   a freshly drawn answer does (roadmap, 2026-12-22). Down from the text enters the answer, or
-  the notes line or the Show reasoning line when the turn has one. Left is greyed during an answer. Owner:
-  `buildTurnHeaderElement.tsx`. Pinned by `buildTurnHeaderElement.test.tsx`,
+  the notes line or the Show reasoning line when the turn has one. Retry is greyed while an answer is on its way: Left
+  holds twice then, and the third goes to Steam's menu. Owner: `buildTurnHeaderElement.tsx`. Pinned by
+  `buildTurnHeaderElement.test.tsx`, `MainTabChatTranscript.leftWhileWriting.test.tsx`,
   `MainTabChatTranscript.retryNotAStop.test.tsx` and `MainTabChatTranscript.headerRingRestore.test.tsx` (the live row
   replaced: the ring goes to the same stop on the saved question, and only if nothing else holds it). *Why:* Retry rides on the question above the answer, so an Up or Down that tried it first looped.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
@@ -471,8 +477,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   key is written into `userNotesStore.ts` when the sheet opens (rule 20), and the claim ends at the person's next press.
 - **The Show reasoning line and its open block** (one line, then a block that is a stop when open). Down from the open
   line lands on the block and Down from the block goes into the answer. Up from the block returns to the line. B closes
-  the block and leaves the ring on the line. Owner: `buildReasoningFoldElement.tsx`. Pinned by
-  `MainTabChatTranscript.reasoningBlockStop.test.tsx`.
+  the block and leaves the ring on the line. The block places itself once at each landing, its start under the header or its
+  end on the dock. Owner: `buildReasoningFoldElement.tsx`. Pinned by `MainTabChatTranscript.reasoningBlockStop.test.tsx` and
+  `reasoningBlock.lostFocus.test.tsx` (three scroll rules, the page's focus gone too).
 - **The summed-up note** (one stop, `summary-note`, with its own nav node, drawn above the newest saved answer, after the
   question, the notes line and the reasoning line). Down goes to the answer's first section, Up goes to the line above
   (`focusSummaryRowAboveAnswer`, named, not Steam's guess: on the old layout Steam's own Up from the first section went to
@@ -507,19 +514,27 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   ring for another reason, the ring goes on as Down would. "Did it work?" is no neighbour: its pair stands above the
   question box. Owner: `tellMeMore.ts` and `FoldableAnswer.tsx`. Pinned by `MainTabChatTranscript.tellMeMore.test.tsx`
   (three scroll rules, the page's focus gone too).
+- **Any button that asks, while the microphone still listens.** The recording ends and is read first, and the question goes
+  out after that. The ring goes to the question box at the press, as always, and once more by transfer when the question
+  really goes out, because the send takes the page's focus off whatever has it. Owner: `useVoiceAskWithReadAloud.ts`.
+  Pinned by `buttonsWhileRecording.test.tsx` (the page's focus gone too).
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the
-  line, and A or B there shuts the cover. B on a word is the word's own. Only the line has no nav node of its own, so with
-  the page's focus gone Steam may ring the box instead, and the press still moves. Pinned by
-  `answerBubbleNavigation.openCovers.test.ts` and
+  line, and A or B there shuts the cover. When other words take the opened cover's place while an answer is written, it
+  shuts by itself, and the ring goes to the shut cover if it stood on this one (`openedCoverWords.ts`).
+  B on a word is the word's own. The cover and the line each have a nav node of their
+  own, so both are the same stops with the page's focus gone, and `coverRing.ts` carries the ring from one to the other.
+  Pinned by `MainTabChatTranscript.wordsLostFocus.test.tsx`, `answerBubbleNavigation.openCovers.test.ts` and
   `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
 - **The ring on a word inside a section, or round the whole answer.** With the page's focus gone, Steam may keep the ring
   on a section's first underlined word, and Down and Up then scroll on past it and never bring the panel back
   (`answerBubbleBoxLanding.ts`). Pinned by `answerBubbleNavigation.ringFollowsScroll.test.ts`. Steam also puts the ring round
   the whole answer when LB and RB leave the Main tab and come back, or when a redraw takes the section that held it. After
   LB and RB the ring is handed on to the section that was left, which stands where it stood (`leaveMainWithPlace`,
-  `ringBackOnAnswer`, `answerBubbleReturn.ts`, pinned by `MainTabChatTranscript.readingPlace.test.tsx`). Otherwise the
+  `ringBackOnAnswer`, `answerBubbleReturn.ts`, pinned by `MainTabChatTranscript.readingPlace.test.tsx`). The page stands
+  there from the first picture on, before the ring is back (`holdPlaceOnReturn.ts`), and an answer that ended meanwhile keeps
+  its place under its new key (`renameAnswer`). Both pinned by `MainTabChatTranscript.backOnMain.test.tsx`. Otherwise the
   bubble is no stop, so one press leaves it. Down puts the ring on the uppermost section showing. Up puts it on the topmost
   section that is whole on screen, or with none whole, on the one showing the most (`stepIntoPartFromWhole`,
   `answerBubbleUpFromWhole.ts`). With the answer's top on screen, Up leaves the answer at once. Pinned by
@@ -573,7 +588,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   and Right step through the chips in drawn order, row after row. Up and Down move to the row above or below, onto the
   chip nearest across. Up from the top row and Left from the first chip go to the Hide details line. Down from the bottom
   row goes past the panel. Down, Right or A on the Session chip enters its box, onto Sum up this chat, and Up from Sum up
-  returns to the Session chip. The box lists the newest five questions and "Show all N". B from any chip or inside the
+  returns to the Session chip. Left on Sum up, on its card and on a question holds twice and the third goes to Steam's menu. The box lists the newest five questions and "Show all N". B from any chip or inside the
   Session box closes the whole panel and hands the ring back to the line. Owner: `ContextChipLadder.tsx`,
   `chipLadderGrid.ts`, `useChipGridOrder.ts`, `SessionContextStrip.tsx`, `buildDetailsPanelElement.tsx`. Pinned by
   `ContextChipLadder.gridWalk.test.tsx` (every walk, the open box above the dock), `ContextChipLadder.sessionWalk.test.tsx`
@@ -624,7 +639,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
-  picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
+  picks; from below on another one when the card names it (`entryNavFromBelow`, asked for by `chipRowExitUp` as
+  `chat-end-card-from-below`). Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
   else the box. Right holds, and Left holds twice and the third goes to Steam's menu. A card moves the ring between its own
   buttons by itself. When it goes away under the ring, the ring goes to the card in its place, else down. Pinned by
   `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone), and the chain by
@@ -643,9 +659,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   box. Owner: `AllowCard.tsx` (`entryNav` is Another game's node) and `useProtonFolderCard.tsx`. Pinned by
   `useProtonFolderCard.walk.test.tsx` (three scroll rules, the page's focus present and gone).
 - **"Which step goes wrong?"** (one stop per step, then "Something else", in the same place). After "Still stuck" the
-  plugin hands the ring to the first step. Down and Up go step by step, by transfer. Up from the first, Down from the
+  plugin hands the ring to the first step. Down from above comes in on the first step too, Up from below on "Something
+  else". Down and Up go step by step, by transfer. Up from the first, Down from the
   last, Left and Right are the place's own. A on a step puts the ring on the question box, and one question goes out
-  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on it. Owner:
+  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on "Still stuck",
+  where the card came from (`entersOnRight`, for a second after the B). Owner:
   `WhichStepCard.tsx` and `useDidItWork.tsx`. Pinned by `useDidItWork.test.tsx` (three scroll rules, the page's focus
   present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
@@ -659,7 +677,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The dock's slot above the question box** (one stop, `DetailsSlot.tsx`: the suggestion chips, or a copy of the Show
   details line while an answer is read with its own line out of sight). The walk remembers which face it met (the line or
   the chips) for as long as the ring is in the newest answer or the dock, so Up from the box lands on the line, Up again
-  on the answer's own line, and Down from there lands on the slot's line, then the box. Pinned by
+  on the answer's own line, and Down from there lands on the slot's line, then the box. The ring is never left on the face
+  that is hidden: it goes to the one shown. That is also the way back to Main after a round of the tabs, where Steam lands
+  the ring on the hidden chip behind the line and the browser would drop it 50 ms later. Pinned by
   `DetailsSlot.deck.test.tsx`. **With the page in the middle of an answer** (a finger or a stick moved it there: Down
   alone always ends at the answer's end) Up from the slot, either face, goes to the words just above: the lowest section
   that is whole on screen or fills half of it, brought to the middle, a taller one with its start at the top
@@ -673,7 +693,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   ever. Owner: `MainTabPresetRow.tsx`, `DetailsSlot.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` (two, one and
   none, with the page's focus and without).
 - **"I beat ..." and "Still stuck" in place of the suggestions** (two stops side by side, whatever the suggestion count). The same
-  moves as two suggestion chips, and Up from the box lands on the left one. A pair waits to come until the ring has left
+  moves as two suggestion chips, but each button stands in a `Focusable` with its own nav node, so Left and Right between
+  them are transfers. Up from the box lands on the left one. A pair waits to come until the ring has left
   the row. When it goes from under the ring (its own press, a new answer), the ring is handed on to what the slot then
   holds, or to the box, unless something has taken it already. The Show details copy does not take the pair's place: Down
   from the answer's own line lands on the pair, and Up from the pair goes back to that line. Owner:
@@ -709,11 +730,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 
 - **The question box and the strip** (the box, then the paperclip, mode button, mic or Stop, X only while the box has words,
   and the small Ask. The game tag is a label, not a stop, until the game has an achievement missing: next entry). Down from the box lands on Ask, or on Stop while an answer is
-  being written (Ask rests then). Up from the mode button, the mic or Stop, the X and Ask lands on the box by transfer. Up from the paperclip goes to the character picture when it shows, else it is Steam's own step onto the box (the test pins the case with no character). Right walks
+  being written (Ask rests then), both by transfer: every hop onto the mic or Stop is one, page focused or not (`ask-mic`). Up from the mode button, the mic or Stop, the X and Ask lands on the box by transfer. Up from the paperclip goes to the character picture when it shows, by transfer (`ask-character`, with Down from the picture back; `MainTabUnifiedAskBar.character.test.tsx`, page focused or not), else it is Steam's own step onto the box (the test pins the case with no character). Right walks
   paperclip, mode, mic or Stop, X, Ask and holds on Ask, and Left walks back and holds on the paperclip, the third Left in a
   row going to Steam's menu. While an answer is written Ask and the paperclip rest, so the walk ends on Stop or on the X, and
   its left end is the mode button. Down from the strip is left to Steam, with the download bar's Cancel the one exception
   (section 4.1). With a screenshot attached, its row sits between the strip and the bar and is a stop (`ask-attachment-row`).
+  The box's A opens Steam's keyboard, except in the half second of rule 24 (`questionBoxFastPress.test.tsx`).
   A or a tap on Ask asks, Steam's keyboard closes if it was up, and the ring goes to the box. Enter in the box sends through the same hand-off. Owner:
   `MainTabUnifiedAskBar.tsx`, `AskStripSendButtons.tsx`, `AskStripGameTag.tsx`, `useMainTabAskBarFocus.ts`. Pinned by
   `MainTab.askStrip.deck.test.tsx` (the strip, its ends, the walks with and without an answer being written),
@@ -736,11 +758,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   chosen now, asked for only once the menu is placed. Up and Down walk the rows, Down on the last holds, Up from the first,
   B, or A on a row closes the menu and hands the ring back to the mode button, and Left and Right do nothing. Each row is a
   `Focusable` with its own nav node, so every hop is Steam's transfer (rules 3 and 21). Pinned by
-  `MainTabAskModeMenuPopover.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
+  `askBarMenus.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
 - **The paperclip's menu** opens upward with the ring on its first row that can be used. Up from the first row or B closes
-  it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. Pinned by
-  `MainTabAttachMenuPopover.test.tsx` (standing wholly above the paperclip, its keys, and the row it asks for: the first
-  that can be used, or the first when both are greyed). **Not pinned:** that Steam's ring follows to that row.
+  it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. A greyed
+  row stays a stop. Its rows are built as the mode menu's, on the shared `useMenuUnderButton.ts`. Pinned by
+  `askBarMenus.ring.test.tsx` (the same walk, the page's focus present and gone) and `MainTabAttachMenuPopover.test.tsx`
+  (standing wholly above the paperclip, its keys, and the row it asks for: the first that can be used, or the first when both are greyed).
 
 ### 4.4 The other tabs
 
@@ -831,6 +854,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The Settings tab** (eight sections: Chat, Spoilers, Characters, Screenshots, Voice input, Permissions, Reset and
   developer, About). Chat is three rows: Text size, Suggestion chips, the "Remember what I typed" switch. About has an
   entry of its own (below).
+  **The accent menu** (Characters, "Accent intensity") opens upward with the ring on the choice that is set. Up and Down walk
+  the four, Down on the last holds, Up from the first, B or a pick closes it and hands the ring back to the accent control,
+  and Down from that control goes into the menu while it is open. Built on `useMenuUnderButton.ts`, as the question box's
+  menus are. The page turns only as far as the lit choice needs (`nudgeTabBodyTo`). Pinned by `accentMenu.ring.test.tsx` (the page's focus present and gone, three scroll rules).
   **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
   but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
   download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:
@@ -963,9 +990,9 @@ a dead end (bonsAI holds Left, nothing moves)
 ```
 
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
-  while an answer is written), an answer's sections, the open reasoning block, the notes block, the Show details line (and its
+  while an answer is written), the newest question's text while an answer is on its way, an answer's sections, the open reasoning block, the notes block, the Show details line (and its
   copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
-  the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, the Show details chips' first
+  the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,
   choice rows, the About dropdown, plain buttons, Decky's back arrow) nothing changed. The tab bar keeps wrapping and never counts.

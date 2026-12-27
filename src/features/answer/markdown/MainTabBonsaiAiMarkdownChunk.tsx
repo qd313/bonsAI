@@ -47,7 +47,7 @@
  * Gotchas:
  * - Revealing or hiding a spoiler unmounts the Focusable the D-pad ring was
  *   sitting on. Steam then leaves the ring unowned, or drops it somewhere
- *   unrelated, unless something hands it back — see focusSpoilerFence() and
+ *   unrelated, unless something hands it back — see ringOnTwin() and
  *   the restoreRingRef note inside BonsaiSpoilerFence for how this file
  *   catches that.
  * - The expanded spoiler's own B-button handling goes through
@@ -61,7 +61,10 @@ import { isValidElement, memo, useCallback, useEffect, useMemo, useRef, useState
 import ReactMarkdown from "react-markdown";
 import { Focusable } from "@decky/ui";
 
-import { focusSpoilerFence, registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
+import { mayStayOpen } from "../../spoilers/openedCoverWords";
+import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { ringOnTwin } from "../../../shared/dpad/coverRing";
+import { registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { isOkDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import {
   GLOSSARY_HIT_CLASS,
@@ -73,6 +76,8 @@ import { useGlossaryTerms, type DrgGlossaryTerm } from "../../glossary/glossaryS
 import { SCRAMBLE_SLOT_MARK } from "../stream/streamScrambleMath";
 import { protonPathCode } from "../../proton-folder/protonPathCode";
 import { textPx } from "../../../styles/textPx";
+import { keepSentencesBesideMarks } from "../../spoilers/keepSentencesBesideMarks";
+import { PANEL_REMARK_PLUGINS } from "./markdownFenceReader";
 
 /** Per-mount counter for spoiler fence ids; only needs to be unique among mounted fences. */
 let spoilerFenceSeq = 0;
@@ -321,10 +326,11 @@ function buildMdComponents(args: MdArgs): Components {
       const isSpoiler =
         typeof className === "string" && className.split(/\s+/).includes("language-bonsai-spoiler");
       if (isSpoiler && depth === 0 && !spoilerMaskingEnabled) {
-        const raw = fenceBodyText(children);
+        const raw = keepSentencesBesideMarks(fenceBodyText(children));
         if (!raw.trim()) return null;
         return (
           <ReactMarkdown
+            remarkPlugins={PANEL_REMARK_PLUGINS}
             rehypePlugins={[rehypeGlossaryFirstUse(glossaryTerms(), NOTHING_USED)]}
             components={rulesInsideSpoiler()}
           >
@@ -333,7 +339,7 @@ function buildMdComponents(args: MdArgs): Components {
         );
       }
       if (isSpoiler && depth === 0 && spoilerMaskingEnabled) {
-        const raw = fenceBodyText(children);
+        const raw = keepSentencesBesideMarks(fenceBodyText(children));
         if (!raw.trim()) return null;
         return (
           <BonsaiSpoilerFence
@@ -419,7 +425,7 @@ function buildMdComponents(args: MdArgs): Components {
  *    flag set only when a D-pad press caused the toggle — a mouse or touch
  *    tap needs no help, since nothing about a click depends on the ring.
  * 3. After a D-pad toggle actually renders, hand the ring to whichever
- *    element just mounted, with focusSpoilerFence().
+ *    element just mounted, with ringOnTwin().
  * 4. gamepadReveal() and gamepadCollapse() both set that flag before
  *    changing the open state, so step 3 knows to run.
  * 5. While closed: a Focusable cover. A button press (A) reveals it; every
@@ -437,6 +443,12 @@ function BonsaiSpoilerFence(props: {
 }) {
   const { body, defaultExpanded, innerComponents, innerPlugins } = props;
   const [open, setOpen] = useState(defaultExpanded);
+  /** The words the reader pressed on, or null: opening counts for them (openedCoverWords.ts), not for this place. */
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const reveal = () => {
+    setOpenedOn(body);
+    setOpen(true);
+  };
   // Stable per-mount id so this fence can be registered and de-registered without a DOM lookup.
   const fenceIdRef = useRef<string>("");
   if (!fenceIdRef.current) {
@@ -473,24 +485,34 @@ function BonsaiSpoilerFence(props: {
    * arbitrary: measured on device, A on the masked fence moved
    * focus to "nothing", and the same drop was seen landing on Quick Access chrome.
    * The counterpart Focusable mounts in the same render, so once React commits, hand the ring to
-   * it with `focusSpoilerFence` — a plain `.focus()` on these nodes moves Steam's ring (measured
+   * it with `ringOnTwin` — a plain `.focus()` on these nodes moves Steam's ring (measured
    * on device).
    */
+  /* The cover's and the hide line's own Steam handles, kept for the fence's whole life. `focusable` beside them makes
+     Steam's move land on the stop itself, not on the button inside it (coverRing.ts). */
+  const [coverNav, hideLineNav] = [useRef(null), useRef(null)];
   const restoreRingRef = useRef(false);
   useEffect(() => {
     if (!restoreRingRef.current) return;
     restoreRingRef.current = false;
-    focusSpoilerFence(open ? collapseElRef.current : revealElRef.current);
+    ringOnTwin(open ? collapseElRef.current : revealElRef.current);
   }, [open]);
   const gamepadReveal = () => {
     restoreRingRef.current = true;
     registerSpoilerFence(fenceIdRef.current, null);
-    setOpen(true);
+    reveal();
   };
   const gamepadCollapse = () => {
     restoreRingRef.current = true;
     setOpen(false);
   };
+  /* Shut in the same drawing that brings the other words, so they are never on the page. The ring goes along only
+     when it stood on this cover: the reader may be anywhere else. */
+  if (open && !defaultExpanded && openedOn !== null && !mayStayOpen(openedOn, body)) {
+    const drawn = collapseElRef.current?.parentElement;
+    restoreRingRef.current = Boolean(drawn && (drawn.querySelector(".gpfocus") || drawn.contains(drawn.ownerDocument.activeElement)));
+    setOpen(false);
+  }
 
   if (!open) {
     // Mirror ContextChipLadder: Deck Focusable owns A / D-pad; native button is click-only.
@@ -502,7 +524,9 @@ function BonsaiSpoilerFence(props: {
         ref={(el: HTMLElement | null) => {
           revealElRef.current = el;
           registerSpoilerFence(fenceIdRef.current, el, gamepadReveal);
+          registerRowNav(el, coverNav);
         }}
+        {...({ navRef: coverNav, focusable: true } as Record<string, unknown>)}
         onActivate={gamepadReveal}
         onButtonDown={(evt: unknown) => {
           /* A only. `onButtonDown` fires for every button, so anything else has to fall through to
@@ -525,7 +549,7 @@ function BonsaiSpoilerFence(props: {
       >
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={reveal}
           style={{
             background: "none",
             border: "none",
@@ -575,7 +599,9 @@ function BonsaiSpoilerFence(props: {
         ref={(el: HTMLElement | null) => {
           collapseElRef.current = el;
           registerOpenCoverHideLine(fenceIdRef.current, el);
+          registerRowNav(el, hideLineNav);
         }}
+        {...({ navRef: hideLineNav, focusable: true } as Record<string, unknown>)}
         onActivate={gamepadCollapse}
         onButtonDown={(evt: unknown) => {
           /* Same rule as the masked fence: A collapses, every other button navigates. */
@@ -618,7 +644,7 @@ function BonsaiSpoilerFence(props: {
           Spoiler — tap to hide
         </button>
       </Focusable>
-      <ReactMarkdown components={innerComponents} rehypePlugins={innerPlugins}>
+      <ReactMarkdown components={innerComponents} remarkPlugins={PANEL_REMARK_PLUGINS} rehypePlugins={innerPlugins}>
         {body}
       </ReactMarkdown>
     </div>
@@ -652,6 +678,9 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
    * cover, and new rules would shut that cover and leave the highlight on nothing, even for a game with no
    * words. The new list still reaches the page: it redraws this component, and the parse step below marks
    * the words in the kept answer.
+   *
+   * The scramble's slot too: it leaves a part of the answer when the arriving words move on or the answer ends,
+   * and new rules at that moment would shut a cover the reader has just opened there.
    */
   const explainFurtherRef = useRef(props.onDrgGlossaryExplainFurther);
   explainFurtherRef.current = props.onDrgGlossaryExplainFurther;
@@ -662,6 +691,9 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
   );
   const glossaryTermsRef = useRef(glossaryTerms);
   glossaryTermsRef.current = glossaryTerms;
+  const slotRef = useRef(scrambleSlotRef);
+  if (scrambleSlotRef) slotRef.current = scrambleSlotRef; // kept after it is gone, so the slot can report its end
+  const fillSlot = useCallback((el: HTMLSpanElement | null) => slotRef.current?.(el), []);
   const components = useMemo(
     () =>
       buildMdComponents({
@@ -670,11 +702,10 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
         depth: 0,
         glossaryTerms: () => glossaryTermsRef.current,
         onDrgGlossaryExplainFurther: hasExplainFurther ? onDrgGlossaryExplainFurther : undefined,
-        scrambleSlotRef,
+        scrambleSlotRef: fillSlot,
       }),
-    // `scrambleSlotRef` is kept stable by the scramble for its whole life; the callback is stable
-    // by construction above.
-    [masking, defaultEx, hasExplainFurther, onDrgGlossaryExplainFurther, scrambleSlotRef]
+    // Both callbacks are stable by construction above.
+    [masking, defaultEx, hasExplainFurther, onDrgGlossaryExplainFurther, fillSlot]
   );
 
   /*
@@ -695,7 +726,7 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
   );
 
   return (
-    <ReactMarkdown components={components} rehypePlugins={rehypePlugins}>
+    <ReactMarkdown components={components} remarkPlugins={PANEL_REMARK_PLUGINS} rehypePlugins={rehypePlugins}>
       {props.source}
     </ReactMarkdown>
   );

@@ -161,7 +161,7 @@ describe("the note under the checklist title names only real actions (plan 96, F
     const note = container.querySelector(".bonsai-strategy-checklist-note")?.textContent ?? "";
     expect(note).toContain("new question about a boss or a place");
     expect(note).not.toContain("Strategy");
-    expect(note).toContain("Clear cache");
+    expect(note).toContain("Clear session");
     expect(note).toContain("Clear all data");
   });
 

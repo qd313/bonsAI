@@ -386,6 +386,7 @@ def cover_named_spoilers(
     protected_names: Sequence[str],
     *,
     hold_back_incomplete_trailing: bool = False,
+    answer_is_whole: bool = True,
 ) -> str:
     """Wrap the whole sentence(s) naming a protected thing in a ```bonsai-spoiler``` fence.
 
@@ -416,7 +417,8 @@ def cover_named_spoilers(
     names = [n.strip() for n in protected_names if (n or "").strip()]
     if not names:
         return response_text
-    response_text = move_midline_fence_openers_to_line_start(response_text)
+    whole = answer_is_whole and not hold_back_incomplete_trailing
+    response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole)
     segments = _split_fenced_segments(response_text)
     if not segments:
         return response_text
@@ -564,7 +566,8 @@ def build_live_spoiler_cover(
     def _answer(text: str, done: bool) -> str:
         if not cover_needed or not text:
             return text
-        return cover_named_spoilers(text, names, hold_back_incomplete_trailing=not done)
+        # Never read as whole here: a cut answer also ends ``done``, and the finished reply is read again.
+        return cover_named_spoilers(text, names, hold_back_incomplete_trailing=not done, answer_is_whole=False)
 
     def _thinking(text: Optional[str], done: bool) -> Optional[str]:
         if text is None or not cover_needed or not text:

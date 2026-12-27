@@ -61,12 +61,19 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   "My game will not start under Proton, what should I try first", 0.6.0 with the trial library 2026.12.25 (`workshop:test-evidence/plan117-C10-ASKFIRST-A.json`). Nobody has judged whether the answer itself was right.
 - ★ `[KB]` **A question about who a Portal 2 name is gets a wrong answer, with the notes on and off** — **OPEN, found 2026-12-24 (plan 114).**
   A note is missing or is not used (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`).
+  **2026-12-26:** the new note built for this (not joined) would make the button say "Wheatley the core".
 - ★ `[KB]` **The AI mixes up one of Portal 2's gels** — **OPEN, found 2026-12-24 (plan 114).**
   Seen in an answer about the gels (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`).
 - ★ `[KB]` **Note cards show "Desktop_mode" and "Steam_input" with the underscore** — **OPEN, found 2026-12-25 (plan 117).**
   Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`).
 - ★ `[KB]` **With the notes off, an answer put a place of another game into Hollow Knight** — **OPEN, found 2026-12-25 (plan 117).**
   Nothing said it was not from the notes (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`).
+- ★ `[KB]` **The "No close match" check treats British and American spelling as two words** — **OPEN, found 2026-12-26 (plan 118).**
+  The search itself treats them as one. Read from the code.
+- ★ `[KB]` **The tap-to-explain texts still hold about 43 British spellings** — **OPEN, found 2026-12-26 (plan 118).**
+  The pass over the notes did not cover them.
+- ★ `[KB]` **After 3 seconds the meaning search gives way to the word search without saying so** — **OPEN, found 2026-12-26 (plan 118).**
+  Then a note can be missed on a busy machine. Seen while measuring on the PC.
 - ★★ `[KB]` `[reply]` **"How do I free up space on my SD card?" says to move games onto the card** — **OPEN, found 2026-12-26 (plan 117).**
   AI on the Deck, once. The right advice, removing games you do not play, stands third. The answer keeps saying "the local knowledge base", and the question was taken for a crash or log question (`workshop:test-evidence/plan117-H12-ANSWER-AUTO.json`).
 - ★ `[KB]` **Hollow Knight: no note on Grubs, so the AI calls them enemies** — **OPEN, found 2026-12-26 (plan 117).** Same file.

@@ -112,10 +112,11 @@ export function lettersSettledInFinish(total: number, elapsedMs: number): number
 /**
  * The markdown to render for a section whose first `settled` characters are real: those
  * characters, then the slot mark where the churning span goes. The mark goes in before the closers
- * normalizeIncompleteInline adds, so a word scrambling inside bold stays bold.
+ * normalizeIncompleteInline adds, so a word scrambling inside bold stays bold. `floor` is the end of
+ * the last block (endOfLastFence): the marks inside a block are its own text and ask for no closers.
  */
-export function settledMarkdownWithSlot(raw: string, settled: number): string {
-  return normalizeIncompleteInline(raw.slice(0, settled) + SCRAMBLE_SLOT_MARK);
+export function settledMarkdownWithSlot(raw: string, settled: number, floor = 0): string {
+  return raw.slice(0, floor) + normalizeIncompleteInline(raw.slice(floor, settled) + SCRAMBLE_SLOT_MARK);
 }
 
 /** What the stream's end hands over so the finished answer can find the settle point again. */

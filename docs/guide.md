@@ -456,7 +456,7 @@ Be clear about what that doesn't do:
 
 Both of these are in Settings, under **Reset and developer**, next to the **Show Developer tab** switch.
 
-**Clear cache...** clears what's on screen right now — the question box, the current
+**Clear session...** clears what's on screen right now — the question box, the current
 answer and the open chat — so your next question starts fresh. It doesn't touch your settings,
 models or files.
 

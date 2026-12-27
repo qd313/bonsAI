@@ -55,7 +55,7 @@ export function panelLacksFocus(): boolean {
  * Is Steam's ring on `el`, or inside it? Strict, unlike `elementHasGamepadFocus`: with no ring anywhere
  * the answer is no, because in the lost-focus state the page's own focus is exactly what cannot be trusted.
  */
-function ringIsOn(el: HTMLElement | null | undefined): boolean {
+export function ringIsOn(el: HTMLElement | null | undefined): boolean {
   if (!el) return false;
   // Reading Steam's ring marker is the measurement itself, not a search for a target.
   // focus-patterns-allow: observing the gamepad ring, not searching for a target.

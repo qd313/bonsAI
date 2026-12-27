@@ -66,7 +66,7 @@ import { buildAnswerCorners } from "./buildAnswerCornerSlots";
 import {
   getRegisteredAnswerBubble,
   registerAnswerBubbleEl,
-  registerAnswerBubbleNav,
+  answerBubbleNav,
   resolveFocusedAnswerBubble,
 } from "../../../shared/dpad/answerBubbleElRegistry";
 import {
@@ -311,7 +311,7 @@ export function buildAnswerBubbleElement(
   const bodies = answerSectionBodies(displayBody, streaming, unwrapOpenSpoilerFence);
   const chunkTotal = bodies.length;
   const lastBody = bodies[bodies.length - 1];
-  const fenceWaitActive = lastBody?.kind === "wait" && lastBody.waitKind === "fence";
+  const fenceWaitActive = lastBody?.wait?.kind === "fence";
 
   const moveDown = () => {
     const bubble = captureBubble(answerKey);
@@ -427,14 +427,10 @@ export function buildAnswerBubbleElement(
 
   /*
    * Steam's nav node for this bubble, so the reply-actions row below can hand the ring in (Up onto
-   * a glossary chip). A plain per-render holder like buildReplyActionsElement's utilityNavRef —
-   * this is a plain function, so there are no hooks to use; re-registering each render replaces the
-   * previous holder under the same key, matching registerAnswerBubbleEl's semantics.
+   * a glossary chip). One lasting holder per answer, kept by the registry: this is a plain function,
+   * so there are no hooks to use.
    */
-  const bubbleNavRef: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null } = {
-    current: null,
-  };
-  registerAnswerBubbleNav(answerKey, bubbleNavRef);
+  const bubbleNavRef = answerBubbleNav(answerKey);
 
   /* Same direction wiring as stopNavProps, for the same measured reason. */
   const navHandlers = {

@@ -116,7 +116,8 @@ export function turnsToCollapsedTurns(
         // sends store it; a plain typed question saves "" and the header falls back to the text).
         questionDisplay: (pendingQ.display_text || "").trim() || undefined,
         // So asking it again, also after a restart, takes the picture along. No game id is saved with one.
-        attachments: pendingQ.attachment_refs?.map((ref) => ({ ...ref, app_id: "" })),
+        // "None" is said as an empty list: left open, a button looks for the picture of an older question.
+        attachments: (pendingQ.attachment_refs ?? []).map((ref) => ({ ...ref, app_id: "" })),
         answer: turn.text,
         transparency: turn.transparency ?? null,
         appId: turnAppId(turn, pendingQ, fallbackAppId),

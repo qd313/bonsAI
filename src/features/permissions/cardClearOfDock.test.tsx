@@ -127,7 +127,7 @@ describe.each(SCREENS)("on %s", (_screen, room) => {
   function drawSteps(n: number, above: number) {
     const { container } = render(
       <Page pane={room}>
-        <WhichStepCard steps={steps(n)} onPick={() => {}} onBack={() => {}} entryNav={entry} />
+        <WhichStepCard steps={steps(n)} onPick={() => {}} onBack={() => {}} entryNav={entry} lastNav={{ current: null }} />
       </Page>,
     );
     const buttons = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-note-card__btn"));

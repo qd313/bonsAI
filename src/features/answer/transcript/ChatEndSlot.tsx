@@ -13,13 +13,15 @@
  * and nobody adds a stop to those chains.
  *
  * Does not: Draw a card's own frame or words, move the highlight onto a card that appears, or answer B. A card that
- * wants the highlight asks for it with `takeNavFocus("chat-perm-hint-troubleshoot")`.
+ * wants the highlight asks for it with `takeNavFocus("chat-perm-hint-troubleshoot")`. Up from the chips asks for
+ * "chat-end-card-from-below" instead.
  *
  * Focus graph, while a card shows:
  *
  *   the chat's last stop (the summed-up note, Show details, an open panel's last stop, a closed question)
  *      | Down                       ^ Up
- *   the card                        the way in is `entryNav` when the card names one, else Steam picks the button
+ *   the card                        the way in is `entryNav` when the card names one, else Steam picks the button; from
+ *                                   below `entryNavFromBelow` comes first, so Up meets a list's last button first
  *      | Down                       ^ Up
  *   the suggestion chips (or the Show details line in their place), else the question box
  *
@@ -42,8 +44,10 @@ import type { ChatEndCardNode } from "./useChatEndCardNode";
 
 export type ChatEndCard = {
   element: ReactNode;
-  /** The nav node of the button the highlight enters on, from above, from below and by `takeNavFocus`. */
+  /** The nav node of the button the highlight enters on, from above and by `takeNavFocus`. */
   entryNav?: NavRefHolder;
+  /** The one it enters on from below, when that is another button. */
+  entryNavFromBelow?: NavRefHolder;
 };
 
 /** What the features hand in. The first of these that is set is drawn; `words` is a line, not a card, and no stop. */
@@ -79,13 +83,14 @@ export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) 
   const card = kind ? cards![kind]! : null;
   const cardNav = useRef<NavRefHolder["current"]>(null);
   const entryNav = card?.entryNav;
+  const entryNavFromBelow = card?.entryNavFromBelow;
   useLayoutEffect(() => {
     if (!kind) return undefined;
-    chatEndCardNode.current = () => entryNav?.current ?? cardNav.current;
+    chatEndCardNode.current = (fromBelow) => (fromBelow && entryNavFromBelow?.current) || entryNav?.current || cardNav.current;
     return () => {
       chatEndCardNode.current = null;
     };
-  }, [kind, entryNav, chatEndCardNode]);
+  }, [kind, entryNav, entryNavFromBelow, chatEndCardNode]);
   const cardRef = useHandRingOnGone(() => {
     if (!(kind && takeNavFocus("chat-perm-hint-troubleshoot"))) goDown();
   });

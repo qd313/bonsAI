@@ -15,6 +15,12 @@ import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 
 const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
 
+/**
+ * What the back end sends as the asked-about name when the whole answer is under the cover for an ending
+ * (ASKED_FOR_THE_ENDING in spoilers/ending_question_cover.py). No name in the question opens that cover.
+ */
+export const ASKED_FOR_THE_ENDING = "*the ending*";
+
 export function extractAskedBeatEntity(question: string): string {
   const raw = (question || "").trim();
   if (!raw) return "";
@@ -26,7 +32,8 @@ export function extractAskedBeatEntity(question: string): string {
     const match = raw.match(pat);
     if (!match?.[1]) continue;
     const entity = match[1].trim().replace(/[?.!]+$/, "").trim();
-    if (entity.length >= 3) return entity;
+    /* "Survive in Greenpath" names a place and nobody in it (the back end reads it the same way). */
+    if (entity.length >= 3 && !/^in\s/i.test(entity)) return entity;
   }
   return "";
 }
@@ -79,7 +86,9 @@ export type TurnSpoilerFacts = {
 
 /** The protected names of one turn, from its attached notes' own marks (see buildKbNotesBlockElement). */
 export function protectedNamesFromNotes(notes: readonly KbAttachedNote[] | null | undefined): string[] {
-  return (notes ?? []).filter((n) => n.spoiler_protected === true).map((n) => n.name);
+  return (notes ?? [])
+    .filter((n) => n.spoiler_protected === true)
+    .flatMap((n) => (n.spoiler_short_name ? [n.name, n.spoiler_short_name] : [n.name]));
 }
 
 function squash(text: string): string {
@@ -104,11 +113,12 @@ function namesInText(text: string, name: string): boolean {
 /**
  * The thing this turn asked about: the back end's own reading, but only when the question really
  * contained it -- a back-end name the person never typed is exactly what the cover exists to
- * hide -- otherwise the local reading of the question.
+ * hide -- otherwise the local reading of the question. Nothing at all when the question was about an ending.
  */
 function askedEntityFor(opts: UnwrapSpoilerOpts): string {
   const question = opts.question || "";
   const backend = (opts.askedEntity || "").trim();
+  if (backend === ASKED_FOR_THE_ENDING) return "";
   if (backend && namesInText(question, backend)) return backend;
   return extractAskedBeatEntity(question);
 }

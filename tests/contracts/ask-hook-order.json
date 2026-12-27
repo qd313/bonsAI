@@ -44,6 +44,7 @@
     "[shortcutSetupVariant, setShortcutSetupVariant]:useState",
     "lastStrategyAskQuestionRef:useRef",
     "pendingReplyFollowUpRef:useRef",
+    "(not assigned):useEffect",
     "lastAskContextRef:useRef",
     "pendingArchiveTurnRef:useRef",
     "pendingThreadQuestionDisplayRef:useRef",

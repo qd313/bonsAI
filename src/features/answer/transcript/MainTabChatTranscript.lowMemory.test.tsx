@@ -240,7 +240,7 @@ const panel = transcriptPanelEachTest();
 // Purpose: Pin the Deck check at its own level: the warning's bubble, just answered or reopened from a
 //          saved chat, carries the room bar under its words and above "Ask anyway", with the Deck's own numbers
 //          (6,601 free, 5,872 needed, 2,000 kept): an outline 78.4 percent of the line, a red stretch of 21.6 percent,
-//          and "Too big by 1.2 GB: needs 5.7, room for 4.5." A warning without numbers draws no bar. The four numbers
+//          and "Too big by 1.4 GB: needs 5.8, room for 4.4." A warning without numbers draws no bar. The four numbers
 //          the back end sends with the warning draw the same bar whatever the words say: a reworded or
 //          translated sentence still has its bar, a wrong marker is dropped, and a chat saved before the numbers were
 //          kept still draws its bar from the sentence. The bar adds no
@@ -297,7 +297,7 @@ const panel = transcriptPanelEachTest();
       const bubble = bubbles[bubbles.length - 1]!;
       expect(Array.from(bubble.querySelectorAll(".bonsai-answer-stop")).map((el) => el.textContent).join(" ")).toBe(text);
       const bar = roomBarOnScreen();
-      expect(bar!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+      expect(bar!.line).toBe("Too big by 1.4 GB: needs 5.8, room for 4.4.");
       expect(bar!.outline).toBeCloseTo(78.4, 1);
       expect([bar!.afterWords, bar!.beforeFoot]).toEqual([true, true]);
       expect(bubble.querySelector(".bonsai-answer-foot button")!.textContent).toBe(ASK_ANYWAY);
@@ -315,7 +315,7 @@ const panel = transcriptPanelEachTest();
       expect(bar!.beforeFoot, "Ask anyway is under the bar").toBe(true);
       expect(bar!.outline).toBeCloseTo(78.4, 1);
       expect(bar!.red).toBeCloseTo(21.6, 1);
-      expect(bar!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+      expect(bar!.line).toBe("Too big by 1.4 GB: needs 5.8, room for 4.4.");
     });
 
     it("a warning with no numbers draws no bar and no line, and still has Ask anyway", () => {
@@ -364,7 +364,7 @@ const panel = transcriptPanelEachTest();
       expect(page().host.querySelectorAll(".bonsai-room-bar").length, "this draw added a bar of its own").toBe(barsBefore + 1);
       const fromMarker = roomBarOnScreen();
       expect(fromMarker, "the numbers alone draw the bar").not.toBeNull();
-      expect(fromMarker!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+      expect(fromMarker!.line).toBe("Too big by 1.4 GB: needs 5.8, room for 4.4.");
       expect(fromMarker).toEqual(fromWords);
     });
 
@@ -392,7 +392,7 @@ const panel = transcriptPanelEachTest();
 
     it("a wrong marker under the Deck's own words falls back to the words: the same bar", () => {
       draw(WARNING, turn, { ...MARKER, needed_mb: "5872" });
-      expect(roomBarOnScreen()!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+      expect(roomBarOnScreen()!.line).toBe("Too big by 1.4 GB: needs 5.8, room for 4.4.");
     });
 
     it("an answer that is not a warning draws no bar and no line", () => {

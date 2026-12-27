@@ -18,7 +18,7 @@ import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "../../ask/flow/useBonsaiAskOrchestration";
-import { turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
+import { lastExchangeFromSavedTurn, turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import { chatProps } from "../../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
@@ -40,6 +40,9 @@ const screen = {
   attach: (_picture: AskAttachment | null) => {},
 };
 
+/** The chat that is open. */
+const openChat = { current: null as string | null };
+
 /** The Ask hook and the transcript it feeds; `saved` is a chat read back from disk. */
 function Screen({ saved }: { saved?: AskThreadCollapsedTurn[] }) {
   const [box, setBox] = useState("");
@@ -59,6 +62,7 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn[] }) {
     setNavigationMessage: () => {},
     saveIp: () => {},
     useLocalKnowledgeBase: false,
+    activeSlotIdRef: openChat,
   }));
   const hookArgs: UseBonsaiAskOrchestrationArgs = { ...args, unifiedInput: box, selectedAttachment: attached };
   const hook = useBonsaiAskOrchestration(hookArgs);
@@ -162,7 +166,10 @@ function savedChat(answer: { text: string; outcome?: "failed" | "stopped" }, wit
   ]).collapsed;
 }
 
-beforeEach(() => resetFakeDeckyRpc());
+beforeEach(() => {
+  resetFakeDeckyRpc();
+  openChat.current = null;
+});
 afterEach(() => cleanup());
 
 describe("Ask anyway under the low-memory warning", () => {
@@ -235,5 +242,56 @@ describe("the round arrow beside a question", () => {
     await askFromTheBox(null);
     await ended();
     await pressWithANewPictureInTheBox(arrow, 2, []);
+  });
+});
+
+describe("the same words asked in two chats, with a picture in the first one only", () => {
+  /** Leaves for another chat, whose newest question is the one given. */
+  const openAnotherChat = (chat: string, turns: AskThreadCollapsedTurn[]) =>
+    act(() => {
+      openChat.current = chat;
+      screen.hook.resetLiveAskPresentation();
+      screen.hook.setAskThreadCollapsed(turns);
+      screen.hook.setExpandedTurnKey(turns[0]!.id);
+      screen.hook.restoreLastExchangeFromSavedChat(lastExchangeFromSavedTurn(turns[0])!);
+    });
+  /** A chat file from before pictures were noted says nothing about them. */
+  const oldChat = () =>
+    turnsToCollapsedTurns([
+      { id: "q1", role: "user", text: QUESTION },
+      { id: "a1", role: "assistant", text: "God of War." },
+    ]).collapsed;
+
+  it("a question saved without one says so, and does not leave it open", () => {
+    expect(oldChat()[0]!.attachments).toEqual([]);
+  });
+
+  it.each([
+    ["the round arrow", () => screen.hook.onRetryLastResponse()],
+    ["a button that names no pictures", () => void screen.hook.onAskOllama(QUESTION, { keepQuestionBox: true })],
+  ])("%s in the second chat sends none", async (_what, again) => {
+    backEnd(ANSWERED);
+    openChat.current = "first";
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await ended();
+    openAnotherChat("second", oldChat().map(({ attachments: _none, ...turn }) => turn));
+    act(again);
+    await waitFor(() => expect(sent()).toHaveLength(2));
+    expect(sent()[1]!.question).toBe(QUESTION);
+    expect(paths(1)).toEqual([]);
+  });
+
+  it("back in the first chat its picture still goes along", async () => {
+    backEnd(ANSWERED);
+    openChat.current = "first";
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await ended();
+    openAnotherChat("second", oldChat());
+    openAnotherChat("first", oldChat().map(({ attachments: _none, ...turn }) => turn));
+    act(() => screen.hook.onRetryLastResponse());
+    await waitFor(() => expect(sent()).toHaveLength(2));
+    expect(paths(1)).toEqual([FIRST.path]);
   });
 });

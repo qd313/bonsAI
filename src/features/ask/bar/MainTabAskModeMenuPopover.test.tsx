@@ -145,7 +145,7 @@ describe("Ask-mode menu choose -> where the ring goes next", () => {
  * Plan 110, lane AC (board 9 picks b1-A and b2-B): Auto is the first line in the menu, picked like the others; the button then reads "Auto" in the soft violet and never names the last
  * pick. The P110B-MENU-01 check on the Deck opens the menu and walks it with the D-pad, so these tests
  * read the rows' own Steam handlers (onMoveUp / onMoveDown / onOKButton) and follow real DOM focus
- * between the rows. The whole walk, ring and all, is MainTabAskModeMenuPopover.ring.test.tsx.
+ * between the rows. The whole walk, ring and all, is askBarMenus.ring.test.tsx.
  */
 type NavHandlers = {
   onMoveUp: () => boolean;

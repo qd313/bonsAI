@@ -113,6 +113,27 @@ describe("an answer that arrives late, on the PC screen", () => {
     expect(host.setOllamaLocalOnDeck).toHaveBeenCalledWith(false);
   });
 
+  it("does not switch to the PC after the popup was closed with Not now", async () => {
+    const host = popupHost();
+    let release: (v: unknown) => void = () => {};
+    setRpcHandler("test_ollama_connection", () => new Promise((r) => (release = r)));
+    let view: ReturnType<typeof render>;
+    view = render(<FirstRunWhereAiRunsModal host={host} onClose={() => view.unmount()} />);
+    await press(FIRST_RUN_POPUP_WORDS.pc);
+    await type(GOOD);
+    await press(FIRST_RUN_PC_WORDS.test);
+    await waitFor(() => expect(screen.getByText("Testing…")).toBeTruthy());
+    await press(FIRST_RUN_PC_WORDS.back);
+    await press(FIRST_RUN_POPUP_WORDS.notNow);
+    expect(screen.queryByText(FIRST_RUN_POPUP_WORDS.notNow)).toBeNull();
+
+    await act(async () => void release(good));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+    expect(host.persistOllamaIp).not.toHaveBeenCalled();
+    expect(host.setOllamaLocalOnDeck).not.toHaveBeenCalled();
+    expect(host.saveSettingsNow).not.toHaveBeenCalled();
+  });
+
   it("does not switch to the PC after OK chose to install on this Deck", async () => {
     permissionBridge(true);
     const { host, answer } = await pressAndHold();

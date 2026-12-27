@@ -5,8 +5,8 @@
  * used to go to the lowest thing of the newest answer, wherever the page stood: from the middle of a 22-part answer
  * the page went from 2900 to 5949 (workshop:test-evidence/plan114-B7-MENU-BACK.json).
  *
- * Used for: chatTranscriptNavHelpers.ts (Up into the turns from below them) and answerBubbleReturn.ts (leaving an answer and
- * coming back to it). `readingPlace` and `keepPartAt` are for any code that changes the page round a reader.
+ * Used for: chatTranscriptNavHelpers.ts (Up into the turns from below them), answerBubbleReturn.ts (leaving an answer and
+ * coming back to it) and holdPlaceOnReturn.ts. `readingPlace` and `keepPartAt` are for any code that changes the page round a reader.
  *
  * Does not: Decide what a press does once the ring is in the answer (answerBubbleNavigation.ts), or remember a place.
  *
@@ -101,7 +101,7 @@ export const KEPT_FOR_MS = 900;
 const AFTER_GLIDE_MS = [150, 300, KEPT_FOR_MS];
 
 /** Set the page so `part`'s top stands `top` points under the pane's top. */
-function placePart(part: HTMLElement, scroll: HTMLElement, top: number): void {
+export function placePart(part: HTMLElement, scroll: HTMLElement, top: number): void {
   const off = topInPane(part, scroll) - top;
   if (Math.abs(off) <= CUT_TOLERANCE_PX) return;
   scroll.scrollTop = Math.max(0, Math.min(panelScrollMax(scroll), scroll.scrollTop + off));

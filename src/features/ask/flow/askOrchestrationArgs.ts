@@ -16,6 +16,7 @@
  */
 import type { Dispatch, RefObject, SetStateAction } from "react";
 
+import type { AskOllamaOpts } from "./askOrchestration";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import { type AskModeChoice, type UnifiedInputPersistenceMode } from "../../settings/bonsaiSettingsSchema";
 
@@ -84,6 +85,8 @@ export type UseBonsaiAskOrchestrationArgs = {
    * delete). The Ask then stops without clearing the question box or starting the spinner.
    */
   holdAskAtChatLimit?: (question: string, opts?: { threadQuestionDisplay?: string }) => boolean;
+  /** The Ask as every button must press it: a voice recording that still runs ends first (useVoiceAskWithReadAloud.ts). */
+  askAfterVoiceRef?: RefObject<((question?: string, opts?: AskOllamaOpts) => Promise<void>) | null>;
   /** Reload slot transcript from disk after terminal Ask completion. */
   onSlotTurnsChanged?: () => void;
   /** Which slot the backend is generating for right now, or null when nothing is pending. */

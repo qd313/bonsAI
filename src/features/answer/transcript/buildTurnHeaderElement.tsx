@@ -23,6 +23,7 @@ import {
   isUpDeckButtonEvent,
 } from "../../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { noteLostFocusHop, panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import {
   focusDeckOwner,
@@ -33,10 +34,11 @@ import {
   queryTurnSlot,
   turnDrawsAnAnswer,
 } from "../../../shared/dpad/liveTurnFocusGraph";
+import { takeQuestionBoxAfterPress } from "../../ask/bar/questionBoxFastPress";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
-import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
 /** Steam's node round Retry, the way onto it while the page's focus is gone. Only the newest turn draws Retry. */
 const retryNav: NavRefHolder = { current: null };
@@ -342,7 +344,6 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
   /* With the page's focus gone a plain focus() onto Retry moves nothing but claims the press, so Steam's own
      transfer goes first then, and a refused one leaves the press to Steam. */
   const leftIntoRetry = () => {
-    if (retryDisabled) return false;
     if (panelLacksFocus()) {
       const node = retryNav.current;
       if (!node?.TakeFocus || node.TakeFocus(true) === false) return false;
@@ -352,10 +353,11 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
   };
 
   /* The send drops the page's focus and greys Retry, so nothing held the highlight afterwards. It goes to the question
-     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. */
+     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. A fast
+     second A does nothing there. */
   const retryPress = () => {
     onRetry();
-    takeNavFocus("unified-input");
+    takeQuestionBoxAfterPress();
   };
 
   return (
@@ -405,12 +407,13 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
            * Left is the one way onto Retry: Up and Down never land on it. An unclaimed Up is Steam's,
            * and Steam picks Retry, the nearest stop in this row (measured on the Deck), so the text
            * claims Up and hands it to whatever sits above the row. Retry and the text are siblings in this row, so Left's plain focus is
-           * the right move; a greyed Retry declines.
+           * the right move. A greyed Retry (an answer is on its way) makes this a dead end: two Lefts hold and the third
+           * goes to Steam's menu. Only the move counts them, for Steam tells `onButtonDown` of the same press.
            */
           onMoveUp: () => onMoveUpOut?.() ?? false,
-          onMoveLeft: () => leftIntoRetry(),
+          onMoveLeft: (evt: unknown) => (retryDisabled ? leftAtEdge("question-text", evt) : leftIntoRetry()),
           onButtonDown: (button: unknown) => {
-            if (isDeckDirectionLeftEvent(button)) return leftIntoRetry();
+            if (isDeckDirectionLeftEvent(button)) return !retryDisabled && leftIntoRetry();
             if (isUpDeckButtonEvent(button)) return onMoveUpOut?.() ?? false;
             return false;
           },

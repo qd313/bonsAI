@@ -21,7 +21,8 @@
  *           and refs it is given. It never decides what a question may say; that happens on the back end.
  *
  * How it works: One pass down the status.
- * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn. With
+ * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn, or
+ *    a `completed` one of the chat on screen: the answer was finished before the Stop reached it. With
  *    no chat open, a status that names a chat no longer saved is refused. A status for a chat other than the one on screen
  *    is never painted: while it is pending the quiet values are written instead, and when it finishes the
  *    answer text, the stream and the finished-answer row are left alone and the Strategy Guide picker it
@@ -260,16 +261,6 @@ export function applyBackgroundStatus(
   );
 
   /*
-   * After Stop, only `cancelled` may still touch this turn. The poll is left running on purpose
-   * so the kept draft can arrive, but a `completed`/`failed` result that was already in flight
-   * must not resurrect the answer the user just stopped — and a `pending` one must not put the
-   * spinner back. The loop re-arms only while pending, so terminal statuses end it either way.
-   */
-  if (stopRequestedRef.current && status.status !== "cancelled") {
-    return;
-  }
-
-  /*
    * Which slot these tokens belong to. Until the backend started sending `chat_slot_id`
    * the frontend could not tell, so cycling slots mid-stream painted slot A's answer into
    * slot B. When it is foreign we actively write the quiet values rather than merely
@@ -290,6 +281,23 @@ export function applyBackgroundStatus(
   const paintsForeignSlot = Boolean(
     payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );
+
+  /*
+   * After Stop, only `cancelled` may still touch this turn. The poll is left running on purpose
+   * so the kept draft can arrive, but a `failed` result that was already in flight must not
+   * replace the answer the user just stopped — and a `pending` one must not put the spinner back.
+   * The loop re-arms only while pending, so terminal statuses end it either way.
+   *
+   * `completed` is the exception. The back end never writes it once it has stopped a question, so
+   * it means the answer was finished, and saved whole in its chat, before the Stop got there. The
+   * words may still have been typing out. Ignored, "Stopped — partial answer kept." stood over the
+   * whole answer with nothing to press under it, until the panel was opened again.
+   */
+  if (stopRequestedRef.current && status.status !== "cancelled") {
+    if (status.status !== "completed" || paintsForeignSlot) return;
+    stopRequestedRef.current = false;
+    setAskStopped(false);
+  }
   receiveAnswerWait(status.wait);
 
   if (status.status === "pending") {

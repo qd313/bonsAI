@@ -737,7 +737,7 @@ step 1: status cancelled
   call onSlotTurnsChanged []
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
 
-## after Stop, a late finished and a late pending are ignored and the cancelled one lands
+## after Stop, a late failed and a late pending are ignored and the cancelled one lands
 step 1: press Stop
   rpc abort_background_game_ai
   ref useBonsaiAskOrchestration.ts:stopRequestedRef = true
@@ -757,7 +757,7 @@ step 1: press Stop
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
-step 2: status completed
+step 2: status failed
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
 step 3: status pending
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
@@ -970,3 +970,77 @@ step 2: status cancelled
   call onGeneratingSlotChange [null]
   call onSlotTurnsChanged []
   screen after: {"ollamaResponse":"Keep your distance and","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","rest_missing":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":null}
+
+## after Stop, an answer that had already finished lands as finished
+step 1: press Stop
+  rpc abort_background_game_ai
+  ref useBonsaiAskOrchestration.ts:stopRequestedRef = true
+  set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setThinkingSummary null
+  set useBonsaiAskOrchestration.ts:setLiveReasoning null
+  set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
+  set useBonsaiAskOrchestration.ts:setIsStreamSettling false
+  set useBonsaiAskOrchestration.ts:setAskStopped true
+  set useBonsaiAskOrchestration.ts:setOllamaResponse ""
+  set useBonsaiAskOrchestration.ts:setOllamaContext fn({"app_id":"570","app_context":"active","app_name":"Dota 2"}) => {"app_id":"570","app_context":"active","app_name":"Dota 2"}
+  set useSuggestedPromptChips.ts:setLastApplied null
+  set useBonsaiAskOrchestration.ts:setElapsedSeconds null
+  set useBonsaiAskOrchestration.ts:setShowSlowWarning false
+  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
+  set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
+  set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
+  set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
+step 2: status completed
+  ref useBonsaiAskOrchestration.ts:stopRequestedRef = false
+  set useBonsaiAskOrchestration.ts:setAskStopped false
+  set useBonsaiAskOrchestration.ts:setLiveReasoning null
+  set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"}
+  set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
+  call onGeneratingSlotChange [null]
+  set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
+  set useBonsaiAskOrchestration.ts:setOllamaResponse "Keep your distance."
+  set useSuggestedPromptChips.ts:setLastApplied null
+  set useBonsaiAskOrchestration.ts:setElapsedSeconds 12
+  set useBonsaiAskOrchestration.ts:setThinkingSummary null
+  set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
+  set useBonsaiAskOrchestration.ts:setIsStreamSettling false
+  set useBonsaiAskOrchestration.ts:setLastRequestId 143
+  call receiveStatusOffer {"request_id":143,"note_offer":"<undefined>"}
+  set useBonsaiAskOrchestration.ts:setAskThreadDisplayQuestion fn("") => "how do I get past the exploders"
+  set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
+  set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
+  ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 143
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
+  set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>","way":"<undefined>"}
+  ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
+  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
+  rpc get_input_transparency
+  call onSlotTurnsChanged []
+  screen after: {"ollamaResponse":"Keep your distance.","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":{"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>","way":"<undefined>"},"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":143,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":null}
+
+## after Stop, a finished answer of another chat is left alone
+step 1: press Stop
+  rpc abort_background_game_ai
+  ref useBonsaiAskOrchestration.ts:stopRequestedRef = true
+  set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setThinkingSummary null
+  set useBonsaiAskOrchestration.ts:setLiveReasoning null
+  set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
+  set useBonsaiAskOrchestration.ts:setIsStreamSettling false
+  set useBonsaiAskOrchestration.ts:setAskStopped true
+  set useBonsaiAskOrchestration.ts:setOllamaResponse ""
+  set useBonsaiAskOrchestration.ts:setOllamaContext fn({"app_id":"570","app_context":"active","app_name":"Dota 2"}) => {"app_id":"570","app_context":"active","app_name":"Dota 2"}
+  set useSuggestedPromptChips.ts:setLastApplied null
+  set useBonsaiAskOrchestration.ts:setElapsedSeconds null
+  set useBonsaiAskOrchestration.ts:setShowSlowWarning false
+  set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
+  set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
+  set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
+  set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
+step 2: status completed
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":true,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}

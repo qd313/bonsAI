@@ -1139,17 +1139,18 @@ describe("useBonsaiAskOrchestration", () => {
     it("stops applying poll results after cancelling", async () => {
       vi.useFakeTimers();
       setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 5 }));
-      // Completes only *after* Stop, which is the case this guards: a terminal result already in
-      // flight when the user pressed Stop must not land on the turn they ended.
+      // Fails only *after* Stop, which is the case this guards: a result already in flight when the
+      // user pressed Stop must not land on the turn they ended. A finished answer is the exception
+      // (useBonsaiAskOrchestration.stopAtTheEnd.test.tsx): it was whole before the Stop got there.
       let stopped = false;
       setRpcHandler("get_background_game_ai_status", () =>
         stopped
           ? {
               ...idleBackgroundStatusFixture(),
-              status: "completed",
+              status: "failed",
               question: "q",
               request_id: 5,
-              success: true,
+              success: false,
               response: "answer that arrived too late",
             }
           : { ...idleBackgroundStatusFixture(), status: "pending", question: "q", request_id: 5 }
@@ -1179,7 +1180,7 @@ describe("useBonsaiAskOrchestration", () => {
         await vi.advanceTimersByTimeAsync(5000);
       });
 
-      // A completed result already in flight must not resurrect the answer the user stopped.
+      // A failed result already in flight must not replace the answer the user stopped.
       expect(result.current.ollamaResponse).not.toContain("arrived too late");
       expect(result.current.askStopped).toBe(true);
       vi.useRealTimers();

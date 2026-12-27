@@ -536,6 +536,21 @@
         "swapped_in": true
       },
       {
+        "name": "the looked-up folder on the SD card, with an older one elsewhere",
+        "line": "**bonsAI safety check:** The Proton data for Portal 2 is in `steamapps/compatdata/620` on the SD card. If you delete it, delete only that folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first. An older one lies in another Steam library, and the game does not use it now.",
+        "swapped_in": true
+      },
+      {
+        "name": "no folder in use, one left over",
+        "line": "**bonsAI safety check:** I found no Proton folder in use for Portal 2 on this Deck. A folder with its Steam number is there, but Proton's own files are not in it. Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+        "swapped_in": true
+      },
+      {
+        "name": "gone from Steam's list",
+        "line": "**bonsAI safety check:** Portal 2 is no longer in Steam's list of installed games, so I name no folder for it. Its Proton folder may still be there. Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+        "swapped_in": true
+      },
+      {
         "name": "not in my notes",
         "line": "*Not in my notes — this answer is from the model's own knowledge.*"
       },

@@ -21,7 +21,12 @@ from unittest.mock import patch
 from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
 
 from backend.answer.destructive_advice_guard import append_destructive_advice_notice
-from backend.answer.proton_data_advice import append_proton_data_line, proton_data_found_line, proton_data_none_line
+from backend.answer.proton_data_advice import (
+    append_proton_data_line,
+    proton_data_found_line,
+    proton_data_gone_line,
+    proton_data_none_line,
+)
 from backend.answer.response_verify import (
     _fence_opener_is_spoiler,
     _split_fenced_segments,
@@ -186,6 +191,11 @@ class ThePluginsOwnLines(unittest.TestCase):
             "the line about Proton folders": under(append_proton_data_line("x")),
             "the looked-up folder": proton_data_found_line("Portal 2", "~/.local/share/Steam/steamapps/compatdata/620"),
             "no folder found": proton_data_none_line("Portal 2"),
+            "the looked-up folder on the SD card, with an older one elsewhere": proton_data_found_line(
+                "Portal 2", "steamapps/compatdata/620", " on the SD card", older=True
+            ),
+            "no folder in use, one left over": proton_data_none_line("Portal 2", leftover=True),
+            "gone from Steam's list": proton_data_gone_line("Portal 2"),
             "not in my notes": under(append_not_in_notes_notice("x", True)),
             "not in my notes, an achievement": under(append_not_in_notes_notice("x", True, asks_from_steam=True)),
             "no close match": under(append_no_close_match_notice("x", True)),

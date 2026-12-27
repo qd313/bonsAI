@@ -569,6 +569,14 @@ def heuristic_slot_label(first_question: str, app_name: str = "") -> str:
     return "New chat"
 
 
+def _remove_if_there(path: str) -> None:
+    """Take away a file a failed save left. What cannot be taken away is left: the save's own error is the news."""
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
 def load_index(settings_dir: str, logger: Any = None) -> dict[str, Any]:
     path = index_path(settings_dir)
     try:
@@ -622,6 +630,7 @@ def save_index(settings_dir: str, index: dict[str, Any], logger: Any = None) -> 
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slots_index: failed %s", path)
+        _remove_if_there(tmp)
         raise RuntimeError(f"Failed to save the chat list: {file_error(exc)}") from exc  # no folder path
 
 
@@ -669,6 +678,7 @@ def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> di
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slot: failed %s", path)
+        _remove_if_there(tmp)  # half a file is no chat, and nothing else would ever take it away
         raise RuntimeError(f"Failed to save the chat: {file_error(exc)}") from exc  # no folder path
 
 
@@ -727,7 +737,12 @@ def create_slot(
     }
     save_slot(settings_dir, slot, logger)
     index = _upsert_index_row(index, slot)
-    save_index(settings_dir, index, logger)
+    try:
+        save_index(settings_dir, index, logger)
+    except RuntimeError:
+        # A chat the list does not hold can never be opened or deleted: take its file back.
+        _remove_if_there(slot_path(settings_dir, sid))
+        raise
     return slot
 
 

@@ -445,54 +445,67 @@ verdict does not change.
 
 **Plan 118 helper runs (2026-12-26 and 27), so far.** The trial: each helper thinks one step harder than in plan 117. No verdict yet: the work is not finished, and most of it has not been on the Deck.
 
-**How it is counted.** Minutes, tokens and tool calls are as the session noted them at the first report ("-": not noted). "In all", the biggest prompt and dollars at list price are counted from each helper's log by the session's counting script (`count_runs.py` in its scratch folder), on 27 December at about 00:35, repairs and follow-ups included. "Sent back" means the session, a second opinion or the Deck asked for a repair of the package's own piece, also when a fresh helper did it; a missed bar counts; a further job on the same package does not. Package 33 was still at work and is left out, as are the readers, writers, checkers, Deck drivers and bookkeepers. "On the Deck" names rows of [the testing page](../testing-plan-118.md); test build 2 had no result yet.
+**How it is counted.** Minutes, tokens and tool calls are as the session noted them at the first report ("-": not noted). "In all", the biggest prompt and dollars at list price are counted from each helper's log by the session's counting script (`count_runs.py` in its scratch folder), on 27 December at about 08:10, repairs and follow-ups included. "Sent back" means the session, a second opinion or the Deck asked for a repair of the package's own piece, also when a fresh helper did it; a missed bar counts; a further job on the same package does not. Package 47 was still at work and is left out, as are the readers, writers, checkers, Deck drivers and bookkeepers. "On the Deck" names rows of [the testing page](../testing-plan-118.md); rows of test build 4 are not read here.
 
-**So far.** Sent back: 15 of 33 packages (45 percent). Counting the joint repair of the covers (1 and 2) once, 14 of 32. Per package, repairs and second jobs included: Sonnet middle 4.4 dollars (average 4.6, 22 packages), Opus middle 5.9 (average 7.3, 11 packages), all middle 4.8 (average 5.5). The covers' joint repair is split between 1 and 2. All 63 helpers of the session up to then: 250 dollars, of which the 41 builder runs 184.
+**So far.** Sent back: 19 of 40 packages (48 percent). Counting the joint repair of the covers (1 and 2) once, 18 of 39. Sent back since the last count: 18 (the Deck: repair also downloaded models), covers without a name (second opinion, twice), 42 (the Deck: the update box) and 44 (second opinion); 30 was already counted and the Deck showed the wrong folder. Per package, repairs and second jobs included: Sonnet middle 4.8 dollars (average 5.0, 29 packages), Opus middle 5.8 (average 7.3, 11 packages), all middle 4.9 (average 5.6). The covers' joint repair is split between 1 and 2. All 83 helpers of the session up to then: 343 dollars, of which the 51 builder runs 226.
 
 Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle 3.0 dollars (average 3.7), Opus middle 7.1 (average 9.1), all middle 4.2 (average 6.1).
 
+**Missed on the Deck at the first try:** 11 of 70 rows that ran (about 1 in 6), against plan 117's about 1 in 7. Counted from the evidence files: test build 1, 1 of 17; build 2, 9 of 44 (one of them a finger half only); build 3, 1 of 9 new rows. Five more were unclear. Second looks at a mended row are left out (5 ran, 1 missed, on a different fault).
+
 | Package | Model and effort | Minutes | Tokens | Tool calls | Minutes in all | Biggest prompt | $ at list | Sent back | On the Deck |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 power line | Sonnet 5.6 extra-high | 48 | - | - | 64 | 354k | 5.08 | **yes** | not yet |
-| 2 cover marks | Sonnet 5.6 extra-high | 90 | - | - | 98 | 431k | 7.12 | **yes** | not yet |
-| 1 and 2, repair by a fresh helper (the covers) | Sonnet 5.6 extra-high | - | - | - | 55 | 381k | 5.65 | (repair) | not yet |
-| 3 live screen | Opus 5.6 high | 39 | 281k | 65 | 83 | 320k | 8.83 | **yes** | not yet |
-| 4 broken choice lists | Sonnet 5.6 extra-high | 54 | 339k | 138 | 85 | 413k | 7.35 | **yes** | not yet |
-| 5 status marks | Sonnet 5.6 extra-high | 35 | 278k | 85 | 92 | 353k | 5.61 | **yes** | not yet |
+| 1 power line | Sonnet 5.6 extra-high | 48 | - | - | 64 | 354k | 5.08 | **yes** | T2-POWER passed |
+| 2 cover marks | Sonnet 5.6 extra-high | 90 | - | - | 98 | 431k | 7.12 | **yes** | T2-MARKS, -LOOSE failed, mended |
+| 1 and 2, repair by a fresh helper (the covers) | Sonnet 5.6 extra-high | - | - | - | 55 | 381k | 5.65 | (repair) | T2-MARKS, -LOOSE failed |
+| 3 live screen | Opus 5.6 high | 39 | 281k | 65 | 83 | 320k | 8.83 | **yes** | T2-LIVE passed, T2-JUMP failed |
+| 4 broken choice lists | Sonnet 5.6 extra-high | 54 | 339k | 138 | 85 | 413k | 7.35 | **yes** | T2-LISTS passed |
+| 5 status marks | Sonnet 5.6 extra-high | 35 | 278k | 85 | 92 | 353k | 5.61 | **yes** | T2-STATUS passed |
 | 6 names of bosses | Opus 5.6 high | 30 | 262k | 54 | 36 | 259k | 4.12 | yes, one repair after the second opinion, done by 29's helper | not yet |
-| 7 question box | Opus 5.6 high | 65 | 283k | 70 | 109 | 354k | 12.42 | **yes** | not yet |
+| 7 question box | Opus 5.6 high | 65 | 283k | 70 | 109 | 354k | 12.42 | **yes** | T2-KEPT, -ASK-CLOSE, -PICTURE passed |
 | 8 crash and boss words | Sonnet 5.6 extra-high | 24 + 10 | 267k | 96 | 41 | 264k | 3.26 | **yes** | T1-AUTO passed |
-| 9 Deck or game | Sonnet 5.6 extra-high | 11 + 6 | 203k | 66 | 34 | 275k | 3.72 | **yes** | T1-HOT heat tip passed |
+| 9 Deck or game | Sonnet 5.6 extra-high | 11 + 6 | 203k | 66 | 34 | 275k | 3.72 | **yes** | T1-HOT heat tip, T2-POWER-REAL passed |
 | 10 what a chat remembers | Opus 5.6 high | 23 | 204k | 40 | 28 | 201k | 2.83 | no | not yet |
 | 11 what the AI is told | Sonnet 5.6 extra-high | - | - | - | 56 | 397k | 5.19 | **yes** | not yet |
 | 11b, repair by a fresh helper | Sonnet 5.6 high | - | - | - | 23 | 213k | 1.91 | (repair) | not yet |
 | 12 mods | Sonnet 5.6 extra-high | 25 | 247k | 77 | 35 | 242k | 2.61 | **yes** | not in the build |
-| 13 lost focus | Opus 5.6 high | 40 | - | - | 49 | 288k | 4.32 | no | not yet |
-| 14 box row and menus | Opus 5.6 high | 45 | - | - | 58 | 328k | 6.52 | no | not yet |
-| 15 reading place | Opus 5.6 high | 28 | - | - | 28 | 228k | 3.00 | no | not yet |
-| 16 step card, fast presses | Opus 5.6 high | 27 | 254k | 46 | 38 | 288k | 4.35 | no | not yet |
+| 13 lost focus | Opus 5.6 high | 40 | - | - | 49 | 288k | 4.32 | no | T2-SLIDERS, -ONE-COVER passed; -REASONING failed |
+| 14 box row and menus | Opus 5.6 high | 45 | - | - | 58 | 328k | 6.52 | no | T2-STOP-DOWN, -PAPERCLIP passed; -ACCENT failed |
+| 15 reading place | Opus 5.6 high | 28 | - | - | 28 | 228k | 3.00 | no | T2-FINGER passed, -COME-BACK unclear |
+| 16 step card, fast presses | Opus 5.6 high | 27 | 254k | 46 | 38 | 288k | 4.35 | no | T2-DOUBLE passed; -STILL-STUCK could not run |
 | 17 Search rows | Sonnet 5.6 high | 34 | 277k | 87 | 40 | 273k | 2.71 | no | T1-SEARCH, T1-ONE-STOP passed |
-| 18 AI tab, plain words | Opus 5.6 high | 33 | 403k | - | 33 | 400k | 7.44 | no | not yet |
-| 18b smaller failure spots | Sonnet 5.6 high | 33 | 319k | - | 43 | 314k | 4.10 | (second job) | not yet |
+| 18 AI tab, plain words | Opus 5.6 high | 33 | 403k | - | 33 | 400k | 7.44 | **yes** | T2-SILENT, -BROKEN, -PC-DEAD, -PC-COPY passed; repair downloads |
+| 18b smaller failure spots | Sonnet 5.6 high | 33 | 319k | - | 43 | 314k | 4.10 | (second job) | T2-NOTE passed |
 | 19 Show details | Sonnet 5.6 high | 25 | - | - | 38 | 215k | 1.62 | no | not yet |
 | 20 small looks | Sonnet 5.6 high | 30 | - | - | 42 | 264k | 2.81 | no | not yet |
 | 20b small looks, second part | Sonnet 5.6 high | 22 | 288k | - | 32 | 283k | 2.56 | (second job) | not yet |
 | 21 waiting times | Sonnet 5.6 high | 10 | 167k | 52 | 15 | 163k | 1.27 | no | T1-WAIT-LIGHT, -NEW, -FIRST passed |
 | 22 suggestion buttons | Sonnet 5.6 extra-high | 34 | 300k | 98 | 39 | 295k | 3.24 | no | T1-BUTTONS passed |
-| 23 pictures | Sonnet 5.6 extra-high | 6 | 148k | 43 | 6 | 144k | 1.05 | no | not yet |
-| 23b the picture sign | Sonnet 5.6 extra-high | 14 | 333k | 107 | 24 | 329k | 3.73 | (second job) | not yet |
+| 23 pictures | Sonnet 5.6 extra-high | 6 | 148k | 43 | 6 | 144k | 1.05 | no | T2-HOME-PICTURE passed |
+| 23b the picture sign | Sonnet 5.6 extra-high | 14 | 333k | 107 | 24 | 329k | 3.73 | (second job) | T2-SIGN failed |
 | 24 highlight comes back | Opus 5.6 high | 15 | 257k | 44 | 43 | 343k | 5.85 | no | T1-RENAME, T1-LANGUAGE passed |
 | 26 honest lines | Sonnet 5.6 extra-high | - | - | - | 29 | 420k | 5.95 | **yes** | not yet |
-| 27 which game is meant | Sonnet 5.6 extra-high | 24 | 334k | 94 | 29 | 328k | 3.67 | no | not yet |
+| 27 which game is meant | Sonnet 5.6 extra-high | 24 | 334k | 94 | 29 | 328k | 3.67 | no | T2-TROLL passed |
 | 28 words of the notes | Sonnet 5.6 extra-high | 70 | - | - | 78 | 364k | 6.32 | no | not in the build |
-| 29 story endings | Opus 5.6 high | 27 + 40 | 232k | - | 114 | 366k | 16.30 | **yes** | not yet |
-| 30 the Proton folder | Sonnet 5.6 extra-high | 13 | - | - | 43 | 380k | 5.81 | **yes** | not yet |
+| 29 story endings | Opus 5.6 high | 27 + 40 | 232k | - | 114 | 366k | 16.30 | **yes** | T2-ENDING passed |
+| 30 the Proton folder | Sonnet 5.6 extra-high | 13 | - | - | 43 | 380k | 5.81 | **yes** | T2-FOLDER failed, then T3-FOLDER passed |
 | 31 Kids lock, summing up | Sonnet 5.6 high | 24 | 277k | 62 | 27 | 274k | 2.23 | no | T1-SUM-UP, T1-KIDS passed |
 | 32 board 24's looks | Sonnet 5.6 high | 36 | 234k | 71 | 41 | 231k | 2.20 | no | T1-LOOKS failed on one part |
 | 32b five small looks from the Deck | Sonnet 5.6 high | 15 | 205k | - | 25 | 202k | 1.77 | (second job) | not yet |
 | 34 three missing tests | Sonnet 5.6 high | 3 | - | - | 8 | 157k | 1.02 | no | nothing to see |
 | 37a settings, the matching | Sonnet 5.6 extra-high | 32 | - | - | 41 | 286k | 2.89 | **yes** | not in the build |
 | 37a, the one more try | Sonnet 5.6 extra-high | - | - | - | 16 | 232k | 2.15 | (repair) | not in the build |
+| 30b the folder really in use, by a fresh helper | Sonnet 5.6 high | 5 | 129k | - | 25 | 125k | 0.78 | (repair) | T3-FOLDER, -OLDER, -LEFT passed |
+| 33 tests that reach the PC's own AI | Sonnet 5.6 extra-high | 24 | 343k | - | 35 | 336k | 4.51 | no | nothing to see |
+| covers without a name | Sonnet 5.6 extra-high | - | - | - | 83 | 414k | 6.25 | **yes** | T3-LOOSE, -TEN, -ALDUIN, -SAFETY passed |
+| covers without a name, repair by a fresh helper | Sonnet 5.6 extra-high | - | - | - | 78 | 446k | 8.04 | (repair) | the same rows |
+| 41 three finds, the new chat | Sonnet 5.6 extra-high | 23 | 468k | - | 43 | 463k | 6.02 | no | T3-NEW-CHAT, -WHILE passed |
+| 42 a repair downloads no models | Sonnet 5.6 high | 14 | 238k | - | 24 | 235k | 1.90 | **yes** | T3-CHECKING failed on one half |
+| 43 five small misses | Sonnet 5.6 extra-high | - | - | - | 32 | 347k | 3.51 | no | T4 rows, running |
+| 44 names however written | Sonnet 5.6 extra-high | - | - | - | 40 | 357k | 5.53 | **yes** | T4-NAMES, running |
+| 44b, after the second opinion, by a fresh helper | Sonnet 5.6 high | - | - | - | 30 | 207k | 2.17 | (repair) | T4-NAMES, running |
+| 45 status line and marks | Sonnet 5.6 extra-high | - | - | - | 43 | 398k | 5.74 | no | T4 rows, running |
+| 46 a press on "Checking...", by a fresh helper | Sonnet 5.6 high | - | - | - | 14 | 112k | 0.44 | (repair) | T4-CHECKING, running |
 
 ### 4c. The Sonnet 5.5 trial (2026-09-28, the maintainer's idea)
 

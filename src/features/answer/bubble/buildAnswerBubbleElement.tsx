@@ -111,6 +111,7 @@ import {
   unwrapAskedEntitySpoilerFences,
   withLeftOpenBlocksShut,
 } from "../../spoilers/unwrapAskedEntitySpoilerFences";
+import { linesBelowAnOpenBox } from "../../spoilers/shutLeftOpenBlocks";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
@@ -304,6 +305,8 @@ export function buildAnswerBubbleElement(
   if (spoilerUnwrapEligible) {
     displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);
   }
+  /* A box the AI left open must not hold the safety line or a notes line the plugin put below its words. */
+  if (!streaming) displayBody = linesBelowAnOpenBox(displayBody);
   /* The plugin's notes line stands above a closed cover only; with the cover opened by itself it goes to the foot. */
   displayBody = notesLineToFootWhenUncovered(displayBody, savedBody, spoilerMaskingEnabled);
   if (!displayBody.trim()) return null;

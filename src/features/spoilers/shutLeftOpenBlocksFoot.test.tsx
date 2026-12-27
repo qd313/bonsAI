@@ -91,6 +91,29 @@ describe("the plugin's own lines under an answer whose cover marks went wrong", 
     });
   }
 
+  /* A stopped answer leaves its box open, and on these turns no cover is put over it. */
+  const noCover: [string, Turn][] = [
+    ["covers switched off", { spoilerMaskingEnabled: false }],
+    ["Hide less", { spoilerTier: "open" }],
+    ["spoilers allowed", { spoilerConsentEffective: true }],
+    ["a game with no story", { appId: "2321470", appName: "Deep Rock Galactic: Survivor" }],
+  ];
+  const safety = lines[0]!.line;
+  const outsideEveryBox = (body: string, turn: Turn, name: string) => {
+    const box = draw(body, false, turn);
+    const boxed = [...box.querySelectorAll("pre, code")].map((el) => el.textContent ?? "").join("\n");
+    expect(boxed, name).not.toContain("safety check");
+    expect(box.textContent, name).toContain(plain(safety));
+    expect(box.textContent, name).not.toContain("**bonsAI");
+  };
+  it.each(noCover)("the safety line stands outside the box a stopped answer left open, with %s", (_name, turn) => {
+    for (const c of cases) outsideEveryBox(under(`${c.written.trimEnd()} Then delete the compatdata folder.`, safety), turn, c.name);
+  });
+  it.each([["tildes", "~~~"], ["four backticks", `${F}\``]])("and outside a stray box of %s after a cover", (_name, mark) => {
+    const body = `Go left.\n\n${F}bonsai-spoiler\nPress A.\n${F}\n${mark}\nThen delete the compatdata folder.`;
+    outsideEveryBox(under(body, safety), {}, mark);
+  });
+
   it("never show a hidden word while such an answer and its line arrive", () => {
     const line = lines[0]!.line;
     for (const c of cases) {

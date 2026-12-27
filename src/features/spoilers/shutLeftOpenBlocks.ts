@@ -24,6 +24,7 @@
  */
 import { hasBalancedFenceMarkers } from "../answer/markdown/markdownFenceReader";
 import { splitPluginLines } from "../answer/markdown/pluginLines";
+import { cutAnswerSections } from "../answer/markdown/splitResponseIntoChunks";
 import { aCutGoesThroughACover, blocksIn, everyBlockIsInOrder, hasWords, lineStart, type Block } from "./setCoversApart";
 
 /** A mark, with the cover's name when it has one. */
@@ -96,6 +97,36 @@ function firstFault(text: string, blocks: Block[], evenEmpty: boolean): Fault | 
   if (!box) return undefined;
   // The box may stand in a list or a quote: what stood before its mark comes off its lines, so the words read well.
   return { at: start, head: text.slice(0, start), lead: text.slice(start, box.from).replace(/[^\s>]/g, " ") };
+}
+
+/** Of `text` as the screen cuts and reads it: whether a box or cover holds `line`, and how many letters are covered. */
+function readInParts(text: string, line: string): { held: boolean; covered: number } {
+  const blocks = cutAnswerSections(text).flatMap((part) => blocksIn(part));
+  const rows = (block: Block) => block.rows.join("\n");
+  return {
+    held: blocks.some((block) => rows(block).includes(line)),
+    covered: blocks.reduce((sum, block) => sum + (block.cover ? rows(block).replace(/\s/g, "").length : 0), 0),
+  };
+}
+
+/**
+ * `text` with the plugin's lines at its end outside a code box the words above left open: the box is closed above
+ * them, with the first mark that does it for both readers. Asked last, once every cover that opens by itself has lost
+ * its marks (buildAnswerBubbleElement.tsx). For turns this rule leaves alone (covers switched off, a
+ * game with no story) and boxes it does not count. Where every mark would uncover something, `text` stays.
+ */
+export function linesBelowAnOpenBox(text: string): string {
+  const { words, lines } = splitPluginLines(text);
+  const line = lines.trim().split("\n")[1];
+  if (!line || !/`{3}|~{3}/.test(words)) return text;
+  const before = readInParts(text, line);
+  if (!before.held) return text;
+  for (const mark of ["```", "````", "`````", "~~~", "~~~~"]) {
+    const out = `${words.trimEnd()}\n${mark}${lines}`;
+    const after = readInParts(out, line);
+    if (!after.held && after.covered >= before.covered - line.length) return out;
+  }
+  return text;
 }
 
 export function shutLeftOpenBlocks(text: string, streaming: boolean): string {

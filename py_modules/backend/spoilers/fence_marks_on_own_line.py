@@ -38,9 +38,6 @@ def has_cover_mark(text: str) -> bool:
     return _COVER_NAME_RE.search(text) is not None
 
 
-# A cover of tildes behind a bullet or a number (not one written on a single line), and a line that closes such a block.
-_TILDE_COVER_BEHIND_A_LIST_MARK_RE = re.compile(r"(?m)^([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+)(?=~{3,}bonsai-spoiler(?![^\n]*~~~))")
-_TILDE_CLOSER_LINE_RE = re.compile(r"(?m)^([ \t]*)~{3,}[ \t\r]*$")
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 # A cover's opening mark with its first words beside it.
@@ -75,13 +72,6 @@ def spell_cover_names(text: str) -> str:
     return _COVER_NAME_RE.sub(_spelled, text)
 
 
-def _tilde_cover_off_the_list_line(found: "re.Match[str]") -> str:
-    """The list mark and, where the cover needs it, a line break: its own line, as a cover of backticks gets. A closing
-    mark four blanks in or more is read as the block's end as it stands, and would close nothing below a moved mark."""
-    closer = _TILDE_CLOSER_LINE_RE.search(found.string, found.end())
-    return found.group(1) if closer and len(closer.group(1)) > 3 else found.group(1) + "\n"
-
-
 def move_midline_fence_openers_to_line_start(
     text: str, answer_is_whole: bool = False, every_mark_ends: bool = False
 ) -> str:
@@ -103,13 +93,9 @@ def move_midline_fence_openers_to_line_start(
     the cover, which would now be counted the wrong way round. ``answer_is_whole`` is True
     only when no more of the answer can arrive. A mark too far in to close its block goes too, and behind a bullet or
     a quote mark the screen does see it as the cover's end: from there no mark alone ends that cover, so the rest of
-    the answer stays hidden. It stays when it can only be the end of a code box: the answer is whole and no mark
-    follows. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
-
-    No reader here sees a block open behind a list mark, so a cover of tildes there read its own closing mark as the
-    start of a box, and no name inside a box is covered.
+    the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
     """
-    text = _TILDE_COVER_BEHIND_A_LIST_MARK_RE.sub(_tilde_cover_off_the_list_line, spell_cover_names(text))
+    text = spell_cover_names(text)
     if "```" not in text:
         return set_covers_apart(text)
     text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))
@@ -136,11 +122,9 @@ def move_midline_fence_openers_to_line_start(
             continue
         indent = 0 if before.strip() else len(before)
         if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
-            # A code box with no mark below would never close, and a name in it would stand in view.
-            if in_cover or not answer_is_whole or _ANY_FENCE_MARKER_RE.search(text, m.end()):
-                held = held or (in_cover and on_list)
-                pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
-                continue
+            held = held or (in_cover and on_list)
+            pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
+            continue
         # With the stuck mark gone one mark fewer is counted: a loose one below would open a code box, where no
         # name is covered. It goes, and so do those after it, until a mark with words beside it.
         loose = loose and not rest_of_line.strip()

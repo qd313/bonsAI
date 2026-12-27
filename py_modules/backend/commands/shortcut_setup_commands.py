@@ -2,7 +2,7 @@
 
 Purpose: Deterministic Ask keywords that return Guide-chord setup guidance for Deck/Stadia layouts.
 Used for: Local Ask path when users paste bonsai:shortcut-setup-deck or -stadia phrases.
-Solves: Classify shortcut commands and format troubleshooting doc pointers without Steam Input writes.
+Solves: Classify shortcut commands and give the steps in the answer itself, without Steam Input writes.
 Does not: Modify Steam Input VDF files or configure global chords — guidance text only.
 """
 
@@ -15,8 +15,6 @@ from backend.commands.ask_command_text import normalize_ask_command_input
 # Match sanitizer: trim + casefold, plus one optional leading / (e.g. paste from chat)
 COMMAND_SHORTCUT_DECK = "bonsai:shortcut-setup-deck"
 COMMAND_SHORTCUT_STADIA = "bonsai:shortcut-setup-stadia"
-
-TROUBLESHOOTING_S5 = "docs/troubleshooting.md — **§5. bonsai shortcut setup**"
 
 
 def normalize_command_input_with_slash(text: str) -> str:
@@ -37,18 +35,19 @@ def classify_shortcut_setup_command(text: str) -> Optional[Literal["deck", "stad
 def response_message_for_shortcut(variant: Literal["deck", "stadia"]) -> str:
     """
     User-visible guidance only. bonsAI does not write Steam Input / VDF files; users build the
-    chord in Steam. See TROUBLESHOOTING_S5 in-repo.
+    chord in Steam. The answer names no file: a player has none of the repo's docs. The longer recipe is in
+    docs/troubleshooting.md, section 5.
     """
     common = (
         f"**bonsAI cannot create Steam Input macros automatically** (no supported API, your controller "
-        f"stays under your control). This message skips the model and points you to the full recipe: "
-        f"{TROUBLESHOOTING_S5}.\n\n"
-        f"**Steps (summary):**\n"
+        f"stays under your control).\n\n"
+        f"**Steps:**\n"
         f"1. Open Steam's **Settings**, then **Controller**.\n"
         f"2. **Guide Button Chord Layout** — **Edit** — pick a trigger.\n"
         f"3. Add commands: **System → Quick Access Menu**, then *D-pad* moves to **Decky**, **A** to open Decky, "
-        f"then *D-pad* to **bonsAI**, **A** to open. Use **Add Extra Command**. Tune **Fire Start Delay** per step "
-        f"({TROUBLESHOOTING_S5}).\n\n"
+        f"then *D-pad* to **bonsAI**, **A** to open. Use **Add Extra Command**.\n"
+        f"4. Give each command a **Fire Start Delay**, so the screen can keep up. Start at 100 to 150 ms after the "
+        f"menu opens and add about 50 ms for each step after that.\n\n"
     )
     if variant == "deck":
         return common + (
@@ -60,5 +59,5 @@ def response_message_for_shortcut(variant: Literal["deck", "stadia"]) -> str:
         "**Stadia (or non-Deck) controller:** There is no **R4**. Choose a **spare** that does not match in-game "
         "actions (e.g. a back paddle, **Capture**, or a face button you remap in Steam’s controller screen). "
         "The macro shape is the same: **Guide chord** (hold Stadia/Guide + that button), then *System* → *QAM* → "
-        "navigate to **Decky** → **bonsAI** with delays as in the doc."
+        "navigate to **Decky** → **bonsAI** with the same delays."
     )

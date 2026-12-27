@@ -172,6 +172,36 @@ describe("computeSessionContextRows -- live/archived de-dup", () => {
   });
 });
 
+describe("SessionContextTabBody -- a long question in the list is cut at a word, with dots", () => {
+  const drawnRows = (liveLabel: string, ...questions: string[]) => {
+    const archived = questions.map((question, i) => ({ ...ARCHIVED_TURN, id: `turn-${i}`, question }));
+    const live = { id: "live", label: liveLabel, question: liveLabel, snapshot: CHIP_SNAPSHOT };
+    const { container } = render(<SessionContextTabBody liveTurn={live} archivedTurns={archived} />);
+    return [...container.querySelectorAll(".bonsai-details-session-row")].map((row) => row.textContent);
+  };
+
+  it("cuts an earlier question and the newest one between two words", () => {
+    expect(
+      drawnRows(
+        "How do I get past the second boss in Deep Rock Galactic: Survivor?",
+        "Which demons is it worth saving my freeze grenade for?",
+        "How do I dodge the exploders",
+      ),
+    ).toEqual([
+      "Which demons is it worth saving my freeze\u2026",
+      "How do I dodge the exploders",
+      "How do I get past the second boss in Deep Rock\u2026",
+    ]);
+  });
+
+  it("cuts writing with no spaces at its letter count, and leaves no comma before the dots", () => {
+    expect(drawnRows("\u3042".repeat(60), "Where is the last key, the one for the far room, please")).toEqual([
+      "Where is the last key, the one for the far room\u2026",
+      `${"\u3042".repeat(48)}\u2026`,
+    ]);
+  });
+});
+
 describe("SessionContextTabBody -- the tab shows whenever the chat has a question (plan 68)", () => {
   it("draws Sum up this chat even with no rows at all, greyed out while the chat still fits", () => {
     const { getByText, queryByText } = render(<SessionContextTabBody />);

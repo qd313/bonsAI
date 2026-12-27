@@ -1161,9 +1161,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     showTransparencyUi && transparencySnapshot
       ? {
           id: "live",
-          label: (askThreadDisplayQuestion || lastExchange?.question || "Latest Ask")
-            .trim()
-            .slice(0, 48),
+          label: (askThreadDisplayQuestion || lastExchange?.question || "Latest Ask").trim(),
           question: (askThreadDisplayQuestion || lastExchange?.question || "").trim(),
           snapshot: transparencySnapshot,
         }

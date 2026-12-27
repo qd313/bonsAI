@@ -20,7 +20,7 @@ const EN: Record<UiStringKey, string> = {
   "toast.clearFailed.title": "The data was not cleared",
   "about.replyLanguage.dropdownLabel": "Language",
   "about.replyLanguage.hint":
-    "Plugin UI may stay partly English. Ask replies and translated strings follow this language.",
+    "Parts of bonsAI may stay in English. Answers and translated words follow this language.",
   "about.replyLanguage.systemDetected": "Steam client language: {name}",
   "about.answerLanguage.label": "Answer language",
 };

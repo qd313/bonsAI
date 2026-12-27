@@ -109,7 +109,9 @@ from backend.ollama import ollama_pull_resume_service
 from backend.ollama.ollama_pull_cancel_watch import CancelWatch
 from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
-from backend.ollama.ollama_pull_failure_words import AI_DID_NOT_START, KEYS_NOT_MADE, NOT_INSTALLED, install_failed, note_plain_pull_end
+from backend.ollama.ollama_pull_failure_words import (
+    AI_DID_NOT_START, INSTALLED_NOT_FOUND, KEYS_NOT_MADE, NOT_INSTALLED, install_failed, note_plain_pull_end,
+)
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
 from backend.ollama.ollama_catalog_service import keep_own_library_for_update
@@ -738,10 +740,7 @@ def run_ollama_pull(
     if cancelled():
         return False, "Cancelled."
     if not ensure_ollama_cli_home_ready(shell_log, ollama_bin, cancelled):
-        return (
-            False,
-            "Ollama home is missing (~/.ollama/id_ed25519). Tap Install Ollama on the AI tab.",
-        )
+        return False, KEYS_NOT_MADE
     tail_lines: list[str] = []
     try:
         proc = subprocess.Popen(
@@ -799,9 +798,7 @@ async def _install_or_update_ollama_binary(
     _prepend_home_local_bin_to_environ(log)
     ollama_bin = resolve_ollama_executable()
     if not ollama_bin:
-        raise RuntimeError(
-            "Installation finished but ``ollama`` was not found on PATH. Try opening a new shell or reboot."
-        )
+        raise RuntimeError(INSTALLED_NOT_FOUND)
     return ollama_bin
 
 

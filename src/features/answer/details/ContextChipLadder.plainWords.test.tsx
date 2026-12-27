@@ -108,6 +108,20 @@ describe("Show details, the other boxes", () => {
     expect(drawn(saved).box).toContain("Spoiler risk: medium");
   });
 
+  it.each([
+    ['["bullet-heaven", "roguelike", "action"]', "Genres: Bullet heaven, roguelike, action"],
+    ['["rpg", "open-world", "co-op", "fps"]', "Genres: RPG, open world, co-op, FPS"],
+    ['["3d-platformer", "real-time-strategy", "turn-based"]', "Genres: 3D platformer, real-time strategy, turn-based"],
+    ["Action", "Genres: Action"],
+  ])("prints the game's genres %s as words", (saved, words) => {
+    expect(boxLines(chip("spoiler_risk", "Spoiler risk: low", "Spoiler likelihood estimate", [`Genres: ${saved}`]))).toEqual([words]);
+  });
+
+  it("says nothing of genres when the knowledge base lists none", () => {
+    const saved = chip("spoiler_risk", "Spoiler risk: low", "Spoiler likelihood estimate", ["Estimated band: low", "Genres: []"]);
+    expect(boxLines(saved)).toEqual(["Estimate: low"]);
+  });
+
   it("says the words picked on board 25 about the log, and nothing of a system prompt or a tail", () => {
     const saved = chip("proton_logs", "Read Proton log tail", "Proton / Steam logs", ["Excerpt attached to system prompt"], "Proton log");
     expect(boxLines(saved)).toEqual(["The last lines of this log went to the AI with your question."]);
@@ -178,7 +192,18 @@ describe("Show details, the model, the thinking and an old journal chip", () => 
     const { onChip, box } = drawn(saved);
     expect(onChip).toBe("Model: gemma4:e2b-it-qat");
     expect(box).not.toContain("Routed");
-    expect(boxLines(saved)).toEqual(["Model: gemma4:e2b-it-qat"]);
+  });
+
+  it("says the model's name once in its box, as the heading, with no words about a source policy", () => {
+    const saved = chip("model", "Routed gemma4:e2b-it-qat", "Model source policy", ["Routed gemma4:e2b-it-qat"]);
+    expect(drawn(saved).box).toBe("Model: gemma4:e2b-it-qat");
+    expect(boxLines(saved)).toEqual([]);
+  });
+
+  it("keeps the line about a community copy under that heading", () => {
+    const saved = chip("model", "Routed someone/qwen3:1.7b", "Model source policy", ["A community copy."]);
+    expect(boxLines(saved)).toEqual(["A community copy."]);
+    expect(drawn(saved).box).toBe("Model: someone/qwen3:1.7bA community copy.");
   });
 
   it("counts the thinking in word pieces, not tokens", () => {

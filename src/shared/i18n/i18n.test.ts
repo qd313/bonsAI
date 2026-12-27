@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 describe("i18n", () => {
+  it("says under the Language menu, in everyday words, what may stay in English", () => {
+    expect(t("about.replyLanguage.hint", "english")).toBe(
+      "Parts of bonsAI may stay in English. Answers and translated words follow this language."
+    );
+  });
+
   it("falls back to English for missing per-language keys", () => {
     expect(t("ask.starting", "french")).toBe("Starting…");
   });

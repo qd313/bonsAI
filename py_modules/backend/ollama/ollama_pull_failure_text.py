@@ -61,8 +61,8 @@ def format_ollama_pull_failure(tag: str, code: int, tail_lines: list[str]) -> st
     advice = ""
     if "id_ed25519" in low and "no such file" in low:
         advice = (
-            "Ollama’s ~/.ollama folder is missing keys (often after Clear all data). "
-            "Tap Install Ollama on the AI tab."
+            "The AI on this Deck could not finish setting up (often after Clear all data). "
+            "Restart the Deck and try again."
         )
     elif "manifest" in low and ("not exist" in low or "does not exist" in low):
         advice = f"Tag «{tag}» is not on the Ollama library — try gemma4:e2b-it-qat or qwen3.5:4b."

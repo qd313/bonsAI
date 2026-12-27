@@ -54,6 +54,7 @@ import { Focusable } from "@decky/ui";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { ChatSlotTurnTransparency, TransparencySnapshot } from "../../../types/inputTransparency";
 import { ContextChipLadder } from "./ContextChipLadder";
+import { sessionRowLabel } from "./sessionRowLabel";
 import { chipsFromSnapshot, type CreditsView } from "./contextChipsFromSnapshot";
 import {
   isOkDeckButtonEvent,
@@ -111,7 +112,7 @@ export function computeSessionContextRows(
     const shown = (t.questionDisplay || t.question).trim();
     return {
       id: t.id,
-      label: shown.slice(0, 48) || t.id,
+      label: shown || t.id,
       question: shown,
       snapshot: t.transparency ?? null,
     };
@@ -339,7 +340,7 @@ export function SessionContextTabBody({
             color: "#dce8f4",
           }}
         >
-          {row.label}
+          {sessionRowLabel(row.label)}
         </Focusable>
         );
       })}

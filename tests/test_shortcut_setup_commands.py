@@ -32,8 +32,17 @@ class ShortcutSetupCommandsTests(unittest.TestCase):
         self.assertIn("Guide", d)
         self.assertIn("Stadia", s)
         self.assertIn("spare", s.lower())
-        self.assertIn("troubleshooting", d.lower())
-        self.assertIn("troubleshooting", s.lower())
+
+    def test_the_answer_gives_the_step_itself_and_names_no_file_a_player_does_not_have(self) -> None:
+        for variant in ("deck", "stadia"):
+            with self.subTest(variant=variant):
+                answer = response_message_for_shortcut(variant)
+                for gone in ("docs/", ".md", "troubleshooting", "§", "in the doc", "skips the model"):
+                    self.assertNotIn(gone, answer)
+                self.assertIn(
+                    "Start at 100 to 150 ms after the menu opens and add about 50 ms for each step after that.",
+                    answer,
+                )
 
 
 if __name__ == "__main__":

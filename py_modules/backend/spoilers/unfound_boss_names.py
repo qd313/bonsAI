@@ -28,6 +28,7 @@ from backend.spoilers.protected_name_matching import named_units
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
 # Marks still being typed, or just typed, at the very end.
 _TRAILING_MARKS_RE = re.compile(r"\s*[`~]+\s*$")
+_MARKS_LEFT_BARE_RE = re.compile(r"[`~]+[ \t]*$")  # marks on the line of the words taken off
 _WORD_START_RE = re.compile(r"\b\w")
 
 
@@ -79,12 +80,16 @@ def names_that_count(names: Sequence[str], units: Sequence[str], while_written: 
 
 def waiting_letters(handed_on: str, waiting: Sequence[str], split: Callable[[str], Sequence[str]]) -> int:
     """How many letters at the end of ``handed_on`` to cut because they may become one of ``waiting``, the marks typed
-    after them with them. ``split`` cuts a text into its sentences."""
+    after them with them. ``split`` cuts a text into its sentences.
+
+    A mark on the same line before the words goes too: left bare it would read as a block's end, "```b" as "```"."""
     if not waiting:
         return 0
     words = _TRAILING_MARKS_RE.sub("", handed_on)
     found = forming_letters(split(words), waiting)
-    return found + len(handed_on) - len(words) if found else 0
+    if not found:
+        return 0
+    return len(handed_on) - len(_MARKS_LEFT_BARE_RE.sub("", words[: len(words) - found]))
 
 
 def forming_letters(units: Sequence[str], names: Sequence[str]) -> int:

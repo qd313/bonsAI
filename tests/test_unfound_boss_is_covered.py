@@ -352,6 +352,16 @@ class HalfAnUnfoundNameIsNeverShownBesideAFoundOne(unittest.TestCase):
                 self.assertNotIn("Soul", shown(answer, names, hold_back_incomplete_trailing=True), repr(answer))
 
 
+class AWaitingWordNeverLeavesABareMarkBehind(unittest.TestCase):
+    def test_a_mark_with_a_waiting_word_on_its_line_does_not_close_a_box(self) -> None:
+        """"```b" ends no code box. With the "b" taken off it would, and show the box while it is still written."""
+        answer = "```\nThe knight wakes.\n```b"
+
+        for shown in (cover_named_spoilers, cover_thinking_text):
+            text = shown(answer, [UnfoundBossName("Broken Vessel")], hold_back_incomplete_trailing=True)
+            self.assertNotRegex(text, r"wakes\.\n```\s*$")
+
+
 class ManyNamesAreNotAskedOneByOne(unittest.TestCase):
     def test_the_answer_is_not_read_once_for_every_name(self) -> None:
         """29 names on 8,000 letters took 15 to 22 ms a step when each was asked for on its own."""

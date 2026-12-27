@@ -15,17 +15,18 @@ Also says which of a cancelled run's names are installed after all (`still_insta
 that finished just as Cancel landed, must not be reported as "not kept".
 
 Does not: Run anything or read any file itself (the readers are handed in). Errors from before the download starts (Ollama not found, its server not running,
-a Cancel) are not download failures: they get no sentence here and keep their own words. The two of those that
-bonsAI finds itself (the AI did not start, its keys were not made) are written here as constants.
+a Cancel) are not download failures: they get no sentence here and keep their own words. Those that bonsAI finds
+itself (the AI did not install, is not there, did not start, its keys were not made) are written here.
 """
 
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import Any, Callable, Optional
 
 from backend.core.constants import DEFAULT_OLLAMA_PORT
-from backend.core.failure_words import pair
+from backend.core.failure_words import pair, real_error
 
 NO_CONNECTION = "No connection to the download site. Try again."
 NO_ROOM = "There is not enough room on the Deck for this model. Free some space and try again."
@@ -42,6 +43,21 @@ KEYS_NOT_MADE = pair(
     "The AI on this Deck could not finish setting up. Restart the Deck and try again.",
     "Its key file id_ed25519 was not made.",
 )
+
+# Two more ends before a download: the install itself failed, or a download was asked for with no AI on the Deck.
+INSTALL_FAILED = "The AI could not be installed on this Deck. Restart the Deck and try again."
+NOT_INSTALLED = pair(
+    "The AI is not installed on this Deck. Press Install Ollama on the AI tab, then try again.",
+    "The ollama program was not found.",
+)
+
+
+def install_failed(said: str) -> str:
+    """In: all the installer wrote, or why it stopped. Out: the plain words and its last line, with no home folder."""
+    lines = [line for line in str(said or "").splitlines() if line.strip()]
+    last = re.sub(r"/home/[^/\s'\":]+", "~", lines[-1]) if lines else "The installer gave no reason."
+    return pair(INSTALL_FAILED, real_error(last))
+
 
 _MARK = "Last output:"
 _NO_ROOM_WORDS = ("no space left on device", "not enough space", "disk quota exceeded")

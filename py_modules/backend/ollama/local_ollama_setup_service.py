@@ -109,7 +109,7 @@ from backend.ollama import ollama_pull_resume_service
 from backend.ollama.ollama_pull_cancel_watch import CancelWatch
 from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
-from backend.ollama.ollama_pull_failure_words import AI_DID_NOT_START, KEYS_NOT_MADE, note_plain_pull_end
+from backend.ollama.ollama_pull_failure_words import AI_DID_NOT_START, KEYS_NOT_MADE, NOT_INSTALLED, install_failed, note_plain_pull_end
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
 from backend.ollama.ollama_catalog_service import keep_own_library_for_update
@@ -722,7 +722,7 @@ def run_official_linux_install(
     except InstallStopped:
         return False, "Cancelled."
     except subprocess.TimeoutExpired:
-        return False, "Installation timed out (try installing Ollama from Desktop Konsole)."
+        return False, "The installer did not finish in 10 minutes."
     except Exception as exc:
         return False, str(exc)
 
@@ -794,13 +794,7 @@ async def _install_or_update_ollama_binary(
     if cancelled():
         raise RuntimeError("Cancelled.")
     if not ok:
-        raise RuntimeError(
-            "Could not install Ollama automatically. "
-            "Open Desktop mode → Konsole — on immutable SteamOS use the user install from README if needed:\n"
-            f'curl -fsSL "{OLLAMA_OFFICIAL_INSTALL_SH}" | sh\n'
-            "Then switch back here and retry. "
-            + (f" Details: {err}" if err else "")
-        )
+        raise RuntimeError(install_failed(err))
 
     _prepend_home_local_bin_to_environ(log)
     ollama_bin = resolve_ollama_executable()
@@ -921,9 +915,7 @@ async def run_local_setup(
             _prepend_home_local_bin_to_environ(log)
             ollama_bin = resolve_ollama_executable()
             if not ollama_bin:
-                raise RuntimeError(
-                    "``ollama`` not found on PATH. Use Local Ollama setup or install from Desktop Konsole first."
-                )
+                raise RuntimeError(NOT_INSTALLED)
         else:
             ollama_bin = await _install_or_update_ollama_binary(
                 state=state,

@@ -46,7 +46,7 @@ _MARKUP = (
     r"|(?P<code>(?<!`)`(?!`)[^`\n]+`(?!`))"
     r"|(?P<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar"
     r"|#[0-9]{{1,7}}|#[xX][0-9a-fA-F]{{1,6}});)"
-    r"|(?P<gone>&#?[A-Za-z0-9]*\Z|\\(?=[!-/:-@\[-`{{-~\r\n]|\Z)|!(?=\[)|[*~`\[\]{unseen}]+)"
+    r"|(?P<gone>&(?:#[xX]?[0-9A-Fa-f]{{0,7}}|[a-z]{{0,6}})\Z|\\(?=[!-/:-@\[-`{{-~\r\n]|\Z)|!(?=\[)|[*~`\[\]{unseen}]+)"
     r"|(?P<under>_+)"
     r"|(?P<apostrophe>[{apostrophe}])"
     r"|(?P<dash>[{dash}])"
@@ -93,7 +93,7 @@ def _file_name(code: str) -> bool:
     return bool(re.search(r"[/\\]|\.[A-Za-z0-9]{1,5}$", code)) or (code == code.lower() and bool(re.search("[-_]", code)))
 
 
-@lru_cache(maxsize=2048)
+@lru_cache(maxsize=64)  # small on purpose: one long paragraph, read again with every piece, would pile up
 def _read(block: str) -> tuple[str, tuple[int, ...]]:
     """``block`` as it reads, in small letters, and for each of those letters its place in ``block``."""
     letters: list[str] = []
@@ -183,7 +183,8 @@ def _blocks(text: str) -> tuple[tuple[int, int, bool], ...]:
 
 @lru_cache(maxsize=512)
 def _name_words(name: str) -> tuple[str, ...]:
-    return tuple(word for word in re.split("[-_ ]+", _read(name.strip())[0]) if word)
+    # The space after it: the rules for something still being typed at the end of a text are not for a name.
+    return tuple(word for word in re.split("[-_ ]+", _read(name.strip() + " ")[0]) if word)
 
 
 @lru_cache(maxsize=512)
@@ -196,7 +197,7 @@ def _name_pattern(name: str, lead: str, tail: str) -> "Optional[tuple[str, re.Pa
     return words[0], re.compile(rf"(?<![a-z0-9]){lead}{body}s?{tail}(?![a-z0-9])")
 
 
-@lru_cache(maxsize=2048)  # a paragraph already written is asked about again with every piece that arrives
+@lru_cache(maxsize=512)  # a paragraph already written is asked about again with every piece that arrives
 def _found_in(block: str, patterns: "tuple[tuple[str, re.Pattern[str]], ...]") -> tuple[tuple[int, int, str], ...]:
     read, places = _read(block)
     return tuple(

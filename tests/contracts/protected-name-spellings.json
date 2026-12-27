@@ -240,6 +240,11 @@
    "why": "a single word name in bold pieces",
    "name": "Hornet",
    "text": "Hor**net** waits"
+  },
+  {
+   "why": "a name with an and sign",
+   "name": "Q&A",
+   "text": "Then ask **Q&A**"
   }
  ],
  "not_named": [
@@ -372,6 +377,11 @@
    "why": "one word of the name only",
    "name": "Soul Master",
    "text": "The **Soul** Warrior waits."
+  },
+  {
+   "why": "one letter of a name with an and sign",
+   "name": "Q&A",
+   "text": "Go to the Q today."
   }
  ]
 }

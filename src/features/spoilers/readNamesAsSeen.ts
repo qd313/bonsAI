@@ -33,7 +33,7 @@ function markup(site: string): RegExp {
     "(?<code>(?<!`)`(?!`)[^`\\n]+`(?!`))",
     "(?<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar" +
       "|#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6});)",
-    `(?<gone>&#?[A-Za-z0-9]*$|\\\\(?=[!-/:-@\\[-\`{-~\\r\\n]|$)|!(?=\\[)|[*~\`\\[\\]${UNSEEN}]+)`,
+    `(?<gone>&(?:#[xX]?[0-9A-Fa-f]{0,7}|[a-z]{0,6})$|\\\\(?=[!-/:-@\\[-\`{-~\\r\\n]|$)|!(?=\\[)|[*~\`\\[\\]${UNSEEN}]+)`,
     "(?<under>_+)",
     `(?<apostrophe>[${APOSTROPHE}])`,
     `(?<dash>[${DASH}])`,
@@ -56,6 +56,9 @@ const ENTITIES: Record<string, string> = {
 };
 const LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 
+/* The one letter that grows when made small is read as a plain "i", as the back end reads it. */
+const small = (text: string): string => text.replace(/\u0130/g, "i").toLowerCase();
+
 /** True when the words inside code marks are a file name or a path, not words with a mark around them. */
 function isFileName(code: string): boolean {
   if (ANY_SPACE.test(code)) return false;
@@ -73,7 +76,7 @@ function entityAsRead(entity: string): string {
   if (ANY_SPACE.test(found)) return " ";
   if (new RegExp(`[${UNSEEN}]`).test(found)) return "";
   if (new RegExp(`[${APOSTROPHE}]`).test(found)) return "'";
-  return new RegExp(`[${DASH}]`).test(found) ? "-" : found.toLowerCase();
+  return new RegExp(`[${DASH}]`).test(found) ? "-" : small(found);
 }
 
 /** One block as it reads, in small letters. */
@@ -88,7 +91,7 @@ function readAsSeen(block: string): string {
   for (let found = pattern.exec(block); found; found = pattern.exec(block)) {
     const start = found.index;
     const end = start + found[0].length;
-    put(block.slice(done, start).toLowerCase());
+    put(small(block.slice(done, start)));
     done = end;
     const kind = found.groups ?? {};
     if (kind.space !== undefined) put(" ");
@@ -99,13 +102,13 @@ function readAsSeen(block: string): string {
       /* Between two letters it is seen; at a word's edge it is a mark. */
       const after = /^[*~`[\]\\]*/.exec(block.slice(end))![0].length;
       if (LETTER_OR_NUMBER.test(read.slice(-1)) && LETTER_OR_NUMBER.test(block.charAt(end + after))) put("_");
-    } else if (kind.address !== undefined) put(found[0].toLowerCase().replace(/[-_]/g, "\0"));
+    } else if (kind.address !== undefined) put(small(found[0]).replace(/[-_]/g, "\0"));
     else if (kind.code !== undefined) {
       const inner = found[0].slice(1, -1);
-      put(isFileName(inner) ? inner.toLowerCase().replace(/[-_]/g, "\0") : readAsSeen(inner));
+      put(isFileName(inner) ? small(inner).replace(/[-_]/g, "\0") : readAsSeen(inner));
     }
   }
-  put(block.slice(done).toLowerCase());
+  put(small(block.slice(done)));
   return read;
 }
 
@@ -139,7 +142,8 @@ const escapePattern = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]
 
 /** True when a person reading `text` would read `name` in it, as a whole word or phrase. */
 export function readsAsName(text: string, name: string): boolean {
-  const words = readAsSeen(name.trim()).split(/[-_ ]+/).filter(Boolean);
+  /* The space after it: the rules for something still being typed at the end of a text are not for a name. */
+  const words = readAsSeen(name.trim() + " ").split(/[-_ ]+/).filter(Boolean);
   if (words.length === 0) return false;
   /* Between two words: one space, or hyphens or underscores with at most one space after. */
   const pattern = new RegExp(`(?<![a-z0-9])${words.map(escapePattern).join("(?:[-_]+ ?| )")}s?(?![a-z0-9])`);

@@ -39,7 +39,7 @@ def unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
     return _mentions(unit, tuple(names))
 
 
-@lru_cache(maxsize=4096)  # every sentence already written is asked about again with each piece that arrives
+@lru_cache(maxsize=1024)  # every sentence already written is asked about again with each piece that arrives
 def _mentions(unit: str, names: tuple[str, ...]) -> bool:
     low = unit.lower()
     return any(_protected_name_pattern(n).search(low) for n in names)

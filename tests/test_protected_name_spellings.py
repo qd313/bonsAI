@@ -26,6 +26,8 @@ def outside_covers(text):
 def name_shows(name, shown):
     """True when any word of the name stands in ``shown``, or two letters that start its first word."""
     words = [w for w in re.findall(r"[a-z]+", name.lower()) if len(w) > 1]
+    if not words:
+        return name.lower() in shown
     start = words[0][:2] if words[0] not in ("the", "dr") else words[0] + r"\b"
     return bool(re.search(rf"\b{start}", shown)) or any(re.search(rf"\b{w}(?:s\b|\b)", shown) for w in words)
 

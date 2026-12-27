@@ -3651,4 +3651,4 @@ Not in it: publishing the notes library, any wipe, anything on GitHub without th
 - Tab 8, a8: A, under the Kids lock both model switches are gray and a line says why.
 - Tab 9, a9: B, after "Sum up this chat" the button says it, and the chat does not move.
 
-**Still open:** tab 6 of board 25, question d6, the Auto button in "Show details". Not picked.
+**The last pick, 26 December, 17:56:** tab 6, d6: A, the button under an Auto answer in "Show details" reads "How it read your question", with the old name in the box. All drawings of board 25 are picked.

@@ -2,7 +2,7 @@
 
 Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that now". Sections 1 to 8 are for you. The rest is for the one running the session.
 
-**Status: RUNNING since 26 December, 16:40, your go ([D162](../audit/maintainer-decisions-locked.md)).** The drawings are on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j). All are picked but one small one on tab 6 of board 25.
+**Status: RUNNING since 26 December, 16:40, your go ([D162](../audit/maintainer-decisions-locked.md)).** The drawings are on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j). All are picked; the last one, the button in "Show details", on 26 December at 17:56: "How it read your question".
 
 **Its pages:** [the one list](assets/118-bug-list.md) of every bug, [the work packages](assets/118-lane-briefs.md), [the first Deck block](assets/118-runbook-block-0.md), [the Deck rows](../testing-plan-118.md), [what was read in the code](assets/118-bug-facts.md), [the facts for the new feature](assets/118-settings-facts.md), [the texts the drawings were made from](assets/118-mockup-briefs.md).
 

@@ -160,12 +160,21 @@ function blocks(text: string): string[] {
 
 const escapePattern = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** True when a person reading `text` would read `name` in it, as a whole word or phrase. */
-export function readsAsName(text: string, name: string): boolean {
+/** The pattern for `name` as a whole word or phrase, or none when nothing of it is read. */
+function namePattern(name: string): RegExp | null {
   /* The space after it: the rules for something still being typed at the end of a text are not for a name. */
   const words = readAsSeen(name.trim() + " ").split(/[-_ ]+/).filter(Boolean);
-  if (words.length === 0) return false;
+  if (words.length === 0) return null;
   /* Between two words: one space, or hyphens or underscores with at most one space after. */
-  const pattern = new RegExp(`(?<![a-z0-9])${words.map(escapePattern).join("(?:[-_]+ ?| )")}s?(?![a-z0-9])`);
-  return blocks(text).some((block) => pattern.test(readAsSeen(block)));
+  return new RegExp(`(?<![a-z0-9])${words.map(escapePattern).join("(?:[-_]+ ?| )")}s?(?![a-z0-9])`);
+}
+
+/** True when a person reading `text` would read one of `names` in it. The text is read once for all of them. */
+export function readsAsAName(text: string, names: readonly string[]): boolean {
+  const patterns = names.map(namePattern).filter((pattern) => pattern !== null);
+  if (patterns.length === 0) return false;
+  return blocks(text).some((block) => {
+    const read = readAsSeen(block);
+    return patterns.some((pattern) => pattern.test(read));
+  });
 }

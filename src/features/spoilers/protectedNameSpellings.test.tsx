@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { repoRoot } from "../../test-harness/repoPaths";
-import { readsAsName } from "./readNamesAsSeen";
+import { readsAsAName } from "./readNamesAsSeen";
 import { answerKeepsAShutCover, unwrapAskedEntitySpoilerFences } from "./unwrapAskedEntitySpoilerFences";
 
 type Case = { why: string; name: string; text: string };
@@ -23,11 +23,11 @@ const cover = (text: string) => `\`\`\`bonsai-spoiler\n${text}\n\`\`\``;
 
 describe("the table of spellings", () => {
   it.each(table.named)("reads the name: $why", ({ name, text }) => {
-    expect(readsAsName(text, name)).toBe(true);
+    expect(readsAsAName(text, [name])).toBe(true);
   });
 
   it.each(table.not_named)("reads no name: $why", ({ name, text }) => {
-    expect(readsAsName(text, name)).toBe(false);
+    expect(readsAsAName(text, [name])).toBe(false);
   });
 });
 
@@ -46,6 +46,12 @@ describe("a cover that names a protected thing", () => {
       expect(unwrapAskedEntitySpoilerFences(answer, opts)).toBe(answer);
       expect(answerKeepsAShutCover(answer, true, opts)).toBe(true);
     }
+  });
+
+  it("stays shut for the last of several names", () => {
+    const names = ["Hornet", "Nosk", "Soul Master"];
+    expect(readsAsAName("Then the Soul **Master**.", names)).toBe(true);
+    expect(readsAsAName("Then the Soul Warden.", names)).toBe(false);
   });
 
   it("opens as before when it names no protected thing", () => {

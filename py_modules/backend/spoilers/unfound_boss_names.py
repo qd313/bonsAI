@@ -48,11 +48,12 @@ def names_with_unfound(
 
 
 class NamesForTheAnswer(NamedTuple):
-    """``names``: what to cover the answer by. ``waiting``: unfound names the answer does not write yet; the words at
-    its end that may become one wait (``waiting_letters``). ``as_drawn``: read the AI's own cover marks the way the
-    screen draws them."""
+    """``names``: what to cover the answer by; none, and the answer stays as it is. ``holding``: those of them whose
+    sentence waits while it may still name one. ``waiting``: unfound names the answer does not write yet, whose
+    forming words alone wait (``waiting_letters``). ``as_drawn``: read the AI's own cover marks as the screen does."""
 
     names: Sequence[str]
+    holding: Sequence[str]
     waiting: Sequence[str] = ()
     as_drawn: bool = False
 
@@ -60,19 +61,20 @@ class NamesForTheAnswer(NamedTuple):
 def names_that_count(names: Sequence[str], units: Sequence[str], while_written: bool) -> NamesForTheAnswer:
     """How to take ``names`` for the answer whose sentences are ``units``.
 
-    The found names always count, an unfound one once the answer writes it. Of the unfound ones it does not write,
-    only the words at its end that may become one wait, while it is written: not their sentence, which would blink
-    out on every "so" or "a". The names that count still see the whole answer and hold back all they would without
-    them."""
+    With a found name, or an unfound one written, all of them cover: one that is not written covers nothing. It must
+    not hold a sentence back, though, which would blink out on every "so" or "a": only its forming words wait."""
     if not any(isinstance(name, UnfoundBossName) for name in names):
-        return NamesForTheAnswer(names)
+        return NamesForTheAnswer(names, names)
     found = [name for name in names if not isinstance(name, UnfoundBossName)]
     unfound = [name for name in names if isinstance(name, UnfoundBossName)]
-    written: list[str] = []
-    if any(named_units(units, unfound)):
-        written = [name for name in unfound if any(named_units(units, [name]))]
-    waiting = [name for name in unfound if name not in written] if while_written else []
-    return NamesForTheAnswer([*found, *written], waiting, as_drawn=bool(written) and not found)
+    if not found and not any(named_units(units, unfound)):
+        return NamesForTheAnswer([], [], unfound if while_written else [])
+    # Asked by the letters only: asked one by one as they are read, 29 names took most of the time of a step. A name
+    # this takes for unwritten still covers its sentence; only its forming words wait, not the whole sentence.
+    low = "".join(units).lower()
+    unwritten = [name for name in unfound if name.lower() not in low]
+    holding = [*found, *(name for name in unfound if name not in unwritten)]
+    return NamesForTheAnswer([*found, *unfound], holding, unwritten if while_written else [], as_drawn=not found)
 
 
 def waiting_letters(handed_on: str, waiting: Sequence[str], split: Callable[[str], Sequence[str]]) -> int:

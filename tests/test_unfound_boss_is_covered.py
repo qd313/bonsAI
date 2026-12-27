@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +37,7 @@ from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.chats.chat_slot_service import MAX_KB_NAME_ONLY_NOTES, _normalize_kb_attached_notes  # noqa: E402
 from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
 from backend.knowledge.boss_names_of_game import boss_titles_of_game  # noqa: E402
+from backend.spoilers import unfound_boss_names  # noqa: E402
 from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names  # noqa: E402
 from backend.spoilers.unfound_boss_names import UnfoundBossName  # noqa: E402
 
@@ -348,6 +350,18 @@ class HalfAnUnfoundNameIsNeverShownBesideAFoundOne(unittest.TestCase):
                        "Mantis Lords come. Go to Soul\n```", "Mantis Lords come. Go to Soul ```"):
             for shown in (cover_named_spoilers, cover_thinking_text):
                 self.assertNotIn("Soul", shown(answer, names, hold_back_incomplete_trailing=True), repr(answer))
+
+
+class ManyNamesAreNotAskedOneByOne(unittest.TestCase):
+    def test_the_answer_is_not_read_once_for_every_name(self) -> None:
+        """29 names on 8,000 letters took 15 to 22 ms a step when each was asked for on its own."""
+        names = ["Hornet", *(UnfoundBossName(f"Boss Number {n}") for n in range(29))]
+        answer = "Hornet waits. Beat Boss Number 3 first. " * 20
+
+        with unittest.mock.patch.object(unfound_boss_names, "named_units", wraps=unfound_boss_names.named_units) as asked:
+            cover_named_spoilers(answer, names, hold_back_incomplete_trailing=True)
+
+        self.assertLessEqual(asked.call_count, 1)
 
 
 class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):

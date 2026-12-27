@@ -624,7 +624,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
 
   /* The Show reasoning row's own open/closed state — kept in its own hook, which must be called from
      the same spot on every render (tests/test_ask_hook_order.py). */
-  const { reasoningOpenFor, setReasoningOpenFor, liveSteps } = useReasoningFoldState(expandedTurnKey, liveReasoningPartial);
+  const { reasoningOpenFor, setReasoningOpenFor, liveSteps } = useReasoningFoldState(expandedTurnKey, liveReasoningPartial, newestArchivedTurn?.id, activeChatSlotId);
 
   /* Which turns have their "From the notes" block open, and scrolling a block's own header into
      view the moment it opens — kept in its own hook, which must be called from the same spot on

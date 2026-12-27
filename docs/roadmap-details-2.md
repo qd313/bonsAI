@@ -46,6 +46,7 @@ A third file, [roadmap-details-3.md](roadmap-details-3.md), takes new long notes
   - ["Ask anyway" sits inside the warning's own bubble (moved by plan 114)](#ask-anyway-sits-inside-the-warnings-own-bubble-moved-by-plan-114)
   - [An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it (moved by plan 114)](#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it-moved-by-plan-114)
   - [A spoiler-chance rating for the chat's own summary (moved by plan 114)](#a-spoiler-chance-rating-for-the-chats-own-summary-moved-by-plan-114)
+- [Verify entries as they stood on 27 December 2026 (plan 118)](#verify-entries-as-they-stood-on-27-december-2026-plan-118)
 <!-- /toc -->
 
 ## Moved from the roadmap: consolidation of 2026-11-24
@@ -647,3 +648,54 @@ The low-memory check now also reads graphics memory and warns when under 1,300 M
 Entry, as it stood: **A spoiler-chance rating for the chat's own summary**
 
 After a chat sums itself up, the card says "Summary's spoiler chance: low", "medium" or "high", coloured by level, with one short reason at medium and high. It sits at the foot of the card's scrolling text. **Still owed:** your two hand checks P108C-EYES-01 and P108C-LOOK-01. [Long notes](roadmap-details-3.md#a-spoiler-chance-rating-for-the-chats-own-summary-plan-112-third-pass)
+
+## Verify entries as they stood on 27 December 2026 (plan 118)
+
+#### The streamed answer's redraws
+
+- ★★ `[reply]` **The streamed answer's own redraws were costing most of the panel's frame rate** — **VERIFY, fixed 2026-09-25.**
+  With no game running the panel now draws 56–58 frames a second while an answer streams (44–50 with the scramble on), against about 19–24 before; the maintainer's floor was 45. Owed: the maintainer's eye on the look, and a run in a real fight. Rows **SCR-09**, **SCR-10** in [testing.md](testing.md). [Long notes](roadmap-details-2.md#the-streamed-answers-own-redraws-were-costing-most-of-the-panels-frame-rate).
+
+#### Notice after a screenshot
+
+- ★★ `[ui]` **A notice after a Steam screenshot: "Ask about this screenshot"** — **VERIFY, built 2026-12-12 (plan 110d; the notice and the tap `ed5ea5ab5`, the logo `b3e42c110`, the Kids lock told at load `8beee6fd0` and `fb3116cfe`, the wipe stop `48bf6bcc6`); passed on the Deck 2026-12-12 except what is listed.**
+  **Still owed:** your hands, **P110D-HAND-01**, **P110D-HAND-KIDS** and **P110D-HAND-TOUCH** (a finger, not a script click). **The maintainer's call, raised 2026-12-14 (plan 110, section 15.1):** two stars or three? [Long notes](roadmap-details-2.md#a-notice-after-a-steam-screenshot-ask-about-this-screenshot-moved-by-plan-114)
+
+#### Spoiler chance on a summary
+
+- ★★★ `[ask]` **A spoiler-chance rating for the chat's own summary** — **VERIFY, built 2026-12-01 ([Plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md); [D118](audit/maintainer-decisions-locked.md#d118--locked-2026-09-24-raised-2026-09-24--plan-68-the-chat-sums-itself-up-the-calls-from-discovery) call 14; [D145](audit/maintainer-decisions-locked.md) c1 to c8; the card line in `c106a14d2`).**
+  **Still owed:** your two hand checks P108C-EYES-01 and P108C-LOOK-01. [Long notes](roadmap-details-2.md#a-spoiler-chance-rating-for-the-chats-own-summary-moved-by-plan-114)
+
+#### The screenshot offered by the question box
+
+- ★★★ `[ui]` **SteamOS Share path: the screenshot you just took is offered by the question box** — **VERIFY, built 2026-11-29 (plan 108f, lanes A and C); passed on the Deck in part.**
+  Right after you take a screenshot, bonsAI offers it in the row above the question box, in the suggestion chips' place: Up, then A attaches it. The offer stays for two minutes, shows only with "Read game & screenshot context" on, and is not offered twice. bonsAI's own screenshot is offered the same way. **Still owed:** your hand checks P108F-HAND-01 and P108F-KIDS-01. [Long notes](roadmap-details-3.md#steamos-share-path-the-screenshot-you-just-took-is-offered-by-the-question-box-plan-112-third-pass)
+
+#### Auto or Quick
+
+- ★★★ `[ask]` **One control for answers: Auto or Quick** — **VERIFY, built 2026-12-24 (plan 117, `84b0810e2`, `e936f6def`); "Deep" is gone ([D155](audit/maintainer-decisions-locked.md)).**
+  "Tell me more" under a Quick answer asks again as Auto, and Caveman is a character. Old settings (`workshop:test-evidence/plan117-B4-OLD-SETTINGS.json`), Caveman (`workshop:test-evidence/plan117-B4-CAVEMAN.json`) and the Developer tab's first two steps (`workshop:test-evidence/plan117-B4-TUNING.json`) passed.
+  Still owed: rows **P117-MENU**, **-OLD-DEEP**, **-QUICK**, **-MORE**, **-CHIP-AUTO**, **-ARROW**, **-ANSWER-*** and more in [testing-plan-117.md](testing-plan-117.md). [Long notes](roadmap-details-3.md#one-control-for-answers-entry-as-it-stood-before-plan-117-third-sweep)
+  **2026-12-25:** **-MENU**, **-OLD-DEEP**, **-QUICK**, **-CHIP-AUTO**, **-ARROW** and **-TUNING** passed; **-MORE** failed only with the panel's focus lost. Owed: **-ANSWER-AUTO**, **-ANSWER-QUICK**.
+
+#### Sections open by themselves
+
+- ★★★ `[focus]` `[tabs]` **Developer option: sections open and close by themselves as the D-pad walks through them** — **VERIFY, built 2026-11-17 (plans 105 and 106); the landings passed on the Deck; the tab-end case was made 2026-12-15 and its pass or fail is your call.**
+  Five landings passed on the Deck 2026-11-17 (row **P105-SECTIONS-AUTO-01**); a section opening above the ring was made on 2026-12-15 (the "AI voice & personality" section opened above the ring on the second Up; row **P111-N8-SECTION-ABOVE-RING**, `workshop:test-evidence/plan111-P111-N8-SECTION-ABOVE-RING.json`); the file gives no pass or fail word for its 2-point line, because every big jump was the ring moving to another control, and that is left to the maintainer. On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-2.md#developer-option-sections-open-and-close-by-themselves-as-the-d-pad-walks-through-them-moved-by-plan-114)
+
+#### Smoother D-pad scrolling
+
+- ★★★ `[focus]` **Smoother D-pad scrolling: the page slides to its new place instead of jumping** — **VERIFY, built 2026-11-27 ([Plan 108a](planning/108a-smoother-dpad-scrolling.md)); every Deck row passed the same day.**
+  Reported 2026-10-13. On the six plain tabs a D-pad page turn is now drawn as a short hop and then a 180 ms slide (the maintainer's pick B, call a2); the page ends in the same place at the same press. The glide is accepted from a film (the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026; P108A-EYE-01 closed). **Still owed: the Reduce Motion hand check, P108A-REDUCED-01** ([testing-manual.md](testing-manual.md)); the look check's outside-screen half passed 2026-12-19 on all six tabs (row QA-LOOK-01). [Long notes](roadmap-details-3.md#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping-plan-112-third-pass)
+
+#### First-time setup
+
+- ★★★ `[ollama]` **First-time setup: bring back the starter set and make it simpler** — **VERIFY, built 2026-11-17 (plan 105).**
+  The starter set comes first, as one checklist with tick boxes. The whole first-time setup passed on the Deck 2026-11-20 (row **P105-FIRST-RUN-STEPS-01**). [Dated notes](roadmap-details-3.md#first-time-setup-bring-back-the-starter-set-and-make-it-simpler). **Still owed:** the second language (not made: reading the code shows no translated words, and the Deck's language was never switched) and the offer itself, when the knowledge base is used. [Long notes](roadmap-details-2.md#first-time-setup-bring-back-the-starter-set-and-make-it-simpler).
+
+#### Long answers fold
+
+- ★★★ `[reply]` **Long answers show their start and "Show the rest"** — **VERIFY, built 2026-12-24 (plan 117, `5499564d4`); on the second test build.**
+  A finished long answer folds one second after your next press, not by itself.
+  Owes rows **P117-FOLD-*** in [testing-plan-117.md](testing-plan-117.md).
+  **2026-12-25:** **P117-FOLD-REST**, **-COPY** and **-COVER** passed; **-READING** is unclear in one case, accepted by the session (`workshop:test-evidence/plan117-C5-FOLD-READING.json`).

@@ -73,6 +73,7 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
 - [Asked in the same chat, the small AI gives an older answer again (moved by plan 117)](#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117)
 - [One control for answers (entry as it stood before plan 117 third sweep)](#one-control-for-answers-entry-as-it-stood-before-plan-117-third-sweep)
 - [The word "Tier" still shows where a player reads it (entry as it stood before plan 117 third sweep)](#the-word-tier-still-shows-where-a-player-reads-it-entry-as-it-stood-before-plan-117-third-sweep)
+- [Verify entries as they stood on 27 December 2026 (plan 118)](#verify-entries-as-they-stood-on-27-december-2026-plan-118)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -613,3 +614,82 @@ Look at what of the chat goes along when the running game changes. Nothing on sc
 
 - ★ `[ui]` **The word "Tier" still shows where a player reads it** — **PARTIAL, to draw, plan 117; found 2026-12-23.**
   The AI models box is clear of it (`workshop:test-evidence/plan114-B7F-NB-UNKNOWN.json`), sixth test build `12ed9a046bbb`. A suggestion still asks about "model policy tiers" (`workshop:test-evidence/plan114-B7F-NB-UNKNOWN-2.json`), and the box before a model with other terms says "Tier 2" (picked: plain words, [board 21](demos/mockup-board-21/README.md)).
+
+## Verify entries as they stood on 27 December 2026 (plan 118)
+
+#### Remove on the library
+
+- ★ `[KB]` **Remove on the knowledge library showed nothing until the answer was back** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round).**
+  Now "Removing the library…" shows at once and a second Remove is ignored. On the Deck 2026-11-20 the first half was unclear and the second could not run. Still owed: **CANCEL1118-LIB-REMOVE, by hand** (it removes the library). [Long notes](roadmap-details-2.md#remove-on-the-knowledge-library-showed-nothing-until-the-answer-was-back).
+  **2026-12-23:** the second press opens no box: passed (`workshop:test-evidence/plan114-B46-LIBRARY-REMOVE.json`). The "at once" reading is **still owed**.
+
+#### First Down reaches Stop after Enter
+
+- ★ `[focus]` **After a question sent with Enter, the first Down reaches Stop** — **VERIFY, fixed 2026-12-11 (plan 110, lane BG3, `945d448f1`); passed on the Deck with the rig; the maintainer's Steam-keyboard check is owed.**
+  A question sent with Enter now leaves the ring on the question box, as the Ask button does, so one Down reaches "Stop generation". On the Deck 2026-12-11 (build `928f0c438`) 3 of 3 Enter tries passed and the Ask-button control too (row **P110E-BG3-ENTER-RING-01**, `workshop:test-evidence/plan110-P110E-BG3-ENTER-RING-01.json`). **Still owed:** **P110E-BG3-HAND-01**, the maintainer's check: type a question with Steam's own keyboard, press its Enter; the keyboard closes and one Down reaches Stop (the rig types without the keyboard). [Long notes](roadmap-details-3.md#after-a-question-sent-with-enter-the-first-down-reaches-stop-plan-112-third-pass)
+
+#### A box that never opens
+
+- ★ `[focus]` **A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind** — **VERIFY, fixed for all buttons 2026-09-29 (plan 77).**
+  A press that opens no box no longer leaves a note that throws the ring back later. The box half passed on the Deck 2026-09-29. Still owed: the parental-lock half, which needs a child account with a PIN (row **P77-OLLAMA-NOBOX-NOTE** in [testing.md](testing.md)). [Long notes](roadmap-details-2.md#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind).
+
+#### Community copies count as unknown
+
+- ★ `[ollama]` **The model licence rule now counts community copies as "unknown" under "Open source only"** — **VERIFY, built 2026-11-20 (plan 107).**
+  A model name with a slash can now be typed from a few named sites; such a model is tagged "Community copy", asks first, and is never used at "Open source only". **For the maintainer, not changed:** a copy counts as a known family when its name only starts like one. Unit-tested only. Owes row **P107-M1-COMMUNITY-COPY-01** in [the plan 107 test list](testing-plan-107.md), by a person's hand (the rig cannot type into the name box). [Long notes](roadmap-details-2.md#the-model-licence-rule-now-counts-community-copies-as-unknown-under-open-source-only).
+  **2026-12-23:** a copy is tagged, never asked at "Open source only" and asked at the middle level (`workshop:test-evidence/plan114-B46-COMMUNITY-COPY.json`). Typing a name by hand is **still owed**.
+
+#### Search tab filter chips at the edge
+
+- ★ `[ui]` **On the Search tab, the game filter chips touch the edge of the panel** — **VERIFY, fixed 2026-12-01 (plan 109 lane G2, `5d0373da8`, test `1b0ead435`; the maintainer's pick, board 8 tab 2, A); was OPEN, found 2026-11-20 on the Deck (plan 107 block A1a).**
+  A soft fade shows at the right edge while more chips wait that way; it goes at the end of the row, never shows when every chip fits, and takes no ring or press. Proven by tests only. The two Deck looks of 2026-12-01 and 2026-12-02 are in [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0): the fade passed, one-or-two games closed on tests only (the maintainer's word of 2026-12-01), and the look probe still flags the row. **Still owed:** that, row **P109-G2-SEARCH-FADE-01** in [testing-plan-109.md](testing-plan-109.md). On the checks page for your yes or no (2026-12-16).
+
+#### Screenshot switch under the Kids lock
+
+- ★ `[ui]` **Under the Kids lock, the new Settings switch "Offer to ask about new screenshots" still looks usable** — **VERIFY, fixed 2026-12-14 (plan 111 lane KL, `e169a289b`, `0cdb9cae4`); was OPEN, noted 2026-12-11 (plan 110).**
+  With the lock on, the switch is greyed and shows off, with the line "Parental controls keep screenshot notices off." under it, and A on it changes nothing; the saved choice comes back when the lock ends. The back end has heard the lock from load since 2026-12-12 (`8beee6fd0`, `fb3116cfe`). Tests only: **only your Kids-lock account can show it**, row **P111-KL-KIDS-SWITCH-01**.
+
+#### The word Tier
+
+- ★ `[ui]` **The word "Tier" still showed where a player reads it** — **VERIFY, fixed 2026-12-24 (`40ae61230`, `4baecc8bb`, `6957c7a44`); not yet tried.**
+  The box now asks "Allow this model?", and no suggestion names tiers. Owes row **P117-NAMES-LOOK** in [testing-plan-117.md](testing-plan-117.md). [Long notes](roadmap-details-3.md#the-word-tier-still-shows-where-a-player-reads-it-entry-as-it-stood-before-plan-117-third-sweep)
+  **2026-12-25:** the box says "Allow this model?" on the Deck (`workshop:test-evidence/plan117-C6-NAMES-LOOK-MODEL-BOX.json`); the row is still open for cut words.
+
+#### Down stuck in a very long answer
+
+- ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111 lane XF, `c14f015d7`, `0facc51af`; tests only); seen once on the Deck 2026-12-14 (plan 111 block M, the test chat of M7).**
+  **Still owed:** the half with the page's focus lost cannot be made by the rig; it is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). Row **P111-XD-LONG-ANSWER-TRAP**. [Long notes](roadmap-details-2.md#down-can-get-stuck-inside-a-very-long-answer-and-frees-only-after-quick-access-is-closed-and-reopened-moved-by-plan-114)
+
+#### Typing a model name by hand
+
+- ★★ `[ollama]` `[ui]` **In Browse models, "Type a model name by hand": the D-pad cannot reach the text field** — **VERIFY, fixed 2026-11-19 (plan 107).**
+  Now Left from the close X steps to Pull and then to the field; the walk passed on the Deck 2026-11-20. Up or Down out of the field and back now lands on the field (plan 109 lane PB; passed on the Deck 2026-12-02, row P109-PB-MODELS-BOX-01, `workshop:test-evidence/plan109-P109-PB-MODELS-BOX-01.json`). The typed-name halves (typing a name and pulling it) have not run, so row **P107-P1-TYPED-NAME-01** stays open for them. [Long notes](roadmap-details-3.md#in-browse-models-type-a-model-name-by-hand-the-d-pad-cannot-reach-the-text-field-plan-112-third-pass)
+
+#### One model row on the Deck's own screen
+
+- ★★ `[ollama]` `[ui]` **On the Deck's own screen, the AI models box shows one model row at a time under its filters** — **VERIFY, fixed 2026-12-15 (plan 111 lane MR, `34575111f`, `2b7489d66`, `15c045ccd`); was OPEN, found 2026-12-14 on board 10 (the maintainer's comment on tab 4); looked like this since at least 2026-12-01.**
+  **Still owed (own screen):** Tiny with the AI on the Deck and most of the Large walk with it ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). Row **P111-MR-MODELS-IN-VIEW-01** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-2.md#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters-moved-by-plan-114)
+
+#### Suggested questions name late bosses
+
+- ★★ `[chips]` **While a game runs, suggested questions name late bosses and areas** — **VERIFY, fixed 2026-12-23 (plan 114, `df40c9a6e`, `a9889b38b`, `ddece7714`, `c3f64cfbc`, `edf039769`); was found 2026-12-23 (plan 114, Deck).**
+  **2026-12-24:** the button list passed with no game running (`workshop:test-evidence/plan114-B6B-PN-MARKS.json`), on screen beside a game could not run.
+  [Buttons that give a boss away](https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ). [What was seen](roadmap-details-3.md#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6).
+  Built as picked on board 18, no names until you say one (D153). Owes row **P114-PN** in [testing-plan-114.md](testing-plan-114.md). The Hades button naming "Heat and the Pact of Punishment" (seen 24 December) is marked late only in the new library. The Deck's 2026.11.10 lacks the mark, so it closes after a library is published, and so does the on-screen look.
+
+#### A heavy game and a freeze
+
+- ★★★ `[ask]` `[ollama]` **A question asked while a heavy game runs can use all the Deck's memory and freeze it** — **VERIFY, a warning now stands in front of a load into too little memory (plan 104); this is not proof the freeze is fixed.**
+  With God of War running on 2026-11-20, the warning showed and the ring part passed; asking anyway waited three minutes and ended with "Ollama did not finish" (no answer, no freeze). On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-2.md#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it-moved-by-plan-114)
+  **2026-12-24:** number 24 passed, no freeze, answer in 45 s (`workshop:test-evidence/plan114-BG-P107-ASK-ANYWAY-HEAVY-01-try2.json`, ninth test build `e946aaea47a7`). Its limit: God of War stood at its main menu, no save loaded. Not shown for real play.
+
+#### Ghost of the tab bar
+
+- ★★★ `[tabs]` **A faded ghost of the tab bar is left drawn over the chip row after touching the screen** — **VERIFY as a guard only, built 2026-10-22 (plan 97).**
+  Not a root fix: a watcher hides Steam's own tab row if it ever shows, and writes one log line when it does. The cause is not known. **Still owed: the maintainer's touch check** (row **TAB-BAR-GHOST-01** in [testing-manual.md](testing-manual.md), now a one-minute check). [Long notes](roadmap-details-2.md#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen).
+
+#### Say what the wait is for
+
+- ★★ `[ask]` **Say what the wait is for** — **VERIFY, built 2026-12-24 (plan 117, `6275d9805` "While you wait, one line names the step and how long is left"); on the first test build.**
+  One line under the question: the step, then about how many seconds are left, from this Deck's own last waits. Picked on [board 22](demos/mockup-board-22/README.md).
+  No line at all while a PC does not answer. **P117-WAIT-STAGES**, **-TIME**, **-LATE** and **-MOTION** passed on the Deck (`workshop:test-evidence/plan117-B3-WAIT-STAGES.json` and its neighbours); **-FRAMES** is still owed.

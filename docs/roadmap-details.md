@@ -69,6 +69,7 @@ A third file, [roadmap-details-3.md](roadmap-details-3.md), takes new long notes
   - [Fewer tabs and plainer names, a middle ground (entry as it stood before plan 117 second sweep)](#fewer-tabs-and-plainer-names-a-middle-ground-entry-as-it-stood-before-plan-117-second-sweep)
   - [One control for answers: Auto, Quick or Deep (entry as it stood before plan 117 second sweep)](#one-control-for-answers-auto-quick-or-deep-entry-as-it-stood-before-plan-117-second-sweep)
   - [A switch that turns the suggestion chips off altogether (entry as it stood before plan 117 second sweep)](#a-switch-that-turns-the-suggestion-chips-off-altogether-entry-as-it-stood-before-plan-117-second-sweep)
+- [Verify entries as they stood on 27 December 2026 (plan 118)](#verify-entries-as-they-stood-on-27-december-2026-plan-118)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -863,3 +864,27 @@ The old entries, word for word.
 - ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **VERIFY, built 2026-12-24 (plan 117, `1cd04fdec` "The suggestion buttons above the question box can be Two, One or Off"); on the first test build.**
   One row in Settings, picked on [board 22](demos/mockup-board-22/README.md). "Show details" keeps its place, so the answer gets no extra room. The help button and the screenshot offer still show.
   Owes row **P117-CHIPS-OFF** in [testing-plan-117.md](testing-plan-117.md). Its help words were not drawn, for your eye.
+
+## Verify entries as they stood on 27 December 2026 (plan 118)
+
+#### The memory bar
+
+- ★★★ `[ollama]` `[ui]` **The memory bar shows what is using the memory** — **VERIFY, built 2026-12-11 (plan 110c lanes MA and MB; `455224d43`, `e9856dab4`, `23fc19731`); passed on the Deck 2026-12-12 except what is listed.**
+  The Ollama tab's bar now reads "Memory: X of Y GB in use" and splits the Deck's memory into bonsAI's AI, everything else and free. The game is counted in "Everything else" (your answer to c7, [D147](audit/maintainer-decisions-locked.md)). **Still owed:** P110C-HAND-01 (your hands: a finger tap, an evening of play). [Long notes](roadmap-details-3.md#the-memory-bar-shows-what-is-using-the-memory-plan-112-third-pass)
+
+#### Achievement helper
+
+- ★★★ `[ui]` **Achievement helper** — **VERIFY, built 2026-12-24 (plan 117, `ea1a44136`, `44725196d`); the list and asking passed on the Deck.**
+  The game's name opens the achievements you still miss, hidden ones covered; A on one asks bonsAI how to get it. Rows **P117-ACH-BUTTON**, **-LIST**, **-HIDDEN**, **-BACK** and **-NONE** passed (`workshop:test-evidence/plan117-B3-ACH-LIST.json` and its neighbours).
+  **P117-ACH-ASK** passed too (`workshop:test-evidence/plan117-B4-ACH-ASK.json`, third test build).
+  **Still owed:** a Steam game with no list (could not be run).
+
+#### Kids master lock
+
+- ★★★ `[perms]` **Kids master lock** — **VERIFY.** Shipped 2026-08-09.
+  When Steam says parental controls are locked, bonsAI turns the high-impact permissions off and greys their switches. With no lock set it passed on the Deck 2026-09-17 (**KIDS-REGRESS-01**). Still owed, needs a child account: **KIDS-LOCK-01**, **KIDS-FOCUS-01**, **KIDS-LOCK-02** and the live Steam check (the maintainer skipped them on 2026-10-18 for that reason). [Long notes](roadmap-details-2.md#kids-master-lock).
+
+#### Auto mode
+
+- ★★★★ `[ask]` `[ollama]` **Auto mode: bonsAI picks the mode and the model for you** — **VERIFY, version one built 2026-12-11 (plan 110b; the rules `067d8a281` to `3afa49697`, the pick at the start `17f60b3e1`, the screen following each answer's mode `db59bd0a6`, Show details `1e1909d4c`, the menu's first line `928f0c438`; the rules reworked `6d928b261`; the choice buttons after a restart `275c3f3df`); the small-model half was dropped 2026-12-10 ([D147](audit/maintainer-decisions-locked.md), section 2b).**
+  Auto is the first line of the mode menu. A question asked as Auto runs in Speed, Strategy or Expert, picked from its words in about 2 ms, and a mode picked by hand always wins. **Still owed:** your hand checks P110B-HAND-01 and P110B-TOUCH-01 (the Auto line). [Long notes](roadmap-details-3.md#auto-mode-bonsai-picks-the-mode-and-the-model-for-you-plan-112-third-pass)

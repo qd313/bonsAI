@@ -238,6 +238,11 @@ Enforced by: `tests/test_covers_beside_broken_marks.py`,
 tried to restart the AI on the PC. Enforced by: `tests/no_real_network.py` and `src/test-harness/noRealNetwork.ts` fail
 the test by name. Story: plan 118, 27 December 2026.
 
+**A text pattern that can share out blanks in more than one way can freeze the back end on a small drawing.** A row of
+plus signs with blanks between them took a minute for 12 signs, for each piece of the answer; five such patterns were
+in a release. Write them so blanks are read one way only, and time a new one on such a row. Enforced for the known ones
+by: `tests/test_a_drawing_does_not_freeze.py`. Story: plan 118, 27 December 2026.
+
 ## 3. The D-pad and Steam's focus ring
 
 Steam places and moves the ring itself. A test that calls your handler and stops can pass while the press does
@@ -493,6 +498,8 @@ fail a test that reads too early (plan 114).
 
 **Get a second opinion before the Deck, and give it the code and the questions, not your conclusion.**
 In one night it found a page that would have jumped under every reader, a double tap that could press Allow, and follow-ups that lost their thread. Story: plan 117, 24 December 2026.
+Ask them only to break it: a comparison of old against new shows what changed, not that an answer now takes a minute,
+which a second reader found (plan 118, 27 December 2026).
 
 ## 5. Layout and look
 

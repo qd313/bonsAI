@@ -234,6 +234,15 @@ ${buildPictureBadgeSection()}
             transparent 100%
           ) !important;
         }
+        /* The frame round the row the highlight is on, drawn by the row because Steam's own is off on it
+           (buildTurnHeaderElement.tsx): Steam's was placed once and stayed behind when A moved the row. It
+           moves with the row, and the chat's scroll box and the bottom bar clip it like the words. The
+           same look as the frame round an answer's part (answerBubble.ts). */
+        .bonsai-scope .bonsai-chat-turn-row-header:not(.bonsai-chat-turn-row-header--with-retry).gpfocus,
+        .bonsai-scope .bonsai-chat-turn-row-body.gpfocus {
+          outline: 2px solid rgba(255, 255, 255, 0.5) !important;
+          outline-offset: 2px !important;
+        }
         /*
          * A CLOSED question that is cut short ends in three dots at rest, and while the controller
          * ring is on it the dots give way to a fade at the right-hand edge. Nothing for a finger:

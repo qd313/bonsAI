@@ -469,6 +469,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `buildTurnHeaderElement.test.tsx`, `MainTabChatTranscript.leftWhileWriting.test.tsx`,
   `MainTabChatTranscript.retryNotAStop.test.tsx` and `MainTabChatTranscript.headerRingRestore.test.tsx` (the live row
   replaced: the ring goes to the same stop on the saved question, and only if nothing else holds it). *Why:* Retry rides on the question above the answer, so an Up or Down that tried it first looped.
+  **Each of the two question stops (an older question's row, and the words beside Retry) draws its own white frame, and
+  Steam's is off** (`noFocusRing`, `questionBubble.ts`). *Why:* Steam places its frame once, on a layer above the panel,
+  and A folds the question above, so the row moves and the frame stayed where it had been, over the answer (plan 118,
+  2026-12-27). Pinned by `MainTabChatTranscript.rowFrame.test.tsx`.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
   saved turn says notes were read or were all off). A opens the notes sheet. Left and Right hold. Down goes to the Show
   reasoning line, else the answer's first section. Up goes to the question's text. Owner: `NotesReadLine.tsx`,

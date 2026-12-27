@@ -314,28 +314,13 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 December):** rows starting **T1-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). No Deck result is written for any of them yet.
+**Plan 118 (26 and 27 December):** rows starting **T1-**, **T2-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Test build 1's results are written there; no result of test build 2 is written yet.
 
-- ★ `[ask]` **"Watcher knights are destroying me" is read by Auto as an ordinary question** — **VERIFY, fixed 2026-12-26 (`ba81c82ee`).**
-  "Destroying, killing, wrecking, crushing me" now count as a boss question. Row **T1-AUTO**.
-- ★ `[ask]` **A way from one place to another was taken for a plain question** — **VERIFY, fixed 2026-12-26 (`b1d7b45bd`).**
-  "How do I get from Greenpath to Fungal Wastes?" is a place question in Auto. Row **T1-AUTO**.
-- ★ `[ask]` **A freeze or crash that happened to you inside the game brought the log card** — **VERIFY, fixed 2026-12-26 (`c51ca850f`).**
-  "That ice attack froze me solid" no longer asks for the game's log. Row **T1-AUTO**.
-- ★ `[ask]` **"My Deck runs hot" got no heat tips, and "save power for the boss" got battery settings** — **VERIFY, fixed 2026-12-26 (`4474c7c8e`, `00464ccd0`).**
-  Two of the five gaps above. The heat half is in row **T1-HOT**; the boss half is tests only.
-- ★ `[ask]` **A boss named in the chat you came from still counted after a chat change** — **VERIFY, fixed 2026-12-26 (`d89992dbe`).**
-  The buttons now read the open chat. Row **T1-BUTTONS**.
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
-  "Why?" and "go on" too, in English. Row **T1-HOT**.
+  "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the
+  running game), so the Deck has not shown this (`workshop:test-evidence/plan118-T1-HOT-try2.json`).
 - ★ `[chat]` **A summed-up chat still handed its summary to the AI after you changed game** — **VERIFY, fixed 2026-12-26 (`13fdd13a9`).**
   A summary now knows its games; one saved earlier goes along as before. No Deck row of its own: tests on the PC.
-- ★ `[chat]` **The highlight took 1.65 to 1.89 s to return after the rename box** — **VERIFY, fixed 2026-12-26 (`54eb5a04b`).**
-  Was `workshop:test-evidence/plan114-B7F-CM-RETURN-TIME.json`. Row **T1-RENAME**.
-- ★ `[chips]` **With the game notes off, changed game and back on, the old game's note buttons could show** — **VERIFY, fixed 2026-12-26 (`98a654969`).**
-  Row **T1-BUTTONS**.
-- ★ `[chips]` **After you named somebody from a story, a "How do I beat ...?" button could give something away** — **VERIFY, fixed 2026-12-26 (`86be0d201`, `ac201d541`).**
-  It says "What should I know about ...?" until you ask how to win, for enemies too (was `workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`). Row **T1-BUTTONS**.
 - ★ `[chips]` **The suggestions "How do I make it think" and "enable token streaming" are gone** — **VERIFY, fixed 2026-12-26 (`e6814ce33`, `0491356ad`).**
   The second never showed. No Deck row: tests on the PC.
 - ★ `[chips]` **The suggestion "What does my model policy allow?" now says "Open source only"** — **VERIFY, fixed 2026-12-26 (`4dc1daa60`).**
@@ -343,14 +328,10 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[focus]` **LB then RB from the middle of an answer can leave the page near the answer's end** — **VERIFY, fixed 2026-12-24 (`f6fcb9538`); passed on the Deck, the recording is still owed.**
   Row **P117-PLACE** passed 6 of 6, 0 points (`workshop:test-evidence/plan117-B3-PLACE.json`), first test build. Before the fix it went to the end 3 of 3.
   **Still owed:** the recording **P117-RP-RECORD** in [testing-plan-117.md](testing-plan-117.md), on a build with three later corrections.
-- ★ `[focus]` **After a language change the highlight was not where it was** — **VERIFY, fixed 2026-12-26 (`c723f6ac3`).**
-  Was `workshop:test-evidence/plan117-C4-TABS-LANGUAGE.json`. Row **T1-LANGUAGE**.
 - ★ `[focus]` **After Cancel on the download bar in a reopened panel, the highlight went to "All games"** — **VERIFY, fixed 2026-12-26 (`f870103ee`).**
   It goes back to where you were. Row **P118-17-BAR**.
-- ★ `[focus]` **Search landed on a section's title, not on the setting (fourteen results)** — **VERIFY, fixed 2026-12-26 (`1c34d276e`).**
-  Was `workshop:test-evidence/plan117-B4-NAMES-SEARCH.json`. A result whose control is not on screen still lands on the title. Rows **T1-SEARCH**, **T1-ONE-STOP**.
 - ★ `[focus]` **After "Show thinking" the highlight was not on what you chose** — **VERIFY, fixed 2026-12-26 (`0e2c84d8e`).**
-  Was `workshop:test-evidence/plan117-B4-TUNING.json`. Row **T1-THINKING**.
+  Was `workshop:test-evidence/plan117-B4-TUNING.json`. **Still owed:** row **T1-THINKING** could not run (`workshop:test-evidence/plan118-T1-THINKING.json`).
 - ★ `[QA]` `[ui]` **Every tab once on the Deck's own screen, after the clean-up** — **VERIFY, by eye, for the maintainer; raised 2026-12-20 (plan 112).**
   Plan 112 compared old and new on the outside monitor only. With the cable out, open each tab once and look for cut text, overlaps and a highlight nobody can see. There is no measurement from before on that screen, so this is a look and not a comparison.
 - ★ `[KB]` **Remove on the knowledge library showed nothing until the answer was back** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round).**
@@ -367,7 +348,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   No new line, two parts of the AI's words, and a third stop that is bonsAI's own line (`workshop:test-evidence/plan117-B3-PB-PARTS.json`). The session ruled it a pass; the evidence says unclear.
   Owes row **P117-PB** in [testing-plan-117.md](testing-plan-117.md); a game running was not tried.
 - ★ `[reply]` **"Show reasoning · 1 s" flashed as a thinking answer ended** — **VERIFY, fixed 2026-12-26 (`d6af2b9f9`).**
-  Was 10 of 10 (`workshop:test-evidence/plan117-B1-DEEP-WAITS.json`). Row **T1-ONE-SECOND**.
+  Was 10 of 10 (`workshop:test-evidence/plan117-B1-DEEP-WAITS.json`). **2026-12-26:** "1 s" gone, 6 of 6, but the old time stood over a new answer
+  (`workshop:test-evidence/plan118-T1-ONE-SECOND.json`), mended in `6d4535d87`. **Still owed:** row **T2-OLD-TIME**.
 - ★ `[ui]` **On the Search tab, the game filter chips touch the edge of the panel** — **VERIFY, fixed 2026-12-01 (plan 109); found 2026-11-20 on the Deck.**
   **Still owed:** the look probe still flags the row; row **P109-G2-SEARCH-FADE-01** in [testing-plan-109.md](testing-plan-109.md). On the checks page for your yes or no. [Long notes](roadmap-details-3.md#search-tab-filter-chips-at-the-edge)
 - ★ `[ui]` **Under the Kids lock, the new Settings switch "Offer to ask about new screenshots" still looks usable** — **VERIFY, fixed 2026-12-14 (plan 111).**
@@ -379,18 +361,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[ui]` **"Clear session cache?" said "from RAM" and was not exact** — **VERIFY, fixed 2026-12-24 (`bd5a195cc`); not yet tried.**
   It now says in two sentences what goes, and that saved chats stay. Owes row **P117-NAMES-LOOK** in [testing-plan-117.md](testing-plan-117.md).
   **2026-12-25:** nothing cut in the box, whose title reads "Clear this session?" (`workshop:test-evidence/plan117-C5-NAMES-LOOK.json`).
-- ★ `[ui]` **The wait line said "the first time takes a minute or two" whenever it had no time on file** — **VERIFY, fixed 2026-12-26 (`d0f7f69b9`).**
-  Only when nothing at all is on file. Rows **T1-WAIT-NEW**, **T1-WAIT-FIRST**.
 - ★ `[ui]` **The waiting time shown beside a heavy game was far too short** — **VERIFY, fixed 2026-12-26 (`3028104d9`).**
-  Each game has its own times (was `workshop:test-evidence/plan117-C6-HEAVY.json`). Rows **T1-WAIT-LIGHT**, **T1-WAIT-HEAVY**.
-- ★ `[ui]` **"Open Permissions" was a white button although nothing was on it** — **VERIFY, fixed 2026-12-26 (`8ada49192`).**
-  Gray now (was `workshop:test-evidence/plan117-B4-TABS-JUMP.json`). Row **T1-LOOKS**.
-- ★ `[ui]` **The chosen Speech model was another colour than every other choice** — **VERIFY, fixed 2026-12-26 (`0e4339be9`).**
-  Was `workshop:test-evidence/plan117-C4-NAMES-LOOK.json`. Row **T1-LOOKS**.
-- ★ `[ui]` **Words were cut short on the AI tab's model button** — **VERIFY, fixed 2026-12-26 (`b39ae3d7c`).**
-  Now "Open source only" and "Also open-weight models" (was `workshop:test-evidence/plan117-C4-NAMES-LOOK.json`). Row **T1-LOOKS**.
-- ★ `[ui]` **At Text size Large "ready 5 min" was missing from the Waiting and memory line** — **VERIFY, fixed 2026-12-26 (`991277779`).**
-  It goes on a second line. Rows **T1-LOOKS**, **T1-HEIGHT**.
+  Each game has its own times (was `workshop:test-evidence/plan117-C6-HEAVY.json`). Row **T1-WAIT-LIGHT** passed (`workshop:test-evidence/plan118-T1-WAIT-LIGHT.json`). **Still owed:** **T1-WAIT-HEAVY**, no room beside God of War.
 - ★ `[QA]` **Two tests to add: the open-licence names on screen, and Stop after a second model takes over** — **VERIFY, fixed 2026-12-26 (`d474613bb`, `1f8f62427`); found 2026-12-24 (plan 114, the auditor).**
   Both tests are in. No Deck row: tests on the PC.
 - ★ `[QA]` **No test holds that a chat is trimmed to its newest 200 entries** — **VERIFY, fixed 2026-12-26 (`54e9bfe8c`); found 2026-12-25 (plan 117).**
@@ -659,9 +631,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[ollama]` **A model the PC has can still be starred** — **VERIFY, still owed (row P114-ST).**
   The dimmed star's three reasons passed on the Deck. This half was not tried.
 - ★ `[perms]` **Under the Kids lock, "Open source only" and "Use models bonsAI does not know" stay as they are** — **VERIFY, built 2026-12-26 (`1a2e6c381`).**
-  Both gray, and a press says why (picked on board 25). Row **T1-KIDS**, with a stand-in lock; Steam's own side needs a child account.
-- ★ `[ui]` **"Sum up this chat" keeps the menu open and the button says how it goes** — **VERIFY, built 2026-12-26 (`011c3e1e2`).**
-  The chat does not move (picked on board 25). Row **T1-SUM-UP**.
+  Both gray, and a press says why. **T1-KIDS** passed with a stand-in lock (`workshop:test-evidence/plan118-T1-KIDS.json`).
+  **Still owed:** Steam's own side, which needs a child account.
 - ★★ `[ask]` **Say what the wait is for** — **VERIFY, built 2026-12-24 (plan 117); on the first test build.**
   **P117-WAIT-STAGES**, **-TIME**, **-LATE** and **-MOTION** passed on the Deck (`workshop:test-evidence/plan117-B3-WAIT-STAGES.json` and its neighbours); **-FRAMES** is still owed. [Long notes](roadmap-details-3.md#say-what-the-wait-is-for)
 - ★★ `[reply]` **The streamed answer's own redraws were costing most of the panel's frame rate** — **VERIFY, fixed 2026-09-25.**
@@ -720,6 +691,23 @@ Parked work and watched sightings: [roadmap-shelved.md](roadmap-shelved.md).
 
 Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first. When this section grows past the
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
+
+- ★ `[ask]` **"Watcher knights are destroying me" is read by Auto as an ordinary question** — **DONE 2026-12-26** (plan 118, `ba81c82ee`; row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`).
+- ★ `[ask]` **A way from one place to another was taken for a plain question** — **DONE 2026-12-26** (plan 118, `b1d7b45bd`; row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`).
+- ★ `[ask]` **A freeze or crash that happened to you inside the game brought the log card** — **DONE 2026-12-26** (plan 118, `c51ca850f`; row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`).
+- ★ `[ask]` **"My Deck runs hot" got no heat tips, and "save power for the boss" got battery settings** — **DONE 2026-12-26** (plan 118, `4474c7c8e`, `00464ccd0`; row T1-HOT, `workshop:test-evidence/plan118-T1-HOT.json`, `workshop:test-evidence/plan118-T1-HOT-try2.json`). The boss half is tests only.
+- ★ `[ask]` **A boss named in the chat you came from still counted after a chat change** — **DONE 2026-12-26** (plan 118, `d89992dbe`; row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`).
+- ★ `[chat]` **The highlight took 1.65 to 1.89 s to return after the rename box** — **DONE 2026-12-26** (plan 118, `54eb5a04b`; row T1-RENAME, `workshop:test-evidence/plan118-T1-RENAME.json`).
+- ★ `[chips]` **With the game notes off, changed game and back on, the old game's note buttons could show** — **DONE 2026-12-26** (plan 118, `98a654969`; row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`).
+- ★ `[chips]` **After you named somebody from a story, a "How do I beat ...?" button could give something away** — **DONE 2026-12-26** (plan 118, `86be0d201`, `ac201d541`; row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`).
+- ★ `[focus]` **After a language change the highlight was not where it was** — **DONE 2026-12-26** (plan 118, `c723f6ac3`; row T1-LANGUAGE, `workshop:test-evidence/plan118-T1-LANGUAGE.json`).
+- ★ `[focus]` **Search landed on a section's title, not on the setting (fourteen results)** — **DONE 2026-12-26** (plan 118, `1c34d276e`; rows T1-SEARCH, T1-ONE-STOP, `workshop:test-evidence/plan118-T1-SEARCH.json`, `workshop:test-evidence/plan118-T1-ONE-STOP.json`).
+- ★ `[ui]` **The wait line said "the first time takes a minute or two" whenever it had no time on file** — **DONE 2026-12-26** (plan 118, `d0f7f69b9`; rows T1-WAIT-NEW, T1-WAIT-FIRST, `workshop:test-evidence/plan118-T1-WAIT-NEW.json`, `workshop:test-evidence/plan118-T1-WAIT-FIRST.json`).
+- ★ `[ui]` **"Open Permissions" was a white button although nothing was on it** — **DONE 2026-12-26** (plan 118, `8ada49192`; row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`). That part of the row passed; the row failed on other lines.
+- ★ `[ui]` **The chosen Speech model was another colour than every other choice** — **DONE 2026-12-26** (plan 118, `0e4339be9`; row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`). That part of the row passed; the row failed on other lines.
+- ★ `[ui]` **Words were cut short on the AI tab's model button** — **DONE 2026-12-26** (plan 118, `b39ae3d7c`; row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`). That part of the row passed; the row failed on other lines.
+- ★ `[ui]` **At Text size Large "ready 5 min" was missing from the Waiting and memory line** — **DONE 2026-12-26** (plan 118, `991277779`; rows T1-LOOKS, T1-HEIGHT, `workshop:test-evidence/plan118-T1-LOOKS.json`, `workshop:test-evidence/plan118-T1-HEIGHT.json`, `workshop:test-evidence/plan118-T1-HEIGHT-try2.json`). The LOOKS row failed on other lines only.
+- ★ `[ui]` **"Sum up this chat" keeps the menu open and the button says how it goes** — **DONE 2026-12-26** (plan 118, `011c3e1e2`; row T1-SUM-UP, `workshop:test-evidence/plan118-T1-SUM-UP.json`).
 
 **Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
 

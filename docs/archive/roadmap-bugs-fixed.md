@@ -5028,3 +5028,80 @@ Found and closed in the same round, so it never stood in the open lists:
 - ★★★ `[layout]` **bonsAI was empty when Quick Access opened on another page** — **found 2026-12-25 on the Deck, fixed 2026-12-26 (`db538c9c5`, joined as `0f3349450`, and `c388ab055`).**
   The panel showed only the tab bar and the chat name. Before the fix: empty 3 of 3 without a game and 13 of 13 beside one
   (`workshop:test-evidence/plan117-PIC-EMPTY-NO-GAME.json`, `workshop:test-evidence/plan117-H-H9-PERF-CHAIN.json`). Whether 0.6.0 does it is not known.
+
+## Closed by plan 118's test build 1 on the Deck, moved 2026-12-27
+
+- ★ `[ask]` **"Watcher knights are destroying me" is read by Auto as an ordinary question** — **VERIFY, fixed 2026-12-26 (`ba81c82ee`).**
+  "Destroying, killing, wrecking, crushing me" now count as a boss question. Row **T1-AUTO**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`.
+
+- ★ `[ask]` **A way from one place to another was taken for a plain question** — **VERIFY, fixed 2026-12-26 (`b1d7b45bd`).**
+  "How do I get from Greenpath to Fungal Wastes?" is a place question in Auto. Row **T1-AUTO**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`.
+
+- ★ `[ask]` **A freeze or crash that happened to you inside the game brought the log card** — **VERIFY, fixed 2026-12-26 (`c51ca850f`).**
+  "That ice attack froze me solid" no longer asks for the game's log. Row **T1-AUTO**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`.
+
+- ★ `[ask]` **"My Deck runs hot" got no heat tips, and "save power for the boss" got battery settings** — **VERIFY, fixed 2026-12-26 (`4474c7c8e`, `00464ccd0`).**
+  Two of the five gaps above. The heat half is in row **T1-HOT**; the boss half is tests only.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-HOT, `workshop:test-evidence/plan118-T1-HOT.json`. The boss half is tests only.
+
+- ★ `[ask]` **A boss named in the chat you came from still counted after a chat change** — **VERIFY, fixed 2026-12-26 (`d89992dbe`).**
+  The buttons now read the open chat. Row **T1-BUTTONS**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`.
+
+- ★ `[chat]` **The highlight took 1.65 to 1.89 s to return after the rename box** — **VERIFY, fixed 2026-12-26 (`54eb5a04b`).**
+  Was `workshop:test-evidence/plan114-B7F-CM-RETURN-TIME.json`. Row **T1-RENAME**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-RENAME, `workshop:test-evidence/plan118-T1-RENAME.json`.
+
+- ★ `[chips]` **With the game notes off, changed game and back on, the old game's note buttons could show** — **VERIFY, fixed 2026-12-26 (`98a654969`).**
+  Row **T1-BUTTONS**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`.
+
+- ★ `[chips]` **After you named somebody from a story, a "How do I beat ...?" button could give something away** — **VERIFY, fixed 2026-12-26 (`86be0d201`, `ac201d541`).**
+  It says "What should I know about ...?" until you ask how to win, for enemies too (was `workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`). Row **T1-BUTTONS**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`.
+
+- ★ `[focus]` **After a language change the highlight was not where it was** — **VERIFY, fixed 2026-12-26 (`c723f6ac3`).**
+  Was `workshop:test-evidence/plan117-C4-TABS-LANGUAGE.json`. Row **T1-LANGUAGE**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-LANGUAGE, `workshop:test-evidence/plan118-T1-LANGUAGE.json`.
+
+- ★ `[focus]` **Search landed on a section's title, not on the setting (fourteen results)** — **VERIFY, fixed 2026-12-26 (`1c34d276e`).**
+  Was `workshop:test-evidence/plan117-B4-NAMES-SEARCH.json`. A result whose control is not on screen still lands on the title. Rows **T1-SEARCH**, **T1-ONE-STOP**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), rows T1-SEARCH, T1-ONE-STOP, `workshop:test-evidence/plan118-T1-SEARCH.json`, `workshop:test-evidence/plan118-T1-ONE-STOP.json`.
+
+- ★ `[ui]` **The wait line said "the first time takes a minute or two" whenever it had no time on file** — **VERIFY, fixed 2026-12-26 (`d0f7f69b9`).**
+  Only when nothing at all is on file. Rows **T1-WAIT-NEW**, **T1-WAIT-FIRST**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), rows T1-WAIT-NEW, T1-WAIT-FIRST, `workshop:test-evidence/plan118-T1-WAIT-NEW.json`, `workshop:test-evidence/plan118-T1-WAIT-FIRST.json`.
+
+- ★ `[ui]` **"Open Permissions" was a white button although nothing was on it** — **VERIFY, fixed 2026-12-26 (`8ada49192`).**
+  Gray now (was `workshop:test-evidence/plan117-B4-TABS-JUMP.json`). Row **T1-LOOKS**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`. That part of the row passed; the row failed on other lines.
+
+- ★ `[ui]` **The chosen Speech model was another colour than every other choice** — **VERIFY, fixed 2026-12-26 (`0e4339be9`).**
+  Was `workshop:test-evidence/plan117-C4-NAMES-LOOK.json`. Row **T1-LOOKS**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`. That part of the row passed; the row failed on other lines.
+
+- ★ `[ui]` **Words were cut short on the AI tab's model button** — **VERIFY, fixed 2026-12-26 (`b39ae3d7c`).**
+  Now "Open source only" and "Also open-weight models" (was `workshop:test-evidence/plan117-C4-NAMES-LOOK.json`). Row **T1-LOOKS**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`. That part of the row passed; the row failed on other lines.
+
+- ★ `[ui]` **At Text size Large "ready 5 min" was missing from the Waiting and memory line** — **VERIFY, fixed 2026-12-26 (`991277779`).**
+  It goes on a second line. Rows **T1-LOOKS**, **T1-HEIGHT**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), rows T1-LOOKS, T1-HEIGHT, `workshop:test-evidence/plan118-T1-LOOKS.json`, `workshop:test-evidence/plan118-T1-HEIGHT.json`. The LOOKS row failed on other lines only.

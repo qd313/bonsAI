@@ -38,8 +38,9 @@ def has_cover_mark(text: str) -> bool:
     return _COVER_NAME_RE.search(text) is not None
 
 
-# A cover of tildes behind a bullet or a number: it gets its own line, as one of backticks does.
+# A cover of tildes behind a bullet or a number, and a line that closes a block of tildes.
 _TILDE_COVER_BEHIND_A_LIST_MARK_RE = re.compile(r"(?m)^([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+)(?=~{3,}bonsai-spoiler)")
+_TILDE_CLOSER_LINE_RE = re.compile(r"(?m)^([ \t]*)~{3,}[ \t\r]*$")
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 # A cover's opening mark with its first words beside it.
@@ -74,6 +75,13 @@ def spell_cover_names(text: str) -> str:
     return _COVER_NAME_RE.sub(_spelled, text)
 
 
+def _tilde_cover_off_the_list_line(found: "re.Match[str]") -> str:
+    """The list mark and, where the cover needs it, a line break: its own line, as a cover of backticks gets. A closing
+    mark four blanks in or more is read as the block's end as it stands, and would close nothing below a moved mark."""
+    closer = _TILDE_CLOSER_LINE_RE.search(found.string, found.end())
+    return found.group(1) if closer and len(closer.group(1)) > 3 else found.group(1) + "\n"
+
+
 def move_midline_fence_openers_to_line_start(
     text: str, answer_is_whole: bool = False, every_mark_ends: bool = False
 ) -> str:
@@ -101,7 +109,7 @@ def move_midline_fence_openers_to_line_start(
     No reader here sees a block open behind a list mark, so a cover of tildes there read its own closing mark as the
     start of a box, and no name inside a box is covered.
     """
-    text = _TILDE_COVER_BEHIND_A_LIST_MARK_RE.sub("\\1\n", spell_cover_names(text))
+    text = _TILDE_COVER_BEHIND_A_LIST_MARK_RE.sub(_tilde_cover_off_the_list_line, spell_cover_names(text))
     if "```" not in text:
         return set_covers_apart(text)
     text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))

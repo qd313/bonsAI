@@ -29,6 +29,13 @@ class NameAfterATildeCoverInAList(unittest.TestCase):
         shown = cover_named_spoilers(answer, NAMES)
         self.assertIn(f"{T}bonsai-spoiler\n   The boss is near.\n   {T}", shown)
 
+    def test_a_closing_mark_four_blanks_in_leaves_the_opening_one_where_it_is(self):
+        # Read right already: moved to its own line, this cover would never close and would hide the whole rest.
+        answer = f"10. {T}bonsai-spoiler\n    The boss is near.\n    {T}\n- Hollow Knight: down smash"
+        shown = cover_named_spoilers(answer, NAMES)
+        self.assertTrue(shown.startswith(f"10. {T}bonsai-spoiler\n"), shown)
+        self.assertIn(f"{F}bonsai-spoiler\n- Hollow Knight: down smash\n{F}", shown)
+
     def test_a_quote_keeps_its_mark_where_it_is(self):
         answer = f"> {T}bonsai-spoiler\n> The boss is near.\n> {T}\n\n{NAMED}"
         self.assertIn(f"> {T}bonsai-spoiler\n> The boss is near.", cover_named_spoilers(answer, NAMES))

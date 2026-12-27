@@ -234,6 +234,11 @@ ${buildPictureBadgeSection()}
             transparent 100%
           ) !important;
         }
+        /* The chat's last question while it is closed ends the page. Its frame stands 4 px outside it, and the bottom bar
+           cut the frame's lower line off with the page at its end. The room is the bar's own fade (section-6.ts). */
+        .bonsai-scope .bonsai-chat-turn-slot:last-child > .bonsai-chat-turn-row-header--collapsed:last-child {
+          margin-bottom: 18px !important;
+        }
         /* The frame round the row the highlight is on, drawn by the row because Steam's own is off on it
            (buildTurnHeaderElement.tsx): Steam's was placed once and stayed behind when A moved the row. It
            moves with the row, and the chat's scroll box and the bottom bar clip it like the words. The

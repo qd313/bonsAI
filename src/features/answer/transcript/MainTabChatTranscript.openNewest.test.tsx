@@ -174,3 +174,16 @@ it("a question opened by something else than A on its row does not pull the high
   act(() => void vi.advanceTimersByTime(1200));
   expect(page.ring()).toBe(older);
 });
+
+it("the last question of the chat, closed, keeps room for its frame above the bottom bar", () => {
+  const css = buildQuestionBubbleSection().replace(/\/\*[\s\S]*?\*\//g, "");
+  render(<MainTabChatTranscript {...chatProps({ onRetryLastResponse: () => {} }, TURNS, "older")} />, { container: page.host });
+  page.host.classList.add("bonsai-scope");
+  const rows = Array.from(page.host.querySelectorAll<HTMLElement>(".bonsai-chat-turn-row-header"));
+  const room = Array.from(css.matchAll(/([^{}]+)\{\s*margin-bottom:\s*(\d+)px !important;\s*\}/g)).filter(([, s]) =>
+    rows[rows.length - 1]!.matches(s!.trim()),
+  );
+  expect(room).toHaveLength(1);
+  expect(Number(room[0]![2])).toBeGreaterThanOrEqual(18); // the bar's own fade
+  expect(rows.slice(0, -1).some((r) => r.matches(room[0]![1]!.trim()))).toBe(false);
+});

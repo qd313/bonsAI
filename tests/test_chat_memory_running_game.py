@@ -75,6 +75,36 @@ def _prompt(turns, question):
     )
 
 
+class SummedUpThenAnotherGameThenBackTests(unittest.TestCase):
+    """A chat summed up while about one game, asked about another, then back (found 2026-12-27, plan 118): the
+    summary must not stand under the heading that says the new question is about something else."""
+
+    SUMMARY = "You asked how to beat the Soul Master and were told to dodge the first dive."
+
+    def _prompt_with_summary(self, question, running):
+        turns = _chat(HK_QUESTIONS[:1], HK_ANSWERS[:1], "", DRG_QUESTIONS[0], DRG)
+        turns[-1]["id"] = "u-drg"
+        turns.append({"id": "a-drg", "role": "assistant", "text": DRG_ANSWERS[0], "app_name": DRG})
+        turns.append({"id": "live", "role": "user", "text": question, "app_name": running})
+        summary = {"text": self.SUMMARY, "covers_through_turn_id": "a0", "turns_covered": 2, "games": ["Hollow Knight"]}
+        return apply_chat_memory_to_prompt(
+            system_content="THE RULES", question=question, chat_turns=turns, ask_mode="speed", think_effort="off",
+            room_tokens=16384, attached_chars=0, logger=_Log(), summary=summary, library_title=_library_title,
+        )
+
+    def test_the_summary_is_told_ahead_of_the_something_else_heading(self):
+        prompt = self._prompt_with_summary("In Hollow Knight where is the Mantis Claw", "")
+        self.assertIn(MEMORY_QUESTIONS_ONLY_HEADER, prompt)
+        self.assertIn(self.SUMMARY, prompt)
+        self.assertLess(prompt.index(self.SUMMARY), prompt.index(MEMORY_QUESTIONS_ONLY_HEADER))
+        self.assertIn(DRG_QUESTIONS[0], prompt[prompt.index(MEMORY_QUESTIONS_ONLY_HEADER):])
+
+    def test_a_follow_up_of_the_same_game_keeps_the_usual_order(self):
+        prompt = self._prompt_with_summary("How do I beat the Glyphid Dreadnought faster", DRG)
+        self.assertNotIn(MEMORY_QUESTIONS_ONLY_HEADER, prompt)
+        self.assertNotIn(self.SUMMARY, prompt)  # a summary of another game stays out, as before
+
+
 class TheDeckCaseTests(unittest.TestCase):
     def test_bare_question_with_another_game_running_drops_the_answers_and_keeps_the_questions(self):
         prompt = _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, BARE, DRG), BARE)

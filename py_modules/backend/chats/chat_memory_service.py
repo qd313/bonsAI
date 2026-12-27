@@ -43,8 +43,8 @@ How it works:
     speaks for everything up to and including that turn. If that turn id is
     no longer among the ones on disk (the 200-turn cap dropped it), every
     surviving turn is chronologically after it already, so nothing is
-    trimmed. The summary sits first in the block, right after the header,
-    so its own text stays byte-for-byte the same between rewrites while only
+    trimmed. The summary sits first in the block (under the header, or
+    ahead of the questions-only one), so its own text stays byte-for-byte the same between rewrites while only
     the word-for-word tail changes -- see ``apply_chat_memory_to_prompt``'s
     doc comment for why that placement matters.
  7. Earlier exchanges about a different game from the new question's are left out, each judged by
@@ -418,7 +418,8 @@ def build_chat_memory(
     stands on its own. ``leave_out`` are positions in ``turns`` that are not carried at all.
 
     When ``summary`` is given, only the turns after its own coverage are walked, and its
-    text is placed first in the block, right after the header -- see the module doc comment.
+    text is placed first in the block: right after the header, and ahead of the header that carries
+    questions only, which says they are about something else -- see the module doc comment.
     """
     allowance = max(0, int(allowance_tokens or 0))
     rows = [t for t in (turns or []) if isinstance(t, dict)]
@@ -459,10 +460,10 @@ def build_chat_memory(
         # ``left_out``, not every row: turns skipped on purpose (the plugin's own warning) do not make a chat too long.
         return ChatMemory("", 0, left_out, 0, 0)
 
-    parts = [header]
-    if summary_text:
-        parts.append(MEMORY_SUMMARY_HEADER)
-        parts.append(summary_text)
+    told_first = [MEMORY_SUMMARY_HEADER, summary_text] if summary_text else []
+    # "The new question is about something else than these" speaks of the questions under it, never of the
+    # summary: one that reaches here may well be about this very game (asked about another in between).
+    parts = [header, *told_first] if with_answers else [*told_first, header]
     parts.extend(lines)
     used = reserved + lines_used
     if left_out > 0:

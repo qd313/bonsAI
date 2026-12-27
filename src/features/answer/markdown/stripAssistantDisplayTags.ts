@@ -9,7 +9,7 @@
  * including a tag that is still only half-written because the reply was cut off mid-stream.
  * It also hides the Spy character's closing confession block (`<bonsai-spy-lies>`), which the back
  * end reads and removes from a finished reply, so it never shows as raw text while it streams in.
- * And it turns an arrow written as math code into a real arrow.
+ * And it reads a short formula written as math code as plain words and signs (`plainMathSigns.ts`).
  *
  * Used for: `buildAnswerBubbleElement` and transcript rendering, as a last check before text
  * reaches the screen.
@@ -29,6 +29,8 @@
  *     not mistaken for the start of one.
  */
 
+import { plainMathSigns } from "./plainMathSigns";
+
 const BONSAI_STATUS_RE = /<bonsai-status>\s*[\s\S]*?<\/bonsai-status>/gi;
 const BONSAI_STATUS_OPEN = "<bonsai-status>";
 const BONSAI_STRATEGY_BRACKET_RE = /\[bonsai-strategy-branches\]\s*\([^)]*\)/gi;
@@ -39,8 +41,6 @@ const BONSAI_STRATEGY_BRACKET_RE = /\[bonsai-strategy-branches\]\s*\([^)]*\)/gi;
  */
 const SPY_LIES_CLOSED_RE = /<bonsai-spy-lies>[\s\S]*?(?:<\/bonsai-spy-lies>|<\/bonsai-spy-lies\s*$)/gi;
 const SPY_LIES_OPEN = "<bonsai-spy-lies>";
-/* An arrow the model wrote as math code ("$\rightarrow$"): the screen draws no math, so it would show as typed. */
-const MATH_ARROW_RE = /\$[ \t]*\\rightarrow[ \t]*\$/g;
 
 function stripSpyLiesOpen(text: string): string {
   const openIdx = text.toLowerCase().indexOf(SPY_LIES_OPEN);
@@ -80,9 +80,10 @@ function stripIncompleteBonsaiStatusOpen(text: string): string {
   return text;
 }
 
-export function stripAssistantDisplayTags(text: string): string {
+/** `arriving`: the answer is still being written, so a "$" that may open a formula waits a few letters. */
+export function stripAssistantDisplayTags(text: string, arriving = false): string {
   let out = stripSpyLiesOpen((text || "").replace(SPY_LIES_CLOSED_RE, "")).replace(BONSAI_STATUS_RE, "");
   out = stripIncompleteBonsaiStatusOpen(out);
-  out = out.replace(BONSAI_STRATEGY_BRACKET_RE, "").replace(MATH_ARROW_RE, "\u2192");
+  out = plainMathSigns(out.replace(BONSAI_STRATEGY_BRACKET_RE, ""), arriving);
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }

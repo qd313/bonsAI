@@ -257,3 +257,12 @@ Build `474a1037d` (fingerprint `35e51be63364594d`), on the Deck 27 December sinc
 |-----|-------------------|--------|
 | T6-NEWEST-2 | A second A on the chat's newest question keeps the highlight on it while the page has no focus. | **PASSED** 27 December on test build 8: closed with the focus lost, the highlight stayed on the question, 3 of 3, and once with the focus kept (`workshop:test-evidence/plan118-T6-NEWEST-2.json`). |
 | T6-NOTE-2 | An opened long note is read to its end and back, one screen a press, the highlight staying on it. | **PASSED** 27 December on test build 8: read to its end and back to its start with the highlight on it, details shut and open, focus kept and lost (`workshop:test-evidence/plan118-T6-NOTE-2.json`). |
+
+## Test build 9: two cover mends, and the version that goes out
+
+Build `50e7f1caa` (fingerprint `b37bfb3cca53a202`), on the Deck 27 December since 16:47; it says 0.7.1. A second reader found that tidy hidden words could stand open in a finished answer: a hidden part on step 10 or in a bullet inside a bullet, the name asked about below it, then a second hidden part. 0.7.0 does the same. Mended in `4d5d9b0bd` and `50e7f1caa`.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T6-DEEP-LIST | Such an answer keeps both hidden parts shut on every frame and after opening the panel again, the words around them can be read, and a hidden part that names only the boss asked about still opens by itself. | **PASSED** 27 December on test build 9, four shapes, about 20,000 frames read: no hidden word on any, while written and after two reopenings. With the end mark further in than the words, the lines below stay hidden too (`workshop:test-evidence/plan118-T6-DEEP-LIST.json`). |
+| T6-AGAIN-2 | One question to the Deck's own AI, a cover, "Show details", About. | **PASSED** 27 December on test build 9: one cover, opened and shut again, "Show details" opened, About reads "Version 0.7.1" (`workshop:test-evidence/plan118-T6-AGAIN-2.json`). |

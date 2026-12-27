@@ -114,7 +114,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 
 **Hidden words and spoilers**
 
-- Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written.
+- Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written. A hidden part on step 10 of a list, or in a bullet inside a bullet, ends where it should, and none opens for a name that stands further down.
 - A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe, also in the short line the AI writes while it works, in a suggested chat name and in the summed-up card's warning.
 - Asking about a place no longer gives away the boss who lives there, and a boss you have not named is hidden in the step list too.
 - bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on. Name one of two bosses who fight together, and only that one shows.

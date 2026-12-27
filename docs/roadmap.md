@@ -318,6 +318,10 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   "Suggest as a tip" takes it, though it has no words to send. An empty one is already refused.
 - ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **OPEN, found 2026-12-27 (plan 118).**
   Copy and "Suggest as a tip" leave them out. It may be meant so: the note is the player's own. The maintainer's call (`workshop:test-evidence/plan118-T6-NOTICE.json`).
+- ★ `[reply]` **A word above a hidden part in an inner bullet is drawn as a heading** — **OPEN, found 2026-12-27 (plan 118).**
+  The hidden part's mark moves to a line of its own, and the emptied bullet reads as an underline (`workshop:test-evidence/plan118-T6-DEEP-LIST.json`).
+- ★ `[reply]` **The answer's box can be gone for a tenth of a second while it is written** — **OPEN, found 2026-12-27 (plan 118).**
+  Read in the page with a scripted AI, a few times in one answer, also on earlier test builds. Not filmed, not looked into.
 - ★ `[repo]` **What a cover goes by wants a file of its own** — **OPEN, found 2026-12-27 (plan 118).**
   Tidying, nothing a player sees. From the other chat working on the answer code.
 - ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **PARTIAL, found 2026-12-26 (plan 117); the way from one place to another is fixed, see Verify.**

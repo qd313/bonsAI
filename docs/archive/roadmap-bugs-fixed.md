@@ -5609,3 +5609,7 @@ Found and closed in the same round, so it never stood in the open lists:
   Mended in `d853959aa`. **Still owed:** row **T6-NOTE-2** on build 8.
 
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 8 (`474a1037d`), row T6-NOTE-2, `workshop:test-evidence/plan118-T6-NOTE-2.json`.
+
+- ★★ `[reply]` **Tidy hidden words could stand open in a finished answer** — **fixed 2026-12-27 (`4d5d9b0bd`, `50e7f1caa`); found by a second reader (plan 118).**
+  A hidden part on step 10 or in a bullet inside a bullet lost its end mark and ran on to the next one. With the name asked about between them the screen opened it all. 0.7.0 does the same.
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 9 (`50e7f1caa`), row T6-DEEP-LIST, `workshop:test-evidence/plan118-T6-DEEP-LIST.json`.

@@ -207,7 +207,7 @@ Written 27 December 2026, for you.
 - The D-pad works again in many places after you close and reopen Quick Access.
 - Asked about a game's Proton data, bonsAI names the folder that game really uses.
 
-It is built and every test on the PC passes. On the Deck, test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. In the last Deck round two checks of ten missed, both the highlight: closing the newest question, and reading a long note. Both are mended and have passed since. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
+It is built and every test on the PC passes. On the Deck, test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. In the last Deck round two checks of ten missed, both the highlight: closing the newest question, and reading a long note. Both are mended and have passed since. A second reader then found one more serious fault, also in 0.7.0: hidden words deep in a list could stand open in a finished answer. It is mended and passed on the Deck. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
 
 **What did not get in, and why**
 

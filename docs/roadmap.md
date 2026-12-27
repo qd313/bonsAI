@@ -305,6 +305,19 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   "Install the official daemon, restart the service..." and "Plugin UI may stay partly English" (`workshop:test-evidence/plan118-T5-TABS.json`).
 - ★ `[ui]` **The model box says the model twice and is headed "Model source policy"** — **OPEN, found 2026-12-27 (plan 118).**
   `workshop:test-evidence/plan118-T5-MODEL-WORDS.json`.
+- ★ `[ask]` **Stop pressed just as the AI has finished says "partial answer kept" over a whole answer** — **OPEN, found 2026-12-27 (plan 118).**
+  The buttons under it are gone until the panel is opened again. Seen once; old, read from the code (`workshop:test-evidence/plan118-T6-ONCE-MORE.json`).
+- ★ `[focus]` **Three Lefts in a row may never leave at three places** — **OPEN, found 2026-12-27 (plan 118).**
+  "Rename" where a new name is offered, the choices after "Not really", and the note card. One press may be
+  handled twice there. Read from the code; three Lefts on the Deck would settle it.
+- ★ `[reply]` **Ending a list of steps can call off a save of another game's list** — **OPEN, found 2026-12-27 (plan 118).**
+  When that save is still waiting (`strategyChecklistPersistence.ts`). Found by the other chat working on the answer code.
+- ★ `[reply]` **The mode row on the Developer tab deletes the running game's list of steps** — **OPEN, found 2026-12-27 (plan 118).**
+  Whichever chat has it. Found by the other chat working on the answer code.
+- ★ `[reply]` **A tip whose whole answer is hidden should be turned away** — **OPEN, found 2026-12-27 (plan 118).**
+  "Suggest as a tip" takes it, though it has no words to send. An empty one is already refused.
+- ★ `[repo]` **What a cover goes by wants a file of its own** — **OPEN, found 2026-12-27 (plan 118).**
+  Tidying, nothing a player sees. From the other chat working on the answer code.
 - ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **PARTIAL, found 2026-12-26 (plan 117); the way from one place to another is fixed, see Verify.**
   On the Deck 1 of 3: "I keep dying to Hornet" came without choices. On this PC all 30 "I keep dying" answers had them.
   2 of 54 answers lost them to a missing bracket: fixed 26 December (`787380237`, under Verify). The 1 of 3 on the Deck is not looked at.
@@ -327,6 +340,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   When no name is being protected. 18 of 306 saved answers have the shape; seen in the screen code, not on the Deck.
 - ★★ `[reply]` **A wavy-marked cover in a list, or a box closed too far in, can leave a protected name readable** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`8a06917a2`, `9ccd56db1`, `38e5833ca`, on `refactor/p118-after`).
   Seen with made-up answers only.
+  A second reader found three rare holes in this change; they are to be mended, or it is left out.
 - ★★ `[reply]` **A few answers with several broken code boxes can still open a name** — **OPEN, found 2026-12-27 (plan 118).**
   5 of 17,000 made-up answers, found by a second reader.
 - ★★ `[reply]` **A list of steps or choices can be missed in answers from the notes, Speed or Expert** — **OPEN, found 2026-12-27 (plan 118).**

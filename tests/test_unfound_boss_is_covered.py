@@ -1,0 +1,226 @@
+"""Title: A boss you have not named is hidden, also when his note was not found for this question
+
+Purpose: Ask through the real ask path, beside Hollow Knight, about a boss no note knows, and let the AI name a
+third one from its own memory. That name must never be readable: not in the answer while it is written, not in
+the thinking, not at the end, not on a choice button or a step, and not as a new name for the chat.
+Used for: the library's boss names that ask_spoiler_rules.py puts beside the found notes' own
+(knowledge/boss_names_of_game.py).
+Solves: Seen on the Deck: two notes were found and held back, the AI named "Soul Master", a third boss, and he
+stood in plain view, live and at the end. The same happened with no note found at all.
+Does not: Test how a sentence is covered (test_response_verify.py) or which notes a search finds.
+
+How it works: a small real library on disk with four Hollow Knight bosses, an enemy and a game with no story.
+A fake model speaks through the real on_delta, piece by piece, and the live state is polled after each piece.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+
+from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
+
+install_fcntl_and_decky_stubs()
+install_pwd_stub()
+
+from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
+from test_game_ai_request_spoiler_cover import _text_outside_spoiler_fences  # noqa: E402
+from test_game_ai_request_story_game_named import SmallLibraryAskSetup, _FakePlugin  # noqa: E402
+from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
+
+from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments  # noqa: E402
+from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
+from backend.chats.chat_slot_service import MAX_KB_NAME_ONLY_NOTES, _normalize_kb_attached_notes  # noqa: E402
+from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
+from backend.knowledge.boss_names_of_game import boss_titles_of_game  # noqa: E402
+from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names  # noqa: E402
+from backend.spoilers.unfound_boss_names import _readable_words as readable_words  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[1]
+HK = {"app_id": "367520", "app_name": "Hollow Knight"}
+DRG = {"app_id": "2321470", "app_name": "Deep Rock Galactic: Survivor"}
+_GAMES = ((1, HK["app_id"], HK["app_name"], ("hollow knight", "hk")),
+          (2, DRG["app_id"], DRG["app_name"], ("drg survivor",)))
+# The search finds three notes at most: for the Grimthak question the three whose card says "boss", so never
+# Gruz Mother or Hornet. No card shares a word with "where is".
+_SECTIONS = (
+    (1, "boss", "Soul Master", "A boss who teleports and throws orbs. Strike after each jump of his."),
+    (1, "boss", "Soul Tyrant", "The second shape of that boss, faster, with more orbs."),
+    (1, "boss", "Broken Vessel", "A boss that leaps across and sheds blobs."),
+    (1, "boss", "Gruz Mother", "Huge fly of Crossroads. She rams walls; duck under her."),
+    (1, "boss", "Hornet in Greenpath", "Her needle flies far. Jump over it and hit her on landing."),
+    (1, "enemy", "Aspid", "A flying spitter. Deflect its spit."),
+    (2, "boss", "Glyphid Dreadnought", "A huge boss. Shoot its back."),
+)
+
+GRIMTHAK = "How do I defeat the boss named Grimthak in this game"
+NOTHING_FOUND = "Where is Grimthak hiding"
+ANSWER = (
+    "<bonsai-status>Looking for Gruz Mother</bonsai-status>\n"
+    "I have no notes on that. Gruz Mother is close to it, so duck her dive. Then heal. "
+    "Hornet can wait. The Aspid is easy."
+)
+BROKEN = "Go left.\n```bonsai-spoiler\nThe knight falls.```\nHe wakes again."
+THINKING = "Grimthak is unknown. Maybe Gruz Mother is meant, or Hornet. I answer in general."
+
+
+class _SmallLibrary(SmallLibraryAskSetup):
+    games = _GAMES
+    sections = _SECTIONS
+
+
+class AnUnfoundBossIsNeverReadable(
+    PluginSettingsFileMixin, _SmallLibrary, unittest.IsolatedAsyncioTestCase
+):
+    async def asyncSetUp(self) -> None:
+        self.start_plugin_with_settings_file()
+        self._write_settings(self.settings)
+        self.plugin._background_state = {"status": "pending", "request_id": RID, "started_at": time.time()}
+        self.plugin._reset_partial_stream_snapshot(RID)
+
+    async def _ask(self, question: str, game: dict, answer: str = ANSWER, **more: Any) -> tuple[list[dict], dict]:
+        """What each poll showed, and the finished result."""
+        polls, result, _sent = await ask_piece_by_piece(
+            self.plugin, question, answer, THINKING, **game, **more
+        )
+        return polls, result
+
+    def _assert_never_readable(self, polls: list[dict], result: dict, *names: str) -> None:
+        self.assertGreater(len(polls), 10)
+        for poll in polls:
+            seen = {k: v for k, v in poll.items() if k != "kb_attached_notes" and isinstance(v, str)}
+            for key, value in seen.items():
+                for name in names:
+                    self.assertNotIn(name, _text_outside_spoiler_fences(value + "\n```\n"), f"{key}: {value!r}")
+        for name in names:
+            self.assertNotIn(name, _text_outside_spoiler_fences(str(result["response"])))
+            self.assertNotIn(name, str(result.get("reasoning_text") or ""))
+
+    async def test_notes_found_and_held_back_and_the_ai_names_a_third_boss(self) -> None:
+        polls, result = await self._ask(GRIMTHAK, HK)
+
+        self._assert_never_readable(polls, result, "Gruz", "Hornet")
+        self.assertIn("Gruz Mother", result["response"], "covered, not dropped")
+        self.assertIn("The Aspid is easy.", _text_outside_spoiler_fences(result["response"]), "never an enemy")
+        notes = result["kb_attached_notes"]
+        self.assertEqual({n.get("names_only") for n in notes}, {True}, "no note is listed on a held-back turn")
+        self.assertLessEqual({"Soul Master", "Gruz Mother", "Hornet"}, {n["name"] for n in notes})
+        self.assertNotIn("Aspid", {n["name"] for n in notes})
+        saved = _normalize_kb_attached_notes(notes)
+        self.assertEqual([n["name"] for n in saved], [n["name"] for n in notes])
+        self.assertEqual(polls[-1].get("kb_attached_notes"), notes, "the screen has the names while it is written")
+
+    async def test_no_note_found_at_all(self) -> None:
+        polls, result = await self._ask(NOTHING_FOUND, HK)
+
+        self.assertEqual([n for n in result["kb_attached_notes"] if not n.get("names_only")], [])
+        self._assert_never_readable(polls, result, "Gruz", "Hornet")
+        self.assertIn("Gruz Mother", [n["name"] for n in result["transparency"]["kb_attached_notes"]])
+
+    async def test_the_game_named_in_the_question_with_nothing_running(self) -> None:
+        polls, result = await self._ask(
+            "Where is Grimthak hiding in Hollow Knight", {"app_id": "", "app_name": ""}
+        )
+
+        self._assert_never_readable(polls, result, "Gruz", "Hornet")
+
+    async def test_a_game_added_to_steam_from_a_file_is_known_by_its_name(self) -> None:
+        polls, result = await self._ask(NOTHING_FOUND, {"app_id": "3900000001", "app_name": "Hollow Knight (USA)"})
+
+        self._assert_never_readable(polls, result, "Gruz", "Hornet")
+
+    async def test_the_boss_typed_by_name_stays_in_view(self) -> None:
+        polls, result = await self._ask("Where is Gruz Mother hiding", HK)
+
+        readable = _text_outside_spoiler_fences(result["response"])
+        self.assertIn("Gruz Mother is close to it", readable)
+        self.assertNotIn("Hornet", readable)
+        self.assertNotIn("Gruz Mother", [n["name"] for n in result["kb_attached_notes"] if n.get("spoiler_protected")])
+
+    async def test_the_ais_own_broken_cover_is_not_opened_by_the_new_names(self) -> None:
+        """A cover closed in the middle of a line hides all that follows. Tidying it, as covering by a name does,
+        would show those words, so with no boss written the answer is left letter for letter."""
+        _polls, result = await self._ask(NOTHING_FOUND, HK, answer=BROKEN)
+
+        self.assertTrue(result["response"].startswith(BROKEN), result["response"])
+
+        polls, result = await self._ask(NOTHING_FOUND, HK, answer=f"Gruz Mother waits there.\n{BROKEN}")
+
+        for text in [result["response"], *(str(poll.get("partial_response") or "") for poll in polls)]:
+            readable = readable_words(_split_fenced_segments(text), _fence_opener_is_spoiler)
+            self.assertEqual([w for w in ("wakes", "gruz", "knight") if readable[w]], [], text)
+
+    async def test_a_yes_to_spoilers_still_covers_nothing(self) -> None:
+        _polls, result = await self._ask(NOTHING_FOUND, HK, spoiler_consent=True)
+
+        self.assertIn("Gruz Mother is close to it", _text_outside_spoiler_fences(result["response"]))
+        self.assertEqual(result["kb_attached_notes"], [])
+
+    async def test_a_game_with_no_story_is_left_alone_unless_hide_more(self) -> None:
+        _polls, result = await self._ask(NOTHING_FOUND, DRG)
+        self.assertEqual(result["kb_attached_notes"], [])
+
+        self._write_settings({**self.settings, "spoiler_tier": "strict"})
+        _polls, result = await self._ask(NOTHING_FOUND, DRG)
+        self.assertEqual([n["name"] for n in result["kb_attached_notes"]], ["Glyphid Dreadnought"])
+
+
+class ButtonsStepsAndTheChatsName(_SmallLibrary, unittest.IsolatedAsyncioTestCase):
+    async def test_a_choice_a_step_and_a_new_chat_name_say_no_unfound_boss(self) -> None:
+        class Plugin(_FakePlugin):
+            async def ask_ollama(self, *args: Any, **kwargs: Any) -> dict:
+                return {
+                    "success": True, "response": "Duck first.", "model": "test-model",
+                    "strategy_guide_branches": {"question": "Past Gruz Mother yet?", "options": [
+                        {"id": "a", "label": "At Gruz Mother"}, {"id": "b", "label": "Before her"}]},
+                    "strategy_checklist": {"title": "Steps", "items": [
+                        {"id": "1", "label": "Beat Gruz Mother"}, {"id": "2", "label": "Rest"},
+                        {"id": "3", "label": "Buy a map"}]},
+                }
+
+        result = await run_game_ai_request(Plugin(self.settings), NOTHING_FOUND, "127.0.0.1:11434",
+                                           ask_mode="strategy", **HK)
+
+        self.assertNotIn("Gruz", json.dumps(result["strategy_guide_branches"]))
+        steps = result["strategy_checklist"]  # "before" keeps a step's own words and is never drawn
+        self.assertNotIn("Gruz", steps["title"] + " ".join(step["label"] for step in steps["items"]))
+        turns = [{"role": "user", "text": NOTHING_FOUND},
+                 {"role": "assistant", "text": result["response"], "transparency": result["transparency"]}]
+        self.assertTrue(title_names_a_hidden_boss("Gruz Mother help", turns))
+        self.assertFalse(title_names_a_hidden_boss("Aspid help", turns))
+
+
+class TheNamesReadFromTheLibrary(_SmallLibrary, unittest.TestCase):
+    def test_boss_notes_only_of_the_turns_game(self) -> None:
+        found = boss_titles_of_game(self.settings, **HK)
+
+        self.assertEqual(found, ["Soul Master", "Soul Tyrant", "Broken Vessel", "Gruz Mother", "Hornet in Greenpath"])
+
+    def test_no_library_and_no_known_game_give_nothing(self) -> None:
+        self.assertEqual(boss_titles_of_game({}, **HK), [])
+        self.assertEqual(boss_titles_of_game(self.settings, app_id="570", app_name="Dota 2"), [])
+        self.assertEqual(boss_titles_of_game(self.settings, app_id="", app_name=""), [])
+
+    def test_the_game_of_an_attached_screenshot_counts(self) -> None:
+        self.assertTrue(boss_titles_of_game(self.settings, app_id="", app_name="", shortcut_name="Hollow Knight"))
+
+    def test_a_saved_chat_has_room_for_every_name_of_the_biggest_game(self) -> None:
+        """The library ships apart from the plugin, but it is built from data/kb: a game that grows past the
+        room fails here, and the room is raised rather than a name cut."""
+        kb = REPO / "data" / "kb"
+        files = [kb / "strategy_seed.json", *(p for p in (kb / "notes").glob("*.json") if ".sources." not in p.name)]
+        per_game: dict[int, set[str]] = {}
+        for path in files:
+            for note in json.loads(path.read_text(encoding="utf-8"))["sections"]:
+                if note["section_type"] in ("boss", "enemy"):
+                    per_game.setdefault(note["game_id"], set()).add(note["name"])
+        most = max((len(protected_spoiler_names("", sorted(names))), game) for game, names in per_game.items())
+        self.assertGreater(most[0], 15, "the walk found the notes")
+        self.assertLessEqual(most[0], MAX_KB_NAME_ONLY_NOTES, most[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

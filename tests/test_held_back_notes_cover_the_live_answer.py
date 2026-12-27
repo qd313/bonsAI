@@ -41,6 +41,35 @@ ANSWER = "I have no notes on that. The Soul Master is close to it, so jump his d
 THINKING = "Grimthak is unknown. Maybe the Soul Master is meant. I answer in general."
 
 
+async def ask_piece_by_piece(
+    plugin: Any, question: str, answer: str, thinking: str, **ask: Any
+) -> tuple[list[dict], dict, dict]:
+    """One Ask through the real path, the model's words and thinking arriving a few letters at a time.
+    Hands back what each poll showed, the finished result, and the arguments of the call to the AI."""
+    polls: list[dict] = []
+    sent: dict = {}
+
+    def speaks(*args: Any, **kw: Any) -> dict[str, Any]:
+        sent.update(kw, positional=args)
+        for end in range(4, len(answer) + 4, 4):
+            kw["on_delta"](answer[:end], end >= len(answer), reasoning_partial=thinking[:end])
+            pending = {"status": "pending", "request_id": RID, "started_at": time.time()}
+            polls.append(plugin._merge_partial_into_background_status(pending))
+        return {"success": True, "status": 200, "model": "gemma4:e2b-it-qat", "response": answer,
+                "assistant_raw": answer}
+
+    service = "backend.ask.ollama_ask_service"
+    with (
+        patch(f"{service}.list_installed_ollama_tags", return_value=["gemma4:e2b-it-qat"]),
+        patch(f"{service}.probe_ollama_http_ok", return_value=True),
+        patch(f"{service}.post_ollama_chat", side_effect=speaks),
+    ):
+        result = await run_game_ai_request(
+            plugin, question, "127.0.0.1:11434", ask_mode="strategy", token_stream_request_id=RID, **ask
+        )
+    return polls, result, sent
+
+
 class HeldBackNotesCoverTheLiveAnswer(PluginSettingsFileMixin, SmallLibraryAskSetup, unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         self.start_plugin_with_settings_file()
@@ -48,30 +77,9 @@ class HeldBackNotesCoverTheLiveAnswer(PluginSettingsFileMixin, SmallLibraryAskSe
         self.plugin._reset_partial_stream_snapshot(RID)
 
     async def _ask(self, **more: Any) -> tuple[list[dict], dict, dict]:
-        """What each poll showed, the finished result, and the arguments of the call to the AI."""
-        polls: list[dict] = []
-        sent: dict = {}
-
-        def speaks(*args: Any, **kw: Any) -> dict[str, Any]:
-            sent.update(kw, positional=args)
-            for end in range(4, len(ANSWER) + 4, 4):
-                kw["on_delta"](ANSWER[:end], end >= len(ANSWER), reasoning_partial=THINKING[:end])
-                pending = {"status": "pending", "request_id": RID, "started_at": time.time()}
-                polls.append(self.plugin._merge_partial_into_background_status(pending))
-            return {"success": True, "status": 200, "model": "gemma4:e2b-it-qat", "response": ANSWER,
-                    "assistant_raw": ANSWER}
-
-        service = "backend.ask.ollama_ask_service"
-        with (
-            patch(f"{service}.list_installed_ollama_tags", return_value=["gemma4:e2b-it-qat"]),
-            patch(f"{service}.probe_ollama_http_ok", return_value=True),
-            patch(f"{service}.post_ollama_chat", side_effect=speaks),
-        ):
-            result = await run_game_ai_request(
-                self.plugin, QUESTION, "127.0.0.1:11434", app_id="367520", app_name="Hollow Knight",
-                ask_mode="strategy", token_stream_request_id=RID, **more,
-            )
-        return polls, result, sent
+        return await ask_piece_by_piece(
+            self.plugin, QUESTION, ANSWER, THINKING, app_id="367520", app_name="Hollow Knight", **more
+        )
 
     async def test_the_boss_is_never_readable_in_the_answer_or_the_thinking(self) -> None:
         polls, result, sent = await self._ask()

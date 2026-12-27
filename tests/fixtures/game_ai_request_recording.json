@@ -3271,7 +3271,22 @@
      "reasoning_seconds": null,
      "reasoning_tokens": 0,
      "chat_summary": "",
-     "kb_attached_notes": [],
+     "kb_attached_notes": [
+      {
+       "name": "Soul Master",
+       "kind": "",
+       "card": "",
+       "names_only": true,
+       "spoiler_protected": true
+      },
+      {
+       "name": "Soul Tyrant",
+       "kind": "",
+       "card": "",
+       "names_only": true,
+       "spoiler_protected": true
+      }
+     ],
      "note_offer": null,
      "low_memory": null,
      "rest_missing": null
@@ -3449,7 +3464,22 @@
        }
       ],
       "overflow_skips": [],
-      "kb_attached_notes": []
+      "kb_attached_notes": [
+       {
+        "name": "Soul Master",
+        "kind": "",
+        "card": "",
+        "names_only": true,
+        "spoiler_protected": true
+       },
+       {
+        "name": "Soul Tyrant",
+        "kind": "",
+        "card": "",
+        "names_only": true,
+        "spoiler_protected": true
+       }
+      ]
      }
     ],
     "handed_to_the_ai": [
@@ -3490,10 +3520,29 @@
         "notes_do_not_cover"
        ],
        "answer_plan": null,
-       "names_to_cover": []
+       "names_to_cover": [
+        "Soul Master",
+        "Soul Tyrant"
+       ]
       },
       "live_snapshot_at_the_call": {
-       "request_id": 77
+       "request_id": 77,
+       "kb_attached_notes": [
+        {
+         "name": "Soul Master",
+         "kind": "",
+         "card": "",
+         "names_only": true,
+         "spoiler_protected": true
+        },
+        {
+         "name": "Soul Tyrant",
+         "kind": "",
+         "card": "",
+         "names_only": true,
+         "spoiler_protected": true
+        }
+       ]
       }
      }
     ],
@@ -3576,7 +3625,22 @@
      "reasoning_seconds": null,
      "reasoning_tokens": 0,
      "chat_summary": "",
-     "kb_attached_notes": [],
+     "kb_attached_notes": [
+      {
+       "name": "Soul Master",
+       "kind": "",
+       "card": "",
+       "names_only": true,
+       "spoiler_protected": true
+      },
+      {
+       "name": "Soul Tyrant",
+       "kind": "",
+       "card": "",
+       "names_only": true,
+       "spoiler_protected": true
+      }
+     ],
      "note_offer": null,
      "low_memory": null,
      "rest_missing": null
@@ -3762,7 +3826,22 @@
        }
       ],
       "overflow_skips": [],
-      "kb_attached_notes": []
+      "kb_attached_notes": [
+       {
+        "name": "Soul Master",
+        "kind": "",
+        "card": "",
+        "names_only": true,
+        "spoiler_protected": true
+       },
+       {
+        "name": "Soul Tyrant",
+        "kind": "",
+        "card": "",
+        "names_only": true,
+        "spoiler_protected": true
+       }
+      ]
      }
     ],
     "handed_to_the_ai": [
@@ -3803,10 +3882,29 @@
         "notes_do_not_cover"
        ],
        "answer_plan": null,
-       "names_to_cover": []
+       "names_to_cover": [
+        "Soul Master",
+        "Soul Tyrant"
+       ]
       },
       "live_snapshot_at_the_call": {
-       "request_id": 77
+       "request_id": 77,
+       "kb_attached_notes": [
+        {
+         "name": "Soul Master",
+         "kind": "",
+         "card": "",
+         "names_only": true,
+         "spoiler_protected": true
+        },
+        {
+         "name": "Soul Tyrant",
+         "kind": "",
+         "card": "",
+         "names_only": true,
+         "spoiler_protected": true
+        }
+       ]
       }
      }
     ],
@@ -8772,10 +8870,29 @@
         "notes_do_not_cover"
        ],
        "answer_plan": null,
-       "names_to_cover": []
+       "names_to_cover": [
+        "Soul Master",
+        "Soul Tyrant"
+       ]
       },
       "live_snapshot_at_the_call": {
-       "request_id": 77
+       "request_id": 77,
+       "kb_attached_notes": [
+        {
+         "name": "Soul Master",
+         "kind": "",
+         "card": "",
+         "names_only": true,
+         "spoiler_protected": true
+        },
+        {
+         "name": "Soul Tyrant",
+         "kind": "",
+         "card": "",
+         "names_only": true,
+         "spoiler_protected": true
+        }
+       ]
       }
      }
     ],

@@ -657,7 +657,7 @@ async def run_game_ai_request(
         strategy_title_profile, spoiler_protected_names_for_turn = spoiler_rules_for_turn(
             settings, ask_mode, named_by_the_person, question_for_retrieval, cover_notes,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
-            strategy_spoiler_consent_effective, strategy_domain_guidance,
+            strategy_spoiler_consent_effective, strategy_domain_guidance, shortcut_name,
         )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names

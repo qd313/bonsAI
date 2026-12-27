@@ -9,6 +9,9 @@ question names, so it can open a spoiler box on the first streamed word.
 Used for: Called by ``run_game_ai_request`` in game_ai_request.py, after the notes are found and
 before the question is sent.
 
+The names are those of the boss notes found for the question and of every other boss note the library holds for
+this game, so a boss the person has not named is hidden also when his note was not found.
+
 Solves: The spoiler judgements were a long stretch in the middle of the question function, each
 reading the question, the notes and the game. Named steps say what each one needs and what it hands back.
 
@@ -21,6 +24,7 @@ from __future__ import annotations
 from typing import Any, NamedTuple
 
 from backend.ask.ask_turn_facts import GameOfTurn
+from backend.knowledge.boss_names_of_game import boss_titles_of_game
 from backend.knowledge.knowledge_base_service import lookup_game_genres
 from backend.prompts.ollama_prompts import (
     extract_strategy_asked_entity,
@@ -106,10 +110,12 @@ def spoiler_rules_for_turn(
     game: GameOfTurn,
     strategy_spoiler_consent_effective: bool,
     strategy_domain_guidance: bool,
+    shortcut_name: str = "",
 ) -> SpoilerRules:
     """The game's spoiler profile for this turn, and the names to protect in the answer.
 
-    Needs the person's spoiler setting, the notes text and whether this turn carries spoiler guidance
+    Needs the person's spoiler setting (which also says where the library is), the notes text, the game (with
+    ``shortcut_name``, the one an attached screenshot names) and whether this turn carries spoiler guidance
     and consent. Decided once, before the AI is asked, so the prompt, the cover check and the chip
     all follow the same profile.
     """
@@ -141,5 +147,9 @@ def spoiler_rules_for_turn(
         question, kb_text, spoiler_consent_effective=strategy_spoiler_consent_effective,
         strategy_domain_guidance=strategy_domain_guidance, ask_mode=ask_mode, app_id=game.app_id,
         app_name=game.app_name, title_profile=strategy_title_profile,
+        library_titles=lambda: boss_titles_of_game(
+            settings, app_id=game.app_id, app_name=game.app_name, shortcut_name=shortcut_name,
+            text_resolved_title=game.text_resolved_title or game.named_story_game,
+        ),
     )
     return SpoilerRules(strategy_title_profile, spoiler_protected_names_for_turn)

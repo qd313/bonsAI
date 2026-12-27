@@ -25,12 +25,13 @@ strategy_entity_extraction.py and spoiler_title_profiles.py respectively.
 """
 
 import re
-from typing import Any, Iterable, Optional, Sequence
+from typing import Any, Callable, Iterable, Optional, Sequence
 
 from backend.spoilers.protected_name_matching import swap_names_as_read
 from backend.spoilers.name_in_place_titles import name_groups
 from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict_tier_wording
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
+from backend.spoilers.unfound_boss_names import names_with_unfound
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
 
 # For the spoiler safety net: a name is "named" in the question the same tolerant way
@@ -492,6 +493,7 @@ def resolve_turn_spoiler_protected_names(
     app_id: str,
     app_name: str,
     title_profile: str,
+    library_titles: Callable[[], Iterable[str]] = tuple,
 ) -> list[str]:
     """This turn's protected names, or ``[]`` when the spoiler safety net was not needed at all.
 
@@ -505,6 +507,10 @@ def resolve_turn_spoiler_protected_names(
     (response_verify.py -- kept out of this module to avoid a circular import, since that module
     already imports from this one).
 
+    ``library_titles``: the titles of every boss note of the turn's game (knowledge/boss_names_of_game.py),
+    asked for only when names are covered at all. The notes found for one question are a few of them, and the
+    AI names the others from its own memory.
+
     Lives here rather than in game_ai_request.py so that file keeps one call for
     the "is this needed, and for whom" decision.
     """
@@ -517,7 +523,7 @@ def resolve_turn_spoiler_protected_names(
         title_profile=title_profile,
     ):
         return []
-    return protected_spoiler_names(question, boss_like_card_names(kb_text))
+    return names_with_unfound(question, boss_like_card_names(kb_text), library_titles(), protected_spoiler_names)
 
 
 # A line that has started with one to three backticks but has not reached its own closing

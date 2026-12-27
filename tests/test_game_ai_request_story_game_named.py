@@ -90,14 +90,14 @@ _SECTIONS = (
 )
 
 
-def _build_library(directory: Path) -> None:
+def _build_library(directory: Path, games=None, sections=None) -> None:
     """A two-game library in the real corpus layout. No meaning vectors: retrieval falls back to
     the word search, which is deterministic and needs no model running."""
     conn = sqlite3.connect(str(directory / CORPUS_DB_FILENAME))
     try:
         conn.executescript(CREATE_SCHEMA_SQL)
         conn.executescript(FTS_SYNC_TRIGGERS_SQL)
-        for game_id, app_id, title, aliases in _GAMES:
+        for game_id, app_id, title, aliases in games or _GAMES:
             conn.execute(
                 "INSERT INTO games (game_id, app_id, canonical_title) VALUES (?, ?, ?)",
                 (game_id, app_id, title),
@@ -107,7 +107,7 @@ def _build_library(directory: Path) -> None:
                     "INSERT INTO aliases (alias_normalized, game_id) VALUES (?, ?)",
                     (alias, game_id),
                 )
-        for game_id, section_type, name, card in _SECTIONS:
+        for game_id, section_type, name, card in sections or _SECTIONS:
             conn.execute(
                 "INSERT INTO sections (game_id, section_type, name, card, source_url, "
                 "source_license, crawled_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -177,13 +177,17 @@ class SmallLibraryAskSetup:
 
     ``setUp`` builds the library in a temp folder and the settings that point the plugin at it;
     ``tearDown`` forgets the follow-up memory, closes the library and removes the folder. Shared
-    with tests/test_spoiler_tier.py so the two do not each carry a copy.
+    with tests/test_spoiler_tier.py so the two do not each carry a copy. A case that needs other games or notes
+    sets ``games`` and ``sections``.
     """
+
+    games = None  # None: the two games and four notes above
+    sections = None
 
     def setUp(self):
         stand_in_for_side_questions(self)
         self._dir = Path(tempfile.mkdtemp(prefix="p78a-library-"))
-        _build_library(self._dir)
+        _build_library(self._dir, self.games, self.sections)
         self.settings = {
             "latency_timeouts_custom_enabled": False,
             "input_sanitizer_user_disabled": False,

@@ -34,7 +34,7 @@ const ONLY_MARKS = /^(`+|~{3,})[ \t]*$/;
 /** Behind a bullet or a quote mark: a block's mark, with or without its name. */
 const OPENER_BEHIND_A_MARK = /^(`{3,}|~{3,})[^`]*$/;
 /** A last line that may still become a fence opener: marks, then at most one word so far. */
-const UNFINISHED_OPENER = /^ {0,3}(`+|~+)[^\s`~]*$/;
+const UNFINISHED_OPENER = /^ {0,3}(?:`+|~+)([ \t]*)([^\s`~]*)$/;
 /**
  * Marks at the end of the last line with a word beside them, or alone when no other backtick stands before them on
  * the line (then they may close code in a sentence). The back end gives a cover's mark a line of its own.
@@ -43,6 +43,11 @@ const MARKS_AND_WORD_AT_END = /[ \t]*(?:`{3,}|~{3,})[ \t]*([a-z][\w-]*)$/i;
 const FIRST_MARKS_AT_END = /^[^`]*?\S([ \t]*`+)$/;
 /** The start of a cover's name, and of the names of the other blocks the back end takes out. */
 const HIDDEN_BLOCK_NAME = "bonsai-";
+/** Whether `word`, the last thing written, names such a block or may still come to. */
+const mayNameAHiddenBlock = (word: string): boolean => {
+  const name = word.toLowerCase().replace("_", "-");
+  return HIDDEN_BLOCK_NAME.startsWith(name) || name.startsWith(HIDDEN_BLOCK_NAME);
+};
 /** The two names the back end's choice menu is written under when it is not named outright. */
 const MENU_LIKE_INFO = /^(json)?$/i;
 /** A json body that has not reached the end of its first key yet. */
@@ -100,14 +105,16 @@ export function withoutUndecidedFenceOpener(text: string): string {
   const lastBreak = text.lastIndexOf("\n");
   const cut = beforeABareLastLine(text, open !== null);
   if (cut !== null) return cut;
-  if (!closedByLastLine && UNFINISHED_OPENER.test(text.slice(lastBreak + 1))) {
+  /* With a blank before its word the line may be words of its own ("``` Look:"), so only a hidden block's name is
+     waited for: "``` bonsai-spoiler" is a cover too, and stood as a code box until the name was whole. */
+  const unfinished = closedByLastLine ? null : UNFINISHED_OPENER.exec(text.slice(lastBreak + 1));
+  if (unfinished && (!unfinished[1] || mayNameAHiddenBlock(unfinished[2]!))) {
     return text.slice(0, lastBreak + 1).trimEnd();
   }
   if (!open && !closedByLastLine) {
     const lastLine = text.slice(lastBreak + 1);
     const word = MARKS_AND_WORD_AT_END.exec(lastLine);
-    const name = (word?.[1] ?? "").toLowerCase();
-    if (word && (HIDDEN_BLOCK_NAME.startsWith(name) || name.startsWith(HIDDEN_BLOCK_NAME))) {
+    if (word && mayNameAHiddenBlock(word[1]!)) {
       return text.slice(0, lastBreak + 1 + word.index);
     }
     const bare = FIRST_MARKS_AT_END.exec(lastLine);

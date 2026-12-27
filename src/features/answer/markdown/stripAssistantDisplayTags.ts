@@ -80,10 +80,14 @@ function stripIncompleteBonsaiStatusOpen(text: string): string {
   return text;
 }
 
-/** `arriving`: the answer is still being written, so a "$" that may open a formula waits a few letters. */
+/**
+ * `arriving`: the answer is still being written, so a "$" that may open a formula waits a few letters, and a line break at
+ * the end stays one: it says that the last line, a cover's end mark say, is over (unwrapAskedEntitySpoilerFences.ts).
+ */
 export function stripAssistantDisplayTags(text: string, arriving = false): string {
   let out = stripSpyLiesOpen((text || "").replace(SPY_LIES_CLOSED_RE, "")).replace(BONSAI_STATUS_RE, "");
   out = stripIncompleteBonsaiStatusOpen(out);
   out = plainMathSigns(out.replace(BONSAI_STRATEGY_BRACKET_RE, ""), arriving);
-  return out.replace(/\n{3,}/g, "\n\n").trim();
+  out = out.replace(/\n{3,}/g, "\n\n").trimStart();
+  return arriving ? out.replace(/\s+$/, (end) => (end.includes("\n") ? "\n" : "")) : out.trimEnd();
 }

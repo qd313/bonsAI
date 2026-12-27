@@ -738,6 +738,19 @@ describe("answer bubble section stops", () => {
     expect(closed).not.toContain(SPOILER_STREAM_MASK_LABEL);
   });
 
+  it("does not shut that cover again when the back end takes the words below it away for a moment", () => {
+    // "Then h" may become Hornet, so the text handed on goes back to the line break after the end mark.
+    const cover = "```bonsai-spoiler\nGrimthak jumps twice.\n```";
+    for (const body of [`${cover}\n`, `${cover}\n\nThen`, `${cover}\n\n`, `${cover}\n\nThen he`]) {
+      const el = buildAnswerBubbleElement({
+        body, streaming: true, spoilerMaskingEnabled: true, maxWidthCss: "100%", answerKey: ANSWER_KEY,
+        askQuestion: "How do I beat Grimthak?",
+      });
+      expect(render(el!).container.textContent, JSON.stringify(body)).toContain("Grimthak jumps twice.");
+      cleanup();
+    }
+  });
+
   it("still shows the mid-stream mask chip on a narrative title with no entity named", () => {
     const body = [
       "Here is the plan.",

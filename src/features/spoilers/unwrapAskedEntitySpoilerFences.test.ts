@@ -464,6 +464,8 @@ describe("a cover opens for the name of the thing asked about, never for an ordi
     const opts = { question: "How do I beat Grimthak?" };
     const cover = "Go.\n\n```bonsai-spoiler\nGrimthak is quick.\n```";
     expect(unwrapAskedEntitySpoilerFences(cover, opts, true)).toBe(cover);
+    /* The back end takes "Heal" away again while it may become a name: the line of the end mark alone is enough. */
+    expect(unwrapAskedEntitySpoilerFences(`${cover}\n`, opts, true)).toBe("Go.\n\nGrimthak is quick.\n");
     expect(unwrapAskedEntitySpoilerFences(`${cover}\n\nHeal`, opts, true)).toBe("Go.\n\nGrimthak is quick.\n\nHeal");
     expect(unwrapAskedEntitySpoilerFences(cover, opts)).toBe("Go.\n\nGrimthak is quick.");
     /* Named below an empty line only: when the answer is done. */

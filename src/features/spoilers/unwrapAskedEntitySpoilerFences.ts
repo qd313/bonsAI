@@ -209,11 +209,12 @@ function opensWhateverItNames(fenceText: string, opts: UnwrapSpoilerOpts): boole
 /**
  * Of a closed cover's words, those whose names may open it, "" for none. `below` is what follows the three backticks
  * it ends at. With more on that line they are the start of another block, and this cover ran on over the answer's own
- * words. While the answer is written, a mark at its very end may still become such a start, and a name below an empty
- * line may stand in those words too: both wait for the end of the answer.
+ * words. While the answer is written, that line must be over first. Not longer: the back end takes the words below away
+ * again while they may become a name, and the cover would shut once more. And a name below an empty line may stand in the
+ * answer's own words too: it waits for the end of the answer.
  */
 function wordsThatMayOpen(body: string, below: string, arriving: boolean): string {
-  if (/^`*[ \t]*[^`\s]/.test(below) || (arriving && !/[^`\s]/.test(below))) return "";
+  if (!(arriving ? /^`*[ \t]*\n/ : /^`*[ \t]*(?:\n|$)/).test(below)) return "";
   return arriving ? body.split(/\n[ \t]*\n/, 1)[0]! : body;
 }
 
@@ -241,7 +242,7 @@ export function answerKeepsAShutCover(
   const eligible =
     opts.spoilerConsentEffective === true ||
     Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
-  let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "")), opts, true);
+  let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "", arriving)), opts, true);
   if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts, arriving);
   if (!/```bonsai-spoiler/i.test(text)) return false;
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */

@@ -76,9 +76,9 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- **A game's exact Proton folder.** Asked how to reset a game's Proton data, bonsAI offers to look up that game's folder, once you confirm which game you mean.
+- **A game's exact Proton folder.** Asked how to reset a game's Proton data, bonsAI offers to look up the folder the game really uses, once you confirm which game you mean.
 - **A small picture sign** on a question you sent with a screenshot.
-- **"Repair the AI".** An AI on the Deck that stopped answering can be repaired with one button.
+- **"Repair the AI".** An AI on the Deck that stopped answering can be repaired with one button. It downloads the AI program only and leaves your models alone.
 
 ### Changed
 
@@ -93,54 +93,61 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
-- The waiting time beside a game now comes from that game. A game not timed yet shows no time.
-- "The first time takes a minute or two" shows only the first time.
-- "Show reasoning" no longer flashes "1 s" as a thinking answer ends.
-- "My Deck runs hot" now brings the heat tips.
-- Asking how to save power for a boss fight no longer gets you battery settings.
-- After a change of game, a summed-up chat no longer sends the old game's summary along.
-- After you rename or delete a chat, or choose an answer language, the highlight is back where you were right away.
-- Search takes you to the setting itself, not to its section's title.
-- Cancelling a download in a reopened panel no longer throws you to the top of the Search tab.
-- Suggestion buttons no longer show names from another chat or buttons from an old game.
-- The suggestion "How do I make it think" is gone, and the one about your model policy uses the words "Open source only".
-- "Watcher knights are destroying me" gets a boss answer in Auto.
-- "How do I get from Greenpath to Fungal Wastes?" gets a place answer in Auto.
-- "That ice attack froze me solid" no longer asks to read the game's log.
-- "Open Permissions" is gray, no longer a white button that always looks picked.
-- After "Show thinking" the highlight stays on the level you picked.
-- The chosen Speech model is gray like every other choice.
-- The words of the AI models button fit.
-- At Large text "ready 5 min" goes on a second line instead of vanishing.
-- Hidden words stay hidden in many more oddly written answers, also in the AI's thinking.
+- Hidden words stay hidden in many more oddly written answers, also quick ones and in the AI's thinking, and raw cover marks no longer flash while an answer is written.
 - Asking about a place no longer gives away the boss who lives there. A boss you have not named is hidden in the step list too.
+- A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe.
+- The same goes for the short line the AI writes while it works, for a chat name it suggests and for the summed-up card's warning.
 - When you ask how a story ends, the answer stays hidden, even if you name somebody in your question.
 - An opened spoiler cover no longer opens the next one, and no longer drops a sentence.
-- Words you can already read stay put while the rest of the answer is written, and the page no longer jumps up.
+- The back-up warning stays when an answer only tells you to copy a command or new files, and it can be read under a hidden part.
+- Words you can already read stay put while the rest of the answer is written, and the page no longer leaps up.
 - The power setting's code no longer shows in answers, not while they are written and not as an empty box.
 - Game and crash answers no longer end with the Deck's power limits. Follow-ups about power keep their numbers.
 - Answers no longer start with "Checking Hollow Knight about ..." or keep a broken status tag.
 - A broken list of choices no longer cuts off the rest of an answer, and a list with one small slip shows its buttons again.
 - An answer no longer tells you to select a word on screen.
-- The back-up warning stays when an answer only tells you to copy a command or new files.
 - A long paragraph is no longer one huge D-pad stop, and an arrow shows as an arrow.
+- "Show reasoning" no longer flashes "1 s" as a thinking answer ends, or shows the time of the answer before.
+- The waiting time beside a game now comes from that game. A game not timed yet shows no time.
+- "The first time takes a minute or two" shows only the first time.
+- "My Deck runs hot" now brings the heat tips.
+- Asking how to save power for a boss fight no longer gets you battery settings.
+- "Watcher knights are destroying me" gets a boss answer in Auto.
+- "How do I get from Greenpath to Fungal Wastes?" gets a place answer in Auto.
+- "That ice attack froze me solid" no longer asks to read the game's log.
+- "The game stutters" counts as a speed question. A very short game answer no longer comes with a power button.
+- Power that belongs to a game, such as a laser grid, no longer gets you battery settings.
+- Asking about God of War with no game running no longer brings up another game's notes.
+- Suggestion buttons no longer show names from another chat or buttons from an old game.
+- The suggestion "How do I make it think" is gone, and the one about your model policy uses the words "Open source only".
+- A new chat is saved only once you ask something in it, so empty chats no longer take one of your ten places.
+- After a change of game, a summed-up chat no longer sends the old game's summary along.
 - The question box keeps what you put in it. Words and pictures come back after a suggestion, a Stop or a crash question.
 - A button under an answer uses that answer's own picture.
 - Stop works from the very first moment, and a suggestion tapped while you dictate is no longer overwritten.
 - Pressing A twice by accident no longer opens the keyboard over the answer or sends a question you did not choose.
+- A picture taken at Home is no longer filed under your last game.
 - Switch tabs and back, and the answer stands where you left it, even if it was finished in the meantime.
 - After a round through all tabs the highlight is no longer lost.
+- After you rename or delete a chat, or choose an answer language, the highlight is back where you were right away.
+- After "Show thinking" the highlight stays on the level you picked.
+- Search takes you to the setting itself, not to its section's title.
+- Cancelling a download in a reopened panel no longer throws you to the top of the Search tab.
 - The menus at the question box and the Accent menu work after you close and reopen Quick Access. Down after Ask goes to Stop.
 - After the panel lost its focus, the highlight works again on sliders, opened reasoning, "Sum up", underlined words and covers.
 - One Left in the Session box no longer throws you out of bonsAI.
 - "Which step goes wrong?" is easier to walk with the D-pad.
-- "The game stutters" counts as a speed question. A very short game answer no longer comes with a power button.
-- Power that belongs to a game, such as a laser grid, no longer gets you battery settings.
-- Asking about God of War with no game running no longer brings up another game's notes.
-- A picture taken at Home is no longer filed under your last game.
+- The white frame goes with a question when you open it, and the last line of the opened thinking can be read.
+- The Accent menu no longer throws the Settings page to the top.
+- A finger tap on an underlined word shows its short meaning and no longer asks the AI.
+- The AI tab's button says "Checking…" until it knows what to offer, and pressing it then no longer offers a large update you did not ask for.
 - With the AI on a PC, a picture that is too big no longer tells you to close your game.
 - The low-memory warning's numbers agree with each other.
 - Closing the setup window can no longer change where the AI runs.
+- "Open Permissions" is gray, no longer a white button that always looks picked.
+- The chosen Speech model is gray like every other choice.
+- The words of the AI models button fit.
+- At Large text "ready 5 min" goes on a second line instead of vanishing.
 - Small looks: the Developer tab's closed lines are whole, a few white buttons are gray, "Well done." stands whole, and the box says "Rename chat".
 
 ## [0.7.0] - 2026-12-26

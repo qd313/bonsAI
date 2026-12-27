@@ -7,7 +7,7 @@ a later mark pairs up as it did, and nothing that was shut before is opened.
 import unittest
 
 from backend.answer.response_verify import cover_named_spoilers
-from backend.spoilers.tilde_cover_in_list import cover_below_tilde_covers_in_lists
+from backend.spoilers.tilde_cover_in_list import cover_around_tilde_covers
 
 F = "`" * 3
 T = "~" * 3
@@ -57,15 +57,11 @@ class NameAfterATildeCoverInAList(unittest.TestCase):
             with self.subTest(answer=answer):
                 self.assertEqual(cover_named_spoilers(answer, NAMES), answer)
 
-    def test_what_stands_in_a_box_or_behind_a_list_that_ended_is_read_once(self):
-        answers = (
-            f"{F}\n1. {T}bonsai-spoiler\n   He dies.\n   {T}\n{F}",
-            f"1. {T}bonsai-spoiler\nHe dies.\n   {T}\n{NAMED}",
-        )
-        for answer in answers:
-            read = []
-            cover_below_tilde_covers_in_lists(answer, lambda text: read.append(text) or text)
-            self.assertEqual(read, [answer])
+    def test_what_stands_in_a_box_is_read_once(self):
+        answer = f"{F}\n1. {T}bonsai-spoiler\n   He dies.\n   {T}\n{F}"
+        read = []
+        cover_around_tilde_covers(answer, lambda text: read.append(text) or text, False)
+        self.assertEqual(read, [answer])
 
 
 class ACodeBoxClosedTooFarIn(unittest.TestCase):

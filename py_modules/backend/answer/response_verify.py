@@ -47,7 +47,7 @@ from backend.spoilers.protected_name_matching import (
     unit_mentions_protected_name,
 )
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
-from backend.spoilers.tilde_cover_in_list import cover_below_tilde_covers_in_lists
+from backend.spoilers.tilde_cover_in_list import cover_around_tilde_covers, cover_outside_tilde_covers
 from backend.spoilers.thinking_covers import hide_covers_in_thinking, hide_marked_pairs
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
@@ -415,7 +415,7 @@ def cover_named_spoilers(
         response_text, answer_is_whole=whole, as_drawn=counted.as_drawn
     )
     cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
-    return cover_below_tilde_covers_in_lists(response_text, cover)
+    return cover_around_tilde_covers(response_text, cover, hold_back_incomplete_trailing)
 
 
 def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomplete_trailing: bool) -> str:
@@ -454,21 +454,17 @@ def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomp
                         hold_back_len = len(last_unit)
             # The same as a person reads it, over line breaks and through half-typed marks.
             hold_back_len = max(hold_back_len, letters_of_a_forming_name(_split_sentence_units(last_chunk), names))
-    out: list[str] = []
-    last_index = len(segments) - 1
-    for i, (kind, chunk) in enumerate(segments):
-        if kind == "fence":
-            if drop_open_spoiler_fence and i == last_index:
-                # Keep only the opener's own line -- the screen's own "Spoiler hidden until
-                # complete…" chip still has enough to draw from -- and hold back every
-                # character of the still-forming body itself.
-                opener_end = chunk.find("\n")
-                out.append(chunk[: opener_end + 1] if opener_end != -1 else "")
-                continue
-            out.append(chunk)
-            continue
-        out.append(_cover_sentences_in_text(chunk, names, hold_back_len if i == last_index else 0))
-    return "".join(out)
+    if drop_open_spoiler_fence:
+        # Keep only the opener's own line -- the screen's own "Spoiler hidden until complete…" chip still has
+        # enough to draw from -- and hold back every character of the still-forming body itself.
+        opener_end = segments[-1][1].find("\n")
+        segments[-1] = ("fence", segments[-1][1][: opener_end + 1] if opener_end != -1 else "")
+
+    def _words(piece: str, last: bool) -> str:
+        return _cover_sentences_in_text(piece, names, hold_back_len if last else 0)
+
+    # Running words only: a cover of tildes behind a list or quote mark is no block to the reader above.
+    return "".join(cover_outside_tilde_covers(response_text, segments, _words))
 
 
 # The model's thinking is drawn as plain text, never markdown (reasoningDisplay.ts's own words:

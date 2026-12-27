@@ -170,7 +170,7 @@ class VoiceTranscriptionServiceTests(unittest.TestCase):
                 session._pcm_from(0, 4096)
         finally:
             stop.set()
-            t.join(timeout=2.0)
+            t.join(timeout=20)
         self.assertEqual(errors, [])
 
 

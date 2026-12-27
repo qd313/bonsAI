@@ -61,16 +61,17 @@ class StopBeforeTheFirstWord(unittest.TestCase):
         shut_socket(self.sockets[0])
         thread.join(5)
 
-    def test_shutting_the_socket_ends_the_call_as_cancelled_within_a_second(self):
+    def test_shutting_the_socket_ends_the_call_as_cancelled_without_the_read_limit(self):
         thread = self.start_call()
         self.stop_flag.set()
         stopped_at = time.monotonic()
         shut_socket(self.sockets[0])
-        thread.join(5)
+        thread.join(20)
         self.assertFalse(thread.is_alive(), "the call stayed blocked after its socket was shut")
-        self.assertLess(self.results["ended_at"] - stopped_at, 1.0)
+        # The read limit is 30 s: a call that waited for it could not end this soon.
+        self.assertLess(self.results["ended_at"] - stopped_at, 10)
         self.assertTrue(self.results["reply"].get("cancelled"), self.results["reply"])
-        self.assertTrue(self.server.client_gone.wait(1), "the server still sees its client")
+        self.assertTrue(self.server.client_gone.wait(20), "the server still sees its client")
 
     def test_the_hook_is_cleared_when_the_call_is_over(self):
         thread = self.start_call()

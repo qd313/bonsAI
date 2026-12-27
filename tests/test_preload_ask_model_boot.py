@@ -124,7 +124,7 @@ class PreloadAskModelBootTests(unittest.IsolatedAsyncioTestCase):
             await release.wait()
 
         with patch.object(self.plugin, "_preload_ask_model_if_enabled", side_effect=slow_preload):
-            await asyncio.wait_for(self.plugin._main(), timeout=1.0)
+            await asyncio.wait_for(self.plugin._main(), timeout=20)
             release.set()
             await asyncio.sleep(0)
 

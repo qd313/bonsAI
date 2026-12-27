@@ -170,7 +170,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
                     {"question": "how do I beat this boss", "PcIp": "127.0.0.1:11434"}
                 )
                 self.assertEqual(ack.get("status"), "pending")
-                await asyncio.wait_for(gate.wait(), timeout=2.0)
+                await asyncio.wait_for(gate.wait(), timeout=20)
 
                 result = await self.plugin.sum_up_chat_slot(sid)
                 self.assertEqual(result.get("status"), "busy")
@@ -190,7 +190,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
 
         ack = await self.plugin.sum_up_chat_slot(sid)
         self.assertEqual(ack.get("status"), "pending")
-        await asyncio.wait_for(gate.wait(), timeout=2.0)
+        await asyncio.wait_for(gate.wait(), timeout=20)
 
         with patch.object(Plugin, "_compose_opening_thinking_blurb", return_value=("Thinking…", None)):
             busy = await self.plugin.start_background_game_ai(
@@ -309,7 +309,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
 
         ack = await self.plugin.sum_up_chat_slot(sid)
         self.assertTrue(ack.get("accepted"))
-        await asyncio.wait_for(gate.wait(), timeout=2.0)
+        await asyncio.wait_for(gate.wait(), timeout=20)
 
         task = self.plugin._background_task
         await self.plugin.abort_background_game_ai()

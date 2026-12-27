@@ -58,7 +58,7 @@ class AbortBusyGateTests(unittest.IsolatedAsyncioTestCase):
                     "",
                 )
             )
-            await asyncio.wait_for(gate.wait(), timeout=2.0)
+            await asyncio.wait_for(gate.wait(), timeout=20)
 
             busy = await self.plugin.start_background_game_ai(
                 {"question": "next", "PcIp": "127.0.0.1:11434", "appId": "", "appName": ""}

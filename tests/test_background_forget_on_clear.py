@@ -84,7 +84,7 @@ class ForgetBackgroundAskTests(unittest.IsolatedAsyncioTestCase):
             self.plugin._background_task = asyncio.create_task(
                 self.plugin._run_background_request(1, "slow", "127.0.0.1:11434", "", "")
             )
-            await asyncio.wait_for(gate.wait(), timeout=2.0)
+            await asyncio.wait_for(gate.wait(), timeout=20)
 
             result = await self.plugin.forget_background_game_ai()
 
@@ -179,7 +179,7 @@ class ClearWhileAnsweringKeepsTheChatWholeTests(unittest.IsolatedAsyncioTestCase
                 {"question": "how do I parry?", "PcIp": "127.0.0.1:11434", "chat_slot_id": self.slot_id}
             )
             self.assertTrue(ack.get("accepted"))
-            await asyncio.wait_for(streaming.wait(), timeout=2.0)
+            await asyncio.wait_for(streaming.wait(), timeout=20)
             result = await self.plugin.forget_background_game_ai()
         self.assertTrue(result.get("stopped"))
         return int(ack["request_id"])

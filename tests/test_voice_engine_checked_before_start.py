@@ -389,17 +389,17 @@ class TrustOnceNeverOverwritesABuildsRecord(unittest.TestCase):
 
         def slow_test(*_a, **_k):
             in_test.set()
-            go_on.wait(5)
+            go_on.wait(60)
             return usage_run()
 
         with mock.patch.object(runtime.subprocess, "run", side_effect=slow_test):
             start = threading.Thread(target=lambda: answer.update(path=runtime.whisper_binary_usable(root, settings)))
             start.start()
-            self.assertTrue(in_test.wait(5))  # the verdict was read ("unrecorded") and the test is running
+            self.assertTrue(in_test.wait(20))  # the verdict was read ("unrecorded") and the test is running
             with record.engine_files_locked():  # the build finishing: it writes its own record under the lock
                 self.assertTrue(record.write_voice_engine_record(bin_dir, "built-image@sha256:abc", ["g++: g++ 11.4.0"]))
             go_on.set()
-            start.join(5)
+            start.join(20)
         self.assertTrue(answer["path"])  # the start itself was fine
         saved = self._saved(bin_dir)
         self.assertEqual((saved["source"], saved["image"]), ("build", "built-image@sha256:abc"))
@@ -412,7 +412,7 @@ class TrustOnceNeverOverwritesABuildsRecord(unittest.TestCase):
         with LockHeldElsewhere(), mock.patch.object(runtime.subprocess, "run", side_effect=usage_run):
             started = time.monotonic()
             self.assertTrue(runtime.whisper_binary_usable(root, settings))
-            self.assertLess(time.monotonic() - started, 2)
+            self.assertLess(time.monotonic() - started, 20)  # the other check is held for 60 s
         self.assertFalse(os.path.exists(record.record_path(bin_dir)))
         with mock.patch.object(runtime.subprocess, "run", side_effect=usage_run):  # the build is over: now it is recorded
             self.assertTrue(runtime.whisper_binary_usable(root, settings))

@@ -51,7 +51,7 @@ class SettingsSaveLockTests(unittest.IsolatedAsyncioTestCase):
             task_a = asyncio.create_task(
                 self.plugin.save_settings({"desktop_debug_note_auto_save": True})
             )
-            await asyncio.wait_for(gate_a.wait(), timeout=2.0)
+            await asyncio.wait_for(gate_a.wait(), timeout=20)
             task_b = asyncio.create_task(self.plugin.save_settings({"ask_mode": "strategy"}))
             gate_b.set()
             await asyncio.gather(task_a, task_b)

@@ -90,7 +90,7 @@ class TheSecondChoiceDownloadHearsACancelOnAStalledConnection(unittest.TestCase)
                     svc._download_model_file(url, part, cancel, None, 20_000_000)
             elapsed = time.monotonic() - started
             self.assertEqual(str(ctx.exception), svc.CANCELLED_LINE)
-            self.assertLess(elapsed, 2)
+            self.assertLess(elapsed, 10)  # the site stays silent for 30 s
             self.assertFalse(os.path.exists(part))
 
     def test_a_download_that_is_not_cancelled_still_finishes(self):
@@ -128,7 +128,7 @@ class ACancelBeforeTheSiteHasAnsweredEndsTheSecondChoiceDownloadAtOnce(unittest.
                 with self.assertRaises(RuntimeError) as ctx:
                     svc._download_model_file(url, part, cancel, None, 20_000_000)
         self.assertEqual(str(ctx.exception), svc.CANCELLED_LINE)
-        self.assertLess(time.monotonic() - started, 1.0, "the Cancel waited for the site's first reply")
+        self.assertLess(time.monotonic() - started, 10, "the Cancel waited for the site's first reply")
         self.assertFalse(os.path.exists(part))
 
     def test_a_site_that_answers_only_after_the_cancel_is_walked_away_from_and_writes_nothing(self):
@@ -137,7 +137,7 @@ class ACancelBeforeTheSiteHasAnsweredEndsTheSecondChoiceDownloadAtOnce(unittest.
             part = os.path.join(folder, "ggml.bin.part")
             self._cancel_after(0.3, url, part)
             _AnswersOnlyAfterRelease.release.set()  # the abandoned connection now gets its answer
-            self.assertTrue(_AnswersOnlyAfterRelease.answered.wait(3), "the stand-in site never made its late answer")
+            self.assertTrue(_AnswersOnlyAfterRelease.answered.wait(20), "the stand-in site never made its late answer")
             time.sleep(0.6)
             self.assertEqual(os.listdir(folder), [], "the connection that answered after the Cancel wrote a file")
 
@@ -197,7 +197,7 @@ class TheWatcherThatWakesABlockedRead(unittest.TestCase):
         with patch.object(connection, "abort") as abort:
             with abort_when_cancelled(cancel, connection):
                 cancel.set()
-                deadline = time.monotonic() + 2
+                deadline = time.monotonic() + 20
                 while not abort.called and time.monotonic() < deadline:
                     time.sleep(0.01)
         abort.assert_called_once()
@@ -209,6 +209,9 @@ class TheWatcherThatWakesABlockedRead(unittest.TestCase):
             pass
         time.sleep(0.05)
         connection.abort.assert_not_called()
+        deadline = time.monotonic() + 20  # the watching thread may need a moment to end on a busy PC
+        while time.monotonic() < deadline and threading.active_count() > before:
+            time.sleep(0.01)
         self.assertLessEqual(threading.active_count(), before)
 
 

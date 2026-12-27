@@ -42,7 +42,7 @@ THINKING = "Grimthak is unknown. Maybe the Soul Master is meant. I answer in gen
 
 
 async def ask_piece_by_piece(
-    plugin: Any, question: str, answer: str, thinking: str, **ask: Any
+    plugin: Any, question: str, answer: str, thinking: str, step: int = 4, **ask: Any
 ) -> tuple[list[dict], dict, dict]:
     """One Ask through the real path, the model's words and thinking arriving a few letters at a time.
     Hands back what each poll showed, the finished result, and the arguments of the call to the AI."""
@@ -51,7 +51,7 @@ async def ask_piece_by_piece(
 
     def speaks(*args: Any, **kw: Any) -> dict[str, Any]:
         sent.update(kw, positional=args)
-        for end in range(4, len(answer) + 4, 4):
+        for end in range(step, len(answer) + step, step):
             kw["on_delta"](answer[:end], end >= len(answer), reasoning_partial=thinking[:end])
             pending = {"status": "pending", "request_id": RID, "started_at": time.time()}
             polls.append(plugin._merge_partial_into_background_status(pending))
@@ -60,6 +60,9 @@ async def ask_piece_by_piece(
 
     service = "backend.ask.ollama_ask_service"
     with (
+        # The plugin waits between two texts it hands the screen; with no wait every piece is a frame of its own.
+        patch.object(type(plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0),
+        patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0),
         patch(f"{service}.list_installed_ollama_tags", return_value=["gemma4:e2b-it-qat"]),
         patch(f"{service}.probe_ollama_http_ok", return_value=True),
         patch(f"{service}.post_ollama_chat", side_effect=speaks),

@@ -1,35 +1,32 @@
 """Title: A boss name that no note of this question brought
 
 Purpose: The game's other bosses are covered too, not only those of the notes found (knowledge/
-boss_names_of_game.py). Covering by a name also tidies the AI's own cover marks, which a turn with no found boss
-never did. This keeps the rule: a change may shut a cover too early, it never opens one.
+boss_names_of_game.py). They are covered the way the found ones are, sentence by sentence, and count only where
+the answer writes one.
 
 Used for: spoilers/strategy_spoiler_policy.py marks such a name, and answer/response_verify.py
-(cover_named_spoilers) hands an answer that has marked names to here, while it is written and when finished.
+(cover_named_spoilers) asks here how to take the names for the answer in hand, while it is written and when
+finished.
 
-Solves: An answer with a cover closed in the middle of a line keeps everything after it hidden on a turn with no
-names. Merely knowing the other bosses' names showed those words, also when no boss was written.
+Solves: Covering by a name also tidies the AI's own cover marks, which a turn with no found boss never did.
+Knowing the other bosses' names must not change an answer that writes none of them.
 
-Does not: Decide which names are protected, or cover a sentence itself (response_verify.py does). Change
+Does not: Cover a sentence, decide which names are protected, or put more than a sentence under a cover. Change
 anything on a turn whose names all come from the found notes.
-
-How it works: the answer is covered twice, without and with these names. When they cover nothing, the answer is
-the one without them, letter for letter. When covering with them would let a word be read that was hidden
-without them, the whole answer goes under one cover.
 """
 
 from __future__ import annotations
 
 import re
-from collections import Counter
 from typing import Callable, Iterable, Sequence
 
-# A name no answer holds: covering by it alone shows what only counting names does to an answer.
-_NOBODY = "\x00nobody\x00"
-_WORD_RE = re.compile(r"[^\W_]+")
-_MARK_WORDS = frozenset({"bonsai", "spoiler", "spoilers"})
-# Every run of marks that opens or closes a block, a cover's name on it included.
-_BLOCK_MARK_RE = re.compile(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[-_]spoiler[\w-]*:?)?", re.IGNORECASE)
+from backend.spoilers.protected_name_matching import (
+    could_be_growing_into_a_protected_name,
+    letters_of_a_forming_name,
+    named_units,
+)
+
+_SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
 
 
 class UnfoundBossName(str):
@@ -48,35 +45,20 @@ def names_with_unfound(
     return [*found, *(UnfoundBossName(name) for name in every if name not in found)]
 
 
-def _readable_words(segments: Iterable[tuple[str, str]], is_cover: Callable[[str], bool]) -> Counter:
-    """How often each word can be read: everything outside the covers, the mark's own name left out."""
-    seen: Counter = Counter()
-    for kind, chunk in segments:
-        if kind != "fence" or not is_cover(chunk):
-            seen.update(w for w in _WORD_RE.findall(chunk.lower()) if w not in _MARK_WORDS)
-    return seen
+def names_that_count(names: Sequence[str], units: Sequence[str], while_written: bool) -> tuple[Sequence[str], int]:
+    """(the names to cover the answer by, how many letters at its end to keep back when there are none). ``units``
+    are the answer's sentences.
 
-
-def _one_cover(text: str, done: bool) -> str:
-    """The whole answer under one cover, its own marks taken out so that none can end it early."""
-    body = _BLOCK_MARK_RE.sub("", text).strip("\n")
-    return f"```bonsai-spoiler\n{body.rstrip()}\n```" if done else f"```bonsai-spoiler\n{body}"
-
-
-def cover_opening_nothing(
-    text: str,
-    names: Sequence[str],
-    cover: Callable[[str, Sequence[str]], str],
-    split: Callable[[str], list[tuple[str, str]]],
-    is_cover: Callable[[str], bool],
-    done: bool,
-) -> str:
-    """``cover(text, names)``, unless the unfound names among ``names`` did nothing there (then the answer as it
-    is covered without them) or would let a hidden word be read (then the whole answer under one cover)."""
-    found = [str(name) for name in names if not isinstance(name, UnfoundBossName)]
-    with_all = cover(text, [str(name) for name in names])
-    if with_all == cover(text, found or [_NOBODY]):
-        return cover(text, found)
-    if _readable_words(split(with_all), is_cover) - _readable_words(split(cover(text, found)), is_cover):
-        return _one_cover(text, done)
-    return with_all
+    With a found name among them, or an unfound one written, all of them count. Otherwise the answer stays as it
+    is, and while it is written only an end that may be becoming a name is kept back."""
+    if not any(isinstance(name, UnfoundBossName) for name in names):
+        return names, 0
+    plain = [str(name) for name in names]
+    if any(not isinstance(name, UnfoundBossName) for name in names) or any(named_units(units, plain)):
+        return plain, 0
+    if not while_written or not units:
+        return [], 0
+    kept = letters_of_a_forming_name(units, plain)
+    if not _SENTENCE_ENDED_RE.search(units[-1]) and could_be_growing_into_a_protected_name(units[-1], plain):
+        kept = max(kept, len(units[-1]))
+    return [], kept

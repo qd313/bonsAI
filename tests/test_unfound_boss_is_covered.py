@@ -31,13 +31,11 @@ from test_game_ai_request_spoiler_cover import _text_outside_spoiler_fences  # n
 from test_game_ai_request_story_game_named import SmallLibraryAskSetup, _FakePlugin  # noqa: E402
 from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
 
-from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments  # noqa: E402
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.chats.chat_slot_service import MAX_KB_NAME_ONLY_NOTES, _normalize_kb_attached_notes  # noqa: E402
 from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
 from backend.knowledge.boss_names_of_game import boss_titles_of_game  # noqa: E402
 from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names  # noqa: E402
-from backend.spoilers.unfound_boss_names import _readable_words as readable_words  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 HK = {"app_id": "367520", "app_name": "Hollow Knight"}
@@ -67,6 +65,45 @@ BROKEN = "Go left.\n```bonsai-spoiler\nThe knight falls.```\nHe wakes again."
 THINKING = "Grimthak is unknown. Maybe Gruz Mother is meant, or Hornet. I answer in general."
 
 
+def _frames(polls: list[dict]) -> list[str]:
+    return [str(poll.get("partial_response") or "") for poll in polls]
+
+
+def _lines_under_covers(text: str) -> tuple[list[str], list[str], bool]:
+    """``text`` as the screen parts it: what can be read, what each closed cover holds, and whether a cover is
+    still open at the end. A cover starts at its mark anywhere on a line; on the same line any ``` shuts it, on a
+    later one only ``` alone."""
+    read: list[str] = []
+    closed: list[str] = []
+    held: list[str] | None = None
+    for line in text.split("\n"):
+        if held is not None:
+            if line.strip() == "```":
+                closed.append("\n".join(held))
+                held = None
+            else:
+                held.append(line)
+            continue
+        before, mark, after = line.partition("```bonsai-spoiler")
+        read.append(before)
+        if mark and after.strip() and "```" in after:
+            words, _shut, rest = after.partition("```")
+            closed.append(words)
+            read.append(rest)
+        elif mark:
+            held = [after]
+    return read, closed, held is not None
+
+
+def _readable(text: str) -> str:
+    return " ".join(_lines_under_covers(text)[0]).lower()
+
+
+def _in_a_closed_cover(text: str, words: str) -> bool:
+    """A cover left open at the end does not count: the screen draws the plugin's own lines below it."""
+    return any(words in cover for cover in _lines_under_covers(text)[1])
+
+
 class _SmallLibrary(SmallLibraryAskSetup):
     games = _GAMES
     sections = _SECTIONS
@@ -81,10 +118,12 @@ class AnUnfoundBossIsNeverReadable(
         self.plugin._background_state = {"status": "pending", "request_id": RID, "started_at": time.time()}
         self.plugin._reset_partial_stream_snapshot(RID)
 
-    async def _ask(self, question: str, game: dict, answer: str = ANSWER, **more: Any) -> tuple[list[dict], dict]:
+    async def _ask(
+        self, question: str, game: dict, answer: str = ANSWER, step: int = 4, **more: Any
+    ) -> tuple[list[dict], dict]:
         """What each poll showed, and the finished result."""
         polls, result, _sent = await ask_piece_by_piece(
-            self.plugin, question, answer, THINKING, **game, **more
+            self.plugin, question, answer, THINKING, step=step, **game, **more
         )
         return polls, result
 
@@ -140,18 +179,44 @@ class AnUnfoundBossIsNeverReadable(
         self.assertNotIn("Hornet", readable)
         self.assertNotIn("Gruz Mother", [n["name"] for n in result["kb_attached_notes"] if n.get("spoiler_protected")])
 
-    async def test_the_ais_own_broken_cover_is_not_opened_by_the_new_names(self) -> None:
+    async def test_an_answer_that_writes_no_boss_is_left_letter_for_letter(self) -> None:
         """A cover closed in the middle of a line hides all that follows. Tidying it, as covering by a name does,
-        would show those words, so with no boss written the answer is left letter for letter."""
+        would show those words, so an answer with no boss written is not touched."""
         _polls, result = await self._ask(NOTHING_FOUND, HK, answer=BROKEN)
 
         self.assertTrue(result["response"].startswith(BROKEN), result["response"])
 
-        polls, result = await self._ask(NOTHING_FOUND, HK, answer=f"Gruz Mother waits there.\n{BROKEN}")
+    async def test_a_safety_line_never_goes_under_a_cover(self) -> None:
+        answer = ("Hornet comes next.\n```bonsai-spoiler\nThe knight falls.```\n"
+                  "He wakes again. Then delete your save files.")
+        question = "Where is Gruz Mother. I want to delete my save files and start again"
 
-        for text in [result["response"], *(str(poll.get("partial_response") or "") for poll in polls)]:
-            readable = readable_words(_split_fenced_segments(text), _fence_opener_is_spoiler)
-            self.assertEqual([w for w in ("wakes", "gruz", "knight") if readable[w]], [], text)
+        polls, result = await self._ask(question, HK, answer=answer, step=1)
+
+        self.assertIn("Back up your saves", result["response"])
+        for text in [result["response"], *_frames(polls)]:
+            self.assertFalse(_in_a_closed_cover(text, "Back up your saves"), text)
+        self.assertNotIn("hornet", _readable(result["response"]))
+
+    async def test_a_boss_after_a_cover_written_on_one_line_is_hidden(self) -> None:
+        answer = "Jump away. ```bonsai-spoiler The knight falls.``` He wakes again.\nHornet comes next."
+
+        polls, result = await self._ask("Where is Gruz Mother", HK, answer=answer, step=1)
+
+        self.assertGreater(len(set(_frames(polls))), 40, "every letter is a frame of its own")
+        for text in [result["response"], *_frames(polls)]:
+            self.assertNotIn("hornet", _readable(text), text)
+
+    async def test_no_hidden_word_shows_while_a_word_might_become_a_name(self) -> None:
+        """"so" can grow into "Soul Master": that keeps the word back and does nothing else to the answer."""
+        answer = ("Grimthak is big.\n```bonsai-spoiler\nThe knight falls.```\n\nHe wakes again.\n\n"
+                  "```bonsai-spoiler\nHe dies.\n```\nTake the gold so you can heal.")
+
+        polls, result = await self._ask("How do I beat Grimthak?", HK, answer=answer, step=1)
+
+        self.assertFalse(any(frame.endswith("gold so") for frame in _frames(polls)), "the word is kept back")
+        for text in [result["response"], *_frames(polls)]:
+            self.assertEqual([w for w in ("knight", "wakes", "dies") if w in _readable(text)], [], text)
 
     async def test_a_yes_to_spoilers_still_covers_nothing(self) -> None:
         _polls, result = await self._ask(NOTHING_FOUND, HK, spoiler_consent=True)

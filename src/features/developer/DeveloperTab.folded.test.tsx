@@ -90,7 +90,7 @@ describe("the folded Developer tab, every section closed", () => {
       ["Knowledge base", "Hybrid on"],
       ["Diagnostics", "0 of 2 on"],
       ["Navigation", "B · Resume"],
-      ["Logging & exports", "0 of 3 on"],
+      ["Logging & exports", "0 of 4 on"],
     ]);
     expect(container.querySelectorAll(".bonsai-fold-body")).toHaveLength(0);
     expect(container.querySelector(".bonsai-dense-row")).toBeNull();
@@ -108,7 +108,7 @@ describe("the folded Developer tab, every section closed", () => {
     const by = Object.fromEntries(lines(container).map((l) => [lineName(l), lineSummary(l)]));
     expect(by["Diagnostics"]).toBe("1 of 2 on");
     expect(by["Navigation"]).toBe("A · Main");
-    expect(by["Logging & exports"]).toBe("1 of 3 on");
+    expect(by["Logging & exports"]).toBe("2 of 4 on");
   });
 
   it("A on a line opens just that section", () => {

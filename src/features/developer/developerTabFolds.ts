@@ -175,7 +175,12 @@ export function developerSectionSummaries(v: DeveloperFoldValues): Record<Develo
     diagnostics: countOn([v.showOnscreenDebugHud, v.devPreloadAskModel]),
     /* The picked tab alone: the Open sections as you walk switch is left out. */
     navigation: tabResumeModeLabel[v.tabResumeMode],
-    /* The three switches; the app log level has no room beside the long name. */
-    logging: countOn([v.desktopDebugNoteAutoSave, v.desktopAskVerboseLogging, v.devForceSessionRagChips]),
+    /* The app log's level has no room beside the long name, so it counts as on unless it is Off. */
+    logging: countOn([
+      v.desktopAppLogLevel !== "off",
+      v.desktopDebugNoteAutoSave,
+      v.desktopAskVerboseLogging,
+      v.devForceSessionRagChips,
+    ]),
   };
 }

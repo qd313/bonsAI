@@ -109,7 +109,7 @@ describe("a Developer section's summary line, as the drawing writes it", () => {
       kb: "Hybrid on",
       diagnostics: "0 of 2 on",
       navigation: "B · Resume",
-      logging: "0 of 3 on",
+      logging: "0 of 4 on",
     });
   });
 
@@ -126,7 +126,7 @@ describe("a Developer section's summary line, as the drawing writes it", () => {
     expect(s.kb).toBe("Hybrid off");
     expect(s.diagnostics).toBe("1 of 2 on");
     expect(s.navigation).toBe("C · 5 min");
-    expect(s.logging).toBe("2 of 3 on");
+    expect(s.logging).toBe("3 of 4 on");
   });
 });
 

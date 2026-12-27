@@ -643,13 +643,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   Plain words now, the real error below: knowledge base, setup, voice, screenshots, tips, ratings, reset and more. Rows **T2-NOTE**, **T2-LARGE**;
   the ones that need Wi-Fi off are by hand.
   **27 December:** T2-NOTE passed (`workshop:test-evidence/plan118-T2-NOTE.json`). **Still owed:** **T2-LARGE** and the by-hand ones.
-- ★ `[ui]` **Delete, rename and open chat, "Sum up" and "Navigation failed" hide the real error** — **VERIFY, fixed 2026-12-27 (`8dfb3f332`); found 2026-12-26 (plan 118).**
-  The Search tab's note switch too. **27 December:** T5-ERRORS missed: the delete and rename words were right, but Quick Access slid over them (`workshop:test-evidence/plan118-T5-ERRORS.json`).
-  Mended in `a943cb691`: what a box says as it closes now waits about a second. "Note saved" goes the same way.
-  **Still owed:** row **T6-NOTICE**.
-- ★ `[ui]` **The policy button's frame had no bottom edge, and the shortcut answer named a missing button** — **VERIFY, fixed 2026-12-27 (`08b63af11`); found on the Deck.**
-  Both seen by row T2-GRAY (`08b63af11`). T5-GRAY: the shortcut half passed; the frame was still cut in the models box (`workshop:test-evidence/plan118-T5-GRAY.json`).
-  The frame is mended in `f4c6c4d31`. **Still owed:** row **T6-GRAY**.
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **VERIFY, fixed 2026-12-24 (`21c981349` "bonsAI reads the game's log for an everyday crash question", `4e38d9613`); on the first test build; was found 2026-12-22.**
   A new crash check, its own list of questions first. Questions that are not about a crash no longer have a log read. Owes row **P117-LOGS-ASKED** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111; tests only).**
@@ -689,23 +682,18 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★★ `[reply]` **A boss's name could be read while an answer was written, when its note was held back from the AI** — **VERIFY, fixed 2026-12-25 (`fb0c81137`); not yet checked on the Deck.**
   Owes the held-back half of row **P118-06** in [testing-plan-118.md](testing-plan-118.md).
 - ★ `[focus]` **A on the chat's closed newest question lost the highlight, and its frame was cut** — **VERIFY, fixed 2026-12-27 (`ef6fb2627`, `9f67db066`); found on the Deck.**
-  Row T5-TABS missed (`workshop:test-evidence/plan118-T5-TABS.json`). **Still owed:** row **T6-NEWEST**.
+  T6-NEWEST missed on build 7: with the focus lost, closing it still lost the highlight (`workshop:test-evidence/plan118-T6-NEWEST.json`).
+  Mended in `1d9c26b94`. **Still owed:** row **T6-NEWEST-2** on build 8.
 - ★ `[focus]` **An opened note longer than the screen could not be read to its end** — **VERIFY, fixed 2026-12-27 (`81b9dabeb`); found on the Deck.**
-  Row T5-TABS missed (`workshop:test-evidence/plan118-T5-TABS.json`). **Still owed:** row **T6-NOTE**.
+  T6-NOTE missed on build 7: the first Down left the box in the same press (`workshop:test-evidence/plan118-T6-NOTE.json`).
+  Mended in `d853959aa`. **Still owed:** row **T6-NOTE-2** on build 8.
 - ★ `[reply]` **A box left open behind a bullet ran over the rest of the answer, and many small boxes were slow** — **VERIFY, fixed 2026-12-27 (`a5c946f33`); found 2026-12-27 (plan 118).**
   230 small boxes took 0.7 s for each piece. No Deck row: tests on the PC.
 - ★★ `[reply]` **Asked for a story's ending, the waiting line, the thinking and the Spy's list could tell it** — **VERIFY, fixed 2026-12-27 (`b4d7feef4`); found 2026-12-27 (plan 118).**
   Row **T5-ENDING**: the waiting line and the Spy's list passed (`workshop:test-evidence/plan118-T5-ENDING.json`).
   **Still owed:** the thinking with the Deck's own AI, which wrote none.
-- ★★ `[reply]` **Opening the panel again could show a boss's name before the answer's notes had arrived** — **VERIFY, fixed 2026-12-27 (`effaf9e3e`); found 2026-12-27 (plan 118).**
-  T6-REOPEN passed: a cover naming two bosses stayed shut (`workshop:test-evidence/plan118-T6-REOPEN.json`).
-  **Still owed:** row **T6-REOPEN-OWN**.
-- ★★ `[reply]` **"Suggest as a tip" wrote out what a shut cover hides** — **VERIFY, fixed 2026-12-27 (`fd616dd88`); found 2026-12-27 (plan 118).**
-  Into the text meant to be sent in. It now holds what Copy gives. **Still owed:** row **T6-TIP**.
 - ★★ `[reply]` **An old answer could open a cover by another question's notes** — **VERIFY, fixed 2026-12-27 (`196fb76a4`); found 2026-12-27 (plan 118).**
   Only answers saved before 0.6.0, or stopped before 0.7.0. No Deck row: tests on the PC.
-- ★★ `[reply]` **A power block with words stuck to its closing mark could leave a boss's name in a code box** — **VERIFY, fixed 2026-12-27 (`9e73247ad`); found 2026-12-27 (plan 118).**
-  A fault of the new version that 0.7.0 did not have, found by comparing the two. **Still owed:** row **T6-GLUED**.
 
 ### Features that need verification
 
@@ -773,7 +761,7 @@ Parked work and watched sightings: [roadmap-shelved.md](roadmap-shelved.md).
 Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first. When this section grows past the
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
-**Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep), [27 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-third-sweep), [27 December, second](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fourth-sweep), [27 December, third](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fifth-sweep), [27 December, fourth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-sixth-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
+**Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep), [27 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-third-sweep), [27 December, second](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fourth-sweep), [27 December, third](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fifth-sweep), [27 December, fourth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-sixth-sweep), [27 December, fifth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-seventh-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
 
 ## Done for v0.6.0
 

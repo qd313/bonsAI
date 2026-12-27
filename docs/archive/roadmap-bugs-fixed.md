@@ -5564,3 +5564,34 @@ Found and closed in the same round, so it never stood in the open lists:
   Also: a boss now counts as named however he is typed ("king krool", "TT"), and a button never reads "this boss 2.0".
 
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-PAIR, `workshop:test-evidence/plan118-T5-PAIR.json`. The typed spellings and the button words are tests on the PC only.
+
+## Closed by plan 118's test build 7 on the Deck, moved 2026-12-27
+
+- ★ `[ui]` **Delete, rename and open chat, "Sum up" and "Navigation failed" hide the real error** — **VERIFY, fixed 2026-12-27 (`8dfb3f332`); found 2026-12-26 (plan 118).**
+  The Search tab's note switch too. **27 December:** T5-ERRORS missed: the delete and rename words were right, but Quick Access slid over them (`workshop:test-evidence/plan118-T5-ERRORS.json`).
+  Mended in `a943cb691`: what a box says as it closes now waits about a second. "Note saved" goes the same way.
+  **Still owed:** row **T6-NOTICE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 7 (`9a546bdbb`), row T6-NOTICE, `workshop:test-evidence/plan118-T6-NOTICE.json`. A chat that will not open passed on test build 5, `workshop:test-evidence/plan118-T5-ERRORS.json`.
+
+- ★ `[ui]` **The policy button's frame had no bottom edge, and the shortcut answer named a missing button** — **VERIFY, fixed 2026-12-27 (`08b63af11`); found on the Deck.**
+  Both seen by row T2-GRAY (`08b63af11`). T5-GRAY: the shortcut half passed; the frame was still cut in the models box (`workshop:test-evidence/plan118-T5-GRAY.json`).
+  The frame is mended in `f4c6c4d31`. **Still owed:** row **T6-GRAY**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 7 (`9a546bdbb`), row T6-GRAY, `workshop:test-evidence/plan118-T6-GRAY.json`. The shortcut half passed on test build 5, `workshop:test-evidence/plan118-T5-GRAY.json`.
+
+- ★★ `[reply]` **Opening the panel again could show a boss's name before the answer's notes had arrived** — **VERIFY, fixed 2026-12-27 (`effaf9e3e`); found 2026-12-27 (plan 118).**
+  T6-REOPEN passed: a cover naming two bosses stayed shut (`workshop:test-evidence/plan118-T6-REOPEN.json`).
+  **Still owed:** row **T6-REOPEN-OWN**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 7 (`9a546bdbb`), rows T6-REOPEN, T6-REOPEN-OWN, `workshop:test-evidence/plan118-T6-REOPEN.json`, `workshop:test-evidence/plan118-T6-REOPEN-OWN.json`. The highlight half of **T6-REOPEN-OWN** could not be run and is still owed: the plugin never leaves the highlight on a shut cover.
+
+- ★★ `[reply]` **"Suggest as a tip" wrote out what a shut cover hides** — **VERIFY, fixed 2026-12-27 (`fd616dd88`); found 2026-12-27 (plan 118).**
+  Into the text meant to be sent in. It now holds what Copy gives. **Still owed:** row **T6-TIP**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 7 (`9a546bdbb`), row T6-TIP, `workshop:test-evidence/plan118-T6-TIP.json`.
+
+- ★★ `[reply]` **A power block with words stuck to its closing mark could leave a boss's name in a code box** — **VERIFY, fixed 2026-12-27 (`9e73247ad`); found 2026-12-27 (plan 118).**
+  A fault of the new version that 0.7.0 did not have, found by comparing the two. **Still owed:** row **T6-GLUED**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 7 (`9a546bdbb`), row T6-GLUED, `workshop:test-evidence/plan118-T6-GLUED.json`.

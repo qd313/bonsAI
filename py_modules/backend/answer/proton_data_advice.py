@@ -119,7 +119,7 @@ def _as_text(name: str) -> str:
 def proton_data_found_line(name: str, path: str, where: str = "") -> str:
     """The line that names the folder, after the person confirmed the game."""
     return (
-        f"**bonsAI safety check:** The Proton data for {_as_text(name)} is in `{path}`{where}. If you delete it, "
+        f"**bonsAI safety check:** The Proton data for {_as_text(name)} is in `{path}`{_as_text(where)}. If you delete it, "
         "delete only that folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first."
     )
 

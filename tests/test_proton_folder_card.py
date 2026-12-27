@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from plugin_settings_file_harness import Plugin
 
-from backend.answer.proton_data_advice import append_proton_data_line, proton_data_line
+from backend.answer.proton_data_advice import append_proton_data_line, proton_data_found_line, proton_data_line
 from backend.ask.proton_data_which_game import game_asked_about, words_of
 from backend.ask.proton_folder_card import card_for_answer, looked_up_line
 from test_proton_data_folder import SteamOnDisk
@@ -115,6 +115,10 @@ class CardTests(SteamOnDisk):
             "`~/.local/share/Steam/steamapps/compatdata/367520`. If you delete it, delete only that folder, never "
             "all of compatdata. Saves can be inside it, so copy it somewhere else first.",
         )
+
+    def test_a_drives_name_is_only_letters_in_the_line(self):
+        line = proton_data_found_line("Portal 2", "steamapps/compatdata/620", " on the drive My_*Card*")
+        self.assertIn("on the drive My\\_\\*Card\\*.", line)
 
     def test_looking_up_a_game_with_no_folder_says_there_is_none(self):
         self.assertEqual(

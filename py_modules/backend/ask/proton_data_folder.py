@@ -93,6 +93,18 @@ def installed_games(libraries: list[str]) -> dict[str, str]:
     return games
 
 
+def _drive_name(library: str, user: str) -> str:
+    """The drive's own name, the folder under /run/media (or /run/media/<user>) where SteamOS mounts it.
+    "" for a library anywhere else: its last folder is not the drive."""
+    parts = library.split("/")
+    for i in range(len(parts) - 1):
+        if parts[i : i + 2] == ["run", "media"]:
+            under = parts[i + 2 :]
+            under = under[1:] if under[:1] == [user] else under
+            return under[0] if under else ""
+    return ""
+
+
 def _shown(library: str, app_id: str, home: str) -> tuple[str, str]:
     """``(path, words after it)``: ``~`` for the home folder, and never the user's name."""
     folder = f"steamapps/compatdata/{app_id}"
@@ -104,7 +116,8 @@ def _shown(library: str, app_id: str, home: str) -> tuple[str, str]:
     library = library.replace(os.sep, "/").rstrip("/")
     user = os.path.basename(real_home)
     if user and user in library.split("/"):
-        return folder, f" in the Steam library on the drive {library.rsplit('/', 1)[-1]}"
+        drive = _drive_name(library, user)
+        return folder, f" in the Steam library on the drive {drive}" if drive else " in another Steam library"
     return f"{library}/{folder}", ""
 
 

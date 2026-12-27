@@ -86,6 +86,22 @@ class FolderTests(SteamOnDisk):
             (got.path, got.where), ("steamapps/compatdata/620", " in the Steam library on the drive SDCARD")
         )
 
+    def test_a_library_in_a_folder_on_the_card_is_named_by_the_drive_not_the_folder(self):
+        card = self.home.parent.parent / "run" / "media" / "deck" / "My_Card" / "SteamLibrary"
+        manifest(card, "620", "Portal 2")
+        prefix(card, "620")
+        library_list(self.steam, card)
+        self.assertEqual(self.folder("620").where, " in the Steam library on the drive My_Card")
+
+    def test_a_drive_whose_name_is_not_sure_is_not_named(self):
+        # Not mounted where SteamOS mounts drives, and the path holds the user's name.
+        other = self.home.parent.parent / "srv" / "deck" / "games"
+        manifest(other, "620", "Portal 2")
+        prefix(other, "620")
+        library_list(self.steam, other)
+        got = self.folder("620")
+        self.assertEqual((got.path, got.where), ("steamapps/compatdata/620", " in another Steam library"))
+
     def test_a_home_with_no_steam_in_it_gets_none(self):
         self.assertIsNone(folder_of("367520", home=os.path.join(str(self.home), "nowhere")))
 

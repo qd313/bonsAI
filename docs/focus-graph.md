@@ -848,6 +848,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove.
   Waiting and memory enters at Custom
   timeouts, and its last control is the Keep models loaded knob, then, with the AI on this Deck, the memory bar, then Open all.
+  Right and Left between the two wait limit knobs are Steam's transfer onto the other knob's own node (`focusThumb`,
+  `SettingsTabConnectionTimeoutSlider.tsx`). *Why:* a plain `focus()` claimed the press and left the ring while the page had
+  no focus. Pinned by `DeckFocusSlider.lostFocus.test.tsx`.
   The chain is `chain` in `useOllamaTabFocus.ts`. Owner: `OllamaTab.tsx`, `ollamaTabFolds.ts`,
   `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the three lines, every
   section open, three scroll rules, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`

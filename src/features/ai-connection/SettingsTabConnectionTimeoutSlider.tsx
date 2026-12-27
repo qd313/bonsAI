@@ -39,6 +39,9 @@ import {
   pickNearestThumbIndex,
   valueToPct,
 } from "./deckSliderMath";
+import { plainHop } from "../../shared/dpad/lostFocusHop";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { leftActedInPlace, leftAtEdge } from "../../shared/dpad/leftEdge";
@@ -70,6 +73,11 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
   const [focusedThumb, setFocusedThumb] = useState<ThumbKind | null>(null);
   const [editingThumb, setEditingThumb] = useState<ThumbKind | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  /* Steam's node of each knob. */
+  const { warning: warningNav, timeout: timeoutNav } = useRef<Record<ThumbKind, NavRefHolder>>({
+    warning: { current: null },
+    timeout: { current: null },
+  }).current;
   const warningWrapRef = useRef<HTMLDivElement | null>(null);
   const timeoutWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -82,10 +90,18 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
     [timeoutSec],
   );
 
-  const focusThumb = useCallback((thumb: ThumbKind) => {
+  /**
+   * The highlight onto the other knob: Steam's own transfer onto its node, then a plain focus. Out: false when neither
+   * moved it, and the press is Steam's. With the page's focus lost a plain focus alone was a dead press.
+   */
+  const focusThumb = useCallback((thumb: ThumbKind): boolean => {
     const host = thumb === "warning" ? warningWrapRef.current : timeoutWrapRef.current;
     const target = host?.querySelector("[tabindex],button") as HTMLElement | null;
-    if (target) focusInTabBody(target);
+    if (!target) return true;
+    return (
+      takeStopInTabBody(thumb === "warning" ? warningNav : timeoutNav, target) ||
+      plainHop(target, "wait-limit-knob", () => focusInTabBody(target))
+    );
   }, []);
 
   const applyWarning = useCallback(
@@ -188,14 +204,8 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
         else applyTimeout(timeoutSec + delta);
         return true;
       }
-      if (thumb === "warning" && dir === "right") {
-        focusThumb("timeout");
-        return true;
-      }
-      if (thumb === "timeout" && dir === "left") {
-        focusThumb("warning");
-        return true;
-      }
+      if (thumb === "warning" && dir === "right") return focusThumb("timeout");
+      if (thumb === "timeout" && dir === "left") return focusThumb("warning");
       /* Left on the warning knob, the track's left end: a dead end (leftEdge.ts). */
       if (dir === "left") return leftAtEdge("timeout-slider");
       return true;
@@ -326,6 +336,7 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
             getDotStyle={warningDotStyle}
             hostRef={warningThumbHostRef}
             wrapRef={warningWrapRef}
+            navRef={warningNav}
           />
           <DeckFocusSliderThumb
             pct={timeoutPct}
@@ -343,6 +354,7 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
             onPointerSelect={(clientX) => applyFromClientX(clientX, "timeout")}
             getDotStyle={timeoutDotStyle}
             wrapRef={timeoutWrapRef}
+            navRef={timeoutNav}
           />
         </div>
       </div>

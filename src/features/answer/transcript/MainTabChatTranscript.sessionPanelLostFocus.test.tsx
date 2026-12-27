@@ -107,6 +107,16 @@ describe.each([
     expect(leftsAt(walk.byName(name), { ring: page.ring, move: page.steamMove })).toEqual(["held", "held", "out"]);
   });
 
+  it.each([SUM_UP, CARD, FIRST, SECOND])("Right on %s holds: nothing lies to its right", async (name) => {
+    const { page, walk, at } = await drawOnSessionChip();
+    page.setFocused(focused);
+    act(() => page.steamMove(walk.byName(name)));
+    let said = "";
+    act(() => void (said = page.press("onMoveRight")));
+    expect(said).toBe("claimed");
+    expect(at()).toBe(name);
+  });
+
   it("A on the Session chip puts the ring on Sum up again", async () => {
     const { page, walk, at } = await drawOnSessionChip();
     page.setFocused(focused);

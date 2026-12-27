@@ -4,7 +4,7 @@
  * Purpose: The one set of Up/Down handlers every stop in the Sum up section shares: the button, the
  * summary card and the title offer's two buttons.
  *
- * Used for: SessionSumUpSection.tsx and SessionTitleOffer.tsx. The Left of the box's plain stops is here too, for
+ * Used for: SessionSumUpSection.tsx and SessionTitleOffer.tsx. The Left and Right of the box's plain stops are here too, for
  * SessionSumUpSection.tsx and SessionContextStrip.tsx.
  *
  * Solves: On the Deck Steam calls a Focusable's `onMoveUp` / `onMoveDown`; the `onButtonDown` twin
@@ -19,10 +19,14 @@ import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 
 /**
- * Left on Sum up, on its card and on a question of the Session box: nothing lies to their left, so the first and second
- * Left in a row hold and the third goes to Steam's menu (leftEdge.ts). One Left used to leave bonsAI at once.
+ * The sides of Sum up, of its card and of a question of the Session box: nothing lies beside them. The first and second
+ * Left in a row hold and the third goes to Steam's menu (leftEdge.ts), where one Left used to leave bonsAI at once. Right
+ * always holds: unclaimed it is Steam's, and Steam may take it out of the plugin.
  */
-export const leftAtSessionPanel = (evt?: unknown): boolean => leftAtEdge("session-panel", evt);
+export const sidesOfSessionStop: Record<string, unknown> = {
+  onMoveLeft: (evt?: unknown): boolean => leftAtEdge("session-panel", evt),
+  onMoveRight: () => true,
+};
 
 export function directionHandlers(
   el: () => HTMLElement | null,

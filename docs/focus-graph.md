@@ -614,7 +614,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   and Right step through the chips in drawn order, row after row. Up and Down move to the row above or below, onto the
   chip nearest across. Up from the top row and Left from the first chip go to the Hide details line. Down from the bottom
   row goes past the panel. Down, Right or A on the Session chip enters its box, onto Sum up this chat, and Up from Sum up
-  returns to the Session chip. Left on Sum up, on its card and on a question holds twice and the third goes to Steam's menu. The box lists the newest five questions and "Show all N". B from any chip or inside the
+  returns to the Session chip. Left on Sum up, on its card and on a question holds twice and the third goes to Steam's menu. Right on them holds (`sidesOfSessionStop`). The box lists the newest five questions and "Show all N". B from any chip or inside the
   Session box closes the whole panel and hands the ring back to the line. Owner: `ContextChipLadder.tsx`,
   `chipLadderGrid.ts`, `useChipGridOrder.ts`, `SessionContextStrip.tsx`, `buildDetailsPanelElement.tsx`. Pinned by
   `ContextChipLadder.gridWalk.test.tsx` (every walk, the open box above the dock), `ContextChipLadder.sessionWalk.test.tsx`

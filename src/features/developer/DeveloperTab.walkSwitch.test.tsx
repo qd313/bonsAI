@@ -91,6 +91,6 @@ describe("the Open sections as you walk switch", () => {
     setAllSections(DEVELOPER_FOLD_TAB, SECTION_IDS, false);
     const { container } = render(<DeveloperTab {...props()} />);
     const line = container.querySelector('[data-bonsai-fold-line="navigation"]')!;
-    expect(line.querySelector(".bonsai-fold-line__summary")!.textContent).toBe("Tab to open on: B · Resume");
+    expect(line.querySelector(".bonsai-fold-line__summary")!.textContent).toBe("B · Resume");
   });
 });

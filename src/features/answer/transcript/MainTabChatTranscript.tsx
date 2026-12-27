@@ -250,6 +250,7 @@ import {
 import { ChatSumUpEnd } from "../../chats/sum-up/ChatSumUpEnd";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
+import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, SETTINGS_GLASS_BTN } from "../../../styles/settingsGlassButton";
 import { FirstRunSetupCardOrEmpty } from "../../main-tab/FirstRunSetupCard";
 
 /* Re-exported so tests that import these focus helpers from this file need no edit — the block itself
@@ -1693,7 +1694,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   maxWidth: BONSAI_CHAT_AI_MAX_WIDTH_CSS,
                 }}
               >
-                <Button onClick={onOpenControllerSettings}>Open Controller settings</Button>
+                {/* The plugin's gray button, not Steam's white one; its frame inside the edge, as it stands at the panel's edge. */}
+                <Button
+                  className={`${FOCUS_RING_BTN_CLASS} ${FOCUS_RING_INSET_CLASS}`}
+                  style={{ ...SETTINGS_GLASS_BTN, width: "fit-content" }}
+                  onClick={onOpenControllerSettings}
+                >
+                  Open Controller settings
+                </Button>
                 <div
                   style={{
                     marginTop: 6,

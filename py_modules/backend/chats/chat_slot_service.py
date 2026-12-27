@@ -127,7 +127,7 @@ def slot_path(settings_dir: str, slot_id: str) -> str:
 def _sanitize_slot_id(slot_id: str) -> str:
     sid = str(slot_id or "").strip()
     if not sid or "/" in sid or "\\" in sid or "\x00" in sid:
-        raise ValueError("Invalid slot id.")
+        raise ValueError("Invalid chat id.")
     return sid
 
 
@@ -614,7 +614,7 @@ def save_index(settings_dir: str, index: dict[str, Any], logger: Any = None) -> 
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slots_index: failed %s", path)
-        raise RuntimeError(f"Failed to save chat slots index: {exc}") from exc
+        raise RuntimeError(f"Failed to save the chat list: {exc}") from exc
 
 
 def load_slot(settings_dir: str, slot_id: str, logger: Any = None) -> dict[str, Any] | None:
@@ -642,7 +642,7 @@ def player_words_in_chat(settings_dir: str, slot_id: str, asked_last: str = "") 
 def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> dict[str, Any]:
     sanitized = sanitize_slot(slot)
     if sanitized is None:
-        raise ValueError("Invalid slot payload.")
+        raise ValueError("Invalid chat.")
     path = slot_path(settings_dir, sanitized["id"])
     os.makedirs(slots_dir(settings_dir), exist_ok=True)
     tmp = f"{path}.tmp"
@@ -656,7 +656,7 @@ def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> di
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slot: failed %s", path)
-        raise RuntimeError(f"Failed to save chat slot: {exc}") from exc
+        raise RuntimeError(f"Failed to save the chat: {exc}") from exc
 
 
 def _upsert_index_row(index: dict[str, Any], slot: dict[str, Any]) -> dict[str, Any]:

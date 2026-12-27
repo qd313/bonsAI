@@ -24,6 +24,7 @@ import { chatProps, renderChat } from "../../../test-harness/earlierListTestKit"
 import { repoRoot } from "../../../test-harness/repoPaths";
 import { kbNotesUsedByAnswer } from "../../knowledge-library/kbNoteUsedByAnswer";
 import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
+import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, SETTINGS_GLASS_BTN } from "../../../styles/settingsGlassButton";
 
 // Title: The transcript hands each finished answer its "Suggest as a tip" button
 // Purpose: Pin the wiring the reply-row tests cannot see: in the real transcript the button is drawn under the
@@ -223,6 +224,31 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
       const arrow = { name: "Round Arrow", card: "A list of choices. Press the round arrow again." } as unknown as KbAttachedNote;
       expect(kbNotesUsedByAnswer([arrow], "The Round Arrow is the one to pick.", QUESTION)).toHaveLength(1);
       expect(kbNotesUsedByAnswer([arrow], answer, QUESTION)).toEqual([]);
+    });
+  });
+}
+
+// Title: The "Open Controller settings" button under a shortcut answer
+// Purpose: It wears the plugin's gray button with the white frame, not Steam's plain white one.
+// Used for: MainTabChatTranscript.tsx.
+{
+  describe("Open Controller settings", () => {
+    afterEach(cleanup);
+
+    it("is drawn gray, with its frame inside its edge", () => {
+      const base = chatProps(
+        { ollamaResponse: "Use the chord.", askThreadDisplayQuestion: "set a shortcut", shortcutSetupVariant: "deck", onOpenControllerSettings: () => {} },
+        [],
+        "live",
+      );
+      const { getByText } = renderChat(base, [], "live");
+      const button = getByText("Open Controller settings") as HTMLButtonElement;
+      const glass = document.createElement("button");
+      Object.assign(glass.style, SETTINGS_GLASS_BTN);
+      expect(button.style.background).toBe(glass.style.background);
+      expect(button.style.width).toBe("fit-content");
+      expect(button.classList.contains(FOCUS_RING_BTN_CLASS)).toBe(true);
+      expect(button.classList.contains(FOCUS_RING_INSET_CLASS)).toBe(true);
     });
   });
 }

@@ -208,6 +208,18 @@ class PowerLineBesideOtherBoxesTests(unittest.TestCase):
                 self.assertEqual(shown[-1], text)
 
 
+class PowerLineBesideEveryCoverSpellingTests(unittest.TestCase):
+    def test_a_block_below_a_cover_stuck_to_a_word_still_goes(self):
+        openers = json.loads((Path(__file__).parent / "contracts" / "cover-name-spellings.json").read_text("utf-8"))
+        for opener in [o for o in openers["openers"] if o.startswith("`")]:
+            mark = opener[: len(opener) - len(opener.lstrip("`"))]
+            text = f"Look. The{opener}\nHIDDEN WORDS\n{mark}\n\n{POWER}\n\nThe end."
+            with self.subTest(opener=opener):
+                self.assertNotIn("tdp", strip_tdp_recommendation_block(text))
+                for frame in _letter_by_letter(text):
+                    self.assertNotIn("tdp", frame)
+
+
 class PowerLineFinishedTests(unittest.TestCase):
     def test_every_order_comes_out_without_the_block_and_with_its_covers(self):
         for name, parts in ORDERS.items():

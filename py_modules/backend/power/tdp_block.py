@@ -23,7 +23,7 @@ import re
 from typing import NamedTuple, Optional
 
 from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments
-from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
+from backend.spoilers.fence_marks_on_own_line import COVER_NAME, move_midline_fence_openers_to_line_start
 
 # The block: braces holding the key, with a number or nothing for it. No box mark fits inside.
 _BLOCK_RE = re.compile(r'\{\s*"tdp_watts"\s*:\s*(?:\d+|null)(?:(?!~~~)[^{}`])*\}')
@@ -34,7 +34,8 @@ _EMPTY_LINE_RE = re.compile(r"\n[ \t>]*\n")
 # A box mark at the start of a line, after nothing but indent, quote marks and list marks.
 _LEAD = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+[ \t>]*)*"
 _MARK_RE = re.compile(rf"^({_LEAD})(`{{3,}}|~{{3,}})(.*)$")
-_COVER_MARK_RE = re.compile(r"(?:`{3,}|~{3,})[ \t]*bonsai-spoiler", re.IGNORECASE)
+_COVER_NAME_RE = re.compile(COVER_NAME, re.IGNORECASE)  # every spelling of it, as the cover reader takes them
+_COVER_MARK_RE = re.compile(rf"(?:`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}", re.IGNORECASE)
 _LIST_MARK_RE = re.compile(r"[-*+\d]")
 _LINE_START_RE = re.compile(r"[>#|]|[-*+][ \t]|\d{1,9}[.)][ \t]")
 _LIST_ITEM_RE = re.compile(r"[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)")
@@ -95,7 +96,7 @@ def _boxes(text: str) -> list[_Box]:
             if box and mark.startswith(box.mark) and not info and not _LIST_MARK_RE.search(lead):
                 boxes.append(box._replace(end=end, body_end=pos))
                 box = None
-            elif box and opens and info.lower().startswith("bonsai-spoiler") and not box.info.lower().startswith("bonsai"):
+            elif box and opens and _COVER_NAME_RE.match(info) and not box.info.lower().startswith("bonsai"):
                 boxes.append(box._replace(end=pos, body_end=pos))
                 box = _Box(pos, mark, info)
             elif box is None and opens:

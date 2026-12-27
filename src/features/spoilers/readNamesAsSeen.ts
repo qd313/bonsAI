@@ -23,12 +23,16 @@ const APOSTROPHE = "\\u2018\\u2019\\u201b\\u02bc\\u02bb\\u02b9\\u2032\\xb4\\uff0
 const DASH = "\\u2010-\\u2013\\u2212\\ufe63\\uff0d";
 const SITE_END = "\\.(?:com|org|net|io|gg|dev|wiki)(?![A-Za-z0-9])";
 
+/* What can stand in a link's brackets. With a plain space in the address it is no link, and a person reads the words. */
+const ADDRESS_PART = `(?:[^()${SPACE}]|\\([^()${SPACE}]*\\))*`;
+
 /** Everything in a block that is not read as it is written. The order counts where two could start at one place. */
 function markup(site: string): RegExp {
   const parts = [
     // where a link goes, finished or still being typed
-    "\\]\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)|\\]\\[[^\\]\\n]*\\]",
-    "\\]\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\([^()\\n]*)?$|\\]\\[[^\\]\\n]*$",
+    `\\]\\([ \\t]*(?:<[^<>\\n]*>|${ADDRESS_PART})(?:[ \\t]+(?:"[^"\\n]*"|'[^'\\n]*')[ \\t]*)?\\)|\\]\\[[^\\]\\n]*\\]`,
+    `\\]\\([ \\t]*(?:<[^<>\\n]*|${ADDRESS_PART}(?:\\([^()${SPACE}]*)?)(?:[ \\t]+(?:(?:"[^"\\n]*"?|'[^'\\n]*'?)[ \\t]*)?)?$`,
+    "\\]\\[[^\\]\\n]*$",
     `(?<address>(?:https?://|www\\.)[^${SPACE}<>()\\[\\]\`*]+${site})`,
     "(?<code>(?<!`)`(?!`)[^`\\n]+`(?!`))",
     "(?<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar" +

@@ -39,9 +39,14 @@ _APOSTROPHE = r"\u2018\u2019\u201b\u02bc\u02bb\u02b9\u2032\xb4\uff07"
 _DASH = r"\u2010-\u2013\u2212\ufe63\uff0d"
 
 # Everything in a block that is not read as it is written. The order counts where two could start at one place.
+# What can stand in a link's brackets. With a plain space in the address it is no link, and a person reads the words.
+_ADDRESS_PART = r"(?:[^(){space}]|\([^(){space}]*\))*"
 _MARKUP = (
-    r"(?P<tail>\]\((?:[^()\n]|\([^()\n]*\))*\)|\]\[[^\]\n]*\]"  # where a link goes
-    r"|\]\((?:[^()\n]|\([^()\n]*\))*(?:\([^()\n]*)?\Z|\]\[[^\]\n]*\Z)"  # the same, still being typed
+    r"(?P<tail>\]\([ \t]*(?:<[^<>\n]*>|" + _ADDRESS_PART + r")(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*')[ \t]*)?\)"
+    r"|\]\[[^\]\n]*\]"  # where a link goes
+    # The same, still being typed:
+    r"|\]\([ \t]*(?:<[^<>\n]*|" + _ADDRESS_PART + r"(?:\([^(){space}]*)?)(?:[ \t]+(?:(?:\"[^\"\n]*\"?|'[^'\n]*'?)[ \t]*)?)?\Z"
+    r"|\]\[[^\]\n]*\Z)"
     r"|(?P<address>(?:https?://|www\.)[^{space}<>()\[\]`*]+{site})"
     r"|(?P<code>(?<!`)`(?!`)[^`\n]+`(?!`))"
     r"|(?P<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar"

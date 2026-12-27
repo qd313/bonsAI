@@ -25,7 +25,7 @@ def outside_covers(text):
 
 def name_shows(name, shown):
     """True when any word of the name stands in ``shown``, or two letters that start its first word."""
-    words = [w for w in re.findall(r"[a-z]+", name.lower()) if len(w) > 1]
+    words = [w for w in re.findall(r"[a-z]+", SEEN.sub("", name.lower())) if len(w) > 1]
     if not words:
         return name.lower() in shown
     start = words[0][:2] if words[0] not in ("the", "dr") else words[0] + r"\b"
@@ -137,6 +137,7 @@ class AnOrdinaryAnswerKeepsMoving(unittest.TestCase):
             ("Go.\nThe Soul-", "Go.\n"),
             ("Go.\nHooktail\u2019", "Go.\n"),
             ("Go.\nThe [Soul](", "Go.\n"),
+            ("Go.\nThe [Soul Mas", "Go.\n"),
         ):
             with self.subTest(text=text):
                 self.assertEqual(self.live(text), shown)

@@ -245,6 +245,76 @@
    "why": "a name with an and sign",
    "name": "Q&A",
    "text": "Then ask **Q&A**"
+  },
+  {
+   "why": "a title with a one-letter end, in bold",
+   "name": "Mr. I",
+   "text": "Watch Mr. **I** closely"
+  },
+  {
+   "why": "the same over two lines",
+   "name": "Mr. I",
+   "text": "Then Mr.\nI waits"
+  },
+  {
+   "why": "an initial, one word bold",
+   "name": "K. Rool",
+   "text": "Then K. **Rool** laughs"
+  },
+  {
+   "why": "a number and a word",
+   "name": "1-UP",
+   "text": "Grab the **1**-UP now"
+  },
+  {
+   "why": "a number and a word with a space",
+   "name": "1-UP",
+   "text": "Grab the 1 **UP** now"
+  },
+  {
+   "why": "two names joined, one bold",
+   "name": "Ornstein & Smough",
+   "text": "**Ornstein** & Smough wait"
+  },
+  {
+   "why": "a star inside the name, escaped",
+   "name": "C*rat",
+   "text": "The C\\*rat waits"
+  },
+  {
+   "why": "a star inside the name, bold around it",
+   "name": "C*rat",
+   "text": "The **C*rat** waits"
+  },
+  {
+   "why": "a name of one letter",
+   "name": "V",
+   "text": "Then **V** waits"
+  },
+  {
+   "why": "an escaped star before a word",
+   "name": "Soul Master",
+   "text": "Soul \\*Master"
+  },
+  {
+   "why": "an apostrophe written as a number",
+   "name": "Hooktail's brother",
+   "text": "Hooktail&#8217;s brother"
+  },
+  {
+   "why": "a half-typed link",
+   "name": "Soul Master",
+   "text": "The [Soul Master"
+  },
+  {
+   "why": "a link's brackets holding words with a space, which is no link",
+   "name": "Soul Master",
+   "text": "[see](the Soul **Master**)"
+  },
+  {
+   "why": "a link with a title after its address",
+   "name": "Soul Master",
+   "text": "[Soul](x \"the page\") Master"
   }
  ],
  "not_named": [

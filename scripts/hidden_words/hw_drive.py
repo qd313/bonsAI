@@ -102,7 +102,8 @@ def _load(tree: Path):
     from backend.answer.response_verify import build_live_spoiler_cover, cover_named_spoilers, cover_thinking_text
     from backend.ask.ask_answer_cleanup import take_out_power_suggestion_and_cover_ending
     from backend.ask.ollama_stream_delta import make_delta_publisher
-    from backend.spoilers.ending_question_cover import ending_cover_applies
+    from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING, ending_cover_applies
+    from backend.spoilers.strategy_entity_extraction import extract_strategy_asked_entity
     from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names
     from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
     from fake_ollama_stream import ask_with_fake_pieces
@@ -160,7 +161,9 @@ def drive(be, case: dict, table: _Table, plant: bool) -> dict:
             text, raw, False, False, question, False, "", logging.getLogger("hidden_words"), []))[0]
         if names:
             text = be.cover_named_spoilers(text, names)
-    row = {"names": names, "fin": table.add(plant_answer(text) if plant else text), "live": live,
+    # What the screen is told was asked about, as the plugin publishes it with the turn.
+    asked = be.ASKED_FOR_THE_ENDING if ending else be.extract_strategy_asked_entity(question)
+    row = {"names": names, "asked": asked, "fin": table.add(plant_answer(text) if plant else text), "live": live,
            "cuts": cuts(raw, case["near"])}
     if case["think"]:
         covered = raw if plant and names else be.cover_thinking_text(raw, names)

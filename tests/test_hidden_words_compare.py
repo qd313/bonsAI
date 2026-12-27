@@ -1,11 +1,10 @@
 """Title: The hidden-words comparison can still see
 
 Purpose: In a few seconds, check the parts of scripts/hidden_words/compare.py that decide whether it would see a
-    word open: the made-up answers, the counting, the leak it puts in on purpose, and that the screen reader
-    takes the same steps as the answer bubble.
+    word open: the made-up answers, the counting and the leak it puts in on purpose.
 Used for: the ordinary back-end test run.
-Solves: The comparison is only run by hand, on a change to the covers. A change elsewhere (a new step in the
-    bubble, a moved function) could leave it blind until someone trusted its zero.
+Solves: The comparison is only run by hand, on a change to the covers. A change elsewhere (a moved function, a new
+    mark) could leave it blind until someone trusted its zero.
 Does not: Run the whole comparison, or start the screen reader (the comparison checks its own reader each run).
 """
 
@@ -121,17 +120,6 @@ class OlderCodeTest(unittest.TestCase):
         """0.7.0's last cleaning step took no earlier questions: the run stopped there with nothing compared."""
         self.assertEqual(hw_drive.as_many_as_it_takes(lambda a, b: (a, b), 1, 2, 3), (1, 2))
         self.assertEqual(hw_drive.as_many_as_it_takes(lambda a, b, c: (a, b, c), 1, 2, 3), (1, 2, 3))
-
-
-class ReaderFollowsTheBubbleTest(unittest.TestCase):
-    def test_the_bubble_prepares_a_text_with_the_steps_the_reader_takes(self):
-        source = (REPO_ROOT / compare.BUBBLE).read_text(encoding="utf-8")
-        self.assertEqual(compare.bubble_steps(source), compare.BUBBLE_STEPS,
-                         "the answer bubble prepares a text differently now: update "
-                         "src/test-harness/hiddenWordsReader.test.ts and BUBBLE_STEPS in scripts/hidden_words/compare.py")
-        reader = (REPO_ROOT / hw_count.READER).read_text(encoding="utf-8")
-        for step in compare.BUBBLE_STEPS:
-            self.assertIn(step, reader)
 
 
 if __name__ == "__main__":

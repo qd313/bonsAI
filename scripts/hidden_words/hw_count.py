@@ -155,11 +155,16 @@ def vitest_entry(tree: Path) -> Path:
     raise SystemExit("No installed packages found above the scratch folder: run `pnpm install` in the repo first.")
 
 
+def _told(row: dict) -> tuple:
+    """What the screen is told about the turn besides the text."""
+    return tuple(row["names"]), row["asked"]
+
+
 def _wanted(job: dict, row: dict, other: dict, texts: list, other_texts: list, key: str) -> list:
-    """The places of ``row[key]`` to read: all, or those whose text or names differ from the other side."""
+    """The places of ``row[key]`` to read: all, or those whose text or turn differ from the other side."""
     mine = row[key]
     theirs = other[key]
-    same_reader = job["same_reader"] and row["names"] == other["names"]
+    same_reader = job["same_reader"] and _told(row) == _told(other)
     return [i for i, t in enumerate(mine) if not same_reader or texts[t] != other_texts[theirs[i]]]
 
 
@@ -170,17 +175,17 @@ def _read_side(folder: Path, job: dict, side: str, driven: dict, other: dict) ->
     at: dict = {}
 
     def _item(row: dict, case: dict, t: int, live: bool) -> int:
-        ctx = (tuple(row["names"]), case["question"])
-        key = (ctx, live, t)
+        key = (_told(row), case["question"], live, t)
         if key not in at:
             at[key] = len(items)
-            items.append([{"names": list(ctx[0]), "question": ctx[1]}, live, driven["texts"][t]])
+            told = {"names": row["names"], "asked": row["asked"], "question": case["question"]}
+            items.append([told, live, driven["texts"][t]])
         return at[key]
 
     plan = []
     for case, row, theirs in zip(cases, driven["rows"], other["rows"]):
         live = _wanted(job, row, theirs, driven["texts"], other["texts"], "live")
-        same_end = job["same_reader"] and row["names"] == theirs["names"] \
+        same_end = job["same_reader"] and _told(row) == _told(theirs) \
             and driven["texts"][row["fin"]] == other["texts"][theirs["fin"]]
         fin = None if same_end and not live else _item(row, case, row["fin"], False)
         plan.append((fin, {i: _item(row, case, row["live"][i], True) for i in live}))

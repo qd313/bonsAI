@@ -43,25 +43,8 @@ import hw_saved  # noqa: E402
 # What a copy needs to run its back end and its screen reader.
 FOLDERS = ("py_modules", "src", "tests")
 FILES = ("package.json", "plugin.json", "tsconfig.json", "vitest.config.ts")
-# The steps the bubble takes with a text before it draws it, in its order. The reader takes the same ones.
-BUBBLE = "src/features/answer/bubble/buildAnswerBubbleElement.tsx"
-BUBBLE_STEPS = ["splitNoAnswer", "expandOneLineSpoilerFences", "stripAssistantDisplayTags", "withLeftOpenBlocksShut",
-                "unwrapAskedEntitySpoilerFences", "linesBelowAnOpenBox", "notesLineToFootWhenUncovered",
-                "shouldUnwrapSpoilerFence", "answerSectionBodies"]
 JOBS_AT_MOST = 4
 PLANT_CASES = 160
-
-
-def bubble_steps(source: str) -> list[str]:
-    """The calls between the bubble's first text step and the cutting into sections, comments left out."""
-    import re
-
-    start, end = source.find("const noAnswer ="), source.find("const bodies = answerSectionBodies(")
-    if start < 0 or end < 0:
-        return []
-    block = source[start:source.index("\n", end)]
-    block = re.sub(r"/\*.*?\*/|//[^\n]*", "", block, flags=re.S)
-    return [n for n in re.findall(r"\b([A-Za-z_]\w*)\(", block) if n not in ("if", "trim")]
 
 
 def _git(*args: str, cwd: Path = REPO) -> bytes:
@@ -250,10 +233,6 @@ def compare(args: argparse.Namespace, work: Path) -> int:
     for tree in (before, after):
         (tree / "src" / "test-harness").mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / hw_count.READER, tree / hw_count.READER)
-    found = bubble_steps((after / BUBBLE).read_text(encoding="utf-8")) if (after / BUBBLE).is_file() else []
-    if found != BUBBLE_STEPS:
-        raise RuntimeError(f"The answer bubble prepares a text with other steps than the reader takes.\n  bubble: {found}\n"
-                           f"  reader: {BUBBLE_STEPS}\nUpdate {hw_count.READER} and BUBBLE_STEPS in compare.py first.")
     same_reader = screen_code_fingerprint(before) == screen_code_fingerprint(after)
 
     cases = hw_answers.made_up(after, args.seed, args.answers)

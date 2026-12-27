@@ -8,8 +8,8 @@ handed while the AI writes) and stop_keeps_prose (what Stop keeps).
 Solves: Game and crash answers ended with power limits nobody asked about. Leaving the limits out of
 what is sent would have taken them from power questions that use no power word; cutting afterwards
 keeps what is sent as it is.
-Does not: Touch a power question's answer, anything inside a box or a spoiler cover, the power
-suggestion (it is read from the AI's own text first) or the thinking.
+Does not: Touch a power question's answer, anything inside a box or a spoiler cover, a table row (a
+cut header breaks the table), the power suggestion (it is read from the AI's own text first) or the thinking.
 
 How it works: only when nothing shows the turn is about power: not the question, not the two
 questions before it in the same chat (a follow-up such as "how low can I go?" names no power), and
@@ -180,7 +180,8 @@ def _spans(text: str, writing: bool) -> list[tuple[int, int, bool]]:
         line = text[start:end]
         if not line.strip():
             continue
-        if _MARK_RE.match(line) or _box_holding(boxes, start) or "```" in line or "~~~" in line:
+        table_row = line.lstrip(" \t>").startswith("|")
+        if table_row or _MARK_RE.match(line) or _box_holding(boxes, start) or "```" in line or "~~~" in line:
             cut_before = False
             continue
         pos, gone = start, []

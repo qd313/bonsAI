@@ -209,6 +209,19 @@ class CoverAndBoxTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(cut_copied_power_range(text, GAME_Q), text)
 
+    def test_a_table_is_left_alone(self):
+        for table in (
+            "| Setting | TDP range 3-15 watts |\n| --- | --- |\n| Handheld | 8 |",
+            "| Part | Limit |\n| --- | --- |\n| APU | 3-15 watts |",
+            "> | TDP | 3 to 15 |",
+        ):
+            answer = f"Here it is.\n\n{table}"
+            with self.subTest(table=table):
+                self.assertEqual(cut_copied_power_range(answer, GAME_Q), answer)
+                for upto in range(answer.index("|") + 1, len(answer) + 1):
+                    part = answer[:upto]
+                    self.assertEqual(cut_copied_power_range(part, GAME_Q, writing=True), part)
+
     def test_a_copy_between_two_covers_goes_and_both_stay_shut(self):
         text = (
             f"```bonsai-spoiler\nThe king dies.\n```\n{COPY}\n```bonsai-spoiler\nThe queen lives.\n```\n"

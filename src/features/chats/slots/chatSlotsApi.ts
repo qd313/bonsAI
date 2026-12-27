@@ -94,6 +94,8 @@ export type ChatSlotTurn = {
   /** "Did it work?": the player said this answer worked, and was asked about it. Only ever true; else absent. */
   worked?: boolean;
   asked_how_it_went?: boolean;
+  /** On a question: asked with no game running. Its pair is not filed under the chat's starting game. */
+  no_game?: boolean;
 };
 
 /**

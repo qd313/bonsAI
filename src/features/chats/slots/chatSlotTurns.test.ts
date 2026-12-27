@@ -434,3 +434,30 @@ describe("a saved answer's own id", () => {
     expect(lastExchangeFromSavedTurn(collapsed[0])?.answerId).toBe("a1");
   });
 });
+
+/* A question asked with no game running is saved with no game, and the question is marked so (plan 118). It is not filed under the game
+   the chat was started under, so nothing later reads "this game" as that one. */
+describe("a question asked with no game running", () => {
+  const pair = (question: string, answer: string, mark: { no_game?: boolean } = { no_game: true }) => [
+    { id: "u1", role: "user" as const, text: question, app_id: "", app_name: "", ...mark },
+    { id: "a1", role: "assistant" as const, text: answer, app_id: "", app_name: "" },
+  ];
+  const restore = (turns: ReturnType<typeof pair>) => turnsToCollapsedTurns(turns, "367520", "Hollow Knight").collapsed[0]!;
+
+  it("is not filed under the chat's starting game, after a reload either", () => {
+    const row = restore(pair("what TDP should I start with", "Start at 9 watts."));
+    expect([row.appId, row.appName, row.appIdGuessed, row.appNameGuessed]).toEqual(["", "", undefined, undefined]);
+    expect(lastExchangeFromSavedTurn(row)!.appName).toBeUndefined();
+  });
+
+  it("keeps the old filing on a turn saved before the mark", () => {
+    const row = restore(pair("what TDP should I start with", "Start at 9 watts.", {}));
+    expect([row.appId, row.appName, row.appNameGuessed]).toEqual(["367520", "Hollow Knight", true]);
+  });
+
+  /* The game's name takes part in deciding which covers open, so an answer with a cover is filed as before. */
+  it("keeps the old filing where the answer holds a cover", () => {
+    const row = restore(pair("who is the last boss", "Hidden:\n```bonsai-spoiler\nHollow Knight\n```"));
+    expect([row.appId, row.appName, row.appNameGuessed]).toEqual(["367520", "Hollow Knight", true]);
+  });
+});

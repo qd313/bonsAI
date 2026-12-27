@@ -18,6 +18,8 @@
  * comes back from it.
  *
  * Gotchas:
+ *   - A question marked `no_game` (asked with no game running) is not labelled with the chat's starting game, unless
+ *     its answer holds a spoiler cover (`startingGameFor`). The rules below are for turns saved before the mark.
  *   - A pair labelled with the chat's starting game is marked as a guess (`appIdGuessed`, `appNameGuessed`): a
  *     question asked with no game running, or from an emulator with no Steam number, saves no number.
  *   - Which game a restored pair gets labelled with is a best guess for old saves. The current game
@@ -86,6 +88,13 @@ function turnAppName(
   );
 }
 
+/* The game to guess for a pair that saved none. None for a question asked with no game running (the back end marks
+   it), so "this game" never means the chat's starting game there. An answer holding a cover is filed as before: the
+   game's name takes part in deciding which covers open, and nothing here may open one. */
+function startingGameFor(assistant: ChatSlotTurn, question: ChatSlotTurn, id: string, name: string): [string, string] {
+  return question.no_game === true && !/spoiler/i.test(assistant.text) ? ["", ""] : [id, name];
+}
+
 /* Is what the two functions above give the chat's starting game, because neither turn saved its own? */
 function isGuess(own: (string | undefined)[], fallback: string): true | undefined {
   return (!own.some((value) => (value || "").trim()) && Boolean(fallback.trim())) || undefined;
@@ -105,6 +114,7 @@ export function turnsToCollapsedTurns(
     if (turn.role === "user") {
       pendingQ = turn;
     } else if (turn.role === "assistant" && pendingQ) {
+      const [startId, startName] = startingGameFor(turn, pendingQ, fallbackAppId, fallbackAppName);
       collapsed.push({
         id: pendingQ.id,
         // The id above is the question's. The answer's own is what its "Did it work?" marks are saved by.
@@ -122,10 +132,10 @@ export function turnsToCollapsedTurns(
         attachments: (pendingQ.attachment_refs ?? []).map((ref) => ({ ...ref, app_id: "" })),
         answer: turn.text,
         transparency: turn.transparency ?? null,
-        appId: turnAppId(turn, pendingQ, fallbackAppId),
-        appName: turnAppName(turn, pendingQ, fallbackAppName),
-        appIdGuessed: isGuess([turn.app_id, pendingQ.app_id], fallbackAppId),
-        appNameGuessed: isGuess([turn.app_name, pendingQ.app_name], fallbackAppName),
+        appId: turnAppId(turn, pendingQ, startId),
+        appName: turnAppName(turn, pendingQ, startName),
+        appIdGuessed: isGuess([turn.app_id, pendingQ.app_id], startId),
+        appNameGuessed: isGuess([turn.app_name, pendingQ.app_name], startName),
         // Unlike appId/appName, no question or slot fallback: the backend only knows the named
         // thing once the question has been run, so it is only ever recorded on the assistant
         // turn. "" for a turn saved before this field existed, or one that named nothing.

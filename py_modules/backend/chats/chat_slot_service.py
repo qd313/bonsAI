@@ -424,6 +424,10 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
         "transparency": _normalize_turn_transparency(raw.get("transparency")),
         "created_at": int(raw.get("created_at") or time.time()),
     }
+    # Set by append_turn on a question asked with no game running, so the screen does not file it under the chat's
+    # starting game. A turn saved before this has none and is still filed by that guess.
+    if raw.get("no_game") is True:
+        turn["no_game"] = True
     # Only ever set on a turn that actually thought -- absent on every older turn and on
     # a turn made with thinking Off, not a key holding ``None``.
     reasoning = _normalize_turn_reasoning(raw.get("reasoning"))
@@ -817,6 +821,7 @@ def append_turn(
             "transparency": transparency,
             "app_id": app_id,
             "app_name": app_name,
+            "no_game": role == "user" and not (str(app_id or "").strip() or str(app_name or "").strip()),
             "asked_entity": asked_entity,
             "spoiler_consent": spoiler_consent,
             "display_text": display_text,

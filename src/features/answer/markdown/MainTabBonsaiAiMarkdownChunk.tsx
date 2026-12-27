@@ -74,6 +74,7 @@ import {
 import { DrgGlossaryTermChip } from "../../glossary/GlossaryTermChip";
 import { useGlossaryTerms, type DrgGlossaryTerm } from "../../glossary/glossaryStore";
 import { SCRAMBLE_SLOT_MARK } from "../stream/streamScrambleMath";
+import { protonPathCode } from "../../proton-folder/protonPathCode";
 import { textPx } from "../../../styles/textPx";
 import { keepSentencesBesideMarks } from "../../spoilers/keepSentencesBesideMarks";
 import { PANEL_REMARK_PLUGINS } from "./markdownFenceReader";
@@ -357,6 +358,8 @@ function buildMdComponents(args: MdArgs): Components {
         );
       }
       const isBlock = typeof className === "string" && className.includes("language-");
+      const folderPath = isBlock ? null : protonPathCode(children);
+      if (folderPath) return folderPath;
       return (
         <code
           className={isBlock ? `bonsai-md-fenced-code ${className || ""}`.trim() : "bonsai-md-inline-code"}

@@ -18,6 +18,8 @@
  * comes back from it.
  *
  * Gotchas:
+ *   - A pair labelled with the chat's starting game is marked as a guess (`appIdGuessed`, `appNameGuessed`): a
+ *     question asked with no game running, or from an emulator with no Steam number, saves no number.
  *   - Which game a restored pair gets labelled with is a best guess for old saves. The current game
  *     is read first from the answer itself, then from the question if the answer does not have it (an
  *     answer saved before this field existed, or a cancelled question whose answer record never got
@@ -82,6 +84,11 @@ function turnAppName(
   );
 }
 
+/* Is what the two functions above give the chat's starting game, because neither turn saved its own? */
+function isGuess(own: (string | undefined)[], fallback: string): true | undefined {
+  return (!own.some((value) => (value || "").trim()) && Boolean(fallback.trim())) || undefined;
+}
+
 /* In: a saved chat's turns, and the game to fall back on for a pair that names none. Out: its question-and-answer pairs,
    and a last question still without an answer, kept apart. */
 export function turnsToCollapsedTurns(
@@ -115,6 +122,8 @@ export function turnsToCollapsedTurns(
         transparency: turn.transparency ?? null,
         appId: turnAppId(turn, pendingQ, fallbackAppId),
         appName: turnAppName(turn, pendingQ, fallbackAppName),
+        appIdGuessed: isGuess([turn.app_id, pendingQ.app_id], fallbackAppId),
+        appNameGuessed: isGuess([turn.app_name, pendingQ.app_name], fallbackAppName),
         // Unlike appId/appName, no question or slot fallback: the backend only knows the named
         // thing once the question has been run, so it is only ever recorded on the assistant
         // turn. "" for a turn saved before this field existed, or one that named nothing.

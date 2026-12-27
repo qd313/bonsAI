@@ -638,7 +638,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   goes only once the ring has left it. *Why:* the ring mark comes a moment after a transfer, and a card removed under it
   set off the chat's own hand-over, which moved the ring to a suggestion.
 - **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
-  wrong?", else a line of words (how the fight went, or the game's log), which is no stop. A
+  wrong?", else "Look up the folder of ...?", else a line of words (the folder look-up's wait, how the fight went, or the
+  game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
   picks; from below on another one when the card names it (`entryNavFromBelow`, asked for by `chipRowExitUp` as
@@ -653,6 +654,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   into the question box. After A on either, and after B, the ring is on the question box. Owner: `AllowCard.tsx`
   (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
   page's focus present and gone).
+- **"Look up the folder of ...?"** (two stops, Look it up and Another game, in the place above, under an answer with the
+  plugin's Proton folder line). When it comes, the plugin hands the ring to Another game, once, but only if the ring is on
+  nothing or in the dock: somebody reading the answer is left there, and meets the card by Down, on Another game. Left goes
+  to Look it up (deaf for half a second, the entry above), Right back, by transfer. Up, Down, Left on Look it up and Right
+  on Another game are the place's own. A on either, and B, keep the card half a second and then put the ring on the question
+  box. Owner: `AllowCard.tsx` (`entryNav` is Another game's node) and `useProtonFolderCard.tsx`. Pinned by
+  `useProtonFolderCard.walk.test.tsx` (three scroll rules, the page's focus present and gone).
 - **"Which step goes wrong?"** (one stop per step, then "Something else", in the same place). After "Still stuck" the
   plugin hands the ring to the first step. Down from above comes in on the first step too, Up from below on "Something
   else". Down and Up go step by step, by transfer. Up from the first, Down from the

@@ -188,6 +188,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.ask.ask_game_logs import should_ask_for_logs
+from backend.ask.proton_folder_card import card_for_answer, looked_up_line
 from backend.knowledge import kb_followup_memory
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
@@ -782,6 +783,20 @@ class Plugin:
     async def check_ask_log_permission(self, question: Any = "", app_id: Any = "") -> dict:
         """Before a question is sent: should the screen offer the game logs switch first?"""
         return {"ask": should_ask_for_logs(await self.load_settings(), question, app_id)}
+
+    async def check_proton_folder_card(
+        self, question: Any = "", app_id: Any = "", app_name: Any = "", answer: Any = ""
+    ) -> dict:
+        """After an answer that carries the Proton folder line: which game may the screen ask about?"""
+        home = getattr(decky, "DECKY_USER_HOME", None) or decky.HOME
+        return await asyncio.to_thread(
+            card_for_answer, str(question or ""), str(app_id or ""), str(app_name or ""), str(answer or ""), home=home
+        )
+
+    async def look_up_proton_folder(self, app_id: Any = "", name: Any = "") -> dict:
+        """The person pressed "Look it up": the line with that game's folder, else an empty one."""
+        home = getattr(decky, "DECKY_USER_HOME", None) or decky.HOME
+        return await asyncio.to_thread(looked_up_line, str(app_id or ""), str(name or ""), home=home)
 
     async def save_settings(self, data: Any = None):
         """Persist plugin settings to Decky's settings directory."""

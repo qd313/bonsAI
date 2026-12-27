@@ -72,6 +72,7 @@ import {
 import { gameIsRunning, lighterWhileGameRuns } from "../answer/stream/lighterWhileGameRuns";
 import { textPx } from "../../styles/textPx";
 import { useLogQuestionCard } from "../permissions/useLogQuestionCard";
+import { useProtonFolderCard } from "../proton-folder/useProtonFolderCard";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { useMicAllowCard } from "../voice/useMicAllowCard";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
@@ -377,6 +378,12 @@ export function MainTab(props: MainTabProps) {
     rate: props.onReplyFeedback,
   });
 
+  /* "Look up the folder of <game>?", after an answer about a game's Proton data. */
+  const protonFolder = useProtonFolderCard(
+    howItWent.turns,
+    props.isAsking || sumUpOnly || atNewChatSpot || Boolean(mic.card ?? logQuestionCard ?? howItWent.whichStep),
+  );
+
   const gameRunning = gameIsRunning(props.ollamaContext);
   /* The game's name in the question box is a button while it has achievements still to win. */
   const gameButton = useGameNameButton(props.ollamaContext, props.strategySpoilerMaskingEnabled);
@@ -396,10 +403,15 @@ export function MainTab(props: MainTabProps) {
         <StreamScrambleContext.Provider value={streamScrambleContextValue}>
           <MainTabChatTranscript
             {...props}
-            askThreadCollapsed={howItWent.turns}
+            askThreadCollapsed={protonFolder.turns}
             showEmptySlotPreview={atNewChatSpot}
             chatSumUp={chatSumUp}
-            chatEndCards={{ heldQuestion: mic.card ?? logQuestionCard, whichStep: howItWent.whichStep, words: howItWent.words }}
+            chatEndCards={{
+              heldQuestion: mic.card ?? logQuestionCard,
+              whichStep: howItWent.whichStep,
+              protonFolder: protonFolder.card,
+              words: protonFolder.words ?? howItWent.words,
+            }}
           />
         </StreamScrambleContext.Provider>
         <div className={mainTabDockClassName(props.isStreamingPreview, props.streamDisplayText)}>

@@ -194,6 +194,12 @@ export type AskThreadCollapsedTurn = {
    */
   appName?: string;
   /**
+   * `appId` or `appName` is a guess: none was saved with the question, so it is the game the chat was started beside.
+   * Read by whatever must not act on a guess (the Proton folder card).
+   */
+  appIdGuessed?: boolean;
+  appNameGuessed?: boolean;
+  /**
    * The thing the backend worked out this question named — a card title such as "Wheatley" or
    * "Dreadnought Twins". Unlike `spoilerConsentEffective`, this is persisted: it
    * is a fact about the question, not a live decision, so a reopened chat needs it too.

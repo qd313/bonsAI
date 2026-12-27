@@ -22,6 +22,7 @@ import * as chatSlotsApi from "../../chats/slots/chatSlotsApi";
 import { activate, LINE, openEarlier, renderChat, turn } from "../../../test-harness/earlierListTestKit";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { buildQuestionBubbleSection } from "./questionBubble";
+import { TEXT_SCALE, TEXT_SCALE_VAR } from "../../../shared/text-size/chatTextSize";
 
 /* Steam's Focusable with its handlers kept, so the "N earlier" lines can be pressed. */
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierListNavStub")).deckyUiWithNavNodes());
@@ -218,13 +219,42 @@ describe("the picture sign on the question on its way", () => {
 describe("where the badge sits", () => {
   const rule = (css: string, selector: string) => css.slice(css.indexOf(selector)).split("}")[0]!;
 
+  /* The badge's `top` in pixels with the Text size step at `scale`: its CSS sum, worked out. */
+  const topAt = (badge: string, scale: number) => {
+    const value = /top: ([^;]+?) !important/.exec(badge)![1]!;
+    const sum = value
+      .split(`var(${TEXT_SCALE_VAR}, 1)`).join(String(scale))
+      .split("calc(").join("(")
+      .split("max(").join("Math.max(")
+      .split("px").join("");
+    return new Function(`return ${sum};`)() as number;
+  };
+
   it("is laid over the bubble's upper right corner and takes no room in it", () => {
     const badge = rule(buildQuestionBubbleSection(), ".bonsai-picture-badge {");
 
     expect(badge).toContain("position: absolute");
-    expect(badge).toContain("top: -8px");
+    expect(topAt(badge, TEXT_SCALE.normal)).toBe(-8); // as picked on board 25, tab 4
     expect(badge).toContain("right: -4px");
     expect(badge).not.toContain("margin");
+  });
+
+  /*
+   * The top of the question's tallest letter below the bubble's inner edge: 6 of padding, then a third of the letter
+   * size (11 times the Text size step). Read off the Deck, where at Tiny the badge's lower edge ran 1.1 points into
+   * the "?" (plan118-T2-SIGN). The badge is 18 high.
+   */
+  it.each(["tiny", "small"] as const)("covers no letter of the question at Text size %s", (size) => {
+    const badge = rule(buildQuestionBubbleSection(), ".bonsai-picture-badge {");
+    const tallestLetterTop = 6 + 0.33 * 11 * TEXT_SCALE[size];
+
+    expect(topAt(badge, TEXT_SCALE[size]) + 18).toBeLessThanOrEqual(tallestLetterTop);
+  });
+
+  it("stays where it was picked at Text size Normal and Large", () => {
+    const badge = rule(buildQuestionBubbleSection(), ".bonsai-picture-badge {");
+
+    expect([topAt(badge, TEXT_SCALE.normal), topAt(badge, TEXT_SCALE.large)]).toEqual([-8, -8]);
   });
 
   it("gives a bubble that has it no margin or padding of its own, so its words stay where they were", () => {

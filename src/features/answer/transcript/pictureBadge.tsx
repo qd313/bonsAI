@@ -9,12 +9,16 @@
  *
  * Solves: Looking back, nothing told you which questions had a screenshot.
  *
+ * At the small Text sizes the letters start higher, so the badge sits a point (Small) or two (Tiny) further out: at
+ * -8 its lower edge ran over the top of a "?" at Tiny on the Deck. Normal and Large are as picked.
+ *
  * Does not: Show the picture, as no small copy of a screenshot is kept. It is no D-pad stop, takes no press (a tap goes
  * to what lies under it) and takes no room, so the question's words stay where they are.
  */
 import React from "react";
 
 import { textPx } from "../../../styles/textPx";
+import { TEXT_SCALE_VAR } from "../../../shared/text-size/chatTextSize";
 
 /** The words "Show details" uses for the same thing; a screen reader calls the badge by them. */
 const pictureSignName = (count: number): string => (count === 1 ? "1 screenshot" : `${count} screenshots`);
@@ -53,7 +57,7 @@ export function buildPictureBadgeSection(): string {
         }
         .bonsai-scope .bonsai-picture-badge {
           position: absolute !important;
-          top: -8px !important;
+          top: calc(-8px - max(0px, (1px - var(${TEXT_SCALE_VAR}, 1) * 1px) * 10)) !important;
           right: -4px !important;
           z-index: 1 !important;
           pointer-events: none !important;

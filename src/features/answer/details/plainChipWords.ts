@@ -82,7 +82,18 @@ const LOG_RULES: LineRule[] = [
   (line) => LOG_NOTE_WORDS.reduce((words, [from, to]) => words.replace(from, to), line),
 ];
 
+const MODEL_RULES: LineRule[] = [starts("Routed ", (model) => `Model: ${model}`)];
+
+const REASONING_RULES: LineRule[] = [
+  exact({
+    "The token count is an estimate — Ollama's own count does not separate thinking from the answer.":
+      "The number of word pieces is a rough count. Ollama does not count the thinking apart from the answer.",
+  }),
+];
+
 const BULLET_RULES: Record<string, LineRule[]> = {
+  model: MODEL_RULES,
+  reasoning: REASONING_RULES,
   kb: KB_RULES,
   spoiler_risk: SPOILER_RULES,
   proton_logs: LOG_RULES,
@@ -177,6 +188,14 @@ function plainAutoChip(chip: ContextChip): ContextChip {
   return { ...chip, label: name, short_label: name, body: { ...chip.body, title: name, paths: chip.body.paths, bullets: [why, `Mode: ${mode}`] } };
 }
 
+/** A label's plain words: the model that answered, the thinking's size, and the journal chip no new answer makes. */
+function plainLabel(id: string, label: string): string {
+  if (id === "model") return label.replace(/^Routed /, "Model: ");
+  if (id === "reasoning") return label.replace(/~(\d+) tokens$/, "~$1 word pieces");
+  if (id === "journal") return label.replace(/^Inject (\d+) prior tries$/, "$1 earlier tries");
+  return LABEL_WORDS[label] ?? label;
+}
+
 /** The chip as it is drawn. The saved chip is left as it is. */
 export function plainChip(chip: ContextChip): ContextChip {
   if (chip.id === "auto") return plainAutoChip(chip);
@@ -188,7 +207,7 @@ export function plainChip(chip: ContextChip): ContextChip {
   else if (body && rules) bullets = plainLines(body.bullets ?? [], rules);
   return {
     ...chip,
-    label: coverage ? coverageLabel(chip.label) : (LABEL_WORDS[chip.label] ?? chip.label),
+    label: coverage ? coverageLabel(chip.label) : plainLabel(chip.id, chip.label),
     short_label: chip.id === "kb" && chip.short_label ? (SHORT_LABEL_WORDS[chip.short_label] ?? chip.short_label) : chip.short_label,
     body: body && { ...body, title: TITLE_WORDS[body.title] ?? body.title, bullets: bullets as string[] },
   };

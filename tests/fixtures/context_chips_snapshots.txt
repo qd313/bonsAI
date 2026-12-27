@@ -22,21 +22,6 @@ overflow_skips: []
 spoiler_risk: same as an earlier case
 developer: same as an earlier case
 overflow_skips: []
-### journal_attached
-{"id": "journal", "rank": 1, "label": "Inject 3 prior tries", "short_label": "3 earlier tries", "attached": true, "tier_class": "", "body": {"title": "Proton experiment journal", "paths": [], "bullets": ["3 prior attempt(s) injected", "latest first"]}}
-spoiler_risk: same as an earlier case
-developer: same as an earlier case
-overflow_skips: []
-### journal_present_not_injected
-{"id": "journal", "rank": 1, "label": "Inject 1 prior tries", "short_label": "1 earlier try", "attached": false, "tier_class": "", "body": {"title": "Proton experiment journal", "paths": [], "bullets": ["Journal present but not injected this Ask"]}}
-spoiler_risk: same as an earlier case
-developer: same as an earlier case
-overflow_skips: []
-### journal_notes_only
-{"id": "journal", "rank": 1, "label": "Experiment journal", "short_label": "", "attached": false, "tier_class": "", "body": {"title": "Proton experiment journal", "paths": [], "bullets": ["Journal present but not injected this Ask", "empty so far"]}}
-spoiler_risk: same as an earlier case
-developer: same as an earlier case
-overflow_skips: []
 ### screenshot_by_count
 {"id": "screenshot", "rank": 1, "label": "Attach 2 screenshot(s)", "short_label": "2 screenshots", "attached": true, "tier_class": "", "body": {"title": "Screenshot attachment", "paths": [], "bullets": ["2 image(s) sent to vision model"]}}
 spoiler_risk: same as an earlier case
@@ -176,16 +161,15 @@ overflow_skips: ["Skipped chip A", "Skipped chip B"]
 ### everything_at_once
 auto: same as an earlier case
 {"id": "proton_logs", "rank": 1, "label": "Read Proton log tail", "short_label": "Proton log", "attached": true, "tier_class": "", "body": {"title": "Proton / Steam logs", "paths": ["/p/log"], "bullets": ["Excerpt attached to system prompt"]}}
-{"id": "journal", "rank": 2, "label": "Inject 2 prior tries", "short_label": "2 earlier tries", "attached": true, "tier_class": "", "body": {"title": "Proton experiment journal", "paths": [], "bullets": ["2 prior attempt(s) injected"]}}
-{"id": "screenshot", "rank": 3, "label": "Attach 1 screenshot(s)", "short_label": "1 screenshot", "attached": true, "tier_class": "", "body": {"title": "Screenshot attachment", "paths": ["/s/shot.png"], "bullets": ["1 image(s) sent to vision model"]}}
-{"id": "user_notes", "rank": 4, "label": "Your notes (1)", "attached": true, "tier_class": "", "body": {"title": "Your notes", "paths": [], "bullets": ["A note"]}}
-{"id": "kb", "rank": 5, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search"], "attribution": [{"source": "wiki.example.com", "license": "CC BY", "url": "https://wiki.example.com/x", "cards": ["G — T"], "captured": ""}]}}
-{"id": "kb_coverage", "rank": 6, "label": "KB: 2 sections", "short_label": "2 sections", "attached": true, "tier_class": "", "body": {"title": "Knowledge base coverage", "paths": [], "bullets": ["2 strategy sections in corpus for this game."]}}
-{"id": "tdp", "rank": 7, "label": "Read current TDP", "short_label": "TDP 10 W", "attached": true, "tier_class": "", "body": {"title": "Power context", "paths": [], "bullets": ["10 W cap read for this reply"]}}
-{"id": "reply_verbosity", "rank": 8, "label": "Reply style: short", "short_label": "Short", "attached": true, "tier_class": "", "body": {"title": "Reply verbosity", "paths": [], "bullets": ["Active style: short"]}}
-{"id": "reasoning", "rank": 9, "label": "Thinking: Brief · 2 s · ~50 tokens", "short_label": "Thought 2 s", "attached": true, "tier_class": "", "body": {"title": "Reasoning", "paths": [], "bullets": ["The token count is an estimate — Ollama's own count does not separate thinking from the answer."]}}
-{"id": "spoiler_risk", "rank": 10, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Answer style: strategy", "Genres: Action", "Title profile: low_narrative", "Model tag: low", "Transparency only — does not change spoiler masking."]}}
-{"id": "model", "rank": 11, "label": "Routed gemma4:e2b-it-qat", "short_label": "gemma4:e2b", "attached": true, "tier_class": "open_weight", "body": {"title": "Model source policy", "paths": [], "bullets": ["Routed gemma4:e2b-it-qat"]}}
-{"id": "spy", "rank": 12, "label": "Spy", "short_label": "", "attached": true, "tier_class": "", "body": {"title": "The Spy was lying", "paths": [], "bullets": ["The Spy was on", "A lie"]}}
+{"id": "screenshot", "rank": 2, "label": "Attach 1 screenshot(s)", "short_label": "1 screenshot", "attached": true, "tier_class": "", "body": {"title": "Screenshot attachment", "paths": ["/s/shot.png"], "bullets": ["1 image(s) sent to vision model"]}}
+{"id": "user_notes", "rank": 3, "label": "Your notes (1)", "attached": true, "tier_class": "", "body": {"title": "Your notes", "paths": [], "bullets": ["A note"]}}
+{"id": "kb", "rank": 4, "label": "Keyword search", "short_label": "KB search", "attached": true, "tier_class": "", "body": {"title": "Knowledge base", "paths": [], "bullets": ["Retrieval: Keyword search"], "attribution": [{"source": "wiki.example.com", "license": "CC BY", "url": "https://wiki.example.com/x", "cards": ["G — T"], "captured": ""}]}}
+{"id": "kb_coverage", "rank": 5, "label": "KB: 2 sections", "short_label": "2 sections", "attached": true, "tier_class": "", "body": {"title": "Knowledge base coverage", "paths": [], "bullets": ["2 strategy sections in corpus for this game."]}}
+{"id": "tdp", "rank": 6, "label": "Read current TDP", "short_label": "TDP 10 W", "attached": true, "tier_class": "", "body": {"title": "Power context", "paths": [], "bullets": ["10 W cap read for this reply"]}}
+{"id": "reply_verbosity", "rank": 7, "label": "Reply style: short", "short_label": "Short", "attached": true, "tier_class": "", "body": {"title": "Reply verbosity", "paths": [], "bullets": ["Active style: short"]}}
+{"id": "reasoning", "rank": 8, "label": "Thinking: Brief · 2 s · ~50 tokens", "short_label": "Thought 2 s", "attached": true, "tier_class": "", "body": {"title": "Reasoning", "paths": [], "bullets": ["The token count is an estimate — Ollama's own count does not separate thinking from the answer."]}}
+{"id": "spoiler_risk", "rank": 9, "label": "Spoiler risk: low", "short_label": "Spoilers: low", "attached": true, "tier_class": "", "body": {"title": "Spoiler likelihood estimate", "paths": [], "bullets": ["Estimated band: low", "Answer style: strategy", "Genres: Action", "Title profile: low_narrative", "Model tag: low", "Transparency only — does not change spoiler masking."]}}
+{"id": "model", "rank": 10, "label": "Routed gemma4:e2b-it-qat", "short_label": "gemma4:e2b", "attached": true, "tier_class": "open_weight", "body": {"title": "Model source policy", "paths": [], "bullets": ["Routed gemma4:e2b-it-qat"]}}
+{"id": "spy", "rank": 11, "label": "Spy", "short_label": "", "attached": true, "tier_class": "", "body": {"title": "The Spy was lying", "paths": [], "bullets": ["The Spy was on", "A lie"]}}
 {"id": "developer", "rank": 999, "label": "Developer details", "short_label": "Developer", "attached": true, "tier_class": "", "body": {"title": "Full transparency snapshot", "paths": [], "bullets": ["Raw RPC snapshot JSON below", "Skipped: Skipped chip"], "dev_json": {"route": "ollama", "success": true, "app_id": "1", "app_name": "Test Game", "ollama_model": "gemma4:e2b-it-qat", "elapsed_seconds": 3.2, "kb_attached": true, "user_image_count": 1, "reply_verbosity": "short", "note": "Enable Desktop Ask verbose logging for full prompt dump."}}}
 overflow_skips: ["Skipped chip"]

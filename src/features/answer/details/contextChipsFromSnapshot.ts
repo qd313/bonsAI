@@ -25,6 +25,8 @@ import type {
   ContextChip,
   ContextChipAttribution
 } from "../../../types/inputTransparency";
+import { plainChip } from "./plainChipWords";
+import { tipProperName } from "../../knowledge-library/tipProperNames";
 
 /** Everything these helpers actually read off a snapshot — satisfied by a live-session
  *  TransparencySnapshot and by the trimmed ChatSlotTurnTransparency a restored slot turn carries. */
@@ -34,7 +36,7 @@ export function chipsFromSnapshot(
   snapshot: TransparencySnapshot | ChatSlotTurnTransparency | ChipSource | null | undefined,
 ): ContextChip[] {
   if (!snapshot?.context_chips?.length) return [];
-  return [...snapshot.context_chips].sort((a, b) => a.rank - b.rank);
+  return snapshot.context_chips.map(plainChip).sort((a, b) => a.rank - b.rank);
 }
 
 /** True when transparency entry points (Show details, session strip, inline hint) should render. */
@@ -100,6 +102,10 @@ export const CREDITS_SHOWN: CreditsView = { hidden: false, renames: {} };
  * way only the name part is swapped.
  */
 export function creditCardLabel(card: string, view: CreditsView): string {
+  // A tip's card ends in its topic word: written with its proper name, on the screen only.
+  const [game, topic] = card.includes(" — ") ? [card.slice(0, card.lastIndexOf(" — ") + 3), card.slice(card.lastIndexOf(" — ") + 3)] : ["", card];
+  const proper = tipProperName(topic);
+  if (proper) return `${game}${proper}`;
   for (const [name, neutral] of Object.entries(view.renames)) {
     if (card === name) return neutral;
     const tail = ` — ${name}`;

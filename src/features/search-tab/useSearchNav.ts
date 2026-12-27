@@ -42,6 +42,14 @@ function nextFrame(run: () => void): () => void {
 
 type Cell = { el: HTMLElement | null; nav: NavRefHolder };
 
+/*
+ * The way back off the download bar of the Search tab on screen now, kept outside the tab. The bar outlives the tab: the
+ * panel can be closed and opened with the ring still on Cancel, so the bar holds only the row and column it came from,
+ * and whichever tab is drawn then answers for them. (A way back that belonged to the first drawing found nothing after
+ * a reopening, and the ring went to the tab's first stop, "All games".)
+ */
+let backFromBarOnScreen: (row: string, col: number) => boolean = () => false;
+
 export type SearchStopProps = {
   /** `ownNav` is the control's own nav node holder, for a control that can move to another place (SearchStop). */
   ref: (el: HTMLElement | null, ownNav?: NavRefHolder) => void;
@@ -156,6 +164,12 @@ export function useSearchNav(
     },
     [live],
   );
+  useEffect(() => {
+    backFromBarOnScreen = backFromBar;
+    return () => {
+      if (backFromBarOnScreen === backFromBar) backFromBarOnScreen = () => false;
+    };
+  }, [backFromBar]);
 
   const press = useCallback(
     (row: string, col: number, direction: SearchDirection): boolean => {
@@ -178,12 +192,12 @@ export function useSearchNav(
       if (move === "hold" && direction === "left") return leftAtEdge("search-row");
       /* Down from the last row: on to the download bar's Cancel while it shows, with the way back to
          this stop, else hold still. */
-      if (move === "hold" && direction === "down") return takeJobBar(() => backFromBar(row, col)) || true;
+      if (move === "hold" && direction === "down") return takeJobBar(() => backFromBarOnScreen(row, col)) || true;
       if (move === "hold") return true;
       if (move === "leave") return takeNavFocus("tab-bar");
       return hop(rows[move.row]!.cells[move.col]!) || true;
     },
-    [live, hop, stopWaiting, backFromBar],
+    [live, hop, stopWaiting],
   );
 
   const stop = useCallback(

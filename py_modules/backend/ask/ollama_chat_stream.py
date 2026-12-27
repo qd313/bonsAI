@@ -59,6 +59,7 @@ from backend.ollama.ollama_reply_limits import (
 from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.answer_pieces_join import pieces_for_live_view
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.answer.copied_status_example import CopiedStatusExample
 from backend.ask.live_answer_feed import LiveAnswerFeed
 from backend.ask.ollama_loading_line import start_model_stream
 from backend.ask.ollama_stream_failures import (
@@ -77,6 +78,7 @@ from backend.ask.ollama_stream_failures import (
 )
 from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
+from backend.ollama.ollama_keep_alive_rule import ai_is_on_this_deck
 from backend.ollama.token_accounting_service import known_window_tokens, resolve_window_tokens
 from backend.ask.ollama_window_fit import (
     MIN_VISIBLE_NUM_PREDICT,
@@ -252,6 +254,7 @@ def _stream_ollama_chat_once(
     )
     # What the model has written in this piece so far: read at a Stop too, so a later piece's words are not lost.
     deltas: list[str] = []
+    opening = CopiedStatusExample(messages, first_piece=not raw_prefix)
     waiting = start_model_stream(ask_mode, think_wire)  # told the first word, and Ollama's own times at the end
     req = urllib.request.Request(
         url,
@@ -343,7 +346,7 @@ def _stream_ollama_chat_once(
                         if local_first_thinking_ts is None:
                             local_first_thinking_ts = time.monotonic()
                     if got_content:
-                        deltas.append(mc)
+                        deltas.append(opening.feed(mc))
                         # First answer chunk of the whole exchange: freeze the "first thinking to
                         # first answer" clock right here. A thinking chunk that arrives later is
                         # still appended to the buffer, but this number does not move again — the
@@ -360,6 +363,7 @@ def _stream_ollama_chat_once(
                         waiting.heard(got_thinking, deltas)
                         feed.piece()
                     if jo.get("done"):
+                        deltas.append(opening.rest())
                         done_flag = True
                         for _k in ("done_reason", "eval_count", "prompt_eval_count", "load_duration", "prompt_eval_duration"):
                             if jo.get(_k) is not None:
@@ -444,9 +448,11 @@ def _stream_ollama_chat_once(
                     elif any(isinstance(m, dict) and m.get("images") for m in messages):
                         # A picture in the request and nothing back: the AI's picture reader
                         # gave up (the Deck's graphics chip ran out of memory). Say what to try.
+                        # Closing the game only frees memory for an AI on this Deck, not one on a PC.
+                        advice = "Close your game, or set" if ai_is_on_this_deck(url) else "Set"
                         msg = (
-                            "The picture was too big for the AI to read. Close your game, or set "
-                            "Picture quality to Save memory in Settings. Then ask again."
+                            f"The picture was too big for the AI to read. {advice} Picture quality to "
+                            "Save memory in Settings. Then ask again."
                         )
                     else:
                         msg = (

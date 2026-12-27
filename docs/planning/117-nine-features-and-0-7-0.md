@@ -3,7 +3,7 @@
 Written 2026-12-24 by the planning chat (Opus 5.6), after your "Ready to plan", from your picks on [board 22](https://claude.ai/artifact/Dz5TvYmXQU55TmeWpgwfXT), your seven answers and a fresh read of the code at `11d55a640`. The second opinion (Opus 5.6 max) read it the same afternoon. Its corrections are in.
 Sections 1 to 9 are for you. The rest is for the one running the session.
 
-**Status: RUNNING since 24 December, 20:29.** Much is built and joined, none of it is on the main working branch yet, and only three checks have passed on the Deck. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) are part of this session. Where each part stands: [the log](#13-the-log), [the roadmap](../roadmap.md) and [the Deck rows](../testing-plan-117.md).
+**Status: FINISHED on 26 December. 0.7.0 is public since 17:18.** [The report](#14-the-report) says what needs you and what is left, [the log](#13-the-log) how it went. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) were part of this session. What is left of plan 116 is in plan 118.
 
 **Its pages:** the helpers' [task texts](assets/117-lane-briefs.md), the [Deck checks](assets/117-deck-journeys.md) with the [first block](assets/117-runbook-block-1.md) written out, [how 0.7.0 goes out](assets/117-release.md), [what was read in the code](assets/117-feature-facts.md), [your answers](assets/117-answers.md).
 
@@ -288,6 +288,7 @@ Times are local. Every line stands on its own.
 - **2026-12-26, test build 12 on the Deck's own screen:** whole every time. From another page 7 of 7 and 9 of 9, fast switching 5 of 5, game endings 16 of 16, ending behind another page 2 of 2 (`workshop:test-evidence/plan117-H12-END-OPEN.json` and the files beside it).
 - **2026-12-26, left as known:** 1 point low after a game, one empty frame of 0.1 s, and the page starting at its top after closing and opening.
 - **2026-12-26, README pictures made** (`63694cc24`): five pictures and one clip. The other clips are plan 118's.
+- **2026-12-26, 17:18, 0.7.0 is out.** GitHub's tests were green on `experimental` and on main, the merge is `cd66fd34c`. The zip people download is, byte for byte, the one built from the tested code. The library 2026.12.25 is public in both places since 16:38.
 
 ## 14. The report
 
@@ -295,10 +296,10 @@ Written 2026-12-26. How each piece works in the code stands in [the developer gu
 
 ### What needs you
 
-1. **Press Publish** on the draft page of 0.7.0. The new notes library goes out in the same minutes.
-2. **Titles inside long answers:** do you still want them in 0.7.1? They came in 55 of 55 answers, but the answers held slightly more wrong facts (38 against 34).
-3. **About 486 old working copies** on this PC hold about 48 GB. Nothing is removed without your yes.
-4. **On the Deck** a folder with your data from before the wipe is still there. It goes once you have opened bonsAI yourself and all is right.
+1. **Done: 0.7.0 is public** since 2026-12-26, 17:18, by your press. The new notes library went out the same afternoon.
+2. **Answered 26 December: titles inside long answers stay on the roadmap,** without a version. They came in 55 of 55 answers, but the answers held slightly more wrong facts (38 against 34).
+3. **Done with your yes: 486 old working copies** are gone from this PC, about 49 GB. Each was checked again first, and the notes in them are saved with the private backups.
+4. **Done: you looked at 0.7.0 on the Deck** and found it fine, and the folder with your data from before the wipe is gone from it. A copy stays on this PC.
 
 ### What 0.7.0 brings
 

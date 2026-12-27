@@ -115,6 +115,11 @@ _FRAME_WORDS = frozenset({"fps", "frames", "hz", "watts", "watt", "resolution"})
 _HAND_OF_THE_PLAYER = frozenset({"i", "you", "we", "to", "can", "should", "which", "who"})
 _JUST_STOPPED = frozenset({"stopped", "longer", "never", "not"})
 _OPENED_BY_HAND = frozenset({"door", "doors", "gate", "gates", "chest", "chests", "lock", "safe", "box", "hatch", "lid"})
+# "That attack froze me": somebody in the game did it to the player.
+_PLAYERS = frozenset({"me", "us", "him", "her", "them"})
+# "Every lap I crash" is the player's own car. With the desktop or the game said, it is the program.
+_ON_THE_ROAD = frozenset({"corner", "corners", "lap", "laps", "ramp", "ramps", "bend", "bends", "race", "races", "racing", "drifting"})
+_NOT_ON_THE_ROAD = _GAME_WORDS | {"desktop", "steam", "deck"}
 _PUZZLES = frozenset({"puzzle", "riddle", "trial", "clue", "quest", "human", "margin"})
 _STARTING_UP = frozenset({"launch", "launching", "startup", "boot", "booting", "load", "loading", "start",
     "logo", "splash",
@@ -172,6 +177,10 @@ def _will_not_start(tokens: list[str], i: int, all_words: list[str]) -> bool:
 
 def _froze(tokens: list[str], i: int) -> bool:
     before = tokens[max(0, i - 3):i]
+    if tokens[i + 1:i + 2] and tokens[i + 1] in _PLAYERS:
+        return False
+    if tokens[i + 1:i + 3] == ["in", "place"] and not any(w in _THE_GAME for w in tokens[:i]):
+        return False  # "got hit and froze in place"
     if any(w in _THE_GAME for w in before):
         return True
     if i and tokens[i - 1] in _HAND_OF_THE_PLAYER:
@@ -185,6 +194,9 @@ def _froze(tokens: list[str], i: int) -> bool:
 def _crashed(tokens: list[str], i: int) -> bool:
     before = tokens[max(0, i - 4):i]
     after = tokens[i + 1:i + 5]
+    who = [w for w in before if w not in _IN_BETWEEN and w != "keep"]
+    if who[-1:] in (["i"], ["we"]) and _ON_THE_ROAD.intersection(tokens) and not _NOT_ON_THE_ROAD.intersection(tokens):
+        return False
     if after and after[0] in _AFTER_A_STORY_CRASH:
         return False
     if before and (before[-1] in _JUST_STOPPED or before[-1].endswith("n't")):

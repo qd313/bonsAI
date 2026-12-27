@@ -56,21 +56,25 @@ How it works:
     thing of the same game (new_named_thing.py): "How do I beat Nosk" got the Soul Master answer of
     four questions before, 64 words of 64. With no answer left, the person's earlier
     questions are carried alone. Every other follow-up, however it is worded, keeps its answers. If
-    no game can be told on either side, or the library cannot be read, they are kept.
+    no game can be told on either side, or the library cannot be read, they are kept. A question with nothing of
+    its own ("What else can I try?") is about the game of the question before it, also while another game runs.
+ 8. A summary says which games it speaks of (``games``, saved when it is written). It stays out, with the turns it
+    covers, when the new question is about none of them. One saved without that goes along as before.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Callable, Collection, Optional
+from typing import Any, Collection, Optional, Sequence
 
 from backend.answer.no_words_answers import said_to_the_ai
-from backend.knowledge.kb_other_game_named import other_game_named_in
-from backend.knowledge.knowledge_base_schema import normalize_alias
 from backend.ask.answer_plan import GLANCE
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
+from backend.chats.chat_turn_game import (
+    GameNamedIn, games_of, only_points_back, same_game, summary_of_another_game, turn_game,
+)
 from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
 from backend.answer.response_verify import _fence_opener, _split_fenced_segments
@@ -207,43 +211,6 @@ def _shorten(text: str, limit: int) -> str:
     return cut + "…"
 
 
-# Names the game a piece of text is about -- the notes library's own title lookup (its titles and
-# nicknames), or "" when it names none. Handed in by the caller, which owns the settings.
-GameNamedIn = Callable[[str], str]
-
-
-def _game_named(text: str, library_title: Optional[GameNamedIn]) -> str:
-    """The game ``text`` names: the library's title for it, else a well-known game from the short
-    list the library-miss check uses, else "". Never raises -- a library that cannot be read is a
-    text that names nothing, which keeps the answers."""
-    if library_title is not None:
-        try:
-            title = str(library_title(text) or "").strip()
-        except Exception:  # noqa: BLE001 -- a library hiccup must never cost the question
-            title = ""
-        if title:
-            return title
-    return other_game_named_in(text)
-
-
-def _same_game(a: str, b: str) -> bool:
-    """Either way round, so "Deep Rock Galactic" and "Deep Rock Galactic: Survivor" are one."""
-    na, nb = normalize_alias(a), normalize_alias(b)
-    return bool(na and nb and (na in nb or nb in na))
-
-
-def _turn_game(question: str, app_name: str, library_title: Optional[GameNamedIn]) -> str:
-    """The game one turn was about: the game its question names, and when it names none, the game
-    that was running when it was asked. "" when neither can be told.
-
-    The saved turn keeps the running game's own name even when the spoiler exception set that game
-    aside for the turn (a no-story game running, a protected story game named -- that happens
-    inside the ask, after the turn is saved), so the named game is looked at FIRST: a Hollow Knight
-    question asked with Deep Rock running was about Hollow Knight, not Deep Rock.
-    """
-    return _game_named(question, library_title) or str(app_name or "").strip()
-
-
 # "What else can I try?" asked twice wants something new each time, so the AI must see what it said before.
 _ASKS_FOR_MORE = {"else", "more", "next", "now", "then"}
 _FEWEST_WORDS_OF_A_QUESTION = 3  # "go on", "why?": fewer than this only points at what was said
@@ -262,9 +229,11 @@ def turns_not_for_this_question(
     running_game: str = "",
     asked_now: str = "",
     full_answer: bool = False,
-) -> tuple[set[int], bool, str]:
+    summed_up_games: Sequence[str] = (),
+) -> tuple[set[int], bool, str, str]:
     """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
-    ``(positions in rows to leave out, whether the answers of the others are told, why, for the log)``.
+    ``(positions in rows to leave out, whether the answers of the others are told, why, for the log, the game
+    of this question or "")``. ``summed_up_games`` are the games of the turns before ``rows``, the last one last.
 
     1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
        unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words). When that answer was a
@@ -272,10 +241,10 @@ def turns_not_for_this_question(
        out whatever the words are. The chat's other Quick answers then go too, as examples of a short answer. Their
        questions stay, and a question that asks for more keeps them, because it leans on them.
     2. An exchange about another game. The game of this question is the one it names, else ``running_game``
-       (the game running for it). An earlier question's is read the same way from its own text and
-       ``app_name``, and one with neither carries on with the game of the question before it. Only two games
-       that can both be told, and differ, count: "what else can I try" and every other follow-up, however it
-       is worded, keeps the answers before it.
+       (the game running for it). One that only points back ("What else can I try?", "Why?") is about the game of
+       the question before it, whatever is running. An earlier question's is read the same way from its own text
+       and ``app_name``, and one with neither carries on with the game of the question before it. Only two games
+       that can both be told, and differ, count.
 
     3. An exchange about another thing of the same game: this question names a thing of its own (Nosk) that the
        exchange has nothing to do with (new_named_thing.py). One that names nothing keeps them all.
@@ -283,7 +252,12 @@ def turns_not_for_this_question(
     When rules 2 and 3 leave no answer at all, those questions stay, without their answers (the second
     value is False), so the AI still knows what has been talked about.
     """
-    new_game = _turn_game(question, running_game, library_title)
+    points_back = only_points_back(asked_now or question)
+    new_game = turn_game(question, "" if points_back else running_game, library_title)
+    last_summed_up = summed_up_games[-1] if summed_up_games else ""
+    games = games_of(rows, library_title, last_summed_up) if new_game or points_back else [""] * len(rows)
+    if points_back:
+        new_game = new_game or (games[-1] if games else last_summed_up) or running_game
     words_now = question_words(asked_now or question)
     wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
@@ -292,7 +266,7 @@ def turns_not_for_this_question(
     other_game: set[int] = set()
     other_thing: set[int] = set()
     answers: set[int] = set()
-    game, same_question, something_else = "", False, False
+    same_question, something_else = False, False
     asking = asked_now or question
     named = named_words(asking, new_game)
     for i, turn in enumerate(rows):
@@ -305,13 +279,11 @@ def turns_not_for_this_question(
             reply = rows[i + 1] if i + 1 < len(rows) else {}
             answer = str(reply.get("text") or "")
             something_else = about_something_else(asking, named, shown, answer, new_game)
-            if new_game:
-                game = _turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
         else:
             answers.add(i)
         if same_question:
             asked_again.add(i)
-        elif new_game and game and not _same_game(new_game, game):
+        elif new_game and games[i] and not same_game(new_game, games[i]):
             other_game.add(i)
         elif something_else:
             other_thing.add(i)
@@ -321,8 +293,8 @@ def turns_not_for_this_question(
     why = ", ".join(reason for reason, positions in reasons if positions)
     not_about_this = other_game | other_thing
     if not_about_this and not answers - asked_again - not_about_this:
-        return asked_again, False, why
-    return asked_again | not_about_this, True, why
+        return asked_again, False, why, new_game
+    return asked_again | not_about_this, True, why, new_game
 
 
 def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> list:
@@ -554,8 +526,9 @@ def plan_and_build_chat_memory(
     # An answer about another game, or to this same question, does not go along: a small model copies it. Only
     # the turns no summary speaks for yet are looked at, because no others are told.
     summed_up = len(rows) - len(turns_not_yet_summarized(rows, summary))
-    left_out, with_answers, why = turns_not_for_this_question(
-        question, rows[summed_up:], library_title, running_game, asked_now, full_answer
+    left_out, with_answers, why, new_game = turns_not_for_this_question(
+        question, rows[summed_up:], library_title, running_game, asked_now, full_answer,
+        (summary or {}).get("games") or (),
     )
     leave_out = {position + summed_up for position in left_out}
     # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
@@ -570,6 +543,10 @@ def plan_and_build_chat_memory(
         if rows
         else 0
     )
+    if summary_of_another_game(summary, new_game):
+        # It would be told under a heading that says "the same game". The turns it speaks for stay out with it.
+        rows, leave_out, summary = rows[summed_up:], left_out, None
+        why = ", ".join(filter(None, (why, "a summary of another game")))
     plan = plan_prompt_budget(
         room_tokens=int(room_tokens or 0),
         rules_tokens=estimate_tokens_from_chars(len(str(system_content or "")), model_name),

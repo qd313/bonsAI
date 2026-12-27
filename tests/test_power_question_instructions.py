@@ -27,6 +27,18 @@ POWER_QUESTIONS = [
     ("Recommend settings that balance performance and battery life.", "Hades"),
     ("How can I reduce power draw and heat on my Steam Deck?", ""),
     ("What's the efficiency sweet spot for this game?", "Hades"),
+    # "Save power for" something that is not in the game is still about the battery.
+    ("How do I save power for a long flight?", "Hades"),
+    ("How can I save power for later while I play?", ""),
+]
+
+# Power saved for something in the game: a meter or a move, not the Deck's battery.
+GAME_POWER_QUESTIONS = [
+    ("How do I save power for the boss?", "Hollow Knight"),
+    ("Should I save some power for the final boss fight?", "Hades"),
+    ("Is it worth saving power until the last wave?", "Hades"),
+    ("How do I save power for when the boss shows up?", "Hollow Knight"),
+    ("Do I save my power for the Mantis Lords fight?", "Hollow Knight"),
 ]
 
 # Questions that must not get the number-asking line: gameplay, controls, general, and the
@@ -50,6 +62,7 @@ OTHER_QUESTIONS = [
     ("Where is the power plant in Fallout 4?", "Fallout 4"),
     ("How much power does the reactor need in Subnautica?", "Subnautica"),
     ("How do I recharge the power cell battery in Subnautica?", "Subnautica"),
+    *GAME_POWER_QUESTIONS,
 ]
 
 
@@ -89,6 +102,13 @@ class PowerQuestionAsksForNumbersTests(unittest.TestCase):
                     prompt = _prompt(question, game, mode)
                     self.assertNotIn("The user wants numbers they can set", prompt)
                     self.assertNotIn("TDP limit: 6 W", prompt)
+
+    def test_power_saved_for_the_boss_gets_no_battery_settings_in_strategy_either(self):
+        for question, game in GAME_POWER_QUESTIONS:
+            with self.subTest(question=question):
+                prompt = _prompt(question, game, "strategy")
+                self.assertNotIn("The user wants numbers they can set", prompt)
+                self.assertIn("The user did not ask about performance", prompt)
 
     def test_strategy_first_turn_keeps_its_branch_menu_and_gets_the_line(self):
         prompt = _prompt("How do I get more battery life in this game?", "Hollow Knight", "strategy")

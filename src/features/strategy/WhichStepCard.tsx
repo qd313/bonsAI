@@ -65,7 +65,7 @@ export function WhichStepCard({ steps, onPick, onBack, entryNav }: Props) {
               onMoveDown: () => i < steps.length - 1 && takeHolderFocus(navOf(i + 1)),
             } as Record<string, unknown>)}
           >
-            {step.words}
+            <span className="bonsai-which-step__words">{step.words}</span>
           </Focusable>
         ))}
       </Focusable>

@@ -287,6 +287,27 @@ class WriteChatSummaryTests(unittest.TestCase):
         self.assertEqual(outcome.summary["covers_through_turn_id"], turns[-1]["id"])
         self.assertEqual(outcome.summary["turns_covered"], len(turns))
 
+    def _games_after(self, mock_urlopen, turns, previous=None):
+        mock_urlopen.return_value = one_line_reply("Tried: dodging the dive.")
+        return self._run(self._plan_for(turns, previous), turns).summary.get("games")
+
+    @patch("backend.chats.chat_summary_service._library_title_lookup", _stub_library_lookup)
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_summary_says_which_games_it_covers_the_last_one_last(self, mock_urlopen):
+        asked = (("How do I beat the Dreadnought", "Deep Rock Galactic: Survivor"), ("In Hades who is Nyx", "Deep Rock Galactic: Survivor"),
+                 ("What else can I try?", "Deep Rock Galactic: Survivor"))
+        turns = []
+        for i, (question, running) in enumerate(asked):
+            turns.append({"id": f"q{i}", "role": "user", "text": question, "app_name": running})
+            turns.append({"id": f"r{i}", "role": "assistant", "text": "Dodge."})
+        self.assertEqual(self._games_after(mock_urlopen, turns), ["Deep Rock Galactic: Survivor", "Hades"])
+        # The next summary folds this one in, so it covers its games too.
+        later = [{"id": "z", "role": "user", "text": "how do I start", "app_name": "Half-Life 2"}]
+        before = {"text": "x", "games": ["Half-Life 2", "Hades"]}
+        self.assertEqual(self._games_after(mock_urlopen, later, before), ["Hades", "Half-Life 2"])
+        # An old summary named none, so nobody knows what is in it: the next one names none either.
+        self.assertIsNone(self._games_after(mock_urlopen, later, {"text": "x"}))
+
     @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_a_spanish_reply_language_keeps_the_spanish_summary(self, mock_urlopen):
         fixture = next(r for r in _load_real_summaries() if r["lang"] == "spanish")

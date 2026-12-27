@@ -563,7 +563,7 @@ class Plugin:
         from backend.characters.ai_character_service import build_roleplay_system_suffix_meta
 
         cfg = settings if isinstance(settings, dict) else {}
-        start_wait(self, request_id, game=bool(app_name))
+        start_wait(self, request_id, game=app_name)
         return "", build_roleplay_system_suffix_meta(cfg, ask_mode)
 
     def _publish_asked_entity(self, request_id: int, entity: str) -> None:
@@ -672,7 +672,7 @@ class Plugin:
             out["streaming"] = False
             out["thinking_summary"] = None
             out["reasoning_partial"] = None
-            out["reasoning_seconds"] = None
+            out.setdefault("reasoning_seconds", None)  # a finished answer's own, for the fold row
         return out
 
     def _desktop_app_log_level_allows(settings: dict, event_level: str) -> bool:
@@ -1130,10 +1130,11 @@ class Plugin:
         app_id: str = "",
         app_name: str = "",
         shortcut_name: str = "",
+        chat_slot_id: Any = None,
     ):
         """Preset-chip prompts drawn from the offline KB for the running game."""
         return await rag_corpus_rpc.get_session_rag_chip_candidates(
-            self, app_id, app_name, shortcut_name
+            self, app_id, app_name, shortcut_name, chat_slot_id
         )
 
     async def search_rag_corpus_notes(self, word: str = "", game_title: str = ""):

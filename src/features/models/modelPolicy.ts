@@ -2,7 +2,7 @@
  * Title: The three model policy tiers
  *
  * Purpose: bonsAI limits which AI models it will fall back to, controlled by
- * two switches of the AI models box: "Open source only" on (the safe default), off ("Also try
+ * two switches of the AI models box: "Open source only" on (the safe default), off ("Also
  * open-weight models"), and, under Advanced, "Use models bonsAI does not know" ("Any installed
  * model"). This file holds the three tier ids,
  * their on-screen labels, and the paragraph shown under a reply explaining
@@ -54,9 +54,17 @@ export function normalizeModelPolicyNonFossUnlocked(value: unknown): boolean {
 
 /** Plain-language tier labels for AI tab / AI models hub. */
 export const MODEL_POLICY_TIER_LABELS_PLAIN: Record<ModelPolicyTierId, string> = {
-  open_source_only: "Open source only (recommended)",
-  open_weight: "Also try open-weight models",
+  open_source_only: "Open source only",
+  open_weight: "Also open-weight models",
   non_foss: "Any installed model",
+};
+
+/**
+ * The help line under the AI models button. "Recommended" stands here because the button has no room for it
+ * (board 24, tab 5), and only for the level it is true of; the other two levels have no help line.
+ */
+export const MODEL_POLICY_TIER_HELP: Partial<Record<ModelPolicyTierId, string>> = {
+  open_source_only: "Recommended. Uses only models with an open-source license.",
 };
 
 /** The line at the top of the Advanced page. No level numbers: a person only sees the switches. */

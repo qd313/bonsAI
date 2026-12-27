@@ -7,6 +7,7 @@ vi.mock("../../shared/deckyCall", () => ({
   formatDeckyRpcError: (e: unknown) => String(e),
 }));
 
+import { saveActiveChatSlotId } from "../plugin-shell/pluginStorage";
 import { fetchSessionRagChipCandidates } from "./sessionRagChipCandidates";
 
 const raw = (text: string, domain = "strategy") => ({ text, category: "strategy", prefer_ask_mode: "strategy", domain });
@@ -42,5 +43,23 @@ describe("fetchSessionRagChipCandidates: which chips the back end calls the clos
     call.mockResolvedValue({ ok: true, closest_count: 4, candidates: [raw("G1"), raw("Proton?", "compat")] });
     const out = await ask();
     expect(out.map((c) => c.closest === true)).toEqual([true, false]);
+  });
+});
+
+describe("fetchSessionRagChipCandidates: the chat that is open goes with the request", () => {
+  beforeEach(() => {
+    call.mockReset();
+    call.mockResolvedValue({ ok: true, candidates: [] });
+    window.localStorage.clear();
+  });
+
+  it("sends the open chat, and an empty text when no chat is open", async () => {
+    await ask();
+    saveActiveChatSlotId("chat-2");
+    await ask();
+    expect(call.mock.calls.map((c) => c[1])).toEqual([
+      ["1", "Game", "", ""],
+      ["1", "Game", "", "chat-2"],
+    ]);
   });
 });

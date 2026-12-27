@@ -153,6 +153,7 @@ function scrollPlaceFor(
   lastTop: number | null,
   coveredBelow: number,
   watch: LandingWatch | undefined,
+  least: boolean,
 ): { scrollTop: number; top: number; bottom: number; paneTop: number; bandTop: number; bandBottom: number } | null {
   const pane = findTabContentsScroll(root);
   if (!pane || pane === target) return null;
@@ -192,8 +193,8 @@ function scrollPlaceFor(
     bandBottom: paneTop + viewport - padBottom,
     scrollTop: planTabBodyScroll({
       current,
-      next: next?.box,
-      atStart: above.length === 0,
+      next: least ? undefined : next?.box,
+      atStart: !least && above.length === 0,
       scrollTop: pane.scrollTop,
       viewport,
       maxScroll,
@@ -201,7 +202,7 @@ function scrollPlaceFor(
       padBottom,
       /* The strip the next control would bring, when the tab draws one (the folded tabs' help strip). */
       nextPadBottom: next && watch?.coverOf ? steamPadBottom + Math.max(0, watch.coverOf(next.el)) : undefined,
-      stepFraction: watch?.stepFraction,
+      stepFraction: least ? 0 : watch?.stepFraction,
     }),
   };
 }
@@ -263,6 +264,8 @@ interface BodyState {
   lastPointerAt: number;
   /** The element `focusInTabBody` has just planned for, so its focus event does not plan a second step. */
   planned: HTMLElement | null;
+  /** The element `nudgeTabBodyTo` has just made room for, so its landing turns the page no further. */
+  nudged: HTMLElement | null;
   /** Counts the landings, so a late look-back (holdTabBodyStop) knows the ring has moved on since. */
   landings: number;
   /** The control holdTabBodyStop is keeping in place, and its top on the screen as the plan left it. */
@@ -279,15 +282,16 @@ const bodies = new Set<BodyState>();
  * runs is the drawn box, and a body drawn lower makes the pane's range longer. A page turn this plan writes is then
  * handed to the motion to draw, unless a row is being held in place. `again` places a control the ring has not just
  * landed on: no landing is counted and the watcher is not told of one, only asked what it covers for that control.
+ * `least` turns the page by no more than it takes to bring the control in, not by a step, and after a tap too.
  */
-function placeFor(body: BodyState, target: HTMLElement, again = false): boolean {
+function placeFor(body: BodyState, target: HTMLElement, again = false, least = false): boolean {
   body.motion?.settle();
   if (!again) body.landings += 1;
   const watch = body.tabId === null ? undefined : landingWatchers.get(body.tabId);
   const pointer = performance.now() - body.lastPointerAt < POINTER_QUIET_MS;
   const covered = Math.max(0, (again ? watch?.coverOf?.(target) : watch?.watcher(target, { pointer })) ?? 0);
-  if (pointer) return false;
-  const place = scrollPlaceFor(body.root, target, body.lastTop, covered, watch);
+  if (pointer && !least) return false;
+  const place = scrollPlaceFor(body.root, target, body.lastTop, covered, watch, least);
   if (!place) return false;
   body.lastTop = place.top;
   const pane = findTabContentsScroll(body.root);
@@ -356,6 +360,20 @@ export function keepTabBodyStopInView(el: HTMLElement, since: number): boolean {
   if (!body || body.lastPointerAt > since) return false;
   placeFor(body, el, true);
   return true;
+}
+
+/**
+ * Bring `el` into the band with the smallest turn of the page that does it, before the ring goes there: for a menu's rows
+ * and the button they stand over, where a page step would throw the menu a person has just opened across the screen. The
+ * ring's own landing then finds the control in view, and so does Steam's scroll, so neither moves the page again.
+ * Nothing happens to an element outside every tab body, or already in the band.
+ */
+export function nudgeTabBodyTo(el: HTMLElement): void {
+  for (const body of bodies) {
+    if (body.root === el || !body.root.contains(el)) continue;
+    placeFor(body, el, true, true);
+    body.nudged = el;
+  }
 }
 
 /**
@@ -467,7 +485,7 @@ export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, ta
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const body: BodyState = { root, tabId: tabId ?? null, lastTop: null, lastPointerAt: -Infinity, planned: null, landings: 0, held: null, motion };
+    const body: BodyState = { root, tabId: tabId ?? null, lastTop: null, lastPointerAt: -Infinity, planned: null, nudged: null, landings: 0, held: null, motion };
     bodies.add(body);
 
     const onPointer = () => {
@@ -480,7 +498,9 @@ export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, ta
         body.planned = null;
         return;
       }
-      placeFor(body, target);
+      const least = body.nudged !== null && target.contains(body.nudged);
+      body.nudged = null;
+      placeFor(body, target, false, least);
     };
     /* The ring left the body (the tab bar, a floating button outside it): the watcher hides what it showed. */
     const left = () => {

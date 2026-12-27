@@ -158,6 +158,9 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
   const firstNav = useFirstRunPopupNav(FIRST_SCREEN_ROWS, (_from, to) => (to === "foot" ? (okReadyRef.current ? FOOT_OK : FOOT_NOT_NOW) : null));
   const pcNav = useFirstRunPopupNav(PC_SCREEN_ROWS, (_from, to) => (to === "foot" ? PC_FOOT_BACK : to === "address" ? 0 : null));
   useRingOnOpen(() => (screen === "pc" ? pcNav.focusStop("foot", PC_FOOT_BACK) : firstNav.focusStop("foot", FOOT_NOT_NOW)), screen);
+  // Closing the popup drops any test still out: the address is remembered past the popup, so a late answer would
+  // otherwise pass the check above and switch the AI to the PC after "Not now".
+  useEffect(() => () => void probeSeq.current++, []);
 
   useEffect(() => {
     callDeckyWithTimeout<[], string>("get_deck_ip", [], DECKY_RPC_TIMEOUT_MS)

@@ -155,7 +155,7 @@ beforeEach(() => {
   const PLAIN_OTHER = "nomic-embed-text:latest";
   // bonsAI goes by the name only: it says a copy is not checked and its licence may differ, then which levels use it.
   const NOT_CHECKED = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
-  const KNOWN_WHY = `${NOT_CHECKED} “Open source only” passes it over. “Also try open-weight models” and “Any installed model” use it.`;
+  const KNOWN_WHY = `${NOT_CHECKED} “Open source only” passes it over. “Also open-weight models” and “Any installed model” use it.`;
   const UNKNOWN_WHY = `${NOT_CHECKED} bonsAI does not know this model, and uses it only if you allow that under Advanced.`;
 
   async function drawList(tier: ModelPolicyTierId, models: string[]) {
@@ -185,7 +185,7 @@ beforeEach(() => {
       expect(list.legend()).toContain("Dimmed: your licence setting would not use it.");
     });
 
-    it("Also try open-weight models: still tagged, no longer dimmed, and the words still say it is not checked", async () => {
+    it("Also open-weight models: still tagged, no longer dimmed, and the words still say it is not checked", async () => {
       const list = await drawList("open_weight", [COPY, PLAIN_OTHER]);
       expect(list.tagOf(COPY)).toBe("Community copy");
       expect(list.dim(COPY)).toBe(false);

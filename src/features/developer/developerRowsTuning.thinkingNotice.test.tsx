@@ -163,17 +163,49 @@ describe.each([
   ["with the page's focus", true],
   ["with the page's focus gone", false],
 ])("after the box closes and the screen is drawn anew, %s", (_name, focused) => {
-  it.each(["onAction", "onCancel"] as const)("the highlight is on the Thinking row again (%s)", (which) => {
+  /* Board 24, tab 3. On the Deck the highlight came back on Auto, and one more press of A undid the choice
+     (plan117-B4-TUNING-3.png). Each case: the level saved before, the level asked for, the box's answer, and the
+     level the rebuilt screen holds, which is the one the highlight must stand on. */
+  it.each([
+    ["Show thinking", "auto", "Deep", "onAction", "high", "Deep"],
+    ["Show thinking", "off", "Brief", "onAction", "low", "Brief"],
+    ["Keep it off, saved Off", "off", "Deep", "onCancel", "off", "Off"],
+    ["Keep it off, saved Auto", "auto", "Balanced", "onCancel", "auto", "Auto"],
+  ] as const)("%s (%s, then %s): the highlight is on the level the screen holds", (_case, saved, pick, which, held, on) => {
     const page = mountPanelPage();
     try {
-      render(<Tab />, { container: page.host });
-      press(page.host, "Thinking: Deep");
+      render(<Tab saved={saved} />, { container: page.host });
+      press(page.host, `Thinking: ${pick}`);
       answer(which);
       cleanup();
-      render(<Tab />, { container: page.host });
+      render(<Tab saved={held} />, { container: page.host });
       page.setFocused(focused);
       act(() => void restoreModalReturnFocus());
-      expect(page.ring()).toBe(button(page.host, "Thinking: Auto"));
+      expect(page.ring()).toBe(button(page.host, `Thinking: ${on}`));
+    } finally {
+      cleanup();
+      page.remove();
+    }
+  });
+});
+
+describe("walking the Thinking row, each level in a holder of its own", () => {
+  it("Right from Auto reaches all five, none twice, with the ringed one kept in view as Steam does", () => {
+    const page = mountPanelPage();
+    try {
+      render(<Tab saved="auto" />, { container: page.host });
+      const levels = ["Auto", "Off", "Brief", "Balanced", "Deep"].map((l) => button(page.host, `Thinking: ${l}`));
+      expect(levels.map((b) => b.parentElement!.parentElement)).toEqual(Array(5).fill(levels[0].parentElement!.parentElement));
+      act(() => page.steamMove(levels[0]));
+      const visited = [page.ring()];
+      for (let i = 1; i < levels.length; i++) {
+        // No handler of the plugin's claims Right, so it is Steam's own step along the one strip.
+        const result = page.press("onMoveRight", () => levels[i]);
+        expect(result).toBe("declined");
+        visited.push(page.ring());
+      }
+      expect(visited).toEqual(levels);
+      expect(new Set(visited).size).toBe(5);
     } finally {
       cleanup();
       page.remove();

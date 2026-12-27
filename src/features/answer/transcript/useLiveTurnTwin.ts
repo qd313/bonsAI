@@ -21,8 +21,14 @@
  * the same chat -- is its twin and inherits "live-slot-N" for as long as it is drawn; the next
  * live turn gets "live-slot-N+1". Refs are only read while rendering and only written once the
  * commit is in, so a render React throws away changes nothing.
+ *
+ * The answer's other names: what is kept about an answer outside React is filed under "live", then under the saved turn's
+ * id. That is Steam's node and the place a person left in it. `renameAnswer` moves it, once, as the saved
+ * twin is first drawn, also when the answer ended while Main was off the screen (`lastLive`). It runs in the render: the
+ * answer's own effects ask by the new name, and they run before this hook's.
  */
 import React, { useLayoutEffect, useRef } from "react";
+import { renameAnswer } from "../../../shared/dpad/answerBubbleElRegistry";
 
 export type LiveTurnTwin = {
   /** The React key of the live turn's row. */
@@ -32,6 +38,12 @@ export type LiveTurnTwin = {
   /** The saved turn that took over from the live turn on THIS commit, else null. */
   twinNow: string | null;
 };
+
+/**
+ * The live turn as it was last drawn, and the saved turns above it then. Kept outside the component: an answer can end
+ * while another tab is open, and the transcript that comes back has never drawn it live.
+ */
+let lastLive: { above: Set<string>; chatId: string | null } | null = null;
 
 export function useLiveTurnTwin(
   showLiveTurn: boolean,
@@ -55,7 +67,14 @@ export function useLiveTurnTwin(
       ? newest
       : null;
 
+  /* The written answer has its saved name now. Before the answer is drawn under it: the fold and the way back ask by name. */
+  if (lastLive && !showLiveTurn && lastLive.chatId === chatId && newest !== undefined && !lastLive.above.has(newest)) {
+    renameAnswer("live", newest);
+    lastLive = null;
+  }
+
   useLayoutEffect(() => {
+    lastLive = showLiveTurn ? { above: new Set(archivedIds), chatId } : null;
     if (twinNow) {
       inheritedRef.current.set(twinNow, liveSlotKey);
       counterRef.current += 1;

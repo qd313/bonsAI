@@ -4,21 +4,24 @@ Purpose: The answers keep a boss the player has not named under a cover, and a s
 words before anything is asked. This file decides, for one request, whether a note's name may stand on a
 button: a boss, an enemy or a place only once the player has said it, everything else always. A few notes are
 stored as an ordinary rule or item but give the story away by their name alone (something that opens after the
-ending, say). The library marks those, and they wait the same way.
+ending, say). The library marks those, and they wait the same way. It also decides which words the button of a boss
+or an enemy takes: "How do I beat X?" only once the player has asked how to beat X, else "What should I know about X?".
 
 Used for: knowledge_base_chips.py, when it picks the running game's own buttons and when it moves the notes
 closest to the last question to the front.
 
 Solves: In Hades, just started, the buttons named a late boss and a late area while the answer above them hid
-the same things. Whether names are held back at all, and what counts as "said", are asked of the answers' own
+the same things. And after "Who is Wheatley?" a button asked how to beat him, which gives away that you fight
+him. Whether names are held back at all, and what counts as "said", are asked of the answers' own
 rules (spoiler_cover_required, name_appears_in_text), so a button and an answer cannot disagree.
 
-Does not: Read the chat, decide which notes carry the mark (that is "comes_late" in data/kb), choose the order of the buttons, or change a button's words. It
+Does not: Read the chat, decide which notes carry the mark (that is "comes_late" in data/kb), choose the order of the buttons, or write a button's words. It
 covers nothing in an answer.
 """
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from dataclasses import dataclass
 
@@ -30,6 +33,18 @@ from backend.spoilers.strategy_spoiler_policy import name_appears_in_text, spoil
 # (spoiler_risk_service._HIGH_SPOILER_SECTION_TYPES). A test keeps this list equal to those two.
 HELD_BACK_KINDS = frozenset(
     {"boss", "enemy", "dungeon", "quest", "area", "ending", "story", "puzzle", "secret"}
+)
+
+# A question that asks how to win a fight. Narrow on purpose: missing one leaves the plain words on the button,
+# while taking a story question for one ("does X die", "how does X kill them") would give the fight away.
+_ASKS_HOW_TO_WIN = re.compile(
+    r"\bhow (?:(?:do|can|should|would|could) (?:i|we|you)|to)\b[^.?!]*\b(?:beat|defeat|kill|fight|get past)\b"
+    r"|\b(?:way|trick|tips?|advice|strategy|tactics?) (?:to|for) (?:beat|defeat|kill|fight)(?:ing)?\b"
+    r"|\bhelp(?: me)? (?:to )?(?:beat|defeat)\b"
+    r"|\b(?:can['’]?t|cannot) (?:beat|defeat|kill|get past)\b"
+    r"|\bstuck (?:on|at|against)\b"
+    r"|\bkeeps? (?:killing|beating) me\b",
+    re.IGNORECASE,
 )
 
 
@@ -66,6 +81,18 @@ class ChipNameRule:
         if not self.covered or (kind.lower() not in HELD_BACK_KINDS and (kind, name) not in self.late):
             return True
         return name_appears_in_text(self.player_words, name)
+
+    def worded_as(self, kind: str, name: str) -> str:
+        """The kind whose words this note's button takes. "How do I beat X?" and "How do I deal with X?" say
+        that X is fought, so where names are covered a boss or an enemy keeps those words only once one question both
+        names it and asks how to win. Otherwise it takes the plain words ("What should I know about X?")."""
+        if kind.lower() not in ("boss", "enemy") or not self.covered:
+            return kind
+        asked = any(
+            _ASKS_HOW_TO_WIN.search(line) and name_appears_in_text(line, name)
+            for line in self.player_words.splitlines()
+        )
+        return kind if asked else ""
 
     def may_come_forward(self, kind: str, name: str, *, offered: bool, question: str) -> bool:
         """Whether a note close to the last question may move to the front. ``offered``: it is among the

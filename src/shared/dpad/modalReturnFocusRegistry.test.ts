@@ -177,7 +177,7 @@ describe("modal return-focus registry", () => {
     expect(restoreModalReturnFocus()).toBe(true);
   });
 
-  // Settings -> Data's two confirm-modal openers (plan 32 bug 4): Clear cache... and
+  // Settings -> Data's two confirm-modal openers (plan 32 bug 4): Clear session... and
   // Clear all data... never armed the registry before, so Steam picked the return focus itself and
   // landed on a hidden tab button (runs/CLEAR-CACHE-01-b and -c).
   it("round-trips the settings-clear-cache id", () => {

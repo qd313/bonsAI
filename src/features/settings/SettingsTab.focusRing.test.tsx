@@ -59,7 +59,7 @@ describe("Settings tab: a focused button always shows a ring", () => {
       ...getAllByLabelText(/^Set picture quality to /).map((b): [string, HTMLElement] => ["screenshot " + b.textContent, b]),
       ["character picker", container.querySelector("button.bonsai-ai-character-picker-open") as HTMLElement],
       ["accent", container.querySelector("button.bonsai-accent-intensity-trigger") as HTMLElement],
-      ["clear cache", getByText("Clear cache...").closest("button") as HTMLElement],
+      ["clear cache", getByText("Clear session...").closest("button") as HTMLElement],
       ["clear all data", getByText("Clear all data...").closest("button") as HTMLElement],
     ];
     expect(buttons.length).toBeGreaterThanOrEqual(6);

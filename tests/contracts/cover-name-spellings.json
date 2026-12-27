@@ -1,0 +1,14 @@
+{
+  "about": "Every spelling of a cover's opening mark that is taken for one, by the back end (spell_cover_names, tests/test_covers_beside_broken_marks.py) and by the screen (spellCoverNames, src/features/spoilers/coversBesideBrokenMarks.test.tsx).",
+  "openers": [
+    "```bonsai_spoiler",
+    "``` bonsai-spoiler",
+    "``` bonsai_spoiler",
+    "```\tbonsai_spoiler",
+    "```BONSAI_SPOILER",
+    "```Bonsai-Spoiler",
+    "````bonsai_spoiler",
+    "~~~bonsai_spoiler",
+    "``` bonsai_spoiler:"
+  ]
+}

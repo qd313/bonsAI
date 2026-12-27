@@ -224,8 +224,9 @@ ${ROOT} .bonsai-chat-title__icon svg {
   stroke-linejoin: round;
   display: block;
 }
-/* Greyed: still a stop, A does nothing (the delete icon at the new-chat spot, as the menu's Delete chat). */
-${ROOT} .bonsai-chat-title__icon[data-off="true"] {
+/* Greyed: still a stop, A does nothing (the delete icon at the new-chat spot, as the menu's Delete chat). Only
+   the picture fades: fading the button would fade its highlight too. */
+${ROOT} .bonsai-chat-title__icon[data-off="true"] svg {
   opacity: 0.45;
 }
 ${ROOT} .bonsai-chat-title__icon.gpfocus,

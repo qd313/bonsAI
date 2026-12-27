@@ -82,7 +82,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from backend.strategy.broken_box_close import close_broken_box
-from backend.strategy.truncated_json_repair import _repair_truncated_json
+from backend.strategy.truncated_json_repair import _repair_truncated_json, add_missing_end_brackets
 
 # Must match the prefix composed by the Deck plugin when the user picks a branch.
 STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
@@ -97,6 +97,7 @@ _BRANCH_FENCE_NAME_RE = re.compile(_BRANCH_FENCE_NAME, re.IGNORECASE)
 _FENCE_OPEN_PREFIX_RE = re.compile(r"```\s*" + _BRANCH_FENCE_NAME, re.IGNORECASE)
 _FENCE_OPEN_RE = re.compile(r"```\s*" + _BRANCH_FENCE_NAME + r"\b[^\n]*\n?", re.IGNORECASE)
 _CHECKLIST_FENCE_OPEN = "```bonsai-strategy-checklist"
+_ANOTHER_BLOCK_RE = re.compile(_BRANCH_FENCE_NAME + r'|bonsai-strategy-checklist|"(?:options|label)"', re.IGNORECASE)
 # Models often emit ```json for the branch payload instead of the canonical fence name.
 _JSON_FENCE_OPEN_RE = re.compile(r"```(?:json|JSON)?\s*\n", re.MULTILINE)
 # Some models emit this tag with parenthesized JSON (often URL-encoded) instead of a markdown fence.
@@ -375,6 +376,10 @@ def _extract_fence(raw_text: str) -> tuple[str, dict[str, Any] | None]:
         after_close = ""
 
     payload = _coerce_branch_payload_from_blob(json_blob)
+    # The model's slip, a bracket left out just before the end, is mended only in a lone list: beside another
+    # block of ours, mending would take this one out and leave the other one's words on the screen.
+    if payload is None and not _ANOTHER_BLOCK_RE.search(head + after_close):
+        payload = _coerce_branch_payload_from_blob(add_missing_end_brackets(json_blob))
     if payload is None:
         return text, None
 

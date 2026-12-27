@@ -30,6 +30,8 @@
  * between the buttons. The only move handlers are the section's edge hand-offs (`nav`), put on that `Focusable`
  * because a Decky `Button` keeps no move handler: Up from the first stop of a section goes to the section's
  * line, Down from the last goes to the next line. Everything between is Steam's own step along the tab's column.
+ * A row that must hand the highlight to one chosen button (`optionNavs`) puts each button in a `Focusable` of
+ * its own, which holds that button's Steam node.
  */
 import React from "react";
 import { Button, Focusable, PanelSectionRow } from "@decky/ui";
@@ -63,8 +65,8 @@ export type DeveloperOptionRowProps<T extends string | number> = {
   nav?: EdgeNav;
   /** The row's own element, for a row the highlight has to be handed back to. */
   hostRef?: React.Ref<HTMLDivElement>;
-  /** Filled by Steam with the button strip's node, for that hand-over. */
-  navRef?: NavRefHolder;
+  /** One holder per option, filled by Steam with that button's node, for that hand-over. */
+  optionNavs?: ReadonlyArray<NavRefHolder>;
 };
 
 /**
@@ -83,7 +85,7 @@ export function DeveloperOptionRow<T extends string | number>({
   optionHelp,
   nav,
   hostRef,
-  navRef,
+  optionNavs,
 }: DeveloperOptionRowProps<T>): React.ReactElement {
   const many = options.length >= 4;
   const most = options.length >= 5;
@@ -95,14 +97,14 @@ export function DeveloperOptionRow<T extends string | number>({
           <Focusable
             flow-children="horizontal"
             style={{ display: "flex", gap: most ? 4 : 6, width: "100%" }}
-            {...({ navRef, ...nav } as Record<string, unknown>)}
+            {...({ ...nav } as Record<string, unknown>)}
           >
-            {options.map((option) => {
+            {options.map((option, index) => {
               const active = option.value === activeValue;
-              return (
+              const button = (
                 <Button
                   className={FOCUS_RING_BTN_CLASS}
-                  key={option.value}
+                  key={optionNavs ? undefined : option.value}
                   onClick={() => onSelect(option.value)}
                   style={{
                     flex: 1,
@@ -123,6 +125,16 @@ export function DeveloperOptionRow<T extends string | number>({
                 >
                   {option.label}
                 </Button>
+              );
+              if (!optionNavs) return button;
+              return (
+                <Focusable
+                  key={option.value}
+                  style={{ flex: 1, minWidth: 0, display: "flex" }}
+                  {...({ navRef: optionNavs[index] } as Record<string, unknown>)}
+                >
+                  {button}
+                </Focusable>
               );
             })}
           </Focusable>

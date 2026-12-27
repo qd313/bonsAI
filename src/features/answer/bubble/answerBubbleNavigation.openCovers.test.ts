@@ -30,7 +30,7 @@ import {
   type AnswerShape,
   type Box,
 } from "../../../test-harness/deckAnswerWalk";
-import { registerAnswerBubbleNav } from "../../../shared/dpad/answerBubbleElRegistry";
+import { answerBubbleNav } from "../../../shared/dpad/answerBubbleElRegistry";
 import { registerOpenCoverHideLine } from "../../../shared/dpad/spoilerFenceRegistry";
 
 // Down into an opened cover lands on its "tap to hide" line, from every side, and Up is the mirror.
@@ -202,7 +202,7 @@ import { registerOpenCoverHideLine } from "../../../shared/dpad/spoilerFenceRegi
   describe.each([...ENDINGS, ...OTHERS])("an answer with an opened cover ($name)", (shape) => {
     beforeEach(() => {
       resetDeckAnswerWalk();
-      registerAnswerBubbleNav("turn-1", { current: null });
+      answerBubbleNav("turn-1").current = null;
     });
 
     it.each(SCREENS)("$rule glide, dock at $dockTop, Steam's top margin $margin: Down from the row above, then Up and out", (screen) => {
@@ -229,7 +229,7 @@ import { registerOpenCoverHideLine } from "../../../shared/dpad/spoilerFenceRegi
   describe("turning back Up inside an opened cover taller than the screen", () => {
     beforeEach(() => {
       resetDeckAnswerWalk();
-      registerAnswerBubbleNav("turn-1", { current: null });
+      answerBubbleNav("turn-1").current = null;
     });
 
     it.each(SCREENS)("$rule glide, dock at $dockTop, Steam's top margin $margin: Up from the section's box goes back to tap to hide, then out", (screen) => {
@@ -246,7 +246,7 @@ import { registerOpenCoverHideLine } from "../../../shared/dpad/spoilerFenceRegi
   describe("the ring on the whole answer, on none of its sections", () => {
     beforeEach(() => {
       resetDeckAnswerWalk();
-      registerAnswerBubbleNav("turn-1", { current: null });
+      answerBubbleNav("turn-1").current = null;
     });
 
     it.each(RULES)("%s glide: Down goes to the opened cover's tap to hide line", (rule) => {
@@ -265,12 +265,12 @@ import { registerOpenCoverHideLine } from "../../../shared/dpad/spoilerFenceRegi
   describe("Steam gives the ring back to the stop it last had in the answer", () => {
     beforeEach(() => {
       resetDeckAnswerWalk();
-      registerAnswerBubbleNav("turn-1", { current: null });
+      answerBubbleNav("turn-1").current = null;
     });
 
     const screen = { rule: "padded", dockTop: 290, margin: true } as const;
     const remembers = (el: () => HTMLElement) =>
-      registerAnswerBubbleNav("turn-1", { current: { TakeFocus: () => (el().focus(), true) } });
+      answerBubbleNav("turn-1").current = { TakeFocus: () => (el().focus(), true) };
 
     it.each(["hide 1", "word 1"])("last on %s: Down from the row above lands on tap to hide", (last) => {
       const { a, byName, nameOf } = setUp(ENDINGS[1]!, screen);

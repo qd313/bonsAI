@@ -1,7 +1,7 @@
 """Title: How long the last answers took, kept and read back
 
 Purpose: Prove the small file of past waits: a first wait has no usual time, a third one does; the usual
-time is the middle of the last five; game and no game, loaded and not loaded, each AI and each machine
+time is the middle of the last five; each game and no game, loaded and not loaded, each AI and each machine
 are kept apart; Clear all data removes the file.
 
 Used for: backend.ask.answer_wait_times.
@@ -31,6 +31,7 @@ from backend.settings.plugin_data_reset import wipe_settings_dir_contents  # noq
 
 MODEL = "gemma4:e2b-it-qat"
 DECK = "http://127.0.0.1:11434"
+HOLLOW = "Hollow Knight"
 
 
 class _Folder(unittest.TestCase):
@@ -39,7 +40,7 @@ class _Folder(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.folder = tmp.name
 
-    def add(self, first_ms: int, *, kind: str = "quick", game: bool = False,
+    def add(self, first_ms: int, *, kind: str = "quick", game: str = "",
             loaded: bool = True, model: str = MODEL, base: str = DECK, load_ms: int = 5) -> None:
         self.assertTrue(
             waits.add_wait(
@@ -48,7 +49,7 @@ class _Folder(unittest.TestCase):
             )
         )
 
-    def usual(self, *, game: bool = False, loaded: bool = True, model: str = MODEL, base: str = DECK):
+    def usual(self, *, game: str = "", loaded: bool = True, model: str = MODEL, base: str = DECK):
         return waits.usual_first_ms(self.folder, model, base, game, loaded)
 
 
@@ -67,12 +68,30 @@ class TheUsualTime(_Folder):
 
     def test_unlike_waits_are_never_mixed(self) -> None:
         self.add(1000)
-        for other in ({"game": True}, {"loaded": False}, {"model": "qwen3.5:4b"}, {"base": "http://192.168.1.5:11434"}):
+        for other in ({"game": HOLLOW}, {"loaded": False}, {"model": "qwen3.5:4b"}, {"base": "http://192.168.1.5:11434"}):
             with self.subTest(other=other):
                 self.assertIsNone(self.usual(**other))
-        self.add(24500, game=True)
+        self.add(24500, game=HOLLOW)
         self.assertEqual(self.usual(), 1000)
-        self.assertEqual(self.usual(game=True), 24500)
+        self.assertEqual(self.usual(game=HOLLOW), 24500)
+
+    def test_each_game_has_its_own_times(self) -> None:
+        self.add(9000, game=HOLLOW)
+        self.assertIsNone(self.usual(game="God of War"))  # a light game says nothing about a heavy one
+        self.add(30000, game="God of War")
+        self.assertEqual(self.usual(game="God of War"), 30000)
+        self.assertEqual(self.usual(game=HOLLOW), 9000)
+
+    def test_a_file_from_before_still_gives_its_times_with_no_game(self) -> None:
+        row = {"at": 1, "kind": "quick", "first_ms": 4000, "load_ms": 5, "read_ms": None}
+        sorts = {f"{MODEL}|{DECK}|game|loaded": [dict(row, first_ms=8000)], f"{MODEL}|{DECK}|no game|loaded": [row]}
+        with open(os.path.join(self.folder, waits.WAITS_FILENAME), "w", encoding="utf-8") as handle:
+            json.dump({"last": {"model": MODEL, "base": DECK}, "waits": sorts}, handle)
+        self.assertEqual(self.usual(), 4000)
+        self.assertEqual(waits.last_used(self.folder), (MODEL, DECK))
+        self.assertIsNone(self.usual(game=HOLLOW))  # "game" was any game at all, so it speaks for none
+        self.add(2000, game=HOLLOW)
+        self.assertEqual(self.usual(game=HOLLOW), 2000)
 
     def test_a_name_without_a_tag_is_the_same_ai_as_its_latest(self) -> None:
         self.add(1000, model="llama3")
@@ -88,16 +107,16 @@ class TheUsualTime(_Folder):
         self.assertEqual(len([r for r in bucket if r["kind"] == "deep"]), 1)  # many quick ones do not push it out
 
     def test_how_long_the_ai_usually_takes_to_load(self) -> None:
-        self.assertIsNone(waits.usual_load_ms(self.folder, MODEL, DECK, False))
+        self.assertIsNone(waits.usual_load_ms(self.folder, MODEL, DECK, ""))
         for load_ms in (6000, 7000, 8000):
             self.add(9000, loaded=False, load_ms=load_ms)
         self.add(1000, loaded=True, load_ms=5)
-        self.assertEqual(waits.usual_load_ms(self.folder, MODEL, DECK, False), 7000)
+        self.assertEqual(waits.usual_load_ms(self.folder, MODEL, DECK, ""), 7000)
 
     def test_a_damaged_file_gives_no_time_and_is_replaced(self) -> None:
         path = os.path.join(self.folder, waits.WAITS_FILENAME)
         for damaged in ("{not json", "[1, 2]", '{"waits": {"a": 3}, "last": 7}',
-                        '{"waits": {"%s": [{"first_ms": "soon"}, 4]}}' % waits.bucket_key(MODEL, DECK, False, True)):
+                        '{"waits": {"%s": [{"first_ms": "soon"}, 4]}}' % waits.bucket_key(MODEL, DECK, "", True)):
             with self.subTest(damaged=damaged):
                 with open(path, "w", encoding="utf-8") as handle:
                     handle.write(damaged)
@@ -108,7 +127,7 @@ class TheUsualTime(_Folder):
                 os.remove(path)
 
     def test_no_folder_saves_nothing_and_says_so(self) -> None:
-        self.assertFalse(waits.add_wait("", model=MODEL, base=DECK, game=False, loaded=True, kind="quick",
+        self.assertFalse(waits.add_wait("", model=MODEL, base=DECK, game="", loaded=True, kind="quick",
                                         first_ms=1))
 
     def test_clear_all_data_removes_the_file(self) -> None:

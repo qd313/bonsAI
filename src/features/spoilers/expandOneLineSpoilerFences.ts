@@ -144,11 +144,15 @@ function closeBoldBeforeBlock(line: string): string {
   return `${before}\n${rest.slice(0, end)}${after}`;
 }
 
-/** A cover's name with a colon stuck to it, which makes it another name to Markdown. */
-const NAME_WITH_COLON_RE = /((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):/gi;
+/** A cover's opening mark in any spelling that is taken for one (tests/contracts/cover-name-spellings.json), and a
+ *  colon stuck to the name, which makes it another name to Markdown. The back end does the same in
+ *  spell_cover_names. */
+const COVER_NAME_RE = /(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler(:?)/gi;
 
 export function expandOneLineSpoilerFences(written: string): string {
-  const text = written.replace(NAME_WITH_COLON_RE, "$1 ");
+  const text = written.replace(COVER_NAME_RE, (_all, mark: string, colon: string) =>
+    `${mark}bonsai-spoiler${colon ? " " : ""}`
+  );
   if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   const ownLines = repairEmptyLabelMarks(closed)

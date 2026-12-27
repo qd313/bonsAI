@@ -25,7 +25,16 @@ const contract = JSON.parse(
   readFileSync(resolve(repoRoot(), "tests", "contracts", "covers-beside-broken-marks.json"), "utf-8")
 ) as Record<string, unknown>;
 const hidden = contract.hidden as string;
-const CASES = Object.values(contract).filter(Array.isArray).flat() as Case[];
+const { openers } = JSON.parse(
+  readFileSync(resolve(repoRoot(), "tests", "contracts", "cover-name-spellings.json"), "utf-8")
+) as { openers: string[] };
+/** The same hidden words under the cover's name in every spelling that is taken for it, as the AI wrote it. */
+const SPELLED: Case[] = openers.map((opener) => ({
+  name: JSON.stringify(opener),
+  written: `Go left.\n\n${opener}\n${contract.hidden as string}\n${opener[0]!.repeat(opener.search(/[^`~]/))}\n\nThen rest at the bench.`,
+  shown: ["Go left.", "Then rest at the bench."],
+}));
+const CASES = [...(Object.values(contract).filter(Array.isArray).flat() as Case[]), ...SPELLED];
 const F = "`".repeat(3);
 const HIDDEN_START = "The boss";
 
@@ -61,7 +70,8 @@ describe("a cover beside a broken mark", () => {
     it(`stands shut in the finished answer, with every other word there, and opens (${c.name})`, () => {
       const { container } = draw(c.finished ?? c.written, false)!;
       expect(container.textContent).not.toContain(HIDDEN_START);
-      expect(container.textContent).not.toContain("bonsai-spoiler");
+      // A stray closing tag the AI wrote is words like any other; the cover's own label never shows.
+      expect(container.textContent!.split("</bonsai-spoiler>").join("")).not.toContain("bonsai-spoiler");
       for (const words of c.shown) expect(container.textContent).toContain(words.replace(/\*\*/g, ""));
       fireEvent.click(container.querySelector(".bonsai-spoiler-reveal-target button") as HTMLElement);
       expect(container.textContent).toContain(hidden);

@@ -2,7 +2,7 @@
 
 Purpose: A community copy is a model whose name has a part before the slash (someone/qwen3:8b, or with a site
 in front, hf.co/someone/qwen3-4b-gguf). The maintainer picked, on mock-up board 6 (tab 4, B): it is used from the
-middle level ("Also try open-weight models") up, as copies of open-weight families (a Mistral or Llama copy) already
+middle level ("Also open-weight models") up, as copies of open-weight families (a Mistral or Llama copy) already
 are, and "Open source only" still passes it over.
 Used for: Pinning that at the level a question is answered at: which models a question may try, per level.
 Solves: A copy of an open-source family sat in "unknown", which only the top level with its switch lets through, so

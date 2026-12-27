@@ -578,6 +578,10 @@ Entry: **Change bonsAI's own settings by asking**. Asked for by the maintainer o
 
 **Order:** after [plan 115](planning/115-the-simpler-app.md). It merges Mode, Reply style and Thinking into one control, renames rows and adds the permission card in the chat, so a list written before it would be written twice.
 
+**The entry's words before 26 December 2026,** when the pick on board 25 changed them:
+
+> Type or say "make the text bigger" or "hide more spoilers" and bonsAI offers the change on a small card under the question: the setting, what it is now, what it would become. Nothing changes until you press yes, and Undo puts it back.
+
 ## On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)
 
 The reply streamed as plain text with no cover at any point. It was only in the hand-testing pages: row

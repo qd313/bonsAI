@@ -22,6 +22,7 @@ import { toaster } from "@decky/api";
 import { AllowSaveBox } from "./AllowSaveBox";
 import { DesktopNoteSaveModal } from "./DesktopNoteSaveModal";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
+import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { permissionBridge } from "../permissions/savePermission";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
@@ -149,16 +150,19 @@ export function useDesktopNoteSaveModal({
     if (!filesystemWrite && kidsLocked()) {
       returnTabRef.current = currentTab;
       const handle = showModal(
-        <div style={{ padding: 16, maxWidth: 420 }}>
-          <PermissionDenyAction
-            capability="filesystem_write"
-            message="Enable Save files to Desktop in Settings, under Permissions, to save notes to Desktop."
-            onJump={(capability) => {
-              jumpToPermission(capability);
-              finalizeShowModalAndRestoreActiveTab(() => handle.Close());
-            }}
-          />
-        </div>,
+        /* The wrapper carries the white frame's rule out to the popup: the gray button hides Steam's own. */
+        <BonsaiModalScope>
+          <div style={{ padding: 16, maxWidth: 420 }}>
+            <PermissionDenyAction
+              capability="filesystem_write"
+              message="Enable Save files to Desktop in Settings, under Permissions, to save notes to Desktop."
+              onJump={(capability) => {
+                jumpToPermission(capability);
+                finalizeShowModalAndRestoreActiveTab(() => handle.Close());
+              }}
+            />
+          </div>
+        </BonsaiModalScope>,
       );
       return;
     }

@@ -105,6 +105,7 @@ MAX_SUMMARY_TEXT_LEN = 2_000
 MAX_SUMMARY_TURN_ID_LEN = 64
 MAX_SUMMARY_MODEL_LEN = 120
 MAX_SUMMARY_WRITTEN_AT_LEN = 40
+MAX_SUMMARY_GAMES = 40
 MAX_SUBJECT_GAME_KEY_LEN = 200
 MAX_SUBJECT_TEXT_LEN = 200
 SLOTS_SUBDIR = "chat_slots"
@@ -322,6 +323,11 @@ def _normalize_summary(raw: Any) -> dict[str, Any] | None:
     suggested = " ".join(str(raw.get("suggested_title") or "").split())[:MAX_SUGGESTED_TITLE_CHARS]
     if suggested:
         summary["suggested_title"] = suggested
+    # The games it speaks of, the last one asked about last. An empty list means none could be told; a summary
+    # saved without the key does not say, and is told to the AI whatever game the next question is about.
+    if isinstance(raw.get("games"), list):
+        names = [g.strip()[:MAX_KB_NOTE_GAME_TITLE_LEN] for g in raw["games"] if isinstance(g, str) and g.strip()]
+        summary["games"] = names[-MAX_SUMMARY_GAMES:]
     # How likely the summary is to spoil the game. Kept only as a level plus known codes
     # (``clean_spoiler_chance``); "absent, not empty", so a summary saved without this key
     # loads and saves unchanged.

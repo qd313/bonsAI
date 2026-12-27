@@ -5,7 +5,8 @@
  *          from the Search tab: Down from the last row (the last note, or the last match) held still. Now, with the
  *          bar drawn, Down from any stop of the last row lands on Cancel by Steam's transfer, and Up or B goes back
  *          to that stop; if it has gone meanwhile, to the tab's last row. With no bar, Down there holds still as
- *          before. The real tab, inside the real tab-body root, in a pane taller than the screen, with the real bar
+ *          before. The way back still works after the panel is closed and opened with the ring on Cancel (plan 118).
+ *          The real tab, inside the real tab-body root, in a pane taller than the screen, with the real bar
  *          after the pane; the shared checks are tabEndBarSuite.tsx's.
  * Used for: useSearchNav.ts (Down from the last row), JobBar.tsx (`takeJobBar` and the way back).
  * Does not: Prove Steam's own ring moves on the device: that is the Deck check.
@@ -22,12 +23,13 @@ const api = vi.hoisted(() => ({
 vi.mock("./searchApi", () => api);
 vi.mock("@decky/ui", async () => (await import("../../test-harness/tabEndBarWalk")).deckyUiForTabEnds());
 
-import { mountTabEnd, tabsBox, type TabRow } from "../../test-harness/tabEndBarWalk";
+import { mountTabEnd, tabsBox, type TabEndWalk, type TabRow } from "../../test-harness/tabEndBarWalk";
 import { BAR_CANCEL, startDownload, tabEndMount, tabEndRouteSuite, type TabEndCase } from "../../test-harness/tabEndBarSuite";
 import { TabBodyFocusRoot } from "../plugin-shell/TabBodyFocusRoot";
 import { JobBar } from "../downloads/JobBar";
 import { SearchTab } from "./SearchTab";
 import { resetSearchSaved } from "./searchTabStore";
+import { endJob } from "../downloads/runningJobs";
 import { CHATS, GAME_NOTES, NOTES } from "./searchTabTestKit";
 
 const noteLabel = (n: (typeof NOTES)[number]) => `${n.text}, ${n.game_title || "every game"}, ${n.on ? "on" : "off"}`;
@@ -86,4 +88,40 @@ describe("Search: the stop the ring came from has gone while it is on Cancel", (
     const notes = Array.from(w.page.host.querySelectorAll<HTMLElement>(".bonsai-search__note"));
     expect(w.page.ring(), "Up lands on the last note now drawn").toBe(notes[notes.length - 1]);
   });
+});
+
+/* The panel closed and opened again: the bar lives on, but the Search tab under it is a new one. */
+describe("Search: the panel is opened again with the ring on the bar's Cancel", () => {
+  const flush = () => act(async () => new Promise<void>((r) => setTimeout(r, 200)));
+  const reopenedOnCancel = async (): Promise<TabEndWalk> => {
+    const first = await tabEndMount(searchCase);
+    startDownload();
+    first.putRingOn(LAST_NOTE);
+    first.press("onMoveDown");
+    expect(first.ringName()).toBe(BAR_CANCEL);
+    first.remove();
+    const again = await tabEndMount(searchCase);
+    again.putRingOn(BAR_CANCEL);
+    return again;
+  };
+
+  for (const focused of [true, false]) {
+    const where = focused ? "" : " (the page's focus lost)";
+    it(`the download is cancelled: the ring goes back to the note it came from, not to All games${where}`, async () => {
+      const w = await reopenedOnCancel();
+      w.page.setFocused(focused);
+      act(() => endJob("ollama-setup"));
+      await flush();
+      expect(w.barShows()).toBe(false);
+      expect(w.ringName()).toBe(LAST_NOTE);
+    });
+
+    it(`Up from Cancel goes back to the note it came from${where}`, async () => {
+      const w = await reopenedOnCancel();
+      w.page.setFocused(focused);
+      w.press("onMoveUp");
+      await flush();
+      expect(w.ringName()).toBe(LAST_NOTE);
+    });
+  }
 });

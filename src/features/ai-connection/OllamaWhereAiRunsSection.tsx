@@ -133,6 +133,7 @@ import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 
 export type { OllamaWhereAiRunsSectionProps } from "./OllamaWhereAiRunsSection.types";
 
@@ -298,8 +299,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * from "Start the AI with the Deck" past Update onto Browse. A move onto a
    * switch is Steam's transfer onto its wrapper, then a plain focus on the switch itself if that did not land it.
    */
-  const runSwitchNavRef = useRef<SteamNode>(null);
-  const bootSwitchNavRef = useRef<SteamNode>(null);
+  const runSwitchNavRef = bonsaiSettingRowNav("run-on-deck") as { current: SteamNode };
+  const bootSwitchNavRef = bonsaiSettingRowNav("autostart") as { current: SteamNode };
   const focusLocalToggle = useCallback(
     (): boolean => takeRowThenFocus(runSwitchNavRef, innermostStop(ollamaLocalToggleNavRef.current)),
     [],
@@ -318,7 +319,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const testConnectionGreyed = !ollamaLocalOnDeck && (connectionTesting || !ollamaIp.trim());
 
   /* Find LAN's own Steam node: after its box closes the ring comes back through Steam's transfer, then a plain focus if that did not land it. */
-  const findLanNavRef = useRef<SteamNode>(null);
+  const findLanNavRef = bonsaiSettingRowNav("find-on-lan") as { current: SteamNode };
   const findLanBtnRef = useRef<HTMLButtonElement | null>(null);
   const takeFindLan = useCallback((): boolean => takeRowThenFocus(findLanNavRef, findLanBtnRef.current), []);
   /*
@@ -341,7 +342,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     [namedOllamaHosts.length],
   );
   /* The connection row's Steam nodes, so a move onto Test connection (Down from the address, Left from Find LAN) is a transfer. */
-  const testRowNavRef = useRef<SteamNode>(null);
+  const testRowNavRef = bonsaiSettingRowNav("test-connection") as { current: SteamNode };
   const takeTestConnection = useCallback(
     (): boolean => takeRowThenFocus(testRowNavRef, connectionTestBtnRef?.current),
     [connectionTestBtnRef],

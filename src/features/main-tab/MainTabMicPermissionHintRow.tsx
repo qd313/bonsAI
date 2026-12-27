@@ -31,7 +31,7 @@ import {
   type NavRefHolder,
 } from "../../shared/dpad/navFocusRegistry";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
-import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
+import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
 type Props = {
@@ -146,7 +146,7 @@ export function MainTabMicPermissionHintRow({ fullBleedRowStyle, onNavigateToPer
               ref={buttonRefs[0]}
               className={FOCUS_RING_BTN_CLASS}
               onClick={() => onNavigateToPermissions("microphone_access")}
-              style={{ fontSize: textPx(11), padding: "4px 10px", minHeight: 34 }}
+              style={{ ...SETTINGS_GLASS_BTN, width: "fit-content" }}
             >
               Open Permissions
             </Button>

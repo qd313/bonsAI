@@ -68,6 +68,7 @@ import { AboutSection, type AboutSectionProps } from "./sections/AboutSection";
 import type { VoiceSttModelId } from "./bonsaiSettingsSchema";
 import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
 import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { FoldAllButton } from "../folded-tabs/FoldAllButton";
 import { TabHelpStrip } from "../folded-tabs/TabHelpStrip";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
@@ -212,6 +213,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 checked={unifiedInputPersistenceMode === "persist_all"}
                 onChange={(checked) => setUnifiedInputPersistenceMode(checked ? "persist_all" : "no_persist")}
                 nav={{ onMoveDown: down("chat") }}
+                navRef={bonsaiSettingRowNav("remember-typed")}
                 navOnWrapper
               />
             </PanelSectionRow>
@@ -264,7 +266,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               }))}
               value={screenshotAttachmentPreset}
               onPick={setScreenshotAttachmentPreset}
-              nav={{ onMoveUp: up("screenshot") }}
+              nav={{ onMoveUp: up("screenshot"), navRef: bonsaiSettingRowNav("screenshot-quality") }}
             />
             {/* The screenshot notice's switch sits right under the buttons. Down from the buttons to it is Steam's own step. */}
             <SettingsTabScreenshotNoticeRow nav={{ onMoveDown: down("screenshot") }} onJumpToPermission={onJumpToPermission} />

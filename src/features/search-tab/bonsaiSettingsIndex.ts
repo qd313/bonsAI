@@ -33,8 +33,10 @@ export type BonsaiSettingEntry = {
   /** The folded section's id in that tab's fold table. */
   section: string;
   /**
-   * The row inside the section. A row whose control registers itself with bonsaiSettingRowNav (bonsaiSettingJump.ts)
-   * gets the ring; any other row gets it on its section's line. For a permission this is the switch's focus id.
+   * The row inside the section. The row's control must register itself with bonsaiSettingRowNav (bonsaiSettingJump.ts
+   * sends the ring there; SearchTab.bonsaiRows.test.tsx fails for a row that does not). "permissions-line" and
+   * "about-line" name no control on purpose: the ring goes onto the section's line. A row that is not drawn just now
+   * (Find LAN with the AI on this Deck) gets the line too. For a permission this is the switch's focus id.
    */
   row: string;
 };
@@ -62,7 +64,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: PERMISSION_TOGGLE_LABELS.microphone_access, words: ["voice input (microphone)", "mic", "speech", "permission"], ...PERMISSIONS_PLACE, row: "microphone_access" },
   { label: PERMISSION_TOGGLE_LABELS.internet_downloads, words: ["internet", "download", "downloads", "online", "permission"], ...PERMISSIONS_PLACE, row: "internet_downloads" },
   { label: "Show Developer tab", words: ["developer", "dev", "logs", "advanced", "export", "tuning"], tab: "settings", section: "data", row: "developer-tab" },
-  { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-cache" },
+  { label: "Clear session", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-cache" },
   { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-all-data" },
   { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
   { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },

@@ -2,7 +2,7 @@
  * Title: Settings tab -- the Reset and developer section's rows
  *
  * Purpose: The rows inside the folded "Reset and developer" section: the Show Developer tab
- * switch, and the two buttons side by side, Clear cache... and Clear all data..., each of which opens a
+ * switch, and the two buttons side by side, Clear session... and Clear all data..., each of which opens a
  * Steam confirm box before doing anything.
  *
  * Used for: SettingsTab, inside the "data" FoldedSection.
@@ -16,7 +16,7 @@
  * Does not: Clear anything itself: the caller's `onResetSession` and `onClearAllPluginData` do.
  *
  * Focus: Up from the switch goes to the section's line, Down from the pair to the next line, both handed in by the
- * tab. Up into the section comes back to Clear cache..., the pair's entry button (useSettingsTabFocus.ts). The pair is
+ * tab. Up into the section comes back to Clear session..., the pair's entry button (useSettingsTabFocus.ts). The pair is
  * one `Focusable` with `flow-children="horizontal"`. Each of the two sits in a `Focusable` of its own too, with its
  * own Steam node, so Search's jump to either lands on that very button. The pair sits inside a panel row, so it takes
  * Steam's own 16 point inset on each side like every other button on the tab.
@@ -60,7 +60,7 @@ const CLEAR_BUTTON_STYLE: React.CSSProperties = {
 };
 
 /**
- * The whole section's rows: the Show Developer tab switch and the Clear cache... / Clear all data... pair.
+ * The whole section's rows: the Show Developer tab switch and the Clear session... / Clear all data... pair.
  *
  * In: the Developer tab setting and its setter, the callbacks the two confirm boxes call, and the two
  * hand-offs the tab gives (Up to the section's line, Down to the next line).
@@ -88,6 +88,7 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
           checked={showDeveloperTab}
           onChange={(checked) => setShowDeveloperTab(checked)}
           nav={{ onMoveUp: onMoveUpFromFirst }}
+          navRef={bonsaiSettingRowNav("developer-tab")}
         />
       </div>
     </PanelSectionRow>
@@ -145,7 +146,7 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
             }}
             style={CLEAR_BUTTON_STYLE}
           >
-            Clear cache...
+            Clear session...
           </Button>
         </Focusable>
         {/* Its own stop for the Search tab's jump: the pair's node above enters on Clear cache. The wrapper takes the
@@ -162,7 +163,7 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
               /*
                 Tells the plugin shell which tab to come back to. Without it the shell comes back to its
                 default, Main, so B on this box (or Cancel) would take the panel from Settings
-                to Main with the ring on "Main tab". Clear cache... above does the same.
+                to Main with the ring on "Main tab". Clear session... above does the same.
               */
               onBeforeDeckyModal();
               const handle = showModal(

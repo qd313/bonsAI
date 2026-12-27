@@ -34,6 +34,8 @@ NAMED = {
     "Dogadon in Donkey Kong 64": ["Dogadon"],
     "Baby Bowser in Yoshi's Story": ["Baby Bowser"],
     "Wizpig in Diddy Kong Racing": ["Wizpig"],
+    "King K. Rool's final battle in Donkey Kong 64": ["King K. Rool/King K Rool/K. Rool/K Rool"],
+    "The Waterwraith and the Submerged Castle": ["Waterwraith"],
     "Hunter-Chopper (helicopter)": ["Hunter-Chopper"],
     "Bluey (Snowflake Mountain's boss race)": ["Bluey"],
     "Bubbler (Sherbet Island's boss race)": ["Bubbler"],
@@ -68,8 +70,6 @@ NAMED = {
 # would shut half of every answer (Bowser in Mario Party, "tricky", traffic, police).
 NOT_A_NAME = {
     "Final Confrontation",
-    "King K. Rool's final battle in Donkey Kong 64",
-    "The Waterwraith and the Submerged Castle",
     "ReDead and Gibdo",
     "Deathclaws and Quarry Junction",
     "Fox and Falco",
@@ -228,6 +228,11 @@ class WhatNamesTheNote(unittest.TestCase):
             for question in (f"where do I go in {rest}?", f"what is there in {rest}", rest):
                 self.assertIn(title, protected_spoiler_names(question, [title]), question)
 
+    def test_the_submerged_castle_does_not_name_the_waterwraith(self):
+        title = "The Waterwraith and the Submerged Castle"
+
+        self.assertEqual(protected_spoiler_names("How do I survive the Submerged Castle?", [title]), [title, "Waterwraith"])
+
     def test_what_a_question_asks_about_is_worked_out_as_before(self):
         # The thing asked about is remembered for the next follow-up's search, so only the five old titles
         # go by their name there; more would change which notes a follow-up finds.
@@ -245,9 +250,9 @@ class WhatNamesTheNote(unittest.TestCase):
         self.assertEqual(self._asked("how do I beat Hornet in Greenpath?", "Hornet in Greenpath"), "Hornet in Greenpath")
 
     def test_a_button_swaps_the_whole_name_out(self):
-        names = protected_spoiler_names("hi", ["Lord Crump (third fight)"])
+        names = protected_spoiler_names("hi", ["King K. Rool's final battle in Donkey Kong 64"])
 
-        self.assertEqual(words_without_protected_names("Beat Lord Crump now", names), "Beat this boss now")
+        self.assertEqual(words_without_protected_names("Beat King K. Rool now", names), "Beat this boss now")
 
     def test_dragons_in_skyrim_covers_no_dragon(self):
         self.assertEqual(protected_spoiler_names("where do I sleep?", ["Dragons in Skyrim"]), ["Dragons in Skyrim"])

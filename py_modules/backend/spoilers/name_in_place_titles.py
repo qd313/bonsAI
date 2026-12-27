@@ -27,6 +27,8 @@ _GROUPS_BY_TITLE: dict[str, tuple[tuple[str, ...], ...]] = {
     "dogadon in donkey kong 64": (("Dogadon",),),
     "baby bowser in yoshi's story": (("Baby Bowser",),),
     "wizpig in diddy kong racing": (("Wizpig",),),
+    "king k. rool's final battle in donkey kong 64": (("King K. Rool", "King K Rool", "K. Rool", "K Rool"),),
+    "the waterwraith and the submerged castle": (("Waterwraith",),),  # the castle is the place, never the boss
     # A name and a bracket.
     "hunter-chopper (helicopter)": (("Hunter-Chopper",),),
     "bluey (snowflake mountain's boss race)": (("Bluey",),),

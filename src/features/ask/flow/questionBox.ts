@@ -12,7 +12,7 @@
  * Solves: A press on such a button wrote over a half-written question, and it was gone. Of two crash questions one
  * after the other, B on the second one's card dropped it, because the first already stood in the box.
  *
- * Does not: Keep a text for a second button's press while words are kept already. Save anything to
+ * Does not: Save anything to
  * disk. The words are kept outside the screen, so they outlast a closed panel, but not a restart of the plugin.
  */
 import { useEffect, type Dispatch, type SetStateAction } from "react";
@@ -67,6 +67,8 @@ function keepTypedWords(next: string): void {
   const now = questionBoxOnScreen();
   const inBox = now?.words.trim() ?? "";
   if (!now || !inBox || inBox === filledWith || inBox === next.trim()) return;
+  /* Kept words that have just come back are still kept. */
+  if (kept[kept.length - 1]?.words.trim() === inBox) return;
   kept.push({ words: now.words, picture: now.picture });
   if (now.picture) now.setPicture(null);
 }
@@ -83,7 +85,7 @@ export function keepQuestion(words: string, picture: AskAttachment | null): void
 
 /** A button writes `words` into the box. Typed words there are kept aside first, with their picture. */
 export function fillQuestionBox(setWords: (words: string) => void, words: string): void {
-  if (!kept.length) keepTypedWords(words);
+  keepTypedWords(words);
   filledWith = words.trim();
   setWords(words);
 }

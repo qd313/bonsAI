@@ -21,7 +21,7 @@ import type { AskAttachment } from "../../../types/bonsaiUi";
 import { useLogQuestionCard } from "../../permissions/useLogQuestionCard";
 import { MainTabPresetAnimatedChips } from "../../preset-carousel/MainTabPresetAnimatedChips";
 import { CUSTOM_RESOLUTION_INPUT_PREFIX } from "../../strategy/strategyGuideFollowup";
-import { resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "./heldLogQuestion";
+import { putHeldLogQuestionBack, resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "./heldLogQuestion";
 import { useBonsaiAskOrchestration } from "./useBonsaiAskOrchestration";
 
 const TYPED = "is there a shorter way around the pit";
@@ -302,6 +302,29 @@ it("a chip's crash question waits on its card; B gives it back, and the typed wo
   expect(panel.box).toBe(filled);
   pressClear();
   expect(panel.box).toBe(TYPED);
+});
+
+it("typed words are kept every time: also those typed since a crash question waited behind others", async () => {
+  (Router as { MainRunningApp?: unknown }).MainRunningApp = { appid: 548430, display_name: "Deep Rock Galactic" };
+  setRpcHandler("check_ask_log_permission", () => ({ ask: true }));
+  render(<Panel />);
+  type("Why did my game crash?");
+  await act(async () => void panel.hook.onAskOllama());
+  await waitFor(() => expect(panel.card).not.toBeNull());
+  await settle();
+  type(TYPED, SHOT);
+  act(() => putHeldLogQuestionBack()); // B on the card
+  chip(CHIP);
+  expect(panel.box).toContain(CHIP);
+  expect(panel.picture).toBeNull();
+  pressClear();
+  expect(panel.box).toBe(TYPED);
+  expect(panel.picture).toEqual(SHOT);
+  pressClear();
+  expect(panel.box).toBe("Why did my game crash?");
+  pressClear();
+  await settle();
+  expect(panel.box).toBe("");
 });
 
 it("a chip's crash question whose Allow could not be saved is in the box, and the typed words come after it", async () => {

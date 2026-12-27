@@ -246,13 +246,14 @@ _SHORT_ANSWER_ALONE = (
 )
 
 
-def _is_about_power(prose: str) -> bool:
-    """False when ``prose`` is advice, long or short, that never mentions power."""
+def _is_about_power(prose: str, asked_about_power: bool = False) -> bool:
+    """False when ``prose`` is advice, long or short, that never mentions power. A short reply to
+    somebody who asked about power is never judged by its words."""
     stripped = " ".join(str(prose or "").split())
     alone = _ANSWER_ALONE
     if len(stripped) <= _LEAD_IN_CHARS:
         bare = stripped.rstrip("*_` ")
-        if bare.endswith(":") or len(bare.split()) <= _LEAD_IN_WORDS:
+        if asked_about_power or bare.endswith(":") or len(bare.split()) <= _LEAD_IN_WORDS:
             return True
         alone = _SHORT_ANSWER_ALONE
     return _has_power_words(without_game_senses(stripped), alone, _ANSWER_PAIRS)
@@ -264,6 +265,7 @@ def parse_tdp_recommendation(
     tdp_max: int,
     gpu_min_mhz: int,
     gpu_max_mhz: int,
+    asked_about_power: bool = False,
 ) -> Optional[dict]:
     """Parse and clamp TDP recommendations from JSON blocks or natural-language fallbacks."""
     rec = None
@@ -278,7 +280,7 @@ def parse_tdp_recommendation(
             rec = None
         if isinstance(rec, dict) and "tdp_watts" in rec:
             around = text[: fenced.start()] + " " + text[fenced.end() :]
-            if not _is_about_power(around):
+            if not _is_about_power(around, asked_about_power):
                 return None
 
     if rec is None:

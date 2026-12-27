@@ -54,6 +54,24 @@ SHORT_POWER_LEAD_INS = (
 )
 
 
+# Ten short replies to a power block. Six show by their own words that the block belongs there; four
+# do not, and keep it only because the person asked about power.
+HANDED_OVER_PLAINLY = (
+    "Sure thing!",
+    "Got it.",
+    "Here are the settings:",
+    "Set TDP to 9.",
+    "A 40 FPS cap works well here.",
+    "This should help with battery life.",
+)
+HANDED_OVER_IN_OTHER_WORDS = (
+    "Sure, here's what I'd do.",
+    "Lower the limit a bit and you're good.",
+    "Here is a good starting point.",
+    "Give this a go and see how it feels.",
+)
+
+
 def _ask(response: str, question: str):
     plugin = _FakePlugin({"latency_timeouts_custom_enabled": False, "input_sanitizer_user_disabled": False, "capabilities": {}})
     plugin._ollama_result = {"success": True, "response": response, "model": "test-model"}
@@ -101,6 +119,28 @@ class BossAnswerGivesNoPowerSuggestion(unittest.TestCase):
             with self.subTest(words=words):
                 rec = parse_tdp_recommendation(f"{words}\n{BLOCK}", 3, 15, 200, 1600)
                 self.assertEqual(rec, {"tdp_watts": 10, "gpu_clock_mhz": None})
+
+    def test_a_power_question_keeps_the_button_on_every_short_reply(self):
+        for words in HANDED_OVER_PLAINLY + HANDED_OVER_IN_OTHER_WORDS:
+            with self.subTest(words=words):
+                applied = _ask(f"{words}\n{BLOCK}", "How do I get more battery life?").get("applied") or {}
+                self.assertEqual((applied.get("suggestion") or {}).get("tdp_watts"), 10)
+
+    def test_a_game_question_keeps_the_button_only_when_the_reply_shows_it(self):
+        """Power that is a game's own does not make it a power question either."""
+        for question in (
+            "How do I beat this boss in Hollow Knight",
+            "How do I save power for the boss?",
+            "How do I cut power to the laser grid?",
+        ):
+            for words in HANDED_OVER_PLAINLY + HANDED_OVER_IN_OTHER_WORDS:
+                with self.subTest(question=question, words=words):
+                    applied = _ask(f"{words}\n{BLOCK}", question).get("applied") or {}
+                    self.assertEqual(bool(applied.get("suggestion")), words in HANDED_OVER_PLAINLY, applied)
+
+    def test_a_long_answer_about_something_else_still_shows_none_after_a_power_question(self):
+        applied = _ask(BOSS_ANSWER, "How do I get more battery life?").get("applied") or {}
+        self.assertFalse(applied.get("suggestion"), applied)
 
     def test_a_long_answer_about_power_in_plain_words_keeps_its_suggestion(self):
         """Power wording that has nothing to do with the word 'tdp' still counts."""

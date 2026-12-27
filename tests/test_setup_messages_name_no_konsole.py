@@ -11,7 +11,7 @@ install_fcntl_and_decky_stubs()
 
 from backend.ollama import local_ollama_setup_service as setup  # noqa: E402
 
-INSTALL_PLAIN = "The AI could not be installed on this Deck. Restart the Deck and try again."
+INSTALL_PLAIN = "The AI could not be installed on this Deck. Check the internet connection, then try again."
 STDERR = "  % Total\n curl: (6) Could not resolve host: ollama.com\n/home/deck/.cache/x: No space left on device\n\n"
 
 

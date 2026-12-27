@@ -45,7 +45,7 @@ KEYS_NOT_MADE = pair(
 )
 
 # Two more ends before a download: the install itself failed, or a download was asked for with no AI on the Deck.
-INSTALL_FAILED = "The AI could not be installed on this Deck. Restart the Deck and try again."
+INSTALL_FAILED = "The AI could not be installed on this Deck. Check the internet connection, then try again."
 NOT_INSTALLED = pair(
     "The AI is not installed on this Deck. Press Install Ollama on the AI tab, then try again.",
     "The ollama program was not found.",

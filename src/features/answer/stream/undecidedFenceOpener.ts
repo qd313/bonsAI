@@ -26,8 +26,8 @@
  * is never cut. Take a closing mark for an opener: the back end moves a cover's closing mark on as the
  * covered words grow, and without that last line a cover already on screen would turn back into the waiting box.
  */
-import { parseLikeThePanel, stepFence, type MdNode, type OpenFence } from "../markdown/markdownFenceReader";
-import { LINE_LEAD_RE } from "./streamMarkdownPrepare";
+import { parseLikeThePanel, type MdNode, type OpenFence } from "../markdown/markdownFenceReader";
+import { fenceStepsOf, LINE_LEAD_RE } from "./streamMarkdownPrepare";
 
 /** A line, its bullets and quote marks taken off, that holds nothing but marks. */
 const ONLY_MARKS = /^(`+|~{3,})[ \t]*$/;
@@ -84,11 +84,12 @@ function beforeABareLastLine(text: string, waiting: boolean): string | null {
 export function withoutUndecidedFenceOpener(text: string): string {
   let open: { start: number; info: string; fence: OpenFence; bodyStart: number } | null = null;
   let closedByLastLine = false;
+  const stepAt = fenceStepsOf(text);
   let pos = 0;
   while (pos < text.length) {
     const nl = text.indexOf("\n", pos);
     const next = nl === -1 ? text.length : nl + 1;
-    const step = stepFence(text.slice(pos, nl === -1 ? text.length : nl), open?.fence ?? null);
+    const step = stepAt(text.slice(pos, nl === -1 ? text.length : nl), pos, open?.fence ?? null);
     if (step.kind === "open" && !open) open = { start: pos, info: step.info, fence: step.open, bodyStart: next };
     else if (step.kind === "close") {
       open = null;

@@ -54,6 +54,7 @@ class StatusCarriesProgressTests(unittest.TestCase):
                 patch(f"{S}.ensure_ollama_server_listening_before_pull", return_value=True),
                 patch(f"{S}.ensure_ollama_cli_home_ready", return_value=True),
                 patch(f"{S}.list_installed_ollama_tags", return_value=["a:1"]),
+                patch("backend.ollama.ollama_server_restart._model_list_answers", return_value=True),
                 patch(f"{S}.run_ollama_pull", side_effect=fake_pull),
                 patch(f"{S}.record_result", side_effect=lambda st, *_a, **_k: st.update(progress_text="")),
                 patch(f"{S}.sys.platform", "linux"),

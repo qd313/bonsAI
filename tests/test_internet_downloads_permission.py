@@ -94,7 +94,8 @@ class DownloadsRefusedWhileOff(PluginSettingsFileMixin, unittest.IsolatedAsyncio
 
     async def test_size_lookups_stay_offline(self) -> None:
         with mock.patch.object(setup_rpc, "fetch_catalog_metadata", side_effect=_must_not_run), \
-                mock.patch.object(setup_rpc, "list_installed_ollama_tag_sizes", return_value={"a:1": 5}):
+                mock.patch.object(setup_rpc, "list_installed_ollama_tag_sizes", return_value={"a:1": 5}), \
+                mock.patch.object(setup_rpc, "list_installed_ollama_tags", return_value=["a:1"]):
             out = await self.plugin.fetch_ollama_catalog_metadata(["a:1", "b:2"])
         # The Deck's own Ollama still answers for what is installed; nothing else is asked.
         self.assertEqual(out["tags"], {"a:1": {"size_bytes": 5, "exists": True}})

@@ -478,7 +478,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 have results there; of the last build's rows only the version number has one.
+**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 have results there; of the last build's rows two have one so far.
 
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
   "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the
@@ -698,8 +698,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   Row **T5-ENDING**: the waiting line and the Spy's list passed (`workshop:test-evidence/plan118-T5-ENDING.json`).
   **Still owed:** the thinking with the Deck's own AI, which wrote none.
 - ★★ `[reply]` **Opening the panel again could show a boss's name before the answer's notes had arrived** — **VERIFY, fixed 2026-12-27 (`effaf9e3e`); found 2026-12-27 (plan 118).**
-  A cover naming the asked boss stood open for that moment, or for good if the notes call failed.
-  **Still owed:** rows **T6-REOPEN**, **T6-REOPEN-OWN**.
+  T6-REOPEN passed: a cover naming two bosses stayed shut (`workshop:test-evidence/plan118-T6-REOPEN.json`).
+  **Still owed:** row **T6-REOPEN-OWN**.
 - ★★ `[reply]` **"Suggest as a tip" wrote out what a shut cover hides** — **VERIFY, fixed 2026-12-27 (`fd616dd88`); found 2026-12-27 (plan 118).**
   Into the text meant to be sent in. It now holds what Copy gives. **Still owed:** row **T6-TIP**.
 - ★★ `[reply]` **An old answer could open a cover by another question's notes** — **VERIFY, fixed 2026-12-27 (`196fb76a4`); found 2026-12-27 (plan 118).**

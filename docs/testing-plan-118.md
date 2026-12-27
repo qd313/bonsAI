@@ -239,7 +239,7 @@ Build `9a546bdbb` (fingerprint `f5da5add31aaf6bf`), on the Deck 27 December at 1
 | Row | What it must show | Status |
 |-----|-------------------|--------|
 | T6-VERSION | Settings, About says "0.7.1". | **PASSED** 27 December: About reads "Version 0.7.1" and the fingerprint matches (`workshop:test-evidence/plan118-T6-VERSION.json`). |
-| T6-REOPEN | A cover that names the boss asked about and another one stays shut on every frame, also after closing and opening, changing chats and reloading. | running |
+| T6-REOPEN | A cover that names the boss asked about and another one stays shut on every frame, also after closing and opening, changing chats and reloading. | **PASSED** 27 December: shut on every frame, while written and after each of seven ways back. The other boss was the one the turn's notes protected, not the sheet's (`workshop:test-evidence/plan118-T6-REOPEN.json`). |
 | T6-REOPEN-OWN | A cover that names only the boss asked about still opens by itself, at most a moment late, and the highlight is not lost. | running |
 | T6-TIP | "Suggest as a tip" holds none of the words under a shut cover (never sent). | running |
 | T6-NOTICE | "Chat not renamed", "Chat not deleted" and "Note saved" stand over the panel long enough to read. | running |

@@ -28,6 +28,7 @@ import re
 import sqlite3
 
 from backend.knowledge.kb_other_game_named import other_game_named_in
+from backend.knowledge.kb_spelling import us_spelling_variant
 
 # Wording the maintainer approved word for word -- do not reword it without asking.
 _NOT_IN_NOTES_LINE = "Not in my notes — this answer is from the model's own knowledge."
@@ -311,9 +312,11 @@ def _word_stems(words: set[str]) -> set[str]:
     search already matched them, and a check cruder than the search would call its real match a
     miss. The stemmer is SQLite's own, the one the library's index is built with; where it cannot
     be loaded the words come back as they are (the one-letter plural fold already applied).
+    A British word also counts as its American spelling, as it does in the search.
     """
     if not words:
         return set()
+    words = words | {other for word in words if (other := us_spelling_variant(word))}
     try:
         con = sqlite3.connect(":memory:")
         try:

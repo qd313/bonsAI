@@ -43,7 +43,7 @@ afterEach(() => {
 describe("the stopping title of an AI update", () => {
   it("during the restart a Cancel reads Stopping after the restart", () => {
     render(<Card />);
-    act(() => noteOllamaSetupStatus(run("restart"), true));
+    act(() => noteOllamaSetupStatus(run("restart"), "ready"));
     act(() => void cancelJob(OLLAMA_SETUP_JOB, Date.now() + 1000));
     expect(screen.getByText("Stopping after the restart")).toBeTruthy();
     expect(screen.queryByText("Stopping the update")).toBeNull();
@@ -51,7 +51,7 @@ describe("the stopping title of an AI update", () => {
 
   it("the words follow the step: a Cancel pressed before the restart changes to them when the restart begins", () => {
     render(<Card />);
-    act(() => noteOllamaSetupStatus(run("install"), true));
+    act(() => noteOllamaSetupStatus(run("install"), "ready"));
     act(() => void cancelJob(OLLAMA_SETUP_JOB, Date.now() + 1000));
     expect(screen.getByText("Stopping the update")).toBeTruthy();
     act(() => noteOllamaSetupStatus(run("restart")));
@@ -60,14 +60,14 @@ describe("the stopping title of an AI update", () => {
 
   it("in a download step it still reads Stopping the update, and the install and setup keep their own words", () => {
     render(<Card />);
-    act(() => noteOllamaSetupStatus(run("pull"), true));
+    act(() => noteOllamaSetupStatus(run("pull"), "ready"));
     act(() => void cancelJob(OLLAMA_SETUP_JOB, Date.now() + 1000));
     expect(screen.getByText("Stopping the update")).toBeTruthy();
   });
 
   it("a first install's restart reads the same words", () => {
     render(<Card />);
-    act(() => noteOllamaSetupStatus(run("restart", "install"), false));
+    act(() => noteOllamaSetupStatus(run("restart", "install"), "missing"));
     act(() => void cancelJob(OLLAMA_SETUP_JOB, Date.now() + 1000));
     expect(screen.getByText("Stopping after the restart")).toBeTruthy();
   });

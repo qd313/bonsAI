@@ -75,6 +75,7 @@ from backend.ask.answer_plan import GLANCE, AnswerPlan, length_and_thinking
 from backend.ask.ask_payload import screen_ask_attachments
 from backend.knowledge.knowledge_base_glossary import glossary_for_prompt
 from backend.chats.chat_memory_step import add_chat_memory_to_prompt
+from backend.ask.no_models_reply import no_models_message, own_error_message
 from backend.ask.ollama_ask_extras import (
     build_ollama_request_extras,
     resolve_ask_model_routing,
@@ -98,7 +99,6 @@ from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
 from backend.ollama.ollama_memory_guard import ask_memory_warning, log_memory_after_answer
 from backend.prompts.reply_language_service import resolve_effective_reply_language
 from backend.ollama.ollama_routing import (
-    ai_not_set_up_message,
     is_ollama_model_missing_error,
     no_installed_routing_models_message,
 )
@@ -323,14 +323,13 @@ async def run_ask_ollama(
     ollama_extras["ask_diagnostics"] = ask_diagnostics
     ollama_extras["whole_answer_covered"] = cover_ending  # whatever becomes of the answer
     if not installed_tags:
-        # Ollama is not installed or cannot be reached: whatever the try order or the policy tier
-        # says, there is no model to try. Say the AI is not set up (the screen offers a button to
-        # the Ollama tab on this opening); a tier message would describe a case that cannot occur
-        # here, since models installed on the host are always tried.
+        # Whatever the try order or the policy tier says, there is no model to try: a tier message
+        # would describe a case that cannot occur here. Say that the AI is not set up, or, when it is
+        # and the read of its list failed (a busy AI), that no answer arrived and why.
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return {
             "success": False,
-            "response": ai_not_set_up_message(),
+            "response": no_models_message(ollama_host, ollama_base),
             "model_policy_disclosure": None,
             **ollama_extras,
         }
@@ -540,11 +539,11 @@ async def run_ask_ollama(
 
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return words_read or last_failure
-    except Exception:
+    except Exception as exc:
         logger.exception("Ollama request failed")
         return {
             "success": False,
-            "response": "Ollama request failed. Check connection, model names, and the Deck plugin log.",
+            "response": own_error_message(exc),
             **ollama_extras,
         }
     finally:

@@ -126,8 +126,7 @@ class EarlyReturnTests(unittest.TestCase):
             result,
             _refusal(
                 plugin,
-                "Something went wrong while processing your Ask. "
-                "If this repeats, check the plugin log on the Deck.",
+                "No answer arrived. bonsAI stopped with an error.\n\nRuntimeError: boom",
                 note_offer=None,
             ),
         )

@@ -1,0 +1,63 @@
+/**
+ * Title: What is known of this Deck's own AI, and the words that go with it
+ *
+ * Purpose: Read the last connection check as one of five states (not checked yet, answers, never set up, silent,
+ * broken) and say for each what the button reads, what its help line says and what the red connection line says.
+ *
+ * Used for: OllamaLocalSetupBlock.tsx (the button), OllamaConnectionLine.tsx (the line), OllamaWhereAiRunsSection.tsx (what
+ * the press does) and ollamaSetupJob.ts (the running card's title).
+ *
+ * Solves: An AI that is installed and does not answer was offered as "Install Ollama", and the press first asked about
+ * 6.9 GB of starter models: no answer counted as no AI and no models. The back end marks "never set up" and how a
+ * check failed; this is the one place that reads both marks.
+ *
+ * Does not: Check anything, or speak of an AI on a PC.
+ */
+import { errorLine, isCallTimeout } from "../../shared/failureWords";
+import { REPAIR_WORDS } from "../downloads/downloadSites";
+import type { ConnectionStatus } from "./OllamaWhereAiRunsSection.types";
+
+export type DeckAiState = "unchecked" | "ready" | "missing" | "silent" | "broken";
+
+/* In: the error of a check that never came back. Out: it as a failed check, in plain words with the real error. */
+export function checkThatFailed(error: string, onDeck: boolean): ConnectionStatus {
+  return {
+    reachable: false,
+    error: onDeck ? "The AI on this Deck did not answer." : "The PC did not answer.",
+    real_error: errorLine(error),
+    failure: isCallTimeout(error) ? "timed_out" : undefined,
+  };
+}
+
+export function deckAiState(status: ConnectionStatus | null): DeckAiState {
+  if (!status) return "unchecked";
+  if (status.reachable) return "ready";
+  if (status.not_installed) return "missing";
+  return status.failure === "error" || status.failure === "bad_reply" ? "broken" : "silent";
+}
+
+/* An AI that is there and does not work: the press repairs it. */
+export function needsRepair(state: DeckAiState): boolean {
+  return state === "silent" || state === "broken";
+}
+
+/* What the button reads, its name for a screen reader, and its help line. Before the first check it has the everyday name. */
+export function setupButtonWords(state: DeckAiState): { name: string; aria: string; help?: string } {
+  if (state === "missing") {
+    return {
+      name: "Install Ollama",
+      aria: "Install Ollama on this Deck",
+      help: "First-time Install Ollama can take up to 5 minutes (download and setup). Use stable Wi‑Fi and AC power where possible.",
+    };
+  }
+  if (needsRepair(state)) return { name: "Repair the AI", aria: "Repair the AI on this Deck", help: REPAIR_WORDS };
+  return { name: "Update the AI", aria: "Update AI engine and installed models" };
+}
+
+/* The red line's second row for an AI that is there and does not work. */
+export function whyItNeedsRepair(status: ConnectionStatus): string {
+  if (status.failure === "error") return "It answers with an error. Repair it above.";
+  if (status.failure === "bad_reply") return "It sends a reply that bonsAI cannot read. Repair it above.";
+  if (status.failure === "timed_out") return "It takes too long to answer. Repair it above.";
+  return "It does not answer. Repair it above.";
+}

@@ -73,12 +73,16 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
 export function OllamaSetupStatusLine({
   status,
   busy,
+  quiet = false,
 }: {
   status: LocalOllamaSetupStatus | null;
   busy: boolean;
+  /** The button reads "Repair the AI": the gray lines about installing are not for an AI that is there. */
+  quiet?: boolean;
 }) {
   if (busy) return null;
   const result = resultLine(status);
+  if (quiet && !result) return null;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2, userSelect: "none" }}>
       {result ?? (

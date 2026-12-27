@@ -114,7 +114,7 @@ from backend.ollama.ollama_catalog_service import keep_own_library_for_update
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
-    restart_server_onto_new_binary,
+    restart_server_onto_new_binary, stop_stuck_server,
     try_restart_ollama_user_service,
 )
 
@@ -526,8 +526,8 @@ def list_installed_ollama_tags(base_http: str, timeout_seconds: float = 5.0) -> 
         models = data.get("models") if isinstance(data, dict) else None
         models = models if isinstance(models, list) else []
         return [n for m in models if isinstance(m, dict) and (n := str(m.get("name") or "").strip())]
-    except Exception:
-        return failed_read()
+    except Exception as exc:
+        return failed_read(exc)
 
 
 def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0) -> dict[str, int]:
@@ -942,6 +942,8 @@ async def run_local_setup(
 
         state["stage"] = "service"
         await emit_stage("service")
+        if is_update_installed:
+            await asyncio.to_thread(lambda: stop_stuck_server(log, _serve_control(log, ollama_bin)))
         if not probe_ollama_http_ok(DEFAULT_BASE):
             log("[bonsAI] Ollama not responding on localhost:11434; trying user systemd unit…")
             await asyncio.to_thread(lambda: try_restart_ollama_user_service(log, cancelled))

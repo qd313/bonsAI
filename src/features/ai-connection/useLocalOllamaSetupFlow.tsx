@@ -52,7 +52,7 @@ import {
   internetDownloadsAreOn,
   timesDownloadsSwitchedOff,
 } from "../downloads/downloadNotice";
-import { UPDATE_AI_NOTICES, updateOllamaBox } from "../downloads/downloadSites";
+import { UPDATE_AI_NOTICES, repairAiBox, updateOllamaBox } from "../downloads/downloadSites";
 import { useRunningJob } from "../downloads/runningJobs";
 import { useReadPaceMs } from "../downloads/stoppingPace";
 import { lastRunningOllamaSetupStatus, OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
@@ -147,7 +147,7 @@ export function useLocalOllamaSetupFlow({
     (
       profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
       returnId: ModalReturnFocusId,
-      opts?: { offerStarterModels?: boolean; installedModels?: readonly string[] }
+      opts?: { offerStarterModels?: boolean; installedModels?: readonly string[]; repair?: boolean }
     ) => {
       // A start still unanswered counts as busy too: a tab just built again may not show the run yet.
       if (localSetupBusy || Date.now() < startingUntil) return;
@@ -167,7 +167,7 @@ export function useLocalOllamaSetupFlow({
             setLocalSetupStatus({ phase: "failed", stage: "", profile, error: DOWNLOADS_OFF_FAILED_LINE, done: true });
           }
           const go = await rememberReturnWhileBoxOpens(returnId, () =>
-            confirmDownload(UPDATE_AI_NOTICES, updateOllamaBox(opts?.installedModels ?? [], off))
+            confirmDownload(UPDATE_AI_NOTICES, opts?.repair ? repairAiBox(off) : updateOllamaBox(opts?.installedModels ?? [], off))
           );
           if (!go) return;
         }

@@ -248,7 +248,10 @@ class ALaterPieceFails(_RealAskHarness):
                 done = await self._ask(_reply(first, "length"), _reply(HALF, ConnectionResetError()),
                                        question=question, mode="strategy")
                 self.assertEqual((done["status"], done["rest_missing"]), ("failed", None))
-                self.assertIn("Ollama request failed", done["response"])
+                self.assertEqual(
+                    done["response"].split("\n\n"),
+                    ["The answer broke off. The connection to the AI was lost.", f"ConnectionResetError · {self.asked[-1]}"],
+                    "the AI had written, so it is not true that no answer arrived")
                 saved = self.saved_answer(self.chat)
                 self.assertEqual((saved["outcome"], saved["text"]), ("failed", done["response"]))
 

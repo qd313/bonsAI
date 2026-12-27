@@ -345,6 +345,17 @@ describe("the AI on a PC", () => {
       String(target).startsWith("192.168.1.20") ? { reachable: true, models } : { reachable: true, models: DECK_MODELS },
     );
 
+  it("a community copy on the PC has the Deck's amber tag, is dimmed, keeps its place, and the reason stands under the list", async () => {
+    pcModels(["someone/qwen3:1.7b", "qwen3.5:4b"]);
+    const { container } = renderBox(PC, { modelPolicyTier: "open_source_only" });
+    await waitFor(() => expect(placeOf(container, "someone/qwen3:1.7b", true)).toMatch(/^[12]$/));
+    const copy = rowOf(container, "someone/qwen3:1.7b", true);
+    expect(copy.querySelector(".bonsai-pullmodels-foss-slot")!.textContent).toBe("Community copy");
+    expect(copy.classList.contains("bonsai-pullmodels-table-row--dim")).toBe(true);
+    expect(rowOf(container, "qwen3.5:4b", true).classList.contains("bonsai-pullmodels-table-row--dim")).toBe(false);
+    expect(container.textContent).toContain("bonsAI does not check a community copy");
+  });
+
   it("the places belong to the PC's models: an \"On the PC\" group, and the Deck's rows carry no place", async () => {
     pcModels(["qwen2.5vl:3b", "qwen3.5:4b"]);
     const { container } = renderBox(PC);

@@ -152,6 +152,7 @@ import {
   initialExpandedTurnKeyFromSurvival,
   resolveInitialOllamaContext,
 } from "./askOrchestrationRestore";
+import { ownFailureAnswer } from "../../answer/transcript/noAnswerNotice";
 import { type ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
 import { startAskCompletionWatch, stopAskCompletionWatch } from "./bonsaiAskCompletionWatch";
 import { gameIsRunning, smoothRevealFor, streamPollMsFor } from "../../answer/stream/lighterWhileGameRuns";
@@ -546,7 +547,7 @@ export function useBonsaiAskOrchestration(
     setLiveReasoning(null);
     setIsStreamingPreview(false);
     setIsStreamSettling(false);
-    setOllamaResponse(`Error: ${msg}`);
+    setOllamaResponse(ownFailureAnswer(msg));
     setLastApplied(null);
     syncOllamaContextFromRunningApp();
     setLastExchange(null);
@@ -1160,7 +1161,7 @@ export function useBonsaiAskOrchestration(
         const msg = formatDeckyRpcError(e);
         args.onExternalFailure?.("ask_ollama", msg);
         setIsAsking(false);
-        setOllamaResponse(`Error: ${msg}`);
+        setOllamaResponse(ownFailureAnswer(msg));
         setLastApplied(null);
         syncOllamaContextFromRunningApp();
         setStrategyGuideBranches(null);

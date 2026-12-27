@@ -82,6 +82,8 @@ import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTransc
 import { FoldableAnswer } from "../fold/FoldableAnswer";
 import { isLowMemoryAnswer } from "../transcript/lowMemoryNotice";
 import { offersOllamaTab } from "../transcript/noAiSetUpNotice";
+import { splitNoAnswer } from "../transcript/noAnswerNotice";
+import { RealError } from "../../../shared/failureWords";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
 import { showRestMissingLine } from "../transcript/restMissingLine";
@@ -291,7 +293,11 @@ export function buildAnswerBubbleElement(
   const checklistAlone = isChecklistAloneAnswer(body, streaming);
   if (checklistAlone && (checklistDrawn || streaming)) return null;
   /* With the list not drawn (an older question, another mode, its game closed) the answer says it was a checklist. */
-  const savedBody = checklistAlone ? CHECKLIST_ALONE_SHOWN : expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
+  /* Nothing of an answer arrived: the plain words are the answer's one part, the real error stands small below them. */
+  const noAnswer = streaming ? null : splitNoAnswer(body);
+  const savedBody = checklistAlone
+    ? CHECKLIST_ALONE_SHOWN
+    : expandOneLineSpoilerFences(stripAssistantDisplayTags(noAnswer?.plain ?? body));
   let displayBody = savedBody;
   if (spoilerUnwrapEligible) {
     displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);
@@ -521,7 +527,7 @@ export function buildAnswerBubbleElement(
         <FoldableAnswer
           answerKey={answerKey}
           /* A warning carries a button of its own at the foot, so it never folds. */
-          finishedText={streaming || isLowMemoryAnswer(body) || offersOllamaTab(body) ? null : displayBody}
+          finishedText={streaming || noAnswer || isLowMemoryAnswer(body) || offersOllamaTab(body) ? null : displayBody}
           onMoveDown={() => moveDownPastBubble()}
           onMoveRight={() => rightIntoCorner()}
           onTellMore={streaming ? undefined : onTellMore}
@@ -529,10 +535,12 @@ export function buildAnswerBubbleElement(
         >
           {drawParts(bodies)}
         </FoldableAnswer>
+        {/* Not a stop. An older one has no button under it, so its last line keeps clear of the Copy icon. */}
+        <RealError text={noAnswer?.error ?? ""} style={{ marginTop: 4, paddingRight: isNewestAnswer ? 0 : 24 }} />
         {/* The room bar under the low-memory warning's words; not a stop. */}
         {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
         {worked ? <div className="bonsai-worked">✓ Worked for you</div> : null}
-        {/* "Ask anyway" / "Open the AI tab", inside the warning's own bubble; nothing on any other answer. */}
+        {/* "Ask anyway" / "Open the AI tab" / "Ask again", inside the warning's own bubble; nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}
           onMoveUp={() => focusLastAnswerChunk(answerKey)}

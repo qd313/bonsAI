@@ -206,9 +206,9 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
       expect(steamRingHolder()).toBe(line);
       expect(line.style.height).toBe("44px");
       expect(line.textContent).not.toContain("…");
-      await act(async () => void answer({ reachable: false, error: "Connection refused" }));
+      await act(async () => void answer({ reachable: false, error: "The AI on this Deck did not answer.", failure: "refused", real_error: "URLError: [Errno 111] Connection refused" }));
       expect(screen.getByText("Not reachable: Test again")).toBeTruthy();
-      expect(screen.getByText("Connection refused")).toBeTruthy();
+      expect(screen.getByText("It does not answer. Repair it above.")).toBeTruthy();
       expect(steamRingHolder()).toBe(document.querySelector(LINE));
       expect(document.querySelector<HTMLElement>(LINE)!.style.height).toBe("44px");
     });

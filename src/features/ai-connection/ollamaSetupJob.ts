@@ -2,7 +2,7 @@
  * Title: The AI tab's install or update, as a job on the job card
  *
  * Purpose: Turns the local Ollama setup run's status (the back end's `get_local_ollama_setup_status`) into the job
- * card's words (runningJobs.ts): the title ("Updating the AI", "Installing Ollama", "Setting up the AI"), what
+ * card's words (runningJobs.ts): the title ("Updating the AI", "Installing Ollama", "Repairing the AI", "Setting up the AI"), what
  * it is doing now in plain words, how far and how fast, the sites, and how much of the whole run is done. While a
  * run goes and no AI tab is on screen to read its status (its section folded shut, another tab, a Decky box
  * rebuilding the tab), it reads the status itself every 1.5 seconds (several times a second after a Cancel), so the job ends when the run
@@ -28,6 +28,7 @@ import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
 import { isPlainPull, pullResultWords, pullRunTitle } from "./pullRunWords";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
 import { LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
+import { needsRepair, type DeckAiState } from "./deckAiState";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 
 /** The job's id in runningJobs.ts. */
@@ -35,10 +36,11 @@ export const OLLAMA_SETUP_JOB = "ollama-setup";
 
 const AWAKE = KEEP_AWAKE_LINE;
 
-type RunKind = "update" | "install" | "setup" | "pull";
+type RunKind = "update" | "install" | "repair" | "setup" | "pull";
 const TITLES: Record<RunKind, [string, string, string]> = {
   update: ["Updating the AI", "Stopping the update", "Update"],
   install: ["Installing Ollama", "Stopping the install", "Install"],
+  repair: ["Repairing the AI", "Stopping the repair", "Repair"],
   setup: ["Setting up the AI", "Stopping the setup", "Setup"],
   /* The title is the run's own (pullRunTitle: the name, or how many); the noun is not used, the result has its own words. */
   pull: ["Downloading a model", "Stopping the download", "Download"],
@@ -152,14 +154,14 @@ let owners = 0;
 
 /**
  * Every status the AI tab (or the follower below) reads comes through here. A running one publishes the card;
- * anything else ends it. `engineReady` (whether Ollama answered before the press) decides "Updating" or
- * "Installing", once, as the run starts.
+ * anything else ends it. `before` (what the last check said of the AI before the press) decides "Updating",
+ * "Installing" or "Repairing", once, as the run starts.
  */
-export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, engineReady?: boolean): void {
+export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, before: DeckAiState = "unchecked"): void {
   lastStatus = st;
   if (st?.phase === "running") {
     if (!runningJob(OLLAMA_SETUP_JOB)) {
-      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : engineReady === false ? "install" : "update";
+      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : before === "missing" ? "install" : needsRepair(before) ? "repair" : "update";
     }
     publishJob(OLLAMA_SETUP_JOB, ollamaSetupFace(st, kind), cancelOllamaSetup);
   } else {

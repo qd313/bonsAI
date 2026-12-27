@@ -590,7 +590,7 @@ describe("useBonsaiAskOrchestration", () => {
         await result.current.onAskOllama("anything");
       });
 
-      expect(result.current.ollamaResponse).toMatch(/^Error: /);
+      expect(result.current.ollamaResponse).toMatch(/^No answer arrived\. bonsAI .+\.\n\n\S/);
       expect(result.current.isAsking).toBe(false);
       expect(onExternalFailure).toHaveBeenCalledWith("ask_ollama", expect.any(String));
     });

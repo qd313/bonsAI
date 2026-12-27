@@ -5,7 +5,7 @@ the answer the screen is handed, the one-word reason its line is drawn from, the
 is told the words are in it, and what "Show details" holds.
 Used for: plan 114, the Deck evidence plan114-B7-WORDS ("popup_nothing").
 Solves: A later part that failed kept its words, but a failure in the first part threw them away and put
-"Ollama request failed for model ..." in their place.
+an error in their place.
 Does not: Draw the line (MainTabChatTranscript.replyBlock.test.tsx does). The dropped connection over a real
 socket is in test_stand_in_ai.py.
 
@@ -116,7 +116,8 @@ class TheFirstPieceFails(_RealAskHarness):
                 self.chat = self.new_chat()
                 done = await self._ask(_reply(nothing, ConnectionResetError()))
                 self.assertEqual((done["status"], done["rest_missing"]), ("failed", None))
-                self.assertIn("Ollama request failed", done["response"])
+                began = "The answer broke off." if nothing else "No answer arrived."
+                self.assertEqual(done["response"], f"{began} The connection to the AI was lost.\n\nConnectionResetError · {self.asked[-1]}")
 
 
 if __name__ == "__main__":

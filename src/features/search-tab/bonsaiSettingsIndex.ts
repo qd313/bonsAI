@@ -71,7 +71,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
 
   { label: "Run the AI on this Deck", words: ["run ai on this deck", "ai & models", "ai and models", "ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
   { label: "Start the AI with the Deck", words: ["autostart", "startup", "boot", "launch", "start the ai", "ollama"], tab: "ollama", section: "where", row: "autostart" },
-  { label: "Install Ollama", words: ["install", "update", "setup", "set up", "engine", "update ai", "update ai & models", "update the ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
+  { label: "Install Ollama", words: ["install", "update", "repair", "setup", "set up", "engine", "update ai", "update ai & models", "update the ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
   { label: "Test connection to Ollama", words: ["test", "connection", "reachable", "ping", "ollama"], tab: "ollama", section: "where", row: "test-connection" },
   { label: "Find Ollama on your network", words: ["find", "lan", "network", "mdns", "discover", "address", "host", "home pc", "wifi", "ollama"], tab: "ollama", section: "where", row: "find-on-lan" },
   { label: "Use the knowledge base", words: ["use local knowledge base", "knowledge base (offline)", "download knowledge base", "update knowledge base", "use the game notes", "game notes", "notes library", "knowledge library", "knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },

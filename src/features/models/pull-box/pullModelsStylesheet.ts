@@ -495,9 +495,15 @@ ${buildPullModelsStripStylesheet()}
           min-width: 0;
           font-weight: 700;
           color: #f0f6fc;
+          /* A name too long for one line takes two, inside the row's own 24 points: 25 less a point above and below. */
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
           overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          white-space: normal;
+          overflow-wrap: anywhere;
+          line-height: 12.5px;
+          margin: -1px 0;
         }
         .bonsai-scope .bonsai-pullmodels-new-badge {
           flex-shrink: 0;
@@ -517,8 +523,11 @@ ${buildPullModelsStripStylesheet()}
           min-width: 0;
           overflow: hidden;
         }
+        /* With a reason under it the name keeps to one line: the two are the row's 24 points. */
         .bonsai-scope .bonsai-pullmodels-name-two .bonsai-pullmodels-tag-name-text {
+          -webkit-line-clamp: 1;
           line-height: 13px;
+          margin: 0;
         }
         .bonsai-scope .bonsai-pullmodels-name-two .bonsai-pullmodels-new-badge {
           line-height: 11px;

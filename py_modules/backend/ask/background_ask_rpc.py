@@ -61,6 +61,7 @@ from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
 from backend.ask.background_request_state import pending_background_state
 from backend.ask.ollama_service import close_stopped_chat_connection
 from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, lines_above, summary_mark_of_a_stopped_answer
+from backend.ask.no_models_reply import own_error_message
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats import chat_turn_recorder
 from backend.commands.ask_local_commands import detect_local_ask_commands
@@ -68,11 +69,6 @@ from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address
 
 logger = decky.logger
-
-# User-visible when a background asyncio task dies unexpectedly; never embed ``str(exc)`` (paths/internals).
-_BACKGROUND_TASK_FAILED_USER_MESSAGE = (
-    "Backend error: something went wrong while processing your request. Details were logged on the device."
-)
 
 
 async def get_background_game_ai_status(self):
@@ -89,8 +85,8 @@ async def get_background_game_ai_status(self):
                     **self._background_state,
                     "status": "failed",
                     "success": False,
-                    "response": _BACKGROUND_TASK_FAILED_USER_MESSAGE,
-                    "error": _BACKGROUND_TASK_FAILED_USER_MESSAGE,
+                    "response": own_error_message(exc),
+                    "error": own_error_message(exc),
                     "completed_at": time.time(),
                     "strategy_guide_branches": None,
                     "model_policy_disclosure": None,

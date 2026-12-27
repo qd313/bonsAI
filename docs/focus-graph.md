@@ -473,6 +473,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Steam's is off** (`noFocusRing`, `questionBubble.ts`). *Why:* Steam places its frame once, on a layer above the panel,
   and A folds the question above, so the row moves and the frame stayed where it had been, over the answer (plan 118,
   2026-12-27). Pinned by `MainTabChatTranscript.rowFrame.test.tsx`.
+  **A on the newest question while it is closed hands the ring to the words beside Retry, in the commit that opens it**
+  (`landOnOpenedQuestion`, `openedQuestion.ts`, Steam's transfer). *Why:* opened, its row is no stop any more. Steam takes
+  the row's tabindex away, the browser drops the page's focus from it at once, and Steam lets the ring go: no highlight
+  anywhere, 2 of 2 (plan 118, 2026-12-27). Only a press on the row does this, never a jump or a new answer. Whichever
+  question A opens then stands on screen with the start of its answer, up to half the readable part of the page
+  (`placeOpenedQuestion`), and Steam's own scroll is off for that one landing. Pinned by `MainTabChatTranscript.openNewest.test.tsx`.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
   saved turn says notes were read or were all off). A opens the notes sheet. Left and Right hold. Down goes to the Show
   reasoning line, else the answer's first section. Up goes to the question's text. Owner: `NotesReadLine.tsx`,

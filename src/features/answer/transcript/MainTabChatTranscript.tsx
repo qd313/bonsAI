@@ -178,6 +178,7 @@ import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { AnswerWaitLine } from "../reasoning/AnswerWaitLine";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
+import { landOnOpenedQuestion, placeOpenedQuestion } from "./openedQuestion";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
 import { pickUnderAnswerRow, type UnderAnswerRows } from "./UnderAnswerSlot";
@@ -804,6 +805,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   useLayoutEffect(() => {
     const prevKey = prevExpandedTurnKeyRef.current;
     prevExpandedTurnKeyRef.current = expandedTurnKey ?? null;
+    if (prevKey !== prevExpandedTurnKeyRef.current) landOnOpenedQuestion(prevExpandedTurnKeyRef.current);
     if (!prevKey || expandedTurnKey) return;
     const headerEl = turnHeaderElRefs.current[prevKey];
     if (!headerEl || !chatMainColumnRef.current?.contains(headerEl)) return;
@@ -895,6 +897,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       const header = getUiDocument().querySelector(
         `[data-bonsai-turn-id="${expandedTurnKey}"]`
       ) as HTMLElement | null;
+      if (placeOpenedQuestion(expandedTurnKey, header)) return; // opened with A on it: with the start of its answer
       header?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
     });
   }, [expandedTurnKey]);

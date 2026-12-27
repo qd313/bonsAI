@@ -51,6 +51,8 @@ const LIST_MARK_RE = /[-*+]|\d[.)]/;
 /** A closing mark as the back end takes one too: further in than three blanks it throws the mark away. */
 const PLAIN_CLOSER_RE = /^ {0,3}(`{3,}|~{3,})[ \t\r]*$/;
 const ANY_MARK_RE = /`{3}|~{3}/;
+/** A line that can close a block behind a list mark: inside the item, and no further in than a plain closer. */
+const ITEM_CLOSER_LINES_RE = /^ {2,3}(?:`{3,}|~{3,})[ \t\r]*$/gm;
 /* The last few answers looked at: the typing effect asks about the same text on every beat. */
 const listedSpansKnown = new Map<string, Array<[number, number]>>();
 
@@ -61,14 +63,19 @@ const listedSpansKnown = new Map<string, Array<[number, number]>>();
  */
 function closedListedBlocks(text: string): Array<[number, number]> {
   if (!MARK_ON_A_LIST_LINE_RE.test(text)) return [];
-  let spans = listedSpansKnown.get(text);
+  /* Only what stands up to the last such line is read: the answer grows below it, and that part no longer changes. */
+  let end = 0;
+  for (const line of text.matchAll(ITEM_CLOSER_LINES_RE)) end = line.index + line[0].length;
+  if (!end) return [];
+  const head = text.slice(0, end);
+  let spans = listedSpansKnown.get(head);
   if (!spans) {
-    spans = blocksIn(text)
+    spans = blocksIn(head)
       .filter((b) => {
         const body = b.rows.slice(0, -1);
         return (
           b.closed &&
-          LIST_MARK_RE.test(text.slice(lineStart(text, b.from), b.from)) &&
+          LIST_MARK_RE.test(head.slice(lineStart(head, b.from), b.from)) &&
           PLAIN_CLOSER_RE.exec(b.rows[b.rows.length - 1] ?? "")?.[1] === b.mark &&
           body.some((row) => /\S/.test(row)) &&
           !body.some((row) => ANY_MARK_RE.test(row))
@@ -76,7 +83,7 @@ function closedListedBlocks(text: string): Array<[number, number]> {
       })
       .map((b): [number, number] => [b.from, b.to]);
     if (listedSpansKnown.size > 3) listedSpansKnown.clear();
-    listedSpansKnown.set(text, spans);
+    listedSpansKnown.set(head, spans);
   }
   return spans;
 }

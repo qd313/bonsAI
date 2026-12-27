@@ -34,7 +34,6 @@ import {
   keepChatTitle,
   listChatSlots,
   renameChatSlot,
-  type ChatMemorySummary,
   type ChatSlot,
   type ChatSlotSummary,
 } from "./chatSlotsApi";
@@ -45,6 +44,7 @@ import {
   turnsAfterSummary,
   type ChatListRow,
 } from "../sum-up/chatSumUpModel";
+import { NO_CHAT_MEMORY, rowsWithOpenChatSumUp, type OpenChatMemory } from "../sum-up/openChatSumUpRow";
 import { useChatSumUpJob } from "../sum-up/useChatSumUpJob";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
 import { chatListToStartWith, keepChatList } from "./keptChatList";
@@ -52,15 +52,6 @@ import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
 import { registerChatListRefresh } from "../title/chatTitleStore";
 import { noteQuestionPictures } from "../../ask/flow/questionPictures";
-
-type OpenChatMemory = {
-  slotId: string | null;
-  summary: ChatMemorySummary | null;
-  canSumUp: boolean;
-  questionsAfterSummary: number;
-};
-
-const NO_CHAT_MEMORY: OpenChatMemory = { slotId: null, summary: null, canSumUp: false, questionsAfterSummary: 0 };
 
 /**
  * What a caller that picks a chat FROM the new-chat spot hands to `selectSlot`: the chat underneath
@@ -605,35 +596,16 @@ export function useChatSlots({
     [clearJustSummedUp, refreshSummaries, setActiveSlot],
   );
 
-  /*
-   * The open chat's summary and the button's job ride on that chat's own row of the list: the list
-   * is already handed all the way to the Main tab, and no new value may be.
-   */
-  const rows = useMemo<ChatListRow[]>(() => {
-    if (!activeSlotId) return summaries;
-    const memory = chatMemory.slotId === activeSlotId ? chatMemory : { ...NO_CHAT_MEMORY, slotId: activeSlotId };
-    return summaries.map((row) =>
-      row.id !== activeSlotId
-        ? row
-        : {
-            ...row,
-            sumUp: {
-              summary: memory.summary,
-              canSumUp: memory.canSumUp,
-              questionsAfterSummary: memory.questionsAfterSummary,
-              summingUp: runningSlotId === activeSlotId,
-              summingUpSeconds: runningSlotId === activeSlotId ? sumUpSeconds : null,
-              justSummedUp,
-              otherJobRunning: runningSlotId != null && runningSlotId !== activeSlotId,
-              startSumUp: () => startSumUpJob(activeSlotId, ollamaPcIp),
-              stopSumUp: stopSumUpJob,
-              renameToSuggestedTitle: (title: string) =>
-                void renameSlot(activeSlotId, title, { fromTitleOffer: true }).catch((e) => toastChatChangeFailed("rename", e)),
-              keepTitle: () => void keepSlotTitle(activeSlotId),
-            },
-          },
-    );
-  }, [
+  const rows = useMemo<ChatListRow[]>(() => rowsWithOpenChatSumUp(summaries, activeSlotId, chatMemory, {
+    runningSlotId,
+    seconds: sumUpSeconds,
+    justSummedUp,
+    start: (slotId) => startSumUpJob(slotId, ollamaPcIp),
+    stop: stopSumUpJob,
+    rename: (slotId, title) =>
+      void renameSlot(slotId, title, { fromTitleOffer: true }).catch((e) => toastChatChangeFailed("rename", e)),
+    keepTitle: (slotId) => void keepSlotTitle(slotId),
+  }), [
     activeSlotId,
     chatMemory,
     justSummedUp,

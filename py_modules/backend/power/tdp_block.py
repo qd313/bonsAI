@@ -29,6 +29,8 @@ from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_
 _BLOCK_RE = re.compile(r'\{\s*"tdp_watts"\s*:\s*(?:\d+|null)(?:(?!~~~)[^{}`])*\}')
 _KEY_START = '{"tdp_watts":'
 _AFTER_KEY_RE = re.compile(r"(?:\d[^{}`]*\}?|n(?:u(?:l(?:l[^{}`]*\}?)?)?)?)?")
+_LONGEST = 200  # letters; a real block is about 40
+_EMPTY_LINE_RE = re.compile(r"\n[ \t>]*\n")
 # A box mark at the start of a line, after nothing but indent, quote marks and list marks.
 _LEAD = r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+[ \t>]*)*"
 _MARK_RE = re.compile(rf"^({_LEAD})(`{{3,}}|~{{3,}})(.*)$")
@@ -51,6 +53,16 @@ class _Box(NamedTuple):
     info: str  # the words after the opening mark
     end: Optional[int] = None  # where its closing line ends; None while it is open
     body_end: Optional[int] = None  # where its closing line begins
+
+
+def _too_much_for_a_block(words: str) -> bool:
+    """A block is short and has no empty line. Past that, a brace that never closed is not waited for, and a
+    far-off closing brace does not take the sentences in between with it."""
+    return len(words) > _LONGEST or _EMPTY_LINE_RE.search(words.strip()) is not None
+
+
+def _without_blocks(text: str) -> str:
+    return _BLOCK_RE.sub(lambda m: m.group(0) if _too_much_for_a_block(m.group(0)) else "", text)
 
 
 def _lines(text: str) -> list[tuple[int, int]]:
@@ -175,8 +187,8 @@ def _opens_nothing(before: str, after: str) -> bool:
     """True when every word readable in ``after`` was readable in ``before``, read both ways: as written,
     and with every mark on a line of its own."""
     for read in (str, move_midline_fence_openers_to_line_start):
-        left = iter(_readable_words(read(_BLOCK_RE.sub("", before))))
-        if not all(word in left for word in _readable_words(read(_BLOCK_RE.sub("", after)))):
+        left = iter(_readable_words(read(_without_blocks(before))))
+        if not all(word in left for word in _readable_words(read(_without_blocks(after)))):
             return False
     return True
 
@@ -188,6 +200,8 @@ def take_out_power_block(text: str) -> str:
     boxes = _boxes(text)
     spans: list[tuple[int, int]] = []
     for found in _BLOCK_RE.finditer(text):
+        if _too_much_for_a_block(found.group(0)):
+            continue
         span = _span_of(text, boxes, found)
         if span and not _pulls_a_box_into_a_list(text, *span):
             spans.append(span)
@@ -204,7 +218,7 @@ def take_out_power_block(text: str) -> str:
 def _may_become_block(words: str) -> bool:
     """True when ``words`` are a power block as far as they go, finished or not."""
     compact = "".join(words.split())
-    if not compact:
+    if not compact or _too_much_for_a_block(words):
         return False
     if len(compact) <= len(_KEY_START):
         return _KEY_START.startswith(compact)

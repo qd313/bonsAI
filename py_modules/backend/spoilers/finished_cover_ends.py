@@ -17,12 +17,12 @@ from __future__ import annotations
 
 import re
 
-_COVER_RE = re.compile(r"(`{3,}|~{3,})[ \t]*bonsai-spoiler:?([^`\n]*)$", re.IGNORECASE)
+_COVER_RE = re.compile(r"(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler:?([^`\n]*)$", re.IGNORECASE)
 _LIST_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+$")
 # A mark with a sentence beside it: a space, a start that is no small letter (a language's name is), and a full stop.
 _SENTENCE_RE = re.compile(r"^([ \t>]*)(`{3,}|~{3,})([ \t]+[^\sa-z{][^\n]*?[.!?][\"')\]*_]*(?:\s.*)?)$")
 _BARE_RE = re.compile(r"^[ \t>]*(`{3,}|~{3,})[ \t]*$")
-_NEXT_MARK_RE = re.compile(r"(`{3,}|~{3,})([ \t]*bonsai-spoiler)?", re.IGNORECASE)
+_NEXT_MARK_RE = re.compile(r"(`{3,}|~{3,})([ \t]*bonsai[-_]spoiler)?", re.IGNORECASE)
 
 
 def _had_ended(rest: str, mark: str) -> bool:
@@ -37,7 +37,7 @@ def _had_ended(rest: str, mark: str) -> bool:
 
 def end_covers_of_a_finished_answer(text: str) -> str:
     """``text``, a whole answer, with a closing mark where a cover had plainly ended."""
-    if "bonsai-spoiler" not in text.lower():
+    if "bonsai-spoiler" not in text.lower().replace("_", "-"):
         return text
     lines = text.split("\n")
     out: list[str] = []

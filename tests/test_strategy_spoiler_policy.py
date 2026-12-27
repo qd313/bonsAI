@@ -129,8 +129,11 @@ class MoveMidlineFenceOpenersToLineStartTests(unittest.TestCase):
         self.assertEqual(move_midline_fence_openers_to_line_start(text), text)
 
     def test_a_glued_closer_also_gets_its_own_line(self):
-        out = move_midline_fence_openers_to_line_start("```bonsai-spoiler\nbody```")
+        out = move_midline_fence_openers_to_line_start("```bonsai-spoiler\nbody```", answer_is_whole=True)
         self.assertEqual(out, "```bonsai-spoiler\nbody\n```")
+        # While more may come, a mark stuck to a word ends nothing: the closing mark may still be on its way.
+        still = move_midline_fence_openers_to_line_start("```bonsai-spoiler\nbody```")
+        self.assertEqual(still, "```bonsai-spoiler\nbody")
 
 
 class FenceSegmentHelpersTests(unittest.TestCase):

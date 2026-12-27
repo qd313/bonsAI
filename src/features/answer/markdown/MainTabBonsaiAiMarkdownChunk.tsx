@@ -73,6 +73,8 @@ import { DrgGlossaryTermChip } from "../../glossary/GlossaryTermChip";
 import { useGlossaryTerms, type DrgGlossaryTerm } from "../../glossary/glossaryStore";
 import { SCRAMBLE_SLOT_MARK } from "../stream/streamScrambleMath";
 import { textPx } from "../../../styles/textPx";
+import { keepSentencesBesideMarks } from "../../spoilers/keepSentencesBesideMarks";
+import { PANEL_REMARK_PLUGINS } from "./markdownFenceReader";
 
 /** Per-mount counter for spoiler fence ids; only needs to be unique among mounted fences. */
 let spoilerFenceSeq = 0;
@@ -321,10 +323,11 @@ function buildMdComponents(args: MdArgs): Components {
       const isSpoiler =
         typeof className === "string" && className.split(/\s+/).includes("language-bonsai-spoiler");
       if (isSpoiler && depth === 0 && !spoilerMaskingEnabled) {
-        const raw = fenceBodyText(children);
+        const raw = keepSentencesBesideMarks(fenceBodyText(children));
         if (!raw.trim()) return null;
         return (
           <ReactMarkdown
+            remarkPlugins={PANEL_REMARK_PLUGINS}
             rehypePlugins={[rehypeGlossaryFirstUse(glossaryTerms(), NOTHING_USED)]}
             components={rulesInsideSpoiler()}
           >
@@ -333,7 +336,7 @@ function buildMdComponents(args: MdArgs): Components {
         );
       }
       if (isSpoiler && depth === 0 && spoilerMaskingEnabled) {
-        const raw = fenceBodyText(children);
+        const raw = keepSentencesBesideMarks(fenceBodyText(children));
         if (!raw.trim()) return null;
         return (
           <BonsaiSpoilerFence
@@ -629,7 +632,7 @@ function BonsaiSpoilerFence(props: {
           Spoiler — tap to hide
         </button>
       </Focusable>
-      <ReactMarkdown components={innerComponents} rehypePlugins={innerPlugins}>
+      <ReactMarkdown components={innerComponents} remarkPlugins={PANEL_REMARK_PLUGINS} rehypePlugins={innerPlugins}>
         {body}
       </ReactMarkdown>
     </div>
@@ -711,7 +714,7 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
   );
 
   return (
-    <ReactMarkdown components={components} rehypePlugins={rehypePlugins}>
+    <ReactMarkdown components={components} remarkPlugins={PANEL_REMARK_PLUGINS} rehypePlugins={rehypePlugins}>
       {props.source}
     </ReactMarkdown>
   );

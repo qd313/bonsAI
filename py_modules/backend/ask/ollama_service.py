@@ -643,7 +643,7 @@ def post_ollama_chat(
     if ended_whole:
         text = end_covers_of_a_finished_answer(text)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.
-    text = end_cut_answer_cleanly(text)
+    text = end_cut_answer_cleanly(text, answer_is_whole=ended_whole)
     text = format_ai_response(
         text,
         normalized_attachments,

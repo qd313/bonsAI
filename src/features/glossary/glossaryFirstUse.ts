@@ -36,6 +36,7 @@
  *   move is a half-written word at the very end that turns out to be a different word.
  */
 import ReactMarkdown from "react-markdown";
+import { PANEL_REMARK_PLUGINS } from "../answer/markdown/markdownFenceReader";
 
 import type { DrgGlossaryTerm } from "./glossaryStore";
 import { splitTextForDrgGlossaryTerms } from "./glossaryTermMatch";
@@ -142,6 +143,7 @@ export function usedGlossaryIds(before: string, terms: readonly DrgGlossaryTerm[
     if (!piece) continue;
     ReactMarkdown({
       children: piece,
+      remarkPlugins: PANEL_REMARK_PLUGINS,
       rehypePlugins: [rehypeGlossaryFirstUse(terms, used, (after) => (used = after))],
     });
   }

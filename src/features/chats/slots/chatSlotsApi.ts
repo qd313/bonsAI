@@ -172,9 +172,13 @@ export async function listChatSlots(): Promise<ChatSlotSummary[]> {
   return Array.isArray(res?.slots) ? res.slots : [];
 }
 
-export async function getChatSlot(slotId: string): Promise<ChatSlot | null> {
+/** `onRefused` hears the back end's own error, when it gave one. */
+export async function getChatSlot(slotId: string, onRefused?: (error: string) => void): Promise<ChatSlot | null> {
   const res = await callDeckyWithTimeout<[string], GetSlotRpc>("get_chat_slot", [slotId]);
-  if (!res?.ok || !res.slot) return null;
+  if (!res?.ok || !res.slot) {
+    if (res?.error) onRefused?.(res.error);
+    return null;
+  }
   return res.slot;
 }
 
@@ -195,8 +199,10 @@ export async function createChatSlot(args: {
   return res?.slot ?? null;
 }
 
+/** A refusal with the back end's own error throws it, so the pop-up can show it. */
 export async function deleteChatSlot(slotId: string): Promise<boolean> {
   const res = await callDeckyWithTimeout<[string], DeleteSlotRpc>("delete_chat_slot", [slotId]);
+  if (res?.error) throw new Error(res.error);
   return res?.ok === true;
 }
 
@@ -208,6 +214,8 @@ export type SumUpStartResult = {
    */
   status: "pending" | "busy" | "invalid" | "nothing_to_do" | "low_memory";
   request_id?: number;
+  /** Why the back end would not start, when it said. */
+  error?: string;
 };
 
 /**
@@ -228,6 +236,7 @@ export async function sumUpChatSlot(slotId: string, pcIp = ""): Promise<SumUpSta
         ? status
         : "invalid",
     ...(typeof res?.request_id === "number" ? { request_id: res.request_id } : {}),
+    ...(typeof res?.error === "string" && res.error ? { error: res.error } : {}),
   };
 }
 
@@ -235,6 +244,7 @@ export async function sumUpChatSlot(slotId: string, pcIp = ""): Promise<SumUpSta
  * Rename a chat. By default this is the person typing a title (the rename box), which the back end
  * remembers so the summary never offers another. `fromTitleOffer` is the same rename after a yes on
  * the summary card's offer: the title is not marked as typed, and the open offer is closed.
+ * A refusal with the back end's own error throws it.
  */
 export async function renameChatSlot(
   slotId: string,
@@ -244,6 +254,7 @@ export async function renameChatSlot(
   const res = await callDeckyWithTimeout<[Record<string, string | boolean>], RenameSlotRpc>("rename_chat_slot", [
     { slot_id: slotId, label, ...(options.fromTitleOffer ? { from_title_offer: true } : {}) },
   ]);
+  if (res?.error) throw new Error(res.error);
   return res?.slot ?? null;
 }
 

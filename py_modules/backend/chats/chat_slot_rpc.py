@@ -25,6 +25,7 @@ import asyncio
 from typing import Any
 
 from backend.core.async_task_lifecycle import cancel_and_await
+from backend.core.failure_words import file_error
 from backend.chats.chat_slot_service import (
     MAX_CHAT_SLOTS,
     ChatLimitReached,
@@ -133,14 +134,15 @@ async def get_chat_slot(self, slot_id: str = ""):
     if not sid:
         return {"ok": False, "error": "Slot id required"}
     settings_dir = self._chat_slots_settings_dir()
+    problems: list[str] = []
 
     def _run():
-        return chat_load_slot(settings_dir, sid, logger)
+        return chat_load_slot(settings_dir, sid, logger, problems)
 
     async with self._chat_slots_store_lock:
         slot = await asyncio.to_thread(_run)
     if slot is None:
-        return {"ok": False, "error": "Slot not found"}
+        return {"ok": False, "error": problems[0] if problems else "Chat not found"}
     return {"ok": True, "slot": _payload_with_can_sum_up(slot)}
 
 
@@ -199,10 +201,14 @@ async def delete_chat_slot(self, slot_id: str = "", payload: Any = None):
         return {"ok": False, "error": "Slot id required"}
     settings_dir = self._chat_slots_settings_dir()
 
-    async with self._chat_slots_store_lock:
-        removed = await asyncio.to_thread(chat_delete_slot, settings_dir, sid, logger)
+    try:
+        async with self._chat_slots_store_lock:
+            removed = await asyncio.to_thread(chat_delete_slot, settings_dir, sid, logger)
+    except (OSError, RuntimeError) as exc:
+        logger.warning("delete_chat_slot: failed %s: %s", sid, exc)
+        return {"ok": False, "error": file_error(exc.__cause__ or exc)}
     if not removed:
-        return {"ok": False, "error": "Slot not found"}
+        return {"ok": False, "error": "Chat not found"}
     await _forget_answer_of_deleted_chat(self, sid)
     return {"ok": True}
 
@@ -256,8 +262,12 @@ async def rename_chat_slot(self, payload: Any = None):
             settings_dir, sid, label, logger, by_hand=payload.get("from_title_offer") is not True
         )
 
-    async with self._chat_slots_store_lock:
-        saved = await asyncio.to_thread(_run)
+    try:
+        async with self._chat_slots_store_lock:
+            saved = await asyncio.to_thread(_run)
+    except (OSError, RuntimeError) as exc:
+        logger.warning("rename_chat_slot: failed %s: %s", sid, exc)
+        return {"ok": False, "error": file_error(exc.__cause__ or exc)}
     if saved is None:
-        return {"ok": False, "error": "Slot not found"}
+        return {"ok": False, "error": "Chat not found"}
     return {"ok": True, "slot": _payload_with_can_sum_up(saved)}

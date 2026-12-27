@@ -34,6 +34,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toaster } from "@decky/api";
 
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { sumUpChatSlot } from "../slots/chatSlotsApi";
 import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import { REASON_ANSWER_IN_FLIGHT, TOAST_NOTHING_TO_SUM } from "./chatSumUpModel";
@@ -46,6 +47,12 @@ export const SUM_UP_LOW_MEMORY_TOAST =
   "Not enough free memory on the Deck to sum up right now. Close the game or use the AI on a PC, then try again.";
 
 export const SUM_UP_FAILED_TOAST = "Couldn't sum up the chat this time. The next question will try again.";
+
+/* With a real error the plain words are the title and the error the body; with none, the words above. */
+function toastSumUpFailed(failure?: unknown): void {
+  if (failure) toastFailure("Couldn't sum up the chat this time", failure, 4000);
+  else toaster.toast({ title: "Sum up this chat", body: SUM_UP_FAILED_TOAST, duration: 4000 });
+}
 
 export type ChatSumUpJob = {
   /** The chat a summary is being written for right now, or null. */
@@ -126,7 +133,7 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void, open
     setSeconds(null);
     if (status?.kind !== "sum_up") return;
     if (status.status === "completed") onWrittenRef.current(slotId);
-    else if (status.status === "failed") toaster.toast({ title: "Sum up this chat", body: SUM_UP_FAILED_TOAST, duration: 4000 });
+    else if (status.status === "failed") toastSumUpFailed(status.error);
   }, [leaveNote]);
 
   const poll = useCallback(
@@ -190,11 +197,12 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void, open
           if (res.status === "busy") toaster.toast({ title: "Sum up this chat", body: REASON_ANSWER_IN_FLIGHT, duration: 3500 });
           else if (res.status === "nothing_to_do") toaster.toast({ title: "Sum up this chat", body: TOAST_NOTHING_TO_SUM, duration: 3500 });
           else if (res.status === "low_memory") toaster.toast({ title: "Sum up this chat", body: SUM_UP_LOW_MEMORY_TOAST, duration: 5000 });
+          else if (res.error) toastSumUpFailed(res.error);
         })
-        .catch(() => {
+        .catch((e: unknown) => {
           const wasMounted = mountedRef.current;
           refused();
-          if (wasMounted) toaster.toast({ title: "Sum up this chat", body: SUM_UP_FAILED_TOAST, duration: 4000 });
+          if (wasMounted) toastSumUpFailed(e);
         });
     },
     [clearJustSummedUp, poll, runningSlotId],

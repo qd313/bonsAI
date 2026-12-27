@@ -88,10 +88,11 @@ export function useChatSlotDeleteConfirm({
             */
             void (async () => {
               let deleted = false;
+              let failure: unknown;
               try {
                 deleted = await onDeleteSlot(slotId);
-              } catch {
-                deleted = false;
+              } catch (e) {
+                failure = e;
               }
               try {
                 if (deleted) {
@@ -103,7 +104,7 @@ export function useChatSlotDeleteConfirm({
                   await options?.replaceWith?.();
                 } else {
                   // The box still closes, but the person is told the chat is still there.
-                  toastChatChangeFailed("delete");
+                  toastChatChangeFailed("delete", failure);
                 }
               } catch {
                 // The delete worked and only the new chat failed, so this is not a failed delete: no delete toast. The box closes either way.

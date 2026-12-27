@@ -9,7 +9,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { callDeckyWithTimeout } = vi.hoisted(() => ({ callDeckyWithTimeout: vi.fn() }));
-vi.mock("../../shared/deckyCall", () => ({ callDeckyWithTimeout }));
+vi.mock("../../shared/deckyCall", () => ({
+  callDeckyWithTimeout,
+  formatDeckyRpcError: (e: unknown) => (e instanceof Error ? e.message : String(e)),
+}));
 
 import { listChatSlotQuestions, listUserNotes, saveUserNote, searchRagCorpusNotes } from "./searchApi";
 
@@ -79,7 +82,11 @@ describe("saveUserNote", () => {
     callDeckyWithTimeout.mockResolvedValueOnce({ ok: false, error: "That note is gone.", code: "not_found" });
     await expect(saveUserNote({ id: "n-9", on: true })).resolves.toEqual({ ok: false, error: "That note is gone." });
     callDeckyWithTimeout.mockRejectedValueOnce(new Error("RPC timeout"));
-    await expect(saveUserNote({ id: "n-1", on: true })).resolves.toEqual({ ok: false, error: "That note could not be saved." });
+    await expect(saveUserNote({ id: "n-1", on: true })).resolves.toEqual({
+      ok: false,
+      error: "That note could not be saved.",
+      realError: "RPC timeout",
+    });
   });
 });
 

@@ -13,12 +13,12 @@
  *
  * Does not: Search or sort anything; searchModel.ts does that.
  */
-import { callDeckyWithTimeout } from "../../shared/deckyCall";
+import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import type { GameNotesResult, SearchChat, UserNote } from "./searchTypes";
 
 type ChatQuestionsRpc = { ok?: boolean; chats?: SearchChat[] };
 type NotesRpc = { ok?: boolean; notes?: UserNote[] };
-type SaveNoteRpc = { ok?: boolean; note?: UserNote; error?: string };
+type SaveNoteRpc = { ok?: boolean; note?: UserNote; error?: string; real_error?: string };
 type GameNotesRpc = { ok?: boolean; installed?: boolean; notes?: GameNotesResult["notes"]; reason?: string };
 
 /** What the person is told when a save fails and the back end gave no words of its own. */
@@ -44,16 +44,21 @@ export async function listUserNotes(): Promise<UserNote[]> {
   }
 }
 
-export type SaveNoteResult = { ok: true; note: UserNote } | { ok: false; error: string };
+/** `error` is the plain words; `realError` is what went wrong, when there is something to show. */
+export type SaveNoteResult = { ok: true; note: UserNote } | { ok: false; error: string; realError?: string };
 
 /** Turn a note on or off (`{id, on}` edits only what is present). */
 export async function saveUserNote(patch: { id: string; on: boolean }): Promise<SaveNoteResult> {
   try {
     const res = await callDeckyWithTimeout<[{ id: string; on: boolean }], SaveNoteRpc>("save_user_note", [patch]);
     if (res?.ok === true && res.note) return { ok: true, note: res.note };
-    return { ok: false, error: typeof res?.error === "string" && res.error ? res.error : SAVE_FAILED };
-  } catch {
-    return { ok: false, error: SAVE_FAILED };
+    return {
+      ok: false,
+      error: typeof res?.error === "string" && res.error ? res.error : SAVE_FAILED,
+      ...(res?.real_error ? { realError: res.real_error } : {}),
+    };
+  } catch (e) {
+    return { ok: false, error: SAVE_FAILED, realError: formatDeckyRpcError(e) };
   }
 }
 

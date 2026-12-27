@@ -67,8 +67,8 @@ export function useChatSlotRenameModal({
             // the back end refuses (false) must not close it with nothing said, the chat still under its old name.
             try {
               if (label && !(await onRename(slotId, label))) toastChatChangeFailed("rename");
-            } catch {
-              toastChatChangeFailed("rename");
+            } catch (e) {
+              toastChatChangeFailed("rename", e);
             } finally {
               onCompleteNestedDeckyModalClose?.(() => handle.Close());
             }

@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from unittest import mock
 
 from backend.chats.chat_slot_service import (
     MAX_CHAT_SLOTS,
@@ -13,6 +14,7 @@ from backend.chats.chat_slot_service import (
     heuristic_slot_label,
     list_slot_summaries,
     load_slot,
+    save_index,
     save_slot,
     save_slot_subject,
     save_slot_summary,
@@ -937,6 +939,23 @@ class ChatSlotServiceTests(unittest.TestCase):
             )
             assert saved is not None
             self.assertNotIn("outcome", saved["turns"][-1])
+
+
+    def test_what_a_person_can_read_when_a_chat_cannot_be_saved_says_chat(self):
+        with self.assertRaises(ValueError) as bad:
+            save_slot(self.settings_dir, {"label": "no id"})
+        self.assertEqual(str(bad.exception), "Invalid chat.")
+        with self.assertRaises(ValueError) as bad_id:
+            load_slot(self.settings_dir, "../elsewhere")
+        self.assertEqual(str(bad_id.exception), "Invalid chat id.")
+        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(RuntimeError) as full:
+                create_slot(self.settings_dir, first_question="hello")
+        self.assertEqual(str(full.exception), "Failed to save the chat: disk full")
+        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(RuntimeError) as index:
+                save_index(self.settings_dir, {"slots": []})
+        self.assertEqual(str(index.exception), "Failed to save the chat list: disk full")
 
 
 if __name__ == "__main__":

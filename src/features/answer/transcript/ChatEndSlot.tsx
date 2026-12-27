@@ -39,6 +39,7 @@ import { takeBottomOfTurns, takeSumUpNote } from "../../../shared/dpad/chatTrans
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
+import { EndLine } from "./EndLine";
 import { noteChatEndCardElement } from "./landOnChatEndCard";
 import { LogLine } from "./LogLine";
 import type { ChatEndCardNode } from "./useChatEndCardNode";
@@ -91,13 +92,7 @@ export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) 
     },
     [handOnRef],
   );
-  if (!card && cards?.words) {
-    return (
-      <PanelSectionRow>
-        <div className="bonsai-log-line">{cards.words}</div>
-      </PanelSectionRow>
-    );
-  }
+  if (!card && cards?.words) return <EndLine>{cards.words}</EndLine>;
   if (!card) return <LogLine made={made} />;
   return (
     <PanelSectionRow key={kind}>

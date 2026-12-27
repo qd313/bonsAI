@@ -3,7 +3,8 @@
  * Purpose: Keep the gamepad-focused element visible above the bottom-pinned preset/Ask dock, with any plain
  *          line drawn directly under it that asked to come along (setLineRidingUnder), and the whole of a card that
  *          asks something (useShownWholeRef).
- * Used for: MainTab, on the same column useMainTabColumnFill owns.
+ * Used for: MainTab, on the same column useMainTabColumnFill owns. EndLine.tsx borrows the lift for the plain line
+ *          at the chat's end.
  * Solves: Steam scrolls a newly focused element into the PANE, but the dock covers the pane's
  *         bottom ~245px, so a control near the end of a reply (Helpful, Show details, the branch
  *         buttons) took the focus ring while sitting behind the preset chips. Steam cannot know about the dock; this listens for focus landing under it
@@ -45,7 +46,7 @@ const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
  * seen win against this device's behaviour. Every pass re-measures and only scrolls if the element
  * is still covered, so a pass that finds nothing to do costs nothing.
  */
-const SETTLE_PASS_DELAYS_MS = [150, 300, 900];
+export const SETTLE_PASS_DELAYS_MS = [150, 300, 900];
 
 /**
  * Plain lines with no stop of their own, each drawn directly under one control, by the key their drawer gives.

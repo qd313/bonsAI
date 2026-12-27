@@ -61,10 +61,10 @@ export function ChatSlotRenameModal({ initialLabel, onCancel, onConfirm }: ChatS
 
   return (
     <ConfirmModal
-      strTitle="Rename chat slot"
+      strTitle="Rename chat"
       strDescription={
         <BonsaiModalScope>
-          <div className="bonsai-chat-slot-modal-label">SLOT NAME</div>
+          <div className="bonsai-chat-slot-modal-label">CHAT NAME</div>
           <div className="bonsai-chat-slot-modal-field">
             <TextField
               value={label}

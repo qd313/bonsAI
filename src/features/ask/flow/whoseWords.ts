@@ -19,6 +19,7 @@
 import type { AskAttachmentSnapshot, ReplyFollowUpPending } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import { composeChipAutofillPrefix, replyMicroActionById } from "../../answer/reply-actions/replyMicroActions";
+import { noteQuestionPictures } from "./questionPictures";
 
 /** The last question sent, when it was a button's: the whole of it and the words shown for it. Else null. */
 let buttonsQuestion: { sent: string; shown: string } | null = null;
@@ -44,6 +45,7 @@ export function noteQuestionSent(ask: {
   pictures: AskAttachmentSnapshot[];
 }): void {
   const { sent, shown, fromBox, button, pictures } = ask;
+  noteQuestionPictures(pictures.length, sent, shown);
   const first = (pictures[0] as AskAttachment | undefined) ?? null;
   ownQuestion = { sent, shown, picture: first && first.path === inTheBox?.path ? inTheBox : first };
   const again = !fromBox && buttonsQuestion?.sent === sent;

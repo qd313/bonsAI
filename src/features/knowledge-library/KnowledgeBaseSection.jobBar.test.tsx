@@ -35,7 +35,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
   const MIB = 1024 * 1024;
   const BAR = "[data-bonsai-job-bar]";
   const BAR_CANCEL = "Cancel: Updating the knowledge base";
-  let backend: "idle" | "running" | "done" | "cancelled" = "idle";
+  let backend: "idle" | "running" | "done" | "cancelled" | "failed" = "idle";
 
   const section = () => (
     <KnowledgeBaseSection
@@ -79,6 +79,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
         }
         if (backend === "done") return ragCorpusStatusFixture({ installed: true, corpus_version: "2026.09.30", phase: "done", done: true, use_local_knowledge_base: true, corpus_path: "/x" });
         if (backend === "cancelled") return ragCorpusStatusFixture({ installed: true, corpus_version: "2026.09.26", phase: "cancelled", done: true, error: "Cancelled." });
+        if (backend === "failed") return ragCorpusStatusFixture({ installed: true, corpus_version: "2026.09.26", phase: "failed", done: true, error: "HTTP Error 503" });
         return ragCorpusStatusFixture({ installed: true, corpus_version: "2026.09.26" });
       });
       setRpcHandler("update_rag_corpus", () => {
@@ -145,6 +146,16 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       expect(await screen.findByText(/version 2026\.09\.30/)).toBeTruthy();
       expect(screen.queryByLabelText("Cancel the knowledge base download")).toBeNull();
       expect(screen.getByText("Update")).toBeTruthy();
+    });
+
+    it("an update that fails while you are away is called an update on the bar, in plain words and with the error", async () => {
+      const view = render(<Panel onOllama />);
+      await pressUpdate();
+      view.rerender(<Panel onOllama={false} />);
+      await waitFor(() => expect(bar()).not.toBeNull());
+      backend = "failed";
+      await waitFor(() => expect(bar()?.textContent).toContain("Knowledge base update failed"), { timeout: 4000 });
+      expect(bar()!.textContent).toContain("The knowledge base could not be updated. HTTP Error 503");
     });
 
     it("a cancelled download that ends while you are away says so on the bar, without the red failure look", async () => {

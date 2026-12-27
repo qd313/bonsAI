@@ -167,6 +167,7 @@ import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
 import { checklistIsFromElsewhere } from "../../strategy/strategyChecklist";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
+import { picturesOfLiveQuestion } from "../../ask/flow/questionPictures";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
 import { buildReplyActionsElement } from "../reply-actions/buildReplyActionsElement";
 import { useReplyDemote } from "../reply-actions/useReplyDemote";
@@ -249,6 +250,7 @@ import {
 import { ChatSumUpEnd } from "../../chats/sum-up/ChatSumUpEnd";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
+import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, SETTINGS_GLASS_BTN } from "../../../styles/settingsGlassButton";
 import { FirstRunSetupCardOrEmpty } from "../../main-tab/FirstRunSetupCard";
 
 /* Re-exported so tests that import these focus helpers from this file need no edit — the block itself
@@ -1279,6 +1281,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   : buildCollapsedTurnTitle(turn.questionDisplay || turn.question),
               expanded: expandedTurnKey === turn.id,
               tag: earlier.rowTag(turn.id),
+              pictures: turn.attachments?.length,
               /* Only the OPEN turn's title can overflow its cap — measuring a closed, single-line
                  ellipsis title would be meaningless, so no ref is handed to the rest. */
               titleRef: expandedTurnKey === turn.id ? measureTitleOverflow(turn.id) : undefined,
@@ -1508,6 +1511,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               expanded: expandedTurnKey === "live",
               titleRef: expandedTurnKey === "live" ? measureTitleOverflow("live") : undefined,
               titleOverflowing: overflowingTitles.live ?? false,
+              pictures: picturesOfLiveQuestion(liveQuestion, isAsking ? null : lastExchange),
               headerRef: (el: HTMLElement | null) => {
                 turnHeaderElRefs.current.live = el;
               },
@@ -1690,7 +1694,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   maxWidth: BONSAI_CHAT_AI_MAX_WIDTH_CSS,
                 }}
               >
-                <Button onClick={onOpenControllerSettings}>Open Controller settings</Button>
+                {/* The plugin's gray button, not Steam's white one; its frame inside the edge, as it stands at the panel's edge. */}
+                <Button
+                  className={`${FOCUS_RING_BTN_CLASS} ${FOCUS_RING_INSET_CLASS}`}
+                  style={{ ...SETTINGS_GLASS_BTN, width: "fit-content" }}
+                  onClick={onOpenControllerSettings}
+                >
+                  Open Controller settings
+                </Button>
                 <div
                   style={{
                     marginTop: 6,

@@ -106,10 +106,10 @@ describe("a Developer section's summary line, as the drawing writes it", () => {
   it("every section, in the drawn state", () => {
     expect(developerSectionSummaries(DRAWN)).toEqual({
       tune: "Auto",
-      kb: "Hybrid retrieval (meaning search) on",
-      diagnostics: "On-screen debug HUD off · Warm the Ask model at boot off",
-      navigation: "Tab to open on: B · Resume",
-      logging: "App activity logging to Desktop: Off · 0 of 3 on",
+      kb: "Hybrid on",
+      diagnostics: "0 of 2 on",
+      navigation: "B · Resume",
+      logging: "0 of 4 on",
     });
   });
 
@@ -123,10 +123,10 @@ describe("a Developer section's summary line, as the drawing writes it", () => {
       desktopAskVerboseLogging: true,
       devForceSessionRagChips: true,
     });
-    expect(s.kb).toBe("Hybrid retrieval (meaning search) off");
-    expect(s.diagnostics).toBe("On-screen debug HUD on · Warm the Ask model at boot off");
-    expect(s.navigation).toBe("Tab to open on: C · 5 min");
-    expect(s.logging).toBe("App activity logging to Desktop: Verbose · 2 of 3 on");
+    expect(s.kb).toBe("Hybrid off");
+    expect(s.diagnostics).toBe("1 of 2 on");
+    expect(s.navigation).toBe("C · 5 min");
+    expect(s.logging).toBe("3 of 4 on");
   });
 });
 

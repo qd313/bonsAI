@@ -25,7 +25,6 @@ import {
   type TuneThinking,
 } from "../settings/bonsaiSettingsSchema";
 import { ASK_THINK_EFFORT_LABELS } from "../settings/askThinkEffort";
-import { summarizeSection } from "../folded-tabs/sectionSummary";
 import { FROZEN_TEST_CHIPS_MIN } from "../preset-carousel/presets";
 
 /** The Developer tab's id, as its TabBodyFocusRoot and the fold store know it. */
@@ -159,30 +158,29 @@ export interface DeveloperFoldValues {
   devForceSessionRagChips: boolean;
 }
 
-/** Each section's summary line, from the tab's current settings. */
+/** "1 of 3 on": how many of a section's switches are on, as the other tabs count them. */
+function countOn(switches: readonly boolean[]): string {
+  return `${switches.filter(Boolean).length} of ${switches.length} on`;
+}
+
+/**
+ * Each section's summary line, from the tab's current settings. Short words of its own for each, so that
+ * the line fits beside the whole section name at Large (developerFoldLineFit.test.ts has the sums).
+ */
 export function developerSectionSummaries(v: DeveloperFoldValues): Record<DeveloperSectionId, string> {
-  const title = developerSectionTitle;
   return {
     /* One word for the three: either the control beside the microphone decides, or something here does. */
     tune: v.tuneMode === "auto" && v.tuneLength === "auto" && v.tuneThinking === "auto" ? "Auto" : "changed",
-    kb: summarizeSection(title("kb"), [
-      { kind: "button", label: DEVELOPER_ROW_LABELS.installSeedKb },
-      { kind: "switch", label: DEVELOPER_ROW_LABELS.hybrid, on: v.ragHybridRetrievalEnabled },
-    ]),
-    diagnostics: summarizeSection(title("diagnostics"), [
-      { kind: "switch", label: DEVELOPER_ROW_LABELS.hud, on: v.showOnscreenDebugHud },
-      { kind: "switch", label: DEVELOPER_ROW_LABELS.warm, on: v.devPreloadAskModel },
-      { kind: "button", label: DEVELOPER_ROW_LABELS.steamInput },
-    ]),
-    /* The Open sections as you walk switch is left out, so the line stays the drawn one and short. */
-    navigation: summarizeSection(title("navigation"), [
-      { kind: "choice", label: DEVELOPER_ROW_LABELS.tabToOpenOn, value: tabResumeModeLabel[v.tabResumeMode] },
-    ]),
-    logging: summarizeSection(title("logging"), [
-      { kind: "choice", label: DEVELOPER_ROW_LABELS.appLog, value: desktopAppLogLevelLabel[v.desktopAppLogLevel] },
-      { kind: "switch", label: DEVELOPER_ROW_LABELS.autoSave, on: v.desktopDebugNoteAutoSave },
-      { kind: "switch", label: DEVELOPER_ROW_LABELS.verbose, on: v.desktopAskVerboseLogging },
-      { kind: "switch", label: DEVELOPER_ROW_LABELS.forceChips, on: v.devForceSessionRagChips },
+    kb: v.ragHybridRetrievalEnabled ? "Hybrid on" : "Hybrid off",
+    diagnostics: countOn([v.showOnscreenDebugHud, v.devPreloadAskModel]),
+    /* The picked tab alone: the Open sections as you walk switch is left out. */
+    navigation: tabResumeModeLabel[v.tabResumeMode],
+    /* The app log's level has no room beside the long name, so it counts as on unless it is Off. */
+    logging: countOn([
+      v.desktopAppLogLevel !== "off",
+      v.desktopDebugNoteAutoSave,
+      v.desktopAskVerboseLogging,
+      v.devForceSessionRagChips,
     ]),
   };
 }

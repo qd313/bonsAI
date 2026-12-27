@@ -22,7 +22,7 @@
  *
  * How it works: One pass down the status.
  * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn. With
- *    no chat open, a status that names a chat is refused. A status for a chat other than the one on screen
+ *    no chat open, a status that names a chat no longer saved is refused. A status for a chat other than the one on screen
  *    is never painted: while it is pending the quiet values are written instead, and when it finishes the
  *    answer text, the stream and the finished-answer row are left alone and the Strategy Guide picker it
  *    carries is tagged with the chat that asked it. The status's `wait` goes to the line that draws it
@@ -90,6 +90,7 @@ import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkin
 import { readAnswerWay } from "./answerWay";
 import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
+import { isListedChat } from "../../chats/slots/keptChatList";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -278,17 +279,16 @@ export function applyBackgroundStatus(
   const payloadSlotId = typeof status.chat_slot_id === "string" ? status.chat_slot_id : null;
   const activeSlotIdNow = args.activeSlotIdRef?.current ?? null;
   /*
-   * With no chat open at all, an answer that names a chat is nobody's on screen: the chat it came
-   * from was deleted or is not the one remembered. The panel is rebuilt as the Delete chat box
-   * closes and this read runs on every start, so the answer the back end still held came back
-   * under a blank question, drawn as "..." (the last chat deleted). The safer
-   * rule is to refuse it, finished or pending: a chat to put the answer in always exists before a
-   * question is sent (`ensureActiveSlotForAsk`), and an answer asked with no chat carries no
-   * `chat_slot_id`, so it is not refused. Only when the hook was given the chat pointer at all.
+   * With no chat open, an answer that names a chat no longer saved is nobody's: the panel is rebuilt as the
+   * Delete chat box closes and this read runs on every start, so the answer the back end still held came
+   * back under a blank question, drawn as "..." (the last chat deleted). Refused, finished or pending. One
+   * that names a saved chat means the person is on a new chat (the +) while that chat's answer is written:
+   * it is another chat's, as below. An answer asked with no chat carries no `chat_slot_id`, so it is not
+   * refused. Only when the hook was given the chat pointer at all.
    */
-  if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow) return;
+  if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow && !isListedChat(payloadSlotId)) return;
   const paintsForeignSlot = Boolean(
-    payloadSlotId && activeSlotIdNow && payloadSlotId !== activeSlotIdNow,
+    payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );
   receiveAnswerWait(status.wait);
 

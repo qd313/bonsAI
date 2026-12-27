@@ -1281,15 +1281,15 @@ export function useBonsaiAskOrchestration(
    * The read-side half of the slot tag on the branch block: hide the block the instant its owning
    * slot and the slot on screen disagree, rather than trust every past and future write site to
    * have remembered to check. Missing ids (no chat-slots caller, or a legacy payload with no
-   * owner recorded) fall back to showing it — same permissive default `paintsForeignSlot` uses
-   * above, so nothing regresses for a caller that never wires slots in.
+   * owner recorded) fall back to showing it, so nothing regresses for a caller that never wires
+   * slots in. No chat open (a new chat) is not a missing id: another chat's block stays hidden.
    */
   const activeSlotIdForExposure = args.activeSlotIdRef?.current ?? null;
   const strategyGuideBranchesOwner = strategyGuideBranchesOwnerSlotIdRef.current;
   const exposedStrategyGuideBranches =
     strategyGuideBranches &&
     strategyGuideBranchesOwner &&
-    activeSlotIdForExposure &&
+    args.activeSlotIdRef &&
     strategyGuideBranchesOwner !== activeSlotIdForExposure
       ? null
       : strategyGuideBranches;

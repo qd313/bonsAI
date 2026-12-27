@@ -20,6 +20,8 @@ from unittest.mock import patch
 
 from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
 
+from backend.answer.destructive_advice_guard import append_destructive_advice_notice
+from backend.answer.proton_data_advice import append_proton_data_line, proton_data_found_line, proton_data_none_line
 from backend.answer.response_verify import (
     _fence_opener_is_spoiler,
     _split_fenced_segments,
@@ -32,6 +34,11 @@ from backend.chats.chat_memory_service import (
     build_chat_memory,
     build_memory_lines,
     strip_fenced_blocks,
+)
+from backend.knowledge.kb_not_in_notes_notice import (
+    append_no_close_match_notice,
+    append_no_notes_for_game_notice,
+    append_not_in_notes_notice,
 )
 from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 
@@ -164,6 +171,27 @@ class CoversBesideBrokenMarks(unittest.TestCase):
             told = strip_fenced_blocks(case.get("finished", written))[0]
             for words in case["shown"]:
                 self.assertIn(words, told)
+
+
+class ThePluginsOwnLines(unittest.TestCase):
+    """The screen keeps these lines out of a cover it puts over a broken answer, by their exact words."""
+
+    def test_each_line_is_the_one_the_back_end_writes(self) -> None:
+        def under(text: str) -> str:
+            return text.split("\n\n\u2014\n", 1)[1]
+
+        written = {
+            "the safety line": under(append_destructive_advice_notice("x", {"flagged": True})),
+            "the line about Proton folders": under(append_proton_data_line("x")),
+            "the looked-up folder": proton_data_found_line("Portal 2", "~/.local/share/Steam/steamapps/compatdata/620"),
+            "no folder found": proton_data_none_line("Portal 2"),
+            "not in my notes": under(append_not_in_notes_notice("x", True)),
+            "not in my notes, an achievement": under(append_not_in_notes_notice("x", True, asks_from_steam=True)),
+            "no close match": under(append_no_close_match_notice("x", True)),
+            "no notes for this game": under(append_no_notes_for_game_notice("x", True)),
+        }
+        held = {c["name"]: c["line"] for c in CONTRACT["plugin_lines"]["cases"] if not c.get("earlier")}
+        self.assertEqual(held, written)
 
 
 class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):

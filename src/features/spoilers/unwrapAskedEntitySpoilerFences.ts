@@ -9,7 +9,7 @@
 import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
 import { coverNamesWhatWasAsked } from "./askedNameInCover";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
-import { shutLeftOpenBlocks } from "./shutLeftOpenBlocks";
+import { isKeptShutCover, shutLeftOpenBlocks } from "./shutLeftOpenBlocks";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import type { KbAttachedNote } from "../../types/inputTransparency";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
@@ -161,6 +161,8 @@ export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerO
   const consent = opts.spoilerConsentEffective === true;
   if (consent) return true;
   if (noStoryRuleOpensEverything(opts)) return true;
+  /* A cover put over broken marks holds words nobody can place: a name in them opens nothing. */
+  if (isKeptShutCover(fenceText)) return false;
   const entity = askedEntityFor(opts);
   if (!entity) return false;
   return coverNamesWhatWasAsked(fenceText, entity, opts.appName || "");

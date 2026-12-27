@@ -12,17 +12,19 @@
  * Solves: Seen on the Deck with a Quick answer, where no name is protected and so nothing else covered those words.
  *
  * Does not: Change anything above that place. A code box that was closed, has a language's name, or has no cover
- * before it is left alone.
+ * before it is left alone. The plugin's own lines at the end of the answer (pluginLines.ts) are never covered.
  *
- * How it works: the panel's own markdown reader says which covers and boxes there are. Everything from the fault to
- * the end goes under one cover at the edge, without its marks and with no closing mark: neither reader can end the
- * cover early, and the rule that opens a cover for naming the thing asked about needs a closing mark, so nothing that
- * was covered can open. Where the cut into the screen's parts would still go through that cover, it starts at the
+ * How it works: the panel's own markdown reader says which covers and boxes there are. The plugin's lines come off
+ * the end first. Everything from the fault to the end of the words goes under one cover at the edge, without its
+ * marks: neither reader can end the cover early. It is marked "shut", so naming the thing asked about never opens
+ * it, and it has a closing mark only where the plugin's lines follow below. Where the cut into the screen's parts
+ * would still go through that cover, it starts at the
  * first cover instead, and failing that the whole answer goes under it. While the answer writes, the words from the
  * fault on only wait, as any code box's do: a cover put up then would have to come down again if a closing mark
  * arrived.
  */
 import { hasBalancedFenceMarkers } from "../answer/markdown/markdownFenceReader";
+import { splitPluginLines } from "../answer/markdown/pluginLines";
 import { aCutGoesThroughACover, blocksIn, everyBlockIsInOrder, hasWords, lineStart, type Block } from "./setCoversApart";
 
 /** A mark, with the cover's name when it has one. */
@@ -31,25 +33,38 @@ const MARK_RE = /(?:`{3,}|~{3,})(?:[ \t]*bonsai-spoiler)?/gi;
 /** A list number, and whatever stands before it, with a cover's mark behind it. */
 const NUMBERED_COVER_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*\d+[.)][ \t]+(?=(?:`{3,}|~{3,})[ \t]*bonsai-spoiler)/gm;
 
-/** `head`, then `tail` under one cover, its marks gone and `lead` off the start of its lines. */
-function coveredFrom(head: string, tail: string, lead: string): string {
-  const lines = tail.split("\n");
-  const words = lines.map((line) => (line.startsWith(lead) ? line.slice(lead.length) : line)).join("\n");
-  return `${head}\`\`\`bonsai-spoiler\n${words.replace(MARK_RE, "").replace(/^\s*\n/, "")}`;
+/** The second word of this rule's cover: it never opens for naming the thing asked about, closing mark or not. */
+const KEPT_SHUT = "shut";
+export const isKeptShutCover = (fenceText: string): boolean =>
+  new RegExp(`^\\s*\`{3}bonsai-spoiler ${KEPT_SHUT}\\b`).test(fenceText);
+
+/** `tail` without its marks, and `lead` off the start of its lines. */
+function withoutMarks(tail: string, lead: string): string {
+  const rows = tail.split("\n").map((row) => (row.startsWith(lead) ? row.slice(lead.length) : row));
+  return rows.join("\n").replace(MARK_RE, "").replace(/^\s*\n/, "");
+}
+
+/** `head`, then `tail` under one cover, and under that the plugin's `lines`, outside it. */
+function coveredFrom(head: string, tail: string, lead: string, lines: string): string {
+  const words = withoutMarks(tail, lead);
+  const cover = `${head}\`\`\`bonsai-spoiler ${KEPT_SHUT}\n${words}`;
+  if (!lines) return cover;
+  return words.trim() ? `${cover.trimEnd()}\n\`\`\`${lines}` : `${head.trimEnd()}${lines}`;
 }
 
 /**
  * The first box with words that an extra mark after a cover opened and nothing closes. An extra closing mark is one
  * of the cover's own kind and no longer than it, or a row of six and more. A longer one belongs to a code box that
- * setCoversApart ended early, and what follows it is not the cover's.
+ * setCoversApart ended early, and what follows it is not the cover's. `evenEmpty`: a box with nothing in it counts
+ * too, where the plugin's lines stood in it.
  */
-function firstLeftOpen(blocks: Block[]): Block | undefined {
+function firstLeftOpen(blocks: Block[], evenEmpty: boolean): Block | undefined {
   let cover: Block | undefined;
   return blocks.find((block) => {
     if (block.cover) cover = block;
     if (block.cover || !cover || block.closed || block.opener.trim() !== block.mark) return false;
     const extra = block.mark[0] === cover.mark[0] && (block.mark.length <= cover.mark.length || block.mark.length >= 6);
-    return extra && hasWords(block.rows);
+    return extra && (evenEmpty || hasWords(block.rows));
   });
 }
 
@@ -66,8 +81,8 @@ function firstUnreadCover(text: string, blocks: Block[]): number {
 type Fault = { at: number; head: string; lead: string };
 
 /** The first fault: a cover the reader takes for words (kept on a line of its own), or a box an extra mark opened. */
-function firstFault(text: string, blocks: Block[]): Fault | undefined {
-  const box = firstLeftOpen(blocks);
+function firstFault(text: string, blocks: Block[], evenEmpty: boolean): Fault | undefined {
+  const box = firstLeftOpen(blocks, evenEmpty);
   const start = box ? lineStart(text, box.from) : text.length;
   const unread = firstUnreadCover(text, blocks);
   if (unread >= 0 && unread < start) return { at: unread, head: `${text.slice(0, unread)}\n`, lead: "" };
@@ -81,17 +96,18 @@ export function shutLeftOpenBlocks(text: string, streaming: boolean): string {
   // With every mark written the usual way both readers agree: while the answer writes a box still open is already
   // held back, and after that there is nothing to do without one. This spares reading the whole answer.
   if (everyBlockIsInOrder(text) && (streaming || hasBalancedFenceMarkers(text))) return text;
-  const blocks = blocksIn(text);
-  const fault = firstFault(text, blocks);
+  const { words, lines } = splitPluginLines(text);
+  const blocks = blocksIn(words);
+  const fault = firstFault(words, blocks, lines !== "");
   if (!fault) return text;
   const { at, head, lead } = fault;
   // The words wait under the box for a code block, whether or not the line reader saw one open.
   if (streaming) return hasBalancedFenceMarkers(head) ? `${head}\`\`\`\n` : head;
-  let out = coveredFrom(head, text.slice(at), lead);
+  let out = coveredFrom(head, words.slice(at), lead, lines);
   const first = blocks.find((block) => block.cover && block.from < at);
   if (first && aCutGoesThroughACover(out)) {
-    const from = lineStart(text, first.from);
-    out = coveredFrom(text.slice(0, from), text.slice(from), "");
+    const from = lineStart(words, first.from);
+    out = coveredFrom(words.slice(0, from), words.slice(from), "", lines);
   }
-  return aCutGoesThroughACover(out) ? coveredFrom("", text, "") : out;
+  return aCutGoesThroughACover(out) ? coveredFrom("", words, "", lines) : out;
 }

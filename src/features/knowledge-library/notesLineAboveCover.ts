@@ -12,17 +12,14 @@
  * Does not: change the chat's file (where the line is drawn is worked out each time, so an older saved chat
  *   reads the same way), move the line when the person opens the cover by hand, or take off anything else: only these exact lines, in italics, with a
  *   cover right after. Any other words above a cover are the AI's own and stay.
- * Gotcha: the wording is the back end's (kb_not_in_notes_notice.py, put_notes_line_above_cover). Both sides are
- *   checked against tests/contracts/ending-cover-answers.json ("notes_lines").
+ * Gotcha: the wording is the back end's (kb_not_in_notes_notice.py, put_notes_line_above_cover), listed once for the
+ *   screen in pluginLines.ts. Both sides are checked against tests/contracts/ending-cover-answers.json ("notes_lines").
  */
+import { NOTES_LINES } from "../answer/markdown/pluginLines";
+
 const NOTES_LINE_ABOVE_COVER_RE = new RegExp(
   "^\\s*\\*(?:" +
-    [
-      "Not in my notes — this answer is from the model's own knowledge\\.",
-      "Not in my notes\\. What it asks for comes from Steam\\. How to get it is from the model's own knowledge\\.",
-      "No close match in my notes, this answer leans on the model's own knowledge\\.",
-      "No notes for this game — this answer is from the model's own knowledge\\.",
-    ].join("|") +
+    NOTES_LINES.map((line) => line.replace(/\./g, "\\.")).join("|") +
     ")\\*\\s*\\n(?=```bonsai-spoiler)"
 );
 

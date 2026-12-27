@@ -15,6 +15,7 @@
 import { useSyncExternalStore } from "react";
 
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
+import { forgetSwappedInLines, noteLineSwappedIn } from "../answer/markdown/pluginLines";
 import type { AskThreadCollapsedTurn } from "../../types/bonsaiUi";
 
 /** How the plugin's general line starts (proton_data_advice.py; a back-end test holds the two together). */
@@ -103,6 +104,7 @@ export async function lookUp(answerId: string, offer: ProtonFolderOffer, notBefo
     const path = /`([^`]+)`/.exec(got.line)?.[1];
     if (path) paths.add(path);
     swaps.set(answerId, { from: offer.lineNow, to: got.line });
+    noteLineSwappedIn(got.line);
   }
   looking.delete(answerId);
   changed();
@@ -127,6 +129,7 @@ export function resetProtonFolderForTests(now = 0): void {
   pressed.clear();
   looking.clear();
   swaps.clear();
+  forgetSwappedInLines();
   paths.clear();
   highlighted.clear();
 }

@@ -507,7 +507,7 @@ def sanitize_slot(raw: Any) -> dict[str, Any] | None:
     turns_raw = raw.get("turns")
     turns: list[dict[str, Any]] = []
     if isinstance(turns_raw, list):
-        for t in turns_raw[:MAX_TURNS_PER_SLOT]:
+        for t in turns_raw[-MAX_TURNS_PER_SLOT:]:  # the newest, the end append_turn keeps
             norm = _normalize_turn(t)
             if norm is not None:
                 turns.append(norm)

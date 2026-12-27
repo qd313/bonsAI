@@ -293,12 +293,23 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     expect(up.filter((x) => steps.includes(x)), up.join(" > ")).toEqual([...steps].reverse());
   });
 
-  it("B sends nothing and brings the two buttons back, the highlight on one of them", async () => {
+  it.each([["the first step", 0], ["a step further down", 2]])("B on %s sends nothing and goes back to Still stuck", async (_step, downs) => {
     const s = await cardUp();
+    for (let i = 0; i < downs; i++) await s.press("onMoveDown");
     expect(await s.button("onCancelButton")).toBe(true);
     await wait();
     expect(card()).toBeNull();
     expect(ask).not.toHaveBeenCalled();
+    expect(ring(s)).toBe("Still stuck");
+  });
+
+  it("once back there, Up from the box still comes in on the left button", async () => {
+    const s = await cardUp();
+    await s.button("onCancelButton");
+    await wait(1100);
+    await s.press("onMoveDown");
+    expect(ring(s)).toBe(BOX);
+    await s.press("onMoveUp");
     expect(ring(s)).toBe("I beat Soul Master");
   });
 });

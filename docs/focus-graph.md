@@ -647,7 +647,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   plugin hands the ring to the first step. Down from above comes in on the first step too, Up from below on "Something
   else". Down and Up go step by step, by transfer. Up from the first, Down from the
   last, Left and Right are the place's own. A on a step puts the ring on the question box, and one question goes out
-  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on it. Owner:
+  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on "Still stuck",
+  where the card came from (`entersOnRight`, for a second after the B). Owner:
   `WhichStepCard.tsx` and `useDidItWork.tsx`. Pinned by `useDidItWork.test.tsx` (three scroll rules, the page's focus
   present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
@@ -675,7 +676,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   ever. Owner: `MainTabPresetRow.tsx`, `DetailsSlot.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` (two, one and
   none, with the page's focus and without).
 - **"I beat ..." and "Still stuck" in place of the suggestions** (two stops side by side, whatever the suggestion count). The same
-  moves as two suggestion chips, and Up from the box lands on the left one. A pair waits to come until the ring has left
+  moves as two suggestion chips, but each button stands in a `Focusable` with its own nav node, so Left and Right between
+  them are transfers. Up from the box lands on the left one. A pair waits to come until the ring has left
   the row. When it goes from under the ring (its own press, a new answer), the ring is handed on to what the slot then
   holds, or to the box, unless something has taken it already. The Show details copy does not take the pair's place: Down
   from the answer's own line lands on the pair, and Up from the pair goes back to that line. Owner:

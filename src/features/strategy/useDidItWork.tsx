@@ -41,6 +41,9 @@ const NO_TURNS: AskThreadCollapsedTurn[] = [];
 let asking: { answerId: string; panelOpenedAt: number } | null = null;
 const beaten = new Set<string>();
 
+/** For this long after B in the card, the highlight comes back on "Still stuck". Its handing on takes under 0.2 s. */
+const BACK_ON_STUCK_MS = 1000;
+
 type Args = {
   turns: AskThreadCollapsedTurn[] | undefined;
   slotId: string | null | undefined;
@@ -75,6 +78,7 @@ export function useDidItWork(args: Args): HowItWent {
   const sending = useRef(false);
   const firstStepNav = useRef<NavRefHolder["current"]>(null);
   const lastStepNav = useRef<NavRefHolder["current"]>(null);
+  const backedOutAt = useRef(Number.NEGATIVE_INFINITY);
 
   const justBeaten = beaten.size;
   const turns = useMemo(
@@ -139,6 +143,7 @@ export function useDidItWork(args: Args): HowItWent {
         label: "Still stuck",
         onPress: () => (latest.current.list ? setCardFor(answerId) : void send(null)),
       },
+      entersOnRight: () => performance.now() - backedOutAt.current < BACK_ON_STUCK_MS,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- send reads everything through `latest`
   }, [answerId, boss, showCard]);
@@ -158,7 +163,11 @@ export function useDidItWork(args: Args): HowItWent {
               <WhichStepCard
                 steps={stuckSteps(list)}
                 onPick={(step) => void send(step)}
-                onBack={() => setCardFor(null)}
+                /* The card going away hands the highlight to the pair (ChatEndSlot.tsx), which asks `entersOnRight`. */
+                onBack={() => {
+                  backedOutAt.current = performance.now();
+                  setCardFor(null);
+                }}
                 entryNav={firstStepNav}
                 lastNav={lastStepNav}
               />

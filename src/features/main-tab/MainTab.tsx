@@ -187,6 +187,7 @@ export type MainTabProps = {
   /** The chat list; the open chat's row also carries its summary and the Sum up job. */
   chatSlotSummaries?: ChatListRow[];
   activeChatSlotId?: string | null;
+  /** "New chat": shows an unsaved one (useChatSlots' openNewChat). The first question saves it. */
   onChatSlotCreate?: () => Promise<unknown>;
   onChatSlotSelect?: (slotId: string | null, options?: SelectChatSlotOptions) => Promise<void>;
   onChatSlotRename?: (slotId: string, label: string) => Promise<boolean>;
@@ -342,12 +343,12 @@ export function MainTab(props: MainTabProps) {
   useDockClearanceOnFocus(columnRef);
 
   /*
-   * Asking at the new-chat spot (the [+] position) creates the chat FIRST, so the panel
-   * lands on the new slot and the whole answer plays out where the user is looking: thinking blurbs,
-   * then the stream, then the chips. Without this, [+] would only be a view — cycling there leaves the active slot alone by
-   * design — so an Ask submitted from it would go into whichever slot the user came from, behind an
-   * empty-state screen that hides that slot's transcript. Seen on the device: the
-   * answer "never showed up" until the user cycled back and found it in the old chat.
+   * Asking at the new-chat spot (the [+] position) leaves the chat underneath FIRST, so the question
+   * makes a new chat and the whole answer plays out where the user is looking: thinking blurbs, then
+   * the stream, then the chips. Cycling to the spot leaves the active slot alone by design — so an Ask
+   * submitted from it would otherwise go into whichever slot the user came from, behind an empty-state
+   * screen that hides that slot's transcript. Seen on the device: the answer "never showed up" until the
+   * user cycled back and found it in the old chat. `onChatSlotCreate` saves nothing: the Ask makes the chat.
    */
   const { onAskOllama: submitAsk, onChatSlotCreate } = props;
   const onAskOllama = useCallback(

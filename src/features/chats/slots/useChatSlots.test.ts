@@ -511,6 +511,31 @@ describe("useChatSlots", () => {
       });
     });
 
+    /* Plan 118: the + saves nothing; the first question makes the chat, named after it, with the game of then. */
+    it("openNewChat saves nothing, and the first question then makes the one chat", async () => {
+      gameRunning(true);
+      const { result, activeSlotIdRef } = render();
+      await act(async () => {
+        await result.current.refreshSummaries();
+        await result.current.selectSlot("used");
+        await result.current.openNewChat();
+      });
+      expect(activeSlotIdRef.current).toBeNull();
+      expect(chatSlotsApi.createChatSlot).not.toHaveBeenCalled();
+      expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await result.current.ensureActiveSlotForAsk("How do I beat Roshan?");
+      });
+      expect(chatSlotsApi.createChatSlot).toHaveBeenCalledTimes(1);
+      expect(chatSlotsApi.createChatSlot).toHaveBeenCalledWith({
+        originAppId: "570",
+        appName: "Dota 2",
+        firstQuestion: "How do I beat Roshan?",
+      });
+      expect(activeSlotIdRef.current).toBe("made-1");
+    });
+
     /* The Deck check: + with a game running, then another chat. The list is back to what it was. */
     it("removes the empty chat when the person leaves it for another chat", async () => {
       gameRunning(true);

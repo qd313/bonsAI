@@ -116,7 +116,7 @@ function PluginScreen({ useAsk }: { useAsk?: UseAsk }) {
         askThreadCollapsed={collapsed}
         askThreadDisplayQuestion={displayQuestion}
         expandedTurnKey={expanded}
-        onChatSlotCreate={chatSlots.createSlot}
+        onChatSlotCreate={chatSlots.openNewChat}
         onChatSlotSelect={chatSlots.selectSlot}
         onChatSlotDelete={chatSlots.deleteSlot}
         onChatSlotRename={chatSlots.renameSlot}

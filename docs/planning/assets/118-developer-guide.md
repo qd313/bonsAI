@@ -1,7 +1,7 @@
 # Plan 118 in the code: bugs first, and a guide for the next person
 
-Written 27 December 2026, for [plan 118](../118-bugs-first-and-settings-by-asking.md). The version: (to fill in: the
-version's number and date). What was seen on the Deck is in [the Deck rows](../../testing-plan-118.md). What a player
+Written 27 December 2026, for [plan 118](../118-bugs-first-and-settings-by-asking.md). Version 0.7.1,
+27 December 2026. What was seen on the Deck is in [the Deck rows](../../testing-plan-118.md). What a player
 reads is in [the changelog](../../../CHANGELOG.md). The longer code list is in [the code summary](118-code-summary.md).
 
 ## 1. What a player notices
@@ -26,7 +26,8 @@ whether a question is about a story's ending, and the new notes about Portal 2. 
 
 A name gets a cover when it is a protected one. The names come from the titles of the boss notes found for the
 question. Many titles are more than a name, like "Doopliss (Chapter 4 boss)" or "Hornet in Greenpath". Those are
-sorted out by hand in one list. A name you typed opens that one note's covers. It never opens a cover over an ending.
+sorted out by hand in one list. A name you typed opens that one note's covers; of a pair, only the typed one. It never opens a cover over an ending. Until
+an answer's notes are known, its covers stay shut. "Suggest as a tip" holds what Copy gives.
 
 The name is then looked for the way a person reads it. Bold letters in the middle, a hyphen, a curly apostrophe or a
 line break between two words no longer get past. The same names are covered while the answer is written, when it is
@@ -46,8 +47,8 @@ finished, in the thinking, in the line that says what the AI is doing, in button
 - The screen and the back end each have a copy of some rules. The shared case files in `tests/contracts/` hold them
   together (`protected-name-spellings.json` and `covers-beside-broken-marks.json`).
 - The proof is a comparison: every saved answer and about 3,000 made-up ones, before and after. It must say that
-  nothing opened. **The tool is not in the repo.** It sits in the session's local scratch folder
-  (`.scratch/p118/5/cmp/`). Plant a leak first and see that it is caught.
+  nothing opened. The tool, `scripts/hidden_words/compare.py`, plants a leak first. It is on branch
+  `refactor/p118-after`, **not in this version**.
 - With no note found there is no name. Then only the AI's own cover marks hide anything.
 
 ### Answers while they are written
@@ -121,7 +122,8 @@ four repairs in 0.7.0.
 
 The Deck's own AI is read as one of five states. While nothing is known the button reads "Checking…". A silent AI is
 offered "Repair the AI" instead of an install. A repair puts the AI program in place again and restarts it. It touches no
-model. Everywhere something fails, one place builds the pair: plain words on top, the real error below.
+model. Everywhere something fails, one place builds the pair: plain words on top, the real error below. A message sent as a box
+closes waits a second, or Quick Access slides over it (`src/shared/onceThePanelIsBack.ts`).
 
 - `src/features/ai-connection/deckAiState.ts`
 - `py_modules/backend/ollama/local_ollama_setup_service.py` (install, update, repair)
@@ -184,19 +186,23 @@ numbers and skip where there is none.
 - **The hidden-words comparison** ran on the joined code, not only on each piece.
 - **Changes to what the AI is told** were measured on the PC. Another helper wrote the questions first and kept them
   from the builder. Answers were judged without knowing which was which. The pass line was written beforehand.
-- **The full check** grew from 10,243 to 11,358 screen tests and from 6,163 to 6,510 back-end tests, all passing on 27
-  December in the morning. (to fill in: the full check of the final build)
-- **The Deck.** Four test builds went on it, with stand-in AIs where an answer had to be scripted. Test build 4: seven of
-  ten rows passed, one was unclear, two failed and were mended afterwards. Earlier builds found misses that no test
-  had shown, among them a cover that stood open on a Quick answer.
-- **(to fill in: results of the last Deck round, rows T5-...)** The last pieces had not been on the Deck when this was
-  written.
+- **The full check** grew from 10,243 to 11,450 screen tests and from 6,163 to 6,559 back-end tests, all passing on the
+  final build (`9a546bdbb`).
+- **The Deck.** Six test builds went on it, with stand-in AIs where an answer had to be scripted. Builds found misses no
+  test had shown, among them a cover that stood open on a Quick answer.
+- **Test build 5:** 22 of its 27 rows passed, one ran half (that half passed), four failed: a lost highlight with an
+  unreadable long note, a pop-up hidden by Quick Access, a cut frame (all three mended) and a follow-up after the game is
+  closed (next version).
+- **The last build:** (to fill in: the last Deck round)
 
 ## 4. What a next person should know
 
 **Traps met on the way.** The longer form is in [the lessons](../../lessons-learned.md).
 
 - A comparison that looks at the wrong thing prints the same good line as one that found nothing. Ours did, twice.
+  Once it saw, it found a fault of 0.7.1 that 0.7.0 did not have: a name left in a code box.
+- The first copy of the last build to the Deck broke off and nothing said so. Only the fingerprint showed it.
+- A pop-up made as a box closes is drawn under Quick Access.
 - What holds with a name to protect may not hold without one.
 - Ten search patterns could freeze the plugin on a row like `+     +     +`. Five of them were in 0.7.0.
 - The first cure for the opened thinking made the page slide to the start. Steam's scroll starts after ours.
@@ -230,7 +236,9 @@ missed most ways people ask.
 
 **Also open.**
 
-- Deck rows are still owed. They are marked in [the Deck rows](../../testing-plan-118.md). The saved Deck walks and the
+- Built for the next version, on `refactor/p118-after`: words after a cover in a list, six small finds and the
+  comparison tool.
+- Deck rows are still owed, marked in [the Deck rows](../../testing-plan-118.md). The saved Deck walks and the
   README clips of this plan are not done.
 - Plan 119 (a better "Deep", on its own branch) changes `name_reading.py`, `protected_name_matching.py` and the
   summary's spoiler rating. Read its work before you change those.

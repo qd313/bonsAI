@@ -157,6 +157,25 @@ class PowerLineWhileWrittenTests(unittest.TestCase):
         self.assertEqual([f for f in frames if "{" in f], [])
         self.assertEqual(frames[-1], "Do not go past that, yeah?")
 
+    def test_words_glued_to_the_boxes_closing_mark_do_not_keep_the_block(self):
+        """"```Then go left.": the mark closes the box, and the words behind it are the answer's."""
+        for closer in (f"{F}Then go left.", f"{F} Then go left."):
+            text = f"Set this:\n\n{BOX[: -len(F)]}{closer}\nThe end."
+            with self.subTest(closer=closer):
+                self.assertEqual(_finished(text).split(), "Set this: Then go left. The end.".split())
+                for frame in _screen(text).frames:
+                    self.assertNotIn("tdp", frame)
+                    self.assertNotIn(F, frame)
+        for box in (f"{F}json {POWER}{F}", f"{F}json\n{POWER}{F}", f"{F}json {POWER}\n{F}"):  # marks on the block's own line
+            for after in (" Then go left.", "Then go left.", "\nThen go left."):
+                text = f"Set this:\n\n{box}{after}\nThe end."
+                with self.subTest(box=box, after=after):
+                    self.assertEqual(_finished(text).split(), "Set this: Then go left. The end.".split())
+                    for frame in _screen(text).frames:
+                        self.assertNotIn("tdp", frame)
+        another = f"Set this:\n\n{BOX[: -len(F)]}{F}bash\nrun it\n{F}\nThe end."  # a new box, its forerunner left open
+        self.assertEqual(_finished(another), f"Set this:\n\n{F}bash\nrun it\n{F}\nThe end.")
+
     def test_a_box_with_other_things_in_it_shows_whole(self):
         for text in (
             f"The shape:\n\n{F}json\n// example only\n{POWER}\n{F}\n\nDone.",

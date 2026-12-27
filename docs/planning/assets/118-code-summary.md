@@ -2,8 +2,8 @@
 
 Written 27 December 2026. The plain version is [the developer guide](118-developer-guide.md). A "package" is one job
 given to one helper. There were about fifty, numbered as in [the briefs](118-lane-briefs.md) and past them. Since 0.7.0
-that is over 300 commits, about 9,500 code lines added and 2,300 removed (tests and documents not counted). The version:
-(to fill in: the version's number and date).
+that is over 300 commits, about 9,400 code lines added and 2,300 removed (tests and documents not counted). Version
+0.7.1, 27 December 2026.
 
 `…/` stands for `py_modules/backend/`.
 
@@ -91,6 +91,19 @@ names the folder after your press. The AI is told no folder.
 
 Package 28 (notes) is **not** joined. It is on branch `refactor/p118-28-notes`.
 
+### After test build 4 (packages 47 to 52 and 56, and the last mends)
+
+| What | Files | Commits |
+|---|---|---|
+| Covers wait for the notes, the tip hides what Copy hides, old answers go by their own record | `src/features/answer/transcript/MainTabChatTranscript.tsx`, `src/features/answer/reply-actions/useReplySuggestTip.ts` | `effaf9e3e`, `fd616dd88`, `196fb76a4` |
+| Endings beside the cover, pairs and typed spellings, "boss then" | `…/answer/response_verify.py`, `…/spoilers/name_in_place_titles.py`, `src/features/spoilers/askedNameInCover.ts` | `b4d7feef4`, `506064ef4`, `64d4717c3` |
+| A box left open behind a bullet, a power block stuck to words | `…/strategy/box_left_open.py`, `…/power/tdp_block.py` | `a5c946f33`, `9e73247ad` |
+| The newest question keeps the highlight, a long note is read to its end | `src/features/answer/transcript/openedQuestion.ts`, `src/features/knowledge-library/buildKbNotesBlockElement.tsx` | `ef6fb2627`, `9f67db066`, `81b9dabeb` |
+| Pop-ups wait for the panel, the policy button's frame | `src/shared/onceThePanelIsBack.ts`, `src/styles/gamepadFocusRing.ts` | `a943cb691`, `f4c6c4d31` |
+
+**Built, not in 0.7.1** (branch `refactor/p118-after`): words after a cover in a list, six small finds, and the
+hidden-words comparison as a tool (`scripts/hidden_words/compare.py`).
+
 ### Tests that reach no real address (33)
 
 `tests/no_real_network.py`, `tests/sitecustomize.py`, `src/test-harness/noRealNetwork.ts`. Commits `0e71afde8`,
@@ -122,19 +135,24 @@ Package 28 (notes) is **not** joined. It is on branch `refactor/p118-28-notes`.
     fetched from there.
 12. **The PC ran low on memory** while another chat measured AI models. No helper could start for about a quarter hour.
     Asking for one model at a time cured most of it.
+13. **The first copy of the last build to the Deck broke off** at 0.5 of 4.3 MB, and the tool said nothing. Only the
+    fingerprint showed it.
+14. **A pop-up made as a box closes is covered by Quick Access** after a tenth of a second (`a943cb691`).
+15. **The comparison tool found a fault of 0.7.1 that 0.7.0 did not have:** a name left in a code box (`9e73247ad`).
 
 ## The trial: helpers think one step harder
 
-Counted 27 December, about 08:10, with work still coming in. The table of runs is in
+Counted 27 December, about 14:30, without the last build's rows. The table of runs is in
 [the model plan](../33-model-routing.md), section 4b.
 
-| Number | 0.7.0 session | Plan 118 so far | Worth keeping if |
+| Number | 0.7.0 session | Plan 118 | Worth keeping if |
 |---|---|---|---|
-| Sent back for a repair | 15 of 50 (30 in 100) | 19 of 40 (48 in 100) | 20 in 100 or less |
-| Cost per finished piece, at list price, average | 6.1 dollars | 5.6 dollars | 9.1 or less |
-| Deck checks that miss at the first try | about 1 in 7 | 11 of 70, about 1 in 6 | 1 in 10 or better |
+| Sent back for a repair | 15 of 50 (30 in 100) | 23 of 49 (47 in 100) | 20 in 100 or less |
+| Cost per finished piece, at list price, average | 6.1 dollars | 5.5 dollars | 9.1 or less |
+| Deck checks that miss at the first try | about 1 in 7 | 17 of 118, about 1 in 7 | 1 in 10 or better |
 
-So far only the cost is inside its line. It is not a clean test, as the plan said before it started: the work differs. **(to fill in: the final numbers of the trial, and your call to keep it or not)**
+Only the cost is inside its line. It is not a clean test, as the plan said before it started: the work differs. The call is
+yours; [the plan's report](../118-bugs-first-and-settings-by-asking.md#12-the-report) has a recommendation.
 
 ## What could have made it easier
 
@@ -150,11 +168,11 @@ Said plainly, with no blame. Much of this ran at night.
 - **Three chats on one budget.** The release, the Deep test and this plan shared the PC's memory, the graphics card and
   the usage. Running one heavy chat at a time, or saying which goes first, would help. Closing spare VS Code windows
   freed memory too: they held about 10 GB.
-- **For the next session, not for you:** put the hidden-words comparison into the repo. Today it lives in a scratch
-  folder, and twice it could not see what it was meant to see.
+- **For the next session, not for you:** the hidden-words comparison is a tool now, on `refactor/p118-after`. Twice it
+  could not see what it was meant to see.
 
 ## Not done
 
-- (to fill in: results of the last Deck round, rows T5-...)
+- (to fill in: the last Deck round)
 - Saved Deck walks and README clips (packages 39 and 40), the late-highlight tests (35) and the tidying (36).
 - Settings by asking (37b). Its matching part is on branch `refactor/p118-37a`.

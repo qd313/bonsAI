@@ -192,3 +192,50 @@ Agreed between the two chats on 25 December.
 - **18:32.** The full check was green and `experimental` moved to `e2f5579e9`.
 - **About 18:35 to 21:50.** The usage limit: nothing ran.
 - **21:54.** Test build 1 (`e2f5579e9`) is on the Deck. Second readers, the last builders and a Deck driver started.
+
+## 12. The report
+
+Written 27 December 2026, for you.
+
+**What 0.7.1 brings**
+
+- Hidden story words stay hidden in many more cases. Also when the AI writes a name oddly, or when you close the panel and open it again.
+- Words you can already read stay put while an answer is written.
+- The question box keeps what you typed. A double press no longer opens the keyboard.
+- When something fails you get plain words and the real error.
+- "Repair the AI" fixes a silent AI without downloading any model.
+- The D-pad works again in many places after you close and reopen Quick Access.
+- Asked about a game's Proton data, bonsAI names the folder that game really uses.
+
+It is built and every test on the PC passes. On the Deck, test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. The last Deck round: (to fill in: the last Deck round). Nothing is pushed yet.
+
+**What did not get in, and why**
+
+- Changing settings by asking. It understood 0 of 55 requests, then 5 of 60. It needed 30.
+- Asking the AI whether a question is about a story's ending. It caught 39 of 50 and needed 40. It covered 6 of 100 other answers for nothing and was allowed 4.
+- New rules for crash questions, for mods and for what a chat remembers. Each missed the line set for it.
+- The new Portal 2 notes. They wait for you to read them.
+- Six small finds, a fix for words that come late after a hidden part, and a tool that checks the covers. They are built, and kept for the next version.
+- One gap you should know. When bonsAI finds no note for a boss, his name is hidden only if the AI hides it itself.
+
+**The trial: helpers think one step harder**
+
+| | The 0.7.0 session | This session | Worth keeping if |
+|---|---|---|---|
+| Deck checks that miss at the first try | about 1 in 7 | about 1 in 7 (17 of 118) | 1 in 10 |
+| Pieces sent back for a repair | 30 in 100 | 47 in 100 (23 of 49) | 20 in 100 or less |
+| Usage for each finished piece, list price | 6.1 dollars | 5.5 dollars | 9.1 or less |
+
+Only the cost is inside its line. Nothing got clearly better. It is not a clean test: the work was different, and the two sessions counted "sent back" a little differently. Counted the old way it is 38 in 100, still worse.
+
+**My recommendation:** go back to the usual table. Keep two things for hidden words: extra-high effort, and a second reader for every change. The second reader found what the builders did not, such as a small drawing that could freeze the plugin.
+
+**What waits for you**
+
+- Board 27: how to go on with settings by asking.
+- Board 28: the box about starter models (today Cancel still installs the AI program), a line while the AI thinks, and a failed search.
+- Five questions. Should the story-ending check go in anyway, if the wait stays short on the Deck? Are the words about Portal 2's people right? May the new notes go in, with one search in 1,335 doing worse? Should "What else can I try?" stay with the answer above it? Should "Where do I start" get a full answer with choices?
+
+**What comes next**
+
+You push. GitHub runs its tests, the version is merged, and you press Publish. After that, the next version: what is already built, hiding every boss name of a known game, and telling the AI which game a follow-up is about.

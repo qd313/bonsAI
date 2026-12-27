@@ -39,6 +39,9 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
 
 const panel = transcriptPanelEachTest();
 
+/** The record the chat's file holds beside such an answer: no notes went in, and that is known. */
+const NO_NOTES = { route: "ollama", success: true, context_chips: [], overflow_skips: [], kb_attached_notes: [] };
+
 // Title: The plugin's own notes line is drawn above a shut ending cover, readable before it is opened
 // Purpose: Pin board 10 tab 5's pick (card A) at the level the Deck check looks at: what is on screen and
 //          where the ring goes. An ending question's whole answer sits behind one cover; the plugin's fixed line
@@ -87,7 +90,7 @@ const panel = transcriptPanelEachTest();
   };
   /** The turn as the chat's file holds it. */
   const saved = (answer: string) =>
-    chatProps({ ...withChoice, lastExchange: { question, answer } }, [{ id: "t-end", question, answer }], "t-end");
+    chatProps({ ...withChoice, lastExchange: { question, answer } }, [{ id: "t-end", question, answer, transparency: NO_NOTES }], "t-end");
   /** The same turn at the moment the answer finishes, before the reload. */
   const justFinished = (answer: string) =>
     chatProps({ ...withChoice, askThreadDisplayQuestion: question, ollamaResponse: answer, lastExchange: { question, answer } }, [], "live");
@@ -215,7 +218,7 @@ const panel = transcriptPanelEachTest();
   const saved = (answer: string, game: Game, over: Partial<MainTabChatTranscriptProps> = {}) =>
     chatProps(
       { strategySpoilerMaskingEnabled: true, lastExchange: { question: ASKED, answer }, ...over },
-      [{ id: "t-end", question: ASKED, answer, ...game }],
+      [{ id: "t-end", question: ASKED, answer, ...game, transparency: NO_NOTES }],
       "t-end",
     );
   const justFinished = (answer: string) =>

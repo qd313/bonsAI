@@ -5398,3 +5398,169 @@ Found and closed in the same round, so it never stood in the open lists:
   Row **T2-CRASH-TWO**.
 
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-CRASH-TWO, `workshop:test-evidence/plan118-T2-CRASH-TWO.json`.
+
+## Closed by plan 118's test build 5 on the Deck, and the late rows of build 4, moved 2026-12-27
+
+- ★ `[chat]` **A question asked with no game running is filed under the chat's starting game** — **VERIFY, fixed 2026-12-27 (`543e9dfac`); found 2026-12-26 (plan 118).**
+  Chats saved before, and answers holding a spoiler cover, are filed as before. Row **T5-NO-GAME**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-NO-GAME, `workshop:test-evidence/plan118-T5-NO-GAME.json`. That half of the row passed. Its third question failed and has its own entry.
+
+- ★ `[chat]` **At ten chats, a question held for the delete box still makes a "New chat" first** — **VERIFY, fixed 2026-12-27 (`f820b3dea`); found 2026-12-27 (plan 118).**
+  The question makes the chat as it is sent. Row **T5-TEN**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-TEN, `workshop:test-evidence/plan118-T5-TEN.json`.
+
+- ★ `[chat]` **Stop pressed with another chat open marked that chat "Stopped"** — **VERIFY, fixed 2026-12-27 (`a232afe61`); found 2026-12-27 (plan 118).**
+  It also handed that chat the other one's kept words. Row **T5-STOP-ELSEWHERE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-STOP-ELSEWHERE, `workshop:test-evidence/plan118-T5-STOP-ELSEWHERE.json`.
+
+- ★ `[ask]` **"Hornet" does not match "Hornet in Greenpath"** — **VERIFY, fixed 2026-12-26 (`ae303f97d`); found 2026-12-24 (plan 117).**
+  Before: The name as typed does not find the longer one.
+  Row **T2-PLACE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), rows T2-PLACE, T2-HORNET, `workshop:test-evidence/plan118-T2-PLACE.json`, `workshop:test-evidence/plan118-T2-HORNET.json`.
+
+- ★ `[ask]` **X before any words leaves the question with nothing under it and no "Stopped."** — **VERIFY, fixed 2026-12-27 (`68c9dfeeb`); found 2026-12-27 (plan 118).**
+  It now says "Stopped.", as Stop does; 0.7.0 did the same. Row **T5-X-LINE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-X-LINE, `workshop:test-evidence/plan118-T5-X-LINE.json`.
+
+- ★ `[ask]` **"A crash or log question" is said of two questions that are none** — **VERIFY, fixed 2026-12-27 (`4a2675639`); found 2026-12-26 (plan 118).**
+  Changing to desktop mode, and being frozen "solid" by an attack. Row **T5-MODE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-MODE, `workshop:test-evidence/plan118-T5-MODE.json`.
+
+- ★ `[focus]` **With the panel's focus lost, "Show reasoning" can land behind the question box** — **VERIFY, fixed 2026-12-26 (`90bd9cb48`); found by reading (plan 116 facts, lane LF).**
+  **27 December:** with the focus lost the landing was right on T2- and T4-REASONING; both rows failed on the focus-kept landing
+  (`workshop:test-evidence/plan118-T2-REASONING.json`, `workshop:test-evidence/plan118-T4-REASONING.json`). Closes with **T5-REASONING**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-REASONING, `workshop:test-evidence/plan118-T5-REASONING.json`.
+
+- ★ `[focus]` **With the panel's focus lost, Up or B out of opened reasoning is likely dead** — **VERIFY, fixed 2026-12-26 (`195c1d18f`); found 2026-12-25 (plan 118).**
+  Row **T2-REASONING**.
+  **27 December:** this part matched; row T2-REASONING failed on another part (`workshop:test-evidence/plan118-T2-REASONING.json`). Closes with **T5-REASONING**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-REASONING, `workshop:test-evidence/plan118-T5-REASONING.json`.
+
+- ★ `[focus]` **Coming up into the opened thinking left its last line under "Show details"** — **VERIFY, fixed 2026-12-27 (`e298de96b`, `6df6868fb`); found on the Deck (row T2-REASONING).**
+  T4-REASONING failed: with the focus kept the page slid on to the start of the thinking, 3 of 3 (`workshop:test-evidence/plan118-T4-REASONING.json`); with it lost, right.
+  The slide came with `e298de96b` and was never released. Mended in `6df6868fb`. **Still owed:** row **T5-REASONING**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-REASONING, `workshop:test-evidence/plan118-T5-REASONING.json`.
+
+- ★ `[ollama]` **With the AI on a PC, the models box heads its list "Installed on this Deck (2)"** — **VERIFY, fixed 2026-12-27 (`44ab2ea17`); found 2026-12-27 (plan 118).**
+  The line now names the PC too: checking, no answer or no address. Row **T5-PC-LINE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-PC-LINE, `workshop:test-evidence/plan118-T5-PC-LINE.json`.
+
+- ★ `[ollama]` **The update box is titled "Update Ollama?" while the button says "Update the AI"** — **VERIFY, fixed 2026-12-27 (`7417e7e16`); found 2026-12-27 (plan 118).**
+  The messages of that press use the same words. Row **T5-UPDATE-WORDS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-UPDATE-WORDS, `workshop:test-evidence/plan118-T5-UPDATE-WORDS.json`.
+
+- ★ `[reply]` **An answer can show raw "$\rightarrow$"** — **VERIFY, fixed 2026-12-26 (`251d61134`); found 2026-12-25 (plan 117).**
+  The wider maths rule (`08f454bc4`) replaced this one; row **T5-MATHS** looks at an arrow.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-MATHS, `workshop:test-evidence/plan118-T5-MATHS.json`.
+
+- ★ `[reply]` **Answers with sums show raw signs like "$35/6$"** — **VERIFY, fixed 2026-12-27 (`08f454bc4`); found 2026-12-26 (plan 118).**
+  It reads "35/6"; money and code are left as written. Row **T5-MATHS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-MATHS, `workshop:test-evidence/plan118-T5-MATHS.json`.
+
+- ★ `[reply]` **Sentences about a picture that was not found go under a shut cover** — **VERIFY, fixed 2026-12-27 (`13b3189d3`); found 2026-12-27 (plan 118).**
+  They stay outside the cover, also in chats saved earlier. Row **T5-PICTURE-LINE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-PICTURE-LINE, `workshop:test-evidence/plan118-T5-PICTURE-LINE.json`.
+
+- ★ `[reply]` **The Spy's list of lies under Show details is not covered by name** — **VERIFY, fixed 2026-12-27 (`dfc224eb3`); found 2026-12-27 (plan 118).**
+  It reads "[hidden]", as the AI's thinking does. Row **T5-SPY**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-SPY, `workshop:test-evidence/plan118-T5-SPY.json`.
+
+- ★ `[reply]` **A closing line of backticks can cut off the rest of an answer** — **VERIFY, fixed 2026-12-27 (`5e9d34913`); found 2026-12-26 (plan 118).**
+  It happened when the next words held "Options" or "question". Row **T5-CLOSING**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-CLOSING, `workshop:test-evidence/plan118-T5-CLOSING.json`.
+
+- ★ `[reply]` **A stray "</bonsai-spoiler>" tag is printed as words** — **VERIFY, fixed 2026-12-27 (`1df453b7c`); found 2026-12-26 (plan 118).**
+  It stays only where taking it out could end a cover early. Row **T5-STRAY**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-STRAY, `workshop:test-evidence/plan118-T5-STRAY.json`.
+
+- ★ `[reply]` **With a random character, one question could have two** — **VERIFY, fixed 2026-12-27 (`64e4da3cf`); found 2026-12-27 (plan 118).**
+  One wrote the answer, another the waiting lines; the Spy's confession could stay in. As in 0.7.0. Row **T5-CHARACTER**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-CHARACTER, `workshop:test-evidence/plan118-T5-CHARACTER.json`. Counted as passed by the session: "Show details" names no character, so that part of the row was written wrong, and the evidence file reads it as unclear.
+
+- ★ `[ui]` **A finger tap on an underlined word opened the big box, and a second tap asked the AI** — **VERIFY, fixed 2026-12-27 (`3067c531d`, `9c43fd037`); found on the Deck.**
+  T4-WORDS failed on one point: both faults are gone, but the short meaning stayed when the tap moved the page, 3 of 3 (`workshop:test-evidence/plan118-T4-WORDS.json`).
+  Mended in `9c43fd037`. **Still owed:** row **T5-WORDS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-WORDS, `workshop:test-evidence/plan118-T5-WORDS.json`.
+
+- ★ `[ui]` **Show details still says "Routed <model>" and "tokens"** — **VERIFY, fixed 2026-12-27 (`980a937d9`); found 2026-12-26 (plan 118).**
+  "Model" and "word pieces" now, in old answers too, and the dead "prior tries" button is gone. Row **T5-MODEL-WORDS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-MODEL-WORDS, `workshop:test-evidence/plan118-T5-MODEL-WORDS.json`.
+
+- ★★ `[reply]` **A code box left open before a broken list still shows a cover's words in Strategy** — **VERIFY, fixed 2026-12-27 (`e37b271a0`); found 2026-12-26 (plan 118).**
+  It was wider: also with lists that work, checklists and plain questions. Row **T5-BOX**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-BOX, `workshop:test-evidence/plan118-T5-BOX.json`.
+
+- ★★ `[reply]` **A boss inside a longer note title, such as "Doopliss (Chapter 4 boss)", stayed readable** — **VERIFY, fixed 2026-12-27 (`08168c485`); found 2026-12-27 (plan 118).**
+  Asking about him by name now counts too. In Palworld two names are one fight, so asking how to catch Grizzbolt opens Zoe.
+  Rows **T5-DOOPLISS**, **T5-DOOPLISS-NAMED**, **T5-THREE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), rows T5-DOOPLISS, T5-DOOPLISS-NAMED, T5-THREE, `workshop:test-evidence/plan118-T5-DOOPLISS.json`, `workshop:test-evidence/plan118-T5-DOOPLISS-NAMED.json`, `workshop:test-evidence/plan118-T5-THREE.json`.
+
+- ★★ `[reply]` **A small drawing in an answer could hold the plugin still for minutes** — **VERIFY, fixed 2026-12-27 (`9dcce57be`); found 2026-12-27 (plan 118).**
+  A row of plus signs and blanks did it: 12 signs took a minute, for each piece that arrived. 0.7.0 has it in five places.
+  Row **T5-DRAWING**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-DRAWING, `workshop:test-evidence/plan118-T5-DRAWING.json`.
+
+- ★ `[reply]` **An answer can begin with a stray line, "Checking Hollow Knight about ..."** — **VERIFY, fixed 2026-12-26 (`994896269`); found 2026-12-25 (plan 117).**
+  Old, 0.6.0 too.
+  Row **T2-CRASH-SIX**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-CRASH-SIX, `workshop:test-evidence/plan118-T2-CRASH-SIX.json`.
+
+- ★ `[ui]` **"Show details" still says Speed, Strategy or Expert** — **VERIFY, fixed 2026-12-26 (`dc59e165a`, `7916cf30c`); found 2026-12-26 (plan 117).**
+  The button reads "Auto · boss", "Auto · crash or log" or "Auto · quick question" (board 25).
+  Row **T2-DETAILS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-DETAILS, `workshop:test-evidence/plan118-T2-DETAILS.json`.
+
+- ★ `[ui]` **Show details prints code words** — **VERIFY, fixed 2026-12-26 (`7916cf30c`, `1c54fd101`); found 2026-12-24 (planning 116).**
+  Before: "wiki_no_patch" and "Embed: 12 ms" read as they stand.
+  **2026-12-25:** with the game notes off it says "KB: off", not "Knowledge base (skipped)" (the screen said "Game notes" then) (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`). Row **P117-NOTES-WORDS** failed on this.
+  **27 December:** an old answer's details show the new words, row T2-OLD-CHAT (`workshop:test-evidence/plan118-T2-OLD-CHAT.json`). **Still owed:** **T2-DETAILS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-DETAILS, `workshop:test-evidence/plan118-T2-DETAILS.json`. The session counts the row as passed: `app_id` stands only in the Developer box, raw on purpose. The evidence file reads it as unclear.
+
+- ★ `[reply]` **A boss's name is covered on the choice buttons but not in a list's title or steps** — **VERIFY, fixed 2026-12-26 (`c5f703cc9`); found 2026-12-24 (plan 117).**
+  Before: A gap in the spoiler covers.
+  Row **T2-PLACE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T2-PLACE, `workshop:test-evidence/plan118-T2-PLACE.json`. The covers half of the row passed.
+
+- ★★ `[ask]` **Asking about a place counts as naming its boss** — **VERIFY, fixed 2026-12-26 (`ae303f97d`, `6120e8fc5`); found 2026-12-25 (plan 118).**
+  Before: "Where do I go in Greenpath?" lets Hornet's name be read. Tried on this PC, not on the Deck.
+  Rows **T2-PLACE**, **T2-HORNET**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), rows T2-PLACE, T2-HORNET, `workshop:test-evidence/plan118-T2-PLACE.json`, `workshop:test-evidence/plan118-T2-HORNET.json`.
+
+- ★ `[KB]` **Note cards show "Desktop_mode" and "Steam_input" with the underscore** — **VERIFY, fixed 2026-12-26 (`7f867f6b9`); found 2026-12-25 (plan 117).**
+  Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`), and again on test build 1, which lacked the fix (`workshop:test-evidence/plan118-T1-AUTO.json`).
+  Cured after 0.7.0, which shows it. Rows **T2-DETAILS**, **T5-TIP-NAME**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test builds 4 (`a1be27730`) and 5 (`1d9925e9f`), rows T2-DETAILS, T5-TIP-NAME, `workshop:test-evidence/plan118-T2-DETAILS.json`, `workshop:test-evidence/plan118-T5-TIP-NAME.json`.
+
+- ★★ `[reply]` **Of two bosses in one note title, asking about one also opened the other** — **VERIFY, fixed 2026-12-27 (`506064ef4`); found 2026-12-27 (plan 118).**
+  Also: a boss now counts as named however he is typed ("king krool", "TT"), and a button never reads "this boss 2.0".
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 5 (`1d9925e9f`), row T5-PAIR, `workshop:test-evidence/plan118-T5-PAIR.json`. The typed spellings and the button words are tests on the PC only.

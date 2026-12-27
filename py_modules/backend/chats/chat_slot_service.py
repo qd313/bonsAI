@@ -91,6 +91,7 @@ MAX_ASKED_ENTITY_LEN = 120
 # per-mode byte budget is a few KB at most; MAX_KB_NOTE_CARD_LEN is generous headroom on top of
 # that, not a second place deciding how long a note may be).
 MAX_KB_ATTACHED_NOTES = 8
+MAX_KB_NAME_ONLY_NOTES = 32  # protected names with nothing to show, kept so the covers stay shut
 MAX_KB_NOTE_NAME_LEN = 200
 MAX_KB_NOTE_KIND_LEN = 40
 MAX_KB_NOTE_CARD_LEN = 6_000
@@ -198,9 +199,11 @@ def _normalize_kb_attached_notes(raw: Any) -> list[dict[str, Any]]:
     if not isinstance(raw, list):
         return []
     out: list[dict[str, Any]] = []
-    for item in raw[:MAX_KB_ATTACHED_NOTES]:
+    room = {False: MAX_KB_ATTACHED_NOTES, True: MAX_KB_NAME_ONLY_NOTES}  # by "names only"
+    for item in raw:
         note = _normalize_kb_attached_note(item)
-        if note is not None:
+        if note is not None and room[note.get("names_only", False)] > 0:
+            room[note.get("names_only", False)] -= 1
             out.append(note)
     return out
 

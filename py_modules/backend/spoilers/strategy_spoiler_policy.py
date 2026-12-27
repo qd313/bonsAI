@@ -28,7 +28,7 @@ import re
 from typing import Any, Iterable, Optional, Sequence
 
 from backend.spoilers.protected_name_matching import swap_names_as_read
-from backend.spoilers.name_in_place_titles import names_of_title
+from backend.spoilers.name_in_place_titles import name_groups
 from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict_tier_wording
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
@@ -50,13 +50,21 @@ def _name_pattern(name: str) -> "re.Pattern[str]":
 
 
 def name_appears_in_text(haystack: str, name: str) -> bool:
-    """True when ``name`` (case-insensitive, plural-tolerant) shows up in ``haystack``. For a note titled
-    by a name and a place the name alone is enough ("Hornet" for "Hornet in Greenpath"), the place never is."""
+    """True when ``name`` (case-insensitive, plural-tolerant) shows up in ``haystack``. For a note whose title
+    holds names (name_in_place_titles.py) the names are enough ("Doopliss" for "Doopliss (Chapter 4 boss)"), the
+    place or the bracket never is. A title with several bosses counts only when each of them shows up."""
     n = (name or "").strip()
     if not n:
         return False
     low = (haystack or "").lower()
-    return any(_name_pattern(one).search(low) for one in names_of_title(n))
+    if _name_pattern(n).search(low):
+        return True
+    groups = name_groups(n)
+    return bool(groups) and all(_one_shows_up(low, group) for group in groups)
+
+
+def _one_shows_up(lowered_text: str, names: Sequence[str]) -> bool:
+    return any(_name_pattern(one).search(lowered_text) for one in names)
 
 
 def user_consents_strategy_spoilers(question: str) -> bool:
@@ -455,17 +463,22 @@ def protected_spoiler_names(question: str, kb_card_titles: Iterable[str]) -> lis
     one on purpose); every other attached boss or enemy is "protected" for the safety net,
     whether or not the model remembers to fence it.
 
-    A note titled by a name and a place is protected under both: the title marks the note, and the
-    name alone is what an answer writes, so it is what gets covered (name_in_place_titles.py).
+    A note whose title holds names is protected under all of them: the title marks the note, and the names
+    are what an answer writes, so they are what gets covered (name_in_place_titles.py). Of several bosses in
+    one title, only those the question did not name.
     """
     out: list[str] = []
+    low = (question or "").lower()
     for title in kb_card_titles or ():
         name = (title or "").strip()
         if not name or name in out:
             continue
         if name_appears_in_text(question, name):
             continue
-        out += [one for one in names_of_title(name) if one not in out]
+        out.append(name)
+        for group in name_groups(name):
+            if not _one_shows_up(low, group):
+                out += [one for one in group if one not in out]
     return out
 
 

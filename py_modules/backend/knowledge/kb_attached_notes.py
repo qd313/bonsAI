@@ -39,7 +39,7 @@ from backend.knowledge.knowledge_base_service import (
     _COMPAT_GAME_TITLE,
 )
 from backend.knowledge.knowledge_base_cards import _omitted_note
-from backend.spoilers.name_in_place_titles import name_without_place
+from backend.spoilers.name_in_place_titles import names_inside
 
 # Matches one card's own header line the way knowledge_base_service.py's `_card_lines` writes it:
 # either "\n[Tip: Name] (trust: tier)\n" for a troubleshooting tip, or
@@ -197,14 +197,16 @@ def mark_spoiler_protected_notes(notes: list[dict[str, Any]], protected_names: l
     question only described, and never names the boss itself, the answer has no cover the block
     could hide behind -- so the block would print "Soul Master" in plain text. The mark
     tells the screen to show a neutral title until the person opens the block. Added only when
-    true, so every unprotected note keeps exactly the shape it always had. A note titled by a name and
-    a place also carries the name alone, the word an answer writes, so the screen keeps a cover on it shut.
+    true, so every unprotected note keeps exactly the shape it always had. A note whose title holds names
+    also carries the first protected one, the word an answer writes, so the screen keeps a cover on it shut.
+    Every such name goes as a name-only entry too (with_left_out_names, kb_achievement_notes.py), which is what
+    the check of a chat's summary reads.
     """
     protected = set(protected_names or ())
     for note in notes:
         if note.get("name") in protected:
             note["spoiler_protected"] = True
-            if short := name_without_place(str(note["name"])):
+            if short := next((one for one in names_inside(str(note["name"])) if one in protected), ""):
                 note["spoiler_short_name"] = short
 
 

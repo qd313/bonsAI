@@ -47,12 +47,12 @@ STEPS = {"title": "Beat Hornet", "items": [
 THINKING = "Greenpath is the green area. Hornet is the boss there. I explain the way."
 
 
-class BossTitledWithAPlace(PluginSettingsFileMixin, library.SmallLibraryAskSetup, unittest.IsolatedAsyncioTestCase):
-    reply = PROSE + MENU
+class AskBesideNotes(PluginSettingsFileMixin, library.SmallLibraryAskSetup):
+    """One strategy Ask on the real path, polled like the screen (test_bosses_inside_titles.py uses it too)."""
 
-    def setUp(self) -> None:
-        with patch.object(library, "_SECTIONS", (*library._SECTIONS, HORNET)):
-            super().setUp()
+    reply = PROSE + MENU
+    steps = STEPS
+    thinking = THINKING
 
     async def asyncSetUp(self) -> None:
         self.start_plugin_with_settings_file()
@@ -67,13 +67,13 @@ class BossTitledWithAPlace(PluginSettingsFileMixin, library.SmallLibraryAskSetup
         def speaks(*args: Any, **kw: Any) -> dict[str, Any]:
             sent.append(repr(args) + repr(kw))
             for end in range(3, len(self.reply) + 3, 3):
-                kw["on_delta"](self.reply[:end], end >= len(self.reply), reasoning_partial=THINKING[:end])
+                kw["on_delta"](self.reply[:end], end >= len(self.reply), reasoning_partial=self.thinking[:end])
                 pending = {"status": "pending", "request_id": RID, "started_at": time.time()}
                 polls.append(self.plugin._merge_partial_into_background_status(pending))
             prose, menu = extract_strategy_guide_branches(self.reply)
             return {"success": True, "status": 200, "model": "gemma4:e2b-it-qat", "response": prose,
-                    "assistant_raw": self.reply, "reasoning_text": THINKING, "strategy_guide_branches": menu,
-                    "strategy_checklist": STEPS}
+                    "assistant_raw": self.reply, "reasoning_text": self.thinking, "strategy_guide_branches": menu,
+                    "strategy_checklist": self.steps}
 
         service = "backend.ask.ollama_ask_service"
         with (
@@ -89,6 +89,12 @@ class BossTitledWithAPlace(PluginSettingsFileMixin, library.SmallLibraryAskSetup
 
     def _notes_named(self, result: dict) -> dict[str, dict]:
         return {note["name"]: note for note in result["kb_attached_notes"]}
+
+
+class BossTitledWithAPlace(AskBesideNotes, unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        with patch.object(library, "_SECTIONS", (*library._SECTIONS, HORNET)):
+            super().setUp()
 
     async def test_asking_about_the_place_keeps_her_covered_from_the_first_letter(self) -> None:
         polls, result, sent = await self._ask("where do I go in Greenpath?")

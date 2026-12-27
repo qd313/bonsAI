@@ -42,7 +42,7 @@ _DASH = r"\u2010-\u2013\u2212\ufe63\uff0d"
 _MARKUP = (
     r"(?P<tail>\]\((?:[^()\n]|\([^()\n]*\))*\)|\]\[[^\]\n]*\]"  # where a link goes
     r"|\]\((?:[^()\n]|\([^()\n]*\))*(?:\([^()\n]*)?\Z|\]\[[^\]\n]*\Z)"  # the same, still being typed
-    r"|(?P<address>(?:https?://|www\.)[^\s<>()\[\]`*]+{site})"
+    r"|(?P<address>(?:https?://|www\.)[^{space}<>()\[\]`*]+{site})"
     r"|(?P<code>(?<!`)`(?!`)[^`\n]+`(?!`))"
     r"|(?P<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar"
     r"|#[0-9]{{1,7}}|#[xX][0-9a-fA-F]{{1,6}});)"
@@ -63,7 +63,7 @@ _SITE_END = r"\.(?:com|org|net|io|gg|dev|wiki)(?![A-Za-z0-9])"
 _HAS_SITE_RE = re.compile(_SITE_END)
 _MARKUP_WITH_SITES_RE = re.compile(
     _MARKUP.format(
-        site=r"|(?<![A-Za-z0-9-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*" + _SITE_END + r"(?:/[^\s<>()\[\]`*]*)?",
+        site=r"|(?<![A-Za-z0-9-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*" + _SITE_END + r"(?:/[^" + _SPACE + r"<>()\[\]`*]*)?",
         **_PARTS,
     )
 )
@@ -88,7 +88,7 @@ _MARKS_RE = re.compile(r"[*~`\[\]\\]*")
 
 def _file_name(code: str) -> bool:
     """True when the words inside code marks are a file name or a path, not words with a mark around them."""
-    if re.search(r"\s", code):
+    if _AS_SPACE_RE.search(code):
         return False
     return bool(re.search(r"[/\\]|\.[A-Za-z0-9]{1,5}$", code)) or (code == code.lower() and bool(re.search("[-_]", code)))
 

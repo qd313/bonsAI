@@ -361,12 +361,29 @@ class AWaitingWordNeverLeavesABareMarkBehind(unittest.TestCase):
             text = shown(answer, [UnfoundBossName("Broken Vessel")], hold_back_incomplete_trailing=True)
             self.assertNotRegex(text, r"wakes\.\n```\s*$")
 
+    def test_no_mark_is_taken_out_of_the_answer_for_a_waiting_word(self) -> None:
+        """A mark taken away changes which of the earlier ones pair up, and so what the screen shuts."""
+        answer = "Say '```bonsai-spoiler' then '```' and '```b"
+
+        shown = cover_named_spoilers(answer, [UnfoundBossName("Broken Vessel")], hold_back_incomplete_trailing=True)
+
+        self.assertEqual(shown.count("`"), answer.count("`"))
+
     def test_words_on_the_line_under_a_closing_mark_still_wait(self) -> None:
         for block in ("```\nHe rests.\n```", "~~~bonsai-spoiler\nHe dies.\n~~~"):
             text = cover_named_spoilers(f"{block}\nGruz", [UnfoundBossName("Gruz Mother")],
                                         hold_back_incomplete_trailing=True)
 
             self.assertNotIn("Gruz", text, block)
+
+
+class UnwrittenNamesStayOutOfTheCovering(unittest.TestCase):
+    def test_an_answer_that_writes_none_is_covered_by_the_found_names_alone(self) -> None:
+        names = ["Hornet", UnfoundBossName("Soul Master")]
+
+        counted = unfound_boss_names.names_that_count(names, ["Go left."], while_written=True)
+
+        self.assertEqual(list(counted.names), ["Hornet"])
 
 
 class ManyNamesAreNotAskedOneByOne(unittest.TestCase):

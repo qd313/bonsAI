@@ -80,7 +80,11 @@ describe("a question stopped before any words came", () => {
       const arrow = root.querySelector(`[aria-label="${RETRY}"]`);
       expect(arrow, "no round arrow").not.toBeNull();
       fireEvent.click(arrow!);
-      expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true });
+      expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, {
+        threadQuestionDisplay: QUESTION,
+        keepQuestionBox: true,
+        attachments: [], // it had no picture, and takes none along from an older question
+      });
     });
   });
 

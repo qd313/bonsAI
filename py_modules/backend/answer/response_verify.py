@@ -55,7 +55,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     protected_spoiler_names,
     spoiler_cover_required,
 )
-from backend.spoilers.unfound_boss_names import names_that_count
+from backend.spoilers.unfound_boss_names import names_that_count, waiting_letters
 
 
 class LiveSpoilerCover(NamedTuple):
@@ -326,7 +326,7 @@ def _split_sentence_units(text: str) -> list[str]:
     return units
 
 
-def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0) -> str:
+def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0, waiting: int = 0) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
     Consecutive protected sentences share a single fence rather than one each -- two fences
@@ -334,7 +334,8 @@ def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0
     whose markers are written twice); this is what keeps this checker from ever producing that shape itself.
 
     ``held_back``: letters at the end that are not handed on yet. Which sentences name something is read off the whole
-    text first, so holding back the rest of a name never leaves its first half in view.
+    text first, so holding back the rest of a name never leaves its first half in view. ``waiting``: letters cut off
+    the end of a sentence that is handed on, because they may become an unfound boss's name.
     """
     units = _split_sentence_units(text)
     out: list[str] = []
@@ -350,10 +351,12 @@ def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0
         out.append(f"\n```bonsai-spoiler\n{body}\n```\n")
 
     left = len(text) - held_back
+    room = len(text) - waiting
     for unit, named in zip(units, named_units(units, names)):
-        if left <= 0:
+        if left <= 0 or room <= 0:
             break
         left -= len(unit)
+        unit, room = unit[:room], room - len(unit)
         if named:
             buffer.append(unit)
         else:
@@ -402,28 +405,24 @@ def cover_named_spoilers(
         return response_text
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
     counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
-    if counted.kept_back:
-        shown = cover_named_spoilers(
-            response_text, counted.names, hold_back_incomplete_trailing=True, answer_is_whole=answer_is_whole
-        )
-        return shown.removesuffix(response_text[-counted.kept_back :])
     names = [n.strip() for n in counted.names if (n or "").strip()]
     if not names:
-        return response_text
+        return response_text[: len(response_text) - waiting_letters(response_text, counted.waiting, _split_sentence_units)]
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(
         response_text, answer_is_whole=whole, as_drawn=counted.as_drawn
     )
-    cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
+    held = hold_back_incomplete_trailing
+    cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, waiting=counted.waiting)
     return cover_below_tilde_covers_in_lists(response_text, cover)
 
 
-def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomplete_trailing: bool) -> str:
+def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomplete_trailing: bool, waiting=()) -> str:
     """``cover_named_spoilers`` once every mark has its line: the sentences outside every block that name one."""
     segments = _split_fenced_segments(response_text)
     if not segments:
         return response_text
-    hold_back_len = 0
+    hold_back_len = waiting_len = 0
     drop_open_spoiler_fence = False
     if hold_back_incomplete_trailing:
         last_kind, last_chunk = segments[-1]
@@ -454,6 +453,11 @@ def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomp
                         hold_back_len = len(last_unit)
             # The same as a person reads it, over line breaks and through half-typed marks.
             hold_back_len = max(hold_back_len, letters_of_a_forming_name(_split_sentence_units(last_chunk), names))
+        # What may become an unfound name waits too, cut off what is handed on: the names above see all of it first.
+        if last_kind != "fence" or not _fence_chunk_is_closed(last_chunk):
+            handed_on = last_chunk[: len(last_chunk) - hold_back_len]
+            if cut := waiting_letters(handed_on, waiting, _split_sentence_units):
+                waiting_len = cut + hold_back_len
     out: list[str] = []
     last_index = len(segments) - 1
     for i, (kind, chunk) in enumerate(segments):
@@ -465,9 +469,10 @@ def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomp
                 opener_end = chunk.find("\n")
                 out.append(chunk[: opener_end + 1] if opener_end != -1 else "")
                 continue
-            out.append(chunk)
+            out.append(chunk[: len(chunk) - waiting_len] if i == last_index else chunk)
             continue
-        out.append(_cover_sentences_in_text(chunk, names, hold_back_len if i == last_index else 0))
+        last = i == last_index
+        out.append(_cover_sentences_in_text(chunk, names, hold_back_len if last else 0, waiting_len if last else 0))
     return "".join(out)
 
 
@@ -504,17 +509,18 @@ def cover_thinking_text(
     if not text:
         return text
     counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
-    if counted.kept_back:
-        shown = cover_thinking_text(text, counted.names, hold_back_incomplete_trailing=True)
-        return shown.removesuffix(_bare_of_marks(text[-counted.kept_back :]))
     names = [n.strip() for n in counted.names if (n or "").strip()]
     if names:
-        text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)
+        text = _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.waiting)
+    else:
+        text = text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
     # The covers last, so a cover never takes away the name its sentence was hidden for.
     return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
 
 
-def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
+def _hide_named_sentences(
+    text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, waiting: Sequence[str] = ()
+) -> str:
     """Every sentence naming a protected thing swapped for the placeholder. Its fence marks stay, for the covers."""
     units = _split_sentence_units(text)
     named = named_units(units, names, _bare_of_marks)
@@ -529,11 +535,14 @@ def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_
         ):
             hold_back_len = max(hold_back_len, len(units[-1]))
         left -= hold_back_len
+    handed_on = text[: max(left, 0)]
+    room = len(handed_on) - waiting_letters(handed_on, waiting, _split_sentence_units)
     out: list[str] = []
     for unit, is_named in zip(units, named):
-        if left <= 0:
+        if left <= 0 or room <= 0:
             break
         left -= len(unit)
+        unit, room = unit[:room], room - len(unit)
         if is_named:
             stripped = unit.rstrip()
             trailing_ws = unit[len(stripped) :]

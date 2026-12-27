@@ -340,6 +340,16 @@ class AWaitingWordNeverHidesAFoundNameFromItsOwnCover(unittest.TestCase):
                              shown(answer, ["Hollow Knight"], hold_back_incomplete_trailing=True))
 
 
+class HalfAnUnfoundNameIsNeverShownBesideAFoundOne(unittest.TestCase):
+    def test_a_name_broken_over_a_line_or_before_a_block_mark_waits_whole(self) -> None:
+        """The found "Mantis Lords" holds "Ma" back itself, or the covering puts a line behind the words."""
+        names = ["Mantis Lords", UnfoundBossName("Soul Master")]
+        for answer in ("Mantis Lords come. Go to Soul\nMa", "Go left.\n\nGo to Soul\nMa",
+                       "Mantis Lords come. Go to Soul\n```", "Mantis Lords come. Go to Soul ```"):
+            for shown in (cover_named_spoilers, cover_thinking_text):
+                self.assertNotIn("Soul", shown(answer, names, hold_back_incomplete_trailing=True), repr(answer))
+
+
 class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):
     def test_a_found_name_still_ends_the_cover_at_a_stuck_mark(self) -> None:
         answer = "```bonsai-spoiler\nThe knight falls.```\nHe wakes again."

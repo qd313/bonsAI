@@ -51,6 +51,8 @@ type SavedTurnWithReasoning = ChatSlotTurn & { reasoning?: unknown };
 export type CollapsedTurnsResult = {
   collapsed: AskThreadCollapsedTurn[];
   pendingQuestion: string | null;
+  /** How many screenshots went with that question, for the picture sign on its bubble. */
+  pendingPictures: number;
 };
 
 /**
@@ -168,6 +170,7 @@ export function turnsToCollapsedTurns(
     // The pending question is pure display (the thread header while an answer is still owed),
     // so the friendly caption wins here outright.
     pendingQuestion: pendingQ ? (pendingQ.display_text || "").trim() || pendingQ.text : null,
+    pendingPictures: pendingQ?.attachment_refs?.length ?? 0,
   };
 }
 

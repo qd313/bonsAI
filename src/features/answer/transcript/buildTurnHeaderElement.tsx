@@ -1,7 +1,7 @@
 /**
  * Title: Turn header element builder
- * Purpose: Build the question bubble for a turn — its text, the Retry icon in its corner, and an older
- *   question's small game or day tag in the "N earlier" list.
+ * Purpose: Build the question bubble for a turn — its text, the Retry icon in its corner, the picture sign on a
+ *   question sent with a screenshot, and an older question's small game or day tag in the "N earlier" list.
  * Used for: MainTabChatTranscript history and live turn slot rendering.
  * Solves: Consistent header focus behavior and expand/collapse activation on Deck.
  * Does not: Render answer body — see buildAnswerBubbleElement. Does not decide what Retry re-asks
@@ -35,6 +35,7 @@ import {
   turnDrawsAnAnswer,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import { takeQuestionBoxAfterPress } from "../../ask/bar/questionBoxFastPress";
+import { buildPictureBadge } from "./pictureBadge";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
@@ -52,6 +53,8 @@ export type BuildTurnHeaderElementArgs = {
    * day shows every game, or its day in the "N earlier" list grouped by game. Left out, the bubble has no tag.
    */
   tag?: string;
+  /** How many screenshots went with the question. From one up the bubble carries the picture sign; never a stop. */
+  pictures?: number;
   variant?: "history" | "live";
   isStreaming?: boolean;
   onActivate: () => void;
@@ -163,6 +166,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
     title,
     expanded,
     tag,
+    pictures = 0,
     variant = "history",
     isStreaming = false,
     onActivate,
@@ -185,6 +189,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
     expanded ? "bonsai-chat-turn-row-header--expanded" : "bonsai-chat-turn-row-header--collapsed",
     isStreaming ? "bonsai-chat-turn-row-header--streaming" : "",
     tag ? "bonsai-chat-turn-row-header--tagged" : "",
+    pictures ? "bonsai-chat-turn-row-header--pictured" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -322,7 +327,15 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         {...headerNavHandlers}
         {...cutCueHandlers}
       >
-        {titleSpan}
+        {/* A second child only when there is a sign to draw: every other question is built as before. */}
+        {pictures ? (
+          <>
+            {titleSpan}
+            {buildPictureBadge(pictures)}
+          </>
+        ) : (
+          titleSpan
+        )}
       </Focusable>
     );
   }
@@ -421,6 +434,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
       >
         {titleSpan}
       </Focusable>
+      {buildPictureBadge(pictures)}
     </Focusable>
   );
 }

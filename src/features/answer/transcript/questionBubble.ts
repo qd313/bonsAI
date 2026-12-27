@@ -3,7 +3,8 @@
  *
  * Purpose: Styles the right-aligned bubble that holds a person's own
  * question in the transcript: its shape and background, the small Retry
- * icon tucked into its bottom-left corner, the single-line title at rest,
+ * icon tucked into its bottom-left corner, the picture sign on its upper
+ * right one (pictureBadge.tsx's own rules, folded in), the single-line title at rest,
  * and the wrapped, five-line-capped title once the bubble is open with a
  * fade on its last line when the question runs longer than that. A closed question that is cut
  * short fades at its right edge, in place of its dots, while the controller ring is on it.
@@ -15,6 +16,7 @@
  * the row of buttons underneath an answer (replyActionsRow.ts).
  */
 import { textPx } from "../../../styles/textPx";
+import { buildPictureBadgeSection } from "./pictureBadge";
 
 /**
  * In: nothing -- every value here is a fixed string or read from a CSS
@@ -174,6 +176,7 @@ export function buildQuestionBubbleSection(): string {
           ) !important;
           color: #e8eef4 !important;
         }
+${buildPictureBadgeSection()}
         .bonsai-scope .bonsai-chat-turn-row-title {
           display: block !important;
           font-size: ${textPx(11)} !important;

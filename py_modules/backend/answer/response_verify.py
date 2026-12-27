@@ -401,7 +401,7 @@ def cover_named_spoilers(
     if not names:
         return response_text
     whole = answer_is_whole and not hold_back_incomplete_trailing
-    response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole)
+    response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole, two_covers=True)
     segments = _split_fenced_segments(response_text)
     if not segments:
         return response_text

@@ -55,7 +55,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     protected_spoiler_names,
     spoiler_cover_required,
 )
-from backend.spoilers.unfound_boss_names import UnfoundBossName, cover_opening_nothing
+from backend.spoilers.unfound_boss_names import names_that_count
 
 
 class LiveSpoilerCover(NamedTuple):
@@ -400,22 +400,20 @@ def cover_named_spoilers(
     """
     if not response_text or not protected_names:
         return response_text
-    if any(isinstance(name, UnfoundBossName) for name in protected_names):
-        # Bosses no note of the turn brought never let a word be read that was hidden without them.
-        def _cover(text: str, plain: Sequence[str]) -> str:
-            return cover_named_spoilers(
-                text, plain, hold_back_incomplete_trailing=hold_back_incomplete_trailing, answer_is_whole=answer_is_whole
-            )
-
-        return cover_opening_nothing(
-            response_text, protected_names, _cover, _split_fenced_segments, _fence_opener_is_spoiler,
-            done=not hold_back_incomplete_trailing,
+    # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
+    counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
+    if counted.kept_back:
+        shown = cover_named_spoilers(
+            response_text, counted.names, hold_back_incomplete_trailing=True, answer_is_whole=answer_is_whole
         )
-    names = [n.strip() for n in protected_names if (n or "").strip()]
+        return shown.removesuffix(response_text[-counted.kept_back :])
+    names = [n.strip() for n in counted.names if (n or "").strip()]
     if not names:
         return response_text
     whole = answer_is_whole and not hold_back_incomplete_trailing
-    response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole)
+    response_text = move_midline_fence_openers_to_line_start(
+        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn
+    )
     cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
     return cover_below_tilde_covers_in_lists(response_text, cover)
 
@@ -505,7 +503,11 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    names = [n.strip() for n in protected_names or () if (n or "").strip()]
+    counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
+    if counted.kept_back:
+        shown = cover_thinking_text(text, counted.names, hold_back_incomplete_trailing=True)
+        return shown.removesuffix(_bare_of_marks(text[-counted.kept_back :]))
+    names = [n.strip() for n in counted.names if (n or "").strip()]
     if names:
         text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)
     # The covers last, so a cover never takes away the name its sentence was hidden for.

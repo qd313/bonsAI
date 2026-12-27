@@ -73,7 +73,7 @@ def spell_cover_names(text: str) -> str:
 
 
 def move_midline_fence_openers_to_line_start(
-    text: str, answer_is_whole: bool = False, every_mark_ends: bool = False
+    text: str, answer_is_whole: bool = False, every_mark_ends: bool = False, as_drawn: bool = False
 ) -> str:
     """Give every ``` a line of its own, wherever the model glued one to running prose.
 
@@ -94,6 +94,11 @@ def move_midline_fence_openers_to_line_start(
     only when no more of the answer can arrive. A mark too far in to close its block goes too, and behind a bullet or
     a quote mark the screen does see it as the cover's end: from there no mark alone ends that cover, so the rest of
     the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
+
+    ``as_drawn``: a cover's marks read as the screen draws an answer nobody has tidied (unfound_boss_names.py). A
+    mark stuck to a word under a cover opened on an earlier line stays where it is, as the cover's own text, so
+    nothing below is counted differently for it. A cover written on one line ends at its second mark, the words
+    after it starting a line of their own.
     """
     text = spell_cover_names(text)
     if "```" not in text:
@@ -135,6 +140,14 @@ def move_midline_fence_openers_to_line_start(
         if named and not in_cover and length - open_length < 3:
             open_length = 0  # a cover ends the code block it stands in
         in_cover = named or (in_cover and open_length > 0)
+        if as_drawn and in_cover and length >= open_length > 0 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            if "\n" not in text[opened_at:start]:  # a cover on one line ends here, and what follows starts a line
+                out.append(("" if text[start - 1] == "\n" else "\n") + m.group(0) + "\n" * bool(rest_of_line.strip()))
+                open_length, in_cover, pos = 0, False, m.end()
+                continue
+            if before.strip() and not _LIST_OR_QUOTE_RE.match(before) and not rest_of_line.strip():
+                pos = start  # stuck to a word: the screen reads it as the cover's own text, and counts it no further
+                continue
         if in_cover and open_length and length >= open_length and not rest_of_line.strip():
             stuck = before.strip() and not _LIST_OR_QUOTE_RE.match(before)
             cover = (opened_at, open_indent, open_length)

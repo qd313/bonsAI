@@ -400,7 +400,11 @@ def cover_named_spoilers(
         return response_text
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
     counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
-    response_text = response_text[: len(response_text) - counted.kept_back]
+    if counted.kept_back:
+        shown = cover_named_spoilers(
+            response_text, counted.names, hold_back_incomplete_trailing=True, answer_is_whole=answer_is_whole
+        )
+        return shown.removesuffix(response_text[-counted.kept_back :])
     names = [n.strip() for n in counted.names if (n or "").strip()]
     if not names:
         return response_text
@@ -492,7 +496,9 @@ def cover_thinking_text(
     if not text:
         return text
     counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
-    text = text[: len(text) - counted.kept_back]
+    if counted.kept_back:
+        shown = cover_thinking_text(text, counted.names, hold_back_incomplete_trailing=True)
+        return shown.removesuffix(_bare_of_marks(text[-counted.kept_back :]))
     names = [n.strip() for n in counted.names if (n or "").strip()]
     if names:
         text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)

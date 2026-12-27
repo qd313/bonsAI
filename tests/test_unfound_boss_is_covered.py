@@ -264,6 +264,7 @@ class AnUnfoundBossIsNeverReadable(
         """"so" can grow into "Soul Master" and "gr" into "Gruz Mother": only that word waits."""
         for question, answer in ((NOTHING_FOUND, "Go on. Walk past the old well and rest so you can heal."),
                                  (GRIMTHAK, "Go on. Walk left near the old well and grab a rope.")):
+            self.plugin._reset_partial_stream_snapshot(RID)  # the last question's text is not this one's
             polls, _result = await self._ask(question, HK, answer=answer, step=1)
 
             shown = [_readable(frame) for frame in _frames(polls)]
@@ -316,6 +317,18 @@ class TheThinkingKeepsBackOneWordOnly(unittest.TestCase):
                                     hold_back_incomplete_trailing=True)
 
         self.assertEqual(shown, "I will look. Walk left and ")
+
+
+class AWaitingWordNeverHidesAFoundNameFromItsOwnCover(unittest.TestCase):
+    def test_what_the_found_name_holds_back_stays_held(self) -> None:
+        """"Ho" may become the unfound "Hornet" and the found "Hollow Knight": the found name keeps its whole
+        sentence back, as it does without the library's names."""
+        answer = "Go on. I have no notes on the Ho"
+        names = ["Hollow Knight", UnfoundBossName("Hornet")]
+
+        for shown in (cover_named_spoilers, cover_thinking_text):
+            self.assertEqual(shown(answer, names, hold_back_incomplete_trailing=True),
+                             shown(answer, ["Hollow Knight"], hold_back_incomplete_trailing=True))
 
 
 class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):

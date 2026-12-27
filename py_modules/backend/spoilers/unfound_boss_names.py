@@ -46,8 +46,8 @@ def names_with_unfound(
 
 
 class NamesForTheAnswer(NamedTuple):
-    """``names``: what to cover the answer by. ``kept_back``: letters at its end to hold for now. ``as_drawn``:
-    read the AI's own cover marks the way the screen draws them."""
+    """``names``: what to cover the answer by. ``kept_back``: letters to take off the end of what is then shown,
+    for now. ``as_drawn``: read the AI's own cover marks the way the screen draws them."""
 
     names: Sequence[str]
     kept_back: int = 0
@@ -59,18 +59,16 @@ def names_that_count(names: Sequence[str], units: Sequence[str], while_written: 
 
     The found names always count, an unfound one once the answer writes it. Of the unfound ones it does not write,
     only the words at its end that may become one wait, while it is written: not their sentence, which would blink
-    out on every "so" or "a"."""
+    out on every "so" or "a". They are taken off what is shown, after the covering, so the names that count see the
+    whole answer and hold back all they would without them."""
     if not any(isinstance(name, UnfoundBossName) for name in names):
         return NamesForTheAnswer(names)
-    found = [str(name) for name in names if not isinstance(name, UnfoundBossName)]
-    unfound = [str(name) for name in names if isinstance(name, UnfoundBossName)]
+    found = [name for name in names if not isinstance(name, UnfoundBossName)]
+    unfound = [name for name in names if isinstance(name, UnfoundBossName)]
     written: list[str] = []
     if any(named_units(units, unfound)):
         written = [name for name in unfound if any(named_units(units, [name]))]
     kept = _forming_letters(units, [name for name in unfound if name not in written]) if while_written else 0
-    text = "".join(units)
-    if kept and any(named_units([text[-kept:]], [*found, *written])):
-        kept = 0  # those words already name a boss: they stay with their sentence, which is covered
     return NamesForTheAnswer([*found, *written], kept, as_drawn=bool(written) and not found)
 
 

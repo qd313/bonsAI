@@ -1,9 +1,9 @@
 /**
  * Title: Does this typed sentence ask for one of bonsAI's settings?
  *
- * Purpose: The one question "settings by asking" asks before a sentence goes to the AI: is the whole sentence a
- * request about a setting? The answer is nothing, one change (which setting, from what, to what), or "take me
- * there" (which setting, and why nothing is changed). Nothing is the answer whenever there is doubt.
+ * Purpose: The one question "settings by asking" asks before a sentence goes to the AI: is the sentence a request
+ * about a setting, and nothing else? The answer is nothing, one change (which setting, from what, to what), or
+ * "take me there" (which setting, and why nothing is changed). Nothing is the answer whenever there is doubt.
  *
  * Used for: The Ask bar, which calls `matchSettingsAsk()` before it sends a typed or spoken question.
  *
@@ -12,16 +12,20 @@
  *
  * Does not: Draw, save or send anything. It reads only what it is given.
  *
- * How it works: `tidy()` lowers the sentence, drops punctuation and the small words around it ("please", "can
- * you", "thanks"). The rest has to be one whole wording from askSettingsWordings.ts: a command, or a question
- * ("where is ...", "how do I ...") that only ever takes you there (`canBeAsked()` says which commands may stand
- * behind "how do I"). A sentence that ends in "?" without being either a question of that shape or a polite "can
- * you ..." is doubt. Two different matches are doubt. Then
- * where the setting stands now decides: already there, or a move that would show more spoilers, only takes you
- * there; "no spoilers" switches the covers on, or sets "Hide more" when they are on already.
+ * How it works: askSettingsSentence.ts cuts the sentence into the parts it was said in. Every part must be accounted
+ * for, or the answer is nothing: it is only small words; or the whole of a wording (askSettingsWordings.ts,
+ * askSettingsShownWordings.ts), a command or a question ("where is ...", "how do I ...") that only ever takes you
+ * there (`canBeAsked()` says which commands may stand behind "how do I"); or something that may stand beside a
+ * request (askSettingsBeside.ts), at most one of them. A part that ends in "?" without being either a question of
+ * that shape or a polite "can you ..." is doubt. Two different requests are doubt. Then where the setting stands now
+ * decides: already there, or a move that would show more spoilers, only takes you there; "no spoilers" switches the
+ * covers on, or sets "Hide more" when they are on already.
  */
+import { followUps, isHarmless, isWhereTail, mentionIn, type AskMention } from "./askSettingsBeside";
 import { askSetting, type AskSettingValue } from "./askSettingsList";
-import { COMMANDS, NOUNS, writeOut, type AskAct } from "./askSettingsWordings";
+import { halves, readParts, type AskPart } from "./askSettingsSentence";
+import { NOUNS, SHOWN_COMMANDS } from "./askSettingsShownWordings";
+import { CHANGE_COMMANDS, writeOut, type AskAct } from "./askSettingsWordings";
 import type { BonsaiSettingsSnapshotInput } from "./bonsaiSettingsSchema";
 
 /** Where the settings a sentence can change stand now, under the screen's own names. */
@@ -52,45 +56,26 @@ export type AskSettingsResult =
   | { kind: "change"; setting: string; from: AskSettingValue; to: AskSettingValue }
   | { kind: "go"; setting: string; why: AskGoWhy };
 
-const SMALL_BEFORE =
-  /^(?:please|pls|plz|hey|hi|hello|ok|okay|yo|so|um|uh|bonsai|just|can you|could you|would you|will you|can we|can i have|could i have|can i get|may i have|i want you to|i need you to|i want to|i would like to|id like to|i wanna|i need to|lets) /;
-const SMALL_AFTER =
-  / (?:please|pls|plz|thanks|thank you|thank you bonsai|thanks bonsai|please bonsai|for me|now|right now|from now on|again|in bonsai|in the plugin|in this plugin)$/;
-
-/** The sentence, lowered, without punctuation or the small words at either end. */
-function tidy(sentence: string): string {
-  let words = sentence
-    .toLowerCase()
-    .replace(/[’‘`´']/g, "")
-    .replace(/[.,!?;:"“”()…–—-]+/g, " ")
-    .replace(/&/g, " and ")
-    .replace(/\s+/g, " ")
-    .trim();
-  for (let before = ""; before !== words; ) {
-    before = words;
-    words = words.replace(SMALL_BEFORE, "").replace(SMALL_AFTER, "");
-  }
-  return words;
-}
-
-/** "Can you ...?" is a request with a question mark, not a doubt about whether it is wanted. */
-const POLITE = /^\s*(?:(?:hey|hi|ok|okay|bonsai)[\s,]+)*(?:please[\s,]+)?(?:can|could|would|will) (?:you|i have|i get)\b/i;
-
-const HOW = /^(?:how (?:do|can) i|how to|where (?:do|can) i|can i|is there a way to|is it possible to) /;
+const HOW =
+  /^(?:how (?:do|can|would) i|how does (?:a person|one|someone)|how to|where (?:do|can) i|can i|is there (?:a way|some way|somewhere|a setting)(?: i can| to| that lets me)?|there is (?:a way|some way)(?: to)?|is it possible to|which (?:screen|menu|tab) lets me) /;
 
 const THE = writeOut("{the}");
 const PART = "(?: (?:setting|settings|option|options|switch|toggle|button))";
 const IN_SETTINGS = "(?: in (?:the )?settings)?";
 
+const STEMS =
+  "(?:where (?:is|are|did)|(?:where|how) (?:do|can|would) i (?:find|change|set|see|get to|open|put|type|enter)|how to (?:find|change|set)" +
+  "|which (?:screen|menu|tab|page) (?:lets me|do i|can i) (?:pick|change|set|choose|find)|point me to|(?:show|tell) me where)";
+
 const WHERE = NOUNS.map(([setting, noun]) => ({
   setting,
   say: new RegExp(
-    `^(?:(?:where (?:is|are)|wheres|(?:where|how) (?:do|can) i (?:find|change|set|see|get to|open|put|type|enter)|how to (?:find|change|set)) ${THE}(?:${noun})${PART}?` +
-      `|(?=.*(?:setting|option)s?$)(?:take me to|open|go to|show me) ${THE}(?:${noun})${PART}?)${IN_SETTINGS}$`,
+    `^(?:${STEMS} ${THE}(?:${writeOut(noun)})${PART}?(?: (?:is|are))?(?: (?:go|gone|at))?` +
+      `|(?=.*(?:setting|option)s?$)(?:take me to|open|go to|show me) ${THE}(?:${writeOut(noun)})${PART}?)${IN_SETTINGS}$`,
   ),
 }));
 
-const SAY = COMMANDS.map((c) => ({ ...c, say: new RegExp(`^(?:${writeOut(c.say)})$`) }));
+const SAY = [...CHANGE_COMMANDS, ...SHOWN_COMMANDS].map((c) => ({ ...c, say: new RegExp(`^(?:${writeOut(c.say)})$`) }));
 
 type Found = { setting: string; act: AskAct; asked: boolean };
 
@@ -107,7 +92,7 @@ function canBeAsked(setting: string, command: string): boolean {
 function found(words: string): Found[] {
   const out: Found[] = WHERE.filter((w) => w.say.test(words)).map((w) => ({ setting: w.setting, act: "open", asked: true }));
   const how = HOW.exec(words);
-  const command = how ? words.slice(how[0].length) : words;
+  const command = how ? words.slice(how[0].length).replace(/ myself$/, "") : words;
   for (const c of SAY) {
     if (c.say.test(command) && (!how || canBeAsked(c.setting, command))) out.push({ setting: c.setting, act: c.act, asked: how !== null });
   }
@@ -154,15 +139,94 @@ function decide({ setting, act, asked }: Found, now: AskSettingsNow): AskSetting
   return change(setting, from, to as AskSettingValue);
 }
 
+type Reading =
+  | { as: "small" | "tail" | "harmless" | "other"; part: AskPart }
+  | { as: "mention"; part: AskPart; mention: AskMention }
+  /* `mention` is set where the request is itself a complaint ("your writing is too small"). */
+  | { as: "request"; part: AskPart; found: Found[]; mention: AskMention | null }
+  | { as: "follow"; part: AskPart; found: Found[] };
+
+function read(part: AskPart): Reading {
+  if (!part.words) return { as: "small", part };
+  if (isWhereTail(part.words)) return { as: "tail", part };
+  const matches = [...found(part.words), ...(part.wish === part.words ? [] : found(part.wish))];
+  const mention = mentionIn(part.words);
+  if (matches.length > 0) return { as: "request", part, found: matches, mention };
+  const follows = followUps(part.words);
+  if (follows.length > 0) return { as: "follow", part, found: follows.map((f) => ({ ...f, asked: false })) };
+  if (mention) return { as: "mention", part, mention };
+  return { as: isHarmless(part.words) ? "harmless" : "other", part };
+}
+
+/** Every part read, a part that is nothing as a whole cut at an "and" or a "but"; null when a piece stays unknown. */
+function readAll(sentence: string): Reading[] | null {
+  const out: Reading[] = [];
+  for (const part of readParts(sentence)) {
+    const whole = read(part);
+    if (whole.as !== "other") {
+      out.push(whole);
+      continue;
+    }
+    const pair = halves(part)
+      .map((two) => two.map(read))
+      .find((two) => two.every((r) => r.as !== "other"));
+    if (!pair) return null;
+    out.push(...pair);
+  }
+  return out;
+}
+
+/** Which way a change to the text goes; 0 when the act alone does not say. */
+function direction(act: AskAct): number {
+  if (typeof act !== "object") return 0;
+  if ("step" in act) return act.step;
+  return act.set === "large" ? 1 : act.set === "tiny" || act.set === "small" ? -1 : 0;
+}
+
+/** The one thing the parts ask for, or null when they ask for none, for two, or leave doubt. */
+function oneAsked(readings: Reading[]): Found | null {
+  if (readings.filter((r) => r.as === "harmless" || r.as === "mention").length > 1) return null;
+  const politeTag = readings.some((r) => r.as === "small" && r.part.polite);
+
+  const mentions: AskMention[] = [];
+  const follows: Found[][] = [];
+  let matches: (Found & { complaint: boolean })[] = [];
+  for (const r of readings) {
+    if (r.as === "mention") mentions.push(r.mention);
+    if (r.as !== "request" && r.as !== "follow") continue;
+    if (r.part.question && !r.part.polite && !politeTag && !r.found.every((m) => m.asked)) return null;
+    if (r.as === "follow") follows.push(r.found);
+    else {
+      if (r.mention) mentions.push(r.mention);
+      matches.push(...r.found.map((m) => ({ ...m, complaint: r.mention !== null })));
+    }
+  }
+
+  /* "It" and "them" mean the one thing a complaint beside them named. It says more exactly what is wanted. */
+  for (const meant of follows) {
+    const fits = meant.filter((m) => mentions.some((said) => said.setting === m.setting));
+    if (fits.length === 0) return null;
+    matches = [...matches.filter((m) => !(m.complaint && m.setting === fits[0].setting)), ...fits.map((m) => ({ ...m, complaint: false }))];
+  }
+  if (matches.length === 0) return null;
+
+  for (const said of mentions) {
+    if (matches.some((m) => m.setting !== said.setting || (said.by !== null && direction(m.act) === -said.by))) return null;
+  }
+  if (readings.some((r) => r.as === "tail")) {
+    if (matches.some((m) => askSetting(m.setting).row === null)) return null;
+    matches = matches.map((m) => ({ ...m, asked: true }));
+  }
+
+  /* Two different things fit: doubt. The same thing said twice is one. */
+  const different = new Set(matches.map((m) => JSON.stringify([m.setting, m.act, m.asked])));
+  return different.size === 1 ? matches[0] : null;
+}
+
 /** What the sentence asks of bonsAI's settings, or null: then it goes to the AI as any question does. */
 export function matchSettingsAsk(sentence: string, moment: AskSettingsMoment): AskSettingsResult | null {
   if (!moment.typedInBox || moment.pictureAttached || moment.answerBeingWritten) return null;
-  const words = tidy(sentence);
-  const matches = words ? found(words) : [];
-  if (matches.length === 0) return null;
-  const isQuestion = /\?\s*$/.test(sentence);
-  if (isQuestion && !matches.every((m) => m.asked) && !POLITE.test(sentence)) return null;
-  /* Two different things fit: doubt. The same thing said by two patterns is one. */
-  const different = new Set(matches.map((m) => JSON.stringify([m.setting, m.act, m.asked])));
-  return different.size === 1 ? decide(matches[0], moment.now) : null;
+  const readings = readAll(sentence);
+  const asked = readings && oneAsked(readings);
+  return asked ? decide(asked, moment.now) : null;
 }

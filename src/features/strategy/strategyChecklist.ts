@@ -50,14 +50,15 @@ export function normalizeStrategyChecklist(raw: unknown, link: unknown = raw): S
   if (typeof title !== "string" || !title.trim()) return null;
   const items = o.items;
   if (!Array.isArray(items)) return null;
-  const out: { id: string; label: string }[] = [];
+  const out: StrategyChecklistPayload["items"] = [];
   for (const item of items) {
     if (!item || typeof item !== "object") continue;
     const x = item as Record<string, unknown>;
     const id = typeof x.id === "string" ? x.id.trim() : "";
     const label = typeof x.label === "string" ? x.label.trim() : "";
     if (!label) continue;
-    out.push({ id: id || String(out.length + 1), label });
+    const before = typeof x.before === "string" ? x.before.trim() : "";
+    out.push({ id: id || String(out.length + 1), label, ...(before ? { before } : {}) });
   }
   if (out.length < 2) return null;
   return { title: title.trim(), items: out, ...checklistLink(link) };
@@ -122,6 +123,28 @@ function stepWords(label: string): string {
   return words.filter((word) => !LITTLE_WORDS.has(word)).join(" ") || plain;
 }
 
+type StepOfAList = StrategyChecklistPayload["items"][number];
+
+/** Whether no other step of the list shows the same words. */
+function readsLikeNoOther(step: StepOfAList, list: readonly StepOfAList[]): boolean {
+  return list.filter((it) => stepWords(it.label) === stepWords(step.label)).length === 1;
+}
+
+/**
+ * The steps of `now` that are one of the `ids` steps of `before`. A boss's name that was taken out of a step ("this boss")
+ * must not make it another one, so the words it had first are what is compared. When the AI wrote "this boss" itself, as
+ * it read it in the list it was sent, there are none: then the words shown count, if one step only shows them.
+ */
+function stepsOfBoth(before: readonly StepOfAList[], ids: readonly string[], now: readonly StepOfAList[]): string[] {
+  const isSame = (old: StepOfAList, it: StepOfAList) => {
+    if (stepWords(old.before ?? old.label) === stepWords(it.before ?? it.label)) return true;
+    if (Boolean(old.before) === Boolean(it.before) || stepWords(old.label) !== stepWords(it.label)) return false;
+    return readsLikeNoOther(old, before) && readsLikeNoOther(it, now);
+  };
+  const theirs = before.filter((it) => ids.includes(it.id));
+  return now.filter((it) => theirs.some((old) => isSame(old, it))).map((it) => it.id);
+}
+
 /**
  * The next answer's list, with the ticks and the shown steps of the list before it. They come over only to the same step,
  * told by its words (`stepWords`), never by its number: every list counts from 1. A step the AI worded anew loses its
@@ -133,12 +156,8 @@ export function mergeStrategyChecklistState(
   ctx?: { appId?: string; appName?: string },
 ): StrategyChecklistState {
   const prev = before && incoming.chatSlotId && checklistIsFromElsewhere(before, incoming.chatSlotId) ? null : before;
-  const comeOver = (ids: readonly string[] = []) => {
-    const words = new Set(prev?.items.filter((it) => ids.includes(it.id)).map((it) => stepWords(it.label)));
-    return incoming.items.filter((it) => words.has(stepWords(it.label))).map((it) => it.id);
-  };
-  const checkedIds = comeOver(prev?.checkedIds);
-  const revealedIds = comeOver(prev?.revealedIds);
+  const checkedIds = stepsOfBoth(prev?.items ?? [], prev?.checkedIds ?? [], incoming.items);
+  const revealedIds = stepsOfBoth(prev?.items ?? [], prev?.revealedIds ?? [], incoming.items);
   return {
     ...incoming,
     checkedIds,

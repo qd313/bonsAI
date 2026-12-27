@@ -79,7 +79,9 @@ export type TurnSpoilerFacts = {
 
 /** The protected names of one turn, from its attached notes' own marks (see buildKbNotesBlockElement). */
 export function protectedNamesFromNotes(notes: readonly KbAttachedNote[] | null | undefined): string[] {
-  return (notes ?? []).filter((n) => n.spoiler_protected === true).map((n) => n.name);
+  return (notes ?? [])
+    .filter((n) => n.spoiler_protected === true)
+    .flatMap((n) => (n.spoiler_short_name ? [n.name, n.spoiler_short_name] : [n.name]));
 }
 
 function squash(text: string): string {

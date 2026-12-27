@@ -69,7 +69,9 @@ def _normalize_items(raw: Any) -> list[dict[str, str]]:
             continue
         if not iid:
             iid = str(i + 1)
-        out.append({"id": iid, "label": lab[:MAX_LABEL_LEN]})
+        # A step whose boss's name was taken out also holds the words it had before, so its tick is not lost.
+        before = str(item.get("before", "") or "").strip()[:MAX_LABEL_LEN]
+        out.append({"id": iid, "label": lab[:MAX_LABEL_LEN], **({"before": before} if before else {})})
     return out
 
 

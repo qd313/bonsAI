@@ -14,8 +14,10 @@ each piece the way the screen polls it.
 
 from __future__ import annotations
 
+import json
 import time
 import unittest
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -29,8 +31,11 @@ from test_game_ai_request_spoiler_cover import _text_outside_spoiler_fences  # n
 from test_game_ai_request_story_game_named import SmallLibraryAskSetup  # noqa: E402
 
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
+from backend.chats.chat_slot_service import _normalize_kb_attached_notes  # noqa: E402
 
 RID = 9
+# Shared with heldBackNotesNames.test.ts, which checks what the screen does with these entries.
+CONTRACT = Path(__file__).resolve().parent / "contracts" / "held-back-notes-names.json"
 QUESTION = "How do I defeat the boss named Grimthak in this game"
 ANSWER = "I have no notes on that. The Soul Master is close to it, so jump his dive. Then heal."
 THINKING = "Grimthak is unknown. Maybe the Soul Master is meant. I answer in general."
@@ -85,6 +90,19 @@ class HeldBackNotesCoverTheLiveAnswer(PluginSettingsFileMixin, SmallLibraryAskSe
         polls, _result, _sent = await self._ask(spoiler_consent=True)
 
         self.assertIn(ANSWER, str(polls[-1].get("partial_response")))
+
+    async def test_the_screen_is_handed_the_names_of_the_held_back_notes_and_a_saved_chat_keeps_them(self) -> None:
+        with open(CONTRACT, encoding="utf-8") as f:
+            expected = json.load(f)["notes"]
+        _polls, result, _sent = await self._ask()
+
+        self.assertEqual(result["kb_attached_notes"], expected)
+        self.assertEqual(result["transparency"]["kb_attached_notes"], expected)
+        saved = _normalize_kb_attached_notes(expected)
+        self.assertEqual(
+            [(n["name"], n.get("spoiler_protected"), n.get("names_only")) for n in saved],
+            [(n["name"], True, True) for n in expected],
+        )
 
 
 if __name__ == "__main__":

@@ -2,9 +2,9 @@
  * Title: The place for one card at the end of the chat
  *
  * Purpose: Shows at most one thing between the last question and the suggestion chips: a question that waits for an
- * answer from the person, else "Which step goes wrong?", else "Look up the folder of ...?", else a line that is words
- * only: how the fight went (`words`), or whether the game's log was read (LogLine.tsx). With nothing to show it takes
- * no room and is no stop.
+ * answer from the person, else "Which step goes wrong?", else a line that is words only: how the fight went (`words`),
+ * or whether the game's log was read (LogLine.tsx). With nothing to show it takes no room and is no stop.
+ * After "Which step goes wrong?" and before the line comes "Look up the folder of ...?" (`protonFolder`).
  *
  * Used for: MainTabChatTranscript.tsx, under the turns. The cards come in through its `chatEndCards`.
  *
@@ -51,12 +51,7 @@ export type ChatEndCard = {
 };
 
 /** What the features hand in. The first of these that is set is drawn; `words` is a line, not a card, and no stop. */
-export type ChatEndCards = {
-  heldQuestion?: ChatEndCard | null;
-  whichStep?: ChatEndCard | null;
-  protonFolder?: ChatEndCard | null;
-  words?: ReactNode;
-};
+export type ChatEndCards = { heldQuestion?: ChatEndCard | null; whichStep?: ChatEndCard | null; protonFolder?: ChatEndCard | null; words?: ReactNode };
 
 export type ChatEndSlotProps = {
   cards?: ChatEndCards;
@@ -73,13 +68,7 @@ const goDown = () => takeChipSlotFocus() || takeNavFocus("unified-input");
  * What can go wrong: nothing of its own; a card with no button in it takes the way in, and Steam then refuses it.
  */
 export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) {
-  const kind = cards?.heldQuestion
-    ? "heldQuestion"
-    : cards?.whichStep
-      ? "whichStep"
-      : cards?.protonFolder
-        ? "protonFolder"
-        : null;
+  const kind = (["heldQuestion", "whichStep", "protonFolder"] as const).find((name) => cards?.[name]) ?? null;
   const card = kind ? cards![kind]! : null;
   const cardNav = useRef<NavRefHolder["current"]>(null);
   const entryNav = card?.entryNav;

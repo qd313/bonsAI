@@ -89,7 +89,7 @@ names the folder after your press. The AI is told no folder.
 | Waiting time for each game | `…/ask/answer_wait_times.py` | `3028104d9`, `d0f7f69b9` |
 | Plain words in "Show details", suggestion buttons | `src/features/answer/details/plainChipWords.ts`, `src/features/preset-carousel/useChipReaskTriggers.ts` | `7916cf30c`, `dc59e165a`, `98a654969` |
 
-Package 28 (notes) is **not** joined. Its commits are only in the clone `.scratch/p118/28/repo`.
+Package 28 (notes) is **not** joined. It is on branch `refactor/p118-28-notes`.
 
 ### Tests that reach no real address (33)
 
@@ -119,7 +119,7 @@ Package 28 (notes) is **not** joined. Its commits are only in the clone `.scratc
     rule, the "which game" check, the three memory ideas, the new heading over the notes, the story-ending question and
     both tries at settings by asking. The numbers are in the guide.
 11. **The app refused some helpers their own copy of the repo.** They worked in private clones, and their commits were
-    fetched from there. One such clone still holds work nobody has joined (see package 28).
+    fetched from there.
 12. **The PC ran low on memory** while another chat measured AI models. No helper could start for about a quarter hour.
     Asking for one model at a time cured most of it.
 

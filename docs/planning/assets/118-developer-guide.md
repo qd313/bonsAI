@@ -224,8 +224,7 @@ missed most ways people ask.
 - Three small calls on board 28: the starter models box, a line while the AI thinks, a failed search. Today "Cancel" on
   the starter models box still installs the AI program.
 - Story endings in or out. The work is on branch `refactor/p118-29`.
-- The new Portal 2 notes, for you to read. **They exist only in a private clone in the scratch folder**
-  (`.scratch/p118/28/repo`), on no branch of this repo. Deleting that folder loses them.
+- The new Portal 2 notes, for you to read. They are on branch `refactor/p118-28-notes`.
 - "What else can I try?" typed: should it stay with the answer above? Start on branch `refactor/p118-10b`.
 - "Where do I start in Hollow Knight?": should Auto treat it as a Strategy question?
 

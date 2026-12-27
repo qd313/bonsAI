@@ -40,7 +40,7 @@ describe("Up from a suggestion chip", () => {
     reply.appendChild(notes);
     document.body.appendChild(reply);
     const hint = fakeNavHolder();
-    registerNavFocus("chat-perm-hint-troubleshoot", hint);
+    registerNavFocus("chat-end-card-from-below", hint);
     expect(upFromChip()).toBe(true);
     expect(hint.current.TakeFocus).toHaveBeenCalledWith(true);
     expect(document.activeElement).not.toBe(notes);

@@ -180,10 +180,20 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   So it can go out a second time. Which is right is your call (`workshop:test-evidence/plan118-T2-PICTURE.json`).
 - ★ `[ask]` **"Where do I start in Hollow Knight?" is read as a quick question, so its choices vanish** — **OPEN, waits for your call (plan 118).**
   As in 0.7.0: "where do I go" counts as a place question, "where do I start" does not (`workshop:test-evidence/plan118-T2-LISTS.json`). Your call.
+- ★ `[ask]` **X pressed after words have come wipes the part you had read** — **OPEN, found 2026-12-27 (plan 118).**
+  The question stands bare until the chat is read again; the saved chat keeps the words. Read from the code.
+- ★ `[ask]` **X that clears typed words in another chat also ends the first chat's answer** — **OPEN, found 2026-12-27 (plan 118).**
+  Chat A is being answered, you type in chat B and press X there.
 - ★ `[chat]` **"What else can I try?" typed beside another game goes to the running game** — **OPEN, waits for your call (plan 118).**
   Your rule of 30 September says a typed question naming no game goes to the running one. A start to change that is on `refactor/p118-10b`.
 - ★ `[chat]` **A hidden note written with a space after the backticks may stay in a chat summary** — **OPEN, found 2026-12-26 (plan 118).**
   Read from the code, not tested (`chat_summary_service.py:117`).
+- ★ `[chat]` **A question from an emulator can be filed under another game** — **OPEN, found 2026-12-27 (plan 118).**
+  It has a game name but no Steam number, so it borrows the number of the chat's starting game (`chatSlotTurns.ts:74`).
+- ★ `[chat]` **A chat that cannot be saved can show a file path in its error** — **OPEN, found 2026-12-27 (plan 118).**
+  Only the home folder is shortened. Read from the code (`chat_slot_service.py`).
+- ★ `[chat]` **"Sum up this chat" could run for ever if something unexpected breaks** — **OPEN, found 2026-12-27 (plan 118).**
+  Only a cancel is caught (`chat_sum_up_job.py`). Read from the code.
 - ★ `[chips]` **"How do I get through X?" can still give something away** — **OPEN, found 2026-12-26 (plan 118).**
   In a story game, after "who is X" (`knowledge_base_chips.py:292`). Read from the code.
 - ★ `[focus]` **Right on a question row of the Session panel is not held** — **OPEN, found 2026-12-26 (plan 118).**
@@ -196,8 +206,14 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   `workshop:test-evidence/plan118-T2-GREY.json`.
 - ★ `[focus]` **With the panel's focus lost, Down from the first wait-limit knob stops on the second** — **OPEN, found 2026-12-27 (plan 118).**
   With the focus kept it steps past the second knob, which stands beside the first (`workshop:test-evidence/plan118-T2-SLIDERS.json`).
+- ★ `[focus]` **Coming up into a tall part of a long answer may leave its last line under "Show details"** — **OPEN, found 2026-12-27 (plan 118).**
+  About 23 points, with the focus kept, by reading the code. Row **T5-LONG-PART** takes a reading.
+- ★ `[focus]` **Quick Access may scroll the whole page to its start or end by itself** — **OPEN, found 2026-12-27 (plan 118).**
+  When a press finds nothing further that way. Read from Steam's code; not seen on the Deck for certain.
 - ★ `[ollama]` **Cancel on "Also install the starter models?" still downloads the AI program** — **OPEN, waits for your call (plan 118).**
   Only when the AI runs with no models. It goes against your rule that Cancel stops at once. A drawing and your call come first (board 28).
+- ★ `[ollama]` **Two setup messages still speak of a shell and a key file** — **OPEN, found 2026-12-27 (plan 118).**
+  "Try opening a new shell or reboot" and "Ollama home is missing" (`local_ollama_setup_service.py`).
 - ★ `[reply]` **"How do I get from game mode to desktop mode" is not answered** — **OPEN, found 2026-12-26 (plan 118).**
   No way to do it, and a warning about deleting compatdata nobody asked for (`workshop:test-evidence/plan118-T1-AUTO.json`).
 - ★ `[reply]` **An achievement in a game the library does not hold says nothing about Steam's half** — **OPEN, found 2026-12-26 (plan 118).**
@@ -224,10 +240,24 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   The two cannot be told apart from the folder's path.
 - ★ `[reply]` **No line shows while the AI thinks without headings, for up to 22 s** — **OPEN, found 2026-12-27 (plan 118).**
   Only the question, Stop and a dot (`workshop:test-evidence/plan118-T3-THINK.json`). A drawing and your call come first (board 28).
+- ★ `[reply]` **A harmless last sentence can be hidden along with a badly closed cover** — **OPEN, found 2026-12-27 (plan 118).**
+  The cover is moved onto its own line and closed at the very end. Nothing leaks. Auto and Quick answers start the same way.
+- ★ `[reply]` **A box "Code block incoming..." flashes where a hidden part is coming** — **OPEN, found 2026-12-27 (plan 118).**
+  About 0.15 s (`workshop:test-evidence/plan118-T4-MARKS.json`).
+- ★ `[reply]` **A cover mark inside the Spy's list leaves three stray backticks after the answer** — **OPEN, found 2026-12-27 (plan 118).**
+  Seen only with a made-up answer (`ollama_service.py:644`).
+- ★ `[reply]` **Stars round bold words can show for a moment while an answer is written** — **OPEN, found 2026-12-27 (plan 118).**
+  About 0.1 s (`workshop:test-evidence/plan118-T2-WATTS.json`).
 - ★ `[ui]` **A failed word search on the Search tab shows nothing** — **OPEN, found 2026-12-26 (plan 118).**
   A new line there is a new thing on screen: a drawing and your call first. Loading your own search words too.
 - ★ `[ui]` **With two Steam accounts, a picture taken in a game may be saved under the other one** — **OPEN, found 2026-12-26 (plan 118).**
   Read from the code (`screenshot_listing.py:171`).
+- ★ `[ui]` **The closed notes list names only the first note, so a protected second note gives no sign** — **OPEN, found 2026-12-27 (plan 118).**
+  It reads like "Iron key (+1 more)" before you open it. The protected name is not shown.
+- ★ `[ui]` **The notes list in Settings still hides the real error** — **OPEN, found 2026-12-27 (plan 118).**
+  When a switch or Remove fails there (`useUserNotes.ts`).
+- ★ `[ui]` **The model policy page opens behind the "AI models" box** — **OPEN, found 2026-12-27 (plan 118).**
+  It shows only after B (`workshop:test-evidence/plan118-T2-GRAY.json`).
 - ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **PARTIAL, found 2026-12-26 (plan 117); the way from one place to another is fixed, see Verify.**
   On the Deck 1 of 3: "I keep dying to Hornet" came without choices. On this PC all 30 "I keep dying" answers had them.
   2 of 54 answers lost them to a missing bracket: fixed 26 December (`787380237`, under Verify). The 1 of 3 on the Deck is not looked at.
@@ -241,6 +271,11 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   **2026-12-26:** asking the AI first (board 25) missed twice: 39 of 50 endings covered (bar 40), 6 of 100 others for nothing (bar 4). Asked whether to take it anyway.
 - ★★ `[reply]` **A cover on a bullet ends at a mark four spaces in, on answers with no protected name** — **OPEN, found 2026-12-26 (plan 118).**
   The screen reads it as the end; names are covered. Found building the cover marks.
+- ★★ `[reply]` **A name written with dots, such as "T.T.", is covered alone and the rest of its sentence shows** — **OPEN, found 2026-12-27 (plan 118).**
+  The sentence is cut after the last dot (tried on this PC).
+- ★★★ `[reply]` `[KB]` **When no note is found for a question, a boss's name is only covered if the AI covers it itself** — **OPEN, found 2026-12-27 (plan 118).**
+  The names to hide come from the notes that reached the AI for that question. None, or a failed search, means no names.
+  With no note attached "Soul Master" stood open (`workshop:test-evidence/plan118-T4-NAMES.json`). Taking names from the whole library needs measuring first.
 
 ---
 

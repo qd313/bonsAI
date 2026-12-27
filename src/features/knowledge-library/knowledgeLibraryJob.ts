@@ -23,6 +23,8 @@ import { sitesLine } from "../downloads/siteLine";
 import type { JobFace, JobResult } from "../downloads/runningJobs";
 import { setKbDownloadMarker } from "./kbDownloadMarker";
 import { noteKbStatusRead, type KbStatusForSwitch } from "./kbLibrarySignal";
+import { errorLine } from "../../shared/failureWords";
+import { KB_NOT_DOWNLOADED, KB_NOT_UPDATED } from "./kbFailure";
 
 /** The job's id in runningJobs.ts. */
 export const KB_LIBRARY_JOB = "kb-library";
@@ -74,7 +76,8 @@ function result(st: KbJobStatus): JobResult | undefined {
     return { tone: "quiet", title: "Knowledge base download cancelled", sentence: "Download cancelled. Nothing was installed — start it again whenever you like." };
   }
   if (st.phase === "failed") {
-    return { tone: "bad", title: "Knowledge base download failed", sentence: error ? `Download failed: ${error}` : "Download failed." };
+    const plain = kind === "update" ? KB_NOT_UPDATED : KB_NOT_DOWNLOADED;
+    return { tone: "bad", title: `Knowledge base ${kind} failed`, sentence: `${plain} ${errorLine(error)}`.trim() };
   }
   return undefined;
 }

@@ -98,7 +98,8 @@ export function KbLoweredNotesRow(p: {
       <Focusable
         flow-children="horizontal"
         className="bonsai-settings-bleed bonsai-kb-lowered-row"
-        style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, width: "100%" }}
+        /* 4 above and below, as on the Update row: the highlight stands that far outside its button. */
+        style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, width: "100%", paddingTop: 4, paddingBottom: 4 }}
       >
         <span style={{ flex: "1.6 1 0", minWidth: 0, fontSize: textPx(12), color: "#cdd9e6" }}>
           Lowered notes: {p.count}

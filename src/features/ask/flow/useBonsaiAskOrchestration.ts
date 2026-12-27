@@ -166,6 +166,12 @@ import { useStrategyBranchActions } from "../../strategy/useStrategyBranchAction
 import { useAskSessionSnapshotActions } from "./useAskSessionSnapshotActions";
 import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext, lastAskIn, NOTHING_ASKED } from "./applyBackgroundStatus";
 
+/* Words of the answer have come: something, and not the waiting phrase. */
+function answerWordsHaveCome(drafted: string): boolean {
+  const words = drafted.trim();
+  return Boolean(words) && !isPendingPlaceholderResponse(words);
+}
+
 /**
  * How long Stop keeps polling for the `cancelled` status that carries the kept draft, before
  * giving up and tearing the poll down. Generous next to the 150ms/1200ms cadences — this is the
@@ -622,8 +628,12 @@ export function useBonsaiAskOrchestration(
     cancelAskOnItsWay();
     args.setUnifiedInput("");
     args.setNavigationMessage("");
+    /* The X on a question being answered is a Stop: with no words yet, the quiet "Stopped." stands under the question,
+       and a second X leaves it there. A chat changed to since has no question of its own to mark. After words came the X
+       takes them off the screen, so no line claims none did. */
+    if (answerWordsHaveCome(ollamaResponseRef.current)) setAskStopped(false);
+    else if (isAsking && !isForeignPendingAsk && askThreadDisplayQuestionRef.current.trim()) setAskStopped(true);
     setOllamaResponse("");
-    setAskStopped(false);
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
     clearAnswerExtras();
@@ -636,7 +646,7 @@ export function useBonsaiAskOrchestration(
     setIsStreamingPreview(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
-  }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, isAsking, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 
   const onCancelAsk = useCallback(() => {
     void stopTheAnswer();
@@ -662,8 +672,7 @@ export function useBonsaiAskOrchestration(
       stopRequestedRef.current = false;
       invalidateRequests();
     }, STOP_STATUS_GRACE_MS);
-    const drafted = ollamaResponseRef.current.trim();
-    const keptDraft = Boolean(drafted) && !isPendingPlaceholderResponse(drafted);
+    const keptDraft = answerWordsHaveCome(ollamaResponseRef.current);
     setIsAsking(false);
     setThinkingSummary(null);
     setLiveReasoning(null);

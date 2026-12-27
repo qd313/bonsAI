@@ -3,7 +3,8 @@
 Purpose: Say whether a sentence names a protected thing (a boss or a story person the question did not name), and
 whether the words still being typed could be turning into such a name.
 
-Used for: response_verify.py, for the covers of the live and the finished answer and for the model's thinking.
+Used for: response_verify.py, for the covers of the live and the finished answer and for the model's thinking;
+main.py, which calls ``forget_answer_text()`` when a question is over.
 
 Solves: One place for the question "does this name stand here", so the cover, the hold-back and the thinking agree.
 
@@ -21,7 +22,7 @@ import re
 from functools import lru_cache
 from typing import Callable, Sequence
 
-from backend.spoilers.name_reading import growing_from, mentions_as_read
+from backend.spoilers.name_reading import forget_read_text, growing_from, mentions_as_read
 
 _PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
 _CLOSING_MARKS_RE = re.compile(r"(?:[*_~`]|\](?:\([^()\n]*\))?)*")
@@ -43,6 +44,12 @@ def unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
 def _mentions(unit: str, names: tuple[str, ...]) -> bool:
     low = unit.lower()
     return any(_protected_name_pattern(n).search(low) for n in names)
+
+
+def forget_answer_text() -> None:
+    """Give back what was kept of an answer's text between its pieces. Called when the question is over."""
+    _mentions.cache_clear()
+    forget_read_text()
 
 
 _WORD_START_RE = re.compile(r"\b\w")

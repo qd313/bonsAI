@@ -213,6 +213,13 @@ def _found_in(block: str, patterns: "tuple[tuple[str, re.Pattern[str]], ...]") -
     )
 
 
+def forget_read_text() -> None:
+    """Drop every stored reading of an answer's text."""
+    _read.cache_clear()
+    _blocks.cache_clear()
+    _found_in.cache_clear()
+
+
 def mentions_as_read(text: str, names: Sequence[str], lead: str = "", tail: str = "") -> list[tuple[int, int, str]]:
     """Where ``text`` names one of ``names`` to a person reading it: ``(start, end, lead word)``, in ``text``'s own
     places. ``lead`` and ``tail`` are pattern pieces around the name; the first group of ``lead`` is handed back."""

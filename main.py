@@ -219,6 +219,7 @@ from backend.voice import voice_rpc
 from backend.knowledge.rag_corpus_download_service import new_rag_corpus_download_state
 from backend.knowledge import rag_corpus_rpc
 from backend.core.constants import DEFAULT_OLLAMA_PCIP
+from backend.spoilers.protected_name_matching import forget_answer_text
 from backend.ollama.ollama_urls import (
     HTTPS_NOT_SUPPORTED_MESSAGE,
     build_ollama_chat_url,
@@ -1515,22 +1516,25 @@ class Plugin:
         answer_plan: Optional[AnswerPlan] = None,
     ) -> None:
         """Execute a queued background request and publish terminal status for polling clients."""
-        return await background_ask_rpc.run_background_request(
-            self,
-            request_id,
-            question,
-            pc_ip,
-            app_id,
-            app_name,
-            attachments=attachments,
-            ask_mode=ask_mode,
-            spoiler_consent=spoiler_consent,
-            strategy_checklist_state=strategy_checklist_state,
-            reply_followup=reply_followup,
-            roleplay_meta=roleplay_meta,
-            question_for_display=question_for_display,
-            answer_plan=answer_plan,
-        )
+        try:
+            return await background_ask_rpc.run_background_request(
+                self,
+                request_id,
+                question,
+                pc_ip,
+                app_id,
+                app_name,
+                attachments=attachments,
+                ask_mode=ask_mode,
+                spoiler_consent=spoiler_consent,
+                strategy_checklist_state=strategy_checklist_state,
+                reply_followup=reply_followup,
+                roleplay_meta=roleplay_meta,
+                question_for_display=question_for_display,
+                answer_plan=answer_plan,
+            )
+        finally:
+            forget_answer_text()  # finished, stopped or failed: every answer on the screen passes here
 
     async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         """Feature: Background Ask submit. Input: question payload + PcIp. Output: start ack or busy/error."""

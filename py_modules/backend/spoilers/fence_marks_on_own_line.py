@@ -26,9 +26,10 @@ from backend.spoilers.stuck_closing_mark import mark_leaves_cover_open
 # instead of closing the intended one. This fixes that at the text level,
 # shared by response_verify.py's live and finished-reply coverers alike.
 _ANY_FENCE_MARKER_RE = re.compile(r"`{3,}")
-# A cover's opening mark in any spelling that is taken for one (tests/contracts/cover-name-spellings.json), and a
-# colon stuck to the name, which makes it another name to Markdown.
-_COVER_NAME_RE = re.compile(r"(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler(:?)", re.IGNORECASE)
+# The cover's name in any spelling that is taken for it, a tail on it included ("bonsai_spoilers", "bonsai-spoiler-1").
+COVER_NAME = r"bonsai[-_]spoiler[\w-]*"
+# A cover's opening mark in any of them (tests/contracts/cover-name-spellings.json), and a colon stuck to the name.
+_COVER_NAME_RE = re.compile(rf"(`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}(:?)", re.IGNORECASE)
 
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$")
@@ -47,10 +48,18 @@ def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
     return found.group(1) + "\n" + (words[:closer] + "\n" + words[closer:] if closer < len(words) else words)
 
 
+def _spelled(found: "re.Match[str]") -> str:
+    """The mark and the one name. Anything else stuck to the name would still make it another name to Markdown, so a
+    space goes in between: a colon goes, other marks stay as words."""
+    after = found.string[found.end() : found.end() + 1]
+    gap = " " if found.group(2) or after not in ("", " ", "\t", "\r", "\n", "`", "~") else ""
+    return found.group(1) + "bonsai-spoiler" + gap
+
+
 def spell_cover_names(text: str) -> str:
     """``text`` with every cover's opening mark spelled the one way every reader knows. The screen does the same in
     expandOneLineSpoilerFences.ts."""
-    return _COVER_NAME_RE.sub(lambda m: m.group(1) + "bonsai-spoiler" + (" " if m.group(2) else ""), text)
+    return _COVER_NAME_RE.sub(_spelled, text)
 
 
 def move_midline_fence_openers_to_line_start(

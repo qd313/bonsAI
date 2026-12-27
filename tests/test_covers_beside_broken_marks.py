@@ -98,6 +98,11 @@ class CoversBesideBrokenMarks(unittest.TestCase):
         text = f"```bonsai-spoiler\n``` {HIDDEN}\n```"
         self.assertEqual(cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES), text)
 
+    def test_a_tail_on_the_name_is_not_taken_for_the_covers_first_words(self) -> None:
+        text = f"```bonsai-spoilers\n``` {HIDDEN}"
+        finished = end_covers_of_a_finished_answer(text)
+        self.assertNotIn(HIDDEN, _uncovered(end_cut_answer_cleanly(finished, answer_is_whole=True)))
+
     def test_the_next_question_does_not_carry_the_hidden_words(self) -> None:
         """Not in the chat's memory and not in the text its summary is made from, for a whole answer as it is saved
         and for one stopped inside the hidden words; every other word is told."""

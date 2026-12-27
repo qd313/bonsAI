@@ -14,14 +14,23 @@
  * apart: the next one to come up puts the words back.
  *
  * Does not: Decide which question is about a crash (the back end does), save a permission, or draw the card. Words the
- * person has typed since are never written over: the held words are then dropped.
+ * person has typed since are never written over: the held words then come back after them.
  */
-import { useEffect, useRef, useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 import type { AskAttachmentSnapshot } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts } from "./askOrchestration";
+import {
+  dropKeptWords,
+  keepQuestion,
+  putQuestionBack,
+  questionBoxOnScreen,
+  showQuestionBox,
+  useKeptWordsComeBack,
+  type QuestionBox,
+} from "./questionBox";
 
 export type HeldQuestion = {
   question: string;
@@ -32,15 +41,7 @@ export type HeldQuestion = {
 /** How long the back end has to say whether to ask. No answer by then: the question is just sent. */
 const ANSWER_WITHIN_MS = 1000;
 
-type QuestionBox = {
-  words: string;
-  setWords: Dispatch<SetStateAction<string>>;
-  setPicture: Dispatch<SetStateAction<AskAttachment | null>>;
-};
-
 let held: HeldQuestion | null = null;
-/** The box on screen, as last drawn; null while the panel is closed. */
-let box: { current: QuestionBox } | null = null;
 let newestAsk = 0;
 const listeners = new Set<() => void>();
 
@@ -106,26 +107,29 @@ export function takeHeldLogQuestion(): HeldQuestion | null {
 }
 
 /**
- * Puts the waiting question back into the question box, unsent. A box that holds words keeps them. With no box on
- * screen (the panel is closed) it goes on waiting, and the next box takes it.
- * Out: the question that no longer waits, or null.
+ * Puts the waiting question back into the question box, unsent. Words typed there since stay, and the question comes
+ * after them (`putQuestionBack`). With no box on screen (the panel is closed) it goes on waiting, and the next box
+ * takes it.
  */
-export function putHeldLogQuestionBack(): HeldQuestion | null {
-  if (!box) return null;
-  const back = takeHeldLogQuestion();
-  const { words, setWords, setPicture } = box.current;
-  if (back && !words.trim()) {
-    setWords((now) => (now.trim() ? now : back.question));
-    setPicture((now) => now ?? back.picture);
-  }
-  return back;
+export function putHeldLogQuestionBack(): void {
+  const back = questionBoxOnScreen() ? takeHeldLogQuestion() : null;
+  if (back) putQuestionBack(back.question, back.picture);
 }
 
-/** A question that was taken and cannot be sent after all goes back into the box, unless a newer one waits by now. */
-export function giveBackLogQuestion(taken: HeldQuestion): void {
-  if (held) return;
-  setHeld(taken);
-  putHeldLogQuestionBack();
+/**
+ * A question that was taken off its card and not sent goes back into the box, and never over a newer one that waits.
+ * `first`: before words typed meanwhile, because a message says that it is there.
+ */
+export function giveBackLogQuestion(taken: HeldQuestion, first = false): void {
+  if (putQuestionBack(taken.question, taken.picture, first)) return;
+  if (held) keepQuestion(taken.question, taken.picture);
+  else setHeld(taken);
+}
+
+/** The question that went past this one was not sent: this one waits on its card again, unless a newer one does. */
+export function holdLogQuestionAgain(taken: HeldQuestion): void {
+  if (held) giveBackLogQuestion(taken);
+  else setHeld(taken);
 }
 
 /** The person left the chat: nothing on its way there is sent, and a waiting question goes back into the box. */
@@ -139,22 +143,23 @@ export function leaveHeldLogQuestion(): void {
  * In: the box, whether the settings have loaded (that can still empty it), and whether the panel shows. A question
  * still waiting when the panel opens goes back into the box. Not as it closes: that screen may be about to be thrown
  * away, and what the box held was noted before a pop-up opened, so the words would go with it.
+ * Typed words that a button wrote over come back too (questionBox.ts), but not while a question waits: it goes first.
  */
 export function useQuestionBoxForHeldQuestion(now: QuestionBox, ready: boolean, panelShows: boolean): void {
+  const waits = useHeldLogQuestion() !== null;
   const mine = useRef(now);
   mine.current = now;
   useEffect(() => {
     if (!ready || !panelShows) return undefined;
-    box = mine;
+    const leaves = showQuestionBox(mine);
     putHeldLogQuestionBack();
-    return () => {
-      if (box === mine) box = null;
-    };
+    return leaves;
   }, [ready, panelShows]);
+  useKeptWordsComeBack(now, ready && panelShows && !waits);
 }
 
 /** Test-only reset. */
 export function resetHeldLogQuestionForTests(): void {
   held = null;
-  box = null;
+  dropKeptWords();
 }

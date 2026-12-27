@@ -38,6 +38,7 @@ import type { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestr
 import type { useChatSlots } from "../chats/slots/useChatSlots";
 import type { useIntentPacks } from "../search-tab/useIntentPacks";
 import { leaveHeldLogQuestion, takeHeldLogQuestion } from "../ask/flow/heldLogQuestion";
+import { dropKeptWords } from "../ask/flow/questionBox";
 import type { useReplyLanguage } from "../../shared/i18n/useReplyLanguage";
 import type { useScreenshotBrowser } from "../media/useScreenshotBrowser";
 import type { useDisclaimerAndLocalRuntimeGates } from "../plugin-shell/useDisclaimerAndLocalRuntimeGates";
@@ -180,6 +181,7 @@ export function useSessionResetActions({
      */
     clearBonsaiSessionSurvival();
     persistSearchQuery("");
+    dropKeptWords();
     setUnifiedInput("");
     setNavigationMessage("");
     setSelectedAttachment(null);

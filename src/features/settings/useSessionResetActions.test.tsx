@@ -29,6 +29,7 @@ import {
   useHeldLogQuestion,
   useQuestionBoxForHeldQuestion,
 } from "../ask/flow/heldLogQuestion";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import { useSessionResetActions, type UseSessionResetActionsArgs } from "./useSessionResetActions";
 
 function makeArgs(): UseSessionResetActionsArgs {
@@ -101,12 +102,13 @@ describe("useSessionResetActions notices", () => {
 
 describe("a crash question that still waits on its card", () => {
   /** The question box and the clear buttons, as index.tsx holds them. */
+  const setPicture = vi.fn();
   function useBoxAndClear() {
     const [box, setBox] = useState("");
     const [shows, setShows] = useState(true);
-    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture: vi.fn() }, true, shows);
+    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, picture: null, setPicture }, true, shows);
     const [args] = useState(() => ({ ...makeArgs(), setUnifiedInput: setBox }));
-    return { box, setShows, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
+    return { box, setBox, setShows, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
   }
   beforeEach(() => {
     resetHeldLogQuestionForTests();
@@ -121,6 +123,14 @@ describe("a crash question that still waits on its card", () => {
     act(() => result.current.resetPluginSession());
     act(() => result.current.setShows(true));
     expect(result.current).toMatchObject({ box: "Why did my game crash?", waits: false });
+  });
+
+  it("typed words that a button wrote over go with Clear session, as words in the box do", () => {
+    const { result } = renderHook(useBoxAndClear);
+    act(() => result.current.setBox("is there a shorter way"));
+    act(() => fillQuestionBox(result.current.setBox, "How do I save battery?"));
+    act(() => result.current.resetPluginSession());
+    expect(result.current.box).toBe("");
   });
 
   it.each([true, false])("goes with everything else after Clear all plugin data (panel open: %s)", async (open) => {

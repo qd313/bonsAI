@@ -206,7 +206,7 @@ describe("Still stuck", () => {
     expect(ring(s)).toBe(BOX);
     expect(ask).toHaveBeenCalledTimes(1);
     expect(ask.mock.calls[0]![0]).toMatch(/^\[Strategy follow-up\] Still stuck on Soul Master\. I did what you told me\.\n/);
-    expect(ask.mock.calls[0]![1]).toEqual({ threadQuestionDisplay: "Still stuck on Soul Master.", keepQuestionBox: true });
+    expect(ask.mock.calls[0]![1]).toEqual({ threadQuestionDisplay: "Still stuck on Soul Master.", keepQuestionBox: true, attachments: [] });
     /* The question could not start (no AI set up, say): the button works again. */
     await act(async () => started());
     press(s, "Still stuck");

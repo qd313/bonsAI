@@ -110,7 +110,7 @@ export function useDidItWork(args: Args): HowItWent {
     /* With Quick chosen, an answer that was asked on Auto that once still gets its steps. */
     const answerControl = wayToKeep(open?.find((t) => t.answerId === about.answerId)?.way);
     try {
-      const asked = ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
+      const asked = ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, attachments: [], answerControl });
       /* After the send has begun: that takes the page's focus off whatever has it. */
       takeQuestionBoxAfterPress();
       await asked;

@@ -26,6 +26,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { call, toaster } from "@decky/api";
 
 import { formatDeckyRpcError } from "../../shared/deckyCall";
+import { whenAButtonFillsTheBox } from "../ask/flow/questionBox";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { offerVoiceDownloads, VOICE_DOWNLOAD_MISSING_CODES } from "./voiceFirstUseOffer";
 import { useVoiceTranscription, type VoiceStopOutcome } from "./useVoiceTranscription";
@@ -185,6 +186,22 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     return outcome?.boxText ?? null;
   }, [beginStop]);
 
+  /*
+   * A button wrote into the question box (a suggestion, "Too long"): the recording ends, as for a button that asks. The
+   * listening loop would write the words heard over it on its next tick. Pressed while the microphone still starts, it
+   * ends as soon as it has started.
+   */
+  const endAsItStartsRef = useRef(false);
+  useEffect(
+    () =>
+      whenAButtonFillsTheBox((words) => {
+        boxRef.current = words;
+        endAsItStartsRef.current = voiceStarting;
+        if (voiceRecording) void beginStop();
+      }),
+    [voiceStarting, voiceRecording, beginStop],
+  );
+
   // Revoking mic access mid-recording must stop the session, not just hide the button.
   useEffect(() => {
     if (!a.microphoneAccess && voiceRecording) {
@@ -286,11 +303,15 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
        emptied by hand or script after a dictation: the first press stopped itself 94 ms later). */
     setLastVoiceText("");
     boxShownFilledRef.current = false;
+    endAsItStartsRef.current = false;
     setVoiceStarting(true);
     void startVoiceTranscription(a.unifiedInput)
       .then(() => {
         setVoiceStarting(false);
-        setVoiceRecording(true);
+        if (endAsItStartsRef.current) {
+          endAsItStartsRef.current = false;
+          void beginStop();
+        } else setVoiceRecording(true);
       })
       .catch((e: unknown) => {
         setVoiceStarting(false);

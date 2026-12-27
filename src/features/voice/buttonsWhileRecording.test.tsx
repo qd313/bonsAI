@@ -5,7 +5,10 @@
  * answer. And the highlight stands on the question box after the press, and still when the question has really gone out:
  * sending takes the page's focus off whatever has it, and with a recording that happens a while after the press.
  *
- * Used for: useVoiceAskWithReadAloud.ts, and useBonsaiAskOrchestration.ts for the arrow beside a question and a choice.
+ * Used for: useVoiceAskWithReadAloud.ts, useVoiceAskInput.ts, and useBonsaiAskOrchestration.ts for the arrow beside a question and a choice.
+ *
+ * And a suggestion, which only fills the box: it ends the recording too. The words heard used to be written over it, so
+ * the suggestion never went out.
  *
  * Does not: Draw the question box. Steam's way onto it is a stand-in registered under its name.
  */
@@ -16,6 +19,8 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestration";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
+import { resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "../ask/flow/heldLogQuestion";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import { registerNavFocus, unregisterNavFocus } from "../../shared/dpad/navFocusRegistry";
 import { chatProps } from "../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -68,6 +73,7 @@ function Screen() {
     uiT: ((key: string) => key) as never,
     onAskOllama: hook.onAskOllama,
   });
+  useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, picture: null, setPicture: () => {} }, true, true);
   askAfterVoiceRef.current = voice.onAskOllamaWithReadAloud;
   Object.assign(screen, { box, type: setBox, mic: voice.onMicInput, ask: voice.onAskOllamaWithReadAloud, asking: hook.isAsking, listening: voice.voiceRecording });
   return (
@@ -99,6 +105,7 @@ const settle = (ms = 80) => act(() => new Promise<void>((r) => setTimeout(r, ms)
 let page: PanelPage;
 beforeEach(() => {
   resetFakeDeckyRpc();
+  resetHeldLogQuestionForTests();
   page = mountPanelPage();
 });
 afterEach(() => {
@@ -167,4 +174,39 @@ it.each([
   expect(screen.box, "what was said stays for the next question").toBe(FINAL);
   expect([page.ring() === field, page.active() === field]).toEqual([true, true]);
   unregisterNavFocus("unified-input", holder);
+});
+
+it.each(["recording", "still starting"])("a suggestion tapped with the microphone %s, then more is said, then Ask: the suggestion goes out, and what was said comes back whole", async (when) => {
+  const SUGGESTION = "How do I save battery?";
+  let heard = LIVE;
+  let accepted = () => {};
+  setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => ({
+    ...idleBackgroundStatusFixture(),
+    ...(sent().length ? { status: "pending", question: SUGGESTION, request_id: 1 } : {}),
+  }));
+  setRpcHandler("start_voice_transcription", () =>
+    when === "recording" ? { accepted: true } : new Promise((r) => (accepted = () => r({ accepted: true }))),
+  );
+  setRpcHandler("get_voice_transcription_status", () => ({
+    status: "recording", recording: true, streaming: true, partial_transcript: heard, finalized_transcript: "",
+  }));
+  setRpcHandler("stop_voice_transcription", () => ({
+    stopped: true, status: "stopped", recording: false, streaming: false, partial_transcript: "", finalized_transcript: FINAL,
+  }));
+  render(<Screen />, { container: page.host });
+  await settle();
+  act(() => screen.mic());
+  if (when === "recording") await waitFor(() => expect(screen.box).toBe(LIVE));
+  await act(async () => fillQuestionBox(screen.type, SUGGESTION));
+  heard = `${LIVE} and his dog`;
+  await act(async () => accepted());
+  await settle(600);
+  expect(screen.box).toBe(SUGGESTION);
+  expect(screen.listening).toBe(false);
+  await act(async () => void screen.ask());
+  await waitFor(() => expect(sent()).toHaveLength(1));
+  await settle(200);
+  expect(sent()).toEqual([SUGGESTION]);
+  expect(screen.box).toBe(when === "recording" ? FINAL : "");
 });

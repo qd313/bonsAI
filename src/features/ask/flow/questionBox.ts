@@ -83,10 +83,27 @@ export function keepQuestion(words: string, picture: AskAttachment | null): void
   kept.push({ words, picture });
 }
 
+let buttonFills: ((words: string) => void) | null = null;
+/** The microphone writes into the box too, and must know when a button does. Out: stops telling. */
+export function whenAButtonFillsTheBox(tell: (words: string) => void): () => void {
+  buttonFills = tell;
+  return () => {
+    if (buttonFills === tell) buttonFills = null;
+  };
+}
+
+/** Words heard were kept aside before the recording was read to its end: `now` is the whole text. */
+export function replaceKeptWords(was: string, now: string): void {
+  const same = (words: string) => words.replace(/\s+/g, " ").trim();
+  const heard = same(was) ? kept.find((k) => same(k.words) === same(was)) : undefined;
+  if (heard) heard.words = now;
+}
+
 /** A button writes `words` into the box. Typed words there are kept aside first, with their picture. */
 export function fillQuestionBox(setWords: (words: string) => void, words: string): void {
   keepTypedWords(words);
   filledWith = words.trim();
+  buttonFills?.(words);
   setWords(words);
 }
 

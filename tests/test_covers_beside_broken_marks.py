@@ -40,6 +40,7 @@ from backend.knowledge.kb_not_in_notes_notice import (
     append_no_notes_for_game_notice,
     append_not_in_notes_notice,
 )
+from backend.ask.stop_keeps_prose import with_safety_notice
 from backend.spoilers.finished_cover_ends import end_covers_of_a_finished_answer
 
 CONTRACT = json.loads(
@@ -192,6 +193,22 @@ class ThePluginsOwnLines(unittest.TestCase):
         }
         held = {c["name"]: c["line"] for c in CONTRACT["plugin_lines"]["cases"] if not c.get("earlier")}
         self.assertEqual(held, written)
+
+
+    def test_a_stopped_answer_does_not_close_the_box_an_extra_mark_opened(self) -> None:
+        # Closed by the plugin, the box reads as a code box the AI finished, and the screen leaves those alone.
+        risky = "Then delete the compatdata folder."
+        for case in CONTRACT["loose_mark_after_a_cover"]["cases"]:
+            with self.subTest(case["name"]):
+                kept = f"{case['written'].rstrip()} {risky}"
+                said = with_safety_notice(kept)
+                self.assertNotEqual(said, kept)
+                self.assertTrue(said.startswith(kept + "\n\n\u2014\n**bonsAI safety check:**"), said)
+
+    def test_a_stopped_code_box_with_no_cover_before_it_is_still_closed(self) -> None:
+        for kept in ("Type this:\n```\nrm -rf compatdata", "```bonsai-spoiler\nA.\n```\n```bash\nrm -rf compatdata"):
+            with self.subTest(kept):
+                self.assertIn(f"{kept}\n```\n\n\u2014\n**bonsAI safety check:**", with_safety_notice(kept))
 
 
 class AskedThroughThePlugin(StandInAsk, unittest.IsolatedAsyncioTestCase):

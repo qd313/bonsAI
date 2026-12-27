@@ -33,6 +33,7 @@ from backend.answer.terse_bare_menu import hide_bare_branch_menu
 from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.power.tdp_block import hide_power_block_while_writing
 from backend.spoilers.ending_question_cover import cover_whole_answer
+from backend.spoilers.fence_marks_on_own_line import has_cover_mark
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
 
 # The snapshot key `_cancelled_response_text` reads; written by `keep_text_for_stop`.
@@ -127,7 +128,9 @@ def with_safety_notice(kept: str) -> str:
     deleting saves or a prefix with no backup step: same check, same words, same place (under the text).
 
     ``kept`` has been tidied already, so no hidden block is open at its end; an ordinary code block cut open
-    is closed first, or the warning would sit inside it. Not stored anywhere: every read works it out again from
+    is closed first, or the warning would sit inside it. Not one with no language's name after a hidden block: an
+    extra mark may have opened it, with hidden words in it. Closed, it would read as a finished code box and stand
+    in plain view; left open, the screen covers it and puts the warning below. Not stored anywhere: every read works it out again from
     the kept words, so it shows once. A quick string check, and nothing changes when it does not fire.
     """
     check = check_destructive_advice(kept)
@@ -135,8 +138,9 @@ def with_safety_notice(kept: str) -> str:
         return kept
     segments = _split_fenced_segments(kept + "\n")
     if segments and segments[-1][0] == "fence" and not _fence_chunk_is_closed(segments[-1][1]):
-        mark, length, _info = _fence_opener(segments[-1][1].split("\n", 1)[0]) or ("`", 3, "")
-        kept = kept.rstrip() + "\n" + mark * length
+        mark, length, info = _fence_opener(segments[-1][1].split("\n", 1)[0]) or ("`", 3, "")
+        if info.strip() or not has_cover_mark(kept):
+            kept = kept.rstrip() + "\n" + mark * length
     return append_destructive_advice_notice(kept, check)
 
 

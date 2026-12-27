@@ -1,4 +1,5 @@
-"""The three setup messages that sent a person to Konsole say plain words, with the real error under them."""
+"""The setup messages that sent a person to Konsole, a shell or a key file say what to do on a Deck, with the real
+error under them."""
 
 import asyncio
 import subprocess
@@ -57,6 +58,25 @@ class SetupMessagesNameNoKonsoleTests(unittest.TestCase):
             state["error"],
             "The AI is not installed on this Deck. Press Install Ollama on the AI tab, then try again."
             "\n\nThe ollama program was not found.",
+        )
+
+    def test_an_ai_that_installed_but_cannot_be_found_says_to_restart_the_deck(self) -> None:
+        with mock.patch.object(setup, "run_official_linux_install", return_value=(True, "")):
+            error = _run("update_installed", {})["error"]
+        self.assertEqual(
+            error,
+            "The AI was installed but could not be found. Restart the Deck and try again."
+            "\n\nThe installer finished, but the ollama program was not found on PATH.",
+        )
+
+    def test_a_download_that_cannot_make_the_key_file_says_to_restart_the_deck(self) -> None:
+        with mock.patch.object(setup, "ensure_ollama_cli_home_ready", return_value=False):
+            ok, error = setup.run_ollama_pull("/x/ollama", "tiny:1b", lambda _line: None, lambda: False)
+        self.assertFalse(ok)
+        self.assertEqual(
+            error,
+            "The AI on this Deck could not finish setting up. Restart the Deck and try again."
+            "\n\nIts key file id_ed25519 was not made.",
         )
 
 

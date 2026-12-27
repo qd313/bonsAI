@@ -16,7 +16,8 @@ that finished just as Cancel landed, must not be reported as "not kept".
 
 Does not: Run anything or read any file itself (the readers are handed in). Errors from before the download starts (Ollama not found, its server not running,
 a Cancel) are not download failures: they get no sentence here and keep their own words. Those that bonsAI finds
-itself (the AI did not install, is not there, did not start, its keys were not made) are written here.
+itself (the AI did not install, is not there, did not start, its keys were not made, it installed but cannot be found) are
+written here.
 """
 
 from __future__ import annotations
@@ -31,7 +32,8 @@ from backend.core.failure_words import pair, real_error
 NO_CONNECTION = "No connection to the download site. Try again."
 NO_ROOM = "There is not enough room on the Deck for this model. Free some space and try again."
 NOT_IN_LIBRARY = "That name is not in the Ollama library. Check the spelling and try again."
-KEYS_MISSING = "Ollama's key files are missing. Press Install Ollama on the AI tab, then try again."
+# No button named: with the program there, the AI tab's button reads "Update the AI" or "Repair the AI".
+KEYS_MISSING = "The AI on this Deck could not finish setting up. Restart the Deck and try again."
 DID_NOT_FINISH = "The download did not finish. Try again."
 
 # The two ends of a run before any download: plain words, then the real error (the screen draws them apart).
@@ -39,9 +41,10 @@ AI_DID_NOT_START = pair(
     "The AI on this Deck did not start. Restart the Deck and try again.",
     "ollama serve did not answer, and ollama pull needs it.",
 )
-KEYS_NOT_MADE = pair(
-    "The AI on this Deck could not finish setting up. Restart the Deck and try again.",
-    "Its key file id_ed25519 was not made.",
+KEYS_NOT_MADE = pair(KEYS_MISSING, "Its key file id_ed25519 was not made.")
+INSTALLED_NOT_FOUND = pair(
+    "The AI was installed but could not be found. Restart the Deck and try again.",
+    "The installer finished, but the ollama program was not found on PATH.",
 )
 
 # Two more ends before a download: the install itself failed, or a download was asked for with no AI on the Deck.

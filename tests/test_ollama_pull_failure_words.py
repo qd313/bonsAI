@@ -54,9 +54,16 @@ class EachFailureGetsItsOwnSentence(unittest.TestCase):
         out = plain_pull_failure(_failure("pulling manifest", "Error: pull model manifest: file does not exist"))
         self.assertEqual(out, "That name is not in the Ollama library. Check the spelling and try again.")
 
-    def test_missing_key_files_say_what_to_press(self):
-        out = plain_pull_failure(_failure("Error: could not read /home/deck/.ollama/id_ed25519: no such file or directory"))
-        self.assertIn("Install Ollama", out)
+    def test_missing_key_files_say_to_restart_the_deck(self):
+        raw = _failure("Error: could not read /home/deck/.ollama/id_ed25519: no such file or directory")
+        self.assertEqual(
+            plain_pull_failure(raw),
+            "The AI on this Deck could not finish setting up. Restart the Deck and try again.",
+        )
+        # A run that draws this line whole leads with what to do, and names no button that is not on the tab then.
+        self.assertTrue(raw.startswith("The AI on this Deck could not finish setting up"), raw)
+        self.assertIn("Restart the Deck", raw)
+        self.assertNotIn("Install Ollama", raw)
 
     def test_an_unknown_failure_does_not_claim_a_cause(self):
         out = plain_pull_failure(_failure("Error: something odd happened"))

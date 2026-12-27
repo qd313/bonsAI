@@ -531,6 +531,31 @@ class BrokenGameFamilyTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertNotEqual(pick_ask_mode(question).mode, "expert")
 
+    def test_a_change_of_mode_and_a_frozen_player_are_not_crash_questions(self) -> None:
+        """Both were said to "read like a crash or log question" on the Deck (plan 118)."""
+        for question in (
+            "Game mode to desktop mode",
+            "how do i get from game mode to desktop mode?",
+            "How do I switch to desktop mode?",
+            "go back to game mode",
+            "that ice attack froze me solid",
+            "the frost breath freezes him solid",
+            "the fight where it starts and the yeti has frozen me solid",
+        ):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).reason_key, "trouble")
+        # Anything more said of the change of mode, or a freeze of the game's own, is still trouble.
+        for question in (
+            "game mode to desktop mode does nothing",
+            "switching from game mode to desktop mode crashes",
+            "my game crashed going to desktop mode",
+            "the game froze me solid on the loading screen",
+            "it froze me solid and i had to restart",
+            "my deck froze",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).reason_key, "trouble")
+
     def test_broken_or_not_working_said_of_the_game(self) -> None:
         for question in (
             "game not working",

@@ -220,6 +220,12 @@ def _repeats(tokens: list[str], i: int) -> bool:
     return nxt in _REPEAT_WORDS or (nxt in ("every", "each") and after in _REPEAT_NOUNS)
 
 
+def _froze_somebody_solid(tokens: list[str], i: int) -> bool:
+    """"That ice attack froze me solid": a thing in the game did it to the player. "It froze me solid" may be the game."""
+    nxt, after = tokens[i + 1:i + 2], tokens[i + 2:i + 3]
+    return after == ["solid"] and nxt[0] in ("me", "us", "him", "her", "them") and not _any_before(tokens, i, _GAMETHING)
+
+
 def _token_is_trouble(tokens: list[str], i: int) -> bool:
     """True when word `i` starts a trouble family, read against the few words around it.
 
@@ -235,6 +241,8 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     happening = _near(tokens, i, _HAPPENING, 2)
     rest = tokens[i + 1:i + 6]
 
+    if t.startswith(("freez", "froz")) and _froze_somebody_solid(tokens, i):
+        return False
     if t in _CRASH_WORDS:
         # "the boss crashes into me" is a boss moving; "crashes into the desktop" and
         # "crashes to desktop" are the game falling over.
@@ -340,6 +348,13 @@ _NAME_MASK = re.compile(
     r"\bcrash (?:bandicoot|team racing|nitro kart|bash|of the titans|twinsanity|tag team racing)\b"
     r"|\bproton (?:pack|cannon|beam|gun|torpedoes?|grenades?|blaster|rifle|launcher)\b",
     re.IGNORECASE,
+)
+
+# A question that only asks how to change between game mode and desktop mode. The compatibility tips hold a note on
+# that, so the notes search still finds it there, but nothing broke: it is no crash or log question.
+_MODE_SWITCH_ONLY = re.compile(
+    r"^(?:how (?:(?:do|can|should) (?:i|you)|to) )?(?:(?:get|go|switch|change|swap|move|return)(?: back)? )?"
+    r"(?:(?:from )?(?:game|gaming|desktop) mode )?(?:back )?(?:to|into) (?:the )?(?:game|gaming|desktop) mode\W*$"
 )
 
 # A common typo of a trouble word ("crashign", "crahses", "crsh", "lanuch") is read as the word:
@@ -637,7 +652,7 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
         or _has_trouble_words(repaired.split())
         or question_matches_troubleshooting_log_context(borrowed)
         or user_asks_ollama_bonsai_host_or_latency(borrowed)
-        or question_targets_compat_corpus(borrowed, game_in_context=game_in_context)
+        or (question_targets_compat_corpus(borrowed, game_in_context=game_in_context) and not _MODE_SWITCH_ONLY.search(text))
     ):
         return _pick(MODE_EXPERT, "trouble")
     if _DETAIL_PATTERN.search(text):

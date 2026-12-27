@@ -214,16 +214,26 @@ _ANSWER_PAIRS = _QUESTION_PAIRS + (
 )
 
 # A line or two of lead-in ("Sure thing.", "Here you go:") says nothing either way, so a block
-# after a short lead-in is trusted as before. Real advice is longer than this.
+# after it is trusted. Short is not enough by itself: "Hit the mask, then heal." is a whole game
+# answer. So a short reply counts only when it just hands the block over (nothing, up to three
+# words, or ending in ":") or names a setting.
 _LEAD_IN_CHARS = 120
+_LEAD_IN_WORDS = 3
+_SHORT_ANSWER_ALONE = (
+    _ANSWER_ALONE + r"|\b(?:settings?|performance|watts?|cooler|quieter)\b|\bsav(?:e|es|ing)\s+(?:\w+\s+)?battery\b"
+)
 
 
 def _is_about_power(prose: str) -> bool:
-    """False only when ``prose`` is real advice (longer than a lead-in) that never mentions power."""
+    """False when ``prose`` is advice, long or short, that never mentions power."""
     stripped = " ".join(str(prose or "").split())
+    alone = _ANSWER_ALONE
     if len(stripped) <= _LEAD_IN_CHARS:
-        return True
-    return _has_power_words(without_game_senses(stripped), _ANSWER_ALONE, _ANSWER_PAIRS)
+        bare = stripped.rstrip("*_` ")
+        if bare.endswith(":") or len(bare.split()) <= _LEAD_IN_WORDS:
+            return True
+        alone = _SHORT_ANSWER_ALONE
+    return _has_power_words(without_game_senses(stripped), alone, _ANSWER_PAIRS)
 
 
 def parse_tdp_recommendation(

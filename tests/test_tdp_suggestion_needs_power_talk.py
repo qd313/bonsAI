@@ -33,6 +33,27 @@ POWER_ANSWER = (
 )
 
 
+BLOCK = '```json\n{"tdp_watts": 10, "gpu_clock_mhz": null}\n```'
+
+# Game advice short enough to pass for a lead-in (plan 118, package 9).
+SHORT_GAME_ANSWERS = (
+    "Hit the mask with a down slash, then heal.",
+    "Bomb the cracked wall behind the statue.",
+    "Use the glowing lever, then run for the door before it shuts.",
+)
+# Short words that only hand the block over, or that name a setting: the block still counts.
+SHORT_POWER_LEAD_INS = (
+    "",
+    "Sure thing.",
+    "Here you go:",
+    "Here is what I would try for this one:",
+    "**Try these settings.**",
+    "This will keep your Deck cooler.",
+    "This should save some battery while you play.",
+    "Try 8 W and a 40 FPS cap.",
+)
+
+
 def _ask(response: str, question: str):
     plugin = _FakePlugin({"latency_timeouts_custom_enabled": False, "input_sanitizer_user_disabled": False, "capabilities": {}})
     plugin._ollama_result = {"success": True, "response": response, "model": "test-model"}
@@ -65,6 +86,21 @@ class BossAnswerGivesNoPowerSuggestion(unittest.TestCase):
         self.assertEqual(
             parse_tdp_recommendation(text, 3, 15, 200, 1600), {"tdp_watts": 8, "gpu_clock_mhz": None}
         )
+
+    def test_a_very_short_game_answer_shows_no_wattage(self):
+        """The level the Deck check looks at: what the screen receives. The raw block is gone too."""
+        for words in SHORT_GAME_ANSWERS:
+            with self.subTest(words=words):
+                result = _ask(f"{words}\n\n{BLOCK}", "How do I beat this boss in Hollow Knight")
+                applied = result.get("applied") or {}
+                self.assertFalse(applied.get("suggestion"), applied)
+                self.assertNotIn("tdp_watts", result.get("response") or "")
+
+    def test_a_short_hand_over_or_a_named_setting_still_counts(self):
+        for words in SHORT_POWER_LEAD_INS:
+            with self.subTest(words=words):
+                rec = parse_tdp_recommendation(f"{words}\n{BLOCK}", 3, 15, 200, 1600)
+                self.assertEqual(rec, {"tdp_watts": 10, "gpu_clock_mhz": None})
 
     def test_a_long_answer_about_power_in_plain_words_keeps_its_suggestion(self):
         """Power wording that has nothing to do with the word 'tdp' still counts."""

@@ -123,6 +123,21 @@ describe("a cover whose marks went wrong, on a turn with no name to protect", ()
     }
   });
 
+  it("opens no cover by name on an answer whose marks went wrong, not one above the fault either", () => {
+    // Opening the asked cover takes its marks away, and the rest of a broken answer is then read otherwise.
+    const turn: Turn = { askQuestion: "how do I beat Alduin" };
+    const cover = `${F}bonsai-spoiler\nAlduin is weak to fire.`;
+    const whole = `${cover} ${F}\n${F}\n${F}\nGo north.\n${F} Your father dies.\n\n`;
+    expect(read(whole, false, turn)).not.toContain("Your father");
+    for (let end = 1; end <= whole.length; end++) {
+      expect(read(whole.slice(0, end), true, turn), whole.slice(0, end)).not.toContain("Your father");
+    }
+    const box = draw(whole, false, turn);
+    box.querySelectorAll(".bonsai-spoiler-reveal-target button").forEach((b) => fireEvent.click(b));
+    expect(box.textContent).toContain("Alduin is weak to fire.");
+    expect(box.textContent).toContain("Your father dies.");
+  });
+
   it("keeps the notes line and the choices waiting under a finished cover with no closing mark", () => {
     // Stopped half-way through a cover that names the thing asked about: the bubble draws it shut.
     const question = "how do I beat Alduin";

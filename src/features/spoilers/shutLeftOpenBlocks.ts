@@ -7,7 +7,7 @@
  * the mark is read as words and so are the hidden ones. From either place on, the answer is one cover.
  *
  * Used for: withLeftOpenBlocksShut (unwrapAskedEntitySpoilerFences.ts), for the bubble and Copy, on turns that keep
- * covers shut.
+ * covers shut, and toastAnswerPreview.ts, for the pop-up, always.
  *
  * Solves: Seen on the Deck with a Quick answer, where no name is protected and so nothing else covered those words.
  *
@@ -16,8 +16,8 @@
  *
  * How it works: the panel's own markdown reader says which covers and boxes there are. The plugin's lines come off
  * the end first. Everything from the fault to the end of the words goes under one cover at the edge, without its
- * marks: neither reader can end the cover early. It is marked "shut", so naming the thing asked about never opens
- * it, and it has a closing mark only where the plugin's lines follow below. Where the cut into the screen's parts
+ * marks: neither reader can end the cover early. It, and every cover above it, is marked "shut", so naming the thing
+ * asked about opens none of them; it has a closing mark only where the plugin's lines follow below. Where the cut into the screen's parts
  * would still go through that cover, it starts at the
  * first cover instead, and failing that the whole answer goes under it. While the answer writes, the words from the
  * fault on only wait, as any code box's do: a cover put up then would have to come down again if a closing mark
@@ -38,6 +38,13 @@ const KEPT_SHUT = "shut";
 export const isKeptShutCover = (fenceText: string): boolean =>
   new RegExp(`^\\s*\`{3}bonsai-spoiler ${KEPT_SHUT}\\b`).test(fenceText);
 
+/**
+ * `head` with no cover in it that opens for naming the thing asked about. On an answer whose marks went wrong none
+ * does: opening one takes its marks away, the rest is then read otherwise, and the cover below it can end up as
+ * words in a code box.
+ */
+const noneOpensByName = (head: string) => head.replace(/```bonsai-spoiler(?=\s*\n)/gi, `$& ${KEPT_SHUT}`);
+
 /** `tail` without its marks, and `lead` off the start of its lines. */
 function withoutMarks(tail: string, lead: string): string {
   const rows = tail.split("\n").map((row) => (row.startsWith(lead) ? row.slice(lead.length) : row));
@@ -47,9 +54,10 @@ function withoutMarks(tail: string, lead: string): string {
 /** `head`, then `tail` under one cover, and under that the plugin's `lines`, outside it. */
 function coveredFrom(head: string, tail: string, lead: string, lines: string): string {
   const words = withoutMarks(tail, lead);
-  const cover = `${head}\`\`\`bonsai-spoiler ${KEPT_SHUT}\n${words}`;
+  const above = noneOpensByName(head);
+  const cover = `${above}\`\`\`bonsai-spoiler ${KEPT_SHUT}\n${words}`;
   if (!lines) return cover;
-  return words.trim() ? `${cover.trimEnd()}\n\`\`\`${lines}` : `${head.trimEnd()}${lines}`;
+  return words.trim() ? `${cover.trimEnd()}\n\`\`\`${lines}` : `${above.trimEnd()}${lines}`;
 }
 
 /**
@@ -102,7 +110,7 @@ export function shutLeftOpenBlocks(text: string, streaming: boolean): string {
   if (!fault) return text;
   const { at, head, lead } = fault;
   // The words wait under the box for a code block, whether or not the line reader saw one open.
-  if (streaming) return hasBalancedFenceMarkers(head) ? `${head}\`\`\`\n` : head;
+  if (streaming) return noneOpensByName(hasBalancedFenceMarkers(head) ? `${head}\`\`\`\n` : head);
   let out = coveredFrom(head, words.slice(at), lead, lines);
   const first = blocks.find((block) => block.cover && block.from < at);
   if (first && aCutGoesThroughACover(out)) {

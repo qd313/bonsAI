@@ -36,6 +36,11 @@ describe("replaceSpoilerFences", () => {
     expect(replaceSpoilerFences(text, "[X]")).not.toContain("secret");
   });
 
+  it("catches such an opener when it is marked to stay shut (shutLeftOpenBlocks.ts)", () => {
+    const text = "See ```bonsai-spoiler shut\nsecret```";
+    expect(replaceSpoilerFences(text, "[X]")).not.toContain("secret");
+  });
+
   it("returns text with no hidden block unchanged", () => {
     expect(replaceSpoilerFences("Just words.", "[X]")).toBe("Just words.");
   });

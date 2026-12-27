@@ -92,7 +92,7 @@ function collectSpoilerSpans(node: MdNode, out: SpoilerSpan[]): void {
 
 /** The old finder: a backtick fence labelled bonsai-spoiler, up to the next run of three. Kept
  *  only as a safety net for what the reading below leaves behind. */
-const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
+const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler(?: shut)?\s*\n([\s\S]*?)```/gi;
 
 /**
  * Replace every hidden block the panel would draw with `hiddenText`, or, when `hiddenText` is

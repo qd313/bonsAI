@@ -443,15 +443,15 @@ verdict does not change.
 | Bookkeeping | Sonnet 5.6 medium | n/a (documents) |
 | Second opinions | Opus 5.6 max | n/a |
 
-**Plan 118 helper runs (2026-12-26 and 27), so far.** The trial: each helper thinks one step harder than in plan 117. No verdict yet: the work is not finished, and test build 5 and the last rows of build 2 have still to be read.
+**Plan 118 helper runs (2026-12-26 and 27).** The trial: each helper thinks one step harder than in plan 117. The maintainer has not ruled on it; [the plan's report](118-bugs-first-and-settings-by-asking.md#12-the-report) reads the numbers.
 
-**How it is counted.** Minutes, tokens and tool calls are as the session noted them at the first report ("-": not noted). "In all", the biggest prompt and dollars at list price are counted from each helper's log by the session's counting script (`count_runs.py` in its scratch folder), on 27 December at about 08:10 (packages 47 to 52 at about 09:50, their first-report columns not noted), repairs and follow-ups included. "Sent back" means the session, a second opinion or the Deck asked for a repair of the package's own piece, also when a fresh helper did it; a missed bar counts; a further job on the same package does not. Left out are the readers, writers, checkers, second opinions, Deck drivers and bookkeepers. "On the Deck" names rows of [the testing page](../testing-plan-118.md); rows of test build 5 are not read here.
+**How it is counted.** Minutes, tokens and tool calls are as the session noted them at the first report ("-": not noted). "In all", the biggest prompt and dollars at list price are counted from each helper's log by the session's counting script (`count_runs.py` in its scratch folder), on 27 December at about 08:10 (packages 47 to 52 at about 09:50 and 53 to 56 at about 14:30, their first-report columns not noted), repairs and follow-ups included. Package 57 was still at work and is left out. "Sent back" means the session, a second opinion or the Deck asked for a repair of the package's own piece, also when a fresh helper did it; a missed bar counts; a further job on the same package does not. Left out are the readers, writers, checkers, second opinions, Deck drivers and bookkeepers. "On the Deck" names rows of [the testing page](../testing-plan-118.md); rows of the last build (T6) are not read here.
 
-**So far.** Sent back: 21 of 45 packages (47 percent). Counting the joint repair of the covers (1 and 2) once, 20 of 44. Sent back since the last count: 43 (the Deck: the slide and the short meaning, repaired by 52) and 48 (second opinion: a small drawing froze the plugin). Per package, repairs and second jobs included: Sonnet middle 4.9 dollars (average 5.1, 34 packages), Opus middle 5.8 (average 7.3, 11 packages), all middle 5.0 (average 5.6). The covers' joint repair is split between 1 and 2. All 93 helpers of the session up to 09:50: 402 dollars, of which the 57 builder runs 253.
+**At the end.** Sent back: 23 of 49 packages (47 percent); of all 61 builder runs that is 38 in 100. Counting the joint repair of the covers (1 and 2) once, 22 of 48. Sent back since the last count: 49 (the Deck: a pop-up nobody could read) and 51 (second opinion: pairs of bosses, typed spellings); the session mended both itself, so no helper cost is in them. Per package, repairs and second jobs included: Sonnet middle 4.8 dollars (average 5.0, 37 packages), Opus middle 5.3 (average 7.1, 12 packages), all middle 4.8 (average 5.5). The covers' joint repair is split between 1 and 2. All 104 helpers of the session up to about 14:30: 455 dollars, of which the 61 builder runs 271 (the ones still at work only in part).
 
 Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle 3.0 dollars (average 3.7), Opus middle 7.1 (average 9.1), all middle 4.2 (average 6.1).
 
-**Missed on the Deck at the first try:** 12 of 83 rows that ran (about 1 in 7), the same rate as plan 117. Counted from the evidence files: test build 1, 1 of 17; build 2, 10 of 53 (one of them a finger half only; nine ran late, on build 4); build 3, 1 of 9 new rows; build 4, 0 of 4 new rows. Five more were unclear. Second looks at a mended row are left out (12 ran, 3 missed, each on a new fault).
+**Missed on the Deck at the first try:** 17 of 118 rows that ran (about 1 in 7), the same rate as plan 117. Counted from the evidence files: test build 1, 1 of 17; the sheet for build 2, 12 of 64 (one of them a finger half only; the late ones ran on builds 4 and 5); build 3, 1 of 9 new rows; build 4, 0 of 4 new rows; build 5, 3 of 24 new rows. The last build's rows are not counted. Five more were unclear and are not counted as misses; the session also counted T2-DETAILS, T2-PLACE and T5-CHARACTER as passed where the evidence file says unclear. Second looks at a mended row are left out (15 ran, 4 missed: three on a new fault, one on the same cut frame).
 
 | Package | Model and effort | Minutes | Tokens | Tool calls | Minutes in all | Biggest prompt | $ at list | Sent back | On the Deck |
 |---|---|---|---|---|---|---|---|---|---|
@@ -506,12 +506,16 @@ Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle
 | 44b, after the second opinion, by a fresh helper | Sonnet 5.6 high | - | - | - | 30 | 207k | 2.17 | (repair) | T4-NAMES passed |
 | 45 status line and marks | Sonnet 5.6 extra-high | - | - | - | 43 | 398k | 5.74 | no | T4-STATUS, -TITLE, -MARKS, -ROW-FRAME passed |
 | 46 a press on "Checking...", by a fresh helper | Sonnet 5.6 high | - | - | - | 14 | 112k | 0.44 | (repair) | T4-CHECKING passed |
-| 47 X line, plain maths, picture sentences | Sonnet 5.6 high | - | - | - | 41 | 288k | 3.05 | no | T5 rows, running |
-| 48 hidden words, five small holes | Sonnet 5.6 extra-high | - | - | - | 52 | 392k | 6.19 | **yes** | T5 rows, running |
-| 49 words and real errors | Sonnet 5.6 high | - | - | - | 55 | 376k | 4.82 | no | T5 rows, running |
-| 50 chats and asking | Sonnet 5.6 high | - | - | - | 23 | 327k | 3.74 | no | T5 rows, running |
-| 51 names inside note titles | Sonnet 5.6 extra-high | - | - | - | 37 | 356k | 4.96 | no | T5 rows, running |
-| 52 the slide and the short meaning, a repair of 43 by a fresh helper | Opus 5.6 extra-high | - | - | - | 28 | 300k | 4.69 | (repair) | T5-REASONING, -WORDS, running |
+| 47 X line, plain maths, picture sentences | Sonnet 5.6 high | - | - | - | 41 | 288k | 3.05 | no | T5-X-LINE, -MATHS, -PICTURE-LINE, -TIP-NAME passed |
+| 48 hidden words, five small holes | Sonnet 5.6 extra-high | - | - | - | 52 | 392k | 6.19 | **yes** | T5-BOX, -SPY, -CLOSING, -STRAY, -DRAWING passed |
+| 49 words and real errors | Sonnet 5.6 high | - | - | - | 55 | 376k | 4.82 | **yes** | T5-PC-LINE, -UPDATE-WORDS, -MODEL-WORDS, -TEN passed; -ERRORS failed, mended |
+| 50 chats and asking | Sonnet 5.6 high | - | - | - | 23 | 327k | 3.74 | no | T5-MODE, -CHARACTER passed; -NO-GAME failed on the third question |
+| 51 names inside note titles | Sonnet 5.6 extra-high | - | - | - | 37 | 356k | 4.96 | **yes** | T5-DOOPLISS, -DOOPLISS-NAMED, -THREE passed |
+| 52 the slide and the short meaning, a repair of 43 by a fresh helper | Opus 5.6 extra-high | - | - | - | 28 | 300k | 4.69 | (repair) | T5-REASONING, -WORDS passed |
+| 53 words after a cover in a list | Sonnet 5.6 extra-high | - | - | - | 64 | 341k | 5.05 | no | not in 0.7.1 |
+| 54 six small finds | Sonnet 5.6 high | - | - | - | 29 | 344k | 3.66 | no | not in 0.7.1 |
+| 55 the covers comparison into the repo | Sonnet 5.6 high | - | - | - | 47 | 298k | 3.02 | no | nothing to see |
+| 56 lost highlight, unreadable note end | Opus 5.6 extra-high | - | - | - | 29 | 301k | 4.74 | no | T6-NEWEST, -NOTE, not run yet |
 
 ### 4c. The Sonnet 5.5 trial (2026-09-28, the maintainer's idea)
 

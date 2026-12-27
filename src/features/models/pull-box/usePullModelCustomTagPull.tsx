@@ -22,7 +22,8 @@
  */
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { toaster } from "@decky/api";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { isPlausibleOllamaPullTag } from "./mergePullModelCatalog";
 import { confirmDownload } from "../../downloads/downloadNotice";
 import { communityCopyDownloadBox, modelPullNotice } from "../../downloads/downloadSites";
@@ -98,7 +99,7 @@ export function usePullModelCustomTagPull(a: UsePullModelCustomTagPullArgs): Pul
         });
       }
     } catch (e) {
-      toaster.toast({ title: "Pull failed", body: formatDeckyRpcError(e), duration: 5000 });
+      toastFailure("The download did not start", e);
     } finally {
       setCustomPullBusy(false);
     }

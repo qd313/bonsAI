@@ -35,13 +35,13 @@
  *   what is saved.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toaster } from "@decky/api";
 
 import type { BonsaiSettings } from "../settings/bonsaiSettingsSchema";
 import { bytesToGb, isEmbeddingOnlyTag } from "./pullModelCatalog";
 import { patchPendingSessionSettingsSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
 import { errorLine } from "../../shared/failureWords";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { toastFailure } from "../../shared/failureToast";
 import { buildPickerOrder } from "./modelRoutingOrder";
 
 export type TryOrderKind = "text" | "vision";
@@ -345,7 +345,7 @@ export function useTryOrderPlaces(a: {
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const enqueue = useCallback((job: () => Promise<void>) => {
     queueRef.current = queueRef.current.then(job).catch((e: unknown) => {
-      toaster.toast({ title: "Could not save the order", body: formatDeckyRpcError(e), duration: 5000 });
+      toastFailure("The new order was not saved", e);
     });
     return queueRef.current;
   }, []);

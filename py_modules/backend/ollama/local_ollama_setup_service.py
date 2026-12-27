@@ -526,8 +526,8 @@ def list_installed_ollama_tags(base_http: str, timeout_seconds: float = 5.0) -> 
         models = data.get("models") if isinstance(data, dict) else None
         models = models if isinstance(models, list) else []
         return [n for m in models if isinstance(m, dict) and (n := str(m.get("name") or "").strip())]
-    except Exception:
-        return failed_read()
+    except Exception as exc:
+        return failed_read(exc)
 
 
 def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0) -> dict[str, int]:

@@ -648,14 +648,15 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on it. Owner:
   `WhichStepCard.tsx` and `useDidItWork.tsx`. Pinned by `useDidItWork.test.tsx` (three scroll rules, the page's focus
   present and gone).
-- **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
+- **"Ask anyway", "Open the AI tab" and "Ask again"** (one stop in the warning's own bubble, at its foot, with its own nav node
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
   last section lands on it, Up from it goes to the last section, Down from it goes past the answer by the same chain the last
   section uses and never back up, Right goes to Copy, Left follows the answer's dead-end rule (two hold, the third goes to
-  Steam's menu). A on "Ask anyway" sends, then puts the ring on the question box (`unified-input`), as A on a choice
-  button does. The plugin never moves the ring onto "Ask anyway" by itself (rule 23). Owner: `AnswerFootButton` in
+  Steam's menu). A on "Ask anyway" and on "Ask again" sends, then puts the ring on the question box (`unified-input`), as A on
+  a choice button does. The plugin never moves the ring onto "Ask anyway" by itself (rule 23). Owner: `AnswerFootButton` in
   `ChatTranscriptHintRows.tsx`, `buildAnswerBubbleElement.tsx`. Pinned by
-  `MainTabChatTranscript.askAnyway.test.tsx`.
+  `MainTabChatTranscript.askAnyway.test.tsx` and `MainTabChatTranscript.noAnswer.test.tsx`. "Ask again" stands under an
+  answer that never came, the real error above it is no stop.
 - **The dock's slot above the question box** (one stop, `DetailsSlot.tsx`: the suggestion chips, or a copy of the Show
   details line while an answer is read with its own line out of sight). The walk remembers which face it met (the line or
   the chips) for as long as the ring is in the newest answer or the dock, so Up from the box lands on the line, Up again

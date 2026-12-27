@@ -31,5 +31,3 @@ DECK_OLLAMA_CLI_PATH = f"{DECK_HOME}/.local/bin/ollama"
 # re-exported here: constants is the leaf module services import, so importing a service
 # back into it inverts the layering and invites a cycle.
 
-# UI navigation paths (keep aligned with src/ tab labels)
-AI_MODELS_PLACE = "AI models, on the AI tab"

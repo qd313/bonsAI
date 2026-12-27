@@ -3,7 +3,7 @@
 With a picture attached, the Deck's AI can run the graphics chip out of memory while it reads the
 picture and then closes the stream with no answer. The person used to read "incomplete stream",
 which says nothing they can act on. With a picture in the request the box now says the picture was
-too big and what to try; a question with no picture keeps the old wording.
+too big and what to try; a question with no picture says that no answer arrived.
 
 With the AI on a PC there is no "Close your game": the Deck's game does not use that machine's memory
 (plan 118, package 23).
@@ -25,7 +25,7 @@ PC_PICTURE_MESSAGE = (
     "The picture was too big for the AI to read. Set Picture quality to Save memory in Settings. "
     "Then ask again."
 )
-OLD_WORDS = "incomplete stream"
+NO_PICTURE_WORDS = "No answer arrived. The connection to the AI was lost."
 DECK_URL = "http://127.0.0.1:11434/api/chat"
 PICTURE_QUESTION = [{"role": "user", "content": "what is this?", "images": ["aGVsbG8="]}]
 
@@ -70,16 +70,16 @@ class EmptyStreamWithAPictureTests(unittest.TestCase):
         self.assertFalse(out.get("success"))
         self.assertEqual(out.get("response", ""), PC_PICTURE_MESSAGE)
 
-    def test_a_text_only_question_keeps_the_old_wording(self) -> None:
+    def test_a_text_only_question_does_not_name_a_picture(self) -> None:
         out = _ask_and_get_empty_stream([{"role": "user", "content": "what is this?"}])
         self.assertFalse(out.get("success"))
         text = out.get("response", "")
-        self.assertIn(OLD_WORDS, text)
+        self.assertIn(NO_PICTURE_WORDS, text)
         self.assertNotIn(PICTURE_WORDS, text)
 
     def test_an_empty_images_list_counts_as_no_picture(self) -> None:
         out = _ask_and_get_empty_stream([{"role": "user", "content": "hi", "images": []}])
-        self.assertIn(OLD_WORDS, out.get("response", ""))
+        self.assertIn(NO_PICTURE_WORDS, out.get("response", ""))
 
 
 if __name__ == "__main__":

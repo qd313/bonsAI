@@ -31,6 +31,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from backend.core.failure_words import LOST, REFUSED
+
 REASON_TIMED_OUT = "timed_out"
 REASON_NO_ROOM = "no_room"
 REASON_UNREACHABLE = "unreachable"
@@ -107,14 +109,9 @@ def explain_failed_call(
     if status is not None or body:
         reason = REASON_NO_ROOM if _NO_ROOM_RE.search(body) else REASON_MODEL_ERROR
         return reason, f"HTTP {status}: {body}" if status is not None else f"server error: {body}"
-    lowered = response.lower()
-    if "could not reach ollama" in lowered or "did not respond within" in lowered:
+    failure = result.get("failure")  # how the call itself failed (core/failure_words.py)
+    if failure == REFUSED:
         return REASON_UNREACHABLE, _one_line(response)
-    if "stream ended before completion" in lowered or "incomplete stream" in lowered:
+    if failure == LOST:
         return REASON_CUT_OFF, _one_line(response)
-    if "ollama request failed" in lowered:
-        return REASON_CUT_OFF, (
-            "the connection failed while the reply was being read "
-            "(the unexpected-error line just above this one names it)"
-        )
     return REASON_UNKNOWN, _one_line(response)

@@ -66,7 +66,7 @@ export function resetDeckAiCheckForTests(): void {
   answeredAt = null;
 }
 
-/* What the button reads, its name for a screen reader, and its help line. A press while it reads "Checking…" waits. */
+/* What the button reads, its name for a screen reader, and its help line. A press while it reads "Checking…" waits, and opens a box only for what is wrong. */
 export function setupButtonWords(state: DeckAiState): { name: string; aria: string; help?: string } {
   if (state === "unchecked") return { name: "Checking…", aria: "Checking the AI on this Deck" };
   if (state === "missing") {

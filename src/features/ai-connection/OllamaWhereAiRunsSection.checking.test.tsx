@@ -2,7 +2,8 @@
  * Title: While nothing is known of this Deck's AI the button reads "Checking…"
  *
  * Purpose: Draw the real section with a check that has not answered yet, and read the button: "Checking…", never "Update
- * the AI" turning into "Repair the AI" some 23 seconds later. A press waits for the answer. The button is the same element
+ * the AI" turning into "Repair the AI" some 23 seconds later. A press waits for the answer, and then opens a box only for
+ * what is wrong: an AI that turns out to work gets no "Update Ollama?" box nobody asked for. The button is the same element
  * before and after, so the highlight stays on it (and is not pulled there when it was elsewhere). A check that breaks does
  * not leave it on "Checking…". An AI that answered minutes ago is not asked about again on screen at every opening.
  *
@@ -33,6 +34,12 @@ const SILENT = { reachable: false, error: "The AI on this Deck did not answer.",
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 const checks = () => getRpcCallLog().filter((c) => c.method === "test_ollama_connection").map((c) => String(c.args[0]));
 const button = () => screen.getByText(/^(Checking…|Update the AI|Repair the AI)$/).closest("button") as HTMLButtonElement;
+const press = async () => {
+  await act(async () => void fireEvent.click(button()));
+  await settle();
+};
+const boxes = () => hoisted.modals.map((box) => box.props.title);
+const runs = () => getRpcCallLog().filter((c) => c.method === "start_local_ollama_setup");
 
 function section(onDeck = true, ip = "127.0.0.1") {
   return (
@@ -121,6 +128,43 @@ describe("before the first check of this Deck's AI has answered", () => {
     expect(ring).toBe(focused ? before : document.body);
   });
 
+  it.each([
+    ["the highlight is on it", true],
+    ["the highlight is nowhere", false],
+  ])("opens no box when the AI turns out to work, and keeps the button while %s; the next press asks", async (_when, focused) => {
+    const check = heldCheck();
+    render(section());
+    await settle();
+    const before = button();
+    if (focused) before.focus();
+    const ring = document.activeElement;
+    await press();
+    await check.answer(READY);
+    await settle();
+    expect(boxes()).toEqual([]);
+    expect(runs()).toEqual([]);
+    expect(button()).toBe(before);
+    expect(before.textContent).toBe("Update the AI");
+    expect(before.getAttribute("aria-label")).toBe("Update AI engine and installed models");
+    expect(document.activeElement).toBe(ring);
+    expect(ring).toBe(focused ? before : document.body);
+    await press();
+    expect(boxes()).toEqual(["Update Ollama?"]);
+  });
+
+  it("opens no box for a working AI with no models either; the next press offers the starter models", async () => {
+    const check = heldCheck();
+    render(section());
+    await settle();
+    await press();
+    await check.answer({ ...READY, models: [] });
+    await settle();
+    expect(boxes()).toEqual([]);
+    expect(runs()).toEqual([]);
+    await press();
+    expect(boxes()).toEqual(["Also install the starter models?"]);
+  });
+
   it("does not stay on Checking… when the check itself breaks", async () => {
     const check = heldCheck();
     render(section());
@@ -147,6 +191,19 @@ describe("opening the tab again", () => {
     render(section());
     await settle();
     expect(button().textContent).toBe("Update the AI");
+  });
+
+  it("a press on Update the AI while that check runs still opens the update box", async () => {
+    await open(READY);
+    const check = heldCheck();
+    render(section());
+    await settle();
+    expect(button().textContent).toBe("Update the AI");
+    await press();
+    expect(boxes()).toEqual([]);
+    await check.answer(READY);
+    await settle();
+    expect(boxes()).toEqual(["Update Ollama?"]);
   });
 
   it("reads Checking… when that answer is older", async () => {

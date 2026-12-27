@@ -105,7 +105,7 @@ import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll"
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
-import { checkThatFailed, deckAiState, needsRepair, noteDeckAiCheck, type DeckAiState } from "./deckAiState";
+import { buttonAiState, checkThatFailed, deckAiState, needsRepair, noteDeckAiCheck, type DeckAiState } from "./deckAiState";
 import { FailureLines, RealError } from "../../shared/failureWords";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
@@ -550,9 +550,12 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * it answered must not read "no answer" as "has models", or it would start the engine-only update with no models
    * at all. So the press waits for the check, the button reading "Checking…", and a second press meanwhile does
    * nothing. An AI that is there and does not answer is not "no models": it is repaired, and its models stay.
+   * A press on "Checking…" asked for nothing by name, so it opens a box only for what is wrong: if the AI turns out
+   * to work (the check restarts a frozen one itself), the button just reads "Update the AI" and the next press asks.
    */
   const pressInstallOrUpdate = async () => {
     if (localSetupBusy || checkingBeforeStart) return;
+    const pressedOnChecking = buttonAiState(statusForAddress(latestTestedRef.current, address)) === "unchecked";
     if (statusForAddress(latestTestedRef.current, address) == null) {
       setCheckingBeforeStart(true);
       try {
@@ -563,6 +566,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     }
     const known = statusForAddress(latestTestedRef.current, address);
     const state = deckAiState(known);
+    if (pressedOnChecking && (state === "ready" || state === "unchecked")) return;
     const profile = needsRepair(state) ? LOCAL_OLLAMA_SETUP_PROFILE_REPAIR : LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED;
     runLocalSetupInPlace(profile, "ollama-local-setup", {
       offerStarterModels: state === "missing" || (state === "ready" && !known?.models?.length),

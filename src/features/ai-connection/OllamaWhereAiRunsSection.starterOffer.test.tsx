@@ -171,13 +171,16 @@ describe("Install pressed before the quiet connection check has answered (plan 1
     expect(setupProfiles()).toEqual([]);
   });
 
-  it("a second press while it waits starts nothing more; with models found one \"Update Ollama?\" box opens and its yes runs the update once", async () => {
+  it("a second press while it waits starts nothing more; with models found no box opens, and the next press asks \"Update Ollama?\" once", async () => {
     const reply = slowCheck();
     drawOnDeck();
     await pressInstall("Checking…");
     await pressInstall("Checking…");
     await reply({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] });
     await settle();
+    expect(hoisted.modals).toHaveLength(0);
+    expect(setupProfiles()).toEqual([]);
+    await pressInstall("Update the AI");
     expect(hoisted.modals).toHaveLength(1);
     expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
     expect(setupProfiles()).toEqual([]);

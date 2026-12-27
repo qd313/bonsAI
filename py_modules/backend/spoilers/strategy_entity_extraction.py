@@ -100,7 +100,8 @@ _ENTITY_CLAUSE_BREAKS = frozenset(
 # Adverbs a player tacks on that are not part of the name: "kill deathclaw early".
 _ENTITY_TRAILING_ADVERBS = frozenset(
     {"early", "late", "fast", "quickly", "quick", "easily", "easy", "first", "again", "now",
-     "here", "there", "safely", "solo", "alone", "properly", "cheaply", "reliably"}
+     "here", "there", "safely", "solo", "alone", "properly", "cheaply", "reliably",
+     "then", "anyway"}
 )
 
 # A capture made of nothing but these names nobody: "how do I fight better?" named a boss called

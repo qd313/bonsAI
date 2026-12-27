@@ -117,6 +117,11 @@ class RejectsNonEntitiesTests(unittest.TestCase):
     def test_trailing_adverb_is_not_part_of_the_name(self):
         self.assertEqual(extract_strategy_asked_entity("how to kill deathclaw early"), "deathclaw")
 
+    def test_then_or_anyway_at_the_end_names_nobody_and_belongs_to_no_name(self):
+        for question in ("How do I beat the boss then?", "how do I beat the boss anyway", "how do I beat it then"):
+            self.assertEqual(extract_strategy_asked_entity(question), "", question)
+        self.assertEqual(extract_strategy_asked_entity("How do I beat Soul Master then?"), "Soul Master")
+
     def test_a_conjunction_joining_two_names_is_kept(self):
         """`and` is deliberately not a clause break -- it joins names."""
         self.assertEqual(

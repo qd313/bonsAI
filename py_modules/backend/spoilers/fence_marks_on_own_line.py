@@ -31,6 +31,13 @@ COVER_NAME = r"bonsai[-_]spoiler[\w-]*"
 # A cover's opening mark in any of them (tests/contracts/cover-name-spellings.json), and a colon stuck to the name.
 _COVER_NAME_RE = re.compile(rf"(`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}(:?)", re.IGNORECASE)
 
+
+
+def has_cover_mark(text: str) -> bool:
+    """True when the AI drew a cover of its own somewhere in ``text``, in any spelling."""
+    return _COVER_NAME_RE.search(text) is not None
+
+
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$")
 # A cover's opening mark with its first words beside it.

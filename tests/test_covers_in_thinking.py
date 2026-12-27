@@ -5,13 +5,15 @@ however the cover's name is spelled (tests/contracts/cover-name-spellings.json),
 Used for: response_verify.cover_thinking_text.
 Solves: The marks were taken off and the hidden words stood in the thinking line and in the fold.
 Does not: Draw anything, or hide a sentence that only speaks of the mark.
+
+The live thinking line is also read on a turn with no name to protect (a Quick answer with no notes).
 """
 
 import json
 import unittest
 from pathlib import Path
 
-from backend.answer.response_verify import cover_thinking_text
+from backend.answer.response_verify import build_live_spoiler_cover, cover_thinking_text
 
 OPENERS = json.loads(
     (Path(__file__).parent / "contracts" / "cover-name-spellings.json").read_text(encoding="utf-8")
@@ -77,6 +79,34 @@ class CoversInThinking(unittest.TestCase):
                 self.assertNotIn("[hidden]", whole)
                 self.assertIn("then write.", whole)
                 self.assertIn("Next line.", whole)
+
+
+class CoversInTheLiveThinkingLineWithNoName(unittest.TestCase):
+    """A Quick answer with no notes has no name to protect, and the AI draws covers there all the same."""
+
+    TEXT = f"Look first.\n{F}bonsai-spoiler\nIt is the mayor.\n{F}\nThen answer."
+
+    @staticmethod
+    def _thinking(text: str, done: bool = False, **turn) -> str:
+        facts = {"consent": False, "strategy_domain": False, "question": "How do I beat him?", "system_content": ""}
+        return build_live_spoiler_cover(**{**facts, **turn}).thinking(text, done)
+
+    def test_the_words_of_a_cover_are_hidden_at_every_step(self) -> None:
+        for end in range(1, len(self.TEXT) + 1):
+            self.assertNotIn("the may", self._thinking(self.TEXT[:end]), repr(self.TEXT[:end]))
+        whole = self._thinking(self.TEXT, done=True)
+        for words in ("Look first.", "[hidden]", "Then answer."):
+            self.assertIn(words, whole)
+
+    def test_where_covers_are_not_asked_for_the_words_stream_as_written(self) -> None:
+        for turn in ({"consent": True}, {"title_profile": "open_tier"}, {"title_profile": "low_narrative"}):
+            with self.subTest(turn):
+                self.assertEqual(self._thinking(self.TEXT, **turn), self.TEXT)
+
+    def test_thinking_with_no_cover_in_it_is_left_as_it_is(self) -> None:
+        for text in (f"{F}\nnoclip\n{F}", "Use `x`, then ```npm i``` now."):
+            with self.subTest(text):
+                self.assertEqual(self._thinking(text), text)
 
 
 if __name__ == "__main__":

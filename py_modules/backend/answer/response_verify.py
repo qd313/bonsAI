@@ -38,7 +38,7 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 from backend.strategy.branch_menu_example_guard import (  # noqa: F401
     drop_branch_menu_copying_the_worked_example,
 )
-from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
+from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
 from backend.spoilers.thinking_covers import hide_covers_in_thinking
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
@@ -559,13 +559,14 @@ def build_live_spoiler_cover(
     found. They count beside the names in ``system_content``, since notes held back from the AI are
     not in there and the AI can still name their boss from its own knowledge.
     """
-    cover_needed = spoiler_cover_required(
-        consent,
-        strategy_domain=strategy_domain,
-        app_id=app_id,
-        app_name=app_name,
-        title_profile=title_profile,
-    )
+    def _covers_asked_for(strategy: bool) -> bool:
+        return spoiler_cover_required(
+            consent, strategy_domain=strategy, app_id=app_id, app_name=app_name, title_profile=title_profile
+        )
+
+    cover_needed = _covers_asked_for(strategy_domain)
+    # A cover the AI draws unasked counts in every mode: the thinking is plain text, so its words are swapped out.
+    covers_stay_shut = _covers_asked_for(True)
     names = protected_spoiler_names(question, boss_like_card_names(system_content)) if cover_needed else []
     names += [name for name in names_to_cover if name not in names]
     cover_needed = cover_needed or bool(names)
@@ -577,7 +578,7 @@ def build_live_spoiler_cover(
         return cover_named_spoilers(text, names, hold_back_incomplete_trailing=not done, answer_is_whole=False)
 
     def _thinking(text: Optional[str], done: bool) -> Optional[str]:
-        if text is None or not cover_needed or not text:
+        if not text or not (cover_needed or covers_stay_shut and has_cover_mark(text)):
             return text
         return cover_thinking_text(text, names, hold_back_incomplete_trailing=not done)
 

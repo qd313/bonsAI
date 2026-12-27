@@ -5393,3 +5393,8 @@ Found and closed in the same round, so it never stood in the open lists:
   Row **T2-WATTS**.
 
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-WATTS, `workshop:test-evidence/plan118-T2-WATTS.json`.
+
+- ★ `[ask]` **Of two crash questions one after the other, only one is kept** — **VERIFY, fixed 2026-12-26 (`3ef1adc03`); found 2026-12-25 (plan 117).**
+  Row **T2-CRASH-TWO**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-CRASH-TWO, `workshop:test-evidence/plan118-T2-CRASH-TWO.json`.

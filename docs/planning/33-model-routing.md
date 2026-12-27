@@ -451,7 +451,7 @@ verdict does not change.
 
 Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle 3.0 dollars (average 3.7), Opus middle 7.1 (average 9.1), all middle 4.2 (average 6.1).
 
-**Missed on the Deck at the first try:** 12 of 81 rows that ran (about 1 in 7), the same rate as plan 117. Counted from the evidence files: test build 1, 1 of 17; build 2, 10 of 51 (one of them a finger half only; seven ran late, on build 4); build 3, 1 of 9 new rows; build 4, 0 of 4 new rows. Five more were unclear. Second looks at a mended row are left out (12 ran, 3 missed, each on a new fault).
+**Missed on the Deck at the first try:** 12 of 83 rows that ran (about 1 in 7), the same rate as plan 117. Counted from the evidence files: test build 1, 1 of 17; build 2, 10 of 53 (one of them a finger half only; nine ran late, on build 4); build 3, 1 of 9 new rows; build 4, 0 of 4 new rows. Five more were unclear. Second looks at a mended row are left out (12 ran, 3 missed, each on a new fault).
 
 | Package | Model and effort | Minutes | Tokens | Tool calls | Minutes in all | Biggest prompt | $ at list | Sent back | On the Deck |
 |---|---|---|---|---|---|---|---|---|---|
@@ -462,7 +462,7 @@ Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle
 | 4 broken choice lists | Sonnet 5.6 extra-high | 54 | 339k | 138 | 85 | 413k | 7.35 | **yes** | T2-LISTS passed |
 | 5 status marks | Sonnet 5.6 extra-high | 35 | 278k | 85 | 92 | 353k | 5.61 | **yes** | T2-STATUS passed |
 | 6 names of bosses | Opus 5.6 high | 30 | 262k | 54 | 36 | 259k | 4.12 | yes, one repair after the second opinion, done by 29's helper | not yet |
-| 7 question box | Opus 5.6 high | 65 | 283k | 70 | 109 | 354k | 12.42 | **yes** | T2-KEPT, -ASK-CLOSE, -PICTURE, -MIC passed |
+| 7 question box | Opus 5.6 high | 65 | 283k | 70 | 109 | 354k | 12.42 | **yes** | T2-KEPT, -ASK-CLOSE, -PICTURE, -MIC, -CRASH-TWO passed |
 | 8 crash and boss words | Sonnet 5.6 extra-high | 24 + 10 | 267k | 96 | 41 | 264k | 3.26 | **yes** | T1-AUTO passed |
 | 9 Deck or game | Sonnet 5.6 extra-high | 11 + 6 | 203k | 66 | 34 | 275k | 3.72 | **yes** | T1-HOT heat tip, T2-POWER-REAL passed |
 | 10 what a chat remembers | Opus 5.6 high | 23 | 204k | 40 | 28 | 201k | 2.83 | no | not yet |
@@ -472,7 +472,7 @@ Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle
 | 13 lost focus | Opus 5.6 high | 40 | - | - | 49 | 288k | 4.32 | no | T2-SLIDERS, -ONE-COVER passed; -REASONING failed |
 | 14 box row and menus | Opus 5.6 high | 45 | - | - | 58 | 328k | 6.52 | no | T2-STOP-DOWN, -PAPERCLIP passed; -ACCENT failed |
 | 15 reading place | Opus 5.6 high | 28 | - | - | 28 | 228k | 3.00 | no | T2-FINGER passed, -COME-BACK unclear |
-| 16 step card, fast presses | Opus 5.6 high | 27 | 254k | 46 | 38 | 288k | 4.35 | no | T2-DOUBLE, -LOW-MEMORY passed; -STILL-STUCK could not run |
+| 16 step card, fast presses | Opus 5.6 high | 27 | 254k | 46 | 38 | 288k | 4.35 | no | T2-DOUBLE, -LOW-MEMORY, -CRASH-FAST passed; -STILL-STUCK could not run |
 | 17 Search rows | Sonnet 5.6 high | 34 | 277k | 87 | 40 | 273k | 2.71 | no | T1-SEARCH, T1-ONE-STOP passed |
 | 18 AI tab, plain words | Opus 5.6 high | 33 | 403k | - | 33 | 400k | 7.44 | **yes** | T2-SILENT, -BROKEN, -PC-DEAD, -PC-COPY passed; repair downloads |
 | 18b smaller failure spots | Sonnet 5.6 high | 33 | 319k | - | 43 | 314k | 4.10 | (second job) | T2-NOTE passed |

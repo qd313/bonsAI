@@ -474,9 +474,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   Row **T2-PLACE**.
 - ★ `[ask]` **A second question that is refused or fails to send drops a waiting crash question** — **VERIFY, fixed 2026-12-26 (`e7f19504c`); found 2026-12-24 (plan 117).**
   Before: Nothing says so.
-  Row **T2-CRASH-TWO**.
-- ★ `[ask]` **Of two crash questions one after the other, only one is kept** — **VERIFY, fixed 2026-12-26 (`3ef1adc03`); found 2026-12-25 (plan 117).**
-  Row **T2-CRASH-TWO**.
+  Row **T2-CRASH-TWO** passed for a second question held by the card (`workshop:test-evidence/plan118-T2-CRASH-TWO.json`).
+  A refused or failed second question was not tried on the Deck: tests only.
 - ★ `[ask]` **A question turned away because the AI is busy is cleared from the box** — **VERIFY, fixed 2026-12-26 (`5b6b51dfa`); found 2026-12-25 (plan 118).**
   No Deck row: tests on the PC.
 - ★ `[ask]` **X before any words leaves the question with nothing under it and no "Stopped."** — **VERIFY, fixed 2026-12-27 (`68c9dfeeb`); found 2026-12-27 (plan 118).**

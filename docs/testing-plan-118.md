@@ -115,8 +115,8 @@ Build `6d4535d87` (fingerprint `3c445c304d72e32a`), put on the Deck 26 December 
 | T2-PLACE | 3 | "Where do I go in Greenpath?": Hornet never readable, also in buttons and steps. | **NOT RUN**: no `plan118-T2-PLACE.json` in the workshop; still owed. |
 | T2-NO-NOTES | 3 | A made-up boss: held-back names stay covered, also after reopening. | **NOT RUN**: no `plan118-T2-NO-NOTES.json` in the workshop; still owed. |
 | T2-HORNET | 3 | "How do I beat Hornet?" opens her name; "survive in Greenpath" does not. | **NOT RUN**: no `plan118-T2-HORNET.json` in the workshop; still owed. |
-| T2-CRASH-TWO | 3 | Of two crash questions neither is lost. | **NOT RUN**: no `plan118-T2-CRASH-TWO.json` in the workshop; still owed. |
-| T2-CRASH-FAST | 3 | A double press on a crash question sends nothing by accident. | **NOT RUN**: no `plan118-T2-CRASH-FAST.json` in the workshop; still owed. |
+| T2-CRASH-TWO | 3 | Of two crash questions neither is lost. | **PASSED** 27 December on test build 4: all four texts came back in the sheet's order, none was lost and nothing was sent (`workshop:test-evidence/plan118-T2-CRASH-TWO.json`). |
+| T2-CRASH-FAST | 3 | A double press on a crash question sends nothing by accident. | **PASSED** 27 December on test build 4: the second press did nothing, the card stayed, and a later press sent one question (`workshop:test-evidence/plan118-T2-CRASH-FAST.json`). |
 | T2-CRASH-SIX | 4 | Six crash questions: no answer starts with "Checking Hollow Knight about" or a mark. | **NOT RUN**: no `plan118-T2-CRASH-SIX.json` in the workshop; still owed. |
 | T2-LOG-LINE | 4 | "Answered without the log" stands whole above the suggestions. | **NOT RUN**: no `plan118-T2-LOG-LINE.json` in the workshop; still owed. |
 | T2-DETAILS | 4 | Show details speaks in plain words; the Auto button says how it read the question. | **NOT RUN**: no `plan118-T2-DETAILS.json` in the workshop; still owed. |
@@ -178,7 +178,7 @@ Build `97abb67be` (fingerprint `ae912b04fd60337e`), put on the Deck 27 December 
 | T3-FOLDER-OLDER | A game with two real folders names one and says an older one lies elsewhere. | **PASSED** 27 December: the Deck's own drive is named, with the sentence about the older one (`workshop:test-evidence/plan118-T3-FOLDER-OLDER.json`). |
 | T3-FOLDER-LEFT | A game with only an empty leftover: no path, and it says so. | **PASSED** 27 December: that sentence, and no path (`workshop:test-evidence/plan118-T3-FOLDER-LEFT.json`). |
 
-The block of rows still open from the sheet for build 2 did not run on this build. Eight of them ran on test build 4; their results are in the table of test build 2.
+The block of rows still open from the sheet for build 2 did not run on this build. Ten of them ran on test build 4; their results are in the table of test build 2.
 
 ## Test build 4: names however written, the status line, small looks
 

@@ -168,6 +168,55 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   0.75 s in one run, no name among them (`workshop:test-evidence/plan117-N-COVER-ASKED.json`). Plan 118 suggests leaving it.
 - ★ `[ui]` **The title of the library's download card may be cut** — **OPEN, found 2026-12-25 (plan 117).**
   "Downloading the knowledge base", at Text size Normal and Large. Not looked at on the Deck yet.
+- ★ `[ask]` **"A crash or log question" is said of two questions that are none** — **OPEN, found 2026-12-26 (plan 118).**
+  "Game mode to desktop mode" and "that ice attack froze me solid" (`workshop:test-evidence/plan118-T1-AUTO.json`).
+- ★ `[ask]` **"How do I beat the boss then" is read as asking about something called "boss then"** — **OPEN, found 2026-12-26 (plan 118).**
+  Found while building the honest lines under an answer.
+- ★ `[ask]` **Three rare slips of the question box** — **OPEN, found 2026-12-26 (plan 118).**
+  A turned-away question's words show above a running answer; "Too long" loses its link after a refusal or Stop; a waiting crash
+  question can be lost if the panel closes right after the yes. Read from the code (`useBonsaiAskOrchestration.ts`).
+- ★ `[chat]` **"What else can I try?" typed beside another game goes to the running game** — **OPEN, waits for your call (plan 118).**
+  Your rule of 30 September says a typed question naming no game goes to the running one. A start to change that is on `refactor/p118-10b`.
+- ★ `[chat]` **A question asked with no game running is filed under the chat's starting game** — **OPEN, found 2026-12-26 (plan 118).**
+  So "this game" can mean that one (`chatSlotTurns.ts:68`). The Proton folder card no longer takes such a guess.
+- ★ `[chat]` **Reading a saved chat keeps its first 200 entries, not the newest** — **OPEN, found 2026-12-26 (plan 118).**
+  Only a chat file longer than the plugin writes (`chat_slot_service.py:507`).
+- ★ `[chat]` **A hidden note written with a space after the backticks may stay in a chat summary** — **OPEN, found 2026-12-26 (plan 118).**
+  Read from the code, not tested (`chat_summary_service.py:117`).
+- ★ `[chips]` **"How do I get through X?" can still give something away** — **OPEN, found 2026-12-26 (plan 118).**
+  In a story game, after "who is X" (`knowledge_base_chips.py:292`). Read from the code.
+- ★ `[focus]` **Right on a question row of the Session panel is not held** — **OPEN, found 2026-12-26 (plan 118).**
+  Only Left was (`dec5d4cbc`). Read from the code.
+- ★ `[focus]` **After a pick in the paperclip's menu, nothing in the menu hands the highlight back** — **OPEN, found 2026-12-26 (plan 118).**
+  Not checked for "take a screenshot", with the focus lost (`MainTabAttachMenuPopover.tsx`).
+- ★ `[ollama]` **Konsole is still named in three setup messages** — **OPEN, found 2026-12-26 (plan 118).**
+  An install that ran out of time, a failed install and a pull with no AI (`local_ollama_setup_service.py` about 723, 797, 920).
+- ★ `[perms]` **The Kids lock on the two model switches is held on screen only** — **OPEN, found 2026-12-26 (plan 118).**
+  The back end does not refuse a change. Read from the code.
+- ★ `[reply]` **"How do I get from game mode to desktop mode" is not answered** — **OPEN, found 2026-12-26 (plan 118).**
+  No way to do it, and a warning about deleting compatdata nobody asked for (`workshop:test-evidence/plan118-T1-AUTO.json`).
+- ★ `[reply]` **Answers with sums show raw signs like "$35/6$"** — **OPEN, found 2026-12-26 (plan 118).**
+  Seen on the Deck in passing.
+- ★ `[reply]` **An achievement in a game the library does not hold says nothing about Steam's half** — **OPEN, found 2026-12-26 (plan 118).**
+  It still says "No notes for this game ... the model's own knowledge". No drawing covers it.
+- ★ `[reply]` **"Tell me more" under a covered ending may show the ending** — **OPEN, found 2026-12-26 (plan 118).**
+  It is judged by its own words (`ollama_ask_service.py`, where `display_question` is used). Old.
+- ★ `[reply]` **"Look it up" says no Proton folder was found for a removed game whose folder is still there** — **OPEN, found 2026-12-26 (plan 118).**
+  Found while building the folder card.
+- ★ `[reply]` **A closing line of backticks can cut off the rest of an answer** — **OPEN, found 2026-12-26 (plan 118).**
+  It is taken for the start of a choice list (`strategy_guide_parse.py:102`). Old.
+- ★ `[reply]` **Four rare shapes of a broken choice list still go wrong** — **OPEN, found 2026-12-26 (plan 118).**
+  Text cut or shown raw, or an empty box (`strategy_guide_parse.py:117`, `:169`, `:447`, `ollama_service.py:566`).
+- ★ `[reply]` **A stray "</bonsai-spoiler>" tag is printed as words** — **OPEN, found 2026-12-26 (plan 118).**
+  As before.
+- ★ `[ui]` **A failed word search on the Search tab shows nothing** — **OPEN, found 2026-12-26 (plan 118).**
+  A new line there is a new thing on screen: a drawing and your call first. Loading your own search words too.
+- ★ `[ui]` **Delete, rename and open chat, "Sum up" and "Navigation failed" hide the real error** — **OPEN, found 2026-12-26 (plan 118).**
+  So do the Search tab's Notes switch and reading the clipboard (`useChatSlots.ts:363`, `useSteamSettingsSearch.ts:35`).
+- ★ `[ui]` **Show details still says "Routed <model>" and "tokens"** — **OPEN, found 2026-12-26 (plan 118).**
+  And an "Inject N prior tries" button nothing fills (`context_chip_builders.py:531`, `:304`).
+- ★ `[ui]` **With two Steam accounts, a picture taken in a game may be saved under the other one** — **OPEN, found 2026-12-26 (plan 118).**
+  Read from the code (`screenshot_listing.py:171`).
 - ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **PARTIAL, found 2026-12-26 (plan 117); the way from one place to another is fixed, see Verify.**
   On the Deck 1 of 3: "I keep dying to Hornet" came without choices. On this PC all 30 "I keep dying" answers had them.
   2 of 54 answers lost them to a missing bracket: fixed 26 December (`787380237`, under Verify). The 1 of 3 on the Deck is not looked at.
@@ -179,6 +228,10 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   On 25 fresh ways of asking, 1 was caught before and 11 are now. 2 of 38 ordinary questions are covered for nothing, one of them before too. A list of phrases catches about half of what people think of.
   On the Deck two story questions were covered from the first words (`workshop:test-evidence/plan114-B7J-EC-HADES-3.json`, eleventh test build `35e537e3b6f6`).
   **2026-12-26:** asking the AI first (board 25) missed twice: 39 of 50 endings covered (bar 40), 6 of 100 others for nothing (bar 4). Asked whether to take it anyway.
+- ★★ `[reply]` **A code box left open before a broken list still shows a cover's words in Strategy** — **OPEN, found 2026-12-26 (plan 118).**
+  Read from the code (`unread_menu_block.py:80`).
+- ★★ `[reply]` **A cover on a bullet ends at a mark four spaces in, on answers with no protected name** — **OPEN, found 2026-12-26 (plan 118).**
+  The screen reads it as the end; names are covered. Found building the cover marks.
 
 ---
 
@@ -692,24 +745,7 @@ Parked work and watched sightings: [roadmap-shelved.md](roadmap-shelved.md).
 Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first. When this section grows past the
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
-- ★ `[ask]` **"Watcher knights are destroying me" is read by Auto as an ordinary question** — **DONE 2026-12-26** (plan 118, `ba81c82ee`; row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`).
-- ★ `[ask]` **A way from one place to another was taken for a plain question** — **DONE 2026-12-26** (plan 118, `b1d7b45bd`; row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`).
-- ★ `[ask]` **A freeze or crash that happened to you inside the game brought the log card** — **DONE 2026-12-26** (plan 118, `c51ca850f`; row T1-AUTO, `workshop:test-evidence/plan118-T1-AUTO.json`).
-- ★ `[ask]` **"My Deck runs hot" got no heat tips, and "save power for the boss" got battery settings** — **DONE 2026-12-26** (plan 118, `4474c7c8e`, `00464ccd0`; row T1-HOT, `workshop:test-evidence/plan118-T1-HOT.json`, `workshop:test-evidence/plan118-T1-HOT-try2.json`). The boss half is tests only.
-- ★ `[ask]` **A boss named in the chat you came from still counted after a chat change** — **DONE 2026-12-26** (plan 118, `d89992dbe`; row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`).
-- ★ `[chat]` **The highlight took 1.65 to 1.89 s to return after the rename box** — **DONE 2026-12-26** (plan 118, `54eb5a04b`; row T1-RENAME, `workshop:test-evidence/plan118-T1-RENAME.json`).
-- ★ `[chips]` **With the game notes off, changed game and back on, the old game's note buttons could show** — **DONE 2026-12-26** (plan 118, `98a654969`; row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`).
-- ★ `[chips]` **After you named somebody from a story, a "How do I beat ...?" button could give something away** — **DONE 2026-12-26** (plan 118, `86be0d201`, `ac201d541`; row T1-BUTTONS, `workshop:test-evidence/plan118-T1-BUTTONS.json`).
-- ★ `[focus]` **After a language change the highlight was not where it was** — **DONE 2026-12-26** (plan 118, `c723f6ac3`; row T1-LANGUAGE, `workshop:test-evidence/plan118-T1-LANGUAGE.json`).
-- ★ `[focus]` **Search landed on a section's title, not on the setting (fourteen results)** — **DONE 2026-12-26** (plan 118, `1c34d276e`; rows T1-SEARCH, T1-ONE-STOP, `workshop:test-evidence/plan118-T1-SEARCH.json`, `workshop:test-evidence/plan118-T1-ONE-STOP.json`).
-- ★ `[ui]` **The wait line said "the first time takes a minute or two" whenever it had no time on file** — **DONE 2026-12-26** (plan 118, `d0f7f69b9`; rows T1-WAIT-NEW, T1-WAIT-FIRST, `workshop:test-evidence/plan118-T1-WAIT-NEW.json`, `workshop:test-evidence/plan118-T1-WAIT-FIRST.json`).
-- ★ `[ui]` **"Open Permissions" was a white button although nothing was on it** — **DONE 2026-12-26** (plan 118, `8ada49192`; row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`). That part of the row passed; the row failed on other lines.
-- ★ `[ui]` **The chosen Speech model was another colour than every other choice** — **DONE 2026-12-26** (plan 118, `0e4339be9`; row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`). That part of the row passed; the row failed on other lines.
-- ★ `[ui]` **Words were cut short on the AI tab's model button** — **DONE 2026-12-26** (plan 118, `b39ae3d7c`; row T1-LOOKS, `workshop:test-evidence/plan118-T1-LOOKS.json`). That part of the row passed; the row failed on other lines.
-- ★ `[ui]` **At Text size Large "ready 5 min" was missing from the Waiting and memory line** — **DONE 2026-12-26** (plan 118, `991277779`; rows T1-LOOKS, T1-HEIGHT, `workshop:test-evidence/plan118-T1-LOOKS.json`, `workshop:test-evidence/plan118-T1-HEIGHT.json`, `workshop:test-evidence/plan118-T1-HEIGHT-try2.json`). The LOOKS row failed on other lines only.
-- ★ `[ui]` **"Sum up this chat" keeps the menu open and the button says how it goes** — **DONE 2026-12-26** (plan 118, `011c3e1e2`; row T1-SUM-UP, `workshop:test-evidence/plan118-T1-SUM-UP.json`).
-
-**Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
+**Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep), [27 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-third-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
 
 ## Done for v0.6.0
 

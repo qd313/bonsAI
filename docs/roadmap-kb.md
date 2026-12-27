@@ -71,6 +71,12 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   The pass over the notes did not cover them.
 - ★ `[KB]` **After 3 seconds the meaning search gives way to the word search without saying so** — **OPEN, found 2026-12-26 (plan 118).**
   Then a note can be missed on a busy machine. Seen while measuring on the PC.
+- ★ `[KB]` **Beside a game with no story, a word such as "pure hades" brings in that story game's notes** — **OPEN, found 2026-12-26 (plan 118).**
+  `spoiler_title_profiles.py:230`.
+- ★ `[KB]` **With no game running, a boss name alone picks no game, so no note comes** — **OPEN, found 2026-12-26 (plan 118).**
+  `knowledge_base_game_match.py:51`.
+- ★ `[KB]` **Two answers seen wrong while measuring: the Red Dead 2 pelts and Brotato's "harvesting"** — **OPEN, found 2026-12-26 (plan 118).**
+  "The fence" for the Trapper; a stat called an action.
 - ★★ `[KB]` `[reply]` **"How do I free up space on my SD card?" says to move games onto the card** — **OPEN, found 2026-12-26 (plan 117).**
   AI on the Deck, once. The right advice, removing games you do not play, stands third. The answer keeps saying "the local knowledge base", and the question was taken for a crash or log question (`workshop:test-evidence/plan117-H12-ANSWER-AUTO.json`).
 - ★ `[KB]` **Hollow Knight: no note on Grubs, so the AI calls them enemies** — **OPEN, found 2026-12-26 (plan 117).** Same file.

@@ -111,6 +111,20 @@ class CoversBesideBrokenMarks(unittest.TestCase):
             self.assertNotIn("The boss", _uncovered(live + "\n"), live)
         self.assertNotIn(HIDDEN, _uncovered(cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES)))
 
+    def test_loose_marks_after_a_stuck_one_never_put_a_name_in_a_code_box(self) -> None:
+        """The stuck mark is thrown away, so one mark fewer is counted. A name below must still be reached."""
+        for loose in (1, 2, 3):
+            for gap in ("\n", "\n\n"):
+                marks = gap.join([F] * loose)
+                text = f"{F}bonsai-spoiler\nPress A. {F}{gap}{marks}{gap}Then Grey Prince wakes.\n"
+                with self.subTest(loose=loose, gap=gap):
+                    for end in range(1, len(text) + 1):
+                        live = cover_named_spoilers(text[:end], NAMES, hold_back_incomplete_trailing=True)
+                        self.assertNotIn("Prince wakes", _uncovered(live + "\n"), live)
+                    finished = cover_named_spoilers(end_covers_of_a_finished_answer(text), NAMES)
+                    self.assertNotIn("Grey Prince", _uncovered(finished), finished)
+                    self.assertEqual(cover_named_spoilers(finished, NAMES), finished, "read twice, the same")
+
     def test_the_next_question_does_not_carry_the_hidden_words(self) -> None:
         """Not in the chat's memory and not in the text its summary is made from, for a whole answer as it is saved
         and for one stopped inside the hidden words; every other word is told."""

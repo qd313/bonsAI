@@ -15,11 +15,12 @@
  * before it is left alone.
  *
  * How it works: the panel's own markdown reader says which covers and boxes there are. Everything from the fault to
- * the end goes under one cover at the edge, without its marks: with no mark left below it, neither reader can end the
- * cover early, and nothing that was covered can open. Where the cut into the screen's parts would still go through
- * that cover, the whole answer goes under it (or, for an extra mark, first from the first cover on). While the answer
- * writes, the words under an extra mark only wait, as any code box's do: a cover put up then would have to come down
- * again if a closing mark arrived.
+ * the end goes under one cover at the edge, without its marks and with no closing mark: neither reader can end the
+ * cover early, and the rule that opens a cover for naming the thing asked about needs a closing mark, so nothing that
+ * was covered can open. Where the cut into the screen's parts would still go through that cover, it starts at the
+ * first cover instead, and failing that the whole answer goes under it. While the answer writes, the words from the
+ * fault on only wait, as any code box's do: a cover put up then would have to come down again if a closing mark
+ * arrived.
  */
 import { hasBalancedFenceMarkers } from "../answer/markdown/markdownFenceReader";
 import { aCutGoesThroughACover, blocksIn, everyBlockIsInOrder, hasWords, lineStart, type Block } from "./setCoversApart";
@@ -30,11 +31,11 @@ const MARK_RE = /(?:`{3,}|~{3,})(?:[ \t]*bonsai-spoiler)?/gi;
 /** A list number, and whatever stands before it, with a cover's mark behind it. */
 const NUMBERED_COVER_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*\d+[.)][ \t]+(?=(?:`{3,}|~{3,})[ \t]*bonsai-spoiler)/gm;
 
-/** `text` with everything from `at` on under one cover, its marks gone and `lead` off the start of its lines. */
-function coveredFrom(text: string, at: number, lead: string): string {
-  const lines = text.slice(at).split("\n");
+/** `head`, then `tail` under one cover, its marks gone and `lead` off the start of its lines. */
+function coveredFrom(head: string, tail: string, lead: string): string {
+  const lines = tail.split("\n");
   const words = lines.map((line) => (line.startsWith(lead) ? line.slice(lead.length) : line)).join("\n");
-  return `${text.slice(0, at)}\`\`\`bonsai-spoiler\n${words.replace(MARK_RE, "").replace(/^\s*\n/, "")}`;
+  return `${head}\`\`\`bonsai-spoiler\n${words.replace(MARK_RE, "").replace(/^\s*\n/, "")}`;
 }
 
 /**
@@ -61,12 +62,18 @@ function firstUnreadCover(text: string, blocks: Block[]): number {
   return -1;
 }
 
-/** The answer from the cover's mark at `at` on as that cover, on a line of its own. It is the AI's own cover, so a
- *  finished one is closed and opens by the same rules as any. */
-function coveredFromMark(text: string, at: number, streaming: boolean): string {
-  const close = streaming ? "" : "\n```";
-  const out = coveredFrom(`${text.slice(0, at)}\n${text.slice(at)}`, at + 1, "") + close;
-  return aCutGoesThroughACover(out, !streaming) ? coveredFrom(text, 0, "") + close : out;
+/** Where the words to cover start, the text kept above them, and what comes off the start of their lines. */
+type Fault = { at: number; head: string; lead: string };
+
+/** The first fault: a cover the reader takes for words (kept on a line of its own), or a box an extra mark opened. */
+function firstFault(text: string, blocks: Block[]): Fault | undefined {
+  const box = firstLeftOpen(blocks);
+  const start = box ? lineStart(text, box.from) : text.length;
+  const unread = firstUnreadCover(text, blocks);
+  if (unread >= 0 && unread < start) return { at: unread, head: `${text.slice(0, unread)}\n`, lead: "" };
+  if (!box) return undefined;
+  // The box may stand in a list or a quote: what stood before its mark comes off its lines, so the words read well.
+  return { at: start, head: text.slice(0, start), lead: text.slice(start, box.from).replace(/[^\s>]/g, " ") };
 }
 
 export function shutLeftOpenBlocks(text: string, streaming: boolean): string {
@@ -75,19 +82,16 @@ export function shutLeftOpenBlocks(text: string, streaming: boolean): string {
   // held back, and after that there is nothing to do without one. This spares reading the whole answer.
   if (everyBlockIsInOrder(text) && (streaming || hasBalancedFenceMarkers(text))) return text;
   const blocks = blocksIn(text);
-  const box = firstLeftOpen(blocks);
-  const start = box ? lineStart(text, box.from) : text.length;
-  const unread = firstUnreadCover(text, blocks);
-  if (unread >= 0 && unread < start) return coveredFromMark(text, unread, streaming);
-  if (!box) return text;
-  if (streaming) {
-    // The words wait under the box for a code block, whether or not the line reader saw this one open.
-    const before = text.slice(0, start);
-    return hasBalancedFenceMarkers(before) ? `${before}\`\`\`\n` : before;
+  const fault = firstFault(text, blocks);
+  if (!fault) return text;
+  const { at, head, lead } = fault;
+  // The words wait under the box for a code block, whether or not the line reader saw one open.
+  if (streaming) return hasBalancedFenceMarkers(head) ? `${head}\`\`\`\n` : head;
+  let out = coveredFrom(head, text.slice(at), lead);
+  const first = blocks.find((block) => block.cover && block.from < at);
+  if (first && aCutGoesThroughACover(out)) {
+    const from = lineStart(text, first.from);
+    out = coveredFrom(text.slice(0, from), text.slice(from), "");
   }
-  // The box may stand in a list or a quote: what stood before its mark comes off its lines, so the words read well.
-  let out = coveredFrom(text, start, text.slice(start, box.from).replace(/[^\s>]/g, " "));
-  if (aCutGoesThroughACover(out)) out = coveredFrom(text, lineStart(text, blocks.find((b) => b.cover)!.from), "");
-  if (aCutGoesThroughACover(out)) out = coveredFrom(text, 0, "");
-  return out;
+  return aCutGoesThroughACover(out) ? coveredFrom("", text, "") : out;
 }

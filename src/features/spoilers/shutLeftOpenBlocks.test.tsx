@@ -100,6 +100,26 @@ describe("a cover whose marks went wrong, on a turn with no name to protect", ()
     expect(read(written, false, turn)).not.toContain("Then Al");
   });
 
+  it("never opens the cover behind a list number for naming the thing asked about, nor what follows it", () => {
+    // The AI's cover behind "10." names the boss asked about; the next cover does not, and must stay shut.
+    const turn: Turn = { askQuestion: "how do I beat Alduin" };
+    for (const indent of ["    ", ""]) {
+      const first = `10. ${F}bonsai-spoiler\n${indent}Alduin is weak to fire.\n${indent}${F}`;
+      const written = `Go left.\n${first}\n\n${F}bonsai-spoiler\nYour father dies.\n${F}\n\nThen rest at the bench.`;
+      for (let end = 1; end <= written.length; end++) {
+        const soFar = written.slice(0, end);
+        expect(read(soFar, true, turn), soFar).not.toContain("Your fa");
+        expect(read(soFar, false, turn), soFar).not.toContain("Your fa");
+      }
+      const box = draw(written, false, turn);
+      expect(box.textContent).toContain("Go left.");
+      expect(box.textContent).not.toContain("Your fa");
+      box.querySelectorAll(".bonsai-spoiler-reveal-target button").forEach((b) => fireEvent.click(b));
+      expect(box.textContent).toContain("Your father dies.");
+      expect(buildAnswerCopyText({ body: written, ...turn })).not.toContain("Your fa");
+    }
+  });
+
   it("leaves a code box readable that was closed, or that no cover stands before", () => {
     const cover = `${F}bonsai-spoiler\nPress A.\n${F}`;
     for (const body of [

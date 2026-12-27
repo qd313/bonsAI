@@ -763,6 +763,9 @@ async def run_game_ai_request(
         spy_lies: list[str] = []
         if spy_lying_active:
             response_text, spy_lies = parse_spy_lies_tag(response_text)
+            # The list is read under Show details, where no cover can be drawn: hidden as the thinking is.
+            spy_lies = cover_thinking_text("\n".join(spy_lies), spoiler_protected_names_for_turn).split("\n")
+            spy_lies = [lie for lie in spy_lies if lie]
 
         if ollama_result.get("success"):
             response_text, applied, ending_covered = await take_out_power_suggestion_and_cover_ending(

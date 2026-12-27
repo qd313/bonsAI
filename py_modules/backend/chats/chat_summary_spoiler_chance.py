@@ -144,7 +144,7 @@ def _names_a_hidden_boss(answers: list, summary_text: str, chat_turns: Any, cove
         return False
     whole_chat = chat_turns if isinstance(chat_turns, list) and chat_turns else covered_turns
     theirs = _typed_by_the_person(names, whole_chat)
-    return any(name not in theirs and name_appears_in_text(summary_text, name) for name in names)
+    return any(name not in theirs and reads_as_name(summary_text, name) for name in names)
 
 
 def title_names_a_hidden_boss(title: str, turns: Any) -> bool:

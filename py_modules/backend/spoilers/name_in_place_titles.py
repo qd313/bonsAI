@@ -1,8 +1,7 @@
 """Title: The names inside a note's title, "Doopliss (Chapter 4 boss)", "Hornet in Greenpath"
 
 Purpose: Many boss notes are called by more than a name: a bracket, a place, two or three bosses at once. The
-person and the AI only ever write the name. This file says which titles those are, what the names are, and which
-of them are one fight.
+person and the AI only ever write the name. This file says which titles those are and what the names are.
 
 Used for: strategy_spoiler_policy.py (was the note named, and which words are covered) and kb_attached_notes.py
 (what the screen keeps shut). strategy_entity_extraction.py (what the question asks about) takes a short list
@@ -15,9 +14,9 @@ Does not: Guess. Most such titles hold no name: "Dragons in Skyrim" must not cov
 (Toad's Turnpike)" every word "traffic". Titles are written out one by one, and a new one is decided in
 tests/test_name_in_place_titles.py, which fails until it is. A title nobody decided keeps to its whole wording.
 
-How it works: each title holds one or more groups. The names of one group are one boss, or one fight: naming
-any of them names all of them. Separate groups are separate bosses: naming one leaves the others covered, and the
-note counts as named only when every group was. Longer names come first, so a button swaps the whole name out.
+How it works: each title holds one or more groups. The names of one group are one boss, the way his game writes him
+and the ways people type him: any of them names him. Separate groups are separate bosses, two who fight together too:
+naming one leaves the others covered, and the note counts as named only when every group was.
 """
 
 _GROUPS_BY_TITLE: dict[str, tuple[tuple[str, ...], ...]] = {
@@ -27,15 +26,17 @@ _GROUPS_BY_TITLE: dict[str, tuple[tuple[str, ...], ...]] = {
     "dogadon in donkey kong 64": (("Dogadon",),),
     "baby bowser in yoshi's story": (("Baby Bowser",),),
     "wizpig in diddy kong racing": (("Wizpig",),),
-    "king k. rool's final battle in donkey kong 64": (("King K. Rool", "King K Rool", "K. Rool", "K Rool"),),
+    "king k. rool's final battle in donkey kong 64": (
+        ("King K. Rool", "King K.Rool", "King K Rool", "King Krool", "K. Rool", "K.Rool", "K Rool", "Krool"),
+    ),
     "the waterwraith and the submerged castle": (("Waterwraith",),),  # the castle is the place, never the boss
     # A name and a bracket.
-    "hunter-chopper (helicopter)": (("Hunter-Chopper",),),
+    "hunter-chopper (helicopter)": (("Hunter-Chopper", "Hunter Chopper", "HunterChopper"),),
     "bluey (snowflake mountain's boss race)": (("Bluey",),),
     "bubbler (sherbet island's boss race)": (("Bubbler",),),
     "smokey (dragon forest's boss race)": (("Smokey",),),
     "taj's three vehicle races (car, hovercraft, plane)": (("Taj",),),
-    "t.t.'s ghosts (time trial)": (("T.T.",),),
+    "t.t.'s ghosts (time trial)": (("T.T.", "T. T.", "TT"),),
     "bellanoir (raid boss)": (("Bellanoir",),),
     "magnus von grapple (chapter 2 boss)": (("Magnus von Grapple",),),
     "doopliss (chapter 4 boss)": (("Doopliss",),),
@@ -47,19 +48,19 @@ _GROUPS_BY_TITLE: dict[str, tuple[tuple[str, ...], ...]] = {
     "gloomtail (palace of shadow boss)": (("Gloomtail",),),
     "grodus (palace of shadow boss)": (("Grodus",),),
     "bonetail (pit of 100 trials boss)": (("Bonetail",),),
-    # Two names, one fight: they are fought together, or one rides the other.
-    "theseus and asterius": (("Theseus", "Asterius"),),
-    "zoe and grizzbolt (tower boss)": (("Grizzbolt", "Zoe"),),
-    "lily and lyleen (tower boss)": (("Lyleen", "Lily"),),
-    "axel and orserk (tower boss)": (("Orserk", "Axel"),),
-    "marcus and faleris (tower boss)": (("Faleris", "Marcus"),),
-    "victor and shadowbeak (tower boss)": (("Shadowbeak", "Victor"),),
+    # Two who fight together. The one typed by name shows, the other is still a surprise.
+    "theseus and asterius": (("Theseus",), ("Asterius",)),
+    "zoe and grizzbolt (tower boss)": (("Grizzbolt",), ("Zoe",)),
+    "lily and lyleen (tower boss)": (("Lyleen",), ("Lily",)),
+    "axel and orserk (tower boss)": (("Orserk",), ("Axel",)),
+    "marcus and faleris (tower boss)": (("Faleris",), ("Marcus",)),
+    "victor and shadowbeak (tower boss)": (("Shadowbeak",), ("Victor",)),
     # Several bosses in one note: naming one names that one only.
-    "king bob-omb and the whomp king": (("King Bob-omb",), ("Whomp King",)),
+    "king bob-omb and the whomp king": (("King Bob-omb", "King Bob omb", "King Bobomb"), ("Whomp King",)),
     "eyerok, the big bully and the wiggler": (("Eyerok",), ("Big Bully",), ("Wiggler",)),
     "rawk hawk, magnus von grapple and cortez": (("Rawk Hawk",), ("Magnus von Grapple",), ("Cortez",)),
     "empress bulblax and the snagrets": (("Empress Bulblax",), ("Burrowing Snagret", "Snagrets", "Snagret")),
-    "beady long legs, man-at-legs and raging long legs": (("Raging Long Legs",), ("Beady Long Legs",), ("Man-at-Legs",)),
+    "beady long legs, man-at-legs and raging long legs": (("Raging Long Legs",), ("Beady Long Legs",), ("Man-at-Legs", "Man at Legs")),
     "bowser: the three fights": (("Bowser",),),
     "game guy and the game guy space": (("Game Guy",),),
 }

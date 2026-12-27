@@ -27,21 +27,21 @@ from backend.spoilers.strategy_spoiler_policy import (
 KB = Path(__file__).resolve().parents[1] / "data" / "kb"
 MORE_THAN_A_NAME = re.compile(r"[(),:&/]|\b(?:and|or|in|on|at|final)\b|'s ", re.IGNORECASE)
 
-# Title: its groups of names. Within a group, one boss or one fight; separate groups, separate bosses.
+# Title: its groups of names. Within a group, one boss as people type him; separate groups, separate bosses.
 NAMED = {
     "Hornet in Greenpath": ["Hornet"],
     "Army Dillo in Donkey Kong 64": ["Army Dillo"],
     "Dogadon in Donkey Kong 64": ["Dogadon"],
     "Baby Bowser in Yoshi's Story": ["Baby Bowser"],
     "Wizpig in Diddy Kong Racing": ["Wizpig"],
-    "King K. Rool's final battle in Donkey Kong 64": ["King K. Rool/King K Rool/K. Rool/K Rool"],
+    "King K. Rool's final battle in Donkey Kong 64": ["King K. Rool/King K.Rool/King K Rool/King Krool/K. Rool/K.Rool/K Rool/Krool"],
     "The Waterwraith and the Submerged Castle": ["Waterwraith"],
-    "Hunter-Chopper (helicopter)": ["Hunter-Chopper"],
+    "Hunter-Chopper (helicopter)": ["Hunter-Chopper/Hunter Chopper/HunterChopper"],
     "Bluey (Snowflake Mountain's boss race)": ["Bluey"],
     "Bubbler (Sherbet Island's boss race)": ["Bubbler"],
     "Smokey (Dragon Forest's boss race)": ["Smokey"],
     "Taj's three vehicle races (Car, Hovercraft, Plane)": ["Taj"],
-    "T.T.'s ghosts (Time Trial)": ["T.T."],
+    "T.T.'s ghosts (Time Trial)": ["T.T./T. T./TT"],
     "Bellanoir (Raid Boss)": ["Bellanoir"],
     "Magnus von Grapple (Chapter 2 boss)": ["Magnus von Grapple"],
     "Doopliss (Chapter 4 boss)": ["Doopliss"],
@@ -52,17 +52,17 @@ NAMED = {
     "Gloomtail (Palace of Shadow boss)": ["Gloomtail"],
     "Grodus (Palace of Shadow boss)": ["Grodus"],
     "Bonetail (Pit of 100 Trials boss)": ["Bonetail"],
-    "Theseus and Asterius": ["Theseus/Asterius"],
-    "Zoe and Grizzbolt (Tower boss)": ["Grizzbolt/Zoe"],
-    "Lily and Lyleen (Tower boss)": ["Lyleen/Lily"],
-    "Axel and Orserk (Tower boss)": ["Orserk/Axel"],
-    "Marcus and Faleris (Tower boss)": ["Faleris/Marcus"],
-    "Victor and Shadowbeak (Tower boss)": ["Shadowbeak/Victor"],
-    "King Bob-omb and the Whomp King": ["King Bob-omb", "Whomp King"],
+    "Theseus and Asterius": ["Theseus", "Asterius"],
+    "Zoe and Grizzbolt (Tower boss)": ["Grizzbolt", "Zoe"],
+    "Lily and Lyleen (Tower boss)": ["Lyleen", "Lily"],
+    "Axel and Orserk (Tower boss)": ["Orserk", "Axel"],
+    "Marcus and Faleris (Tower boss)": ["Faleris", "Marcus"],
+    "Victor and Shadowbeak (Tower boss)": ["Shadowbeak", "Victor"],
+    "King Bob-omb and the Whomp King": ["King Bob-omb/King Bob omb/King Bobomb", "Whomp King"],
     "Eyerok, the Big Bully and the Wiggler": ["Eyerok", "Big Bully", "Wiggler"],
     "Rawk Hawk, Magnus von Grapple and Cortez": ["Rawk Hawk", "Magnus von Grapple", "Cortez"],
     "Empress Bulblax and the Snagrets": ["Empress Bulblax", "Burrowing Snagret/Snagrets/Snagret"],
-    "Beady Long Legs, Man-at-Legs and Raging Long Legs": ["Raging Long Legs", "Beady Long Legs", "Man-at-Legs"],
+    "Beady Long Legs, Man-at-Legs and Raging Long Legs": ["Raging Long Legs", "Beady Long Legs", "Man-at-Legs/Man at Legs"],
     "Bowser: the three fights": ["Bowser"],
     "Game Guy and the Game Guy Space": ["Game Guy"],
 }
@@ -191,7 +191,7 @@ class WhatNamesTheNote(unittest.TestCase):
     def _asked(self, question: str, *titles: str) -> str:
         return extract_strategy_asked_entity(question, known_entities=titles)
 
-    def test_any_name_of_a_one_fight_title_counts_and_the_bracket_is_never_needed(self):
+    def test_every_way_of_typing_the_name_counts_and_the_bracket_is_never_needed(self):
         for title, groups in NAMED.items():
             if len(groups) == 1:
                 for name in groups[0].split("/"):
@@ -213,6 +213,24 @@ class WhatNamesTheNote(unittest.TestCase):
         self.assertFalse(name_appears_in_text("how do I beat Cortez?", title))
         every = "Rawk Hawk, then Magnus von Grapple, then Cortez"
         self.assertEqual(protected_spoiler_names(every, [title]), [])
+
+    def test_of_two_who_fight_together_only_the_typed_one_opens(self):
+        self.assertEqual(
+            protected_spoiler_names("How do I beat Theseus?", ["Theseus and Asterius"]), ["Theseus and Asterius", "Asterius"]
+        )
+        self.assertEqual(protected_spoiler_names("How do I beat Theseus and Asterius?", ["Theseus and Asterius"]), [])
+
+    def test_a_boss_is_named_however_people_type_him(self):
+        for question, title in (
+            ("How do I beat the hunter chopper?", "Hunter-Chopper (helicopter)"),
+            ("how do i beat king k.rool", "King K. Rool's final battle in Donkey Kong 64"),
+            ("king krool keeps killing me", "King K. Rool's final battle in Donkey Kong 64"),
+            ("how do I beat TT", "T.T.'s ghosts (Time Trial)"),
+        ):
+            self.assertEqual(protected_spoiler_names(question, [title]), [], question)
+        self.assertNotIn("King Bob-omb", protected_spoiler_names("how do I beat king bob omb?", ["King Bob-omb and the Whomp King"]))
+        legs = "Beady Long Legs, Man-at-Legs and Raging Long Legs"
+        self.assertNotIn("Man-at-Legs", protected_spoiler_names("how do I beat man at legs", [legs]))
 
     def test_the_first_magnus_does_not_show_there_is_a_rematch(self):
         title = "Magnus von Grapple 2.0 (Chapter 7 boss)"
@@ -253,6 +271,11 @@ class WhatNamesTheNote(unittest.TestCase):
         names = protected_spoiler_names("hi", ["King K. Rool's final battle in Donkey Kong 64"])
 
         self.assertEqual(words_without_protected_names("Beat King K. Rool now", names), "Beat this boss now")
+
+    def test_a_button_never_shows_that_there_is_a_second_magnus(self):
+        names = protected_spoiler_names("hi", ["Magnus von Grapple (Chapter 2 boss)", "Magnus von Grapple 2.0 (Chapter 7 boss)"])
+
+        self.assertEqual(words_without_protected_names("At Magnus von Grapple 2.0", names), "At this boss")
 
     def test_dragons_in_skyrim_covers_no_dragon(self):
         self.assertEqual(protected_spoiler_names("where do I sleep?", ["Dragons in Skyrim"]), ["Dragons in Skyrim"])

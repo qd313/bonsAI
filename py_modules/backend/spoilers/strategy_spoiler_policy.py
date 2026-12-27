@@ -597,10 +597,11 @@ def words_without_protected_names(text: str, protected_names: Sequence[str]) -> 
         article = (m.group(1) or "").lower()
         return "the boss" if article == "the" else _NEUTRAL_BOSS_PHRASE
 
-    for name in protected_names:
-        if name.strip():
-            text = _neutralizing_pattern(name.strip()).sub(_replace, text)
-    return swap_names_as_read(text, protected_names, "the boss", _NEUTRAL_BOSS_PHRASE)
+    # The longest first: "this boss 2.0" would show that there is a rematch.
+    names = sorted((name.strip() for name in protected_names if name.strip()), key=len, reverse=True)
+    for name in names:
+        text = _neutralizing_pattern(name).sub(_replace, text)
+    return swap_names_as_read(text, names, "the boss", _NEUTRAL_BOSS_PHRASE)
 
 
 def neutralize_protected_names_in_branch_menu(

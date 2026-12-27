@@ -104,8 +104,14 @@ class BossesInsideTitles(place.AskBesideNotes, unittest.IsolatedAsyncioTestCase)
         self.assertIn("Doopliss is fought in the steeple.", _text_outside_spoiler_fences(str(result["response"])))
         self.assertNotIn("spoiler_protected", self._notes_named(result)[STEEPLE])
 
-    async def test_one_fight_is_opened_by_either_name(self) -> None:
+    async def test_of_a_pair_only_the_typed_one_opens(self) -> None:
         _polls, result, _sent = await self._ask("how do I beat Victor past Greenpath?")
+
+        self.assertNotIn("Shadowbeak", _text_outside_spoiler_fences(str(result["response"])))
+        self.assertTrue(self._notes_named(result)[TOWER]["spoiler_protected"])
+
+    async def test_a_pair_opens_when_both_are_typed(self) -> None:
+        _polls, result, _sent = await self._ask("how do I beat Victor and Shadowbeak past Greenpath?")
 
         self.assertIn("Shadowbeak hits hard.", _text_outside_spoiler_fences(str(result["response"])))
         self.assertNotIn("spoiler_protected", self._notes_named(result)[TOWER])

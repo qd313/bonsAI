@@ -5,7 +5,8 @@
  * Solves: Blocky token jumps during streaming without delaying the final settle (it snaps to the full text on done), and
  * without costing the panel its frame rate: the text moves on the answer's beat (streamBeat.ts),
  * about 9 times a second, not on every frame -- every frame it moved was a frame the Deck had to
- * redraw while the model held the graphics chip (about 20 frames a second instead of about 55).
+ * redraw while the model held the graphics chip (about 20 frames a second instead of about 55). And
+ * a new text that is not the last one plus more letters never takes the answer off the screen.
  * Does not: Parse markdown fences — see streamMarkdownPrepare and splitResponseIntoChunks.
  */
 import { useEffect, useRef, useState } from "react";
@@ -50,6 +51,23 @@ function sharedStartLength(a: string, b: string): number {
   let i = 0;
   while (i < n && a.charCodeAt(i) === b.charCodeAt(i)) i += 1;
   return i;
+}
+
+/* Blank lines in front of the first word. Nothing draws them, and the back end's live text starts with one at one moment
+   and without it at the next: its cover puts one there, and it goes whenever a line at the end is held back. */
+const BLANK_LINES_IN_FRONT = /^(?:[ \t]*\n)+/;
+
+/**
+ * Where the reveal goes on from when the new text is not the shown one plus more letters: a start of the NEW text, as far
+ * as the two agree with the blank lines in front left out. With words on screen and nothing agreed (they turned out to be
+ * hidden from the first letter), the new text's first cover or letter: going back to nothing took the whole answer box off
+ * the screen for a beat, and with it the ring and any cover a person had opened.
+ */
+function restartCut(shown: string, target: string): number {
+  const blank = BLANK_LINES_IN_FRONT.exec(target)?.[0].length ?? 0;
+  const words = shown.replace(BLANK_LINES_IN_FRONT, "");
+  const agreed = sharedStartLength(words, target.slice(blank));
+  return settleRevealCut(target, blank + (agreed || (words.trim() ? 1 : 0)));
 }
 
 /**
@@ -148,11 +166,11 @@ export function useSmoothStreamReveal({
      * would be eaten, the name read in plain text for up to 9 s on the Deck, and the closer, left
      * over, would open a "Code block incoming…" chip. So
      * whenever the shown text is no longer the start of the new snapshot, fall back to the part
-     * both agree on and reveal the rest from there.
+     * both agree on (restartCut) and reveal the rest from there.
      */
     const shown = displayRef.current;
     if (!targetText.startsWith(shown)) {
-      const agreed = targetText.slice(0, settleRevealCut(targetText, sharedStartLength(shown, targetText)));
+      const agreed = targetText.slice(0, restartCut(shown, targetText));
       displayRef.current = agreed;
       setDisplayText(agreed);
     }

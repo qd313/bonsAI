@@ -38,6 +38,10 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 from backend.strategy.branch_menu_example_guard import (  # noqa: F401
     drop_branch_menu_copying_the_worked_example,
 )
+from backend.spoilers.protected_name_matching import (
+    could_be_growing_into_a_protected_name,
+    unit_mentions_protected_name,
+)
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
 from backend.spoilers.thinking_covers import hide_covers_in_thinking
 from backend.spoilers.strategy_spoiler_policy import (
@@ -190,22 +194,6 @@ def run_verifier_second_pass(
 # names something the caller says is protected, and fence it, leaving anything already fenced
 # (a real cover, a doubled block, the strategy-branches
 # menu) completely alone.
-_PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
-
-
-def _protected_name_pattern(name: str) -> "re.Pattern[str]":
-    pat = _PROTECTED_NAME_RE_CACHE.get(name)
-    if pat is None:
-        pat = re.compile(rf"(?<![a-z0-9]){re.escape(name.lower())}s?(?![a-z0-9])")
-        _PROTECTED_NAME_RE_CACHE[name] = pat
-    return pat
-
-
-def _unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
-    low = unit.lower()
-    return any(_protected_name_pattern(n).search(low) for n in names)
-
-
 # Fences are read the way the panel reads them (src/features/answer/markdown/markdownFenceReader.ts, ``stepFence``):
 # a line starting with three or more backticks OR tildes opens one; only a line holding nothing
 # but the same mark, at least as long as the opener, closes it (indent in front of a closer is
@@ -339,43 +327,13 @@ def _cover_sentences_in_text(text: str, names: Sequence[str]) -> str:
         out.append(f"\n```bonsai-spoiler\n{body}\n```\n")
 
     for unit in units:
-        if _unit_mentions_protected_name(unit, names):
+        if unit_mentions_protected_name(unit, names):
             buffer.append(unit)
         else:
             _flush()
             out.append(unit)
     _flush()
     return "".join(out)
-
-
-_WORD_START_RE = re.compile(r"\b\w")
-
-
-def _could_be_growing_into_a_protected_name(unit: str, names: Sequence[str]) -> bool:
-    """True when the still-being-typed tail of ``unit`` could still turn into a protected name
-    once more characters arrive -- "Soul Ma" does not yet match ``_unit_mentions_protected_name``
-    against "Soul Master", so without this check it would show on screen, uncovered, for exactly
-    as long as it takes the rest of the word to arrive.
-
-    Tries every word-boundary-starting suffix of ``unit`` (not just its last single word, so a
-    name's *second* word forming -- "Soul Ma" against "Soul Master" -- is caught too) against
-    being a prefix of a protected name; a suffix already as long as the full name is skipped,
-    since a real match there would already have been caught above.
-    """
-    low = re.sub(r"\s+", " ", unit.strip().lower())
-    if not low:
-        return False
-    for name in names:
-        name_low = re.sub(r"\s+", " ", (name or "").strip().lower())
-        if not name_low:
-            continue
-        for wm in _WORD_START_RE.finditer(low):
-            suffix = low[wm.start() :]
-            if len(suffix) >= len(name_low):
-                continue
-            if name_low.startswith(suffix):
-                return True
-    return False
 
 
 def _trailing_unit_is_terminated(unit: str) -> bool:
@@ -448,8 +406,8 @@ def cover_named_spoilers(
                     last_unit = trailing_units[-1]
                     if (
                         not _trailing_unit_is_terminated(last_unit)
-                        and not _unit_mentions_protected_name(last_unit, names)
-                        and _could_be_growing_into_a_protected_name(last_unit, names)
+                        and not unit_mentions_protected_name(last_unit, names)
+                        and could_be_growing_into_a_protected_name(last_unit, names)
                     ):
                         hold_back_len = len(last_unit)
     out: list[str] = []
@@ -519,8 +477,8 @@ def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_
         last_unit = _bare_of_marks(units[-1]) if units else ""
         if (
             not _trailing_unit_is_terminated(last_unit)
-            and not _unit_mentions_protected_name(last_unit, names)
-            and _could_be_growing_into_a_protected_name(last_unit, names)
+            and not unit_mentions_protected_name(last_unit, names)
+            and could_be_growing_into_a_protected_name(last_unit, names)
         ):
             hold_back_len = len(last_unit)
     out: list[str] = []
@@ -528,7 +486,7 @@ def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_
     for i, unit in enumerate(units):
         if hold_back_len and i == last_index:
             continue
-        if _unit_mentions_protected_name(_bare_of_marks(unit), names):
+        if unit_mentions_protected_name(_bare_of_marks(unit), names):
             stripped = unit.rstrip()
             trailing_ws = unit[len(stripped) :]
             marks = "".join(re.findall(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?", unit))

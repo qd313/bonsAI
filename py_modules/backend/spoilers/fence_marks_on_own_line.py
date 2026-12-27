@@ -53,7 +53,10 @@ def _spelled(found: "re.Match[str]") -> str:
     space goes in between: a colon goes, other marks stay as words."""
     after = found.string[found.end() : found.end() + 1]
     gap = " " if found.group(2) or after not in ("", " ", "\t", "\r", "\n", "`", "~") else ""
-    return found.group(1) + "bonsai-spoiler" + gap
+    before = found.string[found.string.rfind("\n", 0, found.start()) + 1 : found.start()]
+    # A cover of tildes glued to a sentence gets its own line; the backticks get theirs further down.
+    glued = found.group(1)[0] == "~" and before.strip() and not _LIST_OR_QUOTE_RE.match(before)
+    return ("\n" if glued else "") + found.group(1) + "bonsai-spoiler" + gap
 
 
 def spell_cover_names(text: str) -> str:

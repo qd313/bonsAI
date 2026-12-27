@@ -38,6 +38,7 @@ import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCa
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 import {
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
+  LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
 } from "./OllamaWhereAiRunsSection.constants";
 import { startLocalOllamaSetup, starterSetBox, starterSetNotices } from "../models/localOllamaStarterSet";
@@ -52,7 +53,7 @@ import {
   internetDownloadsAreOn,
   timesDownloadsSwitchedOff,
 } from "../downloads/downloadNotice";
-import { UPDATE_AI_NOTICES, repairAiBox, updateOllamaBox } from "../downloads/downloadSites";
+import { REPAIR_AI_NOTICES, UPDATE_AI_NOTICES, repairAiBox, updateOllamaBox } from "../downloads/downloadSites";
 import { useRunningJob } from "../downloads/runningJobs";
 import { useReadPaceMs } from "../downloads/stoppingPace";
 import { lastRunningOllamaSetupStatus, OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
@@ -145,9 +146,9 @@ export function useLocalOllamaSetupFlow({
   };
   const runLocalSetupInPlace = useCallback(
     (
-      profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+      profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED | typeof LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
       returnId: ModalReturnFocusId,
-      opts?: { offerStarterModels?: boolean; installedModels?: readonly string[]; repair?: boolean }
+      opts?: { offerStarterModels?: boolean; installedModels?: readonly string[] }
     ) => {
       // A start still unanswered counts as busy too: a tab just built again may not show the run yet.
       if (localSetupBusy || Date.now() < startingUntil) return;
@@ -167,7 +168,9 @@ export function useLocalOllamaSetupFlow({
             setLocalSetupStatus({ phase: "failed", stage: "", profile, error: DOWNLOADS_OFF_FAILED_LINE, done: true });
           }
           const go = await rememberReturnWhileBoxOpens(returnId, () =>
-            confirmDownload(UPDATE_AI_NOTICES, opts?.repair ? repairAiBox(off) : updateOllamaBox(opts?.installedModels ?? [], off))
+            profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR
+              ? confirmDownload(REPAIR_AI_NOTICES, repairAiBox(off))
+              : confirmDownload(UPDATE_AI_NOTICES, updateOllamaBox(opts?.installedModels ?? [], off))
           );
           if (!go) return;
         }

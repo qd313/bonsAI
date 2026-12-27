@@ -105,7 +105,7 @@ import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll"
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
-import { checkThatFailed, deckAiState, needsRepair, type DeckAiState } from "./deckAiState";
+import { checkThatFailed, deckAiState, needsRepair, noteDeckAiCheck, type DeckAiState } from "./deckAiState";
 import { FailureLines, RealError } from "../../shared/failureWords";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
@@ -128,6 +128,7 @@ import {
   TEST_CONNECTION_TIMEOUT_SECONDS,
   LOCAL_LOOPBACK_CONNECTION_TEST_RPC_EXTRA_MS,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+  LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
 } from "./OllamaWhereAiRunsSection.constants";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
@@ -235,6 +236,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const recordStatus = (status: ConnectionStatus | null, testedAddress: string | null | undefined) => {
     const next = { status, address: testedAddress };
     latestTestedRef.current = next;
+    noteDeckAiCheck(status, testedAddress);
     setTested(next);
   };
   /** The check running now, so an Install press made before it answered can wait for it. */
@@ -561,10 +563,10 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     }
     const known = statusForAddress(latestTestedRef.current, address);
     const state = deckAiState(known);
-    runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
+    const profile = needsRepair(state) ? LOCAL_OLLAMA_SETUP_PROFILE_REPAIR : LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED;
+    runLocalSetupInPlace(profile, "ollama-local-setup", {
       offerStarterModels: state === "missing" || (state === "ready" && !known?.models?.length),
       installedModels: known?.models ?? [],
-      repair: needsRepair(state),
     });
   };
 
@@ -579,7 +581,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // re-runs from the settingsLoaded dependency and probes exactly once, for the real values.
   useEffect(() => {
     if (!settingsLoaded) return;
-    if (autoProbeModeRef.current === ollamaLocalOnDeck) return;
+    // Back on this Deck with nothing held for it (a PC's test took its place): check again, or the button stays "Checking…".
+    const nothingHeld = ollamaLocalOnDeck && !probeInFlightRef.current && statusForAddress(latestTestedRef.current, address) == null;
+    if (autoProbeModeRef.current === ollamaLocalOnDeck && !nothingHeld) return;
     const target = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
     if (!target) return;
     autoProbeModeRef.current = ollamaLocalOnDeck;

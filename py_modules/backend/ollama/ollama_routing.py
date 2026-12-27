@@ -186,7 +186,7 @@ BLOCKED_PULL_CATALOG_TAGS = frozenset(
 _DEPRIORITIZED_OLLAMA_BASES = frozenset({"tinyllama", "orca-mini", "vicuna", "phi"})
 
 _VALID_SETUP_PULL_PROFILES = frozenset(
-    {"tier1_essentials", "tier2_multimodal", "update_installed"}
+    {"tier1_essentials", "tier2_multimodal", "update_installed", "repair"}
 )
 
 

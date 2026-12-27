@@ -63,6 +63,8 @@ How it works:
    one until it is restarted, so the "restart" stage (`restart_server_onto_new_binary()`, in
    ollama_server_restart.py) stops it and starts it again, and the run ends by writing the
    version now answering and one plain result sentence into the status for the tab to show.
+   "Repair the AI" (profile "repair") is the program only: it is downloaded and put in place anew, the running
+   server is stopped and started whatever version it says (`replace_every_server()`), and no model is touched.
 5. Cancelling is checked constantly throughout every stage (including once more before the restart), and anything that goes wrong, or gets
    cancelled, is caught by one wrapping try/except and turned into a plain status a person can
    read on the tab, rather than an unhandled error. After a person's Cancel, once that status is
@@ -114,7 +116,7 @@ from backend.ollama.ollama_catalog_service import keep_own_library_for_update
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
-    restart_server_onto_new_binary, stop_stuck_server,
+    replace_every_server, restart_server_onto_new_binary, stop_stuck_server,
     try_restart_ollama_user_service,
 )
 
@@ -881,12 +883,13 @@ async def run_local_setup(
         state["profile"] = profile
         await emit_stage("check")
         is_update_installed = prof == "update_installed"
+        is_repair = prof == "repair"  # the program only: no model is downloaded, updated or removed
         is_custom = prof == "custom"
         if is_custom:
             tags = [str(t).strip() for t in (state.get("pull_tags") or []) if str(t).strip()]
             if not tags:
                 raise RuntimeError("Custom pull profile requires pull_tags.")
-        elif is_update_installed:
+        elif is_update_installed or is_repair:
             tags = []
         else:
             tags = setup_recommended_pull_tags(prof)
@@ -904,6 +907,8 @@ async def run_local_setup(
         log(f"[bonsAI] Model blobs store: {models_dir} (override with OLLAMA_MODELS).")
         if is_update_installed:
             log("[bonsAI] Profile 'update_installed': refresh Ollama binary, then re-pull each locally installed tag.")
+        elif is_repair:
+            log("[bonsAI] Profile 'repair': download the Ollama program again and start it. No model is touched.")
         elif is_custom:
             log(f"[bonsAI] Profile 'custom': {len(tags)} selected pull(s).")
         else:
@@ -924,7 +929,7 @@ async def run_local_setup(
                 state=state,
                 log=log,
                 cancelled=cancelled,
-                force_reinstall=is_update_installed,
+                force_reinstall=is_update_installed or is_repair,
             )
             mark_piece(state, "ollama", "done")
         installed_now = state.get("stage") == "install"
@@ -935,10 +940,11 @@ async def run_local_setup(
         # The new program file does nothing until the server that is already running is replaced
         # (seen on the Deck: file 0.40.2, server still 0.34.1 after three days).
         restart_info: dict[str, Any] = {}
-        if installed_now and probe_ollama_http_ok(DEFAULT_BASE):
+        if is_repair or (installed_now and probe_ollama_http_ok(DEFAULT_BASE)):
             state["stage"] = "restart"
             await emit_stage("restart")
-            restart_info = await asyncio.to_thread(lambda: restart_server_onto_new_binary(log, ollama_bin, _serve_control(log, ollama_bin)))
+            control = _serve_control(log, ollama_bin)
+            restart_info = await asyncio.to_thread(lambda: replace_every_server(log, control) if is_repair else restart_server_onto_new_binary(log, ollama_bin, control))
 
         state["stage"] = "service"
         await emit_stage("service")
@@ -971,16 +977,18 @@ async def run_local_setup(
             state["total_pull_steps"] = len(tags)
             if not tags:
                 log("[bonsAI] No models from Ollama's own library to update. Use AI models (on the AI tab), or the starter set there, to install one.")
-                state["stage"] = "complete"
-                state["phase"] = "done"
-                state["done"] = True
-                state["current_tag"] = ""
-                record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
-                log("[bonsAI] Local Ollama update finished (binary refresh only).")
-                await emit_stage("complete")
-                return
+            else:
+                log(f"[bonsAI] Re-pulling {len(tags)} installed tag(s) for updates…")
 
-            log(f"[bonsAI] Re-pulling {len(tags)} installed tag(s) for updates…")
+        if is_repair or (is_update_installed and not tags):  # the program was the whole job
+            state["stage"] = "complete"
+            state["phase"] = "done"
+            state["done"] = True
+            state["current_tag"] = ""
+            record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
+            log(f"[bonsAI] Local Ollama {'repair' if is_repair else 'update'} finished (program only).")
+            await emit_stage("complete")
+            return
 
         state["stage"] = "pull"
         await emit_stage("pull", {"pull_steps": len(tags)})

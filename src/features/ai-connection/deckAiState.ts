@@ -2,7 +2,9 @@
  * Title: What is known of this Deck's own AI, and the words that go with it
  *
  * Purpose: Read the last connection check as one of five states (not checked yet, answers, never set up, silent,
- * broken) and say for each what the button reads, what its help line says and what the red connection line says.
+ * broken) and say for each what the button reads, what its help line says and what the red connection line says. While
+ * nothing is known the button reads "Checking…"; an AI that answered a few minutes ago keeps "Update the AI" while the
+ * check on opening runs.
  *
  * Used for: OllamaLocalSetupBlock.tsx (the button), OllamaConnectionLine.tsx (the line), OllamaWhereAiRunsSection.tsx (what
  * the press does) and ollamaSetupJob.ts (the running card's title).
@@ -14,6 +16,7 @@
  * Does not: Check anything, or speak of an AI on a PC.
  */
 import { errorLine, isCallTimeout } from "../../shared/failureWords";
+import { OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP } from "../settings/bonsaiSettingsSchema";
 import { REPAIR_WORDS } from "../downloads/downloadSites";
 import type { ConnectionStatus } from "./OllamaWhereAiRunsSection.types";
 
@@ -41,8 +44,31 @@ export function needsRepair(state: DeckAiState): boolean {
   return state === "silent" || state === "broken";
 }
 
-/* What the button reads, its name for a screen reader, and its help line. Before the first check it has the everyday name. */
+/*
+ * When a check last found this Deck's AI answering, kept while the plugin is loaded (closing Quick Access keeps it), so
+ * the button of a working AI does not flash "Checking…" at every opening. A check that finds anything else forgets it.
+ */
+const ANSWERED_RECENTLY_MS = 10 * 60_000;
+let answeredAt: number | null = null;
+
+/* In: a check's answer and the address it was tested with. Only this Deck's own AI is remembered. */
+export function noteDeckAiCheck(status: ConnectionStatus | null, address: string | null | undefined): void {
+  if (status && address?.trim() === OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP) answeredAt = status.reachable ? Date.now() : null;
+}
+
+/* What the button goes by: the check's answer, and while there is none, what a check found minutes ago. */
+export function buttonAiState(status: ConnectionStatus | null): DeckAiState {
+  if (status) return deckAiState(status);
+  return answeredAt !== null && Date.now() - answeredAt < ANSWERED_RECENTLY_MS ? "ready" : "unchecked";
+}
+
+export function resetDeckAiCheckForTests(): void {
+  answeredAt = null;
+}
+
+/* What the button reads, its name for a screen reader, and its help line. A press while it reads "Checking…" waits. */
 export function setupButtonWords(state: DeckAiState): { name: string; aria: string; help?: string } {
+  if (state === "unchecked") return { name: "Checking…", aria: "Checking the AI on this Deck" };
   if (state === "missing") {
     return {
       name: "Install Ollama",

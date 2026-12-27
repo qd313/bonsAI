@@ -17,6 +17,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 import { sitesLine } from "../downloads/siteLine";
+import { OLLAMA_PROGRAM_SITES } from "../downloads/downloadSites";
 import { DOWNLOADS_OFF_FAILED_LINE } from "../downloads/downloadNotice";
 import { FailureLines, RealError, splitFailure } from "../../shared/failureWords";
 import { textPx } from "../../styles/textPx";
@@ -29,6 +30,8 @@ const SUCCESS_TEXT = "#86efac";
  * text, not the job card, so it has room for all five and never ends "and N more".
  */
 const SITES_LINE = sitesLine(["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai", "cloudflarestorage.com"], "and", 90);
+/** While the button reads "Repair the AI" the press reaches only the program's sites: no model is downloaded. */
+const REPAIR_SITES_LINE = sitesLine(OLLAMA_PROGRAM_SITES.split(", "), "and", 90);
 const LINE: CSSProperties = { fontSize: textPx(11), lineHeight: 1.35 };
 
 /** Backticks in the back end's error text are for a terminal, not for a person. */
@@ -97,7 +100,7 @@ export function OllamaSetupStatusLine({
         </div>
       )}
       <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", lineHeight: 1.35 }}>
-        {SITES_LINE}
+        {quiet ? REPAIR_SITES_LINE : SITES_LINE}
       </div>
     </div>
   );

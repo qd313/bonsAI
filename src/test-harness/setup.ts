@@ -3,6 +3,7 @@ import { cleanup, configure } from "@testing-library/react";
 import { dispatchFakeRpc, resetFakeDeckyRpc } from "./fakeDeckyRpc";
 import { resetLeftEdgeForTests } from "../shared/dpad/leftEdge";
 import { resetOllamaSetupJobForTests } from "../features/ai-connection/ollamaSetupJob";
+import { resetDeckAiCheckForTests } from "../features/ai-connection/deckAiState";
 import { resetRunningJobsForTests } from "../features/downloads/runningJobs";
 import { resetKbLibraryJobForTests } from "../features/knowledge-library/knowledgeLibraryJob";
 import { resetVoiceInstallJobForTests } from "../features/voice/voiceInstallJob";
@@ -74,6 +75,8 @@ afterEach(() => {
   resetLeftEdgeForTests();
   // A run one test left going must not open the next test's Ollama tab on its job card, nor stay on the bar (plan 105 D4).
   resetOllamaSetupJobForTests();
+  // What one test's check found of the Deck's AI must not name the next test's button.
+  resetDeckAiCheckForTests();
   resetKbLibraryJobForTests();
   resetVoiceInstallJobForTests();
   resetRunningJobsForTests();

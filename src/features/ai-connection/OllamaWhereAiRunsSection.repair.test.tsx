@@ -2,15 +2,16 @@
  * Title: While this Deck's AI is silent or broken the button reads "Repair the AI"
  *
  * Purpose: Draw the real section with an AI that is installed and does not work, and check what a person reads and what
- * the press does: one box that says the models stay, then the update run, and never the starter models. Mock-up board
- * 25, tab 2. Also the line's amber while the run starts the AI again (board 21, tab 4).
+ * the press does: one box that says the models stay, then the repair run (the AI program only), and never the starter
+ * models. The box, the running card and the line after a failure name only the sites the program comes from, never the
+ * model library. Mock-up board 25, tab 2. Also the line's amber while the run starts the AI again (board 21, tab 4).
  *
  * Used for: deckAiState.ts, OllamaLocalSetupBlock.tsx, useLocalOllamaSetupFlow.tsx, downloadSites.ts (repairAiBox).
  *
  * Solves: An installed AI that did not answer was offered as "Install Ollama", and the press first asked about 6.9 GB
  * of starter models.
  *
- * Does not: Stop or start a real AI (tests/test_ollama_update_restart.py), or walk the tab (the jobWalk and lostFocus
+ * Does not: Stop or start a real AI (tests/test_ollama_repair_run.py), or walk the tab (the jobWalk and lostFocus
  * tests do: the button is the same stop under another name).
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -29,9 +30,12 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harn
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import { setDownloadPermissionBridge } from "../downloads/downloadNotice";
+import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 
 const WORDS = "Downloads the AI program again, about 1.5 GB, and starts it. Your models stay.";
 const SILENT = { reachable: false, error: "The AI on this Deck did not answer.", failure: "refused", real_error: "URLError: [Errno 111] Connection refused" };
+const PROGRAM_SITES = "ollama.com, github.com, githubusercontent.com";
+const MODEL_SITES = /ollama\.ai|cloudflarestorage|models you have installed/;
 const BROKEN = { reachable: false, error: "The AI on this Deck answers with an error.", failure: "error", real_error: "HTTP 500: model runner stopped" };
 
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
@@ -67,7 +71,7 @@ beforeEach(() => {
   status = { phase: "idle", stage: "", profile: "", done: true };
   setRpcHandler("get_local_ollama_setup_status", () => status);
   setRpcHandler("start_local_ollama_setup", () => {
-    status = { phase: "running", stage: "install", profile: "update_installed", done: false };
+    status = { phase: "running", stage: "install", profile: "repair", done: false };
     return { accepted: true };
   });
   markSettingsLoaded();
@@ -94,7 +98,7 @@ describe.each([
     expect(screen.queryByText(/Starter setup|PC IP/)).toBeNull();
   });
 
-  it("asks one question, never about the starter models, and its yes runs the update as a repair", async () => {
+  it("asks one question, never about the starter models, and its yes runs a repair of the program only", async () => {
     draw();
     const button = await screen.findByText("Repair the AI");
     await act(async () => void fireEvent.click(button));
@@ -102,15 +106,55 @@ describe.each([
     expect(hoisted.modals).toHaveLength(1);
     const box = hoisted.modals[0].props;
     expect([box.title, box.actionLabel]).toEqual(["Repair the AI?", "Repair"]);
-    expect(render(<>{box.body as React.ReactElement}</>).container.textContent).toContain(WORDS);
+    const words = render(<>{box.body as React.ReactElement}</>).container.textContent!;
+    expect(words).toContain(WORDS);
+    expect(words).toContain(PROGRAM_SITES);
+    expect(words).not.toMatch(MODEL_SITES);
     expect(runs()).toEqual([]);
     await act(async () => (box.onAction as () => void)());
     await settle();
-    expect(runs()).toEqual(["update_installed"]);
+    expect(runs()).toEqual(["repair"]);
     expect(await screen.findByText("Repairing the AI")).toBeTruthy();
+    expect(document.body.textContent).toContain("githubusercontent.com");
+    expect(document.body.textContent).not.toMatch(MODEL_SITES);
     status = { ...status, stage: "service" };
     await waitFor(() => expect(screen.getByText("Starting the AI")).toBeTruthy(), { timeout: 4000 });
   });
+});
+
+it("with Internet downloads off the one box names only the program's sites, and its yes starts the repair", async () => {
+  setRpcHandler("test_ollama_connection", () => SILENT);
+  setDownloadPermissionBridge({
+    enabled: false,
+    kidsLockActive: false,
+    capabilities: { ...DEFAULT_CAPABILITIES, internet_downloads: false },
+    setCapabilities: () => {},
+    onBeforeDeckyModal: () => {},
+    onCompleteDeckyModalClose: (close) => close(),
+  });
+  draw();
+  const button = await screen.findByText("Repair the AI");
+  await act(async () => void fireEvent.click(button));
+  await settle();
+  const box = hoisted.modals[0].props;
+  expect(box.title).toBe("Turn on internet downloads?");
+  const words = render(<>{box.body as React.ReactElement}</>).container.textContent!;
+  expect(words).toContain(`Pressing Turn on and download starts the repair now. ${WORDS}`);
+  expect(words).toContain(PROGRAM_SITES);
+  expect(words).not.toMatch(MODEL_SITES);
+  await act(async () => (box.onAction as () => void)());
+  await settle();
+  expect(runs()).toEqual(["repair"]);
+});
+
+it("a repair that lost the Internet says so, names no model site, and a tab drawn mid-repair still calls it a repair", async () => {
+  setRpcHandler("test_ollama_connection", () => SILENT);
+  status = { phase: "running", stage: "install", profile: "repair", done: false };
+  draw();
+  expect(await screen.findByText("Repairing the AI")).toBeTruthy();
+  status = { phase: "failed", stage: "install", profile: "repair", done: true, error: "Ollama's download did not finish, so nothing was installed." };
+  await waitFor(() => expect(screen.getByText(/did not finish, so nothing was installed/)).toBeTruthy(), { timeout: 4000 });
+  expect(screen.getByText(/^From ollama\.com/).textContent).not.toMatch(MODEL_SITES);
 });
 
 it("an AI on a PC shows the real error in small letters under the plain words", async () => {

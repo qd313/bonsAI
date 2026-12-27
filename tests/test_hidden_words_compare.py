@@ -21,6 +21,7 @@ from pathlib import Path
 from script_loader import REPO_ROOT, find_script, load_script
 
 compare = load_script("compare", "hidden_words_compare")
+hw_drive = load_script("hw_drive", "hidden_words_drive")
 hw_answers = sys.modules["hw_answers"]
 hw_count = sys.modules["hw_count"]
 
@@ -113,6 +114,13 @@ class LeakInTheDriverTest(unittest.TestCase):
         self.assertFalse(any("bonsai-spoiler" in t for t in bad_live))
         self.assertNotIn("SECNAM2", thinking)
         self.assertIn("SECNAM2", bad_thinking)
+
+
+class OlderCodeTest(unittest.TestCase):
+    def test_a_released_version_gets_as_many_values_as_it_knows(self):
+        """0.7.0's last cleaning step took no earlier questions: the run stopped there with nothing compared."""
+        self.assertEqual(hw_drive.as_many_as_it_takes(lambda a, b: (a, b), 1, 2, 3), (1, 2))
+        self.assertEqual(hw_drive.as_many_as_it_takes(lambda a, b, c: (a, b, c), 1, 2, 3), (1, 2, 3))
 
 
 class ReaderFollowsTheBubbleTest(unittest.TestCase):

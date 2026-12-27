@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
+import inspect
 import logging
 import sys
 import threading
@@ -119,6 +120,11 @@ def _load(tree: Path):
     return types.SimpleNamespace(**{k: v for k, v in locals().items() if k != "tree"})
 
 
+def as_many_as_it_takes(function, *values):
+    """``function`` with as many of ``values`` as its code knows: a released version may take one fewer at the end."""
+    return function(*values[: len(inspect.signature(function).parameters)])
+
+
 def drive(be, case: dict, table: _Table, plant: bool) -> dict:
     """One case through the live publisher and the finishing steps."""
     raw, question, mode = case["raw"], case["question"], case["mode"]
@@ -149,7 +155,8 @@ def drive(be, case: dict, table: _Table, plant: bool) -> dict:
     result = be.ask_with_fake_pieces(raw, mode=mode)
     text = str(result.get("response") or "")
     if result.get("success"):
-        text = be.loop.run_until_complete(be.take_out_power_suggestion_and_cover_ending(
+        text = be.loop.run_until_complete(as_many_as_it_takes(
+            be.take_out_power_suggestion_and_cover_ending,
             text, raw, False, False, question, False, "", logging.getLogger("hidden_words"), []))[0]
         if names:
             text = be.cover_named_spoilers(text, names)

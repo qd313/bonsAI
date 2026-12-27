@@ -1,0 +1,377 @@
+{
+ "about": "Which texts name a protected name when read the way a person sees them: marks for bold, italics, struck out, code and links off, apostrophes and white space alike, a single line break inside a paragraph too, hyphen, underscore and space between the words of a name alike. The back end (reads_as_name, tests/test_protected_name_spellings.py) and the screen (readsAsName, src/features/spoilers/protectedNameSpellings.test.tsx) run the same cases. 'named' must be found, 'not_named' must not.",
+ "named": [
+  {
+   "why": "as in the notes",
+   "name": "Soul Master",
+   "text": "The Soul Master waits."
+  },
+  {
+   "why": "one word bold",
+   "name": "Soul Master",
+   "text": "The Soul **Master** waits."
+  },
+  {
+   "why": "other word bold",
+   "name": "Soul Master",
+   "text": "The **Soul** Master"
+  },
+  {
+   "why": "both italic",
+   "name": "Soul Master",
+   "text": "The *Soul* *Master*"
+  },
+  {
+   "why": "italic with underscores",
+   "name": "Soul Master",
+   "text": "The _Soul_ Master"
+  },
+  {
+   "why": "bold with underscores",
+   "name": "Soul Master",
+   "text": "The __Soul__ Master"
+  },
+  {
+   "why": "half a word bold",
+   "name": "Soul Master",
+   "text": "The Soul **Ma**ster"
+  },
+  {
+   "why": "struck out",
+   "name": "Soul Master",
+   "text": "~~Soul~~ Master"
+  },
+  {
+   "why": "code marks on one word",
+   "name": "Soul Master",
+   "text": "`Soul` Master"
+  },
+  {
+   "why": "link on one word",
+   "name": "Soul Master",
+   "text": "[Soul](x) Master"
+  },
+  {
+   "why": "link with brackets in its address",
+   "name": "Soul Master",
+   "text": "[Soul](https://example.com/a_(b)) Master"
+  },
+  {
+   "why": "link by number",
+   "name": "Soul Master",
+   "text": "[Soul][1] Master"
+  },
+  {
+   "why": "image mark in front",
+   "name": "Soul Master",
+   "text": "![Soul](x.png) Master"
+  },
+  {
+   "why": "two spaces",
+   "name": "Soul Master",
+   "text": "Soul  Master"
+  },
+  {
+   "why": "a hard space",
+   "name": "Soul Master",
+   "text": "Soul\u00a0Master"
+  },
+  {
+   "why": "a hard space written as a code",
+   "name": "Soul Master",
+   "text": "Soul&nbsp;Master"
+  },
+  {
+   "why": "a hard space written as a number",
+   "name": "Soul Master",
+   "text": "Soul&#160;Master"
+  },
+  {
+   "why": "a tab",
+   "name": "Soul Master",
+   "text": "Soul\tMaster"
+  },
+  {
+   "why": "a line break",
+   "name": "Soul Master",
+   "text": "The Soul\nMaster waits."
+  },
+  {
+   "why": "a line break ending in two spaces",
+   "name": "Soul Master",
+   "text": "The Soul  \nMaster waits."
+  },
+  {
+   "why": "a line break after a backslash",
+   "name": "Soul Master",
+   "text": "The Soul\\\nMaster waits."
+  },
+  {
+   "why": "a line break with Windows ends",
+   "name": "Soul Master",
+   "text": "The Soul\r\nMaster waits."
+  },
+  {
+   "why": "a list line that runs on",
+   "name": "Soul Master",
+   "text": "- The Soul\n  Master waits"
+  },
+  {
+   "why": "a quote that runs on",
+   "name": "Soul Master",
+   "text": "> The Soul\n> Master waits"
+  },
+  {
+   "why": "a quote that runs on without its mark",
+   "name": "Soul Master",
+   "text": "> The Soul\nMaster waits"
+  },
+  {
+   "why": "bold across a line break",
+   "name": "Soul Master",
+   "text": "**The Soul\nMaster** waits"
+  },
+  {
+   "why": "a hyphen",
+   "name": "Soul Master",
+   "text": "Soul-Master"
+  },
+  {
+   "why": "a hyphen that does not break",
+   "name": "Soul Master",
+   "text": "Soul\u2011Master"
+  },
+  {
+   "why": "a short dash",
+   "name": "Soul Master",
+   "text": "Soul\u2013Master"
+  },
+  {
+   "why": "an underscore",
+   "name": "Soul Master",
+   "text": "Soul_Master"
+  },
+  {
+   "why": "an underscore with a backslash",
+   "name": "Soul Master",
+   "text": "Soul\\_Master"
+  },
+  {
+   "why": "a line break after a hyphen",
+   "name": "Soul Master",
+   "text": "Soul-\nMaster"
+  },
+  {
+   "why": "an unseen space beside the space",
+   "name": "Soul Master",
+   "text": "Soul\u200b Master"
+  },
+  {
+   "why": "an unseen hyphen inside a word",
+   "name": "Soul Master",
+   "text": "Soul Mas\u00adter"
+  },
+  {
+   "why": "more than one",
+   "name": "Soul Master",
+   "text": "Two **Soul** Masters"
+  },
+  {
+   "why": "owning something",
+   "name": "Soul Master",
+   "text": "The **Soul** Master's trick"
+  },
+  {
+   "why": "a star in front of a list",
+   "name": "Soul Master",
+   "text": "* Soul **Master**"
+  },
+  {
+   "why": "curly apostrophe",
+   "name": "Hooktail's brother",
+   "text": "Hooktail\u2019s brother"
+  },
+  {
+   "why": "letter apostrophe",
+   "name": "Hooktail's brother",
+   "text": "Hooktail\u02bcs brother"
+  },
+  {
+   "why": "apostrophe written as a code",
+   "name": "Hooktail's brother",
+   "text": "Hooktail&rsquo;s brother"
+  },
+  {
+   "why": "curly apostrophe in the notes",
+   "name": "Hooktail\u2019s brother",
+   "text": "Hooktail's brother"
+  },
+  {
+   "why": "curly apostrophe and bold",
+   "name": "Hooktail's brother",
+   "text": "**Hooktail\u2019s** brother"
+  },
+  {
+   "why": "a hyphen in the notes",
+   "name": "Spider-Man",
+   "text": "Spider Man"
+  },
+  {
+   "why": "an underscore for the notes' hyphen",
+   "name": "Spider-Man",
+   "text": "spider_man"
+  },
+  {
+   "why": "a full stop inside the name",
+   "name": "Dr. Fetus",
+   "text": "Dr. **Fetus** waits"
+  },
+  {
+   "why": "a short name in bold",
+   "name": "Sin",
+   "text": "**Sin** is here"
+  },
+  {
+   "why": "a short name over two lines",
+   "name": "The End",
+   "text": "Then The\nEnd comes"
+  },
+  {
+   "why": "a single word name in bold pieces",
+   "name": "Hornet",
+   "text": "Hor**net** waits"
+  }
+ ],
+ "not_named": [
+  {
+   "why": "an empty line between",
+   "name": "Soul Master",
+   "text": "The Soul\n\nMaster waits."
+  },
+  {
+   "why": "an empty quote line between",
+   "name": "Soul Master",
+   "text": "> Soul\n>\n> Master"
+  },
+  {
+   "why": "two lines of a list",
+   "name": "Soul Master",
+   "text": "- Soul\n- Master"
+  },
+  {
+   "why": "two numbered lines",
+   "name": "Soul Master",
+   "text": "1. Soul\n2. Master"
+  },
+  {
+   "why": "a heading above",
+   "name": "Soul Master",
+   "text": "## Soul\nMaster the dodge."
+  },
+  {
+   "why": "a heading below",
+   "name": "Soul Master",
+   "text": "Refill your soul\n## Master tips"
+  },
+  {
+   "why": "two rows of a table",
+   "name": "Soul Master",
+   "text": "| Soul |\n| Master |"
+  },
+  {
+   "why": "two cells of a table",
+   "name": "Soul Master",
+   "text": "| Soul | Master |"
+  },
+  {
+   "why": "a rule between",
+   "name": "Soul Master",
+   "text": "Soul\n---\nMaster"
+  },
+  {
+   "why": "a quote starting",
+   "name": "Soul Master",
+   "text": "Refill your soul\n> Master the dodge."
+  },
+  {
+   "why": "a longer word",
+   "name": "Soul Master",
+   "text": "The Soul Mastery charm"
+  },
+  {
+   "why": "a spaced dash",
+   "name": "Soul Master",
+   "text": "Fill your soul - master the dodge."
+  },
+  {
+   "why": "a long dash",
+   "name": "Soul Master",
+   "text": "Fill your soul\u2014master the dodge."
+  },
+  {
+   "why": "a comma",
+   "name": "Soul Master",
+   "text": "Fill your soul, master the dodge."
+  },
+  {
+   "why": "a web address",
+   "name": "Soul Master",
+   "text": "See https://example.com/wiki/soul-master today."
+  },
+  {
+   "why": "a web address without http",
+   "name": "Soul Master",
+   "text": "See www.example.com/Soul_Master today."
+  },
+  {
+   "why": "a bare domain",
+   "name": "Soul Master",
+   "text": "See soul-master.wiki today."
+  },
+  {
+   "why": "a web address behind a link",
+   "name": "Soul Master",
+   "text": "See [this page](https://example.com/soul-master) today."
+  },
+  {
+   "why": "a file name in code marks",
+   "name": "Soul Master",
+   "text": "Open `soul-master.lua` first."
+  },
+  {
+   "why": "a plain lower case file name in code marks",
+   "name": "Soul Master",
+   "text": "Open `soul_master` first."
+  },
+  {
+   "why": "a path in code marks",
+   "name": "Soul Master",
+   "text": "Open `mods/Soul-Master/init` first."
+  },
+  {
+   "why": "a short name inside a word",
+   "name": "Sin",
+   "text": "A **single** hit."
+  },
+  {
+   "why": "a short name ending a word",
+   "name": "Sin",
+   "text": "A ba**sin** of water."
+  },
+  {
+   "why": "two words that hold the letters",
+   "name": "The End",
+   "text": "Breathe endlessly."
+  },
+  {
+   "why": "a longer word after it",
+   "name": "The End",
+   "text": "The **End**ing"
+  },
+  {
+   "why": "one word of the name only",
+   "name": "Soul Master",
+   "text": "The **Soul** Warrior waits."
+  }
+ ]
+}

@@ -10,12 +10,17 @@ Solves: One place for the question "does this name stand here", so the cover, th
 Does not: Decide which names are protected (strategy_spoiler_policy.py), or cut the answer into sentences and put the
 covers in (response_verify.py).
 
-How it works: a name is found as a whole word or phrase, with or without one more "s". The growing test tries every
-word-started tail of the sentence against the start of each name.
+How it works: a name is found two ways, and either is enough. As written: a whole word or phrase, letter for letter,
+with or without one more "s". As a person reads it (name_reading.py): marks off, and over a line break, so a name can
+run from one sentence unit into the next and both are named. The growing test does the same for the words still being
+typed: every word-started tail is tried against the start of each name.
 """
 
 import re
-from typing import Sequence
+from functools import lru_cache
+from typing import Callable, Sequence
+
+from backend.spoilers.name_reading import growing_from, mentions_as_read
 
 _PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
 
@@ -29,6 +34,11 @@ def _protected_name_pattern(name: str) -> "re.Pattern[str]":
 
 
 def unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
+    return _mentions(unit, tuple(names))
+
+
+@lru_cache(maxsize=4096)  # every sentence already written is asked about again with each piece that arrives
+def _mentions(unit: str, names: tuple[str, ...]) -> bool:
     low = unit.lower()
     return any(_protected_name_pattern(n).search(low) for n in names)
 
@@ -61,3 +71,35 @@ def could_be_growing_into_a_protected_name(unit: str, names: Sequence[str]) -> b
             if name_low.startswith(suffix):
                 return True
     return False
+
+
+def named_units(units: Sequence[str], names: Sequence[str], bare: Callable[[str], str] = str) -> list[bool]:
+    """For each sentence unit, whether it names a protected thing. ``units`` join back to the text they were cut
+    from; ``bare`` takes off a unit what the as-written test should not see."""
+    found = sorted(mentions_as_read("".join(units), names))
+    named: list[bool] = []
+    start = reached = 0  # reached: the furthest end of a name that began before this unit ends
+    next_one = 0
+    for unit in units:
+        end = start + len(unit)
+        while next_one < len(found) and found[next_one][0] < end:
+            reached = max(reached, found[next_one][1])
+            next_one += 1
+        named.append(reached > start or unit_mentions_protected_name(bare(unit), names))
+        start = end
+    return named
+
+
+def letters_of_a_forming_name(units: Sequence[str], names: Sequence[str], bare: Callable[[str], str] = str) -> int:
+    """How many letters at the end of the joined ``units`` to keep back because a name may still be on its way:
+    from the first sentence of it that no cover will take."""
+    text = "".join(units)
+    place = growing_from(text, names)
+    if place is None:
+        return 0
+    start = 0
+    for unit, named in zip(units, named_units(units, names, bare)):
+        if start + len(unit) > place and not named:
+            return len(text) - start
+        start += len(unit)
+    return 0

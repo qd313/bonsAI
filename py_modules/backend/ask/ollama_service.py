@@ -177,7 +177,7 @@ from backend.strategy.strategy_guide_parse import (
     hide_incomplete_strategy_branch_fence,
     hide_incomplete_strategy_checklist_fence,
 )
-from backend.strategy.unread_menu_block import take_out_unread_branch_block
+from backend.strategy.unread_menu_block import covers_stay_covers, take_out_unread_branch_block
 from backend.answer.no_words_answers import CHECKLIST_ALONE_TEXT, NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT
 from backend.answer.terse_bare_menu import hide_bare_branch_menu, split_trailing_bare_branch_menu
 from backend.strategy.cut_box_rest import piece_after_dropped_box, piece_finishes_cut_box
@@ -613,6 +613,8 @@ def post_ollama_chat(
             # to the user as raw JSON. Take the block out for display only -- the diagnosis above has
             # already been logged from the text that still had it. The sentences around it stay.
             text, prose_before, prose_after = take_out_unread_branch_block(text)
+            # Not sure of a cover: only what stood before. Hidden once more, for an earlier list as plain code.
+            text = text if covers_stay_covers(text) else hide_incomplete_strategy_branch_fence(visible_raw).strip()
             logger.info(
                 "ask_ollama: unread menu block removed, prose before=%s after=%s", prose_before, prose_after
             )
@@ -630,6 +632,14 @@ def post_ollama_chat(
             text = hide_incomplete_strategy_checklist_fence(text)
         if strategy_checklist is not None and not end_cut_answer_cleanly(text).strip():
             text = CHECKLIST_ALONE_TEXT  # the screen draws the checklist and no answer bubble
+    elif find_branch_fence_name(ended_visible) >= 0:
+        # A plain question draws no buttons: the list comes out and the words around it stay.
+        kept, before, after = take_out_unread_branch_block(strip_soft_continue_cue(ended_visible).strip())
+        sure = covers_stay_covers(kept)
+        text = kept if sure else text  # not sure: only the words before the list, as it was
+        logger.info("ask_ollama: menu out of a plain answer, before=%s after=%s put_back=%s", before, after, sure)
+        if text == NO_RESPONSE_TEXT or not end_cut_answer_cleanly(text).strip():
+            text = UNREAD_CHOICES_TEXT  # only a list was written: "No response text." would be untrue
     if ended_whole:
         text = end_covers_of_a_finished_answer(text)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.

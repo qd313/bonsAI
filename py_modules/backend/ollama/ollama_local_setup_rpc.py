@@ -108,7 +108,7 @@ async def start_local_ollama_setup(self, data: Any = None):
     if not is_valid_setup_pull_profile(prof):
         out = {
             "accepted": False,
-            "reason": 'Invalid profile: use "tier1_essentials", "tier2_multimodal", or "update_installed".',
+            "reason": 'Invalid profile: use "tier1_essentials", "tier2_multimodal", "update_installed" or "repair".',
         }
         await self._maybe_app_log(
             "local_setup.start",

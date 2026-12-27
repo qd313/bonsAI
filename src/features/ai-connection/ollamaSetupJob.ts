@@ -28,8 +28,8 @@ import { sitesLine } from "../downloads/siteLine";
 import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
 import { isPlainPull, pullResultWords, pullRunTitle } from "./pullRunWords";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
-import { LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
-import { needsRepair, type DeckAiState } from "./deckAiState";
+import { LOCAL_OLLAMA_SETUP_PROFILE_REPAIR, LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
+import type { DeckAiState } from "./deckAiState";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 
 /** The job's id in runningJobs.ts. */
@@ -83,12 +83,14 @@ function leftOutOf(st: LocalOllamaSetupStatus): StarterLeftOut[] {
 /**
  * Every site an Ollama install or update reaches: ollama.com, github.com, githubusercontent.com (where github hands the program
  * file), registry.ollama.ai and cloudflarestorage.com (where the registry hands the model files). The same five are named in
- * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. The status does not say a run pulls only models, so every
- * kind names all five; sitesLine ends "and N more" rather than leave a name out silently.
+ * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. A repair pulls no model and names the first three only.
+ * The status does not say a run pulls only models, so every other kind names all five; sitesLine ends "and N more" rather
+ * than leave a name out silently.
  */
 const OLLAMA_RUN_SITES = [...OLLAMA_PROGRAM_SITES.split(", "), ...OLLAMA_REGISTRY_SITES.split(", ")];
 
 function sitesOf(st: LocalOllamaSetupStatus, kind: RunKind): string {
+  if (kind === "repair") return sitesLine(OLLAMA_PROGRAM_SITES.split(", "));
   const ollama = OLLAMA_RUN_SITES;
   if (kind !== "setup" || leftOutOf(st).includes("voice")) return sitesLine(ollama);
   /* The voice build adds its image's site and its two Ubuntu servers (one "ubuntu.com" here; downloadSites.ts names
@@ -156,13 +158,13 @@ let owners = 0;
 /**
  * Every status the AI tab (or the follower below) reads comes through here. A running one publishes the card;
  * anything else ends it. `before` (what the last check said of the AI before the press) decides "Updating",
- * "Installing" or "Repairing", once, as the run starts.
+ * "Installing", once, as the run starts; a repair says so itself.
  */
 export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, before: DeckAiState = "unchecked"): void {
   lastStatus = st;
   if (st?.phase === "running") {
     if (!runningJob(OLLAMA_SETUP_JOB)) {
-      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : before === "missing" ? "install" : needsRepair(before) ? "repair" : "update";
+      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : st.profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : before === "missing" ? "install" : "update";
     }
     publishJob(OLLAMA_SETUP_JOB, ollamaSetupFace(st, kind), cancelOllamaSetup);
   } else {

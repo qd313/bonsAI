@@ -128,6 +128,7 @@ import {
   TEST_CONNECTION_TIMEOUT_SECONDS,
   LOCAL_LOOPBACK_CONNECTION_TEST_RPC_EXTRA_MS,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+  LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
 } from "./OllamaWhereAiRunsSection.constants";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
@@ -561,10 +562,10 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     }
     const known = statusForAddress(latestTestedRef.current, address);
     const state = deckAiState(known);
-    runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
+    const profile = needsRepair(state) ? LOCAL_OLLAMA_SETUP_PROFILE_REPAIR : LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED;
+    runLocalSetupInPlace(profile, "ollama-local-setup", {
       offerStarterModels: state === "missing" || (state === "ready" && !known?.models?.length),
       installedModels: known?.models ?? [],
-      repair: needsRepair(state),
     });
   };
 

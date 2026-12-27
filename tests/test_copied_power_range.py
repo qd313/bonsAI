@@ -167,6 +167,15 @@ class PowerQuestionTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertTrue(question_may_be_about_power(question))
 
+    def test_a_unit_stuck_to_its_number_is_a_power_question(self):
+        for question in (
+            "surely this little game does not need more than 5w",
+            "it sits at 25fps whatever I change",
+            "is 40Hz better than 60Hz for this one",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(question_may_be_about_power(question))
+
     def test_game_and_crash_questions_are_not(self):
         for question in (
             GAME_Q,

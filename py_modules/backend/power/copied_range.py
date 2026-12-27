@@ -51,7 +51,8 @@ _WIDE_SIGNS_RE = re.compile(
     r"\b(?:deck|it)\b[^?.]{0,20}\bhandle\b|"
     # "can I get 45 out of it", "will it hold 60"
     r"\b(?:get|getting|hit|hold|holds|reach|lock(?:ed)?(?:\s+at)?|do)\s+(?:a\s+)?(?:steady\s+|solid\s+|stable\s+)?"
-    r"(?:30|40|45|50|60|90|120)\b",
+    r"(?:30|40|45|50|60|90|120)\b|"
+    r"\b\d+(?:[.,]\d+)?\s*(?:w|fps|hz|[mg]hz)\b",  # a unit stuck to its number: "5w", "25fps"
     re.IGNORECASE,
 )
 # "lag" is speed unless the sentence is about the network.

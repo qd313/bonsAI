@@ -78,6 +78,7 @@ from backend.ask.ollama_stream_failures import (
 )
 from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
+from backend.ollama.ollama_keep_alive_rule import ai_is_on_this_deck
 from backend.ollama.token_accounting_service import known_window_tokens, resolve_window_tokens
 from backend.ask.ollama_window_fit import (
     MIN_VISIBLE_NUM_PREDICT,
@@ -447,9 +448,11 @@ def _stream_ollama_chat_once(
                     elif any(isinstance(m, dict) and m.get("images") for m in messages):
                         # A picture in the request and nothing back: the AI's picture reader
                         # gave up (the Deck's graphics chip ran out of memory). Say what to try.
+                        # Closing the game only frees memory for an AI on this Deck, not one on a PC.
+                        advice = "Close your game, or set" if ai_is_on_this_deck(url) else "Set"
                         msg = (
-                            "The picture was too big for the AI to read. Close your game, or set "
-                            "Picture quality to Save memory in Settings. Then ask again."
+                            f"The picture was too big for the AI to read. {advice} Picture quality to "
+                            "Save memory in Settings. Then ask again."
                         )
                     else:
                         msg = (

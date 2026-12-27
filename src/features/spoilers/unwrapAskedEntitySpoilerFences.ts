@@ -23,6 +23,10 @@ const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
  */
 export const ASKED_FOR_THE_ENDING = "*the ending*";
 
+/** Whether a cover's words, its own opening mark left out, hold the opening mark of another one. */
+const ranOnOverTheNextCover = (fenceText: string) =>
+  /(?:`{3,}|~{3,}|\s)bonsai-spoiler/i.test(fenceText.replace(/^\s*(?:`{3,}|~{3,})bonsai-spoiler/i, ""));
+
 /** Stands in for a turn's protected names while its notes are not known (`protectedNamesOnceKnown`). */
 const NAMES_NOT_KNOWN_YET = "*names not known yet*";
 
@@ -179,8 +183,9 @@ export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerO
   if (names.includes(NAMES_NOT_KNOWN_YET)) return false;
   if (consent) return true;
   if (noStoryRuleOpensEverything(opts)) return true;
-  /* A cover put over broken marks holds words nobody can place: a name in them opens nothing. */
-  if (isKeptShutCover(fenceText)) return false;
+  /* A cover put over broken marks holds words nobody can place: a name in them opens nothing. Nor in one that ran on
+     over the next cover, its own end mark misplaced: the name may stand in the answer's own words below it. */
+  if (isKeptShutCover(fenceText) || ranOnOverTheNextCover(fenceText)) return false;
   const entity = askedEntityFor(opts);
   if (!entity) return false;
   return coverNamesWhatWasAsked(fenceText, entity, opts.appName || "");
@@ -236,8 +241,10 @@ export function unwrapAskedEntitySpoilerFences(
   const entity = askedEntityFor(opts);
   if (!text) return text;
   if (!consent && !lowNarrativeTitle && !entity) return text;
-  return text.replace(SPOILER_FENCE_RE, (full, body: string) => {
-    if (shouldUnwrapSpoilerFence(full, opts) || shouldUnwrapSpoilerFence(body, opts)) {
+  return text.replace(SPOILER_FENCE_RE, (full: string, body: string, at: number) => {
+    /* Where the mark it ends at opens the next cover, that mark goes along, so the rule above sees that it ran on. */
+    const next = /^`*[ \t]*bonsai[-_]/i.test(text.slice(at + full.length)) ? "```bonsai-spoiler" : "";
+    if (shouldUnwrapSpoilerFence(full + next, opts) || shouldUnwrapSpoilerFence(body + next, opts)) {
       return String(body).replace(/\n$/, "");
     }
     return full;

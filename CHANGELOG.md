@@ -6,12 +6,14 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
+  - [Changed](#changed)
+  - [Fixed](#fixed)
 - [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
   - [What you will notice first](#what-you-will-notice-first)
   - [If you update](#if-you-update)
   - [Added](#added)
-  - [Changed](#changed)
-  - [Fixed](#fixed)
+  - [Changed](#changed-1)
+  - [Fixed](#fixed-1)
   - [Known limits](#known-limits)
 - [\[0.6.0\] - 2026-10-23](#060---2026-10-23)
   - [What it does](#what-it-does)
@@ -21,55 +23,84 @@ All notable changes to this project are documented in this file.
   - [The full list](#the-full-list)
 - [\[0.5.0\] - 2026-07-15](#050---2026-07-15)
   - [Added](#added-1)
-  - [Changed](#changed-1)
-- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
-  - [Fixed](#fixed-1)
   - [Changed](#changed-2)
-- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
-  - [Added](#added-2)
+- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
   - [Fixed](#fixed-2)
   - [Changed](#changed-3)
-- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
-  - [Added](#added-3)
+- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
+  - [Added](#added-2)
   - [Fixed](#fixed-3)
   - [Changed](#changed-4)
-- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
+- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+  - [Added](#added-3)
   - [Fixed](#fixed-4)
   - [Changed](#changed-5)
+- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
+  - [Fixed](#fixed-5)
+  - [Changed](#changed-6)
 - [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
   - [Added](#added-4)
-  - [Changed](#changed-6)
-  - [Fixed](#fixed-5)
-- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
-  - [Added](#added-5)
   - [Changed](#changed-7)
   - [Fixed](#fixed-6)
+- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
+  - [Added](#added-5)
+  - [Changed](#changed-8)
+  - [Fixed](#fixed-7)
 - [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
   - [Added](#added-6)
-  - [Changed](#changed-8)
+  - [Changed](#changed-9)
 - [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
   - [Added](#added-7)
-  - [Changed](#changed-9)
+  - [Changed](#changed-10)
 - [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
   - [Added](#added-8)
-  - [Changed](#changed-10)
+  - [Changed](#changed-11)
 - [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
   - [Added](#added-9)
-  - [Changed](#changed-11)
-  - [Fixed](#fixed-7)
-- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
   - [Changed](#changed-12)
-- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Fixed](#fixed-8)
+- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
   - [Changed](#changed-13)
+- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Changed](#changed-14)
   - [Docs](#docs)
 - [\[Unreleased\] - 2026-04-19](#unreleased---2026-04-19)
   - [Added](#added-10)
-  - [Changed](#changed-14)
-  - [Fixed](#fixed-8)
+  - [Changed](#changed-15)
+  - [Fixed](#fixed-9)
   - [Docs](#docs-1)
 <!-- /toc -->
 
 ## [Unreleased]
+
+### Changed
+
+- **"Sum up this chat" keeps the chats menu open,** and the button says when it is done.
+- **Under parental controls** the two AI model switches stay as you left them.
+- **In story games a suggestion button asks "What should I know about ...?"** about somebody you have only asked about, not how to beat them.
+
+### Fixed
+
+- The waiting time beside a game now comes from that game. A game not timed yet shows no time.
+- "The first time takes a minute or two" shows only the first time.
+- "Show reasoning" no longer flashes "1 s" as a thinking answer ends.
+- "My Deck runs hot" now brings the heat tips.
+- Asking how to save power for a boss fight no longer gets you battery settings.
+- "What else can I try?" remembers the last answer, also while another game is running.
+- After a change of game, a summed-up chat no longer sends the old game's summary along.
+- After you rename or delete a chat, or choose an answer language, the highlight is back where you were right away.
+- Search takes you to the setting itself, not to its section's title.
+- Cancelling a download in a reopened panel no longer throws you to the top of the Search tab.
+- Suggestion buttons no longer show names from another chat or buttons from an old game.
+- The suggestion "How do I make it think" is gone, and the one about your model policy uses the words "Open source only".
+- "Watcher knights are destroying me" gets a boss answer in Auto.
+- "How do I get from Greenpath to Fungal Wastes?" gets a place answer in Auto.
+- "That ice attack froze me solid" no longer asks to read the game's log.
+- "Open Permissions" is gray, no longer a white button that always looks picked.
+- After "Show thinking" the highlight stays on the level you picked.
+- The chosen Speech model is gray like every other choice.
+- The words of the AI models button fit.
+- At Large text "ready 5 min" goes on a second line instead of vanishing.
 
 ## [0.7.0] - 2026-12-26
 

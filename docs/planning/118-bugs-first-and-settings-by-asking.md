@@ -2,7 +2,7 @@
 
 Written 2026-12-25 by the planning chat (Opus 5.6), after your "Yes start that now". Sections 1 to 8 are for you. The rest is for the one running the session.
 
-**Status: RUNNING since 26 December, 16:40, your go ([D162](../audit/maintainer-decisions-locked.md)).** The drawings are on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j). All are picked but one small one on tab 6 of board 25.
+**Status: RUNNING since 26 December, 16:40, your go ([D162](../audit/maintainer-decisions-locked.md)).** The drawings are on [board 25](https://claude.ai/artifact/HuoudnJyTbMtk7yY184s1t) and [board 24](https://claude.ai/artifact/6755AW55Xi6sJhhPcrY67j). All are picked; the last one, the button in "Show details", on 26 December at 17:56: "How it read your question".
 
 **Its pages:** [the one list](assets/118-bug-list.md) of every bug, [the work packages](assets/118-lane-briefs.md), [the first Deck block](assets/118-runbook-block-0.md), [the Deck rows](../testing-plan-118.md), [what was read in the code](assets/118-bug-facts.md), [the facts for the new feature](assets/118-settings-facts.md), [the texts the drawings were made from](assets/118-mockup-briefs.md).
 
@@ -31,6 +31,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 
 **One test: is there a better Deep?** Nothing is built. It stays grey until a way passes.
 **26 December: this session does not run that test.** Another of your chats does it, as plan 119 (branch `refactor/deep-b26`).
+**Answered there, 26 December:** a way with the small AI gave 41 facts of 100 on big questions where Auto gives 29, and a mistake in 15 of 60 answers where Auto has 32. It still guesses when no note fits. Nothing is built; the grey row stays until your go on plan 119.
 
 ## 2. What comes first
 
@@ -181,3 +182,13 @@ Agreed between the two chats on 25 December.
 - **17:00.** Fifteen builders running: packages 5, 2, 3, 4, 6, 7, 8, 9, 10, 17, 21, 22, 28, 29 and 32.
 - **About 17:03.** Deck block 0 started.
 - **The test for Deep is not run here.** Another of your chats does it, as plan 119 on branch `refactor/deep-b26`.
+- **17:10 to 17:50.** The first pieces came back and were joined. The full check before them was green. The app refused some helpers their own copy, so those worked in spare copies.
+- **About 17:18.** 0.7.0 is public. By about 17:40 you had looked at it on the Deck, so a new test build could go on.
+- **17:56.** Your last pick on board 25: "How it read your question".
+- **17:50 to 18:25.** What missed its bar stayed out: the wider crash rule, the rule for mods, "which game is meant" and three memory trials. No new helpers after 17:58, the usage limit was near.
+- **About 17:58.** A full check found three red tests between the joined pieces. The tests were put right; a player would have met nothing.
+- **18:08.** Deck block 0 done: six readings, the seventh half. The Deck was put back and let go.
+- **18:10.** The chat working on Deep finished ([section 1](#1-what-you-get) has its numbers).
+- **18:32.** The full check was green and `experimental` moved to `e2f5579e9`.
+- **About 18:35 to 21:50.** The usage limit: nothing ran.
+- **21:54.** Test build 1 (`e2f5579e9`) is on the Deck. Second readers, the last builders and a Deck driver started.

@@ -3578,7 +3578,7 @@
     "result": {
      "success": true,
      "cancelled": false,
-     "response": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe Knight faces the Radiance and seals the infection away.\n```",
+     "response": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe Knight faces the Radiance and seals the infection away. The power limit can stay low.\n```",
      "app_id": "367520",
      "app_name": "Hollow Knight",
      "app_context": "active",
@@ -3624,8 +3624,8 @@
       "user_image_count": 0,
       "attachment_paths": [],
       "assistant_raw": null,
-      "assistant_after_attachment_format": "The Knight faces the Radiance and seals the infection away.\n{\"tdp_watts\": 9, \"gpu_clock_mhz\": 1000}",
-      "final_response": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe Knight faces the Radiance and seals the infection away.\n```",
+      "assistant_after_attachment_format": "The Knight faces the Radiance and seals the infection away. The power limit can stay low.\n{\"tdp_watts\": 9, \"gpu_clock_mhz\": 1000}",
+      "final_response": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe Knight faces the Radiance and seals the infection away. The power limit can stay low.\n```",
       "applied": {
        "tdp_watts": null,
        "gpu_clock_mhz": null,

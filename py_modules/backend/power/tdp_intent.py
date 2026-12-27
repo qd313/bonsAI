@@ -101,6 +101,28 @@ def without_game_senses(text: str) -> str:
     return _GAME_SENSES_RE.sub(" ", str(text or ""))
 
 
+# "Save power" can be a game's own power: a meter or a move saved for the boss, a wire cut to a laser
+# grid, or anything said about Five Nights at Freddy's, whose nights run on a power meter. Only the
+# words up to the thing in the game are cut, so "... so my battery lasts" further on still counts, and
+# "save power for a long flight", "lower power to the GPU" and "on my Deck" stay Deck talk.
+_SAVE_POWER = r"\b(?:save|saving|reduce|lower|cut)\s+(?:some\s+)?power\b"
+_GAME_POWER_RE = re.compile(
+    _SAVE_POWER + r"\s+(?:(?:for|until|till|before|against)\s+(?:[\w']+\s+){0,3}?"
+    r"(?:boss(?:es)?|fight|battle|finale|phase|wave|round|enem(?:y|ies)|raid|duel|ultimate|attack|combo)\b"
+    r"|to\s+(?:the|a|an|that|this)\s+(?!(?:steam\s*)?deck\b|[cgd]pu\b|apu\b|chip\b|screen\b|display\b|fans?\b)\w+)",
+    re.IGNORECASE,
+)
+_POWER_METER_GAME_RE = re.compile(r"\b(?:fnaf|five\s+nights\s+at\s+freddy['’]?s?)\b", re.IGNORECASE)
+
+
+def without_game_power(question: str, game: str = "") -> str:
+    """``question`` without the words that save or cut a game's own power. ``game`` is the one running."""
+    q = _GAME_POWER_RE.sub(" ", str(question or ""))
+    if _POWER_METER_GAME_RE.search(f"{q} {game}") and not re.search(r"\bdeck\b", q, re.IGNORECASE):
+        q = re.sub(_SAVE_POWER, " ", q, flags=re.IGNORECASE)
+    return q
+
+
 # "the deck of the ship" and a bare "deck" (cards) are not the Steam Deck. Its own menu names it too.
 _DECK_NAMED_RE = re.compile(
     r"\bsteam\s*deck\b|\bsteamos\b|\bqam\b|\bquick\s+access\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)",
@@ -179,7 +201,7 @@ def _has_power_words(text: str, alone: str, pairs: tuple[tuple[str, str], ...]) 
 
 # "stutter" is a performance complaint and nothing else once "stutter step" is cut out. The answer
 # reader below does not take it: advice about stutter alone is no reason to show a power button.
-_QUESTION_ALONE = _POWER_ALONE + r"|\bstutter(?:ing)?\b"
+_QUESTION_ALONE = _POWER_ALONE + r"|\bstutter(?:s|ed|ing|y)?\b"
 
 
 def question_is_about_power_or_performance(question: str) -> bool:
@@ -214,16 +236,27 @@ _ANSWER_PAIRS = _QUESTION_PAIRS + (
 )
 
 # A line or two of lead-in ("Sure thing.", "Here you go:") says nothing either way, so a block
-# after a short lead-in is trusted as before. Real advice is longer than this.
+# after it is trusted. Short is not enough by itself: "Hit the mask, then heal." is a whole game
+# answer. So a short reply counts only when it just hands the block over (nothing, up to three
+# words, or ending in ":") or names a setting.
 _LEAD_IN_CHARS = 120
+_LEAD_IN_WORDS = 3
+_SHORT_ANSWER_ALONE = (
+    _ANSWER_ALONE + r"|\b(?:settings?|performance|watts?|cooler|quieter)\b|\bsav(?:e|es|ing)\s+(?:\w+\s+)?battery\b"
+)
 
 
-def _is_about_power(prose: str) -> bool:
-    """False only when ``prose`` is real advice (longer than a lead-in) that never mentions power."""
+def _is_about_power(prose: str, asked_about_power: bool = False) -> bool:
+    """False when ``prose`` is advice, long or short, that never mentions power. A short reply to
+    somebody who asked about power is never judged by its words."""
     stripped = " ".join(str(prose or "").split())
+    alone = _ANSWER_ALONE
     if len(stripped) <= _LEAD_IN_CHARS:
-        return True
-    return _has_power_words(without_game_senses(stripped), _ANSWER_ALONE, _ANSWER_PAIRS)
+        bare = stripped.rstrip("*_` ")
+        if asked_about_power or bare.endswith(":") or len(bare.split()) <= _LEAD_IN_WORDS:
+            return True
+        alone = _SHORT_ANSWER_ALONE
+    return _has_power_words(without_game_senses(stripped), alone, _ANSWER_PAIRS)
 
 
 def parse_tdp_recommendation(
@@ -232,6 +265,7 @@ def parse_tdp_recommendation(
     tdp_max: int,
     gpu_min_mhz: int,
     gpu_max_mhz: int,
+    asked_about_power: bool = False,
 ) -> Optional[dict]:
     """Parse and clamp TDP recommendations from JSON blocks or natural-language fallbacks."""
     rec = None
@@ -246,7 +280,7 @@ def parse_tdp_recommendation(
             rec = None
         if isinstance(rec, dict) and "tdp_watts" in rec:
             around = text[: fenced.start()] + " " + text[fenced.end() :]
-            if not _is_about_power(around):
+            if not _is_about_power(around, asked_about_power):
                 return None
 
     if rec is None:

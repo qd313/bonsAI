@@ -26,7 +26,7 @@
     {"question": "How is my performance, should I play tank?", "power": false, "game": "A Game", "button_topic": "game"},
     {"question": "My Deck runs hot in Portal 2", "power": true, "button_topic": "general", "told_power": false, "number_advice": false, "deck_tips": true},
     {"question": "How do I save battery life?", "power": true, "button_topic": "battery", "told_power": true, "number_advice": true, "deck_tips": false},
-    {"question": "game stutters on my Deck", "power": true, "button_topic": "troubleshooting", "told_power": false, "number_advice": false, "deck_tips": true},
+    {"question": "game stutters on my Deck", "power": true, "button_topic": "troubleshooting", "told_power": true, "number_advice": false, "deck_tips": true},
     {"question": "Is my Deck thermal throttling in Elden Ring?", "power": true, "button_topic": "thermal", "told_power": true, "number_advice": false, "deck_tips": true},
     {"question": "What TDP should I use for this game?", "power": true, "button_topic": "battery", "told_power": true, "number_advice": true, "deck_tips": true},
     {"question": "My battery drains too fast, what can I change?", "power": true, "button_topic": "battery", "told_power": true, "number_advice": true, "deck_tips": true},

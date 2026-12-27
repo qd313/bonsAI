@@ -35,8 +35,14 @@ from backend.answer.proton_data_advice import (
     question_is_about_proton_data,
 )
 from backend.answer.response_verify import verify_ollama_response
-from backend.power.tdp_intent import parse_tdp_recommendation, strip_tdp_recommendation_block
+from backend.power.tdp_intent import (
+    parse_tdp_recommendation,
+    question_is_about_power_or_performance,
+    strip_tdp_recommendation_block,
+    without_game_power,
+)
 from backend.power.tdp_service import GPU_CLK_MAX_MHZ, GPU_CLK_MIN_MHZ, TDP_MAX_W, TDP_MIN_W
+from backend.prompts.ask_topic_instructions import _user_asks_sweet_spot_tuning
 from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
 
 
@@ -62,6 +68,10 @@ async def take_out_power_suggestion_and_cover_ending(
     applied = None
     loop = asyncio.get_running_loop()
     tmin, tmax, gmin, gmax = TDP_MIN_W, TDP_MAX_W, GPU_CLK_MIN_MHZ, GPU_CLK_MAX_MHZ
+    # Asked about power, so a short reply need not say so itself ("Here is a good starting point.").
+    asked_about_power = question_is_about_power_or_performance(
+        without_game_power(effective_display_question)
+    ) or _user_asks_sweet_spot_tuning(effective_display_question)
 
     def _parse_only() -> Optional[dict]:
         return parse_tdp_recommendation(
@@ -70,6 +80,7 @@ async def take_out_power_suggestion_and_cover_ending(
             tmax,
             gmin,
             gmax,
+            asked_about_power,
         )
 
     rec = None if pyro_asshole else await loop.run_in_executor(None, _parse_only)

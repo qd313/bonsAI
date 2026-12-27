@@ -104,7 +104,8 @@ function isSpoilerInfo(info: string): boolean {
 export function normalizeIncompleteInline(source: string): string {
   let t = source;
   const doubleStars = (t.match(/\*\*/g) || []).length;
-  if (doubleStars % 2 === 1) t += "**";
+  /* One of the two closing stars has arrived: only the other is missing, or the stars show for a moment. */
+  if (doubleStars % 2 === 1) t += /[^*\s]\*$/.test(t) ? "*" : "**";
   const withoutDouble = t.replace(/\*\*/g, "");
   const singleStars = (withoutDouble.match(/\*/g) || []).length;
   if (singleStars % 2 === 1) t += "*";
@@ -218,7 +219,8 @@ export function prepareStreamMarkdown(
     else if (opts.unwrapOpenSpoilerFence?.(source.slice(open.start))) shownRaw += source.slice(open.bodyStart).trim();
     else waitChip = { kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL };
   }
-  shownRaw = shownRaw.trimEnd();
+  /* Stars just typed, with no word behind them yet, are left off: they would stand as stars until the word came. */
+  shownRaw = shownRaw.trimEnd().replace(/(^|\s)\*{1,2}$/, "$1").trimEnd();
   /* Where the last block or mark's line ends: only the words after it may hold a bold mark still being written. */
   const settled = endOfLastFence(shownRaw);
   /* Words above a waiting box are finished: they get no closers, as in the finished answer. */

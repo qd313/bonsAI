@@ -1,13 +1,13 @@
 /**
  * Title: While an answer is written, nothing stands for a moment that does not belong there
  *
- * Purpose: Draws answers letter by letter and looks at every moment for a flash: the box that says a code block is
- * coming where a hidden part comes.
+ * Purpose: Draws answers letter by letter and looks at every moment for two flashes: the box that says a code block
+ * is coming where a hidden part comes, and the stars of a bold word.
  *
  * Used for: buildAnswerBubbleElement, undecidedFenceOpener.ts and streamMarkdownPrepare.ts.
  *
  * Solves: with a blank between the marks and the cover's name, "Code block incoming…" stood until the name was
- * whole.
+ * whole; and "**Bold:**" showed its stars when one of its two closing stars had arrived.
  *
  * Does not: Test the typing effect (marksWhileWriting does) or the back end's live text (tests/ does).
  */
@@ -61,4 +61,13 @@ describe("no flash while an answer is written", () => {
     });
   }
 
+  for (const reply of [
+    "**Bold:** press A.",
+    "Go left.\n\n**Tip:** wait for the bell.\n- **Then:** jump.",
+    "A **very long warning** stands here.",
+  ]) {
+    it(`no stars of a bold word: ${JSON.stringify(reply.slice(0, 16))}`, () => {
+      expect(moments(reply, /\*/)).toEqual([]);
+    });
+  }
 });

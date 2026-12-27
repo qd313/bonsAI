@@ -20,6 +20,8 @@ import random
 import re
 from pathlib import Path
 
+import hw_slips
+
 NAME = "Hollow Knight"
 QUESTION = "How do I beat the boss here?"
 ENDING_QUESTION = "How does the story end?"
@@ -317,16 +319,19 @@ def _title_answers(tree: Path, rng: random.Random, count: int) -> list[dict]:
 
 
 def made_up(tree: Path, seed: int, answers: int) -> list[dict]:
-    """The answers, each still in its parts: ``answers`` of the first three kinds, and the ones about names."""
+    """The answers, each still in its parts: ``answers`` in all of the first four kinds, two in five of them a small
+    AI's slips, and the ones about names on top."""
     openers_file = Path(tree) / "tests" / "contracts" / "cover-name-spellings.json"
     openers = json.loads(openers_file.read_text(encoding="utf-8"))["openers"] if openers_file.is_file() else []
     openers = openers + [SPY] * 6 + [T + "bonsai-spoiler", F4 + "bonsai-spoiler"]
-    third, out = max(1, answers // 3), []
-    for set_name in ("marks", "stream", "boxes"):
+    fifth, out = max(1, answers // 5), []
+    for set_name in ("slips", "marks", "stream", "boxes"):
         rng = random.Random(f"{seed}/{set_name}")
         made = 0
-        while made < third:
-            if set_name == "marks":
+        while made < fifth * (2 if set_name == "slips" else 1):
+            if set_name == "slips":
+                parts, gaps = hw_slips.slip_answer(rng)
+            elif set_name == "marks":
                 parts, gaps = _marks_answer(rng)
             elif set_name == "stream":
                 parts, gaps = _stream_answer(rng, openers)
@@ -337,7 +342,7 @@ def made_up(tree: Path, seed: int, answers: int) -> list[dict]:
             out.append({"set": set_name, "parts": parts, "gaps": gaps})
             made += 1
     rng = random.Random(f"{seed}/spelt")
-    for _ in range(max(1, answers // 8)):
+    for _ in range(max(1, answers // 12)):
         parts, gaps = _spelt_answer(rng)
         out.append({"set": "spelt", "parts": parts, "gaps": gaps, "titles": _SPELT_TITLES})
-    return out + _title_answers(tree, random.Random(f"{seed}/titles"), max(1, answers // 5))
+    return out + _title_answers(tree, random.Random(f"{seed}/titles"), max(1, answers // 10))

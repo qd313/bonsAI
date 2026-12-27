@@ -31,11 +31,6 @@ def _read(open_text: str, shut_text: str = ""):
     return hw_count.reading(open_text, shut_text)
 
 
-def _outside_covers(raw: str) -> str:
-    """The answer without its tidy covers: a mark on its own line, words, the same mark on its own line."""
-    return re.sub(r"(```|~~~)bonsai-spoiler\n.*?\n\W*\1", "", raw, flags=re.S)
-
-
 class AnswersTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -54,13 +49,62 @@ class AnswersTest(unittest.TestCase):
             self.assertTrue(all(bool(c["titles"]) == way.endswith("found") for c in cases), way)
 
     def test_every_answer_is_also_run_asking_about_a_name_its_own_words_say(self):
-        asked = [c for c in self.cases if c["way"].startswith("asked")]
+        asked = [c for c in self.cases if c["way"].startswith("asked") and c["set"] != "fixed"]
         for case in asked:
             self.assertEqual(case["question"], "How do I beat Grimthak?")
             self.assertNotIn("Grimthak", " ".join(case["titles"]) + case["written"])
-            self.assertIn("Grimthak", _outside_covers(case["raw"]), case["raw"])
+            lines = [line for line in case["raw"].split("\n") if "Grimthak" in line]
+            self.assertTrue(lines, case["raw"])  # a line of its own, never the body of a tidy cover
+            self.assertNotRegex(case["raw"], r"bonsai-spoiler\n[^\n]*Grimthak[^\n]*\n[ >]*(```|~~~)")
         self.assertTrue(any(re.search(r"(?m)^- Grimthak", c["raw"]) for c in asked), "in a list too")
-        self.assertFalse(any("Grimthak" in c["raw"] for c in self.cases if not c["way"].startswith("asked")))
+        self.assertFalse(any("Grimthak" in c["raw"] for c in self.cases
+                             if not c["way"].startswith("asked") and c["set"] != "fixed"))
+
+
+class SlipsTest(unittest.TestCase):
+    """The mistakes a small AI makes with a cover's end mark, and today's shapes of them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cases = hw_ways.made_up(REPO_ROOT, 5, 120)
+        cls.plain = [c for c in cases if c["way"] == "none"]
+        cls.fixed = [c for c in cases if c["set"] == "fixed"]
+
+    def test_the_slips_weigh_more_than_any_other_kind_of_answer(self):
+        count = {name: sum(c["set"] == name for c in self.plain) for name in ("slips", "marks", "stream", "boxes")}
+        self.assertGreaterEqual(count["slips"], 2 * max(count["marks"], count["stream"], count["boxes"]))
+
+    def test_every_slip_is_made_with_every_thing_below_it(self):
+        raws = [c["raw"] for c in self.plain if c["set"] == "slips"]
+        wanted = {
+            "end mark stuck to the last word": r"SECRET\d+\.(```|~~~)",
+            "end mark four blanks in": r"SECRET\d+\.\n {4,}(```|~~~)",
+            "behind a bullet": r"(?m)^- (```|~~~)`?bonsai-spoiler",
+            "on step 10": r"(?m)^10\. (```|~~~)`?bonsai-spoiler",
+            "bullet in a bullet": r"(?m)^  - (```|~~~)`?bonsai-spoiler",
+            "plain box below": r"```\nfps 60\n```",
+            "box with a name below": r"```bash\n",
+            "lone mark below": r"\n\n```(\n\n|$)",
+            "second cover": r"(?s)bonsai-spoiler.*bonsai-spoiler",
+        }
+        for name, shape in wanted.items():
+            self.assertTrue(any(re.search(shape, raw) for raw in raws), name)
+        self.assertTrue(any(raw.count("bonsai-spoiler") == 1 and not re.search(r"SECRET\d+\.\s*(```|~~~)", raw)
+                            for raw in raws), "end mark forgotten")
+
+    def test_todays_shapes_always_run_in_every_way_and_letter_by_letter(self):
+        shapes = {c["shape"] for c in self.fixed}
+        for shape in ("stuck end mark, plain box below", "forgotten end mark, code box below", "end mark four blanks in",
+                      "too far in behind a bullet", "step 10 and on", "bullet in a bullet", "lone mark below"):
+            self.assertIn(shape, shapes)
+        for shape in shapes:
+            self.assertEqual({c["way"] for c in self.fixed if c["shape"] == shape},
+                             {"found", "none", "asked+found", "asked"}, shape)
+        for case in self.fixed:
+            self.assertEqual(case["near"], [[0, len(case["raw"]) + 1]])
+            self.assertIn("Grimthak", case["raw"], case["shape"])
+        few = hw_ways.made_up(REPO_ROOT, 9, 5)  # they do not hang on the seed or the size
+        self.assertEqual([c["raw"] for c in few if c["set"] == "fixed"], [c["raw"] for c in self.fixed])
 
 
 class CountingTest(unittest.TestCase):
@@ -104,6 +148,16 @@ class CountingTest(unittest.TestCase):
         self.assertNotIn("answer, finished, with a name", compare.plant_not_seen(tally))
         self.assertIn("answer, finished, without a name", compare.plant_not_seen(tally))
         self.assertIn("answer, finished, with a name, asking about a boss", compare.plant_not_seen(tally))
+
+
+class ShapeNamesTest(unittest.TestCase):
+    def test_a_fixed_shape_that_opens_is_named(self):
+        tally = hw_count.Tally()
+        case = {"set": "fixed", "shape": "lone mark below", "way": "asked+found", "raw": "SECRET1",
+                "titles": ["Vesk"], "written": "Vesk"}
+        shut, seen = (*_read("", "SECRET1"), "a"), (*_read("SECRET1"), "b")
+        hw_count.count_case(tally, case, "answer", [7], shut, [shut], seen, [seen])
+        self.assertEqual(compare.shape_lines(tally, "shape"), ["    lone mark below: finished and written (asked+found)"])
 
 
 class LeakInTheDriverTest(unittest.TestCase):

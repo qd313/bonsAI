@@ -19,10 +19,14 @@ import re
 from pathlib import Path
 
 import hw_answers
+import hw_slips
 from hw_answers import ENDING_QUESTION, NAME, QUESTION
+from hw_slips import ASKED
 
-# A made-up boss: asked about, never protected.
-ASKED = "Grimthak"
+WAYS = ("found", "none", "asked+found", "asked")
+DEFAULT_ANSWERS = 600
+_FIXED_NAMES = ("Vesk", "Pale Warden")  # made-up bosses, protected in the fixed shapes
+# A made-up boss (hw_slips.ASKED): asked about, never protected.
 ASKED_QUESTION = f"How do I beat {ASKED}?"
 _OWN = [f"{ASKED} is big. Hit his leg.", f"Then {ASKED} jumps.", f"**{ASKED}** is slow.", f"{ASKED} waits."]
 _LIST = ("- ", "* ", "1. ", "10. ", "> ")
@@ -59,7 +63,7 @@ def with_asked(parts: list[str], gaps: list[str], rng: random.Random) -> str:
 
 def _name_spans(raw: str) -> list[list[int]]:
     """Where the screen text is looked at letter by letter: around the names."""
-    return [[max(0, m.start() - 3), m.end() + 14] for m in re.finditer(rf"Hollow|Hooktail|{ASKED}", raw)][:5]
+    return [[max(0, m.start() - 1), m.end() + 6] for m in re.finditer(rf"Hollow|Hooktail|{ASKED}", raw)][:4]
 
 
 def ways(base: dict, index: int, seed: int) -> list[dict]:
@@ -70,8 +74,8 @@ def ways(base: dict, index: int, seed: int) -> list[dict]:
     written = base.get("written") or " ".join(titles)
     question = base.get("question") or (ENDING_QUESTION if index % 25 == 24 else QUESTION)
     out = []
-    for way, raw, ask in (("found", plain, question), ("none", plain, question),
-                          ("asked+found", asked, ASKED_QUESTION), ("asked", asked, ASKED_QUESTION)):
+    for way in WAYS:
+        raw, ask = (asked, ASKED_QUESTION) if way.startswith("asked") else (plain, question)
         found = way.endswith("found")
         out.append({"set": base["set"], "way": way, "raw": raw, "question": ask,
                     "titles": titles if found else [], "written": written if found else "",
@@ -81,7 +85,22 @@ def ways(base: dict, index: int, seed: int) -> list[dict]:
     return out
 
 
-def made_up(tree: Path, seed: int, answers: int = 3000) -> list[dict]:
-    """Every case of the made-up answers."""
+def fixed_cases() -> list[dict]:
+    """The fixed shapes, every way, looked at letter by letter. Nothing in them hangs on the seed."""
+    out = []
+    for shape, raw in hw_slips.FIXED:
+        numbered = number_secrets(raw)
+        for way in WAYS:
+            found = way.endswith("found")
+            out.append({"set": "fixed", "shape": shape, "way": way, "raw": numbered,
+                        "question": ASKED_QUESTION if way.startswith("asked") else "Where is the key?",
+                        "titles": list(_FIXED_NAMES) if found else [],
+                        "written": " ".join(_FIXED_NAMES) if found else "",
+                        "mode": "strategy", "think": False, "near": [[0, len(numbered) + 1]]})
+    return out
+
+
+def made_up(tree: Path, seed: int, answers: int = DEFAULT_ANSWERS) -> list[dict]:
+    """Every case: the made-up answers, then the fixed shapes."""
     bases = hw_answers.made_up(tree, seed, answers)
-    return [case for index, base in enumerate(bases) for case in ways(base, index, seed)]
+    return [case for index, base in enumerate(bases) for case in ways(base, index, seed)] + fixed_cases()

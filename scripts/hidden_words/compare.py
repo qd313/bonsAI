@@ -206,6 +206,20 @@ def _table(tally: hw_count.Tally, ask: str, examples: list) -> tuple[int, list[s
     return opened, out
 
 
+def shape_lines(tally: hw_count.Tally, line: str) -> list[str]:
+    """The fixed shapes named on ``line``: one row a shape, with when and in which ways."""
+    found: dict[str, tuple[set, set]] = {}
+    for key in tally.rows:
+        kind, _, rest = key.partition("|")
+        if kind == line:
+            shape, way, when = rest.split("|")
+            whens, ways = found.setdefault(shape, (set(), set()))
+            whens.add(when)
+            ways.add(way)
+    return [f"    {shape}: {' and '.join(sorted(whens))} ({', '.join(sorted(ways))})"
+            for shape, (whens, ways) in sorted(found.items())]
+
+
 def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str]]:
     """The tables for one group of answers, the smallest example of each line, and how many opened."""
     out, examples, opened = [], [], 0
@@ -214,6 +228,9 @@ def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str
             continue
         count, lines = _table(tally, ask, examples)
         opened, out = opened + count, out + [f"\n{title}, {said}: answers where it happens", *lines]
+    named = shape_lines(tally, "shape")
+    if named:
+        out += [f"\n  Fixed shapes that opened ({len(named)}):", *named]
     for words, where, example in examples:
         out.append(f"\n  smallest example, {words} ({where}): words {example['words']}")
         if example["set"] == "saved":  # real answers are private: the text stays in the scratch folder
@@ -233,7 +250,8 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Did a change to the spoiler covers open anything?")
     p.add_argument("--before", required=True, help="a commit, or a folder holding a copy of the code")
     p.add_argument("--after", default=str(REPO), help="a folder or a commit (default: this working copy)")
-    p.add_argument("--answers", type=int, default=3000, help="made-up answers before the name ones (default 3000)")
+    p.add_argument("--answers", type=int, default=hw_ways.DEFAULT_ANSWERS,
+                   help=f"made-up answers, before the name ones and the fixed shapes (default {hw_ways.DEFAULT_ANSWERS})")
     p.add_argument("--seed", type=int, default=5)
     p.add_argument("--jobs", type=int, default=JOBS_AT_MOST, help="parts run side by side, at most 4")
     p.add_argument("--saved", help="folder or file of saved real answers (default: .scratch, else the workshop)")
@@ -274,7 +292,7 @@ def compare(args: argparse.Namespace, work: Path) -> int:
         raise RuntimeError("THE COMPARISON IS BLIND. A leak it put in itself was not seen in:\n  " + "\n  ".join(missed))
     _say("The leak was seen in finished answers and while they are written, so the counts below can be trusted.")
 
-    jobs = [("made-up", dict(shared, cases=part)) for part in split(cases, at_once * 3)]
+    jobs = [("made-up", dict(shared, cases=part)) for part in split(cases, at_once * 2)]
     if texts:
         jobs += [("saved", dict(shared, cases=part)) for part in split(hw_saved.saved_cases(texts), at_once)]
     _say(f"Comparing, {at_once} parts at a time ...")

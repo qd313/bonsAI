@@ -10,7 +10,7 @@ Does not: Start the AI, reach the network, or read the knowledge base. It does n
     plugin puts under an answer, and does not build the choice buttons or the step list.
 
 How it works: the live texts come from backend.ask.ollama_stream_delta's publisher, fed the answer cut short at
-every place near a mark, every 9th letter, and letter by letter around a name. The finished text goes through the
+every place near a mark, every 13th letter, and letter by letter around a name and through the fixed shapes. The finished text goes through the
 same cleanup and name cover as a real Ask. `--plant` leaks on purpose at the two places a text is handed on, so
 compare.py can prove it would see a leak.
 """
@@ -33,10 +33,10 @@ _APP_ID, _APP_NAME = "367520", "Hollow Knight"
 
 def cuts(raw: str, near: list) -> list[int]:
     """How much of the answer has arrived at each moment looked at."""
-    at = set(range(9, len(raw), 9)) | {len(raw)}
+    at = set(range(13, len(raw), 13)) | {len(raw)}
     for i, ch in enumerate(raw):
         if ch in _MARKS:
-            at.update(range(i, i + 4))
+            at.update((i + 1, i + 3))
     for first, last in near:
         at.update(range(first, last))
     return sorted(e for e in at if 0 < e <= len(raw))

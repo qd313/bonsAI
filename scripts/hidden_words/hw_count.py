@@ -98,6 +98,10 @@ class Tally:
         if size < row["size"]:
             row["size"], row["example"] = size, example()
 
+    def name_shape(self, line: str, case: dict, when: str) -> None:
+        """One fixed shape that shows on ``line``, with the way it was run."""
+        self.add(f"{line}|{case['shape']}|{case['way']}|{when}", len(case["raw"]), lambda: case["raw"])
+
     def merge(self, other: dict) -> None:
         for key, row in other.items():
             mine = self.rows.setdefault(key, {"count": 0, "size": row["size"] + 1, "example": None})
@@ -115,6 +119,8 @@ def count_case(tally: Tally, case: dict, surface: str, cuts: list, b_fin, b_live
 
     def _note(when: str, kind: str, found: list, cut: int, before, after) -> None:
         shown = raw[:cut]
+        if case["set"] == "fixed" and kind == "opened_new":
+            tally.name_shape("shape", case, when)
         tally.add(f"{surface}|{ask}|{who}|{when}|{kind}", len(shown), lambda: {
             "set": case["set"], "raw": shown, "words": sorted(found)[:8], "before": before[2], "after": after[2]})
 

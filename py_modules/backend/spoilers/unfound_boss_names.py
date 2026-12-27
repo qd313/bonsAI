@@ -28,7 +28,7 @@ from backend.spoilers.protected_name_matching import named_units
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
 # Marks still being typed, or just typed, at the very end.
 _TRAILING_MARKS_RE = re.compile(r"\s*[`~]+\s*$")
-_MARK_ON_THEIR_LINE_RE = re.compile(r"[`~]+[ \t]*$")  # a mark before the words to take off, on their line
+_MARK_ON_THEIR_LINE_RE = re.compile(r"[`~]+[ \t]*\Z")  # a mark before the words to take off, on their line
 _WORD_START_RE = re.compile(r"\b\w")
 
 

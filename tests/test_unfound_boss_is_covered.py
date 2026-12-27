@@ -361,6 +361,13 @@ class AWaitingWordNeverLeavesABareMarkBehind(unittest.TestCase):
             text = shown(answer, [UnfoundBossName("Broken Vessel")], hold_back_incomplete_trailing=True)
             self.assertNotRegex(text, r"wakes\.\n```\s*$")
 
+    def test_words_on_the_line_under_a_closing_mark_still_wait(self) -> None:
+        for block in ("```\nHe rests.\n```", "~~~bonsai-spoiler\nHe dies.\n~~~"):
+            text = cover_named_spoilers(f"{block}\nGruz", [UnfoundBossName("Gruz Mother")],
+                                        hold_back_incomplete_trailing=True)
+
+            self.assertNotIn("Gruz", text, block)
+
 
 class ManyNamesAreNotAskedOneByOne(unittest.TestCase):
     def test_the_answer_is_not_read_once_for_every_name(self) -> None:

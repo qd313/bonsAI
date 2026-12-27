@@ -141,7 +141,9 @@ it lands, so it does not replace reading this page first.
     control whose A costs something: "Ask anyway" sends a question the warning says may freeze the Deck.
 24. **Two presses must not do two things.** The acting button of a confirm box swallows A, OK, Enter and a tap for half a
     second after the box shows (`useConfirmGap.ts`), and a job's Cancel ignores A in its first half second
-    (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. *Why:* a
+    (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. The question
+    box ignores A for half a second after Retry, "Tell me more", a choice or "Still stuck" brought the ring there, counted
+    from the ring's arrival, never after a walk there (`takeQuestionBoxAfterPress`, `questionBoxFastPress.ts`). *Why:* a
     double press must not start and cancel at once, or stop the second job when it was aimed at the first.
 
 **Proving it**
@@ -719,6 +721,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   row going to Steam's menu. While an answer is written Ask and the paperclip rest, so the walk ends on Stop or on the X, and
   its left end is the mode button. Down from the strip is left to Steam, with the download bar's Cancel the one exception
   (section 4.1). With a screenshot attached, its row sits between the strip and the bar and is a stop (`ask-attachment-row`).
+  The box's A opens Steam's keyboard, except in the half second of rule 24 (`questionBoxFastPress.test.tsx`).
   A or a tap on Ask asks, Steam's keyboard closes if it was up, and the ring goes to the box. Enter in the box sends through the same hand-off. Owner:
   `MainTabUnifiedAskBar.tsx`, `AskStripSendButtons.tsx`, `AskStripGameTag.tsx`, `useMainTabAskBarFocus.ts`. Pinned by
   `MainTab.askStrip.deck.test.tsx` (the strip, its ends, the walks with and without an answer being written),

@@ -34,10 +34,11 @@ import {
   queryTurnSlot,
   turnDrawsAnAnswer,
 } from "../../../shared/dpad/liveTurnFocusGraph";
+import { takeQuestionBoxAfterPress } from "../../ask/bar/questionBoxFastPress";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
-import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
 /** Steam's node round Retry, the way onto it while the page's focus is gone. Only the newest turn draws Retry. */
 const retryNav: NavRefHolder = { current: null };
@@ -352,10 +353,11 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
   };
 
   /* The send drops the page's focus and greys Retry, so nothing held the highlight afterwards. It goes to the question
-     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. */
+     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. A fast
+     second A does nothing there. */
   const retryPress = () => {
     onRetry();
-    takeNavFocus("unified-input");
+    takeQuestionBoxAfterPress();
   };
 
   return (

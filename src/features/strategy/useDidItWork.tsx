@@ -23,12 +23,13 @@
  */
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 
-import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { AskThreadCollapsedTurn, StrategyChecklistState } from "../../types/bonsaiUi";
 import { useBonsaiPanelOpenedAt } from "../answer/notices/bonsaiReplySurface";
 import type { ReplyFeedback } from "../answer/reply-actions/useReplyFeedbackChips";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
 import { landOnChatEndCard } from "../answer/transcript/landOnChatEndCard";
+import { takeQuestionBoxAfterPress } from "../ask/bar/questionBoxFastPress";
 import { wayToKeep } from "../ask/flow/answerWay";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import { saveChatSlotHowItWent } from "../chats/slots/chatSlotsApi";
@@ -111,7 +112,7 @@ export function useDidItWork(args: Args): HowItWent {
     try {
       const asked = ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
       /* After the send has begun: that takes the page's focus off whatever has it. */
-      takeNavFocus("unified-input");
+      takeQuestionBoxAfterPress();
       await asked;
     } finally {
       sending.current = false;

@@ -17,7 +17,7 @@
  */
 import type { AskAttachmentSnapshot, LastExchangeSnapshot } from "../../../types/backgroundAsk";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
-import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { takeQuestionBoxAfterPress } from "../../ask/bar/questionBoxFastPress";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 import { hasMoreToTell } from "../../ask/flow/answerWay";
 import { isLowMemoryAnswer } from "./lowMemoryNotice";
@@ -57,7 +57,7 @@ async function askForMore(ask: Ask, question: string, shown: string, attachments
     const sent = ask(question, { threadQuestionDisplay: shown, keepQuestionBox: true, attachments, answerControl: "auto" });
     /* The answer folds away with its button, so the highlight goes where the arrow beside the question sends it. After
        the send has begun: that takes the page's focus off whatever has it. */
-    takeNavFocus("unified-input");
+    takeQuestionBoxAfterPress();
     await sent;
   } finally {
     onItsWay = false;

@@ -294,6 +294,74 @@ def _asked(question, answer=_SAFE_ANSWER):
     return check_destructive_advice(answer, question=question)["flagged"]
 
 
+# Answers that say "copy" about putting something INTO place. None of them keeps anything safe, and
+# 0.7.0 warned on every one that it did not itself misread.
+_COPIES_THAT_KEEP_NOTHING_SAFE = (
+    "Delete the compatdata folder, then finish by copying the mod files into the game folder.",
+    "Delete the compatdata folder and copy all files from the zip into it.",
+    "Delete the compatdata folder before copying the mod files into the game folder.",
+    "Delete the compatdata folder, then copy all the mod files over.",
+    "First delete the compatdata folder, then copy all the new files in.",
+    "Delete the compatdata folder first, then copy all the new files in.",
+    "Delete the compatdata folder, then copy all files from the zip to the game folder.",
+    "Delete the compatdata folder and copy every file from the archive into the game's folder.",
+    "Delete the compatdata folder, then copy this folder into the game folder before you start it.",
+    "Delete the compatdata folder, then copy everything from the mod folder into it first.",
+    "It is safe to delete the compatdata folder, then copy all mod files back.",
+    "Delete the compatdata folder, try another Proton version and copy all the mod files in.",
+    "Delete the compatdata folder, then copy all the mod files from your SD card.",
+    "No backup is needed, just delete the compatdata folder and copy all the files in.",
+    "Delete the compatdata folder to free SD card space, then copy all files again.",
+    "After you delete the compatdata folder, finish by copying a fresh data folder across.",
+    "Delete the compatdata folder, then copy over the new data folder.",
+    "Delete the compatdata folder, then copy files from the USB stick into the game directory.",
+    "Delete the compatdata folder and then copy all your mod files into the game folder.",
+    "Delete the compatdata folder, then copy your new files from the zip into it.",
+    "Delete the compatdata folder, then copy each mod file into the Data folder.",
+    "Delete the compatdata folder, then keep copying the mod files until the list is done.",
+    "Delete the compatdata folder, then copy this into the game folder.",
+    "Delete the compatdata folder, then copy all the files over before you launch the game.",
+    "Delete the compatdata folder and finish copying the mod's files to the install folder.",
+    "Delete the compatdata folder. Copy all your mod files across.",
+    "Delete the compatdata folder. Copy all your mod files from the zip.",
+    "Delete the compatdata folder. Copy all your mod files before you launch the game.",
+)
+_COPIES_THAT_KEEP_IT_SAFE = (
+    "Before you delete the compatdata folder, copy all the files somewhere safe.",
+    "Delete the compatdata folder, but first copy all the save files.",
+    "Delete the compatdata folder, but copy all the files in it to Documents.",
+    "First, copy all the files in the folder, then delete the compatdata folder.",
+    "Copy the whole compatdata folder to your SD card, then delete it from the compatdata list.",
+    "Before deleting the compatdata folder, copy each save file.",
+    "Copy your save files, then delete the compatdata folder.",
+    "Copying your data folder takes a minute, so do that and then delete the compatdata folder.",
+    "Copy all my files, then delete the compatdata folder.",
+    "Copy the save folder to another drive before you delete the compatdata folder.",
+    "Copy the data folder elsewhere, then delete the compatdata folder.",
+    "Copy every save file to a safe place, then delete the compatdata folder.",
+    "Copy the save files from that folder to your desktop, then delete the compatdata folder.",
+    "Delete the compatdata folder after copying all its files to a backup folder.",
+    "Copy all the files first, then delete the compatdata folder.",
+    "Make a copy of the folder, then delete the compatdata folder.",
+    "Keep a copy, then delete the compatdata folder.",
+    "Copy the contents of the folder before removing the compatdata folder.",
+)
+
+
+class CopyingFilesKeepsThemSafeOnlyWhenTheAnswerSaysSoTests(unittest.TestCase):
+    def test_copying_something_into_place_still_gets_the_line(self):
+        for answer in _COPIES_THAT_KEEP_NOTHING_SAFE:
+            with self.subTest(answer=answer):
+                self.assertTrue(check_destructive_advice(answer)["flagged"])
+
+    def test_copying_it_out_of_harms_way_needs_no_line(self):
+        for answer in _COPIES_THAT_KEEP_IT_SAFE:
+            with self.subTest(answer=answer):
+                result = check_destructive_advice(answer)
+                self.assertTrue(result["signals"])
+                self.assertFalse(result["flagged"])
+
+
 class TheQuestionNamesWipingSomethingThatCanHoldSaves(unittest.TestCase):
     """A Quick answer often skips the risky step, so it warns of nothing. The question still asked about it."""
 

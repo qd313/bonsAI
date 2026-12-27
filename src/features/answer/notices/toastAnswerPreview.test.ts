@@ -82,6 +82,20 @@ describe("toastSafeText", () => {
   });
 });
 
+describe("a cover behind a list number that the panel reads as words", () => {
+  // The panel covers from there on (shutLeftOpenBlocks.ts); the pop-up stands over the game, so it does too.
+  const before = "Go left.\n10. ```bonsai-spoiler\n    ";
+  it.each([
+    ["a second mark inside it", `${before}Press \`\`\` or \`\`\` then.\n    SECRET\n    \`\`\`\n\nRest.`],
+    ["tildes inside tildes", "Go left.\n10. ~~~bonsai-spoiler\n    Press ~~~ A.\n    SECRET\n    ~~~\n\nRest."],
+    ["a mark closed on a line of its words", `${before}Press A.\`\`\`\n    SECRET\n    \`\`\`\n\nRest.`],
+  ])("shows no hidden word: %s", (_why, answer) => {
+    const out = toastSafeText(answer);
+    expect(out).toContain("Go left.");
+    expect(out).not.toContain("SECRET");
+  });
+});
+
 describe("buildToastAnswerLines", () => {
   it("returns null for empty, tag-only or fence-only text", () => {
     expect(buildToastAnswerLines("")).toBeNull();

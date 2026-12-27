@@ -82,7 +82,7 @@ export const REPAIR_AI_NOTICES: DownloadNotice[] = UPDATE_AI_NOTICES.slice(0, 1)
 
 /**
  * The box A on "Update the AI" opens before anything downloads:
- * "Update Ollama?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
+ * "Update the AI?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
  * names of the models on this Deck: a community copy among them is left as it is (the back end's `keep_own_library_for_update`),
  * and the box says how many, so nothing is pulled from a site the person was not told about. With Internet downloads off the
  * box is the "Turn on internet downloads?" one (downloadNotice.tsx owns its title and button), so its words say that the yes
@@ -96,7 +96,7 @@ export function updateOllamaBox(installed: readonly string[], downloadsOff: bool
   const left = copies
     ? ` ${copies} community cop${copies === 1 ? "y" : "ies"} you installed will not be updated. Update only refreshes models from Ollama's own library.`
     : "";
-  return { always: true, title: "Update Ollama?", actionLabel: "Update", body: start + left };
+  return { always: true, title: "Update the AI?", actionLabel: "Update", body: start + left };
 }
 
 /** The button's help line and its box say the same thing. */

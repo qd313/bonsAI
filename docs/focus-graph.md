@@ -835,7 +835,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (AI models inside the first section, both AI places), `OllamaTab.memoryBarWalk.test.tsx` (knob, bar, Open all, and back, the bar being one stop loaded or not) and `OllamaWhereAiRunsSection.walk.test.tsx` (AI and models with and without a run).
 - **Inside AI and models** (the two switches, Update AI & models, the job card, the AI models button, the connection line). Each
   switch's Up and Down sit on a `Focusable` around it (rule 3), and every move onto a switch, Update, AI models or the card's
-  Cancel is a transfer onto that row's node. Update opens a box first ("Update Ollama?", the starter models question, or
+  Cancel is a transfer onto that row's node. Update opens a box first ("Update the AI?", the starter models question, or
   "Turn on internet downloads?"), and the box's yes puts the ring on the card's Cancel (`useHandRingOnGone`). A on Cancel in
   the first half second does nothing. When the run ends, a ring on Cancel goes to Update. The connection line is Test connection
   and its result in one, a stop in every state, so the chain through it never changes (before, Test connection was greyed during
@@ -845,7 +845,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Steam's yes for an answer and does not read the ring at once. With the AI on a PC, `OllamaTab.modelsLostFocus.test.tsx`
   walks from the saved PCs to the next line and back, focus there and gone. Pinned by `OllamaWhereAiRunsSection.walk.test.tsx`, `OllamaWhereAiRunsSection.jobCard.test.tsx` (the ring
   on Cancel at the press, the half second, the ring on Update at the end) and
-  `OllamaWhereAiRunsSection.updateBoxRebuild.test.tsx` (yes on "Update Ollama?" with the tab rebuilt behind the box ends on
+  `OllamaWhereAiRunsSection.updateBoxRebuild.test.tsx` (yes on "Update the AI?" with the tab rebuilt behind the box ends on
   Cancel; under the parental lock no box opens, a message says why, and the ring stays on Update). The shell hands the ring
   back to whichever owns `ollama-local-setup`. **Not pinned:** whether Steam's real ring follows as the box closes.
 - **The knowledge base's download card** (while it downloads, one job card stands in for the Download or Update and Remove

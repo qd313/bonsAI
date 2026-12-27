@@ -4,7 +4,7 @@
  * Purpose: The part of "AI and models" that installs and updates Ollama on the Deck. With no run going:
  * "Update the AI" ("Install Ollama" where there is none, "Repair the AI" while it does not work, "Checking…" while nothing is
  * known), "AI models" (the one way into the AI models box), and under them the last result and
- * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
+ * the sites the downloads come from. A press on Update or Install opens its box first ("Update the AI?",
  * or the starter models question; the flow's); the box's yes swaps Update for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
  * goes to that Cancel on the same press. AI models stays under the card, so the box can still be opened during a run.

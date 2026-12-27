@@ -17,7 +17,7 @@
  * Used for: OllamaTab.tsx, OllamaWhereAiRunsSection.tsx, OllamaLocalSetupBlock.tsx, OllamaModelsButton.tsx,
  *           useOllamaTabFocus.ts, ollamaTabFolds.ts.
  *
- * Does not: open a real Steam box (the harness's showModal draws nothing); "Update Ollama?" is pinned by
+ * Does not: open a real Steam box (the harness's showModal draws nothing); "Update the AI?" is pinned by
  *           OllamaWhereAiRunsSection.updateAsksFirst.test.tsx.
  */
 import { act, cleanup, fireEvent } from "@testing-library/react";

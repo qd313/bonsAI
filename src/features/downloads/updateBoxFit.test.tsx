@@ -1,5 +1,5 @@
 /**
- * Title: The "Update Ollama?" box fits the Deck's own screen (plan 107, lane X1)
+ * Title: The "Update the AI?" box fits the Deck's own screen (plan 107, lane X1)
  *
  * Purpose: The box A on "Update the AI" opens (updateOllamaBox: the two site lines with the size, then the words that
  * say what is downloaded and, when community copies are installed, that they will not be updated) is drawn as the plugin

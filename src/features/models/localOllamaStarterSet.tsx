@@ -139,7 +139,8 @@ export function startLocalOllamaSetup(
   onStatus?: (s: LocalOllamaSetupStatus) => void,
   onRefused?: (reason: string) => void,
   leaveOut: readonly StarterLeftOut[] = [],
-  onAnswered?: () => void
+  onAnswered?: () => void,
+  what: "setup" | "update" | "repair" = "setup"
 ): void {
   const refuse = (reason: string, toastTitle: string) => {
     if (!onRefused) {
@@ -186,7 +187,7 @@ export function startLocalOllamaSetup(
       const error = formatDeckyRpcError(e);
       console.error("[bonsAI] start_local_ollama_setup", error);
       // On a screen the pair is drawn whole. With no screen it is a pop-up: the plain words, then the error.
-      if (onRefused) refuse(failureText("bonsAI could not start the setup.", error), "Setup did not start");
+      if (onRefused) refuse(failureText(`bonsAI could not start the ${what}.`, error), "Setup did not start");
       else toastFailure("Setup did not start", error, 6000);
     })
     .finally(() => onAnswered?.());

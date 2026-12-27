@@ -1,5 +1,5 @@
 /**
- * Title: "Local Ollama setup complete" after a press that opened a box first
+ * Title: The pop-up for a finished run after a press that opened a box first
  *
  * Purpose: Update and the tab's Install ask in a box first. That box closes Quick Access, so the tab that pressed may be
  * gone before it ever sees the run going, and a run that ends before the menu is opened again used to get no notice

@@ -126,7 +126,8 @@ describe("the refusals the old order screens made, now inside the box", () => {
     });
     const { box } = mountPlaces({ host: PC_HOST });
     await waitFor(() => expect(box.latest!.status).toBe("refused"));
-    expect(box.latest!.refusal).toMatch(/Could not list models/);
+    expect(box.latest!.refusal).toBe("Could not list models. The PC did not answer.");
+    expect(box.latest!.refusalError).toBe("no route to host");
   });
 
   it("no model on this Deck that can answer: says so, and that the starter set can be offered", async () => {

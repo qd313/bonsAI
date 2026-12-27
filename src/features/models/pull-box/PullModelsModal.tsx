@@ -171,7 +171,9 @@ const BUILT_IN_CATALOG: PullModelEntry[] = [...PULL_MODEL_CATALOG];
 
 /** The notice when a row's question mark is pressed. */
 const DECK_ASKING_WHY = "bonsAI is still checking if this model is installed.";
-const DECK_SILENT_WHY = "The AI on this Deck did not answer, so bonsAI cannot tell if this model is installed.";
+const DECK_SILENT_WHY = "The AI did not answer. Not known if installed.";
+
+const DECK_BROKEN_WHY = "The AI has an error. Not known if installed.";
 
 /** On a dimmed row, and the notice when its star is pressed. */
 const LICENCE_PASSES_OVER = "Your licence setting would not use this one.";
@@ -241,7 +243,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // Lifted into usePullModelCatalogRefresh. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
-  const { refreshInstalledAndMeta, deckList, focusAfterRedraw } = usePullModelCatalogRefresh({
+  const { refreshInstalledAndMeta, deckList, deckFailure, focusAfterRedraw } = usePullModelCatalogRefresh({
     setInstalledTags,
     setSizeSource,
     setLiveSizeGbByTag,
@@ -269,7 +271,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   const orderKey = pinBusyTag ? "saving" : pinnedAskTag;
   // The Try column and switch (useTryOrderPlaces.ts); off, and drawing nothing, unless the box was given a host.
-  const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, deckList, refreshKey: orderKey, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
+  const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, deckList, deckFailure, refreshKey: orderKey, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
   // The full star: the model the next text question will use. A star pressed just now counts as first in the order
   // until the order has been read again after its save.
   const orderKnown = tryNav.enabled ? tryNav.textOrder : savedTextOrder;
@@ -296,9 +298,14 @@ export function PullModelsModal(props: PullModelsModalProps) {
   // While an installed community copy is in the list, the words under it say it is not checked and which levels use it
   // (one note for each kind of copy shown).
   const copyWhy = [
-    ...new Set(flatRows.flatMap((r) => (r.kind === "other" && communityCopyKind(r.tag) ? [communityCopyListNote(communityCopyKind(r.tag)!)] : []))),
+    ...new Set(
+      [...flatRows.flatMap((r) => (r.kind === "other" ? [r.tag] : [])), ...tryNav.pcTags].flatMap((tag) => {
+        const copy = communityCopyKind(tag);
+        return copy ? [communityCopyListNote(copy)] : [];
+      }),
+    ),
   ].join(" ");
-  const rowTotal = flatRows.length + tryNav.pcCount; // the Deck's rows, then the "On the PC" rows
+  const rowTotal = flatRows.length + tryNav.pcTags.length; // the Deck's rows, then the "On the PC" rows
 
   /** Up out of the top of the box (the strip's first line): the hub's Advanced link, else Steam's own move. */
   const leaveTop = useCallback((): boolean => onMoveUpFromTop?.() ?? false, [onMoveUpFromTop]);
@@ -496,7 +503,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
   // Lifted into usePullModelToggleSelection. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
   const { toggleSelected } = usePullModelToggleSelection({
-    whyUnknown: deckKnown ? null : deckList === "silent" ? DECK_SILENT_WHY : DECK_ASKING_WHY,
+    whyUnknown: deckKnown ? null : deckList === "silent" ? (deckFailure.broken ? DECK_BROKEN_WHY : DECK_SILENT_WHY) : DECK_ASKING_WHY,
     installedTags,
     liveSizeGbByTag,
     completeNestedModalClose,
@@ -805,7 +812,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   const countLine = usePullModelsCountLine(
     {
-      installedWord: deckKnown ? null : deckList === "silent" ? "no answer" : "checking…",
+      installedWord: deckKnown ? null : deckList === "silent" ? (deckFailure.broken ? "error" : "no answer") : "checking…",
       installedCount: installedCatalogCount,
       installedGb: installedTotalGb,
       onPc: tryNav.onPc,

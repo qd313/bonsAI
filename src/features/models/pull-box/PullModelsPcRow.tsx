@@ -17,7 +17,8 @@
  */
 import type { ReactNode } from "react";
 import { formatGtaStars, formatPullModelTags, formatPullModelTagsPlain, formatSizeGb, type PullModelEntry } from "../pullModelCatalog";
-import { PullModelLicenceSlot } from "./PullModelLicenceSlot";
+import { communityCopyKind } from "./communityCopy";
+import { PullModelCommunityCopySlot, PullModelLicenceSlot } from "./PullModelLicenceSlot";
 
 export function PullModelsPcRow(props: {
   tag: string;
@@ -44,7 +45,13 @@ export function PullModelsPcRow(props: {
           <span className="bonsai-pullmodels-tag-name">
             <span className="bonsai-pullmodels-tag-name-text">{tag}</span>
           </span>
-          {entry ? <PullModelLicenceSlot entry={entry} /> : <span className="bonsai-pullmodels-foss-slot" aria-hidden={true} />}
+          {entry ? (
+            <PullModelLicenceSlot entry={entry} />
+          ) : communityCopyKind(tag) ? (
+            <PullModelCommunityCopySlot />
+          ) : (
+            <span className="bonsai-pullmodels-foss-slot" aria-hidden={true} />
+          )}
         </span>
       </div>
       <div className="bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--size" role="cell">

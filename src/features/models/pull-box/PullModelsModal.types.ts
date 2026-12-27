@@ -38,6 +38,9 @@ export type ConnectionTestResult = {
   error?: string;
   /** Ollama is not set up on this Deck: a real answer, "no model", not a silence. */
   not_installed?: boolean;
+  /** How a failed check failed ("error" and "bad_reply": something did answer), and the real error. */
+  failure?: string;
+  real_error?: string;
 };
 
 type VisibleCatalogRow = { kind: "catalog"; entry: PullModelEntry; group: PullModelGroup };

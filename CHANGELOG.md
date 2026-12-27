@@ -168,7 +168,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 - With the AI on a PC, a picture that is too big no longer tells you to close your game, and the AI models box names the PC even before it answers.
 - A failed install no longer sends you to Konsole. It points at your internet connection and shows the real error.
 - The low-memory warning's numbers agree, and closing the setup window can no longer change where the AI runs.
-- A few white buttons that always looked picked are gray, as is the chosen Speech model. Words that were cut short are whole, "ready 5 min" included at Large text, and the box says "Rename chat". The policy button's frame and the shortcut setup steps are tidied too.
+- A few white buttons that always looked picked are gray, as is the chosen Speech model. Several words that were cut short are whole, "ready 5 min" included at Large text, and the box says "Rename chat". The policy button's frame and the shortcut setup steps are tidied too.
 - Messages such as "Chat not renamed" and "Note saved" wait until the panel is back, so that you can read them.
 
 ### Known limits

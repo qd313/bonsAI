@@ -316,6 +316,8 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Whichever chat has it. Found by the other chat working on the answer code.
 - ★ `[reply]` **A tip whose whole answer is hidden should be turned away** — **OPEN, found 2026-12-27 (plan 118).**
   "Suggest as a tip" takes it, though it has no words to send. An empty one is already refused.
+- ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **OPEN, found 2026-12-27 (plan 118).**
+  Copy and "Suggest as a tip" leave them out. It may be meant so: the note is the player's own. The maintainer's call (`workshop:test-evidence/plan118-T6-NOTICE.json`).
 - ★ `[repo]` **What a cover goes by wants a file of its own** — **OPEN, found 2026-12-27 (plan 118).**
   Tidying, nothing a player sees. From the other chat working on the answer code.
 - ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **PARTIAL, found 2026-12-26 (plan 117); the way from one place to another is fixed, see Verify.**

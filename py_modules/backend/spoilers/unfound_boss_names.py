@@ -28,7 +28,7 @@ from backend.spoilers.protected_name_matching import named_units
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
 # Marks still being typed, or just typed, at the very end.
 _TRAILING_MARKS_RE = re.compile(r"\s*[`~]+\s*$")
-_MARKS_LEFT_BARE_RE = re.compile(r"[`~]+[ \t]*$")  # marks on the line of the words taken off
+_MARK_ON_THEIR_LINE_RE = re.compile(r"[`~]+[ \t]*$")  # a mark before the words to take off, on their line
 _WORD_START_RE = re.compile(r"\b\w")
 
 
@@ -82,14 +82,15 @@ def waiting_letters(handed_on: str, waiting: Sequence[str], split: Callable[[str
     """How many letters at the end of ``handed_on`` to cut because they may become one of ``waiting``, the marks typed
     after them with them. ``split`` cuts a text into its sentences.
 
-    A mark on the same line before the words goes too: left bare it would read as a block's end, "```b" as "```"."""
+    Words beside a mark on its own line are left: without them it would read as a block's end, "```b" as "```"."""
     if not waiting:
         return 0
     words = _TRAILING_MARKS_RE.sub("", handed_on)
     found = forming_letters(split(words), waiting)
-    if not found:
+    kept = words[: len(words) - found]
+    if not found or _MARK_ON_THEIR_LINE_RE.search(kept):
         return 0
-    return len(handed_on) - len(_MARKS_LEFT_BARE_RE.sub("", words[: len(words) - found]))
+    return len(handed_on) - len(kept)
 
 
 def forming_letters(units: Sequence[str], names: Sequence[str]) -> int:

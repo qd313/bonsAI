@@ -252,6 +252,15 @@ class AnUnfoundBossIsNeverReadable(
             for text in [result["response"], *_frames(polls)]:
                 self.assertEqual([w for w in ("knight", "wakes", "gruz", "hornet") if w in _readable(text)], [], text)
 
+    async def test_a_code_box_after_a_cover_keeps_its_stuck_end_mark(self) -> None:
+        """The screen reads such a mark as no end, and shuts the box: moved to its own line it would show the box."""
+        for cover in ("```bonsai-spoiler\nThe knight falls.\n```", "- ```bonsai-spoiler\n  The knight falls.\n  ```"):
+            answer = f"{cover}\n\n```\nHe dies.```\n\nHornet waits."
+
+            _polls, result = await self._ask(NOTHING_FOUND, HK, answer=answer)
+
+            self.assertIn("```\nHe dies.```\n\nHornet waits.", result["response"])
+
     async def test_a_cover_on_one_line_by_itself_is_closed(self) -> None:
         answer = "Hornet waits.\n```bonsai-spoiler The knight falls.```\nHe jumps."
 

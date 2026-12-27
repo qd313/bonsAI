@@ -121,6 +121,7 @@ import {
   ANSWER_CONTROL_HINTS,
   ANSWER_CONTROL_LABELS,
 } from "./answerControlLook";
+import { registerQuestionBoxElement } from "./questionBoxFastPress";
 import { MainTabAskModeMenuPopover } from "./MainTabAskModeMenuPopover";
 import type { MenuRow } from "../../../shared/dpad/useMenuUnderButton";
 import { MainTabAttachMenuPopover } from "./MainTabAttachMenuPopover";
@@ -287,8 +288,12 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
   const unifiedInputNavRef = useRef<NavRefHolder["current"]>(null);
   useEffect(() => {
     registerNavFocus("unified-input", unifiedInputNavRef);
-    return () => unregisterNavFocus("unified-input", unifiedInputNavRef);
-  }, []);
+    const forgetBox = registerQuestionBoxElement(unifiedInputFieldLayerRef as React.RefObject<HTMLElement | null>);
+    return () => {
+      forgetBox();
+      unregisterNavFocus("unified-input", unifiedInputNavRef);
+    };
+  }, [unifiedInputFieldLayerRef]);
 
   // "Opening the panel leaves nothing highlighted": tries a few times to place Steam's ring on
   // the question box when nothing owns it yet. Lives in useAskBarInitialRingClaim.ts, beside

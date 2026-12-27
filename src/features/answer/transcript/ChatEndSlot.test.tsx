@@ -175,6 +175,25 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     expect(ringName(s)).toBe(HELD);
   });
 
+  it("Up from below enters on the button named for it, and Down from above on the first", async () => {
+    const [entryNav, entryNavFromBelow]: NavRefHolder[] = [{ current: null }, { current: null }];
+    const Stop = withPanelNav("div");
+    const element = (
+      <div>
+        <Stop navRef={entryNav}><Button>{STEP}</Button></Stop>
+        <Stop navRef={entryNavFromBelow}><Button>{HELD}</Button></Stop>
+      </div>
+    );
+    const s = draw({ chatEndCards: { whichStep: { element, entryNav, entryNavFromBelow } } });
+    s.put("suggestion chips");
+    page().setFocused(focused);
+    await s.press("onMoveUp");
+    expect(ringName(s)).toBe(HELD);
+    s.put("Show details");
+    await s.press("onMoveDown");
+    expect(ringName(s)).toBe(STEP);
+  });
+
   it("holds Left and Right in the card, and lets the third Left out to Steam's menu", async () => {
     resetLeftEdgeForTests();
     const s = draw({ chatEndCards: { heldQuestion: card(HELD) } });
@@ -193,4 +212,5 @@ it("is no place to go once its card is gone", () => {
   expect(took).toBe(true);
   set({ chatEndCards: undefined });
   expect(takeNavFocus("chat-perm-hint-troubleshoot")).toBe(false);
+  expect(takeNavFocus("chat-end-card-from-below")).toBe(false);
 });

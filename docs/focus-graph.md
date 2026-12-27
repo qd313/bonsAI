@@ -141,7 +141,9 @@ it lands, so it does not replace reading this page first.
     control whose A costs something: "Ask anyway" sends a question the warning says may freeze the Deck.
 24. **Two presses must not do two things.** The acting button of a confirm box swallows A, OK, Enter and a tap for half a
     second after the box shows (`useConfirmGap.ts`), and a job's Cancel ignores A in its first half second
-    (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. *Why:* a
+    (`DOUBLE_PRESS_GUARD_MS`, 500 in `runningJobs.ts`) and for half a second after the job it shows changes. The question
+    box ignores A for half a second after Retry, "Tell me more", a choice or "Still stuck" brought the ring there, counted
+    from the ring's arrival, never after a walk there (`takeQuestionBoxAfterPress`, `questionBoxFastPress.ts`). *Why:* a
     double press must not start and cancel at once, or stop the second job when it was aimed at the first.
 
 **Proving it**
@@ -459,8 +461,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The question's text and Retry** (a Retry icon on the question's left, only on the newest question). **Left from the
   question reaches Retry and Right comes back. Up and Down never land on Retry,** with one known fault: the first Up out of
   a freshly drawn answer does (roadmap, 2026-12-22). Down from the text enters the answer, or
-  the notes line or the Show reasoning line when the turn has one. Left is greyed during an answer. Owner:
-  `buildTurnHeaderElement.tsx`. Pinned by `buildTurnHeaderElement.test.tsx`,
+  the notes line or the Show reasoning line when the turn has one. Retry is greyed while an answer is on its way: Left
+  holds twice then, and the third goes to Steam's menu. Owner: `buildTurnHeaderElement.tsx`. Pinned by
+  `buildTurnHeaderElement.test.tsx`, `MainTabChatTranscript.leftWhileWriting.test.tsx`,
   `MainTabChatTranscript.retryNotAStop.test.tsx` and `MainTabChatTranscript.headerRingRestore.test.tsx` (the live row
   replaced: the ring goes to the same stop on the saved question, and only if nothing else holds it). *Why:* Retry rides on the question above the answer, so an Up or Down that tried it first looped.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
@@ -631,7 +634,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   wrong?", else a line of words (how the fight went, or the game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
-  picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
+  picks; from below on another one when the card names it (`entryNavFromBelow`, asked for by `chipRowExitUp` as
+  `chat-end-card-from-below`). Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
   else the box. Right holds, and Left holds twice and the third goes to Steam's menu. A card moves the ring between its own
   buttons by itself. When it goes away under the ring, the ring goes to the card in its place, else down. Pinned by
   `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone), and the chain by
@@ -643,9 +647,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
   page's focus present and gone).
 - **"Which step goes wrong?"** (one stop per step, then "Something else", in the same place). After "Still stuck" the
-  plugin hands the ring to the first step. Down and Up go step by step, by transfer. Up from the first, Down from the
+  plugin hands the ring to the first step. Down from above comes in on the first step too, Up from below on "Something
+  else". Down and Up go step by step, by transfer. Up from the first, Down from the
   last, Left and Right are the place's own. A on a step puts the ring on the question box, and one question goes out
-  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on it. Owner:
+  however often it is pressed. B sends nothing: the pair is back above the question box, with the ring on "Still stuck",
+  where the card came from (`entersOnRight`, for a second after the B). Owner:
   `WhichStepCard.tsx` and `useDidItWork.tsx`. Pinned by `useDidItWork.test.tsx` (three scroll rules, the page's focus
   present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
@@ -675,7 +681,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   ever. Owner: `MainTabPresetRow.tsx`, `DetailsSlot.tsx`. Pinned by `MainTabPresetRow.countWalk.test.tsx` (two, one and
   none, with the page's focus and without).
 - **"I beat ..." and "Still stuck" in place of the suggestions** (two stops side by side, whatever the suggestion count). The same
-  moves as two suggestion chips, and Up from the box lands on the left one. A pair waits to come until the ring has left
+  moves as two suggestion chips, but each button stands in a `Focusable` with its own nav node, so Left and Right between
+  them are transfers. Up from the box lands on the left one. A pair waits to come until the ring has left
   the row. When it goes from under the ring (its own press, a new answer), the ring is handed on to what the slot then
   holds, or to the box, unless something has taken it already. The Show details copy does not take the pair's place: Down
   from the answer's own line lands on the pair, and Up from the pair goes back to that line. Owner:
@@ -716,6 +723,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   row going to Steam's menu. While an answer is written Ask and the paperclip rest, so the walk ends on Stop or on the X, and
   its left end is the mode button. Down from the strip is left to Steam, with the download bar's Cancel the one exception
   (section 4.1). With a screenshot attached, its row sits between the strip and the bar and is a stop (`ask-attachment-row`).
+  The box's A opens Steam's keyboard, except in the half second of rule 24 (`questionBoxFastPress.test.tsx`).
   A or a tap on Ask asks, Steam's keyboard closes if it was up, and the ring goes to the box. Enter in the box sends through the same hand-off. Owner:
   `MainTabUnifiedAskBar.tsx`, `AskStripSendButtons.tsx`, `AskStripGameTag.tsx`, `useMainTabAskBarFocus.ts`. Pinned by
   `MainTab.askStrip.deck.test.tsx` (the strip, its ends, the walks with and without an answer being written),
@@ -970,7 +978,7 @@ a dead end (bonsAI holds Left, nothing moves)
 ```
 
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
-  while an answer is written), an answer's sections, the open reasoning block, the notes block, the Show details line (and its
+  while an answer is written), the newest question's text while an answer is on its way, an answer's sections, the open reasoning block, the notes block, the Show details line (and its
   copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
   the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back

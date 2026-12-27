@@ -23,12 +23,13 @@
  */
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 
-import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { AskThreadCollapsedTurn, StrategyChecklistState } from "../../types/bonsaiUi";
 import { useBonsaiPanelOpenedAt } from "../answer/notices/bonsaiReplySurface";
 import type { ReplyFeedback } from "../answer/reply-actions/useReplyFeedbackChips";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
 import { landOnChatEndCard } from "../answer/transcript/landOnChatEndCard";
+import { takeQuestionBoxAfterPress } from "../ask/bar/questionBoxFastPress";
 import { wayToKeep } from "../ask/flow/answerWay";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import { saveChatSlotHowItWent } from "../chats/slots/chatSlotsApi";
@@ -40,6 +41,9 @@ const NO_TURNS: AskThreadCollapsedTurn[] = [];
 
 let asking: { answerId: string; panelOpenedAt: number } | null = null;
 const beaten = new Set<string>();
+
+/** For this long after B in the card, the highlight comes back on "Still stuck". Its handing on takes under 0.2 s. */
+const BACK_ON_STUCK_MS = 1000;
 
 type Args = {
   turns: AskThreadCollapsedTurn[] | undefined;
@@ -74,6 +78,8 @@ export function useDidItWork(args: Args): HowItWent {
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const sending = useRef(false);
   const firstStepNav = useRef<NavRefHolder["current"]>(null);
+  const lastStepNav = useRef<NavRefHolder["current"]>(null);
+  const backedOutAt = useRef(Number.NEGATIVE_INFINITY);
 
   const justBeaten = beaten.size;
   const turns = useMemo(
@@ -106,7 +112,7 @@ export function useDidItWork(args: Args): HowItWent {
     try {
       const asked = ask(sent, { threadQuestionDisplay: shown, keepQuestionBox: true, answerControl });
       /* After the send has begun: that takes the page's focus off whatever has it. */
-      takeNavFocus("unified-input");
+      takeQuestionBoxAfterPress();
       await asked;
     } finally {
       sending.current = false;
@@ -138,6 +144,7 @@ export function useDidItWork(args: Args): HowItWent {
         label: "Still stuck",
         onPress: () => (latest.current.list ? setCardFor(answerId) : void send(null)),
       },
+      entersOnRight: () => performance.now() - backedOutAt.current < BACK_ON_STUCK_MS,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- send reads everything through `latest`
   }, [answerId, boss, showCard]);
@@ -152,7 +159,20 @@ export function useDidItWork(args: Args): HowItWent {
       showCard && list
         ? {
             entryNav: firstStepNav,
-            element: <WhichStepCard steps={stuckSteps(list)} onPick={(step) => void send(step)} onBack={() => setCardFor(null)} entryNav={firstStepNav} />,
+            entryNavFromBelow: lastStepNav,
+            element: (
+              <WhichStepCard
+                steps={stuckSteps(list)}
+                onPick={(step) => void send(step)}
+                /* The card going away hands the highlight to the pair (ChatEndSlot.tsx), which asks `entersOnRight`. */
+                onBack={() => {
+                  backedOutAt.current = performance.now();
+                  setCardFor(null);
+                }}
+                entryNav={firstStepNav}
+                lastNav={lastStepNav}
+              />
+            ),
           }
         : null,
     words: !newest

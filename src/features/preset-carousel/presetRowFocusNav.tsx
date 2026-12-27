@@ -41,11 +41,20 @@ import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
 export function PresetRowFocusRoot(props: {
   className: string;
   children: React.ReactNode;
+  /** The nav node to come in on instead of the row's own, asked at each way in; null leaves the pick to Steam. */
+  entryNode?: () => NavRefHolder["current"];
 }) {
   const navRef = useRef<NavRefHolder["current"]>(null);
+  const entryNode = useRef(props.entryNode);
+  entryNode.current = props.entryNode;
   useEffect(() => {
-    registerNavFocus("preset-carousel", navRef);
-    return () => unregisterNavFocus("preset-carousel", navRef);
+    const row: NavRefHolder = {
+      get current() {
+        return entryNode.current?.() ?? navRef.current;
+      },
+    };
+    registerNavFocus("preset-carousel", row);
+    return () => unregisterNavFocus("preset-carousel", row);
   }, []);
   return (
     <Focusable
@@ -182,7 +191,7 @@ export function chipRowExitUp(): boolean {
   return (
     takeNavFocus("first-run-setup-card") ||
     takeWordsBeingRead() ||
-    takeNavFocus("chat-perm-hint-troubleshoot") ||
+    takeNavFocus("chat-end-card-from-below") ||
     takeSumUpNote() ||
     takeBottomOfTurns()
   );

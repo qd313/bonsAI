@@ -78,6 +78,8 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   /** The card at the end of the chat (ChatEndSlot.tsx), in the place of an old hint about troubleshooting — see
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"
+  /** The same card entered from below (Up from the chips): on its last button when it is a list. */
+  | "chat-end-card-from-below"
   /** The same row's node while it holds the button under a refusal (ChatTranscriptHintRows.tsx): "Ask anyway" under
    *  the low-memory warning, or "Open the AI tab" under "The AI is not set up". The question box's Up asks for
    *  it before the chips, so that button is one press away. */

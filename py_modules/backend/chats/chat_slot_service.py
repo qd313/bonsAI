@@ -610,10 +610,10 @@ def load_index(settings_dir: str, logger: Any = None) -> dict[str, Any]:
 
 def save_index(settings_dir: str, index: dict[str, Any], logger: Any = None) -> None:
     path = index_path(settings_dir)
-    os.makedirs(slots_dir(settings_dir), exist_ok=True)
     payload = {"version": SCHEMA_VERSION, "slots": list(index.get("slots") or [])[:MAX_CHAT_SLOTS]}
     tmp = f"{path}.tmp"
     try:
+        os.makedirs(slots_dir(settings_dir), exist_ok=True)
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, sort_keys=True)
             f.flush()
@@ -622,7 +622,7 @@ def save_index(settings_dir: str, index: dict[str, Any], logger: Any = None) -> 
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slots_index: failed %s", path)
-        raise RuntimeError(f"Failed to save the chat list: {exc}") from exc
+        raise RuntimeError(f"Failed to save the chat list: {file_error(exc)}") from exc  # no folder path
 
 
 def load_slot(
@@ -657,9 +657,9 @@ def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> di
     if sanitized is None:
         raise ValueError("Invalid chat.")
     path = slot_path(settings_dir, sanitized["id"])
-    os.makedirs(slots_dir(settings_dir), exist_ok=True)
     tmp = f"{path}.tmp"
     try:
+        os.makedirs(slots_dir(settings_dir), exist_ok=True)
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(sanitized, f, indent=2, sort_keys=True)
             f.flush()
@@ -669,7 +669,7 @@ def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> di
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slot: failed %s", path)
-        raise RuntimeError(f"Failed to save the chat: {exc}") from exc
+        raise RuntimeError(f"Failed to save the chat: {file_error(exc)}") from exc  # no folder path
 
 
 def _upsert_index_row(index: dict[str, Any], slot: dict[str, Any]) -> dict[str, Any]:

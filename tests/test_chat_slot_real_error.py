@@ -70,6 +70,26 @@ class ChatSlotRealErrorTests(unittest.TestCase):
             ],
         )
 
+    def test_a_chat_that_cannot_be_saved_puts_no_folder_in_the_error(self) -> None:
+        """What reaches the screen when a new chat or a question cannot be written (plan 118)."""
+        full = OSError(28, "No space left on device", "/home/deck/homebrew/settings/bonsAI/chat_slots/a.json")
+        for name, call in (
+            ("a new chat", lambda: self.plugin.create_chat_slot({"first_question": "where is it"})),
+            ("a question", lambda: self.plugin.start_background_game_ai({"question": "where is it", "chat_slot_id": self.sid, "PcIp": "127.0.0.1:11434"})),
+        ):
+            with self.subTest(name), mock.patch.object(chat_slot_service.os, "replace", side_effect=full), \
+                    mock.patch("backend.ask.answer_wait_times._opener"):
+                with self.assertRaises(RuntimeError) as raised:
+                    self._run(call())
+                self.assertEqual(str(raised.exception), "Failed to save the chat: OSError: No space left on device")
+
+    def test_a_chat_folder_that_cannot_be_made_puts_no_folder_in_the_error(self) -> None:
+        refused = PermissionError(13, "Permission denied", "/home/deck/homebrew/settings/bonsAI/chat_slots")
+        with mock.patch.object(chat_slot_service.os, "makedirs", side_effect=refused):
+            with self.assertRaises(RuntimeError) as raised:
+                self._run(self.plugin.create_chat_slot({"first_question": "where is it"}))
+        self.assertEqual(str(raised.exception), "Failed to save the chat: PermissionError: Permission denied")
+
 
 if __name__ == "__main__":
     unittest.main()

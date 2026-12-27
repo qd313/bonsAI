@@ -948,14 +948,14 @@ class ChatSlotServiceTests(unittest.TestCase):
         with self.assertRaises(ValueError) as bad_id:
             load_slot(self.settings_dir, "../elsewhere")
         self.assertEqual(str(bad_id.exception), "Invalid chat id.")
-        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError("disk full")):
+        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError(28, "No space left")):
             with self.assertRaises(RuntimeError) as full:
                 create_slot(self.settings_dir, first_question="hello")
-        self.assertEqual(str(full.exception), "Failed to save the chat: disk full")
-        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError("disk full")):
+        self.assertEqual(str(full.exception), "Failed to save the chat: OSError: No space left")
+        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError(28, "No space left")):
             with self.assertRaises(RuntimeError) as index:
                 save_index(self.settings_dir, {"slots": []})
-        self.assertEqual(str(index.exception), "Failed to save the chat list: disk full")
+        self.assertEqual(str(index.exception), "Failed to save the chat list: OSError: No space left")
 
 
 if __name__ == "__main__":

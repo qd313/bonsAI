@@ -57,6 +57,12 @@ class CoversInThinking(unittest.TestCase):
         text = f"He sells it.{F}bonsai-spoiler\nGrey Prince.\n{F} at night, says Grey Prince."
         self.assertNotIn("night", cover_thinking_text(text, ["Grey Prince"]))
 
+    def test_a_long_run_glued_to_the_next_cover_leaves_no_mark_and_no_words(self) -> None:
+        text = f"{F}bonsai-spoiler one {F}{F}bonsai-spoiler two, the mayor {F}"
+        shown = cover_thinking_text(text, [])
+        for word in ("one", "two", "mayor", "bonsai"):
+            self.assertNotIn(word, shown)
+
     def test_a_sentence_that_only_speaks_of_the_mark_is_left_in(self) -> None:
         for text in (
             f"Put it in {F}bonsai-spoiler fences, then write.\nNext line.",

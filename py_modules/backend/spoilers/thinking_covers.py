@@ -46,7 +46,8 @@ def hide_covers_in_thinking(text: str, placeholder: str) -> str:
             if found.start() < pos or (not starts_line and _SPOKEN_OF_RE.match(rest)):
                 continue
             kept += line[pos : found.start()] + placeholder
-            second = re.search(rf"{mark[0]}{{{len(mark)},}}", rest)
+            # Not a run that goes on into the next cover's name: that one is an opening mark.
+            second = re.search(rf"{mark[0]}{{{len(mark)},}}(?!{mark[0]}|[ \t]*bonsai)", rest)
             if second and rest[: second.start()].strip():
                 pos = found.end() + second.end()
                 continue

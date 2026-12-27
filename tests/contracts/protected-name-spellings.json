@@ -315,6 +315,16 @@
    "why": "a link with a title after its address",
    "name": "Soul Master",
    "text": "[Soul](x \"the page\") Master"
+  },
+  {
+   "why": "an and sign written as a code",
+   "name": "Q&A",
+   "text": "Then ask Q&amp;A"
+  },
+  {
+   "why": "an and sign written as a code, between spaces and bold",
+   "name": "Ornstein & Smough",
+   "text": "**Ornstein** &amp; Smough wait"
   }
  ],
  "not_named": [

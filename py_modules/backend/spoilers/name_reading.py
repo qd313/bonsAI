@@ -49,7 +49,7 @@ _MARKUP = (
     r"|\]\[[^\]\n]*\Z)"
     r"|(?P<address>(?:https?://|www\.)[^{space}<>()\[\]`*]+{site})"
     r"|(?P<code>(?<!`)`(?!`)[^`\n]+`(?!`))"
-    r"|(?P<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar"
+    r"|(?P<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar|amp"
     r"|#[0-9]{{1,7}}|#[xX][0-9a-fA-F]{{1,6}});)"
     r"|(?P<gone>&(?:#[xX]?[0-9A-Fa-f]{{0,7}}|[a-z]{{0,6}})\Z|\\(?=[!-/:-@\[-`{{-~\r\n]|\Z)|!(?=\[)|[*~`\[\]{unseen}]+)"
     r"|(?P<under>_+)"

@@ -35,7 +35,7 @@ function markup(site: string): RegExp {
     "\\]\\[[^\\]\\n]*$",
     `(?<address>(?:https?://|www\\.)[^${SPACE}<>()\\[\\]\`*]+${site})`,
     "(?<code>(?<!`)`(?!`)[^`\\n]+`(?!`))",
-    "(?<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar" +
+    "(?<entity>&(?:nbsp|ensp|emsp|thinsp|apos|rsquo|lsquo|shy|zwnj|zwj|hyphen|dash|ndash|lowbar|amp" +
       "|#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6});)",
     `(?<gone>&(?:#[xX]?[0-9A-Fa-f]{0,7}|[a-z]{0,6})$|\\\\(?=[!-/:-@\\[-\`{-~\\r\\n]|$)|!(?=\\[)|[*~\`\\[\\]${UNSEEN}]+)`,
     "(?<under>_+)",
@@ -56,7 +56,7 @@ const HAS_SITE = new RegExp(SITE_END);
 const ANY_SPACE = new RegExp(`[${SPACE}]`);
 const ENTITIES: Record<string, string> = {
   nbsp: " ", ensp: " ", emsp: " ", thinsp: " ", apos: "'", rsquo: "'", lsquo: "'", shy: "", zwnj: "", zwj: "",
-  hyphen: "-", dash: "-", ndash: "-", lowbar: "_",
+  hyphen: "-", dash: "-", ndash: "-", lowbar: "_", amp: "&",
 };
 const LETTER_OR_NUMBER = /[\p{L}\p{N}]/u;
 

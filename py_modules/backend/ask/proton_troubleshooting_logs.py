@@ -30,10 +30,11 @@ How it works:
      the one game being asked about, newest first, and scans up to 96 KB
      total across all of them -- generous, because scanning is cheap and this
      step is not what gets sent anywhere.
-  3. `_maybe_filter_and_truncate()` then squeezes that down to the much
+  3. `_newest_first_excerpt()` then squeezes that down to the much
      smaller amount actually attached to a reply (4 KB): if the scanned text
-     is too big, lines that look like errors are kept first; if it is still
-     too big after that, only the newest part survives.
+     is too big, only lines that look like errors are kept; if it is still
+     too big after that, the older logs go before the newest one, and a log
+     that has to be cut loses its start.
 
 Gotchas: the amount attached is small on purpose. The AI model this plugin
 runs on the Deck only reads roughly the first 4,096 tokens of a prompt, and
@@ -87,6 +88,13 @@ def _shown_log(path: str, app_id: str, home: str, library: str) -> str:
     return f"{folder}/{name}{where}"
 
 
+def _written_at(path: str) -> float:
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return 0.0
+
+
 def path_allowed_for_proton_log(candidate_path: str, app_id: str, home: str) -> bool:
     """True if realpath is an allowed log file for this AppID (anti symlink-escape)."""
     aid = str(app_id or "").strip()
@@ -138,16 +146,40 @@ def read_file_tail_bytes(path: str, max_bytes: int) -> bytes:
         return b""
 
 
-def _maybe_filter_and_truncate(blob: str, budget_bytes: int) -> str:
-    raw = blob.encode("utf-8", errors="replace")
-    if len(raw) <= budget_bytes:
-        return blob
-    filtered_lines = [ln for ln in blob.splitlines() if _LINE_FILTER_RE.search(ln)]
-    filtered = "\n".join(filtered_lines)
-    raw_f = filtered.encode("utf-8", errors="replace")
-    if len(raw_f) <= budget_bytes:
-        return filtered
-    return raw_f[-budget_bytes:].decode("utf-8", errors="replace")
+def _last_lines(lines: list[str], room: int) -> str:
+    """The last whole lines that fit in ``room`` bytes, empty when not even the last one does."""
+    first = len(lines)
+    used = -1  # no line break before the first line
+    while first and used + 1 + len(lines[first - 1].encode("utf-8")) <= room:
+        first -= 1
+        used += 1 + len(lines[first].encode("utf-8"))
+    return "\n".join(lines[first:])
+
+
+def _newest_first_excerpt(logs: list[tuple[str, str]], budget_bytes: int) -> str:
+    """What the AI is sent of ``logs``, each ``(header, text)``, newest first. Everything, when it fits.
+    Else the lines that look like nothing go first, from every log (a log with no error-like line keeps
+    them all). Then the newest log takes the room it needs, and each older one what is left, so the newest
+    is the last to be cut. A log that has to be cut loses its start."""
+    whole = "\n\n".join(header + text for header, text in logs).strip()
+    if len(whole.encode("utf-8")) <= budget_bytes:
+        return whole
+    parts: list[str] = []
+    room = budget_bytes
+    for header, text in logs:
+        lines = text.splitlines()
+        lines = [ln for ln in lines if _LINE_FILTER_RE.search(ln)] or lines
+        space = room - len(header.encode("utf-8")) - (2 if parts else 0)
+        if not lines or space <= 0:
+            continue
+        body = _last_lines(lines, space)
+        if not body and not parts:  # one line longer than all the room: its end
+            body = lines[-1].encode("utf-8")[-space:].decode("utf-8", errors="ignore")
+        if not body:
+            break  # an older log must not slip in where a newer one's next line did not fit
+        parts.append(header + body)
+        room = space - len(body.encode("utf-8"))
+    return "\n\n".join(parts)
 
 
 def collect_proton_troubleshooting_logs(app_id: str, *, home: Optional[str] = None) -> dict[str, Any]:
@@ -174,30 +206,23 @@ def collect_proton_troubleshooting_logs(app_id: str, *, home: Optional[str] = No
     if os.path.isfile(home_log):
         candidates.append(home_log)
 
-    compat_entries: list[tuple[str, float]] = []
     for library in steam_libraries(expanded_home):
         compat_dir = os.path.join(library, "steamapps", "compatdata", aid)
         pattern = os.path.join(glob.escape(compat_dir), "*.log")
         try:
             for path in glob.glob(pattern):
-                if os.path.isfile(path):
+                if os.path.isfile(path) and path not in library_of:
                     library_of[path] = library
-                    try:
-                        compat_entries.append((path, os.path.getmtime(path)))
-                    except OSError:
-                        compat_entries.append((path, 0.0))
+                    candidates.append(path)
         except OSError:
             continue
 
-    compat_entries.sort(key=lambda x: -x[1])
-    for path, _mt in compat_entries:
-        if path not in candidates:
-            candidates.append(path)
+    candidates.sort(key=_written_at, reverse=True)  # newest first, the home folder's log among them
 
-    parts: list[str] = []
+    logs: list[tuple[str, str]] = []
     # The collection loop scans up to RAW_READ_BUDGET_BYTES; the attach cap is applied once at
-    # the end by _maybe_filter_and_truncate, which keeps error-ish lines first and the newest
-    # TOTAL_LOG_BUDGET_BYTES of those, so a small cap still lands on the lines that matter.
+    # the end by _newest_first_excerpt, which keeps error-ish lines of the newest log first, so
+    # a small cap still lands on the lines that matter.
     budget_left = RAW_READ_BUDGET_BYTES
 
     for cand in candidates:
@@ -221,19 +246,16 @@ def collect_proton_troubleshooting_logs(app_id: str, *, home: Optional[str] = No
         if len(body_bytes) > body_budget:
             body_bytes = body_bytes[-body_budget:]
             text = body_bytes.decode("utf-8", errors="replace")
-        block = header + text
-        parts.append(block)
-        budget_left -= len(block.encode("utf-8"))
+        logs.append((header, text))
+        budget_left -= len((header + text).encode("utf-8"))
 
-    blob = "\n\n".join(parts).strip()
-    if not blob:
+    if not logs:
         warnings.append(
             "No Proton/Steam log files found for this AppID. "
             "Enable PROTON_LOG=1 for steam-<appid>.log in your home directory."
         )
         return {"text": "", "sources": sources, "warnings": warnings}
 
-    trimmed = _maybe_filter_and_truncate(blob, TOTAL_LOG_BUDGET_BYTES)
-    body = trimmed.strip()
+    body = _newest_first_excerpt(logs, TOTAL_LOG_BUDGET_BYTES).strip()
     full_text = _ATTACHMENT_HEADER + body + _ATTACHMENT_FOOTER if body else ""
     return {"text": full_text, "sources": sources, "warnings": warnings}

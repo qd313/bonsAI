@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +37,7 @@ from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.chats.chat_slot_service import MAX_KB_NAME_ONLY_NOTES, _normalize_kb_attached_notes  # noqa: E402
 from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
 from backend.knowledge.boss_names_of_game import boss_titles_of_game  # noqa: E402
+from backend.spoilers import unfound_boss_names  # noqa: E402
 from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names  # noqa: E402
 from backend.spoilers.unfound_boss_names import UnfoundBossName  # noqa: E402
 
@@ -252,6 +254,15 @@ class AnUnfoundBossIsNeverReadable(
             for text in [result["response"], *_frames(polls)]:
                 self.assertEqual([w for w in ("knight", "wakes", "gruz", "hornet") if w in _readable(text)], [], text)
 
+    async def test_a_code_box_after_a_cover_keeps_its_stuck_end_mark(self) -> None:
+        """The screen reads such a mark as no end, and shuts the box: moved to its own line it would show the box."""
+        for cover in ("```bonsai-spoiler\nThe knight falls.\n```", "- ```bonsai-spoiler\n  The knight falls.\n  ```"):
+            answer = f"{cover}\n\n```\nHe dies.```\n\nHornet waits."
+
+            _polls, result = await self._ask(NOTHING_FOUND, HK, answer=answer)
+
+            self.assertIn("```\nHe dies.```\n\nHornet waits.", result["response"])
+
     async def test_a_cover_on_one_line_by_itself_is_closed(self) -> None:
         answer = "Hornet waits.\n```bonsai-spoiler The knight falls.```\nHe jumps."
 
@@ -329,6 +340,62 @@ class AWaitingWordNeverHidesAFoundNameFromItsOwnCover(unittest.TestCase):
         for shown in (cover_named_spoilers, cover_thinking_text):
             self.assertEqual(shown(answer, names, hold_back_incomplete_trailing=True),
                              shown(answer, ["Hollow Knight"], hold_back_incomplete_trailing=True))
+
+
+class HalfAnUnfoundNameIsNeverShownBesideAFoundOne(unittest.TestCase):
+    def test_a_name_broken_over_a_line_or_before_a_block_mark_waits_whole(self) -> None:
+        """The found "Mantis Lords" holds "Ma" back itself, or the covering puts a line behind the words."""
+        names = ["Mantis Lords", UnfoundBossName("Soul Master")]
+        for answer in ("Mantis Lords come. Go to Soul\nMa", "Go left.\n\nGo to Soul\nMa",
+                       "Mantis Lords come. Go to Soul\n```", "Mantis Lords come. Go to Soul ```"):
+            for shown in (cover_named_spoilers, cover_thinking_text):
+                self.assertNotIn("Soul", shown(answer, names, hold_back_incomplete_trailing=True), repr(answer))
+
+
+class AWaitingWordNeverLeavesABareMarkBehind(unittest.TestCase):
+    def test_a_mark_with_a_waiting_word_on_its_line_does_not_close_a_box(self) -> None:
+        """"```b" ends no code box. With the "b" taken off it would, and show the box while it is still written."""
+        answer = "```\nThe knight wakes.\n```b"
+
+        for shown in (cover_named_spoilers, cover_thinking_text):
+            text = shown(answer, [UnfoundBossName("Broken Vessel")], hold_back_incomplete_trailing=True)
+            self.assertNotRegex(text, r"wakes\.\n```\s*$")
+
+    def test_no_mark_is_taken_out_of_the_answer_for_a_waiting_word(self) -> None:
+        """A mark taken away changes which of the earlier ones pair up, and so what the screen shuts."""
+        answer = "Say '```bonsai-spoiler' then '```' and '```b"
+
+        shown = cover_named_spoilers(answer, [UnfoundBossName("Broken Vessel")], hold_back_incomplete_trailing=True)
+
+        self.assertEqual(shown.count("`"), answer.count("`"))
+
+    def test_words_on_the_line_under_a_closing_mark_still_wait(self) -> None:
+        for block in ("```\nHe rests.\n```", "~~~bonsai-spoiler\nHe dies.\n~~~"):
+            text = cover_named_spoilers(f"{block}\nGruz", [UnfoundBossName("Gruz Mother")],
+                                        hold_back_incomplete_trailing=True)
+
+            self.assertNotIn("Gruz", text, block)
+
+
+class UnwrittenNamesStayOutOfTheCovering(unittest.TestCase):
+    def test_an_answer_that_writes_none_is_covered_by_the_found_names_alone(self) -> None:
+        names = ["Hornet", UnfoundBossName("Soul Master")]
+
+        counted = unfound_boss_names.names_that_count(names, ["Go left."], while_written=True)
+
+        self.assertEqual(list(counted.names), ["Hornet"])
+
+
+class ManyNamesAreNotAskedOneByOne(unittest.TestCase):
+    def test_the_answer_is_not_read_once_for_every_name(self) -> None:
+        """29 names on 8,000 letters took 15 to 22 ms a step when each was asked for on its own."""
+        names = ["Hornet", *(UnfoundBossName(f"Boss Number {n}") for n in range(29))]
+        answer = "Hornet waits. Beat Boss Number 3 first. " * 20
+
+        with unittest.mock.patch.object(unfound_boss_names, "named_units", wraps=unfound_boss_names.named_units) as asked:
+            cover_named_spoilers(answer, names, hold_back_incomplete_trailing=True)
+
+        self.assertLessEqual(asked.call_count, 1)
 
 
 class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):

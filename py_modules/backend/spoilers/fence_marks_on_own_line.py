@@ -99,7 +99,8 @@ def move_midline_fence_openers_to_line_start(
 
     ``as_drawn``: a cover's marks read as the screen draws an answer nobody has tidied (unfound_boss_names.py). A
     mark stuck to a word under a cover opened on an earlier line stays where it is, as the cover's own text, so
-    nothing below is counted differently for it. A cover written on one line ends at its second mark, the words
+    nothing below is counted differently for it. So does one under a code box once a cover has stood above it: the
+    screen shuts such a box, and the mark on its own line would show what it holds. A cover written on one line ends at its second mark, the words
     after it starting a line of their own.
     """
     text = spell_cover_names(text)
@@ -110,7 +111,7 @@ def move_midline_fence_openers_to_line_start(
     out: list[str] = []
     pos = 0
     open_length = 0
-    in_cover = False
+    in_cover = cover_seen = False
     open_indent = 0
     words_at = 0  # where the words of the list item start that holds the open cover, when four blanks in or more
     opened_at = 0  # where the line of the open block's mark starts
@@ -145,8 +146,9 @@ def move_midline_fence_openers_to_line_start(
         if named and not in_cover and length - open_length < 3:
             open_length = 0  # a cover ends the code block it stands in
         in_cover = named or (in_cover and open_length > 0)
-        if as_drawn and in_cover and length >= open_length > 0 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
-            if "\n" not in text[opened_at:start]:  # a cover on one line ends here, and what follows starts a line
+        cover_seen = cover_seen or in_cover
+        if as_drawn and cover_seen and length >= open_length > 0 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            if in_cover and "\n" not in text[opened_at:start]:  # a cover on one line ends here, what follows starts a line
                 out.append(("" if text[start - 1] == "\n" else "\n") + m.group(0) + "\n" * bool(rest_of_line.strip()))
                 open_length, in_cover, pos = 0, False, m.end()
                 continue

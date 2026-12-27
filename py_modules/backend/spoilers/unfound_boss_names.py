@@ -26,6 +26,9 @@ from backend.spoilers.name_reading import growing_from
 from backend.spoilers.protected_name_matching import named_units
 
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
+# Marks still being typed, or just typed, at the very end.
+_TRAILING_MARKS_RE = re.compile(r"\s*[`~]+\s*$")
+_MARK_ON_THEIR_LINE_RE = re.compile(r"[`~]+[ \t]*\Z")  # a mark before the words to take off, on their line
 _WORD_START_RE = re.compile(r"\b\w")
 
 
@@ -46,33 +49,51 @@ def names_with_unfound(
 
 
 class NamesForTheAnswer(NamedTuple):
-    """``names``: what to cover the answer by. ``kept_back``: letters to take off the end of what is then shown,
-    for now. ``as_drawn``: read the AI's own cover marks the way the screen draws them."""
+    """``names``: what to cover the answer by; none, and the answer stays as it is. ``holding``: those of them whose
+    sentence waits while it may still name one. ``waiting``: unfound names the answer does not write yet, whose
+    forming words alone wait (``waiting_letters``). ``as_drawn``: read the AI's own cover marks as the screen does."""
 
     names: Sequence[str]
-    kept_back: int = 0
+    holding: Sequence[str]
+    waiting: Sequence[str] = ()
     as_drawn: bool = False
 
 
 def names_that_count(names: Sequence[str], units: Sequence[str], while_written: bool) -> NamesForTheAnswer:
     """How to take ``names`` for the answer whose sentences are ``units``.
 
-    The found names always count, an unfound one once the answer writes it. Of the unfound ones it does not write,
-    only the words at its end that may become one wait, while it is written: not their sentence, which would blink
-    out on every "so" or "a". They are taken off what is shown, after the covering, so the names that count see the
-    whole answer and hold back all they would without them."""
+    Once an unfound name is written all of them cover: one that is not written covers nothing. It must not hold a
+    sentence back, though, which would blink out on every "so" or "a": only its forming words wait."""
     if not any(isinstance(name, UnfoundBossName) for name in names):
-        return NamesForTheAnswer(names)
+        return NamesForTheAnswer(names, names)
     found = [name for name in names if not isinstance(name, UnfoundBossName)]
     unfound = [name for name in names if isinstance(name, UnfoundBossName)]
-    written: list[str] = []
-    if any(named_units(units, unfound)):
-        written = [name for name in unfound if any(named_units(units, [name]))]
-    kept = _forming_letters(units, [name for name in unfound if name not in written]) if while_written else 0
-    return NamesForTheAnswer([*found, *written], kept, as_drawn=bool(written) and not found)
+    if not any(named_units(units, unfound)):
+        return NamesForTheAnswer(found, found, unfound if while_written else [])
+    # Asked by the letters only: asked one by one as they are read, 29 names took most of the time of a step. A name
+    # this takes for unwritten still covers its sentence; only its forming words wait, not the whole sentence.
+    low = "".join(units).lower()
+    unwritten = [name for name in unfound if name.lower() not in low]
+    holding = [*found, *(name for name in unfound if name not in unwritten)]
+    return NamesForTheAnswer([*found, *unfound], holding, unwritten if while_written else [], as_drawn=not found)
 
 
-def _forming_letters(units: Sequence[str], names: Sequence[str]) -> int:
+def waiting_letters(handed_on: str, waiting: Sequence[str], split: Callable[[str], Sequence[str]]) -> int:
+    """How many letters at the end of ``handed_on`` to cut because they may become one of ``waiting``, the marks typed
+    after them with them. ``split`` cuts a text into its sentences.
+
+    Words beside a mark on its own line are left: without them it would read as a block's end, "```b" as "```"."""
+    if not waiting:
+        return 0
+    words = _TRAILING_MARKS_RE.sub("", handed_on)
+    found = forming_letters(split(words), waiting)
+    kept = words[: len(words) - found]
+    if not found or _MARK_ON_THEIR_LINE_RE.search(kept):
+        return 0
+    return len(handed_on) - len(kept)
+
+
+def forming_letters(units: Sequence[str], names: Sequence[str]) -> int:
     """How many letters at the end of the answer may still become one of ``names``."""
     if not units or not names:
         return 0

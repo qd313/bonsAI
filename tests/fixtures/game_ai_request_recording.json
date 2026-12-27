@@ -6724,7 +6724,7 @@
         "proton_log_excerpt_attached": true,
         "proton_log_sources": [
          {
-          "path": "<home>/steam-2321470.log",
+          "path": "~/steam-2321470.log",
           "bytes_read": 113
          }
         ],

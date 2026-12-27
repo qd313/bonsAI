@@ -42,10 +42,10 @@ import { keepNote } from "./useUserNotes";
 import { NoteEditModal } from "./NoteEditModal";
 import { NotePinIcon } from "./NotePinIcon";
 import {
-  isDeckDirectionDownEvent,
-  isDeckDirectionLeftEvent,
-  isDeckDirectionRightEvent,
-  isDeckDirectionUpEvent,
+  isDownDeckButtonEvent,
+  isLeftDeckButtonEvent,
+  isRightDeckButtonEvent,
+  isUpDeckButtonEvent,
 } from "../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop, registerReplyStop, replyStopNavRef } from "../../shared/dpad/replyStopRegistry";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
@@ -100,10 +100,11 @@ function stopProps(self: () => HTMLElement | null, moves: Moves, navRef: unknown
     onButtonDown: (evt: unknown) => {
       const el = self();
       if (el && !elementHasGamepadFocus(el)) return false;
-      if (isDeckDirectionUpEvent(evt)) return moves.up();
-      if (isDeckDirectionDownEvent(evt)) return moves.down();
-      if (isDeckDirectionLeftEvent(evt)) return moves.left();
-      if (isDeckDirectionRightEvent(evt)) return moves.right();
+      /* Named presses only: Steam's own comes to the moves above as well, and a Left counted twice never left the card. */
+      if (isUpDeckButtonEvent(evt)) return moves.up();
+      if (isDownDeckButtonEvent(evt)) return moves.down();
+      if (isLeftDeckButtonEvent(evt)) return moves.left();
+      if (isRightDeckButtonEvent(evt)) return moves.right();
       return false;
     },
   };

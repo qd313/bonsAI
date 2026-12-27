@@ -72,4 +72,15 @@ describe.each([{ focus: "present", focused: true }, { focus: "lost", focused: fa
     moveTo(0);
     expect(dot(1).style.color).toBe("white");
   });
+
+  it("one press Right goes from the first wait knob to the second, one press Left comes back", () => {
+    moveTo(2);
+    act(() => void page.press("onMoveRight"));
+    expect(framed()).toEqual([3]);
+    expect(stops.indexOf(page.ring()!)).toBe(3);
+    act(() => void page.press("onMoveLeft"));
+    expect(framed()).toEqual([2]);
+    expect(stops.indexOf(page.ring()!)).toBe(2);
+    expect(stops.indexOf(page.active()!)).toBe(2);
+  });
 });

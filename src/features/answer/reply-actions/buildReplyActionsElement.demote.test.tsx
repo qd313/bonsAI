@@ -25,7 +25,7 @@ vi.mock("@decky/ui", async () =>
 );
 
 import { WALK_RULES, deckAnswer, resetDeckAnswerWalk, type Box, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
-import { settleMark } from "../../../test-harness/steamMark";
+import { markNow, settleMark } from "../../../test-harness/steamMark";
 import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 import { getRpcCallLog } from "../../../test-harness/fakeDeckyRpc";
 import { buildReplyActionsElement } from "./buildReplyActionsElement";
@@ -193,6 +193,8 @@ function mount(rule: SteamScrollRule | undefined, steamTopMargin: boolean, notes
   /** One press the way Steam routes it: the ring's handler, then each container's, then Steam's own step. */
   const press = (dir: Dir): boolean => {
     let handled = false;
+    /* The page has the browser's focus here, so Steam's mark goes with a plain focus() inside a row as well. */
+    markNow(document, stopOf(document.activeElement));
     act(() => {
       for (let el = document.activeElement as SteamEl | null; el && !handled; el = el.parentElement as SteamEl | null) {
         const h = el.__nav?.[dir];

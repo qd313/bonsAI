@@ -56,10 +56,10 @@ import { Focusable } from "@decky/ui";
 
 import type { KbAttachedNote } from "../../../types/inputTransparency";
 import {
-  isDeckDirectionDownEvent,
-  isDeckDirectionLeftEvent,
-  isDeckDirectionRightEvent,
-  isDeckDirectionUpEvent,
+  isDownDeckButtonEvent,
+  isLeftDeckButtonEvent,
+  isRightDeckButtonEvent,
+  isUpDeckButtonEvent,
 } from "../../../shared/dpad/focusNavigation";
 import { elementHasFocus, elementHasGamepadFocus, getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { pressThenHandRingOn } from "../../../shared/dpad/handRingOnWhenGone";
@@ -312,10 +312,11 @@ function demoteStop(o: {
         onMoveRight: () => o.moves.right(),
         onButtonDown: (evt: unknown) => {
           if (self && !elementHasGamepadFocus(self)) return false;
-          if (isDeckDirectionUpEvent(evt)) return o.moves.up();
-          if (isDeckDirectionDownEvent(evt)) return o.moves.down();
-          if (isDeckDirectionLeftEvent(evt)) return o.moves.left();
-          if (isDeckDirectionRightEvent(evt)) return o.moves.right();
+          /* Named presses only: Steam's own comes to the moves above as well, and a Left counted twice never left the row. */
+          if (isUpDeckButtonEvent(evt)) return o.moves.up();
+          if (isDownDeckButtonEvent(evt)) return o.moves.down();
+          if (isLeftDeckButtonEvent(evt)) return o.moves.left();
+          if (isRightDeckButtonEvent(evt)) return o.moves.right();
           return false;
         },
         ...(o.onBack

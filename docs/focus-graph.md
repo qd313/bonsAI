@@ -616,7 +616,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   and Right step through the chips in drawn order, row after row. Up and Down move to the row above or below, onto the
   chip nearest across. Up from the top row and Left from the first chip go to the Hide details line. Down from the bottom
   row goes past the panel. Down, Right or A on the Session chip enters its box, onto Sum up this chat, and Up from Sum up
-  returns to the Session chip. Left on Sum up, on its card and on a question holds twice and the third goes to Steam's menu. The box lists the newest five questions and "Show all N". B from any chip or inside the
+  returns to the Session chip. Left on Sum up, on its card and on a question holds twice and the third goes to Steam's menu. Right on them holds (`sidesOfSessionStop`). The box lists the newest five questions and "Show all N". B from any chip or inside the
   Session box closes the whole panel and hands the ring back to the line. Owner: `ContextChipLadder.tsx`,
   `chipLadderGrid.ts`, `useChipGridOrder.ts`, `SessionContextStrip.tsx`, `buildDetailsPanelElement.tsx`. Pinned by
   `ContextChipLadder.gridWalk.test.tsx` (every walk, the open box above the dock), `ContextChipLadder.sessionWalk.test.tsx`
@@ -850,6 +850,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove.
   Waiting and memory enters at Custom
   timeouts, and its last control is the Keep models loaded knob, then, with the AI on this Deck, the memory bar, then Open all.
+  Right and Left between the two wait limit knobs are Steam's transfer onto the other knob's own node (`focusThumb`,
+  `SettingsTabConnectionTimeoutSlider.tsx`). *Why:* a plain `focus()` claimed the press and left the ring while the page had
+  no focus. Pinned by `DeckFocusSlider.lostFocus.test.tsx`.
   The chain is `chain` in `useOllamaTabFocus.ts`. Owner: `OllamaTab.tsx`, `ollamaTabFolds.ts`,
   `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the three lines, every
   section open, three scroll rules, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`
@@ -1021,7 +1024,7 @@ a dead end (bonsAI holds Left, nothing moves)
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
   while an answer is written), the newest question's text while an answer is on its way, an answer's sections, the open reasoning block, the notes block, the Show details line (and its
   copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
-  the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
+  the first "What went wrong?" choice of each row (asked on the row, for Steam steps back along it first), the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,
   choice rows, the About dropdown, plain buttons, Decky's back arrow) nothing changed. The tab bar keeps wrapping and never counts.
@@ -1037,7 +1040,9 @@ a dead end (bonsAI holds Left, nothing moves)
   without counting, and so does a press the page heard nothing of. The very first press after the page is new counts, since nothing
   could listen before it.
 - **The hand-off is a declined press**, the step Steam took before. No transfer, no `focus()`, no page search, and the
-  `onButtonDown` twins never count. Steam's step from the mode button or the question box while an answer is written lands on
+  `onButtonDown` twins never count: they hear named presses only (`isLeftDeckButtonEvent`). *Why:* Steam sends one press to
+  both. At Rename, the note card and the "Wrong tip" choices the twin counted it, its "leave" went unheard, and the move
+  then held, so Left never left (3 of 3, 2026-12-27). Steam's step from the mode button or the question box while an answer is written lands on
   the greyed paperclip, which passes Left straight on.
 - **Pinned by** `leftEdge.test.ts` (the count and what starts it again), `MainTabUnifiedAskBar.lostFocus.test.tsx`,
   `MainTabChatTranscript.chatListWalks.test.tsx` (a bounded Up walk, Steam's scroll three ways), `DetailsSlot.deck.test.tsx`,

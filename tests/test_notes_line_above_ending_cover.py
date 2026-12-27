@@ -99,12 +99,13 @@ class TheOtherTwoLines(unittest.TestCase):
 class TheSharedStrings(unittest.TestCase):
     def test_the_answers_the_screen_test_draws_are_what_the_back_end_writes(self) -> None:
         cover = _CONTRACT["cases"][0]["finished"]
-        shown = {"not in my notes": (True, False, False), "no close match": (False, True, False),
-                 "no notes for this game": (False, False, True)}
+        shown = {"not in my notes": (True, False, False, False), "no close match": (False, True, False, False),
+                 "no notes for this game": (False, False, True, False),
+                 "not in my notes, achievement": (True, False, False, True)}
         self.assertEqual(set(shown), set(_LINES))
-        for name, (first, second, third) in shown.items():
+        for name, (first, second, third, from_steam) in shown.items():
             out = put_notes_line_above_cover(
-                cover, not_in_notes=first, no_close_match=second, no_notes_for_game=third)
+                cover, not_in_notes=first, no_close_match=second, no_notes_for_game=third, asks_from_steam=from_steam)
             self.assertEqual(out, _LINES[name]["finished"])
 
     def test_no_line_earned_leaves_the_cover_alone(self) -> None:

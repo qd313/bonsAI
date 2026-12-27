@@ -37,6 +37,11 @@ _NOT_IN_NOTES_LINE = "Not in my notes — this answer is from the model's own kn
 # italic rather than bold: this is a quiet attribution note, not a safety warning.
 _NOTICE = f"\n\n—\n*{_NOT_IN_NOTES_LINE}*"
 
+# In its place on an achievement question, when Steam's words say what it asks for (board 25, tab 6).
+_NOT_IN_NOTES_FROM_STEAM_LINE = (
+    "Not in my notes. What it asks for comes from Steam. How to get it is from the model's own knowledge."
+)
+
 # Strategy and Expert are the only Ask modes that declare themselves an explicit game ask (see
 # `_DECLARED_GAME_ASK_MODES` in knowledge_base_service.py). Speed never shows this line even on
 # a turn where the other two signals would otherwise qualify.
@@ -76,7 +81,7 @@ def should_show_not_in_notes_notice(
     return kb_coverage_status == _COVERED_STATUS
 
 
-def append_not_in_notes_notice(response_text: str, should_show: bool) -> str:
+def append_not_in_notes_notice(response_text: str, should_show: bool, *, asks_from_steam: bool = False) -> str:
     """Append the fixed attribution line when `should_show`; unchanged otherwise.
 
     Appends after whatever is already in `response_text` -- including a destructive-advice
@@ -85,7 +90,8 @@ def append_not_in_notes_notice(response_text: str, should_show: bool) -> str:
     """
     if not should_show:
         return response_text
-    return (response_text or "").rstrip() + _NOTICE
+    notice = f"\n\n—\n*{_NOT_IN_NOTES_FROM_STEAM_LINE}*" if asks_from_steam else _NOTICE
+    return (response_text or "").rstrip() + notice
 
 
 # --- Was this a tip-sheet turn that came back empty? ------------------------------------------
@@ -853,7 +859,8 @@ def append_no_notes_for_game_notice(response_text: str, should_show: bool) -> st
 
 
 def put_notes_line_above_cover(
-    covered_text: str, *, not_in_notes: bool, no_close_match: bool, no_notes_for_game: bool
+    covered_text: str, *, not_in_notes: bool, no_close_match: bool, no_notes_for_game: bool,
+    asks_from_steam: bool = False,
 ) -> str:
     """The line this turn earned, if any, ABOVE an answer that sits whole inside one ending cover.
 
@@ -863,7 +870,7 @@ def put_notes_line_above_cover(
     screen knows the line by these exact words and this shape (notesLineAboveCover.ts).
     """
     for shown, line in (
-        (not_in_notes, _NOT_IN_NOTES_LINE),
+        (not_in_notes, _NOT_IN_NOTES_FROM_STEAM_LINE if asks_from_steam else _NOT_IN_NOTES_LINE),
         (no_close_match, _NO_CLOSE_MATCH_LINE),
         (no_notes_for_game, _NO_NOTES_FOR_GAME_LINE),
     ):

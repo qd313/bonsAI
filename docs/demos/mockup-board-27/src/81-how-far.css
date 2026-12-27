@@ -1,0 +1,36 @@
+<style>
+/* Board 27. Every name starts with f27. The panel, the line with "Undo" and the way the letters grow are board 25's (81-settings.css, s1). */
+
+/* one tab, one question: no tab row, no list of waiting tabs, no "take every star" */
+.tabbar, .t22-end, #wait-line[data-wait="yes"] { display: none; }
+@media (max-width: 700px) { .ph-cards { top: env(safe-area-inset-top, 0px); } }
+@media (min-width: 701px) { .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; } }
+@media (min-width: 1000px) { .f27-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; } .f27-top .f27-count { margin-top: 0; } }
+/* four in a row: the drawings start at one height, also D's, which has no row of buttons over it */
+@media (min-width: 1340px) {
+  .opts { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; }
+  .t22-line { min-height: 5.8em; }
+  .t22-seg { gap: 5px; } .t22-seg button { padding: 4px; font-size: 13.5px; }
+  .opt:last-child > .t22-stage { margin-top: 54px; }
+}
+
+/* what the test showed */
+.f27-count { width: 100%; max-width: 620px; margin: 14px 0 8px; border-collapse: collapse; font-size: 15.5px; line-height: 1.35; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.f27-count th { padding: 0 0 7px 14px; font-size: 14px; font-weight: 600; color: var(--ink-3); text-align: right; vertical-align: bottom; }
+.f27-count td { padding: 8px 0 8px 14px; border-top: 1px solid var(--card-line); text-align: right; white-space: nowrap; vertical-align: top; }
+.f27-count td:first-child { padding-left: 0; text-align: left; white-space: normal; }
+.f27-count b { font-size: 17px; color: var(--ink); }
+.f27-foot { margin: 0; max-width: 62ch; font-size: 14.5px; line-height: 1.45; color: var(--ink-3); }
+
+/* the steps under a drawing */
+.f27-steps { gap: 5px; }
+.t22-seg.f27-steps button { flex: 1 1 auto; min-height: 40px; padding: 3px 6px; font-size: 14px; }
+.f27 .t22-says { min-height: 2.9em; font-size: 15px; } .f27.tall .t22-says { min-height: 4.35em; }
+
+/* in the drawing: the offer is the line with "Undo" with two buttons */
+.v .f27-line .v-btn { min-height: 26px; padding: 4px 11px; }
+.v .f27-line .v-btns { flex: none; }
+.v .f27-list { margin: 6px 0 0; padding: 0 0 0 15px; }
+.v .f27-list li { margin: 0 0 5px; padding-left: 1px; }
+.v.s1 .v-chips { font-size: calc(12px * var(--s)); }
+</style>

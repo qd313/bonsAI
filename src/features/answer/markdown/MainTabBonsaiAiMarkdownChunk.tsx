@@ -61,6 +61,7 @@ import { isValidElement, memo, useCallback, useEffect, useMemo, useRef, useState
 import ReactMarkdown from "react-markdown";
 import { Focusable } from "@decky/ui";
 
+import { mayStayOpen } from "../../spoilers/openedCoverWords";
 import { focusSpoilerFence, registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { isOkDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import {
@@ -434,6 +435,12 @@ function BonsaiSpoilerFence(props: {
 }) {
   const { body, defaultExpanded, innerComponents, innerPlugins } = props;
   const [open, setOpen] = useState(defaultExpanded);
+  /** The words the reader pressed on, or null: opening counts for them (openedCoverWords.ts), not for this place. */
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const reveal = () => {
+    setOpenedOn(body);
+    setOpen(true);
+  };
   // Stable per-mount id so this fence can be registered and de-registered without a DOM lookup.
   const fenceIdRef = useRef<string>("");
   if (!fenceIdRef.current) {
@@ -482,12 +489,19 @@ function BonsaiSpoilerFence(props: {
   const gamepadReveal = () => {
     restoreRingRef.current = true;
     registerSpoilerFence(fenceIdRef.current, null);
-    setOpen(true);
+    reveal();
   };
   const gamepadCollapse = () => {
     restoreRingRef.current = true;
     setOpen(false);
   };
+  /* Shut in the same drawing that brings the other words, so they are never on the page. The ring goes along only
+     when it stood on this cover: the reader may be anywhere else. */
+  if (open && !defaultExpanded && openedOn !== null && !mayStayOpen(openedOn, body)) {
+    const drawn = collapseElRef.current?.parentElement;
+    restoreRingRef.current = Boolean(drawn && (drawn.querySelector(".gpfocus") || drawn.contains(drawn.ownerDocument.activeElement)));
+    setOpen(false);
+  }
 
   if (!open) {
     // Mirror ContextChipLadder: Deck Focusable owns A / D-pad; native button is click-only.
@@ -522,7 +536,7 @@ function BonsaiSpoilerFence(props: {
       >
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={reveal}
           style={{
             background: "none",
             border: "none",
@@ -649,6 +663,9 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
    * cover, and new rules would shut that cover and leave the highlight on nothing, even for a game with no
    * words. The new list still reaches the page: it redraws this component, and the parse step below marks
    * the words in the kept answer.
+   *
+   * The scramble's slot too: it leaves a part of the answer when the arriving words move on or the answer ends,
+   * and new rules at that moment would shut a cover the reader has just opened there.
    */
   const explainFurtherRef = useRef(props.onDrgGlossaryExplainFurther);
   explainFurtherRef.current = props.onDrgGlossaryExplainFurther;
@@ -659,6 +676,9 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
   );
   const glossaryTermsRef = useRef(glossaryTerms);
   glossaryTermsRef.current = glossaryTerms;
+  const slotRef = useRef(scrambleSlotRef);
+  if (scrambleSlotRef) slotRef.current = scrambleSlotRef; // kept after it is gone, so the slot can report its end
+  const fillSlot = useCallback((el: HTMLSpanElement | null) => slotRef.current?.(el), []);
   const components = useMemo(
     () =>
       buildMdComponents({
@@ -667,11 +687,10 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
         depth: 0,
         glossaryTerms: () => glossaryTermsRef.current,
         onDrgGlossaryExplainFurther: hasExplainFurther ? onDrgGlossaryExplainFurther : undefined,
-        scrambleSlotRef,
+        scrambleSlotRef: fillSlot,
       }),
-    // `scrambleSlotRef` is kept stable by the scramble for its whole life; the callback is stable
-    // by construction above.
-    [masking, defaultEx, hasExplainFurther, onDrgGlossaryExplainFurther, scrambleSlotRef]
+    // Both callbacks are stable by construction above.
+    [masking, defaultEx, hasExplainFurther, onDrgGlossaryExplainFurther, fillSlot]
   );
 
   /*

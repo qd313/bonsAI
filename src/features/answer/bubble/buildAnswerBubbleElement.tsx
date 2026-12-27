@@ -311,7 +311,7 @@ export function buildAnswerBubbleElement(
   const bodies = answerSectionBodies(displayBody, streaming, unwrapOpenSpoilerFence);
   const chunkTotal = bodies.length;
   const lastBody = bodies[bodies.length - 1];
-  const fenceWaitActive = lastBody?.kind === "wait" && lastBody.waitKind === "fence";
+  const fenceWaitActive = lastBody?.wait?.kind === "fence";
 
   const moveDown = () => {
     const bubble = captureBubble(answerKey);

@@ -18,6 +18,7 @@ Does not: Own the file's shape or the rules for what a note may be -- that is
 import asyncio
 from typing import Any
 
+from backend.core.failure_words import file_error
 from backend.notes.user_notes_service import (
     UserNoteError,
     delete_note,
@@ -28,6 +29,9 @@ from backend.notes.user_notes_service import (
 import decky
 
 logger = decky.logger
+
+# The screen's own words for a save that did not take (searchApi.ts, useUserNotes.ts).
+SAVE_FAILED = "That note could not be saved."
 
 
 def _refusal(exc: UserNoteError) -> dict[str, Any]:
@@ -50,6 +54,9 @@ async def save_user_note(self, payload: Any = None):
             note = await asyncio.to_thread(save_note, settings_dir, payload, logger)
     except UserNoteError as exc:
         return _refusal(exc)
+    except (OSError, RuntimeError) as exc:
+        logger.warning("save_user_note: failed: %s", exc)
+        return {"ok": False, "error": SAVE_FAILED, "real_error": file_error(exc.__cause__ or exc)}
     return {"ok": True, "note": note}
 
 

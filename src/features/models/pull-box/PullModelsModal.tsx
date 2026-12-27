@@ -815,7 +815,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
       installedWord: deckKnown ? null : deckList === "silent" ? (deckFailure.broken ? "error" : "no answer") : "checking…",
       installedCount: installedCatalogCount,
       installedGb: installedTotalGb,
-      onPc: tryNav.onPc,
+      pcList: tryNav.pcList,
       pcCount: tryNav.pcModels?.count ?? null,
       pcGb: tryNav.pcModels?.totalGb ?? 0,
       queueCount: selectedTags.size,

@@ -1,0 +1,60 @@
+"""A chat that cannot be opened, renamed or deleted, and a note that cannot be saved, answer with the real
+error, and no folder path in it."""
+
+import asyncio
+import os
+import tempfile
+import unittest
+from unittest import mock
+
+from backend_module_stubs import install_fcntl_and_decky_stubs
+
+install_fcntl_and_decky_stubs()
+
+import main  # noqa: E402
+from backend.chats import chat_slot_service  # noqa: E402
+from backend.notes import user_notes_rpc  # noqa: E402
+
+
+class ChatSlotRealErrorTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.dir = tempfile.mkdtemp()
+        self.plugin = main.Plugin()
+        self.plugin._chat_slots_settings_dir = lambda: self.dir
+        self.plugin._chat_slots_store_lock = asyncio.Lock()
+        self.sid = chat_slot_service.create_slot(self.dir, label="kept")["id"]
+
+    def _run(self, call):
+        return asyncio.run(call)
+
+    def test_a_damaged_chat_file_says_what_is_wrong_with_it(self) -> None:
+        with open(chat_slot_service.slot_path(self.dir, self.sid), "w", encoding="utf-8") as f:
+            f.write("{ not a chat")
+        answer = self._run(self.plugin.get_chat_slot(self.sid))
+        self.assertFalse(answer["ok"])
+        self.assertIn("JSONDecodeError", answer["error"])
+
+    def test_a_delete_the_disk_refuses_names_the_error_without_the_path(self) -> None:
+        refused = PermissionError(13, "Permission denied", os.path.join(self.dir, "secret.json"))
+        with mock.patch.object(chat_slot_service.os, "remove", side_effect=refused):
+            answer = self._run(self.plugin.delete_chat_slot(self.sid))
+        self.assertEqual(answer, {"ok": False, "error": "PermissionError: Permission denied"})
+
+    def test_a_rename_the_disk_refuses_names_the_error_without_the_path(self) -> None:
+        full = OSError(28, "No space left on device", os.path.join(self.dir, "secret.json"))
+        with mock.patch.object(chat_slot_service.os, "replace", side_effect=full):
+            answer = self._run(self.plugin.rename_chat_slot({"slot_id": self.sid, "label": "new"}))
+        self.assertEqual(answer, {"ok": False, "error": "OSError: No space left on device"})
+
+    def test_a_note_save_the_disk_refuses_gives_plain_words_and_the_error(self) -> None:
+        full = OSError(28, "No space left on device", "/home/deck/secret/notes.json")
+        with mock.patch.object(user_notes_rpc, "save_note", side_effect=full):
+            answer = self._run(self.plugin.save_user_note({"id": "", "text": "a note"}))
+        self.assertEqual(
+            answer,
+            {"ok": False, "error": "That note could not be saved.", "real_error": "OSError: No space left on device"},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

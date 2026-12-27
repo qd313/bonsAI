@@ -2,8 +2,8 @@
  * Title: Ask with ten chats saved and none open (P105-TEN-CHATS-ASK-01)
  * Purpose: Pin what the Deck check looks at, with the real Ask code, the real "You have 10 chats" list and the
  *          real Delete chat? box, and a stand-in for Decky's showModal. With ten chats and none open, Ask opens
- *          the list and sends nothing; a pick and Delete removes that chat, makes a fresh one, and only then
- *          sends the question, into the fresh chat; Cancel and B (in the list or the box) send nothing and
+ *          the list and sends nothing; a pick and Delete removes that chat and shows the empty new chat, and
+ *          the question then makes the chat as it is sent, never before; Cancel and B (in the list or the box) send nothing and
  *          leave the question in the box; a screen rebuilt as the boxes close still sends it, once; below ten
  *          chats, or with a chat open, no list opens and the Ask goes as before.
  * Used for: useAskAtChatLimit.tsx, heldAsk.ts, useBonsaiAskOrchestration.ts (the gate).
@@ -49,7 +49,8 @@ function newWorld(active: string | null = null, deleteResult = true): World {
   return { order: [], setUnifiedInput: vi.fn(), activeSlotIdRef: { current: active }, deleteResult };
 }
 
-function useWorld(world: World, summaries: Summary[]) {
+function useWorld(world: World, saved: Summary[]) {
+  const [summaries, setSummaries] = React.useState(saved);
   const gate = React.useRef<((q: string, o?: { threadQuestionDisplay?: string }) => boolean) | null>(null);
   const args: UseBonsaiAskOrchestrationArgs = {
     desktopDebugNoteAutoSave: false,
@@ -69,20 +70,26 @@ function useWorld(world: World, summaries: Summary[]) {
     saveIp: vi.fn(),
     useLocalKnowledgeBase: false,
     activeSlotIdRef: world.activeSlotIdRef,
-    ensureActiveSlotForAsk: async () => world.activeSlotIdRef.current,
+    /* useChatSlots' own: with no chat open the question makes one, as it is sent. */
+    ensureActiveSlotForAsk: async () => {
+      if (world.activeSlotIdRef.current === null) {
+        world.order.push("create");
+        world.activeSlotIdRef.current = "fresh";
+      }
+      return world.activeSlotIdRef.current;
+    },
     holdAskAtChatLimit: (q, o) => gate.current?.(q, o) ?? false,
   };
   const ask = useBonsaiAskOrchestration(args);
   gate.current = useAskAtChatLimit({
     summaries,
     activeSlotIdRef: world.activeSlotIdRef,
-    createSlot: async () => {
-      world.order.push("create");
-      world.activeSlotIdRef.current = "fresh";
-      return { id: "fresh" };
+    openNewChat: async () => {
+      world.order.push("new chat spot");
     },
     deleteSlot: async (id) => {
       world.order.push(`delete ${id}`);
+      if (world.deleteResult) setSummaries((list) => list.filter((row) => row.id !== id));
       return world.deleteResult;
     },
     ask: ask.onAskOllama,
@@ -155,12 +162,21 @@ describe("Ask with ten chats saved and none open", () => {
     expect(sends()).toHaveLength(0);
   });
 
-  it("Delete removes the chat, makes a fresh one, then sends the question into the fresh chat", async () => {
+  it("Delete removes the chat and makes none: nothing is saved until the question is sent", async () => {
+    const world = newWorld();
+    await reachDeleteBox(world);
+    await pressButton(0);
+    await wait(50);
+    expect(world.order).toEqual(["delete c3", "new chat spot"]);
+    expect(sends()).toHaveLength(0);
+  });
+
+  it("Delete removes the chat, then sends the question, which makes the fresh chat", async () => {
     const world = newWorld();
     await reachDeleteBox(world);
     await pressButton(0);
     await wait(450);
-    expect(world.order).toEqual(["delete c3", "create"]);
+    expect(world.order).toEqual(["delete c3", "new chat spot", "create"]);
     expect(sends()).toHaveLength(1);
     const payload = sends()[0]!.args[0] as { question: string; chat_slot_id?: string };
     expect(payload.question).toBe("where is the key");
@@ -253,9 +269,9 @@ describe("Ask with ten chats saved and none open", () => {
     const world = newWorld();
     const old = await reachDeleteBox(world);
     await pressButton(0);
-    // The old screen is thrown away and a new one built, already on the fresh chat.
+    // The old screen is thrown away and a new one built, its list already without the deleted chat.
     old.unmount();
-    renderHook(() => useWorld(world, chatsOf(10)));
+    renderHook(() => useWorld(world, chatsOf(9)));
     await wait(450);
     expect(sends()).toHaveLength(1);
     expect((sends()[0]!.args[0] as { chat_slot_id?: string }).chat_slot_id).toBe("fresh");

@@ -87,7 +87,7 @@ describe("the count beside the title", () => {
     expect(line()).toHaveLength(1);
   });
 
-  it("with the PC not answering says nothing about it here rather than 0 models", async () => {
+  it("with the PC not answering names it and says so, rather than 0 models", async () => {
     pcAnswers({ reachable: false, error: "No answer." });
     const line = await firstLine(PC);
     /* Both answers are in: the Deck's count beside the title, and the box's words for a PC that gave none. */
@@ -95,7 +95,15 @@ describe("the count beside the title", () => {
       expect(line()[0][0]).toMatch(/^Installed on this Deck \(2\)/);
       expect(document.body.textContent).toContain("Could not list models. No answer.");
     });
-    expect(line()).toHaveLength(1);
+    expect(line()[1]).toEqual(["On the PC: no answer", "no answer"]);
+  });
+
+  it("with the PC still to answer says it is checking", async () => {
+    setRpcHandler("test_ollama_connection", (target) =>
+      String(target).startsWith(PC.ollamaIp) ? new Promise(() => {}) : { reachable: true, models: ["gemma4:e2b-it-qat"] }
+    );
+    const line = await firstLine(PC);
+    await waitFor(() => expect(line()[1]?.[0]).toBe("On the PC: checking…"));
   });
 
   it("with a PC that tells no sizes gives the number alone", async () => {

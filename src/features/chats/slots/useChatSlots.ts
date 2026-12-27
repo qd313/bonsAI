@@ -16,6 +16,10 @@
  *
  * Does not: Send a question to the AI, or check on an answer that is
  * still being written — a separate hook owns that.
+ *
+ * How it works: every move to another chat goes through one function, which sets the pointer, empties the
+ * rows, reads the chat and, when it cannot be read, goes back and says why. The numbered list above the hook
+ * itself names each call.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
@@ -34,6 +38,7 @@ import {
   type ChatSlot,
   type ChatSlotSummary,
 } from "./chatSlotsApi";
+import { toastChatChangeFailed, toastChatNotOpened } from "./chatSlotFailureToast";
 import { lastExchangeFromSavedTurn, newestSavedAnswerIsFinished, turnsToCollapsedTurns } from "./chatSlotTurns";
 import {
   questionsIn,
@@ -289,9 +294,12 @@ export function useChatSlots({
       if (!isNewChatNobodyUsed(slotId, turnCount)) return;
       if (isSlotGenerating?.(slotId)) return;
       if (askedSlotRef.current === slotId && isAskInFlightRef.current?.()) return;
-      void deleteChatSlot(slotId).then((ok) => {
-        if (ok) void refreshSummaries();
-      });
+      void deleteChatSlot(slotId).then(
+        (ok) => {
+          if (ok) void refreshSummaries();
+        },
+        () => undefined, // Nobody pressed anything: the empty chat stays in the list.
+      );
     },
     [isNewChatNobodyUsed, isSlotGenerating, refreshSummaries],
   );
@@ -356,21 +364,13 @@ export function useChatSlots({
    * remember to say so).
    */
   const goBackTo = useCallback(
-    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void, leavingGone = false) => {
+    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void, leavingGone = false, failure?: unknown) => {
       const wasNewChat = !!putNewChatBack || (leavingId ? isNewChatNobodyUsed(leavingId, leavingTurnCount) : !leavingGone);
       setActiveSlot(leavingId);
       if (!leavingId) lastShownSlotRef.current = null;
       const shown = lastShownSlotRef.current;
       if (leavingId && shown?.id === leavingId) presentSlot(shown, leavingId);
-      toaster.toast({
-        title: "Could not open that chat",
-        body: wasNewChat
-          ? "You are still on a new chat."
-          : leavingId
-            ? "You are back in the chat you were in."
-            : "Try again in a moment.",
-        duration: 4000,
-      });
+      toastChatNotOpened(failure, wasNewChat, leavingId);
       if (leavingId) {
         try {
           await reloadActiveSlotTranscript();
@@ -432,17 +432,19 @@ export function useChatSlots({
         setExpandedTurnKey("live");
       } else {
         let slot: ChatSlot | null = null;
+        let failure: unknown;
         try {
-          slot = await getChatSlot(slotId);
+          slot = await getChatSlot(slotId, (refusal) => (failure = refusal));
         } catch (e) {
           /* A restore keeps the old way: the error goes to its caller and the remembered chat stays. */
           if (restoring) throw e;
+          failure = e;
         }
         loaded = !!slot;
         if (slot) {
           presentSlot(slot, slotId);
         } else if (!restoring && activeSlotIdRef.current === slotId) {
-          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack, leavingGone);
+          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack, leavingGone, failure);
           /* No sweep: the chat gone back to is open again, not left. */
           return false;
         }
@@ -625,7 +627,8 @@ export function useChatSlots({
               otherJobRunning: runningSlotId != null && runningSlotId !== activeSlotId,
               startSumUp: () => startSumUpJob(activeSlotId, ollamaPcIp),
               stopSumUp: stopSumUpJob,
-              renameToSuggestedTitle: (title: string) => void renameSlot(activeSlotId, title, { fromTitleOffer: true }),
+              renameToSuggestedTitle: (title: string) =>
+                void renameSlot(activeSlotId, title, { fromTitleOffer: true }).catch((e) => toastChatChangeFailed("rename", e)),
               keepTitle: () => void keepSlotTitle(activeSlotId),
             },
           },

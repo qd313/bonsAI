@@ -294,8 +294,26 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
         self.assertEqual(
             self.plugin._background_state.get("response"), "Couldn't sum up the chat this time."
         )
+        self.assertEqual(self.plugin._background_state.get("error"), "boom")
         after = load_slot(self.tmp, sid)
         self.assertIsNone(after["summary"])
+
+    async def test_the_error_of_a_failed_job_is_the_real_one_without_the_plain_words(self) -> None:
+        said = "No answer arrived. The AI stopped with an error.\n\nHTTP 500: model runner died"
+        timed_out = SummaryOutcome(
+            status="timed_out", summary=None, seconds=90.0, error="Summary timed out.", detail="90 s ran out"
+        )
+        answered = SummaryOutcome(status="failed", summary=None, seconds=0.4, error=said, detail="server error")
+        for outcome, shown in ((answered, "HTTP 500: model runner died"), (timed_out, "90 s ran out")):
+
+            async def _write(*_a, _outcome=outcome, **_k):
+                return _outcome
+
+            self._patched(write_chat_summary=_write)
+            await self.plugin.sum_up_chat_slot(_seed_chat(self.tmp, turns=60))
+            await self.plugin._background_task
+
+            self.assertEqual(self.plugin._background_state.get("error"), shown)
 
     async def test_stop_mid_job_leaves_no_summary_and_no_turn(self) -> None:
         gate = asyncio.Event()

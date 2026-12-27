@@ -199,7 +199,10 @@ describe("picking a saved chat from the new-chat spot", () => {
       expect(w.ringIs()).toBe("the chat's name");
       const toasts = vi.mocked(toaster.toast).mock.calls.map((c) => (c[0] as { title: string }).title);
       expect(toasts).toContain("Could not open that chat");
-      expect(toastBodies()).toContain("You are still on a new chat.");
+      /* A call that threw has a real error to show, and it is the body; otherwise the words say where you are. */
+      expect(toastBodies()).toContain(
+        mode === "throw" ? "RPC timeout after 15000ms: get_chat_slot" : "You are still on a new chat.",
+      );
       expect(toastBodies()).not.toContain("You are back in the chat you were in.");
       world?.dispose();
       world = null;
@@ -251,7 +254,10 @@ describe("picking a saved chat that cannot be read from a new chat made with +",
 
       expect(w.nameShown()).toContain("New chat, not saved yet");
       expect(w.ringIs()).toBe("the chat's name");
-      expect(toastBodies()).toContain("You are still on a new chat.");
+      /* A call that threw has a real error to show, and it is the body; otherwise the words say where you are. */
+      expect(toastBodies()).toContain(
+        mode === "throw" ? "RPC timeout after 15000ms: get_chat_slot" : "You are still on a new chat.",
+      );
       expect(toastBodies()).not.toContain("You are back in the chat you were in.");
       world?.dispose();
       world = null;

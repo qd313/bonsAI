@@ -92,9 +92,9 @@ describe("the voice engine's package servers", () => {
 });
 
 describe("the box A on Update the AI opens (plan 107 lane X1)", () => {
-  it("is 'Update Ollama?', shown every time, with the size and an Update button", () => {
+  it("is 'Update the AI?', shown every time, with the size and an Update button", () => {
     const box = updateOllamaBox(["a:1"], false);
-    expect(box).toMatchObject({ always: true, title: "Update Ollama?", actionLabel: "Update" });
+    expect(box).toMatchObject({ always: true, title: "Update the AI?", actionLabel: "Update" });
     expect(box.body).toBe("Downloads about 1.5 GB for Ollama, then updates the models you have installed.");
   });
 

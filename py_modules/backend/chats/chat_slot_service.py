@@ -64,6 +64,7 @@ from typing import Any
 from backend.chats.chat_summary_failure import normalize_summary_mark
 from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
+from backend.core.failure_words import file_error
 from backend.ask.answer_plan import saved_answer_plan
 from backend.ask.auto_pick_saved import saved_auto_pick
 from backend.ask.low_memory_saved import saved_low_memory
@@ -624,7 +625,10 @@ def save_index(settings_dir: str, index: dict[str, Any], logger: Any = None) -> 
         raise RuntimeError(f"Failed to save the chat list: {exc}") from exc
 
 
-def load_slot(settings_dir: str, slot_id: str, logger: Any = None) -> dict[str, Any] | None:
+def load_slot(
+    settings_dir: str, slot_id: str, logger: Any = None, problems: list[str] | None = None
+) -> dict[str, Any] | None:
+    """The saved chat, or None. ``problems`` hears why a file that is there could not be read."""
     path = slot_path(settings_dir, slot_id)
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -635,6 +639,8 @@ def load_slot(settings_dir: str, slot_id: str, logger: Any = None) -> dict[str, 
     except Exception as exc:
         if logger is not None:
             logger.warning("load_chat_slot: failed %s: %s", path, exc)
+        if problems is not None:
+            problems.append(file_error(exc))
         return None
 
 

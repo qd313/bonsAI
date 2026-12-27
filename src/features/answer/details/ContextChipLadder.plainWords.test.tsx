@@ -170,3 +170,34 @@ describe("Show details with the notes off (find 5)", () => {
     ]);
   });
 });
+
+/* Saved by the back end, today's answers and every one already on disk alike. */
+describe("Show details, the model, the thinking and an old journal chip", () => {
+  it("says which model in everyday words, on the chip and in its box", () => {
+    const saved = chip("model", "Routed gemma4:e2b-it-qat", "Model source policy", ["Routed gemma4:e2b-it-qat"]);
+    const { onChip, box } = drawn(saved);
+    expect(onChip).toBe("Model: gemma4:e2b-it-qat");
+    expect(box).not.toContain("Routed");
+    expect(boxLines(saved)).toEqual(["Model: gemma4:e2b-it-qat"]);
+  });
+
+  it("counts the thinking in word pieces, not tokens", () => {
+    const saved = chip("reasoning", "Thinking: Balanced · 41 s · ~380 tokens", "Reasoning", [
+      "The token count is an estimate — Ollama's own count does not separate thinking from the answer.",
+    ]);
+    const { onChip, box } = drawn(saved);
+    expect(onChip).toBe("Thinking: Balanced · 41 s · ~380 word pieces");
+    expect(box).not.toMatch(/token/i);
+    expect(boxLines(saved)).toEqual([
+      "The number of word pieces is a rough count. Ollama does not count the thinking apart from the answer.",
+    ]);
+  });
+
+  it("opens an answer saved with the old journal button and draws it as what it was", () => {
+    const saved = chip("journal", "Inject 3 prior tries", "Proton experiment journal", ["3 prior attempt(s) injected"], "3 earlier tries");
+    const { onChip, box } = drawn(saved);
+    expect(onChip).toBe("3 earlier tries");
+    expect(box).toContain("Proton experiment journal");
+    expect(box).not.toContain("Inject 3 prior tries");
+  });
+});

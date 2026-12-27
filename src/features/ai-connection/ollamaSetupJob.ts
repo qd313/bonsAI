@@ -173,6 +173,15 @@ export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, before:
   followWhileAway();
 }
 
+/**
+ * The title of the pop-up for a setup or update that ended well: the card's own words ("Update finished"), so one run
+ * has one name. Install and Update run the same profile, so which it was is what the run's card was drawn as.
+ */
+export function setupFinishedTitle(profile: string | undefined): string {
+  const run = profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : kind === "install" ? "install" : "update";
+  return `${TITLES[run][2]} finished`;
+}
+
 /** The last status seen, while it is a running one: where a tab rebuilt mid-run starts. */
 export function lastRunningOllamaSetupStatus(): LocalOllamaSetupStatus | null {
   return lastStatus?.phase === "running" ? lastStatus : null;

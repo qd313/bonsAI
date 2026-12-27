@@ -14,7 +14,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useChatSlots } from "../slots/useChatSlots";
 import { sumUpButtonView } from "./chatSumUpModel";
-import { SUM_UP_FAILED_TOAST, SUM_UP_LOW_MEMORY_TOAST } from "./useChatSumUpJob";
+import { SUM_UP_LOW_MEMORY_TOAST } from "./useChatSumUpJob";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 
@@ -142,6 +142,9 @@ describe("Sum up this chat, at the press", () => {
       await Promise.resolve();
     });
     expect(button(h).busy).toBe(false);
-    expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ body: SUM_UP_FAILED_TOAST }));
+    /* A call that threw has a real error: the plain words are the title and the error the body. */
+    expect(toaster.toast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't sum up the chat this time", body: "RPC timeout" }),
+    );
   });
 });

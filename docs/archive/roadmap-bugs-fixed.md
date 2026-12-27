@@ -5289,3 +5289,112 @@ Found and closed in the same round, so it never stood in the open lists:
 - ★ `[reply]` **"How does it end this time?" was not seen as a question about the ending** — **DONE 2026-12-27** (plan 118, `d421d5de0`; rows T3-END, `workshop:test-evidence/plan118-T3-END.json`). Found on the Deck by row T2-COVERS.
 
 - ★★ `[reply]` **The safety line about deleting could end up inside a code box or under a cover** — **DONE 2026-12-27** (plan 118, `97abb67be`, `e10813bed`; rows T3-SAFETY, `workshop:test-evidence/plan118-T3-SAFETY.json`).
+
+## Closed by plan 118's test build 4 on the Deck, moved 2026-12-27
+
+- ★ `[focus]` **The white frame stayed where a question had been after A moved it** — **VERIFY, fixed 2026-12-27 (`f60173adc`); found on the Deck.**
+  It was Steam's frame; a question row draws its own now. The "N earlier" line still has Steam's. **Still owed:** row **T4-ROW-FRAME**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-ROW-FRAME, `workshop:test-evidence/plan118-T4-ROW-FRAME.json`. The "N earlier" line still has Steam's frame.
+
+- ★★ `[reply]` **A boss's name written another way (bold, hyphen, two lines, curly apostrophe) stayed readable** — **VERIFY, fixed 2026-12-27 (`69ea2dd72`, `1857cdc4b`, `fa2c1dc42`, `4fda42c68`, `ab6079d52`, `9579f08b2`, `ed1f5e6d8`, `93a6f6c6f`).**
+  Also the summed-up card's warning (`6f696cc27`). Same as 0.7.0 before. **Still owed:** row **T4-NAMES**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-NAMES, `workshop:test-evidence/plan118-T4-NAMES.json`. The summed-up card's warning (`6f696cc27`) is tests only.
+
+- ★ `[reply]` **A hidden boss could be named in the short line the AI writes while it works, or in a new chat name it offers** — **VERIFY, fixed 2026-12-27 (`4ca84cf51`, `8d213b784`).**
+  With hidden blocks switched off the line reads [hidden] too, as the thinking does. **Still owed:** rows **T4-STATUS**, **T4-TITLE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), rows T4-STATUS, T4-TITLE, `workshop:test-evidence/plan118-T4-STATUS.json`, `workshop:test-evidence/plan118-T4-TITLE.json`.
+
+- ★ `[reply]` **A raw cover mark and an empty gray box flashed while a badly closed cover was written** — **VERIFY, fixed 2026-12-27 (`3773bb46c`); found on the Deck.**
+  Row T3-MARKS saw it for 0.35 s (`workshop:test-evidence/plan118-T3-MARKS.json`); no hidden word was readable. **Still owed:** row **T4-MARKS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-MARKS, `workshop:test-evidence/plan118-T4-MARKS.json`. A box "Code block incoming..." for 0.15 s is its own entry.
+
+- ★ `[ollama]` **A press on "Checking..." could open a 1.5 GB update box nobody asked for** — **VERIFY, fixed 2026-12-27 (`84a9b50a1`, `6a809126d`).**
+  The AI tab's button reads "Checking…" until it knows. T3-CHECKING's first half passed, the frozen half failed (`workshop:test-evidence/plan118-T3-CHECKING.json`). **Still owed:** **T4-CHECKING**.
+  Still reads "Update the AI" for about 23 s when a silent AI answered within 10 minutes. An AI with no models gets no box on that first press.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-CHECKING, `workshop:test-evidence/plan118-T4-CHECKING.json`. It still reads "Update the AI" for about 23 s when a silent AI answered within 10 minutes.
+
+- ★ `[focus]` **The Accent menu moves the page to its top and starts on Light** — **VERIFY, fixed 2026-12-26 (`fd40340ac`, `492e01ce1`); found 2026-12-25 (plan 117).**
+  Was `workshop:test-evidence/plan117-N-PICKER-ACCENT.json`.
+  Row **T2-ACCENT**.
+  **27 December:** T2-ACCENT failed with the focus kept (`workshop:test-evidence/plan118-T2-ACCENT.json`); mended `943617b00`, **still owed:** **T4-ACCENT**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-ACCENT, `workshop:test-evidence/plan118-T4-ACCENT.json`. Counted as good enough by the session: never at the top again; the first shutting of the menu ends 6.6 points off, and the evidence file reads that as unclear.
+
+- ★ `[ui]` **A question's bubble has never shown that it carried a picture** — **VERIFY, fixed 2026-12-26 (`78362b988`); found 2026-12-24.**
+  A small picture sign on its corner. A follow-up line from the box shows it late: a new entry under Bugs.
+  Row **T2-SIGN**.
+  **27 December:** T2-SIGN failed at text size Tiny (`workshop:test-evidence/plan118-T2-SIGN.json`); mended `160c9480d`, **still owed:** **T4-SIGN**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-SIGN, `workshop:test-evidence/plan118-T4-SIGN.json`.
+
+- ★★ `[reply]` **A closing mark stuck to a word can leave hidden words readable** — **VERIFY, fixed 2026-12-26 (`8234cf900`, `8918f7eec`); found 2026-12-25 (plan 117).**
+  Words, a mark, more hidden words, then a mark alone. None in the real answers saved on this PC.
+  Rows **T2-COVERS**, **T2-MARKS**, **T2-LOOSE**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), rows T4-MARKS, T3-LOOSE, `workshop:test-evidence/plan118-T4-MARKS.json`, `workshop:test-evidence/plan118-T3-LOOSE.json`.
+
+- ★★ `[reply]` **A cover on a bullet, then a lone mark four spaces in, can leave words readable** — **VERIFY, fixed 2026-12-26 (`6b61a2e6c`); found 2026-12-25 (plan 117).**
+  Row **T2-MARKS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-MARKS, `workshop:test-evidence/plan118-T4-MARKS.json`.
+
+- ★★ `[reply]` **A sentence right beside a second mark inside a cover is missing when you open it** — **VERIFY, fixed 2026-12-26 (`c9edce97b`); found 2026-12-25 (plan 117).**
+  Row **T2-MARKS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-MARKS, `workshop:test-evidence/plan118-T4-MARKS.json`.
+
+- ★★ `[reply]` **A line that is only a page tag, right above a cover, can leave the cover open** — **VERIFY, fixed 2026-12-26 (`ae9884384`); found 2026-12-26 (plan 118).**
+  Was in 0.7.0: 153 of 200 made-up answers.
+  Row **T2-MARKS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-MARKS, `workshop:test-evidence/plan118-T4-MARKS.json`.
+
+- ★★ `[reply]` **A spoiler mark spelled with an underscore draws no cover** — **VERIFY, fixed 2026-12-26 (`0651a5d08`, `ce5e3df7f`); found 2026-12-26 (plan 118).**
+  Row **T2-MARKS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T4-MARKS, `workshop:test-evidence/plan118-T4-MARKS.json`.
+
+- ★ `[ui]` **In the Knowledge base section, the highlight on Update touches the lines above and below** — **VERIFY, fixed 2026-12-26 (`5f6c47984`); found 2026-12-26 (plan 117).**
+  Was `workshop:test-evidence/plan117-PIC-KB-SECTION.json`.
+  Row **T2-UPDATE-FRAME**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-UPDATE-FRAME, `workshop:test-evidence/plan118-T2-UPDATE-FRAME.json`.
+
+- ★ `[ask]` **The question box could lose your words, or send them twice** — **VERIFY, fixed 2026-12-26; found by the builders (plan 118).**
+  Panel closed right after Ask (`032211073`), Stop before it was sent (`8da6e9002`), two quick presses (`ddced1c98`), a waiting question put back
+  (`31a5ed626`), a suggestion tapped while you dictate (`9977c8d50`). Rows **T2-ASK-CLOSE**, **T2-STOP-NEW**, **T2-DOUBLE**, **T2-MIC**.
+  **27 December:** T2-ASK-CLOSE, -STOP-NEW and -DOUBLE passed (`workshop:test-evidence/plan118-T2-ASK-CLOSE.json`, `workshop:test-evidence/plan118-T2-STOP-NEW.json`, `workshop:test-evidence/plan118-T2-DOUBLE.json`). **Still owed:** **T2-MIC**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), rows T2-ASK-CLOSE, T2-STOP-NEW, T2-DOUBLE, T2-MIC, `workshop:test-evidence/plan118-T2-ASK-CLOSE.json`, `workshop:test-evidence/plan118-T2-STOP-NEW.json`, `workshop:test-evidence/plan118-T2-DOUBLE.json`, `workshop:test-evidence/plan118-T2-MIC.json`.
+
+- ★ `[ui]` **"Dismiss" in the microphone hint is still a white button** — **VERIFY, fixed 2026-12-26 (`eea40f617`); found 2026-12-26 (plan 118).**
+  Row **T2-GRAY**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-GRAY, `workshop:test-evidence/plan118-T2-GRAY.json`. That part of the row passed; the row failed on other lines.
+
+- ★ `[ui]` **Seen on test build 1: the Developer tab's closed lines ended in dots, a white button, "Rename chat slot"** — **VERIFY, fixed 2026-12-26.**
+  `9a1fdec8d`, `26a850105`, `86752924d`, `87dcf6bfd` (seen in `workshop:test-evidence/plan118-T1-LOOKS.json`, `-KIDS.json`, `-RENAME.json`).
+  Rows **T2-DEVELOPER**, **T2-GRAY**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), rows T2-DEVELOPER, T2-GRAY, `workshop:test-evidence/plan118-T2-DEVELOPER.json`, `workshop:test-evidence/plan118-T2-GRAY.json`. T2-GRAY failed on two other things, which have their own entry.
+
+- ★★ `[reply]` **The Deck's power range and its rule for the AI leak into game answers** — **VERIFY, fixed 2026-12-26 (`0de89555d`, `cf9782fd2`, `a1bb615ca`, `5b744c506`, `bd8202f4c`); found 2026-12-24 (plan 117), today's version too.**
+  An answer about a game could carry "TDP 3-15 watts". Those sentences are cut unless the question is about power.
+  Row **T2-WATTS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-WATTS, `workshop:test-evidence/plan118-T2-WATTS.json`.
+
+- ★ `[reply]` **"Where is the key?" was answered about the plugin's own screen** — **VERIFY, fixed 2026-12-26 (`21e398ec2`); found 2026-12-25 (plan 117).**
+  Row **T2-WATTS**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-WATTS, `workshop:test-evidence/plan118-T2-WATTS.json`.
+
+- ★ `[ask]` **Of two crash questions one after the other, only one is kept** — **VERIFY, fixed 2026-12-26 (`3ef1adc03`); found 2026-12-25 (plan 117).**
+  Row **T2-CRASH-TWO**.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 4 (`a1be27730`), row T2-CRASH-TWO, `workshop:test-evidence/plan118-T2-CRASH-TWO.json`.

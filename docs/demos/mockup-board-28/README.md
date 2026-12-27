@@ -1,6 +1,6 @@
 # Mock-up board 28: three small calls
 
-Made on 2026-12-27 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Three tabs, one question each. **Not picked yet, and not published yet.**
+Made on 2026-12-27 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Three tabs, one question each. **Not picked yet.** The page: https://claude.ai/artifact/TUFdEEAUMvRVWD79GvsYae (private).
 
 | Tab | Question | Ways (★ = suggested) | Pick |
 |---|---|---|---|
@@ -38,4 +38,4 @@ Made on 2026-12-27 for [plan 118](../../planning/118-bugs-first-and-settings-by-
 - The search words that come with bonsAI (`useIntentPacks.ts`) can fail as well. A person cannot add any in the app. The board decides: the tab stays quiet and the error goes to the log.
 
 `sh build.sh` joins the parts into `bonsai-board-28.html` (git-ignored). It reads the kit from board 2, the waiting marks from board 11, the drawn pieces from board 22 and the look of the AI tab from board 25's
-second tab, so those folders must stay. **The four font ids in `build.sh` are still board 27's.** Pictures at a phone's size: `../mockup-board-22/shoot.mjs`.
+second tab, so those folders must stay. The four font ids in `build.sh` are the page's own copies. Pictures at a phone's size: `../mockup-board-22/shoot.mjs`.

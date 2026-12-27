@@ -8,11 +8,11 @@ B11=../mockup-board-11/src
 B22=../mockup-board-22/src
 B25=../mockup-board-25/src
 OUT="${1:-bonsai-board-28.html}"
-# The four font files. These are board 27's copies until this page has its own.
-FONT_400="${FONT_400:-39ce6fd10da1e4a6f7ece9bb22a0e77d}"
-FONT_500="${FONT_500:-6eb9005407d8a909fb92bfbad5cf0205}"
-FONT_700="${FONT_700:-2ac166b0709f25e1c5cfc5f9d4f34f43}"
-FONT_900="${FONT_900:-f5bc20c5ff33bc1ce2cf76aae2b2ee32}"
+# The four font files, the page's own copies.
+FONT_400="${FONT_400:-1099ebf72296350055605eaece9eb863}"
+FONT_500="${FONT_500:-614506f8379bf26cf86b93bc93b10762}"
+FONT_700="${FONT_700:-2396d2491131e5cedeaa1e26e9134d44}"
+FONT_900="${FONT_900:-77f6848b0768dd5b78b730593418b2f3}"
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>Board 28: three small calls</title><meta name="claude:search" content="A mock-up board for the bonsAI Steam Deck plugin, made to be read on a phone. Three small questions, one per tab: what Cancel should do in the box about the starter models, what stands under your question while the AI thinks, and what the Search tab says when the search did not work. Each way is drawn step by step. You mark what to build. Dark, Steam-style look; also called a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

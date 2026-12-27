@@ -357,13 +357,13 @@ _MODE_SWITCH_ONLY = re.compile(
 
 # A common typo of a trouble word ("crashign", "crahses", "crsh", "lanuch") is read as the word:
 # one letter off, and only against crash, launch, freeze and froze. Real words that sit one letter
-# away (clash, cash, crush, lunch, free, freezer) are never read as typos.
+# away (clash, cash, crush, lunch, free, freezer, launcher) are never read as typos.
 _TYPO_TARGETS = (
     "crash", "crashes", "crashed", "crashing", "launch", "launches", "launched", "launching",
     "freeze", "freezed", "freezes", "freezing", "froze", "frozen",
 )
 _TYPO_FIRST_LETTERS = frozenset(w[0] for w in _TYPO_TARGETS)
-_TYPO_NEVER = ("clash", "cash", "crush", "lunch", "freeing", "freer", "freed", "frees", "freezer", "frieze", "crasher", "crashers")
+_TYPO_NEVER = ("clash", "cash", "crush", "lunch", "freeing", "freer", "freed", "frees", "freezer", "frieze", "crasher", "crashers", "launcher")
 
 
 def _within_one(a: str, b: str) -> bool:

@@ -47,7 +47,7 @@
  * Gotchas:
  * - Revealing or hiding a spoiler unmounts the Focusable the D-pad ring was
  *   sitting on. Steam then leaves the ring unowned, or drops it somewhere
- *   unrelated, unless something hands it back — see focusSpoilerFence() and
+ *   unrelated, unless something hands it back — see ringOnTwin() and
  *   the restoreRingRef note inside BonsaiSpoilerFence for how this file
  *   catches that.
  * - The expanded spoiler's own B-button handling goes through
@@ -62,7 +62,9 @@ import ReactMarkdown from "react-markdown";
 import { Focusable } from "@decky/ui";
 
 import { mayStayOpen } from "../../spoilers/openedCoverWords";
-import { focusSpoilerFence, registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
+import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { ringOnTwin } from "../../../shared/dpad/coverRing";
+import { registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { isOkDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import {
   GLOSSARY_HIT_CLASS,
@@ -420,7 +422,7 @@ function buildMdComponents(args: MdArgs): Components {
  *    flag set only when a D-pad press caused the toggle — a mouse or touch
  *    tap needs no help, since nothing about a click depends on the ring.
  * 3. After a D-pad toggle actually renders, hand the ring to whichever
- *    element just mounted, with focusSpoilerFence().
+ *    element just mounted, with ringOnTwin().
  * 4. gamepadReveal() and gamepadCollapse() both set that flag before
  *    changing the open state, so step 3 knows to run.
  * 5. While closed: a Focusable cover. A button press (A) reveals it; every
@@ -480,14 +482,17 @@ function BonsaiSpoilerFence(props: {
    * arbitrary: measured on device, A on the masked fence moved
    * focus to "nothing", and the same drop was seen landing on Quick Access chrome.
    * The counterpart Focusable mounts in the same render, so once React commits, hand the ring to
-   * it with `focusSpoilerFence` — a plain `.focus()` on these nodes moves Steam's ring (measured
+   * it with `ringOnTwin` — a plain `.focus()` on these nodes moves Steam's ring (measured
    * on device).
    */
+  /* The cover's and the hide line's own Steam handles, kept for the fence's whole life. `focusable` beside them makes
+     Steam's move land on the stop itself, not on the button inside it (coverRing.ts). */
+  const [coverNav, hideLineNav] = [useRef(null), useRef(null)];
   const restoreRingRef = useRef(false);
   useEffect(() => {
     if (!restoreRingRef.current) return;
     restoreRingRef.current = false;
-    focusSpoilerFence(open ? collapseElRef.current : revealElRef.current);
+    ringOnTwin(open ? collapseElRef.current : revealElRef.current);
   }, [open]);
   const gamepadReveal = () => {
     restoreRingRef.current = true;
@@ -516,7 +521,9 @@ function BonsaiSpoilerFence(props: {
         ref={(el: HTMLElement | null) => {
           revealElRef.current = el;
           registerSpoilerFence(fenceIdRef.current, el, gamepadReveal);
+          registerRowNav(el, coverNav);
         }}
+        {...({ navRef: coverNav, focusable: true } as Record<string, unknown>)}
         onActivate={gamepadReveal}
         onButtonDown={(evt: unknown) => {
           /* A only. `onButtonDown` fires for every button, so anything else has to fall through to
@@ -589,7 +596,9 @@ function BonsaiSpoilerFence(props: {
         ref={(el: HTMLElement | null) => {
           collapseElRef.current = el;
           registerOpenCoverHideLine(fenceIdRef.current, el);
+          registerRowNav(el, hideLineNav);
         }}
+        {...({ navRef: hideLineNav, focusable: true } as Record<string, unknown>)}
         onActivate={gamepadCollapse}
         onButtonDown={(evt: unknown) => {
           /* Same rule as the masked fence: A collapses, every other button navigates. */

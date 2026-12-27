@@ -15,6 +15,7 @@ import { describe, expect, it, vi } from "vitest";
 import { glideEveryPress, transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { WALK_RULES } from "../../../test-harness/deckAnswerWalk";
 import type { MoveKey } from "../../../test-harness/lostFocusPanel";
+import { leftsAt } from "../../../test-harness/steamLeftPress";
 import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
@@ -99,6 +100,12 @@ describe.each([
       expect(await presses("onMoveUp", 6)).toEqual([FIRST, "Rename", CARD, CARD, SUM_UP, SESSION]);
     },
   );
+
+  it.each([SUM_UP, CARD, FIRST, SECOND])("Left holds twice on %s and the third goes to Steam's menu", async (name) => {
+    const { page, walk } = await drawOnSessionChip();
+    page.setFocused(focused);
+    expect(leftsAt(walk.byName(name), { ring: page.ring, move: page.steamMove })).toEqual(["held", "held", "out"]);
+  });
 
   it("A on the Session chip puts the ring on Sum up again", async () => {
     const { page, walk, at } = await drawOnSessionChip();

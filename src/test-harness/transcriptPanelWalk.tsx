@@ -240,9 +240,10 @@ export function drawTranscript(
 /**
  * The set-up every walk test here shares, as hooks: before each test the registries are emptied and a fresh
  * panel page is mounted; after it, whatever was drawn is taken down with the page. Call once at a test file's
- * top level; `page()` is the current test's page, `draw` draws into it (drawTranscript's arguments).
+ * top level; `page()` is the current test's page, `draw` draws into it (drawTranscript's arguments). `options` are
+ * mountPanelPage's.
  */
-export function transcriptPanelEachTest(): {
+export function transcriptPanelEachTest(options: Parameters<typeof mountPanelPage>[0] = {}): {
   page: () => PanelPage;
   draw: (element: React.ReactElement, stamp: string, names: (el: HTMLElement) => string | null, chips?: ChipLayout) => TranscriptWalk;
 } {
@@ -256,7 +257,7 @@ export function transcriptPanelEachTest(): {
       registerReplyStop(id, null);
       setReplyStopUnavailable(id, false);
     }
-    page = mountPanelPage();
+    page = mountPanelPage(options);
   });
   afterEach(() => {
     drawn?.unmount();

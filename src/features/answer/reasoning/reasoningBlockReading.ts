@@ -46,6 +46,7 @@ import {
   revealSectionInBand,
   settleUpLanding,
 } from "../bubble/answerBubbleBandGeometry";
+import { focusStopHonestly } from "../../../shared/dpad/focusPerTurnRow";
 import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry";
 import { elementHasFocus } from "../../../shared/dpad/uiDocument";
 
@@ -83,8 +84,7 @@ export function enterReasoningBlock(block: HTMLElement | null, nav: ReasoningNav
   } catch {
     /* the focus and the check below decide */
   }
-  if (!elementHasFocus(block)) block.focus({ preventScroll: true });
-  return elementHasFocus(block);
+  return elementHasFocus(block) || focusStopHonestly(block, "reasoning-block");
 }
 
 /**
@@ -137,13 +137,13 @@ export function stepReasoningBlock(block: HTMLElement | null, dir: "down" | "up"
  * Feature: the line the ring comes back to from the block (Up at its top, or B) is on screen.
  * In: the line. Out: true when the ring is on it.
  *
- * A plain focus: the line and the block are siblings in one column. When the line sits above the
+ * A plain focus while the page has the browser's focus: the line and the block are siblings in one column.
+ * Without it, Steam's transfer onto the line's own node, or false so that Steam moves (focusStopHonestly). When the line sits above the
  * header, as it does whenever the block has been read past its top, its top is brought just under it.
  */
 export function showLineInBand(line: HTMLElement | null): boolean {
   if (!line || !line.isConnected) return false;
-  if (!elementHasFocus(line)) line.focus({ preventScroll: true });
-  if (!elementHasFocus(line)) return false;
+  if (!focusStopHonestly(line, "reasoning-line")) return false;
   const scroll = findScrollablePanel(line);
   if (scroll) {
     revealSectionInBand(line, scroll);

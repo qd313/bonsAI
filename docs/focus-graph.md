@@ -47,7 +47,7 @@ it lands, so it does not replace reading this page first.
    (`DeckFocusSlider.tsx`).** *Why:* stepping the value from `onButtonDown` let Steam's own move carry the same press out
    to the Quick Access rail, because `onButtonDown`'s return value does not consume a direction (ONBUTTONDOWN-AUDIT-01,
    2026-09-03). The knob draws its own ring and Steam's is switched off, because Steam places its ring once and the knob
-   moves after it (2026-10-07).
+   moves after it (2026-10-07). It hears of the ring through `highlightCalls` (rule 21), so its frame also shows with the page's focus gone.
 5. **A handler that returns `true` claims the press, and one that returns `false` hands it to Steam. Never claim a press
    that moved nothing, and never let a handler throw.** *Why:* a throw hands the press back to Steam, which then steps
    along its own order (the Search tab, build 649daecc). A container's last stop that claims Down unconditionally
@@ -127,6 +127,9 @@ it lands, so it does not replace reading this page first.
     page's focus present and gone (`uiWindowMissingFocus`). *Why:* a plain step claimed the press and left the ring behind
     (the chip grid, the answer's sections, the suggestion chips), and Down was stuck in a long answer until the panel was
     closed and opened again.
+    **Whatever a control does when the ring lands on it hangs on `highlightCalls` (`highlightCalls.ts`), never on `onFocus`
+    alone.** *Why:* the page's focus event does not come then, Steam's own call (`onGamepadFocus`) does, 12 of 12 times, 4 to
+    29 ms after the button. With the focus present both come, and `highlightCalls` makes them one landing.
 22. **A dead end holds Left and Right, and the third Left in a row goes out to Steam's menu.** An unclaimed Left carries the
     ring into Steam's Quick Access rail, and an unclaimed Right at the last control carries it out of the plugin. So a
     stop with nothing to its side claims the press. Since plan 105 the third Left in a row at such a stop is declined on
@@ -471,8 +474,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   key is written into `userNotesStore.ts` when the sheet opens (rule 20), and the claim ends at the person's next press.
 - **The Show reasoning line and its open block** (one line, then a block that is a stop when open). Down from the open
   line lands on the block and Down from the block goes into the answer. Up from the block returns to the line. B closes
-  the block and leaves the ring on the line. Owner: `buildReasoningFoldElement.tsx`. Pinned by
-  `MainTabChatTranscript.reasoningBlockStop.test.tsx`.
+  the block and leaves the ring on the line. The block places itself once at each landing, its start under the header or its
+  end on the dock. Owner: `buildReasoningFoldElement.tsx`. Pinned by `MainTabChatTranscript.reasoningBlockStop.test.tsx` and
+  `reasoningBlock.lostFocus.test.tsx` (three scroll rules, the page's focus gone too).
 - **The summed-up note** (one stop, `summary-note`, with its own nav node, drawn above the newest saved answer, after the
   question, the notes line and the reasoning line). Down goes to the answer's first section, Up goes to the line above
   (`focusSummaryRowAboveAnswer`, named, not Steam's guess: on the old layout Steam's own Up from the first section went to
@@ -511,9 +515,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the
   line, and A or B there shuts the cover. When other words take the opened cover's place while an answer is written, it
-  shuts by itself, and the ring goes to the shut cover if it stood on this one (`openedCoverWords.ts`). B on a word is the word's own. Only the line has no nav node of its own, so with
-  the page's focus gone Steam may ring the box instead, and the press still moves. Pinned by
-  `answerBubbleNavigation.openCovers.test.ts` and
+  shuts by itself, and the ring goes to the shut cover if it stood on this one (`openedCoverWords.ts`).
+  B on a word is the word's own. The cover and the line each have a nav node of their
+  own, so both are the same stops with the page's focus gone, and `coverRing.ts` carries the ring from one to the other.
+  Pinned by `MainTabChatTranscript.wordsLostFocus.test.tsx`, `answerBubbleNavigation.openCovers.test.ts` and
   `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
 - **The ring on a word inside a section, or round the whole answer.** With the page's focus gone, Steam may keep the ring
   on a section's first underlined word, and Down and Up then scroll on past it and never bring the panel back
@@ -576,7 +581,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   and Right step through the chips in drawn order, row after row. Up and Down move to the row above or below, onto the
   chip nearest across. Up from the top row and Left from the first chip go to the Hide details line. Down from the bottom
   row goes past the panel. Down, Right or A on the Session chip enters its box, onto Sum up this chat, and Up from Sum up
-  returns to the Session chip. The box lists the newest five questions and "Show all N". B from any chip or inside the
+  returns to the Session chip. Left on Sum up, on its card and on a question holds twice and the third goes to Steam's menu. The box lists the newest five questions and "Show all N". B from any chip or inside the
   Session box closes the whole panel and hands the ring back to the line. Owner: `ContextChipLadder.tsx`,
   `chipLadderGrid.ts`, `useChipGridOrder.ts`, `SessionContextStrip.tsx`, `buildDetailsPanelElement.tsx`. Pinned by
   `ContextChipLadder.gridWalk.test.tsx` (every walk, the open box above the dock), `ContextChipLadder.sessionWalk.test.tsx`
@@ -960,7 +965,7 @@ a dead end (bonsAI holds Left, nothing moves)
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
   while an answer is written), an answer's sections, the open reasoning block, the notes block, the Show details line (and its
   copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
-  the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, the Show details chips' first
+  the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, Sum up, its card and the questions of the Session box, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,
   choice rows, the About dropdown, plain buttons, Decky's back arrow) nothing changed. The tab bar keeps wrapping and never counts.

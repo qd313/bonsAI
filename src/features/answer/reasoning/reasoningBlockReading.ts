@@ -7,7 +7,8 @@
  * ring only for the hand-off between the line and the block, never into or out of the answer.
  *
  * Used for: buildReasoningFoldElement.tsx, whose line and block call these from their own Steam move
- * handlers (onMoveDown / onMoveUp) and from the block's focus event.
+ * handlers (onMoveDown / onMoveUp) and from the block's focus event. The opened "From the notes" box is read by the same
+ * landing and the same steps (buildKbNotesBlockElement.tsx); "the block" below is either of them.
  *
  * Solves: without it one Down from the Hide reasoning line goes straight into the answer, and the panel
  * moves 555 px in one press with the ring never on any of the reasoning (on the Deck:

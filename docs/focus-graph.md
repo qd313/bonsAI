@@ -201,6 +201,12 @@ whatever Down from the utility row already reached (the chip grid, a permission 
 - **The row never remounts when toggled.** Only its label and a plain body change, so there is nothing to hand the ring
   back to. A spoiler fence's two different elements swapping, or a reasoning fold that mirrors this row, would need the
   hand-over of rule 16.
+- **Open and taller than the screen, it is read a screen a press, by the opened thinking's own steps** (`stepReasoningBlock`,
+  `placeReasoningBlockOnLanding`). Down leaves it once its end stands over the bottom bar, Up once its start is under the
+  header. Coming up it is entered at its end. A note that fits, and the closed row, stay one stop. While it is open,
+  Steam's own scroll (`placedByItself`) and the bar's lift (`liftForFocus`) leave it alone. It draws its own white frame,
+  for Steam's kept the size of the closed row. *Why:* Down went straight past the lower 170 points of a 461-point note
+  (plan 118, 2026-12-27). Pinned by `openedNoteReading.test.tsx`.
 - **It is registered in a map local to its file** (`kbNotesBlockEls`), because `ReplyStopId` in `replyStopRegistry.ts`
   is a closed list this control could not extend. Its header also has its own Steam nav node (`registerRowNav`), so
   every way onto it is Steam's transfer first, and a plain `focus()` is the fallback. With only the plain `focus()`, the

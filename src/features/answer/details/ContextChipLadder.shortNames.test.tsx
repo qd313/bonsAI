@@ -65,9 +65,10 @@ describe("each box keeps the chip's full wording under its title", () => {
     const { open, box, fullLine } = draw();
     expect(box().textContent).toContain("Reasoning");
     expect(fullLine()).toBe("Thinking: Balanced · 16 s · ~445 word pieces");
+    /* The model's full wording is the box's heading, so there is no grey line to say it again. */
     open(1);
-    expect(box().textContent).toContain("Model source policy");
-    expect(fullLine()).toBe("Model: gemma4:e2b-it-qat");
+    expect(box().textContent).toContain("Model: gemma4:e2b-it-qat");
+    expect(fullLine()).toBeNull();
     open(2);
     expect(box().textContent).toContain("Power context");
     expect(fullLine()).toBe("Read current TDP");

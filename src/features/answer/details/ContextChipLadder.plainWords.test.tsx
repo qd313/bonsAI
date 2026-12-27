@@ -192,7 +192,18 @@ describe("Show details, the model, the thinking and an old journal chip", () => 
     const { onChip, box } = drawn(saved);
     expect(onChip).toBe("Model: gemma4:e2b-it-qat");
     expect(box).not.toContain("Routed");
-    expect(boxLines(saved)).toEqual(["Model: gemma4:e2b-it-qat"]);
+  });
+
+  it("says the model's name once in its box, as the heading, with no words about a source policy", () => {
+    const saved = chip("model", "Routed gemma4:e2b-it-qat", "Model source policy", ["Routed gemma4:e2b-it-qat"]);
+    expect(drawn(saved).box).toBe("Model: gemma4:e2b-it-qat");
+    expect(boxLines(saved)).toEqual([]);
+  });
+
+  it("keeps the line about a community copy under that heading", () => {
+    const saved = chip("model", "Routed someone/qwen3:1.7b", "Model source policy", ["A community copy."]);
+    expect(boxLines(saved)).toEqual(["A community copy."]);
+    expect(drawn(saved).box).toBe("Model: someone/qwen3:1.7bA community copy.");
   });
 
   it("counts the thinking in word pieces, not tokens", () => {

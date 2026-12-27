@@ -119,7 +119,6 @@ const REASONING_RULES: LineRule[] = [
 ];
 
 const BULLET_RULES: Record<string, LineRule[]> = {
-  model: MODEL_RULES,
   reasoning: REASONING_RULES,
   kb: KB_RULES,
   spoiler_risk: SPOILER_RULES,
@@ -224,9 +223,21 @@ function plainLabel(id: string, label: string): string {
   return LABEL_WORDS[label] ?? label;
 }
 
+/**
+ * The model's box says its name once: "Model: <name>" is the heading (so no grey line repeats it under one), and the
+ * line under it stays only when it says something else, such as the note about a community copy.
+ */
+function plainModelChip(chip: ContextChip): ContextChip {
+  const label = plainLabel("model", chip.label);
+  const body = chip.body;
+  const bullets = plainLines(body?.bullets ?? [], MODEL_RULES).filter((line) => line !== label);
+  return { ...chip, label, body: body && { ...body, title: label, bullets } };
+}
+
 /** The chip as it is drawn. The saved chip is left as it is. */
 export function plainChip(chip: ContextChip): ContextChip {
   if (chip.id === "auto") return plainAutoChip(chip);
+  if (chip.id === "model") return plainModelChip(chip);
   const rules = BULLET_RULES[chip.id];
   const body = chip.body;
   const coverage = chip.id === "kb_coverage";

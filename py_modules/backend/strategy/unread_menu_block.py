@@ -60,8 +60,8 @@ _MARK_LINE_RE = re.compile(
 )
 _ONE_LINE_COVER_RE = re.compile(r"[ \t]{0,3}(?:(?:[-*+>]|\d{1,2}[.)])[ \t]+)?```bonsai-spoiler[^`]*```[^`~]*")
 _COVER_NAME_RE = re.compile(r"[ \t]*bonsai[-_]spoiler", re.IGNORECASE)
-# The one spelling the screen draws as a cover (markdownFenceReader.ts). With an underscore it draws a code
-# box, and the words in it are read.
+# The one spelling this check counts as a cover. The screen draws the others too (expandOneLineSpoilerFences.ts);
+# here a box spelled otherwise still counts against the answer, so a doubt shows less and never more.
 _DRAWN_COVER_RE = re.compile(r"[ \t]*bonsai-spoiler(?=\s|$)", re.IGNORECASE)
 
 

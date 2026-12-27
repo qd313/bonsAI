@@ -91,6 +91,7 @@ describe("Auto's chip says how it read the question", () => {
   it.each([
     ["Expert", "This reads like a crash or log question.", "Auto · crash or log"],
     ["Strategy", "This reads like a boss question.", "Auto · boss"],
+    ["Expert", "This reads like a question about a Deck or Steam setting.", "Auto · a Deck tip"],
     ["Speed", "This reads like a quick question.", "Auto · quick question"],
   ])("draws a saved %s answer as drawn", (mode, why, words) => {
     const c = reopened([saved(mode, why)]);

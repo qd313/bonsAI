@@ -20,6 +20,7 @@ from backend.answer.transparency_service import (  # noqa: E402
     build_ollama_route_snapshot,
     transparency_snapshot_for_chat_slot,
 )
+from backend.ask.auto_pick_saved import saved_auto_pick  # noqa: E402
 from backend.chats.chat_slot_service import load_slot  # noqa: E402
 
 BOSS_PICK = {"mode": "strategy", "reason_key": "boss", "reason": "this reads like a boss question."}
@@ -57,6 +58,13 @@ class TheChipTests(unittest.TestCase):
             "strategy": ("Auto · Strategy", "Auto picked Strategy", ["This carries on the last answer."]),
             "expert": ("Auto · Expert", "Auto picked Expert", ["This reads like a crash or log question."]),
         })
+
+    def test_a_setting_question_has_its_own_words_and_a_saved_old_one_keeps_its_own(self) -> None:
+        for key, words in (("tip", "This reads like a question about a Deck or Steam setting."),
+                           ("trouble", "This reads like a crash or log question.")):
+            saved = saved_auto_pick({"mode": "expert", "reason_key": key, "reason": "ignored"})
+            self.assertIsNotNone(saved, key)
+            self.assertEqual(auto_mode_chips(saved)[0]["body"]["bullets"], [words])
 
     def test_no_pick_gives_no_chip(self) -> None:
         for snapshot in (_snapshot(), _snapshot(auto_pick=None)):

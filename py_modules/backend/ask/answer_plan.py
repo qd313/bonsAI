@@ -58,6 +58,7 @@ KIND_OF_REASON = {
     "quick": "plain",
     "detail": "trouble",  # "every step, the exact numbers": three sentences would not do
     "trouble": "trouble",
+    "tip": "trouble",  # a how-to the tips answer: the same way of answering, only the reason's words differ
     "followup": "steps",
     "boss": "steps",
     "stuck": "steps",

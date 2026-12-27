@@ -162,7 +162,7 @@ class TheKindTests(unittest.TestCase):
 
     def test_every_reason_auto_can_give_has_a_kind(self) -> None:
         self.assertEqual(set(ap.KIND_OF_REASON) | {"carry"}, set(AUTO_REASONS))
-        self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "trouble"}, {"trouble", "detail"})
+        self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "trouble"}, {"trouble", "tip", "detail"})
         self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "plain"}, {"quick"})
 
     def test_a_question_for_every_detail_gets_the_full_answer(self) -> None:

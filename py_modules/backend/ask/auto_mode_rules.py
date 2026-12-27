@@ -34,6 +34,7 @@ import re
 from dataclasses import dataclass
 
 from backend.ask.auto_mode_play_shapes import BOSS_ON_ME, PLACE_TO_PLACE
+from backend.ask.auto_mode_setting_question import is_setting_question
 from backend.knowledge.compat_topic_router import question_targets_compat_corpus
 from backend.knowledge.kb_followup_memory import is_courtesy_or_junk_phrase, looks_like_followup
 from backend.prompts.ask_topic_instructions import (
@@ -53,6 +54,7 @@ AUTO_REASONS: dict[str, str] = {
     "followup": "this carries on a Strategy answer.",
     "quick": "this reads like a quick question.",
     "trouble": "this reads like a crash or log question.",
+    "tip": "this reads like a question about a Deck or Steam setting.",
     "detail": "you asked for every detail.",
     "boss": "this reads like a boss question.",
     "stuck": "this reads like you are stuck.",
@@ -614,7 +616,8 @@ def pick_ask_mode(
     1. A Strategy choice button's own line carries on a Strategy answer.
     2. A stock thank-you, greeting or other junk is a quick question (Speed).
     3. A crash, a freeze, a log, a game that will not open or load, Proton, a stutter or a
-       slow-Ollama question is Expert (a common typo of those words counts).
+       slow-Ollama question is Expert (a common typo of those words counts). A how-to about a
+       setting that only a tip matched is Expert too, but is not called a crash question.
     4. A request for every step, the exact numbers or a formula is Expert. "Step by step" with a
        plan, tips, a guide or a strategy, or with a boss, stuck, choice or puzzle word, is Strategy;
        "step by step" alone is Expert.
@@ -652,9 +655,11 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
         or _has_trouble_words(repaired.split())
         or question_matches_troubleshooting_log_context(borrowed)
         or user_asks_ollama_bonsai_host_or_latency(borrowed)
-        or (question_targets_compat_corpus(borrowed, game_in_context=game_in_context) and not _MODE_SWITCH_ONLY.search(text))
     ):
         return _pick(MODE_EXPERT, "trouble")
+    if question_targets_compat_corpus(borrowed, game_in_context=game_in_context) and not _MODE_SWITCH_ONLY.search(text):
+        # A tip alone says nothing broke: a how-to about a setting is answered the same way, under its own words.
+        return _pick(MODE_EXPERT, "tip" if is_setting_question(text) else "trouble")
     if _DETAIL_PATTERN.search(text):
         return _pick(MODE_EXPERT, "detail")
     if _STEP_BY_STEP.search(text):

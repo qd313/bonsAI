@@ -556,6 +556,35 @@ class BrokenGameFamilyTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pick_ask_mode(question).reason_key, "trouble")
 
+    def test_a_how_to_question_about_a_setting_is_not_called_a_crash_question(self) -> None:
+        """Only a compatibility tip matched these, and Show details said "crash or log" (plan 118)."""
+        for question in (
+            "How do I turn the gyro on in Steam Input?",
+            "How do I remap a button in Steam Input?",
+            "how do I move a game over to my SD card?",
+            "where do I install Cyberpunk 2077 mods on the Deck?",
+        ):
+            for game in (True, False):
+                with self.subTest(question=question, game=game):
+                    pick = pick_ask_mode(question, game_in_context=game)
+                    # The way of answering stays as it was. Only the reason changes.
+                    self.assertEqual((pick.mode, pick.reason_key), ("expert", "tip"))
+                    self.assertEqual(pick.reason, "this reads like a question about a Deck or Steam setting.")
+        # A how-to about something that has gone wrong is still trouble.
+        for question in (
+            "the Wine prefix of my non-Steam game seems corrupted, how do I fix it?",
+            "How do I turn the gyro on? Tilting does nothing.",
+            "How do I set up a controller layout when my controller is not detected?",
+            "how do I stop screen tearing?",
+            "how do I get sound out of my headphones instead of the TV speakers?",
+            "my Deck has no sound after waking up, what do I do?",
+            "cant find my pc on the network",
+            "how do I move a game to my SD card, the game keeps crashing",
+            "How do I switch the gyro off, the screen goes black when I do",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).reason_key, "trouble")
+
     def test_broken_or_not_working_said_of_the_game(self) -> None:
         for question in (
             "game not working",

@@ -167,6 +167,7 @@ const AUTO_KIND_WORDS: Record<string, string> = {
   "This carries on the last answer.": "follow-up",
   "This reads like a quick question.": "quick question",
   "This reads like a crash or log question.": "crash or log",
+  "This reads like a question about a Deck or Steam setting.": "a Deck tip",
   "You asked for every detail.": "every detail",
   "This reads like a boss question.": "boss",
   "This reads like you are stuck.": "stuck",

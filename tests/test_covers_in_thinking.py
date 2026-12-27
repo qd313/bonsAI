@@ -1,0 +1,66 @@
+"""Title: A cover the AI writes in its thinking stays a cover
+
+Purpose: The thinking is drawn as plain text, so a cover in it cannot be drawn: its words are swapped for [hidden],
+however the cover's name is spelled (tests/contracts/cover-name-spellings.json), while it is written and after.
+Used for: response_verify.cover_thinking_text.
+Solves: The marks were taken off and the hidden words stood in the thinking line and in the fold.
+Does not: Draw anything, or hide a sentence that only speaks of the mark.
+"""
+
+import json
+import unittest
+from pathlib import Path
+
+from backend.answer.response_verify import cover_thinking_text
+
+OPENERS = json.loads(
+    (Path(__file__).parent / "contracts" / "cover-name-spellings.json").read_text(encoding="utf-8")
+)["openers"] + ["```bonsai-spoiler", "```bonsai-spoiler```"]
+F = "`" * 3
+
+
+def _mark(opener: str) -> str:
+    return opener[: len(opener) - len(opener.lstrip(opener[0]))]
+
+
+class CoversInThinking(unittest.TestCase):
+    def _never_shows(self, text: str, names=()) -> str:
+        for end in range(1, len(text) + 1):
+            live = cover_thinking_text(text[:end], list(names), hold_back_incomplete_trailing=True)
+            self.assertNotIn("the may", live, repr(text[:end]))
+        whole = cover_thinking_text(text, list(names))
+        self.assertNotIn("the mayor", whole)
+        return whole
+
+    def test_the_words_of_a_cover_are_hidden_under_every_spelling(self) -> None:
+        for opener in OPENERS:
+            with self.subTest(opener):
+                text = f"Look first.\n{opener}\nIt is the mayor.\n{_mark(opener)}\nThen answer."
+                whole = self._never_shows(text)
+                for words in ("Look first.", "[hidden]", "Then answer."):
+                    self.assertIn(words, whole)
+
+    def test_a_cover_on_one_line_behind_a_bullet_or_glued_to_a_sentence(self) -> None:
+        for text in (
+            f"So {F}bonsai-spoiler it is the mayor {F} and go.",
+            f"- {F}bonsai_spoiler\n  It is the mayor.\n  {F}\nAnd go.",
+            f"The plan:{F}bonsai-spoiler\nIt is the mayor.\n{F}\nAnd go.",
+            f"{F}bonsai-spoiler\nIt is one.{F}\nIt is the mayor.",
+        ):
+            with self.subTest(text):
+                self._never_shows(text, ["Grey Prince"])
+
+    def test_a_sentence_that_only_speaks_of_the_mark_is_left_in(self) -> None:
+        for text in (
+            f"Put it in {F}bonsai-spoiler fences, then write.\nNext line.",
+            f"Put it in a {F}bonsai-spoiler{F} block, then write.\nNext line.",
+        ):
+            with self.subTest(text):
+                whole = cover_thinking_text(text, [])
+                self.assertNotIn("[hidden]", whole)
+                self.assertIn("then write.", whole)
+                self.assertIn("Next line.", whole)
+
+
+if __name__ == "__main__":
+    unittest.main()

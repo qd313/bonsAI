@@ -39,6 +39,7 @@ from backend.strategy.branch_menu_example_guard import (  # noqa: F401
     drop_branch_menu_copying_the_worked_example,
 )
 from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
+from backend.spoilers.thinking_covers import hide_covers_in_thinking
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
     partial_fence_tail_match,
@@ -499,7 +500,7 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    text = _RAW_FENCE_MARKER_RE.sub("", text)
+    text = _RAW_FENCE_MARKER_RE.sub("", hide_covers_in_thinking(text, _THINKING_REDACTION))
     if not protected_names:
         return text
     names = [n.strip() for n in protected_names if (n or "").strip()]

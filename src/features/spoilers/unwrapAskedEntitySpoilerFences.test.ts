@@ -370,13 +370,22 @@ describe("answerKeepsAShutCover", () => {
 
   it("is true for a closed fence the rules leave shut, and for one still arriving", () => {
     expect(answerKeepsAShutCover(closed, true, named)).toBe(true);
-    expect(answerKeepsAShutCover(streaming, true, named)).toBe(true);
+    expect(answerKeepsAShutCover(streaming, true, named, true)).toBe(true);
   });
 
   it("is false when the screen opens the fence itself: a no-story game, the person's consent", () => {
     expect(answerKeepsAShutCover(closed, true, noStory)).toBe(false);
-    expect(answerKeepsAShutCover(streaming, true, noStory)).toBe(false);
+    expect(answerKeepsAShutCover(streaming, true, noStory, true)).toBe(false);
     expect(answerKeepsAShutCover(closed, true, { ...named, spoilerConsentEffective: true })).toBe(false);
+  });
+
+  /* The finished bubble never opens a cover with no closing mark (buildAnswerSections.tsx), whatever it names. */
+  it("is true in a finished answer for a cover with no closing mark, even one the player asked about", () => {
+    const asked = { question: "how do I beat Soul Master", appName: "Hollow Knight" };
+    for (const opts of [asked, noStory, { ...named, spoilerConsentEffective: true }]) {
+      expect(answerKeepsAShutCover(streaming, true, opts)).toBe(true);
+    }
+    expect(answerKeepsAShutCover(streaming.replace("tele", "Soul Master tele"), true, asked, true)).toBe(false);
   });
 
   it("stays true on a no-story game under Hide more, or when a protected note is named", () => {

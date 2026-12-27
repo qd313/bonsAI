@@ -185,6 +185,9 @@ function kbNoteDemotedTag(note: KbAttachedNote, markedNow?: readonly KbAttachedN
   );
 }
 
+/** A turn's question and answer; `arriving` while the answer is still being written. */
+type TurnAnswer = { question?: string | null; answer?: string | null; arriving?: boolean };
+
 /**
  * Whether this reply's own spoiler cover has to be closed before the block could safely show
  * anything — a note's own words can be exactly the spoiler-relevant fact the fence exists to
@@ -200,12 +203,12 @@ function kbNoteDemotedTag(note: KbAttachedNote, markedNow?: readonly KbAttachedN
  * per turn.
  */
 function kbNotesBlockedBySpoiler(
-  answerText: string | null | undefined,
+  turn: TurnAnswer,
   maskingEnabled: boolean | undefined,
   facts: TurnSpoilerFacts
 ): boolean {
   if (maskingEnabled === false) return false;
-  if (!answerKeepsAShutCover(answerText ?? "", true, spoilerOptsFromFacts(facts))) return false;
+  if (!answerKeepsAShutCover(turn.answer ?? "", true, spoilerOptsFromFacts(facts), turn.arriving === true)) return false;
   return !anySpoilerFenceOpen();
 }
 
@@ -217,12 +220,12 @@ function kbNotesBlockedBySpoiler(
  * that was attached.
  */
 export function kbNotesToShow(
-  turn: { question?: string | null; answer?: string | null },
+  turn: TurnAnswer,
   maskingEnabled: boolean | undefined,
   notes: KbAttachedNote[],
   facts: TurnSpoilerFacts
 ): KbAttachedNote[] {
-  if (kbNotesBlockedBySpoiler(turn.answer, maskingEnabled, facts)) return [];
+  if (kbNotesBlockedBySpoiler(turn, maskingEnabled, facts)) return [];
   const used = kbNotesUsedByAnswer(notes, turn.answer, turn.question);
   /* Covers switched off: the person reads spoilers in plain text everywhere, names included. */
   return maskingEnabled === false ? used.map(({ spoiler_protected: _p, ...rest }) => rest) : used;
@@ -233,12 +236,12 @@ export function kbNotesToShow(
  * note and a shut cover is still drawn (kbNotesToShow would show nothing). Drives the caption below.
  */
 export function kbNotesAreCovered(
-  turn: { question?: string | null; answer?: string | null },
+  turn: TurnAnswer,
   maskingEnabled: boolean | undefined,
   notes: KbAttachedNote[],
   facts: TurnSpoilerFacts
 ): boolean {
-  if (!kbNotesBlockedBySpoiler(turn.answer, maskingEnabled, facts)) return false;
+  if (!kbNotesBlockedBySpoiler(turn, maskingEnabled, facts)) return false;
   return kbNotesUsedByAnswer(notes, turn.answer, turn.question).length > 0;
 }
 

@@ -179,9 +179,15 @@ export function spoilerOptsFromFacts(facts: TurnSpoilerFacts): UnwrapSpoilerOpts
  * fence the rules above do not open. Mirrors buildAnswerBubbleElement step for step (the same tag
  * clean-up, the same eligibility, the same unwrap, and for a fence still arriving the same open-fence
  * rule), so the notes line waits for a cover only when one is really drawn -- a fence the screen
- * opened by itself (a no-story game, the person's consent) leaves nothing to tap.
+ * opened by itself (a no-story game, the person's consent) leaves nothing to tap. `arriving`: the
+ * answer is still being written. A finished one never opens a cover with no closing mark.
  */
-export function answerKeepsAShutCover(body: string, maskingEnabled: boolean, opts: UnwrapSpoilerOpts): boolean {
+export function answerKeepsAShutCover(
+  body: string,
+  maskingEnabled: boolean,
+  opts: UnwrapSpoilerOpts,
+  arriving = false
+): boolean {
   if (!maskingEnabled) return false;
   const eligible =
     opts.spoilerConsentEffective === true ||
@@ -192,7 +198,7 @@ export function answerKeepsAShutCover(body: string, maskingEnabled: boolean, opt
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */
   if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text)) return true;
   const openAt = text.search(/```bonsai-spoiler/i);
-  return !(eligible && shouldUnwrapSpoilerFence(text.slice(openAt), opts));
+  return !(arriving && eligible && shouldUnwrapSpoilerFence(text.slice(openAt), opts));
 }
 
 /**

@@ -16,6 +16,9 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
 import { buildAnswerCopyText } from "../answer/reply-actions/answerCopyText";
+import { kbNotesToShow } from "../knowledge-library/buildKbNotesBlockElement";
+import { strategyBranchesCoverState } from "../strategy/strategyBranchesBehindCover";
+import type { KbAttachedNote } from "../../types/inputTransparency";
 import { FENCE_STREAM_WAIT_LABEL } from "../answer/stream/streamMarkdownPrepare";
 import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import { repoRoot } from "../../test-harness/repoPaths";
@@ -118,6 +121,20 @@ describe("a cover whose marks went wrong, on a turn with no name to protect", ()
       expect(box.textContent).toContain("Your father dies.");
       expect(buildAnswerCopyText({ body: written, ...turn })).not.toContain("Your fa");
     }
+  });
+
+  it("keeps the notes line and the choices waiting under a finished cover with no closing mark", () => {
+    // Stopped half-way through a cover that names the thing asked about: the bubble draws it shut.
+    const question = "how do I beat Alduin";
+    const answer = `${F}bonsai-spoiler\nAlduin wakes the dragons. The Dragonborn stops him.`;
+    expect(read(answer, false, { askQuestion: question })).not.toContain("Alduin wakes");
+    const facts = { askQuestion: question, appId: null, appName: "Skyrim", askedEntity: null, spoilerConsentEffective: false, protectedNames: [] };
+    expect(strategyBranchesCoverState(answer, true, facts)).toBe("shut");
+    const notes = [{ name: "Dragonborn" }] as unknown as KbAttachedNote[];
+    expect(kbNotesToShow({ question, answer }, true, notes, facts)).toEqual([]);
+    // While it is still arriving the bubble draws those words, and the notes line may stand under them.
+    expect(read(answer, true, { askQuestion: question })).toContain("Alduin wakes");
+    expect(kbNotesToShow({ question, answer, arriving: true }, true, notes, facts)).toHaveLength(1);
   });
 
   it("leaves a code box readable that was closed, or that no cover stands before", () => {

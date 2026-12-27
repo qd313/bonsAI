@@ -546,14 +546,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   /* The live turn's notes as its block shows them: the ones the answer used, judged on what has arrived (see the
      block below). The reply row's "the note was wrong" reasons offer the same notes. */
   const liveKbNotesShown = kbNotesToShow(
-    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "" },
+    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "", arriving: isAsking },
     strategySpoilerMaskingEnabled,
     liveKbNotes,
     liveSpoilerFacts
   );
   /* The same notes still waiting for a cover to be opened: the block's place shows a caption meanwhile. */
   const liveKbNotesCovered = kbNotesAreCovered(
-    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "" },
+    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "", arriving: isAsking },
     strategySpoilerMaskingEnabled,
     liveKbNotes,
     liveSpoilerFacts

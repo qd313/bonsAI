@@ -2,8 +2,8 @@
 
 Purpose: Output-side notes telling the user a reply came from the model's own training
 knowledge rather than the local knowledge base. Two are about the notes of a game the library
-holds (Strategy/Expert only); the third, "No notes for this game", is for a game it does
-not hold and shows in every mode.
+holds (Strategy/Expert only, and on a Quick answer "No close match" for a named thing); the third,
+"No notes for this game", is for a game it does not hold and shows in every mode.
 There is no line for the tip sheet ("No tip for this"): four cut-offs were measured and none made
 it appear without losing right tips.
 Used for: Post-generation step in run_game_ai_request (game_ai_request.py), run once the KB
@@ -46,6 +46,10 @@ _NOT_IN_NOTES_FROM_STEAM_LINE = (
 # `_DECLARED_GAME_ASK_MODES` in knowledge_base_service.py). Speed never shows this line even on
 # a turn where the other two signals would otherwise qualify.
 _ELIGIBLE_ASK_MODES = frozenset({"strategy", "expert"})
+
+# Quick gets one of the two lines: "No close match", and only for a named thing no found note names.
+# Its search is by words alone, so there is no closeness score for the other half to judge by.
+_QUICK_MODE = "speed"
 
 # `summarize_kb_coverage` (knowledge_base_service.py) returns this status only when the corpus
 # has strategy sections for the resolved game. Its other statuses -- kb_off, corpus_missing,
@@ -662,7 +666,7 @@ def no_close_match_reason(
     False and this requires it to be True, so no tie-break is needed and none is written.
     """
     mode = (ask_mode or "").strip().lower()
-    if mode not in _ELIGIBLE_ASK_MODES:
+    if mode not in _ELIGIBLE_ASK_MODES and mode != _QUICK_MODE:
         return ""
     if not kb_attached:
         return ""
@@ -679,6 +683,8 @@ def no_close_match_reason(
         _question_subject_words(question, kb_game_name), kb_source_titles, kb_source_texts
     ):
         return NO_CLOSE_MATCH_NAMED_THING
+    if mode == _QUICK_MODE:
+        return ""
     # The every-word check: every content word of the question, generic ones
     # included, missing from the notes. A keyword hit is not trusted then, and a note only the
     # meaning half supported gets the line ("How do I beat the boss at the end of the first area

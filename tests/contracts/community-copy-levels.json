@@ -1,7 +1,8 @@
 {
-  "comment": "Which licence levels use a community copy (a name with a part before the slash), plan 107 lane M1. The two family lists are the ones model_policy.py reads (_FOSS_FAMILY_PREFIXES, _OPEN_WEIGHT_FAMILY_PREFIXES); the Pull Models screen keeps them too (communityCopy.ts) to tag and dim a copy. Python checks the lists and every case against filter_model_list; the screen checks the lists and every case against its own rule. passes gives the answer at open_source_only, open_weight and non_foss (the last with its switch on, which that level needs).",
+  "comment": "Which licence levels use a community copy (a name with a part before the slash), plan 107 lane M1. The two family lists are the ones model_policy.py reads (_FOSS_FAMILY_PREFIXES, _OPEN_WEIGHT_FAMILY_PREFIXES); the Pull Models screen keeps them too (communityCopy.ts) to tag and dim a copy. Python checks the lists and every case against filter_model_list; the screen checks the lists and every case against its own rule. open_licence_exact_tags is every name both sides class as open source by its whole tag (_OPEN_LICENCE_EXACT_TAGS, OPEN_LICENCE_EXACT_TAGS), and each one is a case too. passes gives the answer at open_source_only, open_weight and non_foss (the last with its switch on, which that level needs).",
   "foss_families": ["qwen", "qwen2", "qwen2.5", "qwen3", "qwen3.5", "llava", "phi", "phi3", "tinyllama", "openchat", "gemma4", "granite", "gpt-oss"],
   "open_weight_families": ["llama", "llama2", "llama3", "llama3.2", "gemma", "gemma2", "gemma3", "mistral", "mixtral", "codellama", "deepseek", "internvl", "internlm", "yi", "solar", "nous-hermes", "dolphin", "vicuna", "orca-mini", "lfm", "liquid"],
+  "open_licence_exact_tags": ["mistral:7b", "deepseek-r1:1.5b", "deepseek-r1:7b", "smollm2:1.7b", "moondream", "moondream:latest", "moondream:1.8b"],
   "cases": [
     {"name": "someone/qwen3:8b", "copy": true, "passes": [false, true, true]},
     {"name": "hf.co/someone/qwen3-4b-gguf", "copy": true, "passes": [false, true, true]},
@@ -27,6 +28,10 @@
     {"name": "moondream:1.8b", "copy": false, "passes": [true, true, true]},
     {"name": "smollm2:1.7b", "copy": false, "passes": [true, true, true]},
     {"name": "mistral:7b", "copy": false, "passes": [true, true, true]},
+    {"name": "deepseek-r1:1.5b", "copy": false, "passes": [true, true, true]},
+    {"name": "deepseek-r1:7b", "copy": false, "passes": [true, true, true]},
+    {"name": "moondream", "copy": false, "passes": [true, true, true]},
+    {"name": "moondream:latest", "copy": false, "passes": [true, true, true]},
     {"name": "nomic-embed-text", "copy": false, "passes": [false, false, true]}
   ]
 }

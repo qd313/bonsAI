@@ -568,7 +568,7 @@ bonsAI cannot add its own tile to the Quick Access Menu. On standard SteamOS or 
 
 This section is the full recipe for **power users**. Steam's own menu names are quoted below. They can differ on your version.
 
-**In-app help (no Ollama):** In the question box, send exactly `bonsai:shortcut-setup-deck` or `bonsai:shortcut-setup-stadia`. You can put one `/` in front, and capitals and spaces around it do not matter. You get a fixed reply, with no AI involved. It has an **Open Controller settings** button when that is allowed. It also points here. bonsAI **cannot** build the chord for you. You make it in **Controller → Guide Button Chord Layout**.
+**In-app help (no Ollama):** In the question box, send exactly `bonsai:shortcut-setup-deck` or `bonsai:shortcut-setup-stadia`. You can put one `/` in front, and capitals and spaces around it do not matter. You get a fixed reply, with no AI involved. It has an **Open Controller settings** button when that is allowed. It gives the short steps itself. bonsAI **cannot** build the chord for you. You make it in **Controller → Guide Button Chord Layout**.
 
 #### What changes between devices
 - **The order of the Quick Access Menu's left rail.** The list depends on your tabs. You need enough **D-pad down** presses (or the direction your rail uses) to reach the **Decky** row.

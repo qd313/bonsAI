@@ -1,6 +1,6 @@
 # Mock-up board 27: settings by asking, how should it go on?
 
-Made on 2026-12-26 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. One page, one question. **Not picked yet.** The page is not published yet: its address belongs here.
+Made on 2026-12-26 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. One page, one question. **Not picked yet.** The page: https://claude.ai/artifact/HnfXQemANwCbDLstQwB5Dc (private).
 Board 26 belongs to another chat.
 
 The look was picked on [board 25](../mockup-board-25/README.md), tab 1: it changes at once, a line says what changed and has "Undo", and after "Undo" only the line stays. A test then showed how much of what people type is understood.
@@ -38,4 +38,4 @@ The look was picked on [board 25](../mockup-board-25/README.md), tab 1: it chang
 - **Not decided here:** long names read badly in the offer ("Change How much to hide to Hide more?").
 
 `sh build.sh` joins the parts into `bonsai-board-27.html` (git-ignored). It reads the kit from board 2, the waiting marks from board 11, the drawn pieces from board 22 and the line with "Undo" from board 25's first tab, so those folders must stay.
-The four font ids in `build.sh` are still board 25's. After the first publish the page needs its own copies: put their ids there, build and publish again. Pictures at a phone's size: `../mockup-board-22/shoot.mjs`.
+The four font ids in `build.sh` are the page's own copies. Pictures at a phone's size: `../mockup-board-22/shoot.mjs`.

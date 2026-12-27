@@ -8,11 +8,11 @@ B11=../mockup-board-11/src
 B22=../mockup-board-22/src
 B25=../mockup-board-25/src
 OUT="${1:-bonsai-board-27.html}"
-# The four font files. These ids are board 25's: the page needs its own copies once it is published. Put their ids here then.
-FONT_400="${FONT_400:-a5b4134645b044001e004eabbc8210ff}"
-FONT_500="${FONT_500:-eb00fa8e9f95fb5f21f841ac82564cb8}"
-FONT_700="${FONT_700:-560c0698db0a854d2b974a71e4379151}"
-FONT_900="${FONT_900:-446e322eb01e046b669ea8676b0abf4c}"
+# The four font files, the page's own copies.
+FONT_400="${FONT_400:-39ce6fd10da1e4a6f7ece9bb22a0e77d}"
+FONT_500="${FONT_500:-6eb9005407d8a909fb92bfbad5cf0205}"
+FONT_700="${FONT_700:-2ac166b0709f25e1c5cfc5f9d4f34f43}"
+FONT_900="${FONT_900:-f5bc20c5ff33bc1ce2cf76aae2b2ee32}"
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>Board 27: settings by asking, how should it go on?</title><meta name="claude:search" content="A mock-up board for the bonsAI Steam Deck plugin, made to be read on a phone. One question: how far should changing a setting by asking for it go? Four ways are drawn step by step: short orders only, an offer under the normal answer, both, or not in this version. You mark what to build. Dark, Steam-style look; also called a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

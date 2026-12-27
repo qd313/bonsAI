@@ -252,7 +252,7 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
         return True
     if t == "ctd":
         return True
-    if t in _FREEZE_FINITE or t.startswith("freez") and t not in _FREEZE_PARTICIPLE and not t.startswith("freezer"):
+    if t in _FREEZE_FINITE or t.startswith("freez") and t not in _FREEZE_PARTICIPLE | _NAMES_NOT_SLIPS and not t.startswith("freezer"):
         if owned:
             return False
         if gamething or happening or _repeats(tokens, i) or freezes_the_game(tokens, i):
@@ -365,6 +365,9 @@ _TYPO_TARGETS = (
 )
 _TYPO_FIRST_LETTERS = frozenset(w[0] for w in _TYPO_TARGETS)
 _TYPO_NEVER = ("clash", "cash", "crush", "lunch", "freeing", "freer", "freed", "frees", "freezer", "frieze", "crasher", "crashers", "launcher")
+# A villain, an item and a tool: never a slip, and no freeze word either, though two of them start like one.
+# Whole words only, since "froen" and "froez" are slips of frozen and froze.
+_NAMES_NOT_SLIPS = frozenset({"freeza", "freezie", "freezies", "froe", "froes"})
 
 
 def _within_one(a: str, b: str) -> bool:
@@ -393,6 +396,7 @@ def _repair_word(word: str) -> str:
         and word[0] in _TYPO_FIRST_LETTERS
         and word not in _TYPO_TARGETS
         and not word.startswith(_TYPO_NEVER)
+        and word not in _NAMES_NOT_SLIPS
     ):
         for target in _TYPO_TARGETS:
             if target[0] == word[0] and _within_one(word, target):

@@ -25,6 +25,7 @@ import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../s
 import { SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { clearLoweredNotes } from "./demoteNoteApi";
+import { onceThePanelIsBack } from "../../shared/onceThePanelIsBack";
 
 /** The same fixed height as the Update / Remove row above it, so the two buttons line up. */
 const ROW_BUTTON_HEIGHT = 44;
@@ -75,7 +76,7 @@ export function openClearLoweredNotesBox(a: {
         a.onCompleteDeckyModalClose(() => handle.Close());
         void clearLoweredNotes().then((res) => {
           if (res.ok) a.onCleared();
-          else toaster.toast({ title: "Clear failed", body: "The lowered notes were kept.", duration: 5000 });
+          else onceThePanelIsBack(() => toaster.toast({ title: "Clear failed", body: "The lowered notes were kept.", duration: 5000 }));
           clearedListeners.forEach((reRead) => reRead());
         });
       }}

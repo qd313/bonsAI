@@ -60,6 +60,7 @@ import { DEFAULT_CAPABILITIES, type BonsaiCapabilities } from "../settings/bonsa
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
 import { permissionBridge, savePermission, setPermissionBridge, type PermissionBridge } from "../permissions/savePermission";
 import { textPx } from "../../styles/textPx";
+import { onceThePanelIsBack } from "../../shared/onceThePanelIsBack";
 
 /** One site a download connects to. `size` is null when the code does not know it ahead of time. */
 export type DownloadNotice = {
@@ -341,7 +342,7 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
           b.onCompleteDeckyModalClose(() => handle.Close());
           if (asking) {
             void savePermission({ internet_downloads: true }).then((saved) => {
-              if (!saved) toaster.toast(DOWNLOADS_NOT_SAVED_TOAST);
+              if (!saved) onceThePanelIsBack(() => toaster.toast(DOWNLOADS_NOT_SAVED_TOAST));
               finish(saved);
             });
           } else {

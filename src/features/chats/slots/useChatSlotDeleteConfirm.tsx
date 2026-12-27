@@ -21,6 +21,7 @@ import { useCallback } from "react";
 import { showModal } from "@decky/ui";
 
 import { ChatSlotDeleteModal } from "./ChatSlotDeleteModal";
+import { onceThePanelIsBack } from "../../../shared/onceThePanelIsBack";
 import { toastChatChangeFailed } from "./chatSlotFailureToast";
 import {
   rememberModalReturnFocus,
@@ -103,8 +104,8 @@ export function useChatSlotDeleteConfirm({
                   */
                   await options?.replaceWith?.();
                 } else {
-                  // The box still closes, but the person is told the chat is still there.
-                  toastChatChangeFailed("delete", failure);
+                  // The box still closes, and once the panel is back the person is told the chat is still there.
+                  onceThePanelIsBack(() => toastChatChangeFailed("delete", failure));
                 }
               } catch {
                 // The delete worked and only the new chat failed, so this is not a failed delete: no delete toast. The box closes either way.

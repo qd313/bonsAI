@@ -78,7 +78,7 @@ async function deleteChat() {
   );
   result.current("slot-b", "Beta", null);
   await pressInBox("Delete");
-  await waitFor(() => expect(toaster.toast).toHaveBeenCalled());
+  await waitFor(() => expect(toaster.toast).toHaveBeenCalled(), { timeout: 3000 }); // it comes once the panel is back
 }
 
 async function renameChat() {
@@ -91,7 +91,7 @@ async function renameChat() {
   );
   result.current.openRenameModal("slot-b", "Beta", null);
   await pressInBox("Save");
-  await waitFor(() => expect(toaster.toast).toHaveBeenCalled());
+  await waitFor(() => expect(toaster.toast).toHaveBeenCalled(), { timeout: 3000 }); // it comes once the panel is back
 }
 
 async function openChat() {

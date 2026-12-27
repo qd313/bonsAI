@@ -17,6 +17,7 @@ import { useCallback } from "react";
 import { showModal } from "@decky/ui";
 
 import { ChatSlotRenameModal } from "./ChatSlotRenameModal";
+import { onceThePanelIsBack } from "../../../shared/onceThePanelIsBack";
 import { toastChatChangeFailed } from "./chatSlotFailureToast";
 import {
   rememberModalReturnFocus,
@@ -66,9 +67,9 @@ export function useChatSlotRenameModal({
             // The box closes in every case: a rename that throws must not leave it open for ever, and one
             // the back end refuses (false) must not close it with nothing said, the chat still under its old name.
             try {
-              if (label && !(await onRename(slotId, label))) toastChatChangeFailed("rename");
+              if (label && !(await onRename(slotId, label))) onceThePanelIsBack(() => toastChatChangeFailed("rename"));
             } catch (e) {
-              toastChatChangeFailed("rename", e);
+              onceThePanelIsBack(() => toastChatChangeFailed("rename", e));
             } finally {
               onCompleteNestedDeckyModalClose?.(() => handle.Close());
             }

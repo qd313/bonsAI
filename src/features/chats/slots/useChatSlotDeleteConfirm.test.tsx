@@ -40,6 +40,7 @@ vi.mock("@decky/ui", async () => {
 
 import { toaster } from "@decky/api";
 import { useChatSlotDeleteConfirm } from "./useChatSlotDeleteConfirm";
+import { PANEL_BACK_MS } from "../../../shared/onceThePanelIsBack";
 import { peekModalReturnFocus, clearModalReturnFocus } from "../../../shared/dpad/modalReturnFocusRegistry";
 
 beforeEach(() => {
@@ -170,7 +171,9 @@ describe("the Delete chat box", () => {
     const { buttons } = openDeleteBox(vi.fn(async () => false));
     fireEvent.click(buttons[0]!);
     await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
-    expect(toaster.toast).toHaveBeenCalledTimes(1);
+    /* Not as the box closes: Quick Access slides over it then (plan118-T5-ERRORS.json). */
+    expect(toaster.toast).not.toHaveBeenCalled();
+    await waitFor(() => expect(toaster.toast).toHaveBeenCalledTimes(1), { timeout: 2 * PANEL_BACK_MS });
     const shown = vi.mocked(toaster.toast).mock.calls[0]![0];
     expect(`${shown.title} ${shown.body}`).toMatch(/could not be deleted/i);
   });
@@ -179,7 +182,8 @@ describe("the Delete chat box", () => {
     const { buttons } = openDeleteBox(vi.fn(async () => Promise.reject(new Error("rpc gone"))));
     fireEvent.click(buttons[0]!);
     await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
-    expect(toaster.toast).toHaveBeenCalledTimes(1);
+    expect(toaster.toast).not.toHaveBeenCalled();
+    await waitFor(() => expect(toaster.toast).toHaveBeenCalledTimes(1), { timeout: 2 * PANEL_BACK_MS });
   });
 
   it("a new chat that fails to be made after a good delete closes the box and does not claim the delete failed", async () => {

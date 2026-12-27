@@ -31,6 +31,7 @@ import { checklistIsFromElsewhere } from "../strategy/strategyChecklist";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { toastFailure } from "../../shared/failureToast";
+import { onceThePanelIsBack } from "../../shared/onceThePanelIsBack";
 
 type AppendDesktopNoteResult = {
   success: boolean;
@@ -134,7 +135,7 @@ export function useDesktopNoteSaveModal({
                 AppendDesktopNoteResult
               >("append_desktop_debug_note", [{ stem, question: ex.question, response: desktopNoteAnswer(ex.answer, ownChecklist) }]);
               if (result.success) {
-                toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
+                onceThePanelIsBack(() => toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 }));
                 finalizeShowModalAndRestoreActiveTab(() => handle.Close());
               } else {
                 if (result.real_error) toastFailure("The note was not saved", result.real_error);

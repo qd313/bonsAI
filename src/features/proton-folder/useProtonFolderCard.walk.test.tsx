@@ -17,6 +17,7 @@ import { QUESTION_BOX as BOX, drawDockUnder, glideEveryPress, transcriptPanelEac
 import type { SteamScrollRule } from "../../test-harness/deckAnswerWalk";
 import type { PanelNavEl } from "../../test-harness/lostFocusPanel";
 import { chatProps, turn } from "../../test-harness/earlierListTestKit";
+import { placeEndLine } from "../../test-harness/chatEndLine";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { resetLeftEdgeForTests } from "../../shared/dpad/leftEdge";
 import { confirmGap } from "../../shared/useConfirmGap";
@@ -218,6 +219,27 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     await wait(200);
     expect(ring(again)).toBe("suggestion chips");
     expect(words()).toContain("Hollow Knight?");
+  });
+});
+
+describe("the waiting line under the answer", () => {
+  it.each([true, false])("comes up whole above the bottom bar, panel focused: %s", async (focused) => {
+    setRpcHandler("look_up_proton_folder", () => new Promise(() => {}));
+    const s = await cardComes(focused);
+    /* This test's dock stands beside the pane; the Ask tab's own is the last thing inside it. */
+    const dock = page().doc.createElement("div");
+    dock.className = "bonsai-main-tab-dock";
+    page().host.querySelector(".TabContentsScroll")!.appendChild(dock);
+    glideEveryPress(page(), "padded");
+    await s.press("onMoveLeft");
+    await s.button("onOKButton");
+    /* The card stays half a second with the line inside it; then the line stands alone. */
+    await wait(600);
+    expect(words()).toContain("Looking in Steam’s list");
+    const line = placeEndLine(page(), -20);
+    expect(line.bottomPastDock(), "half hidden to begin with").toBeGreaterThan(0);
+    await wait(1100);
+    expect(line.bottomPastDock()).toBeLessThanOrEqual(0);
   });
 });
 

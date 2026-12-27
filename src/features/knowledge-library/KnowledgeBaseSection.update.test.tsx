@@ -58,7 +58,7 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
       await vi.advanceTimersByTimeAsync(110_000);
     });
     expect(screen.getByText("Checking for a newer version…")).toBeTruthy();
-    expect(screen.queryByText(/Update failed/)).toBeNull();
+    expect(screen.queryByText(/could not/i)).toBeNull();
 
     await act(async () => {
       finish({ ok: true, updated: false, outcome: "up_to_date", version: "2026.09.26" });
@@ -76,7 +76,7 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10 * 60_000);
     });
-    expect(screen.queryByText(/Update failed/)).toBeNull();
+    expect(screen.queryByText(/could not/i)).toBeNull();
     expect(screen.getByText(/still checking/i)).toBeTruthy();
   });
 
@@ -161,9 +161,8 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     }));
     renderInstalled();
     await pressUpdate();
-    expect(
-      await screen.findByText("Could not check for updates: Could not fetch the knowledge base manifest."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Could not check for updates.")).toBeTruthy();
+    expect(screen.getByText("Could not fetch the knowledge base manifest.")).toBeTruthy();
   });
 
   it("says plainly when a newer version was found but its download would not start", async () => {
@@ -178,9 +177,8 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     }));
     renderInstalled();
     await pressUpdate();
-    expect(
-      await screen.findByText("Update failed: Knowledge base download already running."),
-    ).toBeTruthy();
+    expect(await screen.findByText("The knowledge base could not be updated.")).toBeTruthy();
+    expect(screen.getByText("Knowledge base download already running.")).toBeTruthy();
     expect(screen.getByText("Update")).toBeTruthy();
   });
 
@@ -190,6 +188,7 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     });
     renderInstalled();
     await pressUpdate();
-    expect(await screen.findByText(/^Update failed: .*timed out/)).toBeTruthy();
+    expect(await screen.findByText("The knowledge base could not be updated.")).toBeTruthy();
+    expect(screen.getByText(/timed out/)).toBeTruthy();
   });
 });

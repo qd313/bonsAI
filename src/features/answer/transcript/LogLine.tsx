@@ -11,10 +11,9 @@
  * Does not: Take the highlight or the D-pad (it is words only). Say anything about a question nobody was asked about,
  * except under the Kids lock, where no card may come. What was said is forgotten when the plugin is reloaded.
  */
-import { PanelSectionRow } from "@decky/ui";
-
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { permissionBridge } from "../../permissions/savePermission";
+import { EndLine } from "./EndLine";
 
 let said: { question: string; answer: "allowed" | "notNow" } | null = null;
 
@@ -40,9 +39,5 @@ function logLineFor(made: TransparencySnapshot | null): string | null {
 export function LogLine({ made }: { made: TransparencySnapshot | null }) {
   const words = logLineFor(made);
   if (!words) return null;
-  return (
-    <PanelSectionRow>
-      <div className="bonsai-log-line">{words}</div>
-    </PanelSectionRow>
-  );
+  return <EndLine>{words}</EndLine>;
 }

@@ -17,8 +17,12 @@ no power suggestion in the answer. The sign list is wide on purpose: taking a si
 a power answer. A sentence goes when it repeats words only the instructions use. The sentences are
 the ones the name cover uses, so cutting one cannot change what is covered around it. The marks are
 read by tdp_block's walk, and every cut is checked with the cover reader: if a person could read a
-word that was not readable before, the sentence stays. While the answer is written the last,
-unfinished sentence is held back for as long as it may still be a copy.
+word that was not readable before, the sentence stays.
+
+While the answer is written, what is shown only grows. The last, unfinished sentence waits from its
+first letter when it opens the way a copy does, or follows a cut sentence, and from the start of a
+sign ("TDP", "3 to") when one turns up in the middle. An ordinary sentence is then shown whole. Only
+words in front of a sign can be shown and then go, in a sentence that proves to be a copy.
 """
 from __future__ import annotations
 
@@ -81,25 +85,33 @@ _FOLLOWS_ON_RE = re.compile(r"\b(?:these|those)\s+(?:hardware\s+)?limits\b", re.
 _EARLY_SIGN_RE = re.compile(
     rf"\bapu\b|\btdp\b|\bhardware\s+app|\bjson\s+block\b|\b3{_TO}1|\b200{_TO}|\bpower\s+values\b", re.IGNORECASE
 )
-_OPENINGS = (
+# A sentence that opens like this is a copy or about to be one, and waits from its first letter.
+_COPY_OPENINGS = (
     "the steam deck apu",
-    "the steam deck hardware",
-    "the steam deck has a t",
     "the steam deck's apu",
-    "remember that the steam deck",
-    "remember, the steam deck",
+    "the steam deck has a tdp",
     "since the steam deck apu",
+    "remember that the steam deck apu",
+    "remember that the steam deck has a tdp",
+    "remember, the steam deck apu",
     "hardware appendix",
     "never suggest power",
 )
-_SHORTEST_OPENING = len("the steam deck")
+# Waits only while the sentence is still spelling it out: what follows may be ordinary talk.
+_OPENINGS = _COPY_OPENINGS + ("the steam deck hardware", "remember, the steam deck")
+# The same signs as _EARLY_SIGN_RE, for the moment they are half written.
+_SIGN_WORDS = ("apu", "tdp", "hardware app", "json block", "power values")
+_HALF_RANGE_RE = re.compile(r"(?:3|2(?:0(?:0)?)?)(?:\s*(?:-|–|—|to?|a(?:nd?)?)?\s*)?")
+_WORD_START_RE = re.compile(r"\b(?=\w)")
 
 # Two, so that "what are the limits?" and then "how low can I go?" both keep theirs.
 _EARLIER_QUESTIONS_COUNTED = 2
 
 _MARKER_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]+)?")
-_LEAD_RE = re.compile(rf"{_MARKER_RE.pattern}(?:\*\*|\*|_)?\(?")
-_ONLY_MARKS_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?[*_()\[\]: \t]*")
+_LEAD_RE = re.compile(r"[ \t>#]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]+)?(?:\*\*|\*|_)?\(?")
+_ONLY_MARKS_RE = re.compile(r"[ \t>#]*(?:(?:[-*+]|\d{1,3}[.)])[ \t]*)?[*_()\[\]: \t]*")
+# A line so far only marks or a list number: shown now, it could go again with the sentence after it.
+_NOTHING_SAID_RE = re.compile(r"[ \t>#*_()\[\]:+-]*(?:\d{1,3}[.)]?[ \t*_(]*)?")
 _NUMBER_ALONE_RE = re.compile(r"[ \t>]*(?:\d{1,3}[.)]|[-*+])[ \t]*")
 _ABBREVIATION_END_RE = re.compile(r"\b(?:e\.g|i\.e|vs|approx|etc)\.[ \t]*\Z", re.IGNORECASE)
 _SIGN_AT_ALL_RE = re.compile(rf"{_COPIED_RE.pattern}|{_EARLY_SIGN_RE.pattern}|steam\s+deck|hardware", re.IGNORECASE)
@@ -137,11 +149,26 @@ def _sentences(line: str) -> list[str]:
     return out
 
 
-def _may_still_be_a_copy(sentence: str) -> bool:
-    words = " ".join(sentence[_LEAD_RE.match(sentence).end():].lower().split())
-    if _EARLY_SIGN_RE.search(sentence):
-        return True
-    return len(words) >= _SHORTEST_OPENING and any(opening.startswith(words) for opening in _OPENINGS)
+def _held_from(sentence: str, cut_before: bool) -> int | None:
+    """Where in the unfinished last sentence the wait begins: 0 for all of it, None for nowhere."""
+    copied = _COPIED_RE.search(sentence)
+    # A match that ends on the last letter may still turn into another word ("3-15 w" of "3-15 waves").
+    if cut_before or (copied and copied.end() < len(sentence)) or _NOTHING_SAID_RE.fullmatch(sentence):
+        return 0
+    lead = _LEAD_RE.match(sentence).end()
+    words = " ".join(sentence[lead:].lower().split())
+    if any(opening.startswith(words) for opening in _OPENINGS) or words.startswith(_COPY_OPENINGS):
+        return 0
+    starts = [found.start() for found in (_EARLY_SIGN_RE.search(sentence), copied) if found]
+    lower = sentence.lower()
+    for word_start in _WORD_START_RE.finditer(sentence):
+        rest = lower[word_start.start():]
+        if _HALF_RANGE_RE.fullmatch(rest) or any(word.startswith(rest) for word in _SIGN_WORDS):
+            starts.append(word_start.start())
+            break
+    if not starts:
+        return None
+    return 0 if min(starts) <= lead else min(starts)
 
 
 def _spans(text: str, writing: bool) -> list[tuple[int, int, bool]]:
@@ -159,15 +186,22 @@ def _spans(text: str, writing: bool) -> list[tuple[int, int, bool]]:
         pos, gone = start, []
         sentences = _sentences(line)
         for index, sentence in enumerate(sentences):
-            last_of_all = writing and end == len(text) and index == len(sentences) - 1
-            copied = bool(_COPIED_RE.search(sentence)) or (cut_before and bool(_FOLLOWS_ON_RE.search(sentence)))
-            if not copied and last_of_all and not _trailing_unit_is_terminated(sentence):
-                copied = _may_still_be_a_copy(sentence)
-            if copied and sentence.count("`") % 2 == 0:
+            unfinished = (
+                writing and end == len(text) and index == len(sentences) - 1
+                # "1. " looks finished, though nothing is said yet.
+                and (not _trailing_unit_is_terminated(sentence) or bool(_NOTHING_SAID_RE.fullmatch(sentence)))
+            )
+            if unfinished:
+                held = _held_from(sentence, cut_before)
+            else:
+                cut_before = bool(_COPIED_RE.search(sentence)) or (
+                    cut_before and bool(_FOLLOWS_ON_RE.search(sentence))
+                )
+                held = 0 if cut_before else None
+            if held is not None and sentence.count("`") % 2 == 0:
                 # A list mark or quote mark in front stays for the words that are left on the line.
-                lead = _MARKER_RE.match(sentence).end() if pos == start else 0
-                gone.append((pos + lead, pos + len(sentence)))
-            cut_before = copied
+                lead = _MARKER_RE.match(sentence).end() if pos == start and not held else 0
+                gone.append((pos + lead + held, pos + len(sentence)))
             pos += len(sentence)
         if not gone:
             continue
@@ -193,9 +227,10 @@ def cut_copied_power_range(
     while it may still be a copy. A finished answer that is nothing but copies is left as it is,
     since an empty answer would be worse.
     """
+    # While writing every text is read: the first letter of a copy carries no sign yet.
     if (
         not text
-        or not _SIGN_AT_ALL_RE.search(text)
+        or not (writing or _SIGN_AT_ALL_RE.search(text))
         or any(question_may_be_about_power(q) for q in (question, *before))
         or take_out_power_block(answer) != answer
     ):

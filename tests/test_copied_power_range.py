@@ -221,11 +221,66 @@ class CoverAndBoxTests(unittest.TestCase):
         self.assertIn("1. Bring water.\n- Sleep.", out)
 
     def test_an_unfinished_sentence_is_held_back_only_while_it_may_be_a_copy(self):
-        for start in ("The Steam Deck APU", "Hardware appendix", "You can use the TDP"):
+        for start in ("The Steam Deck APU", "Hardware appendix"):
             with self.subTest(start=start):
                 self.assertEqual(cut_copied_power_range(f"Go left. {start}", GAME_Q, writing=True), "Go left.")
+        # Nothing shows a copy until the sign itself, so only the words from there on wait.
+        self.assertEqual(
+            cut_copied_power_range("Go left. You can use the TDP", GAME_Q, writing=True), "Go left. You can use the"
+        )
         going_on = "Go left. The Steam Deck controls work well"
         self.assertEqual(cut_copied_power_range(going_on, GAME_Q, writing=True), going_on)
+
+
+_ORDINARY_ANSWERS = (
+    "The Steam Deck's screen is 7 inches. The boss waits at the end.",
+    "The boss is quick. These limits are set by the game.",
+    "Go left.\n\nThe Steam Deck controls work well. These are the best boons.",
+    "- The Steam Deck hardware is solid.\n- Remember that the Steam Deck is portable.\n- Sleep.",
+    "1. The boss.\n2. The Steam Deck has a touchscreen.\n3. Done.",
+    "**The Steam Deck** runs it. Since the Steam Deck came out, mods got easier.",
+    "Wait 3 to 10 seconds, then jump. You get 200 and more coins.",
+    "The APU is quick, and a TDP is a power limit. Power users love the hardware.",
+    "## Hardware\nAll of it is fine.\n\n## Tips\nHave a key ready, and a torch.",
+    "Since you ask, the third tower has 3 keys and 200 coins",
+)
+
+
+class NothingShownIsTakenBackTests(unittest.TestCase):
+    """While an answer is written, what is on screen only grows: it is never pulled back and redrawn."""
+
+    def _moments(self, answer):
+        shown = [cut_copied_power_range(answer[:upto], GAME_Q, writing=True) for upto in range(1, len(answer) + 1)]
+        return shown + [cut_copied_power_range(answer, GAME_Q)]
+
+    def _only_grows(self, shown):
+        for earlier, later in zip(shown, shown[1:]):
+            self.assertTrue(later.startswith(earlier.rstrip()), f"{earlier!r} then {later!r}")
+
+    def test_an_ordinary_answer_only_grows_and_ends_whole(self):
+        for answer in _ORDINARY_ANSWERS:
+            with self.subTest(answer=answer):
+                shown = self._moments(answer)
+                self._only_grows(shown)
+                self.assertEqual(shown[-1], answer)
+
+    def test_the_saved_leak_only_grows_too(self):
+        shown = self._moments(LEAK)
+        self._only_grows(shown)
+        self.assertEqual(shown[-1], CLEAN)
+
+    def test_a_copy_that_opens_like_one_is_never_shown_at_all(self):
+        for copy in (
+            COPY,
+            "Hardware appendix",
+            "Since the Steam Deck APU is limited, stay within 3-15 watts.",
+            "Remember that the Steam Deck has a TDP range of 3-15 watts.",
+            "## Hardware appendix",
+        ):
+            with self.subTest(copy=copy):
+                shown = self._moments(f"Go left.\n\n{copy}\n\nBring water.")
+                self._only_grows(shown)
+                self.assertEqual(shown[-1], "Go left.\n\nBring water.")
 
 
 class PowerQuestionTests(unittest.TestCase):

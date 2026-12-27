@@ -214,11 +214,26 @@ describe("DrgGlossaryTermChip tap flow", () => {
     const { chip, text, tooltip } = renderChip();
     fireEvent.pointerDown(text);
     fireEvent.click(text);
+    act(() => {
+      vi.advanceTimersByTime(1500); // later than any arrival the finger itself brings
+    });
     fireEvent.focus(chip);
     act(() => {
       vi.advanceTimersByTime(TAP_PEEK_DISMISS_MS + 1);
     });
     // The ring owns the popup now; it closes on blur/B, not on a leftover timer.
     expect(tooltip()).toBeTruthy();
+  });
+
+  it("a highlight the finger itself brings, after its click, leaves the tap's clock running", () => {
+    vi.useFakeTimers();
+    const { chip, text, tooltip } = renderChip();
+    fireEvent.pointerDown(text);
+    fireEvent.click(text);
+    fireEvent.focus(chip);
+    act(() => {
+      vi.advanceTimersByTime(TAP_PEEK_DISMISS_MS + 1);
+    });
+    expect(tooltip()).toBeNull();
   });
 });

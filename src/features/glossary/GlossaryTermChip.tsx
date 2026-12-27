@@ -28,6 +28,11 @@
  * - A is `onOKButton`, never `onActivate`: Steam calls `onActivate` for a finger's tap too, so one
  *   tap ran the tap step and then A's, which opened the full box at once, and a second tap asked the AI
  *   (workshop:test-evidence/plan118-T2-WORDS.json). By finger only "Explain further" asks.
+ * - A finger's click may never reach the word. The tap gives the word the page's focus, Steam then
+ *   jumps the page so the word stands clear of its edges, and only after that is the click handed out:
+ *   to whatever is under the finger by then. So the short peek's clock starts when the highlight
+ *   arrives under a finger, not at the click (3 of 3 peeks stayed for good,
+ *   workshop:test-evidence/plan118-T4-WORDS.json).
  * - Closing the popup with B has to use `onCancelButton`, not the ordinary
  *   button handler — a plain handler let the press close the popup and
  *   still back the D-pad out of the whole reply at the same time.
@@ -83,6 +88,9 @@ const TOOLTIP_SETTLE_PASS_DELAYS_MS = [100, 300, 900];
  */
 export const TAP_PEEK_DISMISS_MS = 4000;
 export const TAP_FULL_DISMISS_MS = 10000;
+
+/** A highlight that arrives this soon after a finger went down on the word was brought by that finger (a tap is far shorter). */
+const FINGER_BRINGS_HIGHLIGHT_MS = 1000;
 
 function isAnyDirectionEvent(evt: unknown): boolean {
   return (
@@ -276,6 +284,8 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
    * would make every first tap read "peek" and jump straight to full.
    */
   const tapStateRef = useRef<ChipState | null>(null);
+  /** When a finger last went down on the word; null once the highlight has left it. */
+  const fingerDownAtRef = useRef<number | null>(null);
   const onTermTap = () => {
     const from = tapStateRef.current ?? state;
     tapStateRef.current = null;
@@ -298,11 +308,20 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
       {...highlightCalls(
         () => chipElRef.current,
         () => {
+          const fingerDownAt = fingerDownAtRef.current;
+          if (fingerDownAt !== null && Date.now() - fingerDownAt < FINGER_BRINGS_HIGHLIGHT_MS) {
+            /* The tap's own peek, clock and all: its click may land beside the word (see the Gotchas). */
+            if (state === "idle") setChipState("peek", TAP_PEEK_DISMISS_MS);
+            return;
+          }
           // Gamepad arrival takes over any tap-opened popup: kill its timer, keep what is showing.
           clearDismissTimer();
           setState((s) => (s === "idle" ? "peek" : s));
         },
-        () => setChipState("idle"),
+        () => {
+          fingerDownAtRef.current = null;
+          setChipState("idle");
+        },
       )}
       {...(state !== "idle"
         ? ({
@@ -351,6 +370,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
         className="bonsai-drg-glossary-term-text"
         onPointerDown={() => {
           tapStateRef.current = state;
+          fingerDownAtRef.current = Date.now();
         }}
         onClick={onTermTap}
         style={{

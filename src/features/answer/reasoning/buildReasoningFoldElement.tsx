@@ -59,6 +59,7 @@ import {
 import {
   enterReasoningBlock,
   placeReasoningBlockOnLanding,
+  placedByItself,
   showLineInBand,
   stepReasoningBlock,
   type ReasoningNavHolder,
@@ -233,6 +234,7 @@ export function buildReasoningOpenBlock(
          * press (workshop:test-evidence/plan82-P82-REASONING-BLOCK-PAGES.json).
          */
         focusable: true,
+        ...placedByItself, // the landing above decides where the page stands; Steam's own scroll stays out of it
         navRef: nav?.handles.blockNav,
         onMoveDown: () => moveDown(),
         onMoveUp: () => moveUp(),

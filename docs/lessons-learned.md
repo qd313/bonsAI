@@ -321,6 +321,16 @@ sees "no" and passes the press on. A stand-in that draws the mark at once hides 
 **Without the page focus, never write the scroll position in the frame of a landing.** Steam's own glide has already begun and
 wins, so the page moves, goes back and slides.
 
+**A stop that places itself must switch Steam's own scroll off, not outrun it.** Steam gives a stop the page's focus, then
+starts its glide to the stop's nearest edge, then tells the stop. So the glide always starts after a landing made on the focus
+event. `fnScrollIntoViewHandler: () => true` on the `Focusable` stops it (`placedByItself` in `reasoningBlockReading.ts`).
+A scroll margin does not steer it: one a hair too large sent the page to the other end of a long box. Steam's own code is
+readable on a PC with Steam, in `steamui/chunk~*.js` (search "Scrolling Into View").
+
+**A finger's click may never reach the control it tapped.** The tap gives the control the page's focus, Steam then jumps the
+page to it at once, and the click goes to whatever is under the finger by then. Start what a tap must do (a clock, a note) when
+the highlight arrives right after `pointerdown`, not only at the click (`GlossaryTermChip.tsx`).
+
 ## 4. Helpers and landings
 
 **Read a brief against itself, the data and the maintainer's calls before you send it.** A brief that

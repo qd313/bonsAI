@@ -32,13 +32,14 @@ class FakeDeck:
         self.unit_reachable = unit_reachable
         self.pids = [1669] if pids is None else list(pids)
         self.killable = killable
+        self.stuck = False  # up, holding its port, and giving no model list
         self.calls: list[tuple] = []
         self.t = 0.0
 
     def fetch(self, timeout_seconds: float = 2.5) -> str:
         return self.server_v if self.up else ""
 
-    def systemctl(self, args, timeout=45.0):
+    def systemctl(self, args, timeout=45.0, cancelled=None):
         self.calls.append(("systemctl", *args))
         if not self.unit_reachable:
             return 1, "Failed to connect to bus: No medium found"
@@ -51,7 +52,7 @@ class FakeDeck:
     def kill(self, pid, sig):
         self.calls.append(("kill", pid, sig))
         if self.killable and pid in self.pids:
-            self.up = False
+            self.up = self.stuck = False
             self.pids.remove(pid)
 
     def control(self) -> restart.ServeControl:
@@ -71,6 +72,7 @@ class FakeDeck:
             patch(f"{R}._run_user_systemctl", side_effect=self.systemctl),
             patch(f"{R}.find_ollama_serve_pids", side_effect=lambda: list(self.pids)),
             patch(f"{R}._send_signal", side_effect=self.kill),
+            patch(f"{R}._model_list_answers", side_effect=lambda *_a: self.up and not self.stuck),
             patch(f"{S}._serve_control", side_effect=lambda _l, _b: self.control()),
             patch(f"{R}._now", side_effect=lambda: self.t),
             patch(f"{R}._sleep", side_effect=lambda s: setattr(self, "t", self.t + s)),
@@ -141,6 +143,31 @@ class RestartOntoNewBinaryTests(unittest.TestCase):
         out = run_restart(deck)
         self.assertEqual(out["how"], "not-running")
         self.assertEqual(deck.calls, [])
+
+
+class RepairStopsAStuckServerTests(unittest.TestCase):
+    """"Repair the AI": an AI that hangs, or answers with an error, is stopped so that a new one can start."""
+
+    def _stop(self, deck: FakeDeck) -> bool:
+        with deck:
+            return restart.stop_stuck_server(lambda _m: None, deck.control())
+
+    def test_a_server_that_hangs_outside_the_service_is_stopped(self):
+        deck = FakeDeck(unit=False)
+        deck.stuck = True
+        self.assertTrue(self._stop(deck))
+        self.assertEqual([c[:2] for c in deck.calls], [("kill", 1669)])
+        self.assertEqual(deck.pids, [])
+
+    def test_one_that_answers_is_left_alone(self):
+        deck = FakeDeck(unit=False)
+        self.assertTrue(self._stop(deck))
+        self.assertEqual((deck.calls, deck.pids), ([], [1669]))
+
+    def test_one_that_will_not_stop_is_said_so(self):
+        deck = FakeDeck(unit=False, killable=False)
+        deck.stuck = True
+        self.assertFalse(self._stop(deck))
 
 
 class VersionReadingTests(unittest.TestCase):
@@ -217,7 +244,7 @@ class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
             with (
                 patch(f"{S}._install_or_update_ollama_binary", side_effect=fake_install),
                 patch(f"{S}.probe_ollama_http_ok", side_effect=lambda *_a, **_k: deck.up),
-                patch(f"{S}.ensure_ollama_server_listening_before_pull", return_value=True),
+                patch(f"{S}.ensure_ollama_server_listening_before_pull", side_effect=lambda *_a, **_k: deck.up or deck.start_direct(None)),
                 patch(f"{S}.ensure_ollama_cli_home_ready", return_value=True),
                 patch(f"{S}.list_installed_ollama_tags", return_value=list(installed)),
                 patch(f"{S}.run_ollama_pull", side_effect=lambda _bin, tag, *_a, **_k: (pulled.append(tag) if pulled is not None else None, (True, ""))[1]),
@@ -244,6 +271,14 @@ class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
         self.assertIn("0.40.2", state["result_line"])
         self.assertIn("restarted", state["result_line"])
         self.assertFalse(state["needs_device_restart"])
+
+    def test_the_repair_run_stops_a_stuck_server_of_the_same_version_and_starts_one(self):
+        """The program file is already the newest, so the restart onto a new one leaves the stuck server alone."""
+        deck = FakeDeck(unit=True)
+        deck.stuck, deck.server_v = True, deck.binary_v
+        state = self._run(deck)
+        self.assertIn(("kill", 1669), [c[:2] for c in deck.calls])
+        self.assertEqual((state["phase"], deck.stuck), ("done", False))
 
     def test_update_that_cannot_restart_the_server_does_not_claim_success(self):
         deck = FakeDeck(unit=False, pids=[])

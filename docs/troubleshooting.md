@@ -203,7 +203,7 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 **The connection line:** With **Run the AI on this Deck** on, opening the **AI** tab quietly checks the local AI. The line reads "Connected to this Deck's AI" with the version and the model count, or "Not reachable: Test again". Press A on it to check again.
 
 **Keeping Ollama and models up to date:**
-- **Update the AI** (or **Install Ollama**, when Ollama is not reachable yet) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
+- **Update the AI** (**Install Ollama** on a Deck with no AI yet, **Repair the AI** while the installed one does not answer: it is stopped and started again, and your models stay) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
 - While it runs, the buttons give way to one card. It says what is downloading, how far it has got and from which sites. **Cancel** is at its top right. A Cancel in the first half second after the press is ignored, so a double press cannot start the job and stop it.
 - If you fold the section shut, scroll away or open another tab, a bar at the bottom of the panel shows the same job with its own **Cancel**. Press **Down** to the bottom of any tab to reach it, then A. Only A on a **Cancel** stops a job. X does not.
 - The raw installer lines are not shown on the tab. They are in the plugin's log.

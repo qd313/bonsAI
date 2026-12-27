@@ -263,6 +263,37 @@ def _stop_pids(pids: list[int]) -> bool:
     return _wait_for(lambda: not fetch_server_version(1.5), 8.0)
 
 
+def _model_list_answers(timeout_seconds: float = 10.0) -> bool:
+    """Whether the running server gives its model list. Asked patiently: a busy server is not a stuck one."""
+    try:
+        with urllib.request.urlopen(f"{BASE_URL}/api/tags", timeout=timeout_seconds) as resp:
+            return 200 <= (resp.status or 0) < 300
+    except Exception:
+        return False
+
+
+def stop_stuck_server(shell_log: Callable[[str], None], control: ServeControl) -> bool:
+    """Stop this user's Ollama servers when they no longer answer, so that the setup can start one that does.
+
+    "Repair the AI" gets here with an AI that hangs or answers with an error. The service's own restart does not reach
+    one that runs outside it, and that one keeps the port. Out: True when nothing stuck is left.
+    """
+    if _model_list_answers():
+        return True
+    control.stop_own()
+    pids = list(find_ollama_serve_pids())
+    if not pids:
+        return True
+    shell_log(f"[bonsAI] The Ollama server (process {', '.join(str(p) for p in pids)}) does not answer; stopping it.")
+    for how, seconds in ((signal.SIGTERM, 10.0), (getattr(signal, "SIGKILL", signal.SIGTERM), 5.0)):
+        for pid in pids:
+            _send_signal(pid, how)
+        if _wait_for(lambda: not set(pids) & set(find_ollama_serve_pids()), seconds):
+            return True
+    shell_log("[bonsAI] It did not stop.")
+    return False
+
+
 def restart_server_onto_new_binary(
     shell_log: Callable[[str], None], ollama_bin: str, control: ServeControl, *, wait_seconds: float = 45.0
 ) -> dict[str, Any]:

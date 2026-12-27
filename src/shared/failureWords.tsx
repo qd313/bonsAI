@@ -19,7 +19,7 @@ import { textPx } from "../styles/textPx";
 const MAX_ERROR_LETTERS = 240;
 
 /* In: an error text. Out: one line of at most 240 letters, with no tags, no code marks and, of a traceback, its end. */
-function errorLine(raw: string): string {
+export function errorLine(raw: string): string {
   let words = raw.replace(/`/g, "");
   if (words.includes("Traceback (most recent call last)")) {
     words = words.split("\n").filter((line) => line.trim()).pop() ?? words;

@@ -114,7 +114,7 @@ from backend.ollama.ollama_catalog_service import keep_own_library_for_update
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
-    restart_server_onto_new_binary,
+    restart_server_onto_new_binary, stop_stuck_server,
     try_restart_ollama_user_service,
 )
 
@@ -942,6 +942,8 @@ async def run_local_setup(
 
         state["stage"] = "service"
         await emit_stage("service")
+        if is_update_installed:
+            await asyncio.to_thread(lambda: stop_stuck_server(log, _serve_control(log, ollama_bin)))
         if not probe_ollama_http_ok(DEFAULT_BASE):
             log("[bonsAI] Ollama not responding on localhost:11434; trying user systemd unit…")
             await asyncio.to_thread(lambda: try_restart_ollama_user_service(log, cancelled))

@@ -26,7 +26,7 @@
  *     │ [ Run the AI on this Deck ]     toggle              │
  *     │ [ Start the AI with the Deck ]  toggle (autostart)  │
  *     │  — if Run-on-Deck is ON — (OllamaLocalSetupBlock)    │
- *     │ [ Install Ollama / Update the AI ]                   │
+ *     │ [ Install Ollama / Repair the AI / Update the AI ]   │
  *     │   while a setup runs, it gives way to one job card   │
  *     │   with Cancel at its top right (JobCard)             │
  *     │ [ AI models    <licence level>  › ]                  │
@@ -105,6 +105,8 @@ import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll"
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
+import { checkThatFailed, deckAiState, needsRepair, type DeckAiState } from "./deckAiState";
+import { RealError } from "../../shared/failureWords";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
 import { lastRunningOllamaSetupStatus, noteOllamaSetupStatus, useOllamaSetupStatusReader } from "./ollamaSetupJob";
@@ -255,14 +257,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * (ollamaSetupJob.ts), which keeps reading it while this tab is not on screen.
    */
   const [localSetupStatus, setLocalSetupStatusState] = useState<LocalOllamaSetupStatus | null>(lastRunningOllamaSetupStatus);
-  /* Whether Ollama answered the last check: undefined before any answer (a run seen then is called an update). */
-  const engineReadyRef = useRef<boolean | undefined>(undefined);
+  /* What the last check says of this Deck's AI (a run seen before any answer is called an update). */
+  const aiStateRef = useRef<DeckAiState>("unchecked");
   const setLocalSetupStatus = useCallback((st: LocalOllamaSetupStatus | null) => {
     /*
      * null is "Run the AI on this Deck" going off: the block is hidden, but the run the back end is doing is not stopped, so
      * the job card's memory keeps it (the bar shows it, with Cancel) and reads its status itself until it ends.
      */
-    if (st !== null) noteOllamaSetupStatus(st, engineReadyRef.current);
+    if (st !== null) noteOllamaSetupStatus(st, aiStateRef.current);
     setLocalSetupStatusState(st);
   }, []);
   /* This tab reads the run's status only while the switch is on; with it off the job reads the status itself. */
@@ -527,7 +529,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
       if (result.reachable && !ollamaLocalOnDeck) onPersistOllamaIp(target);
     } catch (e: unknown) {
       if (seq !== probeSeqRef.current || (!ollamaLocalOnDeck && !boxStillHolds(target))) return;
-      const failed = { reachable: false, error: formatDeckyRpcError(e) };
+      const failed = checkThatFailed(formatDeckyRpcError(e), ollamaLocalOnDeck);
       recordStatus(failed, target);
       onLastConnectionStatus?.(failed);
     } finally {
@@ -545,8 +547,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * models; some: the update runs), and that is only known once the quiet check has answered. A press made before
    * it answered must not read "no answer" as "has models", or it would start the engine-only update with no models
    * at all. So the press waits for the check, the button reading "Checking…", and a second press meanwhile does
-   * nothing. No answer at all counts as no models:
-   * the box is a question, so asking is the safe side.
+   * nothing. An AI that is there and does not answer is not "no models": it is repaired, and its models stay.
    */
   const pressInstallOrUpdate = async () => {
     if (localSetupBusy || checkingBeforeStart) return;
@@ -559,9 +560,11 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
       }
     }
     const known = statusForAddress(latestTestedRef.current, address);
+    const state = deckAiState(known);
     runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
-      offerStarterModels: !(known?.models?.length ?? 0),
+      offerStarterModels: state === "missing" || (state === "ready" && !known?.models?.length),
       installedModels: known?.models ?? [],
+      repair: needsRepair(state),
     });
   };
 
@@ -585,8 +588,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     // being loaded) alone, on purpose; ollamaIp is read fresh via the ref above.
   }, [ollamaLocalOnDeck, settingsLoaded]);
 
-  const ollamaEngineReady = Boolean(connectionStatus?.reachable);
-  engineReadyRef.current = connectionStatus == null ? undefined : ollamaEngineReady;
+  aiStateRef.current = deckAiState(connectionStatus);
 
   const { openMdnsDiscoveryConfirm } = useMdnsOllamaDiscovery({
     mdnsDiscovering,
@@ -733,6 +735,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               <OllamaConnectionLine
                 status={connectionStatus}
                 checking={connectionTesting || probing}
+                starting={localSetupBusy && (localSetupStatus?.stage === "restart" || localSetupStatus?.stage === "service")}
                 address={OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP}
                 // A check while a setup runs could start the service under the installer, so the press does nothing until it ends.
                 onTest={() => void (localSetupBusy || connectionTesting ? undefined : onTestConnection())}
@@ -992,6 +995,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             ) : (
               <div className="bonsai-prose bonsai-settings-bleed" style={{ fontSize: textPx(12), color: "tomato" }}>
                 Unreachable — {connectionStatus.error}
+                <RealError text={connectionStatus.real_error ?? ""} />
               </div>
             )}
           </PanelSectionRow>

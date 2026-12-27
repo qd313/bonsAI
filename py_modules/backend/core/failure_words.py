@@ -30,7 +30,7 @@ from typing import Any
 
 MAX_ERROR_LETTERS = 240
 
-# How a call failed. The screen knows the same words (OllamaFailure in src/types/bonsaiUi.ts).
+# How a call failed. The screen knows the same words (`failure` in developerConnectionStatus.ts).
 REFUSED, TIMED_OUT, LOST, BAD_REPLY = "refused", "timed_out", "lost", "bad_reply"
 AI_ERROR, OWN_ERROR = "error", "own_error"
 

@@ -209,7 +209,7 @@ describe("the Ollama tab walked with the D-pad", () => {
         expect(order.filter((n) => n === MODELS)).toHaveLength(1);
         if (s.over.ollamaLocalOnDeck) {
           /* In Browse models' place: under Update (Install, with nothing answering yet), above the connection line. */
-          expect(order[at - 1]).toBe("Install Ollama on this Deck");
+          expect(order[at - 1]).toBe("Update AI engine and installed models");
           expect(at + 2).toBe(kbLine);
         } else {
           /* After the connection row, the section's last stop. */

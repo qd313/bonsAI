@@ -24,17 +24,20 @@ import { RefreshArrowIcon } from "../../shared/icons/icons";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
+import { deckAiState, needsRepair, whyItNeedsRepair } from "./deckAiState";
 import type { ConnectionStatus } from "./OllamaWhereAiRunsSection.types";
 
 /** The line's one height, in px, in every state. */
 export const CONNECTION_LINE_HEIGHT_PX = 44;
 
-type Look = { dot: string; glow: string; title: string; detail: string };
+/** `error` is the real error, for the help line under the tab while the ring is on the line. */
+type Look = { dot: string; glow: string; title: string; detail: string; error?: string };
 
 const DOT = { idle: "#6b7c90", busy: "#fbbf24", ok: "#4ade80", bad: "#f87171" };
 
 /** What the line says for a check in a given state. */
-function connectionLineLook(status: ConnectionStatus | null, checking: boolean, address: string): Look {
+function connectionLineLook(status: ConnectionStatus | null, checking: boolean, starting: boolean, address: string): Look {
+  if (starting) return { dot: DOT.busy, glow: "none", title: "Starting the AI", detail: "This takes a few seconds." };
   if (checking) return { dot: DOT.busy, glow: "none", title: "Checking the connection", detail: address };
   if (!status) return { dot: DOT.idle, glow: "none", title: "Not tested yet: A tests it", detail: address };
   if (status.reachable) {
@@ -42,14 +45,18 @@ function connectionLineLook(status: ConnectionStatus | null, checking: boolean, 
     const parts = [status.recovery_attempted ? "Started for this check" : "", `Ollama v${status.version ?? "?"}`, `${n} model${n === 1 ? "" : "s"}`, address];
     return { dot: DOT.ok, glow: "0 0 6px rgba(74,222,128,.55)", title: "Connected to this Deck's AI", detail: parts.filter(Boolean).join(" · ") };
   }
-  const why = (status.error ?? "").replace(/`+/g, "").trim();
-  return { dot: DOT.bad, glow: "0 0 6px rgba(248,113,113,.5)", title: "Not reachable: Test again", detail: why || `Could not connect to ${address}` };
+  const state = deckAiState(status);
+  const why = needsRepair(state) ? whyItNeedsRepair(status) : (status.error ?? "").replace(/`+/g, "").trim();
+  const title = state === "broken" ? "Broken: Test again" : "Not reachable: Test again";
+  return { dot: DOT.bad, glow: "0 0 6px rgba(248,113,113,.5)", title, detail: why, error: status.real_error };
 }
 
 export type OllamaConnectionLineProps = {
   status: ConnectionStatus | null;
   /** A check is out (a press, or the quiet one when the tab opens). */
   checking: boolean;
+  /** bonsAI is stopping and starting the AI itself (the last steps of an update or a repair): amber, not the last check's green. */
+  starting?: boolean;
   address: string;
   onTest: () => void;
   navRef: { current: unknown };
@@ -59,14 +66,16 @@ export type OllamaConnectionLineProps = {
 };
 
 const ONE_LINE: React.CSSProperties = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+/** 15 for the title and twice 13 for the reason are 41 of the 42 points inside the line's one height. */
+const TWO_LINES: React.CSSProperties = { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", overflowWrap: "anywhere" };
 
 /** The line. See the header. */
-export function OllamaConnectionLine({ status, checking, address, onTest, navRef, onMoveUp, onMoveDown, buttonRef }: OllamaConnectionLineProps): React.ReactElement {
-  const look = connectionLineLook(status, checking, address);
+export function OllamaConnectionLine({ status, checking, starting = false, address, onTest, navRef, onMoveUp, onMoveDown, buttonRef }: OllamaConnectionLineProps): React.ReactElement {
+  const look = connectionLineLook(status, checking, starting, address);
   return (
     <Focusable
       style={{ display: "flex", width: "100%", minWidth: 0 }}
-      {...helpAttributes(look.title, look.detail)}
+      {...helpAttributes(look.title, [look.detail, look.error].filter(Boolean).join(" "))}
       {...({ navRef, onMoveUp, onMoveDown, onMoveRight: () => true } as Record<string, unknown>)}
     >
       <Button
@@ -97,7 +106,7 @@ export function OllamaConnectionLine({ status, checking, address, onTest, navRef
         <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", flex: "none", background: look.dot, boxShadow: look.glow }} />
         <span style={{ flex: "1 1 auto", minWidth: 0, display: "flex", flexDirection: "column" }}>
           <span style={{ ...ONE_LINE, fontSize: textPx(12), fontWeight: 600, lineHeight: "15px", height: 15 }}>{look.title}</span>
-          <span style={{ ...ONE_LINE, fontSize: textPx(10), color: "#9fb7d5", lineHeight: "13px", height: 13 }}>{look.detail}</span>
+          <span style={{ ...TWO_LINES, fontSize: textPx(10), color: "#9fb7d5", lineHeight: "13px" }}>{look.detail}</span>
         </span>
         <span aria-hidden="true" style={{ flex: "none", display: "inline-flex", color: "#9ce7ff", opacity: checking ? 0.4 : 1 }}>
           <RefreshArrowIcon size={16} />

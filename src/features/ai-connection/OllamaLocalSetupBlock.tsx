@@ -2,7 +2,7 @@
  * Title: The AI tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
  *
  * Purpose: The part of "AI and models" that installs and updates Ollama on the Deck. With no run going:
- * "Update the AI" (or "Install Ollama"), "AI models" (the one way into the AI models box), and under them the last result and
+ * "Update the AI" ("Install Ollama" where there is none, "Repair the AI" while it does not work), "AI models" (the one way into the AI models box), and under them the last result and
  * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
  * or the starter models question; the flow's); the box's yes swaps Update for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
@@ -39,6 +39,7 @@ import { useRunningJob } from "../downloads/runningJobs";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import type { ModelPolicyTierId } from "../models/modelPolicy";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
+import { deckAiState, needsRepair, setupButtonWords } from "./deckAiState";
 import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 import { OllamaSetupStatusLine } from "./OllamaSetupStatusLine";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
@@ -106,7 +107,8 @@ export function OllamaLocalSetupBlock({
   onMoveDownOut,
   entryRef,
 }: OllamaLocalSetupBlockProps): React.ReactElement {
-  const engineReady = Boolean(connectionStatus?.reachable);
+  const state = deckAiState(connectionStatus);
+  const words = setupButtonWords(state);
   const job = useRunningJob(OLLAMA_SETUP_JOB);
   const card = localSetupBusy && job !== null;
 
@@ -164,7 +166,7 @@ export function OllamaLocalSetupBlock({
             ref={updateRowRef}
             flow-children="horizontal"
             style={ROW_STYLE}
-            {...helpAttributes(engineReady ? "Update the AI" : "Install Ollama", engineReady ? undefined : OLLAMA_ROW_HELP.setupFirstTime)}
+            {...helpAttributes(words.name, words.help)}
             {...({ navRef: updateNavRef, onMoveUp: onMoveUpOut, onMoveDown: takeModels } as Record<string, unknown>)}
           >
             <Button
@@ -176,9 +178,9 @@ export function OllamaLocalSetupBlock({
               className={FOCUS_RING_BTN_CLASS}
               onClick={onPressInstallOrUpdate}
               style={UPDATE_STYLE}
-              aria-label={engineReady ? "Update AI engine and installed models" : "Install Ollama on this Deck"}
+              aria-label={words.aria}
             >
-              {checkingBeforeStart ? "Checking…" : engineReady ? "Update the AI" : "Install Ollama"}
+              {checkingBeforeStart ? "Checking…" : words.name}
             </Button>
           </Focusable>
       )}
@@ -190,7 +192,7 @@ export function OllamaLocalSetupBlock({
         handleRef={modelsRef}
         tabHandleRef={modelsHandleRef}
       />
-      {localSetupBusy ? null : <ResultLines status={localSetupStatus} />}
+      {localSetupBusy ? null : <ResultLines status={localSetupStatus} quiet={needsRepair(state)} />}
     </Focusable>
   );
 }
@@ -199,12 +201,12 @@ export function OllamaLocalSetupBlock({
  * The lines under the buttons, as the job's face once it has ended: the bar's "Update failed" goes once the person
  * can read the same result here.
  */
-function ResultLines({ status }: { status: LocalOllamaSetupStatus | null }): React.ReactElement {
+function ResultLines({ status, quiet }: { status: LocalOllamaSetupStatus | null; quiet: boolean }): React.ReactElement {
   const ref = React.useRef<HTMLDivElement | null>(null);
   useJobFaceInSight(OLLAMA_SETUP_JOB, ref);
   return (
     <div ref={ref}>
-      <OllamaSetupStatusLine status={status} busy={false} />
+      <OllamaSetupStatusLine status={status} busy={false} quiet={quiet} />
     </div>
   );
 }

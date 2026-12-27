@@ -96,6 +96,18 @@ export function updateOllamaBox(installed: readonly string[], downloadsOff: bool
   return { always: true, title: "Update Ollama?", actionLabel: "Update", body: start + left };
 }
 
+/** The button's help line and its box say the same thing. */
+export const REPAIR_WORDS = `Downloads the AI program again, ${OLLAMA_DOWNLOAD_SIZE.label}, and starts it. Your models stay.`;
+
+/**
+ * The box A on "Repair the AI" opens (mock-up board 25, tab 2): the same run as Update, for an AI that is installed and does
+ * not answer. It takes out no model. With Internet downloads off its yes also turns them on, and the words say so.
+ */
+export function repairAiBox(downloadsOff: boolean): DownloadBoxOptions {
+  const body = downloadsOff ? `Pressing Turn on and download starts the repair now. ${REPAIR_WORDS}` : REPAIR_WORDS;
+  return { always: true, title: "Repair the AI?", actionLabel: "Repair", body };
+}
+
 /**
  * Where `ollama pull <name>` connects for one name: Ollama's own registry (and its storage site, see modelPullNotice) for a name with no site in front, and the
  * site named in front for hf.co/owner/model (a name with a site in front is downloaded from that site, not from Ollama's

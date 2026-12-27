@@ -46,8 +46,6 @@ export const OLLAMA_ROW_HELP = {
     "Starts the local AI when the Deck starts, and lets it keep the answering part and the note-searching part in memory at once — so questions come back about seven tenths of a second sooner.",
   setupBusy:
     "Install in progress — first-time setup can take up to 5 minutes. Keep Wi‑Fi on and avoid sleep or reboot until it finishes.",
-  setupFirstTime:
-    "First-time Install Ollama can take up to 5 minutes (download and setup). Use stable Wi‑Fi and AC power where possible.",
   useKnowledgeBase:
     "Answers lean on notes saved on this Deck. No internet needed.",
   timeouts: "When to warn you about a slow answer, and when to give up.",

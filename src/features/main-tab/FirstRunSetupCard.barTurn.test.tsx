@@ -62,7 +62,7 @@ describe("the first-time setup's card and the bar, turning tabs", () => {
   }
 
   it("from the Ollama tab to Main during the setup: the bar is never on the page beside this card, not for one drawing", async () => {
-    noteOllamaSetupStatus(running() as never, true);
+    noteOllamaSetupStatus(running() as never, "ready");
     beginFirstRunSetup(["voice"]);
     // Drawn without act(), which would run every follow-up at once: the watcher sees the page as each drawing leaves it.
     const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -91,7 +91,7 @@ describe("the first-time setup's card and the bar, turning tabs", () => {
   });
 
   it("from Main to another tab during the setup: the bar is there while Main is still sliding away", () => {
-    noteOllamaSetupStatus(running() as never, true);
+    noteOllamaSetupStatus(running() as never, "ready");
     beginFirstRunSetup(["voice"]);
     const view = render(<Panel tab="main" ollama={false} />);
     expect(document.querySelector("[data-bonsai-job-bar]")).toBeNull();

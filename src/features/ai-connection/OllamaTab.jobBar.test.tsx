@@ -112,7 +112,7 @@ describe("the bar follows the card out of sight", () => {
   });
 
   it("on a tab with no card at all (another tab) the bar shows the running job", async () => {
-    noteOllamaSetupStatus(RUNNING as never, true);
+    noteOllamaSetupStatus(RUNNING as never, "ready");
     render(
       <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="settings">
         <JobBar />
@@ -167,7 +167,7 @@ describe("the ring and the bar", () => {
 
 describe("two jobs at once", () => {
   it("the newest and a \"2 jobs\" chip: Left from Cancel reaches it, A switches, Right goes back", () => {
-    noteOllamaSetupStatus(RUNNING as never, true);
+    noteOllamaSetupStatus(RUNNING as never, "ready");
     publishJob("kb-download", { title: "Updating the knowledge base", stoppingTitle: "Stopping the download", line1: "Downloading the files", line2: "", sites: "From huggingface.co", fraction: 0.3 }, () => {}, Date.now() + 10);
     render(
       <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="settings">
@@ -191,7 +191,7 @@ describe("two jobs at once", () => {
 
 describe("Left on the bar (plan 105 lane C5)", () => {
   it("with one job, Left on Cancel holds twice and the third goes to Steam's menu; with two, Left goes to the chip first", () => {
-    noteOllamaSetupStatus(RUNNING as never, true);
+    noteOllamaSetupStatus(RUNNING as never, "ready");
     render(
       <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="settings">
         <JobBar />
@@ -220,7 +220,7 @@ describe("the bar and the help strip", () => {
       return real.call(this);
     };
     try {
-      noteOllamaSetupStatus(RUNNING as never, true);
+      noteOllamaSetupStatus(RUNNING as never, "ready");
       const { container } = render(
         <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="ollama">
           <div className="Tabs_TabContentsScroll">

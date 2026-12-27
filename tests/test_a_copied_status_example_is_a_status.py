@@ -70,6 +70,15 @@ class ACopiedExample(StandInAsk, unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("<bonsai-status>", self.shown(state))
                 self.assertNotIn("Checking", self.shown(state))
 
+class ACopiedExampleAboveACover(StandInAsk, unittest.IsolatedAsyncioTestCase):
+    async def test_a_page_tag_behind_the_sentence_hands_over_the_case_the_screen_draws(self) -> None:
+        """src/features/spoilers/pageTagAboveCover.test.tsx draws ``HANDED``: the tag may not take the cover along."""
+        cover = f"1. {F}bonsai-spoiler\n   Your father.\n   {F}"
+        state = await self.ask([reply(f"<bonsai-status>{COPY} </stats>\n{cover}")], every_letter=True)
+        shown = self.shown(state)
+        self.assertEqual(shown, f"</stats>\n{cover}")
+
+
 class TheSentenceItself(unittest.TestCase):
     def _fed(self, answer: str, question: str, game: str = "Hollow Knight", **more) -> str:
         sheet = build_bonsai_status_stream_instruction(game, "expert", question_snippet=question, **more)

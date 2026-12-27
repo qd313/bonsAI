@@ -3,8 +3,9 @@
  * Purpose: While chat A's answer is written, a person can open chat B. Ask rests there and Stop works. The stop,
  *          and the words kept from A's answer, belong to A: chat B gets no "Stopped" line, none of A's words, and
  *          keeps what it knows of its own newest answer. The same when Stop was pressed in A and the person changed
- *          chats before the back end had said so.
- * Used for: useBonsaiAskOrchestration.ts (`onCancelAsk`) and applyBackgroundStatus.ts.
+ *          chats before the back end had said so. The X on words typed in chat B clears them and leaves A's answer
+ *          alone.
+ * Used for: useBonsaiAskOrchestration.ts (`onCancelAsk`, `clearUnifiedInput`) and applyBackgroundStatus.ts.
  * Does not: Check what chat A shows on the way back; its stopped answer is read from the saved chat.
  */
 import { renderHook, act } from "@testing-library/react";
@@ -38,8 +39,8 @@ function makeArgs(overrides: Partial<UseBonsaiAskOrchestrationArgs>): UseBonsaiA
   };
 }
 
-/** Chat A's question is being answered; the back end says "cancelled" once Stop reached it. */
-async function chatAIsAnswering() {
+/** Chat A's question is being answered; the back end says "cancelled" once Stop reached it. `typed` is in the box. */
+async function chatAIsAnswering(typed = "") {
   let stopped = false;
   setRpcHandler("get_background_game_ai_status", () => ({
     ...idleBackgroundStatusFixture(),
@@ -58,7 +59,7 @@ async function chatAIsAnswering() {
   const onGeneratingSlotChange = vi.fn();
   const setUnifiedInput = vi.fn();
   const { result } = renderHook(() =>
-    useBonsaiAskOrchestration(makeArgs({ activeSlotIdRef, onGeneratingSlotChange, setUnifiedInput })),
+    useBonsaiAskOrchestration(makeArgs({ activeSlotIdRef, onGeneratingSlotChange, setUnifiedInput, unifiedInput: typed })),
   );
   await pass(400);
   expect(result.current.ollamaResponse).toBe(DRAFT);
@@ -151,6 +152,33 @@ describe("Stop, with another chat on screen than the one being answered", () => 
     act(() => result.current.onCancelAsk());
     await pass(3000);
     expect([result.current.askStopped, result.current.ollamaResponse]).toEqual([true, DRAFT]);
+  });
+
+  it("clears words typed here with the X, and leaves the other chat's answer being written", async () => {
+    const { result, openChatB, setUnifiedInput } = await chatAIsAnswering("is there a shorter way");
+    openChatB();
+    await pass(400);
+
+    act(() => result.current.clearUnifiedInput());
+    await pass(3000);
+
+    expect(setUnifiedInput).toHaveBeenLastCalledWith("");
+    expect(getRpcCallLog().some((c) => c.method === "abort_background_game_ai")).toBe(false);
+    expect([result.current.isAsking, result.current.isForeignPendingAsk]).toEqual([true, true]);
+
+    /* Stop is still the way to end it from here. */
+    act(() => result.current.onCancelAsk());
+    await pass(3000);
+    expect(getRpcCallLog().some((c) => c.method === "abort_background_game_ai")).toBe(true);
+    expect(result.current.isAsking).toBe(false);
+  });
+
+  it("still ends this chat's own answer with the X, words typed or not", async () => {
+    const { result } = await chatAIsAnswering("is there a shorter way");
+    act(() => result.current.clearUnifiedInput());
+    await pass(400);
+    expect(getRpcCallLog().some((c) => c.method === "abort_background_game_ai")).toBe(true);
+    expect(result.current.isAsking).toBe(false);
   });
 
   it("knows a new question as this chat's own from the press on, after the X ended the other chat's", async () => {

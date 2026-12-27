@@ -109,6 +109,7 @@ import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags
 import {
   shouldUnwrapSpoilerFence,
   unwrapAskedEntitySpoilerFences,
+  withLeftOpenBlocksShut,
 } from "../../spoilers/unwrapAskedEntitySpoilerFences";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
@@ -295,9 +296,10 @@ export function buildAnswerBubbleElement(
   /* With the list not drawn (an older question, another mode, its game closed) the answer says it was a checklist. */
   /* Nothing of an answer arrived: the plain words are the answer's one part, the real error stands small below them. */
   const noAnswer = streaming ? null : splitNoAnswer(body);
+  const written = expandOneLineSpoilerFences(stripAssistantDisplayTags(noAnswer?.plain ?? body));
   const savedBody = checklistAlone
     ? CHECKLIST_ALONE_SHOWN
-    : expandOneLineSpoilerFences(stripAssistantDisplayTags(noAnswer?.plain ?? body));
+    : withLeftOpenBlocksShut(written, spoilerUnwrapOpts, spoilerMaskingEnabled, streaming);
   let displayBody = savedBody;
   if (spoilerUnwrapEligible) {
     displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);

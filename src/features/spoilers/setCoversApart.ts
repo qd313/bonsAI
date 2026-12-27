@@ -5,7 +5,8 @@
  * backticks, and then a cover. Read by the rules, the cover is more code, and its words can be read. This closes
  * the code block in front of the cover, so the cover is a cover.
  *
- * Used for: expandOneLineSpoilerFences.ts, once every cover's mark has its own line.
+ * Used for: expandOneLineSpoilerFences.ts, once every cover's mark has its own line. shutLeftOpenBlocks.ts reads the
+ * blocks the same way.
  *
  * Solves: hidden words in plain view inside a code box.
  *
@@ -30,7 +31,7 @@ const LANGUAGE_RE = /^[\w+#.-]*\s*$/;
 
 /** Whether every block in the text is written the usual way: each mark at the very start of its line, each block
  *  closed before the next one opens. Nothing is broken then. */
-function everyBlockIsInOrder(text: string): boolean {
+export function everyBlockIsInOrder(text: string): boolean {
   let open: string | null = null;
   for (const line of text.split("\n")) {
     if (!/`{3}|~{3}/.test(line)) continue;
@@ -41,12 +42,12 @@ function everyBlockIsInOrder(text: string): boolean {
   return true;
 }
 
-const hasWords = (rows: string[]): boolean => rows.some((row) => /[^\s>]/.test(row));
+export const hasWords = (rows: string[]): boolean => rows.some((row) => /[^\s>]/.test(row));
 
 /** Each fenced block the panel draws: where it is, its lines, its mark, its kind, and whether its own mark closed it. */
-type Block = { from: number; to: number; opener: string; rows: string[]; mark: string; cover: boolean; closed: boolean };
+export type Block = { from: number; to: number; opener: string; rows: string[]; mark: string; cover: boolean; closed: boolean };
 
-function blocksIn(text: string, node: MdNode = parseLikeThePanel(text), out: Block[] = []): Block[] {
+export function blocksIn(text: string, node: MdNode = parseLikeThePanel(text), out: Block[] = []): Block[] {
   for (const child of node.children ?? []) {
     const from = child.position?.start.offset;
     const to = child.position?.end.offset;
@@ -65,7 +66,7 @@ function blocksIn(text: string, node: MdNode = parseLikeThePanel(text), out: Blo
   return out;
 }
 
-const lineStart = (text: string, at: number): number => text.lastIndexOf("\n", at - 1) + 1;
+export const lineStart = (text: string, at: number): number => text.lastIndexOf("\n", at - 1) + 1;
 
 /**
  * A mark that stands so far in that it marks nothing, moved to the start of its line; null when there is none. The
@@ -92,6 +93,17 @@ function endBeforeCover(opener: string, mark: string, rows: string[], lead: stri
     : [LANGUAGE_RE.test(beside) ? "" : beside.trim(), ...rows];
 }
 
+/**
+ * Whether the answer, cut into the parts the screen draws one by one, reads less of it as covered than it does
+ * whole. The cutting reader knows no lists or quotes. `final` false is for an answer still arriving.
+ */
+export function aCutGoesThroughACover(text: string, final = true, blocks = blocksIn(text)): boolean {
+  const lettersCovered = (found: Block[]) =>
+    found.reduce((sum, b) => sum + (b.cover ? b.rows.join("").replace(/\s/g, "").length : 0), 0);
+  const inParts = cutAnswerSections(text, final).reduce((sum, part) => sum + lettersCovered(blocksIn(part)), 0);
+  return inParts < lettersCovered(blocks);
+}
+
 /** The text with its first fault taken away, or null when there is none. */
 function mendOne(text: string): string | null {
   const blocks = blocksIn(text);
@@ -106,12 +118,8 @@ function mendOne(text: string): string | null {
   // Only now, with every cover out of the code blocks: a mark inside a cover is not to end it.
   const moved = moveMarksOut(text, blocks);
   if (moved !== null) return moved;
-  // The answer is cut into parts by a line reader that knows no lists or quotes. When a cut goes through a cover, a
-  // block inside a list or a quote has fooled it: that block moves out to the edge.
-  const lettersCovered = (found: Block[]) =>
-    found.reduce((sum, b) => sum + (b.cover ? b.rows.join("").replace(/\s/g, "").length : 0), 0);
-  const inParts = cutAnswerSections(text).reduce((sum, part) => sum + lettersCovered(blocksIn(part)), 0);
-  if (inParts >= lettersCovered(blocks)) return null;
+  // When a cut goes through a cover, a block inside a list or a quote has fooled the reader that cuts: it moves out.
+  if (!aCutGoesThroughACover(text, true, blocks)) return null;
   const inner = blocks.find((b) => lineStart(text, b.from) < b.from);
   if (!inner) return null;
   const start = lineStart(text, inner.from);

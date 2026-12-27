@@ -4,7 +4,8 @@ Purpose: Read the answers of tests/contracts/covers-beside-broken-marks.json (a 
 three backticks on a cover's own line, a long row of backticks above one, a sentence beside its closing mark) with a protected name in play, on
 every step of the live answer and on the finished one: the hidden words are outside no cover, the rest is.
 Then ask the stand-in AI for them through the plugin. The answers of tests/contracts/cover-marks-handed-on.json go
-the same way, and the back end hands the screen exactly the text written there.
+the same way, and the back end hands the screen exactly the text written there. The answers under
+loose_mark_after_a_cover reach the screen as written on a turn with no name, and are covered on one with a name.
 Used for: the back end's half of the rule. src/features/spoilers/coversBesideBrokenMarks.test.tsx draws the same answers.
 Solves: The two sides read a cover's start and end by code of their own, so they could disagree.
 Does not: Draw the answer.
@@ -19,7 +20,12 @@ from unittest.mock import patch
 
 from stand_in_ask_harness import StandInAsk, readable_outside_a_cover, reply
 
-from backend.answer.response_verify import _fence_opener_is_spoiler, _split_fenced_segments, cover_named_spoilers
+from backend.answer.response_verify import (
+    _fence_opener_is_spoiler,
+    _split_fenced_segments,
+    build_live_spoiler_cover,
+    cover_named_spoilers,
+)
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
 from backend.chats.chat_memory_service import (
     HIDDEN_NOTE_PLACEHOLDER,
@@ -59,6 +65,22 @@ def _uncovered(text: str) -> str:
 
 
 class CoversBesideBrokenMarks(unittest.TestCase):
+    def test_an_extra_mark_after_a_cover_with_and_without_a_name_to_protect(self) -> None:
+        cover = build_live_spoiler_cover(
+            consent=False, strategy_domain=False, question="Where do I go?", system_content=""
+        )
+        for case in CONTRACT["loose_mark_after_a_cover"]["cases"]:
+            written, hidden, named = case["written"], case["hidden"], case.get("named")
+            with self.subTest(case["name"]):
+                # With no name the screen does the covering (shutLeftOpenBlocks.test.tsx), on the text as written.
+                self.assertEqual(cover.answer(written, True), written)
+                if not named:
+                    continue
+                for end in range(1, len(written) + 1):
+                    live = cover_named_spoilers(written[:end], [named], hold_back_incomplete_trailing=True)
+                    self.assertNotIn(hidden[:8], _uncovered(live + "\n"), live)
+                self.assertNotIn(hidden, _uncovered(cover_named_spoilers(written, [named]) + "\n"))
+
     def test_the_hidden_words_are_never_outside_the_cover(self) -> None:
         for case in CASES:
             written = case["written"]

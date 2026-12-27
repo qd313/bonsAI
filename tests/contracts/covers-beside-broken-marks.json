@@ -464,5 +464,48 @@
   ],
   "glued_tildes": [
     {"name": "a cover of tildes glued to the end of a sentence", "written": "Go left. ~~~bonsai-spoiler\nThe boss is your father.\n~~~\n\nThen rest at the bench.", "shown": ["Go left.", "Then rest at the bench."]}
-  ]
+  ],
+  "loose_mark_after_a_cover": {
+    "about": "Answers where an extra mark after a cover opened a plain code box with words in it, on a turn with no name to protect (the first two seen on the Deck with a Quick answer). The back end hands the text on as written, so the screen covers from there on and the words in 'hidden' are never readable there. Where 'named' is given, the back end with that name in play covers them too. Read by the same two test files as the answers above.",
+    "cases": [
+      {
+        "name": "seen on the Deck: a cover on a bullet, its closing mark four spaces in, then a loose mark",
+        "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\n    ```\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father.",
+        "named": "father"
+      },
+      {
+        "name": "seen on the Deck: a closing mark stuck to a word, then two loose marks",
+        "written": "Go left.\n\n```bonsai-spoiler\nPress A.```\n```\n```\nThen Alduin wakes the dragons.\n",
+        "hidden": "Then Alduin wakes the dragons.",
+        "named": "Alduin"
+      },
+      {
+        "name": "the same on a numbered line, the closing mark six spaces in",
+        "written": "Go left.\n\n1. ```bonsai-spoiler\n   Press A.\n      ```\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father.",
+        "named": "father"
+      },
+      {
+        "name": "in a quote, a cover closed and then a loose mark",
+        "written": "Go left.\n\n> ```bonsai-spoiler\n> Press A.\n> ```\n> ```\n> The boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a cover on a bullet, closed, then a loose mark at the edge",
+        "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\n  ```\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a closed cover, an empty line, then a loose mark",
+        "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n```\n\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a cover of tildes with a second closing mark",
+        "written": "Go left.\n\n~~~bonsai-spoiler\nPress A.\n~~~\n~~~\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      }
+    ]
+  }
 }

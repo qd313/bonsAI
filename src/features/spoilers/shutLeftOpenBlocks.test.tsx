@@ -1,0 +1,121 @@
+/**
+ * An extra mark after a cover opens a plain code box, and on a turn with no name to protect nothing covered the
+ * words that landed in it (seen on the Deck with a Quick answer). Where covers are kept shut, the screen covers from
+ * that box on: while the answer writes, after Stop, finished and in Copy. Where the person allowed spoilers, set
+ * Hide less, or the game has no story, the words stream as before.
+ *
+ * Draws the answers under loose_mark_after_a_cover in tests/contracts/covers-beside-broken-marks.json. The back
+ * end reads the same ones in tests/test_covers_beside_broken_marks.py.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+
+import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
+import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
+import { buildAnswerCopyText } from "../answer/reply-actions/answerCopyText";
+import { FENCE_STREAM_WAIT_LABEL } from "../answer/stream/streamMarkdownPrepare";
+import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
+import { repoRoot } from "../../test-harness/repoPaths";
+
+type Case = { name: string; written: string; hidden: string };
+const { cases } = (
+  JSON.parse(
+    readFileSync(resolve(repoRoot(), "tests", "contracts", "covers-beside-broken-marks.json"), "utf-8")
+  ) as { loose_mark_after_a_cover: { cases: Case[] } }
+).loose_mark_after_a_cover;
+const F = "`".repeat(3);
+
+type Turn = Partial<Parameters<typeof buildAnswerBubbleElement>[0]>;
+
+function draw(body: string, streaming: boolean, turn: Turn = {}): HTMLElement {
+  cleanup();
+  resetAnswerStopRegistry();
+  resetSpoilerFenceOpenCountForTests();
+  const el = buildAnswerBubbleElement({
+    body,
+    streaming,
+    spoilerMaskingEnabled: true,
+    maxWidthCss: "100%",
+    answerKey: "left-open",
+    ...turn,
+  });
+  return el ? render(el).container : document.createElement("div");
+}
+
+/** The words a person can read with every cover shut. */
+const read = (body: string, streaming: boolean, turn?: Turn) => draw(body, streaming, turn).textContent ?? "";
+
+describe("an extra mark after a cover, on a turn with no name to protect", () => {
+  afterEach(cleanup);
+
+  for (const c of cases) {
+    const start = c.hidden.slice(0, 8);
+
+    it(`never shows the words while the answer arrives, or where a Stop cuts it (${c.name})`, () => {
+      for (let end = 1; end <= c.written.length; end++) {
+        const soFar = c.written.slice(0, end);
+        expect(read(soFar, true), soFar).not.toContain(start);
+        expect(read(soFar, false), soFar).not.toContain(start);
+      }
+    });
+
+    it(`keeps them behind a cover in the finished answer, which opens, and in Copy (${c.name})`, () => {
+      const box = draw(c.written, false);
+      expect(box.textContent).toContain("Go left.");
+      expect(box.textContent).not.toContain(start);
+      box.querySelectorAll(".bonsai-spoiler-reveal-target button").forEach((b) => fireEvent.click(b));
+      expect(box.textContent).toContain(c.hidden);
+      expect(buildAnswerCopyText({ body: c.written })).not.toContain(start);
+    });
+  }
+
+  const [seen] = cases;
+  const open: [string, Turn][] = [
+    ["spoilers were allowed", { spoilerConsentEffective: true }],
+    ["Hide less is set", { spoilerTier: "open" }],
+    ["the game has no story", { appName: "Deep Rock Galactic", appId: "548430" }],
+    ["covers are switched off", { spoilerMaskingEnabled: false }],
+  ];
+  for (const [why, turn] of open) {
+    it(`leaves the words readable when ${why}`, () => {
+      expect(read(seen!.written, false, turn)).toContain(seen!.hidden);
+      expect(buildAnswerCopyText({ body: seen!.written, ...turn })).toContain(seen!.hidden);
+    });
+  }
+
+  it("covers them in a game with no story when Hide more is set", () => {
+    const turn: Turn = { appName: "Deep Rock Galactic", appId: "548430", spoilerTier: "strict" };
+    expect(read(seen!.written, false, turn)).not.toContain(seen!.hidden.slice(0, 8));
+  });
+
+  it("does not open that cover for naming the thing the question asked about, while written or after", () => {
+    const written = `Go left.\n\n> ${F}bonsai-spoiler\n> Press A.\n> ${F}\n> ${F}\n> Then Alduin wakes the dragons.`;
+    const turn: Turn = { askQuestion: "how do I beat Alduin" };
+    for (let end = 1; end <= written.length; end++) {
+      expect(read(written.slice(0, end), true, turn), written.slice(0, end)).not.toContain("Then Al");
+    }
+    expect(read(written, false, turn)).not.toContain("Then Al");
+  });
+
+  it("leaves a code box readable that was closed, or that no cover stands before", () => {
+    const cover = `${F}bonsai-spoiler\nPress A.\n${F}`;
+    for (const body of [
+      `${cover}\n\nType this:\n${F}\nnoclip\n${F}`,
+      `${cover}\n${F}bash\nnoclip\n${F}`,
+      `${cover}\n\n${F}bash\nnoclip`,
+      `- ${cover.split("\n").join("\n  ")}\n\n${F}\nnoclip\n${F}`,
+      `Type this:\n${F}\nnoclip`,
+    ]) {
+      expect(read(body, false), body).toContain("noclip");
+    }
+  });
+
+  it("does not call a code box a spoiler while it is still being written after a cover", () => {
+    const soFar = `${F}bonsai-spoiler\nPress A.\n${F}\n\nType this:\n${F}\nnoclip`;
+    const text = read(soFar, true);
+    expect(text).toContain(FENCE_STREAM_WAIT_LABEL);
+    expect(text).not.toContain("noclip");
+  });
+});

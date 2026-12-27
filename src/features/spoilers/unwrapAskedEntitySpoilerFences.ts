@@ -9,6 +9,7 @@
 import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
 import { coverNamesWhatWasAsked } from "./askedNameInCover";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
+import { shutLeftOpenBlocks } from "./shutLeftOpenBlocks";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import type { KbAttachedNote } from "../../types/inputTransparency";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
@@ -133,6 +134,21 @@ function noStoryRuleOpensEverything(opts: UnwrapSpoilerOpts): boolean {
 }
 
 /**
+ * `text` with a code box that an extra mark opened after a cover drawn as a cover (shutLeftOpenBlocks.ts), where
+ * this turn keeps covers shut: not with covers switched off, spoilers allowed, Hide less, or a game with no story.
+ * The back end asks the same before it covers anything (spoiler_cover_required).
+ */
+export function withLeftOpenBlocksShut(
+  text: string,
+  opts: UnwrapSpoilerOpts,
+  maskingEnabled: boolean,
+  streaming = false
+): string {
+  const asked = opts.spoilerConsentEffective === true || opts.spoilerTier === "open";
+  return maskingEnabled && !asked && !noStoryRuleOpensEverything(opts) ? shutLeftOpenBlocks(text, streaming) : text;
+}
+
+/**
  * True when a single ```bonsai-spoiler fence (opener + body, closed or still open) should
  * render as plain prose for this turn: the user consented, the title profile is
  * low-narrative (routine boss/tactics), or the fence names the thing asked about (askedNameInCover.ts).
@@ -168,7 +184,7 @@ export function answerKeepsAShutCover(body: string, maskingEnabled: boolean, opt
   const eligible =
     opts.spoilerConsentEffective === true ||
     Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
-  let text = expandOneLineSpoilerFences(stripAssistantDisplayTags(body || ""));
+  let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "")), opts, true);
   if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts);
   if (!/```bonsai-spoiler/i.test(text)) return false;
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */

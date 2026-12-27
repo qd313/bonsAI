@@ -81,6 +81,7 @@ import re
 from typing import Any
 from urllib.parse import unquote
 
+from backend.strategy.box_left_open import closes_a_block, join_after_block
 from backend.strategy.broken_box_close import close_broken_box
 from backend.strategy.truncated_json_repair import _repair_truncated_json, add_missing_end_brackets
 
@@ -100,6 +101,8 @@ _CHECKLIST_FENCE_OPEN = "```bonsai-strategy-checklist"
 _ANOTHER_BLOCK_RE = re.compile(_BRANCH_FENCE_NAME + r'|bonsai-strategy-checklist|"(?:options|label)"', re.IGNORECASE)
 # Models often emit ```json for the branch payload instead of the canonical fence name.
 _JSON_FENCE_OPEN_RE = re.compile(r"```(?:json|JSON)?\s*\n", re.MULTILINE)
+# A list's own words behind a mark: the AI left a box open, and its mark for the list closed that box.
+_LIST_BODY_RE = re.compile(r'\s*(?:json\s*)?(?:\{|"(?:question|options)"\s*:)', re.IGNORECASE)
 # Some models emit this tag with parenthesized JSON (often URL-encoded) instead of a markdown fence.
 _BRACKET_TAG_RE = re.compile(r"\[" + _BRANCH_FENCE_NAME + r"\]\s*\(", re.IGNORECASE)
 _MAX_OPTIONS = 8
@@ -112,6 +115,20 @@ def find_branch_fence_name(text: str) -> int:
     """Where the menu's name first appears in text, in either spelling (hyphen or underscore), or -1."""
     m = _BRANCH_FENCE_NAME_RE.search(text or "")
     return m.start() if m else -1
+
+
+def _starts_no_list(text: str, mark: "re.Match[str]") -> bool:
+    """True when ``mark``, found by _JSON_FENCE_OPEN_RE, is a closing mark: the words after it are the answer."""
+    bare = not mark.group(0)[3:].strip()
+    return bare and closes_a_block(text, mark.start()) and not _LIST_BODY_RE.match(text, mark.end())
+
+
+def _block_start(tail: str) -> str:
+    """The first letters inside the block that opens before ``tail``: never the words after the block's end."""
+    body, mark, after = tail.partition("```")
+    if mark and not body.strip() and _LIST_BODY_RE.match(after):
+        body = after  # an empty block with the list bare behind it: still the list
+    return body.lstrip()[:80].lower()
 
 
 def hide_incomplete_strategy_branch_fence(text: str) -> str:
@@ -134,10 +151,9 @@ def _hide_one_list(text: str) -> str:
     for jm in reversed(list(_JSON_FENCE_OPEN_RE.finditer(raw))):
         open_line_start = raw.rfind("\n", 0, jm.start()) + 1
         open_line = raw[open_line_start : jm.end()]
-        if "bonsai-strategy" in open_line.lower():
+        if "bonsai-strategy" in open_line.lower() or _starts_no_list(raw, jm):
             continue
-        tail = raw[jm.end() :]
-        peek = tail.lstrip()[:80].lower()
+        peek = _block_start(raw[jm.end() :])
         if '"question"' in peek or '"options"' in peek:
             return raw[: jm.start()].rstrip()
     return raw
@@ -166,7 +182,7 @@ def drop_unclosed_strategy_fence(raw: str) -> str:
         return text[:idx].rstrip()
     for jm in reversed(list(_JSON_FENCE_OPEN_RE.finditer(text))):
         open_line_start = text.rfind("\n", 0, jm.start()) + 1
-        if "bonsai-strategy" in text[open_line_start : jm.end()].lower():
+        if "bonsai-strategy" in text[open_line_start : jm.end()].lower() or _starts_no_list(text, jm):
             continue
         tail = text[jm.end() :]
         peek = tail.lstrip()[:80].lower()
@@ -199,7 +215,7 @@ def hide_incomplete_strategy_checklist_fence(text: str) -> str:
     close_idx = tail_from_fence.find("```")
     # No closing fence: the rest is an unfinished payload, so there is nothing to keep.
     tail = tail_from_fence[close_idx + 3 :].strip() if close_idx >= 0 else ""
-    joined = (head + "\n\n" + tail).strip() if (head and tail) else (head or tail)
+    joined = join_after_block(head, tail).strip()
     return re.sub(r"\n{3,}", "\n\n", joined).strip()
 
 
@@ -392,12 +408,7 @@ def _extract_fence(raw_text: str) -> tuple[str, dict[str, Any] | None]:
     if payload is None:
         return text, None
 
-    head_stripped = head.rstrip()
-    if after_close:
-        visible = (head_stripped + "\n\n" + after_close).strip() if head_stripped else after_close.strip()
-    else:
-        visible = head_stripped.strip()
-
+    visible = join_after_block(head.rstrip(), after_close).strip()
     visible = re.sub(r"\n{3,}", "\n\n", visible).strip()
     if not visible:
         visible = "Choose where you are stuck below."
@@ -480,11 +491,7 @@ def _extract_jsonish_branch_fence(raw_text: str) -> tuple[str, dict[str, Any] | 
         payload = _coerce_branch_payload_from_blob(json_blob)
         if payload is None:
             continue
-        head_stripped = head.rstrip()
-        if after_close:
-            visible = (head_stripped + "\n\n" + after_close).strip() if head_stripped else after_close.strip()
-        else:
-            visible = head_stripped.strip()
+        visible = join_after_block(head.rstrip(), after_close).strip()
         visible = re.sub(r"\n{3,}", "\n\n", visible).strip()
         if not visible:
             visible = "Choose where you are stuck below."
@@ -544,12 +551,7 @@ def _extract_checklist_fence(raw_text: str) -> tuple[str, dict[str, Any] | None]
     if payload is None:
         return text, None
 
-    head_stripped = head.rstrip()
-    if after_close:
-        visible = (head_stripped + "\n\n" + after_close).strip() if head_stripped else after_close.strip()
-    else:
-        visible = head_stripped.strip()
-
+    visible = join_after_block(head.rstrip(), after_close).strip()
     visible = re.sub(r"\n{3,}", "\n\n", visible).strip()
     return visible, payload
 

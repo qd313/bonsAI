@@ -18,7 +18,8 @@ How it works: `take_out_unread_branch_block()` finds each block by the menu's na
 (`find_branch_fence_name`), cuts from its three backticks to its closing three backticks, and joins
 what is before and after. A block that a cover or a named code block interrupts is closed there first
 (broken_box_close.py). Any other block with no closing fence cannot say where it ends, so it takes
-everything after it. Whatever is left then goes through
+everything after it. A code box left open before the block is closed again when the block's mark had closed it
+(box_left_open.py). Whatever is left then goes through
 `hide_incomplete_strategy_branch_fence` once more, which cuts a ```json menu the same way.
 
 Some models write the list as a second block inside the block, ```json and its own closing mark. The outer
@@ -35,6 +36,7 @@ from __future__ import annotations
 
 import re
 
+from backend.strategy.box_left_open import join_after_block
 from backend.strategy.broken_box_close import FENCE_OPENER_RE, close_broken_box
 from backend.strategy.strategy_guide_parse import (
     find_branch_fence_name,
@@ -98,7 +100,7 @@ def take_out_unread_branch_block(text: str) -> tuple[str, bool, bool]:
         after = _after_the_list(raw, name_at)
         if count == 0:
             first_before, first_after = bool(before), bool(after)
-        raw = (before + "\n\n" + after).strip() if (before and after) else (before or after)
+        raw = join_after_block(before, after).strip()
     kept = hide_incomplete_strategy_branch_fence(raw)
     if head is not None and _LIST_PIECES_RE.search(kept):
         kept = hide_incomplete_strategy_branch_fence(head)

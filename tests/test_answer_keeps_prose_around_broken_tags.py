@@ -199,7 +199,8 @@ class AMisspelledClosingMarkGoesToo(unittest.TestCase):
                 self.assertEqual(extract_bonsai_status(f"{mark}\n{PROSE}")[1], PROSE)
 
     def test_the_marks_of_a_cover_and_of_the_spy_and_other_words_stay(self) -> None:
-        for mark in ("</bonsai-spoiler>", "</bonsai-spoiler-risk>", "</bonsai-spy-lies>", "</bonsai-strategy-branches>",
+        # A stray "</bonsai-spoiler>" goes too, by its own rule (test_stray_spoiler_closing_tag.py).
+        for mark in ("</bonsai-spoiler-risk>", "</bonsai-spy-lies>", "</bonsai-strategy-branches>",
                      "</bonsai-s>", "</bonsai-spoi", "</stats>", "</bonsais tree>"):
             answer = f"{PROSE}\n{mark}\n{PROSE}"
             with self.subTest(mark):
@@ -227,7 +228,7 @@ class AMisspelledClosingMarkGoesToo(unittest.TestCase):
         # Whole and alone on its line, a tag is raw markup to the panel, and the cover under it is read as part of
         # it. There, as before, only its head goes.
         cover = f"{'`' * 3}bonsai-spoiler\nThe boss is your father\n{'`' * 3}"
-        for junk, left in (("</bonsai-statuss>\n</bonsai-spoiler>\n", "s>\n</bonsai-spoiler>\n"),
+        for junk, left in (("</bonsai-statuss>\n</bonsai-spoiler>\n", "s>\n\n"),
                            ("> </bonsai-statuss>\n</stats>\n", "> s>\n</stats>\n")):
             with self.subTest(junk):
                 self.assertEqual(_ask(junk + cover)["response"], left + cover)

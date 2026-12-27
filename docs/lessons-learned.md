@@ -327,6 +327,10 @@ event. `fnScrollIntoViewHandler: () => true` on the `Focusable` stops it (`place
 A scroll margin does not steer it: one a hair too large sent the page to the other end of a long box. Steam's own code is
 readable on a PC with Steam, in `steamui/chunk~*.js` (search "Scrolling Into View").
 
+**A finger's click may never reach the control it tapped.** The tap gives the control the page's focus, Steam then jumps the
+page to it at once, and the click goes to whatever is under the finger by then. Start what a tap must do (a clock, a note) when
+the highlight arrives right after `pointerdown`, not only at the click (`GlossaryTermChip.tsx`).
+
 ## 4. Helpers and landings
 
 **Read a brief against itself, the data and the maintainer's calls before you send it.** A brief that

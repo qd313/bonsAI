@@ -4,6 +4,8 @@
  *          `onActivate`. The word had `onActivate` wired, so one tap opened the full box at once, it stayed, and a
  *          second tap asked the AI (workshop:test-evidence/plan118-T2-WORDS.json). A tap now steps the short hint, the
  *          full box, closed, and only "Explain further" asks by finger. A on the controller is unchanged.
+ *          Steam also scrolls the word into place while the tap is still going on. The word then stands somewhere else
+ *          when the finger's click is handed out, so the click goes to the page and never to the word (T4-WORDS).
  * Used for: GlossaryTermChip.tsx.
  * How it works: the Focusable stand-in calls `onActivate` after a click, as Steam does, and keeps the handlers Steam
  *          calls for A on the element.
@@ -36,7 +38,7 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, Focusable };
 });
 
-import { DrgGlossaryTermChip, TAP_PEEK_DISMISS_MS } from "./GlossaryTermChip";
+import { DrgGlossaryTermChip, TAP_FULL_DISMISS_MS, TAP_PEEK_DISMISS_MS } from "./GlossaryTermChip";
 import { TEST_GLOSSARY_TERMS } from "../../test-harness/glossaryTestTerms";
 
 const kitingTerm = TEST_GLOSSARY_TERMS.find((t) => t.id === "kiting")!;
@@ -62,8 +64,14 @@ function draw() {
     fireEvent.focus(chip);
     fireEvent.click(text);
   };
+  /* The same finger when the page jumps under it: the focus is the last the word hears, the click is the page's. */
+  const tapThatMovesThePage = () => {
+    fireEvent.pointerDown(text);
+    fireEvent.focus(chip);
+    fireEvent.click(utils.container);
+  };
   const press = () => (chip as unknown as { press: Press }).press;
-  return { chip, tap, box, press };
+  return { chip, tap, tapThatMovesThePage, box, press };
 }
 
 describe("a tap on an underlined word, as Steam hands it on", () => {
@@ -94,6 +102,49 @@ describe("a tap on an underlined word, as Steam hands it on", () => {
     expect(fireEvent.mouseDown(button)).toBe(false);
     fireEvent.click(button);
     expect(asked).toHaveBeenCalledTimes(1);
+  });
+});
+
+/*
+ * In the order a real browser gave with Steam's scroll in it: pointerdown on the word, mousedown on the word, focus, the
+ * page moves at once, mouseup and click on the page (measured with real touch events; on the Deck 278 to 185, 3 of 3).
+ */
+describe("a tap that makes the page move", () => {
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+
+  it("shows the short hint, which goes by itself after its 4 seconds", () => {
+    const { tapThatMovesThePage, box } = draw();
+    tapThatMovesThePage();
+    expect(box()?.textContent).toBe(kitingTerm.peek);
+    wait(TAP_PEEK_DISMISS_MS - 100);
+    expect(box()?.textContent).toBe(kitingTerm.peek);
+    wait(200);
+    expect(box()).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("opens the full box on the second tap, for its own 10 seconds, and shuts it on the third", () => {
+    const { chip, tapThatMovesThePage, box } = draw();
+    const text = chip.querySelector<HTMLElement>(".bonsai-drg-glossary-term-text")!;
+    const tapInPlace = () => (fireEvent.pointerDown(text), fireEvent.click(text));
+    tapThatMovesThePage();
+    wait(1500);
+    tapInPlace();
+    wait(TAP_PEEK_DISMISS_MS);
+    expect(box()?.textContent).toContain(kitingTerm.full);
+    tapInPlace();
+    expect(box()).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("leaves a hint the controller brought up alone: it stays while the highlight is on the word", () => {
+    const { chip, tapThatMovesThePage, box } = draw();
+    tapThatMovesThePage();
+    fireEvent.blur(chip);
+    expect(box()).toBeNull();
+    fireEvent.focus(chip); // back on the word by the D-pad, a moment after the finger
+    wait(TAP_FULL_DISMISS_MS * 2);
+    expect(box()?.textContent).toBe(kitingTerm.peek);
   });
 });
 

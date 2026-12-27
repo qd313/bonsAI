@@ -129,6 +129,7 @@ describe("AI and models on a Deck", () => {
   it("has no Install options button, no Tier 1 / Tier 2 choices and no bundle label", async () => {
     draw();
     await screen.findByText("Update the AI");
+    await screen.findByLabelText(TEST); // the button has this name before the first check too
     expect(screen.queryByText(/Install options/)).toBeNull();
     expect(screen.queryByLabelText("Install model bundles")).toBeNull();
     expect(screen.queryByText(/Tier 1 essentials/)).toBeNull();
@@ -138,6 +139,7 @@ describe("AI and models on a Deck", () => {
   it("Down from the first switch visits each stop once and leaves the section, then Up walks back", async () => {
     const { exitDown } = draw();
     await screen.findByText("Update the AI");
+    await screen.findByLabelText(TEST); // the button has this name before the first check too
     await act(async () => void (document.querySelector(`[aria-label="${RUN}"]`) as HTMLElement).focus());
 
     const down: string[] = [];
@@ -201,6 +203,7 @@ describe("AI and models on a Deck", () => {
   it("each switch's Up and Down sit on a Focusable around it, not on the switch, so Down from Start the AI lands on Update", async () => {
     draw();
     await screen.findByText("Update the AI");
+    await screen.findByLabelText(TEST); // the button has this name before the first check too
     for (const name of [RUN, BOOT]) {
       const own = hoisted.props.get(name)!;
       expect(own.onMoveDown, `${name}: its own handler would be overruled`).toBeUndefined();
@@ -216,6 +219,7 @@ describe("AI and models on a Deck", () => {
   it("Up from Test connection reaches AI models when no setup runs, by a Focusable Steam calls", async () => {
     draw();
     await screen.findByText("Update the AI");
+    await screen.findByLabelText(TEST); // the button has this name before the first check too
     await act(async () => void (document.querySelector(`[aria-label="${TEST}"]`) as HTMLElement).focus());
     expect(press(TEST, "onMoveUp")).toBe(true);
     expect(here()).toBe(MODELS);

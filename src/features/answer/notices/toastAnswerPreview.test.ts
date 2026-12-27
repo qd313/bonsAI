@@ -56,7 +56,8 @@ describe("toastSafeText", () => {
 
   it("drops a ~~~ fence, on its own lines or on one line", () => {
     expect(toastSafeText("Before.\n~~~bonsai-spoiler\nSECRET\n~~~\nAfter.")).toBe("Before. After.");
-    expect(toastSafeText("Before. ~~~bonsai-spoiler SECRET ~~~ After.")).toBe("Before. After.");
+    // Tildes on one line open a cover that nothing on that line ends, here as in the chat: less is shown, never more.
+    expect(toastSafeText("Before. ~~~bonsai-spoiler SECRET ~~~ After.")).toBe("Before.");
     expect(toastSafeText("Fine.\n~~~\nSECRET")).toBe("Fine.");
   });
 

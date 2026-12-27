@@ -9,7 +9,7 @@
  * Solves: "What happens to Hornet at the end?" The screen opens a cover that names what was asked about, so it
  * opened the cover over the whole ending by itself, from the first word that said her name.
  *
- * Does not: check what the back end sends (tests/test_ending_question_ai_check.py does).
+ * Does not: check what the back end sends (tests/test_typed_name_over_an_ending.py does).
  */
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";

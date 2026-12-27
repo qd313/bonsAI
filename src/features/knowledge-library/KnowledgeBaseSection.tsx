@@ -967,7 +967,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           ref={primaryRowRef}
           flow-children="horizontal"
           className="bonsai-settings-bleed"
-          style={{ display: "flex", flexDirection: "row", alignItems: "stretch", gap: 8, width: "100%" }}
+          /* 4 above and below: the highlight stands that far outside its button and was cut at both. */
+          style={{ display: "flex", flexDirection: "row", alignItems: "stretch", gap: 8, width: "100%", paddingTop: 4, paddingBottom: 4 }}
           {...({ navRef: actionRowNavRef } as Record<string, unknown>)}
         >
           {/* Pattern C: pair is one horizontal row — Up/Down both exit vertically; Left/Right stay in-row. */}

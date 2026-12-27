@@ -478,18 +478,17 @@ COURTESY_TURN_REPLY_BLOCK = (
 
 
 def _glossary_clause(game_title: str = "", terms: Sequence[str] = ()) -> str:
-    """Tell the model a game's jargon is tap-to-define, so it can use the words without derailing to explain them.
+    """Name a game's own words, so the model can use them without derailing to explain them.
 
     The words come from the knowledge library (knowledge_base_glossary), picked by the caller the
-    way the person's own notes are; with none, no clause and no tokens spent. The text for Deep
-    Rock Galactic: Survivor is the same as it was when this file held that one title's list.
+    way the person's own notes are; with none, no clause and no tokens spent. It says nothing of
+    the screen or of tapping the words: the model passed that on to the player.
     """
     labels = " / ".join(str(t) for t in terms if str(t).strip())
     if not labels:
         return ""
     return (
-        f"\nGLOSSARY ({game_title}): {labels} are tap-to-define in this UI -- "
-        "the player can select one of these words to see its definition. Use them naturally "
+        f"\nGLOSSARY ({game_title}): {labels} are this game's own words. Use them naturally "
         "where they fit rather than stopping to define them inline; only spell one out in "
         "prose if the player directly asks what it means.\n"
     )

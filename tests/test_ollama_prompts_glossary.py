@@ -8,11 +8,11 @@ from backend.prompts.ollama_prompts import build_system_prompt
 DRG_TITLE = "Deep Rock Galactic: Survivor"
 DRG_WORDS = ["kiting", "overclock"]
 
-# The paragraph the AI has always been given for Deep Rock Galactic: Survivor, word for word.
+# The paragraph the AI is given for Deep Rock Galactic: Survivor, word for word. It says nothing of the
+# screen or of tapping: the AI passed that on ("by selecting the word Charm in the UI").
 DRG_CLAUSE = (
     chr(10)
-    + "GLOSSARY (Deep Rock Galactic: Survivor): kiting / overclock are tap-to-define in this UI -- "
-    "the player can select one of these words to see its definition. Use them naturally "
+    + "GLOSSARY (Deep Rock Galactic: Survivor): kiting / overclock are this game's own words. Use them naturally "
     "where they fit rather than stopping to define them inline; only spell one out in "
     "prose if the player directly asks what it means."
     + chr(10)
@@ -39,6 +39,17 @@ class GlossaryPromptTests(unittest.TestCase):
         self.assertIn("overclock", text)
         self.assertIn(DRG_CLAUSE, text)
 
+    def test_the_word_list_note_says_nothing_of_the_screen_or_of_tapping(self):
+        for mode in ("speed", "strategy", "expert"):
+            with self.subTest(mode=mode):
+                text = _prompt(
+                    "where is the key", "367520", "Hollow Knight", ask_mode=mode,
+                    glossary_game_title="Hollow Knight", glossary_terms=["Charm"],
+                )
+                note = next(p for p in text.split(chr(10)) if p.startswith("GLOSSARY ("))
+                for word in ("tap", "select", "screen", " UI", "definition"):
+                    self.assertNotIn(word, note)
+
     def test_glossary_clause_present_in_strategy_mode_too(self):
         text = _prompt(
             "how do I deal with the praetorian",
@@ -62,7 +73,7 @@ class GlossaryPromptTests(unittest.TestCase):
         text = _prompt(
             "how do I win", "570", "Dota 2", glossary_game_title="Dota 2", glossary_terms=["gank"]
         )
-        self.assertIn("GLOSSARY (Dota 2): gank are tap-to-define", text)
+        self.assertIn("GLOSSARY (Dota 2): gank are this game's own words", text)
         self.assertNotIn("Deep Rock", text)
 
 

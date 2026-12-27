@@ -242,6 +242,7 @@ def _setup_run(profile, installed, fake_pull, **extra):
             for name, kw in patches.items():
                 stack.enter_context(patch(f"{S}.{name}", **kw))
             stack.enter_context(patch(f"{S}.sys.platform", "linux"))
+            stack.enter_context(patch("backend.ollama.ollama_server_restart._model_list_answers", return_value=True))
             await setup.run_local_setup(
                 profile=profile, state=state, logger=LOGGER, cancel_event=asyncio.Event(), **extra
             )
@@ -375,6 +376,7 @@ class TheRunTheTabReads(unittest.TestCase):
                 stack.enter_context(patch(f"{S}.run_ollama_pull", side_effect=lambda *_a: (True, "")))
                 stack.enter_context(patch(f"{S}.terminate_setup_started_ollama_serve"))
                 stack.enter_context(patch(f"{S}.sys.platform", "linux"))
+                stack.enter_context(patch("backend.ollama.ollama_server_restart._model_list_answers", return_value=True))
                 await setup.run_local_setup(
                     profile="tier1_essentials", state=state, logger=LOGGER, cancel_event=cancel,
                     speech_download=speech, engine_build=lambda *_a: calls.append(1) or "",

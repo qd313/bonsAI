@@ -162,11 +162,19 @@ class _ReaderBlockedResponse(FakeResponse):
 class TestCloseChatResponseWithoutWaiting(unittest.TestCase):
     def test_returns_at_once_with_a_stalled_reader_and_the_socket_is_shut_before_the_close(self):
         resp = _ReaderBlockedResponse()
-        started = time.monotonic()
+        # The close is held until the call has come back: a call that waited for it could not come back first.
+        let_go = threading.Event()
+        real_close = resp.close
+
+        def held_close() -> None:
+            let_go.wait(20)
+            real_close()
+
+        resp.close = held_close
         thread = ollama_stop_service.close_chat_response_without_waiting(resp, RecordingLogger())
-        took = time.monotonic() - started
-        self.assertLess(took, 0.5, "Stop waited on the stalled reader")
-        thread.join(timeout=5)
+        self.assertFalse(resp.closed, "Stop waited on the stalled reader")
+        let_go.set()
+        thread.join(timeout=20)
         self.assertTrue(resp.socket_shut_before_close)
         self.assertTrue(resp.closed)
 
@@ -212,7 +220,7 @@ class TestChatSummaryDeadlineWithAStalledReply(unittest.TestCase):
 
         def long_read_limit(url, model, messages, _timeout, *args, **kwargs):
             # The read limit stays far past the (patched, short) summary limit, so only the deadline can end it.
-            return real_stream(url, model, messages, 8, *args, **kwargs)
+            return real_stream(url, model, messages, 60, *args, **kwargs)
 
         turns = [
             {"id": "q0", "role": "user", "text": "how do i beat the first boss", "app_name": "Hades"},
@@ -233,7 +241,7 @@ class TestChatSummaryDeadlineWithAStalledReply(unittest.TestCase):
             )
         took = time.monotonic() - started
         self.assertEqual(outcome.status, "timed_out")
-        self.assertLess(took, 3.0, "the deadline's close waited on the stalled read")
+        self.assertLess(took, 20, "the deadline's close waited on the stalled read")
 
 
 if __name__ == "__main__":

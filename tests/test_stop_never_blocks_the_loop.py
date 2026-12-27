@@ -41,6 +41,23 @@ class QuietLogger:
     info = warning = debug = exception = _rec
 
 
+class HeldReadyEvent(threading.Event):
+    """The ready-event of a connection that has not opened. A wait on it ends only when the test lets go (or after
+    20 s, so that a Stop which does wait fails instead of hanging), and each wait notes which thread it was."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.let_go = threading.Event()
+        self.waiting_threads: list = []
+        self.waits_ended = 0
+
+    def wait(self, timeout=None):
+        self.waiting_threads.append(threading.current_thread())
+        self.let_go.wait(20)
+        self.waits_ended += 1
+        return self.is_set()
+
+
 class StopBeforeTheConnectionOpens(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         self.plugin = Plugin()
@@ -54,51 +71,50 @@ class StopBeforeTheConnectionOpens(unittest.IsolatedAsyncioTestCase):
         )
         self.plugin._reset_partial_stream_snapshot(self.request_id)
         # Model call started, connection not open, ready-event never set.
-        self.stopped_evt = threading.Event()
+        self.stopped_evt = HeldReadyEvent()
         self.plugin._chat_resp_ready_evt = self.stopped_evt
         self.plugin._active_ollama_chat_http_response = None
         self.plugin._active_ollama_chat_pc_ip = ""
         self.plugin._active_ollama_chat_model = None
 
     async def asyncTearDown(self) -> None:
-        self.stopped_evt.set()  # lets any waiting helper thread end
+        self.stopped_evt.set()
+        self.stopped_evt.let_go.set()  # lets any waiting helper thread end
 
     async def test_stop_returns_at_once_and_the_status_reads_cancelled(self) -> None:
-        started = time.monotonic()
         result = await self.plugin.abort_background_game_ai()
-        took = time.monotonic() - started
 
         self.assertEqual(result, {"ok": True})
-        self.assertLess(took, 0.3, "Stop waited for a connection that was never going to open")
+        self.assertEqual(self.stopped_evt.waits_ended, 0, "Stop waited for a connection that was never going to open")
         self.assertEqual(self.plugin._background_state.get("status"), "cancelled")
 
     async def test_the_event_loop_keeps_running_while_stop_is_handled(self) -> None:
-        ticks = []
+        ticks = 0
 
         async def ticker() -> None:
+            nonlocal ticks
             for _ in range(5):
-                ticks.append(time.monotonic())
-                await asyncio.sleep(0.02)
+                ticks += 1
+                await asyncio.sleep(0)
 
         tick_task = asyncio.create_task(ticker())
         await asyncio.sleep(0)  # let the first tick happen before Stop starts
         await self.plugin.abort_background_game_ai()
         await tick_task
-        gaps = [b - a for a, b in zip(ticks, ticks[1:])]
-        self.assertLess(max(gaps), 0.3, "the loop was held while Stop waited")
+        self.assertEqual(ticks, 5)
+        self.assertNotIn(threading.current_thread(), self.stopped_evt.waiting_threads,
+                         "the loop was held while Stop waited")
+        self.assertEqual(self.stopped_evt.waits_ended, 0, "Stop waited for the connection to open")
 
-    async def test_a_connection_that_opens_half_a_second_later_is_closed(self) -> None:
+    async def test_a_connection_that_opens_after_stop_is_closed(self) -> None:
         late = FakeResponse()
 
-        def open_late() -> None:
-            time.sleep(0.5)
-            self.plugin._active_ollama_chat_http_response = late
-            self.stopped_evt.set()
-
-        threading.Thread(target=open_late, daemon=True).start()
         await self.plugin.abort_background_game_ai()
         self.assertFalse(late.closed, "nothing was open at Stop time")
-        for _ in range(100):
+        self.plugin._active_ollama_chat_http_response = late
+        self.stopped_evt.set()
+        self.stopped_evt.let_go.set()
+        for _ in range(500):  # ends as soon as it is closed
             if late.closed:
                 break
             await asyncio.sleep(0.02)
@@ -192,10 +208,10 @@ class StopWhileTheReplyStalls(unittest.IsolatedAsyncioTestCase):
             patch("main.spawn_ollama_stop_thread"),
             patch("backend.ask.ollama_service.choose_window_tokens", return_value=4096),
         ):
-            # A 6 second read limit: without the fix Stop waits for it, and the test fails instead of hanging.
+            # A 60 second read limit, the wait Stop has to cut short: without the fix Stop waits for it.
             task = asyncio.create_task(
                 run_ask_ollama(self.plugin, "hello", f"127.0.0.1:{self.stalled.port}", "", "",
-                               request_timeout_seconds=6, token_stream_request_id=self.RID)
+                               request_timeout_seconds=60, token_stream_request_id=self.RID)
             )
             try:
                 self.assertTrue(await asyncio.to_thread(self.stalled.sent_first_word.wait, 5), "no word was sent")
@@ -214,14 +230,14 @@ class StopWhileTheReplyStalls(unittest.IsolatedAsyncioTestCase):
                     await asyncio.wait({task}, timeout=8)
         return result, returned, pressed
 
-    async def test_stop_returns_within_a_second_while_the_reply_is_stalled(self) -> None:
+    async def test_stop_returns_without_waiting_while_the_reply_is_stalled(self) -> None:
         _, returned, _ = await self._ask_then_stop()
-        self.assertLess(returned, 1.0, "Stop waited on the stalled reply's read")
+        self.assertLess(returned, 20, "Stop waited on the stalled reply's read")
 
-    async def test_the_stalled_ask_ends_as_cancelled_within_a_second(self) -> None:
+    async def test_the_stalled_ask_ends_as_cancelled_without_the_read_limit(self) -> None:
         result, _, pressed = await self._ask_then_stop()
         self.assertTrue(result.get("cancelled"), result)
-        self.assertLess(time.monotonic() - pressed, 2.0)
+        self.assertLess(time.monotonic() - pressed, 20)
 
     async def test_the_words_received_before_stop_are_kept(self) -> None:
         await self._ask_then_stop()

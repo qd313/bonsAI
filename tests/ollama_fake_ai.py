@@ -100,6 +100,9 @@ def run_custom_setup(ai: FakeAI, pull: Callable[..., Any], cancel_event: asyncio
         f"{S}.try_restart_ollama_user_service": {},
         f"{S}.record_result": {},
         f"{S}.run_ollama_pull": {"side_effect": pull},
+        # The pretend engine gives its model list only while it is up, and lists no model: nothing asks the PC's own AI.
+        f"{S}.list_installed_ollama_tags": {"return_value": []},
+        "backend.ollama.ollama_server_restart._model_list_answers": {"side_effect": ai.probe},
         f"{S}.asyncio.sleep": {"side_effect": _no_wait},
         f"{S}.time.sleep": {"side_effect": sleep} if sleep else {},
         "subprocess.Popen": {"side_effect": ai.popen},

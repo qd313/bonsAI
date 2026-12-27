@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import tempfile
 import threading
 import unittest
@@ -178,7 +179,11 @@ class IsTheAiLoaded(unittest.TestCase):
         self.assertIs(waits.model_is_loaded(base, "llama3"), True)
 
     def test_an_ai_that_cannot_be_asked_is_neither(self) -> None:
-        self.assertIsNone(waits.model_is_loaded("http://127.0.0.1:9", MODEL, timeout=0.5))
+        # A port this test has just let go of: nothing listens there.
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = free.getsockname()[1]
+        self.assertIsNone(waits.model_is_loaded(f"http://127.0.0.1:{port}", MODEL, timeout=5))
 
 
 if __name__ == "__main__":

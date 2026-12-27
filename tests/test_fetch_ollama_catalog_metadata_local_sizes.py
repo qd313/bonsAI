@@ -50,6 +50,10 @@ class FetchOllamaCatalogMetadataLocalSizesTests(PluginSettingsFileMixin, unittes
         )
         gate.start()
         self.addCleanup(gate.stop)
+        # The list of installed names is read too, to tidy the saved order: none here, and the PC's AI is not asked.
+        names = patch.object(main.ollama_local_setup_rpc, "list_installed_ollama_tags", return_value=[])
+        names.start()
+        self.addCleanup(names.stop)
         # Asking the registry is a download; these tests are about which tags it is asked for.
         downloads = patch.object(
             main.ollama_local_setup_rpc,

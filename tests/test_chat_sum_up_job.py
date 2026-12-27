@@ -97,7 +97,13 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
     async def test_the_job_talks_to_the_same_ai_server_an_ask_would(self) -> None:
         # The screen sends its saved AI address with the chat id, as every Ask sends PcIp; a
         # summary for a Deck set up to use a PC's server must not go to the Deck's own.
-        self._patched()
+        # The writing is stood in, as everywhere in this file: the job runs on after the press is answered.
+        written = SummaryOutcome(status="written", summary={"text": "notes"}, seconds=1.0, error="")
+
+        async def write(*_a, **_k):
+            return written
+
+        self._patched(write_chat_summary=write)
         seen: list[str] = []
 
         def _pick(settings, pc_ip=""):
@@ -109,6 +115,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
             self.assertEqual(seen, [])  # an unknown chat is refused before any server is asked
             chat_id = _seed_chat(self.tmp, turns=60)
             await self.plugin.sum_up_chat_slot(chat_id, "192.168.1.20")
+            await self.plugin._background_task
         self.assertEqual(seen, ["192.168.1.20"])
 
     async def test_a_panel_saved_on_auto_runs_the_job_as_speed_never_auto(self) -> None:
@@ -163,7 +170,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
                     {"question": "how do I beat this boss", "PcIp": "127.0.0.1:11434"}
                 )
                 self.assertEqual(ack.get("status"), "pending")
-                await asyncio.wait_for(gate.wait(), timeout=2.0)
+                await asyncio.wait_for(gate.wait(), timeout=20)
 
                 result = await self.plugin.sum_up_chat_slot(sid)
                 self.assertEqual(result.get("status"), "busy")
@@ -183,7 +190,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
 
         ack = await self.plugin.sum_up_chat_slot(sid)
         self.assertEqual(ack.get("status"), "pending")
-        await asyncio.wait_for(gate.wait(), timeout=2.0)
+        await asyncio.wait_for(gate.wait(), timeout=20)
 
         with patch.object(Plugin, "_compose_opening_thinking_blurb", return_value=("Thinking…", None)):
             busy = await self.plugin.start_background_game_ai(
@@ -302,7 +309,7 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
 
         ack = await self.plugin.sum_up_chat_slot(sid)
         self.assertTrue(ack.get("accepted"))
-        await asyncio.wait_for(gate.wait(), timeout=2.0)
+        await asyncio.wait_for(gate.wait(), timeout=20)
 
         task = self.plugin._background_task
         await self.plugin.abort_background_game_ai()

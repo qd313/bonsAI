@@ -38,6 +38,7 @@ from backend.spoilers.ending_question_cover import (  # noqa: E402
     ending_cover_applies,
     question_asks_for_the_ending,
 )
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 ENDING_QUESTION = "How does Hollow Knight end?"
 ANSWER = (
@@ -179,6 +180,7 @@ class TheLiveAnswer(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
     test_loading_the_ai_line.py: a fake model call that speaks through the real on_delta)."""
 
     async def asyncSetUp(self) -> None:
+        stand_in_for_side_questions(self)
         self.start_plugin_with_settings_file()
         self._write_settings({})
         self.plugin._reset_partial_stream_snapshot(RID)

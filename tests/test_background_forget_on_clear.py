@@ -9,6 +9,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 install_fcntl_and_decky_stubs()
 
 from main import Plugin  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 
 def _pending_state(request_id: int, question: str = "slow") -> dict:
@@ -36,6 +37,7 @@ def _pending_state(request_id: int, question: str = "slow") -> dict:
 
 class ForgetBackgroundAskTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
+        stand_in_for_side_questions(self)
         self.plugin = Plugin()
 
     async def test_a_finished_answer_is_gone_from_the_status_the_ui_polls(self) -> None:
@@ -82,7 +84,7 @@ class ForgetBackgroundAskTests(unittest.IsolatedAsyncioTestCase):
             self.plugin._background_task = asyncio.create_task(
                 self.plugin._run_background_request(1, "slow", "127.0.0.1:11434", "", "")
             )
-            await asyncio.wait_for(gate.wait(), timeout=2.0)
+            await asyncio.wait_for(gate.wait(), timeout=20)
 
             result = await self.plugin.forget_background_game_ai()
 
@@ -177,7 +179,7 @@ class ClearWhileAnsweringKeepsTheChatWholeTests(unittest.IsolatedAsyncioTestCase
                 {"question": "how do I parry?", "PcIp": "127.0.0.1:11434", "chat_slot_id": self.slot_id}
             )
             self.assertTrue(ack.get("accepted"))
-            await asyncio.wait_for(streaming.wait(), timeout=2.0)
+            await asyncio.wait_for(streaming.wait(), timeout=20)
             result = await self.plugin.forget_background_game_ai()
         self.assertTrue(result.get("stopped"))
         return int(ack["request_id"])

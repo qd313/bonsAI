@@ -730,10 +730,11 @@ class NeverRaiseTests(unittest.TestCase):
         self.assertEqual(pick_ask_mode("the game crashes " + "a " * 3000).mode, "expert")
 
     def test_the_first_real_pick_is_not_slow(self) -> None:
-        # The module warms itself up at import; a pick of a new question must not pay for it.
-        start = time.perf_counter()
+        # The module warms itself up at import; a pick of a new question must not pay for it. Timed on this
+        # thread's own clock, which stands still while other programs have the processor.
+        start = time.thread_time()
         pick_ask_mode("a brand new question about how to beat the final boss")
-        self.assertLess(time.perf_counter() - start, 0.03)
+        self.assertLess(time.thread_time() - start, 0.03)
 
 
 class WhoQuestionTests(unittest.TestCase):
@@ -790,10 +791,10 @@ class SpeedTests(unittest.TestCase):
         questions = [e["question"] for e in _QUESTIONS]
         best = None
         for _ in range(5):
-            start = time.perf_counter()
+            start = time.thread_time()  # this thread's own work, not the wait for a free processor
             for i in range(1000):
                 pick_ask_mode(questions[i % len(questions)])
-            elapsed = time.perf_counter() - start
+            elapsed = time.thread_time() - start
             best = elapsed if best is None else min(best, elapsed)
         self.assertLess(best, 1.6)
 

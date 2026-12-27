@@ -54,14 +54,18 @@ class CancelDuringTheLookupTests(unittest.IsolatedAsyncioTestCase):
             task = asyncio.create_task(
                 svc.run_rag_corpus_download(install_dir="x", state=state, logger=logger, cancel_event=cancel)
             )
-            await asyncio.sleep(0.1)
+            for _ in range(2000):  # until the lookup is under way, however long the PC takes to start it
+                if started:
+                    break
+                await asyncio.sleep(0.01)
             self.assertFalse(state["done"])
             t0 = time.monotonic()
             cancel.set()
-            await asyncio.wait_for(task, timeout=3)
+            await asyncio.wait_for(task, timeout=20)
             took = time.monotonic() - t0
             self.assertEqual(started, [1])
-            self.assertLess(took, 1.0, "the card kept saying 'Stopping the download' while the lookup was waited on")
+            # The lookup is held for 30 s: a Cancel that waited for it could not be over within 10.
+            self.assertLess(took, 10, "the card kept saying 'Stopping the download' while the lookup was waited on")
             self.assertEqual(state["phase"], "cancelled")
             self.assertTrue(state["done"])
             self.assertEqual(logger.exceptions, 0)
@@ -114,13 +118,13 @@ class ACancelledLookupMakesNoFurtherConnectionTests(unittest.IsolatedAsyncioTest
                     manifest_url_github="https://second.invalid/m.json",
                 )
             )
-            for _ in range(40):
+            for _ in range(400):
                 await asyncio.sleep(0.05)
                 if sites.calls:
                     break
             self.assertEqual(len(sites.calls), 1, "the lookup never reached the first site")
             cancel.set()
-            await asyncio.wait_for(task, timeout=3)
+            await asyncio.wait_for(task, timeout=20)
             self.assertEqual(state["phase"], "cancelled")
             release.set()  # the abandoned lookup's connect now fails on its certificate
             await asyncio.sleep(0.5)

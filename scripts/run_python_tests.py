@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "py_modules"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 # Unix-only stdlib stubs for Windows dev hosts (main.py → screenshot_media imports pwd).
 if "pwd" not in sys.modules:
@@ -17,6 +18,11 @@ if "pwd" not in sys.modules:
     _pwd = types.ModuleType("pwd")
     _pwd.getpwuid = lambda _uid: types.SimpleNamespace(pw_dir="/tmp")
     sys.modules["pwd"] = _pwd
+
+# No test may reach a real address of this PC: a test that tries is failed by name.
+import no_real_network
+
+no_real_network.install()
 
 loader = unittest.TestLoader()
 suite = loader.discover(str(ROOT / "tests"), pattern="test_*.py")

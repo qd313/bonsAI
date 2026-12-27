@@ -32,6 +32,7 @@ from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
 from fake_ollama_stream import one_line_reply  # noqa: E402
 from main import Plugin  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 DECK = "127.0.0.1:11434"
 MODEL = "gemma4:e2b-it-qat"
@@ -89,6 +90,7 @@ class WholeAskHarness(unittest.IsolatedAsyncioTestCase):
         ):
             target.start()
             self.addCleanup(target.stop)
+        stand_in_for_side_questions(self)
 
     def new_chat(self) -> str:
         """A fresh chat in a fresh folder, so a long test never meets the ten-chat limit."""

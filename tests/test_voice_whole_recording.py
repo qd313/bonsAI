@@ -400,13 +400,13 @@ class _Worker:
         self.session._worker_thread = self.thread
         self.thread.start()
         # Let the live loop run once so there is live text to replace.
-        deadline = real_time.monotonic() + 3
+        deadline = real_time.monotonic() + 20
         while not self.session.status()["partial_transcript"] and real_time.monotonic() < deadline:
             real_time.sleep(0.02)
 
     def close(self) -> None:
         self.session._stop_event.set()
-        self.thread.join(timeout=5)
+        self.thread.join(timeout=20)
         self.patcher.stop()
         self.tmp.cleanup()
 
@@ -442,7 +442,7 @@ class StopWaitsForTheFinalTextTests(unittest.TestCase):
         release = threading.Event()
 
         def gated() -> str:
-            release.wait(5)
+            release.wait(30)
             return "the final text"
 
         w = _Worker(gated)
@@ -450,14 +450,14 @@ class StopWaitsForTheFinalTextTests(unittest.TestCase):
         try:
             first = threading.Thread(target=lambda: results.update(first=w.session.stop()), daemon=True)
             first.start()
-            self.assertTrue(w.final_started.wait(3))
+            self.assertTrue(w.final_started.wait(20))
             second = threading.Thread(target=lambda: w.session.force_stop(), daemon=True)
             second.start()
             second.join(timeout=0.5)
             self.assertTrue(second.is_alive(), "a second stop returned while the final pass was still running")
             release.set()
-            first.join(timeout=5)
-            second.join(timeout=5)
+            first.join(timeout=20)
+            second.join(timeout=20)
         finally:
             release.set()
             w.close()
@@ -503,15 +503,24 @@ class GatedSession:
 
     def stop(self) -> dict:
         GatedSession.events.append("stop begins")
-        GatedSession.gate.wait(5)
+        GatedSession.gate.wait(30)
         GatedSession.events.append("stop ends")
         return {"stopped": True, "finalized_transcript": "final", "status": "stopped"}
 
     def force_stop(self) -> None:
-        GatedSession.gate.wait(5)
+        GatedSession.gate.wait(30)
 
     def status(self) -> dict:
         return {"recording": False, "status": "finishing"}
+
+
+async def _until_stop_begins() -> None:
+    """Wait until the stop is really under way: a busy PC can take longer than any fixed sleep."""
+    for _ in range(2000):
+        if "stop begins" in GatedSession.events:
+            return
+        await asyncio.sleep(0.01)
+    raise AssertionError("the stop never began")
 
 
 class StartWaitsForStopTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
@@ -529,14 +538,14 @@ class StartWaitsForStopTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
         with mock.patch.object(voice_rpc, "engine_readiness", return_value=ready), \
                 mock.patch.object(voice_rpc, "VoiceTranscriptionSession", GatedSession):
             stopping = asyncio.create_task(self.plugin.stop_voice_transcription())
-            await asyncio.sleep(0.1)
+            await _until_stop_begins()
             starting = asyncio.create_task(self.plugin.start_voice_transcription())
             await asyncio.sleep(0.3)
             self.assertNotIn("new recording started", GatedSession.events)
             self.assertFalse(starting.done())
             GatedSession.gate.set()
-            stopped = await asyncio.wait_for(stopping, 5)
-            started = await asyncio.wait_for(starting, 5)
+            stopped = await asyncio.wait_for(stopping, 20)
+            started = await asyncio.wait_for(starting, 20)
         self.assertEqual(stopped["finalized_transcript"], "final")
         self.assertTrue(started["accepted"])
         self.assertEqual(GatedSession.events, ["stop begins", "stop ends", "new recording started"])
@@ -546,10 +555,10 @@ class StartWaitsForStopTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
     async def test_stop_keeps_the_session_registered_until_it_has_finished(self) -> None:
         self.plugin._voice_session = session = GatedSession()
         stopping = asyncio.create_task(self.plugin.stop_voice_transcription())
-        await asyncio.sleep(0.2)
+        await _until_stop_begins()
         self.assertIs(self.plugin._voice_session, session)
         GatedSession.gate.set()
-        await asyncio.wait_for(stopping, 5)
+        await asyncio.wait_for(stopping, 20)
         self.assertIsNone(self.plugin._voice_session)
 
 

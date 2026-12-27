@@ -76,6 +76,8 @@ class InstallWorld:
             f"{S}.ensure_ollama_server_listening_before_pull": {"return_value": True},
             f"{S}.ensure_ollama_cli_home_ready": {"return_value": True},
             f"{S}.list_installed_ollama_tags": {"return_value": []},
+            # The AI here answers, so nothing is stuck; the question must not go to the PC's own.
+            "backend.ollama.ollama_server_restart._model_list_answers": {"return_value": True},
             f"{S}.record_result": {},
             f"{S}.restart_server_onto_new_binary": {"side_effect": lambda *a, **k: self.restarts.append(1) or {}},
             "subprocess.Popen": {"side_effect": self.net.popen},

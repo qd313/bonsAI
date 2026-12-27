@@ -52,8 +52,9 @@ class StopDuringTheSumUpButtonJob(ChatSlotJobTestCase):
             await asyncio.sleep(0.5)
             pressed = time.monotonic()
             await self.plugin.abort_background_game_ai()
-            self.assertTrue(await asyncio.to_thread(self.server.client_gone.wait, 1.0), "the AI still has a client")
-            self.assertLess(self.server.client_gone_at[0] - pressed, 1.0)
+            self.assertTrue(await asyncio.to_thread(self.server.client_gone.wait, 20), "the AI still has a client")
+            # The summary may take 120 s by its own limit: a Stop that waited for that could not be this quick.
+            self.assertLess(self.server.client_gone_at[0] - pressed, 10)
         finally:
             self.server.close()
             if task is not None:
@@ -91,7 +92,7 @@ class TheSummarysOwnTimeLimit(unittest.IsolatedAsyncioTestCase):
 
         def long_socket_wait(url, model, messages, _timeout, *rest, **kw):
             # The socket's own wait is lengthened so only the summary's deadline timer can end the call.
-            return real_stream(url, model, messages, 30, *rest, **kw)
+            return real_stream(url, model, messages, 60, *rest, **kw)
 
         turns = [{"id": f"q{i}", "role": "user", "text": f"question {i}"} for i in range(6)]
         plan = SummaryPlan(needed=True, covered_turns=turns, kept_turns=[], oldest_turns_unread=0, previous=None)
@@ -106,11 +107,12 @@ class TheSummarysOwnTimeLimit(unittest.IsolatedAsyncioTestCase):
                         FakePlugin(), chat={"turns": turns}, plan=plan, model_name="m", url=server.url,
                         keep_alive="5m", window_tokens=4096, reply_language="english", request_id=1,
                     ),
-                    4,
+                    20,
                 )
             finally:
                 server.close()
-        self.assertLess(time.monotonic() - started, 2.5, "the deadline did not end the call")
+        # The socket waits 60 s for a word: only the summary's own 0.8 s deadline can end the call this soon.
+        self.assertLess(time.monotonic() - started, 10, "the deadline did not end the call")
         self.assertEqual(outcome.status, "timed_out")
         self.assertEqual(outcome.reason, REASON_TIMED_OUT)
         self.assertEqual(outcome.error, "Summary timed out.")

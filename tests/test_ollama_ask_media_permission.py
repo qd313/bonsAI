@@ -17,11 +17,15 @@ from test_ollama_ask_service import _FakePlugin  # also installs the decky and p
 
 from backend.core import capabilities
 from backend.ask.ollama_ask_service import run_ask_ollama
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 SHOT = [{"path": "/home/deck/shot.png", "name": "shot.png"}]
 
 
 class MediaPermissionTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        stand_in_for_side_questions(self)
+
     async def _ask(self, plugin: _FakePlugin):
         with (
             patch("backend.media.screenshot_media.prepare_attachment_images") as prep,

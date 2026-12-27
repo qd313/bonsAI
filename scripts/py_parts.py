@@ -26,6 +26,7 @@ root = Path(sys.argv[1])
 sys.path[:0] = [str(root / "tests"), str(root / "py_modules"), str(root)]
 if "pwd" not in sys.modules:
     p = types.ModuleType("pwd"); p.getpwuid = lambda _u: types.SimpleNamespace(pw_dir="/tmp"); sys.modules["pwd"] = p
+import no_real_network; no_real_network.install()
 loader = unittest.TestLoader()
 if sys.argv[2] == "--count":
     print("COUNT", loader.discover(str(root / "tests"), pattern="test_*.py").countTestCases()); sys.exit(0)

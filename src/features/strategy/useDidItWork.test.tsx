@@ -17,6 +17,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { askingAboutTheBoss, bossTurn, openPanelAfterTheFight, openPanel } from "../../test-harness/bossChat";
+import { placeEndLine } from "../../test-harness/chatEndLine";
 import type { SteamScrollRule } from "../../test-harness/deckAnswerWalk";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { Harness } from "../../test-harness/freshScreenshotMain";
@@ -192,6 +193,41 @@ describe("I beat Soul Master", () => {
   it("an answer rated Helpful already is not counted twice", () => {
     press(draw({ liveReplyFeedbackRating: "up" }), "I beat Soul Master");
     expect(rate).not.toHaveBeenCalled();
+  });
+});
+
+describe("Well done. under the answer", () => {
+  /* Pressed with the line about to stand `underDock` px under the dock's top (minus: half hidden). */
+  const beat = (focused: boolean, underDock: number, then: (s: Walk) => void = () => {}) => {
+    page().setFocused(focused);
+    const s = draw();
+    glideEveryPress(page(), "padded");
+    s.put("I beat Soul Master");
+    press(s, "I beat Soul Master");
+    const line = placeEndLine(page(), underDock);
+    then(s);
+    return line;
+  };
+
+  it.each([true, false])("comes up whole above the suggestions, panel focused: %s", async (focused) => {
+    const line = beat(focused, -20);
+    expect(line.bottomPastDock(), "half hidden to begin with").toBeGreaterThan(0);
+    await wait(1100);
+    expect(line.bottomPastDock()).toBeLessThanOrEqual(0);
+  });
+
+  it.each([true, false])("does not pull down somebody who scrolled up, panel focused: %s", async (focused) => {
+    const line = beat(focused, 200);
+    const at = line.scrolled();
+    await wait(1100);
+    expect(line.scrolled()).toBe(at);
+  });
+
+  it.each([true, false])("leaves the page alone while the highlight is up in the chat, panel focused: %s", async (focused) => {
+    const line = beat(focused, -20, (s) => s.put("question"));
+    const at = line.scrolled();
+    await wait(1100);
+    expect(line.scrolled()).toBe(at);
   });
 });
 

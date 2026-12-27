@@ -29,6 +29,7 @@ bonsAI is a Decky Loader plugin for the Steam Deck. The screen side is TypeScrip
   - [Troubleshooting (both tracks)](#troubleshooting-both-tracks)
 - [First Ask](#first-ask)
 - [Check your change](#check-your-change)
+- [Did a change to the covers open anything?](#did-a-change-to-the-covers-open-anything)
 - [What not to break](#what-not-to-break)
 - [Moving and removing code](#moving-and-removing-code)
 - [Plans, decisions and the workshop](#plans-decisions-and-the-workshop)
@@ -406,6 +407,34 @@ Which tests cover which area, and which Deck rows to run after a change: [testin
 **Git hooks.** `pnpm install` sets the hooks path to `.githooks` (the `prepare` script runs `scripts/ensure-git-hooks.mjs`). The pre-commit hook rewrites and stages `src/types/rpcMethods.ts`, the one generated file saved in the repo. The pre-push hook blocks a push when that file no longer matches `main.py`. CI (`.github/workflows/tests.yml`) runs the type check, the screen tests, the Python tests and the focus check on every push.
 
 **Claude Code hooks.** `.claude/settings.json` wires five hooks. One refuses any `git push` unless the maintainer allows it for the session. [CLAUDE.md](../CLAUDE.md) lists all five. Other tools should treat a push as refused too: **do not `git push` unless the maintainer asks.**
+
+## Did a change to the covers open anything?
+
+Run this after any change to how hidden words are covered, on either side of the plugin. Unit tests check the cases somebody thought of. This compares about 8,000 made-up cases, and saved real answers, between the code before your change and after it:
+
+```bash
+python scripts/hidden_words/compare.py --before <commit or folder>            # after = your working copy
+python scripts/hidden_words/compare.py --before 6d4535d87 --after a5c946f33   # two commits
+```
+
+It takes about three minutes and runs four parts at a time (`--jobs 2` on a PC short of memory). It copies both sides into `.scratch/hidden_words/`, never switches a branch, and never reaches the AI, the network or the Deck.
+
+Every answer runs once with a protected boss name and once without. Each count is a number of answers, for finished answers and for answers while they are written:
+
+| Line | What it means |
+|---|---|
+| OPENED, and no old finished answer showed it | A word that had to stay hidden can now be read. **Must be 0**, or the run ends with exit code 1. |
+| opened while written, but the old finished answer showed it too | Seen sooner than before, not more than before. |
+| covered more than before | Words a person could read are now under a cover. |
+| words gone | Words that are neither shown nor covered any more. While written, this also counts words held back longer. |
+
+Each line comes with its smallest example. Read them: "covered more" and "words gone" are only right when your change meant it.
+
+Before counting, it leaks on purpose: every cover in the new code's answers becomes a plain code box. If that leak is not seen, finished and while written, the run stops with exit code 2 and no counts.
+
+Saved real answers are read from `.scratch/hidden_words_saved/` in the main checkout, else from the workshop (`--saved` names another place). They are private: never copy them into this repo.
+
+**What it cannot see:** the choice buttons under an answer, the status line, the step list, Show details, Copy, the toast, what Stop keeps, and the footers and notices added under an answer. Its answers are made up from shapes that have leaked before, so a new shape needs a line in `scripts/hidden_words/hw_answers.py`. And a zero only means "no more than before": a leak the old code already had stays quiet.
 
 ## What not to break
 

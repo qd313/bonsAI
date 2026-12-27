@@ -34,6 +34,7 @@ import re
 from typing import Optional, Tuple
 
 from backend.answer.answer_pieces_join import PIECE_BREAK
+from backend.answer.stray_spoiler_closers import drop_stray_spoiler_closers
 from backend.answer.stray_status_closers import STATUS_NAME, drop_plain_closers, drop_stray_closers
 
 _PHASE_MAX_LEN = 240
@@ -363,6 +364,7 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
         # panel read a cover on the lines below it as plain text.
         stripped = drop_plain_closers(stripped) if may_cover else drop_stray_closers(stripped)[0]
         stripped = _CLOSE_ARRIVING_RE.sub("", stripped)
+    stripped = drop_stray_spoiler_closers(stripped)
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped + confession).strip()
     return summary, stripped, cases

@@ -23,7 +23,7 @@ import { ScrambledAnswerText } from "../stream/ScrambledAnswerText";
 import type { DrgGlossaryTerm } from "../../glossary/glossaryStore";
 import { appendGlossaryBefore } from "../../glossary/glossaryFirstUse";
 import { StreamFenceWaitChip } from "../stream/StreamFenceWaitChip";
-import { registerAnswerStop } from "../../../shared/dpad/answerStopRegistry";
+import { handRingToLastStopWhenGone, registerAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { prepareStreamMarkdown } from "../stream/streamMarkdownPrepare";
 import { withoutUndecidedFenceOpener } from "../stream/undecidedFenceOpener";
@@ -99,8 +99,12 @@ const AnswerSection = memo(
     const { answerKey, index, body } = p;
     /* The section's own Steam nav node: the walk's way onto it while the panel's page lacks focus. */
     const navRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+    const shownRef = useRef<HTMLElement | null>(null);
     const register = useCallback(
       (el: HTMLElement | null) => {
+        /* A part can go while the ring is on it: the finish may cover it together with the parts above. */
+        if (!el) handRingToLastStopWhenGone(answerKey, shownRef.current);
+        shownRef.current = el;
         registerAnswerStop(answerKey, index, el);
         registerRowNav(el, navRef);
       },

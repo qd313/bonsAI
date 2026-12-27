@@ -493,7 +493,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`MainTabChatTranscript.linesAbove.test.tsx`).
 - **The summing-up line** (one stop, `sum-up-note`): the last stop of the chat, above the hint row and the suggestion
   buttons. Owner: `ChatSumUpEnd.tsx`.
-- **The answer's sections** (one stop per section of the answer bubble. Underlined words and covers are stops inside a section). Down and Up walk the sections, Right on the last section goes to Copy. **Down from the end of an answer never
+- **The answer's sections** (one stop per section of the answer bubble. Underlined words and covers are stops inside a section). Down and Up walk the sections, Right on the last section goes to Copy. A section can go while it holds the ring, when the finish covers it together with the ones above: the ring then goes to the answer's last section (`handRingToLastStopWhenGone`, `shutLeftOpenBlocksRing.test.tsx`). **Down from the end of an answer never
   goes up.** It tries only stops drawn below the answer (the choices, the checklist, Helpful, the "What went wrong?"
   choices, the note card or "Suggest as a tip", Show details), and says no when there are none, so the walk goes on to the
   dock. It must not try Retry or Copy, because Retry sits on the question above the answer, so Down would loop Retry, the

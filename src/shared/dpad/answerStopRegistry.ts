@@ -49,7 +49,7 @@
  *     `focusSpoilerFence` relies on, for the same reason.
  */
 
-import { rememberUiDocument, uiGamepadFocusElement } from "./uiDocument";
+import { elementHasGamepadFocus, getUiDocument, rememberUiDocument, uiGamepadFocusElement } from "./uiDocument";
 import { focusStopHonestly } from "./focusPerTurnRow";
 
 /**
@@ -134,6 +134,22 @@ export function focusedAnswerStopIndex(stops: HTMLElement[]): number {
 export function focusAnswerStop(el: HTMLElement | null): boolean {
   /* With the page's focus lost, the section's own nav node by Steam's transfer (focusPerTurnRow.ts). */
   return el ? focusStopHonestly(el, "answer-section") : false;
+}
+
+/**
+ * A part about to be taken away, called while it is still in the page: a cover put over it as the answer finishes
+ * joins it to the parts above. With the ring on it, the ring goes to the answer's last part once it is gone, unless
+ * something else has it by then. With the whole answer gone there is no part left to take it.
+ */
+export function handRingToLastStopWhenGone(answerKey: string, part: HTMLElement | null): void {
+  if (!part || !elementHasGamepadFocus(part)) return;
+  window.setTimeout(() => {
+    if (part.isConnected) return;
+    const owner = uiGamepadFocusElement();
+    if (owner && owner.isConnected && owner !== getUiDocument().body) return;
+    const stops = [...(stopsByAnswer.get(answerKey) ?? [])].sort((a, b) => a[0] - b[0]);
+    focusAnswerStop(stops[stops.length - 1]?.[1] ?? null);
+  }, 0);
 }
 
 /** Test-only reset. */

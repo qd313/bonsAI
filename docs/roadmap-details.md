@@ -752,6 +752,8 @@ The old entries, word for word.
 - ★ `[reply]` **While an answer with a broken status mark is still being written, the words after the mark show only when the answer ends** — **PARTIAL, found 2026-12-15 by the auditor of plan 111 lane NR; older than plan 111.**
   **Still open:** the bubble stays blank until the end (then shows whole). **Known, written down, not fixed:** a status written over two lines and stopped midway leaves its second line as the answer; a short model name saved by the old star stays in the try order beside the new one. Other broken forms still wait. [Long notes](roadmap-details-2.md#while-an-answer-with-a-broken-status-mark-is-still-being-written-the-words-after-the-mark-show-only-when-the-answer-ends-moved-by-plan-114)
   **2026-12-24:** plan 117 gave it to a helper (MK); not joined as of the evening of 24 December.
+  Moved from the roadmap 27 December, as written there: "**2026-12-24:** fixed: a wrong closing mark on the note's own line (`08d12d977`), and a two-line status stopped midway (`1b0d67ef3`).
+  **2026-12-25:** row P116-MK-MARKS passed. **Still open:** a wrong closing mark on a later line or far away waits for the end."
 
 ### Three rare leftovers of broken status marks (moved by plan 117)
 

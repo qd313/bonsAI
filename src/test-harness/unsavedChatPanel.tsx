@@ -33,7 +33,7 @@ export const backEnd = {
   requests: 0,
 };
 
-function savedChat(id: string, turns: ChatSlot["turns"] = []): ChatSlot {
+export function savedChat(id: string, turns: ChatSlot["turns"] = []): ChatSlot {
   return { id, label: id, created_at: 1, updated_at: 1, turns };
 }
 

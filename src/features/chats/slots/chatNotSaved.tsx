@@ -29,6 +29,8 @@ const NOT_SAVED_BODY = "The answer stays here until you leave it.";
 let newChatError = "";
 /** The questions whose answers are painted on the new chat on screen. No chat file holds them. */
 const newChatAnswers = new Set<number>();
+/** The same for a new chat that has since been left. A chat with no file has no id, so these are its name. */
+const leftAnswers = new Set<number>();
 /** The person has been told about the chat on screen. */
 let told = false;
 
@@ -56,13 +58,19 @@ export function noteNewChatNotSaved(failure: unknown): void {
   newChatError = formatDeckyRpcError(failure);
 }
 
-/** Every status the Ask screen is about to paint. `openChatId`: the chat on screen, null for a new one. */
-export function followUnsavedChat(status: BackgroundRequestStatus, openChatId: string | null | undefined): void {
+/**
+ * Every status the Ask screen is about to paint. `openChatId`: the chat on screen, null for a new one. True when
+ * the status belongs to a new chat that has been left, so it is another chat's and nothing of it may be painted.
+ */
+export function followUnsavedChat(status: BackgroundRequestStatus, openChatId: string | null | undefined): boolean {
   const id = status.request_id;
-  if (openChatId !== null || status.chat_slot_id || status.status === "idle" || typeof id !== "number") return;
+  if (status.chat_slot_id || status.status === "idle" || typeof id !== "number") return false;
+  if (leftAnswers.has(id)) return true;
+  if (openChatId !== null) return false;
   newChatAnswers.add(id);
   if (newChatError) tell(newChatError);
   newChatError = "";
+  return false;
 }
 
 /** Whether the chat on screen shows words no file holds. */
@@ -72,6 +80,7 @@ export function screenHoldsUnsaved(openChatId: string | null): boolean {
 
 /** Another chat, or a new one, takes the screen: what was on it is left. */
 export function leaveUnsavedChat(): void {
+  newChatAnswers.forEach((id) => leftAnswers.add(id));
   newChatAnswers.clear();
   newChatError = "";
   told = false;
@@ -79,4 +88,5 @@ export function leaveUnsavedChat(): void {
 
 export function resetUnsavedChatForTests(): void {
   leaveUnsavedChat();
+  leftAnswers.clear();
 }

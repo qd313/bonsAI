@@ -288,8 +288,9 @@ export function applyBackgroundStatus(
    * refused. Only when the hook was given the chat pointer at all.
    */
   if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow && !isListedChat(payloadSlotId)) return;
-  followUnsavedChat(status, args.activeSlotIdRef ? activeSlotIdNow : undefined);
-  const paintsForeignSlot = Boolean(
+  /* A chat that could not be saved has no id, so it says for itself when its new chat has been left. */
+  const leftUnsaved = followUnsavedChat(status, args.activeSlotIdRef ? activeSlotIdNow : undefined);
+  const paintsForeignSlot = leftUnsaved || Boolean(
     payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );
   receiveAnswerWait(status.wait);
@@ -580,7 +581,8 @@ export function applyBackgroundStatus(
          * disagree, so it reappears correctly if the user switches back to slot A instead
          * of leaking into whichever slot happens to be on screen when the poll lands.
          */
-        const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
+        /* A left chat with no id can never be gone back to, so its choice buttons have nowhere to be. */
+        const branchesForThisSlot = leftUnsaved ? null : normalizeStrategyGuideBranches(status.strategy_guide_branches);
         if (branchesForThisSlot) {
           strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
         }

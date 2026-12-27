@@ -28,10 +28,16 @@
  *     the answer                Up out of the block: back on the line, on screen (`showLineInBand()`)
  *
  * Gotchas:
- *   - With the page's focus present, Steam scrolls the block itself a moment after the landing and leaves
- *     its end 80 px above the pane's bottom, under the "Show details" strip (on the Deck at 374 with the strip
- *     at 351; with the focus lost it does not scroll). The landing looks again after that scroll, and any
- *     press on the block drops the look (`lookAgainAfterSteamsScroll()`).
+ *   - Steam scrolls a stop itself: right after the page's focus event, so after our landing, it starts a glide to
+ *     the "nearest" edge of its own padded band. For a tall block coming from below that is its end 80 px above the
+ *     pane's bottom, under the "Show details" strip (374 with the strip at 351, plan118-T2-REASONING.json). The
+ *     block therefore tells Steam that it places itself (`placedByItself`), and Steam starts no glide at all.
+ *   - Never set a scroll margin on the block to talk Steam's glide round: a margin that takes the end a hair past
+ *     Steam's line makes the block's START the nearest edge, and the page slid all the way up there
+ *     (956 to 13, 3 of 3, plan118-T4-REASONING.json).
+ *   - A write into a glide that is under way stops it, but the page ends off by what the glide moved in its last
+ *     frames. Steam's glide to an answer part can still run when a quick Up lands here, hence the first of the
+ *     later looks (`lookAgain()`). Any press on the block drops them.
  *   - Where the ring came from is read off the geometry, not remembered: going Down the block's top is
  *     on screen just under the line, going Up its end is on screen just over the answer. Steam's own
  *     move from the answer's first section lands here (the block is the stop drawn right above the
@@ -70,6 +76,17 @@ const EDGE_SLACK_PX = 4;
 /** What Steam keeps clear at the pane's bottom when it scrolls a stop in: a tall block's end is left that high. */
 const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
 
+/** Two frames and a bit: a glide the landing broke into has shown where the page really stopped, and no person has acted. */
+const FIRST_LOOK_MS = 40;
+
+/**
+ * Feature: Steam leaves the block where the plugin puts it. For the block's Focusable.
+ *
+ * Steam asks a stop for this before it scrolls to it, and scrolls only when the answer is false (steamui, the function
+ * that logs "Scrolling Into View"). It is asked for the ring's every arrival, with the page's focus and without it.
+ */
+export const placedByItself = { fnScrollIntoViewHandler: () => true };
+
 /** The looks still to come after a landing. One block has the ring at a time, so one list is enough. */
 let laterLooks: number[] = [];
 
@@ -78,35 +95,26 @@ function dropLaterLooks(): void {
   laterLooks = [];
 }
 
-/** Where Steam's own scroll leaves the end of a block it brought up from below. */
-function steamsEndOf(scroll: HTMLElement): number {
-  return scroll.getBoundingClientRect().bottom - STEAM_SCROLL_PADDING_BOTTOM_PX;
-}
-
 /**
- * Feature: Steam's own scroll, which runs after the landing, does not leave the block's end behind the strip.
+ * Feature: a landing that something still moved is put right.
+ * In: the block, its pane and the landing itself, which measures first and does nothing when all is well.
  *
- * Looks again as often as the lift off the dock does, and acts only on an end lower than the strip but no
- * lower than Steam leaves it, so a block that is being read, or was scrolled by a finger, is left alone.
- * The scroll margin asks Steam to stop at the strip in the first place; whether its scroll heeds it has not
- * been measured, so the looks are what the landing stands on.
+ * The first look repeats the landing whatever is wrong (a glide it broke into, see the Gotchas). The others are for a
+ * Steam that scrolls all the same: the switch is Steam's own and an update may drop it. They act only on an end lower
+ * than the strip and no lower than Steam leaves it, so a page a finger has scrolled since is left alone.
  */
-function lookAgainAfterSteamsScroll(block: HTMLElement, scroll: HTMLElement): void {
+function lookAgain(block: HTMLElement, scroll: HTMLElement, land: () => void): void {
   dropLaterLooks();
-  block.style.scrollMarginBottom = `${Math.max(0, Math.round(steamsEndOf(scroll) - readableBottomOf(scroll)))}px`;
-  laterLooks = SETTLE_PASS_DELAYS_MS.map((delayMs) =>
+  const look = (delayMs: number, wanted: () => boolean) =>
     window.setTimeout(() => {
-      if (!block.isConnected) return;
-      const rect = block.getBoundingClientRect();
-      const fromBelow =
-        rect.top < scroll.getBoundingClientRect().top - CUT_TOLERANCE_PX ||
-        rect.bottom - rect.top <= bandHeightOf(scroll);
-      const behind = rect.bottom - readableBottomOf(scroll);
-      if (fromBelow && behind > EDGE_SLACK_PX && rect.bottom <= steamsEndOf(scroll) + EDGE_SLACK_PX) {
-        settleUpLanding(block, scroll);
-      }
-    }, delayMs),
-  );
+      if (block.isConnected && wanted()) land();
+    }, delayMs);
+  const leftBehindTheStrip = () => {
+    const end = block.getBoundingClientRect().bottom;
+    const steamsEnd = scroll.getBoundingClientRect().bottom - STEAM_SCROLL_PADDING_BOTTOM_PX;
+    return end > readableBottomOf(scroll) + EDGE_SLACK_PX && end <= steamsEnd + EDGE_SLACK_PX;
+  };
+  laterLooks = [look(FIRST_LOOK_MS, () => true), ...SETTLE_PASS_DELAYS_MS.map((ms) => look(ms, leftBehindTheStrip))];
 }
 
 /** One press's scroll on the block: the band less the overlap, and never less than half the band. */
@@ -148,15 +156,21 @@ export function placeReasoningBlockOnLanding(block: HTMLElement): boolean {
   if (!scroll) return false;
   const before = scroll.scrollTop;
   const rect = block.getBoundingClientRect();
-  if (rect.bottom - rect.top <= bandHeightOf(scroll)) {
-    revealBelowDock(block, scroll);
-    revealSectionInBand(block, scroll);
-  } else if (rect.top >= scroll.getBoundingClientRect().top - CUT_TOLERANCE_PX) {
-    revealBelowDock(block, scroll); // for a block taller than the band: its top to the header, no further
+  const fits = rect.bottom - rect.top <= bandHeightOf(scroll);
+  let land: () => void;
+  if (fits || rect.top >= scroll.getBoundingClientRect().top - CUT_TOLERANCE_PX) {
+    land = () => {
+      revealBelowDock(block, scroll); // a block taller than the band: its top to the header, no further
+      revealSectionInBand(block, scroll);
+    };
   } else if (rect.bottom <= readableBottomOf(scroll) + EDGE_SLACK_PX) {
-    settleUpLanding(block, scroll); // its end to the dock
+    land = () => settleUpLanding(block, scroll); // its end to the dock
+  } else {
+    dropLaterLooks();
+    return false;
   }
-  lookAgainAfterSteamsScroll(block, scroll);
+  land();
+  lookAgain(block, scroll, land);
   return scroll.scrollTop !== before;
 }
 

@@ -140,18 +140,24 @@ export function steamGlide(
  * that scroll position, from two different starting points (plan93-M6-UP-SKIPS-PARAGRAPH.json and
  * plan93-QA-FREE-PLAY-01-before.json: scrollTop 1137, the last section's bottom at y 349). Applied by the
  * test after the press, before the walk's own after-glide passes run.
+ *
+ * It is the rule of Steam's own scroll (steamui, "Scrolling Into View"): a box over both edges is left alone, and that
+ * is asked without the box's scroll margin, while the edge to go to is picked with it. So a margin that takes the end of
+ * a tall box a hair past the lower line sends the page to the box's START (the opened reasoning on the Deck: page place
+ * 956, then 13, plan118-T4-REASONING.json; the same rule without a margin gives that file's forerunner, the end at 374).
  */
 export function steamBubbleGlide(bubble: HTMLElement, pane: HTMLElement, paneTop: number, paneBottom: number): void {
   const r = bubble.getBoundingClientRect();
   const boxTop = paneTop + STEAM_SCROLL_PADDING_TOP;
   const boxBottom = paneBottom - STEAM_SCROLL_PADDING_BOTTOM;
   const larger = r.bottom - r.top > boxBottom - boxTop;
+  if (r.top < boxTop && r.bottom > boxBottom) return;
+  const end = r.bottom + (parseFloat(bubble.style.scrollMarginBottom) || 0);
   const topOut = r.top < boxTop;
-  const bottomOut = r.bottom > boxBottom;
-  if (topOut && bottomOut) return;
+  const bottomOut = end > boxBottom;
   let delta = 0;
   if ((topOut && !larger) || (bottomOut && larger)) delta = r.top - boxTop;
-  else if (topOut || bottomOut) delta = r.bottom - boxBottom;
+  else if (topOut || bottomOut) delta = end - boxBottom;
   pane.scrollTop = Math.max(0, pane.scrollTop + delta);
 }
 

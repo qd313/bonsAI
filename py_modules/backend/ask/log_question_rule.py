@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import re
 
+from backend.ask.auto_mode_freeze_names import freezes_the_game
 from backend.ask.auto_mode_rules import (
     _BROKEN_WORDS,
     _CLOSE_VERBS,
@@ -177,6 +178,8 @@ def _will_not_start(tokens: list[str], i: int, all_words: list[str]) -> bool:
 
 def _froze(tokens: list[str], i: int) -> bool:
     before = tokens[max(0, i - 3):i]
+    if freezes_the_game(tokens, i):
+        return True
     if tokens[i + 1:i + 2] and tokens[i + 1] in _PLAYERS:
         return False
     if tokens[i + 1:i + 3] == ["in", "place"] and not any(w in _THE_GAME for w in tokens[:i]):

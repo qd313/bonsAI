@@ -23,7 +23,8 @@ follow-up carried on in the last mode (not a new fact about the game that holds 
 otherwise Speed. Trouble is read word by word:
 `_repair_typos()` takes punctuation off the edges and fixes a one-letter slip in crash, launch or
 freeze, then `_has_trouble_words()` checks each word's family (crash, freeze, hang, "will not
-launch", quit or kick, error, game log) against what owns the verb. It leans broad, because a
+launch", quit or kick, error, game log) against what owns the verb (a freeze that is an item's or an
+attack's is told apart in auto_mode_freeze_names.py). It leans broad, because a
 broken game answered short costs more than a quick fact answered at length. Anything that is not
 text, or any error inside, gives Speed.
 """
@@ -33,6 +34,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from backend.ask.auto_mode_freeze_names import freeze_is_in_the_game, freezes_the_game
 from backend.ask.auto_mode_play_shapes import BOSS_ON_ME, PLACE_TO_PLACE
 from backend.ask.auto_mode_setting_question import is_setting_question
 from backend.knowledge.compat_topic_router import question_targets_compat_corpus
@@ -222,12 +224,6 @@ def _repeats(tokens: list[str], i: int) -> bool:
     return nxt in _REPEAT_WORDS or (nxt in ("every", "each") and after in _REPEAT_NOUNS)
 
 
-def _froze_somebody_solid(tokens: list[str], i: int) -> bool:
-    """"That ice attack froze me solid": a thing in the game did it to the player. "It froze me solid" may be the game."""
-    nxt, after = tokens[i + 1:i + 2], tokens[i + 2:i + 3]
-    return after == ["solid"] and nxt[0] in ("me", "us", "him", "her", "them") and not _any_before(tokens, i, _GAMETHING)
-
-
 def _token_is_trouble(tokens: list[str], i: int) -> bool:
     """True when word `i` starts a trouble family, read against the few words around it.
 
@@ -243,7 +239,7 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     happening = _near(tokens, i, _HAPPENING, 2)
     rest = tokens[i + 1:i + 6]
 
-    if t.startswith(("freez", "froz")) and _froze_somebody_solid(tokens, i):
+    if t.startswith(("freez", "froz")) and freeze_is_in_the_game(tokens, i, _GAMETHING):
         return False
     if t in _CRASH_WORDS:
         # "the boss crashes into me" is a boss moving; "crashes into the desktop" and
@@ -258,7 +254,7 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     if t in _FREEZE_FINITE or t.startswith("freez") and t not in _FREEZE_PARTICIPLE and not t.startswith("freezer"):
         if owned:
             return False
-        if gamething or happening or _repeats(tokens, i):
+        if gamething or happening or _repeats(tokens, i) or freezes_the_game(tokens, i):
             return True
         return nxt not in _OBJECT_START
     if t in _FREEZE_PARTICIPLE:

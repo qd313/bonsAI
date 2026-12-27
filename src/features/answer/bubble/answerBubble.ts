@@ -213,7 +213,9 @@ export function buildAnswerBubbleSection(): string {
            and the question box. Drawn here, the chat's scroll box clips it and the sticky bottom bar
            covers it, like the text. Same look as Steam's, measured from a capture of it: 2 px of white
            at half strength, 2 px outside the section. Steam's ring only, never the page's focus, as
-           Steam's was. */
+           Steam's was. The "From the notes" box has it too: it grows and scrolls under the
+           highlight, and Steam's frame kept the size of the closed box (buildKbNotesBlockElement.tsx). */
+        .bonsai-scope .bonsai-kb-notes-block.gpfocus,
         .bonsai-scope .bonsai-chat-ai-bubble .bonsai-answer-stop.gpfocus {
           outline: 2px solid rgba(255, 255, 255, 0.5) !important;
           outline-offset: 2px !important;

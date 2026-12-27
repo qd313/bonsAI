@@ -26,6 +26,7 @@ import { suggestRagCorpusTip, type SuggestTipRequest, type SuggestTipResult } fr
 import { isChecklistAloneAnswer, isUnreadChoicesAnswer } from "../transcript/noWordsAnswer";
 import { buildAnswerCopyText } from "./answerCopyText";
 import { failureText } from "../../../shared/failureWords";
+import type { TurnSpoilerFacts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
 
 /** The plugin call, handed in so a test can stand in for it. */
 export type SuggestTipFn = (req: SuggestTipRequest) => Promise<SuggestTipResult>;
@@ -47,6 +48,10 @@ export type UseReplySuggestTipArgs = {
   /** The game the answer was asked against, when there is one. */
   appId?: string | null;
   appName?: string | null;
+  /** The same two things Copy under this answer reads, so that the tip never holds words the screen hides: the answer's
+   *  own facts (its protected names and "How much to hide" among them), and whether covers are on in Settings. */
+  facts: TurnSpoilerFacts;
+  spoilerMaskingEnabled: boolean;
   /** The plugin call; the real one unless a test hands in a stand-in. */
   suggest?: SuggestTipFn;
 };
@@ -127,11 +132,8 @@ export function useReplySuggestTip(a: UseReplySuggestTipArgs): ReplySuggestTipVi
     const answer = aiWrote
       ? buildAnswerCopyText({
           body: exchange.answer,
-          askQuestion: question,
-          appId: a.appId ?? null,
-          appName: a.appName || exchange.appName || null,
-          askedEntity: exchange.askedEntity ?? null,
-          spoilerConsentEffective: exchange.spoilerConsentEffective === true,
+          spoilerMaskingEnabled: a.spoilerMaskingEnabled,
+          ...a.facts,
         }).trim()
       : "";
     if (!answer) {
@@ -156,7 +158,7 @@ export function useReplySuggestTip(a: UseReplySuggestTipArgs): ReplySuggestTipVi
         ),
       (e: unknown) => show(key, { phase: "refused", error: failureText("Could not save the tip.", formatDeckyRpcError(e)) }),
     );
-  }, [a.appId, a.appName, lastExchange, replyKey, show, suggest]);
+  }, [a.appId, a.appName, a.facts, a.spoilerMaskingEnabled, lastExchange, replyKey, show, suggest]);
 
   return { state, onSuggest };
 }

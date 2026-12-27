@@ -33,10 +33,15 @@ const REPLY: LastExchangeSnapshot = {
 const OTHER: LastExchangeSnapshot = { question: "where is the map", answer: "Cornifer sells it in Dirtmouth." };
 const SAVED = { ok: true, file: "hollow-knight-20261025-153012.json", issueUrl: "https://github.com/qd313/bonsAI/issues/new?title=Suggested%20tip%3A%20x" } as const;
 
+/** What the transcript hands over beside the answer: no notes, covers on (MainTabChatTranscript.tipHidesAsCopy.test.tsx has the rest). */
+const GAME = {
+  appId: "367520", appName: "Hollow Knight", spoilerMaskingEnabled: true,
+  facts: { askQuestion: "How do I beat the Mantis Lords?", appId: "367520", appName: "Hollow Knight", askedEntity: null, spoilerConsentEffective: false, protectedNames: [] },
+};
+
 function setup(suggest: SuggestTipFn, exchange: LastExchangeSnapshot | null = REPLY) {
   const view = renderHook(
-    (p: { exchange: LastExchangeSnapshot | null }) =>
-      useReplySuggestTip({ lastExchange: p.exchange, appId: "367520", appName: "Hollow Knight", suggest }),
+    (p: { exchange: LastExchangeSnapshot | null }) => useReplySuggestTip({ lastExchange: p.exchange, ...GAME, suggest }),
     { initialProps: { exchange } },
   );
   const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))));
@@ -146,7 +151,7 @@ describe("Suggest as a tip", () => {
   });
 
   it("with no stand-in it makes the real plugin call: question, answer, app id, game name, kind", async () => {
-    const view = renderHook(() => useReplySuggestTip({ lastExchange: REPLY, appId: "367520", appName: "Hollow Knight" }));
+    const view = renderHook(() => useReplySuggestTip({ lastExchange: REPLY, ...GAME }));
     act(() => view.result.current.onSuggest());
     await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
     const sent = getRpcCallLog().filter((c) => c.method === "suggest_rag_corpus_tip").map((c) => c.args);

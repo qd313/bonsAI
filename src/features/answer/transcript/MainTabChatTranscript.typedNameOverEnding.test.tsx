@@ -36,12 +36,15 @@ function props(question: string, askedEntity: string, more: Partial<MainTabChatT
 const live = (q: string, entity: string) =>
   props(q, entity, { isAsking: true, isStreamingPreview: true, streamDisplayText: `\`\`\`bonsai-spoiler\n${SAID}` });
 
-const stopped = (q: string, entity: string) => props(q, entity, { ollamaResponse: `\`\`\`bonsai-spoiler\n${SAID}\n\`\`\`` });
+/* No notes in any of them, and known: the last poll's empty list is still held after a Stop, and a saved answer has its record. */
+const stopped = (q: string, entity: string) =>
+  props(q, entity, { ollamaResponse: `\`\`\`bonsai-spoiler\n${SAID}\n\`\`\``, liveThinking: { summary: null, reasoning: null, kbAttachedNotes: [] } });
+const NO_NOTES = { route: "ollama", success: true, context_chips: [{ id: "developer" }], overflow_skips: [], kb_attached_notes: [] };
 
 function reopened(q: string, entity: string): MainTabChatTranscriptProps {
   const saved = [
     { id: "u1", role: "user", text: q, created_at: 1, app_id: "367520", app_name: "Hollow Knight" },
-    { id: "a1", role: "assistant", text: `\`\`\`bonsai-spoiler\n${SAID}\n\`\`\``, created_at: 2, app_id: "367520", app_name: "Hollow Knight", asked_entity: entity },
+    { id: "a1", role: "assistant", text: `\`\`\`bonsai-spoiler\n${SAID}\n\`\`\``, created_at: 2, app_id: "367520", app_name: "Hollow Knight", asked_entity: entity, transparency: NO_NOTES },
   ];
   const { collapsed: turns } = turnsToCollapsedTurns(saved as unknown as Parameters<typeof turnsToCollapsedTurns>[0]);
   expect(turns).toHaveLength(1);

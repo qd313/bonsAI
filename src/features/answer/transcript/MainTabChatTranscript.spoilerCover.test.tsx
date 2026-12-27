@@ -488,7 +488,7 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
             },
           ],
         }
-      : undefined,
+      : { route: "ollama", success: true, context_chips: [], overflow_skips: [], kb_attached_notes: [] },
   });
 
   function props(overrides: Partial<MainTabChatTranscriptProps> = {}): MainTabChatTranscriptProps {

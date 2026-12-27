@@ -19,12 +19,17 @@
  * A note the person marked as wrong under an earlier answer (Not really, then Wrong tip,
  * Outdated or Wrong edition) carries "↓ ranked lower by you" after its name in the open block, so a
  * later answer that still used it says why it may sit lower. The back end sets `demoted` on it.
+ *
+ * An open block taller than the screen is read a screen a press, the way the opened thinking is (reasoningBlockReading.ts):
+ * Down and Up leave it only once its end, or its start, is in the readable part. Without that Down went straight past
+ * the lower part of a 461-point note (workshop:test-evidence/plan118-T5-TABS.json).
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { focusPerTurnRow, registerRowNav } from "../../shared/dpad/focusPerTurnRow";
+import { highlightCalls } from "../../shared/dpad/highlightCalls";
 import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../shared/dpad/focusNavigation";
 import { focusUpFromBelowContextChipLadder, queryLiveTurnSlot } from "../../shared/dpad/liveTurnFocusGraph";
 import { getReplyStop } from "../../shared/dpad/replyStopRegistry";
@@ -36,6 +41,7 @@ import { kbNotesUsedByAnswer } from "./kbNoteUsedByAnswer";
 import { tipProperName } from "./tipProperNames";
 import { BONSAI_CHAT_AI_MAX_WIDTH_CSS } from "../../shared/constants";
 import { CREDITS_SHOWN, type CreditsView } from "../answer/details/contextChipsFromSnapshot";
+import { placedByItself, placeReasoningBlockOnLanding, stepReasoningBlock } from "../answer/reasoning/reasoningBlockReading";
 import { textPx } from "../../styles/textPx";
 
 /**
@@ -423,28 +429,41 @@ export function buildKbNotesBlockElement(args: {
   if (!notes.length) return covered ? buildKbNotesCoveredCaption(turnKey) : null;
   const headerLabel = kbNotesHeaderLabel(notes, open);
   const extra = notes.length - 1;
+  const blockEl = () => kbNotesBlockEls.get(turnKey) ?? null;
+  /* Open, a press first reads on in the block; a note that fits has nothing to read on to and the press leaves it. */
+  const moveUp = () => (open && stepReasoningBlock(blockEl(), "up")) || onMoveUp();
+  const moveDown = () => (open && stepReasoningBlock(blockEl(), "down")) || onMoveDown();
   return (
     <div key={`kb-notes-block-${turnKey}`} className="bonsai-kb-notes-block-wrap">
     <Focusable
       className="bonsai-kb-notes-block"
       ref={(el: HTMLElement | null) => registerKbNotesBlockEl(turnKey, el)}
+      /* Open, it stands with its start under the header coming down, and with its end over the bottom bar coming up. */
+      {...highlightCalls(blockEl, () => {
+        const el = blockEl();
+        if (open && el) placeReasoningBlockOnLanding(el);
+      })}
       onOKButton={onToggle}
       onClick={onToggle}
       aria-expanded={open}
       aria-label={open ? `${headerLabel}, hide` : `${headerLabel}, show`}
       {...({
         navRef: kbNotesBlockNav(turnKey),
-        onMoveUp: () => onMoveUp(),
-        onMoveDown: () => onMoveDown(),
+        /* Steam draws its frame at the size the block had when the highlight came, so an opened one kept a small frame
+           that then went off with its start. The block draws its own (answerBubble.ts). */
+        noFocusRing: true,
+        ...(open ? placedByItself : {}),
+        onMoveUp: () => moveUp(),
+        onMoveDown: () => moveDown(),
         /* Left and Right are held: with no handler Steam's own Left carries the ring out of the plugin.
            The first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("notes-block", evt),
         onMoveRight: () => true,
         onButtonDown: (evt: unknown) => {
-          const el = kbNotesBlockEls.get(turnKey);
+          const el = blockEl();
           if (el && !elementHasGamepadFocus(el)) return false;
-          if (isDeckDirectionUpEvent(evt)) return onMoveUp();
-          if (isDeckDirectionDownEvent(evt)) return onMoveDown();
+          if (isDeckDirectionUpEvent(evt)) return moveUp();
+          if (isDeckDirectionDownEvent(evt)) return moveDown();
           return false;
         },
         ...(onCancel

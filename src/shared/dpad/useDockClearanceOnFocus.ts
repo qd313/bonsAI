@@ -13,8 +13,8 @@
  *           owns the evidence for why scrollIntoView is tried FIRST (Steam's scroller erased direct
  *           writes while tokens streamed). The direct write is the fallback here, for when
  *           scrollIntoView leaves the element covered — see liftAboveDock. Does not lift an answer's
- *           own sections, nor the open reasoning block: the D-pad walk places those itself — see
- *           liftForFocus.
+ *           own sections, nor the open reasoning block, nor an opened note: the D-pad walk places those
+ *           itself — see liftForFocus.
  */
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { findTabContentsScroll, panelScrollMax } from "./chatPanelScroll";
@@ -186,6 +186,9 @@ const ANSWER_SECTION_CLASS = "bonsai-answer-stop";
 /** The open Show reasoning block (buildReasoningFoldElement.tsx), a stop read by its own D-pad steps. */
 const REASONING_BLOCK_CLASS = "bonsai-chat-reasoning-block";
 
+/** The "From the notes" box (buildKbNotesBlockElement.tsx): read the same way while it is open, lifted while it is closed. */
+const NOTES_BOX_CLASS = "bonsai-kb-notes-block";
+
 /**
  * What the hook does for one element focus has landed on, on each of its passes: the lift, except for a
  * section of an answer. The D-pad walk places every section it lands on itself (answerBubbleNavigation.ts:
@@ -200,12 +203,13 @@ const REASONING_BLOCK_CLASS = "bonsai-chat-reasoning-block";
  * The open reasoning block is left alone for the same reason: it places itself when the ring
  * lands on it and is then read a screen per press by scrolling, and a pass still pending from the landing
  * (up to 900 ms) asked a block already read past its top for its end, so a quick second Down on a 2,000 px
- * block jumped about 1,300 px of it unread (reasoningBlockReading.ts).
+ * block jumped about 1,300 px of it unread (reasoningBlockReading.ts). An opened note is read by the same steps.
  * Read off the element's own class, not a page search: nothing here chooses where the ring goes.
  * Exported so the answer-walk test setup (src/test-harness/deckAnswerWalk.ts) runs the Deck's decision.
  */
 export function liftForFocus(el: HTMLElement): boolean {
   if (el.classList.contains(ANSWER_SECTION_CLASS) || el.classList.contains(REASONING_BLOCK_CLASS)) return false;
+  if (el.classList.contains(NOTES_BOX_CLASS) && el.getAttribute("aria-expanded") === "true") return false;
   return liftAboveDock(el);
 }
 

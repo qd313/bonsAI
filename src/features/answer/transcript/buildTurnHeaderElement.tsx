@@ -39,6 +39,7 @@ import { buildPictureBadge } from "./pictureBadge";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
+import { noteQuestionPressed, questionIsPlacing } from "./openedQuestion";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
 /** Steam's node round Retry, the way onto it while the page's focus is gone. Only the newest turn draws Retry. */
@@ -319,12 +320,17 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    * the bubble itself.
    */
   if (!onRetry) {
+    /* Opening may give the row Retry, and the row is no stop then: openedQuestion.ts moves the highlight to the words. */
+    const press = () => {
+      if (!expanded) noteQuestionPressed(turnId);
+      onActivate();
+    };
     return (
       <Focusable
         key={`turn-header-${turnId}`}
         className={headerClass}
         ref={outerRef}
-        onActivate={onActivate}
+        onActivate={press}
         aria-expanded={expanded}
         aria-label={QUESTION_ROW_LABEL}
         data-bonsai-turn-id={turnId}
@@ -422,6 +428,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         {...({
           ...OWN_FRAME,
           navRef: questionTextNav(turnId),
+          fnScrollIntoViewHandler: () => questionIsPlacing(turnId), // Steam scrolls to it as ever, but for the opening
           /*
            * Left is the one way onto Retry: Up and Down never land on it. An unclaimed Up is Steam's,
            * and Steam picks Retry, the nearest stop in this row (measured on the Deck), so the text

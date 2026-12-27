@@ -2,7 +2,7 @@
  * Title: The "From the notes" block's own open/closed state
  * Purpose: Own which turns have their "From the notes" block open — independent per turn, since
  * several can reasonably be open at once while scrolling back through a chat — and scroll a
- * block's own header into view the moment it opens.
+ * block's own header into view the moment it opens, or closes with its header off the top.
  * Used for: MainTabChatTranscript, once per chat, handed to every turn's own block.
  * Solves: Keeps the block's per-turn open state and its scroll-on-open effect together, out of
  * the transcript component's own body. Takes no argument: nothing here reaches outside itself.
@@ -13,7 +13,7 @@
  * tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
  */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import { scrollElementTopToPaneTop } from "../../shared/dpad/chatPanelScroll";
+import { findScrollablePanel, scrollElementTopToPaneTop } from "../../shared/dpad/chatPanelScroll";
 
 /*
  * The "From the notes" block, under a reply that used a note from the knowledge base or a shared
@@ -46,15 +46,14 @@ export function useKbNotesFold(): KbNotesFold {
    * scroll back up to read the very first note the press was meant to reveal.
    */
   const kbNotesHeaderElRefs = useRef<Record<string, HTMLElement | null>>({});
-  /** The block that was just opened and has not been scrolled to yet. Closing it again takes the wish back. */
-  const justOpenedKbNotesTurnRef = useRef<string | null>(null);
+  /** The block just opened or closed that has not been looked at yet. A second press at once replaces the first. */
+  const justToggledRef = useRef<{ turnKey: string; opened: boolean } | null>(null);
   /** The frame the scroll is waiting for, or null. */
   const scrollFrameRef = useRef<number | null>(null);
   const toggleKbNotesOpen = (turnKey: string) =>
     setKbNotesOpenByTurn((prev) => {
       const wasOpen = prev[turnKey] ?? KB_NOTES_BLOCK_OPEN_BY_DEFAULT;
-      if (!wasOpen) justOpenedKbNotesTurnRef.current = turnKey;
-      else if (justOpenedKbNotesTurnRef.current === turnKey) justOpenedKbNotesTurnRef.current = null;
+      justToggledRef.current = { turnKey, opened: !wasOpen };
       return { ...prev, [turnKey]: !wasOpen };
     });
   /*
@@ -67,12 +66,15 @@ export function useKbNotesFold(): KbNotesFold {
    * is being written. The header is looked up in the frame, because the redraw may have replaced it.
    */
   useEffect(() => {
-    if (!justOpenedKbNotesTurnRef.current || scrollFrameRef.current !== null) return;
+    if (!justToggledRef.current || scrollFrameRef.current !== null) return;
     scrollFrameRef.current = requestAnimationFrame(() => {
       scrollFrameRef.current = null;
-      const turnKey = justOpenedKbNotesTurnRef.current;
-      justOpenedKbNotesTurnRef.current = null;
-      const header = turnKey ? kbNotesHeaderElRefs.current[turnKey] : null;
+      const toggled = justToggledRef.current;
+      justToggledRef.current = null;
+      const header = toggled ? kbNotesHeaderElRefs.current[toggled.turnKey] : null;
+      // Closed part-way down its text, the block is only its header again, and that is above the screen.
+      const paneTop = header && findScrollablePanel(header)?.getBoundingClientRect().top;
+      if (header && !toggled!.opened && !(header.getBoundingClientRect().top < (paneTop ?? -Infinity))) return;
       // Not scrollIntoView: that honours the pane's 116 px scroll-padding-top and left the header
       // where it already was (see scrollElementTopToPaneTop).
       if (header) scrollElementTopToPaneTop(header);

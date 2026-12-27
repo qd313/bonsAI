@@ -35,6 +35,7 @@ from backend.knowledge.knowledge_base_schema import (  # noqa: E402
     FTS_SYNC_TRIGGERS_SQL,
 )
 from backend.prompts.ollama_prompts import kb_card_names  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 _DRG_APP_ID = "2321470"
 _DRG_APP_NAME = "Deep Rock Galactic: Survivor"
@@ -180,6 +181,7 @@ class SmallLibraryAskSetup:
     """
 
     def setUp(self):
+        stand_in_for_side_questions(self)
         self._dir = Path(tempfile.mkdtemp(prefix="p78a-library-"))
         _build_library(self._dir)
         self.settings = {

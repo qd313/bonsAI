@@ -27,6 +27,7 @@ from whole_ask_support import MODEL, WholeAskHarness  # noqa: E402
 
 from backend.ask import ollama_ask_service  # noqa: E402
 from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 STORY = {"appId": "367520", "appName": "Hollow Knight"}
 QUESTION = "What happens to Hornet at the end?"
@@ -58,6 +59,7 @@ class TheFinishedAndTheSavedAnswer(WholeAskHarness):
 
 class WhileItIsWritten(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
+        stand_in_for_side_questions(self)
         self.start_plugin_with_settings_file()
         self._write_settings({})
         self.plugin._background_state = {"status": "pending", "request_id": 1, "started_at": time.time()}

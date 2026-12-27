@@ -29,6 +29,7 @@ from backend.prompts.answer_depth_blocks import (  # noqa: E402
 )
 from main import Plugin  # noqa: E402
 from test_terse_mode_prompt import _prompt  # noqa: E402  (the shared prompt builder)
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 DEPTH_MARK = "ANSWER DEPTH:"
 PARTS_MARK = "MORE THAN ONE QUESTION"
@@ -140,6 +141,7 @@ class TheRealAskPath(unittest.IsolatedAsyncioTestCase):
     """Built through Plugin.ask_ollama, the function a real Ask goes through, with only the network faked."""
 
     async def asyncSetUp(self):
+        stand_in_for_side_questions(self)
         self.plugin = Plugin()
         self.sent: list[str] = []
 

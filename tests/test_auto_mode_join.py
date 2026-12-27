@@ -31,6 +31,7 @@ from backend.chats.chat_slot_service import append_turn, create_slot, load_slot 
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
 from main import Plugin  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 DECK = "127.0.0.1:11434"
 MODEL = "gemma4:e2b-it-qat"
@@ -111,6 +112,7 @@ class _RealAskHarness(unittest.IsolatedAsyncioTestCase):
         ):
             target.start()
             self.addCleanup(target.stop)
+        stand_in_for_side_questions(self)
 
     def new_chat(self) -> str:
         return create_slot(self.tmp, label="chat")["id"]

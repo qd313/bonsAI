@@ -9,10 +9,12 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 install_fcntl_and_decky_stubs()
 
 from main import Plugin  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 
 class AbortBusyGateTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
+        stand_in_for_side_questions(self)
         self.plugin = Plugin()
 
     async def test_abort_cancels_task_and_allows_new_start(self) -> None:

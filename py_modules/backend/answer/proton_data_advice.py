@@ -8,11 +8,12 @@ Used for: run_game_ai_request() in game_ai_request.py (the note for the AI) and
 check_the_finished_answer() in ask_answer_cleanup.py (the line).
 Solves: The AI often named the wrong folder, and following it could delete saves or every game's
 data.
-Does not: Name one game's folder or its number, or read any of Steam's files. A question can be about
-another game than the one running ("the prefix for Battle.net", "that prefix"), and a wrong folder
-named with certainty is worse than none. It deletes nothing and does not change the AI's words. It is
-matching by words, so an answer that says to clear the folder without naming it gets no line unless
-the question was about it.
+Does not: Put a game's folder or number under an answer by itself, or read any of Steam's files. A
+question can be about another game than the one running ("the prefix for Battle.net", "that
+prefix"), and a wrong folder named with certainty is worse than none. The two lines that do name a
+folder are used only after the person pressed "Look it up" on the card (proton_folder_card.py). It
+deletes nothing and does not change the AI's words. It is matching by words, so an answer that says to
+clear the folder without naming it gets no line unless the question was about it.
 """
 
 from __future__ import annotations
@@ -107,6 +108,28 @@ def proton_data_line() -> str:
         "**bonsAI safety check:** Each game has its own folder in steamapps/compatdata, named with the game's "
         "Steam number. The number is in the game's Properties, under Updates. For a game you added yourself, do "
         "not guess. Never delete all of compatdata. Saves can be inside the folder, so copy it somewhere else first."
+    )
+
+
+def _as_text(name: str) -> str:
+    """A game's name as words in the line: markdown's own marks in it are only letters."""
+    return re.sub(r"([\\`*_\[\]<>])", r"\\\1", name)
+
+
+def proton_data_found_line(name: str, path: str, where: str = "") -> str:
+    """The line that names the folder, after the person confirmed the game."""
+    return (
+        f"**bonsAI safety check:** The Proton data for {_as_text(name)} is in `{path}`{where}. If you delete it, "
+        "delete only that folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first."
+    )
+
+
+def proton_data_none_line(name: str) -> str:
+    """The line for a confirmed game with no Proton folder on this Deck."""
+    return (
+        f"**bonsAI safety check:** I found no Proton folder for {_as_text(name)} on this Deck. Do not delete another "
+        "game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete "
+        "anything."
     )
 
 

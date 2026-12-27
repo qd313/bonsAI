@@ -71,6 +71,7 @@ import {
 import { DrgGlossaryTermChip } from "../../glossary/GlossaryTermChip";
 import { useGlossaryTerms, type DrgGlossaryTerm } from "../../glossary/glossaryStore";
 import { SCRAMBLE_SLOT_MARK } from "../stream/streamScrambleMath";
+import { protonPathCode } from "../../proton-folder/protonPathCode";
 import { textPx } from "../../../styles/textPx";
 
 /** Per-mount counter for spoiler fence ids; only needs to be unique among mounted fences. */
@@ -351,6 +352,8 @@ function buildMdComponents(args: MdArgs): Components {
         );
       }
       const isBlock = typeof className === "string" && className.includes("language-");
+      const folderPath = isBlock ? null : protonPathCode(children);
+      if (folderPath) return folderPath;
       return (
         <code
           className={isBlock ? `bonsai-md-fenced-code ${className || ""}`.trim() : "bonsai-md-inline-code"}

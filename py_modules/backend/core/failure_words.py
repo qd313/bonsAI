@@ -116,6 +116,12 @@ def real_error(error: Any, *behind: Any) -> str:
     return " · ".join([words, *(str(part) for part in behind if part)])
 
 
+def file_error(error: BaseException) -> str:
+    """A failed file write as its own name and words, without the path (it holds the person's home folder)."""
+    words = getattr(error, "strerror", None)
+    return real_error(f"{type(error).__name__}: {words}" if words else type(error).__name__)
+
+
 def address_of(url: str) -> str:
     """``192.168.1.20:11434`` out of an address, with nothing else of it (a password in it stays out)."""
     parts = urllib.parse.urlsplit(url if "//" in url else f"//{url}")

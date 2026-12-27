@@ -23,10 +23,10 @@
  * effects. Keep it there.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { toaster } from "@decky/api";
 import { PULL_MODEL_CATALOG, bytesToGb } from "../pullModelCatalog";
 import { OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP } from "../../settings/bonsaiSettingsSchema";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { loadSavedIp } from "../../plugin-shell/pluginStorage";
 import { getCatalogTags, isCatalogModelTagInList } from "./mergePullModelCatalog";
 import { normalizeInstalledSet } from "./pullModelFilters";
@@ -126,11 +126,7 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
       };
       const couldNotRefresh = (e: unknown) => {
         setSizeSource("offline");
-        toaster.toast({
-          title: "Could not refresh models",
-          body: formatDeckyRpcError(e),
-          duration: 5000,
-        });
+        toastFailure("The model list was not updated", e);
       };
 
       /** A list, or "Ollama is not on this Deck", which is an empty one. Null: it did not answer. */

@@ -21,6 +21,7 @@ import { getSteamInputLexiconEntry } from "./steam-input-lexicon";
 import { jumpToSteamInputEntry } from "./steamInputJump";
 import { SEED_KB_SOURCE_DIR } from "./knowledgeBaseDev";
 import type { usePluginSettings } from "../settings/usePluginSettings";
+import { toastFailure } from "../../shared/failureToast";
 
 type PluginSettings = ReturnType<typeof usePluginSettings>;
 
@@ -59,7 +60,7 @@ export function useDeveloperToolActions({
       });
     } else {
       const hint = entry.breadcrumb.length ? ` ${entry.breadcrumb[0]}` : "";
-      toaster.toast({ title: "Steam Input jump", body: `${result.reason}${hint}`, duration: 6000 });
+      toastFailure("Steam settings did not open", `${result.reason}${hint}`, 6000);
     }
   }, []);
 
@@ -71,11 +72,7 @@ export function useDeveloperToolActions({
       { ok?: boolean; error?: string; install_path?: string; version?: string }
     >("install_rag_corpus_local", { source_dir: SEED_KB_SOURCE_DIR });
     if (!out?.ok) {
-      toaster.toast({
-        title: "Seed knowledge base install failed",
-        body: out?.error ?? "Could not install the seed knowledge base.",
-        duration: 10000,
-      });
+      toastFailure("The seed library was not installed", out?.error ?? "Could not install the seed knowledge base.", 10000);
       return;
     }
     await syncSettingsFromDisk();

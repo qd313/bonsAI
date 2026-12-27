@@ -110,6 +110,7 @@ from backend.ask.ollama_service import (
     spawn_ollama_stop_thread,
 )
 from backend.core.async_task_lifecycle import cancel_and_await
+from backend.core.failure_words import real_error
 from backend.core.stop_downloads_when_off import stop_running_downloads_if_turned_off
 from backend.ask.background_request_state import (
     OMIT as _OMIT_SHORTCUT_SETUP_FIELD,
@@ -1076,14 +1077,16 @@ class Plugin:
             return {
                 "ok": False,
                 "hosts": [],
-                "error": "Discovery timed out. Try again or enter the PC address manually.",
+                "error": "The search for your PC took too long. Try again or type the PC's address.",
+                "detail": "TimeoutError",
             }
-        except Exception:
+        except Exception as exc:
             logger.exception("discover_mdns_ollama_hosts failed")
             return {
                 "ok": False,
                 "hosts": [],
-                "error": "Discovery failed on this device. Use manual PC address or see troubleshooting.",
+                "error": "The search for your PC did not work. Type the PC's address.",
+                "detail": real_error(exc),
             }
 
     # --- Local Ollama install/setup RPC ---

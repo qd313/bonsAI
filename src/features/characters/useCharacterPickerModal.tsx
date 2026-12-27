@@ -15,16 +15,16 @@
  */
 import { useCallback } from "react";
 import { showModal } from "@decky/ui";
-import { toaster } from "@decky/api";
 
 import { CharacterPickerModal } from "./CharacterPickerModal";
-import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout } from "../../shared/deckyCall";
 import {
   normalizeAiCharacterCustomText,
   normalizeAiCharacterPresetId,
 } from "../settings/bonsaiSettingsNormalizers";
 import type { BonsaiSettings } from "../settings/bonsaiSettingsSchema";
 import { patchPendingSessionSettingsSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
+import { toastFailure } from "../../shared/failureToast";
 
 export type UseCharacterPickerModalArgs = {
   aiCharacterRandom: boolean;
@@ -111,11 +111,7 @@ export function useCharacterPickerModal({
             finalizeShowModalAndRestoreActiveTab(() => handle.Close());
           } catch (err: unknown) {
             console.error("save_settings failed (character picker OK)", err);
-            toaster.toast({
-              title: "Character not saved",
-              body: formatDeckyRpcError(err),
-              duration: 5000,
-            });
+            toastFailure("The character was not saved", err);
           }
         }}
       />

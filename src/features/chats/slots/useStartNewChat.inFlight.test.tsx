@@ -2,7 +2,7 @@
  * Title: The + for a new chat cannot make two chats -- tests
  * Purpose: Pin what the Deck check looks at: with fewer than ten chats, two presses of New chat before the
  *          first create has answered send one `create_chat_slot` (not two), a press after it has answered
- *          sends another, and a create that fails shows a "Could not start a new chat" toast and frees
+ *          sends another, and a create that fails shows a "The new chat could not be made" toast and frees
  *          the guard so the next press works. Two hook copies stand in for the chats menu and the + beside
  *          the chat's name, which each call the hook on their own.
  * Used for: useStartNewChat.tsx.
@@ -102,7 +102,7 @@ describe("New chat press while a create is on its way", () => {
       await new Promise((r) => setTimeout(r, 0));
     });
     expect(toaster.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Could not start a new chat", body: expect.stringContaining("back end is asleep") }),
+      expect.objectContaining({ title: "The new chat could not be made", body: expect.stringContaining("back end is asleep") }),
     );
     await act(async () => {
       menu.result.current(null);

@@ -23,7 +23,8 @@ import { useCallback, useRef, type Dispatch, type SetStateAction } from "react";
 import { toaster } from "@decky/api";
 import type { PullModelEntry } from "../pullModelCatalog";
 import { patchPendingSessionSettingsSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import type { PullModelsRoutingOrderSettings } from "./PullModelsModal.types";
 
 export type UsePullModelPinForAskArgs = {
@@ -51,7 +52,7 @@ export type PullModelPinForAsk = {
  * The star moves to the pressed row at the press. The saves run one after another (a press on another
  * row while one is out waits its turn, and the last press wins, since each save puts its own tag first
  * in the order it reads fresh). A save that fails puts the star back on the row of the last save that
- * worked, with the "Could not pin model" notice.
+ * worked, with the "The model for Ask was not changed" notice.
  */
 export function usePullModelPinForAsk(a: UsePullModelPinForAskArgs): PullModelPinForAsk {
   const { pinnedAskTag, setPinBusyTag, setPinnedAskTag } = a;
@@ -112,7 +113,7 @@ export function usePullModelPinForAsk(a: UsePullModelPinForAskArgs): PullModelPi
           // Back to the row of the last save that worked, unless a later press has already moved the star on.
           const back = lastSavedRef.current;
           setPinnedAskTag((cur) => (cur === tag ? back : cur));
-          toaster.toast({ title: "Could not pin model", body: formatDeckyRpcError(e), duration: 4000 });
+          toastFailure("The model for Ask was not changed", e, 4000);
         } finally {
           outRef.current -= 1;
           if (outRef.current === 0) setPinBusyTag(null);

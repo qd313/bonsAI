@@ -25,16 +25,19 @@ import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
 import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { permissionBridge } from "../permissions/savePermission";
-import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout } from "../../shared/deckyCall";
 import { desktopNoteAnswer } from "./desktopNoteAnswer";
 import { checklistIsFromElsewhere } from "../strategy/strategyChecklist";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
+import { toastFailure } from "../../shared/failureToast";
 
 type AppendDesktopNoteResult = {
   success: boolean;
   path?: string;
   error?: string;
+  /** Why the file could not be written, in the error's own words, with no path. */
+  real_error?: string;
 };
 
 /** Only the fields the note needs, so the hook does not depend on the Ask slice's shape. */
@@ -134,10 +137,11 @@ export function useDesktopNoteSaveModal({
                 toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
                 finalizeShowModalAndRestoreActiveTab(() => handle.Close());
               } else {
-                toaster.toast({ title: "Save failed", body: result.error ?? "Unknown error.", duration: 5000 });
+                if (result.real_error) toastFailure("The note was not saved", result.real_error);
+                else toaster.toast({ title: "The note was not saved", body: result.error ?? "Unknown error.", duration: 5000 });
               }
             } catch (e: unknown) {
-              toaster.toast({ title: "Save failed", body: formatDeckyRpcError(e), duration: 5000 });
+              toastFailure("The note was not saved", e);
             }
           }}
         />,

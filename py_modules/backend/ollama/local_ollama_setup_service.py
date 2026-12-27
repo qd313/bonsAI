@@ -107,7 +107,7 @@ from backend.ollama import ollama_pull_resume_service
 from backend.ollama.ollama_pull_cancel_watch import CancelWatch
 from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
-from backend.ollama.ollama_pull_failure_words import note_plain_pull_end
+from backend.ollama.ollama_pull_failure_words import AI_DID_NOT_START, KEYS_NOT_MADE, note_plain_pull_end
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
 from backend.ollama.ollama_catalog_service import keep_own_library_for_update
@@ -475,7 +475,7 @@ def recover_loopback_ollama_listening(
     _prepend_home_local_bin_to_environ(shell_log)
     ollama_bin = resolve_ollama_executable()
     if not ollama_bin:
-        shell_log("[bonsAI] ``ollama`` not found on PATH — use Starter setup to install.")
+        shell_log("[bonsAI] ``ollama`` not found on PATH — press Install Ollama on the AI tab.")
         return False
 
     return ensure_ollama_server_listening_before_pull(
@@ -955,19 +955,13 @@ async def run_local_setup(
         if not ok_listen and cancelled():  # a Stop is a Stop, not a failure to start
             raise RuntimeError("Cancelled.")
         if not ok_listen:
-            raise RuntimeError(
-                "Ollama server is not running on localhost:11434 — ``ollama pull`` needs the API. "
-                "Opening Desktop Konsole and running ``ollama serve`` once fixes this."
-            )
+            raise RuntimeError(AI_DID_NOT_START)
 
         ok_home = await asyncio.to_thread(lambda: ensure_ollama_cli_home_ready(log, ollama_bin, cancelled))
         if not ok_home and cancelled():  # a Stop is a Stop, not a failure to start
             raise RuntimeError("Cancelled.")
         if not ok_home:
-            raise RuntimeError(
-                "Ollama home directory could not be initialized (~/.ollama/id_ed25519 missing). "
-                "Tap Install Ollama on the AI tab or run ``ollama serve`` once in Konsole."
-            )
+            raise RuntimeError(KEYS_NOT_MADE)
 
         skipped_copies = 0
         if is_update_installed:

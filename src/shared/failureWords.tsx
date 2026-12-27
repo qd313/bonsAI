@@ -11,20 +11,24 @@
  * Solves: The maintainer's rule: "When it fails, give the error message. Sugar coating it can be annoying for advanced
  * users. We will cater to both." New people read the first line, advanced ones the second.
  *
- * Does not: Decide what the plain words are, or fit into a pop-up: with one line there, the plain words stand alone.
+ * Does not: Decide what the plain words are. A pop-up gets the pair through failureToast.ts.
  */
 import React from "react";
 import { textPx } from "../styles/textPx";
 
 const MAX_ERROR_LETTERS = 240;
 
-/* In: an error text. Out: one line of at most 240 letters, with no tags, no code marks and, of a traceback, its end. */
+/*
+ * In: an error text. Out: one line of at most 240 letters, with no tags, no code marks and, of a traceback, its end.
+ * A home folder reads "~" and a machine's address "(address)": neither is put on the screen.
+ */
 export function errorLine(raw: string): string {
   let words = raw.replace(/`/g, "");
   if (words.includes("Traceback (most recent call last)")) {
     words = words.split("\n").filter((line) => line.trim()).pop() ?? words;
   }
   words = words.replace(/<[/!?a-z][^<>]{0,300}>/gi, " ").replace(/\s+/g, " ").trim();
+  words = words.replace(/\/home\/[^/\s'":]+/g, "~").replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, "(address)");
   return words.length > MAX_ERROR_LETTERS ? `${words.slice(0, MAX_ERROR_LETTERS - 1).trimEnd()}…` : words;
 }
 
@@ -69,5 +73,16 @@ export function RealError(props: { text: string; style?: React.CSSProperties }) 
     >
       {props.text}
     </div>
+  );
+}
+
+/* A text that may hold the pair, drawn: its plain words, and the real error small below them when there is one. */
+export function FailureLines(props: { text: string; style?: React.CSSProperties }) {
+  const { plain, error } = splitFailure(props.text);
+  return (
+    <>
+      {plain}
+      <RealError text={error} style={props.style} />
+    </>
   );
 }

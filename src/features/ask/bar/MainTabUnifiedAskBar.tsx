@@ -138,6 +138,7 @@ import {
   type NavRefHolder,
 } from "../../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../../styles/textPx";
+import { FailureLines, splitFailure } from "../../../shared/failureWords";
 
 /** The dot on the mode button's corner. */
 const OVERRULED_DOT_STYLE: React.CSSProperties = {
@@ -903,7 +904,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
       >
         Closing this menu and capturing a game screenshot…
       </div>
-    ) : mediaError && onNavigateToPermissions ? (
+    ) : mediaError && onNavigateToPermissions && !splitFailure(mediaError).error ? (
       <div className="bonsai-full-bleed-row" style={fullBleedRowStyle}>
         <PermissionDenyAction
           capability={screenshotMediaErrorCapability(mediaError)}
@@ -924,7 +925,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
           color: "#f09a8d",
         }}
       >
-        {mediaError}
+        <FailureLines text={mediaError} />
       </div>
     )}
   </PanelSectionRow>

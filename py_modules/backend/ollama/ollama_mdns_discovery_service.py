@@ -13,6 +13,7 @@ import struct
 import time
 from typing import Any
 
+from backend.core.failure_words import real_error
 from backend.ollama.local_ollama_setup_service import probe_ollama_http_ok
 
 OLLAMA_MDNS_SERVICE = "_ollama._tcp.local."
@@ -181,8 +182,8 @@ def discover_mdns_ollama_hosts(timeout_seconds: float = 8.0) -> dict[str, Any]:
         return {
             "ok": False,
             "hosts": [],
-            "error": "mDNS socket unavailable on this device.",
-            "detail": str(exc)[:120],
+            "error": "This Deck could not search your network. Type the PC's address.",
+            "detail": real_error(exc),
         }
 
     try:

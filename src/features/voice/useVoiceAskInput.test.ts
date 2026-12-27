@@ -302,7 +302,7 @@ describe("useVoiceAskInput when the speech model is still downloading", () => {
       await new Promise((r) => setTimeout(r, 30));
     });
     expect(toaster.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Voice input unavailable", body: line }),
+      expect.objectContaining({ title: "Voice input did not start", body: line }),
     );
     expect(result.current.voiceRecording).toBe(false);
     expect(result.current.voiceStarting).toBe(false);

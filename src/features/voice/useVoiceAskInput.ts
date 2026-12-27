@@ -25,13 +25,13 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { call, toaster } from "@decky/api";
 
-import { formatDeckyRpcError } from "../../shared/deckyCall";
 import { whenAButtonFillsTheBox } from "../ask/flow/questionBox";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { offerVoiceDownloads, VOICE_DOWNLOAD_MISSING_CODES } from "./voiceFirstUseOffer";
 import { useVoiceTranscription, type VoiceStopOutcome } from "./useVoiceTranscription";
 import type { UiStringVars } from "../../shared/i18n/catalog";
 import type { UiStringKey } from "../../shared/i18n/keys";
+import { toastFailure } from "../../shared/failureToast";
 
 export type UseVoiceAskInputArgs = {
   /** Transcribed text is written straight into the unified Ask field. */
@@ -132,11 +132,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     (e: unknown) => {
       setVoiceRecording(false);
       setVoiceFinishing(false);
-      toaster.toast({
-        title: a.uiT("toast.voiceInputError.title"),
-        body: formatDeckyRpcError(e),
-        duration: 5000,
-      });
+      toastFailure(a.uiT("toast.voiceInputError.title"), e);
     },
     [a.uiT],
   );
@@ -321,11 +317,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
           void offerVoiceDownloads();
           return;
         }
-        toaster.toast({
-          title: "Voice input unavailable",
-          body: e instanceof Error ? e.message : formatDeckyRpcError(e),
-          duration: 5500,
-        });
+        toastFailure("Voice input did not start", e, 5500);
       });
   }, [
     a.isAsking,

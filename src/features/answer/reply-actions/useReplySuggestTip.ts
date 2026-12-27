@@ -25,6 +25,7 @@ import { formatDeckyRpcError } from "../../../shared/deckyCall";
 import { suggestRagCorpusTip, type SuggestTipRequest, type SuggestTipResult } from "../../knowledge-library/suggestTipApi";
 import { isChecklistAloneAnswer, isUnreadChoicesAnswer } from "../transcript/noWordsAnswer";
 import { buildAnswerCopyText } from "./answerCopyText";
+import { failureText } from "../../../shared/failureWords";
 
 /** The plugin call, handed in so a test can stand in for it. */
 export type SuggestTipFn = (req: SuggestTipRequest) => Promise<SuggestTipResult>;
@@ -153,7 +154,7 @@ export function useReplySuggestTip(a: UseReplySuggestTipArgs): ReplySuggestTipVi
             ? { phase: "saved", file: res.file, issueUrl: res.issueUrl }
             : { phase: "refused", error: res.error },
         ),
-      (e: unknown) => show(key, { phase: "refused", error: `Could not save the tip: ${formatDeckyRpcError(e)}` }),
+      (e: unknown) => show(key, { phase: "refused", error: failureText("Could not save the tip.", formatDeckyRpcError(e)) }),
     );
   }, [a.appId, a.appName, lastExchange, replyKey, show, suggest]);
 

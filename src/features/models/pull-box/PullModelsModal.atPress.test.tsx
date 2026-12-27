@@ -42,7 +42,7 @@ afterEach(() => {
 // Purpose: Pins the press: pressing a model's star in Browse models puts the star on that row
 // at the press, not only after the settings have been read and written again. The real screen is drawn,
 // the calls after the press are held unanswered, and the test reads the star straight after the click.
-// A failed save puts the star back on the row it was on, with the "Could not pin model" notice. A press on
+// A failed save puts the star back on the row it was on, with the "The model for Ask was not changed" notice. A press on
 // another row while a save is out is not lost: it waits its turn and the last press ends up saved first.
 //
 // Does not: prove the saved order for the Pictures list or the session note (usePullModelPinForAsk.test.tsx).
@@ -110,7 +110,7 @@ afterEach(() => {
       await act(async () => {
         fireEvent.click(star(container, "gemma4:e2b-it-qat"));
       });
-      await waitFor(() => expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Could not pin model" })));
+      await waitFor(() => expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "The model for Ask was not changed" })));
       await waitFor(() => expect(starredRows(container)).toEqual(["qwen3:4b"]));
     });
 
@@ -192,7 +192,7 @@ afterEach(() => {
       await act(async () => {
         fireEvent.click(button(container, "Move qwen2.5vl:3b up"));
       });
-      await waitFor(() => expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Could not save the order" })));
+      await waitFor(() => expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "The new order was not saved" })));
       await waitFor(() => expect(placeOf(container, "qwen2.5vl:3b")).toBe("2"));
       expect(placeOf(container, "gemma4:e2b-it-qat")).toBe("1");
     });

@@ -34,6 +34,7 @@ import { takeAboveTheChat } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
+import { FailureLines } from "../../shared/failureWords";
 import { textPx } from "../../styles/textPx";
 import { localSetupStageLine } from "../ai-connection/localSetupStageLine";
 import type { LocalOllamaSetupStatus } from "../ai-connection/OllamaWhereAiRunsSection.types";
@@ -142,7 +143,9 @@ function FirstRunSetupCard(): React.ReactElement | null {
   return (
     <div style={CARD_STYLE} data-bonsai-first-run-card="" aria-live="polite">
       <div style={{ fontSize: textPx(12.5), fontWeight: 700, color: "#ffffff", marginBottom: 3 }}>{view.title}</div>
-      <div style={{ color: TONE_COLOR[view.tone], minHeight: 30, overflowWrap: "anywhere" }}>{view.line}</div>
+      <div style={{ color: TONE_COLOR[view.tone], minHeight: 30, overflowWrap: "anywhere" }}>
+        <FailureLines text={view.line} />
+      </div>
       {view.bar !== null ? (
         <div style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,.12)", margin: "6px 0", overflow: "hidden" }} aria-hidden>
           <i style={{ display: "block", height: "100%", width: `${view.bar}%`, background: "rgba(156,231,255,.7)" }} />

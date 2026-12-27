@@ -28,6 +28,7 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 import { showModal } from "@decky/ui";
 import { TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { failureText } from "../../shared/failureWords";
 import type { MdnsOllamaHost, MdnsDiscoveryResult } from "./OllamaWhereAiRunsSection.types";
 import {
   MDNS_DISCOVERY_TIMEOUT_SECONDS,
@@ -95,13 +96,13 @@ export function useMdnsOllamaDiscovery({
       if (hosts.length > 0) {
         searchStore.finish(hosts, null);
       } else {
-        searchStore.finish(
-          [],
-          (result.hint || result.error || "No Ollama services found via mDNS on this network.").trim()
-        );
+        const said = (result.hint || result.error || "No Ollama services found via mDNS on this network.").trim();
+        searchStore.finish([], result.error ? failureText(said, result.detail ?? "") : said);
       }
     } catch (e: unknown) {
-      searchStore.finish([], formatDeckyRpcError(e));
+      const error = formatDeckyRpcError(e);
+      console.error("[bonsAI] discover_mdns_ollama_hosts", error);
+      searchStore.finish([], failureText("The search for your PC did not work.", error));
     }
   }, [searchStore]);
 

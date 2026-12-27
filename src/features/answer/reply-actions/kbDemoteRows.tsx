@@ -68,6 +68,7 @@ import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry"
 import { registerReplyStop, replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { formatDeckyRpcError } from "../../../shared/deckyCall";
 import { kbNoteDisplayName } from "../../knowledge-library/buildKbNotesBlockElement";
+import { FailureLines } from "../../../shared/failureWords";
 
 /** The three reasons, in the order drawn. The ids are the back end's (the feedback log and the demote store). */
 export type DemoteReasonId = "wrong_tip" | "outdated" | "wrong_edition";
@@ -365,7 +366,7 @@ export function renderDemoteRows(a: DemoteRowsArgs): React.ReactElement {
   const state = view.state;
   const error = state.error ? (
     <div className="bonsai-chat-reply-chip-error bonsai-kb-demote-error" role="alert">
-      {state.error}
+      <FailureLines text={state.error} />
     </div>
   ) : null;
 

@@ -26,7 +26,8 @@
  */
 import { useCallback, useEffect } from "react";
 import { toaster } from "@decky/api";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
+import { toastFailure } from "../../shared/failureToast";
 import type { OllamaLocalAutostartStatus } from "./OllamaWhereAiRunsSection.types";
 
 /**
@@ -65,25 +66,21 @@ export function useOllamaLocalAutostart({
     (next: boolean) => {
       setOllamaLocalAutostart(next);
       setAutostartBusy(true);
-      callDeckyWithTimeout<[boolean], { ok?: boolean; changed?: boolean; message?: string; reason?: string }>(
+      const notChanged = "The startup setting did not change";
+      callDeckyWithTimeout<[boolean], { ok?: boolean; changed?: boolean; message?: string; reason?: string; error?: string }>(
         "apply_ollama_local_autostart",
         [next],
         DECKY_RPC_TIMEOUT_MS
       )
         .then((out) => {
+          if (out?.ok === false && out.error) return toastFailure(notChanged, out.error, 6000);
           toaster.toast({
             title: next ? "Start the AI with the Deck" : "Startup entry turned off",
             body: out?.message ?? out?.reason ?? "Done.",
             duration: 5000,
           });
         })
-        .catch((e: unknown) => {
-          toaster.toast({
-            title: "Could not change the startup entry",
-            body: formatDeckyRpcError(e),
-            duration: 6000,
-          });
-        })
+        .catch((e: unknown) => toastFailure(notChanged, e, 6000))
         .finally(() => {
           setAutostartBusy(false);
           refreshAutostartStatus();

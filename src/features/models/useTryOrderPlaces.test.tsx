@@ -217,7 +217,7 @@ describe("a place change saves at once", () => {
     await act(async () => {
       await box.latest!.move("a:1b", 1);
     });
-    expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Could not save the order" }));
+    expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "The new order was not saved" }));
     expect(box.latest!.placeOf("a:1b")).toBe(1);
   });
 

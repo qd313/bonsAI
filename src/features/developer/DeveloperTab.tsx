@@ -50,10 +50,8 @@
  *    chips always decode and answers always scramble, so there is nothing to set.)
  */
 import React from "react";
-import { toaster } from "@decky/api";
 import { PanelSection } from "@decky/ui";
 import type { DesktopAppLogLevel, TabResumeMode } from "../settings/bonsaiSettingsSchema";
-import { formatDeckyRpcError } from "../../shared/deckyCall";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
 import { FoldAllButton } from "../folded-tabs/FoldAllButton";
@@ -72,6 +70,7 @@ import { tuningRows, type AnswerTuning } from "./developerRowsTuning";
 import { useDeveloperTabFocus } from "./useDeveloperTabFocus";
 import { useOpenSectionsAsYouWalk } from "../settings/openSectionsAsYouWalkSignal";
 import type { DeveloperConnectionStatus } from "../ai-connection/developerConnectionStatus";
+import { toastFailure } from "../../shared/failureToast";
 
 export type { DeveloperConnectionStatus };
 
@@ -131,11 +130,7 @@ export const DeveloperTab: React.FC<DeveloperTabProps> = (props) => {
     setSeedKbBusy(true);
     void onInstallSeedKnowledgeBase()
       .catch((e: unknown) => {
-        toaster.toast({
-          title: "Seed KB install failed",
-          body: formatDeckyRpcError(e),
-          duration: 8000,
-        });
+        toastFailure("The seed library was not installed", e, 8000);
       })
       .finally(() => setSeedKbBusy(false));
   };

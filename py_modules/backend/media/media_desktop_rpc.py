@@ -110,7 +110,8 @@ async def append_desktop_debug_note(self, payload: Any = None):
     result = await loop.run_in_executor(None, _run)
     if result.get("ok"):
         return {"success": True, "path": result.get("path", "")}
-    return {"success": False, "error": str(result.get("error", "Write failed."))}
+    real_error = str(result.get("real_error") or "")
+    return {"success": False, "error": str(result.get("error", "Write failed.")), "real_error": real_error}
 
 async def append_desktop_chat_event(self, payload: Any = None):
     """Append Ask or AI response lines to daily UTC chat file under ~/Desktop/bonsAI_logs/."""

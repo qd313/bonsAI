@@ -19,6 +19,7 @@
 import { useEffect } from "react";
 
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
+import { splitFailure } from "../../shared/failureWords";
 import { endJob, publishJob, runningJob, type JobFace, type JobResult } from "../downloads/runningJobs";
 import { KEEP_AWAKE_LINE } from "../downloads/statusJob";
 import { createPacedFollower } from "../downloads/stoppingPace";
@@ -54,7 +55,7 @@ function resultOf(st: LocalOllamaSetupStatus | null): JobResult | undefined {
   const error = (st.error ?? "").replace(/`+/g, "").trim();
   if (st.phase === "done" && !error) return { tone: "ok", title: `${noun} finished`, sentence: (st.result_line ?? "").trim() || "Done." };
   if (st.phase === "cancelled") return { tone: "quiet", title: `${noun} cancelled`, sentence: error || "Cancelled." };
-  if (st.phase === "failed" || st.phase === "done") return { tone: "bad", title: `${noun} failed`, sentence: error || "It did not finish." };
+  if (st.phase === "failed" || st.phase === "done") return { tone: "bad", title: `${noun} failed`, sentence: splitFailure(error).plain || "It did not finish." };
   return undefined;
 }
 

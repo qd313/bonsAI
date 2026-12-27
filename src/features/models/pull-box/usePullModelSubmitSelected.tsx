@@ -26,7 +26,8 @@ import { toaster } from "@decky/api";
 import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { formatSizeGb, type PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { loadSavedIp } from "../../plugin-shell/pluginStorage";
 import { findUnavailableRegistryTags } from "./pullModelFilters";
 import type { CatalogMetadataResponse } from "./PullModelsModal.types";
@@ -137,7 +138,7 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
           });
         }
       } catch (e) {
-        toaster.toast({ title: "Pull failed", body: formatDeckyRpcError(e), duration: 5000 });
+        toastFailure("The download did not start", e);
       } finally {
         setPullBusy(false);
       }

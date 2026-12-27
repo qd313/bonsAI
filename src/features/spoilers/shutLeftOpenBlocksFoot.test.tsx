@@ -189,6 +189,28 @@ describe("the plugin's own lines under an answer whose cover marks went wrong", 
     expect(box.textContent).toContain(said);
   });
 
+  it("are all read when several stand under a box the answer left open, the safety line first of all", () => {
+    const [safety] = lines;
+    const notes = lines.find((l) => l.name === "no close match")!;
+    const left = [
+      `${F}bonsai-spoiler\n${SECRET}${F}\nTo start over, delete your save files.`,
+      `Go left.\n\n${F}bonsai-spoiler\n${SECRET}${F}\nThen delete your save files.`,
+    ];
+    for (const words of left) {
+      for (const written of [under(under(words, safety!.line), notes.line), under(under(words, notes.line), safety!.line)]) {
+        for (const turn of [{}, { spoilerMaskingEnabled: false }]) {
+          const box = draw(written, false, turn);
+          const boxed = [...box.querySelectorAll("pre, code, .bonsai-spoiler-reveal-target")].map((el) => el.textContent).join("\n");
+          for (const line of [safety!, notes]) {
+            expect(box.textContent, written).toContain(plain(line.line));
+            expect(boxed, written).not.toContain(plain(line.line));
+          }
+          if (!("spoilerMaskingEnabled" in turn)) expect(box.textContent, written).not.toContain("your father");
+        }
+      }
+    }
+  });
+
   it("do not take words out of the cover for only starting like a sentence about a picture", () => {
     const said = contract.picture_lines.cases[1]!.line;
     for (const written of [`${cover}${SECRET}\n\n${said} ${SECRET}`, `${cover}${SECRET}\n\n${SECRET} ${said}`]) {

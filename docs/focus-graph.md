@@ -207,6 +207,10 @@ whatever Down from the utility row already reached (the chip grid, a permission 
   Steam's own scroll (`placedByItself`) and the bar's lift (`liftForFocus`) leave it alone. It draws its own white frame,
   for Steam's kept the size of the closed row. *Why:* Down went straight past the lower 170 points of a 461-point note
   (plan 118, 2026-12-27). Pinned by `openedNoteReading.test.tsx`.
+- **A stop that steps through its own height answers a direction in its move handlers only.** Steam sends every press twice
+  to a control: first the button (`onButtonDown`, a number, its answer ignored), then the direction (`onMoveDown`). So
+  `onButtonDown` reads named presses only there (`isDownDeckButtonEvent`, never `isDeckDirectionDownEvent`). *Why:* the
+  first call read the note on to its end and the second left it, in one press, 3 of 3.
 - **It is registered in a map local to its file** (`kbNotesBlockEls`), because `ReplyStopId` in `replyStopRegistry.ts`
   is a closed list this control could not extend. Its header also has its own Steam nav node (`registerRowNav`), so
   every way onto it is Steam's transfer first, and a plain `focus()` is the fallback. With only the plain `focus()`, the
@@ -484,7 +488,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the row's tabindex away, the browser drops the page's focus from it at once, and Steam lets the ring go: no highlight
   anywhere, 2 of 2 (plan 118, 2026-12-27). Only a press on the row does this, never a jump or a new answer. Whichever
   question A opens then stands on screen with the start of its answer, up to half the readable part of the page
-  (`placeOpenedQuestion`), and Steam's own scroll is off for that one landing. The chat's last question, closed, keeps 18 px
+  (`placeOpenedQuestion`), and Steam's own scroll is off for that one landing. **A on the open question closes it and gives
+  the ring back to its row the same way** (`handRingToClosedRow`), for the words go with Retry. *Why:* a plain `focus()`
+  there left no highlight anywhere while the page had no focus, 3 of 3. The chat's last question, closed, keeps 18 px
   under it for its frame. Pinned by `MainTabChatTranscript.openNewest.test.tsx`.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
   saved turn says notes were read or were all off). A opens the notes sheet. Left and Right hold. Down goes to the Show

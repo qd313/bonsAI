@@ -157,7 +157,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 - After you close and reopen Quick Access, the menus at the question box and the Accent menu work, and the highlight shows again on sliders, opened reasoning, "Sum up", underlined words and covers.
 - Down after Ask goes to Stop, one Left in the Session box no longer throws you out of bonsAI, and "Which step goes wrong?" is easier to walk.
 - The white frame goes with a question when you open it, and bonsAI now tries to keep the last lines of the opened thinking above "Show details".
-- Opening the newest question with A no longer loses the highlight, and shows the start of its answer.
+- Opening or closing the newest question with A no longer loses the highlight, and opening it shows the start of its answer.
 - A long note under "From the notes" can be read to its end with the D-pad.
 - The Accent menu no longer throws the Settings page to the top.
 - A finger tap on an underlined word shows its short meaning and no longer asks the AI. Its few seconds now start at your finger, also when the page moves.
@@ -168,7 +168,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 - With the AI on a PC, a picture that is too big no longer tells you to close your game, and the AI models box names the PC even before it answers.
 - A failed install no longer sends you to Konsole. It points at your internet connection and shows the real error.
 - The low-memory warning's numbers agree, and closing the setup window can no longer change where the AI runs.
-- A few white buttons that always looked picked are gray, as is the chosen Speech model. Words that were cut short are whole, "ready 5 min" included at Large text, and the box says "Rename chat". The policy button's frame and the shortcut setup steps are tidied too.
+- A few white buttons that always looked picked are gray, as is the chosen Speech model. Several words that were cut short are whole, "ready 5 min" included at Large text, and the box says "Rename chat". The policy button's frame and the shortcut setup steps are tidied too.
 - Messages such as "Chat not renamed" and "Note saved" wait until the panel is back, so that you can read them.
 
 ### Known limits

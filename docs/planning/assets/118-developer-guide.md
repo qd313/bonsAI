@@ -186,14 +186,13 @@ numbers and skip where there is none.
 - **The hidden-words comparison** ran on the joined code, not only on each piece.
 - **Changes to what the AI is told** were measured on the PC. Another helper wrote the questions first and kept them
   from the builder. Answers were judged without knowing which was which. The pass line was written beforehand.
-- **The full check** grew from 10,243 to 11,450 screen tests and from 6,163 to 6,559 back-end tests, all passing on the
-  final build (`9a546bdbb`).
-- **The Deck.** Six test builds went on it, with stand-in AIs where an answer had to be scripted. Builds found misses no
-  test had shown, among them a cover that stood open on a Quick answer.
-- **Test build 5:** 22 of its 27 rows passed, one ran half (that half passed), four failed: a lost highlight with an
-  unreadable long note, a pop-up hidden by Quick Access, a cut frame (all three mended) and a follow-up after the game is
-  closed (next version).
-- **The last build:** (to fill in: the last Deck round)
+- **The full check** grew from 10,243 to 11,453 screen tests and from 6,163 to 6,559 back-end tests, all passing on the
+  final build (`474a1037d`).
+- **The Deck.** Seven test builds went on it, with stand-in AIs for scripted answers. It found misses no test had shown.
+- **Test build 5:** of 27 rows, 22 passed, one ran half, four failed: a lost highlight with an unreadable long note, a
+  hidden pop-up, a cut frame (all mended) and a follow-up after the game is closed (next version).
+- **The last round:** build 7 missed two highlight rows of ten, the newest question and the long note. Both passed on
+  build 8.
 
 ## 4. What a next person should know
 

@@ -3,7 +3,7 @@
 Written 27 December 2026. The plain version is [the developer guide](118-developer-guide.md). A "package" is one job
 given to one helper. There were about fifty, numbered as in [the briefs](118-lane-briefs.md) and past them. Since 0.7.0
 that is over 300 commits, about 9,400 code lines added and 2,300 removed (tests and documents not counted). Version
-0.7.1, 27 December 2026.
+0.7.1 (`474a1037d`), 27 December 2026.
 
 `…/` stands for `py_modules/backend/`.
 
@@ -100,6 +100,7 @@ Package 28 (notes) is **not** joined. It is on branch `refactor/p118-28-notes`.
 | A box left open behind a bullet, a power block stuck to words | `…/strategy/box_left_open.py`, `…/power/tdp_block.py` | `a5c946f33`, `9e73247ad` |
 | The newest question keeps the highlight, a long note is read to its end | `src/features/answer/transcript/openedQuestion.ts`, `src/features/knowledge-library/buildKbNotesBlockElement.tsx` | `ef6fb2627`, `9f67db066`, `81b9dabeb` |
 | Pop-ups wait for the panel, the policy button's frame | `src/shared/onceThePanelIsBack.ts`, `src/styles/gamepadFocusRing.ts` | `a943cb691`, `f4c6c4d31` |
+| The last mends: one press read once, closing with the focus lost, the back-up warning | `src/features/knowledge-library/buildKbNotesBlockElement.tsx`, `src/features/answer/transcript/openedQuestion.ts`, `src/features/spoilers/shutLeftOpenBlocks.ts` | `d853959aa`, `1d9c26b94`, `474a1037d` |
 
 **Built, not in 0.7.1** (branch `refactor/p118-after`): words after a cover in a list, six small finds, and the
 hidden-words comparison as a tool (`scripts/hidden_words/compare.py`).
@@ -142,14 +143,14 @@ hidden-words comparison as a tool (`scripts/hidden_words/compare.py`).
 
 ## The trial: helpers think one step harder
 
-Counted 27 December, about 14:30, without the last build's rows. The table of runs is in
+Counted 27 December, about 15:40. The table of runs is in
 [the model plan](../33-model-routing.md), section 4b.
 
 | Number | 0.7.0 session | Plan 118 | Worth keeping if |
 |---|---|---|---|
-| Sent back for a repair | 15 of 50 (30 in 100) | 23 of 49 (47 in 100) | 20 in 100 or less |
-| Cost per finished piece, at list price, average | 6.1 dollars | 5.5 dollars | 9.1 or less |
-| Deck checks that miss at the first try | about 1 in 7 | 17 of 118, about 1 in 7 | 1 in 10 or better |
+| Sent back for a repair | 15 of 50 (30 in 100) | 25 of 49 (51 in 100) | 20 in 100 or less |
+| Cost per finished piece, at list price, average | 6.1 dollars | 5.6 dollars | 9.1 or less |
+| Deck checks that miss at the first try | about 1 in 7 | 17 of 124, about 1 in 7 | 1 in 10 or better |
 
 Only the cost is inside its line. It is not a clean test, as the plan said before it started: the work differs. The call is
 yours; [the plan's report](../118-bugs-first-and-settings-by-asking.md#12-the-report) has a recommendation.
@@ -173,6 +174,6 @@ Said plainly, with no blame. Much of this ran at night.
 
 ## Not done
 
-- (to fill in: the last Deck round)
+- Some Deck checks did not run: two more games, Large with everything put back, and one reading of a tall paragraph.
 - Saved Deck walks and README clips (packages 39 and 40), the late-highlight tests (35) and the tidying (36).
 - Settings by asking (37b). Its matching part is on branch `refactor/p118-37a`.

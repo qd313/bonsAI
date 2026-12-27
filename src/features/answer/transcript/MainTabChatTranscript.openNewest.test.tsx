@@ -125,7 +125,14 @@ function pressRow(focused: boolean, pressed: "older" | "newest", answerEnd = 140
   scroll = 0; // the answer above has folded away and the page is that much shorter
   act(() => out.rerender(draw()));
   act(() => void vi.advanceTimersByTime(1200));
-  return { row, out, place: () => row.getBoundingClientRect() };
+  /** A on the words the highlight is on: the question closes. */
+  const close = () => {
+    act(() => void (page.ring() as PanelNavEl).__nav!.onOKButton!());
+    open = null; // as the plugin does: the open question pressed once more
+    act(() => out.rerender(draw()));
+    act(() => void vi.advanceTimersByTime(1200));
+  };
+  return { row, close, place: () => row.getBoundingClientRect() };
 }
 
 const FOCUS = [["kept", true], ["lost", false]] as const;
@@ -148,6 +155,15 @@ describe.each(FOCUS)("the page's focus %s", (_name, focused) => {
     expect(PANE.dock - place().bottom).toBeGreaterThanOrEqual((PANE.dock - PANE.top) / 2);
     /* And no further than that asks: the question does not jump to the top. */
     expect(place().top).toBeGreaterThan(PANE.top + 40);
+  });
+
+  it("A again closes it: the highlight, its frame and the page's focus are on the closed question", () => {
+    const { row, close } = pressRow(focused, "newest");
+    close();
+    expect(row.className).toContain("--collapsed");
+    expect(page.ring()?.className ?? "nothing").toBe(row.className);
+    expect(page.active()?.className).toBe(row.className);
+    expect(framed(row)).toBe(true);
   });
 
   it("Steam's own scroll stays out of the opening, and does its work again afterwards", () => {

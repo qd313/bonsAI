@@ -232,19 +232,28 @@ Build `1d9925e9f` (fingerprint `25e88dca3b576039`), on the Deck 27 December at 1
 | T5-TEN | At ten chats, a question held for the delete box makes its own chat when sent, and none when cancelled. | **PASSED** 27 December on test build 5: sent, the question made its own chat; cancelled, nothing was made and nothing lost (`workshop:test-evidence/plan118-T5-TEN.json`). |
 | T5-TABS | Every tab once, down and up, focus kept and lost: no lost highlight, nothing cut, no button that does nothing. | **FAILED** 27 December on test build 5: A on the closed newest question lost the highlight (2 of 2), that row's frame stood half behind the suggestions, and an opened long note could not be read to its end. Words cut short in places and one button that shows nothing are in the roadmap. Mended in `ef6fb2627`, `9f67db066`, `81b9dabeb`; looks again as **T6-NEWEST** and **T6-NOTE** (`workshop:test-evidence/plan118-T5-TABS.json`). |
 
-## Test build 7: the last build of 0.7.1
+## Test build 7: the round on 0.7.1
 
-Build `9a546bdbb` (fingerprint `f5da5add31aaf6bf`), on the Deck 27 December at 14:20; it says 0.7.1. Build 6 was made but never put on the Deck. A row marked running has no evidence file yet. The sheet also leaves over two more games and Large with everything put back, both from the sheet for build 2, and **T5-LONG-PART**.
+Build `9a546bdbb` (fingerprint `f5da5add31aaf6bf`), on the Deck 27 December at 14:20; it says 0.7.1. Build 6 was made but never put on the Deck, and build 8 replaced build 7 at 15:28. Results below, each from its evidence file. Not run and still owed from earlier sheets: two more games and Large with everything put back (the sheet for build 2), and **T5-LONG-PART**.
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
 | T6-VERSION | Settings, About says "0.7.1". | **PASSED** 27 December: About reads "Version 0.7.1" and the fingerprint matches (`workshop:test-evidence/plan118-T6-VERSION.json`). |
 | T6-REOPEN | A cover that names the boss asked about and another one stays shut on every frame, also after closing and opening, changing chats and reloading. | **PASSED** 27 December: shut on every frame, while written and after each of seven ways back. The other boss was the one the turn's notes protected, not the sheet's (`workshop:test-evidence/plan118-T6-REOPEN.json`). |
-| T6-REOPEN-OWN | A cover that names only the boss asked about still opens by itself, at most a moment late, and the highlight is not lost. | running |
-| T6-TIP | "Suggest as a tip" holds none of the words under a shut cover (never sent). | running |
-| T6-NOTICE | "Chat not renamed", "Chat not deleted" and "Note saved" stand over the panel long enough to read. | running |
-| T6-NEWEST | A on the chat's closed newest question keeps the highlight on it and shows the start of its answer; its frame is whole above the suggestions. | running |
-| T6-NOTE | An opened note longer than the screen can be read to its end and back with the D-pad. | running |
-| T6-GLUED | The power block with words stuck to its closing mark is gone, and the sentence with a name is covered. | running |
-| T6-GRAY | The frame on "Read model policy (README)..." is whole on all four sides. | running |
-| T6-AGAIN | Everything once more, short: asking, Stop, X, a new chat, a suggestion, a cover, "Show details", the thinking, all tabs. Nothing lost or cut that was whole on build 5. | running |
+| T6-REOPEN-OWN | A cover that names only the boss asked about still opens by itself, at most a moment late, and the highlight is not lost. | **Partly**, 27 December: the first half passed, the cover opens by itself, at once or about 0.2 s after the page, and stays open. The second half **could not run**: the plugin never leaves the highlight on the shut cover. Still owed (`workshop:test-evidence/plan118-T6-REOPEN-OWN.json`). |
+| T6-TIP | "Suggest as a tip" holds none of the words under a shut cover (never sent). | **PASSED** 27 December on test build 7: the saved tip holds both open lines and only a "Spoiler hidden" line for the cover; neither the covered sentence nor the name is in the file or the link. Nothing was sent (`workshop:test-evidence/plan118-T6-TIP.json`). |
+| T6-NOTICE | "Chat not renamed", "Chat not deleted" and "Note saved" stand over the panel long enough to read. | **PASSED** 27 December on test build 7: all three come once the panel is back and stand about 4 s, readable (`workshop:test-evidence/plan118-T6-NOTICE.json`). |
+| T6-NEWEST | A on the chat's closed newest question keeps the highlight on it and shows the start of its answer; its frame is whole above the suggestions. | **FAILED** 27 December on test build 7, with the focus lost: the second A closed the newest question and left no highlight, 3 of 3. With the focus kept it passed. Mended in `1d9c26b94`; looks again as **T6-NEWEST-2** (`workshop:test-evidence/plan118-T6-NEWEST.json`). |
+| T6-NOTE | An opened note longer than the screen can be read to its end and back with the D-pad. | **FAILED** 27 December on test build 7, focus kept and lost: the first Down left the box in the same press, with the details open it jumped past part of the note, and Up never showed the note's start. Closing with A passed. Mended in `d853959aa`; looks again as **T6-NOTE-2** (`workshop:test-evidence/plan118-T6-NOTE.json`). |
+| T6-GLUED | The power block with words stuck to its closing mark is gone, and the sentence with a name is covered. | **PASSED** 27 December on test build 7: the power setting on no frame, the sentence with the name under one cover, the first and last line open (`workshop:test-evidence/plan118-T6-GLUED.json`). |
+| T6-GRAY | The frame on "Read model policy (README)..." is whole on all four sides. | **PASSED** 27 December on test build 7: the frame is whole, bottom line included (`workshop:test-evidence/plan118-T6-GRAY.json`). |
+| T6-AGAIN | Everything once more, short: asking, Stop, X, a new chat, a suggestion, a cover, "Show details", the thinking, all tabs. Nothing lost or cut that was whole on build 5. | **PASSED** 27 December on test build 7, but for Stop, which is **unclear**: pressed just as the AI had finished, it said "Stopped — partial answer kept." over a whole answer and hid the buttons until the panel was opened again. In the roadmap; the session judged that it does not stop the release (`workshop:test-evidence/plan118-T6-ONCE-MORE.json`). |
+
+## Test build 8: the two mended rows again
+
+Build `474a1037d` (fingerprint `35e51be63364594d`), on the Deck 27 December since 15:28; it says 0.7.1. Besides the two mends it holds one more that only tests on the PC show: the back-up warning under a cover the AI left open (`474a1037d`).
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T6-NEWEST-2 | A second A on the chat's newest question keeps the highlight on it while the page has no focus. | **PASSED** 27 December on test build 8: closed with the focus lost, the highlight stayed on the question, 3 of 3, and once with the focus kept (`workshop:test-evidence/plan118-T6-NEWEST-2.json`). |
+| T6-NOTE-2 | An opened long note is read to its end and back, one screen a press, the highlight staying on it. | **PASSED** 27 December on test build 8: read to its end and back to its start with the highlight on it, details shut and open, focus kept and lost (`workshop:test-evidence/plan118-T6-NOTE-2.json`). |

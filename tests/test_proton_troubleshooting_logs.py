@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from backend.ask import proton_troubleshooting_logs as ptl
+from backend.ask import steam_libraries as libraries
 from backend.ask.proton_troubleshooting_logs import (
     collect_proton_troubleshooting_logs,
     path_allowed_for_proton_log,
@@ -119,6 +120,16 @@ class LogsInAnotherSteamLibraryTests(unittest.TestCase):
         (self.card / "steamapps").mkdir(parents=True)
         listed = str(self.card).replace("\\", "\\\\")
         (main / "libraryfolders.vdf").write_text(f'"libraryfolders"\n{{ "1" {{ "path" "{listed}" }} }}\n', encoding="utf-8")
+        self._card_is("/dev/mmcblk0p1")
+
+    def _card_is(self, device: str) -> None:
+        """A made-up mount list: which device the library outside the home folder is on."""
+        table = self.root / "mounts"
+        at = os.path.realpath(self.card).replace(os.sep, "/")
+        table.write_text(f"{device} {at} ext4 rw 0 0\n", encoding="utf-8")
+        patcher = patch.object(libraries, "MOUNTS_FILE", str(table))
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def _log(self, library: Path, name: str, words: str) -> Path:
         folder = library / "steamapps" / "compatdata" / "730"
@@ -145,6 +156,11 @@ class LogsInAnotherSteamLibraryTests(unittest.TestCase):
             ["steamapps/compatdata/730/game.log on the SD card", "~/steam-730.log"],
         )
         self.assertNotIn("alice", out["text"] + repr(out["sources"]) + repr(out["warnings"]))
+
+    def test_a_usb_drive_is_not_listed_as_the_sd_card(self) -> None:
+        self._card_is("/dev/sda1")
+        self._log(self.card, "game.log", "err: one\n")
+        self.assertEqual([s["path"] for s in self._collect()["sources"]], ["steamapps/compatdata/730/game.log on another drive"])
 
     def test_a_folder_steam_does_not_list_is_not_read(self) -> None:
         other = self.root / "somewhere"

@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from backend.ask import steam_libraries as libraries
 from backend.ask.proton_data_folder import folder_of, installed_games, steam_libraries
 
 
@@ -56,6 +57,17 @@ def library_list(steam: Path, *libraries: Path) -> None:
         '\t"%d"\n\t{\n\t\t"path"\t\t"%s"\n\t}\n' % (i, lib.as_posix()) for i, lib in enumerate(libraries)
     )
     (steam / "steamapps" / "libraryfolders.vdf").write_text(f'"libraryfolders"\n{{\n{rows}}}\n', encoding="utf-8")
+
+
+def mounted(test: unittest.TestCase, root: Path, *drives: tuple[str, Path]) -> None:
+    """A made-up mount list for this test: ``(device, folder it is mounted on)``, written as Linux writes it."""
+    rows = ["/dev/nvme0n1p5 / btrfs ro 0 0", "tmpfs /run tmpfs rw 0 0"]
+    rows += [f"{device} {os.path.realpath(at).replace(os.sep, '/').replace(' ', chr(92) + '040')} ext4 rw 0 0" for device, at in drives]
+    table = root / "mounts"
+    table.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    patcher = patch.object(libraries, "MOUNTS_FILE", str(table))
+    patcher.start()
+    test.addCleanup(patcher.stop)
 
 
 class SteamOnDisk(unittest.TestCase):
@@ -122,8 +134,30 @@ class FolderTests(SteamOnDisk):
             ("run", "media", "1A2B-3C4D", "SteamLibrary"),
         ):
             with self.subTest(parts=parts):
+                root = self.home.parent.parent
+                mounted(self, root, ("/dev/mmcblk0p1", root.joinpath(*parts[:4] if parts[2] == "deck" else parts[:3])))
                 got = self.portal_in(*parts)[1]
                 self.assertEqual((got.path, got.where), ("steamapps/compatdata/620", " on the SD card"))
+
+    def test_an_external_drive_with_a_long_name_is_not_called_the_card(self):
+        root = self.home.parent.parent
+        drive = root / "run" / "media" / "deck" / "Sams Very Long Backup Drive Of 2024"
+        for device, words in (
+            ("/dev/sda1", " on another drive"),
+            ("/dev/nvme1n1p1", " on another drive"),
+            ("/dev/mmcblk1p1", " on the SD card"),
+            ("/dev/mapper/locked", " on an SD card or another drive"),
+            ("//nas/games", " on an SD card or another drive"),
+        ):
+            with self.subTest(device=device):
+                mounted(self, root, ("/dev/mmcblk0p1", drive.parent / "card"), (device, drive))
+                got = self.portal_in("run", "media", "deck", drive.name)[1]
+                self.assertEqual((got.path, got.where), ("steamapps/compatdata/620", words))
+
+    def test_with_no_mount_list_the_words_are_true_for_a_card_and_a_drive(self):
+        with patch.object(libraries, "MOUNTS_FILE", str(self.home / "no-such-file")):
+            got = self.portal_in("run", "media", "deck", "Games")[1]
+        self.assertEqual(got.where, " on an SD card or another drive")
 
     def test_a_card_with_a_short_plain_path_keeps_it(self):
         card, got = self.portal_in("run", "media", "mmcblk0p1")

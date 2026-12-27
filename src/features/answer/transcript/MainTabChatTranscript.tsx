@@ -499,21 +499,24 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   };
 
   const archivedTransparencyFor = (turn: AskThreadCollapsedTurn, index: number) =>
-    archivedTurnTransparency({
-      turn,
-      index,
-      total: askThreadCollapsed.length,
-      liveSnapshot: transparencySnapshot,
-    });
+    archivedTurnTransparency({ turn, index, total: askThreadCollapsed.length, liveSnapshot: transparencySnapshot });
+  /* A turn's notes for its covers, or null when nobody knows them. The record the newest turn borrows (above) is the last
+     question's, and that one may have been asked in another chat: good enough for Show details, but it says what this
+     turn's covers hold only when it holds this turn's question and answer, word for word as the back end writes both. */
+  const knownNotesOf = (turn: AskThreadCollapsedTurn, index: number) => {
+    const record = archivedTransparencyFor(turn, index);
+    const itsOwn = turn.transparency || (transparencySnapshot?.raw_question?.trim() === turn.question.trim() && transparencySnapshot.final_response?.trim() === turn.answer.trim());
+    return record && itsOwn ? kbAttachedNotesFrom(record) : null;
+  };
   /* What the spoiler un-hide reads for one turn; protectedNames comes off its notes' marks. With nothing
-     running the turn names no game, so its notes' game stands in (gameNameFromAttachedNotes). A turn with no record at
-     all (the next question was asked before the record came, or a chat saved before answers kept one) has notes nobody
+     running the turn names no game, so its notes' game stands in (gameNameFromAttachedNotes). A turn with no record of
+     its own (the next question was asked before the record came, or a chat saved before answers kept one) has notes nobody
      knows, which is not the same as none: its covers wait for a press. */
   const archivedSpoilerFacts = (turn: AskThreadCollapsedTurn, index: number): TurnSpoilerFacts => ({
     askQuestion: turn.question, appId: turn.appId ?? null,
-    appName: turn.appName || gameNameFromAttachedNotes(kbAttachedNotesFrom(archivedTransparencyFor(turn, index))) || null,
+    appName: turn.appName || gameNameFromAttachedNotes(knownNotesOf(turn, index)) || null,
     askedEntity: turn.askedEntity ?? null, spoilerConsentEffective: turn.spoilerConsentEffective === true, spoilerTier,
-    protectedNames: protectedNamesOnceKnown(archivedTransparencyFor(turn, index) && kbAttachedNotesFrom(archivedTransparencyFor(turn, index))),
+    protectedNames: protectedNamesOnceKnown(knownNotesOf(turn, index)),
   });
 
   /*

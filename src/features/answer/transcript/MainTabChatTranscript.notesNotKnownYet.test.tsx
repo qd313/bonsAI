@@ -276,11 +276,36 @@ describe("the older answers of the chat", () => {
     expect(look()).toBe(expected);
   });
 
-  it("the newest one with no record of its own goes by the newest answer's, once that is there", () => {
-    const { unmount } = draw([turn(null)]);
+  /* The newest answer of a chat borrows the record of the last question asked, for Show details. That question may have
+     been asked in another chat. The words are the ones the back end writes: the question and the answer in full. */
+  type Snapshot = NonNullable<MainTabChatTranscriptProps["transparencySnapshot"]>;
+  const lastAsked = (raw_question: string | null, final_response: string | null, notes: KbAttachedNote[]) =>
+    ({ ...record(notes), raw_question, final_response }) as unknown as Snapshot;
+
+  it.each<[string, Snapshot | null, string]>([
+    ["and nothing asked since: shut", null, "shut"],
+    ["and the last question is its own, with no notes: open", lastAsked(QUESTION, ANSWER, []), "open"],
+    ["and the last question is its own, with a protected name: shut", lastAsked(QUESTION, ANSWER, PROTECTED), "shut"],
+    ["and the last question is another chat's: shut", lastAsked("Where is the map?", "In the shop.", HARMLESS), "shut"],
+    ["and the last question is the same one, answered in other words: shut", lastAsked(QUESTION, "Go left.", HARMLESS), "shut"],
+    ["and the last record names no question (a recording): shut", lastAsked(null, null, []), "shut"],
+  ])("the newest one, with no record of its own %s", (_what, last, expected) => {
+    draw([turn(null)], last);
+    expect(look()).toBe(expected);
+    /* Show details borrows as before, whosever record it is. */
+    expect(document.querySelectorAll(".bonsai-chat-details-divider")).toHaveLength(last ? 1 : 0);
+  });
+
+  it("an older question asked again word for word does not count as known by the record of the newest one", () => {
+    draw([turn(null), { ...turn(null), id: "t2" }], lastAsked(QUESTION, ANSWER, []));
     expect(look()).toBe("shut");
-    unmount();
-    draw([turn(null)], record([]) as unknown as MainTabChatTranscriptProps["transparencySnapshot"]);
-    expect(look()).toBe("open");
+  });
+
+  it("the other question's game does not decide either: words beside broken marks stay covered", () => {
+    const loose = "Go left.\n\n```bonsai-spoiler\nPress A.\n```\n```\nThe boss is your father.";
+    const noGame = { ...turn(null), question: "how do I get past the bell", answer: loose, askedEntity: undefined, appId: undefined, appName: undefined };
+    draw([noGame], lastAsked("Any tips?", "Dig.", [note("Dreadnought", { game_title: "Deep Rock Galactic" })]));
+    expect(document.body.textContent).toContain("Go left.");
+    expect(document.body.textContent).not.toContain("your father");
   });
 });

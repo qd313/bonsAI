@@ -9,6 +9,7 @@ from backend.strategy.strategy_checklist_session_service import (
     load_session_store,
     normalize_ask_checklist_state,
     rpc_entry_to_store_payload,
+    sanitize_session_entry,
     sanitize_session_store,
     save_session_store,
     upsert_session_entry,
@@ -35,6 +36,11 @@ class StrategyChecklistSessionServiceTests(unittest.TestCase):
         self.assertIsNotNone(entry)
         self.assertEqual(entry["title"], "Boss tips")
         self.assertEqual(entry["checked_ids"], ["a"])
+
+    def test_a_step_keeps_the_words_it_had_before_a_name_was_taken_out(self):
+        items = [{"id": "1", "label": "Beat this boss", "before": "Beat Hornet"}, {"id": "2", "label": "Rest"}]
+        entry = sanitize_session_entry({"title": "Steps", "items": items, "checked_ids": ["1"]})
+        self.assertEqual(entry["items"], items)
 
     def test_clear_one_app(self):
         store = upsert_session_entry(

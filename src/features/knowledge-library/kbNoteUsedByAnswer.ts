@@ -117,6 +117,8 @@ export function kbNotesUsedByAnswer(
   answer: string | null | undefined,
   question: string | null | undefined
 ): KbAttachedNote[] {
+  /* A held-back note's bare name is there for the covers only (names_only): it is never a used note. */
+  notes = notes.filter((note) => !note.names_only);
   const body = answerBody(answer ?? "");
   if (!notes.length || !body.trim()) return [];
   const questionText = question ?? "";

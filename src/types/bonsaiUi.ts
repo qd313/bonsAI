@@ -92,7 +92,8 @@ export type StrategyGuideBranchesPayload = {
 /** Parsed from Strategy follow-up replies (`bonsai-strategy-checklist` fence). */
 export type StrategyChecklistPayload = {
   title: string;
-  items: { id: string; label: string }[];
+  /** `before`: a step's own words, only when a boss's name was taken out of `label`. Compared, never shown. */
+  items: { id: string; label: string; before?: string }[];
   /** The saved chat and the answer in it the list came with. Both or neither; neither on an older saved list. */
   chatSlotId?: string;
   turnId?: string;

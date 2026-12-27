@@ -230,7 +230,7 @@ import {
   composeDrgGlossaryExplainFurtherQuestion,
   drgGlossaryExplainFurtherThreadDisplay,
 } from "../../glossary/glossaryAsk";
-import { protectedNamesFromNotes, type TurnSpoilerFacts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
+import { protectedNamesOnceKnown, type TurnSpoilerFacts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
 import { gameNameFromAttachedNotes } from "../../spoilers/spoilerTitleProfiles";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 import { useEarlierTurnsPill } from "./useEarlierTurnsPill";
@@ -508,12 +508,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       liveSnapshot: transparencySnapshot,
     });
   /* What the spoiler un-hide reads for one turn; protectedNames comes off its notes' marks. With nothing
-     running the turn names no game, so its notes' game stands in (gameNameFromAttachedNotes). */
+     running the turn names no game, so its notes' game stands in (gameNameFromAttachedNotes). A turn with no record at
+     all (the next question was asked before the record came, or a chat saved before answers kept one) has notes nobody
+     knows, which is not the same as none: its covers wait for a press. */
   const archivedSpoilerFacts = (turn: AskThreadCollapsedTurn, index: number): TurnSpoilerFacts => ({
     askQuestion: turn.question, appId: turn.appId ?? null,
     appName: turn.appName || gameNameFromAttachedNotes(kbAttachedNotesFrom(archivedTransparencyFor(turn, index))) || null,
     askedEntity: turn.askedEntity ?? null, spoilerConsentEffective: turn.spoilerConsentEffective === true,
-    protectedNames: protectedNamesFromNotes(kbAttachedNotesFrom(archivedTransparencyFor(turn, index))),
+    protectedNames: protectedNamesOnceKnown(archivedTransparencyFor(turn, index) && kbAttachedNotesFrom(archivedTransparencyFor(turn, index))),
     spoilerTier,
   });
 
@@ -540,7 +542,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     spoilerConsentEffective: isAsking
       ? ollamaContext?.spoiler_consent === true
       : lastExchange?.spoilerConsentEffective === true,
-    protectedNames: protectedNamesFromNotes(liveKbNotes),
+    /* A finished answer may have notes nobody has told this panel of: it was opened on the answer, so no poll brought a
+       list (every poll of a running question brings one, empty when there are no notes, and it is held past the finish),
+       and the snapshot has not landed, or its call failed. Then no list goes in, which is not the same as an empty one. */
+    protectedNames: protectedNamesOnceKnown(isAsking || transparencySnapshot ? liveKbNotes : liveThinking?.kbAttachedNotes),
     spoilerTier,
   };
   /* The live turn's notes as its block shows them: the ones the answer used, judged on what has arrived (see the

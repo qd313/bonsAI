@@ -201,6 +201,12 @@ whatever Down from the utility row already reached (the chip grid, a permission 
 - **The row never remounts when toggled.** Only its label and a plain body change, so there is nothing to hand the ring
   back to. A spoiler fence's two different elements swapping, or a reasoning fold that mirrors this row, would need the
   hand-over of rule 16.
+- **Open and taller than the screen, it is read a screen a press, by the opened thinking's own steps** (`stepReasoningBlock`,
+  `placeReasoningBlockOnLanding`). Down leaves it once its end stands over the bottom bar, Up once its start is under the
+  header. Coming up it is entered at its end. A note that fits, and the closed row, stay one stop. While it is open,
+  Steam's own scroll (`placedByItself`) and the bar's lift (`liftForFocus`) leave it alone. It draws its own white frame,
+  for Steam's kept the size of the closed row. *Why:* Down went straight past the lower 170 points of a 461-point note
+  (plan 118, 2026-12-27). Pinned by `openedNoteReading.test.tsx`.
 - **It is registered in a map local to its file** (`kbNotesBlockEls`), because `ReplyStopId` in `replyStopRegistry.ts`
   is a closed list this control could not extend. Its header also has its own Steam nav node (`registerRowNav`), so
   every way onto it is Steam's transfer first, and a plain `focus()` is the fallback. With only the plain `focus()`, the
@@ -473,6 +479,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Steam's is off** (`noFocusRing`, `questionBubble.ts`). *Why:* Steam places its frame once, on a layer above the panel,
   and A folds the question above, so the row moves and the frame stayed where it had been, over the answer (plan 118,
   2026-12-27). Pinned by `MainTabChatTranscript.rowFrame.test.tsx`.
+  **A on the newest question while it is closed hands the ring to the words beside Retry, in the commit that opens it**
+  (`landOnOpenedQuestion`, `openedQuestion.ts`, Steam's transfer). *Why:* opened, its row is no stop any more. Steam takes
+  the row's tabindex away, the browser drops the page's focus from it at once, and Steam lets the ring go: no highlight
+  anywhere, 2 of 2 (plan 118, 2026-12-27). Only a press on the row does this, never a jump or a new answer. Whichever
+  question A opens then stands on screen with the start of its answer, up to half the readable part of the page
+  (`placeOpenedQuestion`), and Steam's own scroll is off for that one landing. The chat's last question, closed, keeps 18 px
+  under it for its frame. Pinned by `MainTabChatTranscript.openNewest.test.tsx`.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
   saved turn says notes were read or were all off). A opens the notes sheet. Left and Right hold. Down goes to the Show
   reasoning line, else the answer's first section. Up goes to the question's text. Owner: `NotesReadLine.tsx`,

@@ -451,7 +451,7 @@ verdict does not change.
 
 Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle 3.0 dollars (average 3.7), Opus middle 7.1 (average 9.1), all middle 4.2 (average 6.1).
 
-**Missed on the Deck at the first try:** 17 of 124 rows that ran (about 1 in 7), the same rate as plan 117. Counted from the evidence files: test build 1, 1 of 17; the sheet for build 2, 12 of 64 (one of them a finger half only; the late ones ran on builds 4 and 5); build 3, 1 of 9 new rows; build 4, 0 of 4 new rows; build 5, 3 of 24 new rows; build 7, 0 of 6 new rows (T6-REOPEN-OWN ran half and passed that half). Five more were unclear and are not counted as misses; the session also counted T2-DETAILS, T2-PLACE and T5-CHARACTER as passed where the evidence file says unclear, and T6-AGAIN as passed with its Stop unclear. Second looks at a mended row are left out (19 ran, 6 missed; the two of build 7 are T6-NEWEST and T6-NOTE). With the four second looks of build 7 counted as well it would be 19 of 128, also about 1 in 7.
+**Missed on the Deck at the first try:** 17 of 124 rows that ran (about 1 in 7), the same rate as plan 117. Counted from the evidence files: test build 1, 1 of 17; the sheet for build 2, 12 of 64 (one of them a finger half only; the late ones ran on builds 4 and 5); build 3, 1 of 9 new rows; build 4, 0 of 4 new rows; build 5, 3 of 24 new rows; build 7, 0 of 6 new rows (T6-REOPEN-OWN ran half and passed that half). Five more were unclear and are not counted as misses; the session also counted T2-DETAILS, T2-PLACE and T5-CHARACTER as passed where the evidence file says unclear, and T6-AGAIN as passed with its Stop unclear. Second looks at a mended row are left out (21 ran, 6 missed; T6-NEWEST and T6-NOTE missed on build 7 and both passed on build 8). With the four second looks of build 7 counted as well it would be 19 of 128, also about 1 in 7.
 
 | Package | Model and effort | Minutes | Tokens | Tool calls | Minutes in all | Biggest prompt | $ at list | Sent back | On the Deck |
 |---|---|---|---|---|---|---|---|---|---|
@@ -515,7 +515,7 @@ Plan 117, to set beside it: 15 of 50 builders sent back; per piece Sonnet middle
 | 53 words after a cover in a list | Sonnet 5.6 extra-high | - | - | - | 96 | 413k | 7.18 | **yes** | not in 0.7.1 |
 | 54 six small finds | Sonnet 5.6 high | - | - | - | 29 | 344k | 3.66 | no | not in 0.7.1 |
 | 55 the covers comparison into the repo | Sonnet 5.6 high | - | - | - | 47 | 298k | 3.02 | no | nothing to see |
-| 56 lost highlight, unreadable note end | Opus 5.6 extra-high | - | - | - | 58 | 343k | 7.35 | **yes** | T6-NEWEST, -NOTE failed, mended |
+| 56 lost highlight, unreadable note end | Opus 5.6 extra-high | - | - | - | 58 | 343k | 7.35 | **yes** | T6-NEWEST, -NOTE failed, mended, then passed |
 
 ### 4c. The Sonnet 5.5 trial (2026-09-28, the maintainer's idea)
 

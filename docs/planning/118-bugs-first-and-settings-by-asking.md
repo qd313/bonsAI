@@ -207,7 +207,7 @@ Written 27 December 2026, for you.
 - The D-pad works again in many places after you close and reopen Quick Access.
 - Asked about a game's Proton data, bonsAI names the folder that game really uses.
 
-It is built and every test on the PC passes. On the Deck, test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. The last Deck round: (to fill in: the last Deck round). Nothing is pushed yet.
+It is built and every test on the PC passes. On the Deck, test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. In the last Deck round two checks of ten missed, both the highlight: closing the newest question, and reading a long note. Both are mended and have passed since. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
 
 **What did not get in, and why**
 
@@ -222,11 +222,11 @@ It is built and every test on the PC passes. On the Deck, test build 5 passed 22
 
 | | The 0.7.0 session | This session | Worth keeping if |
 |---|---|---|---|
-| Deck checks that miss at the first try | about 1 in 7 | about 1 in 7 (17 of 118) | 1 in 10 |
-| Pieces sent back for a repair | 30 in 100 | 47 in 100 (23 of 49) | 20 in 100 or less |
-| Usage for each finished piece, list price | 6.1 dollars | 5.5 dollars | 9.1 or less |
+| Deck checks that miss at the first try | about 1 in 7 | about 1 in 7 (17 of 124) | 1 in 10 |
+| Pieces sent back for a repair | 30 in 100 | 51 in 100 (25 of 49) | 20 in 100 or less |
+| Usage for each finished piece, list price | 6.1 dollars | 5.6 dollars | 9.1 or less |
 
-Only the cost is inside its line. Nothing got clearly better. It is not a clean test: the work was different, and the two sessions counted "sent back" a little differently. Counted the old way it is 38 in 100, still worse.
+Only the cost is inside its line. Nothing got clearly better. It is not a clean test: the work was different, and the two sessions counted "sent back" a little differently. Counted the old way it is 41 in 100, still worse.
 
 **My recommendation:** go back to the usual table. Keep two things for hidden words: extra-high effort, and a second reader for every change. The second reader found what the builders did not, such as a small drawing that could freeze the plugin.
 

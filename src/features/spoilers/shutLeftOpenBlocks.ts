@@ -99,13 +99,20 @@ function firstFault(text: string, blocks: Block[], evenEmpty: boolean): Fault | 
   return { at: start, head: text.slice(0, start), lead: text.slice(start, box.from).replace(/[^\s>]/g, " ") };
 }
 
-/** Of `text` as the screen cuts and reads it: whether a box or cover holds `line`, and how many letters are covered. */
-function readInParts(text: string, line: string): { held: boolean; covered: number } {
+const letters = (text: string): number => text.replace(/\s/g, "").length;
+
+/**
+ * Of `text` as the screen cuts and reads it: how many of `own`, the plugin's lines, stand in a box or cover, how many
+ * letters of them are covered, and how many letters are covered in all.
+ */
+function readInParts(text: string, own: string[]): { held: number; ownCovered: number; covered: number } {
   const blocks = cutAnswerSections(text).flatMap((part) => blocksIn(part));
-  const rows = (block: Block) => block.rows.join("\n");
+  const holds = (block: Block, line: string) => block.rows.join("\n").includes(line);
+  const covers = blocks.filter((block) => block.cover);
   return {
-    held: blocks.some((block) => rows(block).includes(line)),
-    covered: blocks.reduce((sum, block) => sum + (block.cover ? rows(block).replace(/\s/g, "").length : 0), 0),
+    held: own.filter((line) => blocks.some((block) => holds(block, line))).length,
+    ownCovered: own.reduce((sum, line) => sum + (covers.some((block) => holds(block, line)) ? letters(line) : 0), 0),
+    covered: covers.reduce((sum, block) => sum + letters(block.rows.join("\n")), 0),
   };
 }
 
@@ -117,15 +124,18 @@ function readInParts(text: string, line: string): { held: boolean; covered: numb
  */
 export function linesBelowAnOpenBox(text: string): string {
   const { words, lines } = splitPluginLines(text);
-  /* The first line that is words: a picture's sentence stands with no dash over it. */
-  const line = lines.split("\n").find((each) => each !== "" && each !== "\u2014");
-  if (!line || !/`{3}|~{3}/.test(words)) return text;
-  const before = readInParts(text, line);
+  /* Every line that is words: a picture's sentence stands with no dash over it, the others with one. */
+  const rows = lines.split("\n").filter((each) => each !== "");
+  const own = rows.filter((each) => each !== "\u2014");
+  if (!own.length || !/`{3}|~{3}/.test(words)) return text;
+  const before = readInParts(text, own);
   if (!before.held) return text;
+  /* What may leave the covers: these lines and their dashes, and not one letter of the answer's own words. */
+  const mayLeave = before.ownCovered + (rows.length - own.length);
   for (const mark of ["```", "````", "`````", "~~~", "~~~~"]) {
     const out = `${words.trimEnd()}\n${mark}${lines}`;
-    const after = readInParts(out, line);
-    if (!after.held && after.covered >= before.covered - line.length) return out;
+    const after = readInParts(out, own);
+    if (!after.held && after.covered >= before.covered - mayLeave) return out;
   }
   return text;
 }

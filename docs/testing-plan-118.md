@@ -255,5 +255,5 @@ Build `474a1037d` (fingerprint `35e51be63364594d`), on the Deck 27 December sinc
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| T6-NEWEST-2 | A second A on the chat's newest question keeps the highlight on it while the page has no focus. | **Owed**: no `plan118-T6-NEWEST-2.json` yet. |
-| T6-NOTE-2 | An opened long note is read to its end and back, one screen a press, the highlight staying on it. | **Owed**: no `plan118-T6-NOTE-2.json` yet. |
+| T6-NEWEST-2 | A second A on the chat's newest question keeps the highlight on it while the page has no focus. | **PASSED** 27 December on test build 8: closed with the focus lost, the highlight stayed on the question, 3 of 3, and once with the focus kept (`workshop:test-evidence/plan118-T6-NEWEST-2.json`). |
+| T6-NOTE-2 | An opened long note is read to its end and back, one screen a press, the highlight staying on it. | **PASSED** 27 December on test build 8: read to its end and back to its start with the highlight on it, details shut and open, focus kept and lost (`workshop:test-evidence/plan118-T6-NOTE-2.json`). |

@@ -5595,3 +5595,17 @@ Found and closed in the same round, so it never stood in the open lists:
   A fault of the new version that 0.7.0 did not have, found by comparing the two. **Still owed:** row **T6-GLUED**.
 
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 7 (`9a546bdbb`), row T6-GLUED, `workshop:test-evidence/plan118-T6-GLUED.json`.
+
+## Closed by plan 118's test build 8 on the Deck, moved 2026-12-27
+
+- ★ `[focus]` **A on the chat's closed newest question lost the highlight, and its frame was cut** — **VERIFY, fixed 2026-12-27 (`ef6fb2627`, `9f67db066`); found on the Deck.**
+  T6-NEWEST missed on build 7: with the focus lost, closing it still lost the highlight (`workshop:test-evidence/plan118-T6-NEWEST.json`).
+  Mended in `1d9c26b94`. **Still owed:** row **T6-NEWEST-2** on build 8.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 8 (`474a1037d`), row T6-NEWEST-2, `workshop:test-evidence/plan118-T6-NEWEST-2.json`. Its frame is whole too, seen on test build 7 and again here.
+
+- ★ `[focus]` **An opened note longer than the screen could not be read to its end** — **VERIFY, fixed 2026-12-27 (`81b9dabeb`); found on the Deck.**
+  T6-NOTE missed on build 7: the first Down left the box in the same press (`workshop:test-evidence/plan118-T6-NOTE.json`).
+  Mended in `d853959aa`. **Still owed:** row **T6-NOTE-2** on build 8.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 8 (`474a1037d`), row T6-NOTE-2, `workshop:test-evidence/plan118-T6-NOTE-2.json`.

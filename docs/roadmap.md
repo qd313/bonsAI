@@ -492,7 +492,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 have results there; the second look on build 8 is owed.
+**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5, 7 and 8 have results there.
 
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
   "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the
@@ -695,12 +695,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   The plugin takes the power line out of the answer and the cover came open with it. No Deck row yet.
 - ★★ `[reply]` **A boss's name could be read while an answer was written, when its note was held back from the AI** — **VERIFY, fixed 2026-12-25 (`fb0c81137`); not yet checked on the Deck.**
   Owes the held-back half of row **P118-06** in [testing-plan-118.md](testing-plan-118.md).
-- ★ `[focus]` **A on the chat's closed newest question lost the highlight, and its frame was cut** — **VERIFY, fixed 2026-12-27 (`ef6fb2627`, `9f67db066`); found on the Deck.**
-  T6-NEWEST missed on build 7: with the focus lost, closing it still lost the highlight (`workshop:test-evidence/plan118-T6-NEWEST.json`).
-  Mended in `1d9c26b94`. **Still owed:** row **T6-NEWEST-2** on build 8.
-- ★ `[focus]` **An opened note longer than the screen could not be read to its end** — **VERIFY, fixed 2026-12-27 (`81b9dabeb`); found on the Deck.**
-  T6-NOTE missed on build 7: the first Down left the box in the same press (`workshop:test-evidence/plan118-T6-NOTE.json`).
-  Mended in `d853959aa`. **Still owed:** row **T6-NOTE-2** on build 8.
 - ★ `[reply]` **A box left open behind a bullet ran over the rest of the answer, and many small boxes were slow** — **VERIFY, fixed 2026-12-27 (`a5c946f33`); found 2026-12-27 (plan 118).**
   230 small boxes took 0.7 s for each piece. No Deck row: tests on the PC.
 - ★★ `[reply]` **Asked for a story's ending, the waiting line, the thinking and the Spy's list could tell it** — **VERIFY, fixed 2026-12-27 (`b4d7feef4`); found 2026-12-27 (plan 118).**

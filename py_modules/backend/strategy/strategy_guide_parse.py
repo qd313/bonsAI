@@ -115,7 +115,16 @@ def find_branch_fence_name(text: str) -> int:
 
 
 def hide_incomplete_strategy_branch_fence(text: str) -> str:
-    """Hide choice boxes and checklists from streaming visible text (both are drawn from the final extract)."""
+    """Hide choice boxes and checklists from streaming visible text (both are drawn from the final extract).
+
+    Over again until nothing changes: a cut takes one list, and an earlier one may stand above it."""
+    shown = _hide_one_list(text)
+    while (again := _hide_one_list(shown)) != shown:
+        shown = again
+    return shown
+
+
+def _hide_one_list(text: str) -> str:
     raw = hide_incomplete_strategy_checklist_fence(text or "")  # every live and stopped answer comes through here
     m = _FENCE_OPEN_RE.search(raw)
     if m:

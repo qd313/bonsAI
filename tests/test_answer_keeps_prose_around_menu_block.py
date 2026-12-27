@@ -35,6 +35,18 @@ def _fence(name: str, body: str, close: bool = True) -> str:
     return f"```{name}\n{body}\n" + ("```" if close else "")
 
 
+class TwoEarlierPlainLists(unittest.TestCase):
+    def test_no_choice_is_left_when_two_plain_lists_stand_before_the_named_one(self) -> None:
+        plain = [_fence(name, BAD_MENU.replace("Vasha", which)) for name, which in (("json", "First"), ("", "Second"))]
+        answer = "\n".join([PROSE, *plain, _fence("bonsai-strategy-branches", BAD_MENU), AFTER])
+        for mode in ("strategy", "speed"):
+            with self.subTest(mode=mode):
+                response = _ask(answer, mode=mode)["response"]
+                for choice in ("The First ending hint", "The Second ending hint", "The Vasha ending hint"):
+                    self.assertNotIn(choice, response)
+                self.assertIn(PROSE, response)
+
+
 class UnreadMenuBlockKeepsTheProse(unittest.TestCase):
     def _assert_no_block(self, response: str) -> None:
         for leaked in ("bonsai-strategy-branches", "The Vasha ending hint", "Where are you stuck", "```"):

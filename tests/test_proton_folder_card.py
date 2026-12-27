@@ -71,6 +71,9 @@ class WhichGameTests(unittest.TestCase):
         self.assertEqual(self.asked("reset the Elden Ring prefix", "3217054920", "Elden Ring"), "")
         self.assertEqual(self.asked("reset the Elden Ring prefix", "", "Elden Ring"), "")
         self.assertEqual(self.asked(QUESTION, "", ""), "")
+        # An emulator with no Steam number: "this game" is nothing Steam lists, a game it names still is.
+        self.assertEqual(self.asked("how do i reset the proton prefix", "", "Emerald Rogue"), "")
+        self.assertEqual(self.asked("reset the Elden Ring prefix", "", "Emerald Rogue"), "1245620")
 
     def test_a_game_steam_does_not_list_is_not_this_game(self):
         self.assertEqual(self.asked(QUESTION, "440", "Team Fortress 2"), "")

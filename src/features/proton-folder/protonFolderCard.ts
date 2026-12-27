@@ -67,7 +67,8 @@ export function askForOffer(answerId: string, turn: AskThreadCollapsedTurn): voi
   offers.set(answerId, null);
   void callDeckyWithTimeout<[string, string, string, string], { app_id?: string; name?: string; line_now?: string }>(
     "check_proton_folder_card",
-    [turn.question, turn.appId ?? "", turn.appName ?? "", turn.answer],
+    /* A game that is only a guess (chatSlotTurns.ts) is not passed on: "this game" then gets no card. */
+    [turn.question, turn.appIdGuessed ? "" : turn.appId ?? "", turn.appNameGuessed ? "" : turn.appName ?? "", turn.answer],
   )
     .then((got) => {
       if (!got?.app_id || !got.name || !got.line_now) return;

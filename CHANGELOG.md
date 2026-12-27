@@ -6,16 +6,20 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
+- [\[0.7.1\] - 2026-12-27](#071---2026-12-27)
+  - [What you will notice first](#what-you-will-notice-first)
+  - [If you update](#if-you-update)
   - [Added](#added)
   - [Changed](#changed)
   - [Fixed](#fixed)
+  - [Known limits](#known-limits)
 - [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
-  - [What you will notice first](#what-you-will-notice-first)
-  - [If you update](#if-you-update)
+  - [What you will notice first](#what-you-will-notice-first-1)
+  - [If you update](#if-you-update-1)
   - [Added](#added-1)
   - [Changed](#changed-1)
   - [Fixed](#fixed-1)
-  - [Known limits](#known-limits)
+  - [Known limits](#known-limits-1)
 - [\[0.6.0\] - 2026-10-23](#060---2026-10-23)
   - [What it does](#what-it-does)
   - [What is different from 0.4.9](#what-is-different-from-049)
@@ -73,6 +77,22 @@ All notable changes to this project are documented in this file.
 <!-- /toc -->
 
 ## [Unreleased]
+
+## [0.7.1] - 2026-12-27
+
+### What you will notice first
+
+A version for repairs. Much of it was found by trying 0.7.0 on a real Deck.
+
+- **Story secrets stay hidden** in many more cases: however the AI writes a boss's name, while the answer is still being written, and in everything that stands beside the answer.
+- **When something fails, you see why:** plain words first, the real error small below.
+- **An AI that stopped answering can be repaired** with one button.
+- **The question box keeps your words and pictures,** and Stop and X do what they say from the first moment.
+- **The highlight finds its way** after you close and reopen Quick Access, and the page stays where you left it.
+
+### If you update
+
+Nothing has to be set up again. Your chats, notes and settings stay as they are.
 
 ### Added
 
@@ -147,6 +167,13 @@ All notable changes to this project are documented in this file.
 - A failed install no longer sends you to Konsole. It points at your internet connection and shows the real error.
 - The low-memory warning's numbers agree, and closing the setup window can no longer change where the AI runs.
 - A few white buttons that always looked picked are gray, as is the chosen Speech model. Words that were cut short are whole, "ready 5 min" included at Large text, and the box says "Rename chat". The policy button's frame and the shortcut setup steps are tidied too.
+- Messages such as "Chat not renamed" and "Note saved" wait until the panel is back, so that you can read them.
+
+### Known limits
+
+- bonsAI knows a boss by the notes it found for your question. When it finds none, a name is hidden only if the AI hides it itself. The same goes for a question about a story's ending that is asked in a way bonsAI does not recognise.
+- "Cancel" in the box "Also install the starter models?" still downloads the AI program. The small print there says so.
+- The small AI on the Deck still makes things up now and then, or names a move you asked it to leave out.
 
 ## [0.7.0] - 2026-12-26
 

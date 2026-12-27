@@ -52,8 +52,13 @@ RELEASED = [f"{lead}{line}\n{after}" for lead in ("", "Hi there.\n") for line in
 HELD = (
     # A correct opener: its closing tag may still come, lines later, and take the words with it.
     "<bonsai-status>Checking the mantis lords\n" + PROSE,
-    # A wrong closing tag on a later line, or further away than a status is long, or with a cover in between.
-    "<bonsai-status>Checking\nthe mantis lords</status>\n" + PROSE,
+    # A wrong closing tag two lines down, or further away than a status is long, or with a cover in between.
+    "<bonsai-status>Checking\nthe mantis\nlords</status>\n" + PROSE,
+    "<bonsai-status>Checking\n" + "the mantis lords " * 15 + "</status>\n" + PROSE,
+    f"<bonsai-status>Checking {B}bonsai-spoiler\nthe boss</status> is your father\nand he is blind\n{B}\n{PROSE}",
+    f"<bonsai-status>Checking\n{T}bonsai-spoiler the boss</status> is your father\nand he is blind\n{T}\n{PROSE}",
+    "<bonsai-status>Checking\nthe spoiler where he is your father</status>\n" + PROSE,
+    "<bonsai-status>Checking\nthe <b>lords</status>\n" + PROSE,
     "<bonsai-status>Checking " + "the mantis lords " * 15 + "</status>\n" + PROSE,
     f"<bonsai-status>Checking {B}bonsai-spoiler the boss</status> is your father\nand he is blind\n{B}\n{PROSE}",
     "<bonsai-status>Checking\nthe ending where he is your father</bonsai-status>\n" + PROSE,
@@ -88,6 +93,34 @@ CORRECT = (
     "No mark at all, </b> and </status> in it.\n" + PROSE,
 )
 
+
+# A right opening tag whose wrong closing tag stands on the next line: (both lines, what the answer starts with).
+NEXT_LINE = (
+    ("<bonsai-status>Checking\nthe mantis lords</status>", "the mantis lords"),
+    ("<bonsai-status>Checking\nthe mantis lords</bonsai-stat>", "the mantis lords"),
+    ("<bonsai-status>Checking\nthe mantis lords</bonsai-stauts>", "the mantis lords"),
+    ("<bonsai-status>\nThe mantis lords</bonsai>", "The mantis lords"),
+    ("<bons you're asking\nabout the lords</bonsai-stat>", "about the lords"),
+)
+
+# Five made-up answers in which the two newer steps showed a hidden word a moment sooner than before. The second text
+# is what the screen was handed before those steps existed: with a cover in the text it must be exactly that again.
+COVERED_AS_BEFORE = (
+    (f"</bonsai-spy-lies> \n{B}bonsai-spoiler\nSECRET one\n{B}\n</bonsai_status>\nb",) * 2,
+    (f"  {B}bonsai-spoiler\n  SECRET one\n  {B}\n<bonsai-status>the mantis lords\n</bonsai-statuss> {T}bonsai-spoiler\nSECRET",
+     f"{B}bonsai-spoiler\n  SECRET one\n  {B}"),
+    (f"````bonsai-spoiler\nSECRET one\n````\n> {B}bonsai-spoiler\n> SECRET one</bonsai-stats>\n> {B}\n"
+     f"<bonsai-status>Checking the lords\n</bonsai-stat>\ncode=1 {T}bonsai-spoiler\nSECRET",
+     f"````bonsai-spoiler\nSECRET one\n````\n> {B}bonsai-spoiler\n> SECRET one</bonsai-stats>\n> {B}"),
+    (f"</stats>\n> {B}bonsai-spoiler\n</bonsai-stauts>\n> SECRET one\n> {B} <bonsai-status></bonsai-stauts>\n"
+     f"- {B}bonsai-spoiler\n  SECRET one\n  {B}\n</bons>\n>",
+     f"</stats>\n> {B}bonsai-spoiler\n</bonsai-stauts>\n> SECRET one\n> {B} \n- {B}bonsai-spoiler\n  SECRET one\n  {B}\n</bons>\n>"),
+    (f"- \n{B}bonsai-spoiler\nSECRET one\n{B}</bonsai-spoiler>{B}bonsai-spoiler{B}bonsai-spoiler\nSECRET one\n"
+     f"</bonsai-stat>\nSECRET two\n{B}\n</bonsai ",
+     f"- \n{B}bonsai-spoiler\nSECRET one\n{B}</bonsai-spoiler>{B}bonsai-spoiler{B}bonsai-spoiler\nSECRET one\n"
+     f"</bonsai-stat>\nSECRET two\n{B}\n</bonsai"),
+)
+_COVER_BEGUN_RE = re.compile(r"\x60{3}|~{3}|spoiler")
 
 MISSPELLED_CLOSER_FIRST = "Checking the lords</bonsai-stat>\nHit the head.\n<bons you're asking\nThen heal."
 
@@ -166,10 +199,45 @@ class WordsAfterARuledOutMarkShowWhileStreaming(unittest.TestCase):
             for shown in _frames(answer):
                 self.assertEqual(_problems(shown), [], shown)
             self.assertEqual(_frames(answer)[-1], f"about the lords\n{PROSE}")
-        # A misspelled closing tag still hides what follows it until the end.
-        for shown in _frames(f"<bonsai-stat>Checking\nthe lords</bonsai-stat>\n{PROSE}"):
-            self.assertEqual(_problems(shown), [], shown)
-            self.assertNotIn("Hit", shown)
+
+    def test_a_wrong_closing_tag_on_the_next_line_lets_the_words_out_at_once(self) -> None:
+        for head, first_words in NEXT_LINE:
+            with self.subTest(head):
+                seen = _screen(f"{head}\n{PROSE}")
+                first = next((i for i, text in enumerate(seen) if text), len(seen))
+                self.assertLessEqual(first, len(head) + 2)
+                self.assertIn(first_words, seen[len(head) + 1])
+
+    def test_and_what_the_screen_gets_then_is_what_the_finished_answer_holds(self) -> None:
+        for head, first_words in NEXT_LINE:
+            answer = f"{head}\n{PROSE}"
+            with self.subTest(answer):
+                finished = _words(extract_final_bonsai_status(answer)[1])
+                self.assertEqual(finished[: len(first_words.split())], first_words.split())
+                for shown in _screen(answer):
+                    self.assertEqual([p for p in _problems(shown) if p != "the words of the status"], [], shown)
+                    self.assertNotIn("Checking", shown)
+                self.assertEqual(_frames(answer)[-1], extract_final_bonsai_status(answer)[1])
+                # From the closing mark on, every frame is that of the same answer without the two marks.
+                plain = f"{first_words}\n{PROSE}"
+                self.assertEqual(_frames(answer)[len(head) - 1 :], _frames(plain)[len(first_words) - 1 :])
+
+    def test_once_a_cover_is_begun_the_next_line_words_wait_as_before(self) -> None:
+        for head, first_words in NEXT_LINE[:-1]:  # the ones with a right opening tag, which waited whole before
+            for after in AFTER[1:]:
+                answer = f"{head}\n{after}"
+                with self.subTest(answer):
+                    for shown in _frames(answer)[_COVER_BEGUN_RE.search(answer).end() - 1 :]:
+                        self.assertEqual(shown, "")
+                    finished = _words(extract_final_bonsai_status(answer)[1])
+                    self.assertEqual(finished[: len(first_words.split())], first_words.split())
+
+    def test_an_answer_with_a_cover_is_written_exactly_as_before(self) -> None:
+        for answer, before in COVERED_AS_BEFORE:
+            with self.subTest(answer):
+                self.assertEqual(extract_bonsai_status(answer)[1], before)
+        # The finished answer keeps the cure.
+        self.assertNotIn("</bonsai_status>", extract_final_bonsai_status(COVERED_AS_BEFORE[0][0])[1])
 
     def test_a_correct_mark_begun_on_the_broken_marks_line_is_waited_for(self) -> None:
         start = "<bons asking <bonsai-status>Checking\nthe ending where he is your father</bonsai-status> more\n"
@@ -218,7 +286,9 @@ class WordsAfterARuledOutMarkShowWhileStreaming(unittest.TestCase):
     def test_every_word_shown_is_in_the_finished_answer_and_never_leaves(self) -> None:
         # The last word of a frame may still be growing, so it is only compared by its first letters.
         odd_closers = (MISSPELLED_CLOSER_FIRST, f"One.</status>\n<bons asking\nTwo.</bonsai-statu>\n<bons asking\n{PROSE}")
-        samples = (*RELEASED, *HELD, *CORRECT, *odd_closers)
+        # Without a cover: where one begins later, the words shown from the next line wait again (see above).
+        next_line = [f"{head}\n{PROSE}" for head, _first in NEXT_LINE]
+        samples = (*RELEASED, *HELD, *CORRECT, *odd_closers, *next_line)
         for answer in samples:
             finished = _words(extract_final_bonsai_status(answer)[1])
             before: list[str] = []

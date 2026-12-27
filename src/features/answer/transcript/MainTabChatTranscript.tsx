@@ -1590,7 +1590,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                * that first thought has landed, and goes once the answer's first words arrive. It has its
                * own clock, so the transcript is not drawn again while its seconds tick.
                */
-              <AnswerWaitLine summary={liveThinking?.summary ?? null} hasNotes={liveKbNotes.length > 0} spoilerMaskingEnabled={strategySpoilerMaskingEnabled} />
+              <AnswerWaitLine summary={liveThinking?.summary ?? null} hasNotes={liveKbNotes.some((note) => !note.names_only)} spoilerMaskingEnabled={strategySpoilerMaskingEnabled} />
             ) : null),
             turnPiece("bubble", expandedTurnKey === "live" && showLiveResponse
               ? renderAnswerBubble(

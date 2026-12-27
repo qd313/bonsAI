@@ -71,6 +71,19 @@ afterEach(() => {
 });
 
 describe("the wait in one line", () => {
+  it("does not claim to read notes when only the names of hidden bosses came with the turn", () => {
+    const name = { name: "Gruz Mother", kind: "", card: "", names_only: true, spoiler_protected: true };
+    const note = { name: "Nail upgrades", kind: "item", card: "Ore and Geo." };
+    const thinkingWith = (kbAttachedNotes: (typeof name | typeof note)[]) =>
+      ({ summary: null, reasoning: null, kbAttachedNotes }) as MainTabChatTranscriptProps["liveThinking"];
+    const { container, rerender } = render(<MainTabChatTranscript {...props({ liveThinking: thinkingWith([name]) })} />);
+    poll(wait({ stage: "reading", elapsed_ms: 2000 }));
+    expect(line(container)!.querySelector("b")!.textContent).toBe("Reading your question");
+
+    rerender(<MainTabChatTranscript {...props({ liveThinking: thinkingWith([name, note]) })} />);
+    expect(line(container)!.querySelector("b")!.textContent).toBe("Reading the notes");
+  });
+
   it("shows nothing in the first 1.2 seconds, then the step in bold and the time left", () => {
     const { container } = render(<MainTabChatTranscript {...props()} />);
     poll(wait());

@@ -23,6 +23,9 @@ const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
  */
 export const ASKED_FOR_THE_ENDING = "*the ending*";
 
+/** Stands in for a turn's protected names while its notes are not known (`protectedNamesOnceKnown`). */
+const NAMES_NOT_KNOWN_YET = "*names not known yet*";
+
 export function extractAskedBeatEntity(question: string): string {
   const raw = (question || "").trim();
   if (!raw) return "";
@@ -91,6 +94,16 @@ export function protectedNamesFromNotes(notes: readonly KbAttachedNote[] | null 
   return (notes ?? [])
     .filter((n) => n.spoiler_protected === true)
     .flatMap((n) => (n.spoiler_short_name ? [n.name, n.spoiler_short_name] : [n.name]));
+}
+
+/**
+ * In: a turn's notes, an empty list when it has none, or null while nobody has said which notes it had.
+ * Out: its protected names, or a stand-in under which no cover opens by itself: nobody can say yet what one holds.
+ * The stand-in travels in the list of names so that all that reads them (the bubble, Copy, the notes block, the choice
+ * buttons) waits alike.
+ */
+export function protectedNamesOnceKnown(notes: readonly KbAttachedNote[] | null | undefined): string[] {
+  return notes ? protectedNamesFromNotes(notes) : [NAMES_NOT_KNOWN_YET];
 }
 
 function squash(text: string): string {
@@ -162,6 +175,8 @@ export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerO
   const names = opts.protectedNames ?? [];
   if (names.some((name) => namesInText(fenceText, name)) || readsAsAName(fenceText, names)) return false;
   const consent = opts.spoilerConsentEffective === true;
+  /* Nor while the names are not known: consent and a game with no story wait too, since a protected name outranks both. */
+  if (names.includes(NAMES_NOT_KNOWN_YET)) return false;
   if (consent) return true;
   if (noStoryRuleOpensEverything(opts)) return true;
   /* A cover put over broken marks holds words nobody can place: a name in them opens nothing. */

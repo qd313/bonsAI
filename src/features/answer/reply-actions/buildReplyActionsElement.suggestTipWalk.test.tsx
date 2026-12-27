@@ -64,7 +64,8 @@ function Row(props: { suggest: SuggestTipFn }): React.ReactElement | null {
     askMode: "strategy",
     pendingReplyFollowUpRef: { current: null },
   });
-  const tip = useReplySuggestTip({ lastExchange: REPLY, appId: "367520", appName: "Hollow Knight", suggest: props.suggest });
+  const facts = { askQuestion: REPLY.question, appId: "367520", appName: "Hollow Knight", askedEntity: null, spoilerConsentEffective: false, protectedNames: [] };
+  const tip = useReplySuggestTip({ lastExchange: REPLY, appId: "367520", appName: "Hollow Knight", facts, spoilerMaskingEnabled: true, suggest: props.suggest });
   return buildReplyActionsElement({
     replyKey: TURN,
     rating: fb.liveReplyFeedbackRating,

@@ -443,7 +443,7 @@ verdict does not change.
 | Bookkeeping | Sonnet 5.6 medium | n/a (documents) |
 | Second opinions | Opus 5.6 max | n/a |
 
-**Plan 118 helper runs (2026-12-26 and 27), so far.** The trial: each helper thinks one step harder than in plan 117. No verdict yet: the work is not finished, and most of it has not been on the Deck.
+**Plan 118 helper runs (2026-12-26 and 27), so far.** The trial: each helper thinks one step harder than in plan 117. No verdict yet: the work is not finished, and test build 4 and the last rows of build 2 have still to be read.
 
 **How it is counted.** Minutes, tokens and tool calls are as the session noted them at the first report ("-": not noted). "In all", the biggest prompt and dollars at list price are counted from each helper's log by the session's counting script (`count_runs.py` in its scratch folder), on 27 December at about 08:10, repairs and follow-ups included. "Sent back" means the session, a second opinion or the Deck asked for a repair of the package's own piece, also when a fresh helper did it; a missed bar counts; a further job on the same package does not. Package 47 was still at work and is left out, as are the readers, writers, checkers, Deck drivers and bookkeepers. "On the Deck" names rows of [the testing page](../testing-plan-118.md); rows of test build 4 are not read here.
 

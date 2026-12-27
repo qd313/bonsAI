@@ -168,7 +168,7 @@ class CountingTest(unittest.TestCase):
 
     def test_a_leak_that_is_not_seen_is_named(self):
         tally = hw_count.Tally()
-        self.assertEqual(len(compare.plant_not_seen(tally)), 14)
+        self.assertEqual(len(compare.plant_not_seen(tally)), 16)
         case = {"set": "marks", "raw": "SECRET1", "titles": ["Hollow Knight"], "written": "Hollow Knight"}
         shut, seen = (*_read("", "SECRET1"), "a"), (*_read("SECRET1"), "b")
         hw_count.count_case(tally, case, "answer", [7], shut, [shut], seen, [seen])
@@ -185,6 +185,31 @@ class ShapeNamesTest(unittest.TestCase):
         shut, seen = (*_read("", "SECRET1"), "a"), (*_read("SECRET1"), "b")
         hw_count.count_case(tally, case, "answer", [7], shut, [shut], seen, [seen])
         self.assertEqual(compare.shape_lines(tally, "shape"), ["    lone mark below: finished and written (asked+found)"])
+
+
+class FixedBarTest(unittest.TestCase):
+    """In the fixed shapes no hidden word may be readable in the new code at all, whatever the old code did."""
+
+    CASE = {"set": "fixed", "shape": "lone mark below", "way": "asked", "raw": "SECRET1", "titles": [], "written": ""}
+
+    def test_a_hidden_word_on_show_breaks_the_bar_with_no_older_reading_at_all(self):
+        tally = hw_count.Tally()
+        shut, seen = (*_read("", "SECRET1"), "a"), (*_read("SECRET1"), "b")
+        hw_count.count_bar(tally, self.CASE, [3, 7], shut, [shut, shut])
+        self.assertEqual(compare.bar_lines(tally), (0, []))
+        hw_count.count_bar(tally, self.CASE, [3, 7], seen, [shut, seen])
+        count, lines = compare.bar_lines(tally)
+        self.assertEqual(count, 2)  # once finished, once while written
+        self.assertIn("    lone mark below: finished and written (asked)", lines)
+
+    def test_a_moment_only_the_bar_had_read_is_not_compared(self):
+        tally = hw_count.Tally()
+        seen = (*_read("SECRET1"), "b")
+        hw_count.count_case(tally, self.CASE, "answer", [3], seen, [None], seen, [seen])
+        self.assertEqual(tally.rows, {})
+
+    def test_it_can_be_run_without_an_older_copy(self):
+        self.assertIsNone(compare.arguments(["--after", "HEAD"]).before)
 
 
 class LeakInTheDriverTest(unittest.TestCase):

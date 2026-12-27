@@ -133,13 +133,28 @@ def count_case(tally: Tally, case: dict, surface: str, cuts: list, b_fin, b_live
                 _note("finished", kind, found[kind], len(raw), b_fin, a_fin)
     done: set[str] = set()
     for cut, before, after in zip(cuts, b_live, a_live):
-        if after is None:
+        if after is None or before is None:  # not read on one side: the same text there, so nothing differs
             continue
         found = compare_moment(before[:2], after[:2], b_fin[:2], secret, live=True)
         for kind in KINDS:
             if found[kind] and kind not in done:  # counted once an answer, at the first moment
                 done.add(kind)
                 _note("written", kind, found[kind], cut, before, after)
+
+
+def count_bar(tally: Tally, case: dict, cuts: list, fin, live: list) -> None:
+    """The fixed bar, for one fixed shape in the new copy: a hidden word readable at all, whatever the old copy did."""
+    secret = secret_test(case["written"])
+    moments = [("finished", len(case["raw"]), fin)]
+    moments += [("written", cut, now) for cut, now in zip(cuts, live) if now is not None]
+    done: set[str] = set()
+    for when, cut, now in moments:
+        found = sorted(w for w in now[0] if secret(w))
+        if found and when not in done:
+            done.add(when)
+            shown = case["raw"][:cut]
+            tally.add(f"bar|{case['shape']}|{case['way']}|{when}", len(shown),
+                      lambda: {"words": found[:8], "raw": shown, "after": now[2]})
 
 
 # ---- one part: the two copies, then the reader ----------------------------------------------------
@@ -193,10 +208,11 @@ def _read_side(folder: Path, job: dict, side: str, driven: dict, other: dict) ->
 
     plan = []
     for case, row, theirs in zip(cases, driven["rows"], other["rows"]):
-        live = _wanted(job, row, theirs, driven["texts"], other["texts"], "live")
+        barred = side == "after" and case["set"] == "fixed"  # the fixed bar reads every moment of the new copy
+        live = range(len(row["live"])) if barred else _wanted(job, row, theirs, driven["texts"], other["texts"], "live")
         same_end = job["same_reader"] and _told(row) == _told(theirs) \
             and driven["texts"][row["fin"]] == other["texts"][theirs["fin"]]
-        fin = None if same_end and not live else _item(row, case, row["fin"], False)
+        fin = None if same_end and not live and not barred else _item(row, case, row["fin"], False)
         plan.append((fin, {i: _item(row, case, row["live"][i], True) for i in live}))
 
     read: list = []
@@ -240,7 +256,9 @@ def run_part(folder: Path) -> None:
         empty += not driven["after"]["texts"][a["fin"]].strip()
         if a["knows_unfound"] and case.get("unfound"):  # this copy covers them, so their names must stay hidden
             case = dict(case, written=f"{case['written']} {case['unfound_written']}")
-        if ra["fin"] is not None or any(x is not None for x in ra["live"]):
+        if case["set"] == "fixed":
+            count_bar(tally, case, a["cuts"], ra["fin"], ra["live"])
+        if rb["fin"] is not None or any(x is not None for x in rb["live"]):
             same = (frozenset(), frozenset())
             # A moment read on neither side is the same on both, so nothing is counted for it.
             count_case(tally, case, "answer", a["cuts"], rb["fin"] or (*same, ""), rb["live"], ra["fin"], ra["live"])

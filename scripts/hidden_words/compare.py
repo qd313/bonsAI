@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -101,10 +102,12 @@ def saved_place(given: str | None) -> Path | None:
 
 def plant_cases(cases: list[dict]) -> list[dict]:
     """Cases whose answer draws a cover or names a protected boss, so a leak has something to open."""
-    fit = [c for c in cases if c["set"] != "saved" and "bonsai-spoiler\nSECRET" in c["raw"] and c["set"] != "boxes"]
+    fit = [c for c in cases if c["set"] not in ("saved", "boxes", "fixed") and "bonsai-spoiler\nSECRET" in c["raw"]]
     thinking = [c for c in cases if c["set"] in ("spelt", "titles") and c["titles"]]
     half = PLANT_CASES // 2
-    return [dict(c, think=True) for c in fit[: half * 2] + thinking[:half]]
+    # A box with no end is held back while written, so the leak can only show where the cover has its own end.
+    fixed = [c for c in cases if c["set"] == "fixed" and re.search(r"spoiler\n *He SECRET\d+\.\n *```", c["raw"])][:12]
+    return [dict(c, think=True) for c in fit[: half * 2] + thinking[:half]] + fixed
 
 
 def split(cases: list, parts: int) -> list[list]:
@@ -164,8 +167,25 @@ def plant_not_seen(tally: hw_count.Tally) -> list[str]:
     wanted = [("answer", ask, who, when) for ask, _said in ASKS for who in ("name", "noname") for when in both]
     wanted += [("thinking", "plain", "name", when) for when in both]
     said = {"asked": ", asking about a boss", "unfound": ", a boss without a note"}
-    return [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name" + said.get(ask, "")
-            for surface, ask, who, when in wanted if not _number(tally, surface, ask, who, when, "opened_new")]
+    missed = [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name" + said.get(ask, "")
+              for surface, ask, who, when in wanted if not _number(tally, surface, ask, who, when, "opened_new")]
+    bar = {key.split("|")[3] for key in tally.rows if key.startswith("bar|")}
+    return missed + [f"the fixed bar, {when}" for when in both if when not in bar]
+
+
+def bar_lines(tally: hw_count.Tally) -> tuple[int, list[str]]:
+    """The fixed bar: how often a hidden word could be read in a fixed shape, and which shapes."""
+    count = sum(row["count"] for key, row in tally.rows.items() if key.startswith("bar|"))
+    if not count:
+        return 0, []
+    out = shape_lines(tally, "bar")
+    for when in ("finished", "written"):
+        found = [row for key, row in tally.rows.items() if key.startswith("bar|") and key.endswith("|" + when)]
+        if found:
+            example = min(found, key=lambda row: row["size"])["example"]
+            out += [f"  smallest, {when}: words {example['words']}", f"    answer so far {example['raw']!r:.300}",
+                    f"    drawn         {example['after']!r:.300}"]
+    return count, out
 
 
 _LINES = (("opened_new", "OPENED, and no old finished answer showed it (must be 0)"),
@@ -251,7 +271,7 @@ def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str
 
 def arguments(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Did a change to the spoiler covers open anything?")
-    p.add_argument("--before", required=True, help="a commit, or a folder holding a copy of the code")
+    p.add_argument("--before", help="a commit, or a folder holding a copy of the code; left out, only the fixed bar is run")
     p.add_argument("--after", default=str(REPO), help="a folder or a commit (default: this working copy)")
     p.add_argument("--answers", type=int, default=hw_ways.DEFAULT_ANSWERS,
                    help=f"made-up answers, before the name ones and the fixed shapes (default {hw_ways.DEFAULT_ANSWERS})")
@@ -268,27 +288,32 @@ def compare(args: argparse.Namespace, work: Path) -> int:
     at_once = max(1, min(args.jobs, JOBS_AT_MOST))
     before, after = work / "before", work / "after"
     _say(f"Copying the code into {work.as_posix()}")
-    said_before, said_after = take_copy(args.before, before), take_copy(args.after, after)
-    for tree in (before, after):
+    said_after = take_copy(args.after, after)
+    said_before = take_copy(args.before, before) if args.before else ""
+    before = before if args.before else after
+    for tree in {before, after}:
         (tree / "src" / "test-harness").mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / hw_count.READER, tree / hw_count.READER)
     same_reader = screen_code_fingerprint(before) == screen_code_fingerprint(after)
 
     cases = hw_ways.made_up(after, args.seed, args.answers)
-    place = None if args.no_saved else saved_place(args.saved)
+    if not args.before:  # nothing to compare with: the fixed shapes alone, against the bar
+        cases_all, cases = cases, [c for c in cases if c["set"] == "fixed"]
+    place = None if args.no_saved or not args.before else saved_place(args.saved)
     texts = hw_saved.saved_texts(place) if place else []
-    _say(f"Before: {said_before}.  After: {said_after}.")
+    _say(f"Before: {said_before or 'none, so only the fixed bar is checked'}.  After: {said_after}.")
     _say(f"{len(cases)} made-up cases (each answer with a protected name and without one, and again asking about "
          f"a boss its own words name), seed {args.seed}.")
-    _say(f"Saved answers: {len(texts)} from {place.as_posix()}." if texts else
-         "Saved answers: none found, so this run is made-up answers only.")
-    _say("The screen code is the same on both sides, so only texts that differ are read." if same_reader else
-         "The screen code differs, so each side's texts are all read by its own screen code (slower).")
+    if args.before:
+        _say(f"Saved answers: {len(texts)} from {place.as_posix()}." if texts else
+             "Saved answers: none found, so this run is made-up answers only.")
+        _say("The screen code is the same on both sides, so only texts that differ are read." if same_reader else
+             "The screen code differs, so each side's texts are all read by its own screen code (slower).")
 
     shared = {"before": str(before), "after": str(after), "same_reader": same_reader, "plant": False}
     # The leak is put into the new code against itself, so it is seen or not whatever the old code did.
     jobs = [("leak put in on purpose", dict(shared, before=str(after), same_reader=True, plant=True,
-                                            cases=plant_cases(cases)))]
+                                            cases=plant_cases(cases if args.before else cases_all)))]
     _say(f"First a leak put in on purpose ({len(jobs[0][1]['cases'])} cases) ...")
     missed = plant_not_seen(run_parts(work / "leak", jobs, 1)["leak put in on purpose"])
     if missed:
@@ -302,16 +327,21 @@ def compare(args: argparse.Namespace, work: Path) -> int:
     totals = run_parts(work, jobs, at_once)
 
     opened, lines = 0, []
+    barred, bar = bar_lines(totals["made-up"])
     for group, title in (("made-up", "Made-up answers"), ("saved", "Saved real answers")):
-        if group in totals:
+        if group in totals and args.before:
             (work / group).mkdir(exist_ok=True)
             count, table = report(totals[group], title, work / group)
             opened, lines = opened + count, lines + table
+    lines += ["\nThe fixed bar: a hidden word readable at all in the fixed shapes, new code only (must be 0): "
+              f"{barred}", *bar]
     _say("\n".join(lines))
-    verdict = "NOTHING NEW OPENED." if not opened else f"SOMETHING OPENED: {opened} counted in the OPENED lines above."
-    _say(f"\n{verdict}"
-         f"  Took {time.monotonic() - started:.0f} s.")
-    return 1 if opened else 0
+    verdict = []
+    if args.before:
+        verdict.append(f"SOMETHING OPENED: {opened} counted in the OPENED lines above." if opened else "NOTHING NEW OPENED.")
+    verdict.append(f"THE FIXED BAR FAILS: {barred}." if barred else "The fixed bar holds.")
+    _say(f"\n{' '.join(verdict)}  Took {time.monotonic() - started:.0f} s.")
+    return 1 if opened or barred else 0
 
 
 def main(argv: list[str] | None = None) -> int:

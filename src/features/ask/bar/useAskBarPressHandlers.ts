@@ -31,6 +31,7 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { peekModalReturnFocus } from "../../../shared/dpad/modalReturnFocusRegistry";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { takeQuestionBoxAfterPress } from "./questionBoxFastPress";
 import { getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 
 /*
@@ -108,7 +109,7 @@ export function useAskBarPressHandlers(args: {
          second later, and the ring coming back to the box on the next line calls that off: the keyboard then stood
          over the answer until B (seen on the Deck, workshop:test-evidence/plan117-B1-ENTER.json). */
       steamKeyboardRef.current?.HideVirtualKeyboard?.();
-      takeNavFocus("unified-input");
+      takeQuestionBoxAfterPress();
     } else {
       focusAskPrimary();
     }
@@ -123,7 +124,7 @@ export function useAskBarPressHandlers(args: {
    */
   const handleStopPress = useCallback(() => {
     onCancelAsk();
-    takeNavFocus("unified-input");
+    takeQuestionBoxAfterPress();
   }, [onCancelAsk]);
 
   // Stamped in a layout effect so the time is set, and the ring placed, before any press can reach them.
@@ -140,7 +141,7 @@ export function useAskBarPressHandlers(args: {
   const handleMicPress = useCallback(() => {
     const endedAt = askEndedAtRef.current;
     if (endedAt !== null && performance.now() - endedAt < STOP_TURNS_MIC_GRACE_MS) {
-      takeNavFocus("unified-input");
+      takeQuestionBoxAfterPress();
       return;
     }
     onMicInput();

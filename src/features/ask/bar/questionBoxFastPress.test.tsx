@@ -1,12 +1,12 @@
 /**
  * Title: A fast second A after a button that sends the highlight to the question box
  *
- * Purpose: The round arrow, "Tell me more", a choice under an answer and "Still stuck" put the highlight on the question
- * box. The second A of a double press landed there and opened Steam's keyboard. On the real Ask tab: that A does nothing
+ * Purpose: The round arrow, "Tell me more", a choice under an answer, "Still stuck", Ask, Stop and "Ask anyway" put the
+ * highlight on the question box. The second A of a double press landed there and opened Steam's keyboard. On the real Ask tab: that A does nothing
  * for half a second after the highlight has come, then A opens the keyboard again; a person who walks onto the box is
  * never held up; no other button is. With the panel's page focused and not.
  *
- * Used for: questionBoxFastPress.ts, and the four buttons that call it.
+ * Used for: questionBoxFastPress.ts, and the buttons that call it.
  *
  * How it works: one A is `vgp_onbuttondown` and `vgp_onok` on the box in the same millisecond (the Deck, plan118-B0-
  * SWALLOW-A). Steam's own keyboard is a listener on the box for `vgp_onok`: what reaches it opens the keyboard.
@@ -83,6 +83,8 @@ beforeEach(() => {
   openPanelAfterTheFight();
 });
 
+const NO_ROOM = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
+
 /** Draws the tab and presses the button; the highlight is on the box after it. */
 const BUTTONS: Array<[string, () => Drawn]> = [
   ["the round arrow", () => {
@@ -98,6 +100,21 @@ const BUTTONS: Array<[string, () => Drawn]> = [
   ["Still stuck", () => {
     const s = draw({ ...askingAboutTheBoss(), onAskOllama: ask });
     press(s, "Still stuck");
+    return s;
+  }],
+  ["Ask", () => {
+    const s = draw({ unifiedInput: "how do I dash", onAskOllama: ask });
+    press(s, "Ask");
+    return s;
+  }],
+  ["Stop", () => {
+    const s = draw({ isAsking: true, onCancelAsk: () => void ask() });
+    press(s, "Stop generation");
+    return s;
+  }],
+  ["Ask anyway", () => {
+    const s = draw({ ...QUICK, lastExchange: { question: "q", answer: NO_ROOM }, ollamaResponse: NO_ROOM });
+    press(s, "Ask anyway");
     return s;
   }],
   ["a choice under the answer", () => {
@@ -119,8 +136,8 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
   it.each(BUTTONS)("after %s a fast second A opens no keyboard, and one half a second later does", async (_name, pressIt) => {
     page().setFocused(focused);
     const s = pressIt();
-    expect(ask).toHaveBeenCalledTimes(1);
     await wait(150);
+    expect(ask).toHaveBeenCalledTimes(1);
     onBox(s);
     hear(A);
     expect(keyboard).toBe(0);
@@ -158,6 +175,16 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     act(() => page().steamMove(s.byName(BOX)));
     hear(A);
     expect(keyboard).toBe(2);
+  });
+
+  it("the X that empties the box holds nothing back: people type right after it", async () => {
+    const s = draw({ unifiedInput: "how do I dash", showSearchClearButton: true } as Partial<MainTabProps>);
+    page().setFocused(focused);
+    press(s, "Clear");
+    await wait(60);
+    onBox(s);
+    hear(A);
+    expect(keyboard).toBe(1);
   });
 
   it("holds back no other button, and no A anywhere else", async () => {

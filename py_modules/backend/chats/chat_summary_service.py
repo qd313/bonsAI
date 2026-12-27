@@ -68,7 +68,7 @@ from backend.chats.chat_summary_plan import (  # noqa: F401 -- re-exported for t
     plan_summary,
 )
 from backend.chats.chat_summary_failure import REASON_TIMED_OUT, explain_failed_call, failed_mark
-from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance
+from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance, title_names_a_hidden_boss
 from backend.chats.chat_summary_tidy import known_games_of_chat, tidy_summary_text
 from backend.chats.chat_summary_title import (
     clean_suggested_title,
@@ -362,6 +362,8 @@ async def write_chat_summary(
     if title_offer_for:
         visible, title_words = split_title_line(visible)
         suggested_title = clean_suggested_title(title_words, title_offer_for)
+        if title_names_a_hidden_boss(suggested_title, (chat or {}).get("turns") or [*plan.covered_turns, *plan.kept_turns]):
+            suggested_title = ""
     cleaned = _clean_summary_text(visible)
     if cleaned:
         cleaned = await _tidy_written_text(

@@ -5,7 +5,7 @@ replaced, work out a low / medium / high chance that reading the summary spoils 
 short codes that say why. Also holds the one cleaner for a saved rating, so whoever saves or reads
 one keeps only a level and known codes.
 Used for: the summary writer (chat_summary_service.write_chat_summary) rates each new summary
-with it, and the saved-chat cleaner (chat_slot_service._normalize_summary) keeps a saved rating
+with it and asks it before offering a new name for the chat, and the saved-chat cleaner (chat_slot_service._normalize_summary) keeps a saved rating
 only through clean_spoiler_chance.
 Solves: A summary is written from answers whose spoilers were covered, but its own words are not
 covered, so nothing tells a person (or the plugin) that a summary may hold a story ending or a
@@ -35,6 +35,7 @@ from typing import Any, Optional
 
 from backend.chats.chat_memory_service import CANCELLED_ANSWER_TEXT, strip_fenced_blocks
 from backend.spoilers.ending_question_cover import question_asks_for_the_ending
+from backend.spoilers.name_reading import reads_as_name
 from backend.spoilers.spoiler_risk_service import spoiler_band_from_chip_label
 from backend.spoilers.strategy_spoiler_policy import name_appears_in_text
 
@@ -144,6 +145,16 @@ def _names_a_hidden_boss(answers: list, summary_text: str, chat_turns: Any, cove
     whole_chat = chat_turns if isinstance(chat_turns, list) and chat_turns else covered_turns
     theirs = _typed_by_the_person(names, whole_chat)
     return any(name not in theirs and name_appears_in_text(summary_text, name) for name in names)
+
+
+def title_names_a_hidden_boss(title: str, turns: Any) -> bool:
+    """True when a new name for the chat would show a protected boss the person never typed, in any spelling.
+    A name is drawn as plain text where nothing can cover it, so such a name is not offered at all."""
+    turns = turns if isinstance(turns, list) else []
+    answers = [(turn, "", 0) for turn in turns if isinstance(turn, dict) and turn.get("role") == "assistant"]
+    names = _protected_names(answers)
+    theirs = _typed_by_the_person(names, turns)
+    return any(name not in theirs and reads_as_name(title, name) for name in names)
 
 
 def _whole_number(value: Any) -> int:

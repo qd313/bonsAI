@@ -7,7 +7,7 @@ Solves: Hidden words below a stuck mark standing in plain view.
 Does not: Judge a cover written on one line, whose second mark is its end, or a mark with words after it.
 
 How it works: what comes first below the mark decides. A mark alone on its line that could close the cover means the
-stuck one was not its end. Another bonsai- block means no such mark came, so it was. With neither, it was the end only
+stuck one was not its end, and so does one with a whole sentence beside it (finished_cover_ends.py ends it there). Another bonsai- block means no such mark came, so it was. With neither, it was the end only
 in an answer that is whole: until then the real closing mark may still be on its way.
 """
 from __future__ import annotations
@@ -25,5 +25,7 @@ def mark_leaves_cover_open(
         return False  # a cover written on one line
     # A mark alone on its line, not so far in that it is thrown away.
     alone = r"(?m)^(?:[ \t]{0,%d}|[ \t]*>[ \t>]*)(`{%d,})[ \t]*$" % (indent + 3, length)
-    found = re.compile(alone + r"|`{3,}[ \t]*bonsai-", re.IGNORECASE).search(text, mark.end())
-    return found.group(1) is not None if found else not answer_is_whole
+    # The same mark with a sentence beside it: a space, no small letter first (a language's name is), a full stop.
+    beside = r"(?m)^[ \t>]*(`{%d,})[ \t]+[^\sa-z{`][^\n]*?[.!?]" % length
+    found = re.compile(f"{alone}|{beside[4:]}|`{{3,}}[ \t]*(?i:bonsai-)", re.MULTILINE).search(text, mark.end())
+    return bool(found.group(1) or found.group(2)) if found else not answer_is_whole

@@ -21,7 +21,7 @@ import type { AskAttachment } from "../../../types/bonsaiUi";
 import { useLogQuestionCard } from "../../permissions/useLogQuestionCard";
 import { MainTabPresetAnimatedChips } from "../../preset-carousel/MainTabPresetAnimatedChips";
 import { CUSTOM_RESOLUTION_INPUT_PREFIX } from "../../strategy/strategyGuideFollowup";
-import { putHeldLogQuestionBack, resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "./heldLogQuestion";
+import { holdLogQuestion, putHeldLogQuestionBack, resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "./heldLogQuestion";
 import { useBonsaiAskOrchestration } from "./useBonsaiAskOrchestration";
 
 const TYPED = "is there a shorter way around the pit";
@@ -302,6 +302,25 @@ it("a chip's crash question waits on its card; B gives it back, and the typed wo
   expect(panel.box).toBe(filled);
   pressClear();
   expect(panel.box).toBe(TYPED);
+});
+
+it("a waiting question put back while saved words arrive in the box is there after them, with its picture", async () => {
+  render(<Panel />);
+  act(() => holdLogQuestion({ question: "Why did my game crash?", picture: SHOT }));
+  /* The panel opens: its box takes the saved words in the same step, before it is drawn again. */
+  act(() => {
+    panel.type(TYPED);
+    putHeldLogQuestionBack();
+  });
+  await settle();
+  expect(panel.box).toBe(TYPED);
+  expect(panel.picture).toBeNull();
+  pressClear();
+  expect(panel.box).toBe("Why did my game crash?");
+  expect(panel.picture).toEqual(SHOT);
+  pressClear();
+  await settle();
+  expect(panel.box, "once only").toBe("");
 });
 
 it("typed words are kept every time: also those typed since a crash question waited behind others", async () => {

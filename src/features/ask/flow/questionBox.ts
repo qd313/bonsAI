@@ -105,9 +105,11 @@ export function putQuestionBack(question: string, picture: AskAttachment | null,
   }
   keepTypedWords(question);
   putBack = question.trim();
-  /* The box may have been emptied or typed in since it was last drawn. */
+  /* The box may have been typed in since it was last drawn, or take its saved words in this same step. So the question
+     is also kept until the box is seen to hold it (`useKeptWordsComeBack`), which brings its picture. */
+  if (inBox !== putBack) keepQuestion(question, picture);
+  else if (picture) now.setPicture(picture);
   now.setWords((there) => (there === now.words || !there.trim() ? question : there));
-  now.setPicture((there) => picture ?? there);
   return true;
 }
 
@@ -128,13 +130,13 @@ export function useKeptWordsComeBack({ words, setWords, setPicture }: QuestionBo
   useEffect(() => {
     if (!words.trim()) filledWith = "";
     const next = kept[kept.length - 1];
-    if (!mayComeBack || !next) return;
+    if (!next) return;
     const { words: typed, picture } = next;
     if (words === typed) {
       kept.pop();
       /* A picture attached since the press is newer, and stays. */
       if (picture) setPicture((there) => there ?? picture);
-    } else if (!words.trim()) {
+    } else if (mayComeBack && !words.trim()) {
       setWords((now) => (now.trim() ? now : typed));
     }
   }, [words, mayComeBack, setWords, setPicture]);

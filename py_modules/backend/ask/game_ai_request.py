@@ -143,6 +143,7 @@ from backend.answer.response_verify import (
 )
 from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.strategy.strategy_guide_parse import is_strategy_followup_question
+from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING
 from backend.spoilers.step_list_names import step_list_without_protected_names
 from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
 from backend.knowledge.knowledge_base_service import (
@@ -895,7 +896,9 @@ async def run_game_ai_request(
             "strategy_spoiler_consent_effective": bool(
                 ollama_result.get("strategy_spoiler_consent_effective", False)
             ),
-            "strategy_spoiler_asked_entity": strategy_spoiler_asked_entity,
+            "strategy_spoiler_asked_entity": (
+                ASKED_FOR_THE_ENDING if ollama_result.get("whole_answer_covered") is True else strategy_spoiler_asked_entity
+            ),
             "preset_carousel_inject": ollama_result.get("preset_carousel_inject"),
             "spy_lying_active": spy_lying_active,
             "spy_lies": spy_lies,

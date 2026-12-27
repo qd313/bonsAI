@@ -48,7 +48,7 @@ Gotchas:
  - "final boss" alone is NOT on the list: "how do I beat the final boss" is a strategy question. Only the
    asking-who forms ("who is the final boss") match.
  - The screen opens a cover by itself in three cases (consent, a game on the no-story list, a boss the
-   person named in the question). Those rules are the screen's own and are left as they are.
+   person named in the question). The first two hold here too. The third does not: ``ASKED_FOR_THE_ENDING``.
 """
 
 from __future__ import annotations
@@ -67,6 +67,12 @@ from backend.spoilers.strategy_spoiler_policy import (
     partial_fence_tail_match,
     user_consents_strategy_spoilers,
 )
+
+# Stands in for the asked-about name on a turn whose whole answer is covered. The screen opens a cover that names
+# what the person asked about, and "What happens to Hornet at the end?" names Hornet: a typed name must never open
+# the cover over an ending. An empty name would not do, because the screen then reads a name out of the question.
+# The same words stand in src/features/spoilers/unwrapAskedEntitySpoilerFences.ts.
+ASKED_FOR_THE_ENDING = "*the ending*"
 
 # Typos seen often enough to matter, each put right before anything is matched.
 _TYPOS = {

@@ -15,6 +15,12 @@ import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 
 const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
 
+/**
+ * What the back end sends as the asked-about name when the whole answer is under the cover for an ending
+ * (ASKED_FOR_THE_ENDING in spoilers/ending_question_cover.py). No name in the question opens that cover.
+ */
+export const ASKED_FOR_THE_ENDING = "*the ending*";
+
 export function extractAskedBeatEntity(question: string): string {
   const raw = (question || "").trim();
   if (!raw) return "";
@@ -107,11 +113,12 @@ function namesInText(text: string, name: string): boolean {
 /**
  * The thing this turn asked about: the back end's own reading, but only when the question really
  * contained it -- a back-end name the person never typed is exactly what the cover exists to
- * hide -- otherwise the local reading of the question.
+ * hide -- otherwise the local reading of the question. Nothing at all when the question was about an ending.
  */
 function askedEntityFor(opts: UnwrapSpoilerOpts): string {
   const question = opts.question || "";
   const backend = (opts.askedEntity || "").trim();
+  if (backend === ASKED_FOR_THE_ENDING) return "";
   if (backend && namesInText(question, backend)) return backend;
   return extractAskedBeatEntity(question);
 }

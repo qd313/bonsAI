@@ -18,7 +18,7 @@ from typing import Any, Callable, Optional
 from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE, strip_soft_continue_cue
 from backend.ask.stop_keeps_prose import hold_catch_up, keep_text_for_stop, store_next_at_once
 from backend.power.tdp_block import hide_power_block_while_writing, take_out_power_block
-from backend.spoilers.ending_question_cover import cover_whole_answer
+from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING, cover_whole_answer
 
 
 def _without_power_block(text: str, done: bool) -> str:
@@ -46,6 +46,9 @@ def make_delta_publisher(
 ) -> Callable[..., None]:
     """The callback for one Ask: ``phase_args`` is what its "generating" phase is published with."""
     announced_generating = False
+    if cover_ending and hasattr(plugin, "_publish_asked_entity"):
+        # Before the first word: from here on no name in the question opens the cover.
+        plugin._publish_asked_entity(stream_rid, ASKED_FOR_THE_ENDING)
 
     def _on_delta(
         text: str,

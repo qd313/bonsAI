@@ -63,7 +63,7 @@ function resultOf(st: LocalOllamaSetupStatus | null): JobResult | undefined {
 const STEP_LINES: Record<string, [string, string]> = {
   check: ["Checking what is installed", AWAKE],
   install: ["Installing the newest Ollama", AWAKE],
-  restart: ["Restarting Ollama", "So the new version is the one answering."],
+  restart: ["Restarting Ollama", "So the AI that answers is the one just put in place."],
   service: ["Starting Ollama", AWAKE],
   complete: ["Finishing up", AWAKE],
 };

@@ -117,7 +117,8 @@ function readInParts(text: string, line: string): { held: boolean; covered: numb
  */
 export function linesBelowAnOpenBox(text: string): string {
   const { words, lines } = splitPluginLines(text);
-  const line = lines.trim().split("\n")[1];
+  /* The first line that is words: a picture's sentence stands with no dash over it. */
+  const line = lines.split("\n").find((each) => each !== "" && each !== "\u2014");
   if (!line || !/`{3}|~{3}/.test(words)) return text;
   const before = readInParts(text, line);
   if (!before.held) return text;

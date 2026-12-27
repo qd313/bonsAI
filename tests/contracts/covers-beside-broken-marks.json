@@ -582,5 +582,16 @@
         "earlier": true
       }
     ]
+  },
+  "picture_lines": {
+    "about": "What an answer says at its end when a picture could not be read: no dash over it, after a blank line, several sentences in one paragraph. The screen keeps that paragraph out of a cover too (pluginLines.ts). The back end writes each in tests/test_covers_beside_broken_marks.py; the number and the file ending differ from file to file.",
+    "cases": [
+      { "name": "no path", "line": "Attachment path is empty." },
+      { "name": "file gone", "line": "The picture could not be found, so it was not sent." },
+      { "name": "a kind that cannot be read", "line": "Unsupported image type '.bmp'." },
+      { "name": "too large", "line": "Image is too large (4 bytes)." },
+      { "name": "could not be made smaller", "line": "This picture is too big to send and could not be made smaller." },
+      { "name": "no reason given", "line": "Failed to prepare attachment." }
+    ]
   }
 }

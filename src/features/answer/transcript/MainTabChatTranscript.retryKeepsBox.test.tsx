@@ -20,6 +20,7 @@ import {
 } from "../../ask/flow/useBonsaiAskOrchestration";
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
+import { turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 import { mountPanelPage, type PanelPage } from "../../../test-harness/lostFocusPanel";
@@ -840,5 +841,82 @@ describe("the highlight after A on the arrow", () => {
     await pressArrowWithTheHighlightOnIt();
     await started(1);
     expect(document.activeElement).toBe(field);
+  });
+});
+
+describe("the X pressed before any words of the answer came", () => {
+  const stopLines = () => [...document.querySelectorAll(".bonsai-chat-stopped-line")].map((e) => e.textContent);
+  const pressX = () => act(async () => screen.hook.clearUnifiedInput());
+  const askAndType = async () => {
+    await askFromTheBox(FIRST);
+    await started(1);
+    act(() => screen.type(TYPED));
+  };
+
+  it("leaves the quiet line under the question, as Stop does, and the box empty", async () => {
+    backEnd();
+    render(<Screen />);
+    await askAndType();
+    await pressX();
+    expect(stopLines()).toEqual(["Stopped."]);
+    expect(screen.box).toBe("");
+
+    act(() => screen.type(TYPED));
+    await pressX();
+    expect(stopLines(), "emptying the box again leaves the line").toEqual(["Stopped."]);
+  });
+
+  it("puts no stop line on the finished answer before it", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+    await askFromTheBox(TYPED);
+    await started(2);
+    await pressX();
+    expect(stopLines()).toEqual(["Stopped."]);
+
+    act(() => screen.hook.setExpandedTurnKey(screen.hook.askThreadCollapsed[0]!.id));
+    expect(stopLines()).toEqual([]);
+  });
+
+  it("marks nothing stopped when words had come, or when another chat is on screen", async () => {
+    backEnd();
+    setRpcHandler("get_background_game_ai_status", () => ({
+      ...idleBackgroundStatusFixture(),
+      status: "pending",
+      question: FIRST,
+      request_id: 1,
+      partial_response: "Hit the weak point twice.",
+    }));
+    render(<Screen />);
+    await askAndType();
+    await act(async () => {
+      await vi.waitFor(() => expect(screen.hook.ollamaResponse).toContain("weak point"));
+    });
+    await pressX();
+    expect(screen.hook.askStopped).toBe(false);
+    expect(stopLines()).toEqual([]);
+
+    cleanup();
+    resetFakeDeckyRpc();
+    backEnd();
+    render(<Screen />);
+    await askAndType();
+    /* A chat changed to while the answer is written has no live question of its own. */
+    act(() => screen.hook.setAskThreadDisplayQuestion(""));
+    await pressX();
+    expect(screen.hook.askStopped).toBe(false);
+  });
+
+  it("is drawn the same from the saved chat, after changing chats or reloading", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "q", role: "user", text: FIRST },
+      { id: "a", role: "assistant", text: "Request cancelled.", outcome: "stopped" },
+    ] as Parameters<typeof turnsToCollapsedTurns>[0]);
+    render(<Screen saved={collapsed[0]!} />);
+    expect(stopLines()).toEqual(["Stopped."]);
   });
 });

@@ -25,7 +25,7 @@ type Case = { name: string; written: string; hidden: string };
 type Line = { name: string; line: string; swapped_in?: boolean };
 const contract = JSON.parse(
   readFileSync(resolve(repoRoot(), "tests", "contracts", "covers-beside-broken-marks.json"), "utf-8")
-) as { loose_mark_after_a_cover: { cases: Case[] }; plugin_lines: { cases: Line[] } };
+) as { loose_mark_after_a_cover: { cases: Case[] }; plugin_lines: { cases: Line[] }; picture_lines: { cases: Line[] } };
 const { cases } = contract.loose_mark_after_a_cover;
 const lines = contract.plugin_lines.cases;
 const F = "`".repeat(3);
@@ -160,5 +160,39 @@ describe("the plugin's own lines under an answer whose cover marks went wrong", 
     const box = draw(written, false);
     for (const line of [proton!, safety!, notes]) expect(box.textContent).toContain(plain(line.line));
     expect(box.textContent).not.toContain("your father");
+  });
+
+  it("keep a sentence about a picture below the cover, alone, two together and with the safety line under them", () => {
+    const [safety] = lines;
+    const about = contract.picture_lines.cases.map((c) => c.line);
+    for (const said of [...about, `${about[1]} ${about[2]}`]) {
+      for (const written of [`${cover}${SECRET}\n\n${said}`, under(`${cover}${SECRET}\n\n${said}`, safety!.line)]) {
+        const box = draw(written, false);
+        const boxed = [...box.querySelectorAll("pre, code, .bonsai-spoiler-reveal-target")].map((el) => el.textContent);
+        expect(box.textContent, written).toContain(said);
+        expect(boxed.join("\n"), written).not.toContain(said);
+        expect(box.textContent, written).not.toContain("your father");
+        const copied = buildAnswerCopyText({ body: written });
+        expect(copied, written).toContain(said);
+        expect(copied, written).not.toContain("your father");
+      }
+    }
+  });
+
+  it("keep that sentence outside the box a stopped answer left open", () => {
+    const said = contract.picture_lines.cases[1]!.line;
+    const box = draw(`Go left.\n\n${F}bonsai-spoiler\nPress A.\n${F}\n${F}\nThen delete the compatdata folder.\n\n${said}`, false, {
+      spoilerMaskingEnabled: false,
+    });
+    const boxed = [...box.querySelectorAll("pre, code")].map((el) => el.textContent ?? "").join("\n");
+    expect(boxed).not.toContain(said);
+    expect(box.textContent).toContain(said);
+  });
+
+  it("do not take words out of the cover for only starting like a sentence about a picture", () => {
+    const said = contract.picture_lines.cases[1]!.line;
+    for (const written of [`${cover}${SECRET}\n\n${said} ${SECRET}`, `${cover}${SECRET}\n\n${SECRET} ${said}`]) {
+      expect(draw(written, false).textContent, written).not.toContain("your father");
+    }
   });
 });

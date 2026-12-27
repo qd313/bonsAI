@@ -1253,8 +1253,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
            * the backend's own placeholder text ("Request cancelled.") for the no-draft case, which draws
            * the line "Stopped." and nothing else (`stoppedNoWords` below).
            */
+          /* Not while a live question stands below: the stop was its own, never the finished answer before it. */
           const isNewestStoppedArchivedTurn =
-            isNewestArchivedTurn && askStopped && !isStopNoticeResponse(turn.answer);
+            isNewestArchivedTurn && askStopped && !showLiveTurn && !isStopNoticeResponse(turn.answer);
           /* The same line in a chat opened from disk, where the live "stopped" mark is gone and only the saved one remains.
              Not while the next question is answered (the live mark clears at the next Ask too). */
           const isSavedStoppedNewest =

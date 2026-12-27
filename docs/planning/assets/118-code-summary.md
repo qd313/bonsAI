@@ -3,7 +3,7 @@
 Written 27 December 2026. The plain version is [the developer guide](118-developer-guide.md). A "package" is one job
 given to one helper. There were about fifty, numbered as in [the briefs](118-lane-briefs.md) and past them. Since 0.7.0
 that is over 300 commits, about 9,400 code lines added and 2,300 removed (tests and documents not counted). Version
-0.7.1 (`474a1037d`), 27 December 2026.
+0.7.1 (`50e7f1caa`), 27 December 2026.
 
 `…/` stands for `py_modules/backend/`.
 
@@ -101,6 +101,7 @@ Package 28 (notes) is **not** joined. It is on branch `refactor/p118-28-notes`.
 | The newest question keeps the highlight, a long note is read to its end | `src/features/answer/transcript/openedQuestion.ts`, `src/features/knowledge-library/buildKbNotesBlockElement.tsx` | `ef6fb2627`, `9f67db066`, `81b9dabeb` |
 | Pop-ups wait for the panel, the policy button's frame | `src/shared/onceThePanelIsBack.ts`, `src/styles/gamepadFocusRing.ts` | `a943cb691`, `f4c6c4d31` |
 | The last mends: one press read once, closing with the focus lost, the back-up warning | `src/features/knowledge-library/buildKbNotesBlockElement.tsx`, `src/features/answer/transcript/openedQuestion.ts`, `src/features/spoilers/shutLeftOpenBlocks.ts` | `d853959aa`, `1d9c26b94`, `474a1037d` |
+| A hidden part deep in a list ends at its own mark; one that ran on never opens by a name | `…/spoilers/fence_marks_on_own_line.py`, `src/features/spoilers/unwrapAskedEntitySpoilerFences.ts` | `4d5d9b0bd`, `50e7f1caa` |
 
 **Built, not in 0.7.1** (branch `refactor/p118-after`): words after a cover in a list, six small finds, and the
 hidden-words comparison as a tool (`scripts/hidden_words/compare.py`).

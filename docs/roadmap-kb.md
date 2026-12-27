@@ -12,8 +12,6 @@ Same house rules as the roadmap (five lines an entry, stars ascending in each li
 Architecture: [knowledge-base.md](knowledge-base.md). The agreed answer-quality work: [plan 30](planning/30-kb-answer-quality-plan.md).
 
 **Since 2026-12-26 people can download library 2026.12.25** (published with 0.7.0; numbers in [knowledge-base.md](knowledge-base.md)). **Where things stood (2026-11-16, counted that day from the files).** The library people could download was **2026.11.10**; the library 2026.11.16 was a test build. The source holds **932 notes** (the seed's 414 plus 518 in 35 notes files), **185 tips** and **351 glossary terms**; **37 of the 38 games** have labelled short-line notes (only Hades has none: Phase 5 is closed with it left out). The back-end crash fix of 11 November passed on the Deck 2026-11-15 (row P104-KB-THREADS-01). The full paragraphs, word for word: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
-**The Deck at the end of plan 104 (2026-11-16, after block DR, the put-back):** plugin build `e11d8d05ee2a`, the published library 2026.10.25, Ollama 0.40.16 (a downgrade is your call), the Deck otherwise put back as it was. Full paragraph, word for word: [Detail](roadmap-kb-details.md#plan-107-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
-**Since then (checked 2026-11-20):** the Deck's library moved to 2026.11.10 on 2026-11-20 (the maintainer's yes, D144 answer 1), and the plugin build there is `794f77093` (dist hash `f34d4993c5ff`) since about 11:20 that day (`07d48537d` for the morning's checks). [Earlier note](roadmap-kb-details.md#where-things-stood-2026-11-19-plan-112-third-pass)
 
 ## Calls waiting on you
 
@@ -30,7 +28,6 @@ Architecture: [knowledge-base.md](knowledge-base.md). The agreed answer-quality 
 - **A pile of old backups is left on the Deck and on this PC (about 8.4 GB on the Deck)** — **DONE 2026-12-20 (the maintainer: "clear them, keep at least 2 or whatever makes sense"); a small rest stays open.**
   On the Deck 57 old items (8.1 GB) went to the trash and the two newest full backups stay (plan 109's and plan 110's, with their notes and logs); on this PC 23 items (1.1 GB) went to the Recycle Bin and plan 111's last backup, plan 112's and the old Decky 3.3.1 stay. Both trashes are not emptied, so nothing is lost yet.
   **Still open:** not touched, because the question did not name them: three folders in the PC's home folder (p105-standin-backup, p107-deck-backup, p107-standin-backup, about 0.5 GB), a few leftovers of filming and of plan 109 in the Deck's home folder (names starting with bonsai-filming, p109-rag, p109-seed, p109-voice), and the two real screenshots in Deep Rock Galactic: Survivor's folder. [Long notes](roadmap-kb-details.md#a-pile-of-old-backups-is-left-on-the-deck-and-on-this-pc-about-84-gb-on-the-deck-plan-112-third-pass)
-- **Left 4 Dead 2: players get the new note words only when the new library is published** — **DONE 2026-12-26 (your yes): library 2026.12.25 is public.** A player has them after pressing Update. Raised 2026-12-02 (plan 109 sweep 4).
 - **New notes built for package 28 wait for your word** — **OPEN, asked 2026-12-26 (plan 118); built, not joined.**
   Portal 2 who's who and gels, Grubs, "hit harder", "get armor back", the SD card and American spellings. Yours to say: the Portal 2 words,
   and whether one test question fewer is fine (1,252 of 1,335 against 1,253).
@@ -39,7 +36,7 @@ Architecture: [knowledge-base.md](knowledge-base.md). The agreed answer-quality 
 
 **Answered:** the thirty-one calls of 2026-11-14 ([D141](audit/maintainer-decisions-locked.md#d141--locked-2026-11-14-raised-2026-11-14--plan-104-the-knowledge-base-wave-seven-the-thirty-one-calls)) and the answers of 10 and 11 November: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
 
-Five more answered calls (2026-11-14 to 2026-12-15) were moved on 2026-12-19: [see them](archive/roadmap-trimmed-2026-10-roadmap-kb.md#answered-calls-moved-from-roadmap-kbmd-2026-12-19-plan-112-step-2).
+Five more answered calls (2026-11-14 to 2026-12-15) were moved on 2026-12-19: [see them](archive/roadmap-trimmed-2026-10-roadmap-kb.md#answered-calls-moved-from-roadmap-kbmd-2026-12-19-plan-112-step-2). Older notes on where the Deck stood, and one more answered call: [27 December](archive/roadmap-trimmed-2026-10-roadmap-kb.md#older-notes-and-one-done-call-moved-2026-12-27-plan-118-fourth-sweep).
 
 A new call lands here, one line, with what it decides. Every call already made is
 written up in full in [the locked decisions file](audit/maintainer-decisions-locked.md).

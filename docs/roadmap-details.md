@@ -17,7 +17,6 @@ A third file, [roadmap-details-3.md](roadmap-details-3.md), takes new long notes
 **Contents**
 
 - [The panel stops half way down and the Ask button is out of reach](#the-panel-stops-half-way-down-and-the-ask-button-is-out-of-reach)
-- [Make the preset chips look more like chips](#make-the-preset-chips-look-more-like-chips)
 - [Ask / reply items with short entries, as filed](#ask--reply-items-with-short-entries-as-filed)
 - [Dynamic keep-alive / smart unload: round 1 of plan 108b (2026-11-23)](#dynamic-keep-alive--smart-unload-round-1-of-plan-108b-2026-11-23)
 - [Auto mode: bonsAI picks the mode and the model for you](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you)
@@ -53,22 +52,14 @@ A third file, [roadmap-details-3.md](roadmap-details-3.md), takes new long notes
   - [While an answer with a broken status mark is still being written (moved by plan 117)](#while-an-answer-with-a-broken-status-mark-is-still-being-written-moved-by-plan-117)
   - [Three rare leftovers of broken status marks (moved by plan 117)](#three-rare-leftovers-of-broken-status-marks-moved-by-plan-117)
   - [Five saved Deck walks are older than wanted changes (moved by plan 117)](#five-saved-deck-walks-are-older-than-wanted-changes-moved-by-plan-117)
-  - [Two more ways broken backticks could leave covered words readable (moved by plan 117)](#two-more-ways-broken-backticks-could-leave-covered-words-readable-moved-by-plan-117)
   - [Asked in the same chat, the small AI gives an older answer again (moved by plan 117, second sweep)](#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117-second-sweep)
-  - [A finished answer with a broken status mark and a very long line leaves "ai-stat" on screen (entry as it stood before plan 117 second sweep)](#a-finished-answer-with-a-broken-status-mark-and-a-very-long-line-leaves-ai-stat-on-screen-entry-as-it-stood-before-plan-117-second-sweep)
   - [An old saved answer with no rating row and no Show details has no row under it (entry as it stood before plan 117 second sweep)](#an-old-saved-answer-with-no-rating-row-and-no-show-details-has-no-row-under-it-entry-as-it-stood-before-plan-117-second-sweep)
   - [LB then RB from the middle of an answer can leave the page near the answer's end (entry as it stood before plan 117 second sweep)](#lb-then-rb-from-the-middle-of-an-answer-can-leave-the-page-near-the-answers-end-entry-as-it-stood-before-plan-117-second-sweep)
-  - [Three small highlight faults round the answer being written (entry as it stood before plan 117 second sweep)](#three-small-highlight-faults-round-the-answer-being-written-entry-as-it-stood-before-plan-117-second-sweep)
   - [A paragraph split across two parts of a long answer shows a line break that is not in the text (entry as it stood before plan 117 second sweep)](#a-paragraph-split-across-two-parts-of-a-long-answer-shows-a-line-break-that-is-not-in-the-text-entry-as-it-stood-before-plan-117-second-sweep)
-  - [The list of steps showed as code while the AI wrote it (entry as it stood before plan 117 second sweep)](#the-list-of-steps-showed-as-code-while-the-ai-wrote-it-entry-as-it-stood-before-plan-117-second-sweep)
-  - [After Enter on Steam's keyboard the keyboard stays open over the answer until B (entry as it stood before plan 117 second sweep)](#after-enter-on-steams-keyboard-the-keyboard-stays-open-over-the-answer-until-b-entry-as-it-stood-before-plan-117-second-sweep)
-  - [Ask for a permission in the chat, where it is needed (entry as it stood before plan 117 second sweep)](#ask-for-a-permission-in-the-chat-where-it-is-needed-entry-as-it-stood-before-plan-117-second-sweep)
-  - ["Did it work?" (entry as it stood before plan 117 second sweep)](#did-it-work-entry-as-it-stood-before-plan-117-second-sweep)
   - [Long answers fold into headings (entry as it stood before plan 117 second sweep)](#long-answers-fold-into-headings-entry-as-it-stood-before-plan-117-second-sweep)
   - [Achievement helper (entry as it stood before plan 117 second sweep)](#achievement-helper-entry-as-it-stood-before-plan-117-second-sweep)
   - [Fewer tabs and plainer names, a middle ground (entry as it stood before plan 117 second sweep)](#fewer-tabs-and-plainer-names-a-middle-ground-entry-as-it-stood-before-plan-117-second-sweep)
   - [One control for answers: Auto, Quick or Deep (entry as it stood before plan 117 second sweep)](#one-control-for-answers-auto-quick-or-deep-entry-as-it-stood-before-plan-117-second-sweep)
-  - [A switch that turns the suggestion chips off altogether (entry as it stood before plan 117 second sweep)](#a-switch-that-turns-the-suggestion-chips-off-altogether-entry-as-it-stood-before-plan-117-second-sweep)
 - [Verify entries as they stood on 27 December 2026 (plan 118)](#verify-entries-as-they-stood-on-27-december-2026-plan-118)
 <!-- /toc -->
 
@@ -170,27 +161,6 @@ went to the question box and Right to the mode button. No press reached the box 
 delivers every press as a button event, never as a key or direction event. So the chip route alone does
 not trap with nothing running. The same symptom did appear that night over Fallout 4 with no chip pressed
 at all (its own entry now). Evidence `workshop:test-evidence/plan70-CHIP-TRAP-reading.json` (+ screenshots).
-
-## Make the preset chips look more like chips
-
-Shipped 2026-09-17 under plan 60 (D110). Each chip now looks raised: a thin light line along its top edge and a soft
-shadow beneath it. The two chips sit 6 pixels apart instead of 4. In decode, static and carousel mode there is now
-8 pixels of open space between the chips and the question box, where before they touched (fade mode was already open
-and keeps its own spacing). The word "Tip" became a small dot, the colour on the tags and on the resolving-text label
-is quieter, and the chip the controller is on now shows a light bar along its bottom edge instead of the old blue
-outline — a ring around the chip that nobody could actually see is gone too.
-
-Passed on the Deck by measurement: rows 02, 03, 04, 05 and 06 (the one-chip check), and 08. **Row 09 failed on the
-Deck 2026-09-18** — a real knowledge-base chip showed with no Tip dot — and is filed as its own bug on the roadmap.
-Still owed: the maintainer's own look at rows 01 and 05, from the three screenshots named in the evidence file, and
-row 07 (reduced motion), both on the maintainer's own page; and a look at the help and agent chips, which were not
-on screen during this run. Italics were tried earlier for the label and turned down.
-
-**Since then (2026-10-02):** row 09 passed on the Deck. The dot stayed still while a long label scrolled
-(`workshop:test-evidence/plan79-CHIP-BUTTON-09.json`). Row 07 passed in all three styles. The roadmap entry has the
-current state.
-
-[Plan](../../bonsAI-workshop/archive/60-chip-button-restyle.md) · evidence `workshop:test-evidence/plan60-QA-chip-button.json`.
 
 ## Ask / reply items with short entries, as filed
 
@@ -768,28 +738,12 @@ The old entries, word for word.
 - ★ `[QA]` **Five saved Deck walks are older than wanted changes** — **OPEN, found 2026-12-20 (plan 112, Deck block 1c).**
   P86-SETTINGS-WALK, P93-M1-FOLDED-RING-SETTINGS and P93-M1-FOLDED-RING-OLLAMA (sections and a switch came and went since), P83-J1-SETTINGS-CARD (the card was removed on purpose, b6d8e9a64) and P98-ROUTE-01 (needs a chat with a route answer). Save them again or drop them.
 
-### Two more ways broken backticks could leave covered words readable (moved by plan 117)
-
-- ★ `[reply]` **Nine backticks, or six with a word, above a normal spoiler cover can go wrong** — **OPEN, found 2026-12-24 (planning 116, run on the code alone).**
-  [Why](planning/assets/116-bug-facts.md#lane-cv-covers-that-open-or-eat-words).
-  **2026-12-24:** plan 117 gave it to a helper (CV); not joined as of the evening of 24 December.
-- ★ `[reply]` **A line that starts with three backticks and also holds a longer cover can be read** — ****OPEN, found 2026-12-23 (plan 114, the second opinion on lane SM).**
-  The hidden words show.
-  **2026-12-24:** plan 117 gave it to a helper (CV); not joined as of the evening of 24 December.
-
 ### Asked in the same chat, the small AI gives an older answer again (moved by plan 117, second sweep)
 
 - ★★ `[chat]` `[reply]` **Asked in the same chat, the small AI gives an older answer again** — **PARTIAL, older answers about another game or the same question are now left out (plan 117); found 2026-12-24 (plan 114).**
   `be5c23a4b`, `2a323702b`, `ce450cacf`. The last two are on no test build. On this PC, Hades answers repeating over 8 words in a row fell from 4 of 20 to 0.
   **Still open:** the same game, another question. Seen on the Deck before the fix: the second boss answer began with two sentences of the first (`workshop:test-evidence/plan117-B1-BESIDE.json`, build `35e537e3b6f6`).
   Owes row **P117-COPIED** in [testing-plan-117.md](testing-plan-117.md). [Long notes](roadmap-details-3.md#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117)
-
-### A finished answer with a broken status mark and a very long line leaves "ai-stat" on screen (entry as it stood before plan 117 second sweep)
-
-- ★ `[reply]` **A finished answer with a broken status mark and a very long line leaves "ai-stat" on screen** — **OPEN, found 2026-12-23 (plan 114, lane SM).**
-  It takes a broken mark and a line over 240 characters.
-  **2026-12-23:** other broken-mark faults landed that day; none was checked against this one.
-  **2026-12-24:** also a helper's (MK); not joined as of the evening of 24 December.
 
 ### An old saved answer with no rating row and no Show details has no row under it (entry as it stood before plan 117 second sweep)
 
@@ -802,40 +756,10 @@ The old entries, word for word.
   Before the fix the page went to the answer's end 3 of 3 (`workshop:test-evidence/plan117-B1-PLACE.json`). Owes row **P117-PLACE** in [testing-plan-117.md](testing-plan-117.md).
   Also owes the recording **P117-RP-RECORD**, on a later build with three more corrections.
 
-### Three small highlight faults round the answer being written (entry as it stood before plan 117 second sweep)
-
-- ★ `[focus]` **Three small highlight faults round the answer being written** — **VERIFY, fixed 2026-12-24 (`75cc56d7d`, `2b0d9a2c5`, `bf0d6f291`); on the first test build; was noted 2026-12-23 (plan 114).**
-  The part being written and the question on Retry stay under the title, and one Up from a whole answer no longer scrolls on top.
-  Owes rows **P116-FO-PART-STAYS** and **P116-FO-RETRY-STAYS** in [testing-plan-117.md](testing-plan-117.md). The third has its test only so far.
-
 ### A paragraph split across two parts of a long answer shows a line break that is not in the text (entry as it stood before plan 117 second sweep)
 
 - ★ `[reply]` **A paragraph split across two parts of a long answer shows a line break that is not in the text** — **VERIFY, fixed 2026-12-24 (`9070709bd`, `7e331b9b1` "A long answer no longer shows a line break a few words into a paragraph"); on the first test build; was found 2026-12-24 (plan 114).**
   Parts may now be longer. The Copy button is cured with it. Owes row **P117-PB** in [testing-plan-117.md](testing-plan-117.md).
-
-### The list of steps showed as code while the AI wrote it (entry as it stood before plan 117 second sweep)
-
-- ★ `[reply]` **The list of steps showed as code while the AI wrote it** — **VERIFY, fixed 2026-12-24 (plan 117, `d0e572640`); found and fixed on the way.**
-  Braces and quotes stood in a code box until the answer ended. On the Deck's first test build, which lacks the fix, a scrap was readable for 2.6 s (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`).
-  Owes row **P117-LIST-BRACES** in [testing-plan-117.md](testing-plan-117.md).
-
-### After Enter on Steam's keyboard the keyboard stays open over the answer until B (entry as it stood before plan 117 second sweep)
-
-- ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stays open over the answer until B** — **VERIFY, fixed 2026-12-24 (plan 117, `984aa1e76` "Steam's keyboard closes when a question is sent from it"); was found the same day.**
-  Seen before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`): the box got the highlight again 18 to 65 ms after Enter. A tap on Ask with the keyboard up is cured too. On no test build yet.
-  Owes row **P117-KE-ENTER** in [testing-plan-117.md](testing-plan-117.md). A second opinion is still owed.
-
-### Ask for a permission in the chat, where it is needed (entry as it stood before plan 117 second sweep)
-
-- ★★ `[perms]` **Ask for a permission in the chat, where it is needed** — **PARTIAL: the card for a crash question and the game's log is built (plan 117, `6c31725f7` "A crash question asks for the game's log in the chat, and waits for the answer"); not yet on a test build.**
-  The same small card for the microphone, the screenshot list and saving is not joined yet. Picked on [board 22](demos/mockup-board-22/README.md). It never turns anything on by itself and never offers Allow under the Kids lock.
-  Owes rows **P117-PERM-*** in [testing-plan-117.md](testing-plan-117.md).
-
-### "Did it work?" (entry as it stood before plan 117 second sweep)
-
-- ★★★ `[reply]` **"Did it work?"** — **PARTIAL: what gets saved is built (plan 117, `a71442293`, `cd9b4369f`, `61778f1c2` "'Still stuck' can get a different answer: the AI is told what you tried"); the two buttons are not.**
-  The next time the panel opens after boss advice, it asks once, in place of the two suggestions. "Still stuck" asks which step goes wrong and leaves out what was already tried. Picked on [board 22](demos/mockup-board-22/README.md).
-  Owes rows **P117-WORK-*** in [testing-plan-117.md](testing-plan-117.md).
 
 ### Long answers fold into headings (entry as it stood before plan 117 second sweep)
 
@@ -860,12 +784,6 @@ The old entries, word for word.
 - ★★★ `[ask]` **One control for answers: Auto, Quick or Deep** — **PARTIAL: the menu with three choices and the old controls on the Developer tab are built (plan 117, `9b6e08ffe` "one control for answers", `369df6462`); on no test build.**
   Picked on [board 22](demos/mockup-board-22/README.md). Tests missed: Auto answers stay as long as today (the maintainer may overrule, D154), and a boss still shows the buttons first. "Give me steps" is dropped. "Tell me more" and Caveman are not joined.
   Owes rows **P117-MENU**, **-TUNING**, **-ANSWER-*** and **-MORE-*** in [testing-plan-117.md](testing-plan-117.md).
-
-### A switch that turns the suggestion chips off altogether (entry as it stood before plan 117 second sweep)
-
-- ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **VERIFY, built 2026-12-24 (plan 117, `1cd04fdec` "The suggestion buttons above the question box can be Two, One or Off"); on the first test build.**
-  One row in Settings, picked on [board 22](demos/mockup-board-22/README.md). "Show details" keeps its place, so the answer gets no extra room. The help button and the screenshot offer still show.
-  Owes row **P117-CHIPS-OFF** in [testing-plan-117.md](testing-plan-117.md). Its help words were not drawn, for your eye.
 
 ## Verify entries as they stood on 27 December 2026 (plan 118)
 

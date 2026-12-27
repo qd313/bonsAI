@@ -626,7 +626,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   its scrolling-label half is still owed. Row 07 passed in all three styles: decode 2026-09-26
   (`workshop:test-evidence/plan70-L5-FLOW5-REDUCED-MOTION.json`), fade and static 2026-10-02 (`workshop:test-evidence/plan79-CHIP-BUTTON-07.json`). Also owed:
   the maintainer's own look at rows 01 and 05, and at the help and agent chips.
-  [Plan](archive/60-chip-button-restyle.md) · [Detail](../roadmap-details.md#make-the-preset-chips-look-more-like-chips).
+  [Plan](archive/60-chip-button-restyle.md) · [Detail](roadmap-details-closed.md#make-the-preset-chips-look-more-like-chips).
 
 ### Streamed answers arrive with the same scramble as the decode chips
 

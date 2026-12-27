@@ -13,7 +13,7 @@ install_fcntl_and_decky_stubs()
 
 import main  # noqa: E402
 from backend.chats import chat_slot_service  # noqa: E402
-from backend.notes import user_notes_rpc  # noqa: E402
+from backend.notes import user_notes_rpc, user_notes_service  # noqa: E402
 
 
 class ChatSlotRealErrorTests(unittest.TestCase):
@@ -53,6 +53,21 @@ class ChatSlotRealErrorTests(unittest.TestCase):
         self.assertEqual(
             answer,
             {"ok": False, "error": "That note could not be saved.", "real_error": "OSError: No space left on device"},
+        )
+
+    def test_a_note_the_disk_will_not_switch_or_remove_says_why(self) -> None:
+        """The disk fails under the real notes file, the way it really fails (plan 118)."""
+        note = self._run(self.plugin.save_user_note({"id": "", "text": "a note"}))["note"]
+        full = OSError(28, "No space left on device", "/home/deck/secret/user_notes.json")
+        with mock.patch.object(user_notes_service.os, "replace", side_effect=full):
+            switched = self._run(self.plugin.save_user_note({"id": note["id"], "on": False}))
+            removed = self._run(self.plugin.delete_user_note(note["id"]))
+        self.assertEqual(
+            [(a["ok"], a["error"], a.get("real_error")) for a in (switched, removed)],
+            [
+                (False, "That note could not be saved.", "OSError: No space left on device"),
+                (False, "That note could not be removed.", "OSError: No space left on device"),
+            ],
         )
 
 

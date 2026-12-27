@@ -30,11 +30,16 @@ import decky
 
 logger = decky.logger
 
-# The screen's own words for a save that did not take (searchApi.ts, useUserNotes.ts).
+# The screen's own words for a save or a removal that did not take (searchApi.ts, useUserNotes.ts).
 SAVE_FAILED = "That note could not be saved."
+REMOVE_FAILED = "That note could not be removed."
 
 
-def _refusal(exc: UserNoteError) -> dict[str, Any]:
+def _refusal(exc: UserNoteError, failed: str = SAVE_FAILED) -> dict[str, Any]:
+    """A refusal as the screen reads it. When the disk was the reason, the plain words name what did not
+    happen (``failed``) and ``real_error`` says why: the file's writer keeps the disk's error as the cause."""
+    if isinstance(exc.__cause__, OSError):
+        return {"ok": False, "error": failed, "code": exc.code, "real_error": file_error(exc.__cause__)}
     return {"ok": False, "error": str(exc), "code": exc.code}
 
 
@@ -67,5 +72,5 @@ async def delete_user_note(self, note_id: str = ""):
         async with self._chat_slots_store_lock:
             await asyncio.to_thread(delete_note, settings_dir, note_id, logger)
     except UserNoteError as exc:
-        return _refusal(exc)
+        return _refusal(exc, REMOVE_FAILED)
     return {"ok": True}

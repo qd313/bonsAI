@@ -23,7 +23,10 @@ vi.mock("@decky/ui", async () =>
     { ring: true, onClose: () => { hoisted.closed += 1; } },
   ),
 );
-vi.mock("../../shared/deckyCall", () => ({ callDeckyWithTimeout: hoisted.call }));
+vi.mock("../../shared/deckyCall", async (actual) => ({
+  ...(await actual<typeof import("../../shared/deckyCall")>()),
+  callDeckyWithTimeout: hoisted.call,
+}));
 
 import { NoteOfferCard } from "./NoteOfferCard";
 import { NoteEditModal } from "./NoteEditModal";

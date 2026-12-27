@@ -661,7 +661,7 @@ async def run_game_ai_request(
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names
             notes_for_ai.attached_notes.extend(names_only_notes(spoiler_protected_names_for_turn))
-        elif notes_for_covers:
+        else:  # a protected name with no listed note of its own: a note left out, or a second name in a title
             notes_for_ai = replace(notes_for_ai, attached_notes=with_left_out_names(
                 notes_for_ai.attached_notes, spoiler_protected_names_for_turn))
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)

@@ -1,37 +1,100 @@
-"""Title: The name inside a note's title that also says where, "Hornet in Greenpath"
+"""Title: The names inside a note's title, "Doopliss (Chapter 4 boss)", "Hornet in Greenpath"
 
-Purpose: A few boss notes are called by a name and a place. The person and the AI only ever write the name. This
-file says which titles those are and what the name is, and where the place in a title begins.
+Purpose: Many boss notes are called by more than a name: a bracket, a place, two or three bosses at once. The
+person and the AI only ever write the name. This file says which titles those are, what the names are, and which
+of them are one fight.
 
-Used for: strategy_spoiler_policy.py (was the note named, and which words are covered) and
-strategy_entity_extraction.py (what the question names).
+Used for: strategy_spoiler_policy.py (was the note named, and which words are covered) and kb_attached_notes.py
+(what the screen keeps shut). strategy_entity_extraction.py (what the question asks about) takes a short list
+of them only.
 
-Solves: "how do I beat Hornet" did not count as naming the note "Hornet in Greenpath", an answer that wrote "Hornet"
-was not covered, because only the whole title was looked for, and "where do I go in Greenpath?" counted as naming her.
+Solves: "Doopliss is fought in the steeple" stayed in plain view, because only the whole title with its bracket
+was looked for, and "how do I beat Doopliss?" did not count as naming him.
 
-Does not: Guess. Most titles with " in " are no name and place: "Dragons in Skyrim" must not cover every dragon. The
-titles are written out one by one, and a new one is decided in tests/test_name_in_place_titles.py, which fails until
-it is. A title nobody decided keeps to its whole wording, and its place still names nothing.
+Does not: Guess. Most such titles hold no name: "Dragons in Skyrim" must not cover every dragon, nor "Traffic
+(Toad's Turnpike)" every word "traffic". Titles are written out one by one, and a new one is decided in
+tests/test_name_in_place_titles.py, which fails until it is. A title nobody decided keeps to its whole wording.
+
+How it works: each title holds one or more groups. The names of one group are one boss, or one fight: naming
+any of them names all of them. Separate groups are separate bosses: naming one leaves the others covered, and the
+note counts as named only when every group was. Longer names come first, so a button swaps the whole name out.
 """
 
-_NAME_BY_TITLE = {
-    "hornet in greenpath": "Hornet",
-    "army dillo in donkey kong 64": "Army Dillo",
-    "dogadon in donkey kong 64": "Dogadon",
-    "baby bowser in yoshi's story": "Baby Bowser",
-    "wizpig in diddy kong racing": "Wizpig",
+_GROUPS_BY_TITLE: dict[str, tuple[tuple[str, ...], ...]] = {
+    # A name and a place or a note about where it is.
+    "hornet in greenpath": (("Hornet",),),
+    "army dillo in donkey kong 64": (("Army Dillo",),),
+    "dogadon in donkey kong 64": (("Dogadon",),),
+    "baby bowser in yoshi's story": (("Baby Bowser",),),
+    "wizpig in diddy kong racing": (("Wizpig",),),
+    "king k. rool's final battle in donkey kong 64": (("King K. Rool", "King K Rool", "K. Rool", "K Rool"),),
+    "the waterwraith and the submerged castle": (("Waterwraith",),),  # the castle is the place, never the boss
+    # A name and a bracket.
+    "hunter-chopper (helicopter)": (("Hunter-Chopper",),),
+    "bluey (snowflake mountain's boss race)": (("Bluey",),),
+    "bubbler (sherbet island's boss race)": (("Bubbler",),),
+    "smokey (dragon forest's boss race)": (("Smokey",),),
+    "taj's three vehicle races (car, hovercraft, plane)": (("Taj",),),
+    "t.t.'s ghosts (time trial)": (("T.T.",),),
+    "bellanoir (raid boss)": (("Bellanoir",),),
+    "magnus von grapple (chapter 2 boss)": (("Magnus von Grapple",),),
+    "doopliss (chapter 4 boss)": (("Doopliss",),),
+    "cortez (chapter 5 boss)": (("Cortez",),),
+    "lord crump (third fight)": (("Lord Crump", "Crump"),),
+    "smorg (chapter 6 boss)": (("Smorg",),),
+    # The rematch is its own surprise: the first Magnus typed by name does not show that there is a second.
+    "magnus von grapple 2.0 (chapter 7 boss)": (("Magnus von Grapple 2.0",), ("Magnus von Grapple",)),
+    "gloomtail (palace of shadow boss)": (("Gloomtail",),),
+    "grodus (palace of shadow boss)": (("Grodus",),),
+    "bonetail (pit of 100 trials boss)": (("Bonetail",),),
+    # Two names, one fight: they are fought together, or one rides the other.
+    "theseus and asterius": (("Theseus", "Asterius"),),
+    "zoe and grizzbolt (tower boss)": (("Grizzbolt", "Zoe"),),
+    "lily and lyleen (tower boss)": (("Lyleen", "Lily"),),
+    "axel and orserk (tower boss)": (("Orserk", "Axel"),),
+    "marcus and faleris (tower boss)": (("Faleris", "Marcus"),),
+    "victor and shadowbeak (tower boss)": (("Shadowbeak", "Victor"),),
+    # Several bosses in one note: naming one names that one only.
+    "king bob-omb and the whomp king": (("King Bob-omb",), ("Whomp King",)),
+    "eyerok, the big bully and the wiggler": (("Eyerok",), ("Big Bully",), ("Wiggler",)),
+    "rawk hawk, magnus von grapple and cortez": (("Rawk Hawk",), ("Magnus von Grapple",), ("Cortez",)),
+    "empress bulblax and the snagrets": (("Empress Bulblax",), ("Burrowing Snagret", "Snagrets", "Snagret")),
+    "beady long legs, man-at-legs and raging long legs": (("Raging Long Legs",), ("Beady Long Legs",), ("Man-at-Legs",)),
+    "bowser: the three fights": (("Bowser",),),
+    "game guy and the game guy space": (("Game Guy",),),
 }
 
 
-def name_without_place(title: str) -> str:
-    """``Hornet`` for ``Hornet in Greenpath``; empty for every title that is not a name and a place."""
-    return _NAME_BY_TITLE.get(" ".join((title or "").replace("\u2019", "'").lower().split()), "")
+def _key(title: str) -> str:
+    return " ".join((title or "").replace("\u2019", "'").lower().split())
+
+
+def name_groups(title: str) -> tuple[tuple[str, ...], ...]:
+    """The groups of names inside ``title``; empty for a title with no name of its own, or one not decided."""
+    return _GROUPS_BY_TITLE.get(_key(title), ())
+
+
+def names_inside(title: str) -> list[str]:
+    """Every name inside ``title``, group by group."""
+    return [name for group in name_groups(title) for name in group]
+
+
+# The titles whose name also counts when working out what a question asks about. Only these: that answer is kept
+# for the chat's next follow-up question, so one more title here changes what a follow-up searches the notes for.
+_ASKED_BY_THEIR_NAME = frozenset(
+    {
+        "hornet in greenpath",
+        "army dillo in donkey kong 64",
+        "dogadon in donkey kong 64",
+        "baby bowser in yoshi's story",
+        "wizpig in diddy kong racing",
+    }
+)
 
 
 def names_of_title(title: str) -> list[str]:
-    """The title, and the name inside it when it is a name and a place."""
-    short = name_without_place(title)
-    return [title, short] if short else [title]
+    """What a question may name the note by: the title, and the name inside one of the titles above."""
+    return [title, *(names_inside(title) if _key(title) in _ASKED_BY_THEIR_NAME else ())]
 
 
 def place_begins_at(title_words: list[str]) -> int:

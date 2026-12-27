@@ -85,6 +85,14 @@ export const TAB_SCROLL_STEP_FRACTION = 0.48;
 export const FOLDED_TAB_SCROLL_STEP_FRACTION = 0.32;
 
 /**
+ * How far outside the calm range a place still counts as inside it. The Deck keeps the pane's place in steps of
+ * two thirds of a point, so a place just written reads back up to that far off: at half a point of slack that read
+ * as "out of the band", and the next look took a whole page step (on the Deck 130.667 became 268 on shutting the
+ * Accent menu, plan118-T2-ACCENT).
+ */
+const IN_VIEW_SLACK_PX = 1;
+
+/**
  * Where the pane should be after focus lands on `current`. Equal to `scrollTop` when nothing needs to move.
  * The result is always inside the pane's range, and `current` is always inside the band when its box fits.
  */
@@ -95,7 +103,7 @@ export function planTabBodyScroll(input: TabScrollPlanInput): number {
   const [calmLo, calmHi, fits] = calmRange(current, input);
 
   let place: number;
-  if (scrollTop >= calmLo - 0.5 && scrollTop <= calmHi + 0.5) {
+  if (scrollTop >= calmLo - IN_VIEW_SLACK_PX && scrollTop <= calmHi + IN_VIEW_SLACK_PX) {
     if (input.atStart && calmLo === 0) return 0;
     place = scrollTop;
   } else if (!fits) {

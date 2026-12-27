@@ -70,6 +70,9 @@ const EDGE_SLACK_PX = 2;
 /** A tap or click this recent means focus came from a pointer: Steam's own scroll looks after it. */
 const POINTER_QUIET_MS = 600;
 
+/** A popup menu's own box carries this. Its rows never turn the page by a step: a menu would be thrown across the screen. */
+export const POPUP_MENU_ATTR = "data-bonsai-popup-menu";
+
 function px(value: string | null | undefined, fallback: number): number {
   const n = parseFloat(value ?? "");
   return Number.isFinite(n) ? n : fallback;
@@ -291,7 +294,14 @@ function placeFor(body: BodyState, target: HTMLElement, again = false, least = f
   const pointer = performance.now() - body.lastPointerAt < POINTER_QUIET_MS;
   const covered = Math.max(0, (again ? watch?.coverOf?.(target) : watch?.watcher(target, { pointer })) ?? 0);
   if (pointer && !least) return false;
-  const place = scrollPlaceFor(body.root, target, body.lastTop, covered, watch, least);
+  /*
+   * A row of a popup menu takes the least turn however the ring came to it. Asking first (nudgeTabBodyTo) is not
+   * enough: a row lit before that ask was planned as a step, and on the Deck the page went to its top
+   * (plan118-T2-ACCENT, 137 to 0).
+   */
+  // focus-patterns-allow: asks which box the landed row sits in, to plan the page; no stop is searched for.
+  const inMenu = target.closest(`[${POPUP_MENU_ATTR}]`) !== null;
+  const place = scrollPlaceFor(body.root, target, body.lastTop, covered, watch, least || inMenu);
   if (!place) return false;
   body.lastTop = place.top;
   const pane = findTabContentsScroll(body.root);

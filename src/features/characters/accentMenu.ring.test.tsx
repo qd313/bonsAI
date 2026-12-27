@@ -41,6 +41,8 @@ let pane: HTMLElement;
 /** Every place the page was put at, in order. */
 let places: number[] = [];
 let scroll: (typeof SCROLLS)[number] = "nearest";
+/** The Deck keeps the page's place in steps of two thirds of a point (130.667 read back, plan118-T2-ACCENT). */
+let coarse = false;
 let stopWatching = () => {};
 
 const items = () => Array.from(page.host.querySelectorAll<HTMLElement>(".bonsai-accent-intensity-menu-item"));
@@ -59,14 +61,15 @@ async function press(key: MoveKey): Promise<string> {
 }
 
 /** A on the accent control. Decky gives every row a tabindex as it is drawn, the stand-in does not. */
-async function pressA() {
+async function pressA(beforeOurAsk?: () => void) {
   act(() => void fireEvent.click(control()));
   items().forEach((el) => el.setAttribute("tabindex", "0"));
+  if (beforeOurAsk) act(beforeOurAsk);
   await settle();
 }
 
 /** The section in its scrolling pane, the menu opened with A on the accent control. */
-async function openMenu(chosen: (typeof ROWS)[number], focused: boolean) {
+async function openMenu(chosen: (typeof ROWS)[number], focused: boolean, beforeOurAsk?: () => void) {
   const nothing = () => {};
   const Section = () => {
     const [intensity, setIntensity] = React.useState(chosen);
@@ -88,7 +91,10 @@ async function openMenu(chosen: (typeof ROWS)[number], focused: boolean) {
   Object.defineProperty(pane, "scrollHeight", { value: PANE.scrollHeight });
   Object.defineProperty(pane, "scrollTop", {
     get: () => at,
-    set: (v: number) => void places.push((at = Math.max(0, Math.min(PANE.scrollHeight - PANE.height, v)))),
+    set: (v: number) => {
+      const inRange = Math.max(0, Math.min(PANE.scrollHeight - PANE.height, v));
+      places.push((at = coarse ? Math.floor(inRange * 1.5) / 1.5 : inRange));
+    },
   });
   page.setFocused(true);
   act(() => page.steamMove(control()));
@@ -96,11 +102,12 @@ async function openMenu(chosen: (typeof ROWS)[number], focused: boolean) {
   page.setFocused(focused);
   await settle();
   places = [at];
-  await pressA();
+  await pressA(beforeOurAsk);
 }
 
 beforeEach(() => {
   places = [];
+  coarse = false;
   page = mountPanelPage();
   stopWatching = watchTabBodyLandings("settings", () => HELP_STRIP_PX, { coverOf: () => HELP_STRIP_PX });
   const El = (page.doc.defaultView as unknown as { HTMLElement: typeof HTMLElement }).HTMLElement;
@@ -192,5 +199,44 @@ describe.each(CASES)("the page's focus $focus, Steam's scroll $rule", ({ focused
     await openMenu("heavy", focused);
     act(() => page.steamMove(control()));
     expect(await press("onMoveDown")).toBe("heavy");
+  });
+});
+
+/* The second test build on the Deck (workshop:test-evidence/plan118-T2-ACCENT.json): the page still went to 0. */
+describe.each(CASES)("a choice that gets the ring by another way, the page's focus $focus, Steam's scroll $rule", ({ focused, rule }) => {
+  beforeEach(() => void (scroll = rule));
+
+  /* The ring is on a choice before the menu has turned the page for it: Steam's own move, or its own landing. */
+  it("opening the menu never throws the page to its top", async () => {
+    await openMenu("balanced", focused, () => page.steamMove(items()[1]!));
+    expect(ringOn()).toBe("balanced");
+    expect(Math.min(...places), `the page went to ${places.join(", ")}`).toBeGreaterThan(0);
+  });
+
+  it("Steam's own step onto a choice turns the page no further than the choice needs", async () => {
+    await openMenu("balanced", focused);
+    await press("onMoveDown");
+    act(() => void (pane.scrollTop = 137.3));
+    places = [pane.scrollTop];
+    act(() => page.steamMove(items()[1]!));
+    await settle();
+    expect(Math.min(...places), `the page went to ${places.join(", ")}`).toBeGreaterThan(0);
+  });
+});
+
+describe.each(CASES)("the Deck's coarse page places, the page's focus $focus, Steam's scroll $rule", ({ focused, rule }) => {
+  beforeEach(() => {
+    scroll = rule;
+    coarse = true;
+  });
+
+  it("shutting the menu with Up leaves the page where the control needs it, not a step further on", async () => {
+    await openMenu("balanced", focused);
+    await press("onMoveUp");
+    places = [pane.scrollTop];
+    expect(await press("onMoveUp")).toBe(CONTROL_NAME);
+    await settle();
+    /* The control's end has to clear the help strip: 132.6 by the plan, 132 as the Deck keeps it. Not 270. */
+    expect(pane.scrollTop, `the page went to ${places.join(", ")}`).toBeLessThan(134);
   });
 });

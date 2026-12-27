@@ -702,6 +702,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   **Still owed:** the thinking with the Deck's own AI, which wrote none.
 - ★★ `[reply]` **An old answer could open a cover by another question's notes** — **VERIFY, fixed 2026-12-27 (`196fb76a4`); found 2026-12-27 (plan 118).**
   Only answers saved before 0.6.0, or stopped before 0.7.0. No Deck row: tests on the PC.
+- ★★ `[reply]` **The back-up warning could stay hidden under a cover the AI left open** — **VERIFY, fixed 2026-12-27 (`474a1037d`); found by a second reader.**
+  Only with a second line of the plugin's own below it. Seen with made-up answers only; old. No Deck row: tests on the PC.
 
 ### Features that need verification
 

@@ -414,20 +414,27 @@ export function applyBackgroundStatus(
     const cancelledBody = isStopNoticeResponse(cancelledText) ? "" : cancelledText;
     setIsStreamSettling(false);
     setIsStreamingPreview(false);
-    setAskStopped(true);
-    setOllamaContext({
-      ...statusGame,
-      asked_entity: status.strategy_spoiler_asked_entity ?? "",
-      rest_missing: restMissing,
-      ...linesAboveAnswer(status),
-    });
+    /* The stop and the kept words are the asking chat's, and it has them saved. Another chat on screen gets no line, none
+       of the words, and keeps its own newest answer. */
+    if (!paintsForeignSlot) {
+      setAskStopped(true);
+      setOllamaContext({
+        ...statusGame,
+        asked_entity: status.strategy_spoiler_asked_entity ?? "",
+        rest_missing: restMissing,
+        ...linesAboveAnswer(status),
+      });
+    }
     setIsAsking(false);
-    setShortcutSetupVariant(null);
-    setOllamaResponse(cancelledBody);
-    setLastApplied(null);
-    setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
-    setLastExchange(null);
-    clearAnswerExtras();
+    setIsForeignPendingAsk(false);
+    if (!paintsForeignSlot) {
+      setShortcutSetupVariant(null);
+      setOllamaResponse(cancelledBody);
+      setLastApplied(null);
+      setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
+      setLastExchange(null);
+      clearAnswerExtras();
+    }
     pendingArchiveTurnRef.current = null;
     pendingThreadQuestionDisplayRef.current = null;
     void refreshInputTransparency();

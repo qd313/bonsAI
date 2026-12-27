@@ -678,7 +678,8 @@ export function useBonsaiAskOrchestration(
     setLiveReasoning(null);
     setIsStreamingPreview(false);
     setIsStreamSettling(false);
-    setAskStopped(true);
+    /* Stopped from another chat than the one that asked: this chat's own answer is not the stopped one. */
+    if (!isForeignPendingAsk) setAskStopped(true);
     if (!keptDraft) {
       // Nothing readable arrived yet. A bare "Stopped" notice is not worth a turn — clear it and
       // hand the question back so it can be edited and resent.
@@ -697,7 +698,7 @@ export function useBonsaiAskOrchestration(
     setShowSlowWarning(false);
     clearAnswerExtras();
     setShortcutSetupVariant(null);
-  }, [args, invalidateRequests, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
@@ -881,6 +882,7 @@ export function useBonsaiAskOrchestration(
       pendingArchiveTurnRef.current = null;
       setExpandedTurnKey("live");
       setAskStopped(false);
+      setIsForeignPendingAsk(false); // this question is this chat's, from the press on
       stopRequestedRef.current = false;
       const shown = opts?.threadQuestionDisplay?.trim() || null;
       pendingThreadQuestionDisplayRef.current = asked && (!shown || shown === q) ? asked.shownAs : shown;

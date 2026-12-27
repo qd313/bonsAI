@@ -37,15 +37,24 @@ _MARK_RE = re.compile(rf"^({_LEAD})(`{{3,}}|~{{3,}})(.*)$")
 _COVER_NAME_RE = re.compile(COVER_NAME, re.IGNORECASE)  # every spelling of it, as the cover reader takes them
 _COVER_MARK_RE = re.compile(rf"(?:`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}", re.IGNORECASE)
 _LIST_MARK_RE = re.compile(r"[-*+\d]")
+_BOX_MARKS_RE = re.compile(r"`{3,}|~{3,}")
 _LINE_START_RE = re.compile(r"[>#|]|[-*+][ \t]|\d{1,9}[.)][ \t]")
 _LIST_ITEM_RE = re.compile(r"[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)")
 # A block with the closing mark of its box stuck behind it.
 _GLUED_CLOSER_RE = re.compile(rf"[ \t>]*(?:{_BLOCK_RE.pattern})[ \t]*(`{{3,}}|~{{3,}})[ \t]*")
 _PLAIN_WORD_RE = re.compile(r"[A-Za-z0-9_+-]*")
+# A box that holds the block and nothing else, wherever its two marks stand: `` ```json {...}``` Then go left. ``. The
+# second mark is no opening one: no cover's name behind it, and no single word that names the next box.
+_BOX_OF_A_BLOCK_RE = re.compile(
+    rf"(`{{3,}}|~{{3,}})[ \t]*[A-Za-z0-9_+-]*\s*(?:{_BLOCK_RE.pattern})\s*\1(?![`~])"
+    rf"(?![ \t]*{COVER_NAME})(?![A-Za-z0-9_+-]+[ \t]*(?:\n|\Z))", re.IGNORECASE,
+)
 # The first marks of a box that may turn out to hold the block: "`", "```", "```js". Any plain language name, so a
 # box that is still empty never shows its opening line and then loses it again.
 _HALF_OPENER_RE = re.compile(rf"(?P<lead>{_LEAD})(?:`{{1,2}}|~{{1,2}}|(?:`{{3,}}|~{{3,}})[ \t]*[A-Za-z0-9_+-]*)[ \t]*")
 _HALF_CLOSER_RE = re.compile(r"\n[ \t>]*(?:`{1,2}|~{1,2})[ \t]*\Z")
+# The closing mark stuck to the block, whole or not, and the first letters stuck to it in turn.
+_STUCK_CLOSER_RE = re.compile(r"(?<=\})[ \t]*(?:`+|~+)[ \t]*[A-Za-z0-9_+-]*[ \t]*\Z")
 
 
 class _Box(NamedTuple):
@@ -79,6 +88,12 @@ def _lines(text: str) -> list[tuple[int, int]]:
     return lines
 
 
+def _holds_a_block(text: str, box: _Box, until: int) -> bool:
+    """True when a power block is all that ``box`` holds up to ``until``."""
+    body = _body(text, box._replace(body_end=until))
+    return not _too_much_for_a_block(body) and _BLOCK_RE.fullmatch(body) is not None
+
+
 def _boxes(text: str) -> list[_Box]:
     """Every box in ``text``, read line by line from the top. A cover ends a plain box it stands in."""
     boxes: list[_Box] = []
@@ -99,6 +114,12 @@ def _boxes(text: str) -> list[_Box]:
             elif box and opens and _COVER_NAME_RE.match(info) and not box.info.lower().startswith("bonsai"):
                 boxes.append(box._replace(end=pos, body_end=pos))
                 box = _Box(pos, mark, info)
+            elif box and opens and mark.startswith(box.mark) and not _LIST_MARK_RE.search(lead) and _holds_a_block(text, box, pos):
+                # The box of a power block ends here all the same: with words stuck to its mark ("```Then go left."),
+                # or left open before the next box ("```bash").
+                next_box = _PLAIN_WORD_RE.fullmatch(info) is not None
+                boxes.append(box._replace(end=pos if next_box else end - len(info), body_end=pos))
+                box = _Box(pos, mark, info) if next_box else None
             elif box is None and opens:
                 box = _Box(pos, mark, info)
     if box:
@@ -177,11 +198,12 @@ def _cut(text: str, start: int, end: int) -> str:
 
 
 def _readable_words(text: str) -> list[str]:
-    """The words a person can read without opening a cover."""
-    return "".join(
+    """The words a person can read without opening a cover. A box mark is no word, nor a part of the one stuck to it."""
+    shown = "".join(
         chunk for kind, chunk in _split_fenced_segments(text + "\n")
         if not (kind == "fence" and _fence_opener_is_spoiler(chunk))
-    ).split()
+    )
+    return _BOX_MARKS_RE.sub(" ", shown).split()
 
 
 def _opens_nothing(before: str, after: str) -> bool:
@@ -211,6 +233,10 @@ def take_out_power_block(text: str) -> str:
         shorter = _cut(out, start, min(end, len(out)))
         if _opens_nothing(out, shorter):
             out = shorter
+    for found in reversed(list(_BOX_OF_A_BLOCK_RE.finditer(out)) if '"tdp_watts"' in out else []):
+        shorter = _cut(out, *found.span())
+        if not _too_much_for_a_block(found.group(0)) and _opens_nothing(out, shorter):
+            out = shorter
     if out == text:
         return text
     return re.sub(r"\A(?:[ \t]*\n)+", "", out).rstrip()
@@ -234,10 +260,15 @@ def _held_back_from(text: str) -> int:
     if last and last.end is None and last.start < line_start:  # inside a box still being written
         if last.info.lower().startswith("bonsai"):
             return len(text)
-        body = _HALF_CLOSER_RE.sub("", "\n" + _body(text, last)).strip()
-        waiting = _may_become_block(body) if body else _PLAIN_WORD_RE.fullmatch(last.info)
+        body = _STUCK_CLOSER_RE.sub("", _HALF_CLOSER_RE.sub("", "\n" + _body(text, last))).strip()
+        on_opening_line = _PLAIN_WORD_RE.sub("", last.info, count=1).strip()  # "```json {...}", its end still to come
+        waiting = _may_become_block(on_opening_line or body) if on_opening_line or body else True
         # A bullet or a quote mark in front of the box was on screen already, and stays.
         return last.start + len(_MARK_RE.match(text[last.start :].split("\n", 1)[0]).group(1)) if waiting else len(text)
+    brace = text.find("{", line_start)
+    one_line = _HALF_OPENER_RE.fullmatch(text, line_start, brace) if brace >= 0 else None
+    if one_line and _may_become_block(_STUCK_CLOSER_RE.sub("", text[brace:])):  # "```json {" on one line
+        return one_line.end("lead")
     outside = 0 if last is None else len(text) if last.end is None else last.end
     half = _HALF_OPENER_RE.fullmatch(text, line_start)
     if half and (last is None or last.start == line_start or line_start >= outside):

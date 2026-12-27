@@ -31,6 +31,7 @@ It works with the AI off. Only plain, common wordings at first: about half of wh
 
 **One test: is there a better Deep?** Nothing is built. It stays grey until a way passes.
 **26 December: this session does not run that test.** Another of your chats does it, as plan 119 (branch `refactor/deep-b26`).
+**Answered there, 26 December:** a way with the small AI gave 41 facts of 100 on big questions where Auto gives 29, and a mistake in 15 of 60 answers where Auto has 32. It still guesses when no note fits. Nothing is built; the grey row stays until your go on plan 119.
 
 ## 2. What comes first
 

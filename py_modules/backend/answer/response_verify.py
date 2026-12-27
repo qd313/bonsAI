@@ -399,14 +399,14 @@ def cover_named_spoilers(
     if not response_text or not protected_names:
         return response_text
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
-    protected_names, kept_back = names_that_count(
-        protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing
-    )
-    names = [n.strip() for n in protected_names if (n or "").strip()]
+    counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
+    names = [n.strip() for n in counted.names if (n or "").strip()]
     if not names:
-        return response_text[: len(response_text) - kept_back]
+        return response_text[: len(response_text) - counted.kept_back]
     whole = answer_is_whole and not hold_back_incomplete_trailing
-    response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole)
+    response_text = move_midline_fence_openers_to_line_start(
+        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn
+    )
     segments = _split_fenced_segments(response_text)
     if not segments:
         return response_text

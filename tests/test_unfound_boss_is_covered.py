@@ -31,6 +31,7 @@ from test_game_ai_request_spoiler_cover import _text_outside_spoiler_fences  # n
 from test_game_ai_request_story_game_named import SmallLibraryAskSetup, _FakePlugin  # noqa: E402
 from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
 
+from backend.answer.response_verify import cover_named_spoilers  # noqa: E402
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.chats.chat_slot_service import MAX_KB_NAME_ONLY_NOTES, _normalize_kb_attached_notes  # noqa: E402
 from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
@@ -206,6 +207,8 @@ class AnUnfoundBossIsNeverReadable(
         self.assertGreater(len(set(_frames(polls))), 40, "every letter is a frame of its own")
         for text in [result["response"], *_frames(polls)]:
             self.assertNotIn("hornet", _readable(text), text)
+        self.assertIn("he wakes again.", _readable(result["response"]), "as the screen draws such a cover")
+        self.assertFalse(_lines_under_covers(result["response"])[2], "a cover left open takes the lines below it")
 
     async def test_no_hidden_word_shows_while_a_word_might_become_a_name(self) -> None:
         """"so" can grow into "Soul Master": that keeps the word back and does nothing else to the answer."""
@@ -217,6 +220,17 @@ class AnUnfoundBossIsNeverReadable(
         self.assertFalse(any(frame.endswith("gold so") for frame in _frames(polls)), "the word is kept back")
         for text in [result["response"], *_frames(polls)]:
             self.assertEqual([w for w in ("knight", "wakes", "dies") if w in _readable(text)], [], text)
+
+    async def test_a_mark_stuck_to_words_does_not_end_a_cover_for_an_unfound_name(self) -> None:
+        """With no found boss the screen keeps everything below such a mark hidden; a name from the library's
+        list must not change that."""
+        answer = "Jump away. ```bonsai-spoiler\nThe knight falls.```\nHe wakes again. Hornet comes next."
+
+        polls, result = await self._ask("Where is Gruz Mother", HK, answer=answer, step=1)
+
+        for text in [result["response"], *_frames(polls)]:
+            self.assertEqual([w for w in ("knight", "wakes", "hornet") if w in _readable(text)], [], text)
+        self.assertIn("jump away.", _readable(result["response"]))
 
     async def test_a_yes_to_spoilers_still_covers_nothing(self) -> None:
         _polls, result = await self._ask(NOTHING_FOUND, HK, spoiler_consent=True)
@@ -256,6 +270,13 @@ class ButtonsStepsAndTheChatsName(_SmallLibrary, unittest.IsolatedAsyncioTestCas
                  {"role": "assistant", "text": result["response"], "transparency": result["transparency"]}]
         self.assertTrue(title_names_a_hidden_boss("Gruz Mother help", turns))
         self.assertFalse(title_names_a_hidden_boss("Aspid help", turns))
+
+
+class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):
+    def test_a_found_name_still_ends_the_cover_at_a_stuck_mark(self) -> None:
+        answer = "```bonsai-spoiler\nThe knight falls.```\nHe wakes again."
+
+        self.assertIn("he wakes again.", _readable(cover_named_spoilers(answer, ["Hornet"])))
 
 
 class TheNamesReadFromTheLibrary(_SmallLibrary, unittest.TestCase):

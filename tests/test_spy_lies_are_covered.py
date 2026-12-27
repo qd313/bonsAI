@@ -63,6 +63,18 @@ class TheSpysListIsCovered(StandInAsk, unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("mask drops", words)
                 self.assertIn("[hidden]", words)
 
+    async def test_a_story_ending_stands_in_no_list(self) -> None:
+        """The whole answer goes under one cover then, so what he lied about in it is hidden whole."""
+        ending = "She lives.\n\n<bonsai-spy-lies>\nThe queen dies in the last hour.\n</bonsai-spy-lies>"
+        state = await self.ask([reply(ending)], question="How does the story end?")
+
+        self.assertIn("bonsai-spoiler", str(state.get("response")))
+        saved = chat_slot_service.load_slot(self.settings_dir, self.chat)["turns"][-1]
+        kept = [(saved.get("transparency") or {}).get("context_chips"), await self.plugin.get_input_transparency()]
+        chips = json.dumps(kept[0])
+        self.assertNotIn("The queen dies", chips)
+        self.assertIn("[hidden]", chips)
+
 
 if __name__ == "__main__":
     unittest.main()

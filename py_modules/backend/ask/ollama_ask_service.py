@@ -278,6 +278,8 @@ async def run_ask_ollama(
     cover_ending = ending_cover_applies(
         display_question, consent=strategy_spoiler_consent, title_profile=strategy_title_profile
     )
+    if cover_ending:
+        cover_live_spoilers = cover_live_spoilers.for_an_ending()
 
     # The model choice comes before the memory step: it only reads settings, installed models,
     # a pin and whether images are attached, and the memory step

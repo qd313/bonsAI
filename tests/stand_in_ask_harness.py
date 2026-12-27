@@ -119,7 +119,10 @@ class StandInAsk(PluginSettingsFileMixin):
             how.start()
             self.addCleanup(how.stop)
 
-    async def ask(self, replies: list[dict], *, stop: bool = False, every_letter: bool = False) -> dict:
+    async def ask(
+        self, replies: list[dict], *, stop: bool = False, every_letter: bool = False,
+        question: str = "how do i reach the city",
+    ) -> dict:
         """The finished state of one Strategy Ask; ``stop`` presses Stop once the stand-in falls silent."""
         if every_letter:
             replies = [{**r, "size": 1} for r in replies]
@@ -139,7 +142,7 @@ class StandInAsk(PluginSettingsFileMixin):
             {"ollama_local_on_deck": False, "named_ollama_hosts": [{"label": "Stand-in", "host": address}]}
         )
         accepted = await self.plugin.start_background_game_ai(
-            {"question": "how do i reach the city", "PcIp": address, "ask_mode": "strategy",
+            {"question": question, "PcIp": address, "ask_mode": "strategy",
              "chat_slot_id": self.chat}
         )
         self.assertTrue(accepted.get("accepted"), accepted)

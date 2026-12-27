@@ -64,6 +64,14 @@ class LiveSpoilerCover(NamedTuple):
     thinking: Callable[[Optional[str], bool], Optional[str]]
     status: Callable[[Optional[str]], Optional[str]]
 
+    def for_an_ending(self) -> "LiveSpoilerCover":
+        """The same for a question about how a story ends: its whole answer is one cover, and nothing beside
+        it may tell what the cover hides."""
+        return self._replace(
+            thinking=lambda text, done: HIDDEN_WORDS if text else text,
+            status=lambda text: HIDDEN_WORDS if text else text,
+        )
+
 
 # The status line is cut at this length (bonsai_stream_tags), which can leave half a name at its end.
 _STATUS_LINE_CHARS = 240
@@ -452,7 +460,7 @@ def cover_named_spoilers(
 # tag, on sight.
 _RAW_FENCE_MARKER_RE = re.compile(r"```[a-zA-Z0-9_-]*")
 
-_THINKING_REDACTION = "[hidden]"
+HIDDEN_WORDS = "[hidden]"
 
 
 def _bare_of_marks(unit: str) -> str:
@@ -481,7 +489,7 @@ def cover_thinking_text(
     if names:
         text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)
     # The covers last, so a cover never takes away the name its sentence was hidden for.
-    return _bare_of_marks(hide_covers_in_thinking(text, _THINKING_REDACTION))
+    return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
 
 
 def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
@@ -508,7 +516,7 @@ def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_
             stripped = unit.rstrip()
             trailing_ws = unit[len(stripped) :]
             marks = "".join(re.findall(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?", unit))
-            out.append(f"{marks}{_THINKING_REDACTION}{trailing_ws}" if stripped else unit)
+            out.append(f"{marks}{HIDDEN_WORDS}{trailing_ws}" if stripped else unit)
         else:
             out.append(unit)
     return "".join(out)
@@ -562,7 +570,7 @@ def build_live_spoiler_cover(
         if not text or not (cover_needed or covers_stay_shut):
             return text
         covered = cover_thinking_text(text, names, hold_back_incomplete_trailing=len(text) >= _STATUS_LINE_CHARS)
-        return hide_marked_pairs(covered, _THINKING_REDACTION) or _THINKING_REDACTION
+        return hide_marked_pairs(covered, HIDDEN_WORDS) or HIDDEN_WORDS
 
     return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status)
 

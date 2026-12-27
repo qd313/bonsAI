@@ -139,6 +139,7 @@ from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.ask.live_lines_above import publish_lines_above
 from backend.answer.proton_data_advice import proton_data_fact_block, question_is_about_proton_data
 from backend.answer.response_verify import (
+    HIDDEN_WORDS,
     cover_named_spoilers,
     cover_thinking_text,
     drop_branch_menu_copying_the_worked_example,
@@ -773,6 +774,8 @@ async def run_game_ai_request(
                 response_text, base_response_text, read_tdp, pyro_asshole, effective_display_question,
                 ending_cover_consent, strategy_title_profile, logger, request_chat.get("turns"),
             )
+            if ending_covered and spy_lies:
+                spy_lies = [HIDDEN_WORDS]  # they are about the ending the whole answer is covered for
 
         verify_result: Optional[dict[str, Any]] = None
         if ollama_result.get("success"):
@@ -836,6 +839,8 @@ async def run_game_ai_request(
         covered_reasoning_text = cover_thinking_text(
             str(ollama_result.get("reasoning_text") or ""), spoiler_protected_names_for_turn
         )
+        if covered_reasoning_text and ollama_result.get("whole_answer_covered"):
+            covered_reasoning_text = HIDDEN_WORDS  # the thinking tells the ending the cover hides
 
         ollama_route_snapshot = build_ollama_route_snapshot(
             raw_question=question,

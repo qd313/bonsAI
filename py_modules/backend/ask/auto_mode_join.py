@@ -140,7 +140,7 @@ def reset_for_tests() -> None:
 
 
 def resolve_auto_choice(
-    raw_payload: Any, parsed_question: str, ask_mode: str, *, game_in_context: bool = True
+    raw_payload: Any, parsed_question: str, ask_mode: str, *, game_in_context: bool = True, titles: tuple[str, ...] = ()
 ) -> tuple[str, Optional[dict[str, str]]]:
     """The mode this question runs in, and Auto's pick (`{mode, reason_key, reason}`) or None.
 
@@ -154,7 +154,7 @@ def resolve_auto_choice(
         chat_id = parse_chat_slot_id(raw_payload)
         last_mode = last_mode_for_chat(chat_id)
         started = time.perf_counter()
-        pick = pick_ask_mode(parsed_question, game_in_context=game_in_context, last_mode=last_mode)
+        pick = pick_ask_mode(parsed_question, game_in_context=game_in_context, last_mode=last_mode, titles=titles)
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         logger.info("auto_mode: picked %s (%s) in %.2f ms", pick.mode, pick.reason_key, elapsed_ms)
         return pick.mode, {"mode": pick.mode, "reason_key": pick.reason_key, "reason": pick.reason}
@@ -164,7 +164,8 @@ def resolve_auto_choice(
 
 
 def resolve_answer_plan(
-    raw_payload: Any, parsed_question: str, ask_mode: str, settings: dict[str, Any], *, game_in_context: bool = True
+    raw_payload: Any, parsed_question: str, ask_mode: str, settings: dict[str, Any], *, game_in_context: bool = True,
+    titles: tuple[str, ...] = (),
 ) -> tuple[str, Optional[dict[str, str]], Optional[AnswerPlan]]:
     """The mode this question runs in, Auto's pick or None, and the plan for its answer.
 
@@ -185,7 +186,9 @@ def resolve_answer_plan(
                 kind = last_kind or KIND_OF_MODE.get(ask_mode, "plain")
             else:
                 last_mode = MODE_OF_KIND.get(last_kind or "")
-                pick = pick_ask_mode(parsed_question, game_in_context=game_in_context, last_mode=last_mode)
+                pick = pick_ask_mode(
+                    parsed_question, game_in_context=game_in_context, last_mode=last_mode, titles=titles
+                )
                 kind = KIND_OF_REASON.get(pick.reason_key) or last_kind or "plain"
             plan = decide_answer_plan(
                 options.control, kind, thinking_ok=options.thinking_ok, settings=settings, this_once=options.this_once,
@@ -200,4 +203,7 @@ def resolve_answer_plan(
             return plan.mode, {"mode": pick.mode, "reason_key": pick.reason_key, "reason": pick.reason}, plan
     except Exception:  # noqa: BLE001 -- making the plan must never stop a question
         logger.exception("answer_plan: could not be made; the question runs the older way")
-    return (*resolve_auto_choice(raw_payload, parsed_question, ask_mode, game_in_context=game_in_context), None)
+    return (
+        *resolve_auto_choice(raw_payload, parsed_question, ask_mode, game_in_context=game_in_context, titles=titles),
+        None,
+    )

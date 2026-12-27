@@ -81,7 +81,7 @@ it.each([
 
 it("with the switch off the question still waits on the card", async () => {
   await askInThePanel({});
-  expect(calls("check_ask_log_permission").map((c) => c.args)).toEqual([[CRASH, "548430"]]);
+  expect(calls("check_ask_log_permission").map((c) => c.args)).toEqual([[CRASH, "548430", "Deep Rock Galactic"]]);
   expect(document.querySelector(".bonsai-held-question")?.textContent).toBe(CRASH);
   expect(calls("start_background_game_ai")).toEqual([]);
 });

@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 
 from backend.ask.auto_mode_freeze_names import freezes_the_game
+from backend.ask.game_title_words import without_titles
 from backend.ask.auto_mode_rules import (
     _BROKEN_WORDS,
     _CLOSE_VERBS,
@@ -252,26 +253,27 @@ def _the_game_broke(tokens: list[str], i: int, all_words: list[str]) -> bool:
     return True
 
 
-def question_wants_game_log(question: object) -> bool:
+def question_wants_game_log(question: object, titles: tuple[str, ...] = ()) -> bool:
     """True when the running game's own log would help answer this question.
 
-    Reads the first 2,000 characters. Anything that is not text gives False, and so does an error
-    inside: whether to read a log must never stop a question.
+    Reads the first 2,000 characters. ``titles``: game names the caller knows, as for
+    ``pick_ask_mode()``. Anything that is not text gives False, and so does an error inside: whether
+    to read a log must never stop a question.
     """
     if not isinstance(question, str):
         return False
     try:
-        return _wants_log(question[:_MAX_CHARS])
+        return _wants_log(question[:_MAX_CHARS], titles)
     except Exception:
         return False
 
 
-def _wants_log(question: str) -> bool:
+def _wants_log(question: str, titles: tuple[str, ...]) -> bool:
     if is_strategy_followup_question(question):
         return False
     sentences = [
         _repair_typos(_WHERE_IT_IS.sub(" ", _normal(part))).split()
-        for part in _SENTENCE_ENDS.split(_NAME_MASK.sub(" ", question))
+        for part in _SENTENCE_ENDS.split(without_titles(_NAME_MASK.sub(" ", question), titles))
     ]
     all_words = [word for sentence in sentences for word in sentence]
     text = " ".join(all_words)

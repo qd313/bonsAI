@@ -33,11 +33,13 @@ LOG = {"text": "err: missing DLL", "sources": [{"path": "steam-548430.log"}], "w
 
 
 class LogStepTests(unittest.IsolatedAsyncioTestCase):
-    async def _ask(self, question: str, settings: dict = ON, app_id: str = "548430") -> tuple[str, str]:
+    async def _ask(
+        self, question: str, settings: dict = ON, app_id: str = "548430", app_name: str = "Deep Rock Galactic"
+    ) -> tuple[str, str]:
         """The log text for the AI, and the line about logs in "Show details" ("" for none)."""
         with patch.object(ask_game_logs, "collect_proton_troubleshooting_logs", return_value=LOG):
             logs = await ask_game_logs.collect_game_logs(
-                object(), settings, question, app_id, "Deep Rock Galactic", "expert", None,
+                object(), settings, question, app_id, app_name, "expert", None,
                 types.SimpleNamespace(resolved_preset_id=""),
             )
         chip = proton_logs_chip(dict(logs.transparency), 1)
@@ -59,6 +61,10 @@ class LogStepTests(unittest.IsolatedAsyncioTestCase):
     async def test_switch_off_says_skipped_and_no_game_says_nothing(self):
         self.assertEqual(await self._ask("Why did my game crash?", OFF), ("", "Proton logs (skipped)"))
         self.assertEqual(await self._ask("Why did my game crash?", app_id=""), ("", ""))
+
+    async def test_the_running_games_own_name_is_not_a_thing_in_it(self):
+        text, _details = await self._ask("dragon age keeps crashing", app_name="Dragon Age: Inquisition")
+        self.assertIn("missing DLL", text)
 
     async def test_a_button_under_an_answer_goes_by_the_question_and_not_the_old_answer(self):
         def shorter(question: str, answer: str) -> str:
@@ -104,6 +110,14 @@ class AskFirstTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
         self._write_settings(OFF)
         capabilities.set_kids_lock_active(True)
         self.assertEqual(await self._asks(), {"ask": False})
+
+    async def test_the_screen_sends_the_games_name_and_its_words_are_not_things(self):
+        self._write_settings(OFF)
+        asked = "dragon age keeps crashing"
+        self.assertEqual(await self.plugin.check_ask_log_permission(asked, "1222690"), {"ask": False})
+        self.assertEqual(
+            await self.plugin.check_ask_log_permission(asked, "1222690", "Dragon Age: Inquisition"), {"ask": True}
+        )
 
     def test_does_not_ask_again_after_not_now(self):
         said_no = {**OFF, "log_question_off": True}

@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from backend.ask.auto_mode_freeze_names import freeze_is_in_the_game, freezes_the_game
 from backend.ask.auto_mode_play_shapes import BOSS_ON_ME, PLACE_TO_PLACE
 from backend.ask.auto_mode_setting_question import is_setting_question
+from backend.ask.game_title_words import without_titles
 from backend.knowledge.compat_topic_router import question_targets_compat_corpus
 from backend.knowledge.kb_followup_memory import is_courtesy_or_junk_phrase, looks_like_followup
 from backend.prompts.ask_topic_instructions import (
@@ -605,7 +606,7 @@ _MAX_CHARS = 2000
 
 
 def pick_ask_mode(
-    question: str, *, game_in_context: bool = True, last_mode: str | None = None
+    question: str, *, game_in_context: bool = True, last_mode: str | None = None, titles: tuple[str, ...] = ()
 ) -> AutoPick:
     """Which answer style does this question need, and why? First matching rule wins.
 
@@ -625,6 +626,9 @@ def pick_ask_mode(
        new fact about the game that happens to hold "it" ("Is it co-op?").
     9. Anything else is a quick question: Speed.
 
+    ``titles`` are game names the caller knows (the running game, the chat's, the knowledge base's): like the
+    well-known ones, their words are never read as things inside a game.
+
     Only the first 2,000 characters are read. Anything that is not text, and any error inside,
     gives Speed with the "quick" reason: choosing an answer style must never stop a question.
     The cheer sits below 3 and 4 so "ok now it crashes on launch" is judged by what it asks.
@@ -632,12 +636,12 @@ def pick_ask_mode(
     try:
         if not isinstance(question, str):
             return _pick(MODE_SPEED, "quick")
-        return _choose(question[:_MAX_CHARS], game_in_context, last_mode)
+        return _choose(question[:_MAX_CHARS], game_in_context, last_mode, titles)
     except Exception:
         return _pick(MODE_SPEED, "quick")
 
 
-def _choose(question: str, game_in_context: bool, last_mode: str | None) -> AutoPick:
+def _choose(question: str, game_in_context: bool, last_mode: str | None, titles: tuple[str, ...]) -> AutoPick:
     question = _NAME_MASK.sub(" ", question)
     text = _normal(question)
     if is_strategy_followup_question(question):
@@ -645,7 +649,7 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
     if is_courtesy_or_junk_phrase(question):
         return _pick(MODE_SPEED, "quick")
     borrowed = " ".join(question.split()[:_BORROWED_WORDS])
-    repaired = _repair_typos(text)
+    repaired = _repair_typos(without_titles(text, titles))
     if (
         _TROUBLE_PATTERN.search(repaired)
         or _has_trouble_words(repaired.split())

@@ -59,6 +59,7 @@ from backend.ask.ask_payload import parse_answer_options, parse_ask_payload
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
 from backend.ask.background_request_state import pending_background_state
+from backend.ask.game_titles_around import titles_for_ask
 from backend.ask.ollama_service import close_stopped_chat_connection
 from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, lines_above, summary_mark_of_a_stopped_answer
 from backend.ask.no_models_reply import own_error_message
@@ -486,7 +487,8 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         achievement = parse_answer_options(question).achievement
         picked_from = "How do I get this achievement?" if achievement else parsed_question
         ask_mode, auto_pick, answer_plan = resolve_answer_plan(
-            question, picked_from, ask_mode, pre_settings, game_in_context=bool(app_id or app_name)
+            question, picked_from, ask_mode, pre_settings, game_in_context=bool(app_id or app_name),
+            titles=titles_for_ask(self, pre_settings, app_name, chat_slot_id),
         )
         self._background_request_seq += 1
         request_id = self._background_request_seq

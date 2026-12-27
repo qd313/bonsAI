@@ -782,9 +782,9 @@ class Plugin:
         self._settings_first_run_pending = False
         return {"first_run": settings_first_run_answer(pending, Plugin._settings_path())}
 
-    async def check_ask_log_permission(self, question: Any = "", app_id: Any = "") -> dict:
+    async def check_ask_log_permission(self, question: Any = "", app_id: Any = "", app_name: Any = "") -> dict:
         """Before a question is sent: should the screen offer the game logs switch first?"""
-        return {"ask": should_ask_for_logs(await self.load_settings(), question, app_id)}
+        return {"ask": should_ask_for_logs(await self.load_settings(), question, app_id, app_name)}
 
     async def check_proton_folder_card(
         self, question: Any = "", app_id: Any = "", app_name: Any = "", answer: Any = ""
@@ -1486,7 +1486,7 @@ class Plugin:
         if is_https_ollama_address(pc_ip):
             logger.info("ask_game_ai: rejected (https Ollama address)")
             return Plugin._reject_ask_request(HTTPS_NOT_SUPPORTED_MESSAGE, app_id=app_id)
-        ask_mode, _auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
+        ask_mode, _auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name), titles=(app_name,))
         return await self._execute_game_ai_request(
             parsed_question,
             pc_ip,

@@ -82,11 +82,11 @@ export function cancelAskOnItsWay(): void {
 }
 
 /** Whether to ask about the logs before this question is sent. No clear yes within a second means no. */
-export async function shouldAskForLogs(question: string, appId: string): Promise<boolean> {
+export async function shouldAskForLogs(question: string, appId: string, appName: string): Promise<boolean> {
   try {
-    const answer = await callDeckyWithTimeout<[string, string], { ask?: boolean }>(
+    const answer = await callDeckyWithTimeout<[string, string, string], { ask?: boolean }>(
       "check_ask_log_permission",
-      [question, appId],
+      [question, appId, appName],
       ANSWER_WITHIN_MS,
     );
     return answer?.ask === true;

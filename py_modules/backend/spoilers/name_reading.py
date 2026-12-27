@@ -41,9 +41,9 @@ _UNSEEN = r"\xad\u034f\u180e\u200b-\u200f\u2060-\u2064\ufeff"
 _APOSTROPHE = r"\u2018\u2019\u201b\u02bc\u02bb\u02b9\u2032\xb4\uff07"
 _DASH = r"\u2010-\u2013\u2212\ufe63\uff0d"
 
-# Everything in a block that is not read as it is written. The order counts where two could start at one place.
 # What can stand in a link's brackets. With a plain space in the address it is no link, and a person reads the words.
 _ADDRESS_PART = r"(?:[^(){space}]|\([^(){space}]*\))*"
+# Everything in a block that is not read as it is written. The order counts where two could start at one place.
 _MARKUP = (
     r"(?P<tail>\]\([ \t]*(?:<[^<>\n]*>|" + _ADDRESS_PART + r")(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*')[ \t]*)?\)"
     r"|\]\[[^\]\n]*\]"  # where a link goes

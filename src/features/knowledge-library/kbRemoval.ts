@@ -19,6 +19,7 @@ import { toaster } from "@decky/api";
 import { useSyncExternalStore } from "react";
 
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { clearKbFailure, KB_NOT_REMOVED, noteKbFailure } from "./kbFailure";
 import { announceKbLibraryChange } from "./kbLibrarySignal";
 
 let removing = false;
@@ -35,10 +36,11 @@ export const kbRemovalInFlight = (): boolean => removing;
 /**
  * Delete the library. Ignored while a removal is already out. The line under the buttons is up from the call until the
  * answer; on success the screen on show is told (the switch goes off), on failure the "Remove failed" toast shows and
- * the line goes back to what it was.
+ * the lines under the buttons say so, with the real error (kbFailure.ts).
  */
 export function removeKbLibrary(): void {
   if (removing) return;
+  clearKbFailure();
   setRemoving(true);
   void callDeckyWithTimeout<[], { ok?: boolean }>("remove_rag_corpus", [], DECKY_RPC_TIMEOUT_MS)
     .then(() => {
@@ -46,7 +48,10 @@ export function removeKbLibrary(): void {
       announceKbLibraryChange({ installed: false });
       toaster.toast({ title: "Knowledge base removed", body: "Deleted from disk.", duration: 3000 });
     })
-    .catch((e) => toaster.toast({ title: "Remove failed", body: formatDeckyRpcError(e), duration: 5000 }))
+    .catch((e) => {
+      noteKbFailure(KB_NOT_REMOVED, formatDeckyRpcError(e));
+      toaster.toast({ title: "Remove failed", body: KB_NOT_REMOVED, duration: 5000 });
+    })
     .finally(() => setRemoving(false));
 }
 

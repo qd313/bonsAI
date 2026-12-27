@@ -72,6 +72,16 @@ import { buildReasoningFoldRow } from "../reasoning/buildReasoningFoldElement";
       expect(foldLabel(container)).toBe("Show reasoning · 41 s");
     });
 
+    it("never shows the time of the answer before while the new one is written", () => {
+      const writing = { isAsking: true, isStreamingPreview: true, streamDisplayText: "Go left at the bridge." };
+      const own = { summary: null, reasoning: { partial: "The bridge is to the left.", seconds: 18 } };
+      const thought = render(<MainTabChatTranscript {...baseProps({ ...writing, liveThinking: own })} />);
+      expect(foldLabel(thought.container)).toBe("Show reasoning · 18 s");
+      thought.unmount();
+      const quick = render(<MainTabChatTranscript {...baseProps(writing)} />);
+      expect(foldRow(quick.container), "it did not think, so no line").toBeNull();
+    });
+
     it("never reads nought seconds", () => {
       const { container } = render(
         <MainTabChatTranscript

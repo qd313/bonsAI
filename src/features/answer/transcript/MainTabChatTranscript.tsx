@@ -605,10 +605,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    *
    * Once the answer has finished, the finished record wins: it is the whole thinking the computer
    * side kept, where the live slice is only the newest 600 characters. Before that, the slice is
-   * all there is, and showing it is better than a row that opens on nothing.
+   * all there is: the finished record is still the answer before this one, with that one's time.
    */
   const liveTurnReasoning: TurnReasoning | null =
-    lastExchange?.reasoning ??
+    (isAsking ? null : lastExchange?.reasoning) ??
     (hasLiveReasoning
       ? {
           text: liveReasoningPartial,

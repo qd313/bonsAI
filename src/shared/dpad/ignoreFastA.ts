@@ -46,6 +46,8 @@ export function ignoreFastA(place: () => HTMLElement | null | undefined): void {
     doc.removeEventListener("vgp_onbuttondown", onButton, true);
   };
   const look = () => {
+    // The page can be gone when the timer fires (a closed panel, a test taken down): nothing left to guard.
+    if (typeof window === "undefined") return;
     const now = performance.now();
     if (arrivedAt === null && ringIsOn(place())) arrivedAt = now;
     if (now - (arrivedAt ?? askedAt) >= (arrivedAt === null ? ARRIVES_WITHIN_MS : IGNORE_A_MS)) end();

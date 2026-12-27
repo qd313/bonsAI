@@ -13,7 +13,7 @@
  * room of 80 at the bottom, not the bar, which is 103 high.
  *
  * Does not: Act when something else opened the question (a jump from Search, the chat's summary, a new answer): those
- * put the highlight where they want it. Does not close a question, the transcript's own hand-back does.
+ * put the highlight where they want it.
  *
  * How it works:
  *
@@ -23,9 +23,14 @@
  *
  * In between the words tell Steam that they place themselves (`questionIsPlacing`), or Steam's own glide to them would
  * run against that place. An older question has no Retry: its row stays the stop, and only the page is placed.
+ *
+ * A on the open question closes it, and the words go with Retry. Steam lets the highlight go with a stop that is taken
+ * away, so the row, a stop again in that same commit, gets it back (`handRingToClosedRow()`).
  */
 import { bandHeightOf, revealSectionInBand } from "../bubble/answerBubbleBandGeometry";
 import { findScrollablePanel, revealBelowKeeping, revealBelowKeepingAsItSettles } from "../../../shared/dpad/chatPanelScroll";
+import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { SETTLE_PASS_DELAYS_MS } from "../../../shared/dpad/useDockClearanceOnFocus";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { takeOpenQuestionText } from "./questionTextStop";
@@ -76,4 +81,13 @@ export function placeOpenedQuestion(turnId: string, header: HTMLElement | null):
     stillWanted: () => header.contains(uiGamepadFocusElement()),
   });
   return true;
+}
+
+/**
+ * In the commit that closed the question: the highlight onto its row, `row`, whose Steam node `nav` holds. A plain focus
+ * while the page has the browser's focus, Steam's own transfer while it has not.
+ */
+export function handRingToClosedRow(row: HTMLElement, nav: NavRefHolder): void {
+  registerRowNav(row, nav);
+  focusStopHonestly(row, "closed-question");
 }

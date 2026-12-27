@@ -178,7 +178,7 @@ import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { AnswerWaitLine } from "../reasoning/AnswerWaitLine";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
-import { landOnOpenedQuestion, placeOpenedQuestion } from "./openedQuestion";
+import { handRingToClosedRow, landOnOpenedQuestion, placeOpenedQuestion } from "./openedQuestion";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
 import { pickUnderAnswerRow, type UnderAnswerRows } from "./UnderAnswerSlot";
@@ -800,9 +800,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    * back to its own row (the header, which is still on screen) rather than leaving it to land
    * wherever Steam defaults to on the next press.
    *
-   * Plain `focus()` rather than the nav registry: the header never leaves its own container, it
-   * only loses whichever inner stop held the ring, and a plain `focus()` between elements
-   * in one container is the accepted move (docs/focus-graph.md). The
+   * A plain `focus()` while the page has the browser's focus: the header never leaves its own container.
+   * Without it Steam does not hear that, and no highlight was left anywhere (3 of 3 on the Deck, plan118-T6-NEWEST.json),
+   * so the row's own nav node takes Steam's transfer then (`handRingToClosedRow`). The
    * `contains` check keeps that promise honest — if the row is ever not still inside this
    * transcript's own column for some reason, this does nothing rather than reaching outside it.
    */
@@ -821,11 +821,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     if (!prevKey || expandedTurnKey) return;
     const headerEl = turnHeaderElRefs.current[prevKey];
     if (!headerEl || !chatMainColumnRef.current?.contains(headerEl)) return;
-    try {
-      headerEl.focus({ preventScroll: true });
-    } catch {
-      /* Best effort — nothing else to fall back to for an arbitrary turn header. */
-    }
+    handRingToClosedRow(headerEl, headerRingProps(prevKey).headerNavRef);
   }, [expandedTurnKey]);
 
   /* The nav target of the place at the end of the chat, in its own hook, which must be called from

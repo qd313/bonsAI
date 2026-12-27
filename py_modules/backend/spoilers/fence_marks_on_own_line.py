@@ -38,6 +38,8 @@ def has_cover_mark(text: str) -> bool:
     return _COVER_NAME_RE.search(text) is not None
 
 
+# A cover of tildes behind a bullet or a number: it gets its own line, as one of backticks does.
+_TILDE_COVER_BEHIND_A_LIST_MARK_RE = re.compile(r"(?m)^([ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+)(?=~{3,}bonsai-spoiler)")
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 # A cover's opening mark with its first words beside it.
@@ -93,9 +95,13 @@ def move_midline_fence_openers_to_line_start(
     the cover, which would now be counted the wrong way round. ``answer_is_whole`` is True
     only when no more of the answer can arrive. A mark too far in to close its block goes too, and behind a bullet or
     a quote mark the screen does see it as the cover's end: from there no mark alone ends that cover, so the rest of
-    the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
+    the answer stays hidden. It stays when it can only be the end of a code box: the answer is whole and no mark
+    follows. ``every_mark_ends`` leaves both rules out, for a reader that asks what stood closed.
+
+    No reader here sees a block open behind a list mark, so a cover of tildes there read its own closing mark as the
+    start of a box, and no name inside a box is covered.
     """
-    text = spell_cover_names(text)
+    text = _TILDE_COVER_BEHIND_A_LIST_MARK_RE.sub("\\1\n", spell_cover_names(text))
     if "```" not in text:
         return set_covers_apart(text)
     text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))
@@ -122,9 +128,11 @@ def move_midline_fence_openers_to_line_start(
             continue
         indent = 0 if before.strip() else len(before)
         if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
-            held = held or (in_cover and on_list)
-            pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
-            continue
+            # A code box with no mark below would never close, and a name in it would stand in view.
+            if in_cover or not answer_is_whole or _ANY_FENCE_MARKER_RE.search(text, m.end()):
+                held = held or (in_cover and on_list)
+                pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
+                continue
         # With the stuck mark gone one mark fewer is counted: a loose one below would open a code box, where no
         # name is covered. It goes, and so do those after it, until a mark with words beside it.
         loose = loose and not rest_of_line.strip()

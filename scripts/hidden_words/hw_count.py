@@ -113,8 +113,10 @@ class Tally:
 def count_case(tally: Tally, case: dict, surface: str, cuts: list, b_fin, b_live: list, a_fin, a_live: list) -> None:
     """One case on one surface ("answer" or "thinking"). Each reading is (open, shut, the text it was read from)."""
     secret = None if case["set"] == "saved" else secret_test(case["written"])
+    way = case.get("way", "")
+    ask = "unfound" if way.startswith("unfound") else "asked" if way.startswith("asked") else "plain"
+    # For a boss without a note the two columns are "beside a found one" and "alone".
     who = "name" if case["titles"] else "noname"
-    ask = "asked" if case.get("way", "").startswith("asked") else "plain"
     raw = case["raw"]
 
     def _note(when: str, kind: str, found: list, cut: int, before, after) -> None:
@@ -236,6 +238,8 @@ def run_part(folder: Path) -> None:
         rb, ra = read_b[n], read_a[n]
         moments += len(a["live"])
         empty += not driven["after"]["texts"][a["fin"]].strip()
+        if a["knows_unfound"] and case.get("unfound"):  # this copy covers them, so their names must stay hidden
+            case = dict(case, written=f"{case['written']} {case['unfound_written']}")
         if ra["fin"] is not None or any(x is not None for x in ra["live"]):
             same = (frozenset(), frozenset())
             # A moment read on neither side is the same on both, so nothing is counted for it.

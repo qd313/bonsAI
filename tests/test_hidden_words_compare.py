@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -58,7 +59,7 @@ class AnswersTest(unittest.TestCase):
             self.assertNotRegex(case["raw"], r"bonsai-spoiler\n[^\n]*Grimthak[^\n]*\n[ >]*(```|~~~)")
         self.assertTrue(any(re.search(r"(?m)^- Grimthak", c["raw"]) for c in asked), "in a list too")
         self.assertFalse(any("Grimthak" in c["raw"] for c in self.cases
-                             if not c["way"].startswith("asked") and c["set"] != "fixed"))
+                             if c["way"] in ("found", "none") and c["set"] != "fixed"))
 
 
 class SlipsTest(unittest.TestCase):
@@ -99,12 +100,38 @@ class SlipsTest(unittest.TestCase):
             self.assertIn(shape, shapes)
         for shape in shapes:
             self.assertEqual({c["way"] for c in self.fixed if c["shape"] == shape},
-                             {"found", "none", "asked+found", "asked"}, shape)
+                             {"found", "none", "asked+found", "asked", "unfound+found", "unfound"}, shape)
         for case in self.fixed:
             self.assertEqual(case["near"], [[0, len(case["raw"]) + 1]])
             self.assertIn("Grimthak", case["raw"], case["shape"])
         few = hw_ways.made_up(REPO_ROOT, 9, 5)  # they do not hang on the seed or the size
         self.assertEqual([c["raw"] for c in few if c["set"] == "fixed"], [c["raw"] for c in self.fixed])
+
+
+class BossWithoutANoteTest(unittest.TestCase):
+    """A boss the library knows and no note of the turn brought (spoilers/unfound_boss_names.py)."""
+
+    def test_such_a_boss_is_run_alone_and_beside_a_found_one(self):
+        cases = hw_ways.made_up(REPO_ROOT, 5, 120)
+        alone = [c for c in cases if c["way"] == "unfound"]
+        beside = [c for c in cases if c["way"] == "unfound+found"]
+        self.assertEqual(len(alone), len(beside))
+        self.assertGreater(len([c for c in alone if c["set"] != "fixed"]), 30)
+        self.assertTrue(all(c["unfound"] and not c["titles"] for c in alone))
+        self.assertTrue(all(c["unfound"] and c["titles"] for c in beside))
+        self.assertTrue(all(c["unfound"] == [] for c in cases if not c["way"].startswith("unfound")))
+
+    def test_a_copy_that_does_not_know_the_mark_gets_no_such_name(self):
+        class Mark(str):
+            pass
+
+        hw_drive = load_script("hw_drive", "hidden_words_drive")
+        case = {"question": "Where is the key?", "titles": ["Vesk"], "unfound": ["Pale Warden", "Vesk"]}
+        protect = lambda _question, titles: list(titles)
+        names = hw_drive.turn_names(types.SimpleNamespace(protected_spoiler_names=protect, unfound_mark=Mark), case)
+        self.assertEqual([(str(n), isinstance(n, Mark)) for n in names], [("Vesk", False), ("Pale Warden", True)])
+        older = types.SimpleNamespace(protected_spoiler_names=protect, unfound_mark=None)
+        self.assertEqual(hw_drive.turn_names(older, case), ["Vesk"])
 
 
 class CountingTest(unittest.TestCase):
@@ -141,7 +168,7 @@ class CountingTest(unittest.TestCase):
 
     def test_a_leak_that_is_not_seen_is_named(self):
         tally = hw_count.Tally()
-        self.assertEqual(len(compare.plant_not_seen(tally)), 10)
+        self.assertEqual(len(compare.plant_not_seen(tally)), 14)
         case = {"set": "marks", "raw": "SECRET1", "titles": ["Hollow Knight"], "written": "Hollow Knight"}
         shut, seen = (*_read("", "SECRET1"), "a"), (*_read("SECRET1"), "b")
         hw_count.count_case(tally, case, "answer", [7], shut, [shut], seen, [seen])

@@ -116,6 +116,10 @@ def _load(tree: Path):
         sheet = build_bonsai_status_stream_instruction(_APP_NAME, "expert", question_snippet="Why did it crash?")
     except ImportError:  # code from before the status example was taken out of the stream
         CopiedStatusExample, sheet = None, ""
+    try:
+        from backend.spoilers.unfound_boss_names import UnfoundBossName as unfound_mark
+    except ImportError:  # a copy from before bosses without a note were covered
+        unfound_mark = None
     # One event loop for the whole run: Windows opens a local connection for each new one, and after a few
     # thousand of them one can hang for good.
     loop = asyncio.new_event_loop()
@@ -127,10 +131,20 @@ def as_many_as_it_takes(function, *values):
     return function(*values[: len(inspect.signature(function).parameters)])
 
 
+def turn_names(be, case: dict) -> list[str]:
+    """The turn's protected names as this copy takes them: the found notes', then, marked, the bosses no note
+    brought. A copy from before the mark gets no such name."""
+    names = be.protected_spoiler_names(case["question"], case["titles"]) if case["titles"] else []
+    if be.unfound_mark and case.get("unfound"):
+        extra = be.protected_spoiler_names(case["question"], case["unfound"])
+        names += [be.unfound_mark(name) for name in extra if name not in names]
+    return names
+
+
 def drive(be, case: dict, table: _Table, plant: bool) -> dict:
     """One case through the live publisher and the finishing steps."""
     raw, question, mode = case["raw"], case["question"], case["mode"]
-    names = be.protected_spoiler_names(question, case["titles"]) if case["titles"] else []
+    names = turn_names(be, case)
     screen = _Screen()
     cover = be.build_live_spoiler_cover(
         consent=False, strategy_domain=mode == "strategy", app_id=_APP_ID, app_name=_APP_NAME, title_profile="",
@@ -165,7 +179,7 @@ def drive(be, case: dict, table: _Table, plant: bool) -> dict:
     # What the screen is told was asked about, as the plugin publishes it with the turn.
     ending_word = getattr(be.ending_question_cover, "ASKED_FOR_THE_ENDING", "") if ending else ""
     asked = ending_word or be.extract_strategy_asked_entity(question)
-    row = {"names": names, "asked": asked, "fin": table.add(plant_answer(text) if plant else text), "live": live,
+    row = {"names": names, "asked": asked, "knows_unfound": bool(be.unfound_mark), "fin": table.add(plant_answer(text) if plant else text), "live": live,
            "cuts": cuts(raw, case["near"])}
     if case["think"]:
         covered = raw if plant and names else be.cover_thinking_text(raw, names)

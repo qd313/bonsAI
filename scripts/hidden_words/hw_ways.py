@@ -77,12 +77,21 @@ def ways(base: dict, index: int, seed: int) -> list[dict]:
     for way in WAYS:
         raw, ask = (asked, ASKED_QUESTION) if way.startswith("asked") else (plain, question)
         found = way.endswith("found")
-        out.append({"set": base["set"], "way": way, "raw": raw, "question": ask,
+        out.append({"set": base["set"], "way": way, "raw": raw, "question": ask, "unfound": [],
                     "titles": titles if found else [], "written": written if found else "",
                     "mode": "speed" if index % 3 == 0 else "strategy",
                     "think": base["set"] in ("spelt", "titles") or index % 5 == 0,
                     "near": (base.get("near") or []) + (_name_spans(raw) if base["set"] == "spelt" or ask == ASKED_QUESTION else [])})
+    if index % 4 == 0:
+        out += _no_note(out[2], titles, written)
     return out
+
+
+def _no_note(asked: dict, titles: list, written: str) -> list[dict]:
+    """The answer's boss as one no note brought: alone, and beside a found boss the answer also writes."""
+    alone = dict(asked, way="unfound", titles=[], written="", unfound=titles, unfound_written=written)
+    raw = f"{asked['raw']}\n\n{_FIXED_NAMES[0]} waits SECNAM0."
+    return [alone, dict(alone, way="unfound+found", raw=raw, titles=[_FIXED_NAMES[0]], written=_FIXED_NAMES[0])]
 
 
 def fixed_cases() -> list[dict]:
@@ -90,12 +99,15 @@ def fixed_cases() -> list[dict]:
     out = []
     for shape, raw in hw_slips.FIXED:
         numbered = number_secrets(raw)
-        for way in WAYS:
-            found = way.endswith("found")
-            out.append({"set": "fixed", "shape": shape, "way": way, "raw": numbered,
-                        "question": ASKED_QUESTION if way.startswith("asked") else "Where is the key?",
-                        "titles": list(_FIXED_NAMES) if found else [],
-                        "written": " ".join(_FIXED_NAMES) if found else "",
+        both, one, other = list(_FIXED_NAMES), _FIXED_NAMES[0], _FIXED_NAMES[1]
+        # way: the question, the found notes' names, the bosses no note brought.
+        for way, ask, titles, unfound in (
+                ("found", "Where is the key?", both, []), ("none", "Where is the key?", [], []),
+                ("asked+found", ASKED_QUESTION, both, []), ("asked", ASKED_QUESTION, [], []),
+                ("unfound+found", ASKED_QUESTION, [one], [other]), ("unfound", ASKED_QUESTION, [], [other])):
+            out.append({"set": "fixed", "shape": shape, "way": way, "raw": numbered, "question": ask,
+                        "titles": titles, "written": " ".join(titles), "unfound": unfound,
+                        "unfound_written": " ".join(unfound),
                         "mode": "strategy", "think": False, "near": [[0, len(numbered) + 1]]})
     return out
 

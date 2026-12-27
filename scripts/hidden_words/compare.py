@@ -149,7 +149,9 @@ def run_parts(work: Path, jobs: list[tuple[str, dict]], at_once: int) -> dict[st
     return totals
 
 
-ASKS = (("plain", "asking about nothing the answer names"), ("asked", "asking about a boss its own words name"))
+ASKS = (("plain", "asking about nothing the answer names"), ("asked", "asking about a boss its own words name"),
+        ("unfound", "a boss without a note"))
+_COLUMNS = {"unfound": ("beside a found one", "alone")}
 
 
 def _number(tally: hw_count.Tally, surface: str, ask: str, who: str, when: str, kind: str) -> int:
@@ -159,10 +161,10 @@ def _number(tally: hw_count.Tally, surface: str, ask: str, who: str, when: str, 
 def plant_not_seen(tally: hw_count.Tally) -> list[str]:
     """The places the leak put in on purpose should have shown up and did not."""
     both = ("finished", "written")
-    wanted = [("answer", ask, who, when) for ask in ("plain", "asked") for who in ("name", "noname") for when in both]
+    wanted = [("answer", ask, who, when) for ask, _said in ASKS for who in ("name", "noname") for when in both]
     wanted += [("thinking", "plain", "name", when) for when in both]
-    return [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name"
-            + (", asking about a boss" if ask == "asked" else "")
+    said = {"asked": ", asking about a boss", "unfound": ", a boss without a note"}
+    return [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name" + said.get(ask, "")
             for surface, ask, who, when in wanted if not _number(tally, surface, ask, who, when, "opened_new")]
 
 
@@ -178,12 +180,13 @@ def _smallest(tally: hw_count.Tally, surface: str, ask: str, when: str, kind: st
     if not found:
         return None
     _size, who, example = min(found, key=lambda f: (f[0], f[1]))
-    return "with a name" if who == "name" else "without a name", example
+    return _COLUMNS.get(ask, ("with a name", "without a name"))[who != "name"], example
 
 
 def _table(tally: hw_count.Tally, ask: str, examples: list) -> tuple[int, list[str]]:
     """The lines for one kind of question; adds the smallest example of each to ``examples``."""
-    out = [f"  {'':62}{'with a name':>22}{'without a name':>22}",
+    one, other = _COLUMNS.get(ask, ("with a name", "without a name"))
+    out = [f"  {'':62}{one:>22}{other:>22}",
            f"  {'':62}{'finished':>11}{'written':>11}{'finished':>11}{'written':>11}"]
     opened = 0
     for surface, label in (("answer", ""), ("thinking", "thinking line: ")):
@@ -224,7 +227,7 @@ def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str
     """The tables for one group of answers, the smallest example of each line, and how many opened."""
     out, examples, opened = [], [], 0
     for ask, said in ASKS:
-        if not any(f"|{ask}|" in key for key in tally.rows) and ask == "asked":
+        if not any(f"|{ask}|" in key for key in tally.rows) and ask != "plain":
             continue
         count, lines = _table(tally, ask, examples)
         opened, out = opened + count, out + [f"\n{title}, {said}: answers where it happens", *lines]

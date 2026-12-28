@@ -272,9 +272,13 @@ export function unwrapAskedEntitySpoilerFences(
   if (!text) return text;
   if (!consent && !lowNarrativeTitle && !entity) return text;
   return text.replace(SPOILER_FENCE_RE, (full: string, body: string, at: number) => {
-    const words = wordsThatMayOpen(body, text.slice(at + full.length), arriving);
-    if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(words, opts)) {
-      return String(body).replace(/\n$/, "");
+    const below = text.slice(at + full.length);
+    if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(wordsThatMayOpen(body, below, arriving), opts)) {
+      /* Its words are a paragraph now. Markdown starts no list at "2." right under one, nor under a code box: the next
+         step's cover was then read as plain words, hidden ones and all. An empty line keeps apart what the marks kept
+         apart, and the first word stands where the mark stood: four blanks in (step 10) it would open a code box. */
+      const wordsBelow = /^`*[ \t]*\n[ \t]*\S/.test(below);
+      return body.replace(/\n$/, "").replace(/^[ \t]+/, "") + (wordsBelow ? "\n" : "");
     }
     return full;
   });

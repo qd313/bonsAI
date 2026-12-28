@@ -751,6 +751,26 @@ describe("answer bubble section stops", () => {
     }
   });
 
+  it("hides the next step while it is written and when it is done, with the step above opened for its boss", () => {
+    const f = "```";
+    const shapes = [
+      `1. ${f}bonsai-spoiler\n   Grimthak jumps twice.\n${f}\n2. ${f}bonsai-spoiler\n   She falls.\n${f}\n3. Heal.`,
+      `2. Beat him:\n\n${f}bonsai-spoiler\nGrimthak jumps twice.\n${f}\n3. ${f}bonsai-spoiler\n   She falls.\n   ${f}\n4. Heal.`,
+      `${f}bonsai-spoiler\nGrimthak jumps twice.\n${f}\n10. ${f}bonsai-spoiler\n    She falls.\n    ${f}`,
+      `Here is how:\n9. Go in.\n\n10. ${f}bonsai-spoiler\n    Grimthak jumps twice.\n${f}\n\n11. ${f}bonsai-spoiler\n    She falls.\n${f}`,
+    ];
+    for (const written of shapes) {
+      for (let end = written.indexOf("Grimthak"); end <= written.length; end++) {
+        const el = buildAnswerBubbleElement({
+          body: written.slice(0, end), streaming: end < written.length, spoilerMaskingEnabled: true, maxWidthCss: "100%",
+          answerKey: ANSWER_KEY, askQuestion: "How do I beat Grimthak?",
+        });
+        if (el) expect(render(el).container.textContent, written.slice(0, end)).not.toMatch(/She|falls/);
+        cleanup();
+      }
+    }
+  });
+
   it("still shows the mid-stream mask chip on a narrative title with no entity named", () => {
     const body = [
       "Here is the plan.",

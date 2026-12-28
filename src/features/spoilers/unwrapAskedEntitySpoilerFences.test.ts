@@ -477,6 +477,18 @@ describe("a cover opens for the name of the thing asked about, never for an ordi
     expect(unwrapAskedEntitySpoilerFences("```bonsai-spoiler\n\n\nGrimthak jumps.\n\nTwice.\n```", opts)).not.toContain("```");
   });
 
+  it("opened, stays a paragraph of its own, so a hidden step right below it is still read as one", () => {
+    const opts = { question: "How do I beat Grimthak?" };
+    const f = "```";
+    const steps = `1. ${f}bonsai-spoiler\n   Grimthak jumps twice.\n${f}\n2. ${f}bonsai-spoiler\n   He dies.\n${f}\n3. Heal.`;
+    const shown = unwrapAskedEntitySpoilerFences(steps, opts);
+    expect(shown).toContain(`Grimthak jumps twice.\n\n2. ${f}bonsai-spoiler\n   He dies.\n${f}`);
+    const alone = `${f}bonsai-spoiler\nGrimthak jumps twice.\n${f}\n10. ${f}bonsai-spoiler\n    He dies.\n    ${f}`;
+    expect(unwrapAskedEntitySpoilerFences(alone, opts)).toContain("twice.\n\n10. ");
+    /* An empty line that is there already is enough. */
+    expect(unwrapAskedEntitySpoilerFences(`${f}bonsai-spoiler\nGrimthak jumps.\n${f}\n\nHeal.`, opts)).toBe("Grimthak jumps.\n\nHeal.");
+  });
+
   it("shows from its first word, end or no end, with the person's yes and in a game with no story", () => {
     const open = "```bonsai-spoiler\nShe falls.";
     expect(shouldShowOpenSpoilerFence(open, { question: "x", spoilerConsentEffective: true })).toBe(true);

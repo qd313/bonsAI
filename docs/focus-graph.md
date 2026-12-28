@@ -553,6 +553,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   own, so both are the same stops with the page's focus gone, and `coverRing.ts` carries the ring from one to the other.
   Pinned by `MainTabChatTranscript.wordsLostFocus.test.tsx`, `answerBubbleNavigation.openCovers.test.ts` and
   `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
+- **Up through words and shut covers in one section goes last to first and then out of the section.** With text under the last
+  cover the section's box is the stop right after that cover, going Down, so going Up it comes before the cover and never
+  after a word above it (`wordStepUp`, `shutCoverBelow`). A shut cover between two words is met before the upper word. Up from
+  Helpful goes onto a word at once only when no shut cover lies under it. *Why:* from the box Up goes to the section's covers,
+  all of them, so a word that led back to the box went round for ever, and the question, the chat's name and the tabs were out
+  of reach (9 presses, 3 rounds, 2026-12-27, in 0.7.0 too). Pinned by `answerBubbleNavigation.wordsAndCovers.test.ts` (320
+  walks) and `MainTabChatTranscript.wordsAndCovers.test.tsx`.
 - **The ring on a word inside a section, or round the whole answer.** With the page's focus gone, Steam may keep the ring
   on a section's first underlined word, and Down and Up then scroll on past it and never bring the panel back
   (`answerBubbleBoxLanding.ts`). Pinned by `answerBubbleNavigation.ringFollowsScroll.test.ts`. Steam also puts the ring round

@@ -124,6 +124,8 @@ export type BackgroundRequestStatus = {
   rest_missing?: unknown;
   /** True once the finished answer is in a saved chat. False or missing: do not call it kept. */
   kept_in_chat?: boolean;
+  /** Why the question or answer could not be written into its chat, as "OSError: No space left on device". */
+  save_error?: string | null;
   /** The finished answer's id in its saved chat, or null. */
   turn_id?: string | null;
   model_policy_disclosure?: ModelPolicyDisclosurePayload | null;

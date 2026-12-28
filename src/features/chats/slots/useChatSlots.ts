@@ -219,14 +219,17 @@ export function useChatSlots({
    * keeps the mapper honest about where the guess comes from.
    */
   const applySlotTranscript = useCallback(
-    (turns: Parameters<typeof turnsToCollapsedTurns>[0], fallbackAppId = "", fallbackAppName = "") => {
+    (turns: Parameters<typeof turnsToCollapsedTurns>[0], fallbackAppId = "", fallbackAppName = "", keepLive = false) => {
       const { collapsed, pendingQuestion, pendingPictures } = turnsToCollapsedTurns(turns, fallbackAppId, fallbackAppName);
       if (pendingQuestion) noteQuestionPictures(pendingPictures, pendingQuestion);
       /* A pending question counts: a slot whose first answer is still being written is in use. */
       activeSlotTurnCountRef.current = collapsed.length + (pendingQuestion ? 1 : 0);
-      setAskThreadCollapsed(collapsed);
-      setAskThreadDisplayQuestion(pendingQuestion ?? "");
-      setExpandedTurnKey(pendingQuestion ? "live" : collapsed.length > 0 ? collapsed[collapsed.length - 1]!.id : "live");
+      /* `keepLive`: some of what is shown is in no file, so the file's rows never take rows away, and the live
+         question and answer stay under them. */
+      setAskThreadCollapsed(keepLive ? (shown) => (shown.length > collapsed.length ? shown : collapsed) : collapsed);
+      const pending = pendingQuestion ?? "";
+      setAskThreadDisplayQuestion(keepLive ? (live) => live || pending : pending);
+      setExpandedTurnKey(keepLive || pendingQuestion || !collapsed.length ? "live" : collapsed[collapsed.length - 1]!.id);
       return { collapsed, pendingQuestion };
     },
     [setAskThreadCollapsed, setAskThreadDisplayQuestion, setExpandedTurnKey],
@@ -335,13 +338,15 @@ export function useChatSlots({
    */
   const presentSlot = useCallback(
     (slot: ChatSlot, slotId: string) => {
+      const keepLive = screenHoldsUnsaved(slotId);
       const { collapsed, pendingQuestion } = applySlotTranscript(
         slot.turns,
         slot.origin_app_id ?? "",
         slot.origin_app_name ?? "",
+        keepLive,
       );
       applySlotMemory(slot);
-      if (!pendingQuestion && activeSlotIdRef.current === slotId && newestSavedAnswerIsFinished(slot.turns)) {
+      if (!keepLive && !pendingQuestion && activeSlotIdRef.current === slotId && newestSavedAnswerIsFinished(slot.turns)) {
         const exchange = lastExchangeFromSavedTurn(collapsed[collapsed.length - 1]);
         if (exchange) restoreLastExchange?.(exchange);
       }

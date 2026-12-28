@@ -25,6 +25,8 @@ import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../featu
 export const backEnd = {
   /** The error saving a new chat raises, or "" when it works. */
   createError: "",
+  /** The error a question's own write into its chat fails with, carried by its status from the start; or "". */
+  saveError: "",
   chats: [] as ChatSlot[],
   status: idleBackgroundStatusFixture() as BackgroundRequestStatus,
   /** What the screen sent with its last create and its last question. */
@@ -40,6 +42,7 @@ export function savedChat(id: string, turns: ChatSlot["turns"] = []): ChatSlot {
 /** A fresh stand-in back end. Call after `resetFakeDeckyRpc()`. */
 export function resetUnsavedBackEnd(chats: ChatSlot[] = []): void {
   backEnd.createError = "";
+  backEnd.saveError = "";
   backEnd.chats = chats;
   backEnd.status = idleBackgroundStatusFixture() as BackgroundRequestStatus;
   backEnd.lastCreate = null;
@@ -71,6 +74,7 @@ export function resetUnsavedBackEnd(chats: ChatSlot[] = []): void {
       question: asked.question,
       chat_slot_id: asked.chat_slot_id ?? null,
       response: "Thinking...",
+      ...(backEnd.saveError && { save_error: backEnd.saveError }),
     } as BackgroundRequestStatus;
     return { accepted: true, status: "pending", request_id: backEnd.requests, app_id: "", app_context: "none" };
   });
@@ -185,9 +189,10 @@ export async function openAskPanel(open: string | null = null): Promise<AskPanel
   };
 }
 
-/** Every pop-up so far but "Reply ready", each as its title and the words of its body. */
+/** Every pop-up about saving so far (not "Reply ready"), each as its title and the words of its body. */
 export function popUpWords(): { title: string; body: string }[] {
-  return vi.mocked(toaster.toast).mock.calls.filter((call) => (call[0] as { body?: unknown }).body !== "Tap to open").map((call) => {
+  const aboutSaving = (call: unknown[]) => String((call[0] as { title?: unknown }).title).includes("could not be saved");
+  return vi.mocked(toaster.toast).mock.calls.filter(aboutSaving).map((call) => {
     const data = call[0] as { title?: React.ReactNode; body?: React.ReactNode };
     const text = (node: React.ReactNode): string => {
       const drawn = render(<>{node}</>);

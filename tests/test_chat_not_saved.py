@@ -15,6 +15,12 @@ import main  # noqa: E402
 from backend.chats import chat_slot_service  # noqa: E402
 
 LIST_REFUSED = "Failed to save the chat list: "
+FULL = "OSError: No space left on device"
+
+
+def full_disk():
+    """Every file the chats write refuses, as a full storage does."""
+    return mock.patch.object(chat_slot_service.os, "fsync", side_effect=OSError(28, "No space left on device"))
 
 
 def plugin_over(settings_dir: str) -> "main.Plugin":
@@ -37,6 +43,24 @@ class ChatFolderTests(unittest.TestCase):
         """What the Deck driver did: a folder stands where the list's new copy is written."""
         os.makedirs(f"{chat_slot_service.index_path(self.dir)}.tmp", exist_ok=True)
         return f"{chat_slot_service.index_path(self.dir)}.tmp"
+
+    async def ask_in(self, chat_id: str, question: str, answer: str, while_answering=None) -> dict:
+        """One whole question, as the screen asks it ("" for a new chat that could not be made). Gives back the
+        status the screen reads."""
+
+        async def answered(*_args, **_kwargs):
+            if while_answering is not None:
+                while_answering()
+            return {"success": True, "response": answer, "elapsed_seconds": 0.1}
+
+        with mock.patch.object(main.Plugin, "_execute_game_ai_request", side_effect=answered), \
+                mock.patch.object(main.Plugin, "load_settings", return_value={}), \
+                mock.patch.object(main.Plugin, "_compose_opening_thinking_blurb", return_value=("Thinking", None)):
+            payload = {"question": question, "PcIp": "127.0.0.1:11434"}
+            ack = await self.plugin.start_background_game_ai({**payload, **({"chat_slot_id": chat_id} if chat_id else {})})
+            self.assertTrue(ack.get("accepted"), ack)
+            await self.plugin._background_task
+            return await self.plugin.get_background_game_ai_status()
 
     def chat_files(self) -> list:
         if not os.path.isdir(self.folder):
@@ -68,6 +92,77 @@ class NoStrayChatFileTests(ChatFolderTests):
         made = self._run(self.plugin.create_chat_slot({"first_question": "where is it"}))
         self.assertTrue(made["ok"])
         self.assertEqual(self.chat_files(), [f"{made['slot']['id']}.json"])
+
+
+class SavedChatThatCannotBeWrittenTests(ChatFolderTests):
+    """The chat is there already, and its file cannot be written."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.sid = chat_slot_service.create_slot(self.dir, label="kept")["id"]
+
+    def saved(self) -> list:
+        return [(t["role"], t["text"]) for t in chat_slot_service.load_slot(self.dir, self.sid)["turns"]]
+
+    def ask(self, question: str, answer: str, while_answering=None):
+        return self.ask_in(self.sid, question, answer, while_answering)
+
+    def test_the_question_is_still_asked_and_answered_and_the_status_says_why(self) -> None:
+        with full_disk():
+            status = self._run(self.ask("where is it", "Behind the mill."))
+        self.assertEqual((status["status"], status["response"]), ("completed", "Behind the mill."))
+        self.assertEqual((status["save_error"], status["kept_in_chat"]), (FULL, False))
+        self.assertEqual(self.saved(), [])
+
+    def test_both_go_in_at_the_next_question_once_saving_works(self) -> None:
+        with full_disk():
+            self._run(self.ask("where is it", "Behind the mill."))
+        status = self._run(self.ask("and then", "Go north."))
+        self.assertNotIn("save_error", status)
+        self.assertTrue(status["kept_in_chat"])
+        self.assertEqual(self.saved(), [
+            ("user", "where is it"), ("assistant", "Behind the mill."), ("user", "and then"), ("assistant", "Go north.")])
+
+    def test_the_storage_filling_in_the_middle_of_an_answer_loses_nothing(self) -> None:
+        disk = full_disk()
+        status = self._run(self.ask("where is it", "Behind the mill.", while_answering=disk.start))
+        disk.stop()
+        self.assertEqual((status["status"], status["save_error"]), ("completed", FULL))
+        self.assertEqual(self.saved(), [("user", "where is it")])
+        self._run(self.ask("and then", "Go north."))
+        self.assertEqual([text for _role, text in self.saved()], ["where is it", "Behind the mill.", "and then", "Go north."])
+
+    def test_an_answer_is_never_written_in_without_its_question(self) -> None:
+        disk = full_disk()
+        disk.start()
+        status = self._run(self.ask("where is it", "Behind the mill.", while_answering=disk.stop))
+        self.assertNotIn("save_error", status)  # saving came back before the answer: both are in
+        self.assertEqual(self.saved(), [("user", "where is it"), ("assistant", "Behind the mill.")])
+
+    def test_stop_still_stops_while_the_chat_cannot_be_written(self) -> None:
+        async def run():
+            async def waits(*_args, **_kwargs):
+                await asyncio.sleep(30)
+
+            with full_disk(), mock.patch.object(main.Plugin, "_execute_game_ai_request", side_effect=waits), \
+                    mock.patch.object(main.Plugin, "load_settings", return_value={}), \
+                    mock.patch.object(main.Plugin, "_compose_opening_thinking_blurb", return_value=("Thinking", None)):
+                await self.plugin.start_background_game_ai(
+                    {"question": "where is it", "PcIp": "127.0.0.1:11434", "chat_slot_id": self.sid})
+                await self.plugin.abort_background_game_ai()
+                return await self.plugin.get_background_game_ai_status()
+
+        status = self._run(run())
+        self.assertEqual((status["status"], status["save_error"]), ("cancelled", FULL))
+
+    def test_the_chat_list_alone_refusing_is_not_a_chat_that_was_not_saved(self) -> None:
+        """The question and the answer are in the chat's own file, and are not written twice later."""
+        blocked = self.block_the_chat_list()
+        status = self._run(self.ask("where is it", "Behind the mill."))
+        self.assertNotIn("save_error", status)
+        os.rmdir(blocked)
+        self._run(self.ask("and then", "Go north."))
+        self.assertEqual([text for _role, text in self.saved()], ["where is it", "Behind the mill.", "and then", "Go north."])
 
 
 if __name__ == "__main__":

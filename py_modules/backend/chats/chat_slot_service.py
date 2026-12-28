@@ -873,7 +873,10 @@ def append_turn(
     saved = save_slot(settings_dir, slot, logger)
     index = load_index(settings_dir, logger)
     index = _upsert_index_row(index, saved)
-    save_index(settings_dir, index, logger)
+    try:
+        save_index(settings_dir, index, logger)
+    except RuntimeError:
+        pass  # logged there. The turn is in the chat's file; only its row in the list is behind until the next one
     return saved
 
 

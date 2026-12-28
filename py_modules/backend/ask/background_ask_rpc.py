@@ -65,10 +65,19 @@ from backend.ask.no_models_reply import own_error_message
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats import chat_turn_recorder
 from backend.commands.ask_local_commands import detect_local_ask_commands
+from backend.core.failure_words import file_error
 from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address
 
 logger = decky.logger
+
+
+def _note_not_saved(self, request_id: int, exc: BaseException) -> None:
+    """Put a chat write's failure on the status of the question in hand: its name and words, no folder path. The
+    screen says it, and keeps the question and the answer instead of rereading the chat's file."""
+    logger.error("chat_slots: request_id=%s could not be saved", request_id, exc_info=exc)
+    if self._background_state.get("request_id") == request_id:
+        self._background_state["save_error"] = file_error(exc.__cause__ or exc)
 
 
 async def get_background_game_ai_status(self):
@@ -153,20 +162,24 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
             if isinstance(rid, int):
                 slot_id = self._chat_slot_by_request.pop(rid, None)
                 if slot_id is not None:
-                    await chat_turn_recorder.record_assistant_turn(
-                        self,
-                        slot_id=slot_id,
-                        response_text=cancel_response,
-                        transparency=details,
-                        # The game the cancelled ask was about, off the state dict this
-                        # method just rewrote (it spreads the pending state, so `app_id`
-                        # from `pending_background_state` survives the cancel).
-                        app_id=str(self._background_state.get("app_id") or ""),
-                        app_name="", asked_entity=ending_mark,
-                        outcome="stopped", auto_pick=self._background_state.get("auto_pick"),
-                        answer_plan=self._background_state.get("answer_plan"),
-                        chat_summary=summed_up,
-                    )
+                    try:
+                        await chat_turn_recorder.record_assistant_turn(
+                            self,
+                            slot_id=slot_id,
+                            response_text=cancel_response,
+                            transparency=details,
+                            # The game the cancelled ask was about, off the state dict this
+                            # method just rewrote (it spreads the pending state, so `app_id`
+                            # from `pending_background_state` survives the cancel).
+                            app_id=str(self._background_state.get("app_id") or ""),
+                            app_name="", asked_entity=ending_mark,
+                            outcome="stopped", auto_pick=self._background_state.get("auto_pick"),
+                            answer_plan=self._background_state.get("answer_plan"),
+                            chat_summary=summed_up,
+                        )
+                        self._background_state.pop("save_error", None)  # what was held went in with it
+                    except Exception as exc:
+                        _note_not_saved(self, rid, exc)
     await self._maybe_app_log("ask.abort", "background ask abort requested")
     return {"ok": True}
 
@@ -312,8 +325,9 @@ async def run_background_request(
                     # after a reload still has them. Only for a finished answer, like the reasoning above.
                     strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,
                 )
-            except Exception:  # the answer stays on screen; it is only not called kept
-                logger.exception("chat_slots: answer for request_id=%s could not be saved", request_id)
+                self._background_state.pop("save_error", None)  # what was held went in with it
+            except Exception as exc:  # the answer stays on screen; it is only not called kept
+                _note_not_saved(self, request_id, exc)
         self._background_state = {**self._background_state, "kept_in_chat": bool(turn_id), "turn_id": turn_id or None}
     await self._maybe_app_log(
         "ask.background",
@@ -521,16 +535,19 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         # live progress line and Show details agree with what got saved.
         display_question_text = chat_turn_recorder.parse_chat_slot_display_question(question)
         if chat_slot_id:
-            await chat_turn_recorder.record_user_turn(
-                self,
-                slot_id=chat_slot_id,
-                question=parsed_question,
-                request_id=request_id,
-                attachments=attachments,
-                app_id=app_id,
-                app_name=app_name,
-                display_question=display_question_text,
-            )
+            try:
+                await chat_turn_recorder.record_user_turn(
+                    self,
+                    slot_id=chat_slot_id,
+                    question=parsed_question,
+                    request_id=request_id,
+                    attachments=attachments,
+                    app_id=app_id,
+                    app_name=app_name,
+                    display_question=display_question_text,
+                )
+            except Exception as exc:  # asked all the same; the screen says it is not saved
+                _note_not_saved(self, request_id, exc)
             self._chat_slot_by_request[request_id] = chat_slot_id
         self._background_task = asyncio.create_task(
             self._run_background_request(

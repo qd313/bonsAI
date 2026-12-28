@@ -17,6 +17,8 @@ service it already calls. Recording a turn *into* an already-open chat while a q
 answered is a different job from the five calls that list, open, start, delete and rename
 a chat from outside one -- those stay in `chat_slot_rpc.py`.
 
+A question or answer the disk refuses raises, and is kept (unsaved_turns.py) to go in before the next one.
+
 Does not: Own the on-disk shape of a chat slot or the list/open/start/delete/rename calls
 -- both are `chat_slot_service.py` and `chat_slot_rpc.py`. Does not decide *whether* a
 question belongs to a chat; the caller has already resolved that before calling here.
@@ -27,6 +29,7 @@ from typing import Any, Optional
 
 from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, summary_mark_of_a_stopped_answer
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
+from backend.chats import unsaved_turns
 from backend.chats.chat_slot_service import (
     append_turn as chat_append_turn,
     ensure_slot as chat_ensure_slot,
@@ -82,10 +85,10 @@ async def record_user_turn(
         if isinstance(a, dict) and str(a.get("path", "") or "").strip()
     ]
 
-    def _run() -> None:
+    def _run(chat_id: str) -> None:
         chat_ensure_slot(
             settings_dir,
-            sid,
+            chat_id,
             origin_app_id=app_id,
             first_question=question,
             app_name=app_name,
@@ -93,7 +96,7 @@ async def record_user_turn(
         )
         chat_append_turn(
             settings_dir,
-            sid,
+            chat_id,
             role="user",
             text=question,
             request_id=request_id,
@@ -104,8 +107,7 @@ async def record_user_turn(
             logger=logger,
         )
 
-    async with self._chat_slots_store_lock:
-        await asyncio.to_thread(_run)
+    await unsaved_turns.write_in_order(self, sid, _run)
 
 
 def reasoning_payload_for_chat_slot(result: dict) -> Optional[dict]:
@@ -150,10 +152,10 @@ async def record_assistant_turn(
         return ""
     settings_dir = self._chat_slots_settings_dir()
 
-    def _run() -> str:
+    def _run(chat_id: str) -> str:
         saved = chat_append_turn(
             settings_dir,
-            sid,
+            chat_id,
             role="assistant",
             text=body,
             transparency=transparency,
@@ -173,8 +175,7 @@ async def record_assistant_turn(
         )
         return str(saved["turns"][-1]["id"]) if saved is not None else ""
 
-    async with self._chat_slots_store_lock:
-        return await asyncio.to_thread(_run)
+    return await unsaved_turns.write_in_order(self, sid, _run)
 
 
 def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
@@ -211,7 +212,10 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
 async def save_answer_a_clear_stopped(plugin, stopped: Optional[dict]) -> None:
     """Write what ``take_answer_a_clear_will_stop`` kept into its chat, once the answer is stopped."""
     if stopped:
-        await record_assistant_turn(plugin, **stopped)
+        try:
+            await record_assistant_turn(plugin, **stopped)
+        except Exception:  # Clear must still finish; the answer is held for the chat's next question
+            logger.exception("chat_slots: the answer a clear stopped could not be saved")
 
 
 async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> None:

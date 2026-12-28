@@ -47,8 +47,10 @@ import {
   type TurnSpoilerFacts,
 } from "../spoilers/unwrapAskedEntitySpoilerFences";
 
+/* The screen shuts a cover of backticks or of tildes, three or more of them: the choice waits for any of those. */
+const OPENS_WITH_A_COVER_RE = /^(?:`{3,}|~{3,})bonsai-spoiler/i;
 /** The cover the answer opens with, up to its closing mark (all of what has arrived when it is not closed yet). */
-const LEADING_COVER_RE = /^```bonsai-spoiler[^\n]*\n[\s\S]*?\n```/i;
+const LEADING_COVER_RE = /^(`{3,}|~{3,})bonsai-spoiler[^\n]*\n[\s\S]*?\n\1/i;
 
 /**
  * Where the follow-up choice stands against the answer's leading cover: "none" when there is no drawn, kept cover
@@ -64,7 +66,7 @@ export function strategyBranchesCoverState(
   if (maskingEnabled === false) return "none";
   const written = withoutNotesLineAboveCover(expandOneLineSpoilerFences(stripAssistantDisplayTags(answer ?? "")));
   const text = withoutLeadingEmptyCovers(written.trimStart());
-  if (!/^```bonsai-spoiler/i.test(text)) return "none";
+  if (!OPENS_WITH_A_COVER_RE.test(text)) return "none";
   const cover = LEADING_COVER_RE.exec(text)?.[0] ?? text;
   if (!answerKeepsAShutCover(cover, true, spoilerOptsFromFacts(facts))) return "none";
   return anySpoilerFenceOpen() ? "open" : "shut";

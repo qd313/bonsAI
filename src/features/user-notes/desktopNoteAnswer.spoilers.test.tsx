@@ -76,6 +76,20 @@ describe("a hidden part in a Desktop note", () => {
     expect(await saved(answer)).toBe(`Go left.\n\n${framed("The boss is your father.")}\n\nThen rest at the bench.`);
   });
 
+  it.each([
+    ["the line that ends a frame", END, ["He waits."]],
+    ["the line that starts one", TOP, ["He waits."]],
+    ["such a line behind a bullet", `- ${END}`, ["He waits."]],
+    ["such a line beside words", `He dies. ${END}`, ["He waits.", "He dies."]],
+  ])("cannot be ended early by %s among its own words", async (_name, stray, kept) => {
+    const text = await saved(`Go left.\n\n${cover(`He waits.\n${stray}\nThe boss is your father.`)}\n\nThen rest.`);
+
+    expect(text.split(TOP)).toHaveLength(2);
+    expect(text.split(END)).toHaveLength(2);
+    const inside = text.slice(text.indexOf(TOP), text.indexOf(END));
+    for (const words of [...kept, "The boss is your father."]) expect(inside).toContain(words);
+  });
+
   it("gets the empty lines even where the answer had none", async () => {
     expect(await saved(`Go left.\n${cover("He waits.")}\nThen rest.`)).toBe(`Go left.\n\n${framed("He waits.")}\n\nThen rest.`);
     expect(await saved(cover("He waits."))).toBe(framed("He waits."));

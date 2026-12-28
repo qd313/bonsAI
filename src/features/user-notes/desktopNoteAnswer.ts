@@ -21,6 +21,19 @@ import type { StrategyChecklistState } from "../../types/bonsaiUi";
 const SPOILER_ABOVE = "----------- SPOILER ↓↓↓-----------";
 const SPOILER_BELOW = "----------- SPOILER ↑↑↑-----------";
 
+/* One of the two lines where the hidden words themselves hold it: it would end the frame early. */
+const FRAME_LINE_RE = /-{3,}[ \t]*SPOILER[ \t]*(?:\u2193+|\u2191+)[ \t]*-{3,}/g;
+
+/** `words` without the two spoiler lines. A line that held nothing else goes; other words on one stay. */
+const withoutFrameLines = (words: string): string =>
+  words
+    .split("\n")
+    .flatMap((line) => {
+      const rest = line.replace(FRAME_LINE_RE, "");
+      return rest === line || /[^\s>*+-]/.test(rest) ? [rest.trimEnd()] : [];
+    })
+    .join("\n");
+
 /* A cover's opening mark, and its name written as a tag: neither may stand in the file. */
 const MARK_RE = /(?:`{3,}|~{3,})[ \t]*bonsai[-_]spoiler[\w-]*:?(?:[ \t]+shut(?=\s|$))?/gi;
 const TAG_RE = /<\/?bonsai[-_]spoiler>/gi;
@@ -39,7 +52,7 @@ const BARE_MARK_RE = /(^|\n)[ \t]*(?:(?:[-*+][ \t]+|>[ \t]*))+$/;
 /** One hidden part's words between the two lines; the plugin's own lines stay below. "" when it holds no words. */
 function framed(words: string): string {
   const own = splitPluginLines(words);
-  const inside = own.words.replace(MARK_RE, "").replace(TAG_RE, "").replace(/^(?:[ \t]*\n)+|\s+$/g, "");
+  const inside = withoutFrameLines(own.words.replace(MARK_RE, "").replace(TAG_RE, "")).replace(/^(?:[ \t]*\n)+|\s+$/g, "");
   return (inside ? `${SPOILER_ABOVE}\n${inside}\n${SPOILER_BELOW}` : "") + own.lines;
 }
 

@@ -26,9 +26,13 @@ from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
 from test_unfound_boss_is_covered import _readable  # noqa: E402
 
+from backend.answer.response_verify import cover_named_spoilers  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
 from backend.knowledge.knowledge_base_service import close_connection, resolve_corpus_db_path  # noqa: E402
+from backend.spoilers.boss_list_cover import BossList, TurnNames  # noqa: E402
 from backend.spoilers.boss_list_unnoted import UNNOTED, set_aside  # noqa: E402
+from backend.spoilers.ending_question_cover import speaks_of_an_ending  # noqa: E402
+from backend.spoilers.unfound_boss_names import UnfoundBossName  # noqa: E402
 from backend.spoilers.spoiler_title_profiles import title_profile_is_low_narrative  # noqa: E402
 
 HADES = {"app_id": "1145360", "app_name": "Hades"}
@@ -143,6 +147,24 @@ class TheTitleInASentence(unittest.TestCase):
             "You fight the Hades boss.", "Hades has three phases.", "Then comes Hades.",
         ):
             self.assertFalse(_aside(text), text)
+
+
+class BesideBrokenMarks(unittest.TestCase):
+    def test_he_is_covered_wherever_a_noted_boss_would_be(self) -> None:
+        """The turn's own names are covered first, which can leave him standing in a box."""
+        f = "`" * 3
+        written = (
+            f"{f}bonsai-spoiler\n\n{f}\nHe falls.\n{f}\nIn Hollow Knight, Hornet and The Radiance wait.\n"
+            f"Here are the bosses:\n\nLook. {f}bonsai-spoiler\n"
+        )
+        names = TurnNames(
+            ["Hornet"],
+            BossList(frozenset({"Hornet"}), speaks_of_an_ending, (), ("Hollow Knight",), ("The Radiance",)),
+        )
+        for writing in (False, True):
+            shown = cover_named_spoilers(written, names, hold_back_incomplete_trailing=writing)
+
+            self.assertTrue(shown.startswith(f"{f}bonsai-spoiler shut\n"), shown)
 
 
 class EveryStoryGameHasItsList(unittest.TestCase):

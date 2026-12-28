@@ -397,7 +397,7 @@ def cover_named_spoilers(
     )
     if boss_list and boss_list.hidden and response_text:
         covered = cover_unnoted(
-            covered, boss_list.hidden, boss_list.listed, boss_list.games, hold_back_incomplete_trailing,
+            response_text, covered, boss_list.hidden, boss_list.listed, boss_list.games, hold_back_incomplete_trailing,
             partial(cover_named_spoilers, answer_is_whole=answer_is_whole),
         )
     return covered

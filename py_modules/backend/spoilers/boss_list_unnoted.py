@@ -73,6 +73,8 @@ _PLACES_OF = {"Ganon": re.compile(r"\bGanon(?:dorf)?['\u2019]s (?:castle|tower|l
 # A hidden part that is closed. Group 1 is what stands before its opening mark, group 2 its words.
 _HIDDEN_RE = re.compile(r"(?m)^([ \t>]*)```bonsai-spoiler[ \t]*\n((?:(?![ \t>]*```).*\n)*?)(?=[ \t>]*```)")
 _ASIDE_RE = re.compile(r"([\ue000-\uf8ff])\1*")
+# How the cover over a whole answer starts (opens_nothing.py).
+_ONE_COVER = "```bonsai-spoiler shut\n"
 
 
 def unnoted_names_of(title: str) -> tuple[str, ...]:
@@ -122,6 +124,7 @@ def _put_back(text: str, words: list[str]) -> str:
 
 
 def cover_unnoted(
+    written: str,
     text: str,
     hidden: Sequence[str],
     listed: Sequence[str],
@@ -130,17 +133,24 @@ def cover_unnoted(
     cover: Callable[..., str],
 ) -> str:
     """``text``, a list answer as it is already covered, with the sentences naming one of ``hidden`` covered too.
+    ``written``: the answer as the AI wrote it. Where covering these names in it would take one cover over everything,
+    as beside broken marks, that is the answer handed back: the turn's own names may have left him in a box.
 
     ``cover``: ``cover_named_spoilers``. ``writing``: the answer is still arriving, and then a sentence that names
     one of them waits for its end: it may turn out to mean the game.
     """
+    unnoted = [UnfoundBossName(name) for name in hidden]
+    raw, raw_words = set_aside(written, hidden, listed, games)
+    alone = cover(raw, unnoted, hold_back_incomplete_trailing=writing)
+    if alone.startswith(_ONE_COVER) and not written.startswith(_ONE_COVER):
+        return _put_back(alone, raw_words)
     aside, words = set_aside(text, hidden, listed, games)
     if writing:
         units = _split_sentence_units(aside)
         if units and not _trailing_unit_is_terminated(units[-1]):
             if any(name_appears_in_text(units[-1], name) for name in hidden):
                 aside = aside[: -len(units[-1])]
-    covered = cover(aside, [UnfoundBossName(name) for name in hidden], hold_back_incomplete_trailing=writing)
+    covered = cover(aside, unnoted, hold_back_incomplete_trailing=writing)
 
     def _shut(found: "re.Match[str]") -> str:
         if not any(name_appears_in_text(found[2], name) for name in hidden):

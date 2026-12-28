@@ -26,6 +26,7 @@ import { buildFoldedTabsSection } from "../features/folded-tabs/foldedTabs";
 import { buildJobLookSection } from "../features/downloads/jobLook";
 import { buildUserNotesSection } from "../features/user-notes/userNotes";
 import { buildAllowCardSection } from "../features/permissions/allowCardStyles";
+import { buildAskSettingLineSection } from "../features/settings/askSettingLineStyles";
 import { buildProtonFolderSection } from "../features/proton-folder/protonFolderStyles";
 import { buildDidItWorkSection } from "../features/strategy/didItWorkStyles";
 import { buildGamepadFocusRingStylesheet } from "./gamepadFocusRing";
@@ -58,8 +59,9 @@ export function buildBonsaiScopeStylesheet(): string {
     buildUserNotesSection() +
     /* After the note card, whose frame and buttons it borrows. */
     buildAllowCardSection() +
-    /* After the permission card, whose look it starts from. */
+    /* After the permission card, whose look they start from. */
     buildProtonFolderSection() +
+    buildAskSettingLineSection() +
     buildDidItWorkSection() +
     /* Last: its rules hold still animations defined before it. */
     buildGameRunningLighterSection()

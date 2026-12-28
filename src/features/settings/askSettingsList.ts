@@ -65,6 +65,8 @@ export type AskSettingEntry = EntryBase &
         setter: `set${Capitalize<keyof BonsaiSettingsSnapshotInput>}`;
         values: readonly ValueInWords[];
         fromNextQuestion: boolean;
+        /** Whether it may be changed while Steam's parental lock is on, as its row on the tab may. */
+        underKidsLock: boolean;
       }
     | { may: "show" }
   );
@@ -97,6 +99,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setChatTextSize",
     values: inWords(CHAT_TEXT_SIZE_OPTIONS, CHAT_TEXT_SIZE_LABEL),
     fromNextQuestion: false,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -108,6 +111,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setSuggestionChips",
     values: inWords(SUGGESTION_CHIPS_OPTIONS, SUGGESTION_CHIPS_LABEL),
     fromNextQuestion: false,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -119,6 +123,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setStrategySpoilerMaskingEnabled",
     values: ON_OFF,
     fromNextQuestion: false,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -130,6 +135,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setSpoilerTier",
     values: inWords(SPOILER_TIER_OPTIONS, SPOILER_TIER_LABEL),
     fromNextQuestion: true,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -141,6 +147,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setAnswerControl",
     values: inWords(ANSWER_CONTROL_OPTIONS, ANSWER_CONTROL_LABELS),
     fromNextQuestion: true,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -152,6 +159,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setAiCharacterEnabled",
     values: ON_OFF,
     fromNextQuestion: true,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -163,6 +171,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setScreenshotAttachmentPreset",
     values: inWords(SCREENSHOT_ATTACHMENT_PRESET_OPTIONS, SCREENSHOT_PRESET_LABEL),
     fromNextQuestion: true,
+    underKidsLock: true,
   },
   {
     may: "change",
@@ -174,6 +183,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
     setter: "setReplyLanguage",
     values: LANGUAGES,
     fromNextQuestion: true,
+    underKidsLock: true,
   },
 
   show("rememberTyped", "Remember what I typed", "remember-typed", "unified_input_persistence_mode", ON_OFF),
@@ -218,4 +228,16 @@ export function askSetting(id: string): AskSettingEntry {
 /** A saved value in the screen's words, for the line and the card. */
 export function askSettingValueWords(id: string, value: AskSettingValue): string {
   return askSetting(id).values?.find((v) => v.value === value)?.words ?? String(value);
+}
+
+/** How much each choice hides. */
+const HIDES: Partial<Record<string, readonly AskSettingValue[]>> = {
+  hideSpoilers: [false, true],
+  spoilerTier: ["open", "default", "strict"],
+};
+
+/** Whether the change would leave less of a story covered. Asking never does that. */
+export function showsMoreSpoilers(setting: string, from: AskSettingValue, to: AskSettingValue): boolean {
+  const order = HIDES[setting];
+  return order !== undefined && order.indexOf(to) < order.indexOf(from);
 }

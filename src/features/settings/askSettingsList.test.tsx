@@ -170,6 +170,24 @@ describe("the list and the rows the tabs draw", () => {
   });
 });
 
+describe("Steam's parental lock", () => {
+  it("closes a row on the tab exactly where the list says a change is not allowed under it", () => {
+    openAllSettingsSections();
+    const props = settingsProps();
+    props.movedSections.permissions.kidsLockActive = true;
+    const view = render(<SettingsTab {...props} aiCharacterEnabled />);
+    const closed = (name: string) => {
+      const row = view.container.querySelector(`[data-bonsai-help-label="${name}"]`);
+      return row && (row.matches('[aria-disabled="true"]') || row.querySelector('[aria-disabled="true"]') !== null);
+    };
+    expect(closed("Internet downloads"), "a permission, to see that a closed row is seen").toBe(true);
+    for (const s of ASK_SETTINGS) {
+      if (s.may !== "change" || NOT_A_ROW.includes(s.name)) continue;
+      expect(closed(s.name), s.name).toBe(!s.underKidsLock);
+    }
+  });
+});
+
 describe("what each entry says", () => {
   const changeable = ASK_SETTINGS.filter((s): s is AskSettingEntry & { may: "change" } => s.may === "change");
 

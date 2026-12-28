@@ -78,6 +78,8 @@ import { useMicAllowCard } from "../voice/useMicAllowCard";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import { leaveHeldLogQuestion } from "../ask/flow/heldLogQuestion";
 import { useDidItWork } from "../strategy/useDidItWork";
+import { settingsAsk } from "../settings/askSettingsAnswer";
+import { useSettingLineCard } from "../settings/useSettingLineCard";
 import { useUserNotesBridge } from "../user-notes/useUserNotesBridge";
 
 export type MainTabProps = {
@@ -349,16 +351,24 @@ export function MainTab(props: MainTabProps) {
    * submitted from it would otherwise go into whichever slot the user came from, behind an empty-state
    * screen that hides that slot's transcript. Seen on the device: the answer "never showed up" until the
    * user cycled back and found it in the old chat. `onChatSlotCreate` saves nothing: the Ask makes the chat.
+   *
+   * Words about one of bonsAI's own settings are no question, so they leave the chat underneath where it is. While the
+   * microphone still listens the words are not final, so they count as a question.
    */
-  const { onAskOllama: submitAsk, onChatSlotCreate } = props;
+  const { onAskOllama: submitAsk, onChatSlotCreate, unifiedInput, selectedAttachment, isAsking } = props;
+  const stillHearing = Boolean(props.voiceRecording || props.voiceBusy);
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
-      if (atNewChatSpot && onChatSlotCreate) {
+      const aboutASetting =
+        overrideQuestion === undefined &&
+        !stillHearing &&
+        settingsAsk(unifiedInput.trim(), { pictureAttached: Boolean(selectedAttachment), answerBeingWritten: isAsking }) !== null;
+      if (atNewChatSpot && onChatSlotCreate && !aboutASetting) {
         await onChatSlotCreate();
       }
       return submitAsk(overrideQuestion, opts);
     },
-    [atNewChatSpot, onChatSlotCreate, submitAsk],
+    [atNewChatSpot, onChatSlotCreate, submitAsk, unifiedInput, selectedAttachment, isAsking, stillHearing],
   );
 
   /* The card that asks for the game's log before a crash question is sent; the new-chat spot is another chat. */
@@ -379,10 +389,13 @@ export function MainTab(props: MainTabProps) {
     rate: props.onReplyFeedback,
   });
 
+  /* What became of words about a setting. The new-chat spot and a chat not saved yet are one place: an empty chat. */
+  const settingLine = useSettingLineCard(atNewChatSpot ? null : props.activeChatSlotId ?? null);
+
   /* "Look up the folder of <game>?", after an answer about a game's Proton data. */
   const protonFolder = useProtonFolderCard(
     howItWent.turns,
-    props.isAsking || sumUpOnly || atNewChatSpot || Boolean(mic.card ?? logQuestionCard ?? howItWent.whichStep),
+    props.isAsking || sumUpOnly || atNewChatSpot || Boolean(mic.card ?? logQuestionCard ?? settingLine ?? howItWent.whichStep),
   );
 
   const gameRunning = gameIsRunning(props.ollamaContext);
@@ -409,6 +422,7 @@ export function MainTab(props: MainTabProps) {
             chatSumUp={chatSumUp}
             chatEndCards={{
               heldQuestion: mic.card ?? logQuestionCard,
+              setting: settingLine,
               whichStep: howItWent.whichStep,
               protonFolder: protonFolder.card,
               words: protonFolder.words ?? howItWent.words,

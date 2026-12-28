@@ -35,15 +35,16 @@ async function sharedStubs() {
 
 /**
  * `Focusable` is Steam's ring. `toggleField: true` also makes the switch row a stop of its own: it keeps the move
- * handlers it is given and drops the switch's own props, as Decky's ToggleField does.
+ * handlers it is given and drops the switch's own props, as Decky's ToggleField does. A greyed one says so the way the
+ * shared button does (`aria-disabled`).
  */
 export async function deckyUiWithSteamRing(options: { toggleField?: boolean } = {}) {
   const stubs = await sharedStubs();
   const { SteamRingFocusable } = await import("./steamRing");
   if (!options.toggleField) return { ...stubs, Focusable: SteamRingFocusable };
   const ToggleField = (p: Record<string, unknown>) => {
-    const { label, checked: _checked, onChange: _onChange, description: _d, disabled: _x, ...rest } = p;
-    return <SteamRingFocusable {...rest} focusable aria-label={stubs.wordsOf(label)} data-decky-ui="ToggleField" />;
+    const { label, checked: _checked, onChange: _onChange, description: _d, disabled, ...rest } = p;
+    return <SteamRingFocusable {...rest} focusable aria-label={stubs.wordsOf(label)} data-decky-ui="ToggleField" {...(disabled ? { "aria-disabled": true } : {})} />;
   };
   return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
 }

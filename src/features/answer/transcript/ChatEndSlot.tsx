@@ -2,7 +2,7 @@
  * Title: The place for one card at the end of the chat
  *
  * Purpose: Shows at most one thing between the last question and the suggestion chips: a question that waits for an
- * answer from the person, else "Which step goes wrong?", else a line that is words only: how the fight went (`words`),
+ * answer from the person, else what became of words about a setting (`setting`), else "Which step goes wrong?", else a line that is words only: how the fight went (`words`),
  * or whether the game's log was read (LogLine.tsx). With nothing to show it takes no room and is no stop.
  * After "Which step goes wrong?" and before the line comes "Look up the folder of ...?" (`protonFolder`).
  *
@@ -50,10 +50,12 @@ export type ChatEndCard = {
   entryNav?: NavRefHolder;
   /** The one it enters on from below, when that is another button. */
   entryNavFromBelow?: NavRefHolder;
+  /** Words only just now: drawn in the same place, and no stop. */
+  noStop?: boolean;
 };
 
 /** What the features hand in. The first of these that is set is drawn; `words` is a line, not a card, and no stop. */
-export type ChatEndCards = { heldQuestion?: ChatEndCard | null; whichStep?: ChatEndCard | null; protonFolder?: ChatEndCard | null; words?: ReactNode };
+export type ChatEndCards = { heldQuestion?: ChatEndCard | null; setting?: ChatEndCard | null; whichStep?: ChatEndCard | null; protonFolder?: ChatEndCard | null; words?: ReactNode };
 
 export type ChatEndSlotProps = {
   cards?: ChatEndCards;
@@ -70,20 +72,21 @@ const goDown = () => takeChipSlotFocus() || takeNavFocus("unified-input");
  * What can go wrong: nothing of its own; a card with no button in it takes the way in, and Steam then refuses it.
  */
 export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) {
-  const kind = (["heldQuestion", "whichStep", "protonFolder"] as const).find((name) => cards?.[name]) ?? null;
+  const kind = (["heldQuestion", "setting", "whichStep", "protonFolder"] as const).find((name) => cards?.[name]) ?? null;
   const card = kind ? cards![kind]! : null;
   const cardNav = useRef<NavRefHolder["current"]>(null);
   const entryNav = card?.entryNav;
   const entryNavFromBelow = card?.entryNavFromBelow;
+  const isStop = card !== null && !card.noStop;
   useLayoutEffect(() => {
-    if (!kind) return undefined;
+    if (!isStop) return undefined;
     chatEndCardNode.current = (fromBelow) => (fromBelow && entryNavFromBelow?.current) || entryNav?.current || cardNav.current;
     return () => {
       chatEndCardNode.current = null;
     };
-  }, [kind, entryNav, entryNavFromBelow, chatEndCardNode]);
+  }, [kind, isStop, entryNav, entryNavFromBelow, chatEndCardNode]);
   const handOnRef = useHandRingOnGone(() => {
-    if (!(kind && takeNavFocus("chat-perm-hint-troubleshoot"))) goDown();
+    if (!(isStop && takeNavFocus("chat-perm-hint-troubleshoot"))) goDown();
   });
   const cardRef = useCallback(
     (el: HTMLElement | null) => {
@@ -94,6 +97,7 @@ export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) 
   );
   if (!card && cards?.words) return <EndLine>{cards.words}</EndLine>;
   if (!card) return <LogLine made={made} />;
+  if (card.noStop) return <PanelSectionRow key={kind}>{card.element}</PanelSectionRow>;
   return (
     <PanelSectionRow key={kind}>
       <Focusable

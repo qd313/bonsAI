@@ -1,0 +1,47 @@
+/**
+ * Title: The line about a setting that a sentence was about
+ *
+ * Purpose: Remembers the one line that stands at the end of the chat after a request like "make the text bigger":
+ * which words were typed, what became of them, and in which chat that was.
+ *
+ * Used for: askSettingsAnswer.ts writes it, useSettingLineCard.tsx draws it, and the Ask code takes it away with the
+ * next question.
+ *
+ * Solves: "Undo" must stay until the next question, also when the panel was closed or another tab was open meanwhile,
+ * and a tab is thrown away when another one shows. So it is kept outside the screen.
+ *
+ * Does not: Put anything into the chat, or save it: after a restart of the plugin the line is gone.
+ */
+import { useSyncExternalStore } from "react";
+
+import type { AskSettingValue } from "./askSettingsList";
+
+/** `done`: changed, with Undo. `undone`: put back. `already`: it stood so before anybody asked. */
+export type SettingLine = {
+  /** The words that were typed. */
+  question: string;
+  setting: string;
+  /** What the setting is now. */
+  value: AskSettingValue;
+  /** The chat it stands in, null for one that is not saved yet; set when it is first drawn. */
+  chat?: string | null;
+} & ({ kind: "done"; from: AskSettingValue; undo: () => boolean } | { kind: "undone" | "already" });
+
+let line: SettingLine | null = null;
+const listeners = new Set<() => void>();
+
+/** In: the new line, or null: a question goes out, or the session is cleared. */
+export function setSettingLine(next: SettingLine | null): void {
+  line = next;
+  listeners.forEach((tell) => tell());
+}
+
+export function useSettingLine(): SettingLine | null {
+  return useSyncExternalStore(
+    (tell) => {
+      listeners.add(tell);
+      return () => listeners.delete(tell);
+    },
+    () => line,
+  );
+}

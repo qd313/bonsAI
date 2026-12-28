@@ -73,6 +73,11 @@ function keepTypedWords(next: string): void {
   if (now.picture) now.setPicture(null);
 }
 
+/** Whether these are the words a button wrote into the box, unchanged. */
+export function isAButtonsWords(words: string): boolean {
+  return Boolean(filledWith) && words.trim() === filledWith;
+}
+
 /** The caller has put this unsent question into the box itself. */
 export function noteQuestionPutBack(question: string): void {
   putBack = question.trim();

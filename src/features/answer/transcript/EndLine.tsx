@@ -5,6 +5,7 @@
  * stands whole above the suggestion chips and the question box. It is words only: no stop, no highlight.
  *
  * Used for: ChatEndSlot.tsx (`words`: how the fight went, the Proton folder's waiting line) and LogLine.tsx.
+ * AskSettingLine.tsx borrows the way up (`useComesUpAboveDock`) for a line that a press in the question box brings.
  *
  * Solves: A line under the last answer comes without any press landing on it, so nothing scrolled it up and it stood
  * half hidden behind the dock. The cards in this place come up by the same lift (useDockClearanceOnFocus.ts).
@@ -23,17 +24,21 @@ import { liftAboveDock, SETTLE_PASS_DELAYS_MS, useShownWholeRef } from "../../..
 const WATCHED_SLACK_PX = 48;
 
 /* One pass. Each one asks again, so a finger or the D-pad that has moved away since the last one is left alone. */
-function liftWhenWatched(line: HTMLElement): void {
+function liftWhenWatched(line: HTMLElement, wherever: boolean): void {
   const scroll = findTabContentsScroll(line);
   const dock = scroll?.querySelector<HTMLElement>(".bonsai-main-tab-dock");
   if (!scroll || !dock) return;
   const ring = uiGamepadFocusElement();
   if (ring && scroll.contains(ring) && !dock.contains(ring) && !ring.contains(dock)) return;
-  if (line.getBoundingClientRect().top - dock.getBoundingClientRect().top > WATCHED_SLACK_PX) return;
+  if (!wherever && line.getBoundingClientRect().top - dock.getBoundingClientRect().top > WATCHED_SLACK_PX) return;
   liftAboveDock(line);
 }
 
-export function EndLine({ children }: { children: ReactNode }) {
+/**
+ * In: what tells one coming of the line from the next, and whether to go down to it from anywhere in the chat, for a
+ * line that answers a press. Out: the line's ref.
+ */
+export function useComesUpAboveDock(coming: unknown, wherever = false): (el: HTMLDivElement | null) => void {
   const wholeRef = useShownWholeRef();
   const lineRef = useRef<HTMLDivElement | null>(null);
   const ref = useCallback(
@@ -43,16 +48,23 @@ export function EndLine({ children }: { children: ReactNode }) {
     },
     [wholeRef],
   );
-  /* When the line comes, and when its words change. A frame later, then as the page settles. */
+  /* A frame later, then as the page settles. */
   useEffect(() => {
-    const pass = () => lineRef.current && liftWhenWatched(lineRef.current);
+    const pass = () => lineRef.current && liftWhenWatched(lineRef.current, wherever);
     const frame = requestAnimationFrame(pass);
     const timers = SETTLE_PASS_DELAYS_MS.map((ms) => window.setTimeout(pass, ms));
     return () => {
       cancelAnimationFrame(frame);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [children]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `wherever` is about this coming, not a reason for another
+  }, [coming]);
+  return ref;
+}
+
+/* Again when its words change. */
+export function EndLine({ children }: { children: ReactNode }) {
+  const ref = useComesUpAboveDock(children);
   return (
     <PanelSectionRow>
       <div className="bonsai-log-line" ref={ref}>

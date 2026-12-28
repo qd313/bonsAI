@@ -673,7 +673,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   microphone button, the screenshot list's buttons (then the newest picture after Allow); the save box closes. The card
   goes only once the ring has left it. *Why:* the ring mark comes a moment after a transfer, and a card removed under it
   set off the chat's own hand-over, which moved the ring to a suggestion.
-- **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
+- **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else the line about a setting, else "Which step goes
   wrong?", else "Look up the folder of ...?", else a line of words (the folder look-up's wait, how the fight went, or the
   game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
@@ -690,6 +690,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   into the question box. After A on either, and after B, the ring is on the question box. Owner: `AllowCard.tsx`
   (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
   page's focus present and gone).
+- **The line about a setting** ("Text size is now Large.", in the place above, after a short order typed into the question
+  box). One stop, Undo. The plugin moves no ring when it comes: the press on Ask has put it on the question box, and Undo is
+  on the way up from there, past the suggestions. The page comes down to the line. A on Undo puts the ring on the question
+  box, which lets a second fast A pass by (rule 24), and only then does the button go: without it the line is words and no
+  stop. With more than one button Left and Right move between them by transfer. Owner: `AskSettingLine.tsx` and
+  `useSettingLineCard.tsx`. Pinned by `useSettingLineCard.walk.test.tsx` (three scroll rules, the page's focus present and
+  gone, a slow Deck).
 - **"Look up the folder of ...?"** (two stops, Look it up and Another game, in the place above, under an answer with the
   plugin's Proton folder line). When it comes, the plugin hands the ring to Another game, once, but only if the ring is on
   nothing or in the dock: somebody reading the answer is left there, and meets the card by Down, on Another game. Left goes

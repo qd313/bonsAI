@@ -22,7 +22,7 @@
  * covers on, or sets "Hide more" when they are on already.
  */
 import { followUps, isHarmless, isWhereTail, mentionIn, type AskMention } from "./askSettingsBeside";
-import { askSetting, type AskSettingValue } from "./askSettingsList";
+import { askSetting, showsMoreSpoilers, type AskSettingValue } from "./askSettingsList";
 import { halves, readParts, type AskPart } from "./askSettingsSentence";
 import { NOUNS, SHOWN_COMMANDS } from "./askSettingsShownWordings";
 import { CHANGE_COMMANDS, writeOut, type AskAct } from "./askSettingsWordings";
@@ -102,8 +102,6 @@ function found(words: string): Found[] {
 /** The order a step walks. Fewer suggestions stops at One: Off is asked for by name. */
 const SIZES = ["tiny", "small", "normal", "large"];
 const CHIP_STEPS = ["off", "one", "two"];
-/** How much each tier hides. */
-const HIDES: Record<string, number> = { open: 0, default: 1, strict: 2 };
 
 const change = (setting: string, from: AskSettingValue, to: AskSettingValue): AskSettingsResult => ({ kind: "change", setting, from, to });
 const go = (setting: string, why: AskGoWhy): AskSettingsResult => ({ kind: "go", setting, why });
@@ -135,7 +133,7 @@ function decide({ setting, act, asked }: Found, now: AskSettingsNow): AskSetting
   if (typeof act === "object" && "step" in act) return step(setting, act.step, now);
   const from = now[entry.field as keyof AskSettingsNow];
   if (from === to) return go(setting, "already");
-  if (setting === "spoilerTier" && HIDES[to as string] < HIDES[from as string]) return go(setting, "shows-more");
+  if (showsMoreSpoilers(setting, from, to as AskSettingValue)) return go(setting, "shows-more");
   return change(setting, from, to as AskSettingValue);
 }
 

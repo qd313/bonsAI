@@ -1,0 +1,133 @@
+/**
+ * Title: Tests for the plugin entry: a short order about one of bonsAI's settings is done at once
+ * Purpose: The panel Decky loads, with an answer on screen. Each of the eight settings is changed by typing and pressing
+ *          Ask: the line says what it is now, the setting reaches the disk under its own name, "Undo" puts back exactly
+ *          what was there, and nothing goes to the AI or into a chat. The same with no AI address and with ten chats
+ *          saved and none open. A sentence about a game is asked as always, and takes the line away.
+ * Used for: `npx vitest run src/index.settingsAtOnce.test.tsx`.
+ * Solves: Every piece has its own test, and none says that index.tsx, the settings and the Ask code meet.
+ * Does not: Say which sentences count (askSettingsMatch.test.ts) or walk the D-pad (useSettingLineCard.walk.test.tsx).
+ */
+import type { ReactElement } from "react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { defaultSettingsFixture, idleBackgroundStatusFixture } from "./test-harness/rpcFixtures";
+import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "./test-harness/fakeDeckyRpc";
+
+/* The shared stand-in's text field cannot be typed in; this one can. */
+vi.mock("@decky/ui", async () => ({
+  ...(await import("./test-harness/fakeDeckyUi")),
+  TextField: ({ value, onChange }: Record<string, unknown>) => (
+    <textarea data-test-box="" value={String(value ?? "")} onChange={onChange as () => void} />
+  ),
+}));
+
+const calls = (method: string) => getRpcCallLog().filter((c) => c.method === method);
+const wait = (ms: number) => act(() => new Promise<void>((r) => setTimeout(r, ms)));
+const LATER = " It counts from your next question.";
+
+/** What the settings file holds, as the back end keeps it. */
+let disk: Record<string, unknown> = {};
+
+function chatsOnDisk(count: number) {
+  const slots = Array.from({ length: count }, (_, i) => ({ id: `c${i}`, label: `Chat ${i}`, created_at: i, updated_at: i, turn_count: 1 }));
+  setRpcHandler("list_chat_slots", () => ({ slots }));
+}
+
+async function openPanel(address = "192.168.1.9:11434") {
+  if (address) window.localStorage.setItem("bonsai:last-ip", address);
+  setRpcHandler("load_settings", () => ({ ...disk }));
+  setRpcHandler("save_settings", (patch) => ({ ...(disk = { ...disk, ...(patch as object) }) }));
+  setRpcHandler("get_background_game_ai_status", () => idleBackgroundStatusFixture());
+  setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 1 }));
+  vi.resetModules();
+  const plugin = (await import("./index")).default as { content?: unknown };
+  const { container } = render(plugin.content as ReactElement);
+  await waitFor(() => expect(container.querySelector('[aria-label="Ask"]')).toBeTruthy(), { timeout: 4000 });
+  await wait(300);
+  const box = () => container.querySelector<HTMLTextAreaElement>(".bonsai-unified-input-host [data-test-box]")!;
+  return {
+    box,
+    line: () => container.querySelector(".bonsai-setting-line__words")?.textContent ?? null,
+    bubble: () => container.querySelector(".bonsai-held-question")?.textContent ?? null,
+    undo: () => Array.from(container.querySelectorAll<HTMLElement>(".bonsai-setting-line .bonsai-note-card__btn")).find((b) => b.textContent === "Undo") ?? null,
+    async ask(words: string) {
+      fireEvent.change(box(), { target: { value: words } });
+      await act(async () => void fireEvent.click(container.querySelector('[aria-label="Ask"]')!));
+      await wait(120);
+    },
+  };
+}
+
+beforeEach(() => {
+  resetFakeDeckyRpc();
+  window.localStorage.clear();
+  disk = { ...defaultSettingsFixture() } as unknown as Record<string, unknown>;
+});
+afterEach(() => cleanup());
+
+const askedTheAi = () => [...calls("start_background_game_ai"), ...calls("create_chat_slot"), ...calls("check_ask_log_permission")];
+
+it.each<[words: string, saved: string, before: unknown, after: unknown, now: string, again: string]>([
+  ["make the text bigger", "chat_text_size", "normal", "large", "Text size is now Large.", "Text size is Normal again."],
+  ["turn off suggestions", "suggestion_chips", "two", "off", "Suggestion chips is now Off.", "Suggestion chips is Two again."],
+  ["hide spoilers", "strategy_spoiler_masking_enabled", false, true, "Hide spoilers until I tap is now On.", "Hide spoilers until I tap is Off again."],
+  ["no spoilers please", "spoiler_tier", "default", "strict", `How much to hide is now Hide more.${LATER}`, "How much to hide is Default again."],
+  ["switch to quick mode", "answer_control", "auto", "quick", `Auto or Quick is now Quick.${LATER}`, "Auto or Quick is Auto again."],
+  ["answer as a character", "ai_character_enabled", false, true, `Answer as a character is now On.${LATER}`, "Answer as a character is Off again."],
+  ["set picture quality to best detail", "screenshot_attachment_preset", "mid", "max", `Picture quality is now Best detail.${LATER}`, "Picture quality is Balanced again."],
+  ["always answer in German", "reply_language", "french", "german", `Answer language is now German.${LATER}`, "Answer language is French again."],
+])("%s: done at once, saved, and undone", async (words, saved, before, after, now, again) => {
+  disk[saved] = before;
+  const panel = await openPanel();
+  await panel.ask(words);
+  expect(panel.line()).toBe(now);
+  expect(panel.bubble()).toBe(words);
+  expect(panel.box().value).toBe("");
+  await wait(500);
+  expect(disk[saved]).toEqual(after);
+  expect(calls("save_settings").map((c) => c.args[0])).toEqual([{ [saved]: after }]);
+
+  await act(async () => void fireEvent.click(panel.undo()!));
+  await wait(120);
+  expect(panel.line()).toBe(again);
+  expect(panel.undo()).toBeNull();
+  await wait(1100);
+  expect(disk[saved]).toEqual(before);
+  expect(panel.line()).toBe(again);
+  expect(askedTheAi()).toEqual([]);
+});
+
+it("works with no AI address, and with ten chats saved and none open", async () => {
+  chatsOnDisk(10);
+  const panel = await openPanel("");
+  await panel.ask("make the text bigger");
+  expect(panel.line()).toBe("Text size is now Large.");
+  expect(askedTheAi()).toEqual([]);
+  /* An ordinary question is held back here, so the order above really went past both checks. */
+  await panel.ask("Where is the key?");
+  expect(panel.box().value).toBe("Where is the key?");
+  expect(askedTheAi()).toEqual([]);
+});
+
+it("a question about a game goes to the AI, and the line goes with it", async () => {
+  const panel = await openPanel();
+  await panel.ask("make the text bigger");
+  expect(panel.undo()).not.toBeNull();
+  await panel.ask("turn off the lights in the reactor");
+  await waitFor(() => expect(calls("start_background_game_ai")).toHaveLength(1));
+  expect((calls("start_background_game_ai")[0].args[0] as { question: string }).question).toBe("turn off the lights in the reactor");
+  expect(panel.line()).toBeNull();
+  await waitFor(() => expect(disk.chat_text_size).toBe("large"));
+});
+
+it("says so when the setting stands there already, and changes nothing", async () => {
+  disk.chat_text_size = "large";
+  const panel = await openPanel();
+  await panel.ask("make the text bigger");
+  expect(panel.line()).toBe("Text size is already Large.");
+  expect(panel.undo()).toBeNull();
+  await wait(500);
+  expect(calls("save_settings")).toEqual([]);
+});

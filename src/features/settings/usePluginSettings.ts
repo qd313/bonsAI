@@ -118,6 +118,7 @@ import { saveTabResumeMode } from "../plugin-shell/pluginStorage";
 import { markSettingsLoaded } from "./settingsLoadedSignal";
 import { publishDeveloperTabShown } from "./developerTabSignal";
 import { publishOpenSectionsAsYouWalk } from "./openSectionsAsYouWalkSignal";
+import { publishSettingsForAsking } from "./askSettingsChange";
 import { publishScreenshotNotice } from "./screenshotNoticeSignal";
 
 /**
@@ -310,6 +311,12 @@ export function usePluginSettings() {
   useEffect(() => {
     publishScreenshotNotice(settings.screenshotNoticeEnabled, settings.capabilities.media_library_access, fieldSetters.setScreenshotNoticeEnabled);
   }, [settings.screenshotNoticeEnabled, settings.capabilities.media_library_access, fieldSetters]);
+
+  // Settings by asking: a short order typed into the question box changes them from there (askSettingsChange.ts).
+  useEffect(() => {
+    publishSettingsForAsking(settingsPersistEnabled ? settings : null, fieldSetters);
+  }, [settings, settingsPersistEnabled, fieldSetters]);
+  useEffect(() => () => publishSettingsForAsking(null, {}), []);
 
   /**
    * What a save's response does: the response is the whole file as it is now, so it becomes the

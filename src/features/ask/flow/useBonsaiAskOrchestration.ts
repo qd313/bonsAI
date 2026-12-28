@@ -111,6 +111,7 @@ import {
   picturesInTheBox,
   shouldAskForLogs,
   takeHeldLogQuestion,
+  type HeldQuestion,
 } from "./heldLogQuestion";
 import { noteQuestionPutBack, questionBoxOnScreen, takeSentQuestionOut } from "./questionBox";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
@@ -142,6 +143,8 @@ import type {
   AskThreadExpandedTurnKey,
 } from "../../../types/bonsaiUi";
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
+import { settingsAsk } from "../../settings/askSettingsAnswer";
+import { setSettingLine } from "../../settings/askSettingLineStore";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
 import { receiveAnswerWait } from "../../answer/reasoning/answerWaitStore";
@@ -753,6 +756,34 @@ export function useBonsaiAskOrchestration(
         });
         return;
       }
+      /* Only what was sent leaves the box, with its picture. Other words there were typed since. A crash question whose
+         card the newer words went past comes back there. */
+      const emptyTheBox = (waiting: HeldQuestion | null) => {
+        const inBox = boxNowRef.current.trim();
+        if (inBox === q) {
+          const back = waiting && waiting.question !== q ? waiting : null;
+          args.setUnifiedInput(back?.question ?? "");
+          args.setSelectedAttachment(back?.picture ?? null);
+          if (back) noteQuestionPutBack(back.question);
+        } else if (waiting) {
+          giveBackLogQuestion(waiting);
+        }
+      };
+      /*
+       * THE PLACE FOR WHAT IS NOT A QUESTION: up to here nothing is used up, noted, shown or sent, and no address or chat
+       * was asked for, so words that the plugin answers by itself leave here. `overrideQuestion === undefined` means they
+       * stood in the box. A short order about one of bonsAI's own settings is done on the screen.
+       */
+      const doSettingsAsk =
+        overrideQuestion === undefined && !followUpPending
+          ? settingsAsk(q, { pictureAttached: Boolean(args.selectedAttachment), answerBeingWritten: isAsking })
+          : null;
+      if (doSettingsAsk) {
+        const waiting = takeHeldLogQuestion();
+        doSettingsAsk();
+        emptyTheBox(waiting);
+        return;
+      }
       if (!ip && !questionBypassesOllamaPcIpRequirement(q)) {
         toaster.toast({ title: "PC IP required", body: "Set your Ollama PC IP before asking.", duration: 4000 });
         return;
@@ -777,9 +808,6 @@ export function useBonsaiAskOrchestration(
       const thisOne = picked === args.answerControl ? undefined : picked;
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
-       * THE PLACE FOR WHAT IS NOT A QUESTION: up to here nothing is used up, noted, shown or sent, so words that the
-       * plugin answers by itself must leave above this line. `overrideQuestion === undefined` means typed in the box.
-       *
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
        * question is sent from there once a fresh chat exists. It stops here, before the thread is
        * touched, the question box is cleared (that happens only after the send goes out) and
@@ -811,21 +839,11 @@ export function useBonsaiAskOrchestration(
          and its card does when this one was turned down, failed, or was stopped before that.
          When this one takes over the card, the older one must leave it, with the panel closed too. */
       const waiting = mustWait || questionBoxOnScreen() ? takeHeldLogQuestion() : null;
-      /* Only the question that was sent leaves the box, with its picture. Other words there were typed since. */
-      const emptyTheBox = () => {
-        const inBox = boxNowRef.current.trim();
-        if (inBox === q) {
-          const back = waiting && waiting.question !== q ? waiting : null;
-          args.setUnifiedInput(back?.question ?? "");
-          args.setSelectedAttachment(back?.picture ?? null);
-          if (back) noteQuestionPutBack(back.question);
-        } else if (waiting) {
-          giveBackLogQuestion(waiting);
-        }
-      };
+      /* The line about a setting, with its "Undo", stands until the next question: this is it. */
+      setSettingLine(null);
       if (mustWait) {
         holdLogQuestion({ question: q, opts: kept, picture: args.selectedAttachment });
-        emptyTheBox();
+        emptyTheBox(waiting);
         return;
       }
 
@@ -1101,7 +1119,7 @@ export function useBonsaiAskOrchestration(
            to be changed and sent again. */
         if (!thisAsk.stopped && data.status !== "busy") {
           onItsWay = true;
-          if (!boxStays) emptyTheBox();
+          if (!boxStays) emptyTheBox(waiting);
           else if (waiting) giveBackLogQuestion(waiting);
         }
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();

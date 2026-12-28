@@ -42,6 +42,8 @@ export type BuildAnswerCopyTextArgs = {
   protectedNames?: readonly string[] | null;
   /** Settings -> "How much to hide": Copy follows the screen, so a cover Hide more keeps shut is not copied open. */
   spoilerTier?: SpoilerTier | null;
+  /** What stands where the screen covers, in place of Copy's sentence: a Desktop note frames the words. */
+  hidden?: (words: string) => string;
 };
 
 /**
@@ -97,7 +99,8 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
    * are all covered. With masking off every block renders inline as plain prose, so copy does too;
    * otherwise whatever the unwrap above left behind is still a masked, collapsed block on screen.
    */
-  const read = (words: string) => replaceSpoilerFences(words, spoilerMaskingEnabled ? SPOILER_HIDDEN_COPY_PLACEHOLDER : null);
+  const hidden = args.hidden ?? SPOILER_HIDDEN_COPY_PLACEHOLDER;
+  const read = (words: string) => replaceSpoilerFences(words, spoilerMaskingEnabled ? hidden : null);
 
   return withPluginLinesShown(read(text), text, read).trim();
 }

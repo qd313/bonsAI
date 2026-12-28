@@ -81,6 +81,7 @@ import type {
 } from "../../../types/bonsaiUi";
 import { hasResponseAutosaved } from "../../user-notes/desktopChatAutosave";
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
+import { rememberFinishedStatus, rememberNotesWhileWriting } from "../../answer/reply-actions/screenReading";
 import { normalizePresetCarouselInject } from "../../preset-carousel/presetCarouselInject";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
 import { keepIfUnchanged } from "./keepIfUnchanged";
@@ -396,6 +397,7 @@ export function applyBackgroundStatus(
      * correct, current fact ("nothing attached this turn"), not a gap to paper over.
      */
     if (Array.isArray(status.kb_attached_notes)) {
+      rememberNotesWhileWriting(status.request_id, status.kb_attached_notes);
       setKbAttachedNotes((prev) => keepIfUnchanged(prev, status.kb_attached_notes ?? []));
     }
     const partialRaw =
@@ -645,6 +647,8 @@ export function applyBackgroundStatus(
           });
         }
 
+        /* Before the auto-save: the finished answer is not drawn yet, and the note must cover what it will. */
+        rememberFinishedStatus(answer, displayQ, status);
         const { autoSave, fsWrite, settingsLoaded } = desktopAutoSavePrefsRef.current;
         const rid = status.request_id;
         if (rid != null && typeof rid === "number" && !hasResponseAutosaved(rid)) {

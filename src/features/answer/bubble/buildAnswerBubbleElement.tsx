@@ -112,6 +112,7 @@ import {
   withLeftOpenBlocksShut,
 } from "../../spoilers/unwrapAskedEntitySpoilerFences";
 import { linesBelowAnOpenBox } from "../../spoilers/shutLeftOpenBlocks";
+import { rememberScreenReading } from "../reply-actions/screenReading";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
@@ -291,6 +292,10 @@ export function buildAnswerBubbleElement(
     protectedNames,
     spoilerTier,
   };
+  /* A Desktop note of this answer covers what is covered here. */
+  rememberScreenReading(streaming ? null : body, {
+    askQuestion, appId, appName, askedEntity, spoilerConsentEffective, protectedNames, spoilerTier, spoilerMaskingEnabled,
+  });
   /* The checklist drawn under the question is the whole answer: no bubble. */
   const checklistAlone = isChecklistAloneAnswer(body, streaming);
   if (checklistAlone && (checklistDrawn || streaming)) return null;

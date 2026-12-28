@@ -1,12 +1,12 @@
 # Mock-up board 28: three small calls
 
-Made on 2026-12-27 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Three tabs, one question each. **Not picked yet.** The page: https://claude.ai/artifact/TUFdEEAUMvRVWD79GvsYae (private).
+Made on 2026-12-27 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. Three tabs, one question each. **Picked on 2026-12-28.** The page: https://claude.ai/artifact/TUFdEEAUMvRVWD79GvsYae (private).
 
 | Tab | Question | Ways (★ = suggested) | Pick |
 |---|---|---|---|
-| 1, `b28-t1` | The box "Also install the starter models?": what should Cancel do? (`a1`) | A as today, it still downloads the AI program. B ★ Cancel stops everything, and a third button "Only the AI program". C two rows to tick, and "Install" | open |
-| 2, `b28-t2` | What stands under your question while the AI thinks? (`a2`) | A as today, nothing. B ★ "Thinking" and the seconds. C the newest line of the thinking, dim | open |
-| 3, `b28-t3` | The search did not work. What do you see? (`a3`) | A as today, "Nothing has ...". B ★ a line in the place of the results, the real error, "Try again". C a pop-up | open |
+| 1, `b28-t1` | The box "Also install the starter models?": what should Cancel do? (`a1`) | A as today, it still downloads the AI program. B ★ Cancel stops everything, and a third button "Only the AI program". C two rows to tick, and "Install" | **C.** Note: "Don't call it AI program, just call it Ollama" |
+| 2, `b28-t2` | What stands under your question while the AI thinks? (`a2`) | A as today, nothing. B ★ "Thinking" and the seconds. C the newest line of the thinking, dim | **C** |
+| 3, `b28-t3` | The search did not work. What do you see? (`a3`) | A as today, "Nothing has ...". B ★ a line in the place of the results, the real error, "Try again". C a pop-up | **B** |
 
 "Like" reads **Build this**. Pick ids: `b28-t1-a1-A` to `-C`, `b28-t2-a2-A` to `-C`, `b28-t3-a3-A` to `-C`. The store has the collections `picks` and `comments`. A note about a whole tab has the key
 `b28-t1-overall` and so on. Each tab lists what was decided for the maintainer (the `settled` field). The button at the end of tab 3 takes the star wherever nothing is picked.

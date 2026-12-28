@@ -284,3 +284,71 @@ Commit `fe5ba3d2d` (fingerprint `d69a657e6eb651c1`), on the Deck 27 December sin
 | Row | What it must show | Status |
 |-----|-------------------|--------|
 | T6-STEPS | A numbered answer with a hidden part in each step: the step that names the boss asked about opens, the next one stays hidden, while written, at the end and after reopening; steps 1 to 3 and 10 to 12. | **PASSED** 27 December on test build 12: the hidden step on no frame, the opened one stays open, the words around them are read; the tidy cover of build 11 opens and never shuts. Asked as "In Old Tower, how do I beat Grimthak?": with the game named last the whole phrase counts as the name, and the step stays shut. An opened step 10 loses its number (`workshop:test-evidence/plan118-T6-STEPS.json`). |
+
+## Test build 10: the first round of the next version
+
+Build `710887e1d` (fingerprint `1e62665379b22d27`), on the Deck 27 December since 17:56; it says 0.7.1 and holds packages that are not in 0.7.1.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T7-UNFOUND, -UNFOUND-SO, -UNFOUND-SAFE, -NAMED | A boss no note names stays hidden; the boss named in the question can be read. | **PASSED** 27 December on test build 10 (`workshop:test-evidence/plan118-T7-UNFOUND.json`, `workshop:test-evidence/plan118-T7-UNFOUND-SO.json`, `workshop:test-evidence/plan118-T7-UNFOUND-SAFE.json`, `workshop:test-evidence/plan118-T7-NAMED.json`). |
+| T7-LIST, -TILDE | Words after a hidden part in a list come while written; a wavy-marked cover in a list stays shut. | **PASSED** 27 December on test build 10 (`workshop:test-evidence/plan118-T7-LIST.json`, `workshop:test-evidence/plan118-T7-TILDE.json`). |
+| T7-TIP-WORDS, -RATE, -NOTE-ERROR | A how-to is not a crash question; "Was this helpful?" stays; a note that cannot be saved says why. | **PASSED** 27 December on test build 10; the real error of the note is only in the pop-up (`workshop:test-evidence/plan118-T7-TIP-WORDS.json`, `workshop:test-evidence/plan118-T7-RATE.json`, `workshop:test-evidence/plan118-T7-NOTE-ERROR.json`). |
+| T7-CHAT-ERROR | A chat that cannot be saved keeps its words and says why. | **FAILED** 27 December on test build 10, words lost, 2 of 2; old, in 0.7.0 and 0.7.1 too (`workshop:test-evidence/plan118-T7-CHAT-ERROR.json`). Mended; **still owed** as **T8-CHAT-ERROR**. |
+| T7-THREE-LEFTS | Three Lefts leave for Steam's menu from the rename offer, the choices and the note card. | **FAILED** 27 December on test build 10 (`workshop:test-evidence/plan118-T7-THREE-LEFTS.json`). Mended; **still owed** as **T8-THREE-LEFTS**. |
+| T7-SD-LOG | A game log in a Proton folder on the SD card is read. | **Could not run** 27 December: no log file there (`workshop:test-evidence/plan118-T7-SD-LOG.json`). Still owed. |
+| T7-NO-BLINK, -UNFOUND-QUIT, -NO-STORY, block D | The rest of that sheet. | NOT RUN |
+
+## Test build 14: the next version, sheet 8
+
+Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December since 16:31; it says 0.7.1. Rows of the sheet `deck/runbook-8.md`. Block A waits for a build with the last cover repair. A status is filled in once its evidence file is in the workshop.
+
+### Hidden words
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T8-UNFOUND, -UNFOUND-SO, -UNFOUND-SAFE, -NAMED, -NO-BLINK, -UNFOUND-QUIT, -NO-STORY | The hidden-word rows of the sheet before, on the new cover code. | NOT RUN |
+| T8-STAYS-SHUT | A boss with no note is on no frame, and his cover never comes off. | NOT RUN |
+| T8-FOLLOW | He stays hidden in a short follow-up; no cover in a thank-you. | NOT RUN |
+| T8-LIST-Q | "Which bosses are there" names them, and the next answer hides again. | NOT RUN |
+| T8-LIST-NOT | "Who is the final boss" stays hidden. | NOT RUN |
+| T8-BEHIND | Words right behind a hidden part can be read at the end. | NOT RUN |
+| T8-EMPTY | An empty hidden part leaves no D-pad stop and no Copy line. | NOT RUN |
+| T8-DESKTOP | "Save to Desktop" puts two SPOILER lines round each hidden part. | NOT RUN |
+
+### The thinking line
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T8-THINK | One dim line changes as the AI thinks; no hidden word on it. | NOT RUN |
+| T8-THINK-END | No words while it thinks about how a story ends. | NOT RUN |
+| T8-THINK-HEAD | With headings the line does not come back. | NOT RUN |
+
+### Settings by asking
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T8-SET-ONCE | Seven short orders change at once, with Undo and the highlight on the box. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. The highlight after "answer as a character" is mended since (`beb82286f`): **needs a second look**. |
+| T8-SET-TWICE | Two fast presses on Undo undo once. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-COVER | "no spoilers please" and Undo never open a shut cover. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-WHERE | "where is the microphone?" takes you there. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-SHOW | "show me the spoilers" changes nothing. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-PLEA | A plea beside an order goes to the AI. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-OFF | It works with the AI off. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-OFFER | An offer comes under the answer; the highlight stays. The rows under the line moving down to make room is as designed, and counts as a pass. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-OFFER-LATE | The offer waits until you stop scrolling and typing. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. The stick itself was not tried. |
+| T8-OFFER-NO | "No" takes the line away for this chat. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-OFFER-NEXT | The next question starts at once. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-LARGE | All whole at Text size Large. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-SET-LOST | The same with the panel's focus lost. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+
+### The rest
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T8-SEARCH | A search that cannot load says so, with the real error and Try again. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
+| T8-NOTES-FILE | A notes file that cannot be read is reported. | NOT RUN |
+| T8-INSTALL | The install box asks first; Cancel downloads nothing. | NOT RUN |
+| T8-CHAT-ERROR | A chat that cannot be saved keeps its words. | NOT RUN |
+| T8-THREE-LEFTS | Three Lefts, a reading. | NOT RUN |
+| T8-WISH-GAME | Beside a game: how long the settings check takes. A reading. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |

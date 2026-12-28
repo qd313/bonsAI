@@ -23,6 +23,7 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harn
 import { idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 import { leftsAt } from "../../test-harness/steamLeftPress";
 import { resetLeftEdgeForTests } from "../../shared/dpad/leftEdge";
+import { noteDeckAiCheck } from "../ai-connection/deckAiState";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { resetHeldLogQuestionForTests, useQuestionBoxForHeldQuestion } from "../ask/flow/heldLogQuestion";
 import { useBonsaiAskOrchestration } from "../ask/flow/useBonsaiAskOrchestration";
@@ -35,7 +36,7 @@ import { registerSearchTabSwitch } from "../search-tab/searchJumpStore";
 import { publishSettingsForAsking } from "./askSettingsChange";
 import { ASK_SETTINGS, askSetting } from "./askSettingsList";
 import { setSettingLine } from "./askSettingLineStore";
-import { DEFAULT_CAPABILITIES } from "./bonsaiSettingsSchema";
+import { DEFAULT_CAPABILITIES, OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP } from "./bonsaiSettingsSchema";
 import { useSettingLineCard } from "./useSettingLineCard";
 import { settingWayWords, useSettingWayCard } from "./useSettingWayCard";
 
@@ -161,6 +162,16 @@ describe("the words", () => {
         "waitLimits": "Set my own wait limits is on the AI tab, under Waiting and memory.",
       }
     `);
+  });
+
+  it.each([
+    ["Install Ollama", { reachable: false, not_installed: true }],
+    ["Repair the AI", { reachable: false, failure: "error" }],
+    ["Update the AI", { reachable: true }],
+  ] as const)("name the AI tab's button %s when that is what it reads", async (name, status) => {
+    noteDeckAiCheck(status, OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP);
+    await cardComes("install ollama");
+    expect(words()).toContain(`${name} is on the AI tab, under AI and models.`);
   });
 
   it.each([

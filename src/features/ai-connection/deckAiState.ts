@@ -50,10 +50,14 @@ export function needsRepair(state: DeckAiState): boolean {
  */
 const ANSWERED_RECENTLY_MS = 10 * 60_000;
 let answeredAt: number | null = null;
+/* What the last check of this Deck's AI found, however long ago: for a sentence that names the button elsewhere. */
+let lastFound: DeckAiState = "unchecked";
 
 /* In: a check's answer and the address it was tested with. Only this Deck's own AI is remembered. */
 export function noteDeckAiCheck(status: ConnectionStatus | null, address: string | null | undefined): void {
-  if (status && address?.trim() === OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP) answeredAt = status.reachable ? Date.now() : null;
+  if (!status || address?.trim() !== OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP) return;
+  answeredAt = status.reachable ? Date.now() : null;
+  lastFound = deckAiState(status);
 }
 
 /* What the button goes by: the check's answer, and while there is none, what a check found minutes ago. */
@@ -64,6 +68,12 @@ export function buttonAiState(status: ConnectionStatus | null): DeckAiState {
 
 export function resetDeckAiCheckForTests(): void {
   answeredAt = null;
+  lastFound = "unchecked";
+}
+
+/* The button's name as the last check left it. Null with no check yet: it then reads "Checking…", which names nothing. */
+export function setupButtonNameNow(): string | null {
+  return lastFound === "unchecked" ? null : setupButtonWords(lastFound).name;
 }
 
 /* What the button reads, its name for a screen reader, and its help line. A press while it reads "Checking…" waits, and opens a box only for what is wrong. */

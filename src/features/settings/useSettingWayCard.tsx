@@ -16,6 +16,7 @@ import { useRef } from "react";
 import { ignoreFastA } from "../../shared/dpad/ignoreFastA";
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
+import { setupButtonNameNow } from "../ai-connection/deckAiState";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
 import { giveBackLogQuestion, useHeldSettingWords, type HeldQuestion } from "../ask/flow/heldLogQuestion";
 import { useHeldCard } from "../permissions/useHeldCard";
@@ -32,7 +33,8 @@ const rowOf = (setting: string) => BONSAI_SETTINGS_INDEX.find((entry) => entry.r
 
 /** Where a setting is, in one sentence. A section that is all about it is named alone. Null: it has no row on a tab. */
 export function settingWayWords(setting: string): string | null {
-  const { name } = askSetting(setting);
+  /* One button of the AI tab changes its name with what the last check found. */
+  const name = (setting === "installAi" && setupButtonNameNow()) || askSetting(setting).name;
   const entry = rowOf(setting);
   if (!entry) return null;
   const section = bonsaiSectionTitle(entry);

@@ -28,6 +28,7 @@ import re
 
 from backend.answer.response_verify import (
     _fence_chunk_is_closed,
+    _fence_opener,
     _fence_opener_is_spoiler,
     _split_fenced_segments,
 )
@@ -108,7 +109,7 @@ def end_cut_answer_cleanly(text: str, answer_is_whole: bool = False) -> str:
     so those words stay inside the cover and never show as plain text.
     """
     text = spell_cover_names(text or "")
-    if "```" not in text:
+    if "```" not in text and "~~~" not in text:  # a block of tildes needs its end too
         return text
     half = _HALF_TYPED_OPENER_TAIL_RE.search(text)
     if half and _SPOILER_OPENER.startswith(half.group(1).lower()) and half.group(1).lower() != _SPOILER_OPENER:
@@ -129,7 +130,15 @@ def end_cut_answer_cleanly(text: str, answer_is_whole: bool = False) -> str:
     written = _SPOILER_OPENER_AT_START_RE.sub("", block, count=1)
     if not written.strip():
         return before.rstrip()
-    return before + _first_line_alone(block.rstrip()) + "\n" + "`" * 3
+    return before + _first_line_alone(block.rstrip()) + "\n" + _end_mark(block)
+
+
+def _end_mark(block: str) -> str:
+    """The mark that really ends ``block``, a hidden block: of its own kind, as long as its opening mark and as far in.
+    A shorter one or the other kind ends nothing, and the plugin's own lines, put below, stood under the cover."""
+    first = block.split("\n", 1)[0]
+    opener = _fence_opener(first)
+    return first[: len(first) - len(first.lstrip(" "))] + opener[0] * opener[1] if opener else "`" * 3
 
 
 def _first_line_alone(block: str) -> str:

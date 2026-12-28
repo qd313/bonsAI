@@ -377,10 +377,14 @@ export function applyBackgroundStatus(
         ? status.reasoning_seconds
         : null;
     if (polledReasoning.trim() || polledReasoningSeconds !== null) {
-      setLiveReasoning((prev) => keepIfUnchanged(prev, {
-        partial: polledReasoning.trim() ? polledReasoning : prev?.partial ?? "",
-        seconds: polledReasoningSeconds ?? prev?.seconds ?? null,
-      }));
+      setLiveReasoning((prev) => {
+        const newest = typeof status.reasoning_newest === "string" ? status.reasoning_newest : prev?.newest;
+        return keepIfUnchanged(prev, {
+          partial: polledReasoning.trim() ? polledReasoning : prev?.partial ?? "",
+          seconds: polledReasoningSeconds ?? prev?.seconds ?? null,
+          ...(newest === undefined ? {} : { newest }),
+        });
+      });
     }
     /*
      * The "From the notes" block's own material, read on every poll the

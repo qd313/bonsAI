@@ -14,6 +14,10 @@ Solves: tests that asked the PC's own AI (port 11434) for its model list, and on
 it, so that their answer depended on what was installed or running there, and a test could turn red, or pass for
 the wrong reason, on one PC only.
 
+How much memory is free is this PC's own business too: /proc/meminfo looks missing to every test. It is there on Linux
+only (GitHub's test PC, a Deck), and there each question first asked the real AI for its model list. A test about
+memory gives its own number.
+
 One thing is let through, on purpose (MEANING_TESTS below): the numbers for meaning search, asked of the PC's own
 AI while a small test library is built and searched. Those tests measure the real model and skip where there is
 none, so a pretend one would leave them proving nothing.
@@ -41,6 +45,7 @@ _OUTSIDE = "outside any one test (a file or class being set up, or a thread that
 # The PC's own AI. Refused even if this process once opened a server with that number.
 _AI_PORT = 11434
 _PROGRAMS = ("ollama", "curl", "wget", "systemctl")
+_FREE_MEMORY = "/proc/meminfo"
 # Set for the Python programs a test starts: where they write what they were refused, and which ports they may use.
 _NOTES_VAR = "BONSAI_TEST_GUARD_NOTES"
 _PORTS_VAR = "BONSAI_TEST_GUARD_PORTS"
@@ -164,7 +169,10 @@ def _program_name(executable: object, argv: object) -> str:
 
 
 def _watch(event: str, args: tuple) -> None:
-    if event == "socket.connect":
+    if event == "open":
+        if args[0] == _FREE_MEMORY:
+            raise FileNotFoundError(f"{_FREE_MEMORY} is hidden from tests (tests/no_real_network.py)")
+    elif event == "socket.connect":
         sock, address = args
         if sock.family not in _INTERNET:
             return

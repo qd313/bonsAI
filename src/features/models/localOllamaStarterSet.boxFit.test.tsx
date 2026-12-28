@@ -1,9 +1,10 @@
 /**
  * Title: The starter-models box says it in about 80 words and fits the Deck's own screen with nothing to scroll
  *
- * Purpose: The box before the first downloads, drawn exactly as its two openers ask for it (starterSetBox): "Also install
- * the starter models?" after a first "Install Ollama", "Install the starter set?" from Browse models, and the same words as
- * "Turn on internet downloads?" while Internet downloads are off, as on every fresh install. On 2026-10-25 the old box (238
+ * Purpose: The box before the first downloads, drawn exactly as its two openers ask for it (starterSetBox): "Install the
+ * starter set?" from Browse models, and "Turn on internet downloads?" while Internet downloads are off, as on every fresh
+ * install, from there or after a first "Install Ollama". With downloads on, the box after Install Ollama is another one
+ * (InstallAiBox.tsx, its fit in InstallAiBox.fit.test.tsx). On 2026-10-25 the old box (238
  * words, the site lines pinned, the words scrolling) was taller than the Deck's screen and its title sat above the top edge
  * (workshop:test-evidence/readme-STARTER-BOX-TOO-TALL.md). Plan 107 (board 6 tab 9, the maintainer's pick "Short: 80 words in
  * place of 238, with nothing to scroll"): the closing paragraph first, the size, one line a site, the line that the voice
@@ -86,9 +87,9 @@ function downloads(on: boolean) {
   });
 }
 
-/** The box useLocalOllamaSetupFlow opens after a first "Install Ollama", asked for the same way. */
-function askStarterAfterInstall(downloadsOff: boolean): Promise<boolean> {
-  return confirmDownload(starterSetNotices({ withOllama: true }), starterSetBox(true, downloadsOff));
+/** The box useLocalOllamaSetupFlow opens after a first "Install Ollama" while downloads are off, asked for the same way. */
+function askStarterAfterInstall(): Promise<boolean> {
+  return confirmDownload(starterSetNotices({ withOllama: true }), starterSetBox(true));
 }
 
 /** Draw the box the plugin handed to Steam, with the ring where it opens. */
@@ -107,10 +108,9 @@ beforeEach(() => {
   document.documentElement.style.removeProperty(TEXT_SCALE_VAR);
 });
 
-/** The three boxes: what each asks, with downloads on or off, the title it opens under and the sites it must name. */
+/** The boxes: what each asks, with downloads on or off, the title it opens under and the sites it must name. */
 const BOXES = [
-  { name: "after Install Ollama, downloads on", title: "Also install the starter models?", on: true, sites: SITES_WITH_OLLAMA, maxWords: 66, ask: () => askStarterAfterInstall(false) },
-  { name: "after Install Ollama, downloads off", title: OFF_TITLE, on: false, sites: SITES_WITH_OLLAMA, maxWords: 84, ask: () => askStarterAfterInstall(true) },
+  { name: "after Install Ollama, downloads off", title: OFF_TITLE, on: false, sites: SITES_WITH_OLLAMA, maxWords: 84, ask: () => askStarterAfterInstall() },
   { name: "Browse models, downloads on", title: "Install the starter set?", on: true, sites: SITES_WITHOUT_OLLAMA, maxWords: 52, ask: () => askThenInstallStarterSet() },
   { name: "Browse models, downloads off", title: OFF_TITLE, on: false, sites: SITES_WITHOUT_OLLAMA, maxWords: 72, ask: () => askThenInstallStarterSet() },
 ] as const;
@@ -193,7 +193,7 @@ describe.each(BOXES)("the starter-models box, $name", (box) => {
 
 describe("the short box's lines", () => {
   it("reads closing, size, one line a site, the microphone line, then time, in that order, with Cancel's meaning at the end", async () => {
-    const { text } = await open(BOXES[1]);
+    const { text } = await open(BOXES[0]);
     const at = (words: string) => text.indexOf(words);
     const order = [
       "Internet downloads are off.",
@@ -211,7 +211,7 @@ describe("the short box's lines", () => {
 
   it("what the person left out on the first-time setup stays out of the lines and the size, and the box says so", async () => {
     window.localStorage.setItem(STARTER_LEFT_OUT_STORAGE_KEY, JSON.stringify(["note_search", "voice"]));
-    const { text } = await open(BOXES[2]);
+    const { text } = await open(BOXES[1]);
     expect(text).toContain("About 4.3 GB in all:");
     expect(text).toContain("registry.ollama.ai, cloudflarestorage.com · the answer model · about 4.3 GB");
     for (const gone of ["huggingface.co", "ghcr.io", "ubuntu.com", "The voice engine downloads"]) expect(text, gone).not.toContain(gone);
@@ -222,11 +222,11 @@ describe("the short box's lines", () => {
     const published = renderHook(() => usePublishTextScale("large"));
     const perLine = PER_LINE / 1.15;
     // The longest box (after Install Ollama, downloads off) may need the scroll here: it still fits the screen.
-    const longest = await open(BOXES[1], "top", perLine);
+    const longest = await open(BOXES[0], "top", perLine);
     expect(longest.popup.shows(longest.popup.titleBox())).toBe(true);
     expect(longest.popup.shows(longest.popup.buttonsBox())).toBe(true);
     document.body.innerHTML = "";
-    const plainest = await open(BOXES[2], "top", perLine);
+    const plainest = await open(BOXES[1], "top", perLine);
     expect(plainest.popup.shows(plainest.popup.titleBox())).toBe(true);
     expect(plainest.popup.shows(plainest.popup.buttonsBox())).toBe(true);
     expect(plainest.popup.moreSign()).toBeNull();
@@ -241,9 +241,8 @@ describe("the short box's lines", () => {
       return layOutDeckPopup(view.container, title, { words: 100 }).parts.wordsGap;
     };
     downloads(false);
-    expect(await gapOf(OFF_TITLE, () => askStarterAfterInstall(true))).toBe(10);
+    expect(await gapOf(OFF_TITLE, askStarterAfterInstall)).toBe(10);
     downloads(true);
-    expect(await gapOf("Also install the starter models?", () => askStarterAfterInstall(false))).toBe(10);
     expect(await gapOf("Install the starter set?", askThenInstallStarterSet)).toBe(10);
     const meaning = `Also download the meaning-search model (${MEANING_SEARCH_MODEL_NOTICE.size})?`;
     const askMeaning = () =>

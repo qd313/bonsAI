@@ -45,7 +45,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
 //
 // Does not: know Steam's real timing; the Deck row reads the ring after each change.
 {
-  const UPDATE = "Update AI engine and installed models";
+  const UPDATE = "Update Ollama and installed models";
   const MODELS = "AI models";
   const CANCEL = "Cancel local Ollama setup";
   const LINE = "[data-bonsai-connection-line]";
@@ -236,7 +236,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
 //
 // Does not: move the ring (the first block of this file pins where it goes when the card ends).
 {
-  const UPDATE = "Update AI engine and installed models";
+  const UPDATE = "Update Ollama and installed models";
   const CANCEL = "Cancel local Ollama setup";
   const BAR_CANCEL = "Cancel: Updating the AI";
   const BAR = "[data-bonsai-job-bar]";

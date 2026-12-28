@@ -11,6 +11,7 @@ from pathlib import Path
 
 import no_real_network
 from backend.knowledge.ollama_embed_service import embed_texts
+from backend.ollama.ollama_memory_guard import read_available_mb
 
 no_real_network.install()
 
@@ -52,6 +53,12 @@ class NoRealNetworkTests(unittest.TestCase):
 
         self.assertFalse(result.wasSuccessful())
         self.assertEqual(["ollama.com (a name lookup)"], [entry["address"] for entry in noted])
+
+    def test_no_test_reads_how_much_memory_this_pc_has_free(self):
+        # On Linux every question first asked the real AI for its model list; on Windows the file is not there anyway.
+        with self.assertRaisesRegex(FileNotFoundError, "hidden from tests"):
+            open("/proc/meminfo", encoding="ascii")
+        self.assertIsNone(read_available_mb())
 
     def test_an_address_on_the_home_network_is_refused(self):
         def body():

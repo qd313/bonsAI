@@ -226,7 +226,8 @@ class EveryReadyScriptMakesItsCase(unittest.TestCase):
     def test_every_chat_script_has_a_test_here(self) -> None:
         marks = {name for name in stand_in.READY if name.startswith("mark-")}
         other = {"plain", "loop", "unread-choices", "unread-choices-cut", "checklist-only", "stop-in-bold",
-                 "stop-lone-bold", "silent", "drop", "pull-silent", "pull-hold", "pull-drop"}
+                 "stop-lone-bold", "silent", "drop", "think-lines", "think-headings",
+                 "pull-silent", "pull-hold", "pull-drop"}
         self.assertEqual(set(stand_in.READY), marks | other)
 
     def test_the_loop_is_the_saved_one_and_the_plugin_cuts_it_short(self) -> None:
@@ -283,6 +284,19 @@ class EveryReadyScriptMakesItsCase(unittest.TestCase):
                     think_effort="off",
                 )
                 self.assertFalse(out["success"], out)  # the plugin's own time limit ran out on the silence
+
+    def test_thinking_arrives_as_thinking_and_the_answer_after_it(self) -> None:
+        for name in ("think-lines", "think-headings"):
+            with self.subTest(name):
+                server = _start(self, name, think_pause=0)
+                out = post_ollama_chat(
+                    f"http://{server.address}/api/chat", "qwen2.5:1.5b", [{"role": "user", "content": "q"}],
+                    30, [], [], [], [], MagicMock(), "speed", "5m", think_effort="low",
+                )
+                self.assertEqual(out["response"], PROSE)
+                self.assertEqual(out["reasoning_text"], stand_in.READY[name]["thinking"])
+        self.assertNotRegex(stand_in.READY["think-lines"]["thinking"], r"(?m)^\d+\.")
+        self.assertRegex(stand_in.READY["think-headings"]["thinking"], r"(?m)^1\.  \*\*")
 
     def test_stall_can_be_put_after_any_script(self) -> None:
         script = stand_in._changed(

@@ -69,7 +69,7 @@ class DownloadsRefusedWhileOff(PluginSettingsFileMixin, unittest.IsolatedAsyncio
 
     async def test_ollama_install_and_update(self) -> None:
         with mock.patch.object(setup_rpc, "run_local_setup", side_effect=_must_not_run):
-            for profile in ("tier1_essentials", "tier2_multimodal", "update_installed"):
+            for profile in ("tier1_essentials", "tier2_multimodal", "update_installed", "ollama_only"):
                 self.assertRefused(await self.plugin.start_local_ollama_setup({"profile": profile}))
 
     async def test_model_pull(self) -> None:

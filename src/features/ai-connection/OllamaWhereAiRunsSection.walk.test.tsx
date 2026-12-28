@@ -71,7 +71,7 @@ import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settin
 
 const RUN = "Run the AI on this Deck";
 const BOOT = "Start the AI with the Deck";
-const UPDATE = "Update AI engine and installed models";
+const UPDATE = "Update Ollama and installed models";
 const MODELS = "AI models";
 const TEST = "Test connection to Ollama";
 

@@ -478,6 +478,7 @@ class Plugin:
         update_partial: bool = True,
         reasoning_partial: Any = _UNSET_REASONING_FIELD,
         reasoning_seconds: Any = _UNSET_REASONING_FIELD,
+        reasoning_newest: Any = _UNSET_REASONING_FIELD,
     ) -> None:
         """Thread-safe partial assistant text for background status polling (executor thread).
 
@@ -507,6 +508,8 @@ class Plugin:
                 snap["reasoning_partial"] = reasoning_partial
             if reasoning_seconds is not _UNSET_REASONING_FIELD:
                 snap["reasoning_seconds"] = reasoning_seconds
+            if reasoning_newest is not _UNSET_REASONING_FIELD:
+                snap["reasoning_newest"] = reasoning_newest
             if not update_partial:
                 if done:
                     snap["streaming"] = False
@@ -650,6 +653,7 @@ class Plugin:
             # Off, or a model that cannot think), the same as the snapshot's own default.
             out["reasoning_partial"] = snap.get("reasoning_partial")
             out["reasoning_seconds"] = snap.get("reasoning_seconds")
+            out["reasoning_newest"] = snap.get("reasoning_newest")
             if snap.get("asked_entity"):
                 out["strategy_spoiler_asked_entity"] = snap["asked_entity"]
             out["strategy_spoiler_consent_effective"] = snap.get("spoiler_consent") is True

@@ -25,6 +25,7 @@ import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { searchMove, type SearchDirection, type SearchStopAt } from "./searchNav";
+import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 import { takeJobBar } from "../downloads/JobBar";
 
 /** How many frames a move waits for a stop that was drawn in the same moment to get its nav node (about 130 ms). */
@@ -65,6 +66,10 @@ export type SearchNav = {
   stop: (row: string, col: number) => SearchStopProps;
   /** Steam's transfer onto that stop; true when the ring moved. */
   focusStop: (row: string, col: number) => boolean;
+  /** True when Steam's ring is on that stop. */
+  isOn: (row: string, col: number) => boolean;
+  /** How many direction presses the tab has had: a caller that moves the ring later can tell the person moved it first. */
+  moves: () => number;
 };
 
 /*
@@ -171,9 +176,11 @@ export function useSearchNav(
     };
   }, [backFromBar]);
 
+  const pressCount = useRef(0);
   const press = useCallback(
     (row: string, col: number, direction: SearchDirection): boolean => {
       stopWaiting();
+      pressCount.current += 1;
       const rows = live();
       const at: SearchStopAt = { row: rows.findIndex((r) => r.key === row), col };
       if (at.row < 0) return false;
@@ -230,5 +237,12 @@ export function useSearchNav(
     [hop],
   );
 
-  return { stop, focusStop };
+  const isOn = useCallback((row: string, col: number): boolean => {
+    const el = cells.current.get(row)?.[col]?.el;
+    const owner = uiGamepadFocusElement();
+    return Boolean(el && owner && el.contains(owner));
+  }, []);
+  const moves = useCallback(() => pressCount.current, []);
+
+  return { stop, focusStop, isOn, moves };
 }

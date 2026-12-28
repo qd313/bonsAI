@@ -128,7 +128,8 @@ import bonsaiLogo from "../../../assets/icons/bonsai-logo.svg";
 import {
   BONSAI_CHAT_AI_MAX_WIDTH_CSS,
 } from "../../../shared/constants";
-import { buildLiveReasoningSteps, buildReasoningFold } from "../reasoning/buildReasoningFoldElement";
+import { buildReasoningFold } from "../reasoning/buildReasoningFoldElement";
+import { LiveThinkingBlock } from "../reasoning/LiveThinkingBlock";
 import { getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import {
   buildKbNotesBlockElement,
@@ -1571,17 +1572,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
             turnPiece("summary-note", expandedTurnKey === "live" && !liveStoppedNoWords
               ? renderSummaryNote("live", ollamaContext?.chat_summary, true)
               : null),
-            turnPiece("reasoning-live", showLiveReasoningBlock && liveSteps.length > 0 ? (
-              /*
-               * The titles of the model's thinking steps, where the stock waiting phrase would be:
-               * finished ones faded with a tick, the current one last (nothing else from the
-               * thinking shows live). Nothing is drawn until
-               * the first step title is whole. No spinner: the list growing is the "still working"
-               * signal.
-               */
-              <div className="bonsai-chat-reasoning-live" role="status" aria-live="polite">
-                {buildLiveReasoningSteps(liveSteps)}
-              </div>
+            turnPiece("reasoning-live", showLiveReasoningBlock ? (
+              <LiveThinkingBlock steps={liveSteps} newest={liveThinking?.reasoning?.newest} />
             ) : null),
             turnPiece("thinking", expandedTurnKey === "live" && isAsking && !hasLiveReasoning && !showLiveResponse ? (
               /*

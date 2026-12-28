@@ -6,7 +6,7 @@
  * every landing (modelled three ways, since the Deck's exact rule is not known). The page can be laid out again
  * after what is on it changes.
  *
- * Used for: SearchTab.walk.test.tsx and SearchTab.typing.test.tsx.
+ * Used for: SearchTab.walk.test.tsx, SearchTab.typing.test.tsx and SearchTab.failedWalk.test.tsx.
  *
  * Solves: Keeps one copy of the stand-in page, so both walk the same tab under the same rules.
  *
@@ -47,8 +47,11 @@ export type Mounted = {
   unmount: () => void;
 };
 
-/** The tab in a scrolling pane, laid out in a column at the drawing's sizes, with Steam's scroll after every landing. */
-export async function mountWalk(viewport: number, steam: SteamRule, word: string): Promise<Mounted> {
+/**
+ * The tab in a scrolling pane, laid out in a column at the drawing's sizes, with Steam's scroll after every landing.
+ * `ready` says when the tab has drawn what is to be walked, for a test whose reads fail (no games, no matches).
+ */
+export async function mountWalk(viewport: number, steam: SteamRule, word: string, ready?: () => Promise<unknown>): Promise<Mounted> {
   const view = render(
     <div className="Tabs_TabContentsScroll" data-pane="">
       <TabBodyFocusRoot id="search">
@@ -56,12 +59,13 @@ export async function mountWalk(viewport: number, steam: SteamRule, word: string
       </TabBodyFocusRoot>
     </div>,
   );
-  await screen.findByLabelText("Hollow Knight");
+  if (!ready) await screen.findByLabelText("Hollow Knight");
   if (word) {
     const box = screen.getByLabelText("Search for a word") as HTMLInputElement;
     fireEvent.change(box, { target: { value: word } });
-    await waitFor(() => expect(view.container.querySelector('[data-bonsai-search-group="game"]')).not.toBeNull());
+    if (!ready) await waitFor(() => expect(view.container.querySelector('[data-bonsai-search-group="game"]')).not.toBeNull());
   }
+  await ready?.();
   const pane = view.container.querySelector<HTMLElement>("[data-pane]")!;
   const root = pane.querySelector<HTMLElement>(".bonsai-search")!;
   const inset = parseFloat(pane.querySelector<HTMLElement>("[data-bonsai-tab-body-inset]")!.style.height) || 0;
@@ -91,13 +95,18 @@ export async function mountWalk(viewport: number, steam: SteamRule, word: string
           y += 29;
         }
       } else if (kid.classList.contains("bonsai-search__hint")) y += 36;
+      else if (kid.classList.contains("bonsai-search__bad")) y += 24;
+      else if (kid.classList.contains("bonsai-real-error")) y += 30;
+      else if (kid.classList.contains("bonsai-search__again")) stack(kid, 28);
       else if (kid.classList.contains("bonsai-search__notes") || kid.classList.contains("bonsai-search__results")) {
         for (const part of Array.from(kid.children) as HTMLElement[]) {
           if (part.classList.contains("bonsai-search__count")) {
             const clear = part.querySelector<HTMLElement>(".bonsai-search__clear")!;
             boxes.set(clear, [y, 230, 60, 20]);
             y += 25;
-          } else if (part.classList.contains("bonsai-search__group")) y += 22;
+          } else if (part.classList.contains("bonsai-real-error")) y += 30;
+          else if (part.classList.contains("bonsai-search__again")) stack(part, 28);
+          else if (part.classList.contains("bonsai-search__group")) y += 22;
           else if (part.classList.contains("bonsai-search__hint")) y += 30;
           else stack(part, part.classList.contains("bonsai-search__note") ? 44 : 40, 4);
         }

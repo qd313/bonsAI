@@ -16,8 +16,8 @@
  * Does not: draw anything, decide when the fold row shows, or talk to the computer side.
  *
  * Gotchas:
- *   - The live line draws step titles only (mergeLiveSteps, liveStepLines); tidyReasoningText
- *     cleans the thinking kept for the opened fold.
+ *   - With headings the live block draws step titles only (mergeLiveSteps, liveStepLines); without,
+ *     one line (newestThinkingLine). tidyReasoningText cleans it and the thinking kept for the fold.
  *   - A gap of under a second still reads "1 s". A row that says "0 s" looks broken.
  */
 import type { TurnReasoning } from "../../../types/bonsaiUi";
@@ -174,6 +174,15 @@ export function liveStepLines(steps: readonly LiveStep[]): LiveStepLine[] {
     const done = i < all.length - 1;
     return { text: done ? `${s.title} ✓` : `${s.title}…`, done };
   });
+}
+
+/**
+ * Feature: the one line of thinking under the question, for an AI that writes no headings.
+ * In: the back end's newest whole lines, covered. Out: the newest one the older clean-up lets through, or "".
+ */
+export function newestThinkingLine(lines: string): string {
+  const kept = tidyReasoningText(lines, { dropRuleChecklist: true }).split("\n");
+  return kept.map((line) => line.trim()).filter(Boolean).pop() ?? "";
 }
 
 /**

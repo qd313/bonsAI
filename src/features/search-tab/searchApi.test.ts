@@ -1,8 +1,9 @@
 /**
  * Title: The Search tab's calls to the back end
  * Purpose: Pin the call names, the arguments and what the tab gets back for the chats' questions (C6), the
- *          notes and their switch (C3) and the game notes (C7): the list when the call is fine, nothing when
- *          it fails or answers with an error, the back end's own words when a save is refused.
+ *          notes and their switch (C3) and the game notes (C7): the list when the call is fine, a thrown real
+ *          error when it fails or answers with one (never an empty list), the back end's own words when a save
+ *          is refused.
  * Used for: searchApi.ts (plan 92, lane N3).
  * Does not: Talk to a real back end; the call is a stand-in.
  */
@@ -32,13 +33,13 @@ describe("listChatSlotQuestions", () => {
     expect(callDeckyWithTimeout).toHaveBeenCalledWith("list_chat_slot_questions", []);
   });
 
-  it("reads an error answer, a missing list and a failed call as no chats", async () => {
+  it("throws the real error for an error answer, a missing list and a failed call", async () => {
     callDeckyWithTimeout.mockResolvedValueOnce({ ok: false, error: "nope" });
-    await expect(listChatSlotQuestions()).resolves.toEqual([]);
+    await expect(listChatSlotQuestions()).rejects.toThrow("nope");
     callDeckyWithTimeout.mockResolvedValueOnce({ ok: true });
-    await expect(listChatSlotQuestions()).resolves.toEqual([]);
+    await expect(listChatSlotQuestions()).rejects.toThrow("No usable answer from list_chat_slot_questions");
     callDeckyWithTimeout.mockRejectedValueOnce(new Error("RPC timeout"));
-    await expect(listChatSlotQuestions()).resolves.toEqual([]);
+    await expect(listChatSlotQuestions()).rejects.toThrow("RPC timeout");
   });
 });
 
@@ -61,11 +62,11 @@ describe("listUserNotes", () => {
     expect(callDeckyWithTimeout).toHaveBeenCalledWith("list_user_notes", []);
   });
 
-  it("reads a failure as no notes", async () => {
+  it("throws the real error for a failure", async () => {
     callDeckyWithTimeout.mockRejectedValueOnce(new Error("RPC timeout"));
-    await expect(listUserNotes()).resolves.toEqual([]);
-    callDeckyWithTimeout.mockResolvedValueOnce({ ok: false });
-    await expect(listUserNotes()).resolves.toEqual([]);
+    await expect(listUserNotes()).rejects.toThrow("RPC timeout");
+    callDeckyWithTimeout.mockResolvedValueOnce({ ok: false, real_error: "OSError: Input/output error", error: "plain" });
+    await expect(listUserNotes()).rejects.toThrow("OSError: Input/output error");
   });
 });
 
@@ -105,8 +106,10 @@ describe("searchRagCorpusNotes", () => {
     await expect(searchRagCorpusNotes("mantis", "")).resolves.toEqual({ installed: false, notes: [], reason: "The knowledge library is not installed." });
   });
 
-  it("reads a failed call as not installed, never an error", async () => {
+  it("throws the real error when the search fails, never a quiet empty answer", async () => {
     callDeckyWithTimeout.mockRejectedValueOnce(new Error("RPC timeout"));
-    await expect(searchRagCorpusNotes("mantis", "")).resolves.toEqual({ installed: false, notes: [], reason: "" });
+    await expect(searchRagCorpusNotes("mantis", "")).rejects.toThrow("RPC timeout");
+    callDeckyWithTimeout.mockResolvedValueOnce({ ok: false, installed: true, notes: [], reason: "plain", real_error: "DatabaseError: malformed" });
+    await expect(searchRagCorpusNotes("mantis", "")).rejects.toThrow("DatabaseError: malformed");
   });
 });

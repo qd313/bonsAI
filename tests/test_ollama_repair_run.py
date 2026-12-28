@@ -1,4 +1,4 @@
-"""Title: "Repair the AI" downloads the AI program and starts it, and touches no model
+"""Title: "Repair the AI" downloads Ollama and starts it, and touches no model
 
 Purpose: Run the setup the way the Repair button starts it, against the small fake Deck of
 test_ollama_update_restart.py, and check what a person is owed by the box's words: "Downloads the AI
@@ -45,15 +45,24 @@ def _same_version(deck: FakeDeck) -> FakeDeck:
     return deck
 
 
-def run_repair(deck: FakeDeck, *, install: tuple[bool, str] | Exception = (True, "")) -> tuple[dict, dict]:
-    """The status the tab reads after a yes to "Repair the AI?", and what the run asked of the world."""
+def run_repair(
+    deck: FakeDeck,
+    *,
+    install: tuple[bool, str] | Exception = (True, ""),
+    profile: str = "repair",
+    already_there: bool = True,
+) -> tuple[dict, dict]:
+    """The status the tab reads after a yes to "Repair the AI?" (or to another run's box, `profile`), and what the
+    run asked of the world. The models on the disk are a:1 and b:2; `already_there` False starts with no Ollama."""
     state: dict = {"phase": "running"}
     asked: dict = {"installs": 0, "tag_reads": 0, "pulls": [], "removals": []}
+    found = ["/x/ollama" if already_there else None]
 
     def installer(*_a, **_k):
         asked["installs"] += 1
         if isinstance(install, Exception):
             raise install
+        found[0] = "/x/ollama"
         return install
 
     def tags(*_a, **_k):
@@ -62,7 +71,7 @@ def run_repair(deck: FakeDeck, *, install: tuple[bool, str] | Exception = (True,
 
     async def go():
         with (
-            patch(f"{S}.resolve_ollama_executable", return_value="/x/ollama"),
+            patch(f"{S}.resolve_ollama_executable", side_effect=lambda *_a, **_k: found[0]),
             patch(f"{S}.run_official_linux_install", side_effect=installer),
             patch(f"{S}._prepend_home_local_bin_to_environ"),
             patch(f"{S}.probe_ollama_http_ok", side_effect=lambda *_a, **_k: deck.up and not deck.stuck),
@@ -74,7 +83,7 @@ def run_repair(deck: FakeDeck, *, install: tuple[bool, str] | Exception = (True,
             patch(f"{S}.sys.platform", "linux"),
         ):
             await setup.run_local_setup(
-                profile="repair",
+                profile=profile,
                 state=state,
                 logger=type("L", (), {"info": lambda *a, **k: None, "exception": lambda *a, **k: None})(),
                 cancel_event=asyncio.Event(),

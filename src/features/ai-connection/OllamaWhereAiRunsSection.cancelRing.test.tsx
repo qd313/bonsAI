@@ -42,7 +42,7 @@ import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 
-const UPDATE = "Update AI engine and installed models";
+const UPDATE = "Update Ollama and installed models";
 const CANCEL = "Cancel local Ollama setup";
 
 function draw() {

@@ -42,11 +42,13 @@ class EveryBossTitleIsDecided(unittest.TestCase):
     def test_the_names_a_list_may_show(self) -> None:
         shown = names_a_list_may_show(
             ["Hornet in Greenpath", "Theseus and Asterius", "Wheatley", "Bowser: the three fights",
-             "Magnus von Grapple (Chapter 2 boss)", "Magnus von Grapple 2.0 (Chapter 7 boss)", "A boss of next year"]
+             "Magnus von Grapple (Chapter 2 boss)", "Magnus von Grapple 2.0 (Chapter 7 boss)", "A boss of next year",
+             "Lord Crump (third fight)", "Khan Maykr"]
         )
 
         self.assertLessEqual({"Hornet in Greenpath", "Hornet", "Theseus", "Asterius", "Magnus von Grapple"}, shown)
-        for name in ("Wheatley", "Bowser", "Bowser: the three fights", "Magnus von Grapple 2.0", "A boss of next year"):
+        for name in ("Wheatley", "Bowser", "Bowser: the three fights", "Magnus von Grapple 2.0", "A boss of next year",
+                     "Lord Crump", "Crump", "Khan Maykr"):
             self.assertNotIn(name, shown)
 
 

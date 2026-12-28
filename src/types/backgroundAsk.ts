@@ -168,6 +168,8 @@ export type BackgroundRequestStatus = {
    * screen must treat "not there" as "show the old waiting phrase", which is what it does.
    */
   reasoning_partial?: string | null;
+  /** That thinking's newest whole lines, covered; "" when none may show (thinking_newest_lines.py). */
+  reasoning_newest?: string | null;
   /**
    * How long the model has been thinking, in whole seconds, counted from its first piece of
    * thinking. It stops counting the moment the first piece of the answer arrives, so the number
@@ -268,6 +270,8 @@ export type LastExchangeSnapshot = {
 export type LiveReasoningSnapshot = {
   partial: string;
   seconds: number | null;
+  /** The newest whole lines of the thinking, for the line under the question. */
+  newest?: string;
 };
 
 /**

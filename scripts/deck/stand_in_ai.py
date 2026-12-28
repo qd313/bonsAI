@@ -21,6 +21,9 @@ Run on the Deck from the PC (stays up until --minutes or --stop; --detach lets t
     {"chat": {"words": "...", "size": 6, "pause": 0.05, "wait": 0, "then": "done", "reason": "stop"},
      "pull": {"mode": "ok", "seconds": null, "percent": 40}}
 
+A chat reply may also hold "thinking": text sent before the words as a thinking AI sends it, in the same pieces,
+"think_pause" seconds apart. Turn Thinking on in the plugin first, or it asks for none and shows none.
+
 `words` is cut into `size`-letter pieces, `pause` seconds apart; a list is sent piece by piece as written (a
 piece may be [text, pause]). `wait` is the silence before the first piece. `then` is what happens after the
 last word: done, stall (keep the line open and say nothing, for `seconds` or until the other side leaves) or
@@ -112,8 +115,29 @@ _MENU = _F + "bonsai-strategy-branches\n"
 _CHECKLIST = (_F + 'bonsai-strategy-checklist\n{"title":"Reach the City of Tears","items":['
               '{"id":"1","label":"Take the lift down"},{"id":"2","label":"Cross the Fungal Wastes"}]}\n' + _F)
 
+# Thinking for the line under the question (plan 118): with no heading, about 22 seconds at this pace; a hidden block
+# whose words must never be read; a marked word; a boss a note may know.
+_THINK_START = ("The user asks where to go next.\n"
+                "Money stays with your ghost where you fell, so go and get it first.\n")
+_THINK_LINES = (_THINK_START + _F + "bonsai-spoiler\n" + _COVERED + ".\n" + _F + "\n"
+                "Hornet waits at the end of Greenpath.\n"
+                "[[spoiler]]The queen[[/spoiler]] comes much later in the game.\n"
+                "The bench is the safe place to change your setup. Rest there before the long walk.\n"
+                "Keep the tone dry.\n"
+                "I will name the way and stop there.\n")
+_THINK_HEADINGS = (_THINK_START + "1.  **Analyze the Request:**\n    *   Where to go next.\n"
+                   "2.  **Consult Knowledge Base:**\n    *   The bench is near.\n"
+                   "3.  **Determine Expert Depth:**\n    *   Keep it short.\n")
+
+
+def _thinks(thinking, pause):
+    return {**_chat(PROSE), "thinking": thinking, "think_pause": pause, "size": 8}
+
+
 READY = {
     "plain": _chat(PROSE + _MORE),
+    "think-lines": _thinks(_THINK_LINES, 0.4),
+    "think-headings": _thinks(_THINK_HEADINGS, 0.4),
     "loop": _chat(LOOP_ANSWER, reason="length", size=8, pause=0.02),
     # Ask these four in Strategy mode: that is where the plugin reads choices and checklists.
     "unread-choices": _chat(_MENU + '{"question":"Where are you stuck?","options":'
@@ -173,9 +197,9 @@ def load_script(name):
     return script
 
 
-def pieces_of(reply):
-    """The reply's words as (text, seconds of pause after it)."""
-    words, pause = reply["words"], reply.get("pause", 0.05)
+def pieces_of(reply, part="words", pause_key="pause"):
+    """The reply's words (or its thinking) as (text, seconds of pause after it)."""
+    words, pause = reply.get(part) or "", reply.get(pause_key, 0.05)
     if isinstance(words, str):
         size = max(1, int(reply.get("size", 6)))
         return [(words[at:at + size], pause) for at in range(0, len(words), size)]
@@ -356,11 +380,14 @@ class _Handler(BaseHTTPRequestHandler):
         self.server.note(f"chat question {asked!r}")
         self._wait(reply.get("wait") or 0)
         sent, opened = 0, False
-        for text, pause in pieces_of(reply):
+        pieces = [("thinking", *piece) for piece in pieces_of(reply, "thinking", "think_pause")]
+        pieces += [("content", *piece) for piece in pieces_of(reply)]
+        for field, text, pause in pieces:
             if not opened:  # the headers go with the first word, as Ollama sends them
                 self._open_stream()
                 opened = True
-            self._line({"model": name, "message": {"role": "assistant", "content": text}, "done": False})
+            message = {"role": "assistant", "content": "", field: text}
+            self._line({"model": name, "message": message, "done": False})
             sent += len(text)
             self._wait(pause)
         then = reply.get("then", "done")

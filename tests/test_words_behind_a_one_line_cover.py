@@ -41,6 +41,24 @@ UNCLEAR = [
 ]
 
 
+# What a reader got out of a cover. Something other than plain words or a whole, tidy hidden part follows the mark
+# with a sentence beside it, so the answer is saved as it was before words were let out: the rest stays hidden.
+SECRET = "The boss is your father."
+NOT_PLAIN = [
+    ("a closing tag below", f"{SHUT} {SECRET}\n</bonsai-spoiler>"),
+    ("code in ticks in the next cover", f"{SHUT} Heal.\n\n{F}bonsai-spoiler `noclip` {SECRET}{F}"),
+    ("a block of tildes below", f"{SHUT} Heal.\n\n~~~\n{SECRET}\n~~~"),
+    ("a mark that ends no cover", f"{SHUT} Go on.\n{SECRET}\n{F}\n\n{F}bonsai-spoiler He falls.{F} Then rest."),
+    ("a code box below", f"{SHUT} Heal.\n\n{F}ini\n{SECRET}\n{F}"),
+    ("a short tag below", f"{SHUT} {SECRET}\n[[spoiler]]Rest.[[/spoiler]]"),
+    ("a tab before a line", f"{SHUT} {SECRET}\n\tRest."),
+    ("a line far in", f"{SHUT} {SECRET}\n\n    Rest."),
+    ("a cover never closed", f"{SHUT} {SECRET}\n\n{F}bonsai-spoiler\nHe dies."),
+    ("inside a table", f"| {SHUT} {SECRET} | Rest. |\n|---|---|"),
+    ("behind a code box", f"{F}\nls\n{F}\n{SHUT} {SECRET}"),
+]
+
+
 def _outside_covers(said: str) -> str:
     """The words of ``said`` that stand in no cover, read with every mark on a line of its own, as the screen reads."""
     read = move_midline_fence_openers_to_line_start(said, answer_is_whole=True) + "\n"
@@ -61,6 +79,18 @@ class WordsBehindAOneLineCover(unittest.TestCase):
                 said = ask_with_fake_pieces(written)["response"]
                 for words in ("Then heal", "then heal"):
                     self.assertNotIn(words, _outside_covers(said), said)
+
+    def test_anything_but_plain_words_and_tidy_hidden_parts_leaves_the_answer_as_it_was(self) -> None:
+        for name, written in NOT_PLAIN:
+            with self.subTest(name):
+                said = ask_with_fake_pieces(written)["response"]
+                self.assertNotIn("your father", _outside_covers(said), said)
+
+    def test_a_hidden_part_that_starts_with_code_in_ticks_is_a_cover(self) -> None:
+        """Read as code in a sentence it was no cover, and its words stood in view."""
+        for written in (f"{F}bonsai-spoiler `noclip` {SECRET}{F}", f"Go. {F}bonsai-spoiler `noclip` {SECRET}{F}\nRest."):
+            with self.subTest(written=written):
+                self.assertNotIn("your father", _outside_covers(written))
 
     def test_a_cover_about_something_else_below_is_still_followed(self) -> None:
         written = f"Look: {SHUT} Then heal. {F}bonsai-spoiler He dies\nat the end.\n{F}\nRest here."

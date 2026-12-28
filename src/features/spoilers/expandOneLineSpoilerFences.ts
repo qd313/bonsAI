@@ -39,6 +39,12 @@ import { setCoversApart } from "./setCoversApart";
  *  not arrived yet (mid-stream). */
 const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/;
 
+/** The same where the words start with code in ticks, and no marker stands below but the one that ends this block. */
+const LAST_BLOCK_STARTS_WITH_CODE_RE =
+  /(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))(?=(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*$)/;
+/** A list number in front of the marker. Read as it stands, such a line can be what keeps the words below shut. */
+const NUMBERED_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*\d+[.)][ \t]+$/;
+
 /**
  * Where the hidden words that start `rest` end on their line: at the first marker with no partner of the same length
  * before the next cover, or null. A marker with a partner is code inside a sentence ("Use ```noclip``` here"). The
@@ -63,6 +69,23 @@ function openOut(line: string): string {
   const closer = closerOnTheLine(rest);
   if (!closer) return start + openOut(rest);
   return `${start}${rest.slice(0, closer.at)}\n${opener[1]}\n${openOut(rest.slice(closer.at + closer.length))}`;
+}
+
+/** The last block's words, when they start with code in ticks, moved to lines of their own. Only there: a block made of
+ *  it further up could let out words that are kept shut as it stands. While the answer is written its closing marker
+ *  stays where it is, so nothing below it comes into view yet; once finished, it gets its own line. The back end does
+ *  the same (fence_marks_on_own_line.py). */
+function openOutCodeFirst(text: string, arriving: boolean): string {
+  const found = LAST_BLOCK_STARTS_WITH_CODE_RE.exec(text);
+  if (!found || NUMBERED_RE.test(text.slice(0, found.index).split("\n").pop()!)) return text;
+  const marks = found[1]!;
+  const from = found.index + found[0].length;
+  const stop = text.indexOf("\n", from);
+  const rest = text.slice(from, stop < 0 ? text.length : stop);
+  const closer = closerOnTheLine(rest);
+  // Words written behind the closing marker stay on its line, so it closes nothing and they stay under the cover.
+  const words = closer && !arriving ? `${rest.slice(0, closer.at)}\n${rest.slice(closer.at).trimEnd()}` : rest;
+  return `${text.slice(0, found.index)}${marks}bonsai-spoiler\n${words}${stop < 0 ? "" : text.slice(stop)}`;
 }
 
 /** Every opening marker with all its backticks (three or more), and the text before it on its line. */
@@ -157,11 +180,12 @@ function spelled(all: string, mark: string, colon: string, at: number, whole: st
   return `${glued ? "\n" : ""}${mark}bonsai-spoiler${colon || !/^[ \t\r\n`~]?$/.test(after) ? " " : ""}`;
 }
 
-export function expandOneLineSpoilerFences(written: string): string {
+/** `arriving`: the answer is still being written. */
+export function expandOneLineSpoilerFences(written: string, arriving = false): string {
   const text = written.replace(COVER_NAME_RE, spelled);
   if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
-  const ownLines = repairEmptyLabelMarks(closed)
+  const ownLines = repairEmptyLabelMarks(openOutCodeFirst(closed, arriving))
     .split("\n")
     .map(openOut)
     .join("\n")

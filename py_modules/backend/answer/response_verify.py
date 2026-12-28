@@ -56,7 +56,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     spoiler_cover_required,
 )
 from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
-from backend.spoilers.unfound_boss_names import names_that_count, waiting_letters
+from backend.spoilers.unfound_boss_names import UnfoundBossName, names_that_count, reach_of_unfound_names, waiting_letters
 
 
 class LiveSpoilerCover(NamedTuple):
@@ -404,6 +404,14 @@ def cover_named_spoilers(
     """
     if not response_text or not protected_names:
         return response_text
+    if any(isinstance(name, UnfoundBossName) for name in protected_names):
+        reach = reach_of_unfound_names(response_text, hold_back_incomplete_trailing)
+        if reach < len(response_text):  # beside unusual marks: the lines above them, then the found names alone
+            above = cover_named_spoilers(response_text[:reach], protected_names, answer_is_whole=answer_is_whole)
+            return cover_named_spoilers(
+                above + response_text[reach:], [n for n in protected_names if not isinstance(n, UnfoundBossName)],
+                hold_back_incomplete_trailing=hold_back_incomplete_trailing, answer_is_whole=answer_is_whole,
+            )
     if hold_back_incomplete_trailing:
         response_text = cut_before_an_untold_word(response_text, protected_names)
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
@@ -413,7 +421,8 @@ def cover_named_spoilers(
         return response_text[: len(response_text) - waiting_letters(response_text, counted.waiting, _split_sentence_units)]
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(
-        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn, two_covers=True
+        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn, two_covers=True,
+        arriving=hold_back_incomplete_trailing,
     )
     held = hold_back_incomplete_trailing
     cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, holding=counted.holding, waiting=counted.waiting)

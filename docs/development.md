@@ -410,31 +410,36 @@ Which tests cover which area, and which Deck rows to run after a change: [testin
 
 ## Did a change to the covers open anything?
 
-Run this after any change to how hidden words are covered, on either side of the plugin. Unit tests check the cases somebody thought of. This compares about 8,000 made-up cases, and saved real answers, between the code before your change and after it:
+Run this after any change to how hidden words are covered, on either side of the plugin. Unit tests check the cases somebody thought of. This runs thousands of made-up cases, and saved real answers, through the code before your change and after it:
 
 ```bash
-python scripts/hidden_words/compare.py --before <commit or folder>            # after = your working copy
-python scripts/hidden_words/compare.py --before 6d4535d87 --after a5c946f33   # two commits
+python scripts/hidden_words/compare.py --before <commit or folder>          # after = your working copy
+python scripts/hidden_words/compare.py --before v0.7.0 --after 98b5c857b    # two commits
+python scripts/hidden_words/compare.py                                      # no --before: the fixed bar alone
 ```
 
-It takes about three minutes and runs four parts at a time (`--jobs 2` on a PC short of memory). It copies both sides into `.scratch/hidden_words/`, never switches a branch, and never reaches the AI, the network or the Deck.
+It takes about five minutes with `--jobs 2` (four parts at a time without it), and `--answers` makes more than the usual 600. It copies both sides into `.scratch/hidden_words/`, never switches a branch, and never reaches the AI, the network or the Deck. Each side's answers are read by that side's own answer bubble.
 
-Every answer runs once with a protected boss name and once without. Each count is a number of answers, for finished answers and for answers while they are written:
+**How each answer runs.** With a protected boss name and without one. Again with a question that asks about a boss named in the answer's own words, since a cover that runs on over those words takes the name in and opens. One in four also with its boss as one that has no note. Two answers in five have a slip a small AI makes with the end mark.
+
+Each count is a number of answers, for finished answers and for answers while they are written:
 
 | Line | What it means |
 |---|---|
-| OPENED, and no old finished answer showed it | A word that had to stay hidden can now be read. **Must be 0**, or the run ends with exit code 1. |
+| OPENED, and no old finished answer showed it | A word that had to stay hidden can now be read. **Must be 0.** |
 | opened while written, but the old finished answer showed it too | Seen sooner than before, not more than before. |
 | covered more than before | Words a person could read are now under a cover. |
 | words gone | Words that are neither shown nor covered any more. While written, this also counts words held back longer. |
 
 Each line comes with its smallest example. Read them: "covered more" and "words gone" are only right when your change meant it.
 
-Before counting, it leaks on purpose: every cover in the new code's answers becomes a plain code box. If that leak is not seen, finished and while written, the run stops with exit code 2 and no counts.
+**The fixed bar.** The shapes that got through once are run every time, letter by letter (`scripts/hidden_words/hw_slips.py`). In them **no hidden word may be readable in the new code at all**, whatever the old code did: a fault both sides have stays quiet in a comparison. The report names each shape that fails.
+
+Exit code 0: nothing opened and the bar holds. 1: something opened, or the bar fails. 2: the run could not be trusted. Before counting, it leaks on purpose (every cover in the new code's answers becomes a plain code box) and stops with 2 when it does not see that.
 
 Saved real answers are read from `.scratch/hidden_words_saved/` in the main checkout, else from the workshop (`--saved` names another place). They are private: never copy them into this repo.
 
-**What it cannot see:** how a cover is drawn once a box is marked as one (it trusts the mark), every single letter of an answer being written (it looks near the marks and the names, and every ninth letter), the choice buttons under an answer, the status line, the step list, Show details, Copy, the toast, what Stop keeps, and the footers and notices added under an answer. Its answers are made up from shapes that have leaked before, so a new shape needs a line in `scripts/hidden_words/hw_answers.py`. And a zero only means "no more than before": a leak the old code already had stays quiet.
+**What it cannot see:** how a cover is drawn once a box is marked as one (it trusts the mark), every single letter of a made-up answer being written (it looks near the marks and the names, and every thirteenth letter), the choice buttons under an answer, the status line, the step list, Show details, Copy, the toast, what Stop keeps, and the footers and notices added under an answer. Its answers are made up from shapes that have leaked before, so a new fault's shape needs a line in `hw_slips.py`.
 
 ## What not to break
 

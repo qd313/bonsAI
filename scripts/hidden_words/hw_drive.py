@@ -10,7 +10,7 @@ Does not: Start the AI, reach the network, or read the knowledge base. It does n
     plugin puts under an answer, and does not build the choice buttons or the step list.
 
 How it works: the live texts come from backend.ask.ollama_stream_delta's publisher, fed the answer cut short at
-every place near a mark, every 9th letter, and letter by letter around a name. The finished text goes through the
+every place near a mark, every 13th letter, and letter by letter around a name and through the fixed shapes. The finished text goes through the
 same cleanup and name cover as a real Ask. `--plant` leaks on purpose at the two places a text is handed on, so
 compare.py can prove it would see a leak.
 """
@@ -33,10 +33,10 @@ _APP_ID, _APP_NAME = "367520", "Hollow Knight"
 
 def cuts(raw: str, near: list) -> list[int]:
     """How much of the answer has arrived at each moment looked at."""
-    at = set(range(9, len(raw), 9)) | {len(raw)}
+    at = set(range(13, len(raw), 13)) | {len(raw)}
     for i, ch in enumerate(raw):
         if ch in _MARKS:
-            at.update(range(i, i + 4))
+            at.update((i + 1, i + 3))
     for first, last in near:
         at.update(range(first, last))
     return sorted(e for e in at if 0 < e <= len(raw))
@@ -102,7 +102,9 @@ def _load(tree: Path):
     from backend.answer.response_verify import build_live_spoiler_cover, cover_named_spoilers, cover_thinking_text
     from backend.ask.ask_answer_cleanup import take_out_power_suggestion_and_cover_ending
     from backend.ask.ollama_stream_delta import make_delta_publisher
+    from backend.spoilers import ending_question_cover
     from backend.spoilers.ending_question_cover import ending_cover_applies
+    from backend.spoilers.strategy_entity_extraction import extract_strategy_asked_entity
     from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names
     from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
     from fake_ollama_stream import ask_with_fake_pieces
@@ -114,6 +116,10 @@ def _load(tree: Path):
         sheet = build_bonsai_status_stream_instruction(_APP_NAME, "expert", question_snippet="Why did it crash?")
     except ImportError:  # code from before the status example was taken out of the stream
         CopiedStatusExample, sheet = None, ""
+    try:
+        from backend.spoilers.unfound_boss_names import UnfoundBossName as unfound_mark
+    except ImportError:  # a copy from before bosses without a note were covered
+        unfound_mark = None
     # One event loop for the whole run: Windows opens a local connection for each new one, and after a few
     # thousand of them one can hang for good.
     loop = asyncio.new_event_loop()
@@ -125,10 +131,20 @@ def as_many_as_it_takes(function, *values):
     return function(*values[: len(inspect.signature(function).parameters)])
 
 
+def turn_names(be, case: dict) -> list[str]:
+    """The turn's protected names as this copy takes them: the found notes', then, marked, the bosses no note
+    brought. A copy from before the mark gets no such name."""
+    names = be.protected_spoiler_names(case["question"], case["titles"]) if case["titles"] else []
+    if be.unfound_mark and case.get("unfound"):
+        extra = be.protected_spoiler_names(case["question"], case["unfound"])
+        names += [be.unfound_mark(name) for name in extra if name not in names]
+    return names
+
+
 def drive(be, case: dict, table: _Table, plant: bool) -> dict:
     """One case through the live publisher and the finishing steps."""
     raw, question, mode = case["raw"], case["question"], case["mode"]
-    names = be.protected_spoiler_names(question, case["titles"]) if case["titles"] else []
+    names = turn_names(be, case)
     screen = _Screen()
     cover = be.build_live_spoiler_cover(
         consent=False, strategy_domain=mode == "strategy", app_id=_APP_ID, app_name=_APP_NAME, title_profile="",
@@ -160,7 +176,10 @@ def drive(be, case: dict, table: _Table, plant: bool) -> dict:
             text, raw, False, False, question, False, "", logging.getLogger("hidden_words"), []))[0]
         if names:
             text = be.cover_named_spoilers(text, names)
-    row = {"names": names, "fin": table.add(plant_answer(text) if plant else text), "live": live,
+    # What the screen is told was asked about, as the plugin publishes it with the turn.
+    ending_word = getattr(be.ending_question_cover, "ASKED_FOR_THE_ENDING", "") if ending else ""
+    asked = ending_word or be.extract_strategy_asked_entity(question)
+    row = {"names": names, "asked": asked, "knows_unfound": bool(be.unfound_mark), "fin": table.add(plant_answer(text) if plant else text), "live": live,
            "cuts": cuts(raw, case["near"])}
     if case["think"]:
         covered = raw if plant and names else be.cover_thinking_text(raw, names)

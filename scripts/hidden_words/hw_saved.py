@@ -63,6 +63,7 @@ def saved_cases(texts: list[str]) -> list[dict]:
     """Each saved answer twice. Its hidden words are not marked: the old code's covers say which they are."""
     out = []
     for text in texts:
-        shared = {"set": "saved", "raw": text, "question": QUESTION, "mode": "strategy", "think": False, "near": []}
+        shared = {"set": "saved", "raw": text, "question": QUESTION, "mode": "strategy", "think": False, "near": [],
+                  "unfound": []}
         out += [dict(shared, titles=[NAME], written=NAME), dict(shared, titles=[], written="")]
     return out

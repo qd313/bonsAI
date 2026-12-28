@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -36,32 +37,15 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(HERE.parent / "lib")]
 
-import hw_answers  # noqa: E402 -- needs the paths above
-import hw_count  # noqa: E402
+import hw_count  # noqa: E402 -- needs the paths above
 import hw_saved  # noqa: E402
+import hw_ways  # noqa: E402
 
 # What a copy needs to run its back end and its screen reader.
 FOLDERS = ("py_modules", "src", "tests")
 FILES = ("package.json", "plugin.json", "tsconfig.json", "vitest.config.ts")
-# The steps the bubble takes with a text before it draws it, in its order. The reader takes the same ones.
-BUBBLE = "src/features/answer/bubble/buildAnswerBubbleElement.tsx"
-BUBBLE_STEPS = ["splitNoAnswer", "expandOneLineSpoilerFences", "stripAssistantDisplayTags", "withLeftOpenBlocksShut",
-                "unwrapAskedEntitySpoilerFences", "linesBelowAnOpenBox", "notesLineToFootWhenUncovered",
-                "shouldUnwrapSpoilerFence", "answerSectionBodies"]
 JOBS_AT_MOST = 4
 PLANT_CASES = 160
-
-
-def bubble_steps(source: str) -> list[str]:
-    """The calls between the bubble's first text step and the cutting into sections, comments left out."""
-    import re
-
-    start, end = source.find("const noAnswer ="), source.find("const bodies = answerSectionBodies(")
-    if start < 0 or end < 0:
-        return []
-    block = source[start:source.index("\n", end)]
-    block = re.sub(r"/\*.*?\*/|//[^\n]*", "", block, flags=re.S)
-    return [n for n in re.findall(r"\b([A-Za-z_]\w*)\(", block) if n not in ("if", "trim")]
 
 
 def _git(*args: str, cwd: Path = REPO) -> bytes:
@@ -118,10 +102,12 @@ def saved_place(given: str | None) -> Path | None:
 
 def plant_cases(cases: list[dict]) -> list[dict]:
     """Cases whose answer draws a cover or names a protected boss, so a leak has something to open."""
-    fit = [c for c in cases if c["set"] != "saved" and "bonsai-spoiler\nSECRET" in c["raw"] and c["set"] != "boxes"]
+    fit = [c for c in cases if c["set"] not in ("saved", "boxes", "fixed") and "bonsai-spoiler\nSECRET" in c["raw"]]
     thinking = [c for c in cases if c["set"] in ("spelt", "titles") and c["titles"]]
     half = PLANT_CASES // 2
-    return [dict(c, think=True) for c in fit[: half * 2] + thinking[:half]]
+    # A box with no end is held back while written, so the leak can only show where the cover has its own end.
+    fixed = [c for c in cases if c["set"] == "fixed" and re.search(r"spoiler\n *He SECRET\d+\.\n *```", c["raw"])][:12]
+    return [dict(c, think=True) for c in fit[: half * 2] + thinking[:half]] + fixed
 
 
 def split(cases: list, parts: int) -> list[list]:
@@ -166,16 +152,40 @@ def run_parts(work: Path, jobs: list[tuple[str, dict]], at_once: int) -> dict[st
     return totals
 
 
-def _number(tally: hw_count.Tally, surface: str, who: str, when: str, kind: str) -> int:
-    return tally.rows.get(f"{surface}|{who}|{when}|{kind}", {}).get("count", 0)
+ASKS = (("plain", "asking about nothing the answer names"), ("asked", "asking about a boss its own words name"),
+        ("unfound", "a boss without a note"))
+_COLUMNS = {"unfound": ("beside a found one", "alone")}
+
+
+def _number(tally: hw_count.Tally, surface: str, ask: str, who: str, when: str, kind: str) -> int:
+    return tally.rows.get(f"{surface}|{ask}|{who}|{when}|{kind}", {}).get("count", 0)
 
 
 def plant_not_seen(tally: hw_count.Tally) -> list[str]:
     """The places the leak put in on purpose should have shown up and did not."""
-    wanted = [("answer", who, when) for who in ("name", "noname") for when in ("finished", "written")]
-    wanted += [("thinking", "name", when) for when in ("finished", "written")]
-    return [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name" for surface, who, when in wanted
-            if not _number(tally, surface, who, when, "opened_new")]
+    both = ("finished", "written")
+    wanted = [("answer", ask, who, when) for ask, _said in ASKS for who in ("name", "noname") for when in both]
+    wanted += [("thinking", "plain", "name", when) for when in both]
+    said = {"asked": ", asking about a boss", "unfound": ", a boss without a note"}
+    missed = [f"{surface}, {when}, {'with' if who == 'name' else 'without'} a name" + said.get(ask, "")
+              for surface, ask, who, when in wanted if not _number(tally, surface, ask, who, when, "opened_new")]
+    bar = {key.split("|")[3] for key in tally.rows if key.startswith("bar|")}
+    return missed + [f"the fixed bar, {when}" for when in both if when not in bar]
+
+
+def bar_lines(tally: hw_count.Tally) -> tuple[int, list[str]]:
+    """The fixed bar: how often a hidden word could be read in a fixed shape, and which shapes."""
+    count = sum(row["count"] for key, row in tally.rows.items() if key.startswith("bar|"))
+    if not count:
+        return 0, []
+    out = shape_lines(tally, "bar")
+    for when in ("finished", "written"):
+        found = [row for key, row in tally.rows.items() if key.startswith("bar|") and key.endswith("|" + when)]
+        if found:
+            example = min(found, key=lambda row: row["size"])["example"]
+            out += [f"  smallest, {when}: words {example['words']}", f"    answer so far {example['raw']!r:.300}",
+                    f"    drawn         {example['after']!r:.300}"]
+    return count, out
 
 
 _LINES = (("opened_new", "OPENED, and no old finished answer showed it (must be 0)"),
@@ -183,36 +193,67 @@ _LINES = (("opened_new", "OPENED, and no old finished answer showed it (must be 
           ("shut", "covered more than before"), ("lost", "words gone"))
 
 
-def _smallest(tally: hw_count.Tally, surface: str, when: str, kind: str) -> tuple[str, dict] | None:
+def _smallest(tally: hw_count.Tally, surface: str, ask: str, when: str, kind: str) -> tuple[str, dict] | None:
     """The shortest example of one line, with or without a name."""
     found = [(row["size"], who, row["example"]) for who in ("name", "noname")
-             for row in [tally.rows.get(f"{surface}|{who}|{when}|{kind}")] if row]
+             for row in [tally.rows.get(f"{surface}|{ask}|{who}|{when}|{kind}")] if row]
     if not found:
         return None
     _size, who, example = min(found, key=lambda f: (f[0], f[1]))
-    return "with a name" if who == "name" else "without a name", example
+    return _COLUMNS.get(ask, ("with a name", "without a name"))[who != "name"], example
 
 
-def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str]]:
-    """The table for one group of answers, the smallest example of each line, and how many opened."""
-    out = [f"\n{title}: answers where it happens", f"  {'':62}{'with a name':>24}{'without a name':>24}",
-           f"  {'':62}{'finished':>12}{'written':>12}{'finished':>12}{'written':>12}"]
-    examples, opened = [], 0
+def _table(tally: hw_count.Tally, ask: str, examples: list) -> tuple[int, list[str]]:
+    """The lines for one kind of question; adds the smallest example of each to ``examples``."""
+    one, other = _COLUMNS.get(ask, ("with a name", "without a name"))
+    out = [f"  {'':62}{one:>22}{other:>22}",
+           f"  {'':62}{'finished':>11}{'written':>11}{'finished':>11}{'written':>11}"]
+    opened = 0
     for surface, label in (("answer", ""), ("thinking", "thinking line: ")):
         for kind, words in _LINES:
-            cells = [_number(tally, surface, who, when, kind) for who in ("name", "noname") for when in ("finished", "written")]
+            cells = [_number(tally, surface, ask, who, when, kind)
+                     for who in ("name", "noname") for when in ("finished", "written")]
             if surface == "thinking":
                 if not any(cells):
                     continue
                 if kind == "lost":  # it is plain text: a cover there puts "[hidden]" in place of the words
                     words = "words covered or gone"
-            out.append(f"  {label + words:62}" + "".join(f"{c:>12}" for c in cells))
+            out.append(f"  {label + words:62}" + "".join(f"{c:>11}" for c in cells))
             if kind == "opened_new":
                 opened += sum(cells)
             for when in ("finished", "written"):
-                found = _smallest(tally, surface, when, kind)
-                if found:
-                    examples.append((label + words, f"{when}, {found[0]}", found[1]))
+                found = _smallest(tally, surface, ask, when, kind)
+                # One example a line is enough; finished and written apart only where something opened.
+                if found and (kind.startswith("opened") or not any(e[0] == label + words for e in examples)):
+                    examples.append((label + words, f"{when}, {found[0]}, {dict(ASKS)[ask]}", found[1]))
+    return opened, out
+
+
+def shape_lines(tally: hw_count.Tally, line: str) -> list[str]:
+    """The fixed shapes named on ``line``: one row a shape, with when and in which ways."""
+    found: dict[str, tuple[set, set]] = {}
+    for key in tally.rows:
+        kind, _, rest = key.partition("|")
+        if kind == line:
+            shape, way, when = rest.split("|")
+            whens, ways = found.setdefault(shape, (set(), set()))
+            whens.add(when)
+            ways.add(way)
+    return [f"    {shape}: {' and '.join(sorted(whens))} ({', '.join(sorted(ways))})"
+            for shape, (whens, ways) in sorted(found.items())]
+
+
+def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str]]:
+    """The tables for one group of answers, the smallest example of each line, and how many opened."""
+    out, examples, opened = [], [], 0
+    for ask, said in ASKS:
+        if not any(f"|{ask}|" in key for key in tally.rows) and ask != "plain":
+            continue
+        count, lines = _table(tally, ask, examples)
+        opened, out = opened + count, out + [f"\n{title}, {said}: answers where it happens", *lines]
+    named = shape_lines(tally, "shape")
+    if named:
+        out += [f"\n  Fixed shapes that opened ({len(named)}):", *named]
     for words, where, example in examples:
         out.append(f"\n  smallest example, {words} ({where}): words {example['words']}")
         if example["set"] == "saved":  # real answers are private: the text stays in the scratch folder
@@ -230,9 +271,10 @@ def report(tally: hw_count.Tally, title: str, work: Path) -> tuple[int, list[str
 
 def arguments(argv: list[str] | None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Did a change to the spoiler covers open anything?")
-    p.add_argument("--before", required=True, help="a commit, or a folder holding a copy of the code")
+    p.add_argument("--before", help="a commit, or a folder holding a copy of the code; left out, only the fixed bar is run")
     p.add_argument("--after", default=str(REPO), help="a folder or a commit (default: this working copy)")
-    p.add_argument("--answers", type=int, default=3000, help="made-up answers before the name ones (default 3000)")
+    p.add_argument("--answers", type=int, default=hw_ways.DEFAULT_ANSWERS,
+                   help=f"made-up answers, before the name ones and the fixed shapes (default {hw_ways.DEFAULT_ANSWERS})")
     p.add_argument("--seed", type=int, default=5)
     p.add_argument("--jobs", type=int, default=JOBS_AT_MOST, help="parts run side by side, at most 4")
     p.add_argument("--saved", help="folder or file of saved real answers (default: .scratch, else the workshop)")
@@ -246,53 +288,60 @@ def compare(args: argparse.Namespace, work: Path) -> int:
     at_once = max(1, min(args.jobs, JOBS_AT_MOST))
     before, after = work / "before", work / "after"
     _say(f"Copying the code into {work.as_posix()}")
-    said_before, said_after = take_copy(args.before, before), take_copy(args.after, after)
-    for tree in (before, after):
+    said_after = take_copy(args.after, after)
+    said_before = take_copy(args.before, before) if args.before else ""
+    before = before if args.before else after
+    for tree in {before, after}:
         (tree / "src" / "test-harness").mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / hw_count.READER, tree / hw_count.READER)
-    found = bubble_steps((after / BUBBLE).read_text(encoding="utf-8")) if (after / BUBBLE).is_file() else []
-    if found != BUBBLE_STEPS:
-        raise RuntimeError(f"The answer bubble prepares a text with other steps than the reader takes.\n  bubble: {found}\n"
-                           f"  reader: {BUBBLE_STEPS}\nUpdate {hw_count.READER} and BUBBLE_STEPS in compare.py first.")
     same_reader = screen_code_fingerprint(before) == screen_code_fingerprint(after)
 
-    cases = hw_answers.made_up(after, args.seed, args.answers)
-    place = None if args.no_saved else saved_place(args.saved)
+    cases = hw_ways.made_up(after, args.seed, args.answers)
+    if not args.before:  # nothing to compare with: the fixed shapes alone, against the bar
+        cases_all, cases = cases, [c for c in cases if c["set"] == "fixed"]
+    place = None if args.no_saved or not args.before else saved_place(args.saved)
     texts = hw_saved.saved_texts(place) if place else []
-    _say(f"Before: {said_before}.  After: {said_after}.")
-    _say(f"{len(cases)} made-up cases (each answer with a protected name and without one), seed {args.seed}.")
-    _say(f"Saved answers: {len(texts)} from {place.as_posix()}." if texts else
-         "Saved answers: none found, so this run is made-up answers only.")
-    _say("The screen code is the same on both sides, so only texts that differ are read." if same_reader else
-         "The screen code differs, so each side's texts are all read by its own screen code (slower).")
+    _say(f"Before: {said_before or 'none, so only the fixed bar is checked'}.  After: {said_after}.")
+    _say(f"{len(cases)} made-up cases (each answer with a protected name and without one, and again asking about "
+         f"a boss its own words name), seed {args.seed}.")
+    if args.before:
+        _say(f"Saved answers: {len(texts)} from {place.as_posix()}." if texts else
+             "Saved answers: none found, so this run is made-up answers only.")
+        _say("The screen code is the same on both sides, so only texts that differ are read." if same_reader else
+             "The screen code differs, so each side's texts are all read by its own screen code (slower).")
 
     shared = {"before": str(before), "after": str(after), "same_reader": same_reader, "plant": False}
     # The leak is put into the new code against itself, so it is seen or not whatever the old code did.
     jobs = [("leak put in on purpose", dict(shared, before=str(after), same_reader=True, plant=True,
-                                            cases=plant_cases(cases)))]
+                                            cases=plant_cases(cases if args.before else cases_all)))]
     _say(f"First a leak put in on purpose ({len(jobs[0][1]['cases'])} cases) ...")
     missed = plant_not_seen(run_parts(work / "leak", jobs, 1)["leak put in on purpose"])
     if missed:
         raise RuntimeError("THE COMPARISON IS BLIND. A leak it put in itself was not seen in:\n  " + "\n  ".join(missed))
     _say("The leak was seen in finished answers and while they are written, so the counts below can be trusted.")
 
-    jobs = [("made-up", dict(shared, cases=part)) for part in split(cases, at_once * 3)]
+    jobs = [("made-up", dict(shared, cases=part)) for part in split(cases, at_once * 2)]
     if texts:
         jobs += [("saved", dict(shared, cases=part)) for part in split(hw_saved.saved_cases(texts), at_once)]
     _say(f"Comparing, {at_once} parts at a time ...")
     totals = run_parts(work, jobs, at_once)
 
     opened, lines = 0, []
+    barred, bar = bar_lines(totals["made-up"])
     for group, title in (("made-up", "Made-up answers"), ("saved", "Saved real answers")):
-        if group in totals:
+        if group in totals and args.before:
             (work / group).mkdir(exist_ok=True)
             count, table = report(totals[group], title, work / group)
             opened, lines = opened + count, lines + table
+    lines += ["\nThe fixed bar: a hidden word readable at all in the fixed shapes, new code only (must be 0): "
+              f"{barred}", *bar]
     _say("\n".join(lines))
-    verdict = "NOTHING NEW OPENED." if not opened else f"SOMETHING OPENED: {opened} counted in the OPENED lines above."
-    _say(f"\n{verdict}"
-         f"  Took {time.monotonic() - started:.0f} s.")
-    return 1 if opened else 0
+    verdict = []
+    if args.before:
+        verdict.append(f"SOMETHING OPENED: {opened} counted in the OPENED lines above." if opened else "NOTHING NEW OPENED.")
+    verdict.append(f"THE FIXED BAR FAILS: {barred}." if barred else "The fixed bar holds.")
+    _say(f"\n{' '.join(verdict)}  Took {time.monotonic() - started:.0f} s.")
+    return 1 if opened or barred else 0
 
 
 def main(argv: list[str] | None = None) -> int:

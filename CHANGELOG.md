@@ -6,20 +6,25 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
-- [\[0.7.1\] - 2026-12-28](#071---2026-12-28)
   - [What you will notice first](#what-you-will-notice-first)
-  - [If you update](#if-you-update)
   - [Added](#added)
   - [Changed](#changed)
   - [Fixed](#fixed)
   - [Known limits](#known-limits)
-- [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
+- [\[0.7.1\] - 2026-12-28](#071---2026-12-28)
   - [What you will notice first](#what-you-will-notice-first-1)
-  - [If you update](#if-you-update-1)
+  - [If you update](#if-you-update)
   - [Added](#added-1)
   - [Changed](#changed-1)
   - [Fixed](#fixed-1)
   - [Known limits](#known-limits-1)
+- [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
+  - [What you will notice first](#what-you-will-notice-first-2)
+  - [If you update](#if-you-update-1)
+  - [Added](#added-2)
+  - [Changed](#changed-2)
+  - [Fixed](#fixed-2)
+  - [Known limits](#known-limits-2)
 - [\[0.6.0\] - 2026-10-23](#060---2026-10-23)
   - [What it does](#what-it-does)
   - [What is different from 0.4.9](#what-is-different-from-049)
@@ -27,56 +32,118 @@ All notable changes to this project are documented in this file.
   - [Installing over 0.4.9](#installing-over-049)
   - [The full list](#the-full-list)
 - [\[0.5.0\] - 2026-07-15](#050---2026-07-15)
-  - [Added](#added-2)
-  - [Changed](#changed-2)
-- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
-  - [Fixed](#fixed-2)
-  - [Changed](#changed-3)
-- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-3)
+  - [Changed](#changed-3)
+- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
   - [Fixed](#fixed-3)
   - [Changed](#changed-4)
-- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-4)
   - [Fixed](#fixed-4)
   - [Changed](#changed-5)
-- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
+- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+  - [Added](#added-5)
   - [Fixed](#fixed-5)
   - [Changed](#changed-6)
-- [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
-  - [Added](#added-5)
-  - [Changed](#changed-7)
+- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
   - [Fixed](#fixed-6)
-- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
+  - [Changed](#changed-7)
+- [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
   - [Added](#added-6)
   - [Changed](#changed-8)
   - [Fixed](#fixed-7)
-- [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
+- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
   - [Added](#added-7)
   - [Changed](#changed-9)
-- [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
+  - [Fixed](#fixed-8)
+- [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
   - [Added](#added-8)
   - [Changed](#changed-10)
-- [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
+- [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
   - [Added](#added-9)
   - [Changed](#changed-11)
-- [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
+- [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
   - [Added](#added-10)
   - [Changed](#changed-12)
-  - [Fixed](#fixed-8)
-- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
+- [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
+  - [Added](#added-11)
   - [Changed](#changed-13)
-- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Fixed](#fixed-9)
+- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
   - [Changed](#changed-14)
+- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Changed](#changed-15)
   - [Docs](#docs)
 - [\[Unreleased\] - 2026-04-19](#unreleased---2026-04-19)
-  - [Added](#added-11)
-  - [Changed](#changed-15)
-  - [Fixed](#fixed-9)
+  - [Added](#added-12)
+  - [Changed](#changed-16)
+  - [Fixed](#fixed-10)
   - [Docs](#docs-1)
 <!-- /toc -->
 
 ## [Unreleased]
+
+### What you will notice first
+
+- **Change a setting by asking.** Say "make the text bigger" and it changes at once, with "Undo" beside it. This understands English only.
+- **You see that the AI is thinking.** Where its thinking has no headings, its newest line stands under your question and changes as it goes.
+- **Ask "Which bosses are there?"** and the answer names them. The last or secret boss stays hidden.
+- **A boss stays hidden** even when bonsAI found no note about him.
+- **"Save to Desktop" warns the reader.** Hidden parts stand between two SPOILER lines in the file.
+- **"Install Ollama" asks first what to install,** and Cancel downloads nothing.
+
+### Added
+
+- **Settings by asking.** A short order such as "no spoilers please" or "always answer in German" is done at once, also while the AI is off. Ask where a setting is, and one press takes you there.
+- **An offer for your own words.** Ask something like "I can't read a thing, blow the words right up", and a change may be offered under the answer. Nothing changes until you press. This needs the AI.
+
+### Changed
+
+- **The install box** lets you choose Ollama alone or with the starter models. bonsAI now calls Ollama by its name.
+- **The thinking line** leaves out hidden names and lines about twists and secrets. It shows no words for a question about a story's ending.
+- **A hidden part in a saved Desktop note** stands between "----------- SPOILER ↓↓↓-----------" and "----------- SPOILER ↑↑↑-----------". A covered checklist step is written there too.
+- **Model downloads** show how far the whole model is, and no longer flood the plugin's log. Cancel answers at once.
+- **Words you could not use are now plain:** a game's genres and the model's name under "Show details", setup errors, the answer about shortcuts and two hints on the AI and Settings tabs. Long questions in the Session list end at a whole word.
+
+### Fixed
+
+**Hidden words and spoilers**
+
+- A boss you have not named is hidden wherever he stands, also when his note was not found, and his cover does not come off while you read. A short follow-up such as "and in the second phase?" keeps the boss from the question before covered.
+- Words the AI writes right behind a hidden part, on the same line, no longer stay hidden with it when the rest of the answer is tidy.
+- A boss with an everyday name, such as Bear in Red Dead Redemption 2, no longer hides every sentence with that word.
+- A few oddly laid out answers, mostly with hidden parts in lists, no longer leave hidden words or a protected name readable. A hidden part with nothing in it is gone, and Copy keeps the safety line.
+- While an answer is written, words after a hidden part in a list come at once, and no "Code block incoming..." box flashes.
+
+**Answers and questions**
+
+- A how-to question about a setting, a freeze grenade or a game's own name such as "Baldur's Gate" is no longer mistaken for a crash or log question. A game launcher that keeps freezing now offers the game's log.
+- With several game logs, the newest goes to the AI first. A log in a game's Proton folder on the SD card is read, and an external drive is no longer called the SD card.
+- Pressing Stop just as an answer finishes no longer calls the whole answer partial.
+
+**Chats**
+
+- A chat that cannot be saved keeps your question and answer on screen, says why, and saves it once saving works again.
+- What happens in one chat no longer disturbs another: "Was this helpful?" and the choice buttons stay, the X only clears your words, and errors show where you asked.
+
+**Search and notes**
+
+- When your chats, notes or the knowledge base cannot be read, bonsAI says so, shows the real error and lets you try again, instead of saying there is nothing.
+- A notes file that cannot be read is never written over. A note that cannot be saved or removed now says why.
+
+**The highlight and the page**
+
+- The answer's box no longer blinks away while it is written, and thinking or a hidden part you opened stays open.
+- Three presses of Left leave for Steam's menu in more places, and Left and Right work again between the two wait limit knobs.
+- The highlight stays on the question box when a character is turned on or off.
+
+### Known limits
+
+- The small AI often answers "Which bosses are there?" vaguely.
+- A boss the knowledge base does not know is hidden only if the AI hides him.
+- Settings by asking understands English only, and does not catch every way of asking.
+- The thinking line may show a story twist that is told without a name and without saying it is a secret.
+- Words behind a hidden part can still be hidden with it when the answer is oddly laid out.
 
 ## [0.7.1] - 2026-12-28
 

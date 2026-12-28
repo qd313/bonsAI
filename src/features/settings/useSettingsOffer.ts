@@ -24,14 +24,14 @@ import { offerFromWish } from "./settingsWishOffer";
 const keyOf = (chatId: string | null, offer: AskSettingsResult) =>
   JSON.stringify([chatId, offer.kind, offer.setting, offer.kind === "change" ? offer.to : null]);
 
-export function useSettingsOffer({ now, chatId }: { now: AskSettingsNow; chatId: string | null }): {
+export function useSettingsOffer({ now, chatId }: { now: AskSettingsNow | null; chatId: string | null }): {
   offer: AskSettingsResult | null;
   no: () => void;
   accepted: () => void;
 } {
   const found = useFoundSettingsWish();
   useEffect(() => settingsWishChatIs(chatId), [chatId]);
-  const fits = found && found.chatId === chatId ? offerFromWish(found.wish, now) : null;
+  const fits = found && now && found.chatId === chatId ? offerFromWish(found.wish, now) : null;
   const offer = fits && !wasTurnedDown(keyOf(chatId, fits)) ? fits : null;
   return {
     offer,

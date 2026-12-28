@@ -4,7 +4,9 @@
  *          Ask: the line says what it is now, the setting reaches the disk under its own name, "Undo" puts back exactly
  *          what was there, and nothing goes to the AI or into a chat. The same with no AI address and with ten chats
  *          saved and none open. A sentence about a game is asked as always, and takes the line away. "Where is ..." brings
- *          the card, which opens the setting's own tab, or sends the words to the AI after all.
+ *          the card, which opens the setting's own tab, or sends the words to the AI after all. And everyday words that
+ *          only the AI understands: its answer comes as always, then the offer stands under it, and "Change it" changes the
+ *          setting.
  * Used for: `npx vitest run src/index.settingsAtOnce.test.tsx`.
  * Solves: Every piece has its own test, and none says that index.tsx, the settings and the Ask code meet.
  * Does not: Say which sentences count (askSettingsMatch.test.ts) or walk the D-pad (useSettingLineCard.walk.test.tsx).
@@ -143,6 +145,41 @@ it("where a setting is: the card opens its tab and section, or the AI gets the q
   await wait(300);
   expect(document.querySelector('[data-bonsai-fold-section="voiceinput"]')?.textContent).toContain("Speech model");
 });
+
+it("everyday words: the answer comes as always, then the offer under it, and one press changes the setting", async () => {
+  const words = "i'm on the tv from the couch and can't read a thing, blow the words right up";
+  const answer = "Check the TV's own settings.";
+  const panel = await openPanel();
+  let asked = false;
+  const slot = { id: "one", label: "TV", created_at: 1, updated_at: 1, turn_count: 2 };
+  setRpcHandler("create_chat_slot", () => ({ ok: true, slot: { ...slot, turns: [] } }));
+  setRpcHandler("list_chat_slots", () => ({ slots: [slot] }));
+  setRpcHandler("get_chat_slot", () => ({
+    ok: true,
+    slot: { ...slot, turns: asked ? [{ id: "q", role: "user", text: words }, { id: "a", role: "assistant", text: answer, request_id: 1 }] : [] },
+  }));
+  setRpcHandler("start_background_game_ai", () => ((asked = true), { accepted: true, status: "pending", request_id: 1 }));
+  setRpcHandler("get_background_game_ai_status", () => ({
+    ...idleBackgroundStatusFixture(),
+    ...(asked ? { status: "completed", success: true, request_id: 1, question: words, response: answer, model: "gemma4:e2b", chat_slot_id: "one" } : {}),
+  }));
+  setRpcHandler("check_settings_wish", () => ({ wish: { kind: "change", setting: "textSize", value: "Large" } }));
+  await panel.ask(words);
+  await waitFor(() => expect(panel.line()).toBe("Change Text size to Large?"), { timeout: 8000 });
+  expect(document.body.textContent).toContain(answer);
+  expect(panel.bubble()).toBeNull();
+  expect(calls("save_settings").filter((c) => "chat_text_size" in (c.args[0] as object))).toEqual([]);
+  await wait(600);
+  const press = (label: string) =>
+    act(async () => void fireEvent.click(Array.from(document.querySelectorAll<HTMLElement>(".bonsai-setting-line .bonsai-note-card__btn")).find((b) => b.textContent === label)!));
+  await press("Change it");
+  expect(panel.line()).toBe("Text size is now Large.");
+  await waitFor(() => expect(disk.chat_text_size).toBe("large"));
+  await wait(200);
+  await press("Undo");
+  await waitFor(() => expect(disk.chat_text_size).toBe("normal"), { timeout: 3000 });
+  expect(panel.line()).toBe("Text size is Normal again.");
+}, 20000);
 
 it("says so when the setting stands there already, and changes nothing", async () => {
   disk.chat_text_size = "large";

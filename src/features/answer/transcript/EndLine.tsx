@@ -23,22 +23,27 @@ import { liftAboveDock, SETTLE_PASS_DELAYS_MS, useShownWholeRef } from "../../..
 /* The same slack as the answer's follow while it writes: within this of the dock, the end is being looked at. */
 const WATCHED_SLACK_PX = 48;
 
+/**
+ * When a new line brings the page along: `watched`, only while the end of the chat is being looked at; `always`, from
+ * anywhere, for a line that answers a press; `never`, for one that comes by itself while somebody may be reading.
+ */
+export type ComesUp = "watched" | "always" | "never";
+
 /* One pass. Each one asks again, so a finger or the D-pad that has moved away since the last one is left alone. */
-function liftWhenWatched(line: HTMLElement, wherever: boolean): void {
+function liftWhenWatched(line: HTMLElement, comesUp: ComesUp): void {
   const scroll = findTabContentsScroll(line);
   const dock = scroll?.querySelector<HTMLElement>(".bonsai-main-tab-dock");
   if (!scroll || !dock) return;
   const ring = uiGamepadFocusElement();
-  if (ring && scroll.contains(ring) && !dock.contains(ring) && !ring.contains(dock)) return;
-  if (!wherever && line.getBoundingClientRect().top - dock.getBoundingClientRect().top > WATCHED_SLACK_PX) return;
+  if (ring && scroll.contains(ring) && !dock.contains(ring) && !ring.contains(dock) && !line.contains(ring)) return;
+  if (comesUp === "watched" && line.getBoundingClientRect().top - dock.getBoundingClientRect().top > WATCHED_SLACK_PX) return;
   liftAboveDock(line);
 }
 
 /**
- * In: what tells one coming of the line from the next, and whether to go down to it from anywhere in the chat, for a
- * line that answers a press. Out: the line's ref.
+ * In: what tells one coming of the line from the next, and whether the page comes along. Out: the line's ref.
  */
-export function useComesUpAboveDock(coming: unknown, wherever = false): (el: HTMLDivElement | null) => void {
+export function useComesUpAboveDock(coming: unknown, comesUp: ComesUp = "watched"): (el: HTMLDivElement | null) => void {
   const wholeRef = useShownWholeRef();
   const lineRef = useRef<HTMLDivElement | null>(null);
   const ref = useCallback(
@@ -50,14 +55,15 @@ export function useComesUpAboveDock(coming: unknown, wherever = false): (el: HTM
   );
   /* A frame later, then as the page settles. */
   useEffect(() => {
-    const pass = () => lineRef.current && liftWhenWatched(lineRef.current, wherever);
+    if (comesUp === "never") return undefined;
+    const pass = () => lineRef.current && liftWhenWatched(lineRef.current, comesUp);
     const frame = requestAnimationFrame(pass);
     const timers = SETTLE_PASS_DELAYS_MS.map((ms) => window.setTimeout(pass, ms));
     return () => {
       cancelAnimationFrame(frame);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `wherever` is about this coming, not a reason for another
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `comesUp` is about this coming, not a reason for another
   }, [coming]);
   return ref;
 }

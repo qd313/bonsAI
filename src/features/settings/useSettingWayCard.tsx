@@ -46,7 +46,7 @@ export function useSettingWayCard(ask: (question: string) => unknown): ChatEndCa
   };
   const leave = () => {
     const words = take();
-    if (words) setSettingLine({ kind: "left", question: words.question });
+    if (words) setSettingLine({ kind: "left", place: "end", question: words.question });
   };
   /* From the box, as if typed: words the back end turns down, or that need an address first, are then still there. */
   const askAi = () => {

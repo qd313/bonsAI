@@ -616,8 +616,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   reasoning line or the summed-up row goes to step 1 (`focusIntoAnswerBody`), and Up from step 1 goes to the nearest line
   above, then the question's text, never Retry (`focusAboveMissingAnswer`). The list is drawn only for the running game and
   Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx`.
-- **The row right under the answer** (one stop per button, first in the reply row, above "Was this helpful?". Empty since it
-  was made, so no stop and no room, until something is offered there). Down from the answer's last section, the last choice,
+- **The row right under the answer** (one stop per button, first in the reply row, above "Was this helpful?". No stop and
+  no room until something is offered there). Down from the answer's last section, the last choice,
   the checklist's last step or Copy lands on its first button (`under-answer`). Down from it goes to Helpful, else the "What
   went wrong?" choices, else the note card or "Suggest as a tip", else Show details, else what is under that. Up from any of
   those lands on it, and Up from it goes to the last step, the last choice or the last section. Left and Right step between
@@ -625,6 +625,18 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   away under the ring, the ring goes down. Owner: `UnderAnswerSlot.tsx`, `underAnswerRowIsAhead` in `liveTurnFocusGraph.ts`,
   `replyStopRegistry.ts`. Pinned by `UnderAnswerSlot.test.tsx` (every walk under three scroll rules, the page's focus
   present and gone).
+- **"Change Text size to Large?"** (two stops, Change it and No, or Take me there and No, in the row right under the newest
+  answer). It comes by itself up to three seconds after the answer, so the plugin moves no ring and no page for it. It waits
+  until no finger is down and there was no button, key, touch or scrolling for half a second, and its buttons are deaf for
+  their first half second. With the ring on a stop under it, that stop stays where it was on the screen
+  (`arrivesInPeace.ts`). Down from the answer comes in on Change it, Right goes to No, Left back, by transfer; the rest is
+  the row's own. A on Change it leaves the ring where it is: the button now reads Undo, and is deaf for half a second. A on
+  No keeps the line half a second, deaf, then the ring goes to the question box, as after Undo. When the line goes under the
+  ring for another reason (the next question, another chat, a card), the ring goes to the question box. After Take me there it is on the
+  setting's row, and B comes back to the question box. The line gives way for good to "Still stuck" and its steps and to
+  every card and line at the end of the chat. Owner: `useSettingOfferRow.tsx`, `AskSettingLine.tsx`, `UnderAnswerSlot.tsx`.
+  Pinned by `useSettingOfferRow.test.tsx` (three scroll rules, the page's focus present and gone) and
+  `arrivesInPeace.test.tsx`.
 - **The rating row and its choices** (Helpful, Not really, then the "What went wrong?" choices when rated down, then the
   three "note was wrong" reasons when a note was used). Down from the thumbs goes to the choices, else the note card, else
   "Suggest as a tip", else Show details. Up from the first choice goes to the thumb above. After A on Helpful both thumbs
@@ -719,7 +731,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   on the way up from there, past the suggestions. The page comes down to the line. A on Undo puts the ring on the question
   box, which lets a second fast A pass by (rule 24), and only then does the button go: without it the line is words and no
   stop. With more than one button Left and Right move between them by transfer. Owner: `AskSettingLine.tsx` and
-  `useSettingLineCard.tsx`. Pinned by `useSettingLineCard.walk.test.tsx` (three scroll rules, the page's focus present and
+  `useStandingLine.tsx`. Pinned by `useSettingLineCard.walk.test.tsx` (three scroll rules, the page's focus present and
   gone, a slow Deck).
 - **The card that shows the way to a setting** ("Answer language is on the Settings tab, under About.", in the place above,
   after "where is ..." and the like). Stops: Take me there, Leave it beside it only where the words asked to see more
@@ -728,7 +740,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   between the two, Down from either goes to Ask the AI instead, and Up from there to Take me there, by transfer. Up from below
   comes in on Ask the AI instead. The rest are the place's own. After Leave it, Ask the AI instead and B the ring is on the
   question box. After Take me there it is on the setting's row, where A does nothing for half a second (rule 24), and B
-  comes back to the question box. Owner: `SettingWayCard.tsx` and `useSettingWayCard.tsx`. Pinned by
+  comes back to the question box. Owner: `SettingWayCard.tsx`, `useSettingWayCard.tsx` and `goToSetting.ts`. Pinned by
   `useSettingWayCard.test.tsx` (three scroll rules, the page's focus present and gone).
 - **"Look up the folder of ...?"** (two stops, Look it up and Another game, in the place above, under an answer with the
   plugin's Proton folder line). When it comes, the plugin hands the ring to Another game, once, but only if the ring is on

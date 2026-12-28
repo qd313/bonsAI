@@ -53,7 +53,8 @@ _WHO = (
     r"true (?:form|self|identity|face|name|villain|boss)|disguis\w*|impost[eo]r\w*|posing|pretend\w*|all along|"
     r"die[sd]?|dying|death\w*|dead|kill(?:s|ed|er)|murder\w*|sacrific\w*|daughters?|sons?|fathers?|mothers?|brothers?|"
     r"sisters?|wife|husband|child(?:ren)?|parents?|family|is (?:your|his|her|their)|becom(?:es?|ing)|became|transform\w*|"
-    r"was once|used to be|possess\w*|final|finale|last (?:boss|fight|battle|one|enemy)"
+    r"was once|used to be|possess\w*|final|finale|last (?:boss|fight|battle|one|enemy)|siblings?|offspring|born|"
+    r"creat(?:ed|or)|serve[sd]|work(?:s|ed|ing) for|controlled by|in fact"
 )
 _WHO_RE = re.compile(rf"\b(?:{_WHO})\b", re.IGNORECASE)
 # The same, and what else makes a sentence one of the story.

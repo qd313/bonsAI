@@ -57,7 +57,9 @@ class SentencesOfAListAnswer(unittest.TestCase):
             "Once you beat Hornet the city floods.", "Hornet is secretly SECRET.", "Hornet betrays you.",
             "Hornet is the final boss.", "The traitor is someone you trust.\nIt is Hornet.",
             "After beating Hornet, you get the SECRET.", "Once you beat Hornet you face your father.",
-            "Hornet knows the story of the king.",
+            "Hornet knows the story of the king.", "Hornet is the Knight's sibling.", "Hornet was born there.",
+            "Hornet served the Pale King.", "Hornet works for them.", "Hornet was created by them.",
+            "Hornet is in fact one of them.",
         ):
             with self.subTest(sentence=sentence):
                 self.assertNotIn("hornet", self._shows(sentence))

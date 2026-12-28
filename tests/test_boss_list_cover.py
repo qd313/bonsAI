@@ -104,6 +104,16 @@ class HiddenPartsTheAiDrew(unittest.TestCase):
         self.assertFalse(self._opens(f"{_hidden('False Knight')}\nbetrays you."))
         self.assertFalse(self._opens(f"{F}bonsai-spoiler False Knight{F} betrays you.\n"))
 
+    def test_words_behind_a_hidden_list_written_on_one_line_stay_as_they_were(self) -> None:
+        """The plugin keeps what follows such a part covered too, so the part is not opened."""
+        for text in (
+            f"{F}bonsai-spoiler Hornet{F} SECRET knows.\nGood luck.",
+            f"- {F}bonsai-spoiler Hornet{F} then SECRET.\nDone.",
+            f"Look: {F}bonsai-spoiler Hornet{F}\nDone.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(cover_named_spoilers(text, NAMES), cover_named_spoilers(text, list(NAMES)))
+
     def test_unusual_marks_are_left_as_they_were(self) -> None:
         for text in (
             f"Go. {F}bonsai-spoiler\nFalse Knight{F}\nSECRET",

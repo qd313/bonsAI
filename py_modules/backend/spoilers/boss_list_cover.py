@@ -189,10 +189,9 @@ def _open_the_lists(text: str, names: Sequence[str], boss_list: BossList, writin
         line = text_now[start : end if end >= 0 else len(text_now)]
         above = _line_beside(text_now, start, above=True) if start else ""
         words = found[2].strip()
-        rest = line.replace(found[0], " ")  # the words on its own line are one sentence with it
-        shut = not _is_the_list_alone(words, names, boss_list) or (
-            _says_who(above, names, boss_list) or bool(_WHO_RE.search(_without_own_words(rest, names, boss_list)))
-        )
+        # Only a part alone on its line: the plugin keeps words behind such a part covered with it.
+        alone = _LINE_MARKS_RE.sub("", line).strip() == found[0]
+        shut = not alone or not _is_the_list_alone(words, names, boss_list) or _says_who(above, names, boss_list)
         return found[0] if shut else words
 
     text_now = _HIDDEN_PART_RE.sub(_part, text)

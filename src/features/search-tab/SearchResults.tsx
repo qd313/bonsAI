@@ -1,7 +1,8 @@
 /**
  * Title: The Search tab's matches
  *
- * Purpose: What shows once a word is picked: the line "N matches for 'word'" with a Clear button, then the matches in five groups in a fixed order,
+ * Purpose: What shows once a word is picked: the line "N matches for 'word'" (or what is still being searched, or what was not: the tab says
+ * which) with a Clear button, the real error and "Try again" when a read failed, then the matches in five groups in a fixed order,
  * Your chats, Your notes, bonsAI settings (bonsAI's own), Settings (Steam's), Game and help notes.
  * A match shows its words with the picked word lit and a small line under it (the chat's name and the day, the note's game, the setting's place, the game note's
  * snippet). A game note whose name does not hold the word is shown by a neutral title and no snippet until A
@@ -16,8 +17,7 @@
 import React from "react";
 import { FiBook, FiBookmark, FiMessageSquare, FiSettings, FiSliders } from "react-icons/fi";
 
-import { highlightParts, matchCountLine } from "./searchModel";
-import { searchingLine } from "./searchLines";
+import { highlightParts } from "./searchModel";
 import { SearchStop } from "./SearchStop";
 import type { SearchNav } from "./useSearchNav";
 
@@ -60,21 +60,23 @@ export type SearchResultsProps = {
   nav: SearchNav;
   word: string;
   groups: readonly ResultGroup[];
-  /** True while something that is searched has not answered yet. */
-  busy: boolean;
+  /** The line over the matches. */
+  line: string;
+  /** The real error and Try again, when something could not be searched (SearchFailed). */
+  failed: React.ReactNode;
   onClear: () => void;
 };
 
-export function SearchResults({ nav, word, groups, busy, onClear }: SearchResultsProps): React.ReactElement {
-  const total = groups.reduce((n, g) => n + g.rows.length, 0);
+export function SearchResults({ nav, word, groups, line, failed, onClear }: SearchResultsProps): React.ReactElement {
   return (
     <div className="bonsai-search__results" data-bonsai-search-results="true">
-      <div className="bonsai-search__count">
-        <span className="bonsai-search__count-text">{busy ? searchingLine(total) : matchCountLine(total, word)}</span>
+      <div className={`bonsai-search__count${failed ? " bonsai-search__count--bad" : ""}`}>
+        <span className="bonsai-search__count-text">{line}</span>
         <SearchStop stop={nav.stop("clear", 0)} className="bonsai-search__stop bonsai-search__clear" label="Clear the search" onPress={onClear}>
           Clear
         </SearchStop>
       </div>
+      {failed}
       {groups.map((group) => (
         <React.Fragment key={group.id}>
           <div className="bonsai-search__group" data-bonsai-search-group={group.id}>

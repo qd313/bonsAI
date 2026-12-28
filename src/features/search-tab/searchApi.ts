@@ -3,11 +3,11 @@
  *
  * Purpose: The calls the Search tab makes: the questions asked in every saved chat, the notes
  * the person kept and the switch on each, and the knowledge library's game notes for a word. They go
- * through the same deadline wrapper as every other call and come back as plain lists, with a failed call
- * reading as "nothing found" rather than an error the tab has to handle; a failed save comes back with the
- * back end's own plain words so the tab can show them.
+ * through the same deadline wrapper as every other call. A read that fails, by a thrown call or by an answer
+ * without its list, throws with the real error, never an empty list: the tab must be able to tell "nothing
+ * there" from "not read". A failed save comes back with the back end's own plain words so the tab can show them.
  *
- * Used for: useSearchIndex.ts, useGameNotes.ts and this file's own test.
+ * Used for: useSearchIndex.ts, useGameNotes.ts, useUserNotes.ts (the notes) and this file's own test.
  *
  * Solves: Keeps the call names and the answer shapes of the back end's search calls in one file.
  *
@@ -16,32 +16,33 @@
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import type { GameNotesResult, SearchChat, UserNote } from "./searchTypes";
 
-type ChatQuestionsRpc = { ok?: boolean; chats?: SearchChat[] };
-type NotesRpc = { ok?: boolean; notes?: UserNote[] };
+/** What a read sends back when it did not go well. */
+type FailedRpc = { ok?: boolean; error?: string; real_error?: string };
+type ChatQuestionsRpc = FailedRpc & { chats?: SearchChat[] };
+type NotesRpc = FailedRpc & { notes?: UserNote[] };
 type SaveNoteRpc = { ok?: boolean; note?: UserNote; error?: string; real_error?: string };
-type GameNotesRpc = { ok?: boolean; installed?: boolean; notes?: GameNotesResult["notes"]; reason?: string };
+type GameNotesRpc = FailedRpc & { installed?: boolean; notes?: GameNotesResult["notes"]; reason?: string };
+
+/* The error for an answer that came back without what was asked for. */
+function failedRead(method: string, res: FailedRpc | null | undefined): Error {
+  return new Error(res?.real_error || res?.error || `No usable answer from ${method}`);
+}
 
 /** What the person is told when a save fails and the back end gave no words of its own. */
 const SAVE_FAILED = "That note could not be saved.";
 
-/** Every saved chat with the questions the person typed in it; [] when the call fails. */
+/** Every saved chat with the questions the person typed in it; throws when they could not be read. */
 export async function listChatSlotQuestions(): Promise<SearchChat[]> {
-  try {
-    const res = await callDeckyWithTimeout<[], ChatQuestionsRpc>("list_chat_slot_questions", []);
-    return res?.ok === true && Array.isArray(res.chats) ? res.chats : [];
-  } catch {
-    return [];
-  }
+  const res = await callDeckyWithTimeout<[], ChatQuestionsRpc>("list_chat_slot_questions", []);
+  if (res?.ok === true && Array.isArray(res.chats)) return res.chats;
+  throw failedRead("list_chat_slot_questions", res);
 }
 
-/** Every note the person kept, newest first; [] when the call fails. */
+/** Every note the person kept, newest first; throws when they could not be read. */
 export async function listUserNotes(): Promise<UserNote[]> {
-  try {
-    const res = await callDeckyWithTimeout<[], NotesRpc>("list_user_notes", []);
-    return res?.ok === true && Array.isArray(res.notes) ? res.notes : [];
-  } catch {
-    return [];
-  }
+  const res = await callDeckyWithTimeout<[], NotesRpc>("list_user_notes", []);
+  if (res?.ok === true && Array.isArray(res.notes)) return res.notes;
+  throw failedRead("list_user_notes", res);
 }
 
 /** `error` is the plain words; `realError` is what went wrong, when there is something to show. */
@@ -62,17 +63,13 @@ export async function saveUserNote(patch: { id: string; on: boolean }): Promise<
   }
 }
 
-/** The knowledge library's game notes that hold `word`; an uninstalled library is a plain empty answer. */
+/** The knowledge library's game notes that hold `word`; an uninstalled library is a plain empty answer, a failed search throws. */
 export async function searchRagCorpusNotes(word: string, gameTitle: string): Promise<GameNotesResult> {
-  try {
-    const res = await callDeckyWithTimeout<[string, string], GameNotesRpc>("search_rag_corpus_notes", [word, gameTitle]);
-    if (res?.ok !== true) return { installed: false, notes: [], reason: "" };
-    return {
-      installed: res.installed === true,
-      notes: Array.isArray(res.notes) ? res.notes : [],
-      reason: typeof res.reason === "string" ? res.reason : "",
-    };
-  } catch {
-    return { installed: false, notes: [], reason: "" };
-  }
+  const res = await callDeckyWithTimeout<[string, string], GameNotesRpc>("search_rag_corpus_notes", [word, gameTitle]);
+  if (res?.ok !== true) throw failedRead("search_rag_corpus_notes", res);
+  return {
+    installed: res.installed === true,
+    notes: Array.isArray(res.notes) ? res.notes : [],
+    reason: typeof res.reason === "string" ? res.reason : "",
+  };
 }

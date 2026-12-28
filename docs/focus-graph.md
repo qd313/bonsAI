@@ -828,6 +828,16 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `searchNav.test.ts`. **Not pinned, and a known hazard:** Steam's keyboard on the typed path. A on a plain Steam text field opens Steam's keyboard, and after it closes the field can leave the D-pad dead until
   the panel is closed and reopened (deck-driver rule 1). The word buttons are the first path for that reason, and the
   question box's two-layer field (an invisible native field under a drawn copy) was not reused.
+- **"Try again" on the Search tab** (one stop, drawn only when the chats, the notes or the knowledge base could not be
+  read): one step below Clear when a word is in the box, else one step below the word buttons (the find box when there are
+  none) and above the notes. Left and Right hold. It is a row of the Search tab's graph above (`useSearchNav.ts`). The line
+  and the real error over it are not stops, and the ring stays where it is when they come. A presses it: the button goes
+  away while it asks, so the ring first moves by transfer to Clear (before a word: the first word, else the picked game).
+  When the answer arrives it goes to the first result (before a word: the first note, else the first word), or back to Try
+  again if it failed again; a press made meanwhile, another word or another game leaves it where the person put it. The
+  same happens when Quick Access comes back to a failed read with the ring on the button. Owner: `SearchFailed.tsx`,
+  `SearchTab.tsx` (`tryAgain`). Pinned by `SearchTab.failed.test.tsx`, `SearchTab.failedWalk.test.tsx` (walked Down and Up
+  under three scroll rules) and `SearchTab.failedLostFocus.test.tsx` (the panel's page without the browser's focus).
 - **The list of missing achievements** (in the Search tab, in place of its own rows, while open: one stop per achievement,
   then, when some are hidden, the "N hidden ones" line and, once opened, one covered row each). The game's name in the
   strip opens it. The ring goes to the first row. One stop to a row, so Up and Down go row by row, Left and Right hold, Up

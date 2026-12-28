@@ -18,9 +18,11 @@
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
 import { toastFailure } from "../../shared/failureToast";
 import type { NoteOffer } from "../../types/backgroundAsk";
+import { listUserNotes as readUserNotes } from "../search-tab/searchApi";
 import type { UserNote } from "../search-tab/searchTypes";
 
-export { listUserNotes } from "../search-tab/searchApi";
+/** The kept notes for the notes sheet, which reads a failed call as no notes. */
+export const listUserNotes = (): Promise<UserNote[]> => readUserNotes().catch(() => []);
 
 type SaveRpc = { ok?: boolean; note?: UserNote; error?: string; real_error?: string };
 type DeleteRpc = { ok?: boolean; error?: string; real_error?: string };

@@ -5613,3 +5613,36 @@ Found and closed in the same round, so it never stood in the open lists:
 - ★★ `[reply]` **Tidy hidden words could stand open in a finished answer** — **fixed 2026-12-27 (`4d5d9b0bd`, `50e7f1caa`); found by a second reader (plan 118).**
   A hidden part on step 10 or in a bullet inside a bullet lost its end mark and ran on to the next one. With the name asked about between them the screen opened it all. 0.7.0 does the same.
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 9 (`50e7f1caa`), row T6-DEEP-LIST, `workshop:test-evidence/plan118-T6-DEEP-LIST.json`.
+
+## Closed by the last cover mends of 0.7.1, moved 2026-12-27
+
+- ★ `[reply]` **A hidden part in step 10 or later, closed four blanks in, can hide the rest of the answer** — **OPEN, found 2026-12-27 (plan 118).**
+  Found while building the next version's cover changes, where 8,000 blanks also cost 25 ms a piece.
+
+**Closed 2026-12-27 (plan 118):** mended in `4d5d9b0bd`, held by a test (`tests/test_covers_beside_broken_marks.py`, "a cover deep in a list ends at its own mark") and passed on the Deck, test build 9 (`50e7f1caa`), row T6-DEEP-LIST with steps 10 and 11, `workshop:test-evidence/plan118-T6-DEEP-LIST.json`. A mark further in than the words of its step still hides the lines below, on purpose.
+
+- ★★ `[reply]` **While an answer was written, hidden words could show for the boss you had asked about** — **VERIFY, fixed 2026-12-27 (`6bacaf60a`, `a1821bdbb`); found by a third reader.**
+  A forgotten or stuck end mark put the answer's own words under the cover, and they named him. 0.7.0 does the same.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 11 (`201cd7d62`), row T6-RAN-ON, `workshop:test-evidence/plan118-T6-RAN-ON.json`.
+
+- ★★ `[reply]` **A stuck end mark could open a hidden part in the finished answer** — **VERIFY, fixed 2026-12-27 (`8e969d4be`, `6bacaf60a`); found by a third reader.**
+  Only in the new version, never released: 0.7.0 kept it shut. The words below named the boss asked about.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 11 (`201cd7d62`), row T6-RAN-ON, `workshop:test-evidence/plan118-T6-RAN-ON.json`.
+
+- ★★ `[reply]` **A forgotten end mark could open a hidden part in the finished answer** — **VERIFY, fixed 2026-12-27 (`bcfb74301`); found by the comparison.**
+  The same as 0.7.0. A hidden part now opens for that name only when its first paragraph holds it, so one real cover
+  of 13 that name the boss needs a tap.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 11 (`201cd7d62`), row T6-RAN-ON, `workshop:test-evidence/plan118-T6-RAN-ON.json`.
+
+- ★★ `[focus]` **Up went round in a circle in an answer with an underlined word above a hidden part** — **VERIFY, fixed 2026-12-27 (`d2463b51c`); found on the Deck.**
+  The question, the chat's name and the tabs could not be reached going up. 0.7.0 does the same.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 11 (`201cd7d62`), row T6-UP-LOOP, `workshop:test-evidence/plan118-T6-UP-LOOP.json`.
+
+- ★★ `[reply]` **A hidden step could show below one that had opened for the boss asked about** — **VERIFY, fixed 2026-12-27 (`a626f0a33`, `561e1875e`); found by a fourth reader.**
+  Numbered steps, each with a hidden part. 0.7.0 does the same in most of them.
+
+**Closed 2026-12-27 (plan 118):** passed on the Deck, test build 12 (`fe5ba3d2d`), row T6-STEPS, `workshop:test-evidence/plan118-T6-STEPS.json`.

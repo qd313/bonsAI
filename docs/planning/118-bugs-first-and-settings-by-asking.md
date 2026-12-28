@@ -207,7 +207,9 @@ Written 27 December 2026, for you.
 - The D-pad works again in many places after you close and reopen Quick Access.
 - Asked about a game's Proton data, bonsAI names the folder that game really uses.
 
-It is built and every test on the PC passes. On the Deck, test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. In the last Deck round two checks of ten missed, both the highlight: closing the newest question, and reading a long note. Both are mended and have passed since. A second reader then found one more serious fault, also in 0.7.0: hidden words deep in a list could stand open in a finished answer. It is mended and passed on the Deck. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
+It is built and every test on the PC passes: 11,862 for the screen and 6,564 behind it. Ten test builds of this version went on the Deck. Test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. Two highlight checks missed later, were mended and have passed. The look at the last cover mends passed too, frame by frame. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
+
+**The afternoon, honestly.** In what had been called finished, independent readers and then the comparison found six faults with hidden words. Five were also in 0.7.0. One was new and was never released. The comparison had not seen them because it never asked about a boss by name. It does now. The Deck also found Up going round in a circle in one kind of answer. All are mended. What I would do differently: bring the readers in before the first "finished", and make the comparison know what was asked.
 
 **What did not get in, and why**
 
@@ -226,7 +228,7 @@ It is built and every test on the PC passes. On the Deck, test build 5 passed 22
 | Pieces sent back for a repair | 30 in 100 | 51 in 100 (25 of 49) | 20 in 100 or less |
 | Usage for each finished piece, list price | 6.1 dollars | 5.6 dollars | 9.1 or less |
 
-Only the cost is inside its line. Nothing got clearly better. It is not a clean test: the work was different, and the two sessions counted "sent back" a little differently. Counted the old way it is 41 in 100, still worse.
+These numbers stop at about 15:40. Only the cost is inside its line. Nothing got clearly better. It is not a clean test: the work was different, and the two sessions counted "sent back" a little differently. Counted the old way it is 41 in 100, still worse.
 
 **My recommendation:** go back to the usual table. Keep two things for hidden words: extra-high effort, and a second reader for every change. The second reader found what the builders did not, such as a small drawing that could freeze the plugin.
 

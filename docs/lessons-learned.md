@@ -234,6 +234,11 @@ comparison made with a name passed while the Deck showed the words (`workshop:te
 Enforced by: `tests/test_covers_beside_broken_marks.py`,
 `test_an_extra_mark_after_a_cover_with_and_without_a_name_to_protect`. Story: plan 118, 27 December 2026.
 
+**Tell a comparison what was asked, and bring independent readers in before the first "finished".** A version called
+finished still had six faults with hidden words, five of them in the release before too. The comparison had never
+asked about a boss by name, so it could not see them; readers found five and the comparison, once taught, the sixth.
+Story: plan 118, 27 December 2026.
+
 **No test may reach a real address or start the real AI.** 179 back-end tests did without anyone seeing it, and one
 tried to restart the AI on the PC. Enforced by: `tests/no_real_network.py` and `src/test-harness/noRealNetwork.ts` fail
 the test by name. Story: plan 118, 27 December 2026.

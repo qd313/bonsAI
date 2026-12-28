@@ -258,7 +258,7 @@ Build `474a1037d` (fingerprint `35e51be63364594d`), on the Deck 27 December sinc
 | T6-NEWEST-2 | A second A on the chat's newest question keeps the highlight on it while the page has no focus. | **PASSED** 27 December on test build 8: closed with the focus lost, the highlight stayed on the question, 3 of 3, and once with the focus kept (`workshop:test-evidence/plan118-T6-NEWEST-2.json`). |
 | T6-NOTE-2 | An opened long note is read to its end and back, one screen a press, the highlight staying on it. | **PASSED** 27 December on test build 8: read to its end and back to its start with the highlight on it, details shut and open, focus kept and lost (`workshop:test-evidence/plan118-T6-NOTE-2.json`). |
 
-## Test build 9: two cover mends, and the version that goes out
+## Test build 9: two cover mends
 
 Build `50e7f1caa` (fingerprint `b37bfb3cca53a202`), on the Deck 27 December since 16:47; it says 0.7.1. A second reader found that tidy hidden words could stand open in a finished answer: a hidden part on step 10 or in a bullet inside a bullet, the name asked about below it, then a second hidden part. 0.7.0 does the same. Mended in `4d5d9b0bd` and `50e7f1caa`.
 
@@ -266,3 +266,21 @@ Build `50e7f1caa` (fingerprint `b37bfb3cca53a202`), on the Deck 27 December sinc
 |-----|-------------------|--------|
 | T6-DEEP-LIST | Such an answer keeps both hidden parts shut on every frame and after opening the panel again, the words around them can be read, and a hidden part that names only the boss asked about still opens by itself. | **PASSED** 27 December on test build 9, four shapes, about 20,000 frames read: no hidden word on any, while written and after two reopenings. With the end mark further in than the words, the lines below stay hidden too (`workshop:test-evidence/plan118-T6-DEEP-LIST.json`). |
 | T6-AGAIN-2 | One question to the Deck's own AI, a cover, "Show details", About. | **PASSED** 27 December on test build 9: one cover, opened and shut again, "Show details" opened, About reads "Version 0.7.1" (`workshop:test-evidence/plan118-T6-AGAIN-2.json`). |
+
+## Test build 11: the round after the late readers
+
+Commit `201cd7d62` (fingerprint `f1cd1aeb7435f83b`), on the Deck 27 December since 19:24; it says 0.7.1. After build 9 more readers found hidden words that could show for the boss asked about, and the Deck found Up going round in a circle. Build 10, on the Deck between them, carried the next version and has its own sheet.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T6-RAN-ON | A hidden part whose end mark is stuck or forgotten never shows for the boss asked about, while written, at the end or after reopening (parts a, b, c, c2, d); a tidy one about him opens just after its end and never shuts again (e); the list case of build 9 again (f). | **PASSED** 27 December on test build 11, all seven parts, about 25,000 frames read: no hidden sentence on any, while written and after two reopenings. The tidy one opened about 2 s after its end and stayed open (`workshop:test-evidence/plan118-T6-RAN-ON.json`). |
+| T6-UP-LOOP | Up leaves an answer with an underlined word above a hidden part: the whole answer, the cover, the word, the question, then the chat name and the tabs. Down is as before, with the focus kept and lost, and in an older answer. | **PASSED** 27 December on test build 11: Up reaches the question, the chat's name and the tabs, focus kept and lost, newest and older. No "whole answer" stop came between Helpful and the cover, with a slightly other reply than the sheet's (`workshop:test-evidence/plan118-T6-UP-LOOP.json`). |
+| T6-AGAIN-3 | Two questions to the Deck's own AI, a cover opened and shut, Stop in the middle, "Show details", all four tabs once, About says 0.7.1. | **PASSED** 27 December on test build 11 (`workshop:test-evidence/plan118-T6-AGAIN-3.json`). |
+
+## Test build 12: the version that goes out
+
+Commit `fe5ba3d2d` (fingerprint `d69a657e6eb651c1`), on the Deck 27 December since 20:09; it says 0.7.1. A fourth reader found that a hidden step could show under a step that had opened for the boss asked about. Mended in `a626f0a33` and `561e1875e`.
+
+| Row | What it must show | Status |
+|-----|-------------------|--------|
+| T6-STEPS | A numbered answer with a hidden part in each step: the step that names the boss asked about opens, the next one stays hidden, while written, at the end and after reopening; steps 1 to 3 and 10 to 12. | **PASSED** 27 December on test build 12: the hidden step on no frame, the opened one stays open, the words around them are read; the tidy cover of build 11 opens and never shuts. Asked as "In Old Tower, how do I beat Grimthak?": with the game named last the whole phrase counts as the name, and the step stays shut. An opened step 10 loses its number (`workshop:test-evidence/plan118-T6-STEPS.json`). |

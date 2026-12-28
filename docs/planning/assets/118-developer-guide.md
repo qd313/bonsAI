@@ -17,8 +17,8 @@ reads is in [the changelog](../../../CHANGELOG.md). The longer code list is in [
 - "Watcher knights are destroying me" gets a boss answer. "My Deck runs hot" gets the heat tips.
 - A new chat takes no place until you ask something in it.
 
-**Not in it:** changing settings by asking, although the plan's name promises it. Also not in it: asking the AI first
-whether a question is about a story's ending, and the new notes about Portal 2. Section 4 says why.
+**Not in it:** changing settings by asking, asking the AI first whether a question is about a story's ending, and the new
+notes about Portal 2. Section 4 says why.
 
 ## 2. The pieces
 
@@ -181,18 +181,20 @@ numbers and skip where there is none.
 ## 3. How it was checked
 
 - **A failing test came first** for each fix. One fix, one commit.
-- **A second reader** (Opus) went through the riskier pieces before they landed. It found real faults, among them a
-  safety warning that could slip under a cover, and the freeze.
+- **A second reader** (Opus) read the riskier pieces before they landed. It found a safety warning under a cover, and
+  the freeze.
 - **The hidden-words comparison** ran on the joined code, not only on each piece.
-- **Changes to what the AI is told** were measured on the PC. Another helper wrote the questions first and kept them
-  from the builder. Answers were judged without knowing which was which. The pass line was written beforehand.
-- **The full check** grew from 10,243 to 11,460 screen tests and from 6,163 to 6,562 back-end tests, all passing on the
-  final build (`50e7f1caa`).
-- **The Deck.** Eight test builds went on it, with stand-in AIs for scripted answers. It found misses no test had shown.
+- **Changes to what the AI is told** were measured on the PC, on questions the builder had not seen, judged blind,
+  with the pass line written beforehand.
+- **The full check** grew from 10,243 to 11,862 screen tests and from 6,163 to 6,564 back-end tests, all passing on the
+  final build (`fe5ba3d2d`).
+- **The Deck.** Ten test builds of this version went on it, with stand-in AIs for scripted answers.
 - **Test build 5:** of 27 rows, 22 passed, one ran half, four failed: a lost highlight with an unreadable long note, a
   hidden pop-up, a cut frame (all mended) and a follow-up after the game is closed (next version).
-- **The last round:** build 7 missed two highlight rows of ten, the newest question and the long note. Both passed on
-  build 8. Build 9 holds two cover mends of a second reader; both hold on the Deck.
+- **After it:** build 7 missed two highlight rows, both passed on build 8.
+- **Late readers.** In what had been called finished, rounds of independent readers found five faults with hidden
+  words, and the comparison a sixth once it could ask about a boss. Five were in 0.7.0 too. The Deck found Up going in a
+  circle. Next time: readers before the first "finished", and a comparison that knows what was asked.
 
 ## 4. What a next person should know
 
@@ -200,7 +202,7 @@ numbers and skip where there is none.
 
 - A comparison that looks at the wrong thing prints the same good line as one that found nothing. Ours did, twice.
   Once it saw, it found a fault of 0.7.1 that 0.7.0 did not have: a name left in a code box.
-- The first copy of the last build to the Deck broke off and nothing said so. Only the fingerprint showed it.
+- One copy to the Deck broke off and nothing said so. Only the fingerprint showed it.
 - A pop-up made as a box closes is drawn under Quick Access.
 - What holds with a name to protect may not hold without one.
 - Ten search patterns could freeze the plugin on a row like `+     +     +`. Five of them were in 0.7.0.

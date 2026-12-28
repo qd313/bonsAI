@@ -226,8 +226,9 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Text cut or shown raw, or an empty box (`strategy_guide_parse.py:117`, `:169`, `:447`, `ollama_service.py:566`).
 - ★ `[reply]` **While an answer is written, the page can step back once** — **PARTIAL, finished words no longer vanish (`9cbc3d834`, `c0a7ee694`); one step left.**
   T2-LIVE passed (`workshop:test-evidence/plan118-T2-LIVE.json`). T2-JUMP failed: one there-and-back step of 58 points for 0.1 s in nine long answers, bar 25, and no text got shorter (`workshop:test-evidence/plan118-T2-JUMP.json`).
-- ★ `[reply]` **Opening a cover by name takes the first three backticks as its end** — **OPEN, found 2026-12-27 (plan 118).**
-  It can open where the screen does not end the cover. Old, read from the code.
+- ★ `[reply]` **Opening a cover by name takes the first three backticks as its end** — **PARTIAL, found 2026-12-27 (plan 118); part mended the same day (`6bacaf60a`).**
+  With a word after the mark it no longer opens (a test in `unwrapAskedEntitySpoilerFences.test.ts`, "a mark with a word beside it is no end").
+  A mark stuck to the end of the words is still taken as the end, by reading the code; only the first paragraph can open it.
 - ★ `[reply]` **The saved thinking hides covers even when you allowed spoilers** — **OPEN, found 2026-12-27 (plan 118).**
   Read from the code.
 - ★ `[reply]` **Two stray cover marks with words between them still make a readable code box** — **OPEN, found 2026-12-27 (plan 118).**
@@ -288,8 +289,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   They open with a press. Found while mending the covers of old answers.
 - ★ `[reply]` **Does the notes block under an old answer show another question's notes?** — **OPEN, found 2026-12-27 (plan 118).**
   Not checked. The covers no longer go by them (`196fb76a4`).
-- ★ `[reply]` **A hidden part in step 10 or later, closed four blanks in, can hide the rest of the answer** — **OPEN, found 2026-12-27 (plan 118).**
-  Found while building the next version's cover changes, where 8,000 blanks also cost 25 ms a piece.
 - ★ `[reply]` **The opened thinking shut by itself as the answer finished** — **OPEN, found 2026-12-27 (plan 118).**
   Seen in a run with made-up thinking (`workshop:test-evidence/plan118-T5-ENDING.json`).
 - ★ `[ui]` **Note names under "Show details" are cut and then look the same** — **OPEN, found 2026-12-27 (plan 118).**
@@ -316,6 +315,10 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Whichever chat has it. Found by the other chat working on the answer code.
 - ★ `[reply]` **A tip whose whole answer is hidden should be turned away** — **OPEN, found 2026-12-27 (plan 118).**
   "Suggest as a tip" takes it, though it has no words to send. An empty one is already refused.
+- ★★ `[reply]` **Words behind a one-line hidden part go under it when the answer is done** — **OPEN, found 2026-12-27 (plan 118); first in the next version.**
+  "Look: [hidden] Then heal up." on one line. 0.7.0 left them open. 2 of 140 saved answers with a hidden part. `end_cut_answer_cleanly` takes it as never ended.
+- ★ `[reply]` **"How do I beat X in GAME?" takes "X in GAME" for the boss's name** — **OPEN, found 2026-12-27 (plan 118).**
+  A hidden part that names only X then stays shut. For a game the library does not know. An opened step also loses its "10." (`workshop:test-evidence/plan118-T6-STEPS.json`).
 - ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **OPEN, found 2026-12-27 (plan 118).**
   Copy and "Suggest as a tip" leave them out. It may be meant so: the note is the player's own. The maintainer's call (`workshop:test-evidence/plan118-T6-NOTICE.json`).
 - ★ `[reply]` **A word above a hidden part in an inner bullet is drawn as a heading** — **OPEN, found 2026-12-27 (plan 118).**
@@ -346,7 +349,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   When no name is being protected. 18 of 306 saved answers have the shape; seen in the screen code, not on the Deck.
 - ★★ `[reply]` **A wavy-marked cover in a list, or a box closed too far in, can leave a protected name readable** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`8a06917a2`, `9ccd56db1`, `38e5833ca`, on `refactor/p118-after`).
   Seen with made-up answers only.
-  A second reader found three rare holes in this change; they are to be mended, or it is left out.
+  A second reader found three rare holes in this change; they are mended on the same branch (`8b6e906cb`).
 - ★★ `[reply]` **A few answers with several broken code boxes can still open a name** — **OPEN, found 2026-12-27 (plan 118).**
   5 of 17,000 made-up answers, found by a second reader.
 - ★★ `[reply]` **A list of steps or choices can be missed in answers from the notes, Speed or Expert** — **OPEN, found 2026-12-27 (plan 118).**
@@ -498,7 +501,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5, 7 and 8 have results there.
+**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 to 9 have results there; builds 11 and 12 too.
 
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
   "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the

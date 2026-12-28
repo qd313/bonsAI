@@ -133,6 +133,7 @@ from backend.ask.ask_answer_cleanup import (
 from backend.ask.ask_power_facts import power_facts_of_this_turn
 from backend.ask.asked_achievement import achievement_block, achievement_for_request, achievement_search_words
 from backend.ask.ask_spoiler_rules import spoiler_rules_for_turn, what_the_question_names
+from backend.ask.ask_earlier_subject_covers import names_with_the_chats_earlier_subject
 from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess, stopped_answer_details
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -658,6 +659,14 @@ async def run_game_ai_request(
             settings, ask_mode, named_by_the_person, question_for_retrieval, cover_notes,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
             strategy_spoiler_consent_effective, strategy_domain_guidance, shortcut_name,
+        )
+        # A follow-up that found no note still hides the boss the chat was about.
+        spoiler_protected_names_for_turn = names_with_the_chats_earlier_subject(
+            spoiler_protected_names_for_turn, named_by_the_person, settings=settings, turns=request_chat.get("turns"),
+            game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
+            ask_mode=ask_mode, game_question=kb_domain == "strategy" and not question_is_courtesy_or_junk,
+            consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
+            title_profile=strategy_title_profile,
         )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names

@@ -51,6 +51,9 @@ const LIST_MARK_RE = /[-*+]|\d[.)]/;
 /** A closing mark as the back end takes one too: further in than three blanks it throws the mark away. */
 const PLAIN_CLOSER_RE = /^ {0,3}(`{3,}|~{3,})[ \t\r]*$/;
 const ANY_MARK_RE = /`{3}|~{3}/;
+/** A cover's mark with a code word still beside it: the screen could make no block of it, and it cannot be told where
+ *  it ends. */
+const COVER_WITH_CODE_BESIDE_RE = /bonsai[-_]spoiler[\w-]*:?[ \t]*`/i;
 /** A line that can close a block behind a list mark: inside the item, and no further in than a plain closer. */
 const ITEM_CLOSER_LINES_RE = /^ {2,3}(?:`{3,}|~{3,})[ \t\r]*$/gm;
 /* The last few answers looked at: the typing effect asks about the same text on every beat. */
@@ -62,7 +65,7 @@ const listedSpansKnown = new Map<string, Array<[number, number]>>();
  * can end the block here while the words meant for it stand below, so those stay held.
  */
 function closedListedBlocks(text: string): Array<[number, number]> {
-  if (!MARK_ON_A_LIST_LINE_RE.test(text)) return [];
+  if (!MARK_ON_A_LIST_LINE_RE.test(text) || COVER_WITH_CODE_BESIDE_RE.test(text)) return [];
   /* Only what stands up to the last such line is read: the answer grows below it, and that part no longer changes. */
   let end = 0;
   for (const line of text.matchAll(ITEM_CLOSER_LINES_RE)) end = line.index + line[0].length;

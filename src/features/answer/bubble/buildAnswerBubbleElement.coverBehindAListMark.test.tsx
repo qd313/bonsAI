@@ -47,6 +47,8 @@ const LEFT_OPEN: Record<string, string> = {
   "closed too far out": `Go left.\n\n- ${F}bonsai-spoiler\n  The boss is your father.\n${F}\n${AFTER}`,
   "closed at once, the words below": `Go left.\n\n- ${F}bonsai-spoiler\n  ${F}\n  The boss is your father.`,
   "closed by a longer mark inside": `Go left.\n\n- ${F}bonsai-spoiler\n    ${F}\`\n    The boss is your father.`,
+  "a second part that starts with a code word": `Go left.\n\n2. ${F}bonsai-spoiler\n   He falls.\n   ${F}\n\n- ${F}bonsai-spoiler \`noclip\` The boss is your father.${F}`,
+  "such a part, and another block below": `- ${F}bonsai-spoiler\n  He falls.\n  ${F}\n\n- ${F}bonsai-spoiler \`noclip\` The boss is your father.${F}\n\n${F}ini\nx=1\n${F}`,
   /* The finished answer keeps what follows such a step under the cover too. */
   "closed four blanks in": `Go left.\n\n10. ${F}bonsai-spoiler\n    The boss is your father.\n    ${F}\n\n${AFTER}`,
 };

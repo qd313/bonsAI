@@ -88,8 +88,33 @@ describe("a last hidden part whose words start with code in ticks", () => {
   });
 
   it.each([
+    ["a closed part", "```bonsai-spoiler\nHe falls.\n```"],
+    ["a closed part in a list", "2. ```bonsai-spoiler\n   He falls.\n   ```"],
+    ["a closed code box", "```\nls\n```"],
+  ])("gets lines of its own below %s too", (_name, above) => {
+    const out = expandOneLineSpoilerFences(`${above}\n\n- ${codeFirst}`);
+
+    expect(out).toContain(`He falls.\n${seven}`);
+    expect(out).not.toContain(`- ${seven}bonsai-spoiler`);
+  });
+
+  it("gets lines of its own with closed blocks below, and holds them while the answer is written", () => {
+    const text = `${codeFirst}\n\n\`\`\`ini\nx=1\n\`\`\``;
+
+    expect(expandOneLineSpoilerFences(text)).toContain(`He falls.\n${seven}\n\n\`\`\`ini`);
+    expect(expandOneLineSpoilerFences(text, true)).not.toContain("x=1");
+  });
+
+  it("is left as written when something below is left open", () => {
+    const text = `${codeFirst}\n\n\`\`\`\nThe boss is your father.`;
+
+    expect(expandOneLineSpoilerFences(text)).toContain(codeFirst);
+  });
+
+  it.each([
     ["a part never ended", "```bonsai-spoiler\nShe falls."],
-    ["a code box", "```\nls\n```"],
+    ["a code box never ended", "```\nls"],
+    ["a mark in the middle of a line", "Go. ``` Then."],
     ["a list number on its own line", "Words.\n10. "],
   ])("is left as written below %s", (_name, above) => {
     const text = above.endsWith(". ") ? above + codeFirst : `${above}\n\n${codeFirst}\n\nThe boss is your father.`;

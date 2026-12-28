@@ -33,15 +33,14 @@
  * Does not: touch a block already written the usual way (the opening marker alone on its line, or
  * after only indent, quote marks or list markers), or any other kind of fenced block.
  */
-import { setCoversApart } from "./setCoversApart";
+import { blocksIn, setCoversApart } from "./setCoversApart";
 
 /** An opening marker with its first words beside it: the closing marker is on the same line, on a later one, or has
  *  not arrived yet (mid-stream). */
 const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/;
 
-/** The same where the words start with code in ticks, and no marker stands below but the one that ends this block. */
-const LAST_BLOCK_STARTS_WITH_CODE_RE =
-  /(?<!`)(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))(?=(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*$)/;
+/** The same where the words start with code in ticks. Each such marker is looked at in turn. */
+const BLOCK_STARTS_WITH_CODE_RE = /(?<!`)(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))/g;
 /** A list number in front of the marker. Read as it stands, such a line can be what keeps the words below shut. */
 const NUMBERED_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*\d+[.)][ \t]+$/;
 /** A whole block written on one line. */
@@ -74,23 +73,47 @@ function openOut(line: string): string {
   return `${start}${rest.slice(0, closer.at)}\n${opener[1]}\n${openOut(rest.slice(closer.at + closer.length))}`;
 }
 
-/** The last block's words, when they start with code in ticks, moved to lines of their own. Only there, and with no
- *  marker above but those of whole one-line blocks: a block made anywhere else could end one that is kept shut. While the answer is written its closing marker
- *  stays where it is, so nothing below it comes into view yet; once finished, it gets its own line. The back end does
- *  the same (fence_marks_on_own_line.py). */
+/** Whether every marker in `above` belongs to a block that is closed, or to a whole one-line block: nothing there is
+ *  left open. Asked of the reader the panel draws with, so a closed block in a list counts. */
+function allClosed(above: string): boolean {
+  const rest = above.replace(ONE_LINE_BLOCK_RE, " ");
+  if (!/```|~~~/.test(rest)) return true;
+  let outside = rest;
+  for (const block of blocksIn(rest).reverse()) {
+    if (!block.closed) return false;
+    outside = outside.slice(0, block.from) + outside.slice(block.to);
+  }
+  return !/```|~~~/.test(outside);
+}
+
+const HOLDS_A_MARK_RE = /```|~~~/;
+
+/** A block's words, when they start with code in ticks, moved to lines of their own. Only with nothing left open
+ *  above, and, once the answer is finished, nothing left open below either: a block made anywhere else could end one
+ *  that is kept shut. While the answer is written its closing marker stays where it is and nothing below it is handed
+ *  on. The back end does the same for the last such block (fence_marks_on_own_line.py). */
 function openOutCodeFirst(text: string, arriving: boolean): string {
-  const found = LAST_BLOCK_STARTS_WITH_CODE_RE.exec(text);
-  if (!found) return text;
-  const before = text.slice(0, found.index);
-  if (NUMBERED_RE.test(before.split("\n").pop()!) || /```|~~~/.test(before.replace(ONE_LINE_BLOCK_RE, " "))) return text;
-  const marks = found[1]!;
-  const from = found.index + found[0].length;
-  const stop = text.indexOf("\n", from);
-  const rest = text.slice(from, stop < 0 ? text.length : stop);
-  const closer = closerOnTheLine(rest);
-  // Words written behind the closing marker stay on its line, so it closes nothing and they stay under the cover.
-  const words = closer && !arriving ? `${rest.slice(0, closer.at)}\n${rest.slice(closer.at).trimEnd()}` : rest;
-  return `${text.slice(0, found.index)}${marks}bonsai-spoiler\n${words}${stop < 0 ? "" : text.slice(stop)}`;
+  let out = text;
+  const find = new RegExp(BLOCK_STARTS_WITH_CODE_RE.source, "g");
+  for (let found = find.exec(out); found; found = find.exec(out)) {
+    const before = out.slice(0, found.index);
+    const lead = before.split("\n").pop()!;
+    const from = found.index + found[0].length;
+    const stop = out.indexOf("\n", from);
+    const rest = out.slice(from, stop < 0 ? out.length : stop);
+    const below = stop < 0 ? "" : out.slice(stop);
+    const closer = closerOnTheLine(rest);
+    const beside = closer ? rest.slice(0, closer.at) + rest.slice(closer.at + closer.length) : rest;
+    if (NUMBERED_RE.test(lead) || HOLDS_A_MARK_RE.test(beside) || !allClosed(before)) continue;
+    if (closer ? !arriving && !allClosed(below) : HOLDS_A_MARK_RE.test(below)) continue;
+    /* Behind a bullet or words the marker gets a line of its own, as a one-line block's does. */
+    const opener = `${before}${lead.trim() ? "\n" : ""}${found[1]!}bonsai-spoiler\n`;
+    if (arriving) return opener + rest;
+    const words = closer ? `${rest.slice(0, closer.at)}\n${rest.slice(closer.at).trimEnd()}` : rest;
+    out = `${opener}${words}${below}`;
+    find.lastIndex = opener.length + words.length;
+  }
+  return out;
 }
 
 /** Every opening marker with all its backticks (three or more), and the text before it on its line. */

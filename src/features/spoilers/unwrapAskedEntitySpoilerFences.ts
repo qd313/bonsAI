@@ -17,6 +17,9 @@ import type { KbAttachedNote } from "../../types/inputTransparency";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 
 const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
+/* A cover's mark of either kind, and a closed cover of tildes: the screen shuts those too, and no rule opens one. */
+const EITHER_COVER_MARK_RE = /(?:```|~~~)bonsai-spoiler/i;
+const CLOSED_TILDE_COVER_RE = /~~~bonsai-spoiler\s*\n[\s\S]*?~~~/i;
 
 /**
  * What the back end sends as the asked-about name when the whole answer is under the cover for an ending
@@ -255,10 +258,10 @@ export function answerKeepsAShutCover(
     Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
   let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "", arriving)), opts, true);
   if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts, arriving);
-  if (!/```bonsai-spoiler/i.test(text) || (!arriving && keepsNoCover(text))) return false;
+  if (!EITHER_COVER_MARK_RE.test(text) || (!arriving && keepsNoCover(text))) return false;
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */
-  if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text)) return true;
-  const openAt = text.search(/```bonsai-spoiler/i);
+  if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text) || CLOSED_TILDE_COVER_RE.test(text)) return true;
+  const openAt = text.search(EITHER_COVER_MARK_RE);
   return !(arriving && eligible && shouldShowOpenSpoilerFence(text.slice(openAt), opts));
 }
 

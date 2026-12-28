@@ -12,7 +12,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 install_fcntl_and_decky_stubs()
 
 import main  # noqa: E402
-from backend.chats import chat_slot_service  # noqa: E402
+from backend.chats import chat_slot_service, chat_turn_recorder  # noqa: E402
 
 LIST_REFUSED = "Failed to save the chat list: "
 FULL = "OSError: No space left on device"
@@ -154,6 +154,11 @@ class SavedChatThatCannotBeWrittenTests(ChatFolderTests):
 
         status = self._run(run())
         self.assertEqual((status["status"], status["save_error"]), ("cancelled", FULL))
+
+    def test_the_chats_running_subject_failing_to_save_costs_no_answer(self) -> None:
+        """It is written while the question is answered: an error there turned the answer into an error."""
+        with full_disk():
+            self._run(chat_turn_recorder.save_chat_subject(self.plugin, self.sid, {"name": "Hornet"}))
 
     def test_the_chat_list_alone_refusing_is_not_a_chat_that_was_not_saved(self) -> None:
         """The question and the answer are in the chat's own file, and are not written twice later."""

@@ -237,7 +237,8 @@ async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> No
 
 async def save_chat_subject(plugin, slot_id: str, subject: Optional[dict]) -> None:
     """Set a chat's own remembered follow-up subject. Same blank-slot-id guard
-    as ``save_chat_summary`` above."""
+    as ``save_chat_summary`` above. A write that fails is only logged: it is made while a question is being
+    answered, and the subject is kept in memory all the same."""
     sid = str(slot_id or "").strip()
     if not sid:
         return
@@ -246,5 +247,8 @@ async def save_chat_subject(plugin, slot_id: str, subject: Optional[dict]) -> No
     def _run() -> None:
         chat_save_slot_subject(settings_dir, sid, subject, logger=logger)
 
-    async with plugin._chat_slots_store_lock:
-        await asyncio.to_thread(_run)
+    try:
+        async with plugin._chat_slots_store_lock:
+            await asyncio.to_thread(_run)
+    except (OSError, RuntimeError):
+        logger.exception("chat_slots: the chat's subject could not be saved")

@@ -13,6 +13,7 @@ import io
 import json
 import time
 import unittest
+from types import SimpleNamespace
 from urllib.error import URLError
 import urllib.error
 from unittest.mock import patch
@@ -249,6 +250,21 @@ class SummaryMarkTests(unittest.TestCase):
                 _decide_call({"id": "c1", "turns": _TURNS})
             )
         self.assertEqual((summary, mark, stopped), (None, "failed:model_error", False))
+
+
+class SummaryThatCannotBeSavedTests(unittest.TestCase):
+    """A full disk must not cost the player the answer (plan 118)."""
+
+    @patch("backend.chats.chat_summary_service._title_to_second_guess", return_value="")
+    def test_the_question_is_still_answered_with_the_new_notes_and_marked_as_not_summed_up(self, _title):
+        plan = SummaryPlan(needed=True, covered_turns=_TURNS, kept_turns=[], oldest_turns_unread=0, previous=None)
+        written = SimpleNamespace(status="written", summary={"text": "They beat the first boss."})
+        full = RuntimeError("Failed to save the chat: OSError: No space left on device")
+        with patch("backend.chats.chat_summary_service.plan_summary", return_value=plan), \
+                patch("backend.chats.chat_summary_service.write_chat_summary", return_value=written), \
+                patch("backend.chats.chat_turn_recorder.save_chat_summary", side_effect=full):
+            _turns, summary, mark, stopped = asyncio.run(_decide_call({"id": "c1", "turns": _TURNS}))
+        self.assertEqual((summary, mark, stopped), (written.summary, "failed", False))
 
 
 class NoSummaryDueLogTests(unittest.TestCase):

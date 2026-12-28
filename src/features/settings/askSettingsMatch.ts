@@ -16,12 +16,13 @@
  * for, or the answer is nothing: it is only small words; or the whole of a wording (askSettingsWordings.ts,
  * askSettingsShownWordings.ts), a command or a question ("where is ...", "how do I ...") that only ever takes you
  * there (`canBeAsked()` says which commands may stand behind "how do I"); or something that may stand beside a
- * request (askSettingsBeside.ts), at most one of them. A part that ends in "?" without being either a question of
+ * request (askSettingsBeside.ts): filler, and at most one reason or complaint, which must belong to the setting
+ * asked for. Anything else, a plea or a feeling among them, sends the whole sentence to the AI. A part that ends in "?" without being either a question of
  * that shape or a polite "can you ..." is doubt. Two different requests are doubt. Then where the setting stands now
  * decides: already there, or a move that would show more spoilers, only takes you there; "no spoilers" switches the
  * covers on, or sets "Hide more" when they are on already.
  */
-import { followUps, isHarmless, isWhereTail, mentionIn, type AskMention } from "./askSettingsBeside";
+import { asideIn, followUps, mentionIn, whereTail, type AskAside, type AskMention } from "./askSettingsBeside";
 import { askSetting, showsMoreSpoilers, type AskSettingValue } from "./askSettingsList";
 import { halves, readParts, type AskPart } from "./askSettingsSentence";
 import { NOUNS, SHOWN_COMMANDS } from "./askSettingsShownWordings";
@@ -138,7 +139,9 @@ function decide({ setting, act, asked }: Found, now: AskSettingsNow): AskSetting
 }
 
 type Reading =
-  | { as: "small" | "tail" | "harmless" | "other"; part: AskPart }
+  | { as: "small" | "other"; part: AskPart }
+  | { as: "tail"; part: AskPart; tail: "any" | "asked" }
+  | { as: "aside"; part: AskPart; aside: AskAside }
   | { as: "mention"; part: AskPart; mention: AskMention }
   /* `mention` is set where the request is itself a complaint ("your writing is too small"). */
   | { as: "request"; part: AskPart; found: Found[]; mention: AskMention | null }
@@ -146,14 +149,16 @@ type Reading =
 
 function read(part: AskPart): Reading {
   if (!part.words) return { as: "small", part };
-  if (isWhereTail(part.words)) return { as: "tail", part };
+  const tail = whereTail(part.words);
+  if (tail) return { as: "tail", part, tail };
   const matches = [...found(part.words), ...(part.wish === part.words ? [] : found(part.wish))];
   const mention = mentionIn(part.words);
   if (matches.length > 0) return { as: "request", part, found: matches, mention };
   const follows = followUps(part.words);
   if (follows.length > 0) return { as: "follow", part, found: follows.map((f) => ({ ...f, asked: false })) };
   if (mention) return { as: "mention", part, mention };
-  return { as: isHarmless(part.words) ? "harmless" : "other", part };
+  const aside = asideIn(part.words);
+  return aside ? { as: "aside", part, aside } : { as: "other", part };
 }
 
 /** Every part read, a part that is nothing as a whole cut at an "and" or a "but"; null when a piece stays unknown. */
@@ -183,7 +188,8 @@ function direction(act: AskAct): number {
 
 /** The one thing the parts ask for, or null when they ask for none, for two, or leave doubt. */
 function oneAsked(readings: Reading[]): Found | null {
-  if (readings.filter((r) => r.as === "harmless" || r.as === "mention").length > 1) return null;
+  const asides = readings.flatMap((r) => (r.as === "aside" && r.aside.beside ? [r.aside] : []));
+  if (asides.length + readings.filter((r) => r.as === "mention").length > 1) return null;
   const politeTag = readings.some((r) => r.as === "small" && r.part.polite);
 
   const mentions: AskMention[] = [];
@@ -211,8 +217,13 @@ function oneAsked(readings: Reading[]): Found | null {
   for (const said of mentions) {
     if (matches.some((m) => m.setting !== said.setting || (said.by !== null && direction(m.act) === -said.by))) return null;
   }
-  if (readings.some((r) => r.as === "tail")) {
+  for (const { beside, by } of asides) {
+    if (matches.some((m) => !beside!.includes(m.setting) || (by !== null && direction(m.act) === -by))) return null;
+  }
+  const tails = readings.flatMap((r) => (r.as === "tail" ? [r.tail] : []));
+  if (tails.length > 0) {
     if (matches.some((m) => askSetting(m.setting).row === null)) return null;
+    if (!tails.includes("any") && matches.some((m) => !m.asked)) return null;
     matches = matches.map((m) => ({ ...m, asked: true }));
   }
 

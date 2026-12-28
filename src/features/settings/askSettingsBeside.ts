@@ -1,50 +1,61 @@
 /**
  * Title: What may stand beside a request for a setting
  *
- * Purpose: The parts of a sentence that are not the request itself: a greeting, a reason or a complaint that does
- * no harm, a complaint that says which thing "it" is, the "it" or "them" that follows such a complaint, and the
- * "just tell me where" that turns a change into the way there.
+ * Purpose: The parts of a sentence that are not the request itself: filler that says nothing, a reason that is
+ * only about the setting asked for, a complaint that says which thing "it" is, the "it" or "them" that follows such
+ * a complaint, and the "just tell me where" that turns a change into the way there.
  *
  * Used for: askSettingsMatch.ts, on the parts askSettingsSentence.ts cuts.
  *
- * Solves: A closed list is the only safe way. A boss, a town or a game's name is never on it, so a sentence that
- * names one gives nothing.
+ * Solves: An order done at once empties the question box, so whatever else was said is lost. A plea for help beside
+ * an order must reach the AI, so only phrases that say nothing more than the order may stand there.
  *
  * Does not: Change anything by itself. None of these is a request without the request beside it.
  *
- * How it works: `isHarmless()` allows a short part made only of the listed everyday words, or one of a few listed
- * phrases. No word on the list changes, stops or takes back anything ("no", "not", "off", "bigger" are not on it).
- * `mentionIn()` reads a complaint about one of bonsAI's things, with the way it wants the thing to go.
- * `followUps()` reads "make it huge" or "bin them" for every thing it could mean; the caller keeps the one that was
- * mentioned.
+ * How it works: `asideIn()` knows a closed list of whole phrases, never single words that could be put together
+ * into a feeling. Filler may stand beside anything. A reason names the settings it may stand beside: not being able
+ * to read is a reason for the text size and for nothing else. No phrase is about the game, how somebody feels, or
+ * how little time they have. `mentionIn()` reads a complaint about one of bonsAI's things, with the way it wants
+ * the thing to go. `followUps()` reads "make it huge" or "bin them" for every thing it could mean; the caller keeps
+ * the one that was mentioned. `whereTail()` reads "just tell me where", which may turn an order into the way there,
+ * and "where is it", which only goes with a question: after an order it may well be about the game.
  */
 import { LANGUAGE_NAMES, writeOut, type AskWording } from "./askSettingsWordings";
 
-const WORDS = new Set(
-  (
-    "i am my mine myself we us our me brother sister mum mom dad kid kids son daughter friend partner wife husband " +
-    "flatmate mate borrows borrow uses shares this that these those the a an it its is are was be being been deck " +
-    "screen tv monitor telly handheld eyes eye eyesight glasses tired shot sore bad old knackered sleepy squint " +
-    "squinting read reading see tonight today now late early night morning evening lately am 2am 3am 4am so very " +
-    "really quite just still all once again here there at to in on of for with and have has had can cant could " +
-    "would thing things stuff honestly annoying distracting cluttered messy busy hard difficult struggling " +
-    "struggle sick wow man ugh argh hey hello cheers bit little kind sorry thank thanks"
-  ).split(" "),
-);
+/** Where the thing to be read is, said after a reason about reading. */
+const ON_SCREEN =
+  "(?: (?:from here|from the (?:couch|sofa|bed)|on (?:this|the|my) (?:screen|deck|tv|telly|monitor|handheld|thing)|like (?:this|that)))?";
 
-const PHRASES = [
-  `my (?:deck|steam) is (?:in|set to) (?:${LANGUAGE_NAMES.map((l) => l.words).join("|")})`,
-  "(?:i am )?(?:short on time|in a (?:rush|hurry))",
-  "(?:it is|its) (?:a bit )?slower",
-  "(?:(?:i )?want to )?fit more (?:on|in)(?: at once| (?:on )?the screen)?",
-  "(?:only )?(?:show|reveal) (?:it|them) (?:if|when|after) i (?:tap|poke|press|click|touch)(?: (?:it|on it|them))?",
-  "i (?:can )?(?:choose|decide) (?:whether|if|when) to see (?:them|it)",
-].map((phrase) => new RegExp(`^(?:${phrase})$`));
+const MUCH = "(?:(?:a bit|really|so|very|pretty|way|far|much) )?";
+const CANT = "i (?:cant|cannot|can not|can hardly|can barely)";
+const IT_IS = "(?:(?:it is|its|that is|thats) )?";
 
-export function isHarmless(words: string): boolean {
-  if (PHRASES.some((phrase) => phrase.test(words))) return true;
-  const each = words.split(" ");
-  return each.length <= 9 && each.every((word) => WORDS.has(word));
+/** A part beside the request: `beside` names the settings it may stand beside (null: any), `by` the way it wants. */
+export type AskAside = { beside: readonly string[] | null; by: 1 | -1 | null };
+
+const TEXT = ["textSize"];
+const SPOILERS = ["hideSpoilers", "spoilerTier"];
+
+const ASIDES: ReadonlyArray<AskAside & { say: RegExp }> = (
+  [
+    [null, null, "hello|hello there|hiya|there|sorry|man|buddy|honestly|much appreciated|(?:thanks|thank you)(?: (?:so|very) much)?"],
+    [TEXT, 1, `${CANT} (?:read|see) (?:it|that|this|them|a thing|anything)${ON_SCREEN}`],
+    [TEXT, 1, `i (?:can )?(?:actually )?(?:read|see) (?:it|that|them|things)(?: (?:properly|better))?${ON_SCREEN}`],
+    [TEXT, 1, `${IT_IS}${MUCH}hard to (?:read|see)${ON_SCREEN}`],
+    [TEXT, 1, `${IT_IS}${MUCH}too (?:small|tiny)(?: (?:to (?:read|see)|for me|for my eyes))?${ON_SCREEN}`],
+    [TEXT, -1, `${IT_IS}${MUCH}too (?:big|large)(?: for me)?${ON_SCREEN}`],
+    [TEXT, 1, `(?:my )?(?:eyes|eyesight) (?:are|is|feel) ${MUCH}(?:tired|shot|sore|bad|poor|old|knackered|not great)(?: (?:tonight|today|now|lately))?`],
+    [TEXT, 1, "i have (?:bad|poor|old|tired) eyes|i am squinting"],
+    [TEXT, -1, "(?:(?:i )?want to |i (?:can )?)?fit more (?:on|in)(?: at once| (?:on )?(?:the )?screen)?"],
+    [SPOILERS, null, "(?:only )?(?:show|reveal) (?:it|them) (?:if|when|after) i (?:tap|poke|press|click|touch)(?: (?:it|on it|them))?"],
+    [SPOILERS, null, "i (?:can )?(?:choose|decide) (?:whether|if|when) to see (?:them|it)"],
+    [["answerLanguage"], null, `my (?:deck|steam) is (?:in|set to) (?:${LANGUAGE_NAMES.map((l) => l.words).join("|")})`],
+    [["pictureQuality"], null, "(?:it is|its) (?:a bit )?slower"],
+  ] as const
+).map(([beside, by, pattern]) => ({ beside, by, say: new RegExp(`^(?:${pattern})$`) }));
+
+export function asideIn(words: string): AskAside | null {
+  return ASIDES.find((a) => a.say.test(words)) ?? null;
 }
 
 /** A thing of bonsAI's that a complaint names; `by` is the way the complaint wants the text to go. */
@@ -87,12 +98,13 @@ export function followUps(words: string): Omit<AskWording, "say">[] {
   return FOLLOWS.filter((f) => f.say.test(words)).map(({ setting, act }) => ({ setting, act }));
 }
 
-const TAIL = whole(
-  "where is it(?: at)?|where (?:is|are) (?:that|they)|i (?:cant|cannot) find (?:it|them)|(?:like )?which (?:menu|screen|tab)(?: is it)?|" +
-    "(?:tell|show) me where(?: it is)?|(?:dont|do not) change (?:it|anything)",
+const SENT_THERE = whole("(?:tell|show) me where(?: it is)?|(?:dont|do not) change (?:it|anything)");
+const WONDERING = whole(
+  "where is it(?: at)?|where (?:is|are) (?:that|they)|i (?:cant|cannot) find (?:it|them)|(?:like )?which (?:menu|screen|tab)(?: is it)?",
 );
 
-/** "Just tell me where": whatever was asked for, only take them there. */
-export function isWhereTail(words: string): boolean {
-  return TAIL.test(words);
+/** "Just tell me where" ("any") or "where is it" ("asked": only after a question); null for neither. */
+export function whereTail(words: string): "any" | "asked" | null {
+  if (SENT_THERE.test(words)) return "any";
+  return WONDERING.test(words) ? "asked" : null;
 }

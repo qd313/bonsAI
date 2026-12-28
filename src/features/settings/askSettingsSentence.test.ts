@@ -66,13 +66,55 @@ describe("one reason, complaint or greeting may stand beside a request", () => {
     ["your writing is far too small for me, make it as big as you can", change("textSize", "normal", "large")],
     ["everything you say is huge now, put the text back to normal", change("textSize", "large", "normal"), { chatTextSize: "large" }],
     ["those example questions are in my way, get rid of them", change("suggestionChips", "two", "off")],
-    ["my sister uses this deck, can you stop saving what i type?", go("rememberTyped", "only-shown")],
     ["it keeps wiping my half typed question when i close you, hang on to it", go("rememberTyped", "only-shown")],
     ["i take lots of screenshots for fun, no need to ask about them", go("screenshotNotice", "only-shown")],
-    ["in a hurry. can you keep your answers short?", change("answerControl", "auto", "quick")],
     ["my deck is in german but answer in english", change("answerLanguage", "follow_system", "en")],
     ["make the text smaller because i want to fit more on the screen", change("textSize", "normal", "small")],
     ["talk normally and drop the character voice", change("character", true, false), { aiCharacterEnabled: true }],
+  ])("%s", (words, wanted, now) => {
+    expect(ask(words, now)).toEqual(wanted);
+  });
+});
+
+describe("an order is done at once only when nothing else is said", () => {
+  it.each([
+    /* A plea or a feeling about the game. */
+    "no spoilers, this is so hard",
+    "no spoilers. im struggling",
+    "quick answers. short on time",
+    "no spoilers, i am sick",
+    "bigger letters, this thing is really hard",
+    "no spoilers, i cant do this",
+    "ugh, no spoilers",
+    "no spoilers, it is late and i am so tired",
+    "make the text bigger, my kid is sick",
+    "turn off suggestions, so annoying",
+    "no spoilers, i cant find it",
+    "hide more spoilers. where is it",
+    /* A reason that is not about reading the screen. */
+    "in a hurry. can you keep your answers short?",
+    "my sister uses this deck, can you stop saving what i type?",
+    /* A reason about reading, beside a setting that has nothing to do with it, or against the order. */
+    "quick answers, i cant read it",
+    "no spoilers, my eyes are tired",
+    "make the text bigger, i want to fit more on the screen",
+    /* Two reasons are more than the order. */
+    "my eyes are tired. its hard to read. bigger letters",
+  ])("%j", (words) => {
+    expect(ask(words)).toBeNull();
+  });
+
+  it.each<[string, object, Now?]>([
+    ["make the text bigger, i cant read it", change("textSize", "normal", "large")],
+    ["bigger letters please, its hard to read", change("textSize", "normal", "large")],
+    ["my eyes are sore, make the text larger", change("textSize", "normal", "large")],
+    ["make the text bigger so i can read it", change("textSize", "normal", "large")],
+    ["make the text bigger, its too small on this screen", change("textSize", "normal", "large")],
+    ["sorry, can you make the text bigger? thank you so much", change("textSize", "normal", "large")],
+    ["hello there! quick answers, thanks", change("answerControl", "auto", "quick")],
+    ["honestly, no spoilers", change("spoilerTier", "default", "strict")],
+    ["can u use the littlest letters possible? wanna fit more on at once", change("textSize", "normal", "tiny")],
+    ["send screenshots in best detail even if it is slower", change("pictureQuality", "low", "max")],
   ])("%s", (words, wanted, now) => {
     expect(ask(words, now)).toEqual(wanted);
   });

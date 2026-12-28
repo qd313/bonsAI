@@ -74,6 +74,9 @@ class TheReply(unittest.TestCase):
         self.assertEqual(set(SETTING_IDS) - ids, set())
         self.assertEqual(len(SETTING_IDS), 12)
 
+    def test_it_has_no_name_for_permissions_or_clearing(self):
+        self.assertEqual([sid for sid in SETTING_IDS if sid.startswith(("perm", "clear"))], [])
+
 
 if __name__ == "__main__":
     unittest.main()

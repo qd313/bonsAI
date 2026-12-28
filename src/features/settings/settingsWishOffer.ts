@@ -6,15 +6,17 @@
  *
  * Used for: useSettingsOffer.ts, on every draw, so an offer goes away by itself once the setting is already so.
  *
- * Solves: The AI takes some sentences about a game for a wish, and may name anything. Only a setting that may be
- * changed by asking, to a value it has, that it does not have yet, and never one that shows more spoilers, is offered.
+ * Solves: The AI takes some sentences about a game for a wish, and may name anything. A change is offered only for a
+ * setting that may be changed by asking, to a value it has and does not have yet, and never one that shows more
+ * spoilers. A setting that may only be shown gets the way there instead.
  *
  * Does not: Change anything, or draw anything.
  *
- * How it works: `ASK_SETTINGS` says what may be changed and its values in the screen's words. "Where is ..." gives the
- * way there for any setting with a row. Hiding more while the covers are off offers to switch them on first, as the
- * typed short order does (askSettingsMatch.ts). The Kids lock forbids downloads, permissions and which AI may be used;
- * none of those can be named here, so nothing extra is held back under it.
+ * How it works: `ASK_SETTINGS` says what may be changed and its values in the screen's words. "Where is ...", and any
+ * wish about a setting that may only be shown, give the way there for a setting with a row; where such a setting
+ * stands now is not looked at. Hiding more while the covers are off offers to switch them on first, as the typed short
+ * order does (askSettingsMatch.ts). The Kids lock forbids downloads, permissions and which AI may be used; the AI has
+ * no name for any of those (settings_wish.py), so nothing extra is held back under it.
  */
 import { ASK_SETTINGS, type AskSettingValue } from "./askSettingsList";
 import type { AskSettingsNow, AskSettingsResult } from "./askSettingsMatch";
@@ -36,8 +38,10 @@ function tierOffer(to: string, now: AskSettingsNow): AskSettingsResult | null {
 export function offerFromWish(wish: SettingsWish | null | undefined, now: AskSettingsNow): AskSettingsResult | null {
   const entry = wish && ASK_SETTINGS.find((s) => s.id === wish.setting);
   if (!entry) return null;
-  if (wish.kind === "where") return entry.row === null ? null : { kind: "go", setting: entry.id, why: "where" };
-  if (wish.kind !== "change" || entry.may !== "change") return null;
+  const wayThere: AskSettingsResult | null = entry.row === null ? null : { kind: "go", setting: entry.id, why: "where" };
+  if (wish.kind === "where") return wayThere;
+  if (wish.kind !== "change") return null;
+  if (entry.may === "show") return wayThere;
 
   const said = (wish.value ?? "").trim().toLowerCase();
   /* The drop-down calls English "Always English"; the AI may say either. */

@@ -55,19 +55,17 @@ describe("what the AI names is checked against the list of settings", () => {
     expect(offered("hideSpoilers", "On", { strategySpoilerMaskingEnabled: false })).toMatchObject({ to: true });
   });
 
-  it("offers nothing for a setting that may only be shown", () => {
+  it("gives the way there for a wish about a setting that may only be shown, and never changes it", () => {
     for (const [setting, value] of [
       ["rememberTyped", "Off"],
       ["accentIntensity", "Wild"],
       ["screenshotNotice", "Off"],
       ["knowledgeBase", "Off"],
     ])
-      expect(offered(setting, value)).toBeNull();
+      expect(offered(setting, value)).toEqual({ kind: "go", setting, why: "where" });
   });
 
   it("offers nothing for anything it does not know", () => {
-    expect(offered("clearAllData", "On")).toBeNull();
-    expect(offered("permDownloads", "On")).toBeNull();
     expect(offered("nothing", "Large")).toBeNull();
     expect(offered("textSize", "Enormous")).toBeNull();
     expect(offered("answerLanguage", "klingon")).toBeNull();

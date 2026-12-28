@@ -168,18 +168,8 @@ def split_ollama_tag(tag: str) -> tuple[str, str]:
     return tag.strip(), "latest"
 
 
-def _fetch_manifest_size_bytes(name: str, variant: str) -> tuple[int | None, bool, bool]:
-    """Return (size_bytes, exists, definite).
-
-    ``definite`` is True whenever the registry itself gave a real answer -- either the manifest
-    was found, or the registry said outright that it does not exist. Measured from this machine
-    against registry.ollama.ai: a made-up library name and a real name with a made-up tag both
-    come back HTTP 404. ``definite`` is False for everything that is NOT a real answer -- a
-    network error, a timeout, a redirect off the registry host, some other HTTP status, or a
-    reply that does not parse as a manifest -- because none of those tell "not real" apart from
-    "could not check". See ``fetch_catalog_metadata``: only a definite answer counts as proof the
-    registry was reachable at all.
-    """
+def _fetch_manifest(name: str, variant: str) -> tuple[dict | None, bool]:
+    """In: a model name and its variant. Out: (the registry's manifest or None, definite as described below)."""
     # A name with an owner (someone/model) is that owner's repository; a bare name is in the "library" one.
     repository = name if "/" in name else f"library/{name}"
     url = f"{REGISTRY_BASE}/v2/{repository}/manifests/{variant}"
@@ -192,19 +182,37 @@ def _fetch_manifest_size_bytes(name: str, variant: str) -> tuple[int | None, boo
         with urlopen_with_ca_fallback(req, timeout=PER_REQUEST_TIMEOUT_S) as resp:
             host = (getattr(resp, "url", None) or url).split("/")[2] if resp else REGISTRY_HOST
             if host != REGISTRY_HOST:
-                return None, False, False
+                return None, False
             raw = resp.read(MAX_MANIFEST_BYTES + 1)
             if len(raw) > MAX_MANIFEST_BYTES:
-                return None, False, False
+                return None, False
             data = json.loads(raw.decode("utf-8"))
     except urllib.error.HTTPError as exc:
         # 404 is what a missing repository or a missing tag on a real repository both return
         # (measured, see docstring). Any other status is not a status we have confirmed means
         # "not real", so it stays unknown rather than being treated as a refusal.
-        return None, False, exc.code == 404
+        return None, exc.code == 404
     except (urllib.error.URLError, json.JSONDecodeError, OSError, ValueError):
-        return None, False, False
+        return None, False
 
+    return data, True
+
+
+def _fetch_manifest_size_bytes(name: str, variant: str) -> tuple[int | None, bool, bool]:
+    """Return (size_bytes, exists, definite).
+
+    ``definite`` is True whenever the registry itself gave a real answer -- either the manifest
+    was found, or the registry said outright that it does not exist. Measured from this machine
+    against registry.ollama.ai: a made-up library name and a real name with a made-up tag both
+    come back HTTP 404. ``definite`` is False for everything that is NOT a real answer -- a
+    network error, a timeout, a redirect off the registry host, some other HTTP status, or a
+    reply that does not parse as a manifest -- because none of those tell "not real" apart from
+    "could not check". See ``fetch_catalog_metadata``: only a definite answer counts as proof the
+    registry was reachable at all.
+    """
+    data, definite = _fetch_manifest(name, variant)
+    if data is None:
+        return None, False, definite
     layers = data.get("layers")
     if not isinstance(layers, list):
         return None, False, False
@@ -217,6 +225,18 @@ def _fetch_manifest_size_bytes(name: str, variant: str) -> tuple[int | None, boo
         except (TypeError, ValueError):
             continue
     return total, True, True
+
+
+def manifest_layer_sizes(tag: str) -> dict[str, int]:
+    """In: a tag to download. Out: {first 12 letters of each part's digest: its bytes}, as `ollama pull` names them; {} when unknown."""
+    if pull_tag_host(tag):
+        return {}
+    data, _definite = _fetch_manifest(*split_ollama_tag(tag))
+    try:
+        parts = [*data["layers"], data["config"]]
+        return {p["digest"].split(":", 1)[1][:12]: int(p["size"]) for p in parts}
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+        return {}
 
 
 def fetch_catalog_metadata(tags: list[str]) -> dict[str, Any]:

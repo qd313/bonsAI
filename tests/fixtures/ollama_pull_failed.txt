@@ -1,0 +1,8 @@
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling aaaaaaaaaaaa:  24% ▕████              ▏ 1.2 GB/5.1 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling aaaaaaaaaaaa:  24% ▕████              ▏ 1.2 GB/5.1 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling aaaaaaaaaaaa:  24% ▕████              ▏ 1.2 GB/5.1 GB                  [K
+pulling bbbbbbbbbbbb:  40% ▕███████           ▏ 400 MB/991 MB                  [K[?25h[?2026l[?2026h[?25l[A[A[1Gpulling manifest [K
+pulling aaaaaaaaaaaa:  24% ▕████              ▏ 1.2 GB/5.1 GB                  [K
+pulling bbbbbbbbbbbb:  40% ▕███████           ▏ 400 MB/991 MB                  [K[?25h[?2026l
+Error: max retries exceeded: unexpected EOF

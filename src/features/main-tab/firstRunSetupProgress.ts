@@ -59,6 +59,16 @@ function pieceNow(st: LocalOllamaSetupStatus, pieces: Record<string, string>): P
   return pieces.speech === "waiting" ? "speech" : pieces.voice === "waiting" ? "voice" : null;
 }
 
+/** What the back end says once a model's last byte is in, while Ollama checks and writes it (ollama_pull_progress.py). */
+const CHECKING_LINE = "Checking the download";
+
+/** How far the download on the status's line is, 0 to 100 (100 while a model is being checked); null when it gives no share. */
+export function downloadShare(st: LocalOllamaSetupStatus): number | null {
+  if (st.stage === "pull" && st.current_tag && st.progress_text === CHECKING_LINE) return 100;
+  const pct = /(\d{1,3})%/.exec(st.progress_text ?? "");
+  return pct ? Math.min(100, Number(pct[1])) : null;
+}
+
 /** The bar: how much of the whole download is done, 0 to 100. */
 export function setupProgressPercent(st: LocalOllamaSetupStatus | null, leaveOut: readonly StarterLeftOut[]): number {
   if (!st) return 0;
@@ -67,10 +77,10 @@ export function setupProgressPercent(st: LocalOllamaSetupStatus | null, leaveOut
   const counted = PIECES.filter((p) => !leftOutPiece(p.id, leaveOut));
   const total = counted.reduce((sum, p) => sum + p.mb, 0);
   const now = pieceNow(st, pieces);
-  const share = /(\d{1,3})%/.exec(st.progress_text ?? "");
+  const share = downloadShare(st);
   const done = counted.reduce((sum, p) => {
     if (pieces[p.id] === "done") return sum + p.mb;
-    if (p.id === now && share) return sum + (p.mb * Math.min(100, Number(share[1]))) / 100;
+    if (p.id === now && share !== null) return sum + (p.mb * share) / 100;
     return sum;
   }, 0);
   return Math.max(0, Math.min(99, Math.round((100 * done) / total)));

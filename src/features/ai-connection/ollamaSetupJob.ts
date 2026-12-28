@@ -25,7 +25,7 @@ import { KEEP_AWAKE_LINE } from "../downloads/statusJob";
 import { createPacedFollower } from "../downloads/stoppingPace";
 import { OLLAMA_PROGRAM_SITES, OLLAMA_REGISTRY_SITES, VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
 import { sitesLine } from "../downloads/siteLine";
-import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
+import { downloadShare, setupProgressPercent } from "../main-tab/firstRunSetupProgress";
 import { isPlainPull, pullResultWords, pullRunTitle } from "./pullRunWords";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
 import {
@@ -116,7 +116,8 @@ function stepLines(st: LocalOllamaSetupStatus): [string, string] {
 /** The two lines for a download step: which one, then how far and how fast in plain words. */
 function pullLines(st: LocalOllamaSetupStatus): [string, string] {
   const m = PROGRESS.exec(st.progress_text ?? "");
-  const far = m ? [`${m[2]} of ${m[3]}`, m[4], m[5] ? `about ${m[5]} left` : ""].filter(Boolean).join(" · ") : AWAKE;
+  /* A line with no share is a sentence of its own: "Checking the download", or how much has arrived. */
+  const far = m ? [`${m[2]} of ${m[3]}`, m[4], m[5] ? `about ${m[5]} left` : ""].filter(Boolean).join(" · ") : st.progress_text || AWAKE;
   if (st.current_tag) return [`Downloading model ${st.pull_step ?? 1} of ${st.total_pull_steps ?? 1} · ${st.current_tag}`, far];
   const pieces = st.starter_pieces ?? {};
   if (pieces.speech === "waiting") return ["Downloading the speech models", st.progress_text || AWAKE];
@@ -125,11 +126,11 @@ function pullLines(st: LocalOllamaSetupStatus): [string, string] {
 
 /** How much of the whole run is done, 0 to 1; null while the step has no percentage. */
 function fractionOf(st: LocalOllamaSetupStatus, kind: RunKind): number | null {
-  const pct = /(\d{1,3})%/.exec(st.progress_text ?? "");
-  if (st.stage !== "pull" || !pct) return null;
+  const pct = downloadShare(st);
+  if (st.stage !== "pull" || pct === null) return null;
   if (kind === "setup") return setupProgressPercent(st, leftOutOf(st)) / 100;
   const total = Math.max(1, st.total_pull_steps ?? 1);
-  return Math.min(1, (Math.max(0, (st.pull_step ?? 1) - 1) + Math.min(100, Number(pct[1])) / 100) / total);
+  return Math.min(1, (Math.max(0, (st.pull_step ?? 1) - 1) + pct / 100) / total);
 }
 
 /** What the card says for a running setup of kind `kind`. */

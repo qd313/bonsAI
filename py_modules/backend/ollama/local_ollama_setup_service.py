@@ -99,6 +99,7 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 from backend.ollama.ollama_tags_read_state import clears_failure_first, failed_read, tags_read_failed_on_this_thread
 from backend.ollama.ollama_urls import normalize_ollama_base
 from backend.ollama.local_setup_progress_text import progress_text_from_line
+from backend.ollama.ollama_pull_progress import PullProgress
 from backend.ollama.ollama_answering_check import answered_before_the_run, answers_twice
 from backend.ollama.ollama_binary_install import (
     InstallProblem,
@@ -115,7 +116,7 @@ from backend.ollama.ollama_pull_failure_words import (
 )
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
-from backend.ollama.ollama_catalog_service import keep_own_library_for_update
+from backend.ollama.ollama_catalog_service import keep_own_library_for_update, manifest_layer_sizes
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
@@ -743,6 +744,8 @@ def run_ollama_pull(
     if not ensure_ollama_cli_home_ready(shell_log, ollama_bin, cancelled):
         return False, KEYS_NOT_MADE
     tail_lines: list[str] = []
+    report = getattr(shell_log, "on_progress", None)  # given by the setup run: where the whole model's progress goes
+    meter = PullProgress(lambda: manifest_layer_sizes(tag))
     try:
         proc = subprocess.Popen(
             [ollama_bin, "pull", tag],
@@ -759,6 +762,8 @@ def run_ollama_pull(
                 if line:
                     shell_log(line)
                     tail_lines.append(line)
+                    if report and (progress := meter.feed(line)):
+                        report(progress)
             code = proc.wait()
         if cancelled():
             return False, "Cancelled."
@@ -859,6 +864,8 @@ async def run_local_setup(
             logger.info("local_ollama_setup: %s", msg[:500])
         except Exception:
             pass
+
+    log.on_progress = lambda text: state.update(progress_text=text)
 
     def cancelled() -> bool:
         return cancel_event.is_set()

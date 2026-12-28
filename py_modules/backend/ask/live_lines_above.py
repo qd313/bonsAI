@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING
+
 # The snapshot key holding the facts, each under the name the status carries it by.
 LINES_ABOVE_KEY = "lines_above_answer"
 
@@ -37,6 +39,18 @@ def lines_above(plugin: Any, request_id: Any) -> dict[str, Any]:
     with lock:
         snap = plugin._partial_stream_snapshot
         return dict(snap.get(LINES_ABOVE_KEY) or {}) if snap.get("request_id") == request_id else {}
+
+
+def ending_mark_of_a_stopped_answer(plugin: Any, request_id: Any) -> str:
+    """``ASKED_FOR_THE_ENDING`` when the stopped answer was under the cover for an ending, else "". Without it a
+    name in the question would open the cover over the words that were kept."""
+    lock = getattr(plugin, "_partial_response_lock", None)
+    if lock is None:
+        return ""
+    with lock:
+        snap = plugin._partial_stream_snapshot
+        covered = snap.get("request_id") == request_id and snap.get("asked_entity") == ASKED_FOR_THE_ENDING
+    return ASKED_FOR_THE_ENDING if covered else ""
 
 
 def summary_mark_of_a_stopped_answer(plugin: Any, request_id: Any, words: str) -> str:

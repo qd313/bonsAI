@@ -22,18 +22,23 @@ import { toaster } from "@decky/api";
 import { AllowSaveBox } from "./AllowSaveBox";
 import { DesktopNoteSaveModal } from "./DesktopNoteSaveModal";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
+import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { permissionBridge } from "../permissions/savePermission";
-import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout } from "../../shared/deckyCall";
 import { desktopNoteAnswer } from "./desktopNoteAnswer";
 import { checklistIsFromElsewhere } from "../strategy/strategyChecklist";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
+import { toastFailure } from "../../shared/failureToast";
+import { onceThePanelIsBack } from "../../shared/onceThePanelIsBack";
 
 type AppendDesktopNoteResult = {
   success: boolean;
   path?: string;
   error?: string;
+  /** Why the file could not be written, in the error's own words, with no path. */
+  real_error?: string;
 };
 
 /** Only the fields the note needs, so the hook does not depend on the Ask slice's shape. */
@@ -130,13 +135,14 @@ export function useDesktopNoteSaveModal({
                 AppendDesktopNoteResult
               >("append_desktop_debug_note", [{ stem, question: ex.question, response: desktopNoteAnswer(ex.answer, ownChecklist) }]);
               if (result.success) {
-                toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
+                onceThePanelIsBack(() => toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 }));
                 finalizeShowModalAndRestoreActiveTab(() => handle.Close());
               } else {
-                toaster.toast({ title: "Save failed", body: result.error ?? "Unknown error.", duration: 5000 });
+                if (result.real_error) toastFailure("The note was not saved", result.real_error);
+                else toaster.toast({ title: "The note was not saved", body: result.error ?? "Unknown error.", duration: 5000 });
               }
             } catch (e: unknown) {
-              toaster.toast({ title: "Save failed", body: formatDeckyRpcError(e), duration: 5000 });
+              toastFailure("The note was not saved", e);
             }
           }}
         />,
@@ -149,16 +155,19 @@ export function useDesktopNoteSaveModal({
     if (!filesystemWrite && kidsLocked()) {
       returnTabRef.current = currentTab;
       const handle = showModal(
-        <div style={{ padding: 16, maxWidth: 420 }}>
-          <PermissionDenyAction
-            capability="filesystem_write"
-            message="Enable Save files to Desktop in Settings, under Permissions, to save notes to Desktop."
-            onJump={(capability) => {
-              jumpToPermission(capability);
-              finalizeShowModalAndRestoreActiveTab(() => handle.Close());
-            }}
-          />
-        </div>,
+        /* The wrapper carries the white frame's rule out to the popup: the gray button hides Steam's own. */
+        <BonsaiModalScope>
+          <div style={{ padding: 16, maxWidth: 420 }}>
+            <PermissionDenyAction
+              capability="filesystem_write"
+              message="Enable Save files to Desktop in Settings, under Permissions, to save notes to Desktop."
+              onJump={(capability) => {
+                jumpToPermission(capability);
+                finalizeShowModalAndRestoreActiveTab(() => handle.Close());
+              }}
+            />
+          </div>
+        </BonsaiModalScope>,
       );
       return;
     }

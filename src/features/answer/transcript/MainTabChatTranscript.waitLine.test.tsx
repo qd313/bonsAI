@@ -110,7 +110,7 @@ describe("the wait in one line", () => {
 
   it("says the first time takes a minute or two", () => {
     const { container } = render(<MainTabChatTranscript {...props()} />);
-    poll(wait({ stage: "waking", expected_ms: null, elapsed_ms: 2000 }));
+    poll(wait({ stage: "waking", expected_ms: null, elapsed_ms: 2000, first_ever: true }));
     expect(said(container)).toBe("Waking the AI · the first time takes a minute or two");
   });
 

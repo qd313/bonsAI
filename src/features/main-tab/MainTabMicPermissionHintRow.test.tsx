@@ -20,6 +20,13 @@ import {
 } from "./MainTabMicPermissionHintRow";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
+import { buildBonsaiScopeStylesheet } from "../../styles/bonsaiScopeStylesheet";
+import {
+  FOCUS_RING_BTN_CLASS,
+  FOCUS_RING_INSET_CLASS,
+  FOCUS_RING_WRAP_CLASS,
+  SETTINGS_GLASS_BTN,
+} from "../../styles/settingsGlassButton";
 
 function fakeNavHolder() {
   return { current: { TakeFocus: vi.fn(() => true) } };
@@ -163,6 +170,39 @@ describe("the mic hint row, as drawn", () => {
     const wraps = container.querySelectorAll<HTMLElement>(".bonsai-mic-perm-hint-btn-wrap");
     expect(wraps).toHaveLength(1);
     expect(wraps[0].textContent).toBe("Open Permissions");
+  });
+
+  it("draws Open Permissions gray, as wide as its words, with the white frame class (board 24, tab 2)", () => {
+    render(<MainTabMicPermissionHintRow onNavigateToPermissions={vi.fn()} onDismiss={vi.fn()} />);
+    const button = screen.getByText("Open Permissions") as HTMLButtonElement;
+    const glass = document.createElement("button");
+    Object.assign(glass.style, SETTINGS_GLASS_BTN);
+    expect(button.style.background).toBe(glass.style.background);
+    expect(button.style.border).toBe(glass.style.border);
+    expect(button.style.width).toBe("fit-content");
+    expect(button.classList.contains(FOCUS_RING_BTN_CLASS)).toBe(true);
+  });
+
+  it("draws Dismiss with the same look as Open Permissions, not Steam's white button", () => {
+    render(<MainTabMicPermissionHintRow onNavigateToPermissions={vi.fn()} onDismiss={vi.fn()} />);
+    const open = screen.getByText("Open Permissions") as HTMLButtonElement;
+    const dismiss = screen.getByText("Dismiss") as HTMLButtonElement;
+    expect(dismiss.style.cssText).toBe(open.style.cssText);
+    expect(dismiss.className).toBe(open.className);
+  });
+
+  it("draws the highlight's frame inside each button's own edge, so the panel's edge cannot cut it", () => {
+    /* Under the Kids lock this row is the panel's last, at its left edge: a frame drawn outside was cut there. */
+    const { container } = render(<MainTabMicPermissionHintRow onNavigateToPermissions={vi.fn()} onDismiss={vi.fn()} />);
+    for (const name of ["Open Permissions", "Dismiss"]) {
+      expect(screen.getByText(name).classList.contains(FOCUS_RING_INSET_CLASS)).toBe(true);
+    }
+    for (const wrap of container.querySelectorAll(".bonsai-mic-perm-hint-btn-wrap")) {
+      expect(wrap.classList.contains(FOCUS_RING_WRAP_CLASS)).toBe(true);
+    }
+    const css = buildBonsaiScopeStylesheet();
+    const at = css.indexOf(`button.${FOCUS_RING_BTN_CLASS}.${FOCUS_RING_INSET_CLASS}.gpfocus`);
+    expect(css.slice(at, css.indexOf("}", at))).toContain("outline-offset: -2px");
   });
 
   it("draws no Dismiss button when it has no dismiss action", () => {

@@ -20,7 +20,7 @@ with the raw record it summarises), or change any word a chip shows.
 
 How it works:
 1. `transparency_service.build_context_chips_manifest()` walks `ANSWER_CHIP_BUILDERS` from the top.
-2. Each builder (`proton_logs_chip`, `journal_chip`, `screenshot_chip`, `user_notes_chip`, `kb_chip`,
+2. Each builder (`proton_logs_chip`, `screenshot_chip`, `user_notes_chip`, `kb_chip`,
    `kb_coverage_chip`, `tdp_chip`, `reply_verbosity_chip`, `reasoning_chip`, `spoiler_risk_chip`,
    `model_chip`, `spy_chip`) reads the record and is handed the number the chip would take. It gives
    back the chip, or None when its fact is not in the record.
@@ -286,29 +286,6 @@ def proton_logs_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, 
     }
 
 
-def journal_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
-    journal_count = int(snapshot.get("proton_journal_entry_count") or 0)
-    if not (journal_count > 0 or snapshot.get("proton_journal_notes")):
-        return None
-    bullets_j: list[str] = []
-    if snapshot.get("proton_journal_attached"):
-        bullets_j.append(f"{journal_count} prior attempt(s) injected")
-    else:
-        bullets_j.append("Journal present but not injected this Ask")
-    jnotes = str(snapshot.get("proton_journal_notes") or "").strip()
-    if jnotes:
-        bullets_j.append(jnotes)
-    return {
-        "id": "journal",
-        "rank": rank,
-        "label": f"Inject {journal_count} prior tries" if journal_count else "Experiment journal",
-        "short_label": short.journal_short_label(journal_count),
-        "attached": bool(snapshot.get("proton_journal_attached")),
-        "tier_class": "",
-        "body": _chip_body(title="Proton experiment journal", bullets=bullets_j),
-    }
-
-
 def screenshot_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
     img_count = int(snapshot.get("user_image_count") or 0)
     att_paths = [str(p) for p in (snapshot.get("attachment_paths") or []) if p]
@@ -571,7 +548,6 @@ def spy_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
 # does not use up a number.
 ANSWER_CHIP_BUILDERS: tuple[Callable[[dict[str, Any], int], Optional[dict[str, Any]]], ...] = (
     proton_logs_chip,
-    journal_chip,
     screenshot_chip,
     user_notes_chip,
     kb_chip,

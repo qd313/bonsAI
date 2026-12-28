@@ -103,6 +103,21 @@ class DeckQuestions(unittest.TestCase):
                 self.assertEqual("DECK TUNING" in _prompt(question, "A Game", "speed"), numbers)
                 self.assertEqual(_notes_domain(question, "A Game") == "compat", tips)
 
+    def test_a_game_that_stutters_is_treated_as_a_speed_question(self):
+        """What the AI is told, the nearest step to the answer: a Strategy question about stutter must
+        allow the power block, not say "the user did not ask about performance"."""
+        for question in ("The game stutters", "my game stutters in the big city", "why is it so stuttery"):
+            with self.subTest(question=question):
+                self.assertTrue(user_wants_power_or_performance_topic(question))
+                prompt = _prompt(question, "A Game", "strategy")
+                self.assertIn("TDP JSON ON THIS FIRST STRATEGY TURN", prompt)
+                self.assertNotIn("The user did not ask about performance", prompt)
+
+    def test_a_stutter_step_is_still_a_move(self):
+        for question in ("How do I do a stutter step?", "when should I stutter-step in this fight"):
+            with self.subTest(question=question):
+                self.assertFalse(user_wants_power_or_performance_topic(question))
+
     def test_more_real_power_questions_still_count(self):
         for question in (
             "What's the efficiency sweet spot for this game?",

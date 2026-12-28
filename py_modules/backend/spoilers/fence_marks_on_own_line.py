@@ -15,6 +15,7 @@ import re
 from backend.spoilers.code_in_a_sentence import code_marks
 from backend.spoilers.set_covers_apart import set_covers_apart
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
+from backend.spoilers.stuck_closing_mark import mark_leaves_cover_open
 
 # The model sometimes glues a fence
 # marker to the end of running prose ("The```bonsai-spoiler"), which neither this checker's own
@@ -25,25 +26,78 @@ from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 # instead of closing the intended one. This fixes that at the text level,
 # shared by response_verify.py's live and finished-reply coverers alike.
 _ANY_FENCE_MARKER_RE = re.compile(r"`{3,}")
-# A cover's name with a colon stuck to it, which makes it another name to Markdown.
-_NAME_WITH_COLON_RE = re.compile(r"((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):", re.IGNORECASE)
+_WORD_RE = re.compile(r"\w")
+# The cover's name in any spelling that is taken for it, a tail on it included ("bonsai_spoilers", "bonsai-spoiler-1").
+COVER_NAME = r"bonsai[-_]spoiler[\w-]*"
+# A cover's opening mark in any of them (tests/contracts/cover-name-spellings.json), and a colon stuck to the name.
+_COVER_NAME_RE = re.compile(rf"(`{{3,}}|~{{3,}})[ \t]*{COVER_NAME}(:?)", re.IGNORECASE)
+
+
+
+def has_cover_mark(text: str) -> bool:
+    """True when the AI drew a cover of its own somewhere in ``text``, in any spelling."""
+    return _COVER_NAME_RE.search(text) is not None
+
 
 # A bullet or a quote mark, and nothing else.
-_LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$")
+_LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 # A cover's opening mark with its first words beside it.
 _COVER_WITH_WORDS_RE = re.compile(r"(`{3,}bonsai-spoiler)[ \t]+([^`\s][^\n]*)", re.IGNORECASE)
 
 
 def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
     """The cover's words on a line of their own when they hold code: Markdown opens no block with backticks beside
-    its mark."""
+    its mark. A closing mark among them gets its line too, so it is not taken for a mark stuck to a word."""
     words = found.group(2)
     code = code_marks(words)
     closer = next((m.start() for m in _ANY_FENCE_MARKER_RE.finditer(words) if m.start() not in code), len(words))
-    return found.group(1) + "\n" + words if "`" in words[:closer] else found.group(0)
+    if "`" not in words[:closer]:
+        return found.group(0)
+    return found.group(1) + "\n" + (words[:closer] + "\n" + words[closer:] if closer < len(words) else words)
 
 
-def move_midline_fence_openers_to_line_start(text: str) -> str:
+def _spelled(found: "re.Match[str]") -> str:
+    """The mark and the one name. Anything else stuck to the name would still make it another name to Markdown, so a
+    space goes in between: a colon goes, other marks stay as words."""
+    after = found.string[found.end() : found.end() + 1]
+    gap = " " if found.group(2) or after not in ("", " ", "\t", "\r", "\n", "`", "~") else ""
+    before = found.string[found.string.rfind("\n", 0, found.start()) + 1 : found.start()]
+    # A cover of tildes glued to a sentence gets its own line; the backticks get theirs further down.
+    glued = found.group(1)[0] == "~" and before.strip() and not _LIST_OR_QUOTE_RE.match(before)
+    return ("\n" if glued else "") + found.group(1) + "bonsai-spoiler" + gap
+
+
+def spell_cover_names(text: str) -> str:
+    """``text`` with every cover's opening mark spelled the one way every reader knows. The screen does the same in
+    expandOneLineSpoilerFences.ts."""
+    return _COVER_NAME_RE.sub(_spelled, text)
+
+
+def _next_cover(text: str, words_from: int, mark: "re.Match[str]", code: set[int], length: int) -> str:
+    """What to write where ``mark`` of an open cover is thrown away: that cover's end, and the opening mark of a second
+    cover for what stands below. "" where either of the two would hold no word. ``words_from``: where the words of the
+    open cover start. ``length``: how many backticks it has."""
+    below = next((m for m in _ANY_FENCE_MARKER_RE.finditer(text, mark.end()) if m.start() not in code), None)
+    words = text[mark.end() : below.start() if below else len(text)]
+    if below and not _WORD_RE.search(words):
+        beside = text[below.end() :].split("\n", 1)[0]  # "```ini" ends no cover: it is the first of the words below
+        words = "" if beside.lstrip().lower().startswith("bonsai-") else beside
+    if not (_WORD_RE.search(words) and _WORD_RE.search(text[words_from : mark.start()])):
+        return ""
+    beside_the_mark = text[mark.end() :].split("\n", 1)[0].strip()
+    return "\n" + "`" * length + "\n" + "`" * length + "bonsai-spoiler" + "\n" * bool(beside_the_mark)
+
+
+def _part(out: list[str], parts: "list[tuple[int, str]] | None") -> "list[tuple[int, str]] | None":
+    """The cover has its end: write the marks that part it into ``out``. Gives back an empty list for the next one."""
+    for at, marks in parts or ():
+        out[at] = marks
+    return None if parts is None else []
+
+
+def move_midline_fence_openers_to_line_start(
+    text: str, answer_is_whole: bool = False, every_mark_ends: bool = False, two_covers: bool = False
+) -> str:
     """Give every ``` a line of its own, wherever the model glued one to running prose.
 
     Fixes three things at once: the marker stops showing as raw backtick text, a real
@@ -58,8 +112,20 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     block ends that block (set_covers_apart.py).
 
     A mark with a partner on its line is code in a sentence and stays where it is (code_in_a_sentence.py).
+    A mark stuck to a word may not end its cover (stuck_closing_mark.py): it goes then, and so do loose marks below
+    the cover, which would now be counted the wrong way round. ``answer_is_whole`` is True
+    only when no more of the answer can arrive. In a bullet inside a bullet, or from step 10 on, a cover's words start
+    four blanks in or more, and a mark right there is its end. Any other mark too far in to close its block goes too,
+    and behind a bullet or a quote mark the screen does see it as the cover's end: from there no mark alone ends that
+    cover, so the rest of the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks
+    what stood closed. After a mark that went, one at the very end of a live answer waits: it may start the next cover.
+
+    ``two_covers``, for the text the screen draws: where a mark of an open cover goes, that cover ends and a second one
+    holds the words below. They stay hidden, but may be the answer's own and name the thing asked about, and the screen
+    opens a cover that does: in one cover the hidden words above that mark came open with them. Only once the cover
+    has its end, and not where it ran on over the mark of another cover: until then, and there, nothing opens it.
     """
-    text = _NAME_WITH_COLON_RE.sub(r"\1 ", text)
+    text = spell_cover_names(text)
     if "```" not in text:
         return set_covers_apart(text)
     text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))
@@ -69,7 +135,15 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     open_length = 0
     in_cover = False
     open_indent = 0
+    words_at = 0  # where the words of the list item start that holds the open cover, when four blanks in or more
+    opened_at = 0  # where the line of the open block's mark starts
+    on_list = False  # that mark stood behind a bullet, a number or a quote mark
+    held = False  # a mark of that cover was thrown away as too far in: no mark alone ends it any more
+    ran_on = False  # any mark of the open cover was thrown away
+    thrown = loose = False  # a stuck mark of the open cover went; that cover has ended, and loose marks go too
     opened_behind = ""  # what stood before the open block's mark, bullets blank: a closer may stand behind the same
+    words_from = 0  # where the words of the open cover start, or of its last part
+    parts: "list[tuple[int, str]] | None" = [] if two_covers else None  # where in ``out`` to part it, once it ends
     for m in _ANY_FENCE_MARKER_RE.finditer(text):
         start, length = m.start(), len(m.group(0))
         out.append(text[pos:start])
@@ -81,15 +155,46 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
             pos = start
             continue
         indent = 0 if before.strip() else len(before)
-        if open_length and indent >= open_indent + 4 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+        too_far_in = open_length and indent >= open_indent + 4 and indent != words_at
+        if too_far_in and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            held, ran_on = held or (in_cover and on_list), ran_on or in_cover
             pos = m.end()  # too far in to close the block it stands in: the mark goes, or it would end a cover
+            if parts is not None and in_cover and (parted := _next_cover(text, words_from, m, code, open_length)):
+                parts.append((len(out), parted))
+                out.append("")
+                words_from = pos
+            continue
+        # With the stuck mark gone one mark fewer is counted: a loose one below would open a code box, where no
+        # name is covered. It goes, and so do those after it, until a mark with words beside it.
+        loose = loose and not rest_of_line.strip()
+        if loose and not open_length:
+            pos = m.end()
             continue
         named = rest_of_line.lstrip().lower().startswith("bonsai-spoiler")
+        if named and in_cover and open_length and length - open_length < 3:
+            parts = None if parts is None else []
+            words_from = len(text)  # it runs on over another cover's mark: no name opens it, so it stays one
         if named and not in_cover and length - open_length < 3:
             open_length = 0  # a cover ends the code block it stands in
         in_cover = named or (in_cover and open_length > 0)
+        if in_cover and open_length and length >= open_length and not rest_of_line.strip():
+            stuck = before.strip() and not _LIST_OR_QUOTE_RE.match(before)
+            cover = (opened_at, open_indent, open_length)
+            waits = ran_on and not answer_is_whole and not text[m.end() :].strip()
+            stays = held or waits or (stuck and mark_leaves_cover_open(text, cover, m, answer_is_whole))
+            if stays and not every_mark_ends:
+                thrown = ran_on = True
+                pos = m.end()  # the mark goes, and the words below it stay hidden
+                if parts is not None and (parted := _next_cover(text, words_from, m, code, open_length)):
+                    parts.append((len(out), parted))
+                    out.append("")
+                    words_from = pos
+                continue
         if not open_length:
-            open_indent = indent
+            words_from = m.end() + len("bonsai-spoiler")
+            opened_at, on_list, held = start - len(before), bool(_LIST_OR_QUOTE_RE.match(before)), False
+            open_indent, ran_on = indent, False
+            words_at = len(before) if on_list and named and not re.search(r"[>\t]", before) else 0
             opened_behind = re.sub(r"[^\s>]", " ", before)
         if start > 0 and text[start - 1] != "\n":
             out.append("\n")
@@ -105,10 +210,15 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
         elif not open_length:
             open_length = length
         elif length >= open_length and not rest_of_line.strip():
-            open_length = 0
+            open_length, loose, thrown = 0, thrown, False
+            parts = _part(out, parts)
         elif length - open_length >= 3 and rest_of_line.lower().startswith("bonsai-"):
             out.append("`" * open_length + "\n")
+            parts = _part(out, parts)
             pos = start + open_length
             open_length = length - open_length
+            opened_at, on_list, held, thrown = start - len(before), False, False, False
+            words_from = m.end() + len("bonsai-spoiler")
+            words_at, ran_on = 0, False
     out.append(text[pos:])
     return set_covers_apart("".join(out))

@@ -12,10 +12,11 @@
  * every row above the list is a model row less. And with the AI on a PC its "Installed 2" read as if the PC had two models.
  *
  * Until this Deck's AI has answered there is no number: "Installed: checking…", or "Installed: no answer". A 0 there read as
- * if the models were gone.
+ * if the models were gone. The PC's half is the same, "On the PC: checking…" or "On the PC: no answer", so a line about a
+ * PC's AI never names only the Deck.
  *
- * Does not: count anything (usePullModelTableData.ts and useTryOrderPlaces.ts do). Until the PC has answered its half is
- * left out, not shown as 0; the words beside "Try order for" say what is going on.
+ * Does not: count anything (usePullModelTableData.ts and useTryOrderPlaces.ts do). The words beside "Try order for" say
+ * why the PC gave none.
  */
 import { useEffect, useMemo, type ReactNode } from "react";
 import { formatSizeGb } from "../pullModelCatalog";
@@ -25,8 +26,8 @@ export type PullModelsCounts = {
   installedWord: string | null;
   installedCount: number;
   installedGb: number;
-  /** The AI runs on a PC, so "Installed" has to say which computer it means. */
-  onPc: boolean;
+  /** Null with the AI on this Deck. Otherwise how the PC's list stands, and the line has to name both computers. */
+  pcList: "loading" | "ready" | "refused" | "noAddress" | null;
   /** Null until the PC has answered. */
   pcCount: number | null;
   /** 0 when the PC told no sizes (an older Ollama): the number stands alone. */
@@ -36,12 +37,15 @@ export type PullModelsCounts = {
   sizesLive: boolean;
 };
 
+const PC_WORD = { loading: "checking…", refused: "no answer", noAddress: "no address" } as const;
+
 export function PullModelsCountLine({ counts: c }: { counts: PullModelsCounts }) {
+  const pcWord = c.pcList && c.pcList !== "ready" ? PC_WORD[c.pcList] : null;
   return (
     <div className="bonsai-pullmodels-header">
       <div className="bonsai-pullmodels-header-line">
         <span>
-          {c.onPc ? "Installed on this Deck" : "Installed"}
+          {c.pcList ? "Installed on this Deck" : "Installed"}
           {c.installedWord ? (
             <>: <b className="bonsai-pullmodels-header-unknown">{c.installedWord}</b></>
           ) : (
@@ -51,6 +55,10 @@ export function PullModelsCountLine({ counts: c }: { counts: PullModelsCounts })
         {c.pcCount !== null ? (
           <span>
             On the PC <b>({c.pcCount}){c.pcGb > 0 ? ` · ${formatSizeGb(c.pcGb)}` : ""}</b>
+          </span>
+        ) : pcWord ? (
+          <span>
+            On the PC: <b className="bonsai-pullmodels-header-unknown">{pcWord}</b>
           </span>
         ) : null}
       </div>

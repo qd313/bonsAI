@@ -59,6 +59,7 @@ from backend.ollama.ollama_reply_limits import (
 from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.answer_pieces_join import pieces_for_live_view
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.answer.copied_status_example import CopiedStatusExample
 from backend.ask.live_answer_feed import LiveAnswerFeed
 from backend.ask.ollama_loading_line import start_model_stream
 from backend.ask.ollama_stream_failures import (
@@ -68,15 +69,15 @@ from backend.ask.ollama_stream_failures import (
     REST_TOO_SLOW,
     broke_off,
     cancelled_reply,
+    ended_early_reply,
+    failed_call_reply,
     http_error_reply,
-    request_failed_reply,
     streamed_error_reply,
-    timed_out_reply,
-    url_error_reply,
     why_it_broke,
 )
 from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
+from backend.ollama.ollama_keep_alive_rule import ai_is_on_this_deck
 from backend.ollama.token_accounting_service import known_window_tokens, resolve_window_tokens
 from backend.ask.ollama_window_fit import (
     MIN_VISIBLE_NUM_PREDICT,
@@ -252,6 +253,8 @@ def _stream_ollama_chat_once(
     )
     # What the model has written in this piece so far: read at a Stop too, so a later piece's words are not lost.
     deltas: list[str] = []
+    wrote = bool(raw_prefix.strip())  # whether the AI wrote any of the answer, also what is held back or never shown
+    opening = CopiedStatusExample(messages, first_piece=not raw_prefix)
     waiting = start_model_stream(ask_mode, think_wire)  # told the first word, and Ollama's own times at the end
     req = urllib.request.Request(
         url,
@@ -318,7 +321,7 @@ def _stream_ollama_chat_once(
 
                 def _apply_stream_obj(jo: dict) -> None:
                     nonlocal stream_err_txt, done_flag, local_first_thinking_ts, local_frozen_seconds
-                    nonlocal streamed_chars, cut_off, loop_seen, loop_check_at
+                    nonlocal streamed_chars, cut_off, loop_seen, loop_check_at, wrote
                     err_any = jo.get("error")
                     if err_any is not None:
                         if isinstance(err_any, dict):
@@ -334,6 +337,7 @@ def _stream_ollama_chat_once(
                     got_thinking = isinstance(mt, str) and bool(mt)
                     if got_content:
                         streamed_chars += len(mc)
+                        wrote = wrote or not mc.isspace()
                     if got_thinking:
                         streamed_chars += len(mt)
                     if streamed_chars > MAX_STREAM_ANSWER_CHARS and cut_off is None:
@@ -343,7 +347,7 @@ def _stream_ollama_chat_once(
                         if local_first_thinking_ts is None:
                             local_first_thinking_ts = time.monotonic()
                     if got_content:
-                        deltas.append(mc)
+                        deltas.append(opening.feed(mc))
                         # First answer chunk of the whole exchange: freeze the "first thinking to
                         # first answer" clock right here. A thinking chunk that arrives later is
                         # still appended to the buffer, but this number does not move again — the
@@ -360,6 +364,7 @@ def _stream_ollama_chat_once(
                         waiting.heard(got_thinking, deltas)
                         feed.piece()
                     if jo.get("done"):
+                        deltas.append(opening.rest())
                         done_flag = True
                         for _k in ("done_reason", "eval_count", "prompt_eval_count", "load_duration", "prompt_eval_duration"):
                             if jo.get(_k) is not None:
@@ -433,28 +438,21 @@ def _stream_ollama_chat_once(
                     if isinstance(jo_tail, dict):
                         _apply_stream_obj(jo_tail)
                 if stream_err_txt:
-                    return broke_off(streamed_error_reply(model_name, stream_err_txt), REST_ERROR, deltas)
+                    return broke_off(streamed_error_reply(url, model_name, stream_err_txt), REST_ERROR, deltas, wrote)
                 if not done_flag:
-                    assistant_so_far = "".join(deltas)
-                    if assistant_so_far.strip():
-                        msg = (
-                            f"Ollama stream ended before completion for model '{model_name}'. "
-                            "Partial output was not used as the final answer."
-                        )
-                    elif any(isinstance(m, dict) and m.get("images") for m in messages):
+                    if not wrote and any(isinstance(m, dict) and m.get("images") for m in messages):
                         # A picture in the request and nothing back: the AI's picture reader
                         # gave up (the Deck's graphics chip ran out of memory). Say what to try.
-                        msg = (
-                            "The picture was too big for the AI to read. Close your game, or set "
-                            "Picture quality to Save memory in Settings. Then ask again."
-                        )
+                        # Closing the game only frees memory for an AI on this Deck, not one on a PC.
+                        advice = "Close your game, or set" if ai_is_on_this_deck(url) else "Set"
+                        ended = {"success": False, "response": (
+                            f"The picture was too big for the AI to read. {advice} Picture quality to "
+                            "Save memory in Settings. Then ask again."
+                        )}
                     else:
-                        msg = (
-                            f"Ollama returned an incomplete stream for model '{model_name}' "
-                            "(no completion marker and no assistant text)."
-                        )
-                    logger.warning("ask_ollama: %s", msg)
-                    return broke_off({"success": False, "response": msg}, REST_LOST, deltas)
+                        ended = ended_early_reply(url, model_name)
+                    logger.warning("ask_ollama: stream ended early wrote=%s: %s", wrote, ended["response"])
+                    return broke_off(ended, REST_LOST, deltas, wrote)
                 assistant_raw = "".join(deltas)
                 # A soft continue: the model re-opens the hidden block it was cut inside (keep one
                 # opener) and often writes again text it already wrote (keep it once).
@@ -523,30 +521,32 @@ def _stream_ollama_chat_once(
     except urllib.error.HTTPError as e:
         body = read_error_body(e)
         logger.warning(
-            "ask_ollama: HTTPError code=%s model=%s body_len=%d",
+            "ask_ollama: HTTPError code=%s model=%s body_len=%d body=%s",
             e.code,
             model_name,
             len(body),
+            body[:4000],
         )
         unsupported = _is_thinking_unsupported_error(e.code, body)
-        return broke_off(http_error_reply(e.code, body, model_name, unsupported), REST_ERROR, deltas)
+        return broke_off(http_error_reply(url, e.code, body, model_name, unsupported), REST_ERROR, deltas, wrote)
     except urllib.error.URLError as e:
         if _should_cancel():
             # A Stop before the first word shuts the socket under the blocked call, which urllib
             # reports as a dropped connection. That is the Stop working, not a failure.
             logger.info("ask_ollama: connection ended by cancel model=%s (%s)", model_name, e)
             return cancelled_reply("".join(deltas))
-        return broke_off(url_error_reply(e.reason, model_name, request_timeout_seconds), why_it_broke(e), deltas)
-    except (TimeoutError, socket.timeout):
+        logger.warning("ask_ollama: could not connect model=%s: %s", model_name, e)
+        return broke_off(failed_call_reply(url, e, model_name, request_timeout_seconds), why_it_broke(e), deltas, wrote)
+    except (TimeoutError, socket.timeout) as e:
         if _should_cancel():
             return cancelled_reply("".join(deltas))
-        return broke_off(timed_out_reply(model_name, request_timeout_seconds), REST_TOO_SLOW, deltas)
+        return broke_off(failed_call_reply(url, e, model_name, request_timeout_seconds), REST_TOO_SLOW, deltas, wrote)
     except Exception as e:
         if cancel_requested and cancel_requested():
             logger.info("ask_ollama: treating error as cancel model=%s err=%s", model_name, e)
             return cancelled_reply("".join(deltas))
         logger.exception("ask_ollama: unexpected error model=%s", model_name)
-        return broke_off(request_failed_reply(model_name), why_it_broke(e), deltas)
+        return broke_off(failed_call_reply(url, e, model_name, request_timeout_seconds), why_it_broke(e), deltas, wrote)
     finally:
         if on_connection_opened is not None:
             try:

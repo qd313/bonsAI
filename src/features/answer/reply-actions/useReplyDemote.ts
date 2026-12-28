@@ -32,6 +32,7 @@ import {
   type ReplyDemoteActions,
   type ReplyDemoteState,
 } from "./kbDemoteRows";
+import { failureText } from "../../../shared/failureWords";
 
 export type UseReplyDemoteArgs = {
   /** The answer on screen. A new one starts the rows over. */
@@ -120,8 +121,8 @@ export function useReplyDemote(a: UseReplyDemoteArgs): ReplyDemote {
       });
       const { problem, took } = await sendDemotes(demoteNote, picked, reason, false);
       if (!problem) return;
-      if (took.length) show(key, { phase: "done", reason, picked: took, error: `Could not mark every note: ${problem}` });
-      else show(key, { phase: "reasons", reason, error: `Could not mark the note: ${problem}` });
+      if (took.length) show(key, { phase: "done", reason, picked: took, error: failureText("Could not mark every note.", problem) });
+      else show(key, { phase: "reasons", reason, error: failureText("Could not mark the note.", problem) });
     },
     [demoteNote, lastExchange?.question, lastRequestId, replyKey, show]
   );
@@ -148,7 +149,7 @@ export function useReplyDemote(a: UseReplyDemoteArgs): ReplyDemote {
       show(key, { phase: "reasons", reason: was.reason });
       /* A failed undo keeps the marked line for the notes still marked, so a second Undo takes back only those. */
       void sendDemotes(demoteNote, was.picked, was.reason, true).then(({ problem, failed }) => {
-        if (problem) show(key, { phase: "done", reason: was.reason, picked: failed, error: `Could not undo: ${problem}` });
+        if (problem) show(key, { phase: "done", reason: was.reason, picked: failed, error: failureText("Could not undo.", problem) });
       });
     },
   };

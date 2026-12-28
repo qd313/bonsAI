@@ -203,7 +203,7 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 **The connection line:** With **Run the AI on this Deck** on, opening the **AI** tab quietly checks the local AI. The line reads "Connected to this Deck's AI" with the version and the model count, or "Not reachable: Test again". Press A on it to check again.
 
 **Keeping Ollama and models up to date:**
-- **Update the AI** (or **Install Ollama**, when Ollama is not reachable yet) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
+- **Update the AI** (**Install Ollama** on a Deck with no AI yet, **Repair the AI** while the installed one does not answer: it is stopped and started again, and your models stay) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
 - While it runs, the buttons give way to one card. It says what is downloading, how far it has got and from which sites. **Cancel** is at its top right. A Cancel in the first half second after the press is ignored, so a double press cannot start the job and stop it.
 - If you fold the section shut, scroll away or open another tab, a bar at the bottom of the panel shows the same job with its own **Cancel**. Press **Down** to the bottom of any tab to reach it, then A. Only A on a **Cancel** stops a job. X does not.
 - The raw installer lines are not shown on the tab. They are in the plugin's log.
@@ -251,8 +251,8 @@ A box lists where each download comes from and its size before anything starts. 
 bonsAI sorts models by family name. Where the licence depends on size, it also reads the size in the tag. It goes by the name only. This is a guide, not legal advice. Families were checked on 2026-09-29 against each model's Ollama page and its maker's model card on Hugging Face. The exact tags in the table's last notes were checked on 2026-11-17.
 
 The three levels:
-- **Open source only (recommended)**. It is the default.
-- **Also try open-weight models**.
+- **Open source only**. It is the default, and the recommended one.
+- **Also open-weight models**.
 - **Any installed model**: every model you have installed, also ones bonsAI does not know. Turn on **Use models bonsAI does not know** under **Advanced**. That turns **Open source only** off.
 
 In the AI models box, the **Open source only** switch moves between the first two levels. A model outside your level is dimmed, never hidden. **Advanced** has a **Read model policy (README)…** button that opens the guide's [AI models and licences](guide.md#ai-models-and-licences) section.
@@ -287,7 +287,7 @@ In the AI models box, the **Open source only** switch moves between the first tw
 
 **Why:** Ollama needs the **exact tag**. A tag such as `gemma4:4b` is not in Ollama's public library. These tags are: `gemma4:e2b-it-qat` (the starter model), `gemma4:e2b` (used when the QAT tag is missing from the registry), `gemma4:e4b-it-qat`, `gemma4:12b-it-qat` and `gemma4:latest` (the same as `gemma4:e4b`, and bigger).
 
-**Fix:** Pull the model from the AI models box. Pick it from the list, or use **Type a name** and give the exact tag. Gemma 4 tags work at **Open source only**. Gemma 3 and older need **Also try open-weight models**.
+**Fix:** Pull the model from the AI models box. Pick it from the list, or use **Type a name** and give the exact tag. Gemma 4 tags work at **Open source only**. Gemma 3 and older need **Also open-weight models**.
 
 **Checks:**
 1. List what is installed: `curl -s http://127.0.0.1:11434/api/tags` (or your PC's address).
@@ -538,7 +538,7 @@ When you ask about frame rate or battery life, bonsAI may suggest a power limit,
 | `~/.bonsai/proton_experiment_journal.json` | Left over from a removed feature. Safe to delete |
 
 In Settings, under **Reset and developer**, there are two buttons:
-- **Clear cache...** asks "Clear session cache?". It clears the **current session** from memory (your input, the reply, the thread, branches, attachments, timers). It does not touch `settings.json`, Ollama or picture files on disk.
+- **Clear session...** asks "Clear this session?". It clears the **current session** from memory (your input, the reply, the thread, branches, attachments, timers). It does not touch `settings.json`, Ollama or picture files on disk.
 - **Clear all data...** asks "Clear all plugin data?" and puts bonsAI back to a **fresh install**. Its action button is **Clear all data**, and it reads "Clearing…" while it works. This can take minutes, because it deletes models. The box stays up and ignores Cancel until it is done. It:
   - wipes everything in `~/homebrew/settings/bonsAI/` (settings, permissions, chats, notes, voice files, feedback log, search packs, checklist session) and writes the defaults again,
   - clears `~/homebrew/data/bonsAI/` and the log files in `~/homebrew/logs/bonsAI/`,

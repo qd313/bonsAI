@@ -31,6 +31,8 @@ export type MdnsDiscoveryResult = {
   ok?: boolean;
   hosts?: MdnsOllamaHost[];
   error?: string;
+  /** The real error under `error`, in its own words, when something was thrown. */
+  detail?: string;
   hint?: string;
 };
 

@@ -31,7 +31,7 @@ import re
 # The lines the plugin puts under an answer (or above one that sits whole inside a cover): the safety
 # line of destructive_advice_guard, in its old words too, and the three notes lines of
 # kb_not_in_notes_notice. The tests build them with the real functions, so a change there is caught.
-_NOTES_LINE = r"\*(?:Not in my notes —|No close match in my notes,|No notes for this game —)[^\n]*\*"
+_NOTES_LINE = r"\*(?:Not in my notes(?: —|\.)|No close match in my notes,|No notes for this game —)[^\n]*\*"
 _PLUGIN_LINES = re.compile(
     r"\n\n—\n\*\*bonsAI safety check:\*\*[^\n]*"
     rf"|\n\n—\n{_NOTES_LINE}"

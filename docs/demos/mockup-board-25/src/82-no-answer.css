@@ -1,0 +1,34 @@
+<style>
+/* Board 25, tab 2. Every name starts with s2. Sizes and colours: OllamaLocalSetupBlock.tsx, OllamaModelsButton.tsx, OllamaConnectionLine.tsx, JobCard.tsx. */
+.v.s2 { position: relative; }
+.v .s2-pane { padding-top: 8px; }
+.s2-body { display: grid; gap: 8px; min-width: 0; }
+.s2-body > * { min-width: 0; }
+.v .s2-lab { font-size: 11px; color: #9fb7d5; } .s2-lab b { font-weight: 600; letter-spacing: .03em; color: #b8c6d6; margin-right: 8px; }
+.s2-teal { width: 100%; min-height: 36px; border-radius: 4px; border: 1px solid rgba(56,189,248,.55); background: linear-gradient(180deg, #1d4a5c, #14323f); color: #e0f2fe !important; font-size: 11px !important; font-weight: 600 !important; cursor: pointer; }
+.s2-models { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; font-size: 11px; font-weight: 600; }
+.s2-models span { flex: none; } .s2-models em { flex: 1 1 auto; min-width: 0; font-style: normal; font-weight: 400; color: #9fb7d5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .s2-models i { flex: none; font-style: normal; color: #9ce7ff; }
+.v .s2-idle { font-size: 10px; line-height: 1.35; color: #8fa0b4; margin-top: -2px; }
+.s2-line { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); color: #e8eef5; text-align: left; cursor: pointer; }
+.s2-line > i:first-child { flex: none; width: 9px; height: 9px; border-radius: 50%; } .s2-line > i:last-child { flex: none; width: 16px; height: 16px; color: #9ce7ff; }
+.s2-line span { flex: 1 1 auto; min-width: 0; } .s2-line b, .s2-line small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s2-line b { font-size: 12px; line-height: 15px; font-weight: 600; } .s2-line small { font-size: 10px; line-height: 13px; color: #9fb7d5; }
+.s2-job { padding: 8px 10px 9px; border-radius: 4px; border: 1px solid rgba(56,189,248,.35); background: #101b25; display: grid; gap: 4px; font-size: 10px; color: #9fb7d5; }
+.s2-job > div { display: flex; justify-content: space-between; align-items: center; } .s2-job b { font-size: 12px; color: #fff; } .s2-job span { padding: 3px 9px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); color: #e8eef5; font-size: 11px; }
+.s2-job > i { height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; } .s2-job u { display: block; width: 34%; height: 100%; background: #38bdf8; border-radius: 2px; animation: s2-run 1.9s ease-in-out infinite; }
+.v .s2-job p { color: #dce8f4; } .v .s2-job p.far { color: #9fb7d5; }
+@keyframes s2-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.s2-over { position: absolute; inset: 0; z-index: 4; display: grid; align-items: center; background: rgba(4,7,10,.78); }
+.s2-box { margin: 0 4px; padding: 14px 13px; border: 1px solid #2a333e; background: #0e141b; display: grid; gap: 8px; }
+.s2-box h5 { margin: 0; font-size: 14px; font-weight: 700; color: #fff; } .v .s2-box p { font-size: 12px; line-height: 1.45; color: #9fb7d5; }
+.s2-box .v-btn { background: #31353c; border-color: transparent; border-radius: 2px; min-height: 32px; }
+.s2-arrow { flex: none; width: 16px; height: 16px; padding: 3px; margin: -3px 0 -3px -3px; border: 0; border-radius: 4px; background: none; color: rgba(255,255,255,.45) !important; cursor: pointer; position: relative; }
+.s2-arrow::after { content: ""; position: absolute; inset: -14px; }
+.s2-arrow.hot { color: #fff !important; }
+.s2-ask { display: block; margin: 8px 0 1px -7px; min-height: 28px; padding: 5px 12px; border-radius: 7px; border: 1px solid rgba(120,155,198,.45); background: #15222e; color: #e8eef5; font-weight: 600 !important; cursor: pointer; }
+/* round two: plain words and the error. The error has even letters, as in a log */
+.v .v-a p.s2-err, .v .s2-list p.s2-err { font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace; font-size: 10px; line-height: 1.4; color: #9fb0ab; overflow-wrap: anywhere; }
+.v .v-a p.s2-err.top, .v .s2-list p.s2-err.top { font-size: 11px; color: #f0c0b8; }
+.s2-list { padding: 10px; display: grid; gap: 8px; } .s2-list h5 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; } .s2-row { display: flex; align-items: center; gap: 9px; } .s2-row > div { min-width: 0; display: grid; gap: 2px; } .v .s2-row p { font-size: 11px; line-height: 1.35; color: #c3d0dd; }
+@media (prefers-reduced-motion: reduce) { .s2-job u { animation: none; } }
+</style>

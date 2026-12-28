@@ -11,53 +11,46 @@ import {
 describe("prepareStreamMarkdown", () => {
   it("returns live prose tail with stay-open bold", () => {
     const r = prepareStreamMarkdown("**Hello wor");
-    expect(r.closedBlocks).toEqual([]);
-    expect(r.waitChip).toBeNull();
-    expect(r.liveTail).toBe("**Hello wor**");
+        expect(r.waitChip).toBeNull();
+    expect(r.shown).toBe("**Hello wor**");
   });
 
   it("masks open spoiler fence body (S1)", () => {
     const t = "Hint.\n\n```bonsai-spoiler\nBoss name\nPhase 2";
     const r = prepareStreamMarkdown(t);
-    expect(r.closedBlocks).toEqual(["Hint."]);
+    expect(r.shown).toBe("Hint.");
     expect(r.waitChip).toEqual({ kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL });
-    expect(r.liveTail).toBeNull();
     expect(JSON.stringify(r)).not.toContain("Boss name");
   });
 
   it("shows fence wait chip for open json fence (F2)", () => {
     const t = "Before.\n\n```json\n{\"tdp_watts\": 12";
     const r = prepareStreamMarkdown(t);
-    expect(r.closedBlocks).toEqual(["Before."]);
+    expect(r.shown).toBe("Before.");
     expect(r.waitChip).toEqual({ kind: "fence", label: FENCE_STREAM_WAIT_LABEL });
-    expect(r.liveTail).toBeNull();
     expect(JSON.stringify(r)).not.toContain("tdp_watts");
   });
 
-  it("moves closed fence into closedBlocks when fence completes", () => {
+  it("draws the words, a finished block and the words after it, all as written", () => {
     const t = "Intro.\n\n```json\n{\"a\":1}\n```\n\nAfter.";
     const r = prepareStreamMarkdown(t);
-    expect(r.closedBlocks.length).toBeGreaterThanOrEqual(2);
-    expect(r.closedBlocks.some((b) => b.includes("```json"))).toBe(true);
+    expect(r.shown).toBe(t);
     expect(r.waitChip).toBeNull();
-    expect(r.liveTail).toBe("After.");
   });
 
-  it("keeps complete spoiler fence in closedBlocks after close", () => {
+  it("keeps a finished cover, with the words before and after it", () => {
     const t = "Hint.\n\n```bonsai-spoiler\nSecret\n```\n\nDone.";
     const r = prepareStreamMarkdown(t);
-    expect(r.closedBlocks.some((b) => b.includes("bonsai-spoiler") && b.includes("Secret"))).toBe(
-      true
-    );
+    expect(r.shown).toBe(t);
     expect(r.waitChip).toBeNull();
   });
 
   it("hands the scramble the live tail as written, before the stay-open closers are added", () => {
-    expect(prepareStreamMarkdown("**Hello wor").liveTailRaw).toBe("**Hello wor");
-    expect(prepareStreamMarkdown("Before.\n\n```json\n{").liveTailRaw).toBeNull();
+    expect(prepareStreamMarkdown("**Hello wor").shownRaw).toBe("**Hello wor");
+    expect(prepareStreamMarkdown("Before.\n\n```json\n{").shownRaw).toBe("Before.");
     const spoiler = "Hint.\n\n```bonsai-spoiler\nFocus *the weak";
-    expect(prepareStreamMarkdown(spoiler, { unwrapOpenSpoilerFence: () => true }).liveTailRaw).toBe(
-      "Focus *the weak"
+    expect(prepareStreamMarkdown(spoiler, { unwrapOpenSpoilerFence: () => true }).shownRaw).toBe(
+      "Hint.\n\nFocus *the weak"
     );
   });
 
@@ -65,14 +58,14 @@ describe("prepareStreamMarkdown", () => {
     const t = "Hint.\n\n```bonsai-spoiler\nFocus fire the weak point while kiting";
     const r = prepareStreamMarkdown(t, { unwrapOpenSpoilerFence: () => true });
     expect(r.waitChip).toBeNull();
-    expect(r.liveTail).toBe("Focus fire the weak point while kiting");
+    expect(r.shown).toBe("Hint.\n\nFocus fire the weak point while kiting");
   });
 
   it("still masks an open spoiler fence when the caller says it does not qualify", () => {
     const t = "Hint.\n\n```bonsai-spoiler\nSecret ending";
     const r = prepareStreamMarkdown(t, { unwrapOpenSpoilerFence: () => false });
     expect(r.waitChip).toEqual({ kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL });
-    expect(r.liveTail).toBeNull();
+    expect(r.shown).toBe("Hint.");
     expect(JSON.stringify(r)).not.toContain("Secret ending");
   });
 
@@ -86,7 +79,12 @@ describe("prepareStreamMarkdown", () => {
     const t = "Before.\n\n```json\n{\"tdp_watts\": 12";
     const r = prepareStreamMarkdown(t, { unwrapOpenSpoilerFence: () => true });
     expect(r.waitChip).toEqual({ kind: "fence", label: FENCE_STREAM_WAIT_LABEL });
-    expect(r.liveTail).toBeNull();
+    expect(r.shown).toBe("Before.");
+  });
+
+  it("closes a bold mark in the arriving words only, and reads no marks inside a finished block", () => {
+    const t = "Hint.\n```\na * b\n```\nNow **press";
+    expect(prepareStreamMarkdown(t).shown).toBe(`${t}**`);
   });
 });
 
@@ -171,18 +169,16 @@ describe("streaming fences other than three backticks", () => {
 
   it("masks an open ~~~ hidden block, blank lines and all", () => {
     const r = prepareStreamMarkdown(`Hint.\n\n${T}bonsai-spoiler\nBoss name\n\nPhase 2`);
-    expect(r.closedBlocks).toEqual(["Hint."]);
+    expect(r.shown).toBe("Hint.");
     expect(r.waitChip).toEqual({ kind: "spoiler", label: SPOILER_STREAM_MASK_LABEL });
-    expect(r.liveTail).toBeNull();
     expect(JSON.stringify(r)).not.toContain("Boss name");
   });
 
   it("closes a ~~~ block into one closed piece, blank line inside, and goes on with the prose", () => {
     const block = `${T}bonsai-spoiler\nBoss name\n\nPhase 2\n${T}`;
     const r = prepareStreamMarkdown(`Hint.\n\n${block}\n\nAfter it`);
-    expect(r.closedBlocks).toEqual(["Hint.", block]);
+    expect(r.shown).toBe(`Hint.\n\n${block}\n\nAfter it`);
     expect(r.waitChip).toBeNull();
-    expect(r.liveTail).toBe("After it");
   });
 
   it("does not let a ``` line close a ~~~ block", () => {
@@ -197,7 +193,7 @@ describe("streaming fences other than three backticks", () => {
     expect(JSON.stringify(open)).not.toContain("Phase 2");
     const block = `${F4}bonsai-spoiler\nBoss name\n${F}\nPhase 2\n${F4}`;
     const done = prepareStreamMarkdown(`Hint.\n\n${block}\n\nAfter`);
-    expect(done.closedBlocks).toEqual(["Hint.", block]);
+    expect(done.shown).toBe(`Hint.\n\n${block}\n\nAfter`);
   });
 
   it("shows the code wait chip for an open ~~~ code block", () => {
@@ -208,7 +204,7 @@ describe("streaming fences other than three backticks", () => {
   it("streams an open ~~~ hidden block as prose when the turn unwraps it", () => {
     const r = prepareStreamMarkdown(`${T}bonsai-spoiler\nBoss name`, { unwrapOpenSpoilerFence: () => true });
     expect(r.waitChip).toBeNull();
-    expect(r.liveTail).toBe("Boss name");
+    expect(r.shown).toBe("Boss name");
   });
 
   it("does not count a closing mark glued onto a sentence as a closer", () => {

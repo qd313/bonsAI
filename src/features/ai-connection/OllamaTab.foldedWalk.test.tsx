@@ -200,7 +200,7 @@ describe("the folded Ollama tab, every section open", () => {
     expect(seen.has("Terse mode")).toBe(false);
     expect(seen.get("Run the AI on this Deck")).toBe("Run the AI on this DeckOff: use a PC on your home network. On: AI runs on this device.");
     expect(seen.get("Use the knowledge base")).toMatch(/Answers lean on notes saved on this Deck\./);
-    expect(seen.get("AI models")).toBe("");
+    expect(seen.get("AI models")).toBe("AI modelsRecommended. Uses only models with an open-source license.");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
     w.unmount();
   });

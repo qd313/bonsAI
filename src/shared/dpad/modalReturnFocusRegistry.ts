@@ -100,6 +100,8 @@ export type ModalReturnFocusId =
   /** Settings -> Data's two confirm-modal openers. */
   | "settings-clear-cache"
   | "settings-clear-all-data"
+  /** About's Answer language row, for Steam's own list of languages (languageRowReturn.ts). */
+  | "settings-answer-language"
   /** The Session context strip's own Clear button. */
   | "session-context-clear"
   /**
@@ -125,10 +127,16 @@ export type ModalReturnFocusId =
  */
 export type ModalReturnTransfer = (() => boolean) & { drawnNow?: () => HTMLElement | null };
 
-/* The chat's name row is drawn again only once the chats are read: on the Deck the three short tries had
-   all passed by then, and the ring stayed on Quick Access's own heading. Every tenth of a second for 2.7
-   seconds: with growing gaps the name could stand there for most of a second before the next try. */
-const DRAWN_LATE_DELAYS_MS = [0, ...Array<number>(27).fill(100)];
+/* Such a target is drawn when the new screen is: soon as a rule, a second or two later when a list has to be
+   read first (the three short tries had all passed by then on the Deck, and the ring stayed on Quick Access's
+   own heading). So for 2.7 seconds: every twentieth of a second at first, then every tenth. */
+const DRAWN_LATE_DELAYS_MS = [0, ...Array<number>(20).fill(50), ...Array<number>(17).fill(100)];
+
+/** After such a return, how often and how many times to look whether Steam moved the ring off again. */
+const HOLD_CHECK_MS = 100;
+const HOLD_CHECKS = 10;
+/** A ring that will not stay is not fought over for ever. */
+const HOLD_MAX_TAKES = 3;
 
 const owners = new Map<ModalReturnFocusId, HTMLElement>();
 const transfers = new Map<ModalReturnFocusId, ModalReturnTransfer>();
@@ -198,6 +206,32 @@ export function restoreModalReturnFocus(): boolean {
 }
 
 /**
+ * In: the target a return has just landed on, and the watch for the person's own presses.
+ * Out: nothing. For a second the ring is put back on the target whenever it has left it with no press heard:
+ * Steam still places the ring on the freshly built tab heading a third of a second after a box closes, which
+ * can be later than a quick return.
+ * Can go wrong: nothing. It ends at the first press, when another box opens, and with Quick Access closed.
+ */
+function keepTheRingThere(id: ModalReturnFocusId, person: ReturnType<typeof watchForThePerson>): void {
+  let checksLeft = HOLD_CHECKS;
+  let takes = 0;
+  const check = () => {
+    const transfer = transfers.get(id);
+    checksLeft -= 1;
+    if (checksLeft < 0 || takes >= HOLD_MAX_TAKES || person.pressed() || pendingReturn || !transfer?.drawnNow) {
+      return person.stop();
+    }
+    const el = transfer.drawnNow();
+    if (el && getUiDocument().visibilityState === "visible" && !elementHasGamepadFocus(el)) {
+      takes += 1;
+      transfer();
+    }
+    window.setTimeout(check, HOLD_CHECK_MS);
+  };
+  window.setTimeout(check, HOLD_CHECK_MS);
+}
+
+/**
  * In: an optional callback to report what happened, and the delays (in
  * milliseconds) to wait between tries — three tries by default.
  * Out: nothing directly; the callback, if given, is told whether focus
@@ -227,8 +261,9 @@ export function restoreModalReturnFocusWithRetry(
   const person = watchForThePerson();
   let index = 0;
   const done = (claimed: boolean, attempts: number) => {
-    person.stop();
     pendingReturn = null;
+    if (claimed && transfers.get(id)?.drawnNow) keepTheRingThere(id, person);
+    else person.stop();
     onResult?.(claimed, attempts);
   };
   const attempt = () => {

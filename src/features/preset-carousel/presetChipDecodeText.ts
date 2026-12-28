@@ -52,12 +52,13 @@ export const PRESET_DECODE_CARET_CHAR = "▋";
  * would run past the end of the scramble layer and be cut off mid-glyph. The layer is clipped to the
  * width of the real words (presetChipButton.tsx), so the glyphs never change the
  * chip's width; half-width ones keep the scramble looking like the letters it will become.
+ * No vowels: random letters with vowels among them now and then spell a real word.
  */
 const PRESET_DECODE_GLYPH_POOL: string = (() => {
   let pool = "";
   for (let code = 0x21; code <= 0x7e; code += 1) pool += String.fromCharCode(code);
   for (let code = 0xff66; code <= 0xff9d; code += 1) pool += String.fromCharCode(code);
-  return pool;
+  return pool.replace(/[aeiou]/gi, "");
 })();
 
 function randomDecodeGlyph(): string {

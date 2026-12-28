@@ -16,10 +16,10 @@ hands this file a finished prompt to send. Does not decide WHETHER a chat has ou
 room or write its summary -- that is chat_summary_service.py, which this file only calls.
 
 How it works:
-1. Load settings and work out the roleplay character voice, if any, with one call to
-   `build_roleplay_system_suffix_meta()`. This only happens once per question on purpose: the
-   "surprise me" random character rolls a dice, and calling it twice would pick two different
-   characters for the same reply — one for an early status message, one for the real answer.
+1. Load settings and take the roleplay character voice the request already picked (``roleplay_meta``).
+   Only a caller with none has one picked here, with `build_roleplay_system_suffix_meta()`. The pick
+   happens once per question on purpose: the "surprise me" random character rolls a dice, and calling
+   it twice would give two different characters -- one that wrote the answer, one the rest goes by.
 2. Prepare any attached screenshots and build the system prompt (the instructions sent to the
    model along with the question), then, if a character voice was chosen, append it with
    `apply_roleplay_to_system_content()`.
@@ -75,6 +75,7 @@ from backend.ask.answer_plan import GLANCE, AnswerPlan, length_and_thinking
 from backend.ask.ask_payload import screen_ask_attachments
 from backend.knowledge.knowledge_base_glossary import glossary_for_prompt
 from backend.chats.chat_memory_step import add_chat_memory_to_prompt
+from backend.ask.no_models_reply import no_models_message, own_error_message
 from backend.ask.ollama_ask_extras import (
     build_ollama_request_extras,
     resolve_ask_model_routing,
@@ -98,7 +99,6 @@ from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
 from backend.ollama.ollama_memory_guard import ask_memory_warning, log_memory_after_answer
 from backend.prompts.reply_language_service import resolve_effective_reply_language
 from backend.ollama.ollama_routing import (
-    ai_not_set_up_message,
     is_ollama_model_missing_error,
     no_installed_routing_models_message,
 )
@@ -138,6 +138,7 @@ async def run_ask_ollama(
     courtesy_turn: bool = False, turn_flags: Collection[str] = (),
     answer_plan: Optional[AnswerPlan] = None,
     names_to_cover: Collection[str] = (),
+    roleplay_meta: Any = None,
 ) -> dict[str, Any]:
     """Orchestrate attachment prep, prompt assembly, and model fallback request execution.
 
@@ -159,6 +160,9 @@ async def run_ask_ollama(
     ``names_to_cover``: the names the live answer and thinking are covered by beside those in the text sent
     (``build_live_spoiler_cover``). They never go to the AI.
 
+    ``roleplay_meta``: the character the request picked for this question. None (a script or a test
+    calling on its own): picked here.
+
     ``question_for_display``: the person's own words, exactly as the sanitizer passed them along,
     before the caller may have added a reply_followup chip header or a bare follow-up's own
     reminder text onto ``question`` for the model's benefit. Falls back to ``question`` itself
@@ -173,10 +177,9 @@ async def run_ask_ollama(
 
     url = plugin_inst._build_ollama_chat_url(pc_ip)
     settings = await plugin_inst.load_settings()
-    # Resolved once, before anything reads it. ai_character_random defaults *on* and calls
-    # random.choice, so a second call here would roll a different character -- and this function
-    # would make two, one for the screenshot_prep blurb and one for the reply's actual voice.
-    rp_meta = build_roleplay_system_suffix_meta(settings, ask_mode)
+    # The character the request already picked (roleplay_meta), else picked here, once. A random
+    # character rolls afresh each call, and the request goes by its pick: the Spy's lies above all.
+    rp_meta = roleplay_meta or build_roleplay_system_suffix_meta(settings, ask_mode)
     # Refuses pictures here too when the permission is off: see screen_ask_attachments().
     normalized_attachments, attachment_paths, refused = screen_ask_attachments(settings, attachments)
     if refused:
@@ -275,6 +278,8 @@ async def run_ask_ollama(
     cover_ending = ending_cover_applies(
         display_question, consent=strategy_spoiler_consent, title_profile=strategy_title_profile
     )
+    if cover_ending:
+        cover_live_spoilers = cover_live_spoilers.for_an_ending()
 
     # The model choice comes before the memory step: it only reads settings, installed models,
     # a pin and whether images are attached, and the memory step
@@ -321,15 +326,15 @@ async def run_ask_ollama(
         reply_language=reply_language,
     )
     ollama_extras["ask_diagnostics"] = ask_diagnostics
+    ollama_extras["whole_answer_covered"] = cover_ending  # whatever becomes of the answer
     if not installed_tags:
-        # Ollama is not installed or cannot be reached: whatever the try order or the policy tier
-        # says, there is no model to try. Say the AI is not set up (the screen offers a button to
-        # the Ollama tab on this opening); a tier message would describe a case that cannot occur
-        # here, since models installed on the host are always tried.
+        # Whatever the try order or the policy tier says, there is no model to try: a tier message
+        # would describe a case that cannot occur here. Say that the AI is not set up, or, when it is
+        # and the read of its list failed (a busy AI), that no answer arrived and why.
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return {
             "success": False,
-            "response": ai_not_set_up_message(),
+            "response": no_models_message(ollama_host, ollama_base),
             "model_policy_disclosure": None,
             **ollama_extras,
         }
@@ -539,11 +544,11 @@ async def run_ask_ollama(
 
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return words_read or last_failure
-    except Exception:
+    except Exception as exc:
         logger.exception("Ollama request failed")
         return {
             "success": False,
-            "response": "Ollama request failed. Check connection, model names, and the Deck plugin log.",
+            "response": own_error_message(exc),
             **ollama_extras,
         }
     finally:

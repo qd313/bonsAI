@@ -38,6 +38,26 @@ class OtherGameNamedTests(unittest.TestCase):
             self.assertEqual(other_game_named_in(q), "", q)
 
 
+class GodOfWarTests(unittest.TestCase):
+    """"God of War" also is what a story calls a god, so it counts only with no "the" or "a" before it."""
+
+    def test_god_of_war_counts(self):
+        for q in ("How do I beat the first troll in God of War?", "god of war troll tips", "God of War: best axe"):
+            self.assertEqual(other_game_named_in(q), "god of war", q)
+
+    def test_the_god_of_war_and_a_god_of_war_name_no_game(self):
+        for q in ("the god of war shows up in the story", "is there a god of war build here",
+                  "what is in the God of War temple"):
+            self.assertEqual(other_game_named_in(q), "", q)
+
+    def test_a_later_mention_without_an_article_still_counts(self):
+        self.assertEqual(other_game_named_in("the god of war fight, the one in God of War"), "god of war")
+
+    def test_a_library_games_chat_skips_its_own_game_for_it(self):
+        self.assertEqual(other_game_besides("tips for the troll in God of War", "Hollow Knight"), "god of war")
+        self.assertEqual(other_game_besides("tips for the troll in God of War", "God of War Ragnarok"), "")
+
+
 class OtherGameBesidesTests(unittest.TestCase):
     def test_a_different_game_than_the_chats_own_counts(self):
         self.assertEqual(other_game_besides("tips for Valheim nights", "Half-Life 2"), "valheim")

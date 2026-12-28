@@ -2,7 +2,7 @@
  * Title: The look of an answer that worked, and of the card "Which step goes wrong?"
  *
  * Purpose: The green edge and the green "Worked for you" of the drawing (docs/demos/mockup-board-22/src/61-panel.css,
- * `.v-a.won`, `.v-won`), and the card's steps, one under the other, one line each (`.v-btns.col`).
+ * `.v-a.won`, `.v-won`), and the card's steps, one under the other, two lines at most (`.v-btns.col`).
  *
  * Used for: bonsaiScopeStylesheet.ts, for buildAnswerBubbleElement.tsx and WhichStepCard.tsx.
  *
@@ -35,9 +35,14 @@ export function buildDidItWorkSection(): string {
           line-height: 1.4;
           font-weight: 400;
           text-align: left;
-          white-space: nowrap;
+          white-space: normal;
+        }
+        /* A long step takes two lines, then ends in dots. On the words, not the button: its padding would show a third line. */
+        .bonsai-scope .bonsai-which-step__words {
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
           overflow: hidden;
-          text-overflow: ellipsis;
         }
   `;
 }

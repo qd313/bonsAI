@@ -106,14 +106,22 @@ class TitleLineTests(unittest.TestCase):
         self.assertIn("say 'hi'", text)
 
 
+def _boss_turns(*, asked: str = "how do i beat him", hidden: bool = True) -> list[dict]:
+    """A chat whose answer was written with a boss's note, marked as hidden or not."""
+    turns = _turns(3)
+    turns[0]["text"] = asked
+    turns[1]["transparency"] = {"kb_attached_notes": [{"name": "Soul Master", "spoiler_protected": hidden}]}
+    return turns
+
+
 def _plan(turns):
     return SummaryPlan(needed=True, covered_turns=turns, kept_turns=[], oldest_turns_unread=0, previous=None)
 
 
 class SummaryRequestAndReplyTests(unittest.TestCase):
-    def _write(self, urlopen, reply, *, title_offer_for):
+    def _write(self, urlopen, reply, *, title_offer_for, turns=None):
         urlopen.return_value = one_line_reply(reply)
-        turns = _turns(6)
+        turns = turns or _turns(6)
         outcome = asyncio.run(
             write_chat_summary(
                 FakePlugin(), chat={"turns": turns}, plan=_plan(turns), model_name="gemma4:e2b-it-qat",
@@ -139,6 +147,27 @@ class SummaryRequestAndReplyTests(unittest.TestCase):
         self.assertNotIn("TITLE", outcome.summary["text"])
         self.assertNotIn("Half-Life 2 weapons", outcome.summary["text"])
         self.assertIn("wheatley fight", body["messages"][0]["content"])
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_name_holding_a_boss_the_person_never_typed_is_not_offered(self, urlopen):
+        for title in ("Beating the Soul Master", "Soul-Master help", "The Soul\u00a0Master fight"):
+            with self.subTest(title=title):
+                outcome, _body = self._write(
+                    urlopen, f"Stuck on: a boss\nTITLE: {title}", title_offer_for="hollow knight", turns=_boss_turns(),
+                )
+                self.assertEqual(outcome.status, "written")
+                self.assertNotIn("suggested_title", outcome.summary)
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_a_boss_the_person_named_or_one_that_is_not_hidden_may_be_in_the_new_name(self, urlopen):
+        reply = "Stuck on: a boss\nTITLE: Beating the Soul Master"
+        for why, turns in (
+            ("typed by the person", _boss_turns(asked="how do i beat the soul master")),
+            ("spoilers allowed, or a game with no story", _boss_turns(hidden=False)),
+        ):
+            with self.subTest(why=why):
+                outcome, _body = self._write(urlopen, reply, title_offer_for="hollow knight", turns=turns)
+                self.assertEqual(outcome.summary["suggested_title"], "Beating the Soul Master")
 
     @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
     def test_keep_leaves_the_summary_with_no_offer(self, urlopen):

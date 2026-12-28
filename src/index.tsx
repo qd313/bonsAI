@@ -149,6 +149,7 @@ import { useCharacterPickerModal } from "./features/characters/useCharacterPicke
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
 import { useQuestionBoxForHeldQuestion } from "./features/ask/flow/heldLogQuestion";
+import { fillQuestionBox } from "./features/ask/flow/questionBox";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
 import { hasAcceptedThinkingNotice } from "./features/ai-connection/useThinkingNoticeGate";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
@@ -231,6 +232,8 @@ const Content: React.FC = () => {
   const pendingSessionRestoreFinalizeRef = useRef(false);
   /* Ten chats and none open: the Ask asks which chat to delete first (useAskAtChatLimit, filled in below). */
   const holdAskAtChatLimitRef = useRef<((question: string, opts?: { threadQuestionDisplay?: string }) => boolean) | null>(null);
+  /* What an Ask goes through while the microphone listens; filled in below. */
+  const askAfterVoiceRef = useRef<ReturnType<typeof useBonsaiAskOrchestration>["onAskOllama"] | null>(null);
   const pluginDataClearSeenRef = useRef(getPluginDataClearedGeneration());
 
   // --- Unified input/search state ---
@@ -522,6 +525,7 @@ const Content: React.FC = () => {
     saveSettingsNow: persistChangedSettingsNow,
     achievementForQuestion,
     activeSlotIdRef,
+    askAfterVoiceRef,
     ensureActiveSlotForAsk: (question) =>
       ensureActiveSlotForAskRef.current?.(question) ?? Promise.resolve(null),
     holdAskAtChatLimit: (question, opts) => holdAskAtChatLimitRef.current?.(question, opts) ?? false,
@@ -556,7 +560,7 @@ const Content: React.FC = () => {
   holdAskAtChatLimitRef.current = useAskAtChatLimit({
     summaries: chatSlots.summaries,
     activeSlotIdRef,
-    createSlot: chatSlots.createSlot,
+    openNewChat: chatSlots.openNewChat,
     deleteSlot: chatSlots.deleteSlot,
     ask: onAskOllama,
     onBeforeNestedDeckyModal: captureSessionBeforeModal,
@@ -747,9 +751,11 @@ const Content: React.FC = () => {
     onAskOllama,
   });
 
+  askAfterVoiceRef.current = onAskOllamaWithReadAloud;
+
   /* A crash question that still waits on its card is put back into the box as the panel opens. After everything that fills the box. */
   useQuestionBoxForHeldQuestion(
-    { words: unifiedInput, setWords: setUnifiedInput, setPicture: setSelectedAttachment },
+    { words: unifiedInput, setWords: setUnifiedInput, picture: selectedAttachment, setPicture: setSelectedAttachment },
     settingsLoaded,
     quickAccessVisible,
   );
@@ -889,7 +895,7 @@ const Content: React.FC = () => {
     openCharacterPickerModal,
     transparencySnapshot: lastTransparency,
     onRunOriginalAsk: (text) => {
-      setUnifiedInput(text);
+      fillQuestionBox(setUnifiedInput, text);
       if (unifiedInputPersistenceMode === "persist_all") {
         persistSearchQuery(text);
       }
@@ -923,7 +929,7 @@ const Content: React.FC = () => {
     lastExchange,
     chatSlotSummaries: chatSlots.summaries,
     activeChatSlotId: chatSlots.activeSlotId,
-    onChatSlotCreate: chatSlots.createSlot,
+    onChatSlotCreate: chatSlots.openNewChat,
     onChatSlotSelect: chatSlots.selectSlot,
     onChatSlotRename: chatSlots.renameSlot,
     onChatSlotDelete: chatSlots.deleteSlot,
@@ -1058,7 +1064,7 @@ const Content: React.FC = () => {
     showDeveloperTab,
   });
 
-  const onAskAchievement = useAskAboutAchievement(onAskOllama, isAsking);
+  const onAskAchievement = useAskAboutAchievement(onAskOllamaWithReadAloud, isAsking);
   const searchTab = useSearchTabPayload({
     active: currentTab === "search",
     isAsking,

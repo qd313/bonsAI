@@ -129,12 +129,12 @@ describe("OllamaTab modal return focus", () => {
 describe("the AI models button", () => {
   it("names the licence beside its name: the only line on the tab that says which models may be tried", () => {
     const { getByLabelText } = render(<OllamaTab {...buildProps()} />);
-    expect(getByLabelText("AI models").textContent).toBe("AI modelsOpen source only (recommended)›");
+    expect(getByLabelText("AI models").textContent).toBe("AI modelsOpen source only›");
   });
 
   it("follows the chosen licence", () => {
     const { getByLabelText } = render(<OllamaTab {...buildProps({ modelPolicyTier: "open_weight" })} />);
-    expect(getByLabelText("AI models").textContent).toBe("AI modelsAlso try open-weight models›");
+    expect(getByLabelText("AI models").textContent).toBe("AI modelsAlso open-weight models›");
   });
 
   it("is drawn whichever computer answers, inside the first section", () => {

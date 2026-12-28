@@ -263,6 +263,68 @@ def _stop_pids(pids: list[int]) -> bool:
     return _wait_for(lambda: not fetch_server_version(1.5), 8.0)
 
 
+def _model_list_answers(timeout_seconds: float = 10.0) -> bool:
+    """Whether the running server gives its model list. Asked patiently: a busy server is not a stuck one."""
+    try:
+        with urllib.request.urlopen(f"{BASE_URL}/api/tags", timeout=timeout_seconds) as resp:
+            return 200 <= (resp.status or 0) < 300
+    except Exception:
+        return False
+
+
+def stop_stuck_server(shell_log: Callable[[str], None], control: ServeControl) -> bool:
+    """Stop this user's Ollama servers when they no longer answer, so that the setup can start one that does.
+
+    "Repair the AI" gets here with an AI that hangs or answers with an error. The service's own restart does not reach
+    one that runs outside it, and that one keeps the port. Out: True when nothing stuck is left.
+    """
+    if _model_list_answers():
+        return True
+    control.stop_own()
+    pids = list(find_ollama_serve_pids())
+    if not pids:
+        return True
+    shell_log(f"[bonsAI] The Ollama server (process {', '.join(str(p) for p in pids)}) does not answer; stopping it.")
+    return _end_servers(shell_log, pids)
+
+
+def _end_servers(shell_log: Callable[[str], None], pids: list[int]) -> bool:
+    """TERM, then KILL, waiting for the processes themselves to go: a hung server answers nothing before or after."""
+    for how, seconds in ((signal.SIGTERM, 10.0), (getattr(signal, "SIGKILL", signal.SIGTERM), 5.0)):
+        for pid in pids:
+            _send_signal(pid, how)
+        if _wait_for(lambda: not set(pids) & set(find_ollama_serve_pids()), seconds):
+            return True
+    shell_log("[bonsAI] It did not stop.")
+    return False
+
+
+def replace_every_server(
+    shell_log: Callable[[str], None], control: ServeControl, *, wait_seconds: float = 45.0
+) -> dict[str, Any]:
+    """"Repair the AI", after the program was put in place anew: stop this user's server, answering or not, and start one.
+
+    Done even when the version is the same: the running server was started from the files that were just swapped out.
+    It stops and starts in one step, so a Cancel cannot fall between the two. Out: ``how`` is "unit", "direct",
+    "failed", or "unidentified" (something answers that could not be stopped, so ``needs_device_restart`` is True).
+    """
+    for unit in (AUTOSTART_UNIT_NAME, OFFICIAL_UNIT_NAME):
+        _run_user_systemctl(["stop", unit])  # first, or the service would start its own again
+    control.stop_own()
+    pids = list(find_ollama_serve_pids())
+    if pids:
+        shell_log(f"[bonsAI] Stopping the Ollama server (process {', '.join(str(p) for p in pids)}) to start it anew.")
+    if (pids and not _end_servers(shell_log, pids)) or fetch_server_version(1.5):
+        return {"how": "unidentified", "needs_device_restart": True}
+    unit_here = _unit_installed()
+    if unit_here:
+        _run_user_systemctl(["start", AUTOSTART_UNIT_NAME])
+        if _wait_for(lambda: bool(fetch_server_version(1.5)), wait_seconds):
+            return {"how": "unit", "needs_device_restart": False}
+    started = control.start(_unit_environment() if unit_here else None)
+    return {"how": "direct" if started else "failed", "needs_device_restart": False}
+
+
 def restart_server_onto_new_binary(
     shell_log: Callable[[str], None], ollama_bin: str, control: ServeControl, *, wait_seconds: float = 45.0
 ) -> dict[str, Any]:
@@ -345,6 +407,11 @@ def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *
     the tags it pulled, what the restart reported, and the versions read at the very end."""
     plural = "s" if len(tags) != 1 else ""
     shown = server_v or binary_v
+    if profile == "repair":
+        head = f"Downloaded Ollama {binary_v or shown}" if shown else "Downloaded Ollama"
+        if restart.get("needs_device_restart") or (server_v and binary_v and server_v != binary_v):
+            return f"{head}. Restart the Deck to use it."
+        return f"{head} and started it. Your models stay."
     if profile != "update_installed":
         head = f"Ollama {shown} is ready." if shown else "Setup finished."
         return f"{head} Downloaded {len(tags)} model{plural}." if tags else head

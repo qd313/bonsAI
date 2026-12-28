@@ -13,6 +13,7 @@ import io
 import json
 import time
 import unittest
+from urllib.error import URLError
 import urllib.error
 from unittest.mock import patch
 
@@ -20,12 +21,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 
 install_fcntl_and_decky_stubs()
 
-from backend.ask.ollama_stream_failures import (
-    http_error_reply,
-    request_failed_reply,
-    timed_out_reply,
-    url_error_reply,
-)
+from backend.ask.ollama_stream_failures import failed_call_reply, http_error_reply
 from backend.chats.chat_summary_failure import (
     REASON_CUT_OFF,
     REASON_EMPTY,
@@ -82,22 +78,25 @@ class _Slow:
         pass
 
 
+DECK = "http://127.0.0.1:11434/api/chat"
+
+
 class ExplainFailedCallTests(unittest.TestCase):
     def _why(self, result, **kw):
         return explain_failed_call(result, **kw)[0]
 
     def test_each_reply_the_stream_builds_gets_its_own_reason(self):
-        http = http_error_reply(500, _RUNNER_STOPPED, "m", False)
+        http = http_error_reply(DECK, 500, _RUNNER_STOPPED, "m", False)
         http["body"] = _RUNNER_STOPPED
         self.assertEqual(self._why(http), REASON_MODEL_ERROR)
-        self.assertEqual(self._why(timed_out_reply("m", 120)), REASON_TIMED_OUT)
-        self.assertEqual(self._why(url_error_reply(ConnectionRefusedError(), "m", 120)), REASON_UNREACHABLE)
-        self.assertEqual(self._why(url_error_reply(TimeoutError(), "m", 120)), REASON_UNREACHABLE)
-        self.assertEqual(self._why(request_failed_reply("m")), REASON_CUT_OFF)
+        self.assertEqual(self._why(failed_call_reply(DECK, TimeoutError(), "m", 120)), REASON_TIMED_OUT)
+        self.assertEqual(self._why(failed_call_reply(DECK, URLError(ConnectionRefusedError()), "m", 120)), REASON_UNREACHABLE)
+        self.assertEqual(self._why(failed_call_reply(DECK, URLError(TimeoutError()), "m", 120)), REASON_UNREACHABLE)
+        self.assertEqual(self._why(failed_call_reply(DECK, ConnectionResetError(), "m", 120)), REASON_CUT_OFF)
         self.assertEqual(self._why({"success": False, "response": "mystery"}), REASON_UNKNOWN)
 
     def test_the_servers_own_words_reach_the_detail(self):
-        reply = http_error_reply(500, _RUNNER_STOPPED, "m", False)
+        reply = http_error_reply(DECK, 500, _RUNNER_STOPPED, "m", False)
         reason, detail = explain_failed_call(reply)
         self.assertEqual(reason, REASON_MODEL_ERROR)
         self.assertIn("HTTP 500", detail)
@@ -105,10 +104,10 @@ class ExplainFailedCallTests(unittest.TestCase):
 
     def test_a_server_that_says_the_chat_did_not_fit_is_no_room(self):
         body = '{"error":"the input length exceeds the context length"}'
-        self.assertEqual(self._why(http_error_reply(400, body, "m", False)), REASON_NO_ROOM)
+        self.assertEqual(self._why(http_error_reply(DECK, 400, body, "m", False)), REASON_NO_ROOM)
 
     def test_a_long_detail_is_cut_and_kept_on_one_line(self):
-        reply = http_error_reply(500, "line one\n" + "x" * 900, "m", False)
+        reply = http_error_reply(DECK, 500, "line one\n" + "x" * 900, "m", False)
         _reason, detail = explain_failed_call(reply)
         self.assertNotIn("\n", detail)
         self.assertLessEqual(len(detail), 300)

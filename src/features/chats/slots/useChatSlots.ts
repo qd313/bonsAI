@@ -1,11 +1,11 @@
 /**
  * Title: Saved chats list and switching
  *
- * Purpose: Owns the list of a person's saved chats — creating a new one,
+ * Purpose: Owns the list of a person's saved chats — starting a new one,
  * switching to a different one, renaming, and deleting — and keeps the
- * "which chat is open right now" pointer in sync everywhere at once. It
- * also quietly deletes a chat that was opened and never used, so the chat
- * list does not fill up with empty "New chat" entries.
+ * "which chat is open right now" pointer in sync everywhere at once. A new
+ * chat is saved only when something is asked in it, so the chat list does
+ * not fill up with empty "New chat" entries.
  *
  * Used for: The plugin's main screen, and the row of saved chats a person
  * picks a chat from.
@@ -16,6 +16,10 @@
  *
  * Does not: Send a question to the AI, or check on an answer that is
  * still being written — a separate hook owns that.
+ *
+ * How it works: every move to another chat goes through one function, which sets the pointer, empties the
+ * rows, reads the chat and, when it cannot be read, goes back and says why. The numbered list above the hook
+ * itself names each call.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
@@ -34,6 +38,7 @@ import {
   type ChatSlot,
   type ChatSlotSummary,
 } from "./chatSlotsApi";
+import { toastChatChangeFailed, toastChatNotOpened } from "./chatSlotFailureToast";
 import { lastExchangeFromSavedTurn, newestSavedAnswerIsFinished, turnsToCollapsedTurns } from "./chatSlotTurns";
 import {
   questionsIn,
@@ -42,9 +47,11 @@ import {
 } from "../sum-up/chatSumUpModel";
 import { useChatSumUpJob } from "../sum-up/useChatSumUpJob";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
+import { chatListToStartWith, keepChatList } from "./keptChatList";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
 import { registerChatListRefresh } from "../title/chatTitleStore";
+import { noteQuestionPictures } from "../../ask/flow/questionPictures";
 
 type OpenChatMemory = {
   slotId: string | null;
@@ -122,13 +129,15 @@ export type UseChatSlotsArgs = {
  * 7. `selectSlot()` switches to a different chat: it loads the new chat's
  *    transcript (or clears the screen for "no chat"), then sweeps the
  *    chat just left if it turned out to be unused.
- * 8. `createSlot()` makes a new chat called "New chat", tagged with
- *    whichever game is currently running, then switches to it.
+ * 8. `openNewChat()` is "New chat": it switches to no chat and saves
+ *    nothing. `createSlot()` saves an empty "New chat", tagged with whichever
+ *    game is running, and switches to it; only the held question at ten
+ *    chats uses it, and asks into it at once.
  * 9. `renameSlot()` and `deleteSlot()` rename or remove a chat and refresh
  *    the list; deleting the currently open chat falls back to whichever
  *    chat is now first in the list.
  * 10. `ensureActiveSlotForAsk()` is for typing a question with no chat
- *     open yet — it creates one first, seeded with that question, so
+ *     open (a new chat) — it creates one first, named after that question, so
  *     there is always a chat for the answer to land in. At ten chats the
  *     back end refuses to make another, so the question goes into the
  *     newest chat instead, with a short notice; nothing is deleted.
@@ -148,12 +157,12 @@ export function useChatSlots({
   isAskInFlight,
   ollamaPcIp = "",
 }: UseChatSlotsArgs) {
-  const [summaries, setSummaries] = useState<ChatSlotSummary[]>([]);
+  const [summaries, setSummaries] = useState<ChatSlotSummary[]>(chatListToStartWith);
   const [activeSlotId, setActiveSlotIdState] = useState<string | null>(
     initialActiveSlotId ?? activeSlotIdRef.current,
   );
   /** Mirror of `summaries` for callbacks that must not re-close over the list on every refresh. */
-  const summariesRef = useRef<ChatSlotSummary[]>([]);
+  const summariesRef = useRef<ChatSlotSummary[]>(summaries);
   /** Turns on screen for the active slot; -1 until a transcript has been applied. */
   const activeSlotTurnCountRef = useRef(-1);
   /**
@@ -217,7 +226,8 @@ export function useChatSlots({
    */
   const applySlotTranscript = useCallback(
     (turns: Parameters<typeof turnsToCollapsedTurns>[0], fallbackAppId = "", fallbackAppName = "") => {
-      const { collapsed, pendingQuestion } = turnsToCollapsedTurns(turns, fallbackAppId, fallbackAppName);
+      const { collapsed, pendingQuestion, pendingPictures } = turnsToCollapsedTurns(turns, fallbackAppId, fallbackAppName);
+      if (pendingQuestion) noteQuestionPictures(pendingPictures, pendingQuestion);
       /* A pending question counts: a slot whose first answer is still being written is in use. */
       activeSlotTurnCountRef.current = collapsed.length + (pendingQuestion ? 1 : 0);
       setAskThreadCollapsed(collapsed);
@@ -245,6 +255,7 @@ export function useChatSlots({
   const refreshSummaries = useCallback(async () => {
     const rows = await listChatSlots();
     summariesRef.current = rows;
+    keepChatList(rows);
     setSummaries(rows);
     return rows;
   }, []);
@@ -283,9 +294,12 @@ export function useChatSlots({
       if (!isNewChatNobodyUsed(slotId, turnCount)) return;
       if (isSlotGenerating?.(slotId)) return;
       if (askedSlotRef.current === slotId && isAskInFlightRef.current?.()) return;
-      void deleteChatSlot(slotId).then((ok) => {
-        if (ok) void refreshSummaries();
-      });
+      void deleteChatSlot(slotId).then(
+        (ok) => {
+          if (ok) void refreshSummaries();
+        },
+        () => undefined, // Nobody pressed anything: the empty chat stays in the list.
+      );
     },
     [isNewChatNobodyUsed, isSlotGenerating, refreshSummaries],
   );
@@ -345,25 +359,18 @@ export function useChatSlots({
    * quiet read follows to catch up with anything saved since. Going back to no chat needs no rows.
    * Left from a new chat, the words say they are still on a new chat: picked from the new-chat spot
    * (`putNewChatBack`, which the caller is told last, once the chat underneath is back, so it can draw
-   * the spot again), or from a chat made with + that nothing was asked in (`isNewChatNobodyUsed`, the
-   * state itself, so no caller has to remember to say so).
+   * the spot again), from no chat (the +; not the fallback after a delete, `leavingGone`), or from a
+   * saved chat that nothing was asked in (`isNewChatNobodyUsed`, the state itself, so no caller has to
+   * remember to say so).
    */
   const goBackTo = useCallback(
-    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void) => {
-      const wasNewChat = !!putNewChatBack || (!!leavingId && isNewChatNobodyUsed(leavingId, leavingTurnCount));
+    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void, leavingGone = false, failure?: unknown) => {
+      const wasNewChat = !!putNewChatBack || (leavingId ? isNewChatNobodyUsed(leavingId, leavingTurnCount) : !leavingGone);
       setActiveSlot(leavingId);
       if (!leavingId) lastShownSlotRef.current = null;
       const shown = lastShownSlotRef.current;
       if (leavingId && shown?.id === leavingId) presentSlot(shown, leavingId);
-      toaster.toast({
-        title: "Could not open that chat",
-        body: wasNewChat
-          ? "You are still on a new chat."
-          : leavingId
-            ? "You are back in the chat you were in."
-            : "Try again in a moment.",
-        duration: 4000,
-      });
+      toastChatNotOpened(failure, wasNewChat, leavingId);
       if (leavingId) {
         try {
           await reloadActiveSlotTranscript();
@@ -425,17 +432,19 @@ export function useChatSlots({
         setExpandedTurnKey("live");
       } else {
         let slot: ChatSlot | null = null;
+        let failure: unknown;
         try {
-          slot = await getChatSlot(slotId);
+          slot = await getChatSlot(slotId, (refusal) => (failure = refusal));
         } catch (e) {
           /* A restore keeps the old way: the error goes to its caller and the remembered chat stays. */
           if (restoring) throw e;
+          failure = e;
         }
         loaded = !!slot;
         if (slot) {
           presentSlot(slot, slotId);
         } else if (!restoring && activeSlotIdRef.current === slotId) {
-          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack);
+          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack, leavingGone, failure);
           /* No sweep: the chat gone back to is open again, not left. */
           return false;
         }
@@ -478,6 +487,14 @@ export function useChatSlots({
     },
     [activeSlotIdRef, selectSlotChecked],
   );
+
+  /*
+   * "New chat" (the + beside the name, and the chats menu's): no chat is open and nothing is saved, so the
+   * title's "not saved yet" is true and none of the ten places is taken. The first question makes the chat,
+   * named after it (`ensureActiveSlotForAsk`). Saving an empty one at the press left it on disk and in the
+   * list whenever the panel was closed there.
+   */
+  const openNewChat = useCallback(() => selectSlot(null), [selectSlot]);
 
   const createSlot = useCallback(async () => {
     const running = Router.MainRunningApp;
@@ -610,7 +627,8 @@ export function useChatSlots({
               otherJobRunning: runningSlotId != null && runningSlotId !== activeSlotId,
               startSumUp: () => startSumUpJob(activeSlotId, ollamaPcIp),
               stopSumUp: stopSumUpJob,
-              renameToSuggestedTitle: (title: string) => void renameSlot(activeSlotId, title, { fromTitleOffer: true }),
+              renameToSuggestedTitle: (title: string) =>
+                void renameSlot(activeSlotId, title, { fromTitleOffer: true }).catch((e) => toastChatChangeFailed("rename", e)),
               keepTitle: () => void keepSlotTitle(activeSlotId),
             },
           },
@@ -638,6 +656,7 @@ export function useChatSlots({
     selectSlot,
     restoreRememberedSlot,
     createSlot,
+    openNewChat,
     renameSlot,
     deleteSlot,
     ensureActiveSlotForAsk,

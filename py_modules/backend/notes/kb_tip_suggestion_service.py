@@ -45,6 +45,7 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote
 
+from backend.core.failure_words import pair
 from backend.notes.desktop_note_service import (
     _desktop_write_failure_result,
     _is_path_under,
@@ -189,4 +190,4 @@ def suggest_tip_sync(
         return {"ok": True, "file": name, "issue_url": _issue_url(record["name"]), "error": ""}
     except (OSError, ValueError) as exc:
         failed = _desktop_write_failure_result(exc)
-        return _failure(str(failed.get("error") or "Could not save the tip."))
+        return _failure(pair(str(failed.get("error") or "Could not save the tip."), str(failed.get("real_error") or "")))

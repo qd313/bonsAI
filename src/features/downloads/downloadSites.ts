@@ -77,9 +77,12 @@ export const UPDATE_AI_NOTICES: DownloadNotice[] = [
   { site: OLLAMA_REGISTRY_SITES, what: "newer versions of the models you have installed", size: null },
 ];
 
+/** "Repair the AI": the program only, the first of Update's two lines. */
+export const REPAIR_AI_NOTICES: DownloadNotice[] = UPDATE_AI_NOTICES.slice(0, 1);
+
 /**
  * The box A on "Update the AI" opens before anything downloads:
- * "Update Ollama?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
+ * "Update the AI?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
  * names of the models on this Deck: a community copy among them is left as it is (the back end's `keep_own_library_for_update`),
  * and the box says how many, so nothing is pulled from a site the person was not told about. With Internet downloads off the
  * box is the "Turn on internet downloads?" one (downloadNotice.tsx owns its title and button), so its words say that the yes
@@ -93,7 +96,20 @@ export function updateOllamaBox(installed: readonly string[], downloadsOff: bool
   const left = copies
     ? ` ${copies} community cop${copies === 1 ? "y" : "ies"} you installed will not be updated. Update only refreshes models from Ollama's own library.`
     : "";
-  return { always: true, title: "Update Ollama?", actionLabel: "Update", body: start + left };
+  return { always: true, title: "Update the AI?", actionLabel: "Update", body: start + left };
+}
+
+/** The button's help line and its box say the same thing. */
+export const REPAIR_WORDS = `Downloads the AI program again, ${OLLAMA_DOWNLOAD_SIZE.label}, and starts it. Your models stay.`;
+
+/**
+ * The box A on "Repair the AI" opens (mock-up board 25, tab 2), for an AI that is installed and does not answer. The run is
+ * the program only (the back end's "repair"): no model is downloaded, updated or removed, so the box names only the program's
+ * sites (REPAIR_AI_NOTICES). With Internet downloads off its yes also turns them on, and the words say so.
+ */
+export function repairAiBox(downloadsOff: boolean): DownloadBoxOptions {
+  const body = downloadsOff ? `Pressing Turn on and download starts the repair now. ${REPAIR_WORDS}` : REPAIR_WORDS;
+  return { always: true, title: "Repair the AI?", actionLabel: "Repair", body };
 }
 
 /**
@@ -138,7 +154,7 @@ export function communityCopyDownloadBox(tag: string): DownloadBoxOptions | null
   const otherServers = host ? ` ${host} may fetch its files from other servers.` : "";
   const levels =
     kind === "known"
-      ? "bonsAI will not use it at “Open source only”. “Also try open-weight models” and “Any installed model” will use it."
+      ? "bonsAI will not use it at “Open source only”. “Also open-weight models” and “Any installed model” will use it."
       : "bonsAI does not know this model, and will use it only if you allow that under Advanced.";
   return {
     always: true,

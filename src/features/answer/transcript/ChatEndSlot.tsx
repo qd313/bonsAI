@@ -4,6 +4,7 @@
  * Purpose: Shows at most one thing between the last question and the suggestion chips: a question that waits for an
  * answer from the person, else "Which step goes wrong?", else a line that is words only: how the fight went (`words`),
  * or whether the game's log was read (LogLine.tsx). With nothing to show it takes no room and is no stop.
+ * After "Which step goes wrong?" and before the line comes "Look up the folder of ...?" (`protonFolder`).
  *
  * Used for: MainTabChatTranscript.tsx, under the turns. The cards come in through its `chatEndCards`.
  *
@@ -12,13 +13,15 @@
  * and nobody adds a stop to those chains.
  *
  * Does not: Draw a card's own frame or words, move the highlight onto a card that appears, or answer B. A card that
- * wants the highlight asks for it with `takeNavFocus("chat-perm-hint-troubleshoot")`.
+ * wants the highlight asks for it with `takeNavFocus("chat-perm-hint-troubleshoot")`. Up from the chips asks for
+ * "chat-end-card-from-below" instead.
  *
  * Focus graph, while a card shows:
  *
  *   the chat's last stop (the summed-up note, Show details, an open panel's last stop, a closed question)
  *      | Down                       ^ Up
- *   the card                        the way in is `entryNav` when the card names one, else Steam picks the button
+ *   the card                        the way in is `entryNav` when the card names one, else Steam picks the button; from
+ *                                   below `entryNavFromBelow` comes first, so Up meets a list's last button first
  *      | Down                       ^ Up
  *   the suggestion chips (or the Show details line in their place), else the question box
  *
@@ -27,7 +30,7 @@
  * unclaimed Left holds twice and the third goes to Steam's menu (leftEdge.ts). When a card goes away under the
  * highlight, the highlight goes to the card in its place, else down.
  */
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Focusable, PanelSectionRow } from "@decky/ui";
 
 import { takeChipSlotFocus } from "../details/detailsSlotStore";
@@ -36,17 +39,21 @@ import { takeBottomOfTurns, takeSumUpNote } from "../../../shared/dpad/chatTrans
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
+import { EndLine } from "./EndLine";
+import { noteChatEndCardElement } from "./landOnChatEndCard";
 import { LogLine } from "./LogLine";
 import type { ChatEndCardNode } from "./useChatEndCardNode";
 
 export type ChatEndCard = {
   element: ReactNode;
-  /** The nav node of the button the highlight enters on, from above, from below and by `takeNavFocus`. */
+  /** The nav node of the button the highlight enters on, from above and by `takeNavFocus`. */
   entryNav?: NavRefHolder;
+  /** The one it enters on from below, when that is another button. */
+  entryNavFromBelow?: NavRefHolder;
 };
 
 /** What the features hand in. The first of these that is set is drawn; `words` is a line, not a card, and no stop. */
-export type ChatEndCards = { heldQuestion?: ChatEndCard | null; whichStep?: ChatEndCard | null; words?: ReactNode };
+export type ChatEndCards = { heldQuestion?: ChatEndCard | null; whichStep?: ChatEndCard | null; protonFolder?: ChatEndCard | null; words?: ReactNode };
 
 export type ChatEndSlotProps = {
   cards?: ChatEndCards;
@@ -63,27 +70,29 @@ const goDown = () => takeChipSlotFocus() || takeNavFocus("unified-input");
  * What can go wrong: nothing of its own; a card with no button in it takes the way in, and Steam then refuses it.
  */
 export function ChatEndSlot({ cards, chatEndCardNode, made }: ChatEndSlotProps) {
-  const kind = cards?.heldQuestion ? "heldQuestion" : cards?.whichStep ? "whichStep" : null;
+  const kind = (["heldQuestion", "whichStep", "protonFolder"] as const).find((name) => cards?.[name]) ?? null;
   const card = kind ? cards![kind]! : null;
   const cardNav = useRef<NavRefHolder["current"]>(null);
   const entryNav = card?.entryNav;
+  const entryNavFromBelow = card?.entryNavFromBelow;
   useLayoutEffect(() => {
     if (!kind) return undefined;
-    chatEndCardNode.current = () => entryNav?.current ?? cardNav.current;
+    chatEndCardNode.current = (fromBelow) => (fromBelow && entryNavFromBelow?.current) || entryNav?.current || cardNav.current;
     return () => {
       chatEndCardNode.current = null;
     };
-  }, [kind, entryNav, chatEndCardNode]);
-  const cardRef = useHandRingOnGone(() => {
+  }, [kind, entryNav, entryNavFromBelow, chatEndCardNode]);
+  const handOnRef = useHandRingOnGone(() => {
     if (!(kind && takeNavFocus("chat-perm-hint-troubleshoot"))) goDown();
   });
-  if (!card && cards?.words) {
-    return (
-      <PanelSectionRow>
-        <div className="bonsai-log-line">{cards.words}</div>
-      </PanelSectionRow>
-    );
-  }
+  const cardRef = useCallback(
+    (el: HTMLElement | null) => {
+      noteChatEndCardElement(el);
+      handOnRef(el);
+    },
+    [handOnRef],
+  );
+  if (!card && cards?.words) return <EndLine>{cards.words}</EndLine>;
   if (!card) return <LogLine made={made} />;
   return (
     <PanelSectionRow key={kind}>

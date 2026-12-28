@@ -30,6 +30,7 @@ vi.mock("./bonsaiSessionSurvival", () => ({
   finalizeSessionRestoreAfterRemount: vi.fn(),
   shouldIgnoreRestoredSettingsSnapshot: vi.fn(() => false),
   patchPendingSessionActiveSlot: vi.fn(),
+  peekBonsaiSessionPendingRestore: vi.fn(() => null),
 }));
 vi.mock("../answer/notices/bonsaiReplySurface", () => ({ consumePendingFocusMainTab: vi.fn(() => false) }));
 vi.mock("../developer/bonsaiDebugIngest", () => ({ bonsaiDebugLog: vi.fn() }));

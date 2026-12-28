@@ -32,6 +32,11 @@ Finding existing screenshots:
  3. `lookup_steam_app_name()` and `lookup_screenshot_vdf_metadata()` read
     Steam's own bookkeeping files to attach a game name and caption to a
     screenshot for display.
+
+Where a new one is saved:
+ 4. `resolve_steam_screenshot_output_dir()` gives the running game's folder. With no
+    game running it gives folder 7, where Steam files its own pictures then, under
+    the account whose game folder changed last.
 """
 
 from __future__ import annotations
@@ -45,6 +50,9 @@ import re
 from typing import Optional
 
 from backend.media.screenshot_media import SUPPORTED_IMAGE_EXTENSIONS
+
+# The number Steam files a picture under when no game is running: Steam itself (read on the Deck).
+STEAM_NO_GAME_APP_ID = "7"
 
 
 def resolve_recent_screenshot_paths(app_id: str = "", limit: int = 5) -> list:
@@ -173,6 +181,7 @@ def resolve_steam_screenshot_output_dir(app_id: str = "") -> Optional[str]:
                 continue
 
     best_app = ""
+    best_uid = ""
     best_mtime = 0.0
     for uid_root in user_dirs:
         remote_root = os.path.join(uid_root, "760", "remote")
@@ -191,8 +200,9 @@ def resolve_steam_screenshot_output_dir(app_id: str = "") -> Optional[str]:
             if mtime > best_mtime:
                 best_mtime = mtime
                 best_app = app_num
+                best_uid = uid_root
 
-    if best_app:
+    if candidate and best_app:
         for uid_root in user_dirs:
             remote_app = os.path.join(uid_root, "760", "remote", best_app)
             if os.path.isdir(remote_app):
@@ -200,8 +210,9 @@ def resolve_steam_screenshot_output_dir(app_id: str = "") -> Optional[str]:
                 os.makedirs(path, exist_ok=True)
                 return path
 
-    fallback_app = candidate or "0"
-    for uid_root in user_dirs:
+    # No game running: never the last game's folder. The newest game folder only says whose account is in use.
+    fallback_app = candidate or STEAM_NO_GAME_APP_ID
+    for uid_root in sorted(user_dirs, key=lambda uid: uid != best_uid):
         path = shots_dir(uid_root, fallback_app)
         try:
             os.makedirs(path, exist_ok=True)

@@ -91,7 +91,7 @@ class EachFailureGetsItsOwnSentence(unittest.TestCase):
 
     def test_errors_from_before_the_download_keep_their_own_words(self):
         for msg in (
-            "Ollama server is not running on localhost:11434 — ``ollama pull`` needs the API. Opening Desktop Konsole and running ``ollama serve`` once fixes this.",
+            "The AI on this Deck did not start. Restart the Deck and try again.\n\nollama serve did not answer, and ollama pull needs it.",
             "Cancelled.",
             "Custom pull profile requires pull_tags.",
             "",

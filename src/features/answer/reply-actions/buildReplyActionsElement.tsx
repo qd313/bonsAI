@@ -109,7 +109,7 @@ import {
 } from "../../../shared/dpad/focusNavigation";
 import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
 import { orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
-import { landOnWordFromBelow } from "../bubble/answerBubbleWordsUp";
+import { landOnWordFromBelow, shutCoverBelow } from "../bubble/answerBubbleWordsUp";
 import { elementIsWithinViewportOf, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
 import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import { findNextDrgGlossaryTermChipInView } from "../../../shared/dpad/glossaryTermRegistry";
@@ -127,6 +127,7 @@ import {
 import { UnderAnswerSlot, pickUnderAnswerRow, type UnderAnswerRows } from "../transcript/UnderAnswerSlot";
 import { renderSuggestTipRow } from "./suggestTipRow";
 import type { ReplySuggestTipView } from "./useReplySuggestTip";
+import { FailureLines } from "../../../shared/failureWords";
 
 /* Two short-worded chips on top, three below. */
 const CHIP_ROW_REFINE: ReplyMicroActionId[] = ["bad_information", "misidentified_game"];
@@ -294,6 +295,7 @@ function renderChipRow(
         <BonsaiChatSecondaryButton
           key={def!.id}
           disabled={chipsDisabled}
+          {...{ "data-bonsai-greyed": chipsDisabled || undefined }}
           onClick={() => onChip(def!.id)}
           aria-label={def!.label}
           elRef={(el: HTMLElement | null) => {
@@ -604,7 +606,8 @@ export function buildReplyActionsElement(
       (el) => (!last || last.contains(el)) && elementIsWithinViewportOf(el, scroll),
       "up",
     );
-    if (!chip) return false;
+    /* A shut cover under the word is nearer: the way into the last part meets it first, then the word. */
+    if (!chip || (last && shutCoverBelow(last, chip))) return false;
     return landOnWordFromBelow(replyKey, chip, scroll);
   };
   /*
@@ -791,7 +794,7 @@ export function buildReplyActionsElement(
           style={{ color: "#f2a0a0", fontSize: textPx(11), lineHeight: 1.35, marginTop: 2 }}
           role="alert"
         >
-          {chipError}
+          <FailureLines text={chipError} />
         </div>
       ) : null}
       {/* The note card: on the newest answer only, never on the live turn (it is archived the moment the

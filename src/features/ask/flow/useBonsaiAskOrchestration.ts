@@ -93,18 +93,26 @@ import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
 import { wayAskedWith } from "./answerWay";
-import { picturesAskedWith } from "./picturesAskedWith";
-import { isUntouchedFollowUp, mayGoBackIntoTheBox, noteQuestionSent } from "./whoseWords";
+import { picturesAskedWith, picturesUnderTheAnswer } from "./picturesAskedWith";
+import {
+  isUntouchedFollowUp,
+  mayGoBackIntoTheBox,
+  notePictureInTheBox,
+  noteQuestionSent,
+  pictureAskedWithOwn,
+} from "./whoseWords";
 import { wordsAskedWith } from "./wordsAskedWith";
 import {
   beginAsk,
   cancelAskOnItsWay,
+  giveBackLogQuestion,
   holdLogQuestion,
+  holdLogQuestionAgain,
   picturesInTheBox,
-  putHeldLogQuestionBack,
   shouldAskForLogs,
   takeHeldLogQuestion,
 } from "./heldLogQuestion";
+import { noteQuestionPutBack, questionBoxOnScreen, takeSentQuestionOut } from "./questionBox";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -144,6 +152,7 @@ import {
   initialExpandedTurnKeyFromSurvival,
   resolveInitialOllamaContext,
 } from "./askOrchestrationRestore";
+import { ownFailureAnswer } from "../../answer/transcript/noAnswerNotice";
 import { type ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
 import { startAskCompletionWatch, stopAskCompletionWatch } from "./bonsaiAskCompletionWatch";
 import { gameIsRunning, smoothRevealFor, streamPollMsFor } from "../../answer/stream/lighterWhileGameRuns";
@@ -155,7 +164,13 @@ import { useInputTransparencyRefresh } from "../../answer/details/useInputTransp
 import { useAskMountRestore } from "./useAskMountRestore";
 import { useStrategyBranchActions } from "../../strategy/useStrategyBranchActions";
 import { useAskSessionSnapshotActions } from "./useAskSessionSnapshotActions";
-import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext } from "./applyBackgroundStatus";
+import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext, lastAskIn, NOTHING_ASKED } from "./applyBackgroundStatus";
+
+/* Words of the answer have come: something, and not the waiting phrase. */
+function answerWordsHaveCome(drafted: string): boolean {
+  const words = drafted.trim();
+  return Boolean(words) && !isPendingPlaceholderResponse(words);
+}
 
 /**
  * How long Stop keeps polling for the `cancelled` status that carries the kept draft, before
@@ -275,13 +290,17 @@ export function useBonsaiAskOrchestration(
   };
   const lastStrategyAskQuestionRef = useRef<string>("");
   const pendingReplyFollowUpRef = useRef<ReplyFollowUpPending | null>(null);
+  /* An emptied box ends a follow-up that was never sent: what stands there next is a question of its own. */
+  useEffect(() => {
+    if (!args.unifiedInput.trim()) pendingReplyFollowUpRef.current = null;
+  }, [args.unifiedInput]);
   /*
    * What THIS open of the panel pressed Ask with. Both stay null until Ask is pressed here: on a
    * fresh open (Quick Access closed and reopened) nothing in this hook knows what the question on
    * screen was asked with, and a made-up "Speed, no screenshots" there is worse than "unknown" --
    * it drops the Strategy checklist and sends refine chips out in the wrong mode.
    */
-  const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "", shownAs: "" });
+  const lastAskContextRef = useRef<LastAskContext>(NOTHING_ASKED);
 
   // --- Ask thread archive refs ---
   // The shape is PendingArchiveTurn in src/types/backgroundAsk.ts, so it can be shared
@@ -534,7 +553,7 @@ export function useBonsaiAskOrchestration(
     setLiveReasoning(null);
     setIsStreamingPreview(false);
     setIsStreamSettling(false);
-    setOllamaResponse(`Error: ${msg}`);
+    setOllamaResponse(ownFailureAnswer(msg));
     setLastApplied(null);
     syncOllamaContextFromRunningApp();
     setLastExchange(null);
@@ -588,13 +607,17 @@ export function useBonsaiAskOrchestration(
   });
 
   // --- Submit, cancel, clear Ask field ---
+  /* Noted on the question too: before the back end has it there is nothing to stop yet, and the Ask then stops it as
+     soon as it is there. A plain function, so it adds nothing to the hook order. */
+  const stopTheAnswer = () => {
+    if (lastAskContextRef.current !== NOTHING_ASKED) lastAskContextRef.current.stopped = true;
+    return callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => undefined);
+  };
   const clearUnifiedInput = useCallback(() => {
     if (isAsking) {
       /* Ask-bar ✕ while a request is in flight: abort the backend too (it only reset UI state
          before, so Ollama kept generating — the "x doesn't stop it" regression). */
-      void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
-        /* best-effort RPC */
-      });
+      void stopTheAnswer();
       invalidateRequests();
       stopAskCompletionWatch();
       setIsAsking(false);
@@ -605,8 +628,12 @@ export function useBonsaiAskOrchestration(
     cancelAskOnItsWay();
     args.setUnifiedInput("");
     args.setNavigationMessage("");
+    /* The X on a question being answered is a Stop: with no words yet, the quiet "Stopped." stands under the question,
+       and a second X leaves it there. A chat changed to since has no question of its own to mark. After words came the X
+       takes them off the screen, so no line claims none did. */
+    if (answerWordsHaveCome(ollamaResponseRef.current)) setAskStopped(false);
+    else if (isAsking && !isForeignPendingAsk && askThreadDisplayQuestionRef.current.trim()) setAskStopped(true);
     setOllamaResponse("");
-    setAskStopped(false);
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
     clearAnswerExtras();
@@ -619,12 +646,10 @@ export function useBonsaiAskOrchestration(
     setIsStreamingPreview(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
-  }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, isAsking, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 
   const onCancelAsk = useCallback(() => {
-    void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
-      /* best-effort RPC */
-    });
+    void stopTheAnswer();
     /*
      * Deliberately does NOT invalidate the poll, and does NOT write a cancel literal over the body.
      *
@@ -647,21 +672,25 @@ export function useBonsaiAskOrchestration(
       stopRequestedRef.current = false;
       invalidateRequests();
     }, STOP_STATUS_GRACE_MS);
-    const drafted = ollamaResponseRef.current.trim();
-    const keptDraft = Boolean(drafted) && !isPendingPlaceholderResponse(drafted);
+    const keptDraft = answerWordsHaveCome(ollamaResponseRef.current);
     setIsAsking(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
     setIsStreamingPreview(false);
     setIsStreamSettling(false);
-    setAskStopped(true);
+    /* Stopped from another chat than the one that asked: this chat's own answer is not the stopped one. */
+    if (!isForeignPendingAsk) setAskStopped(true);
     if (!keptDraft) {
       // Nothing readable arrived yet. A bare "Stopped" notice is not worth a turn — clear it and
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      /* Words already in the box are the person's own and stay. Only an empty box gets the question back, and never a button's. */
-      if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) args.setUnifiedInput(pendingQuestion);
+      /* Words already in the box are the person's own and stay. Only an empty box gets the question back, and never a
+         button's. Its picture comes with it, unless one was attached since. */
+      if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) {
+        args.setUnifiedInput(pendingQuestion);
+        args.setSelectedAttachment((there) => there ?? pictureAskedWithOwn(pendingQuestion));
+      }
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
@@ -669,7 +698,7 @@ export function useBonsaiAskOrchestration(
     setShowSlowWarning(false);
     clearAnswerExtras();
     setShortcutSetupVariant(null);
-  }, [args, invalidateRequests, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
@@ -683,15 +712,19 @@ export function useBonsaiAskOrchestration(
         active.blur();
       }
       await new Promise((r) => setTimeout(r, 50));
+      /* Two presses in a row are one question, the newest. So is a press taken back by X. */
+      if (!stillWanted()) return;
 
       if (overrideQuestion !== undefined) {
         pendingReplyFollowUpRef.current = null;
       }
 
       const followUpPending = pendingReplyFollowUpRef.current;
+      const askedBefore = lastAskContextRef.current;
+      const lastAsk = lastAskIn(askedBefore, args.activeSlotIdRef?.current);
       /* Asked again, a suggested reply's short words stand for a longer question, and that one goes out. */
       const words = (overrideQuestion ?? args.unifiedInput).trim();
-      const asked = opts?.keepQuestionBox ? wordsAskedWith(words, lastAskContextRef.current, askThreadCollapsed) : null;
+      const asked = opts?.keepQuestionBox ? wordsAskedWith(words, lastAsk, askThreadCollapsed) : null;
       const q = asked?.question ?? words;
       const ip = args.effectiveOllamaPcIp;
       if (!q) {
@@ -706,10 +739,15 @@ export function useBonsaiAskOrchestration(
         toaster.toast({ title: "PC IP required", body: "Set your Ollama PC IP before asking.", duration: 4000 });
         return;
       }
+      /* A choice under an answer, or a tapped word's "Explain": its words are not from the box either. */
+      const underAnAnswer = overrideQuestion !== undefined && Boolean(opts?.threadQuestionDisplay) && !opts?.keepQuestionBox;
+      const boxStays = opts?.keepQuestionBox === true || underAnAnswer;
       /* Asked again: the question takes its own pictures along, and the one in the box stays for the next question. */
       const ownPictures = opts?.keepQuestionBox
-        ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
-        : null;
+        ? opts.attachments ?? picturesAskedWith(q, lastAsk, askThreadCollapsed)
+        : underAnAnswer
+          ? opts?.attachments ?? picturesUnderTheAnswer(expandedTurnKey, lastExchange, lastAsk, askThreadCollapsed)
+          : null;
       /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped
          suggestion that wants steps or the full answer, and "Too short" (Quick's own length would win over it), are
          asked on Auto, this once. With Auto chosen anyway nothing was picked for this one alone, so a later switch to
@@ -717,10 +755,13 @@ export function useBonsaiAskOrchestration(
       const wantsMore = followUpPending?.chipId === "too_short" || (overrideQuestion === undefined && isMarkedForAuto(q));
       const picked =
         opts?.answerControl ??
-        (opts?.keepQuestionBox ? wayAskedWith(q, lastAskContextRef.current, askThreadCollapsed) : wantsMore ? "auto" : undefined);
+        (opts?.keepQuestionBox ? wayAskedWith(q, lastAsk, askThreadCollapsed) : wantsMore ? "auto" : undefined);
       const thisOne = picked === args.answerControl ? undefined : picked;
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
+       * THE PLACE FOR WHAT IS NOT A QUESTION: up to here nothing is used up, noted, shown or sent, so words that the
+       * plugin answers by itself must leave above this line. `overrideQuestion === undefined` means typed in the box.
+       *
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
        * question is sent from there once a fresh chat exists. It stops here, before the thread is
        * touched, the question box is cleared (that happens only after the send goes out) and
@@ -730,12 +771,13 @@ export function useBonsaiAskOrchestration(
        */
       if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...kept, attachments: ownPictures } : kept)) return;
 
+      notePictureInTheBox(args.selectedAttachment);
       /*
        * A newly typed crash question beside a game: may bonsAI read the log? The question then waits on that card
        * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
        * button under an answer or a question asked again. Like the hold above, nothing in the chat was touched yet.
        */
-      const typed = !followUpPending && !opts?.keepQuestionBox && !opts?.threadQuestionDisplay;
+      const typed = !followUpPending && !boxStays && !opts?.threadQuestionDisplay;
       const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
       let mustWait = false;
       if (typed && gameId) {
@@ -747,20 +789,20 @@ export function useBonsaiAskOrchestration(
        * wait above would take it along, and the newer press would not find it.
        */
       if (overrideQuestion === undefined || isMarkedForAuto(q)) dropAutoMark();
-      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left
-         the box. When this one takes over the card, the older one must leave it, with the panel closed too. */
-      const waiting = mustWait ? takeHeldLogQuestion() : putHeldLogQuestionBack();
-      /* Only the question that was sent leaves the box, with its picture. Other words there are the person's own: typed
-         before a button under an answer was pressed, or since. */
+      /* A crash question that still waits on its card is not sent: its words come back once this one is on its way,
+         and its card does when this one was turned down, failed, or was stopped before that.
+         When this one takes over the card, the older one must leave it, with the panel closed too. */
+      const waiting = mustWait || questionBoxOnScreen() ? takeHeldLogQuestion() : null;
+      /* Only the question that was sent leaves the box, with its picture. Other words there were typed since. */
       const emptyTheBox = () => {
         const inBox = boxNowRef.current.trim();
         if (inBox === q) {
           const back = waiting && waiting.question !== q ? waiting : null;
           args.setUnifiedInput(back?.question ?? "");
           args.setSelectedAttachment(back?.picture ?? null);
-        } else if (!inBox && !waiting) {
-          /* A picture alone in the box went along with the button's question. */
-          args.setSelectedAttachment(null);
+          if (back) noteQuestionPutBack(back.question);
+        } else if (waiting) {
+          giveBackLogQuestion(waiting);
         }
       };
       if (mustWait) {
@@ -840,6 +882,7 @@ export function useBonsaiAskOrchestration(
       pendingArchiveTurnRef.current = null;
       setExpandedTurnKey("live");
       setAskStopped(false);
+      setIsForeignPendingAsk(false); // this question is this chat's, from the press on
       stopRequestedRef.current = false;
       const shown = opts?.threadQuestionDisplay?.trim() || null;
       pendingThreadQuestionDisplayRef.current = asked && (!shown || shown === q) ? asked.shownAs : shown;
@@ -854,19 +897,21 @@ export function useBonsaiAskOrchestration(
       const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
 
-      lastAskContextRef.current = {
+      const thisAsk: LastAskContext = (lastAskContextRef.current = {
         attachments: [...attachments],
         // Only a real answer mode is remembered: "auto" is never an answer's own mode.
         askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
         shownAs: pendingThreadQuestionDisplayRef.current ?? q,
         control: thisOne,
-      };
+        slotId: args.activeSlotIdRef?.current ?? null,
+      });
       noteQuestionSent({
         sent: q,
         shown: lastAskContextRef.current.shownAs,
         fromBox: overrideQuestion === undefined,
         button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
+        pictures: followUpPending?.attachments?.length ? [] : attachments,
       });
 
       if (followUpPending) {
@@ -925,6 +970,8 @@ export function useBonsaiAskOrchestration(
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
+      thisAsk.slotId = chatSlotIdForRequest;
+      let onItsWay = false;
       try {
         const data = await callDeckyWithTimeout<
           [
@@ -988,7 +1035,15 @@ export function useBonsaiAskOrchestration(
           },
         ]);
 
-        if (!isRequestActive(seq)) return;
+        /* Stopped before the back end had it: that stop met nothing, so it goes out again, before anything reads how far
+           the answer is. */
+        if (thisAsk.stopped && data.status === "pending") await stopTheAnswer();
+
+        if (!isRequestActive(seq)) {
+          /* The panel was closed right after the press. The question is on its way, so it must not be sent twice. */
+          if (data.accepted && !boxStays && !thisAsk.stopped) takeSentQuestionOut(q);
+          return;
+        }
 
         if (data.status === "invalid") {
           setIsAsking(false);
@@ -1022,10 +1077,15 @@ export function useBonsaiAskOrchestration(
           return;
         }
 
-        startAskCompletionWatch();
+        if (!thisAsk.stopped) startAskCompletionWatch();
 
-        /* Stopped before it was accepted: the question stays in the box, to be changed and sent again. */
-        if (!opts?.keepQuestionBox && !stopRequestedRef.current) emptyTheBox();
+        /* Stopped before it was accepted, or turned away while another answer is written: the question stays in the box,
+           to be changed and sent again. */
+        if (!thisAsk.stopped && data.status !== "busy") {
+          onItsWay = true;
+          if (!boxStays) emptyTheBox();
+          else if (waiting) giveBackLogQuestion(waiting);
+        }
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {
@@ -1088,6 +1148,8 @@ export function useBonsaiAskOrchestration(
         }
 
         if (data.status === "busy") {
+          /* The answer on its way belongs to the question before. */
+          lastAskContextRef.current = askedBefore;
           setIsAsking(true);
           setOllamaResponse(data.response ?? "A request is already in progress.");
         }
@@ -1110,17 +1172,22 @@ export function useBonsaiAskOrchestration(
         const msg = formatDeckyRpcError(e);
         args.onExternalFailure?.("ask_ollama", msg);
         setIsAsking(false);
-        setOllamaResponse(`Error: ${msg}`);
+        setOllamaResponse(ownFailureAnswer(msg));
         setLastApplied(null);
         syncOllamaContextFromRunningApp();
         setStrategyGuideBranches(null);
         pendingThreadQuestionDisplayRef.current = null;
+      } finally {
+        /* With the request given up for good (another chat, the panel's end) there is no card to go back to. */
+        if (waiting && !onItsWay) (isRequestActive(seq) ? holdLogQuestionAgain : giveBackLogQuestion)(waiting);
       }
     },
     [
       args,
       askThreadCollapsed,
       askThreadDisplayQuestion,
+      expandedTurnKey,
+      lastExchange,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,
@@ -1129,6 +1196,11 @@ export function useBonsaiAskOrchestration(
       syncOllamaContextFromRunningApp,
     ],
   );
+
+  /* For the buttons this hook makes itself: a recording that still runs is stopped and read first. A plain function,
+     so it adds nothing to the hook order. */
+  const askAfterVoice: BonsaiAskOrchestration["onAskOllama"] = (question, opts) =>
+    (args.askAfterVoiceRef?.current ?? onAskOllama)(question, opts);
 
   // --- Strategy branches + checklist toggles ---
   // Lives in useStrategyBranchActions. It must stay at exactly this point in the list,
@@ -1145,7 +1217,7 @@ export function useBonsaiAskOrchestration(
     lastFlushedExchangeQuestionRef,
     pendingArchiveTurnRef,
     lastStrategyAskQuestionRef,
-    onAskOllama,
+    onAskOllama: askAfterVoice,
   });
 
   // --- Retry the last reply (rating and the chips live in useReplyFeedbackChips) ---
@@ -1163,7 +1235,7 @@ export function useBonsaiAskOrchestration(
       });
       return;
     }
-    void onAskOllama(q, {
+    void askAfterVoice(q, {
       threadQuestionDisplay: lastExchange?.question?.trim() || q,
       keepQuestionBox: true,
       attachments: lastExchange?.question ? lastExchange.attachments : undefined,
@@ -1220,15 +1292,15 @@ export function useBonsaiAskOrchestration(
    * The read-side half of the slot tag on the branch block: hide the block the instant its owning
    * slot and the slot on screen disagree, rather than trust every past and future write site to
    * have remembered to check. Missing ids (no chat-slots caller, or a legacy payload with no
-   * owner recorded) fall back to showing it — same permissive default `paintsForeignSlot` uses
-   * above, so nothing regresses for a caller that never wires slots in.
+   * owner recorded) fall back to showing it, so nothing regresses for a caller that never wires
+   * slots in. No chat open (a new chat) is not a missing id: another chat's block stays hidden.
    */
   const activeSlotIdForExposure = args.activeSlotIdRef?.current ?? null;
   const strategyGuideBranchesOwner = strategyGuideBranchesOwnerSlotIdRef.current;
   const exposedStrategyGuideBranches =
     strategyGuideBranches &&
     strategyGuideBranchesOwner &&
-    activeSlotIdForExposure &&
+    args.activeSlotIdRef &&
     strategyGuideBranchesOwner !== activeSlotIdForExposure
       ? null
       : strategyGuideBranches;

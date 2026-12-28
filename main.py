@@ -110,6 +110,7 @@ from backend.ask.ollama_service import (
     spawn_ollama_stop_thread,
 )
 from backend.core.async_task_lifecycle import cancel_and_await
+from backend.core.failure_words import real_error
 from backend.core.stop_downloads_when_off import stop_running_downloads_if_turned_off
 from backend.ask.background_request_state import (
     OMIT as _OMIT_SHORTCUT_SETUP_FIELD,
@@ -188,6 +189,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.ask.ask_game_logs import should_ask_for_logs
+from backend.ask.proton_folder_card import card_for_answer, looked_up_line
 from backend.knowledge import kb_followup_memory
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
@@ -217,6 +219,7 @@ from backend.voice import voice_rpc
 from backend.knowledge.rag_corpus_download_service import new_rag_corpus_download_state
 from backend.knowledge import rag_corpus_rpc
 from backend.core.constants import DEFAULT_OLLAMA_PCIP
+from backend.spoilers.protected_name_matching import forget_answer_text
 from backend.ollama.ollama_urls import (
     HTTPS_NOT_SUPPORTED_MESSAGE,
     build_ollama_chat_url,
@@ -563,7 +566,7 @@ class Plugin:
         from backend.characters.ai_character_service import build_roleplay_system_suffix_meta
 
         cfg = settings if isinstance(settings, dict) else {}
-        start_wait(self, request_id, game=bool(app_name))
+        start_wait(self, request_id, game=app_name)
         return "", build_roleplay_system_suffix_meta(cfg, ask_mode)
 
     def _publish_asked_entity(self, request_id: int, entity: str) -> None:
@@ -672,7 +675,7 @@ class Plugin:
             out["streaming"] = False
             out["thinking_summary"] = None
             out["reasoning_partial"] = None
-            out["reasoning_seconds"] = None
+            out.setdefault("reasoning_seconds", None)  # a finished answer's own, for the fold row
         return out
 
     def _desktop_app_log_level_allows(settings: dict, event_level: str) -> bool:
@@ -782,6 +785,20 @@ class Plugin:
     async def check_ask_log_permission(self, question: Any = "", app_id: Any = "") -> dict:
         """Before a question is sent: should the screen offer the game logs switch first?"""
         return {"ask": should_ask_for_logs(await self.load_settings(), question, app_id)}
+
+    async def check_proton_folder_card(
+        self, question: Any = "", app_id: Any = "", app_name: Any = "", answer: Any = ""
+    ) -> dict:
+        """After an answer that carries the Proton folder line: which game may the screen ask about?"""
+        home = getattr(decky, "DECKY_USER_HOME", None) or decky.HOME
+        return await asyncio.to_thread(
+            card_for_answer, str(question or ""), str(app_id or ""), str(app_name or ""), str(answer or ""), home=home
+        )
+
+    async def look_up_proton_folder(self, app_id: Any = "", name: Any = "") -> dict:
+        """The person pressed "Look it up": the line with that game's folder, else an empty one."""
+        home = getattr(decky, "DECKY_USER_HOME", None) or decky.HOME
+        return await asyncio.to_thread(looked_up_line, str(app_id or ""), str(name or ""), home=home)
 
     async def save_settings(self, data: Any = None):
         """Persist plugin settings to Decky's settings directory."""
@@ -1061,14 +1078,16 @@ class Plugin:
             return {
                 "ok": False,
                 "hosts": [],
-                "error": "Discovery timed out. Try again or enter the PC address manually.",
+                "error": "The search for your PC took too long. Try again or type the PC's address.",
+                "detail": "TimeoutError",
             }
-        except Exception:
+        except Exception as exc:
             logger.exception("discover_mdns_ollama_hosts failed")
             return {
                 "ok": False,
                 "hosts": [],
-                "error": "Discovery failed on this device. Use manual PC address or see troubleshooting.",
+                "error": "The search for your PC did not work. Type the PC's address.",
+                "detail": real_error(exc),
             }
 
     # --- Local Ollama install/setup RPC ---
@@ -1130,10 +1149,11 @@ class Plugin:
         app_id: str = "",
         app_name: str = "",
         shortcut_name: str = "",
+        chat_slot_id: Any = None,
     ):
         """Preset-chip prompts drawn from the offline KB for the running game."""
         return await rag_corpus_rpc.get_session_rag_chip_candidates(
-            self, app_id, app_name, shortcut_name
+            self, app_id, app_name, shortcut_name, chat_slot_id
         )
 
     async def search_rag_corpus_notes(self, word: str = "", game_title: str = ""):
@@ -1496,22 +1516,25 @@ class Plugin:
         answer_plan: Optional[AnswerPlan] = None,
     ) -> None:
         """Execute a queued background request and publish terminal status for polling clients."""
-        return await background_ask_rpc.run_background_request(
-            self,
-            request_id,
-            question,
-            pc_ip,
-            app_id,
-            app_name,
-            attachments=attachments,
-            ask_mode=ask_mode,
-            spoiler_consent=spoiler_consent,
-            strategy_checklist_state=strategy_checklist_state,
-            reply_followup=reply_followup,
-            roleplay_meta=roleplay_meta,
-            question_for_display=question_for_display,
-            answer_plan=answer_plan,
-        )
+        try:
+            return await background_ask_rpc.run_background_request(
+                self,
+                request_id,
+                question,
+                pc_ip,
+                app_id,
+                app_name,
+                attachments=attachments,
+                ask_mode=ask_mode,
+                spoiler_consent=spoiler_consent,
+                strategy_checklist_state=strategy_checklist_state,
+                reply_followup=reply_followup,
+                roleplay_meta=roleplay_meta,
+                question_for_display=question_for_display,
+                answer_plan=answer_plan,
+            )
+        finally:
+            forget_answer_text()  # finished, stopped or failed: every answer on the screen passes here
 
     async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         """Feature: Background Ask submit. Input: question payload + PcIp. Output: start ack or busy/error."""
@@ -1762,6 +1785,7 @@ class Plugin:
         turn_flags: Collection[str] = (),
         answer_plan: Optional[AnswerPlan] = None,
         names_to_cover: Collection[str] = (),
+        roleplay_meta: Any = None,
     ):
         """Orchestrate attachment prep, prompt assembly, and model fallback request execution."""
         return await run_ask_ollama(
@@ -1795,6 +1819,7 @@ class Plugin:
             turn_flags=turn_flags,
             answer_plan=answer_plan,
             names_to_cover=names_to_cover,
+            roleplay_meta=roleplay_meta,
         )
 
     def chat_for_request(self, request_id: Any) -> dict:

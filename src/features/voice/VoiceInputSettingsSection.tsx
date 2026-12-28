@@ -40,8 +40,9 @@ import {
   VOICE_STT_MODEL_FULL_LABEL,
   VOICE_STT_MODEL_SHORT_LABEL,
 } from "../settings/settingsTabFolds";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
+import { choiceButtonPaint } from "../settings/choiceButtonStyle";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
@@ -73,6 +74,7 @@ import {
   voiceInstallInStartGrace,
   voiceInstallMarkerActive,
 } from "./voiceInstallBusyStore";
+import { toastFailure } from "../../shared/failureToast";
 
 type VoiceEngineStatus = {
   model_id?: string;
@@ -322,11 +324,7 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
       voiceInstallJobRefused();
       takeVoiceInstallMarker();
       setInstallBusy(false);
-      toaster.toast({
-        title: "Download failed",
-        body: formatDeckyRpcError(e),
-        duration: 5000,
-      });
+      toastFailure("Voice input was not set up", e);
     }
   };
 
@@ -382,17 +380,10 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
                       minWidth: 0,
                       minHeight: 30,
                       fontSize: textPx(12),
+                      fontWeight: 600,
                       padding: "3px 4px",
                       borderRadius: 4,
-                      border:
-                        voiceSttModel === id
-                          ? "1px solid rgba(156, 231, 255, 0.55)"
-                          : "1px solid rgba(255,255,255,0.12)",
-                      background:
-                        voiceSttModel === id
-                          ? "rgba(56, 189, 248, 0.12)"
-                          : "rgba(255,255,255,0.04)",
-                      color: "#e8eef5",
+                      ...choiceButtonPaint(voiceSttModel === id),
                     }}
                   >
                     {VOICE_STT_MODEL_SHORT_LABEL[id]}

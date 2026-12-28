@@ -6,13 +6,20 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
-- [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
+- [\[0.7.1\] - 2026-12-28](#071---2026-12-28)
   - [What you will notice first](#what-you-will-notice-first)
   - [If you update](#if-you-update)
   - [Added](#added)
   - [Changed](#changed)
   - [Fixed](#fixed)
   - [Known limits](#known-limits)
+- [\[0.7.0\] - 2026-12-26](#070---2026-12-26)
+  - [What you will notice first](#what-you-will-notice-first-1)
+  - [If you update](#if-you-update-1)
+  - [Added](#added-1)
+  - [Changed](#changed-1)
+  - [Fixed](#fixed-1)
+  - [Known limits](#known-limits-1)
 - [\[0.6.0\] - 2026-10-23](#060---2026-10-23)
   - [What it does](#what-it-does)
   - [What is different from 0.4.9](#what-is-different-from-049)
@@ -20,56 +27,157 @@ All notable changes to this project are documented in this file.
   - [Installing over 0.4.9](#installing-over-049)
   - [The full list](#the-full-list)
 - [\[0.5.0\] - 2026-07-15](#050---2026-07-15)
-  - [Added](#added-1)
-  - [Changed](#changed-1)
-- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
-  - [Fixed](#fixed-1)
-  - [Changed](#changed-2)
-- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-2)
+  - [Changed](#changed-2)
+- [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
   - [Fixed](#fixed-2)
   - [Changed](#changed-3)
-- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+- [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-3)
   - [Fixed](#fixed-3)
   - [Changed](#changed-4)
-- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
+- [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
+  - [Added](#added-4)
   - [Fixed](#fixed-4)
   - [Changed](#changed-5)
-- [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
-  - [Added](#added-4)
-  - [Changed](#changed-6)
+- [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
   - [Fixed](#fixed-5)
-- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
+  - [Changed](#changed-6)
+- [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
   - [Added](#added-5)
   - [Changed](#changed-7)
   - [Fixed](#fixed-6)
-- [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
+- [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
   - [Added](#added-6)
   - [Changed](#changed-8)
-- [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
+  - [Fixed](#fixed-7)
+- [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
   - [Added](#added-7)
   - [Changed](#changed-9)
-- [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
+- [\[0.4.2\] - 2026-06-21](#042---2026-06-21)
   - [Added](#added-8)
   - [Changed](#changed-10)
-- [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
+- [\[0.4.1\] - 2026-06-15](#041---2026-06-15)
   - [Added](#added-9)
   - [Changed](#changed-11)
-  - [Fixed](#fixed-7)
-- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
+- [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
+  - [Added](#added-10)
   - [Changed](#changed-12)
-- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Fixed](#fixed-8)
+- [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
   - [Changed](#changed-13)
+- [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
+  - [Changed](#changed-14)
   - [Docs](#docs)
 - [\[Unreleased\] - 2026-04-19](#unreleased---2026-04-19)
-  - [Added](#added-10)
-  - [Changed](#changed-14)
-  - [Fixed](#fixed-8)
+  - [Added](#added-11)
+  - [Changed](#changed-15)
+  - [Fixed](#fixed-9)
   - [Docs](#docs-1)
 <!-- /toc -->
 
 ## [Unreleased]
+
+## [0.7.1] - 2026-12-28
+
+### What you will notice first
+
+A version for repairs. Much of it was found by trying 0.7.0 on a real Deck.
+
+- **Story secrets stay hidden** in many more cases: however the AI writes a boss's name, while the answer is still being written, and in everything that stands beside the answer.
+- **When something fails, you see why:** plain words first, the real error small below.
+- **An AI that stopped answering can be repaired** with one button.
+- **The question box keeps your words and pictures,** and Stop and X do what they say from the first moment.
+- **The highlight finds its way** after you close and reopen Quick Access, and the page stays where you left it.
+
+### If you update
+
+Nothing has to be set up again. Your chats, notes and settings stay as they are.
+
+### Added
+
+- **A game's exact Proton folder.** Asked how to reset a game's Proton data, bonsAI offers to look up the folder the game really uses, once you confirm which game you mean.
+- **A small picture sign** on a question you sent with a screenshot.
+- **"Repair the AI".** An AI on the Deck that stopped answering can be repaired with one button. It downloads the AI program only and leaves your models alone.
+
+### Changed
+
+- **When something fails, bonsAI says what did not work** in everyday words, with the real error small below. More pop-ups carry that error now, such as for a chat that will not open or a summary that fails.
+- **"Show details" and note cards use everyday words** ("Model" and "word pieces", not "Routed" and "tokens"), and Auto says how it read your question.
+- An achievement answer says which part comes from Steam, and leaves out a note about something else. A Quick answer says "No close match" when you name something the notes do not have.
+- **In story games a suggestion button asks "What should I know about ...?"** about somebody you have only asked about, not how to beat them.
+- "Sum up this chat" keeps the chats menu open, and the button says when it is done.
+- "Clear cache..." is now "Clear session...", like the box it opens. The update box is titled "Update the AI?", like its button.
+- Under parental controls the two AI model switches stay as you left them.
+
+### Fixed
+
+**Hidden words and spoilers**
+
+- Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written. A hidden part on step 10 of a list, or in a bullet inside a bullet, ends where it should. One whose end the AI forgot or stuck to a word no longer opens because the answer names your boss further down.
+- A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe, also in the short line the AI writes while it works, in a suggested chat name and in the summed-up card's warning.
+- A boss you have not named is hidden also when the search did not pick his note, and in the step list too. Asking about a place no longer gives away the boss who lives there.
+- bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on. Name one of two bosses who fight together, and only that one shows.
+- A question about how a story ends is answered under a cover, even if you name somebody in it. The line that says what the AI is doing, its thinking and the Spy's list no longer tell that ending beside the cover. An opened cover no longer opens the next one or drops a sentence. After you open the panel again, no cover opens by itself before bonsAI knows which names to hide, and "Suggest as a tip" leaves out what is hidden.
+- The back-up warning stays when an answer only tells you to copy a command or new files. It, and the note about a picture that could not be read, never stand under a cover, also in chats you saved earlier.
+
+**Answers**
+
+- Words you can already read stay put while the rest is written, and the page no longer leaps up.
+- The power setting's code no longer shows, and game and crash answers no longer end with the Deck's power limits. Follow-ups about power keep their numbers.
+- Answers no longer start with "Checking Hollow Knight about ..." or keep a broken status tag, and a stray spoiler tag is now taken out.
+- A broken list of choices no longer cuts off the rest of an answer, and one with a small slip shows its buttons again. The end of a code box is no longer taken for the start of such a list.
+- No more "select a word on screen". A long paragraph is no longer one huge D-pad stop, and arrows and simple maths now read plainly ("35/6").
+- A small drawing made of plus signs could hold the plugin still for minutes. The patterns behind that are rewritten.
+- "Show reasoning" no longer shows the wrong time as an answer ends. The waiting time beside a game comes from that game (a game not timed yet shows none), and "the first time takes a minute or two" shows only the first time.
+- With a random character, bonsAI now picks it once for each question.
+
+**How your question is read**
+
+- "Watcher knights are destroying me" gets a boss answer, "How do I get from Greenpath to Fungal Wastes?" a place answer, "The game stutters" counts as a speed question, and "boss then" is no longer taken for a name.
+- Changing to desktop mode, or "that ice attack froze me solid", is no longer taken for a crash question that wants the game's log.
+- "My Deck runs hot" brings the heat tips. Saving power for a boss fight, or power that belongs to a game, such as a laser grid, no longer gets you battery settings.
+- A very short game answer no longer comes with a power button, and God of War asked with no game running brings up no other game's notes.
+- Suggestion buttons no longer show names from another chat or buttons from an old game. "How do I make it think" is gone, and the one about your model policy says "Open source only".
+
+**Chats and the question box**
+
+- A new chat takes one of your ten places only once you ask something in it, also when you first had to delete a chat.
+- A summed-up chat no longer sends another game's summary along, or calls your own game's summary something else. A very long saved chat shows its newest messages.
+- A question asked with no game running is now saved without one.
+- The question box keeps what you put in it: words and pictures come back after a suggestion, a Stop or a crash question, and a button under an answer uses that answer's own picture.
+- Stop works from the very first moment, and a suggestion tapped while you dictate is no longer overwritten. X before an answer starts now marks your question as stopped, and Stop pressed in another chat now leaves that chat alone.
+- Pressing A twice by accident no longer opens the keyboard over the answer or sends a question you did not choose.
+- A picture taken at Home is no longer filed under your last game.
+
+**The highlight and the page**
+
+- Switch tabs and back, or go round all of them, and the answer and the highlight are still where you left them, even if the answer finished in the meantime.
+- After you rename or delete a chat, choose an answer language or "Show thinking", the highlight stays where it was. Cancelling a download in a reopened panel no longer throws you to the top of the Search tab. Search takes you to the setting itself.
+- After you close and reopen Quick Access, the menus at the question box and the Accent menu work, and the highlight shows again on sliders, opened reasoning, "Sum up", underlined words and covers.
+- Down after Ask goes to Stop, one Left in the Session box no longer throws you out of bonsAI, and "Which step goes wrong?" is easier to walk.
+- The white frame goes with a question when you open it, and bonsAI now tries to keep the last lines of the opened thinking above "Show details".
+- Going up through an answer with an underlined word above a hidden part no longer goes round in a circle.
+- Opening or closing the newest question with A no longer loses the highlight, and opening it shows the start of its answer.
+- A long note under "From the notes" can be read to its end with the D-pad.
+- The Accent menu no longer throws the Settings page to the top.
+- A finger tap on an underlined word shows its short meaning and no longer asks the AI. Its few seconds now start at your finger, also when the page moves.
+
+**Setting up and small looks**
+
+- The AI tab's button says "Checking…" until it knows what to offer, and pressing it then no longer offers a large update you did not ask for.
+- With the AI on a PC, a picture that is too big no longer tells you to close your game, and the AI models box names the PC even before it answers.
+- A failed install no longer sends you to Konsole. It points at your internet connection and shows the real error.
+- The low-memory warning's numbers agree, and closing the setup window can no longer change where the AI runs.
+- A few white buttons that always looked picked are gray, as is the chosen Speech model. Several words that were cut short are whole, "ready 5 min" included at Large text, and the box says "Rename chat". The policy button's frame and the shortcut setup steps are tidied too.
+- Messages such as "Chat not renamed" and "Note saved" wait until the panel is back, so that you can read them.
+
+### Known limits
+
+- When the AI writes a hidden part and goes on right behind it on the same line, the rest of that answer stays hidden with it. One press shows it.
+- bonsAI can hide a boss by name only when its knowledge base has a note on him. When a question finds no note at all and gets a quick answer, a name is hidden only if the AI hides it itself. That happens most with a short follow-up such as "and in the second phase?". The same goes for a question about a story's ending that is asked in a way bonsAI does not recognise.
+- "Cancel" in the box "Also install the starter models?" still downloads the AI program. The small print there says so.
+- The small AI on the Deck still makes things up now and then, or names a move you asked it to leave out.
 
 ## [0.7.0] - 2026-12-26
 

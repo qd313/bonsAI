@@ -251,15 +251,17 @@ describe("the pane's bottom padding", () => {
     mount({ unifiedInput: "how do I parry", showSearchClearButton: true, selectedAttachment: SHOT as never });
     act(() => strip(CLIP).click());
     const dock = page.host.querySelector(".bonsai-main-tab-dock")!;
-    /* What is drawn, by what a person can land on: Decky's own buttons and field, and the plain stand-ins. */
+    /* What is drawn, by what a person can land on: Decky's own buttons and field, a menu's rows, and the plain stand-ins. */
     const drawn = [...dock.querySelectorAll<HTMLElement>("*")].filter(
-      (el) => el === box() || el.tagName === "BUTTON",
+      (el) => el === box() || el.tagName === "BUTTON" || el.getAttribute("role") === "menuitem",
     );
     const names = drawn.map((el) => el.getAttribute("aria-label") ?? el.textContent ?? "");
     expect(names).toEqual(
       expect.arrayContaining(["a suggestion", "Attach the screenshot you just took", CLIP, MODE, "Voice input", "Clear", "Ask", "Remove attachment"]),
     );
     expect(drawn.some((el) => el.classList.contains("bonsai-attach-menu-item"))).toBe(true);
+    /* Decky's own tabindex on a menu's row, which the stand-in leaves out. */
+    drawn.filter((el) => el.getAttribute("role") === "menuitem").forEach((el) => el.setAttribute("tabindex", "0"));
     for (const el of drawn) {
       act(() => page.steamMove(page.host.querySelector<HTMLElement>(".outside")!));
       expect(padBottomNow(), "on the answer").toBe(80);

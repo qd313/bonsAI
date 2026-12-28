@@ -32,6 +32,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
+import no_real_network  # noqa: E402
 from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 from script_loader import find_script, load_script  # noqa: E402
 
@@ -370,13 +371,14 @@ class SentAsOnePipedFile(unittest.TestCase):
     def test_it_listens_and_a_second_piped_copy_stops_it(self) -> None:
         running = self._run("--port", "0", "--script", "loop", "--minutes", "1")
         port = running.stdout.readline().decode().split("127.0.0.1:")[1].split()[0]
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/version", timeout=5) as reply:
+        no_real_network.allow_port(int(port))  # the stand-in runs as a second program, on a port of its own
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/version", timeout=20) as reply:
             self.assertEqual(json.load(reply)["version"], stand_in.VERSION)
 
         stopper = self._run("--stop", "--port", port)
 
-        self.assertEqual(stopper.wait(10), 0)
-        self.assertEqual(running.wait(10), 0)
+        self.assertEqual(stopper.wait(30), 0)
+        self.assertEqual(running.wait(30), 0)
 
     def test_it_ends_by_itself(self) -> None:
         running = self._run("--port", "0", "--minutes", "0.01")

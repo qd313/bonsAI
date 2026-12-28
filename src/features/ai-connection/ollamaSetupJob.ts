@@ -2,7 +2,7 @@
  * Title: The AI tab's install or update, as a job on the job card
  *
  * Purpose: Turns the local Ollama setup run's status (the back end's `get_local_ollama_setup_status`) into the job
- * card's words (runningJobs.ts): the title ("Updating the AI", "Installing Ollama", "Setting up the AI"), what
+ * card's words (runningJobs.ts): the title ("Updating the AI", "Installing Ollama", "Repairing the AI", "Setting up the AI"), what
  * it is doing now in plain words, how far and how fast, the sites, and how much of the whole run is done. While a
  * run goes and no AI tab is on screen to read its status (its section folded shut, another tab, a Decky box
  * rebuilding the tab), it reads the status itself every 1.5 seconds (several times a second after a Cancel), so the job ends when the run
@@ -19,6 +19,7 @@
 import { useEffect } from "react";
 
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
+import { splitFailure } from "../../shared/failureWords";
 import { endJob, publishJob, runningJob, type JobFace, type JobResult } from "../downloads/runningJobs";
 import { KEEP_AWAKE_LINE } from "../downloads/statusJob";
 import { createPacedFollower } from "../downloads/stoppingPace";
@@ -27,7 +28,8 @@ import { sitesLine } from "../downloads/siteLine";
 import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
 import { isPlainPull, pullResultWords, pullRunTitle } from "./pullRunWords";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
-import { LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
+import { LOCAL_OLLAMA_SETUP_PROFILE_REPAIR, LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
+import type { DeckAiState } from "./deckAiState";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 
 /** The job's id in runningJobs.ts. */
@@ -35,10 +37,11 @@ export const OLLAMA_SETUP_JOB = "ollama-setup";
 
 const AWAKE = KEEP_AWAKE_LINE;
 
-type RunKind = "update" | "install" | "setup" | "pull";
+type RunKind = "update" | "install" | "repair" | "setup" | "pull";
 const TITLES: Record<RunKind, [string, string, string]> = {
   update: ["Updating the AI", "Stopping the update", "Update"],
   install: ["Installing Ollama", "Stopping the install", "Install"],
+  repair: ["Repairing the AI", "Stopping the repair", "Repair"],
   setup: ["Setting up the AI", "Stopping the setup", "Setup"],
   /* The title is the run's own (pullRunTitle: the name, or how many); the noun is not used, the result has its own words. */
   pull: ["Downloading a model", "Stopping the download", "Download"],
@@ -52,7 +55,7 @@ function resultOf(st: LocalOllamaSetupStatus | null): JobResult | undefined {
   const error = (st.error ?? "").replace(/`+/g, "").trim();
   if (st.phase === "done" && !error) return { tone: "ok", title: `${noun} finished`, sentence: (st.result_line ?? "").trim() || "Done." };
   if (st.phase === "cancelled") return { tone: "quiet", title: `${noun} cancelled`, sentence: error || "Cancelled." };
-  if (st.phase === "failed" || st.phase === "done") return { tone: "bad", title: `${noun} failed`, sentence: error || "It did not finish." };
+  if (st.phase === "failed" || st.phase === "done") return { tone: "bad", title: `${noun} failed`, sentence: splitFailure(error).plain || "It did not finish." };
   return undefined;
 }
 
@@ -60,7 +63,7 @@ function resultOf(st: LocalOllamaSetupStatus | null): JobResult | undefined {
 const STEP_LINES: Record<string, [string, string]> = {
   check: ["Checking what is installed", AWAKE],
   install: ["Installing the newest Ollama", AWAKE],
-  restart: ["Restarting Ollama", "So the new version is the one answering."],
+  restart: ["Restarting Ollama", "So the AI that answers is the one just put in place."],
   service: ["Starting Ollama", AWAKE],
   complete: ["Finishing up", AWAKE],
 };
@@ -80,12 +83,14 @@ function leftOutOf(st: LocalOllamaSetupStatus): StarterLeftOut[] {
 /**
  * Every site an Ollama install or update reaches: ollama.com, github.com, githubusercontent.com (where github hands the program
  * file), registry.ollama.ai and cloudflarestorage.com (where the registry hands the model files). The same five are named in
- * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. The status does not say a run pulls only models, so every
- * kind names all five; sitesLine ends "and N more" rather than leave a name out silently.
+ * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. A repair pulls no model and names the first three only.
+ * The status does not say a run pulls only models, so every other kind names all five; sitesLine ends "and N more" rather
+ * than leave a name out silently.
  */
 const OLLAMA_RUN_SITES = [...OLLAMA_PROGRAM_SITES.split(", "), ...OLLAMA_REGISTRY_SITES.split(", ")];
 
 function sitesOf(st: LocalOllamaSetupStatus, kind: RunKind): string {
+  if (kind === "repair") return sitesLine(OLLAMA_PROGRAM_SITES.split(", "));
   const ollama = OLLAMA_RUN_SITES;
   if (kind !== "setup" || leftOutOf(st).includes("voice")) return sitesLine(ollama);
   /* The voice build adds its image's site and its two Ubuntu servers (one "ubuntu.com" here; downloadSites.ts names
@@ -152,20 +157,29 @@ let owners = 0;
 
 /**
  * Every status the AI tab (or the follower below) reads comes through here. A running one publishes the card;
- * anything else ends it. `engineReady` (whether Ollama answered before the press) decides "Updating" or
- * "Installing", once, as the run starts.
+ * anything else ends it. `before` (what the last check said of the AI before the press) decides "Updating",
+ * "Installing", once, as the run starts; a repair says so itself.
  */
-export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, engineReady?: boolean): void {
+export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, before: DeckAiState = "unchecked"): void {
   lastStatus = st;
   if (st?.phase === "running") {
     if (!runningJob(OLLAMA_SETUP_JOB)) {
-      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : engineReady === false ? "install" : "update";
+      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : st.profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : before === "missing" ? "install" : "update";
     }
     publishJob(OLLAMA_SETUP_JOB, ollamaSetupFace(st, kind), cancelOllamaSetup);
   } else {
     endJob(OLLAMA_SETUP_JOB, resultOf(st));
   }
   followWhileAway();
+}
+
+/**
+ * The title of the pop-up for a setup or update that ended well: the card's own words ("Update finished"), so one run
+ * has one name. Install and Update run the same profile, so which it was is what the run's card was drawn as.
+ */
+export function setupFinishedTitle(profile: string | undefined): string {
+  const run = profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : kind === "install" ? "install" : "update";
+  return `${TITLES[run][2]} finished`;
 }
 
 /** The last status seen, while it is a running one: where a tab rebuilt mid-run starts. */

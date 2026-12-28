@@ -9,11 +9,26 @@
 import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
 import { coverNamesWhatWasAsked } from "./askedNameInCover";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
+import { isKeptShutCover, shutLeftOpenBlocks } from "./shutLeftOpenBlocks";
+import { readsAsAName } from "./readNamesAsSeen";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import type { KbAttachedNote } from "../../types/inputTransparency";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 
 const SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
+
+/**
+ * What the back end sends as the asked-about name when the whole answer is under the cover for an ending
+ * (ASKED_FOR_THE_ENDING in spoilers/ending_question_cover.py). No name in the question opens that cover.
+ */
+export const ASKED_FOR_THE_ENDING = "*the ending*";
+
+/** Whether a cover's words, its own opening mark left out, hold the opening mark of another one. */
+const ranOnOverTheNextCover = (fenceText: string) =>
+  /(?:`{3,}|~{3,}|\s)bonsai-spoiler/i.test(fenceText.replace(/^\s*(?:`{3,}|~{3,})bonsai-spoiler/i, ""));
+
+/** Stands in for a turn's protected names while its notes are not known (`protectedNamesOnceKnown`). */
+const NAMES_NOT_KNOWN_YET = "*names not known yet*";
 
 export function extractAskedBeatEntity(question: string): string {
   const raw = (question || "").trim();
@@ -26,7 +41,8 @@ export function extractAskedBeatEntity(question: string): string {
     const match = raw.match(pat);
     if (!match?.[1]) continue;
     const entity = match[1].trim().replace(/[?.!]+$/, "").trim();
-    if (entity.length >= 3) return entity;
+    /* "Survive in Greenpath" names a place and nobody in it (the back end reads it the same way). */
+    if (entity.length >= 3 && !/^in\s/i.test(entity)) return entity;
   }
   return "";
 }
@@ -79,7 +95,19 @@ export type TurnSpoilerFacts = {
 
 /** The protected names of one turn, from its attached notes' own marks (see buildKbNotesBlockElement). */
 export function protectedNamesFromNotes(notes: readonly KbAttachedNote[] | null | undefined): string[] {
-  return (notes ?? []).filter((n) => n.spoiler_protected === true).map((n) => n.name);
+  return (notes ?? [])
+    .filter((n) => n.spoiler_protected === true)
+    .flatMap((n) => (n.spoiler_short_name ? [n.name, n.spoiler_short_name] : [n.name]));
+}
+
+/**
+ * In: a turn's notes, an empty list when it has none, or null while nobody has said which notes it had.
+ * Out: its protected names, or a stand-in under which no cover opens by itself: nobody can say yet what one holds.
+ * The stand-in travels in the list of names so that all that reads them (the bubble, Copy, the notes block, the choice
+ * buttons) waits alike.
+ */
+export function protectedNamesOnceKnown(notes: readonly KbAttachedNote[] | null | undefined): string[] {
+  return notes ? protectedNamesFromNotes(notes) : [NAMES_NOT_KNOWN_YET];
 }
 
 function squash(text: string): string {
@@ -104,11 +132,12 @@ function namesInText(text: string, name: string): boolean {
 /**
  * The thing this turn asked about: the back end's own reading, but only when the question really
  * contained it -- a back-end name the person never typed is exactly what the cover exists to
- * hide -- otherwise the local reading of the question.
+ * hide -- otherwise the local reading of the question. Nothing at all when the question was about an ending.
  */
 function askedEntityFor(opts: UnwrapSpoilerOpts): string {
   const question = opts.question || "";
   const backend = (opts.askedEntity || "").trim();
+  if (backend === ASKED_FOR_THE_ENDING) return "";
   if (backend && namesInText(question, backend)) return backend;
   return extractAskedBeatEntity(question);
 }
@@ -123,6 +152,21 @@ function noStoryRuleOpensEverything(opts: UnwrapSpoilerOpts): boolean {
 }
 
 /**
+ * `text` with the words a cover's broken marks left in view covered (shutLeftOpenBlocks.ts), where
+ * this turn keeps covers shut: not with covers switched off, spoilers allowed, Hide less, or a game with no story.
+ * The back end asks the same before it covers anything (spoiler_cover_required).
+ */
+export function withLeftOpenBlocksShut(
+  text: string,
+  opts: UnwrapSpoilerOpts,
+  maskingEnabled: boolean,
+  streaming = false
+): string {
+  const asked = opts.spoilerConsentEffective === true || opts.spoilerTier === "open";
+  return maskingEnabled && !asked && !noStoryRuleOpensEverything(opts) ? shutLeftOpenBlocks(text, streaming) : text;
+}
+
+/**
  * True when a single ```bonsai-spoiler fence (opener + body, closed or still open) should
  * render as plain prose for this turn: the user consented, the title profile is
  * low-narrative (routine boss/tactics), or the fence names the thing asked about (askedNameInCover.ts).
@@ -130,14 +174,57 @@ function noStoryRuleOpensEverything(opts: UnwrapSpoilerOpts): boolean {
  * prepareStreamMarkdown, so the two never drift on what "qualifies" means.
  */
 export function shouldUnwrapSpoilerFence(fenceText: string, opts: UnwrapSpoilerOpts): boolean {
-  /* Never, whatever else holds: this cover names a protected thing the person did not type. */
-  if ((opts.protectedNames ?? []).some((name) => namesInText(fenceText, name))) return false;
+  return opensWhateverItNames(fenceText, opts) ?? namesWhatWasAsked(fenceText, opts);
+}
+
+/**
+ * The same for a cover whose end has not arrived: the name asked about does not open it. Where the AI forgets the end
+ * or sticks it to a word, the answer's own words below stand in the cover too, and name whatever they like.
+ */
+export function shouldShowOpenSpoilerFence(fenceText: string, opts: UnwrapSpoilerOpts): boolean {
+  return opensWhateverItNames(fenceText, opts) === true;
+}
+
+function namesWhatWasAsked(coverText: string, opts: UnwrapSpoilerOpts): boolean {
+  const entity = askedEntityFor(opts);
+  return entity !== "" && coverNamesWhatWasAsked(coverText, entity, opts.appName || "");
+}
+
+/** Whether a cover opens (true) or stays shut (false) whatever it names; null where the name asked about decides. */
+function opensWhateverItNames(fenceText: string, opts: UnwrapSpoilerOpts): boolean | null {
+  /* Never, whatever else holds: this cover names a protected thing the person did not type. Letter for letter, or as
+     a person reads it (marks off, over a line break): either is enough. */
+  const names = opts.protectedNames ?? [];
+  if (names.some((name) => namesInText(fenceText, name)) || readsAsAName(fenceText, names)) return false;
   const consent = opts.spoilerConsentEffective === true;
+  /* Nor while the names are not known: consent and a game with no story wait too, since a protected name outranks both. */
+  if (names.includes(NAMES_NOT_KNOWN_YET)) return false;
   if (consent) return true;
   if (noStoryRuleOpensEverything(opts)) return true;
-  const entity = askedEntityFor(opts);
-  if (!entity) return false;
-  return coverNamesWhatWasAsked(fenceText, entity, opts.appName || "");
+  /* A cover put over broken marks holds words nobody can place: a name in them opens nothing. Nor in one that ran on
+     over the next cover, its own end mark misplaced: the name may stand in the answer's own words below it. */
+  return isKeptShutCover(fenceText) || ranOnOverTheNextCover(fenceText) ? false : null;
+}
+
+/**
+ * Of a closed cover's words, those whose names may open it: its first paragraph, or "" for none. Where the AI forgot the
+ * end, the plugin wrote one below the whole answer (end_cut_answer_cleanly), so a name further down may stand in the
+ * answer's own words. Of 663 hidden parts of saved answers one names the thing asked about only further down.
+ *
+ * `below` is what follows the three backticks it ends at. With more on that line they are the start of another block, and
+ * this cover ran on over the answer's own words. While the answer is written, that line must be over first. Not longer:
+ * the back end takes the words below away again while they may become a name, and the cover would shut once more.
+ */
+function wordsThatMayOpen(body: string, below: string, arriving: boolean): string {
+  if (!(arriving ? /^`*[ \t]*\n/ : /^`*[ \t]*(?:\n|$)/).test(below)) return "";
+  return body.trimStart().split(/\n[ \t]*\n/, 1)[0]!;
+}
+
+/** `body`, all its lines moved out together until none of its words need stand further in than `markStandsIn`. */
+function withoutExtraBlanks(body: string, markStandsIn: number): string {
+  const rows = body.split("\n");
+  const shared = Math.min(...rows.filter((row) => row.trim()).map((row) => /^ */.exec(row)![0].length));
+  return rows.map((row) => row.slice(Math.max(0, shared - markStandsIn))).join("\n");
 }
 
 /** The turn's facts under the names the unwrap rules read them by. */
@@ -151,31 +238,38 @@ export function spoilerOptsFromFacts(facts: TurnSpoilerFacts): UnwrapSpoilerOpts
  * fence the rules above do not open. Mirrors buildAnswerBubbleElement step for step (the same tag
  * clean-up, the same eligibility, the same unwrap, and for a fence still arriving the same open-fence
  * rule), so the notes line waits for a cover only when one is really drawn -- a fence the screen
- * opened by itself (a no-story game, the person's consent) leaves nothing to tap.
+ * opened by itself (a no-story game, the person's consent) leaves nothing to tap. `arriving`: the
+ * answer is still being written. A finished one never opens a cover with no closing mark.
  */
-export function answerKeepsAShutCover(body: string, maskingEnabled: boolean, opts: UnwrapSpoilerOpts): boolean {
+export function answerKeepsAShutCover(
+  body: string,
+  maskingEnabled: boolean,
+  opts: UnwrapSpoilerOpts,
+  arriving = false
+): boolean {
   if (!maskingEnabled) return false;
   const eligible =
     opts.spoilerConsentEffective === true ||
     Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
-  let text = expandOneLineSpoilerFences(stripAssistantDisplayTags(body || ""));
-  if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts);
+  let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "", arriving)), opts, true);
+  if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts, arriving);
   if (!/```bonsai-spoiler/i.test(text)) return false;
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */
   if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text)) return true;
   const openAt = text.search(/```bonsai-spoiler/i);
-  return !(eligible && shouldUnwrapSpoilerFence(text.slice(openAt), opts));
+  return !(arriving && eligible && shouldShowOpenSpoilerFence(text.slice(openAt), opts));
 }
 
 /**
  * Convert ```bonsai-spoiler fences into plain prose when:
  * - the user consented to spoilers for this turn,
  * - the title profile is low-narrative (routine boss/tactics), or
- * - the fence body names the thing asked about.
+ * - the fence body names the thing asked about (`wordsThatMayOpen`). `arriving`: the answer is still being written.
  */
 export function unwrapAskedEntitySpoilerFences(
   text: string,
-  questionOrOpts: string | UnwrapSpoilerOpts
+  questionOrOpts: string | UnwrapSpoilerOpts,
+  arriving = false
 ): string {
   const opts: UnwrapSpoilerOpts =
     typeof questionOrOpts === "string" ? { question: questionOrOpts } : questionOrOpts;
@@ -184,9 +278,18 @@ export function unwrapAskedEntitySpoilerFences(
   const entity = askedEntityFor(opts);
   if (!text) return text;
   if (!consent && !lowNarrativeTitle && !entity) return text;
-  return text.replace(SPOILER_FENCE_RE, (full, body: string) => {
-    if (shouldUnwrapSpoilerFence(full, opts) || shouldUnwrapSpoilerFence(body, opts)) {
-      return String(body).replace(/\n$/, "");
+  return text.replace(SPOILER_FENCE_RE, (full: string, body: string, at: number) => {
+    const below = text.slice(at + full.length);
+    /* Taking away marks Markdown does not end the cover with changes how the marks below pair up, and the next
+       cover's words stood in a code box: a mark longer than three, or one stuck to a word with more marks below. */
+    if (text[at - 1] === "`" || below.startsWith("`") || (!/\n[ \t>]*$/.test(body) && /```|~~~/.test(below))) return full;
+    if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(wordsThatMayOpen(body, below, arriving), opts)) {
+      /* Its words are a paragraph now. Markdown starts no list at "2." right under one, nor under a code box: the next
+         step's cover was then read as plain words, hidden ones and all. An empty line keeps apart what the marks kept
+         apart, and the words stand no further in than the mark did: four blanks in (step 10) they would open a code box. */
+      const wordsBelow = /^`*[ \t]*\n[ \t]*\S/.test(below);
+      const markStandsIn = at - (text.lastIndexOf("\n", at - 1) + 1);
+      return withoutExtraBlanks(body.replace(/\n$/, ""), markStandsIn).replace(/^[ \t]+/, "") + (wordsBelow ? "\n" : "");
     }
     return full;
   });

@@ -1,5 +1,5 @@
 /**
- * Title: "Local Ollama setup complete" shows once, for a real setup, never for a model pull or a rebuilt tab
+ * Title: The pop-up for a finished run ("Setup finished") shows once, for a real setup, never for a model pull or a rebuilt tab
  *
  * Purpose: A model pulled from the AI models box is one job on the same status as the setup. When that box closed,
  * Quick Access closed with it and the tab was built again, saw the status still reading "done" and said "Local Ollama
@@ -89,7 +89,7 @@ describe("the finish notice", () => {
     const tab = mount(running("tier1_essentials"));
     tab.set(finished("tier1_essentials"));
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(toast.mock.calls[0][0]).toMatchObject({ title: "Local Ollama setup complete" });
+    expect(toast.mock.calls[0][0]).toMatchObject({ title: "Setup finished" });
     expect(done).toHaveBeenCalledTimes(1);
     expect(test).toHaveBeenCalledWith();
   });
@@ -99,6 +99,8 @@ describe("the finish notice", () => {
     const tab = mount(running("update_installed"));
     tab.set(finished("update_installed"));
     expect(toast).toHaveBeenCalledTimes(1);
+    /* The card's own words for the end of a run, so the update has one name. */
+    expect(toast.mock.calls[0][0]).toMatchObject({ title: "Update finished" });
   });
 
   it("is shown once when the setup ended while a box had closed Quick Access, and not again on the next build", async () => {

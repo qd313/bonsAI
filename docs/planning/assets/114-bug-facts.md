@@ -276,7 +276,7 @@ Each has its own roadmap entry. Written 22 December from plan 113's tests and it
 | An opened spoiler cover can shut itself | `glossaryStore.ts` | Seen in tests only | CS |
 | The lit word button on Search makes the highlight jump later | `pickWord` in `src/features/search-tab/SearchTab.tsx` | Read in the code | FN |
 | "From the notes" may not scroll into place | `useKbNotesFold.ts` | Seen in a throwaway test | FN |
-| Four maybes: (a) the Update button, (b) a Search row that moves, (c) the paperclip's menu, (d) a replaced answer | [The long notes](../../roadmap-details-3.md#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113) | None seen | FN, and (d) with UR |
+| Four maybes: (a) the Update button, (b) a Search row that moves, (c) the paperclip's menu, (d) a replaced answer | [The long notes](../../archive/roadmap-details-closed.md#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113) | None seen | FN, and (d) with UR |
 | A download refused twice leaves no reason on screen | The roadmap entry | Read, and seen in a test | RD |
 | Down from the chat's name skips a question in two small cases | The roadmap entry | Seen, and maybe not a fault | The maintainer's call, drawn first |
 

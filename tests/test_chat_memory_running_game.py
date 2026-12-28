@@ -75,6 +75,36 @@ def _prompt(turns, question):
     )
 
 
+class SummedUpThenAnotherGameThenBackTests(unittest.TestCase):
+    """A chat summed up while about one game, asked about another, then back (found 2026-12-27, plan 118): the
+    summary must not stand under the heading that says the new question is about something else."""
+
+    SUMMARY = "You asked how to beat the Soul Master and were told to dodge the first dive."
+
+    def _prompt_with_summary(self, question, running):
+        turns = _chat(HK_QUESTIONS[:1], HK_ANSWERS[:1], "", DRG_QUESTIONS[0], DRG)
+        turns[-1]["id"] = "u-drg"
+        turns.append({"id": "a-drg", "role": "assistant", "text": DRG_ANSWERS[0], "app_name": DRG})
+        turns.append({"id": "live", "role": "user", "text": question, "app_name": running})
+        summary = {"text": self.SUMMARY, "covers_through_turn_id": "a0", "turns_covered": 2, "games": ["Hollow Knight"]}
+        return apply_chat_memory_to_prompt(
+            system_content="THE RULES", question=question, chat_turns=turns, ask_mode="speed", think_effort="off",
+            room_tokens=16384, attached_chars=0, logger=_Log(), summary=summary, library_title=_library_title,
+        )
+
+    def test_the_summary_is_told_ahead_of_the_something_else_heading(self):
+        prompt = self._prompt_with_summary("In Hollow Knight where is the Mantis Claw", "")
+        self.assertIn(MEMORY_QUESTIONS_ONLY_HEADER, prompt)
+        self.assertIn(self.SUMMARY, prompt)
+        self.assertLess(prompt.index(self.SUMMARY), prompt.index(MEMORY_QUESTIONS_ONLY_HEADER))
+        self.assertIn(DRG_QUESTIONS[0], prompt[prompt.index(MEMORY_QUESTIONS_ONLY_HEADER):])
+
+    def test_a_follow_up_of_the_same_game_keeps_the_usual_order(self):
+        prompt = self._prompt_with_summary("How do I beat the Glyphid Dreadnought faster", DRG)
+        self.assertNotIn(MEMORY_QUESTIONS_ONLY_HEADER, prompt)
+        self.assertNotIn(self.SUMMARY, prompt)  # a summary of another game stays out, as before
+
+
 class TheDeckCaseTests(unittest.TestCase):
     def test_bare_question_with_another_game_running_drops_the_answers_and_keeps_the_questions(self):
         prompt = _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, BARE, DRG), BARE)
@@ -230,6 +260,99 @@ class TheSameQuestionAgainTests(unittest.TestCase):
     def test_one_more_word_is_another_question(self):
         question = "How do I beat the second Glyphid Dreadnought"
         self.assertIn(DRG_ANSWERS[0], _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, question, DRG), question))
+
+
+class AQuestionThatOnlyPointsBackTests(unittest.TestCase):
+    """"What else can I try?" is about the game of the question before it, whatever is running."""
+
+    POINTS_BACK = ("What else can I try?", "Why?", "go on", "Any more tips for this?", "that didn't work", "And then?",
+                   "I'm still stuck", "What about his second phase?", "how do I beat him", "Tell me more about that")
+
+    def test_the_answers_before_it_go_along_while_another_game_runs(self):
+        for question in self.POINTS_BACK:
+            with self.subTest(question):
+                prompt = _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question)
+                for answer in HK_ANSWERS:
+                    self.assertIn(answer, prompt)
+                self.assertIn(MEMORY_HEADER, prompt)
+
+    def test_two_in_a_row_stay_with_the_same_game(self):
+        questions = (HK_QUESTIONS[0], "What else can I try?")
+        prompt = _prompt(_chat(questions, HK_ANSWERS[:2], DRG, "Why?", DRG), "Why?")
+        self.assertIn(HK_ANSWERS[0], prompt)
+        self.assertIn(HK_ANSWERS[1], prompt)
+
+    def test_the_answers_of_the_running_game_stay_out_when_the_last_question_was_about_another(self):
+        turns = _chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, "", "")[:-1]
+        turns += _chat(HK_QUESTIONS[:1], HK_ANSWERS[:1], DRG, "what else can I try", DRG)
+        prompt = _prompt(turns, "what else can I try")
+        self.assertIn(HK_ANSWERS[0], prompt)
+        for answer in DRG_ANSWERS:
+            self.assertNotIn(answer, prompt)
+
+    def test_a_question_with_something_of_its_own_is_still_about_the_running_game(self):
+        for question in (BARE, "how do I dodge this", "how do I survive the first room", "what do I do next",
+                         "what is the best weapon", "any tips", "why does this game stutter", "how do I beat this boss",
+                         "what else can I craft in this game"):
+            with self.subTest(question):
+                prompt = _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question)
+                for answer in HK_ANSWERS:
+                    self.assertNotIn(answer, prompt)
+
+    def test_one_that_names_the_running_game_is_about_it(self):
+        question = "what else can I try in Deep Rock Galactic"
+        self.assertNotIn(HK_ANSWERS[0], _prompt(_chat(HK_QUESTIONS, HK_ANSWERS, DRG, question, DRG), question))
+
+
+class ASummaryOfAnotherGameTests(unittest.TestCase):
+    """The chat's own summary goes along only when it speaks of the new question's game."""
+
+    TEXT = "The player learned to dodge the Soul Master's dive."
+
+    def _summed_up(self, question: str, running: str, games: object = ("Hollow Knight",), later=(), cover="a2") -> str:
+        turns = _chat(HK_QUESTIONS, HK_ANSWERS, "Hollow Knight", "", "")[:-1]
+        for q, a, app in later:
+            turns += [{"id": q, "role": "user", "text": q, "app_name": app}, {"id": a, "role": "assistant", "text": a}]
+        turns.append({"id": "live", "role": "user", "text": question, "app_name": running})
+        summary = {"text": self.TEXT, "covers_through_turn_id": cover, "turns_covered": 6}
+        if games is not None:
+            summary["games"] = list(games)
+        return apply_chat_memory_to_prompt(
+            system_content="THE RULES", question=question, chat_turns=turns, ask_mode="speed", think_effort="off",
+            room_tokens=16384, attached_chars=0, logger=_Log(), library_title=_library_title, summary=summary,
+        )
+
+    def test_it_stays_out_after_a_change_of_game_and_so_do_the_turns_it_covers(self):
+        prompt = self._summed_up(DRG_QUESTIONS[0], DRG)
+        self.assertEqual(prompt, "THE RULES")
+
+    def test_the_new_games_own_turns_after_it_still_go_along(self):
+        prompt = self._summed_up(DRG_QUESTIONS[1], DRG, later=[(DRG_QUESTIONS[0], DRG_ANSWERS[0], DRG)])
+        self.assertNotIn(self.TEXT, prompt)
+        self.assertNotIn(HK_ANSWERS[0], prompt)
+        self.assertIn(DRG_ANSWERS[0], prompt)
+        self.assertIn(MEMORY_HEADER, prompt)
+
+    def test_it_stays_out_too_when_the_turns_it_covers_are_no_longer_in_the_chat(self):
+        prompt = self._summed_up(DRG_QUESTIONS[1], DRG, cover="long gone", later=[(DRG_QUESTIONS[0], DRG_ANSWERS[0], DRG)])
+        self.assertNotIn(self.TEXT, prompt)
+        self.assertIn(DRG_ANSWERS[0], prompt)
+
+    def test_it_goes_along_for_a_game_it_covers(self):
+        self.assertIn(self.TEXT, self._summed_up("how do I get more soul", "Hollow Knight"))
+        self.assertIn(self.TEXT, self._summed_up(DRG_QUESTIONS[0], DRG, games=(DRG, "Hollow Knight")))
+        self.assertIn(self.TEXT, self._summed_up("in Hollow Knight how do I get more soul", DRG))
+
+    def test_it_goes_along_when_no_game_can_be_told(self):
+        self.assertIn(self.TEXT, self._summed_up("how do I get more soul", ""))
+        self.assertIn(self.TEXT, self._summed_up(DRG_QUESTIONS[0], DRG, games=()))
+
+    def test_an_old_summary_that_names_no_games_goes_along_as_before(self):
+        self.assertIn(self.TEXT, self._summed_up(DRG_QUESTIONS[0], DRG, games=None))
+
+    def test_what_else_right_after_a_sum_up_is_about_the_last_game_it_covers(self):
+        prompt = self._summed_up("What else can I try?", DRG, games=("Hades", "Hollow Knight"))
+        self.assertIn(self.TEXT, prompt)
 
 
 class AnExchangeLeftOutMakesNoSumUpDueTests(unittest.TestCase):

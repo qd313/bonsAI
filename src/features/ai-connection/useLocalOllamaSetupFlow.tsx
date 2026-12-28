@@ -4,11 +4,11 @@
  * Purpose: Everything that runs when a person installs Ollama on the Deck
  * itself or updates it: the press behind "Install Ollama" / "Update AI &
  * models", which runs in place on the tab after one box that asks first (an
- * update: "Update Ollama?" with the size and the sites; on a
+ * update: "Update the AI?" with the size and the sites; on a
  * Deck with no models, whether to also install the starter models; and while
  * Internet downloads are off, the failed line plus the "Turn on internet
  * downloads?" box, which for an update carries the same words), the poll that reads setup progress every 1.5 seconds (faster after a Cancel), and the effect
- * that runs a connection test automatically once a setup finishes cleanly and says "Local Ollama setup complete" once for a run this person started, never for a model pull or a tab built again over an old finish (and, quietly, when a run ends
+ * that runs a connection test automatically once a setup finishes cleanly and says "Setup finished" (or "Update finished" and so on) once for a run this person started, never for a model pull or a tab built again over an old finish (and, quietly, when a run ends
  * cancelled or failed, since the program may already have been swapped).
  *
  * Used for: OllamaWhereAiRunsSection, only while "Run the AI on this Deck" is
@@ -38,6 +38,7 @@ import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCa
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 import {
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
+  LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
 } from "./OllamaWhereAiRunsSection.constants";
 import { startLocalOllamaSetup, starterSetBox, starterSetNotices } from "../models/localOllamaStarterSet";
@@ -52,10 +53,10 @@ import {
   internetDownloadsAreOn,
   timesDownloadsSwitchedOff,
 } from "../downloads/downloadNotice";
-import { UPDATE_AI_NOTICES, updateOllamaBox } from "../downloads/downloadSites";
+import { REPAIR_AI_NOTICES, UPDATE_AI_NOTICES, repairAiBox, updateOllamaBox } from "../downloads/downloadSites";
 import { useRunningJob } from "../downloads/runningJobs";
 import { useReadPaceMs } from "../downloads/stoppingPace";
-import { lastRunningOllamaSetupStatus, OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
+import { lastRunningOllamaSetupStatus, OLLAMA_SETUP_JOB, setupFinishedTitle } from "./ollamaSetupJob";
 
 /**
  * The two failed lines about the Internet downloads permission ("check it", and "it could not be saved") outlive
@@ -77,7 +78,7 @@ let runUnderRefusal: string | null = null;
  * Set from the press until the back end has answered the start: the time until which an older answer waits. The tab
  * shows the run at once (a running status before the back end has taken it), and a read in between still says the run
  * before (idle, or the last run's end) and would bring Update back under the card for a moment. Kept outside the tab:
- * the "Update Ollama?" box builds the tab again as it closes, and the new tab's read is the one that comes too soon.
+ * the "Update the AI?" box builds the tab again as it closes, and the new tab's read is the one that comes too soon.
  * At most as long as the start's own deadline (15 seconds), so a start whose answer is lost cannot hold for ever.
  */
 let startingUntil = 0;
@@ -145,7 +146,7 @@ export function useLocalOllamaSetupFlow({
   };
   const runLocalSetupInPlace = useCallback(
     (
-      profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+      profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED | typeof LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
       returnId: ModalReturnFocusId,
       opts?: { offerStarterModels?: boolean; installedModels?: readonly string[] }
     ) => {
@@ -157,7 +158,7 @@ export function useLocalOllamaSetupFlow({
         let chosen: string = profile;
         let leaveOut: StarterLeftOut[] = [];
         if (!opts?.offerStarterModels) {
-          // Update asks first, every time ("Update Ollama?", the size, the sites). With downloads off the one box
+          // Update asks first, every time ("Update the AI?", the size, the sites). With downloads off the one box
           // is "Turn on internet downloads?" with the same words, and its yes turns them on and starts the update:
           // say so on the tab AND ask, as the Install buttons do. The note that returns the ring here is armed only
           // because this box really opens (it is not left behind under the parental lock).
@@ -167,7 +168,9 @@ export function useLocalOllamaSetupFlow({
             setLocalSetupStatus({ phase: "failed", stage: "", profile, error: DOWNLOADS_OFF_FAILED_LINE, done: true });
           }
           const go = await rememberReturnWhileBoxOpens(returnId, () =>
-            confirmDownload(UPDATE_AI_NOTICES, updateOllamaBox(opts?.installedModels ?? [], off))
+            profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR
+              ? confirmDownload(REPAIR_AI_NOTICES, repairAiBox(off))
+              : confirmDownload(UPDATE_AI_NOTICES, updateOllamaBox(opts?.installedModels ?? [], off))
           );
           if (!go) return;
         }
@@ -202,7 +205,9 @@ export function useLocalOllamaSetupFlow({
           ownFirst = false;
           setLocalSetupStatus(st);
         };
-        startLocalOllamaSetup(chosen, heard, setRefusal, leaveOut);
+        // A start that fails is named as the button was: repair, update, or (a first install) setup.
+        const what = opts?.offerStarterModels ? "setup" : profile === LOCAL_OLLAMA_SETUP_PROFILE_REPAIR ? "repair" : "update";
+        startLocalOllamaSetup(chosen, heard, setRefusal, leaveOut, undefined, what);
       })();
     },
     [localSetupBusy]
@@ -290,7 +295,7 @@ export function useLocalOllamaSetupFlow({
       // (ollama_local_setup_rpc). The notice is for a setup or update this person started, once per run.
       if (owed) {
         toaster.toast({
-          title: "Local Ollama setup complete",
+          title: setupFinishedTitle(localSetupStatus.profile),
           body: "Running connection test.",
           duration: 4000,
         });

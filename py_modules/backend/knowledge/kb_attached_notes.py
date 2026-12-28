@@ -39,6 +39,7 @@ from backend.knowledge.knowledge_base_service import (
     _COMPAT_GAME_TITLE,
 )
 from backend.knowledge.knowledge_base_cards import _omitted_note
+from backend.spoilers.name_in_place_titles import names_inside
 
 # Matches one card's own header line the way knowledge_base_service.py's `_card_lines` writes it:
 # either "\n[Tip: Name] (trust: tier)\n" for a troubleshooting tip, or
@@ -196,12 +197,28 @@ def mark_spoiler_protected_notes(notes: list[dict[str, Any]], protected_names: l
     question only described, and never names the boss itself, the answer has no cover the block
     could hide behind -- so the block would print "Soul Master" in plain text. The mark
     tells the screen to show a neutral title until the person opens the block. Added only when
-    true, so every unprotected note keeps exactly the shape it always had.
+    true, so every unprotected note keeps exactly the shape it always had. A note whose title holds names
+    also carries the first protected one, the word an answer writes, so the screen keeps a cover on it shut.
+    Every such name goes as a name-only entry too (with_left_out_names, kb_achievement_notes.py), which is what
+    the check of a chat's summary reads.
     """
     protected = set(protected_names or ())
     for note in notes:
         if note.get("name") in protected:
             note["spoiler_protected"] = True
+            if short := next((one for one in names_inside(str(note["name"])) if one in protected), ""):
+                note["spoiler_short_name"] = short
+
+
+def names_only_notes(protected_names: list[str]) -> list[dict[str, Any]]:
+    """Entries holding a protected name and nothing else, for a turn whose notes were held back from the AI.
+
+    The screen lists no note on such a turn, so it had no names either and opened a cover that named the thing
+    asked about together with a hidden boss. It draws nothing for these (kbNoteUsedByAnswer.ts), and a saved
+    chat keeps them (chat_slot_service.py)."""
+    notes = [{"name": name, "kind": "", "card": "", "names_only": True} for name in protected_names]
+    mark_spoiler_protected_notes(notes, list(protected_names))
+    return notes
 
 
 def _kb_search_log_fields(

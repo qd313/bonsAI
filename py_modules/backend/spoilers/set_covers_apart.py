@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 # A mark at the start of a line, after nothing but indent, quote marks and list marks.
-_MARK_LINE_RE = re.compile(r"^([ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*)(`{3,}|~{3,})(.*)$")
+_MARK_LINE_RE = re.compile(r"^([ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*)(`{3,}|~{3,})(.*)$")
 _LANGUAGE_RE = re.compile(r"^[\w+#.-]*\s*$")
 
 
@@ -45,6 +45,8 @@ def set_covers_apart(text: str) -> str:
                 if mark[0] == "~" or "`" not in after:  # backticks later on the line make it code inside a sentence
                     block = (lead, mark, after, cover, len(out))
             elif mark.startswith(block[1]) and not after.strip():
-                block = None
+                # Behind a bullet or a quote mark the block did not start with, a mark is the block's own text.
+                if not lead.strip() or lead == re.sub(r"[^\s>]", " ", block[0]):
+                    block = None
         out.append(line)
     return "\n".join(out)

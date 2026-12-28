@@ -68,7 +68,7 @@ from backend.chats.chat_summary_plan import (  # noqa: F401 -- re-exported for t
     plan_summary,
 )
 from backend.chats.chat_summary_failure import REASON_TIMED_OUT, explain_failed_call, failed_mark
-from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance
+from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance, title_names_a_hidden_boss
 from backend.chats.chat_summary_tidy import known_games_of_chat, tidy_summary_text
 from backend.chats.chat_summary_title import (
     clean_suggested_title,
@@ -77,6 +77,7 @@ from backend.chats.chat_summary_title import (
     title_instruction,
     title_to_second_guess,
 )
+from backend.chats.chat_turn_game import games_summed_up, library_title_lookup as _library_title_lookup
 from backend.ask.ollama_chat_stream import _stream_ollama_chat_once
 from backend.ask.ollama_stop_service import close_chat_response_without_waiting, record_chat_socket
 from backend.core.abort_blocked_read import shut_socket
@@ -215,28 +216,6 @@ def _clean_summary_text(raw: str) -> str:
     text = _BONSAI_STATUS_TAG_RE.sub("", text)
     text = text.replace("```", "")
     return text.strip()[:MAX_SUMMARY_TEXT_LEN]
-
-
-async def _library_title_lookup(plugin: Any):
-    """A function that names the game the notes library knows in a piece of text (its titles and
-    nicknames), or None when the settings or the library cannot be read -- the guard then still
-    checks names against the chat's own games. Never raises."""
-    loader = getattr(plugin, "load_settings", None)
-    if loader is None:
-        return None
-    try:
-        settings = await loader()
-    except Exception:  # noqa: BLE001 -- a settings hiccup must never cost the summary
-        return None
-    if not isinstance(settings, dict):
-        return None
-
-    def _lookup(text: str) -> str:
-        from backend.knowledge.knowledge_base_game_match import resolve_title_from_question
-
-        return resolve_title_from_question(settings, text)
-
-    return _lookup
 
 
 async def _tidy_written_text(plugin: Any, cleaned: str, *, chat: dict, plan: SummaryPlan,
@@ -383,6 +362,8 @@ async def write_chat_summary(
     if title_offer_for:
         visible, title_words = split_title_line(visible)
         suggested_title = clean_suggested_title(title_words, title_offer_for)
+        if title_names_a_hidden_boss(suggested_title, (chat or {}).get("turns") or [*plan.covered_turns, *plan.kept_turns]):
+            suggested_title = ""
     cleaned = _clean_summary_text(visible)
     if cleaned:
         cleaned = await _tidy_written_text(
@@ -424,6 +405,12 @@ async def write_chat_summary(
         "model": str(model_name or ""),
         "spoiler_chance": chance,
     }
+    # Read now, while the turns are still in the chat, off the main thread: a question costs one look in the library.
+    games = await asyncio.to_thread(
+        games_summed_up, plan.covered_turns, await _library_title_lookup(plugin), plan.previous
+    )
+    if games is not None:
+        summary["games"] = games
     if suggested_title:
         summary["suggested_title"] = suggested_title
     logger.info(

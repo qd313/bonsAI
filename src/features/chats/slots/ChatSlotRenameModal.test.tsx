@@ -65,9 +65,19 @@ describe("ChatSlotRenameModal", () => {
     expect(okDisabled(container)).toBe("true");
   });
 
+  it("says chat, not slot, in every word on the box", () => {
+    const { container } = renderModal("Deck tips");
+    const modal = container.querySelector('[data-decky-ui="ConfirmModal"]')!;
+    const copy = modal.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll("style").forEach((el) => el.remove());
+    const words = copy.textContent ?? "";
+    expect(words).toContain("Rename chat");
+    expect(words).not.toMatch(/slot/i);
+  });
+
   it("labels the field and keeps the body flat -- no inner glass panel", () => {
     const { container } = renderModal("Deck tips");
-    expect(container.querySelector(".bonsai-chat-slot-modal-label")?.textContent).toBe("SLOT NAME");
+    expect(container.querySelector(".bonsai-chat-slot-modal-label")?.textContent).toBe("CHAT NAME");
     expect(container.querySelector(".bonsai-chat-slot-modal-field")).not.toBeNull();
     expect(container.querySelector(".bonsai-glass-panel")).toBeNull();
   });

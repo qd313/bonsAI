@@ -226,6 +226,28 @@ The new "One" for the suggestions killed the panel on every opening and 9,000 te
 **A rule that opens a cover must need the whole name, never a share of its words.**
 "first" in a question matched "the first real fight" and the covered paragraph stood open (`workshop:test-evidence/plan117-C6-COVER-OPEN.json`). Story: plan 117, 25 December 2026.
 
+**Prove a comparison with a leak you planted yourself before you trust its "nothing opened".** A comparison that looks
+at the wrong thing prints the same good line as one that found nothing. Story: plan 118, 27 December 2026.
+
+**Check hidden words with a name to protect and with none.** With no name the covering code gave up early, so every
+comparison made with a name passed while the Deck showed the words (`workshop:test-evidence/plan118-T2-MARKS.json`).
+Enforced by: `tests/test_covers_beside_broken_marks.py`,
+`test_an_extra_mark_after_a_cover_with_and_without_a_name_to_protect`. Story: plan 118, 27 December 2026.
+
+**Tell a comparison what was asked, and bring independent readers in before the first "finished".** A version called
+finished still had six faults with hidden words, five of them in the release before too. The comparison had never
+asked about a boss by name, so it could not see them; readers found five and the comparison, once taught, the sixth.
+Story: plan 118, 27 December 2026.
+
+**No test may reach a real address or start the real AI.** 179 back-end tests did without anyone seeing it, and one
+tried to restart the AI on the PC. Enforced by: `tests/no_real_network.py` and `src/test-harness/noRealNetwork.ts` fail
+the test by name. Story: plan 118, 27 December 2026.
+
+**A text pattern that can share out blanks in more than one way can freeze the back end on a small drawing.** A row of
+plus signs with blanks between them took a minute for 12 signs, for each piece of the answer; five such patterns were
+in a release. Write them so blanks are read one way only, and time a new one on such a row. Enforced for the known ones
+by: `tests/test_a_drawing_does_not_freeze.py`. Story: plan 118, 27 December 2026.
+
 ## 3. The D-pad and Steam's focus ring
 
 Steam places and moves the ring itself. A test that calls your handler and stops can pass while the press does
@@ -308,6 +330,16 @@ sees "no" and passes the press on. A stand-in that draws the mark at once hides 
 
 **Without the page focus, never write the scroll position in the frame of a landing.** Steam's own glide has already begun and
 wins, so the page moves, goes back and slides.
+
+**A stop that places itself must switch Steam's own scroll off, not outrun it.** Steam gives a stop the page's focus, then
+starts its glide to the stop's nearest edge, then tells the stop. So the glide always starts after a landing made on the focus
+event. `fnScrollIntoViewHandler: () => true` on the `Focusable` stops it (`placedByItself` in `reasoningBlockReading.ts`).
+A scroll margin does not steer it: one a hair too large sent the page to the other end of a long box. Steam's own code is
+readable on a PC with Steam, in `steamui/chunk~*.js` (search "Scrolling Into View").
+
+**A finger's click may never reach the control it tapped.** The tap gives the control the page's focus, Steam then jumps the
+page to it at once, and the click goes to whatever is under the finger by then. Start what a tap must do (a clock, a note) when
+the highlight arrives right after `pointerdown`, not only at the click (`GlossaryTermChip.tsx`).
 
 ## 4. Helpers and landings
 
@@ -471,6 +503,8 @@ fail a test that reads too early (plan 114).
 
 **Get a second opinion before the Deck, and give it the code and the questions, not your conclusion.**
 In one night it found a page that would have jumped under every reader, a double tap that could press Allow, and follow-ups that lost their thread. Story: plan 117, 24 December 2026.
+Ask them only to break it: a comparison of old against new shows what changed, not that an answer now takes a minute,
+which a second reader found (plan 118, 27 December 2026).
 
 ## 5. Layout and look
 
@@ -761,6 +795,10 @@ does not prove the address is back. Read the box too.
 
 **Ask a real-answer row in a chat with no stand-in answers in it.** The AI copies the test answers above it, so
 the run shows nothing about the answer.
+
+**Where a game is installed does not say which Proton folder it uses.** On the maintainer's Deck 7 games with two
+folders were all installed on the SD card, and all used the one on the Deck's own drive. Name the folder that holds
+Proton's files and was used last. Enforced by: `tests/test_proton_data_folder.py`. Story: plan 118, 27 December 2026.
 
 ## 7. The knowledge library
 

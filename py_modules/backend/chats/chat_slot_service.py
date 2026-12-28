@@ -64,6 +64,7 @@ from typing import Any
 from backend.chats.chat_summary_failure import normalize_summary_mark
 from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
+from backend.core.failure_words import file_error
 from backend.ask.answer_plan import saved_answer_plan
 from backend.ask.auto_pick_saved import saved_auto_pick
 from backend.ask.low_memory_saved import saved_low_memory
@@ -91,6 +92,7 @@ MAX_ASKED_ENTITY_LEN = 120
 # per-mode byte budget is a few KB at most; MAX_KB_NOTE_CARD_LEN is generous headroom on top of
 # that, not a second place deciding how long a note may be).
 MAX_KB_ATTACHED_NOTES = 8
+MAX_KB_NAME_ONLY_NOTES = 32  # protected names with nothing to show, kept so the covers stay shut
 MAX_KB_NOTE_NAME_LEN = 200
 MAX_KB_NOTE_KIND_LEN = 40
 MAX_KB_NOTE_CARD_LEN = 6_000
@@ -105,6 +107,7 @@ MAX_SUMMARY_TEXT_LEN = 2_000
 MAX_SUMMARY_TURN_ID_LEN = 64
 MAX_SUMMARY_MODEL_LEN = 120
 MAX_SUMMARY_WRITTEN_AT_LEN = 40
+MAX_SUMMARY_GAMES = 40
 MAX_SUBJECT_GAME_KEY_LEN = 200
 MAX_SUBJECT_TEXT_LEN = 200
 SLOTS_SUBDIR = "chat_slots"
@@ -126,7 +129,7 @@ def slot_path(settings_dir: str, slot_id: str) -> str:
 def _sanitize_slot_id(slot_id: str) -> str:
     sid = str(slot_id or "").strip()
     if not sid or "/" in sid or "\\" in sid or "\x00" in sid:
-        raise ValueError("Invalid slot id.")
+        raise ValueError("Invalid chat id.")
     return sid
 
 
@@ -169,7 +172,8 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         return None
     name = str(raw.get("name") or "").strip()
     card = str(raw.get("card") or "")
-    if not name or not card.strip():
+    names_only = raw.get("names_only") is True  # a held-back note's name, never drawn (names_only_notes)
+    if not name or not (card.strip() or names_only):
         return None
     return {
         "name": name[:MAX_KB_NOTE_NAME_LEN],
@@ -187,6 +191,8 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         # A protected boss note's name stays hidden on reopening a saved chat.
         # Kept only when truly true, so every other note keeps the shape it was saved in.
         **({"spoiler_protected": True} if raw.get("spoiler_protected") is True else {}),
+        **({"spoiler_short_name": str(raw["spoiler_short_name"])[:80]} if raw.get("spoiler_short_name") else {}),
+        **({"names_only": True} if names_only else {}),
     }
 
 
@@ -194,9 +200,11 @@ def _normalize_kb_attached_notes(raw: Any) -> list[dict[str, Any]]:
     if not isinstance(raw, list):
         return []
     out: list[dict[str, Any]] = []
-    for item in raw[:MAX_KB_ATTACHED_NOTES]:
+    room = {False: MAX_KB_ATTACHED_NOTES, True: MAX_KB_NAME_ONLY_NOTES}  # by "names only"
+    for item in raw:
         note = _normalize_kb_attached_note(item)
-        if note is not None:
+        if note is not None and room[note.get("names_only", False)] > 0:
+            room[note.get("names_only", False)] -= 1
             out.append(note)
     return out
 
@@ -322,6 +330,11 @@ def _normalize_summary(raw: Any) -> dict[str, Any] | None:
     suggested = " ".join(str(raw.get("suggested_title") or "").split())[:MAX_SUGGESTED_TITLE_CHARS]
     if suggested:
         summary["suggested_title"] = suggested
+    # The games it speaks of, the last one asked about last. An empty list means none could be told; a summary
+    # saved without the key does not say, and is told to the AI whatever game the next question is about.
+    if isinstance(raw.get("games"), list):
+        names = [g.strip()[:MAX_KB_NOTE_GAME_TITLE_LEN] for g in raw["games"] if isinstance(g, str) and g.strip()]
+        summary["games"] = names[-MAX_SUMMARY_GAMES:]
     # How likely the summary is to spoil the game. Kept only as a level plus known codes
     # (``clean_spoiler_chance``); "absent, not empty", so a summary saved without this key
     # loads and saves unchanged.
@@ -415,6 +428,10 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
         "transparency": _normalize_turn_transparency(raw.get("transparency")),
         "created_at": int(raw.get("created_at") or time.time()),
     }
+    # Set by append_turn on a question asked with no game running, so the screen does not file it under the chat's
+    # starting game. A turn saved before this has none and is still filed by that guess.
+    if raw.get("no_game") is True:
+        turn["no_game"] = True
     # Only ever set on a turn that actually thought -- absent on every older turn and on
     # a turn made with thinking Off, not a key holding ``None``.
     reasoning = _normalize_turn_reasoning(raw.get("reasoning"))
@@ -498,7 +515,7 @@ def sanitize_slot(raw: Any) -> dict[str, Any] | None:
     turns_raw = raw.get("turns")
     turns: list[dict[str, Any]] = []
     if isinstance(turns_raw, list):
-        for t in turns_raw[:MAX_TURNS_PER_SLOT]:
+        for t in turns_raw[-MAX_TURNS_PER_SLOT:]:  # the newest, the end append_turn keeps
             norm = _normalize_turn(t)
             if norm is not None:
                 turns.append(norm)
@@ -605,10 +622,13 @@ def save_index(settings_dir: str, index: dict[str, Any], logger: Any = None) -> 
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slots_index: failed %s", path)
-        raise RuntimeError(f"Failed to save chat slots index: {exc}") from exc
+        raise RuntimeError(f"Failed to save the chat list: {exc}") from exc
 
 
-def load_slot(settings_dir: str, slot_id: str, logger: Any = None) -> dict[str, Any] | None:
+def load_slot(
+    settings_dir: str, slot_id: str, logger: Any = None, problems: list[str] | None = None
+) -> dict[str, Any] | None:
+    """The saved chat, or None. ``problems`` hears why a file that is there could not be read."""
     path = slot_path(settings_dir, slot_id)
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -619,6 +639,8 @@ def load_slot(settings_dir: str, slot_id: str, logger: Any = None) -> dict[str, 
     except Exception as exc:
         if logger is not None:
             logger.warning("load_chat_slot: failed %s: %s", path, exc)
+        if problems is not None:
+            problems.append(file_error(exc))
         return None
 
 
@@ -633,7 +655,7 @@ def player_words_in_chat(settings_dir: str, slot_id: str, asked_last: str = "") 
 def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> dict[str, Any]:
     sanitized = sanitize_slot(slot)
     if sanitized is None:
-        raise ValueError("Invalid slot payload.")
+        raise ValueError("Invalid chat.")
     path = slot_path(settings_dir, sanitized["id"])
     os.makedirs(slots_dir(settings_dir), exist_ok=True)
     tmp = f"{path}.tmp"
@@ -647,7 +669,7 @@ def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> di
     except OSError as exc:
         if logger is not None:
             logger.exception("save_chat_slot: failed %s", path)
-        raise RuntimeError(f"Failed to save chat slot: {exc}") from exc
+        raise RuntimeError(f"Failed to save the chat: {exc}") from exc
 
 
 def _upsert_index_row(index: dict[str, Any], slot: dict[str, Any]) -> dict[str, Any]:
@@ -808,6 +830,7 @@ def append_turn(
             "transparency": transparency,
             "app_id": app_id,
             "app_name": app_name,
+            "no_game": role == "user" and not (str(app_id or "").strip() or str(app_name or "").strip()),
             "asked_entity": asked_entity,
             "spoiler_consent": spoiler_consent,
             "display_text": display_text,

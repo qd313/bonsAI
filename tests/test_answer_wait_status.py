@@ -175,7 +175,7 @@ class TheWaitInTheStatusPoll(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
             await self.until(lambda w: w is None, "the wait ending at the first word")
             self.assertTrue((await asked)["success"])
         [(sort, [record])] = self.filed().items()
-        self.assertEqual(sort, waits.bucket_key(MODEL, self.ollama.base, False, False))
+        self.assertEqual(sort, waits.bucket_key(MODEL, self.ollama.base, "", False))
         self.assertEqual((record["kind"], record["load_ms"], record["read_ms"]), ("quick", 6000, 2000))
 
     async def test_a_third_wait_has_a_time(self) -> None:
@@ -211,6 +211,29 @@ class TheWaitInTheStatusPoll(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
             self.assertIsNone((await self.stage("reading"))["expected_ms"])
             self.ollama.speak.set()
             await asked
+
+    async def test_another_game_has_no_time_until_it_has_been_timed(self) -> None:
+        await self.ask_to_the_end(game="Hollow Knight")
+        await self.ask_to_the_end(game="Hollow Knight")
+        for game, timed in (("God of War", False), ("Hollow Knight", True)):
+            with self.subTest(game=game):
+                self.ollama.speak.clear()
+                self.accept(game=game)
+                with patch.object(self.plugin, "_active_request_id", return_value=self.rid):
+                    asked = self.answer()
+                    reading = await self.stage("reading")
+                    self.assertEqual(reading["expected_ms"] is not None, timed)
+                    self.ollama.speak.set()
+                    await asked
+
+    async def test_it_is_the_first_time_only_while_nothing_at_all_is_on_file(self) -> None:
+        self.accept()
+        self.phase("searching_kb")
+        self.assertIs(self.wait_now()["first_ever"], True)
+        await self.ask_to_the_end()
+        self.accept(game="God of War")  # never timed, but not the first time
+        self.phase("searching_kb")
+        self.assertIs(self.wait_now()["first_ever"], False)
 
     async def test_reading_the_log(self) -> None:
         self.accept()
@@ -255,7 +278,7 @@ class TheWaitInTheStatusPoll(PluginSettingsFileMixin, unittest.IsolatedAsyncioTe
 
 class WhenOllamaCannotBeAsked(unittest.IsolatedAsyncioTestCase):
     async def test_the_usual_load_time_ends_the_waking(self) -> None:
-        wait = ollama_loading_line.AnswerWait(game=False)
+        wait = ollama_loading_line.AnswerWait(game="")
         with (
             patch.object(ollama_loading_line, "model_is_loaded", return_value=None),
             patch.object(ollama_loading_line, "usual_load_ms", return_value=60),

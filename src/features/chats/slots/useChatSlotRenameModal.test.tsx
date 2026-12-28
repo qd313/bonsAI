@@ -37,6 +37,7 @@ vi.mock("@decky/ui", async () => {
 
 import { toaster } from "@decky/api";
 import { useChatSlotRenameModal } from "./useChatSlotRenameModal";
+import { PANEL_BACK_MS } from "../../../shared/onceThePanelIsBack";
 
 beforeEach(() => {
   shown = [];
@@ -66,7 +67,9 @@ describe("the Rename chat box", () => {
   it("a rename the back end refuses closes the box and says the chat could not be renamed", async () => {
     pressSave(vi.fn(async () => false));
     await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
-    expect(toaster.toast).toHaveBeenCalledTimes(1);
+    /* Not as the box closes: Quick Access slides over it then (plan118-T5-ERRORS.json). */
+    expect(toaster.toast).not.toHaveBeenCalled();
+    await waitFor(() => expect(toaster.toast).toHaveBeenCalledTimes(1), { timeout: 2 * PANEL_BACK_MS });
     const shownToast = vi.mocked(toaster.toast).mock.calls[0]![0];
     expect(`${shownToast.title} ${shownToast.body}`).toMatch(/could not be renamed/i);
   });
@@ -74,6 +77,8 @@ describe("the Rename chat box", () => {
   it("a rename that throws closes the box too, says so, and leaves no error unhandled", async () => {
     pressSave(vi.fn(async () => Promise.reject(new Error("rpc gone"))));
     await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
-    expect(toaster.toast).toHaveBeenCalledTimes(1);
+    /* Not as the box closes: Quick Access slides over it then (plan118-T5-ERRORS.json). */
+    expect(toaster.toast).not.toHaveBeenCalled();
+    await waitFor(() => expect(toaster.toast).toHaveBeenCalledTimes(1), { timeout: 2 * PANEL_BACK_MS });
   });
 });

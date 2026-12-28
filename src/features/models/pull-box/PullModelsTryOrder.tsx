@@ -51,6 +51,8 @@ import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { handRingTo } from "./pullModelsBoxMemory";
 import { PullModelsPcRow } from "./PullModelsPcRow";
 import { PullModelsStarterSetChip } from "./PullModelsStarterSetChip";
+import { RealError } from "../../../shared/failureWords";
+import { communityCopyKind, communityCopyPassedOver } from "./communityCopy";
 import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
 import type { PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
@@ -61,6 +63,7 @@ import { isHighVramTag } from "../modelRoutingOrder";
 import {
   placeCountHidden,
   useTryOrderPlaces,
+  type DeckListFailure,
   type DeckListState,
   type TryOrderHost,
   type TryOrderKind,
@@ -116,6 +119,7 @@ export function usePullModelTryNav(a: {
   loading: boolean;
   /** Whether this Deck's AI has said which models it has. */
   deckList: DeckListState;
+  deckFailure: DeckListFailure;
   refreshKey: string | null;
   flatRows: TableSection["rows"];
   reveal: Reveal;
@@ -126,8 +130,8 @@ export function usePullModelTryNav(a: {
   word: string | null;
   liveSizeGbByTag: Record<string, number>;
 }) {
-  const { host, installedTags, loading, deckList, refreshKey, flatRows, reveal, catalog, tier, word, liveSizeGbByTag } = a;
-  const places = useTryOrderPlaces({ host, deckInstalled: installedTags, deckLoading: loading, deckList, refreshKey });
+  const { host, installedTags, loading, deckList, deckFailure, refreshKey, flatRows, reveal, catalog, tier, word, liveSizeGbByTag } = a;
+  const places = useTryOrderPlaces({ host, deckInstalled: installedTags, deckLoading: loading, deckList, deckFailure, refreshKey });
   const enabled = places.status !== "off";
   const onPcReady = places.onPc && places.status === "ready";
   const entryOf = (tag: string) => catalog.find((e) => e.tag === tag || `${e.tag}:latest` === tag);
@@ -254,6 +258,7 @@ export function usePullModelTryNav(a: {
           });
           const entry = entryOf(tag);
           const unknownWords = entry ? null : unknownModelWords(tag, tier);
+          const copy = communityCopyKind(tag);
           return (
             <PullModelsPcRow
               key={`pc-${tag}`}
@@ -262,7 +267,7 @@ export function usePullModelTryNav(a: {
               sizeGb={sizeOf(tag)}
               tryCell={tryCell}
               unknownWords={unknownWords}
-              dim={unknownWords === UNKNOWN_NOT_USED}
+              dim={unknownWords === UNKNOWN_NOT_USED || (copy !== null && communityCopyPassedOver(copy, tier))}
             />
           );
         })}
@@ -395,7 +400,12 @@ export function usePullModelTryNav(a: {
               {places.onPc ? "Places are for the PC. Pull and Remove act on this Deck. " : ""}A place change is saved at once. Cancel does not undo it.
             </span>
           ) : null}
-          {note ? <span className="bonsai-pullmodels-tryorder-note">{note}</span> : null}
+          {note ? (
+            <span className="bonsai-pullmodels-tryorder-note">
+              {note}
+              {places.status === "refused" ? <RealError text={places.refusalError} style={{ marginTop: 2, WebkitLineClamp: 2 }} /> : null}
+            </span>
+          ) : null}
         </Focusable>
       </div>
     );
@@ -413,5 +423,5 @@ export function usePullModelTryNav(a: {
     return hidden > 0 ? <div className="bonsai-pullmodels-tryorder-end">{hiddenLine(hidden)}</div> : null;
   };
 
-  return { enabled, starterInRow: places.noModelOnDeck, textOrder: places.textOrder, answering: places.answering, readFor: places.readFor, pcList: places.pcList, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
+  return { enabled, starterInRow: places.noModelOnDeck, textOrder: places.textOrder, answering: places.answering, readFor: places.readFor, pcList: places.pcList, onPc: places.onPc, pcModels: places.pcModels, pcTags, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
 }

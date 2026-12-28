@@ -22,7 +22,10 @@ line keeps moving instead of freezing the moment the earliest tag closes -- and 
 out is hidden by `_strip_incomplete_bonsai_status_open()` rather than shown half-written. A misspelled
 opening tag stops hiding the answer once its line has ended
 (`_let_words_after_ruled_out_marks_through()`), and a wrong closing tag on the status's own line counts as
-the right one; in any doubt the words wait.
+the right one; in any doubt the words wait. A closing mark that closes nothing goes, misspelled too, but never the
+cover's or the Spy's (`drop_stray_closers()`). Two things wait for the end while an answer that may hold a cover is
+written (`_MAY_HOLD_A_COVER_RE`): taking out misspelled marks, and letting words out after a wrong closing mark on
+the status's next line.
 """
 
 from __future__ import annotations
@@ -31,6 +34,8 @@ import re
 from typing import Optional, Tuple
 
 from backend.answer.answer_pieces_join import PIECE_BREAK
+from backend.answer.stray_spoiler_closers import drop_stray_spoiler_closers
+from backend.answer.stray_status_closers import STATUS_NAME, drop_plain_closers, drop_stray_closers
 
 _PHASE_MAX_LEN = 240
 
@@ -95,10 +100,13 @@ _BROKEN_OPEN_RE = re.compile(r"<bons(?:ai-status)?(?:[^<>\n]*>)?", re.IGNORECASE
 # The rest of a half-typed name after its "<bons". Letters of the other case are a word stuck to it.
 _NAME_REST_RE = re.compile(r"ai[a-z-]*|AI[A-Z-]*|[aA]\b")
 _BROKEN_PAIR_RE = re.compile(r"<bons(?!ai-status>)(?:(?!`{3}|~{3})[^<\n])*</bonsai-status>", re.IGNORECASE)
-_STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
 # The Spy's confession (spy_confession_service.py), to its closing mark or, with none, to the end.
 _SPY_LIES_BLOCK_RE = re.compile(r"<bonsai-spy-lies>(?:.*?</bonsai-spy-lies>|.*\Z)", re.IGNORECASE | re.DOTALL)
-_WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
+# The wrong closing mark a status may end in, once it is complete with its ">".
+_WRONG_STATUS_CLOSE_RE = re.compile(rf"</(?:status|{STATUS_NAME})>", re.IGNORECASE)
+# Any sign that the text holds a cover. While an answer with one is written, the two newer steps (misspelled closing
+# marks, a wrong one on the next line) are left out, so the screen shows exactly what it did before them.
+_MAY_HOLD_A_COVER_RE = re.compile(r"`{3}|~{3}|spoiler", re.IGNORECASE)
 # A status is capped at this many characters (see extract_bonsai_status); a longer unclosed line is prose.
 _STATUS_CAP_CHARS = 240
 # Three backticks or three tildes: where a cover or a choice block opens. The words of a broken mark stop here.
@@ -148,10 +156,8 @@ def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
             break
         cases.append(case)
     out.append(raw[pos:])
-    text = "".join(out)
-    text, closers = _STRAY_CLOSE_RE.subn("", text)
-    text, wrong = _WRONG_CLOSE_RE.subn("", text)
-    if closers or wrong:
+    text, closers = drop_stray_closers("".join(out))
+    if closers:
         cases.append("stray closer")
     return text, cases
 
@@ -178,6 +184,19 @@ _COVER_HINT_RE = re.compile(r"[`~]|spoiler", re.IGNORECASE)
 _CLOSE_ARRIVING_RE = re.compile(r"</(?:b(?:o(?:n(?:s[a-z-]*)?)?)?|s(?:t(?:a(?:tu?)?)?)?)?\Z", re.IGNORECASE)
 
 
+def _closed_wrongly_on_next_line(raw: str, after_opener: int, eol: int) -> bool:
+    """True when the line after a right opening mark's holds a wrong closing mark, no further away than a status is
+    long, with no other mark and no sign of a cover up to it. The opening mark is then a slip like any other."""
+    end = raw.find("\n", eol + 1)
+    close = _WRONG_STATUS_CLOSE_RE.search(raw, eol + 1, len(raw) if end < 0 else end)
+    if not close:
+        return False
+    status = raw[after_opener : close.start()]
+    if len(status) > _STATUS_CAP_CHARS or "<" in status or PIECE_BREAK in status:
+        return False
+    return not _COVER_HINT_RE.search(raw, after_opener, close.end())
+
+
 def _let_words_after_ruled_out_marks_through(raw: str) -> str:
     """Take out the broken status marks that can no longer become real ones, while the answer still streams.
 
@@ -186,12 +205,14 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
     mark goes with its line, exactly as in ``_remove_broken_status_marks`` when the answer has ended.
 
     It stops at the first mark it is not sure of, and the caller hides everything from there on: a correct
-    ``<bonsai-status>`` (its closing tag may come lines later and take the words between with it), a mark that
+    ``<bonsai-status>`` (its closing tag may come lines later and take the words between with it) unless a wrong
+    closing tag stands on the next line (``_closed_wrongly_on_next_line``), a mark that
     may be something else (``_RULED_OUT_OPEN_RE``), a line holding another ``<`` or a hint of a cover, a mark
     inside a block still open, a line too long to be a status (at the end its words are kept), and a mark the
     length limit cut off (``pieces_for_live_view``). What stands before the first mark is on the screen already
     and is handed back untouched.
     """
+    may_cover = bool(_MAY_HOLD_A_COVER_RE.search(raw))
     out: list[str] = []
     pos = 0
     for m in _BROKEN_OPEN_RE.finditer(raw):
@@ -199,7 +220,12 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
         if start < pos:
             continue
         eol = raw.find("\n", m.end())
-        if eol < 0 or m.group(0).lower() == _BONSAI_STATUS_OPEN or not _RULED_OUT_OPEN_RE.match(raw, start):
+        if eol < 0:
+            break
+        if m.group(0).lower() == _BONSAI_STATUS_OPEN:
+            if may_cover or not _closed_wrongly_on_next_line(raw, m.end(), eol):
+                break
+        elif not _RULED_OUT_OPEN_RE.match(raw, start):
             break
         if raw[start - 1 : start] == PIECE_BREAK:
             break
@@ -214,7 +240,7 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
     before, text = out[0], "".join(out[1:]) + raw[pos:]
     # The status may have run on to a later line, so its closing tag can still come: whole, it goes as it does
     # at the end; half-written or misspelled, it hides what follows.
-    text = _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", text))
+    text = drop_plain_closers(text) if may_cover else drop_stray_closers(text)[0]
     broken_close = re.search("</bons", text, re.IGNORECASE)
     return before + (text[: broken_close.start()] if broken_close else text)
 
@@ -332,10 +358,13 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
         if confession:
             cases.append("confession kept")
     else:
+        may_cover = bool(_MAY_HOLD_A_COVER_RE.search(stripped))
         stripped = _let_words_after_ruled_out_marks_through(stripped).replace(PIECE_BREAK, "")
         # A closing tag with no opener goes, as it does at the end. Left at the start of a line it also made the
         # panel read a cover on the lines below it as plain text.
-        stripped = _CLOSE_ARRIVING_RE.sub("", _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", stripped)))
+        stripped = drop_plain_closers(stripped) if may_cover else drop_stray_closers(stripped)[0]
+        stripped = _CLOSE_ARRIVING_RE.sub("", stripped)
+    stripped = drop_stray_spoiler_closers(stripped)
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped + confession).strip()
     return summary, stripped, cases

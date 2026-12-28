@@ -7,7 +7,8 @@
  * first: the open one with a lit left edge, a green dot on any with a reply waiting, a hollow cyan ring
  * on one still being written, and when each last changed. Under them, five actions: New chat, Rename
  * chat, Sum up this chat, Save to Desktop note and Delete chat (in red). Sum up here is a second way
- * in to the Session tab's own button. A press on its greyed Sum up entry pops up why (the grid has no room for a line).
+ * in to the Session tab's own button. It alone leaves the menu open: the button says "Summing up" and
+ * then "Summed up" (sum-up/useMenuSumUpView.ts). A press on its greyed Sum up entry pops up why (the grid has no room for a line).
  *
  * Used for: MainTab.tsx draws it inside the dock while the chat title store says it is open. It is drawn
  * in bonsAI's own box, so it gets bonsAI's styling and focus graph; only the name that opens it sits in
@@ -27,7 +28,7 @@
  *   - Inside: every stop is a sibling in one container, so a move is a plain focus(). While the panel's
  *     page lacks the browser's focus that leaves Steam's ring behind (lostFocusHop.ts), so there it is
  *     Steam's transfer onto the stop's own nav node. The moves themselves are chatsMenuModel.ts's.
- *   - Out: Up from the first chat, B anywhere, or any action: Steam's transfer back onto the name
+ *   - Out: Up from the first chat, B anywhere, or any action but Sum up: Steam's transfer back onto the name
  *     (chatNameNav.ts), then the menu closes. An action that opens a box (rename, delete, save, and New
  *     chat at ten chats, which opens the picker) hands
  *     the ring to the name first, and the box gives it back there when it closes, by Steam's transfer
@@ -46,7 +47,8 @@ import { useChatSlotDeleteConfirm } from "../slots/useChatSlotDeleteConfirm";
 import { useStartNewChat } from "../slots/useStartNewChat";
 import type { SelectChatSlotOptions } from "../slots/useChatSlots";
 import { useChatSlotRenameModal } from "../slots/useChatSlotRenameModal";
-import { MENU_REASON_NOTHING_TO_SUM, REASON_NOTHING_TO_SUM, sumUpButtonView, type ChatSumUpState } from "../sum-up/chatSumUpModel";
+import { MENU_REASON_NOTHING_TO_SUM, REASON_NOTHING_TO_SUM, type ChatSumUpState } from "../sum-up/chatSumUpModel";
+import { useMenuSumUpView } from "../sum-up/useMenuSumUpView";
 import {
   rememberModalReturnFocus,
   registerModalReturnFocusOwner,
@@ -106,7 +108,7 @@ function leaveToName(): void {
  *    chats), retrying until Steam has the stop's node.
  * 3. Walk the stops with chatsMenuModel.ts's moves; B, or Up from the first chat, leaves for the name.
  * 4. A on a chat opens it; A on an action runs that action; either way the ring goes back to
- *    the name and the menu closes.
+ *    the name and the menu closes. Sum up is the exception: the menu stays and so does the ring.
  */
 export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
   const { chat, activeSlotId } = props;
@@ -187,7 +189,7 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
     onCompleteNestedDeckyModalClose: props.onCompleteNestedDeckyModalClose,
   });
 
-  const sumUpView = sumUpButtonView({ state: props.sumUp, answerInFlight: props.answerInFlight });
+  const sumUpView = useMenuSumUpView(props.sumUp, props.answerInFlight);
   const openLabel = atCreate ? null : chat.name;
   /** Greyed: still a stop, A does nothing. Save without the permission is greyed but still opens its window. */
   const actionOff = (id: ChatsMenuAction): boolean => {
@@ -207,6 +209,11 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
       return;
     }
     if (actionInert(id)) return;
+    /* The menu stays open: the button says that it is working, and that it is done (board 25, tab 9, B). */
+    if (id === "sumup") {
+      props.sumUp?.startSumUp();
+      return;
+    }
     const slotId = activeSlotId!;
     leaveToName();
     if (id === "new") {
@@ -219,8 +226,6 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
       rememberModalReturnFocus("desktop-note-save");
       registerModalReturnFocusOwner("desktop-note-save", chatNameElement(), returnRingToChatName);
       props.onSaveChat?.();
-    } else if (id === "sumup") {
-      props.sumUp?.startSumUp();
     }
   };
 
@@ -309,9 +314,11 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
             const label = a.id === "sumup" ? sumUpView.label : a.label;
             const classes = ["bonsai-chats-menu__action", `bonsai-chats-menu__action--${a.id}`];
             if (a.id === "delete") classes.push("bonsai-chats-menu__action--danger");
-            if (actionOff(a.id)) classes.push("bonsai-chats-menu__action--off");
+            /* Looks that change while the ring can be on the button go on data- attributes, never on its class. */
+            const mark = a.id === "sumup" ? sumUpView.mark : null;
+            const look = { "data-off": actionOff(a.id) && !mark ? "true" : undefined, "data-sumup": mark ?? undefined };
             return (
-              <Focusable key={a.id} {...stopProps(chats.length + k, () => runAction(a.id), classes.join(" "), label)}>
+              <Focusable key={a.id} {...stopProps(chats.length + k, () => runAction(a.id), classes.join(" "), label)} {...look}>
                 <ChatsMenuIcon action={a.id} />
                 <span>{label}</span>
               </Focusable>

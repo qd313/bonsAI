@@ -22,6 +22,13 @@ export type DeveloperConnectionStatus = {
     size_vram_bytes: number;
     vram_weight_share_pct_appx: number | null;
   }>;
+  /** The plain words of a failed check. */
   error?: string;
+  /** The real error under them, in its own words (py_modules/backend/core/failure_words.py). */
+  real_error?: string;
+  /** How it failed; "error" and "bad_reply" mean that something did answer. */
+  failure?: "refused" | "timed_out" | "lost" | "bad_reply" | "error" | "own_error";
+  /** No AI was ever set up on this Deck: a real answer, not a silence. */
+  not_installed?: boolean;
   recovery_attempted?: boolean;
 };

@@ -75,10 +75,6 @@ export function buildGamepadFocusRingStylesheet(): string {
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item:focus-visible {
           ${ringInset}
         }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn.gpfocus,
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn:focus-visible {
-          ${ringInset}
-        }
         /* The character picker's tiles. These are Decky Buttons with no class
            of their own, so no rule here matched them and they fell back to the browser's own hairline
            focus ring, a different look from every other control in the plugin (yellow, where every
@@ -119,6 +115,12 @@ export function buildGamepadFocusRingStylesheet(): string {
           outline: 2px solid rgba(255, 255, 255, 0.88) !important;
           outline-offset: 2px !important;
           box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45) !important;
+        }
+        /* The same frame inside the button's edge, for one that ends right where the scrolling part does ("Read model
+           policy" in the models box): drawn outside, its bottom line was cut off. The panel's own rule: scopeBase.ts. */
+        .bonsai-scope button.bonsai-settings-focus-btn.bonsai-settings-focus-inset.gpfocus,
+        .bonsai-scope button.bonsai-settings-focus-btn.bonsai-settings-focus-inset:focus-visible {
+          outline-offset: -2px !important;
         }
         /* The Cancel of a box Steam draws for the plugin (rename a chat, the note boxes, the models
            screen, the help box, the character picker): Steam's own footer, outside the plugin's scope,

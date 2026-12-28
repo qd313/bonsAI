@@ -10,11 +10,16 @@
  */
 import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineAboveCover";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
+import { linesBelowAnOpenBox } from "../../spoilers/shutLeftOpenBlocks";
 import { mayHoldFence, replaceSpoilerFences } from "../markdown/markdownFenceReader";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { splitResponseIntoChunks } from "../markdown/splitResponseIntoChunks";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
-import { unwrapAskedEntitySpoilerFences, type UnwrapSpoilerOpts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
+import {
+  unwrapAskedEntitySpoilerFences,
+  withLeftOpenBlocksShut,
+  type UnwrapSpoilerOpts,
+} from "../../spoilers/unwrapAskedEntitySpoilerFences";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 
 /** Shown in place of a fence the UI still renders masked — never leak unrevealed spoiler text. */
@@ -80,8 +85,11 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
     protectedNames,
     spoilerTier,
   };
+  text = withLeftOpenBlocksShut(text, opts, spoilerMaskingEnabled);
   /* The notes line where the screen draws it: at the foot once nothing under it is covered. */
-  text = notesLineToFootWhenUncovered(unwrapAskedEntitySpoilerFences(text, opts), text, spoilerMaskingEnabled);
+  text = notesLineToFootWhenUncovered(
+    linesBelowAnOpenBox(unwrapAskedEntitySpoilerFences(text, opts)), text, spoilerMaskingEnabled
+  );
 
   /*
    * Hidden blocks are found the way the panel finds them (markdownFenceReader), so a ~~~ block, a

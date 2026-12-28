@@ -31,6 +31,7 @@ from backend.chats import chat_turn_recorder
 from backend.ask.ask_payload import DEFAULT_ASK_MODE, VALID_ASK_MODES
 from backend.settings.settings_service import sanitize_ask_mode
 from backend.ask.background_request_state import pending_background_state
+from backend.core.failure_words import real_error
 from backend.chats.chat_slot_service import load_slot as chat_load_slot
 from backend.chats.chat_summary_service import (
     SummaryPlan,
@@ -252,12 +253,15 @@ async def _run_sum_up_job(
                 "streaming": False,
             }
         else:
+            # "error" is the real error, for the pop-up to show under its plain words: the small line under
+            # the call's own plain words, else what failed_call named (a time limit, an empty reply).
+            _, _, small = outcome.error.partition("\n\n")
             plugin._background_state = {
                 **plugin._background_state,
                 "status": "failed",
                 "success": False,
                 "response": SUM_UP_FAILURE_LINE,
-                "error": SUM_UP_FAILURE_LINE,
+                "error": real_error(small or outcome.detail or outcome.error),
                 "elapsed_seconds": round(outcome.seconds, 2),
                 "completed_at": time.time(),
                 "partial_response": None,

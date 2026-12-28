@@ -23,15 +23,16 @@
  * effects. Keep it there.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { toaster } from "@decky/api";
 import { PULL_MODEL_CATALOG, bytesToGb } from "../pullModelCatalog";
 import { OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP } from "../../settings/bonsaiSettingsSchema";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { loadSavedIp } from "../../plugin-shell/pluginStorage";
 import { getCatalogTags, isCatalogModelTagInList } from "./mergePullModelCatalog";
 import { normalizeInstalledSet } from "./pullModelFilters";
 import type { CatalogMetadataResponse, ConnectionTestResult } from "./PullModelsModal.types";
-import type { DeckListState } from "../useTryOrderPlaces";
+import { errorLine } from "../../../shared/failureWords";
+import { NO_FAILURE, type DeckListFailure, type DeckListState } from "../useTryOrderPlaces";
 
 const TEST_CONNECTION_TIMEOUT_SECONDS = 10;
 const LOCAL_LOOPBACK_CONNECTION_TEST_RPC_EXTRA_MS = 42000;
@@ -47,6 +48,8 @@ export type PullModelCatalogRefresh = {
   /** Asks which models are on this Deck, then their sizes. Asking also starts the Deck's AI when it is off (the back end does). */
   refreshInstalledAndMeta: () => Promise<void>;
   deckList: DeckListState;
+  /** Why the list is "silent". */
+  deckFailure: DeckListFailure;
   /** Runs `fn` right after the redraw the caller's own state change asked for (see `pendingFocusRef`). */
   focusAfterRedraw: (fn: () => void) => void;
 };
@@ -81,6 +84,7 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
   }
 
   const [deckList, setDeckList] = useState<DeckListState>("asking");
+  const [deckFailure, setDeckFailure] = useState<DeckListFailure>(NO_FAILURE);
   // Looks are numbered: `latest` is the one the screen waits for, `taken` the newest one whose list is drawn. Two can be
   // out at once (Try again while a slow look is still running); a list is taken from either, a silence only from the latest.
   const lookRef = useRef({ last: 0, latest: 0, taken: 0 });
@@ -122,11 +126,7 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
       };
       const couldNotRefresh = (e: unknown) => {
         setSizeSource("offline");
-        toaster.toast({
-          title: "Could not refresh models",
-          body: formatDeckyRpcError(e),
-          duration: 5000,
-        });
+        toastFailure("The model list was not updated", e);
       };
 
       /** A list, or "Ollama is not on this Deck", which is an empty one. Null: it did not answer. */
@@ -166,12 +166,14 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
           return;
         }
         if (!current()) return;
+        setDeckFailure({ broken: connRes.failure === "error" || connRes.failure === "bad_reply", error: connRes.real_error ?? "" });
         setDeckList((was) => (was === "known" ? was : "silent"));
         await readSizes([]);
       } catch (e) {
         if (!current()) return;
         // With no list yet the box itself says that there was no answer; a list that could not be read again is a notice.
         if (looks.taken > 0) couldNotRefresh(e);
+        setDeckFailure({ broken: false, error: errorLine(formatDeckyRpcError(e)) });
         setDeckList((was) => (was === "known" ? was : "silent"));
         setLoadingMeta(false);
       }
@@ -183,5 +185,5 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
     void refreshInstalledAndMeta();
   }, [refreshInstalledAndMeta]);
 
-  return { refreshInstalledAndMeta, deckList, focusAfterRedraw };
+  return { refreshInstalledAndMeta, deckList, deckFailure, focusAfterRedraw };
 }

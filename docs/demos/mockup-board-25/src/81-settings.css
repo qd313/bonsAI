@@ -1,0 +1,27 @@
+<style>
+/* Board 25, tab 1. Every name starts with s1. Sizes of the card: userNotes.ts (.bonsai-note-card). With .s1 on the panel every letter follows
+   the Text size step (--s), as in the plugin, and grows slowly enough to be seen. Rows keep their height. */
+.v.s1 { font-size: calc(12px * var(--s)); }
+.v.s1 * { transition: font-size .5s ease; }
+.v.s1 .k2-tb b { font-size: calc(11px * var(--s)); } .v.s1 .k2-tb b.sc { font-size: calc(12px * var(--s)); }
+.v.s1 .k2-nm b { font-size: calc(11.5px * var(--s)); } .v.s1 .k2-sub { font-size: calc(8px * var(--s)); }
+.v.s1 .v-card h5 { font-size: calc(12px * var(--s)); } .v.s1 .v-card p { font-size: calc(11px * var(--s)); }
+.v.s1 .v-det { font-size: calc(11px * var(--s)); } .v.s1 .v-game { font-size: calc(11.5px * var(--s)); padding-right: 3px; }
+.v.s1 .v-mode, .v.s1 .v-ask { font-size: calc(12px * var(--s)); }
+.v.s1 .v-btn { font-size: calc(11px * var(--s)); }
+.s1-pill { display: flex; align-items: center; gap: 8px; margin: 0 5px; }
+.s1-pill span { padding: 3px 10px 4px; border-radius: 999px; border: 1px solid rgba(120,155,198,.2); font-size: calc(10px * var(--s)); font-weight: 600; color: #7c8c9d; }
+.s1-pill::after { content: ""; flex: 1; height: 1px; background: rgba(120,155,198,.14); }
+.v .s1-card { gap: 7px; }
+.v.s1 .v-chat.end { -webkit-mask-image: linear-gradient(180deg, transparent, #000 16px); mask-image: linear-gradient(180deg, transparent, #000 16px); }
+.v .v-card small.s1-lead { font-size: calc(10px * var(--s)); color: #8fa8c4; }
+.s1-set { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.s1-set b { font-size: calc(12px * var(--s)); font-weight: 700; color: #fff; }
+.s1-set span { display: inline-flex; align-items: baseline; gap: 6px; font-size: calc(12px * var(--s)); }
+.s1-set i { font-style: normal; color: #8fa2b6; } .s1-set u { text-decoration: none; color: #9ce7ff; } .s1-set em { font-style: normal; font-weight: 700; color: #9ce7ff; }
+.s1-quiet { justify-self: start; min-height: 22px; padding: 3px 9px 4px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: none; font-size: calc(10px * var(--s)) !important; color: #b4c6dc; cursor: pointer; }
+.v .s1-said { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.v .s1-said p { color: #c3d0dd; } .s1-said p b { color: #fff; } .s1-said .v-btn { flex: none; min-height: 26px; padding: 4px 14px; }
+.v .s1-lit { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .v.s1 * { transition: none; } }
+</style>

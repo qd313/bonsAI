@@ -249,3 +249,11 @@ Calls the maintainer answered, moved out of [roadmap-kb.md](../roadmap-kb.md) by
 - **Doom 64: Retribution needs one hand play** — **ANSWERED 2026-12-15 (plan 111 block N), was OPEN, raised 2026-11-16.** It was not on the Recent Games shelf, so the spoiler check STRAT-SPOIL-NAME-01 could not run a second time. On 2026-12-15 the rig started it from the shelf by its title (tile 15; `workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01.json`). Evidence `workshop:test-evidence/plan104-STRAT-SPOIL-NAME-01-try2.json`.
 - **The crowding fix: keep the rule, or allow a small loss?** — **ANSWERED by the fifth try, 2026-11-20 (plan 107 lane KB, switched ON in `a006bc8ba`).** The fifth try gained 15 right notes and lost none over 1,829 asks, so no loss has to be allowed; the fourth try's 12 gained and 3 lost is history.
 - **Should the AI also be told when a game has no notes?** — **ANSWERED 2026-11-19 (D144, board 6, tab 9): leave it.** The AI is not told; only the player sees the "No notes for this game" line. Built and measured earlier (10 against 11 of 24 answers said they did not know: too close to call), never landed. Nothing to build.
+
+## Older notes and one DONE call, moved 2026-12-27 (plan 118, fourth sweep)
+
+**The Deck at the end of plan 104 (2026-11-16, after block DR, the put-back):** plugin build `e11d8d05ee2a`, the published library 2026.10.25, Ollama 0.40.16 (a downgrade is your call), the Deck otherwise put back as it was. Full paragraph, word for word: [Detail](../roadmap-kb-details.md#plan-107-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
+
+**Since then (checked 2026-11-20):** the Deck's library moved to 2026.11.10 on 2026-11-20 (the maintainer's yes, D144 answer 1), and the plugin build there is `794f77093` (dist hash `f34d4993c5ff`) since about 11:20 that day (`07d48537d` for the morning's checks). [Earlier note](../roadmap-kb-details.md#where-things-stood-2026-11-19-plan-112-third-pass)
+
+- **Left 4 Dead 2: players get the new note words only when the new library is published** — **DONE 2026-12-26 (your yes): library 2026.12.25 is public.** A player has them after pressing Update. Raised 2026-12-02 (plan 109 sweep 4).

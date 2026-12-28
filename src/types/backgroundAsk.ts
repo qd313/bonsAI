@@ -78,12 +78,13 @@ export type BackgroundStartResponse = {
 /**
  * What the AI is doing before its first thought or word, and how long that usually takes. Both times
  * count from the moment the question was accepted and are for the whole wait, not for one stage.
- * expected_ms is null with nothing to go by.
+ * expected_ms is null with nothing to go by. first_ever is true while no wait at all is on file.
  */
 export type AnswerWaitStatus = {
   stage: "notes" | "log" | "waking" | "reading";
   expected_ms: number | null;
   elapsed_ms: number;
+  first_ever?: boolean;
 };
 
 export type BackgroundRequestStatus = {

@@ -27,7 +27,10 @@ import {
   type ReplyMicroActionId,
 } from "./replyMicroActions";
 import type { LastExchangeSnapshot, ReplyFollowUpPending } from "../../../types/backgroundAsk";
+import { fillQuestionBox } from "../../ask/flow/questionBox";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
+import { failureText } from "../../../shared/failureWords";
 
 export type UseReplyFeedbackChipsArgs = {
   /** The reply on screen. Everything here reacts to it, and a new one clears the rating. */
@@ -180,7 +183,7 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
           duration: 3000,
         });
       } catch (e: unknown) {
-        toaster.toast({ title: "Feedback not saved", body: formatDeckyRpcError(e), duration: 4000 });
+        toastFailure("Your feedback was not saved", e, 4000);
       }
     },
     [lastExchange?.question, lastRequestId, replyKey]
@@ -205,7 +208,7 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
       setLiveReplyChipUsed(true);
       remember(feedbackKey(lastExchange, lastRequestId), { chipUsed: true });
       setLiveReplyChipError(null);
-      setUnifiedInput(composeChipAutofillPrefix(action, originalQ));
+      fillQuestionBox(setUnifiedInput, composeChipAutofillPrefix(action, originalQ));
 
       try {
         await callDeckyWithTimeout<[string, number, number, boolean, string], { ok?: boolean }>(
@@ -219,7 +222,7 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
           duration: 3500,
         });
       } catch (e: unknown) {
-        setLiveReplyChipError(formatDeckyRpcError(e));
+        setLiveReplyChipError(failureText("Your feedback was not saved.", formatDeckyRpcError(e)));
       }
     },
     [askMode, setUnifiedInput, lastExchange, lastRequestId, pendingReplyFollowUpRef]

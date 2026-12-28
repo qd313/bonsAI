@@ -184,7 +184,8 @@ describe("once the person has moved on", () => {
   });
 
   it("a section line that holds the ring is not taken again by the later looks", () => {
-    jumpTo(entryFor("Set my own wait limits"));
+    /* "Permissions" names no control, so the ring stays on the section's line. */
+    jumpTo(entryFor("Permissions"));
     wait(800);
     const line = steamRingHolder()!;
     expect(line.hasAttribute("data-bonsai-fold-line")).toBe(true);

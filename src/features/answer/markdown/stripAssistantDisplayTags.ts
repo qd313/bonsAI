@@ -9,6 +9,7 @@
  * including a tag that is still only half-written because the reply was cut off mid-stream.
  * It also hides the Spy character's closing confession block (`<bonsai-spy-lies>`), which the back
  * end reads and removes from a finished reply, so it never shows as raw text while it streams in.
+ * And it reads a short formula written as math code as plain words and signs (`plainMathSigns.ts`).
  *
  * Used for: `buildAnswerBubbleElement` and transcript rendering, as a last check before text
  * reaches the screen.
@@ -27,6 +28,8 @@
  *     progress once at least 4 of those letters match, so an unrelated `<` earlier in the text is
  *     not mistaken for the start of one.
  */
+
+import { plainMathSigns } from "./plainMathSigns";
 
 const BONSAI_STATUS_RE = /<bonsai-status>\s*[\s\S]*?<\/bonsai-status>/gi;
 const BONSAI_STATUS_OPEN = "<bonsai-status>";
@@ -77,9 +80,14 @@ function stripIncompleteBonsaiStatusOpen(text: string): string {
   return text;
 }
 
-export function stripAssistantDisplayTags(text: string): string {
+/**
+ * `arriving`: the answer is still being written, so a "$" that may open a formula waits a few letters, and a line break at
+ * the end stays one: it says that the last line, a cover's end mark say, is over (unwrapAskedEntitySpoilerFences.ts).
+ */
+export function stripAssistantDisplayTags(text: string, arriving = false): string {
   let out = stripSpyLiesOpen((text || "").replace(SPY_LIES_CLOSED_RE, "")).replace(BONSAI_STATUS_RE, "");
   out = stripIncompleteBonsaiStatusOpen(out);
-  out = out.replace(BONSAI_STRATEGY_BRACKET_RE, "");
-  return out.replace(/\n{3,}/g, "\n\n").trim();
+  out = plainMathSigns(out.replace(BONSAI_STRATEGY_BRACKET_RE, ""), arriving);
+  out = out.replace(/\n{3,}/g, "\n\n").trimStart();
+  return arriving ? out.replace(/\s+$/, (end) => (end.includes("\n") ? "\n" : "")) : out.trimEnd();
 }

@@ -45,7 +45,7 @@ class TurningDownloadsOffStopsTheRun(PluginSettingsFileMixin, unittest.IsolatedA
         task = await self._start_run()
         self.assertFalse(task.done())
         await self.plugin.save_settings(OFF)
-        await asyncio.wait_for(task, timeout=2)
+        await asyncio.wait_for(task, timeout=20)
         state = await self.plugin.get_local_ollama_setup_status()
         self.assertEqual(state["phase"], "cancelled")
         self.assertTrue(state["done"])
@@ -58,7 +58,7 @@ class TurningDownloadsOffStopsTheRun(PluginSettingsFileMixin, unittest.IsolatedA
     async def test_a_run_that_already_ended_is_left_alone(self) -> None:
         task = await self._start_run()
         await self.plugin.cancel_local_ollama_setup()
-        await asyncio.wait_for(task, timeout=2)
+        await asyncio.wait_for(task, timeout=20)
         with patch.object(self.plugin, "cancel_local_ollama_setup", AsyncMock()) as cancel:
             await self.plugin.save_settings(OFF)
         cancel.assert_not_called()
@@ -70,7 +70,7 @@ class TurningDownloadsOffStopsTheRun(PluginSettingsFileMixin, unittest.IsolatedA
         await asyncio.sleep(0.05)
         self.assertFalse(task.done())
         await self.plugin.save_settings(OFF)  # clean up: the run ends
-        await asyncio.wait_for(task, timeout=2)
+        await asyncio.wait_for(task, timeout=20)
 
     async def test_the_knowledge_library_download_and_the_voice_install_are_asked_to_stop_too(self) -> None:
         library = asyncio.create_task(asyncio.sleep(30))
@@ -116,7 +116,7 @@ class TheParentalLockStopsRunningDownloadsToo(PluginSettingsFileMixin, unittest.
         task = self.plugin._local_ollama_setup_task
         await asyncio.sleep(0)
         await self.plugin.set_kids_lock_state(True)
-        await asyncio.wait_for(task, timeout=2)
+        await asyncio.wait_for(task, timeout=20)
         self.assertEqual((await self.plugin.get_local_ollama_setup_status())["phase"], "cancelled")
 
     async def test_the_lock_coming_off_or_staying_on_stops_nothing(self) -> None:

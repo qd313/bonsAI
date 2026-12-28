@@ -1,14 +1,14 @@
 /**
  * Title: Update on the Ollama tab: the job card, its Cancel and the connection line
  *
- * Purpose: Pin what happens after a press on "Update the AI" on the Ollama tab, once its "Update Ollama?" box is
+ * Purpose: Pin what happens after a press on "Update the AI" on the Ollama tab, once its "Update the AI?" box is
  * answered yes: the buttons give way to one job card with the ring on its Cancel, a second press in the first half
  * second cancels nothing, a Cancel shows its result within a second (on the tab and on the bar), and the connection
  * line keeps its height. Each block below says what it pins.
  *
  * Used for: the job card, its Cancel and the connection line on the Ollama tab (OllamaWhereAiRunsSection.tsx).
  *
- * Does not: know Steam's real timing; the Deck rows read the ring after each change. The "Update Ollama?" box is
+ * Does not: know Steam's real timing; the Deck rows read the ring after each change. The "Update the AI?" box is
  * pinned in OllamaWhereAiRunsSection.updateAsksFirst.test.tsx.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -26,7 +26,7 @@ vi.mock("@decky/ui", async () =>
   (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing({ toggleField: true }),
 );
 
-/* Update opens "Update Ollama?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
+/* Update opens "Update the AI?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
    follows the box's yes, so the box is answered yes here. */
 vi.mock("../downloads/downloadNotice", async (orig) => ({
   ...(await orig<typeof import("../downloads/downloadNotice")>()),
@@ -206,9 +206,9 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
       expect(steamRingHolder()).toBe(line);
       expect(line.style.height).toBe("44px");
       expect(line.textContent).not.toContain("…");
-      await act(async () => void answer({ reachable: false, error: "Connection refused" }));
+      await act(async () => void answer({ reachable: false, error: "The AI on this Deck did not answer.", failure: "refused", real_error: "URLError: [Errno 111] Connection refused" }));
       expect(screen.getByText("Not reachable: Test again")).toBeTruthy();
-      expect(screen.getByText("Connection refused")).toBeTruthy();
+      expect(screen.getByText("It does not answer. Repair it above.")).toBeTruthy();
       expect(steamRingHolder()).toBe(document.querySelector(LINE));
       expect(document.querySelector<HTMLElement>(LINE)!.style.height).toBe("44px");
     });

@@ -57,11 +57,11 @@ describe("what the card says", () => {
 
   it("while Ollama's program downloads the card counts megabytes, going up between two reads, instead of one fixed line", () => {
     const at = (progress_text: string): LocalOllamaSetupStatus => ({ phase: "running", stage: "install", profile: "update_installed", progress_text });
-    noteOllamaSetupStatus(at("Downloading Ollama: 312 MB of 1442 MB"), true);
+    noteOllamaSetupStatus(at("Downloading Ollama: 312 MB of 1442 MB"), "ready");
     expect(runningJob(OLLAMA_SETUP_JOB)?.face).toMatchObject({ line1: "Installing the newest Ollama", line2: "Downloading Ollama: 312 MB of 1442 MB" });
-    noteOllamaSetupStatus(at("Downloading Ollama: 344 MB of 1442 MB"), true);
+    noteOllamaSetupStatus(at("Downloading Ollama: 344 MB of 1442 MB"), "ready");
     expect(runningJob(OLLAMA_SETUP_JOB)?.face.line2).toBe("Downloading Ollama: 344 MB of 1442 MB");
-    noteOllamaSetupStatus(at("Checking the download"), true);
+    noteOllamaSetupStatus(at("Checking the download"), "ready");
     expect(runningJob(OLLAMA_SETUP_JOB)?.face.line2).toBe("Checking the download");
   });
 
@@ -87,7 +87,7 @@ describe("what the card says", () => {
 
 describe("the job", () => {
   it("a running status publishes it, called Installing when Ollama did not answer before the press; an end ends it", () => {
-    noteOllamaSetupStatus({ phase: "running", stage: "install", profile: "update_installed" }, false);
+    noteOllamaSetupStatus({ phase: "running", stage: "install", profile: "update_installed" }, "missing");
     expect(runningJob(OLLAMA_SETUP_JOB)?.face.title).toBe("Installing Ollama");
     noteOllamaSetupStatus({ phase: "cancelled", stage: "", profile: "update_installed", error: "Cancelled." });
     expect(runningJob(OLLAMA_SETUP_JOB)).toBeNull();
@@ -97,7 +97,7 @@ describe("the job", () => {
     vi.useFakeTimers();
     let status: LocalOllamaSetupStatus = PULL;
     setRpcHandler("get_local_ollama_setup_status", () => status);
-    noteOllamaSetupStatus(PULL, true);
+    noteOllamaSetupStatus(PULL, "ready");
     await vi.advanceTimersByTimeAsync(1600);
     expect(getRpcCallLog().filter((c) => c.method === "get_local_ollama_setup_status")).toHaveLength(1);
     expect(runningJob(OLLAMA_SETUP_JOB)).not.toBeNull();

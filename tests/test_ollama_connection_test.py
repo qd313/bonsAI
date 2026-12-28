@@ -10,14 +10,17 @@ Does not: Test the network probe itself. The probe is handed in, so what is chec
 """
 
 import asyncio
+import io
+import json
 import unittest
+import urllib.error
 
 from backend.ollama.ollama_connection_test import (
     COULD_NOT_START_ERROR,
     NOT_INSTALLED_ERROR,
     NO_IP_ERROR,
-    STARTED_BUT_STILL_FAILING_ERROR,
-    UNREACHABLE_ERROR,
+    PC_WORDS,
+    DECK_WORDS,
     ConnectionTestTools,
     clamp_timeout_seconds,
     run_ollama_connection_test,
@@ -102,14 +105,14 @@ class ConnectionTestDecisionTests(unittest.TestCase):
 
     def test_a_host_on_the_network_is_never_restarted(self):
         """Nothing here could start Ollama on someone else's machine, so do not try."""
-        outcome, calls = run(probe_results=[OSError("refused")], loopback=False)
+        outcome, calls = run(probe_results=[ConnectionRefusedError("refused")], loopback=False)
         self.assertFalse(outcome.result["reachable"])
-        self.assertEqual(outcome.result["error"], UNREACHABLE_ERROR)
+        self.assertEqual(outcome.result["error"], PC_WORDS["refused"])
         self.assertEqual(calls["start"], 0)
         self.assertEqual(calls["probe"], 1)
 
     def test_not_installed_on_this_deck_says_install_it(self):
-        outcome, calls = run(probe_results=[OSError("refused")], loopback=True, installed=False)
+        outcome, calls = run(probe_results=[ConnectionRefusedError("refused")], loopback=True, installed=False)
         self.assertEqual(outcome.result["error"], NOT_INSTALLED_ERROR)
         # The AI models box offers the starter set on this word only, never because Ollama was silent.
         self.assertIs(outcome.result["not_installed"], True)
@@ -118,7 +121,7 @@ class ConnectionTestDecisionTests(unittest.TestCase):
     def test_an_ollama_that_is_here_and_silent_is_never_called_not_installed(self):
         for recovered in (True, False):
             outcome, calls = run(
-                probe_results=[OSError("refused"), OSError("refused")], loopback=True, installed=True, start_succeeds=recovered
+                probe_results=[ConnectionRefusedError("refused"), ConnectionRefusedError("refused")], loopback=True, installed=True, start_succeeds=recovered
             )
             self.assertFalse(outcome.result["reachable"])
             self.assertNotIn("not_installed", outcome.result)
@@ -156,23 +159,50 @@ class ConnectionTestDecisionTests(unittest.TestCase):
 
     def test_started_but_still_not_answering_says_that_exactly(self):
         outcome, calls = run(
-            probe_results=[OSError("not up yet"), OSError("still not up")],
+            probe_results=[OSError("not up yet"), ConnectionRefusedError("still not up")],
             loopback=True,
             installed=True,
         )
-        self.assertEqual(outcome.result["error"], STARTED_BUT_STILL_FAILING_ERROR)
+        self.assertEqual(outcome.result["error"], DECK_WORDS["refused"])
         self.assertTrue(outcome.result["recovery_succeeded_before_retry"])
         self.assertEqual(calls["probe"], 2)
+
+    def test_a_failed_check_tells_refused_slow_and_broken_apart_and_keeps_the_error(self):
+        """Both are said: plain words for everybody, the error as it is for whoever wants the cause."""
+        def broken():
+            return urllib.error.HTTPError("http://x", 500, "no", {}, io.BytesIO(b'{"error":"model runner stopped"}'))
+
+        cases = (
+            (urllib.error.URLError(ConnectionRefusedError(111, "Connection refused")), "refused", "URLError: [Errno 111] Connection refused"),
+            (TimeoutError("timed out"), "timed_out", "TimeoutError: timed out"),
+            (json.JSONDecodeError("Expecting value", "x", 0), "bad_reply", "JSONDecodeError: Expecting value"),
+            (None, "error", "HTTP 500: model runner stopped"),
+        )
+        for on_deck in (True, False):
+            for error, how, small in cases:
+                with self.subTest(how=how, on_deck=on_deck):
+                    outcome, _calls = run(pc_ip="127.0.0.1" if on_deck else "192.168.1.20", probe_results=[error or broken(), error or broken()],
+                                          loopback=on_deck, already_running=True)
+                    said = outcome.result
+                    self.assertEqual((said["failure"], said["error"]), (how, (DECK_WORDS if on_deck else PC_WORDS)[how]))
+                    self.assertTrue(said["real_error"].startswith(small), said["real_error"])
+                    self.assertEqual("Check PC IP" in said["error"], not on_deck and how != "error", said["error"])
+                    self.assertEqual("192.168.1.20" in said["real_error"], not on_deck)
+
+    def test_no_words_send_a_person_to_a_place_that_is_gone(self):
+        for words in (COULD_NOT_START_ERROR, *DECK_WORDS.values(), *PC_WORDS.values()):
+            for gone in ("Starter setup", "Connection,", "Konsole"):
+                self.assertNotIn(gone, words)
 
     def test_nothing_is_said_to_be_started_when_ollama_was_already_running(self):
         """An address on this Deck that nothing answers (a wrong port), with Ollama itself up."""
         outcome, calls = run(
             pc_ip="127.0.0.1:1",
-            probe_results=[OSError("refused"), OSError("refused")],
+            probe_results=[ConnectionRefusedError("refused"), ConnectionRefusedError("refused")],
             loopback=True,
             already_running=True,
         )
-        self.assertEqual(outcome.result["error"], UNREACHABLE_ERROR)
+        self.assertEqual(outcome.result["error"], DECK_WORDS["refused"])
         self.assertEqual(calls["start"], 0)
         self.assertFalse(outcome.result.get("recovery_attempted"))
 

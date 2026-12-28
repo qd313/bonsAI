@@ -125,11 +125,12 @@ it.each([
   }
 });
 
-it("a greyed Retry still declines Left, with the page's focus gone too", async () => {
+/* The third Left in a row leaves bonsAI: MainTabChatTranscript.leftWhileWriting.test.tsx. */
+it("a greyed Retry holds Left, with the page's focus gone too", async () => {
   const { walk, page, steamPress, at } = drawFresh([newest(SHORT)], { isAsking: true });
   walk.put(TEXT);
   page.setFocused(false);
-  expect(await steamPress("onMoveLeft")).toBe("declined");
+  expect(await steamPress("onMoveLeft")).toBe("claimed");
   expect(at()).toBe(TEXT);
 });
 

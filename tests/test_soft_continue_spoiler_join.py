@@ -25,6 +25,7 @@ from backend.chats import chat_slot_service
 from backend.ask.ollama_ask_budgets import reset_thinking_support_cache
 from backend.ask.ollama_service import post_ollama_chat
 from backend.answer.response_verify import cover_named_spoilers
+from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly  # noqa: E402
 
 F = "`" * 3
 OPEN = f"{F}bonsai-spoiler"
@@ -187,6 +188,29 @@ class SavedAnswerAfterACutInsideAHiddenBlockTests(unittest.TestCase):
         )
         self.assertEqual(saved.count(OPEN), 1, saved)
         self.assertIn(f"{F}text", saved)
+
+
+class AnEndThePluginWrites(unittest.TestCase):
+    """The AI never ended the block. The screen opens a cover that names the thing asked about in its first
+    paragraph, and the answer's own words below may name it: they never stand in that paragraph."""
+
+    F = "`" * 3
+
+    def test_the_first_line_of_words_stands_alone(self) -> None:
+        for whole in (True, False):
+            for written, first in (
+                (f"Go.\n\n{self.F}bonsai-spoiler\nShe falls.\nGrimthak is big.\nHit him.", "\nShe falls.\n\nGrimthak is big.\nHit him.\n"),
+                (f"{self.F}bonsai-spoiler She falls.\nGrimthak is big.", " She falls.\n\nGrimthak is big.\n"),
+                (f"- {self.F}bonsai-spoiler\n  She falls.\n  Grimthak is big.", "\n  She falls.\n\n  Grimthak is big.\n"),
+            ):
+                ended = end_cut_answer_cleanly(written, answer_is_whole=whole)
+                self.assertTrue(ended.endswith(f"{self.F}bonsai-spoiler{first}{self.F}"), ended)
+
+    def test_nothing_is_added_where_it_stands_alone_already_or_the_ai_wrote_the_end(self) -> None:
+        for written in (f"{self.F}bonsai-spoiler\nShe falls.\n\nGrimthak is big.", f"{self.F}bonsai-spoiler\nShe falls."):
+            self.assertEqual(end_cut_answer_cleanly(written, answer_is_whole=True), f"{written}\n{self.F}")
+        ended = f"{self.F}bonsai-spoiler\nShe falls.\nGrimthak is big.\n{self.F}\n\nHeal."
+        self.assertEqual(end_cut_answer_cleanly(ended, answer_is_whole=True), ended)
 
 
 if __name__ == "__main__":

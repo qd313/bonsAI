@@ -94,7 +94,7 @@ beforeEach(() => {
   resetHeldDownloadsOffLineForTests();
   setDownloadPermissionBridge(null);
   hoisted.modals = [];
-  setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
+  setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true }));
   setRpcHandler("get_local_ollama_setup_status", () => ({ phase: "idle", stage: "", profile: "", done: true, log_tail: [] }));
   setRpcHandler("start_local_ollama_setup", () => ({ accepted: true }));
   markSettingsLoaded();

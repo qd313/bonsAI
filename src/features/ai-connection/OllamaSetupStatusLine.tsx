@@ -17,7 +17,9 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 import { sitesLine } from "../downloads/siteLine";
+import { OLLAMA_PROGRAM_SITES } from "../downloads/downloadSites";
 import { DOWNLOADS_OFF_FAILED_LINE } from "../downloads/downloadNotice";
+import { FailureLines, RealError, splitFailure } from "../../shared/failureWords";
 import { textPx } from "../../styles/textPx";
 import { pullResultWords } from "./pullRunWords";
 
@@ -28,6 +30,8 @@ const SUCCESS_TEXT = "#86efac";
  * text, not the job card, so it has room for all five and never ends "and N more".
  */
 const SITES_LINE = sitesLine(["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai", "cloudflarestorage.com"], "and", 90);
+/** While the button reads "Repair the AI" the press reaches only the program's sites: no model is downloaded. */
+const REPAIR_SITES_LINE = sitesLine(OLLAMA_PROGRAM_SITES.split(", "), "and", 90);
 const LINE: CSSProperties = { fontSize: textPx(11), lineHeight: 1.35 };
 
 /** Backticks in the back end's error text are for a terminal, not for a person. */
@@ -45,6 +49,7 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
       <div className="bonsai-prose bonsai-settings-bleed" style={{ ...LINE, color }} aria-live="polite">
         {pull.tone === "ok" ? <span aria-hidden="true">✓ </span> : null}
         <span>{pull.sentence ? `${pull.title}. ${pull.sentence}` : `${pull.title}.`}</span>
+        {pull.tone === "bad" ? <RealError text={splitFailure(status.error ?? "").error} /> : null}
       </div>
     );
   }
@@ -64,7 +69,11 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
       style={{ ...LINE, color: quiet ? "#9fb7d5" : "tomato", whiteSpace: "pre-wrap" }}
       aria-live="polite"
     >
-      {quiet || status.error === DOWNLOADS_OFF_FAILED_LINE ? plainWords(status.error) : `Failed: ${plainWords(status.error)}`}
+      {quiet || status.error === DOWNLOADS_OFF_FAILED_LINE ? (
+        plainWords(status.error)
+      ) : (
+        <FailureLines text={`Failed: ${plainWords(status.error)}`} />
+      )}
     </div>
   );
 }
@@ -73,12 +82,16 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
 export function OllamaSetupStatusLine({
   status,
   busy,
+  quiet = false,
 }: {
   status: LocalOllamaSetupStatus | null;
   busy: boolean;
+  /** The button reads "Repair the AI": the gray lines about installing are not for an AI that is there. */
+  quiet?: boolean;
 }) {
   if (busy) return null;
   const result = resultLine(status);
+  if (quiet && !result) return null;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2, userSelect: "none" }}>
       {result ?? (
@@ -87,7 +100,7 @@ export function OllamaSetupStatusLine({
         </div>
       )}
       <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", lineHeight: 1.35 }}>
-        {SITES_LINE}
+        {quiet ? REPAIR_SITES_LINE : SITES_LINE}
       </div>
     </div>
   );

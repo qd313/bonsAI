@@ -1,5 +1,5 @@
 /**
- * Title: "Update Ollama?": yes puts the ring on the job card's Cancel, though the tab was thrown away behind the box
+ * Title: "Update the AI?": yes puts the ring on the job card's Cancel, though the tab was thrown away behind the box
  *
  * Purpose: Closing a Decky box rebuilds the tab behind it, so the "Update the AI" button that was pressed is
  * gone by the time the person says yes. Pinned here on the real section: A on Update, the tab is really removed
@@ -172,7 +172,7 @@ async function sayYesAfterRebuild(when: (typeof WHEN)[number]): Promise<HTMLElem
   const pressed = byLabel(UPDATE)!;
   await pressUpdate();
   expect(boxes).toHaveLength(1);
-  expect((boxes[0]!.props as { title: string }).title).toBe("Update Ollama?");
+  expect((boxes[0]!.props as { title: string }).title).toBe("Update the AI?");
   expect(peekModalReturnFocus()).toBe("ollama-local-setup");
 
   removeTab();
@@ -195,7 +195,7 @@ async function sayYesAfterRebuild(when: (typeof WHEN)[number]): Promise<HTMLElem
   return pressed;
 }
 
-describe("Yes on 'Update Ollama?' after the tab behind the box was removed", () => {
+describe("Yes on 'Update the AI?' after the tab behind the box was removed", () => {
   it(`${WHEN[0]}: the ring returns to the new Update, and moves to the card's Cancel when the card takes its place`, async () => {
     const pressed = await sayYesAfterRebuild(WHEN[0]);
     expect(pressed.isConnected, "the button that was pressed is gone").toBe(false);
@@ -220,7 +220,7 @@ describe("Yes on 'Update Ollama?' after the tab behind the box was removed", () 
   });
 });
 
-describe("Yes on 'Update Ollama?' while the back end has not taken the run yet", () => {
+describe("Yes on 'Update the AI?' while the back end has not taken the run yet", () => {
   it.each(WHEN)("%s: Update does not come back under the card", async (when) => {
     let take = (): void => {};
     setRpcHandler(

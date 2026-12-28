@@ -35,6 +35,8 @@ class ShortcutSetupDeveloperGateTests(unittest.IsolatedAsyncioTestCase):
         assert out is not None
         self.assertEqual(out["shortcut_setup"], "deck")
         self.assertIn("Guide Button Chord Layout", out["response"])
+        # Saved in a chat, the answer stands without the button: it must not point at one.
+        self.assertNotIn("below", out["response"])
 
     async def test_other_text_is_still_not_a_command(self) -> None:
         plugin = Plugin()

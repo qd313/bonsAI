@@ -28,6 +28,7 @@ import { Button, Focusable, PanelSectionRow } from "@decky/ui";
 import { DenseRow } from "../folded-tabs/DenseRow";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
+import { choiceButtonPaint } from "./choiceButtonStyle";
 
 type SettingsChoiceOption<T extends string> = {
   id: T;
@@ -99,12 +100,7 @@ export function SettingsTabChoiceRow<T extends string>({
                     fontWeight: 600,
                     padding: "3px 4px",
                     borderRadius: 4,
-                    border: active ? "1px solid rgba(255,255,255,0.45)" : "1px solid rgba(255,255,255,0.12)",
-                    background: active
-                      ? "linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.1) 100%)"
-                      : "rgba(255,255,255,0.04)",
-                    color: active ? "#f0f4f8" : "#9fb0c0",
-                    boxShadow: active ? "inset 0 1px 0 rgba(255,255,255,0.15)" : "none",
+                    ...choiceButtonPaint(active),
                   }}
                   aria-label={option.ariaLabel ?? option.label}
                   aria-pressed={active}

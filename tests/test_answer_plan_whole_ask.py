@@ -136,7 +136,9 @@ class WholeAskWithAPlanTests(WholeAskHarness):
     async def test_with_no_ai_to_ask_a_quick_question_is_saved_as_failed(self) -> None:
         # "Tell me more" is never drawn under a failed answer (tellMeMore.ts).
         service = "backend.ask.ollama_ask_service"
-        for off in ({"list_installed_ollama_tags": []}, {"list_installed_ollama_tags": [], "probe_ollama_http_ok": False}, {"open": OSError("refused")}):
+        # With no AI answering, the plugin tries to start one: stood in here, and it brings none back.
+        unreachable = {"list_installed_ollama_tags": [], "probe_ollama_http_ok": False, "recover_loopback_ollama_listening": None}
+        for off in ({"list_installed_ollama_tags": []}, unreachable, {"open": OSError("refused")}):
             chat = self.new_chat()
             targets = [patch("backend.ask.ollama_chat_stream.open_reporting_socket", side_effect=off["open"])] if "open" in off else [
                 patch(f"{service}.{name}", return_value=value) for name, value in off.items()]

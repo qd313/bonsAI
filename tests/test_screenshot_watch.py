@@ -380,7 +380,28 @@ class TheRunningWatch(_TreeCase):
             p = patch.object(sw, attr, value)
             p.start()
             self.addCleanup(p.stop)
+        self._count_ticks()
         self.addAsyncCleanup(sw.stop, self.plugin)
+
+    def _count_ticks(self) -> None:
+        """The watcher's own clock: one tick for the start-up pass, one for each later look, however slow the PC is."""
+        self.ticks = 0
+        for name in ("prime", "look"):
+            def counted(watch, _real=getattr(sw.ScreenshotWatch, name)):
+                try:
+                    return _real(watch)
+                finally:
+                    self.ticks += 1
+            p = patch.object(sw.ScreenshotWatch, name, counted)
+            p.start()
+            self.addCleanup(p.stop)
+
+    async def _until(self, met, what: str = "the watcher got there") -> None:
+        for _ in range(2000):  # 20 s, only so that a watcher that stopped fails instead of hanging
+            if met():
+                return
+            await asyncio.sleep(0.01)
+        self.fail(f"never: {what}, after {self.ticks} ticks")
 
     async def _open_gates(self, settings: Optional[dict] = None) -> None:
         sw.note_lock_reported()
@@ -389,22 +410,22 @@ class TheRunningWatch(_TreeCase):
     def _task(self) -> Optional[asyncio.Task]:
         return getattr(self.plugin, "_screenshot_watch_task", None)
 
-    async def _wait_for(self, count: int, seconds: float = 2.0) -> float:
-        start = time.monotonic()
-        while len(self.sent) < count and time.monotonic() - start < seconds:
-            await asyncio.sleep(0.01)
-        return time.monotonic() - start
+    async def _wait_for(self, count: int) -> None:
+        await self._until(lambda: len(self.sent) >= count, f"{count} messages")
 
     async def test_a_new_picture_brings_exactly_one_message_within_three_ticks(self) -> None:
         self.tree.add("old.jpg")
         await self._open_gates()
-        await asyncio.sleep(0.3)  # the start-up pass has taken its note of what is there
+        await self._until(lambda: self.ticks >= 2)  # the start-up pass has taken its note of what is there
+        placed_at = self.ticks
         self.tree.add()
-        took = await self._wait_for(1)
-        await asyncio.sleep(0.4)  # and no second message for the same picture
+        await self._wait_for(1)
+        sent_at = self.ticks
+        await self._until(lambda: self.ticks >= sent_at + 8)  # and no second message for the same picture
         self.assertEqual([m["seq"] for m in self.sent], [1])
         self.assertEqual(set(self.sent[0]), {"seq", "mtime"})
-        self.assertLess(took, 0.5, "a placed picture should show within a few ticks")
+        # One tick may be under way when the picture lands, one sees it, one finds it unchanged and sends.
+        self.assertLessEqual(sent_at - placed_at, 3, "a placed picture should show within a few ticks")
 
     async def test_a_message_that_cannot_be_sent_does_not_end_the_watch(self) -> None:
         calls = []
@@ -418,11 +439,11 @@ class TheRunningWatch(_TreeCase):
         watch = sw.ScreenshotWatch(flaky, [self.tree.root], tick_s=0.02, quiet_s=0.0)
         task = asyncio.create_task(watch.run())
         self.addCleanup(task.cancel)
-        await asyncio.sleep(0.15)
+        await self._until(lambda: self.ticks >= 2)
         self.tree.add("one.jpg")
-        await asyncio.sleep(0.4)
+        await self._until(lambda: len(calls) >= 1, "the first message")
         self.tree.add("two.jpg")
-        await asyncio.sleep(0.4)
+        await self._until(lambda: len(calls) >= 2, "the second message")
         self.assertEqual(len(calls), 2)
         self.assertFalse(task.done())
         self.assertEqual(sum("could not be sent" in line for line in self.log.lines), 1)
@@ -504,7 +525,7 @@ class TheRunningWatch(_TreeCase):
         await asyncio.sleep(0.2)
         set_kids_lock_active(True)  # the report arrives; refresh has not been called yet
         self.tree.add()
-        await asyncio.sleep(0.4)
+        await asyncio.wait({task}, timeout=20)
         self.assertEqual(self.sent, [])
         self.assertTrue(task.done(), "the loop ends itself at the next tick")
         self.assertIsNone(self._task(), "and clears its own place on the plugin")
@@ -554,7 +575,7 @@ class TheRunningWatch(_TreeCase):
 
     async def test_the_log_and_the_message_carry_no_user_number_or_file_name(self) -> None:
         await self._open_gates()
-        await asyncio.sleep(0.2)
+        await self._until(lambda: self.ticks >= 2)
         path = self.tree.add()
         await self._wait_for(1)
         await sw.stop(self.plugin)

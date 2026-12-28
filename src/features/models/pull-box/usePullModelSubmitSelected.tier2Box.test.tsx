@@ -43,6 +43,7 @@ vi.mock("@decky/api", () => ({ toaster: { toast: () => {} } }));
 
 import { drawConfirmBox, type DrawnConfirmBox } from "../../../test-harness/confirmBoxProbe";
 import { usePullModelSubmitSelected } from "./usePullModelSubmitSelected";
+import { setPermissionBridge } from "../../permissions/savePermission";
 
 const CATALOG = [{ tag: "gemma3:4b", sizeGb: 3.3, licenseClass: "open_weight" }] as unknown as PullModelEntry[];
 
@@ -101,5 +102,30 @@ describe('"Allow this model?" before a pull', () => {
     expect(hoisted.closed).toBe(1);
     expect(hoisted.tier2Applied).toBe(0);
     expect(hoisted.notices).toBe(0);
+  });
+});
+
+describe("under the Kids lock", () => {
+  it("\"Pull selected\" offers no box that would turn Open source only off; the download box refuses the pull", async () => {
+    setPermissionBridge({ kidsLockActive: true } as never);
+    const hook = renderHook(() =>
+      usePullModelSubmitSelected({
+        selectedTags: new Set(["gemma3:4b"]),
+        modelPolicyTier: "open_source_only",
+        mergedCatalog: CATALOG,
+        onApplyTier2Policy: () => {
+          hoisted.tier2Applied += 1;
+        },
+        completeNestedModalClose: (close) => close(),
+        onPullAccepted: () => {},
+        setPullBusy: () => {},
+        openWeightTierConfirmedRef: { current: new Set() },
+      })
+    ).result.current;
+    await act(() => hook.onPullSelected());
+    setPermissionBridge(null);
+    expect(hoisted.box).toBeNull();
+    expect(hoisted.tier2Applied).toBe(0);
+    expect(hoisted.notices).toBe(1);
   });
 });

@@ -197,3 +197,30 @@ describe("which chat and which answer a list came with (plan 117)", () => {
     expect(mergeStrategyChecklistState(prev, raw).turnId).toBeUndefined();
   });
 });
+
+describe("a step whose boss's name was taken out", () => {
+  const swapped = { id: "1", label: "Dodge this boss's dive", before: "Dodge the Soul Master's dive" };
+  const named = { id: "2", label: "Dodge the Soul Master's dive" };
+  const byTheAi = { id: "2", label: "Dodge this boss's dive" };
+  const other = { id: "9", label: "Heal up" };
+  const ticksAfter = (old: object[], now: object[]) => {
+    const before = normalizeStrategyChecklistStateFromSession({ title: "Steps", items: old, checked_ids: ["1", "2"] })!;
+    return mergeStrategyChecklistState(before, normalizeStrategyChecklist({ title: "Steps", items: now })!).checkedIds;
+  };
+
+  it("keeps its tick when the next answer names him, or stops naming him", () => {
+    expect(ticksAfter([swapped, other], [other, named])).toEqual(["2"]);
+    expect(ticksAfter([named, other], [other, swapped])).toEqual(["1"]);
+    expect(ticksAfter([swapped, other], [other, swapped])).toEqual(["1"]);
+  });
+
+  it("keeps its tick when the AI repeats the words it was sent", () => {
+    expect(ticksAfter([swapped, other], [other, byTheAi])).toEqual(["2"]);
+  });
+
+  it("gives no tick to a step about another boss that reads the same", () => {
+    const hornet = { id: "3", label: swapped.label, before: "Dodge Hornet's dive" };
+    expect(ticksAfter([swapped, hornet], [other, hornet])).toEqual([]);
+    expect(ticksAfter([swapped, hornet], [other, byTheAi])).toEqual([]);
+  });
+});

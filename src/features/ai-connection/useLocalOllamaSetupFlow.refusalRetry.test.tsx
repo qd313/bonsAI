@@ -19,7 +19,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/* Update opens "Update Ollama?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
+/* Update opens "Update the AI?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
    follows the box's yes, so the box is answered yes here. */
 vi.mock("../downloads/downloadNotice", async (orig) => ({
   ...(await orig<typeof import("../downloads/downloadNotice")>()),
@@ -160,7 +160,7 @@ describe("the failed line after a second refusal", () => {
     });
     setRpcHandler("save_settings", () => ({}));
     screenShows(true);
-    // closing the "Update Ollama?" box rebuilds the tab, and the back end may answer only after that
+    // closing the "Update the AI?" box rebuilds the tab, and the back end may answer only after that
     const first = draw();
     await press();
     first.unmount();

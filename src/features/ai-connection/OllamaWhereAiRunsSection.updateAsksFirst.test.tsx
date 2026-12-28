@@ -1,5 +1,5 @@
 /**
- * Title: Update the AI asks first: "Update Ollama?", with the size, the sites and the ring on Cancel
+ * Title: Update the AI asks first: "Update the AI?", with the size, the sites and the ring on Cancel
  *
  * Purpose: Plan 107 lane X1, first half (board 6 tab 7, the maintainer's pick A). One press of A on "Update the AI"
  * used to start a download of about 1.5 GB with Internet downloads on. Now the real section is drawn with models
@@ -109,11 +109,11 @@ beforeEach(() => {
 });
 
 describe("A on Update the AI with Internet downloads on", () => {
-  it("opens 'Update Ollama?' with the size and every site, the ring on Cancel, and starts nothing yet", async () => {
+  it("opens 'Update the AI?' with the size and every site, the ring on Cancel, and starts nothing yet", async () => {
     bridge(true);
     draw();
     const box = await pressUpdateAndDrawBox();
-    expect(box.element.props.title).toBe("Update Ollama?");
+    expect(box.element.props.title).toBe("Update the AI?");
     expect(box.text).toContain("about 1.5 GB");
     for (const site of SITES) expect(box.text).toContain(site);
     expect(Array.from(box.view.container.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Update", "Cancel"]);

@@ -26,7 +26,7 @@
  *     │ [ Run the AI on this Deck ]     toggle              │
  *     │ [ Start the AI with the Deck ]  toggle (autostart)  │
  *     │  — if Run-on-Deck is ON — (OllamaLocalSetupBlock)    │
- *     │ [ Install Ollama / Update the AI ]                   │
+ *     │ [ Install Ollama / Repair the AI / Update the AI ]   │
  *     │   while a setup runs, it gives way to one job card   │
  *     │   with Cancel at its top right (JobCard)             │
  *     │ [ AI models    <licence level>  › ]                  │
@@ -105,6 +105,8 @@ import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll"
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
+import { buttonAiState, checkThatFailed, deckAiState, needsRepair, noteDeckAiCheck, type DeckAiState } from "./deckAiState";
+import { FailureLines, RealError } from "../../shared/failureWords";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
 import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
 import { lastRunningOllamaSetupStatus, noteOllamaSetupStatus, useOllamaSetupStatusReader } from "./ollamaSetupJob";
@@ -126,6 +128,7 @@ import {
   TEST_CONNECTION_TIMEOUT_SECONDS,
   LOCAL_LOOPBACK_CONNECTION_TEST_RPC_EXTRA_MS,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+  LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
 } from "./OllamaWhereAiRunsSection.constants";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
@@ -133,6 +136,7 @@ import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 
 export type { OllamaWhereAiRunsSectionProps } from "./OllamaWhereAiRunsSection.types";
 
@@ -232,6 +236,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const recordStatus = (status: ConnectionStatus | null, testedAddress: string | null | undefined) => {
     const next = { status, address: testedAddress };
     latestTestedRef.current = next;
+    noteDeckAiCheck(status, testedAddress);
     setTested(next);
   };
   /** The check running now, so an Install press made before it answered can wait for it. */
@@ -254,14 +259,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * (ollamaSetupJob.ts), which keeps reading it while this tab is not on screen.
    */
   const [localSetupStatus, setLocalSetupStatusState] = useState<LocalOllamaSetupStatus | null>(lastRunningOllamaSetupStatus);
-  /* Whether Ollama answered the last check: undefined before any answer (a run seen then is called an update). */
-  const engineReadyRef = useRef<boolean | undefined>(undefined);
+  /* What the last check says of this Deck's AI (a run seen before any answer is called an update). */
+  const aiStateRef = useRef<DeckAiState>("unchecked");
   const setLocalSetupStatus = useCallback((st: LocalOllamaSetupStatus | null) => {
     /*
      * null is "Run the AI on this Deck" going off: the block is hidden, but the run the back end is doing is not stopped, so
      * the job card's memory keeps it (the bar shows it, with Cancel) and reads its status itself until it ends.
      */
-    if (st !== null) noteOllamaSetupStatus(st, engineReadyRef.current);
+    if (st !== null) noteOllamaSetupStatus(st, aiStateRef.current);
     setLocalSetupStatusState(st);
   }, []);
   /* This tab reads the run's status only while the switch is on; with it off the job reads the status itself. */
@@ -298,8 +303,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * from "Start the AI with the Deck" past Update onto Browse. A move onto a
    * switch is Steam's transfer onto its wrapper, then a plain focus on the switch itself if that did not land it.
    */
-  const runSwitchNavRef = useRef<SteamNode>(null);
-  const bootSwitchNavRef = useRef<SteamNode>(null);
+  const runSwitchNavRef = bonsaiSettingRowNav("run-on-deck") as { current: SteamNode };
+  const bootSwitchNavRef = bonsaiSettingRowNav("autostart") as { current: SteamNode };
   const focusLocalToggle = useCallback(
     (): boolean => takeRowThenFocus(runSwitchNavRef, innermostStop(ollamaLocalToggleNavRef.current)),
     [],
@@ -318,7 +323,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const testConnectionGreyed = !ollamaLocalOnDeck && (connectionTesting || !ollamaIp.trim());
 
   /* Find LAN's own Steam node: after its box closes the ring comes back through Steam's transfer, then a plain focus if that did not land it. */
-  const findLanNavRef = useRef<SteamNode>(null);
+  const findLanNavRef = bonsaiSettingRowNav("find-on-lan") as { current: SteamNode };
   const findLanBtnRef = useRef<HTMLButtonElement | null>(null);
   const takeFindLan = useCallback((): boolean => takeRowThenFocus(findLanNavRef, findLanBtnRef.current), []);
   /*
@@ -341,7 +346,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     [namedOllamaHosts.length],
   );
   /* The connection row's Steam nodes, so a move onto Test connection (Down from the address, Left from Find LAN) is a transfer. */
-  const testRowNavRef = useRef<SteamNode>(null);
+  const testRowNavRef = bonsaiSettingRowNav("test-connection") as { current: SteamNode };
   const takeTestConnection = useCallback(
     (): boolean => takeRowThenFocus(testRowNavRef, connectionTestBtnRef?.current),
     [connectionTestBtnRef],
@@ -526,7 +531,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
       if (result.reachable && !ollamaLocalOnDeck) onPersistOllamaIp(target);
     } catch (e: unknown) {
       if (seq !== probeSeqRef.current || (!ollamaLocalOnDeck && !boxStillHolds(target))) return;
-      const failed = { reachable: false, error: formatDeckyRpcError(e) };
+      const failed = checkThatFailed(formatDeckyRpcError(e), ollamaLocalOnDeck);
       recordStatus(failed, target);
       onLastConnectionStatus?.(failed);
     } finally {
@@ -544,11 +549,13 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * models; some: the update runs), and that is only known once the quiet check has answered. A press made before
    * it answered must not read "no answer" as "has models", or it would start the engine-only update with no models
    * at all. So the press waits for the check, the button reading "Checking…", and a second press meanwhile does
-   * nothing. No answer at all counts as no models:
-   * the box is a question, so asking is the safe side.
+   * nothing. An AI that is there and does not answer is not "no models": it is repaired, and its models stay.
+   * A press on "Checking…" asked for nothing by name, so it opens a box only for what is wrong: if the AI turns out
+   * to work (the check restarts a frozen one itself), the button just reads "Update the AI" and the next press asks.
    */
   const pressInstallOrUpdate = async () => {
     if (localSetupBusy || checkingBeforeStart) return;
+    const pressedOnChecking = buttonAiState(statusForAddress(latestTestedRef.current, address)) === "unchecked";
     if (statusForAddress(latestTestedRef.current, address) == null) {
       setCheckingBeforeStart(true);
       try {
@@ -558,8 +565,11 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
       }
     }
     const known = statusForAddress(latestTestedRef.current, address);
-    runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
-      offerStarterModels: !(known?.models?.length ?? 0),
+    const state = deckAiState(known);
+    if (pressedOnChecking && (state === "ready" || state === "unchecked")) return;
+    const profile = needsRepair(state) ? LOCAL_OLLAMA_SETUP_PROFILE_REPAIR : LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED;
+    runLocalSetupInPlace(profile, "ollama-local-setup", {
+      offerStarterModels: state === "missing" || (state === "ready" && !known?.models?.length),
       installedModels: known?.models ?? [],
     });
   };
@@ -575,7 +585,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // re-runs from the settingsLoaded dependency and probes exactly once, for the real values.
   useEffect(() => {
     if (!settingsLoaded) return;
-    if (autoProbeModeRef.current === ollamaLocalOnDeck) return;
+    // Back on this Deck with nothing held for it (a PC's test took its place): check again, or the button stays "Checking…".
+    const nothingHeld = ollamaLocalOnDeck && !probeInFlightRef.current && statusForAddress(latestTestedRef.current, address) == null;
+    if (autoProbeModeRef.current === ollamaLocalOnDeck && !nothingHeld) return;
     const target = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
     if (!target) return;
     autoProbeModeRef.current = ollamaLocalOnDeck;
@@ -584,8 +596,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     // being loaded) alone, on purpose; ollamaIp is read fresh via the ref above.
   }, [ollamaLocalOnDeck, settingsLoaded]);
 
-  const ollamaEngineReady = Boolean(connectionStatus?.reachable);
-  engineReadyRef.current = connectionStatus == null ? undefined : ollamaEngineReady;
+  aiStateRef.current = deckAiState(connectionStatus);
 
   const { openMdnsDiscoveryConfirm } = useMdnsOllamaDiscovery({
     mdnsDiscovering,
@@ -732,6 +743,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               <OllamaConnectionLine
                 status={connectionStatus}
                 checking={connectionTesting || probing}
+                starting={localSetupBusy && (localSetupStatus?.stage === "restart" || localSetupStatus?.stage === "service")}
                 address={OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP}
                 // A check while a setup runs could start the service under the installer, so the press does nothing until it ends.
                 onTest={() => void (localSetupBusy || connectionTesting ? undefined : onTestConnection())}
@@ -961,7 +973,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
         {findLanShown && mdnsDiscoveryMessage ? (
           <PanelSectionRow>
             <div className="bonsai-prose bonsai-settings-bleed" style={{ fontSize: textPx(11), color: "#8fa0b4" }}>
-              {mdnsDiscoveryMessage}
+              <FailureLines text={mdnsDiscoveryMessage} />
             </div>
           </PanelSectionRow>
         ) : null}
@@ -991,6 +1003,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             ) : (
               <div className="bonsai-prose bonsai-settings-bleed" style={{ fontSize: textPx(12), color: "tomato" }}>
                 Unreachable — {connectionStatus.error}
+                <RealError text={connectionStatus.real_error ?? ""} />
               </div>
             )}
           </PanelSectionRow>

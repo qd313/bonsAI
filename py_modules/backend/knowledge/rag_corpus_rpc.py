@@ -30,6 +30,7 @@ from typing import Any
 from backend.chats.chat_slot_service import player_words_in_chat
 from backend.core.async_background_job import new_asyncio_cancel_event
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
+from backend.knowledge.knowledge_base_chips import forget_last_questions
 from backend.knowledge.knowledge_base_schema import (
     default_corpus_dir_internal,
     resolve_corpus_db_path,
@@ -309,21 +310,26 @@ async def get_session_rag_chip_candidates(
     app_id: str = "",
     app_name: str = "",
     shortcut_name: str = "",
+    chat_slot_id: Any = None,
 ):
     """Preset-chip prompts drawn from the offline KB for the running game.
 
-    What the player said in the chat last asked in goes along: a boss, an enemy or a place gets its
-    button in a story game only once the player has named it. Before the first question since the
-    plugin started there is no such chat, and nothing counts as named.
+    What the player said in the open chat goes along: a boss, an enemy or a place gets its button in a
+    story game only once the player has named it there. ``chat_slot_id`` is the open chat as the screen
+    names it, "" when none is open; None means the chat last asked in. The last question, and the order
+    it gives the buttons, count only while the chat it was asked in is the open one.
     """
     settings = await self.load_settings()
     try:
         asked = getattr(self, "_background_state", None) or {}
+        asked_chat = str(asked.get("chat_slot_id") or "").strip()
+        open_chat = asked_chat if chat_slot_id is None else str(chat_slot_id).strip()
+        asked_last = str(asked.get("question") or "")
+        if open_chat != asked_chat:
+            asked_last = ""
+            forget_last_questions()
         player_words = await asyncio.to_thread(
-            player_words_in_chat,
-            self._chat_slots_settings_dir(),
-            str(asked.get("chat_slot_id") or "").strip(),
-            str(asked.get("question") or ""),
+            player_words_in_chat, self._chat_slots_settings_dir(), open_chat, asked_last
         )
         result = await asyncio.to_thread(
             read_in_own_thread,

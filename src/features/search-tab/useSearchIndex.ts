@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toaster } from "@decky/api";
 
+import { toastFailure } from "../../shared/failureToast";
 import { listChatSlotQuestions, listUserNotes, saveUserNote } from "./searchApi";
 import { flattenQuestions } from "./searchModel";
 import type { SearchQuestion, UserNote } from "./searchTypes";
@@ -82,7 +83,8 @@ export function useSearchIndex({ active, isAsking }: { active: boolean; isAsking
         return;
       }
       set(!next);
-      toaster.toast({ title: "Notes", body: res.error, duration: 3000 });
+      if (res.realError) toastFailure(res.error, res.realError, 3000);
+      else toaster.toast({ title: "Notes", body: res.error, duration: 3000 });
     });
   }, []);
 

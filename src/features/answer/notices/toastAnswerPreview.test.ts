@@ -56,7 +56,8 @@ describe("toastSafeText", () => {
 
   it("drops a ~~~ fence, on its own lines or on one line", () => {
     expect(toastSafeText("Before.\n~~~bonsai-spoiler\nSECRET\n~~~\nAfter.")).toBe("Before. After.");
-    expect(toastSafeText("Before. ~~~bonsai-spoiler SECRET ~~~ After.")).toBe("Before. After.");
+    // Tildes on one line open a cover that nothing on that line ends, here as in the chat: less is shown, never more.
+    expect(toastSafeText("Before. ~~~bonsai-spoiler SECRET ~~~ After.")).toBe("Before.");
     expect(toastSafeText("Fine.\n~~~\nSECRET")).toBe("Fine.");
   });
 
@@ -78,6 +79,20 @@ describe("toastSafeText", () => {
 
   it("an unclosed fence inside a quote still hides everything after it", () => {
     expect(toastSafeText("Fine.\n\n> ```\n> SECRET\n\nMORE")).toBe("Fine.");
+  });
+});
+
+describe("a cover behind a list number that the panel reads as words", () => {
+  // The panel covers from there on (shutLeftOpenBlocks.ts); the pop-up stands over the game, so it does too.
+  const before = "Go left.\n10. ```bonsai-spoiler\n    ";
+  it.each([
+    ["a second mark inside it", `${before}Press \`\`\` or \`\`\` then.\n    SECRET\n    \`\`\`\n\nRest.`],
+    ["tildes inside tildes", "Go left.\n10. ~~~bonsai-spoiler\n    Press ~~~ A.\n    SECRET\n    ~~~\n\nRest."],
+    ["a mark closed on a line of its words", `${before}Press A.\`\`\`\n    SECRET\n    \`\`\`\n\nRest.`],
+  ])("shows no hidden word: %s", (_why, answer) => {
+    const out = toastSafeText(answer);
+    expect(out).toContain("Go left.");
+    expect(out).not.toContain("SECRET");
   });
 });
 

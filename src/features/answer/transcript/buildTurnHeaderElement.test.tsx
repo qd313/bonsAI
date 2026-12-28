@@ -13,6 +13,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTurnHeaderElement } from "./buildTurnHeaderElement";
 import { focusFirstAnswerChunk } from "../bubble/answerBubbleNavigation";
 import { registerReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { resetLeftEdgeForTests } from "../../../shared/dpad/leftEdge";
+import { DIR_LEFT, hearPress } from "../../../test-harness/steamLeftPress";
 
 vi.mock("../bubble/answerBubbleNavigation", () => ({
   focusFirstAnswerChunk: vi.fn(() => true),
@@ -173,13 +175,19 @@ describe("Retry on the question bubble", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it("greys the icon out and refuses Left while an answer is on its way", () => {
+  it("greys the icon out while an answer is on its way, and holds Left twice before Steam may have it", () => {
+    resetLeftEdgeForTests();
     const el = build({ onRetry: () => {}, retryDisabled: true });
     const kids = childrenOf(el);
     const button = childrenOf(kids[0]!)[0]!;
     expect((button.props as Record<string, unknown>).disabled).toBe(true);
-    const onMoveLeft = (kids[1]!.props as Record<string, unknown>).onMoveLeft as () => boolean;
-    expect(onMoveLeft()).toBe(false);
+    const { onMoveLeft, onButtonDown } = kids[1]!.props as Record<string, (evt?: unknown) => boolean>;
+    /* Steam tells both handlers of one press: only the move counts it. */
+    const left = () => {
+      hearPress(document, DIR_LEFT);
+      return [onButtonDown!({ detail: { button: DIR_LEFT } }), onMoveLeft!()];
+    };
+    expect([left(), left(), left()]).toEqual([[false, true], [false, true], [false, false]]);
   });
 });
 

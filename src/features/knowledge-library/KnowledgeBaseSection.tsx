@@ -71,6 +71,8 @@
  *   the version this component mounted with, because nothing re-reads
  *   settings.json into the frontend after an update finishes — the
  *   ragCorpusVersion prop alone would go stale the moment Update succeeds.
+ * - A failed press is said under the buttons in plain words with the real error
+ *   small below, and kept in kbFailure.ts: the copy that pressed may be gone.
  * - A cancelled download still leaves the backend's error field set (it is
  *   just the text of the exception that unwound the transfer), so a
  *   cancellation gets its own neutral message instead of showing red as if
@@ -86,6 +88,7 @@ import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
 import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll";
 import { getUiDocument } from "../../shared/dpad/uiDocument";
+import { isCallTimeout } from "../../shared/failureWords";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
 import { JobCard } from "../downloads/JobCard";
@@ -116,6 +119,16 @@ import {
   resetKbLibrarySignalForTests,
 } from "./kbLibrarySignal";
 import { kbRemovalInFlight, removeKbLibrary } from "./kbRemoval";
+import {
+  clearKbFailure,
+  KB_MODEL_NOT_DOWNLOADED,
+  KB_NOT_CHECKED,
+  KB_NOT_DOWNLOADED,
+  KB_NOT_UPDATED,
+  noteKbFailure,
+  resetKbFailureForTests,
+  useKbFailure,
+} from "./kbFailure";
 import { confirmDownload } from "../downloads/downloadNotice";
 import { KNOWLEDGE_LIBRARY_NOTICES, MEANING_SEARCH_MODEL_NOTICE } from "../downloads/downloadSites";
 import { SETTINGS_GLASS_BTN, SETTINGS_GLASS_BTN_DANGER } from "../../styles/settingsGlassButton";
@@ -133,6 +146,7 @@ import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { OLLAMA_ROW_HELP } from "../ai-connection/ollamaTabFolds";
 import { countLoweredNotes } from "./demoteNoteApi";
 import { KbLoweredNotesRow, onLoweredNotesCleared, openClearLoweredNotesBox } from "./KbLoweredNotesRow";
@@ -175,7 +189,7 @@ type RagUpdateResult = {
  * What the last Update press found, shown in the row's own status text. "downloading" is
  * only drawn while the download runs; the Installed line carries the new version after.
  */
-type UpdateNote = { kind: "checking" | "current" | "downloading" | "error"; text: string };
+type UpdateNote = { kind: "checking" | "current" | "downloading"; text: string };
 
 type Props = {
   useLocalKnowledgeBase: boolean;
@@ -267,6 +281,7 @@ export function resetKbDownloadInFlightForTests(): void {
   resetKbLibraryJobForTests();
   resetKbDownloadMarkerForTests();
   resetKbLibrarySignalForTests();
+  resetKbFailureForTests();
   kbInstallNomicOfferPending = false;
   kbNomicPullStartedAtMs = null;
 }
@@ -314,6 +329,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the copy is built
   }, []);
   const [updateNote, setUpdateNote] = useState<UpdateNote | null>(null);
+  const pressFailure = useKbFailure();
   const [nomicPullBusy, setNomicPullBusy] = useState(kbNomicPullLikelyInFlight);
   /** How many notes and tips hold a thumbs-down mark; the "Lowered notes" row shows only above 0. */
   const [loweredCount, setLoweredCount] = useState(0);
@@ -497,7 +513,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
               sessionStorage.setItem(KB_FAILURE_TOAST_KEY, errKey);
               toaster.toast({
                 title: "Knowledge base download failed",
-                body: st.error,
+                body: st.installed ? KB_NOT_UPDATED : KB_NOT_DOWNLOADED,
                 duration: 12000,
               });
             }
@@ -556,6 +572,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
 
   const startDownload = async (installPath: string, storage: string) => {
     if (!(await confirmDownload(KNOWLEDGE_LIBRARY_NOTICES))) return;
+    clearKbFailure();
     setKbDownloadMarker(Date.now());
     expectKbInstall();
     setDownloadBusy(true);
@@ -569,6 +586,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         kbLibraryJobRefused();
         setKbDownloadMarker(null);
         setDownloadBusy(false);
+        noteKbFailure(KB_NOT_DOWNLOADED, out?.reason ?? "");
         toaster.toast({
           title: "Download not started",
           body: out?.reason ?? "Could not start the knowledge base download.",
@@ -589,8 +607,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       kbLibraryJobRefused();
       setKbDownloadMarker(null);
       setDownloadBusy(false);
-      const msg = formatDeckyRpcError(e);
-      toaster.toast({ title: "Download failed", body: msg, duration: 8000 });
+      noteKbFailure(KB_NOT_DOWNLOADED, formatDeckyRpcError(e));
+      toaster.toast({ title: "Download failed", body: KB_NOT_DOWNLOADED, duration: 8000 });
     }
   };
 
@@ -614,6 +632,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   };
 
   const startNomicPull = () => {
+    clearKbFailure();
     setNomicPullBusy(true);
     void callDeckyWithTimeout<[string[]], { accepted?: boolean; reason?: string }>(
       "pull_ollama_models",
@@ -638,6 +657,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           return;
         }
         setNomicPullBusy(false);
+        noteKbFailure(KB_MODEL_NOT_DOWNLOADED, out?.reason ?? "");
         toaster.toast({
           title: "Pull not started",
           body: out?.reason ?? "Setup busy, or Ollama isn't running on this Deck.",
@@ -646,7 +666,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       })
       .catch((e) => {
         setNomicPullBusy(false);
-        toaster.toast({ title: "Pull failed", body: formatDeckyRpcError(e), duration: 8000 });
+        noteKbFailure(KB_MODEL_NOT_DOWNLOADED, formatDeckyRpcError(e));
+        toaster.toast({ title: "Pull failed", body: KB_MODEL_NOT_DOWNLOADED, duration: 8000 });
       });
   };
 
@@ -721,15 +742,15 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   };
 
   const startUpdate = () => {
+    clearKbFailure();
     setUpdateNote({ kind: "checking", text: "Checking for a newer version…" });
     void callDeckyWithTimeout<[], RagUpdateResult>("update_rag_corpus", [], RAG_UPDATE_RPC_TIMEOUT_MS)
       .then((out) => {
         if (!out?.ok) {
-          const err = out?.error ?? out?.reason ?? "Unknown error";
-          const text =
-            out?.outcome === "check_failed" ? `Could not check for updates: ${err}` : `Update failed: ${err}`;
-          setUpdateNote({ kind: "error", text });
-          toaster.toast({ title: "Update failed", body: err, duration: 8000 });
+          const plain = out?.outcome === "check_failed" ? KB_NOT_CHECKED : KB_NOT_UPDATED;
+          setUpdateNote(null);
+          noteKbFailure(plain, out?.error ?? out?.reason ?? "");
+          toaster.toast({ title: "Update failed", body: plain, duration: 8000 });
           return;
         }
         if (out.outcome === "installed_newer" && out.version && out.remote_version) {
@@ -759,7 +780,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       })
       .catch((e) => {
         const err = formatDeckyRpcError(e);
-        if (err.startsWith("RPC timeout after")) {
+        if (isCallTimeout(err)) {
           // Only the screen gave up; the back end may still be checking or downloading, so
           // "failed" would be untrue. Re-read status so a download it started shows up.
           setUpdateNote({
@@ -769,8 +790,9 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           void refreshStatus();
           return;
         }
-        setUpdateNote({ kind: "error", text: `Update failed: ${err}` });
-        toaster.toast({ title: "Update failed", body: err, duration: 8000 });
+        setUpdateNote(null);
+        noteKbFailure(KB_NOT_UPDATED, err);
+        toaster.toast({ title: "Update failed", body: KB_NOT_UPDATED, duration: 8000 });
       });
   };
 
@@ -844,6 +866,12 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   const errorText = wasCancelled ? "" : (status?.error ?? "").trim();
   // Needs `installed` too: after a removal the phase still reads "done" from the last download.
   const justInstalled = status?.phase === "done" && !errorText && installed;
+  /* The last press's failure, else the one the back end's status carries from a download that broke off. A search
+     model that is there after all, by another route, has not failed to download. */
+  const modelArrived = pressFailure?.plain === KB_MODEL_NOT_DOWNLOADED && status?.embed_model_available === true;
+  const failure =
+    (modelArrived ? null : pressFailure) ??
+    (errorText ? { plain: installed ? KB_NOT_UPDATED : KB_NOT_DOWNLOADED, error: errorText } : null);
 
   return (
     <PanelSection>
@@ -854,6 +882,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             label="Use the knowledge base"
             help={OLLAMA_ROW_HELP.useKnowledgeBase}
             hostRef={toggleHost}
+            navRef={bonsaiSettingRowNav("use-kb")}
             checked={useLocalKnowledgeBase}
             onChange={(checked) => setUseLocalKnowledgeBase(checked)}
             nav={deckNav({
@@ -934,9 +963,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             </div>
           ) : null}
           {updateNote && updateNote.kind !== "downloading" ? (
-            <span
-              style={{ display: "block", marginTop: 6, color: updateNote.kind === "error" ? "#ff9b9b" : "#9fb7d5" }}
-            >
+            <span style={{ display: "block", marginTop: 6, color: "#9fb7d5" }}>
               {updateNote.text}
             </span>
           ) : null}
@@ -965,7 +992,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           ref={primaryRowRef}
           flow-children="horizontal"
           className="bonsai-settings-bleed"
-          style={{ display: "flex", flexDirection: "row", alignItems: "stretch", gap: 8, width: "100%" }}
+          /* 4 above and below: the highlight stands that far outside its button and was cut at both. */
+          style={{ display: "flex", flexDirection: "row", alignItems: "stretch", gap: 8, width: "100%", paddingTop: 4, paddingBottom: 4 }}
           {...({ navRef: actionRowNavRef } as Record<string, unknown>)}
         >
           {/* Pattern C: pair is one horizontal row — Up/Down both exit vertically; Left/Right stay in-row. */}
@@ -1056,7 +1084,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           <KbLibraryResultLines
             cancelled={wasCancelled}
             doneSentence={justInstalled ? kbLibraryDoneSentence() : null}
-            errorText={errorText}
+            failure={failure}
           />
         </PanelSectionRow>
       )}

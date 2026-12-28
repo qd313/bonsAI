@@ -26,8 +26,11 @@
  *     the ellipsis ("we wander…", not "we wander,…").
  *   - Anything doubtful is left out, never shown: an unclosed fence drops everything after it, and
  *     a leftover fence marker inside a sentence drops its words too.
+ *   - Words the panel covers because a cover's marks went wrong (shutLeftOpenBlocks.ts) are left out
+ *     too, whatever the spoiler settings say: the pop-up stands over the game.
  */
 import { replaceMarkdownTables } from "./answerReadableText";
+import { shutLeftOpenBlocks } from "../../spoilers/shutLeftOpenBlocks";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { parseLikeThePanel, type MdNode } from "../markdown/markdownFenceReader";
 import { isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
@@ -156,8 +159,9 @@ function collectBlocks(
 
 /** Plain words left after dropping fences and tags, or "" when nothing safe remains. */
 export function toastSafeText(raw: string): string {
-  // The same first steps the panel takes: tags out, a one-line hidden block given its own lines.
-  let source = expandOneLineSpoilerFences(stripAssistantDisplayTags(raw || ""));
+  // The same first steps the panel takes: tags out, a one-line hidden block given its own lines, and
+  // words that a cover's broken marks left in view covered.
+  let source = shutLeftOpenBlocks(expandOneLineSpoilerFences(stripAssistantDisplayTags(raw || "")), false);
   source = replaceMarkdownTables(source, "")
     .split("\n")
     .filter((line) => !/^\s*\|/.test(line))

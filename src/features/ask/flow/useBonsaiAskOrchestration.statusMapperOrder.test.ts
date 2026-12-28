@@ -285,6 +285,7 @@ const SCENARIOS: Scenario[] = [
   { name: "cancelled, with nothing readable", steps: [{ apply: status({ status: "cancelled", success: false, response: "Stopped." }) }] },
   { name: "cancelled, a later part of a long answer failed", chat: "slot-a", steps: [{ apply: status({ status: "cancelled", success: false, response: "The first part.", rest_missing: "lost", chat_slot_id: "slot-a" }) }] },
   { name: "cancelled, a later part failed in a chat that is not on screen", chat: "slot-a", steps: [{ apply: status({ status: "cancelled", success: false, response: "The first part.", rest_missing: "lost", low_memory: LOW_MEMORY, chat_slot_id: "slot-b" }) }] },
+  { name: "cancelled by Stop, in a chat that is not on screen", chat: "slot-a", steps: [{ apply: status({ status: "cancelled", success: false, response: "Keep your", chat_slot_id: "slot-b" }) }] },
   {
     name: "after Stop, a late finished and a late pending are ignored and the cancelled one lands",
     steps: [

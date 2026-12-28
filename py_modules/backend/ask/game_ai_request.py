@@ -98,6 +98,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from dataclasses import replace
 from typing import Any, NamedTuple, Optional
 
 import decky
@@ -109,6 +110,7 @@ from backend.notes.user_note_offer import note_offer_for_question
 from backend.notes.user_notes_for_ask import notes_for_ask
 from backend.knowledge import kb_followup_memory
 from backend.ollama import ollama_game_unload, ollama_keep_alive_rule
+from backend.knowledge.kb_achievement_notes import notes_about_the_achievement, with_left_out_names
 from backend.knowledge.kb_notes_footers import append_kb_notes_footers
 from backend.knowledge.kb_notes_turn_flags import notes_for_the_ai, prompt_turn_flags
 from backend.prompts.ollama_prompts import (
@@ -137,12 +139,15 @@ from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.ask.live_lines_above import publish_lines_above
 from backend.answer.proton_data_advice import proton_data_fact_block, question_is_about_proton_data
 from backend.answer.response_verify import (
+    HIDDEN_WORDS,
     cover_named_spoilers,
     cover_thinking_text,
     drop_branch_menu_copying_the_worked_example,
 )
 from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.strategy.strategy_guide_parse import is_strategy_followup_question
+from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING
+from backend.spoilers.step_list_names import step_list_without_protected_names
 from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
 from backend.knowledge.knowledge_base_service import (
     kb_coverage_to_transparency,
@@ -161,6 +166,7 @@ from backend.knowledge.kb_attached_notes import (
     _publish_kb_attached_notes_live,
     kb_choice_log_line,
     mark_spoiler_protected_notes,
+    names_only_notes,
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.answer.auto_mode_chip import auto_pick_for_request
@@ -460,6 +466,7 @@ async def run_game_ai_request(
         kb_text = ""
         kb_result = None
         kb_survived = False
+        notes_for_covers = ""  # every note found, when an achievement leaves some out
 
         should_kb, kb_domain = should_retrieve_knowledge(
             use_local_knowledge_base=settings.get("use_local_knowledge_base") is True,
@@ -518,6 +525,11 @@ async def run_game_ai_request(
 
             _loop_kb = asyncio.get_running_loop()
             kb_result = await _loop_kb.run_in_executor(None, _retrieve_kb)
+            if achievement:  # only a note whose title shares a word counts (kb_achievement_notes.py)
+                counted = notes_about_the_achievement(kb_result, achievement, app_name or text_resolved_title)
+                if counted is not kb_result:
+                    logger.info("ask_ollama: achievement question: a found note shares no word with it, left out")
+                    notes_for_covers, kb_result = kb_result.text_block, counted
             # The per-game tip check can send a turn locked to "strategy" to the tip
             # sheet; from here on it is a troubleshooting turn -- no follow-up subject, tips parsed
             # as tips, the "no close match" line judged as tips.
@@ -619,9 +631,10 @@ async def run_game_ai_request(
         )
 
         strategy_spoiler_consent_effective = False
+        cover_notes = notes_for_covers or kb_text  # a left-out note keeps its say in what is covered
         strategy_spoiler_asked_entity, strategy_spoiler_kb_entity_match, strategy_spoiler_game_genres = (
             what_the_question_names(
-                plugin, settings, question_for_model, kb_text, app_id, app_name, text_resolved_title, active_rid,
+                plugin, settings, question_for_model, cover_notes, app_id, app_name, text_resolved_title, active_rid,
                 asked_about=achievement["name"] if achievement else "",
             )
         )
@@ -632,7 +645,7 @@ async def run_game_ai_request(
         )
         kb_survived = kb_result is not None and kb_result.attached and stacked.knowledge_attached
         strategy_domain_guidance = ask_mode == "strategy" or (
-            kb_domain == "strategy" and kb_survived
+            kb_domain == "strategy" and (kb_survived or bool(notes_for_covers))
         )
         if strategy_domain_guidance:
             strategy_spoiler_consent_effective = bool(spoiler_consent) or user_consents_strategy_spoilers(
@@ -642,11 +655,16 @@ async def run_game_ai_request(
         # What Steam's words name is on the row the person pressed, so it is no surprise to them.
         named_by_the_person = f"{question}\n{achievement['description']}" if achievement else question
         strategy_title_profile, spoiler_protected_names_for_turn = spoiler_rules_for_turn(
-            settings, ask_mode, named_by_the_person, question_for_retrieval, kb_text,
+            settings, ask_mode, named_by_the_person, question_for_retrieval, cover_notes,
             GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
             strategy_spoiler_consent_effective, strategy_domain_guidance,
         )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
+        if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names
+            notes_for_ai.attached_notes.extend(names_only_notes(spoiler_protected_names_for_turn))
+        else:  # a protected name with no listed note of its own: a note left out, or a second name in a title
+            notes_for_ai = replace(notes_for_ai, attached_notes=with_left_out_names(
+                notes_for_ai.attached_notes, spoiler_protected_names_for_turn))
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)
 
         spoiler_risk_signals = build_spoiler_risk_signals(
@@ -654,7 +672,7 @@ async def run_game_ai_request(
             app_id=app_id,
             question=question_for_model,
             game_genres=strategy_spoiler_game_genres,
-            kb_text=kb_text,
+            kb_text=cover_notes,
             asked_entity=strategy_spoiler_asked_entity,
             kb_entity_match=strategy_spoiler_kb_entity_match,
             title_profile=strategy_title_profile,
@@ -728,6 +746,7 @@ async def run_game_ai_request(
             user_notes_block=user_notes.block,
             courtesy_turn=question_is_courtesy_or_junk, turn_flags=notes_turn_flags, answer_plan=answer_plan,
             names_to_cover=spoiler_protected_names_for_turn,
+            roleplay_meta=rp_meta,  # one character a question: never picked a second time below
         )
         elapsed = round(time.time() - start, 1)
         base_response_text = str(ollama_result.get("response", "") or "No response text.")
@@ -746,12 +765,17 @@ async def run_game_ai_request(
         spy_lies: list[str] = []
         if spy_lying_active:
             response_text, spy_lies = parse_spy_lies_tag(response_text)
+            # The list is read under Show details, where no cover can be drawn: hidden as the thinking is.
+            spy_lies = cover_thinking_text("\n".join(spy_lies), spoiler_protected_names_for_turn).split("\n")
+            spy_lies = [lie for lie in spy_lies if lie]
 
         if ollama_result.get("success"):
             response_text, applied, ending_covered = await take_out_power_suggestion_and_cover_ending(
                 response_text, base_response_text, read_tdp, pyro_asshole, effective_display_question,
-                ending_cover_consent, strategy_title_profile, logger,
+                ending_cover_consent, strategy_title_profile, logger, request_chat.get("turns"),
             )
+            if ending_covered and spy_lies:
+                spy_lies = [HIDDEN_WORDS]  # they are about the ending the whole answer is covered for
 
         verify_result: Optional[dict[str, Any]] = None
         if ollama_result.get("success"):
@@ -771,6 +795,7 @@ async def run_game_ai_request(
                 question_for_kb_search=question_for_kb_search, kb_attached_notes=kb_attached_notes,
                 courtesy_turn=question_is_courtesy_or_junk, notes_held_back=notes_for_ai.held_back,
                 carried_hold_back=carried_hold_back, whole_answer_covered=ending_covered,
+                asks_from_steam=bool(achievement and achievement.get("description")),
             )
 
             # The spoiler safety net. Run last, after the honesty footers above, so a
@@ -814,6 +839,8 @@ async def run_game_ai_request(
         covered_reasoning_text = cover_thinking_text(
             str(ollama_result.get("reasoning_text") or ""), spoiler_protected_names_for_turn
         )
+        if covered_reasoning_text and ollama_result.get("whole_answer_covered"):
+            covered_reasoning_text = HIDDEN_WORDS  # the thinking tells the ending the cover hides
 
         ollama_route_snapshot = build_ollama_route_snapshot(
             raw_question=question,
@@ -884,12 +911,16 @@ async def run_game_ai_request(
             "applied": applied,
             "elapsed_seconds": elapsed,
             "strategy_guide_branches": covered_strategy_guide_branches,
-            "strategy_checklist": ollama_result.get("strategy_checklist"),
+            "strategy_checklist": step_list_without_protected_names(
+                ollama_result.get("strategy_checklist"), spoiler_protected_names_for_turn
+            ),
             "model_policy_disclosure": ollama_result.get("model_policy_disclosure"),
             "strategy_spoiler_consent_effective": bool(
                 ollama_result.get("strategy_spoiler_consent_effective", False)
             ),
-            "strategy_spoiler_asked_entity": strategy_spoiler_asked_entity,
+            "strategy_spoiler_asked_entity": (
+                ASKED_FOR_THE_ENDING if ollama_result.get("whole_answer_covered") is True else strategy_spoiler_asked_entity
+            ),
             "preset_carousel_inject": ollama_result.get("preset_carousel_inject"),
             "spy_lying_active": spy_lying_active,
             "spy_lies": spy_lies,

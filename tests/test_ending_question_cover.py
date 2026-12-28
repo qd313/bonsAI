@@ -38,6 +38,7 @@ from backend.spoilers.ending_question_cover import (  # noqa: E402
     ending_cover_applies,
     question_asks_for_the_ending,
 )
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 ENDING_QUESTION = "How does Hollow Knight end?"
 ANSWER = (
@@ -94,6 +95,21 @@ class TheEndingQuestionList(unittest.TestCase):
         for question in self.MATCHES:
             with self.subTest(question):
                 self.assertTrue(question_asks_for_the_ending(question))
+
+    def test_words_after_the_end_of_the_story_do_not_let_it_slip_through(self) -> None:
+        """Asked on the Deck, 27 December 2026: the ending stood there in plain text."""
+        for question in (
+            "How does it end this time?", "how does it all end for real", "How does the game end if I skip him?",
+            "how does this story end tho",
+        ):
+            with self.subTest(question=question):
+                self.assertTrue(question_asks_for_the_ending(question))
+        for question in (
+            "how does it end up costing so much", "how does the day end in stardew valley",
+            "how does the match end when time runs out",
+        ):
+            with self.subTest(question=question):
+                self.assertFalse(question_asks_for_the_ending(question))
 
     def test_false_matches_and_strategy_questions_do_not(self) -> None:
         for question in self.NO_MATCHES:
@@ -155,6 +171,20 @@ class TheCoverShape(unittest.TestCase):
         out = cover_whole_answer(raw, done=True)
         self.assertEqual(out, "```bonsai-spoiler\nIt ends.\n~~~python\nx = 1\n~~~\nDone.\n```")
 
+    def test_marks_inside_a_cover_drawn_with_tildes_cannot_end_the_outer_one(self) -> None:
+        for said in (
+            "~~~bonsai-spoiler\n> ```\n```npm``` (it was cursed). He dies.\n~~~",
+            "~~~bonsai-spoiler\nPress A.\n```\nHe dies.\n~~~",
+            "~~~bonsai-spoiler\n- ```\nHe dies.\n~~~",
+        ):
+            for end in range(len("~~~bonsai-spoiler\n") + 1, len(said) + 1):
+                live = cover_whole_answer(said[:end], done=False)
+                self.assertEqual(_outside_the_cover(live), "", live)
+            finished = cover_whole_answer(said, done=True)
+            self.assertEqual(_outside_the_cover(finished), "", finished)
+            self.assertIn("He dies.", finished)
+            self.assertEqual(cover_whole_answer(finished, done=True), finished)
+
     def test_an_empty_answer_is_left_alone(self) -> None:
         self.assertEqual(cover_whole_answer("", done=True), "")
         self.assertEqual(cover_whole_answer("  \n", done=False), "  \n")
@@ -165,6 +195,7 @@ class TheLiveAnswer(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
     test_loading_the_ai_line.py: a fake model call that speaks through the real on_delta)."""
 
     async def asyncSetUp(self) -> None:
+        stand_in_for_side_questions(self)
         self.start_plugin_with_settings_file()
         self._write_settings({})
         self.plugin._reset_partial_stream_snapshot(RID)

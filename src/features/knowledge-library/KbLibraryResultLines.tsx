@@ -2,7 +2,7 @@
  * Title: The lines under the library's Download / Update and Remove buttons
  *
  * Purpose: What the Knowledge base section says under its two buttons when no download is running: "Removing the knowledge base…" while a Remove is out (kbRemoval.ts), the last result
- * (done, cancelled, or the reason it failed) and, always, the sites the download comes from. While a download runs it is not drawn: the job card shows the run.
+ * (done, cancelled, or what failed: plain words with the real error small below) and, always, the sites the download comes from. While a download runs it is not drawn: the job card shows the run.
  *
  * Used for: KnowledgeBaseSection.tsx, in its own row under the buttons.
  *
@@ -16,7 +16,9 @@
 import React, { useRef } from "react";
 
 import { useJobFaceInSight } from "../downloads/JobCard";
+import { errorLine, RealError } from "../../shared/failureWords";
 import { textPx } from "../../styles/textPx";
+import type { KbFailure } from "./kbFailure";
 import { useKbRemoving } from "./kbRemoval";
 import { KB_LIBRARY_JOB, KB_LIBRARY_SITES } from "./knowledgeLibraryJob";
 
@@ -25,11 +27,11 @@ export type KbLibraryResultLinesProps = {
   cancelled: boolean;
   /** The last download finished and installed; the sentence to say ("Knowledge base ready."). */
   doneSentence: string | null;
-  /** The back end's reason the last download failed, or "". */
-  errorText: string;
+  /** What failed last, a download broken off or a press that did not work, or null. */
+  failure: KbFailure | null;
 };
 
-export function KbLibraryResultLines({ cancelled, doneSentence, errorText }: KbLibraryResultLinesProps): React.ReactElement {
+export function KbLibraryResultLines({ cancelled, doneSentence, failure }: KbLibraryResultLinesProps): React.ReactElement {
   const ref = useRef<HTMLDivElement | null>(null);
   useJobFaceInSight(KB_LIBRARY_JOB, ref);
   const removing = useKbRemoving();
@@ -51,9 +53,10 @@ export function KbLibraryResultLines({ cancelled, doneSentence, errorText }: KbL
           Download cancelled. Nothing was installed — start it again whenever you like.
         </div>
       ) : null}
-      {errorText ? (
-        <div style={{ fontSize: textPx(11), lineHeight: 1.35, color: "#ff9b9b" }} aria-live="polite">
-          {errorText}
+      {failure ? (
+        <div aria-live="polite">
+          <div style={{ fontSize: textPx(11), lineHeight: 1.35, color: "#ff9b9b" }}>{failure.plain}</div>
+          <RealError text={errorLine(failure.error)} style={{ marginTop: 2 }} />
         </div>
       ) : null}
       <div style={{ fontSize: textPx(10), lineHeight: 1.35, color: "#6b7c90" }}>{KB_LIBRARY_SITES}</div>

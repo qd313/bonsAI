@@ -29,7 +29,8 @@ import { showModal } from "@decky/ui";
 import { toaster } from "@decky/api";
 import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { formatSizeGb } from "../pullModelCatalog";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { clearRemoveReturn, rememberRemoveReturn, restoreRemoveReturn } from "./pullModelsRemoveReturn";
 import { loadSavedIp } from "../../plugin-shell/pluginStorage";
 import { textPx } from "../../../styles/textPx";
@@ -144,14 +145,10 @@ export function usePullModelDeleteConfirm(a: UsePullModelDeleteConfirmArgs): Pul
                     duration: 5000,
                   });
                 } else {
-                  toaster.toast({
-                    title: "Delete failed",
-                    body: res.error || "Unknown error",
-                    duration: 5000,
-                  });
+                  toastFailure("The model was not removed", res.error || "Unknown error");
                 }
               } catch (e) {
-                toaster.toast({ title: "Delete failed", body: formatDeckyRpcError(e), duration: 5000 });
+                toastFailure("The model was not removed", e);
               } finally {
                 setDeleteBusyTag(null);
               }

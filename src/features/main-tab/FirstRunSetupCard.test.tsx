@@ -220,7 +220,7 @@ describe("the card's stop on the D-pad", () => {
 describe("the first-time setup's card and the download bar (plan 105, lane D4)", () => {
   it("while the card is up on Main the bar does not show the same run; once it goes, the bar does", async () => {
     // The run was seen on the Ollama tab (its card there is out of sight now), so it wants the bar.
-    noteOllamaSetupStatus(running() as never, true);
+    noteOllamaSetupStatus(running() as never, "ready");
     render(
       <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="main">
         <FirstRunSetupCardOrEmpty>

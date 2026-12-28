@@ -22,6 +22,7 @@ import {
 } from "../../test-harness/fakeDeckyRpc";
 import { withTextScale } from "../../shared/text-size/chatTextSize";
 import { makeFontSizeReader } from "../../test-harness/settledFontSize";
+import { buildScopebaseSection } from "../../styles/sections/scopeBase";
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -462,6 +463,17 @@ beforeEach(() => {
       const [, padH] = button.style.padding.split(" ").map((p) => parseFloat(p));
       const room = 93 - 2 - 2 * padH! - 16 - 6;
       expect(room, `the word needs about ${(6 * 0.65 * font).toFixed(1)} of ${room}`).toBeGreaterThanOrEqual(6 * 0.65 * font);
+    });
+
+    it("the Update / Remove row leaves the highlight its room above and below", async () => {
+      renderAtLarge(true);
+      const row = (await screen.findByText("Update")).closest(".bonsai-settings-bleed") as HTMLElement;
+      /* How far the highlight stands outside its button, read off the rule that draws it. */
+      const ring = buildScopebaseSection().match(/focus-btn:focus-visible \{\s*outline: (\d+)px[^}]*?outline-offset: (\d+)px/)!;
+      const reach = Number(ring[1]) + Number(ring[2]);
+      expect(reach).toBe(4);
+      expect(parseFloat(row.style.paddingTop) || 0).toBeGreaterThanOrEqual(reach);
+      expect(parseFloat(row.style.paddingBottom) || 0).toBeGreaterThanOrEqual(reach);
     });
 
     it("Download knowledge base (not installed yet) shows every line of its words", async () => {

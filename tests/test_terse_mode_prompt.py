@@ -30,6 +30,7 @@ from backend.prompts.reply_style_blocks import (  # noqa: E402
 from backend.ask.ollama_service import post_ollama_chat  # noqa: E402
 from fake_ollama_stream import ndjson_response  # noqa: E402
 from main import Plugin  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 BRANCH_FENCE = "```bonsai-strategy-branches"
 CAP_SENTENCE = "at most 40 words in total"
@@ -275,6 +276,7 @@ class TheRealAskPath(unittest.IsolatedAsyncioTestCase):
     """Built through Plugin.ask_ollama, the function a real Ask goes through, with only the network faked."""
 
     async def asyncSetUp(self):
+        stand_in_for_side_questions(self)
         self.tmp = tempfile.mkdtemp()
         patcher = patch.object(Plugin, "_chat_slots_settings_dir", return_value=self.tmp)
         patcher.start()

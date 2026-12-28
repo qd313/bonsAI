@@ -18,6 +18,7 @@
  */
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../../shared/deckyCall";
 import { OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP } from "../../settings/bonsaiSettingsSchema";
+import { checkThatFailed } from "../deckAiState";
 import { isHttpsOllamaAddress, OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE } from "../ollamaAddress";
 import {
   LOCAL_LOOPBACK_CONNECTION_TEST_RPC_EXTRA_MS,
@@ -47,6 +48,6 @@ export async function probeOllama(target: string): Promise<ConnectionStatus | nu
       rpcDeadlineMs,
     );
   } catch (e: unknown) {
-    return { reachable: false, error: formatDeckyRpcError(e) };
+    return checkThatFailed(formatDeckyRpcError(e), target === OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP);
   }
 }

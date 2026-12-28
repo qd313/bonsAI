@@ -2607,3 +2607,452 @@ The lines that left the roadmap entry, word for word:
 - ★★ `[reply]` **For a made-up "final boss", the whole answer sits behind a spoiler cover, so the honest "I have no notes" sentence is hidden until tapped** — **OPEN, found 2026-11-20 on the Deck (plan 107 block B2, row P104-HONEST-03); for the maintainer's eye.**
   Two of three made-up bosses got the whole answer, admission included, inside a cover. The row passes by its written rule. Evidence `workshop:test-evidence/plan107-P104-HONEST-03.json`.
   **Plan 109, 2026-12-01: lane G6 is held, nothing built.** The maintainer's pick (B, no cover when the AI says it has no notes) cannot be built safely: the plugin decides the cover before the AI writes, and cannot tell a made-up boss from a real one missing from its notes, so a real ending could show uncovered. A safe card ("A, made safe") is drawn on board 8, tab 6; **Picked on board 10, tab 5 (D148): A, "A, made safe".** The whole answer stays covered and only the plugin's own line sits above it; lane MB, after lane CV.
+
+## Closed notes moved from the three long-notes files (2026-12-27, plan 118)
+
+Moved word for word to make room. Each block is the note of an entry that is closed; only the links were re-pointed.
+
+### Make the preset chips look more like chips
+
+Shipped 2026-09-17 under plan 60 (D110). Each chip now looks raised: a thin light line along its top edge and a soft
+shadow beneath it. The two chips sit 6 pixels apart instead of 4. In decode, static and carousel mode there is now
+8 pixels of open space between the chips and the question box, where before they touched (fade mode was already open
+and keeps its own spacing). The word "Tip" became a small dot, the colour on the tags and on the resolving-text label
+is quieter, and the chip the controller is on now shows a light bar along its bottom edge instead of the old blue
+outline — a ring around the chip that nobody could actually see is gone too.
+
+Passed on the Deck by measurement: rows 02, 03, 04, 05 and 06 (the one-chip check), and 08. **Row 09 failed on the
+Deck 2026-09-18** — a real knowledge-base chip showed with no Tip dot — and is filed as its own bug on the roadmap.
+Still owed: the maintainer's own look at rows 01 and 05, from the three screenshots named in the evidence file, and
+row 07 (reduced motion), both on the maintainer's own page; and a look at the help and agent chips, which were not
+on screen during this run. Italics were tried earlier for the label and turned down.
+
+**Since then (2026-10-02):** row 09 passed on the Deck. The dot stayed still while a long label scrolled
+(`workshop:test-evidence/plan79-CHIP-BUTTON-09.json`). Row 07 passed in all three styles. The roadmap entry has the
+current state.
+
+[Plan](../../../bonsAI-workshop/archive/60-chip-button-restyle.md) · evidence `workshop:test-evidence/plan60-QA-chip-button.json`.
+
+### Two more ways broken backticks could leave covered words readable (moved by plan 117)
+
+- ★ `[reply]` **Nine backticks, or six with a word, above a normal spoiler cover can go wrong** — **OPEN, found 2026-12-24 (planning 116, run on the code alone).**
+  [Why](../planning/assets/116-bug-facts.md#lane-cv-covers-that-open-or-eat-words).
+  **2026-12-24:** plan 117 gave it to a helper (CV); not joined as of the evening of 24 December.
+- ★ `[reply]` **A line that starts with three backticks and also holds a longer cover can be read** — ****OPEN, found 2026-12-23 (plan 114, the second opinion on lane SM).**
+  The hidden words show.
+  **2026-12-24:** plan 117 gave it to a helper (CV); not joined as of the evening of 24 December.
+
+### A finished answer with a broken status mark and a very long line leaves "ai-stat" on screen (entry as it stood before plan 117 second sweep)
+
+- ★ `[reply]` **A finished answer with a broken status mark and a very long line leaves "ai-stat" on screen** — **OPEN, found 2026-12-23 (plan 114, lane SM).**
+  It takes a broken mark and a line over 240 characters.
+  **2026-12-23:** other broken-mark faults landed that day; none was checked against this one.
+  **2026-12-24:** also a helper's (MK); not joined as of the evening of 24 December.
+
+### Three small highlight faults round the answer being written (entry as it stood before plan 117 second sweep)
+
+- ★ `[focus]` **Three small highlight faults round the answer being written** — **VERIFY, fixed 2026-12-24 (`75cc56d7d`, `2b0d9a2c5`, `bf0d6f291`); on the first test build; was noted 2026-12-23 (plan 114).**
+  The part being written and the question on Retry stay under the title, and one Up from a whole answer no longer scrolls on top.
+  Owes rows **P116-FO-PART-STAYS** and **P116-FO-RETRY-STAYS** in [testing-plan-117.md](../testing-plan-117.md). The third has its test only so far.
+
+### The list of steps showed as code while the AI wrote it (entry as it stood before plan 117 second sweep)
+
+- ★ `[reply]` **The list of steps showed as code while the AI wrote it** — **VERIFY, fixed 2026-12-24 (plan 117, `d0e572640`); found and fixed on the way.**
+  Braces and quotes stood in a code box until the answer ended. On the Deck's first test build, which lacks the fix, a scrap was readable for 2.6 s (`workshop:test-evidence/plan117-B3-CB-BROKEN.json`).
+  Owes row **P117-LIST-BRACES** in [testing-plan-117.md](../testing-plan-117.md).
+
+### After Enter on Steam's keyboard the keyboard stays open over the answer until B (entry as it stood before plan 117 second sweep)
+
+- ★★ `[ask]` **After Enter on Steam's keyboard the keyboard stays open over the answer until B** — **VERIFY, fixed 2026-12-24 (plan 117, `984aa1e76` "Steam's keyboard closes when a question is sent from it"); was found the same day.**
+  Seen before the fix 3 of 3 (`workshop:test-evidence/plan117-B1-ENTER.json`): the box got the highlight again 18 to 65 ms after Enter. A tap on Ask with the keyboard up is cured too. On no test build yet.
+  Owes row **P117-KE-ENTER** in [testing-plan-117.md](../testing-plan-117.md). A second opinion is still owed.
+
+### Ask for a permission in the chat, where it is needed (entry as it stood before plan 117 second sweep)
+
+- ★★ `[perms]` **Ask for a permission in the chat, where it is needed** — **PARTIAL: the card for a crash question and the game's log is built (plan 117, `6c31725f7` "A crash question asks for the game's log in the chat, and waits for the answer"); not yet on a test build.**
+  The same small card for the microphone, the screenshot list and saving is not joined yet. Picked on [board 22](../demos/mockup-board-22/README.md). It never turns anything on by itself and never offers Allow under the Kids lock.
+  Owes rows **P117-PERM-*** in [testing-plan-117.md](../testing-plan-117.md).
+
+### "Did it work?" (entry as it stood before plan 117 second sweep)
+
+- ★★★ `[reply]` **"Did it work?"** — **PARTIAL: what gets saved is built (plan 117, `a71442293`, `cd9b4369f`, `61778f1c2` "'Still stuck' can get a different answer: the AI is told what you tried"); the two buttons are not.**
+  The next time the panel opens after boss advice, it asks once, in place of the two suggestions. "Still stuck" asks which step goes wrong and leaves out what was already tried. Picked on [board 22](../demos/mockup-board-22/README.md).
+  Owes rows **P117-WORK-*** in [testing-plan-117.md](../testing-plan-117.md).
+
+### A switch that turns the suggestion chips off altogether (entry as it stood before plan 117 second sweep)
+
+- ★★ `[chips]` `[ui]` **A switch that turns the suggestion chips off altogether** — **VERIFY, built 2026-12-24 (plan 117, `1cd04fdec` "The suggestion buttons above the question box can be Two, One or Off"); on the first test build.**
+  One row in Settings, picked on [board 22](../demos/mockup-board-22/README.md). "Show details" keeps its place, so the answer gets no extra room. The help button and the screenshot offer still show.
+  Owes row **P117-CHIPS-OFF** in [testing-plan-117.md](../testing-plan-117.md). Its help words were not drawn, for your eye.
+
+### If only the screen side reloads, the last answer's note offer can show again
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ask]` **If only the screen side reloads, the last answer's note offer can show again** — **VERIFY, fixed 2026-10-14 (plan 93, `0e619d7c`). Was OPEN, reported 2026-10-12 by plan 92 lane N2; not seen on the Deck.**
+  The offer to keep your question as a note comes with the answer. If only the screen side of the plugin reloads (the back end keeps running), the last answer's card could be drawn again. Found by reading the code, no evidence file.
+  **Fixed 2026-10-14 (plan 93, `0e619d7c`).** Owes row **P93-B6-NOTE-OFFER** on the Deck (tests only so far). [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+  Older notes, word for word: [Detail](#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+
+### The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring
+
+**2026-12-14 (plan 111 sweep K0): row P105-JOB-CARD-ELSEWHERE-01 and row P107-TWO-JOBS-CHIP-01 are closed. Only the Cancel's half-second wait is still owed, as tests only.**
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ollama]` **The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring** — **VERIFY, fixed 2026-11-17 (plan 106 lane F3, `d1d47e78c`, `04d4346ea`). Was OPEN, noted 2026-11-17 (plan 105, consult 8).**
+  With two jobs the bar shows a "2 jobs" chip; when it goes away while the ring is on it, the ring now moves on. The bar's Cancel also waits half a second after the job it shows changes, so it cannot stop the wrong download. Tests only; owes row **P105-JOB-CARD-ELSEWHERE-01**.
+  **Deck 2026-11-20 (plan 107 block C1, build `07d48537d`): not run.** A small model pull and the library download could not overlap because the library ends in about 1.5 s; the library half of the job card and the ring's return stay on the stand-in and tests (row P107-TWO-JOBS-CHIP-01).
+
+### A made-up model name can pass "open source only", two release months in the models list are not real, and the chat-placing test script can lose a chat
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ollama]` **A made-up model name can pass "open source only", two release months in the models list are not real, and the chat-placing test script can lose a chat** — **VERIFY, fixed 2026-11-17 (plan 106 lane R4, `5a9a9e045`, `741c9560e`, `50adcb979`). Was OPEN, filed 2026-11-17 from plan 105's review (items 8, 11 and 14); plan 106, lane R4.**
+  A name such as `someone/mistral:7b` typed into the custom download box is labelled open source because the part before the slash is ignored. The `gemma4:26b` row borrows its month and the list does not say so; `gemma3:270m` shows July 2025 and may be August. The Deck test script that places a chat can drop a chat made at the same moment (test tool only).
+  Now: a name with a part before the slash no longer counts as open source (only Ollama's own library names do); `gemma4:26b` says its month is borrowed and `gemma3:270m` shows August 2025 (Google's post of 14 August); the chat-placing script re-reads the chat list before each write and checks the saved copy's checksum. **Tests only; no Deck row filed.** The visible side effect is in Bugs.
+
+### Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ui]` **Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words** — **VERIFY, fixed 2026-10-18 (plan 96 F25, `098e8a08`, `a978d095`, `0fd1818b`, `a29f9eb0`). Was OPEN, asked 2026-10-17 (plan 95 filming).**
+  Seen: "Test connection" and the PC address box sit flush right while the box's left gap is 16 px; on the About tab the three links hug the left with the QR code on the right, and "Bugs & Feature Requests" needs 172 px in a 158 px button. Run the new look check (row QA-LOOK-01) on every tab and both screens, fix each finding.
+  **Fixed 2026-10-18 (plan 96 F25).** Owes **QA-LOOK-01** on the new build, on every tab. [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+  Older notes, word for word: [Detail](#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  Older notes, word for word: [Detail](#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
+
+### "Ask anyway" shows no sign it was pressed until the question starts
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ask]` **"Ask anyway" shows no sign it was pressed until the question starts** — **VERIFY, fixed 2026-11-19 (plan 107 lane A1, `ecbfaf7bb`). Was OPEN, noted 2026-11-19 (cancel and slow controls round).**
+  A second press was already harmless (the double-press fix). Now the button reads "Asking…" from the press and ignores a second press. Found by reading the code.
+  Row **P107-A1-ASKING-01** in [testing-plan-107.md](../testing-plan-107.md). **Deck 2026-11-20 (plan 107 block Z, the OUTSIDE screen live, build `34dfb8d91fac`): passed in part.** "Asking…" with its turning ring on the first frame after the press, the button did not move, a second A added nothing (the "asked anyway" count went 0 to 1); "within one frame" UNCLEAR (the page drew 2 frames under the game's load). **Still owed:** the Deck's own screen (`workshop:test-evidence/plan107-P107-A1-ASKING-01.json`). Its look changed again in lane L1 (Features below).
+
+### After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[KB]` **After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do** — **VERIFY, fixed 2026-11-19 (plan 107 lane D2, `bc62b316c`, `a696a9e4f`). Was OPEN, noted 2026-11-19 (cancel and slow controls round).**
+  Now the buttons change in the same update as the line. The done-line is one sentence, "Library ready." (the maintainer's pick, D144), after a first install or an update. Found by reading the code. Unit-tested; Deck result below.
+  Owes row **P107-D2-LIBRARY-REMOVE-01** in [testing-plan-107.md](../testing-plan-107.md) (Deck; a second half checks the line after an Update and a reload).
+  **Deck 2026-11-20 (plan 107 block C1b):** the done-line half passed but stale; the same-frame half UNCLEAR (Quick Access is not drawn while the Remove box is up). [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+  **Deck 2026-11-20 (plan 107 block B3, build `794f77093`): the removal half PASSES** (Done: "After the library is removed, the green 'Library ready.' line stayed"); the same-frame half stays owed.
+
+### AI model downloads are handed on to a storage site (*.r2.cloudflarestorage.com) that no download box names
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ollama]` `[ui]` **AI model downloads are handed on to a storage site (`*.r2.cloudflarestorage.com`) that no download box names** — **VERIFY, fixed in code 2026-11-20 (plan 107 lane N1, `1eac2ff6e`). Was OPEN, found 2026-11-20 (plan 107 lane O1).**
+  Every model download surface now names `cloudflarestorage.com`. The security read said land as is; two wording fixes were taken. The Deck look is owed with the box: row **P107-N1-SHORT-BOX-01** in [testing-plan-107.md](../testing-plan-107.md). **Deck 2026-11-20 (block W1):** the "Turn on internet downloads?" box and the first-time popup named all six sites; the other forms are not yet seen (full reading in [Detail](../roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)). Still owed.
+
+### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[focus]` `[ollama]` **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel** — **VERIFY, fixed 2026-11-20 (plan 107 lane X2, `13aa41e83`, `97c27e437`, `7185b67fc`; the maintainer's pick, D144). Was OPEN, found by lane X1's helper before it removed X: three tabs had no route to Cancel.**
+  Down from each tab's last control lands on the bar's Cancel; Up or B goes back. The second opinion said land as is. **Unproven, for the maintainer:** Permissions under parental controls (greyed switches). Owes row **P107-X2-CANCEL-ROUTES-01** in [testing-plan-107.md](../testing-plan-107.md) (Deck). **Deck 2026-11-20 (blocks B4 and C2): Permissions, Search and About PASS** (full reading in [Detail](../roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)). **Still not measured:** Search's other two shapes, About from the QR code, X in three more places, Quick Access reopened mid-job. [Full note](../roadmap-details.md#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20).
+
+### Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip, so "Sum up this chat" cannot be pressed
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[focus]` `[chat]` **Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip, so "Sum up this chat" cannot be pressed** — **VERIFY, fixed 2026-11-10 (plan 103 lane F1, `7f9fa7df`, `b1827281`); PASSED on the Deck 2026-11-10 with the page in focus; the out-of-focus half rests on tests. Was OPEN, found 2026-10-22 (plan 99 filming, build `8c23813e`).**
+  The strip and the chip grid now have their own D-pad stops, and a chip-to-chip step moves the ring while the page lacks focus. **Deck 2026-11-09 (plan 103 block D0b, 15 tries):** the strip was always reachable, so the sighting's "cannot be reached" did not happen (`workshop:test-evidence/plan103-P103-M-DETAILS-STRIP.json`). [Full note](../roadmap-details-3.md#plan-108-notes-moved-from-the-roadmap-2026-11-23).
+  Older notes, word for word: [Detail](#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
+  Older notes, word for word: [Detail](#plan-107-sweep-k3-notes-moved-from-the-roadmap-2026-11-20)
+
+### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ollama]` **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round, `e198798d8`, `cc3ce43b7`).**
+  Now a watcher ends the download whether or not it prints, and waking Ollama and the keys warm-up hear a Cancel. Left on purpose: the old Ollama's stop in the keys step (up to about 45 s) and the restart after an update are not interrupted; a Cancel is honoured when they end.
+  Deck 2026-11-19: a Cancel part way ended the card in 382 ms. **Row CANCEL1118-PULL-EARLY: the early-click case PASSED 2026-11-20 (plan 107 block C2c, build `2369ed392`, press made by script):** click 655 ms after the Cancel control existed, no megabytes showing; card gone 326 ms later (`workshop:test-evidence/plan107-CANCEL1118-PULL-EARLY.json`). The setup steps before the download (waking Ollama, the keys warm-up) are not proved by it and stay owed, by hand. [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+### The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ollama]` **The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)** — **VERIFY, fixed 2026-11-17 (plan 105 lane D3, `646ae39b4` to `66dc60bfe`). Was OPEN, found 2026-11-16 (found by plan 105's planning chat).**
+  The popup said "about 4.6 GB", which is the two models alone; the real download is about 6.1 GB, and about 6.9 GB with the speech models and the voice engine's image. Lane D3 replaced both texts. Older note, word for word: [Detail](#plan-107-sweep-k7-notes-moved-from-the-roadmap-2026-11-20).
+  **Fixed 2026-11-17 (plan 105 lane D3).** **Deck 2026-11-20 (plan 107 block W2a): the whole first-time setup passed by the rig** (row P105-FIRST-RUN-STEPS-01; full reading in [Detail](../roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)). Row **P105-FIRST-RUN-STEPS-01** keeps a few other parts owed. [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+### After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ui]` **After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box** — **VERIFY, fixed 2026-11-20 (plan 107 lane FL, `c86ff0af6`). Was OPEN, found 2026-11-19 on the Deck (cancel and slow controls round, build `bf446f1bc`, row CANCEL1118-CHATS, step 3); cause read in the code 2026-11-20 (plan 107, second opinion 2).**
+  Down from a stopped answer's end now goes on to the chips and the question box and never back up to Retry. The second opinion on the fix said land as is; three small gaps it found are filed in Bugs. The 20 November Deck measurement (row P107-M-LOOP-01) stayed in the chat, where a Show details line under the answer catches the press, and saw no loop. Unit-tested; Deck result below.
+  Owes row **P107-FL-STOPPED-DOWN-01** in [testing-plan-107.md](../testing-plan-107.md) (Deck: stop an answer, press + for a new chat, pick the test chat again, then Down twelve times). Evidence `workshop:test-evidence/plan107-M-LOOP.json`, `workshop:test-evidence/cancel1118-CHATS.json`, older `workshop:test-evidence/plan86-FINDING-STOPPED-ANSWER-DOWN-LOOP.json`; reasoning `workshop:planning/assets/107-second-opinion-2-down-loop.md`.
+  **Deck 2026-11-20 (plan 107 block B2): passed by the session's reading, the driver's note kept.** Twelve Downs reached a visible chip, the question box and Ask, never Retry; the driver wrote UNCLEAR for one landing 70 px higher, which the session reads as the normal order inside an answer. Evidence `workshop:test-evidence/plan107-P107-FL-STOPPED-DOWN-01.json`. [Full note](../roadmap-details-3.md#plan-108-notes-moved-from-the-roadmap-2026-11-23).
+
+### "Ask anyway" sits inside the warning's own bubble
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ask]` `[ui]` **"Ask anyway" sits inside the warning's own bubble** — **VERIFY, built 2026-11-20 (plan 107 lane L1, `3e965aca4`, `c8994e700`, `0119d4f86`; the maintainer's pick, D144, Look E).**
+  "Ask anyway" and "Open the Ollama tab" sit at the foot of the warning's bubble as a lighter button; "Asking…" with a small turning ring from the press; only the newest turn draws it. The second opinion said land as built. **To file:** Left from Copy on a warning goes to the words, not back to the button (seen again on the Deck, 2026-11-20).
+  Row **P107-L1-ASK-ANYWAY-LOOK-01** in [testing-plan-107.md](../testing-plan-107.md). **Deck 2026-11-20 (block Z): passed in part.** The button sits inside the bubble and the ring routes PASS. **Owed:** the Deck's own screen, the maintainer's eye on the picture and four smaller checks (full reading in [Detail](../roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)).
+
+### Make the preset chips look more like chips
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[chips]` **Make the preset chips look more like chips** — **VERIFY, shipped 2026-09-17 under plan 60
+  ([D110](../audit/maintainer-decisions-locked.md#d110--locked-2026-09-16-raised-2026-09-16--the-suggestion-chips-as-real-buttons-claude-design-board-b-six-calls-before-the-build)).**
+  Chips look raised, sit closer together, and the chip the controller is on shows a soft blue fill (the maintainer's pick, 2026-10-02). Rows 02 to 06 and 08 passed by measurement; row 07 passed in all three styles (`workshop:test-evidence/plan70-L5-FLOW5-REDUCED-MOTION.json`, `plan79-CHIP-BUTTON-07.json`). Row 09 (the dot stays still while a long label scrolls) passed in full on the Deck 2026-10-02 (`workshop:test-evidence/plan79-CHIP-BUTTON-09.json`).
+  Older notes, word for word: [Detail](#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
+  [Plan](../../../bonsAI-workshop/archive/60-chip-button-restyle.md) · [Detail](#make-the-preset-chips-look-more-like-chips).
+
+### A long answer is cut into sections while it writes, so nothing changes when it finishes (its newest line also follows into view while it writes)
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[reply]` **A long answer is cut into sections while it writes, so nothing changes when it finishes (its newest line also follows into view while it writes)** — **VERIFY, the follow built 2026-11-17 (plan 105 lane A8, `16e263a53`); the cutting passed on the Deck 2026-10-14 (row P93-M4-ANSWER-FINISH-after, in Done). Carried over 2026-09-24 from plan 05.**
+  The newest line now follows into view while a long answer writes, even with the ring on the answer. Case A passed on the Deck 2026-11-17 (row **P105-ANSWER-FOLLOW-01**); case B stays put by design. A related Bugs entry covers the page stopping 147 px short at the end. [Full note](../roadmap-details.md#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20) · [Detail](#plan-105-notes-moved-from-the-roadmap-2026-11-17) · [plan 69](../../../bonsAI-workshop/planning/69-streamed-answers-scramble.md).
+
+### A on Update opens a box first: "Update Ollama?"
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ollama]` **A on Update opens a box first: "Update Ollama?"** — **VERIFY, built 2026-11-20 (plan 107 lane X1, first half, `ba2be01b7`; the maintainer's pick, D144; brings back the box taken away on 10 October).**
+  The box names the size and the sites, counts the community copies that will not be updated, and starts with the ring on Cancel. The security read said land as is. Unit-tested; Deck result below. Owes row **P107-X1-UPDATE-ASK-X-01** (first half) in [testing-plan-107.md](../testing-plan-107.md). **Deck 2026-11-20 (block B4, build `606388d72`): the first half PASSES** (the box names all five sites and the ring starts on Cancel; B closes it with nothing downloaded; `workshop:test-evidence/plan107-P107-X1-UPDATE-ASK-01.json`).
+
+### Two small build-setup tidy-ups left, deferred on purpose in 2026-08
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[platform]` **Two small build-setup tidy-ups left, deferred on purpose in 2026-08** — **PARTIAL, carried over 2026-09-24 from plan 24 when it was archived.**
+  Nothing a person would notice. **Done 2026-10-02 (plan 79):** the version file is written only when it really changes (`b4e838a2`, `49fc8894`), and the old `pnpm.peerDependencyRules` block is gone from `package.json` (`f3541fd`).
+  **Still open, for the first session after 0.6.0:** name the package manager's version in `package.json`, and move `packages/bonsai-mcp` off npm. Both need a GitHub run to prove, which a session cannot make (plan 79, question 13). [Plan § 5](../../../bonsAI-workshop/archive/24-track-a-ci-baseline.md).
+
+### Other size watchers made in the plugin's own window may react late on the Deck
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[focus]` **Other size watchers made in the plugin's own window may react late on the Deck** — **OPEN, noted 2026-11-17 (plan 106 lane F1's finding).**
+  In the plugin's own window a size change is not driven by the panel's frames, so a watcher can answer a moment late; lane F1 had to change the sections walk for that. The other watchers built the same way may do the same on the Deck: the help strip's placement, the download card, the Main tab's layout and the panel height guard. Nothing seen yet; no row.
+  **Measured 2026-11-20 (plan 107 block C1):** nothing answered late; measured, not seen, and lane FW did not run. A yes-or-no for the maintainer. Row **P107-FW-LATE-WATCHERS-01**: not run. [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+### On the Developer tab with no test chips pinned, the last row ("Frozen test chips") can sit under the Open all band at the bottom of the page
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[tabs]` **On the Developer tab with no test chips pinned, the last row ("Frozen test chips") can sit under the Open all band at the bottom of the page** — **OPEN, found 2026-11-17 (plan 105 lane C2's walk tests); measured on the Deck 2026-11-19: not seen.**
+  It happens with the new "Open sections as you walk" switch off too. Since the Animations section was removed, "Logging & exports" is the last section, and it is a long one. Found in the lane's tests; no Deck run yet.
+  **Measured 2026-11-19 (plan 107):** the last row clears the band by 45.9 px at least; measured, not seen, no fix lane ran. A yes-or-no for the maintainer. Row **P107-FT-DEV-TAIL-01**: no lane ran. [Full note](../roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+### On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"
+
+**Deck 2026-12-02 (build `063dbbe27`): first try UNCLEAR** (both covered answers opened with no follow-up question and no buttons; `workshop:test-evidence/plan109-P109-G5B-COVER-UP-01.json`). **Retry in a fresh chat: FAIL.** The follow-up showed, but Down stopped on "tap to hide", then on an underlined word in the answer, then on the first button, and Up from the first button skipped the underlined word and went to "tap to hide"; the last Up left the answer. The second button was never reached and Down and Up are not mirror images (`workshop:test-evidence/plan109-P109-G5B-COVER-UP-01-try2.json`).
+
+### With a game running, + names the new chat after the game, and the empty chat is saved and counted
+
+- ★ `[chat]` **With a game running, + names the new chat after the game, and the empty chat is saved and counted** — **OPEN, seen on the Deck 2026-12-01 (plan 109 block B2, an older build); first read from the code the same day.**
+  With Deep Rock Galactic: Survivor running, + did not give "New chat, not saved yet": the header read "Deep Rock Galactic: Survivor, chat 1 of 9" and an empty chat file was saved (count 8 to 9). It was deleted afterwards through the plugin's Delete chat box. Evidence `workshop:test-evidence/plan109-P107-L1-ASK-ANYWAY-LOOK-01.json`, `workshop:test-evidence/plan109-P107-A1-ASKING-01.json`.
+  **Since then (the session's word, not rechecked on the Deck):** lane CH1 makes the screen show "not saved yet" and not count the chat, but the empty chat is still kept until it is deleted. **Deck 2026-12-02 (plan 109 block D2, build `063dbbe27`, a game running):** + gave "New chat, not saved yet" and the counter did not change (7 before and after), but the empty chat file stayed on disk (9 chat files, 8 before). Whether "swept" means gone from disk or only not counted is the maintainer's call (`workshop:test-evidence/plan109-P109-CH1-CHAT-LIST-01-c.json`). Row **P109-NEWCHAT-GAME-01** in [testing-plan-109.md](../testing-plan-109.md).
+
+### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away
+
+- ★ `[focus]` **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first** — **OPEN, a finding for the maintainer's eye, seen 2026-12-11 on the Deck (plan 110 blocks 4 and 5, build `928f0c438`); likely older than Auto, not checked.**
+  The runbook expected the ring on the first chip ("Auto · Strategy"). On the Deck it stays on the "Hide details" line and the chip is two Down presses away, with the note block in between; the same on a second try (`workshop:test-evidence/plan110-P110B-PICK-01.json`). **Against the b3 drawing (board 9, tab 7):** the drawing also leaves the ring on the line after the press, so that part matches it. The drawing reaches the first chip with one Down, so the second Down does not match it. **Block 5 (no game):** with Show details open and a 25-row Session list the ring walks every row, about 29 Downs, before it reaches the chips and the box (`workshop:test-evidence/plan110-P110B-PICK-01-b5.json`); with details closed, one Down reaches a chip and a second the box. **Picked on board 10, tab 1 (D148):** the note stays a stop (Today, nothing built for it); the long list becomes "the newest five, then Show all" (B, lane SD).
+
+### Other size watchers made in the plugin's own window may react late on the Deck
+
+- ★ `[focus]` **Other size watchers made in the plugin's own window may react late on the Deck** — **OPEN, noted 2026-11-17 (plan 106).**
+  In the plugin's own window a size change is not driven by the panel's frames, so a watcher could answer a moment late. Measured on the Deck 2026-11-20: nothing answered late. **Again on 2026-12-01 (plan 109 block C):** nothing late for 3 of the 4 watchers (the question box, the chip row and the dock); the help strip was not drawn, so one more pull on Settings or the Ollama tab would read it, or you accept 3 of 4 (evidence `workshop:test-evidence/plan109-P107-FW-LATE-WATCHERS-01.json`). A yes-or-no for the maintainer. **Waits for the help strip's reading (plan 111 block M, M4); if it is not late, the entry closes (D148 call 7).** Row **P107-FW-LATE-WATCHERS-01**. [Long notes](#other-size-watchers-made-in-the-plugins-own-window-may-react-late-on-the-deck).
+
+### On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide" (the roadmap entry as it stood before plan 111 lane CV)
+
+- ★ `[focus]` **On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"** — **VERIFY, fixed 2026-12-02 (plan 109 lane G5b, `126a1f1ed`); found on the Deck 2026-12-02 (block D1, row P109-G5-ENDING-CHOICE-01); the Deck retest of 2026-12-02 failed.**
+  Once the ring left "tap to hide" going Down, Up from the buttons landed on "Answer, part 1" and B went to the tab bar, leaving the cover open. Now Up from the first button goes back to "tap to hide". Proven by tests. **Deck 2026-12-02: first try UNCLEAR, retry in a fresh chat FAIL:** Down stopped on "tap to hide", then on an underlined word, then on the first button; Up from the first button skipped the underlined word and went to "tap to hide"; Down and Up were not mirror images (`workshop:test-evidence/plan109-P109-G5B-COVER-UP-01-try2.json`; the first try and the full walk: [the long notes](../roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0)). **Answered 2026-12-14 (board 10, tab 6, D148): Today.** Down stops on the underlined word, so it stays a stop; lane CV builds only what the Deck still shows is not so (the retry had Up skipping the word, and the fix made after it was never re-run). **Still open:** Down from the question box into a covered answer skips "tap to hide"; long ending answers are untested. Owes row **P109-G5B-COVER-UP-01** in [testing-plan-109.md](../testing-plan-109.md) (Deck).
+
+### The first Up from the top of an answer lands on Retry instead of the question (moved by plan 114)
+
+Entry, as it stood: **The first Up from the top of an answer lands on Retry instead of the question**
+
+It happens when the chat has just been drawn: after an answer finishes, or after changing chats and back (2 of 2). Once the question has been visited it is right (6 of 6). The rule is that only Left reaches Retry, and an A there asks the question again. Cause: with the answer's top on screen, `handleAnswerBubbleMoveUp` (`answerBubbleNavigation.ts`) leaves the press to Steam, and Steam enters the question's row on its first control unless it has been there before. Likely fix: name the question's text (`focusOpenQuestionText`), as Up from the Show reasoning line does. Evidence: `workshop:test-evidence/plan113-B1-UP-RETRY.json`.
+**Before the fix, 2026-12-23:** Retry 4 times of 4 after a chat change; once Retry had been visited, Up went to the question (`workshop:test-evidence/plan114-B1-UP-RETRY-BEFORE.json`).
+**Seen on a test build (`d2960bb6c419`):** Up reached the question 5 of 5 after a chat change and 3 of 3 after a new answer, but that file says FAIL, since Left did not reach Retry with the page's focus lost (`workshop:test-evidence/plan114-B7-FIRST-UP.json`). That half is the lost-focus entry below. Owes row **P114-UR** in [testing-plan-114.md](../testing-plan-114.md).
+
+### "Ask anyway" sits inside the warning's own bubble (moved by plan 114)
+
+Entry, as it stood: **"Ask anyway" sits inside the warning's own bubble**
+
+"Ask anyway" and "Open the Ollama tab" sit at the foot of the warning's bubble, and "Asking…" shows from the press. Passed in part on the Deck 2026-11-20; on 2026-12-15 the place and the reloaded look passed, and the two other colours cannot run as written (`workshop:test-evidence/plan111-P107-L1-ASK-ANYWAY-LOOK-01-1Ba.json`). [Dated notes](#ask-anyway-sits-inside-the-warnings-own-bubble-1). **Owed:** the maintainer's eye on the picture; row **P107-L1-ASK-ANYWAY-LOOK-01** in [the plan 107 test list](../testing-plan-107.md). Left from Copy on a warning now goes back to "Ask anyway" (lane FA, `2f5797f3c`, see Verify). [Long notes](#ask-anyway-sits-inside-the-warnings-own-bubble).
+
+### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel
+
+Entry: **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel**
+
+**Deck 2026-12-16 (block V2, build `ca27b38b6218`): could not run** (moondream came down in 17 seconds, too short to walk Search or reopen; a model of 3 GB or more is needed; `workshop:test-evidence/plan111-P107-X2-CANCEL-ROUTES-01-v2.json`).
+
+### The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring
+
+Entry: **The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring**
+
+**Deck 2026-12-01 (plan 109 block C): row P107-TWO-JOBS-CHIP-01 PASS** (the chip reads "2 jobs"; the ring went to the bar's Cancel right after the chip left, never null; `workshop:test-evidence/plan109-P107-TWO-JOBS-CHIP-01.json`); the Cancel's half-second wait is tests only.
+
+### "Ask anyway" shows no sign it was pressed until the question starts
+
+Entry: **"Ask anyway" shows no sign it was pressed until the question starts**
+
+**Deck's own screen 2026-12-01 (plan 109 block B2): UNCLEAR:** one ask was made and a second A did nothing (PASS), but "Asking…" was not caught (the ring left the page at the press; `workshop:test-evidence/plan109-P107-A1-ASKING-01.json`). **Deck's own screen 2026-12-15 (plan 111 block 1Ba): "Asking…" PASS** (24.5 ms after a real press, one ask made); its place against the button UNCLEAR (the box was gone by the first read; `workshop:test-evidence/plan111-P107-A1-ASKING-01-1Ba.json`).
+
+### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first
+
+Entry: **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first**
+
+**Deck 2026-12-15:** the list itself passes; the seven-press line could not hold, because a chat that has summed itself up has a "What the AI remembers" card that takes 6 presses first, and whether that stop is wanted is the maintainer's call ([long notes](../roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3); `workshop:test-evidence/plan111-P111-SD-SESSION-LIST-01.json`).
+
+### On the About tab, the "Follow system" dropdown is drawn white among dark controls
+
+Entry: **On the About tab, the "Follow system" dropdown is drawn white among dark controls**
+
+**Deck 2026-12-15:** ring on, the dropdown is dark with the line whole (pass); with the list open the button could not be read, and after B the ring went to the tab strip, not back to the dropdown (both unclear); on the outside screen with the new Steam, 2026-12-19, the open list is dark with light words, readable, and after B the ring again lands on the tab strip (the same as 2026-12-15, so not new; `workshop:test-evidence/plan111-O-NEW-STEAM-MENUS-O2.json`); your eye is the last word on the look ([long notes](../roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
+
+### The PC address box has no name a screen reader can read
+
+Entry: **The PC address box has no name a screen reader can read**
+
+**Deck 2026-12-15 (block S2):** on the Ollama tab the ring is on the box and its name reads exactly "PC address" (`workshop:test-evidence/plan111-P111-PC-ADDRESS-LABEL-s2.json`).
+
+### The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)
+
+Entry: **The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)**
+
+**Deck 2026-12-16 (plan 111 blocks Wb2 and Wc2, build `4e0f28664942`):** the popup read "about 6.9 GB in all", then 6.6 GB with the note-search model unticked, grey OK started nothing, and the press counts were 12 to OK and 13 to the card (`workshop:test-evidence/plan111-P111-W25-FIRST-RUN-STEPS.json`).
+
+### After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box
+
+Entry: **After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box**
+
+**Deck 2026-12-15 (plan 111 block 1Aa): round 1 PASS** (no loop, 12 of 12 landings visible, never on Retry; `workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-1Aa.json`). **Blocks S1 and S3, later the same day:** rounds 2, 4, 5 and 6 PASS (no loop, never on Retry, every landing visible). **Round 3 is UNCLEAR in the file:** one landing, "Answer part 1", was 94 percent visible, clipped by a box, and the S3 run did not repeat it (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-S1.json`, `workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-s3.json`). **Deck 2026-12-16 (block V1, build `ca27b38b6218`): round 3 once more, no loop, UNCLEAR:** Down reached the question box in 7 presses, never on Retry, and the "Stopped - partial answer kept." line sat above the answer. "Answer part 1" is 375 points, taller than the pane, so it showed 67 and 79 percent on two landings and took two presses; a clean reading cannot be had for a part taller than the pane, and the file leaves it to the owner (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-v1.json`).
+
+### The AI models box: four looks picked on board 11, for the Deck's own screen
+
+Entry: **The AI models box: four looks picked on board 11, for the Deck's own screen**
+
+**Passed on the Deck 2026-12-15** (`workshop:test-evidence/plan111-P111-BX-B-FOLDS.json` and the files beside it): tab 2, B folds the words first and a second B closes the box (**P111-BX-B-FOLDS**); tab 3, at Large text five whole rows (**P111-BX-LARGE-LINES**); tab 4, the PC line at Normal and Large (**P111-BX-PC-LINE**, read as card A; the maintainer can say otherwise); and the full star follows the model the next question will use (**P111-BX-STAR-AFTER-REMOVE**). **Deck 2026-12-16 (block Wb2, build `4e0f28664942`), tab 1 passed** (**P111-BX-STARTER-OUT**): with no AI model on the Deck the words "No AI model is installed yet. This downloads one that can chat, read screenshots and plan." and the button "Install the starter set" showed once, the second Down from the opening landed on the button, and five whole model rows lay below it (`workshop:test-evidence/plan111-P111-BX-STARTER-OUT.json`; B was not pressed, so closing the box was not read).
+
+### In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel
+
+Entry: **In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel**
+
+**Deck 2026-12-16 (block Z):** one A on Delete after more than a second's rest deleted the own test chat (`workshop:test-evidence/plan111-P111-CONFIRM-GAP-z.json`).
+
+### "Ask anyway" sits inside the warning's own bubble
+
+Entry: **"Ask anyway" sits inside the warning's own bubble**
+
+**Deck's own screen 2026-12-01 (plan 109 block B2): UNCLEAR:** the place inside the bubble, the ring routes, B and three Lefts, and the reloaded warning PASS; the two other character colours COULD NOT RUN (the Character row is hidden while "AI voice & personality" is off; `workshop:test-evidence/plan109-P107-L1-ASK-ANYWAY-LOOK-01.json`). **Deck's own screen 2026-12-15 (plan 111 block 1Ba): the place PASS** (button 255.6 to 287.6 inside the bubble 150.6 to 295.6, the same after leaving the chat) **and the reloaded look PASS** (`workshop:test-evidence/plan111-P107-L1-ASK-ANYWAY-LOOK-01-1Ba.json`); the two other character colours cannot run as written (the Character row opens a catalogue of characters, not three colours).
+
+### After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do
+
+Entry: **After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do**
+
+**Deck 2026-12-16 (plan 111 block V3, build `ca27b38b6218`): the same-frame half is UNCLEAR, the download half PASSES.** A recorder on the page saw one frame with "Removing", "Download knowledge base" and "Not installed" and no Update or Remove, and the "Removing" line went 34 ms later, so the line did not leave first. When Update and Remove left cannot be seen, because Quick Access is not drawn while the box is up. The download gave 2026.11.10, 38 games, the same fingerprint as before, settings unchanged (`workshop:test-evidence/plan111-P107-D2-LIBRARY-REMOVE-01-v3.json`).
+
+### An unused X-sign style is left in jobLook.ts
+
+Entry: **An unused X-sign style is left in `jobLook.ts`**
+
+**Deck 2026-12-15 (plan 111 block 2a, `workshop:test-evidence/plan111-P109-X1-DEAD-STYLE-01.json`):** the numbers pass (card 110 high, bar 56, the word Cancel on both).
+
+### A kept half answer could end with a stray mark, such as a lone bold mark
+
+Entry: **A kept half answer could end with a stray mark, such as a lone bold mark**
+
+**Deck 2026-12-16 (block V1, build `ca27b38b6218`): the result is clean but UNCLEAR as proof.** After one real Stop in the middle of a bold item, the kept text on screen and in the saved chat ended "* [Charm Name 7", with no lone mark and no word lost. The raw text before the cut is not logged, so the cut inside a mark is inferred from the line above, not seen (`workshop:test-evidence/plan111-P111-PARTIAL-STRAY-MARK-v1.json`).
+
+### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all
+
+Entry: **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all**
+
+**Deck 2026-12-15 (plan 111 block 1Ab): row CANCEL1118-PULL-EARLY could not run, a third night** (the plugin restarts a frozen Ollama after about 17 seconds, so the waiting steps cannot be stretched; `workshop:test-evidence/plan111-CANCEL1118-PULL-EARLY-1Ab.json`). It is on the yes-or-no list in [testing-plan-111.md](../testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no).
+
+### After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box (plan 112, third pass)
+
+Entry: **After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box**
+
+Down from a stopped answer now goes on to the chips and the question box, never back up to Retry; the three small gaps that followed (Up from the chips, Down from Copy, Left from Copy on a warning) were fixed and passed on the Deck 2026-12-02 (plan 109 lane FA, row P109-FA-STOPPED-GAPS-01, `workshop:test-evidence/plan109-P109-FA-STOPPED-GAPS-01.json`). Row **P107-FL-STOPPED-DOWN-01** in [the plan 107 test list](../testing-plan-107.md): passed on the Deck 2026-11-20 by the session's reading, with the driver's "unclear" note kept. [Long notes](#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box).
+
+[Dated notes](#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box-1). **Deck 2026-12-16 (block V1, build `ca27b38b6218`): round 3 once more, no loop, UNCLEAR:** Down reached the question box in 7 presses, never on Retry, and the "Stopped - partial answer kept." line sat above the answer. "Answer part 1" is 375 points, taller than the pane, so it showed 67 and 79 percent on two landings and took two presses; a clean reading cannot be had for a part taller than the pane, and the file leaves it to the owner (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-v1.json`). **Still owed:** a clean round 3 reading. The session's list counts six passes, the files count five passes and one unclear. On the checks page for your yes or no (2026-12-16). **Deck 2026-12-01 (plan 109 block A2): UNCLEAR overall** (five of six rounds passed; [long notes](../roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
+
+### Some back-end tests failed once for reasons that are not bugs in the plugin (plan 112, third pass)
+
+Entry: **Some back-end tests failed once for reasons that are not bugs in the plugin**
+
+**2026-12-22:** (1) is fixed (`d30d46f83`) and so is (4) (`6bbdfc8da`). Still open: (2), (3), (5) and (6).
+
+(1) In `FreshScreenshotChip.ownCapture.test.tsx` ("a press between two tries stops the move") the test really waits 120 ms (line 200) and failed once on a busy PC: use the test's own clock. (2) A settings-file test (the retired Steam key in `test_settings_service`, and `test_delete_model_cleans_routing_orders`, which runs through `tests/plugin_settings_file_harness.py`) failed once on Windows with "Access is denied" while `settings.json.tmp` was renamed under load (`settings_service.py`, lines 551 to 556 and 599 to 604). (3) `test_ollama_ask_service.py` and `test_ollama_memory_guard.py`, run as a pair, give two errors about a missing Decky setting; each passes alone and the whole set passes. (4) `MainTabChatTranscript.coveredEndingChoice.test.tsx` fails in some shuffled orders. (5) `test_ollama_deaf_steps_cancel.py`, "a stop during the systemd wake up ends the run as cancelled": wants the run to end within 2.5 seconds of real time (line 125) and took 3.0 on a busy PC, with two full checks running side by side (2026-12-20 05:36). Fix: a stand-in clock, or compare with the wait it must cut short. (6) `test_voice_engine_hardening.py`, "a real folder this user owns is put back as before": `old_engine()` runs twice in the one test (once for `before`, once inside `crash_with_the_old_engine_aside`), and each run writes the time to the second into the engine's record. When the clock ticks over in between, the two differ (05:42:56 against 05:42:57). Fix: take `before` from the one engine that is really set aside, or hold the clock still.
+
+### On the About tab, the "Follow system" dropdown is drawn white among dark controls (plan 112, third pass)
+
+Entry: **On the About tab, the "Follow system" dropdown is drawn white among dark controls**
+
+Measured on the Deck 2026-12-14: the white fill is Steam's own look for a button with the ring on it, not bonsAI's code (`workshop:test-evidence/plan111-P111-M9-ABOUT-DROPDOWN-PAINT.json`). Your pick (board 10, tab 6, A): dark like the controls around it, with the ring drawn outside the edge like the link buttons'. It overrides Steam's colour on Steam's own control, so a Steam update can undo it. **Owed:** two Deck pictures, ring on and off, row **P111-LK-DROPDOWN-01**, and the look check **QA-LOOK-01** in [testing-manual.md](../testing-manual.md). **Deck 2026-12-15:** ring on, the dropdown is dark with the line whole (pass); with the list open the button could not be read, and after B the ring went to the tab strip, not back to the dropdown (both unclear); on the outside screen with the new Steam, 2026-12-19, the open list is dark with light words, readable, and after B the ring again lands on the tab strip (the same as 2026-12-15, so not new; `workshop:test-evidence/plan111-O-NEW-STEAM-MENUS-O2.json`); your eye is the last word on the look ([long notes](../roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). [Dated notes](#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls).
+
+### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first (plan 112, third pass)
+
+Entry: **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first**
+
+The Session box now lists the newest five questions and a line "Show all 25"; A on it shows every question with the ring on the first one that was hidden. The note between "Hide details" and the chips stays a stop (D148, board 10, tab 1: Today; nothing built for it). Before: about 29 Downs for a 25-row list (`workshop:test-evidence/plan110-P110B-PICK-01-b5.json`). **Deck 2026-12-15:** the list itself passes; the seven-press line could not hold, because a chat that has summed itself up has a "What the AI remembers" card that takes 6 presses first, and whether that stop is wanted is the maintainer's call ([long notes](../roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3); `workshop:test-evidence/plan111-P111-SD-SESSION-LIST-01.json`). Owes row **P111-SD-SESSION-LIST-01** (the Deck): fewer than 29 presses from the Session chip to the question box. Earlier notes: [Long notes](../roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k1). [Dated notes](#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away-with-a-long-session-list-the-ring-walks-all-of-it-first). On the checks page for your yes or no (2026-12-16).
+
+### Code nothing uses: a colour function, one focus name, two leftover props, unused imports, and an old branch (plan 112, third pass)
+
+Entry: **Code nothing uses: a colour function, one focus name, two leftover props, unused imports, and an old branch**
+
+`tierBackground` (`contextChipsFromSnapshot.ts`, line 122) is called only by its own test. The focus name `session-context-strip` is taken in `liveTurnFocusGraph.ts` (line 553) but nothing registers it, so that Steam hand-over never runs. `onApplyTier2MultimodalPolicy` is handed to the where-the-AI-runs section, which never reads it. `onMoveDownFromRemove` (`KnowledgeBaseSection.tsx`, line 209) says itself it is unused. Unused imports in `main.py` (`base64`, `Tuple` and six more) and `game_ai_request.py`. The `DECKY_SANDBOX_ROOT` branch in `power/tdp_service.py` (line 32) is used only by `tests/test_tdp_service.py`. The style rule `.bonsai-save-chat-desktop-row` (`src/styles/sections/section-6.ts`, line 493) is drawn by nothing any more; two tests check that it is absent (`MainTabChatTranscript.turnHeaders.test.tsx`). `DeckFocusSlider.tsx` keeps the props `thumbFocusedExternal` and `thumbEditingExternal` (lines 258 and 259) and header words about a focus "bridge" above the slider; no caller passes the props (searched 2026-12-20), so check the header against how the sliders are wired now. Fix: remove each, then run all gates.
+
+### While an answer is being written, the page jitters and flickers as it scrolls (plan 112, third pass)
+
+Entry: **While an answer is being written, the page jitters and flickers as it scrolls**
+
+The page now follows a writing answer line by line instead of in hops every 0.4 seconds, and no longer pulls back when the answer gets shorter for a moment. On the Deck 2026-12-11 (build `928f0c438`), over 150 samples in 15 seconds the page never stepped back, and the longest pause between steps was about 0.43 seconds (row **P110-JITTER-AFTER**, `workshop:test-evidence/plan110-P110-JITTER-AFTER.json`). **Block 5 (no game):** 0 step-backs in 31 steps ([long notes](../roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). **Still owed: your eyes on the film.** It also shows two jumps outside the writing: the page goes back 615 px when you press Enter, and settles 360 px up when the answer ends. Related: the finish-of-answer flicker fixed in plan 93 ([closed entry](roadmap-bugs-fixed.md#when-an-answer-finishes-streaming-the-screen-flickers-and-then-jumps-to-the-end-closed-2026-10-14)).
+
+### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all (plan 112, third pass)
+
+Entry: **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all**
+
+Now a watcher ends a download whether or not it prints, and waking Ollama and the keys warm-up hear a Cancel; two slow steps are left uninterrupted on purpose. A Cancel part way and an early Cancel both passed on the Deck. **Deck 2026-12-15 (plan 111 block 1Ab): row CANCEL1118-PULL-EARLY could not run, a third night** (the plugin restarts a frozen Ollama after about 17 seconds, so the waiting steps cannot be stretched; `workshop:test-evidence/plan111-CANCEL1118-PULL-EARLY-1Ab.json`). It is on the yes-or-no list in [testing-plan-111.md](../testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). [Dated notes](#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all-1). [Long notes](#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all).
+
+### In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel (plan 112, third pass)
+
+Entry: **In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel**
+
+Nothing was cleared or deleted in any run: three fast As 80 and 100 ms apart, and A held for 2 seconds, on "Clear cache..." and on "Delete chat" of an own empty chat (`workshop:test-evidence/plan111-P111-CONFIRM-GAP-s4.json`). **The file says FAIL** against the step list's line "the box stays open": the second fast A lands on Cancel, which reacts at once by the maintainer's rule, so the line was wrong. [Dated notes](#in-every-are-you-sure-box-the-ring-starts-for-a-moment-on-the-button-that-wipes-before-it-moves-to-cancel). **Still owed:** no press was shown landing inside the half second, and the rig cannot make one. It is on the maintainer's yes-or-no list ([testing-plan-111.md](../testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no)). Row **P111-CONFIRM-GAP**. [Earlier detail](roadmap-bugs-fixed.md#sweep-k6-closes)
+
+### The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine) (plan 112, third pass)
+
+Entry: **The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)**
+
+The popup now gives the real totals. The whole first-time setup passed on the Deck 2026-11-20; row **P105-FIRST-RUN-STEPS-01** passed again on 2026-12-02 (plan 109 block W2) and keeps only the second language owed. [Dated notes](#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine-1). **Still owed:** the second language. It has not been made: reading the code shows no translated words for this popup, and the Deck's language was never switched (`workshop:test-evidence/plan111-P111-W25-SECOND-LANGUAGE.json`). On the checks page for your yes or no (2026-12-16). [Long notes](#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine).
+
+### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel (plan 112, third pass)
+
+Entry: **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel**
+
+Down from the last control lands on a whole Cancel and Up returns: on Permissions, on Search in one shape, and on About from the last link and from the QR code (`workshop:test-evidence/plan111-P107-X2-CANCEL-ROUTES-01-second-half-2b.json`). A close and reopen with the job running kept the card and a drawn ring (block P11b). [Dated notes](#on-search-permissions-and-about-the-d-pad-could-not-reach-the-download-bars-cancel-1). **Still owed:** Search with no match and with a note open, and a reopening with the ring on Cancel (it did not go back to Cancel by itself). Unproven, for the maintainer: Permissions under parental controls. Row **P107-X2-CANCEL-ROUTES-01** in [testing-plan-107.md](../testing-plan-107.md). [Earlier detail](roadmap-bugs-fixed.md#sweep-k5-closes)
+
+### Possible faults the new D-pad tests point at, none seen (plan 113)
+
+Entry: **Possible faults the new D-pad tests point at, none seen**
+
+Noted 2026-12-22 by plan 113's test helpers. None has been seen, and none is fixed.
+
+- (a) After yes on "Update Ollama?" the rebuilt tab may show Update for up to about 1.5 seconds, and an A then would open the box again.
+- (b) A Search row that moves up the list could give a dead press if Steam fills a navigation node only once.
+- (c) A screenshot finishing while the paperclip's menu is open may pull the highlight to the first row.
+- (d) An answer replaced while the panel has lost focus could put the highlight on Retry instead of the question's text.
+
+### On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)
+
+The reply streamed as plain text with no cover at any point. It was only in the hand-testing pages: row
+**HADES-UNNAMED-STREAM-01** in [testing-manual.md](../testing-manual.md);
+`workshop:test-evidence/plan61-HADES-UNNAMED-STREAM-01-retry2.json`.
+
+**Measured again 2026-12-23:** the file says UNCLEAR, the auditor reads 2 of 2 as good; nothing to fix then. Three more
+questions were owed before it could close (`workshop:test-evidence/plan114-B1-HADES.json`).

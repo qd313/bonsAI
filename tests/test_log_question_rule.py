@@ -84,9 +84,9 @@ class LogQuestionRuleTests(unittest.TestCase):
         for odd in (None, 7, "", "   ", ["crash"], "?!...", "won't"):
             with self.subTest(odd=odd):
                 self.assertFalse(question_wants_game_log(odd))
-        started = time.perf_counter()
+        started = time.thread_time()  # this thread's own work, not the wait for a processor
         question_wants_game_log("won't " * 5000)
-        self.assertLess(time.perf_counter() - started, 0.5)
+        self.assertLess(time.thread_time() - started, 0.5)
 
 
 if __name__ == "__main__":

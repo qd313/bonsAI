@@ -3,7 +3,8 @@
  *
  * Purpose: Styles the right-aligned bubble that holds a person's own
  * question in the transcript: its shape and background, the small Retry
- * icon tucked into its bottom-left corner, the single-line title at rest,
+ * icon tucked into its bottom-left corner, the picture sign on its upper
+ * right one (pictureBadge.tsx's own rules, folded in), the single-line title at rest,
  * and the wrapped, five-line-capped title once the bubble is open with a
  * fade on its last line when the question runs longer than that. A closed question that is cut
  * short fades at its right edge, in place of its dots, while the controller ring is on it.
@@ -15,6 +16,7 @@
  * the row of buttons underneath an answer (replyActionsRow.ts).
  */
 import { textPx } from "../../../styles/textPx";
+import { buildPictureBadgeSection } from "./pictureBadge";
 
 /**
  * In: nothing -- every value here is a fixed string or read from a CSS
@@ -174,6 +176,7 @@ export function buildQuestionBubbleSection(): string {
           ) !important;
           color: #e8eef4 !important;
         }
+${buildPictureBadgeSection()}
         .bonsai-scope .bonsai-chat-turn-row-title {
           display: block !important;
           font-size: ${textPx(11)} !important;
@@ -230,6 +233,20 @@ export function buildQuestionBubbleSection(): string {
             #000 calc(100% - 1.3em),
             transparent 100%
           ) !important;
+        }
+        /* The chat's last question while it is closed ends the page. Its frame stands 4 px outside it, and the bottom bar
+           cut the frame's lower line off with the page at its end. The room is the bar's own fade (section-6.ts). */
+        .bonsai-scope .bonsai-chat-turn-slot:last-child > .bonsai-chat-turn-row-header--collapsed:last-child {
+          margin-bottom: 18px !important;
+        }
+        /* The frame round the row the highlight is on, drawn by the row because Steam's own is off on it
+           (buildTurnHeaderElement.tsx): Steam's was placed once and stayed behind when A moved the row. It
+           moves with the row, and the chat's scroll box and the bottom bar clip it like the words. The
+           same look as the frame round an answer's part (answerBubble.ts). */
+        .bonsai-scope .bonsai-chat-turn-row-header:not(.bonsai-chat-turn-row-header--with-retry).gpfocus,
+        .bonsai-scope .bonsai-chat-turn-row-body.gpfocus {
+          outline: 2px solid rgba(255, 255, 255, 0.5) !important;
+          outline-offset: 2px !important;
         }
         /*
          * A CLOSED question that is cut short ends in three dots at rest, and while the controller

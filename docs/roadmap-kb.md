@@ -11,9 +11,7 @@ Same house rules as the roadmap (five lines an entry, stars ascending in each li
 
 Architecture: [knowledge-base.md](knowledge-base.md). The agreed answer-quality work: [plan 30](planning/30-kb-answer-quality-plan.md).
 
-**Where things stand (2026-11-16, counted that day from the files).** The library people can download is **2026.11.10**; the library 2026.11.16 is a test build and is **not published**. The source holds **932 notes** (the seed's 414 plus 518 in 35 notes files), **185 tips** and **351 glossary terms**; **37 of the 38 games** have labelled short-line notes (only Hades has none: Phase 5 is closed with it left out). The back-end crash fix of 11 November passed on the Deck 2026-11-15 (row P104-KB-THREADS-01). The full paragraphs, word for word: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
-**The Deck at the end of plan 104 (2026-11-16, after block DR, the put-back):** plugin build `e11d8d05ee2a`, the published library 2026.10.25, Ollama 0.40.16 (a downgrade is your call), the Deck otherwise put back as it was. Full paragraph, word for word: [Detail](roadmap-kb-details.md#plan-107-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
-**Since then (checked 2026-11-20):** the Deck's library moved to 2026.11.10 on 2026-11-20 (the maintainer's yes, D144 answer 1), and the plugin build there is `794f77093` (dist hash `f34d4993c5ff`) since about 11:20 that day (`07d48537d` for the morning's checks). [Earlier note](roadmap-kb-details.md#where-things-stood-2026-11-19-plan-112-third-pass)
+**Since 2026-12-26 people can download library 2026.12.25** (published with 0.7.0; numbers in [knowledge-base.md](knowledge-base.md)). **Where things stood (2026-11-16, counted that day from the files).** The library people could download was **2026.11.10**; the library 2026.11.16 was a test build. The source holds **932 notes** (the seed's 414 plus 518 in 35 notes files), **185 tips** and **351 glossary terms**; **37 of the 38 games** have labelled short-line notes (only Hades has none: Phase 5 is closed with it left out). The back-end crash fix of 11 November passed on the Deck 2026-11-15 (row P104-KB-THREADS-01). The full paragraphs, word for word: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
 
 ## Calls waiting on you
 
@@ -30,29 +28,30 @@ Architecture: [knowledge-base.md](knowledge-base.md). The agreed answer-quality 
 - **A pile of old backups is left on the Deck and on this PC (about 8.4 GB on the Deck)** — **DONE 2026-12-20 (the maintainer: "clear them, keep at least 2 or whatever makes sense"); a small rest stays open.**
   On the Deck 57 old items (8.1 GB) went to the trash and the two newest full backups stay (plan 109's and plan 110's, with their notes and logs); on this PC 23 items (1.1 GB) went to the Recycle Bin and plan 111's last backup, plan 112's and the old Decky 3.3.1 stay. Both trashes are not emptied, so nothing is lost yet.
   **Still open:** not touched, because the question did not name them: three folders in the PC's home folder (p105-standin-backup, p107-deck-backup, p107-standin-backup, about 0.5 GB), a few leftovers of filming and of plan 109 in the Deck's home folder (names starting with bonsai-filming, p109-rag, p109-seed, p109-voice), and the two real screenshots in Deep Rock Galactic: Survivor's folder. [Long notes](roadmap-kb-details.md#a-pile-of-old-backups-is-left-on-the-deck-and-on-this-pc-about-84-gb-on-the-deck-plan-112-third-pass)
-- **Left 4 Dead 2: players get the new note words only when the new library is published** — **OPEN, raised 2026-12-02 (plan 109 sweep 4).** The three questions that lost their note passed on the Deck with this session's test library (2026.12.02), not the published one (2026.11.10), which is back on the Deck. Until the new library is published, players still have the old note words.
+- **New notes built for package 28 wait for your word** — **OPEN, asked 2026-12-26 (plan 118); built, not joined.**
+  Portal 2 who's who and gels, Grubs, "hit harder", "get armor back", the SD card and American spellings. Yours to say: the Portal 2 words,
+  and whether one test question fewer is fine (1,252 of 1,335 against 1,253).
 - **Four note titles name a late Paper Mario boss** — **OPEN, raised 2026-11-16 (plan 104).** Four note titles name a boss from late in Paper Mario. Decide whether they stay as they are.
 - **Ten notes left on the checks page that nobody has answered** — **OPEN, found 2026-11-10 (plan 103).** None was changed. The list is in `workshop:planning/103-kb-wave-six-finish-the-half-done-phases.md` (the paragraph "Ten notes you left on the checks page that nobody has answered").
 
 **Answered:** the thirty-one calls of 2026-11-14 ([D141](audit/maintainer-decisions-locked.md#d141--locked-2026-11-14-raised-2026-11-14--plan-104-the-knowledge-base-wave-seven-the-thirty-one-calls)) and the answers of 10 and 11 November: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
 
-Five more answered calls (2026-11-14 to 2026-12-15) were moved on 2026-12-19: [see them](archive/roadmap-trimmed-2026-10-roadmap-kb.md#answered-calls-moved-from-roadmap-kbmd-2026-12-19-plan-112-step-2).
+Five more answered calls (2026-11-14 to 2026-12-15) were moved on 2026-12-19: [see them](archive/roadmap-trimmed-2026-10-roadmap-kb.md#answered-calls-moved-from-roadmap-kbmd-2026-12-19-plan-112-step-2). Older notes on where the Deck stood, and one more answered call: [27 December](archive/roadmap-trimmed-2026-10-roadmap-kb.md#older-notes-and-one-done-call-moved-2026-12-27-plan-118-fourth-sweep).
 
 A new call lands here, one line, with what it decides. Every call already made is
 written up in full in [the locked decisions file](audit/maintainer-decisions-locked.md).
 
 ## Bugs
 
-- ★ `[KB]` **Ordinary questions answered the Speed way get no "No close match in my notes" line** — **OPEN, found 2026-12-24 (plan 117); as in 0.6.0.**
-  An answer can guess with nothing saying so. A boss without a note does get the line on Auto and Quick.
-- ★ `[KB]` **Under the right game a wrong note can still attach with no "No close match" line** — **OPEN, found 2026-12-24 (plan 117).**
-  "Grubfriend" got the nail upgrade note.
-- ★ `[KB]` **God of War typed with no game running is not known** — **OPEN, found 2026-12-24 (plan 117).**
-  One word is missing from the list of other games that can be named.
+- ★ `[KB]` **Ordinary questions answered the Speed way get no "No close match in my notes" line** — **PARTIAL, found 2026-12-24 (plan 117); as in 0.6.0.**
+  An answer can guess with nothing saying so. A Quick answer now has the line when you name a thing no note names (`ea0715e30`, a trial; row **T2-NO-MATCH**).
+  **Left:** ordinary questions that name nothing, and a question that finds no note at all.
+- ★ `[KB]` **Under the right game a wrong note can still attach with no "No close match" line** — **PARTIAL, found 2026-12-24 (plan 117); the achievement button is fixed (`44c3220bc`).**
+  "Grubfriend" got the nail upgrade note. Pressing a missing achievement now leaves such a note out (row **T2-ACHIEVEMENT**).
+  **Left:** typed questions were not looked at.
+  **27 December:** the achievement half passed on the Deck, row T2-ACHIEVEMENT (`workshop:test-evidence/plan118-T2-ACHIEVEMENT.json`).
 - ★ `[KB]` **No note is attached for "make my weapon hit harder" or "get armor back"** — **OPEN, found 2026-12-24 (plan 117).**
   The first in Hollow Knight, the second in DOOM Eternal.
-- ★ `[KB]` **Two numbered games would be taken for their plain names before notes are added for them** — **OPEN, noted 2026-12-23 (plan 114, the auditor on lane YS2).**
-  "Final Fantasy III (USA)", "Final Fantasy II (USA)" and "Super Mario Bros. 2 (Japan)" are other games than the plain names. Guard them first.
 - ★ `[KB]` **"Propulsion Gel" is underlined on "Gel" only** — **OPEN, found 2026-12-24 (plan 114).**
   Both gels need their full names as other forms. Players see it with the next published library.
 - ★ `[KB]` **One wording in three with loose notes gets no honesty line** — **OPEN, found 2026-12-23 (plan 114, Deck block 2).**
@@ -61,12 +60,21 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   "My game will not start under Proton, what should I try first", 0.6.0 with the trial library 2026.12.25 (`workshop:test-evidence/plan117-C10-ASKFIRST-A.json`). Nobody has judged whether the answer itself was right.
 - ★ `[KB]` **A question about who a Portal 2 name is gets a wrong answer, with the notes on and off** — **OPEN, found 2026-12-24 (plan 114).**
   A note is missing or is not used (`workshop:test-evidence/plan114-BG-STORY-BUTTONS.json`, ninth test build `e946aaea47a7`).
+  **2026-12-26:** the new note built for this (not joined) would make the button say "Wheatley the core".
 - ★ `[KB]` **The AI mixes up one of Portal 2's gels** — **OPEN, found 2026-12-24 (plan 114).**
   Seen in an answer about the gels (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`).
-- ★ `[KB]` **Note cards show "Desktop_mode" and "Steam_input" with the underscore** — **OPEN, found 2026-12-25 (plan 117).**
-  Seen on a note card (`workshop:test-evidence/plan117-C5-FOLD-CARD.json`).
 - ★ `[KB]` **With the notes off, an answer put a place of another game into Hollow Knight** — **OPEN, found 2026-12-25 (plan 117).**
   Nothing said it was not from the notes (`workshop:test-evidence/plan117-C5-NOTES-WORDS.json`).
+- ★ `[KB]` **The tap-to-explain texts still hold about 43 British spellings** — **OPEN, found 2026-12-26 (plan 118).**
+  The pass over the notes did not cover them.
+- ★ `[KB]` **After 3 seconds the meaning search gives way to the word search without saying so** — **OPEN, found 2026-12-26 (plan 118).**
+  Then a note can be missed on a busy machine. Seen while measuring on the PC.
+- ★ `[KB]` **Beside a game with no story, a word such as "pure hades" brings in that story game's notes** — **OPEN, found 2026-12-26 (plan 118).**
+  `spoiler_title_profiles.py:230`.
+- ★ `[KB]` **With no game running, a boss name alone picks no game, so no note comes** — **OPEN, found 2026-12-26 (plan 118).**
+  `knowledge_base_game_match.py:51`.
+- ★ `[KB]` **Two answers seen wrong while measuring: the Red Dead 2 pelts and Brotato's "harvesting"** — **OPEN, found 2026-12-26 (plan 118).**
+  "The fence" for the Trapper; a stat called an action.
 - ★★ `[KB]` `[reply]` **"How do I free up space on my SD card?" says to move games onto the card** — **OPEN, found 2026-12-26 (plan 117).**
   AI on the Deck, once. The right advice, removing games you do not play, stands third. The answer keeps saying "the local knowledge base", and the question was taken for a crash or log question (`workshop:test-evidence/plan117-H12-ANSWER-AUTO.json`).
 - ★ `[KB]` **Hollow Knight: no note on Grubs, so the AI calls them enemies** — **OPEN, found 2026-12-26 (plan 117).** Same file.
@@ -88,6 +96,13 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
   Small: that spelling found nothing. The game's other names still work.
   Owes row **P114-YS** in [testing-plan-114.md](testing-plan-114.md).
   **2026-12-24:** row P114-YS passed with the Yoshi name. This spelling was not asked on the Deck.
+- ★ `[KB]` **God of War typed with no game running is not known** — **VERIFY, fixed 2026-12-26 (`7d69208e6`); found 2026-12-24 (plan 117).**
+  One word was missing from the list of other games that can be named. No Deck row of its own: tests on the PC
+  (row **T2-TROLL** asks the question beside Hollow Knight).
+- ★ `[KB]` **Two numbered games would be taken for their plain names before notes are added for them** — **VERIFY, fixed 2026-12-26 (`8f9fb42a7`); noted 2026-12-23 (plan 114).**
+  "Final Fantasy III (USA)", "Final Fantasy II (USA)" and "Super Mario Bros. 2 (Japan)" keep their tag now. No library note exists for them, so no Deck row.
+- ★ `[KB]` **The "No close match" check treats British and American spelling as two words** — **VERIFY, fixed 2026-12-26 (`c9363033b`); found 2026-12-26 (plan 118).**
+  The search treated them as one already, and the check now does too. No Deck row: tests on the PC.
 - ★★ `[KB]` **"Works with the released plugin" is not proven** — **OPEN, raised 2026-11-16 (plan 104, "Not to be called done").** No errors in 1,464 questions with the new library on the released plugin's code. About sixty questions attach different notes (62 by set, 66 by order), and nobody has judged them. It matters on the day the library is published: check it then, on the Deck.
 - ★★★ `[KB]` **After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes** — **VERIFY, fixed 2026-11-20 (plan 107 lane KC, switched ON in `7d8e5667d`); the typo half fixed 2026-12-14 (plan 111 lane KV, `517938d3a`, `04d9fbeb8`) and passed on the Deck 2026-12-15. Was OPEN, found 2026-11-10 (Deck check P103-HONEST-02, 1 of 2; also seen in the PC measurement when the sentence was forced).** A made-up boss, "Grimthak", got the right opening, then advice borrowed from the nearby Dreadnought notes (`workshop:test-evidence/plan103-P103-HONEST-02.json`). **Still owed:** the honest opening on a made-up name (row **P109-KH1-HONEST-OPENING-01** in [testing-plan-109.md](testing-plan-109.md)), **P111-K-BORROWED-01** (not run, skipped on the session's order, `workshop:test-evidence/plan111-P111-K-BORROWED-01.json`) and **P107-KC-BORROWED-ADVICE-01** in [testing-plan-107.md](testing-plan-107.md). Lane KC's fix is switched on (the maintainer was told and can ask for it off). [Long notes](roadmap-kb-details.md#after-the-honest-no-notes-opening-the-reply-can-still-give-advice-borrowed-from-the-loosely-matching-notes-plan-112-third-pass)
   **2026-12-23:** P109-KH1-HONEST-OPENING-01 passed on the Deck (marked in 2 of 3 wordings), confirmed by the auditor (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`).

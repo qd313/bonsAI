@@ -25,7 +25,7 @@ question belongs to a chat; the caller has already resolved that before calling 
 import asyncio
 from typing import Any, Optional
 
-from backend.ask.live_lines_above import summary_mark_of_a_stopped_answer
+from backend.ask.live_lines_above import ending_mark_of_a_stopped_answer, summary_mark_of_a_stopped_answer
 from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats.chat_slot_service import (
     append_turn as chat_append_turn,
@@ -198,6 +198,7 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
         # For the chat file only: the clear empties the screen's own record right after this.
         "transparency": details_of_a_stopped_answer(plugin, rid, words),
         "chat_summary": summary_mark_of_a_stopped_answer(plugin, rid, words),
+        "asked_entity": ending_mark_of_a_stopped_answer(plugin, rid),
         "app_id": str(state.get("app_id") or ""),
         "outcome": "stopped",
         # An unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the

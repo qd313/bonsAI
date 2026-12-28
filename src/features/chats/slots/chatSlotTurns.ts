@@ -18,6 +18,10 @@
  * comes back from it.
  *
  * Gotchas:
+ *   - A question marked `no_game` (asked with no game running) is not labelled with the chat's starting game, unless
+ *     its answer holds a spoiler cover (`startingGameFor`). The rules below are for turns saved before the mark.
+ *   - A pair labelled with the chat's starting game is marked as a guess (`appIdGuessed`, `appNameGuessed`): a
+ *     question asked with no game running, or from an emulator with no Steam number, saves no number.
  *   - Which game a restored pair gets labelled with is a best guess for old saves. The current game
  *     is read first from the answer itself, then from the question if the answer does not have it (an
  *     answer saved before this field existed, or a cancelled question whose answer record never got
@@ -49,6 +53,8 @@ type SavedTurnWithReasoning = ChatSlotTurn & { reasoning?: unknown };
 export type CollapsedTurnsResult = {
   collapsed: AskThreadCollapsedTurn[];
   pendingQuestion: string | null;
+  /** How many screenshots went with that question, for the picture sign on its bubble. */
+  pendingPictures: number;
 };
 
 /**
@@ -82,6 +88,18 @@ function turnAppName(
   );
 }
 
+/* The game to guess for a pair that saved none. None for a question asked with no game running (the back end marks
+   it), so "this game" never means the chat's starting game there. An answer holding a cover is filed as before: the
+   game's name takes part in deciding which covers open, and nothing here may open one. */
+function startingGameFor(assistant: ChatSlotTurn, question: ChatSlotTurn, id: string, name: string): [string, string] {
+  return question.no_game === true && !/spoiler/i.test(assistant.text) ? ["", ""] : [id, name];
+}
+
+/* Is what the two functions above give the chat's starting game, because neither turn saved its own? */
+function isGuess(own: (string | undefined)[], fallback: string): true | undefined {
+  return (!own.some((value) => (value || "").trim()) && Boolean(fallback.trim())) || undefined;
+}
+
 /* In: a saved chat's turns, and the game to fall back on for a pair that names none. Out: its question-and-answer pairs,
    and a last question still without an answer, kept apart. */
 export function turnsToCollapsedTurns(
@@ -96,6 +114,7 @@ export function turnsToCollapsedTurns(
     if (turn.role === "user") {
       pendingQ = turn;
     } else if (turn.role === "assistant" && pendingQ) {
+      const [startId, startName] = startingGameFor(turn, pendingQ, fallbackAppId, fallbackAppName);
       collapsed.push({
         id: pendingQ.id,
         // The id above is the question's. The answer's own is what its "Did it work?" marks are saved by.
@@ -109,11 +128,14 @@ export function turnsToCollapsedTurns(
         // sends store it; a plain typed question saves "" and the header falls back to the text).
         questionDisplay: (pendingQ.display_text || "").trim() || undefined,
         // So asking it again, also after a restart, takes the picture along. No game id is saved with one.
-        attachments: pendingQ.attachment_refs?.map((ref) => ({ ...ref, app_id: "" })),
+        // "None" is said as an empty list: left open, a button looks for the picture of an older question.
+        attachments: (pendingQ.attachment_refs ?? []).map((ref) => ({ ...ref, app_id: "" })),
         answer: turn.text,
         transparency: turn.transparency ?? null,
-        appId: turnAppId(turn, pendingQ, fallbackAppId),
-        appName: turnAppName(turn, pendingQ, fallbackAppName),
+        appId: turnAppId(turn, pendingQ, startId),
+        appName: turnAppName(turn, pendingQ, startName),
+        appIdGuessed: isGuess([turn.app_id, pendingQ.app_id], startId),
+        appNameGuessed: isGuess([turn.app_name, pendingQ.app_name], startName),
         // Unlike appId/appName, no question or slot fallback: the backend only knows the named
         // thing once the question has been run, so it is only ever recorded on the assistant
         // turn. "" for a turn saved before this field existed, or one that named nothing.
@@ -158,6 +180,7 @@ export function turnsToCollapsedTurns(
     // The pending question is pure display (the thread header while an answer is still owed),
     // so the friendly caption wins here outright.
     pendingQuestion: pendingQ ? (pendingQ.display_text || "").trim() || pendingQ.text : null,
+    pendingPictures: pendingQ?.attachment_refs?.length ?? 0,
   };
 }
 

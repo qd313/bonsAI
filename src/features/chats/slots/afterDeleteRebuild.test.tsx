@@ -5,10 +5,10 @@
  *          closes" are run, since the Deck has not said which it is. Without the fix, test 1 fails only
  *          "as the box opens", with the Deck's own symptom (the old screen is already gone when Delete is
  *          pressed); tests 2 and 3 fail both ways:
- *          1. At ten chats, New chat, a pick, then Delete: the picked chat is gone and the NEW empty chat is
- *             the one open ("not saved yet", nothing in the thread), the ring on the chat's name, and Down
- *             from the name reaches the question box. Before the fix the screen came back on the chat that
- *             was open before (the Deck showed "test three" again).
+ *          1. At ten chats, New chat, a pick, then Delete: the picked chat is gone and a new chat is on
+ *             screen ("not saved yet", nothing in the thread; none is saved until it is asked in), the ring
+ *             on the chat's name, and Down from the name reaches the question box. Before the fix the screen
+ *             came back on the chat that was open before (the Deck showed "test three" again).
  *          2. The delete icon on the OPEN chat, then Delete: the name row is drawn with a chat that exists
  *             (the next one, the one the code chooses), the deleted chat's words are not on screen, the
  *             ring is on the chat's name and Down reaches the question box. Before the fix the panel came
@@ -118,7 +118,7 @@ const TEN = ["one", "two", "three", "four", "five", "six", "seven", "eight", "ni
 describe.each<RebuildWhen>(["as the box opens", "as the box closes"])(
   "the plugin screen is rebuilt %s",
   (when) => {
-    it("at ten chats, New chat then a pick then Delete: the new empty chat is open and the ring is on the name", async () => {
+    it("at ten chats, New chat then a pick then Delete: a new chat is on screen and the ring is on the name", async () => {
       const w = await openWorld(when, TEN, "two");
       expect(w.nameShown()).toContain("two, chat 2 of 10");
       expect(w.threadShown()).toBe("Question in two");
@@ -137,8 +137,8 @@ describe.each<RebuildWhen>(["as the box opens", "as the box closes"])(
       await advance(2000);
 
       expect(fakeChatIds()).not.toContain(idOf("five"));
-      expect(fakeChatIds()).toHaveLength(10);
-      expect(fakeChatIds()[0]).toBe("chat-new-1");
+      /* Nine saved: the new chat is not saved until something is asked in it. */
+      expect(fakeChatIds()).toHaveLength(9);
       expect(w.nameShown()).toContain("New chat, not saved yet");
       expect(w.threadShown()).toBe("");
       expect(w.ringIs()).toBe("the chat's name");

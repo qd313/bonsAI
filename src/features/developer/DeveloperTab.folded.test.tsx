@@ -87,10 +87,10 @@ describe("the folded Developer tab, every section closed", () => {
     const { container } = render(<DeveloperTab {...props()} />);
     expect(lines(container).map((l) => [lineName(l), lineSummary(l)])).toEqual([
       ["Answer tuning", "Auto"],
-      ["Knowledge base", "Hybrid retrieval (meaning search) on"],
-      ["Diagnostics", "On-screen debug HUD off · Warm the Ask model at boot off"],
-      ["Navigation", "Tab to open on: B · Resume"],
-      ["Logging & exports", "App activity logging to Desktop: Off · 0 of 3 on"],
+      ["Knowledge base", "Hybrid on"],
+      ["Diagnostics", "0 of 2 on"],
+      ["Navigation", "B · Resume"],
+      ["Logging & exports", "0 of 4 on"],
     ]);
     expect(container.querySelectorAll(".bonsai-fold-body")).toHaveLength(0);
     expect(container.querySelector(".bonsai-dense-row")).toBeNull();
@@ -106,9 +106,9 @@ describe("the folded Developer tab, every section closed", () => {
       <DeveloperTab {...props({ showOnscreenDebugHud: true, tabResumeMode: "always_main", desktopAppLogLevel: "verbose", devForceSessionRagChips: true })} />,
     );
     const by = Object.fromEntries(lines(container).map((l) => [lineName(l), lineSummary(l)]));
-    expect(by["Diagnostics"]).toBe("On-screen debug HUD on · Warm the Ask model at boot off");
-    expect(by["Navigation"]).toBe("Tab to open on: A · Main");
-    expect(by["Logging & exports"]).toBe("App activity logging to Desktop: Verbose · 1 of 3 on");
+    expect(by["Diagnostics"]).toBe("1 of 2 on");
+    expect(by["Navigation"]).toBe("A · Main");
+    expect(by["Logging & exports"]).toBe("2 of 4 on");
   });
 
   it("A on a line opens just that section", () => {
@@ -230,7 +230,7 @@ describe("the folded Developer tab, every section open: one line per setting, th
     expect(onClear).toHaveBeenCalledTimes(1);
     /* The line's own summary does not list them. */
     expect(lineSummary(container.querySelector<HTMLElement>('[data-bonsai-fold-line="diagnostics"]')!)).toBe(
-      "On-screen debug HUD off · Warm the Ask model at boot off",
+      "0 of 2 on",
     );
   });
 

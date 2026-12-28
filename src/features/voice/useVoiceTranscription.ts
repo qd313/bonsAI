@@ -30,6 +30,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { call } from "@decky/api";
 import { Router } from "@decky/ui";
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
+import { replaceKeptWords } from "../ask/flow/questionBox";
 
 /** Poll interval while voice transcription is active (interim streaming). */
 const VOICE_TRANSCRIPTION_POLL_MS = 150;
@@ -150,7 +151,11 @@ export function useVoiceTranscription(
       const getCurrent = optionsRef.current.getCurrentInput;
       if (getCurrent) {
         const expected = lastWrittenRef.current ?? baseTextRef.current;
-        if (!sameText(getCurrent(), expected)) return null;
+        if (!sameText(getCurrent(), expected)) {
+          /* A button has filled the box since: the words heard wait beside it, and become the final text there. */
+          replaceKeptWords(expected, next);
+          return null;
+        }
       }
       lastWrittenRef.current = next;
       setUnifiedInput(next);

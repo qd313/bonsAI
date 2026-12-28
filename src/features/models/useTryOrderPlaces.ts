@@ -35,12 +35,13 @@
  *   what is saved.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toaster } from "@decky/api";
 
 import type { BonsaiSettings } from "../settings/bonsaiSettingsSchema";
 import { bytesToGb, isEmbeddingOnlyTag } from "./pullModelCatalog";
 import { patchPendingSessionSettingsSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
+import { errorLine } from "../../shared/failureWords";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
+import { toastFailure } from "../../shared/failureToast";
 import { buildPickerOrder } from "./modelRoutingOrder";
 
 export type TryOrderKind = "text" | "vision";
@@ -60,6 +61,9 @@ export type TryOrderHost = {
  * What the box knows about the models on this Deck. "asking": the first look is out; "silent": the AI did not answer;
  * "askingAgain": Try again was pressed; "known": it answered, and the list it gave stays for as long as the box is open.
  */
+/** Why this Deck's AI gave no list: it is there but answers wrongly (`broken`), or nothing came; and the real error. */
+export type DeckListFailure = { broken: boolean; error: string };
+export const NO_FAILURE: DeckListFailure = { broken: false, error: "" };
 export type DeckListState = "asking" | "silent" | "askingAgain" | "known";
 
 type TryOrderStatus = "off" | "loading" | "ready" | "refused";
@@ -68,6 +72,8 @@ export type TryOrderPlaces = {
   status: TryOrderStatus;
   /** Plain words for a refusal, shown in the box where the places would be. */
   refusal: string | null;
+  /** The real error under those words, "" when there is none (shared/failureWords.tsx draws it). */
+  refusalError: string;
   /** True when the AI runs on this Deck and no model that can answer is installed on it: there is nothing to order yet. */
   noModelOnDeck: boolean;
   /** True when the AI runs on this Deck and did not answer, also while it is asked again: the row shows Try again. */
@@ -109,6 +115,7 @@ const FRESH_ORDER_READ_MS = 1500;
 const OFF: TryOrderPlaces = {
   status: "off",
   refusal: null,
+  refusalError: "",
   noModelOnDeck: false,
   noAnswerOnDeck: false,
   kind: "text",
@@ -199,7 +206,7 @@ function orderAfterMove(
   return [...next, ...unseen];
 }
 
-type PcList = { state: "loading" } | { state: "ready"; models: string[]; sizesGb: Record<string, number> } | { state: "refused"; message: string };
+type PcList = { state: "loading" } | { state: "ready"; models: string[]; sizesGb: Record<string, number> } | { state: "refused"; message: string; error: string };
 
 /**
  * In: the host choice (undefined switches the feature off), the box's own set of models installed on
@@ -214,9 +221,10 @@ export function useTryOrderPlaces(a: {
   deckInstalled: Set<string>;
   deckLoading: boolean;
   deckList?: DeckListState;
+  deckFailure?: DeckListFailure;
   refreshKey: string | null;
 }): TryOrderPlaces {
-  const { host, deckInstalled, deckLoading, deckList = "known", refreshKey } = a;
+  const { host, deckInstalled, deckLoading, deckList = "known", deckFailure = NO_FAILURE, refreshKey } = a;
   const enabled = Boolean(host);
   const onPc = Boolean(host && !host.ollamaLocalOnDeck);
   const pcAddress = host && !host.ollamaLocalOnDeck ? host.ollamaIp.trim() : "";
@@ -258,6 +266,7 @@ export function useTryOrderPlaces(a: {
       setPc({
         state: "refused",
         message: "No Ollama host. Enter a PC address on the AI tab first, or turn on Run the AI on this Deck.",
+        error: "",
       });
       return;
     }
@@ -265,7 +274,7 @@ export function useTryOrderPlaces(a: {
     setPc({ state: "loading" });
     callDeckyWithTimeout<
       [string, number],
-      { reachable?: boolean; models?: string[]; model_sizes?: Record<string, number>; error?: string }
+      { reachable?: boolean; models?: string[]; model_sizes?: Record<string, number>; error?: string; real_error?: string }
     >(
       "test_ollama_connection",
       [pcAddress, CONNECTION_TEST_TIMEOUT_SECONDS],
@@ -281,10 +290,10 @@ export function useTryOrderPlaces(a: {
           }
           setPc({ state: "ready", models: res.models, sizesGb });
         }
-        else setPc({ state: "refused", message: `Could not list models. ${res.error ?? "The PC did not answer."}` });
+        else setPc({ state: "refused", message: `Could not list models. ${res.error ?? "The PC did not answer."}`, error: res.real_error ?? "" });
       })
       .catch((e: unknown) => {
-        if (!cancelled) setPc({ state: "refused", message: `Could not list models. ${formatDeckyRpcError(e)}` });
+        if (!cancelled) setPc({ state: "refused", message: "Could not list models. The PC did not answer.", error: errorLine(formatDeckyRpcError(e)) });
       });
     return () => {
       cancelled = true;
@@ -303,15 +312,18 @@ export function useTryOrderPlaces(a: {
 
   let status: TryOrderStatus = "ready";
   let refusal: string | null = null;
+  let refusalError = "";
   const noAnswerOnDeck = enabled && !onPc && (deckList === "silent" || deckList === "askingAgain");
   if (!enabled) status = "off";
   else if (onPc && pc.state === "refused") {
     status = "refused";
     refusal = pc.message;
+    refusalError = pc.error;
   } else if (noAnswerOnDeck && deckList === "silent") {
     // Before the loading line: the sizes may still be on their way when the silence is already known.
     status = "refused";
-    refusal = "The AI on this Deck did not answer. It may be off.";
+    refusal = deckFailure.broken ? "The AI on this Deck answers with an error." : "The AI on this Deck did not answer. It may be off.";
+    refusalError = deckFailure.error;
   } else if (onPc ? pc.state === "loading" : deckLoading || deckList !== "known") status = "loading";
   else if (installed.length === 0) {
     status = "refused";
@@ -333,7 +345,7 @@ export function useTryOrderPlaces(a: {
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const enqueue = useCallback((job: () => Promise<void>) => {
     queueRef.current = queueRef.current.then(job).catch((e: unknown) => {
-      toaster.toast({ title: "Could not save the order", body: formatDeckyRpcError(e), duration: 5000 });
+      toastFailure("The new order was not saved", e);
     });
     return queueRef.current;
   }, []);
@@ -384,6 +396,7 @@ export function useTryOrderPlaces(a: {
   return {
     status,
     refusal,
+    refusalError,
     noModelOnDeck: status === "refused" && !onPc && !noAnswerOnDeck,
     noAnswerOnDeck,
     kind,

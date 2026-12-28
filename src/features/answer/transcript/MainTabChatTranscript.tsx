@@ -167,6 +167,7 @@ import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
 import { checklistIsFromElsewhere } from "../../strategy/strategyChecklist";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
+import { picturesOfLiveQuestion } from "../../ask/flow/questionPictures";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
 import { buildReplyActionsElement } from "../reply-actions/buildReplyActionsElement";
 import { useReplyDemote } from "../reply-actions/useReplyDemote";
@@ -177,6 +178,7 @@ import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { AnswerWaitLine } from "../reasoning/AnswerWaitLine";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
+import { handRingToClosedRow, landOnOpenedQuestion, placeOpenedQuestion } from "./openedQuestion";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
 import { pickUnderAnswerRow, type UnderAnswerRows } from "./UnderAnswerSlot";
@@ -197,6 +199,8 @@ import type {
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { useStreamScrollPin } from "../stream/useStreamScrollPin";
 import { turnPiece, useLiveTurnTwin } from "./useLiveTurnTwin";
+import { holdPlaceOnReturn } from "../bubble/holdPlaceOnReturn";
+import { placeWaitsForMain } from "../../../shared/dpad/answerPartLeft";
 import type { AskModeChoice } from "../../ask/bar/askMode";
 import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../../types/backgroundAsk";
 import type { ReplyMicroActionId } from "../reply-actions/replyMicroActions";
@@ -227,7 +231,7 @@ import {
   composeDrgGlossaryExplainFurtherQuestion,
   drgGlossaryExplainFurtherThreadDisplay,
 } from "../../glossary/glossaryAsk";
-import { protectedNamesFromNotes, type TurnSpoilerFacts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
+import { protectedNamesOnceKnown, type TurnSpoilerFacts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
 import { gameNameFromAttachedNotes } from "../../spoilers/spoilerTitleProfiles";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 import { useEarlierTurnsPill } from "./useEarlierTurnsPill";
@@ -247,6 +251,7 @@ import {
 import { ChatSumUpEnd } from "../../chats/sum-up/ChatSumUpEnd";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
+import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, SETTINGS_GLASS_BTN } from "../../../styles/settingsGlassButton";
 import { FirstRunSetupCardOrEmpty } from "../../main-tab/FirstRunSetupCard";
 
 /* Re-exported so tests that import these focus helpers from this file need no edit — the block itself
@@ -436,8 +441,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const replyDemote = useReplyDemote({ lastExchange, lastRequestId: props.lastRequestId ?? null });
   /* The notes marked under the newest answer right now: its notes block tags them at once and drops the tag on Undo. */
   const markedNow = replyDemote.state.phase === "done" ? replyDemote.state.picked : undefined;
-  /* The newest answer's "Suggest as a tip" button, handed to its reply row (the row shows it only under a finished answer). */
-  const replySuggestTip = useReplySuggestTip({ lastExchange, appId: ollamaContext?.app_id, appName: ollamaContext?.app_name });
   /* Why the rest of the answer on screen did not arrive: the live turn ended like a stopped one, with a reason. */
   const liveRestMissing = askStopped && !isAsking ? ollamaContext?.rest_missing : undefined;
   const [sessionHighlightTurnId, setSessionHighlightTurnId] = useState<string | null>(null);
@@ -497,20 +500,24 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   };
 
   const archivedTransparencyFor = (turn: AskThreadCollapsedTurn, index: number) =>
-    archivedTurnTransparency({
-      turn,
-      index,
-      total: askThreadCollapsed.length,
-      liveSnapshot: transparencySnapshot,
-    });
+    archivedTurnTransparency({ turn, index, total: askThreadCollapsed.length, liveSnapshot: transparencySnapshot });
+  /* A turn's notes for its covers, or null when nobody knows them. The record the newest turn borrows (above) is the last
+     question's, and that one may have been asked in another chat: good enough for Show details, but it says what this
+     turn's covers hold only when it holds this turn's question and answer, word for word as the back end writes both. */
+  const knownNotesOf = (turn: AskThreadCollapsedTurn, index: number) => {
+    const record = archivedTransparencyFor(turn, index);
+    const itsOwn = turn.transparency || (transparencySnapshot?.raw_question?.trim() === turn.question.trim() && transparencySnapshot.final_response?.trim() === turn.answer.trim());
+    return record && itsOwn ? kbAttachedNotesFrom(record) : null;
+  };
   /* What the spoiler un-hide reads for one turn; protectedNames comes off its notes' marks. With nothing
-     running the turn names no game, so its notes' game stands in (gameNameFromAttachedNotes). */
+     running the turn names no game, so its notes' game stands in (gameNameFromAttachedNotes). A turn with no record of
+     its own (the next question was asked before the record came, or a chat saved before answers kept one) has notes nobody
+     knows, which is not the same as none: its covers wait for a press. */
   const archivedSpoilerFacts = (turn: AskThreadCollapsedTurn, index: number): TurnSpoilerFacts => ({
     askQuestion: turn.question, appId: turn.appId ?? null,
-    appName: turn.appName || gameNameFromAttachedNotes(kbAttachedNotesFrom(archivedTransparencyFor(turn, index))) || null,
-    askedEntity: turn.askedEntity ?? null, spoilerConsentEffective: turn.spoilerConsentEffective === true,
-    protectedNames: protectedNamesFromNotes(kbAttachedNotesFrom(archivedTransparencyFor(turn, index))),
-    spoilerTier,
+    appName: turn.appName || gameNameFromAttachedNotes(knownNotesOf(turn, index)) || null,
+    askedEntity: turn.askedEntity ?? null, spoilerConsentEffective: turn.spoilerConsentEffective === true, spoilerTier,
+    protectedNames: protectedNamesOnceKnown(knownNotesOf(turn, index)),
   });
 
   /*
@@ -530,26 +537,28 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const liveSpoilerFacts: TurnSpoilerFacts = {
     askQuestion: liveQuestion || lastExchange?.question || "", appId: ollamaContext?.app_id ?? null,
     appName: ollamaContext?.app_name || lastExchange?.appName || gameNameFromAttachedNotes(liveKbNotes) || null,
-    askedEntity: ollamaContext?.asked_entity || lastExchange?.askedEntity || null,
+    askedEntity: ollamaContext?.asked_entity || lastExchange?.askedEntity || null, spoilerTier,
     /* While the answer is still coming, only the pending poll knows the turn's consent: `lastExchange`
        is empty (or still the PREVIOUS turn's) until the answer completes. */
     spoilerConsentEffective: isAsking
       ? ollamaContext?.spoiler_consent === true
       : lastExchange?.spoilerConsentEffective === true,
-    protectedNames: protectedNamesFromNotes(liveKbNotes),
-    spoilerTier,
+    /* A finished answer may have notes nobody has told this panel of: it was opened on the answer, so no poll brought a
+       list (every poll of a running question brings one, empty when there are no notes, and it is held past the finish),
+       and the snapshot has not landed, or its call failed. Then no list goes in, which is not the same as an empty one. */
+    protectedNames: protectedNamesOnceKnown(isAsking || transparencySnapshot ? liveKbNotes : liveThinking?.kbAttachedNotes),
   };
   /* The live turn's notes as its block shows them: the ones the answer used, judged on what has arrived (see the
      block below). The reply row's "the note was wrong" reasons offer the same notes. */
   const liveKbNotesShown = kbNotesToShow(
-    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "" },
+    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "", arriving: isAsking },
     strategySpoilerMaskingEnabled,
     liveKbNotes,
     liveSpoilerFacts
   );
   /* The same notes still waiting for a cover to be opened: the block's place shows a caption meanwhile. */
   const liveKbNotesCovered = kbNotesAreCovered(
-    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "" },
+    { question: liveQuestion, answer: isAsking ? liveResponseBody : lastExchange?.answer ?? "", arriving: isAsking },
     strategySpoilerMaskingEnabled,
     liveKbNotes,
     liveSpoilerFacts
@@ -601,10 +610,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    *
    * Once the answer has finished, the finished record wins: it is the whole thinking the computer
    * side kept, where the live slice is only the newest 600 characters. Before that, the slice is
-   * all there is, and showing it is better than a row that opens on nothing.
+   * all there is: the finished record is still the answer before this one, with that one's time.
    */
   const liveTurnReasoning: TurnReasoning | null =
-    lastExchange?.reasoning ??
+    (isAsking ? null : lastExchange?.reasoning) ??
     (hasLiveReasoning
       ? {
           text: liveReasoningPartial,
@@ -711,6 +720,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     (isAsking && !isForeignPendingAsk) ||
     (showLiveResponse && expandedTurnKey === "live");
 
+  /* The newest answer's "Suggest as a tip" button, handed to its reply row (the row shows it only under a finished answer).
+     It sends the last answer that finished, so it hides by that answer's facts: the live turn's, or the newest saved one's
+     once the chat was read again. Under a question that was not sent the live turn shows other words, and the answer meant
+     is the saved one; with its words taken off by the X, the question says that it is still the live one. */
+  const tipIsLive = showLiveTurn && (ollamaResponse ? ollamaResponse === lastExchange?.answer : liveQuestion === lastExchange?.question);
+  const tipFacts = tipIsLive || !newestArchivedTurn ? liveSpoilerFacts : archivedSpoilerFacts(newestArchivedTurn, askThreadCollapsed.length - 1);
+  const replySuggestTip = useReplySuggestTip({ lastExchange, appId: ollamaContext?.app_id, appName: ollamaContext?.app_name, facts: tipFacts, spoilerMaskingEnabled: strategySpoilerMaskingEnabled });
+
   /*
    * The ring must not be lost when an answer finishes while you walk it. Walking Down into a
    * still-streaming answer parks the ring on one of its stops, registered under answerKey "live".
@@ -783,9 +800,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    * back to its own row (the header, which is still on screen) rather than leaving it to land
    * wherever Steam defaults to on the next press.
    *
-   * Plain `focus()` rather than the nav registry: the header never leaves its own container, it
-   * only loses whichever inner stop held the ring, and a plain `focus()` between elements
-   * in one container is the accepted move (docs/focus-graph.md). The
+   * A plain `focus()` while the page has the browser's focus: the header never leaves its own container.
+   * Without it Steam does not hear that, and no highlight was left anywhere (3 of 3 on the Deck, plan118-T6-NEWEST.json),
+   * so the row's own nav node takes Steam's transfer then (`handRingToClosedRow`). The
    * `contains` check keeps that promise honest — if the row is ever not still inside this
    * transcript's own column for some reason, this does nothing rather than reaching outside it.
    */
@@ -800,14 +817,11 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   useLayoutEffect(() => {
     const prevKey = prevExpandedTurnKeyRef.current;
     prevExpandedTurnKeyRef.current = expandedTurnKey ?? null;
+    if (prevKey !== prevExpandedTurnKeyRef.current) landOnOpenedQuestion(prevExpandedTurnKeyRef.current);
     if (!prevKey || expandedTurnKey) return;
     const headerEl = turnHeaderElRefs.current[prevKey];
     if (!headerEl || !chatMainColumnRef.current?.contains(headerEl)) return;
-    try {
-      headerEl.focus({ preventScroll: true });
-    } catch {
-      /* Best effort — nothing else to fall back to for an arbitrary turn header. */
-    }
+    handRingToClosedRow(headerEl, headerRingProps(prevKey).headerNavRef);
   }, [expandedTurnKey]);
 
   /* The nav target of the place at the end of the chat, in its own hook, which must be called from
@@ -881,14 +895,17 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
 
   /* The live turn's row and its saved twin are one element (useLiveTurnTwin.ts). */
   const twin = useLiveTurnTwin(showLiveTurn, askThreadCollapsed.map((t) => t.id), activeChatSlotId);
+  useLayoutEffect(holdPlaceOnReturn, []);
   useEffect(() => {
     /* Not when the chat reload makes the live turn its saved twin: the turn is already where it
        was, and "nearest" from there would scroll a long answer back up to its question. */
     if (!expandedTurnKey || expandedTurnKey === twin.twinNow) return;
     window.requestAnimationFrame(() => {
+      if (placeWaitsForMain()) return; // back from another tab, the page is held where it was left
       const header = getUiDocument().querySelector(
         `[data-bonsai-turn-id="${expandedTurnKey}"]`
       ) as HTMLElement | null;
+      if (placeOpenedQuestion(expandedTurnKey, header)) return; // opened with A on it: with the start of its answer
       header?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
     });
   }, [expandedTurnKey]);
@@ -1247,8 +1264,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
            * the backend's own placeholder text ("Request cancelled.") for the no-draft case, which draws
            * the line "Stopped." and nothing else (`stoppedNoWords` below).
            */
+          /* Not while a live question stands below: the stop was its own, never the finished answer before it. */
           const isNewestStoppedArchivedTurn =
-            isNewestArchivedTurn && askStopped && !isStopNoticeResponse(turn.answer);
+            isNewestArchivedTurn && askStopped && !showLiveTurn && !isStopNoticeResponse(turn.answer);
           /* The same line in a chat opened from disk, where the live "stopped" mark is gone and only the saved one remains.
              Not while the next question is answered (the live mark clears at the next Ask too). */
           const isSavedStoppedNewest =
@@ -1275,6 +1293,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   : buildCollapsedTurnTitle(turn.questionDisplay || turn.question),
               expanded: expandedTurnKey === turn.id,
               tag: earlier.rowTag(turn.id),
+              pictures: turn.attachments?.length,
               /* Only the OPEN turn's title can overflow its cap — measuring a closed, single-line
                  ellipsis title would be meaningless, so no ref is handed to the rest. */
               titleRef: expandedTurnKey === turn.id ? measureTitleOverflow(turn.id) : undefined,
@@ -1504,6 +1523,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               expanded: expandedTurnKey === "live",
               titleRef: expandedTurnKey === "live" ? measureTitleOverflow("live") : undefined,
               titleOverflowing: overflowingTitles.live ?? false,
+              pictures: picturesOfLiveQuestion(liveQuestion, isAsking ? null : lastExchange),
               headerRef: (el: HTMLElement | null) => {
                 turnHeaderElRefs.current.live = el;
               },
@@ -1686,7 +1706,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   maxWidth: BONSAI_CHAT_AI_MAX_WIDTH_CSS,
                 }}
               >
-                <Button onClick={onOpenControllerSettings}>Open Controller settings</Button>
+                {/* The plugin's gray button, not Steam's white one; its frame inside the edge, as it stands at the panel's edge. */}
+                <Button
+                  className={`${FOCUS_RING_BTN_CLASS} ${FOCUS_RING_INSET_CLASS}`}
+                  style={{ ...SETTINGS_GLASS_BTN, width: "fit-content" }}
+                  onClick={onOpenControllerSettings}
+                >
+                  Open Controller settings
+                </Button>
                 <div
                   style={{
                     marginTop: 6,

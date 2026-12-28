@@ -17,6 +17,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { askingAboutTheBoss, bossTurn, openPanelAfterTheFight, openPanel } from "../../test-harness/bossChat";
+import { placeEndLine } from "../../test-harness/chatEndLine";
 import type { SteamScrollRule } from "../../test-harness/deckAnswerWalk";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { Harness } from "../../test-harness/freshScreenshotMain";
@@ -195,6 +196,41 @@ describe("I beat Soul Master", () => {
   });
 });
 
+describe("Well done. under the answer", () => {
+  /* Pressed with the line about to stand `underDock` px under the dock's top (minus: half hidden). */
+  const beat = (focused: boolean, underDock: number, then: (s: Walk) => void = () => {}) => {
+    page().setFocused(focused);
+    const s = draw();
+    glideEveryPress(page(), "padded");
+    s.put("I beat Soul Master");
+    press(s, "I beat Soul Master");
+    const line = placeEndLine(page(), underDock);
+    then(s);
+    return line;
+  };
+
+  it.each([true, false])("comes up whole above the suggestions, panel focused: %s", async (focused) => {
+    const line = beat(focused, -20);
+    expect(line.bottomPastDock(), "half hidden to begin with").toBeGreaterThan(0);
+    await wait(1100);
+    expect(line.bottomPastDock()).toBeLessThanOrEqual(0);
+  });
+
+  it.each([true, false])("does not pull down somebody who scrolled up, panel focused: %s", async (focused) => {
+    const line = beat(focused, 200);
+    const at = line.scrolled();
+    await wait(1100);
+    expect(line.scrolled()).toBe(at);
+  });
+
+  it.each([true, false])("leaves the page alone while the highlight is up in the chat, panel focused: %s", async (focused) => {
+    const line = beat(focused, -20, (s) => s.put("question"));
+    const at = line.scrolled();
+    await wait(1100);
+    expect(line.scrolled()).toBe(at);
+  });
+});
+
 describe("Still stuck", () => {
   it("with no list for this answer sends one question at once, and the highlight is on the question box", async () => {
     let started: () => void = () => {};
@@ -206,7 +242,7 @@ describe("Still stuck", () => {
     expect(ring(s)).toBe(BOX);
     expect(ask).toHaveBeenCalledTimes(1);
     expect(ask.mock.calls[0]![0]).toMatch(/^\[Strategy follow-up\] Still stuck on Soul Master\. I did what you told me\.\n/);
-    expect(ask.mock.calls[0]![1]).toEqual({ threadQuestionDisplay: "Still stuck on Soul Master.", keepQuestionBox: true });
+    expect(ask.mock.calls[0]![1]).toEqual({ threadQuestionDisplay: "Still stuck on Soul Master.", keepQuestionBox: true, attachments: [] });
     /* The question could not start (no AI set up, say): the button works again. */
     await act(async () => started());
     press(s, "Still stuck");
@@ -290,15 +326,26 @@ describe.each([["with the page's focus", true], ["with the page's focus gone", f
     expect(down.filter((x) => steps.includes(x)), down.join(" > ")).toEqual(steps);
     expect(down.at(-1)).toBe(BOX);
     expect(up.at(-1), up.join(" > ")).toBe("section 0");
-    expect(up).toContain(FIRST);
+    expect(up.filter((x) => steps.includes(x)), up.join(" > ")).toEqual([...steps].reverse());
   });
 
-  it("B sends nothing and brings the two buttons back, the highlight on one of them", async () => {
+  it.each([["the first step", 0], ["a step further down", 2]])("B on %s sends nothing and goes back to Still stuck", async (_step, downs) => {
     const s = await cardUp();
+    for (let i = 0; i < downs; i++) await s.press("onMoveDown");
     expect(await s.button("onCancelButton")).toBe(true);
     await wait();
     expect(card()).toBeNull();
     expect(ask).not.toHaveBeenCalled();
+    expect(ring(s)).toBe("Still stuck");
+  });
+
+  it("once back there, Up from the box still comes in on the left button", async () => {
+    const s = await cardUp();
+    await s.button("onCancelButton");
+    await wait(1100);
+    await s.press("onMoveDown");
+    expect(ring(s)).toBe(BOX);
+    await s.press("onMoveUp");
     expect(ring(s)).toBe("I beat Soul Master");
   });
 });

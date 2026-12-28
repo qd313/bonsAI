@@ -12,8 +12,14 @@
  *         moves the page's focus, and the ring follows it only while the page has the browser's focus: the
  *         ring hears the focus event, which a page without focus never gets. `press` runs the move handlers
  *         the way Steam calls them (the ringed element's, then its containers'); a press no handler claims is
- *         Steam's own, and the caller says where Steam's own step goes.
+ *         Steam's own, and the caller says where Steam's own step goes. Before that every `onButtonDown` on the way up
+ *         hears the same press, as a numbered button, and its answer counts for nothing (steamui: the button's event is
+ *         sent first, and the direction's event after it to the same control). A control that acts on both acts twice.
  *         After a transfer the mark comes a moment later, as on the Deck (steamMark.ts), the page focused or not.
+ *         With `steamCalls` the ring's moves are also told to the controls themselves (`onGamepadFocus`, `onGamepadBlur`),
+ *         page focused or not, as the Deck does (plan118-B0-STEAM-CALL: 12 of 12 with the focus lost, 6 of 6 with it).
+ *         With `steamScroll` set, Steam's own scroll runs where Steam runs it: after the page's focus event, before the
+ *         control is told. A stop whose `fnScrollIntoViewHandler` answers anything but false is left where it is.
  * Does not: Walk Steam's spatial navigation: a test hands `press` the stop Steam's own step would pick. Does not
  *           model the window ever taking focus back: `window.focus()` here is refused, as the readings show.
  */
@@ -27,7 +33,10 @@ export type PanelNavEl = HTMLElement & { __nav?: Handlers };
 export type MoveKey = "onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight";
 
 /** The handlers Steam itself calls on a Focusable, kept on the element for `press`. */
-const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onGamepadFocus"];
+const KEPT = ["onButtonDown", "onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onActivate", "onCancelButton", "onCancel", "onGamepadFocus", "onGamepadBlur", "fnScrollIntoViewHandler"];
+
+/** Steam's numbers for the four directions, as `onButtonDown` gets them. */
+const BUTTON: Record<MoveKey, number> = { onMoveUp: 9, onMoveDown: 10, onMoveLeft: 11, onMoveRight: 12 };
 
 export interface PanelPage {
   doc: Document;
@@ -45,6 +54,8 @@ export interface PanelPage {
   transferTo(el: HTMLElement): void;
   /** Steam's ring onto `el` by its own move: the ring and the page's focus together. */
   steamMove(el: HTMLElement): void;
+  /** Steam's own scroll for a stop that takes the ring, by its move or its transfer. Not set: Steam scrolls nothing. */
+  steamScroll?: (el: HTMLElement) => void;
   /**
    * One press, as Steam delivers it. Returns "claimed" when a handler said it handled the press, else
    * "declined"; on a declined press Steam's own step runs onto whatever `steamStep` picks (nothing: stays).
@@ -55,8 +66,8 @@ export interface PanelPage {
 
 let current: PanelPage | null = null;
 
-/** Mount the panel's page: focused to begin with. Pair with `remove()`. */
-export function mountPanelPage(): PanelPage {
+/** Mount the panel's page: focused to begin with. Pair with `remove()`. `steamCalls`: see the top of this file. */
+export function mountPanelPage({ steamCalls = false } = {}): PanelPage {
   const frame = document.createElement("iframe");
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
@@ -77,6 +88,19 @@ export function mountPanelPage(): PanelPage {
     },
     true,
   );
+  /* The control Steam last told that it holds the ring. */
+  let told: PanelNavEl | null = null;
+  const tellControls = (to: HTMLElement) => {
+    if (!steamCalls || told === to) return;
+    const before = told;
+    told = to;
+    if (before?.isConnected) before.__nav?.onGamepadBlur?.();
+    told.__nav?.onGamepadFocus?.();
+  };
+  const scrollFor = (el: PanelNavEl) => {
+    const own = el.__nav?.fnScrollIntoViewHandler;
+    if (!own || own() === false) page.steamScroll?.(el);
+  };
   const host = doc.createElement("div");
   doc.body.appendChild(host);
   rememberUiDocument(host);
@@ -97,6 +121,8 @@ export function mountPanelPage(): PanelPage {
       state.transferTo = el;
       el.focus();
       state.transferTo = null;
+      scrollFor(el);
+      tellControls(el);
     },
     // focus-patterns-allow: the test stand-in reading Steam's ring marker, which is the measurement.
     ring: () => (settleMark(doc), doc.querySelector<HTMLElement>(".gpfocus")),
@@ -108,10 +134,13 @@ export function mountPanelPage(): PanelPage {
     steamMove(el) {
       markNow(doc, el);
       el.focus();
+      scrollFor(el);
+      tellControls(el);
     },
     press(key, steamStep) {
-      let el = page.ring() as PanelNavEl | null;
-      const from = el;
+      const from = page.ring() as PanelNavEl | null;
+      for (let up = from; up; up = up.parentElement as PanelNavEl | null) up.__nav?.onButtonDown?.({ detail: { button: BUTTON[key] } });
+      let el = from;
       while (el) {
         const h = el.__nav?.[key];
         if (h && h({ stopPropagation: () => {} }) === true) return "claimed";

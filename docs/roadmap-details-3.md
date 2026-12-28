@@ -6,56 +6,31 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
 **Contents**
 
 - [Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)](#dated-deck-notes-moved-from-the-roadmap-2026-12-19-plan-112-step-2)
-  - [On Search, Permissions and About, the D-pad could not reach the download bar's Cancel](#on-search-permissions-and-about-the-d-pad-could-not-reach-the-download-bars-cancel)
-  - [The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring](#the-2-jobs-chip-on-the-download-bar-has-no-hand-over-if-it-vanishes-under-the-ring)
-  - ["Ask anyway" shows no sign it was pressed until the question starts](#ask-anyway-shows-no-sign-it-was-pressed-until-the-question-starts)
-  - [On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first](#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away-with-a-long-session-list-the-ring-walks-all-of-it-first)
-  - [On the About tab, the "Follow system" dropdown is drawn white among dark controls](#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls)
-  - [The PC address box has no name a screen reader can read](#the-pc-address-box-has-no-name-a-screen-reader-can-read)
-  - [The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)](#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine)
-  - [After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box](#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box)
-  - [The AI models box: four looks picked on board 11, for the Deck's own screen](#the-ai-models-box-four-looks-picked-on-board-11-for-the-decks-own-screen)
   - [On the Deck's own screen, the AI models box shows one model row at a time under its filters](#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters)
-  - [In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel](#in-every-are-you-sure-box-the-ring-starts-for-a-moment-on-the-button-that-wipes-before-it-moves-to-cancel)
   - [A question asked while a heavy game runs can use all the Deck's memory and freeze it](#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it)
   - [An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it](#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it)
   - [A spoiler-chance rating for the chat's own summary](#a-spoiler-chance-rating-for-the-chats-own-summary)
   - [SteamOS Share path: the screenshot you just took is offered by the question box](#steamos-share-path-the-screenshot-you-just-took-is-offered-by-the-question-box)
-  - ["Ask anyway" sits inside the warning's own bubble](#ask-anyway-sits-inside-the-warnings-own-bubble)
   - [Smoother D-pad scrolling: the page slides to its new place instead of jumping](#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping)
   - [First-time setup: bring back the starter set and make it simpler](#first-time-setup-bring-back-the-starter-set-and-make-it-simpler)
   - [The memory bar shows what is using the memory](#the-memory-bar-shows-what-is-using-the-memory)
   - [Auto mode: bonsAI picks the mode and the model for you](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you)
   - [Reading the focus ring from a picture](#reading-the-focus-ring-from-a-picture)
-  - [After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do](#after-remove-on-the-library-succeeds-the-removing-line-goes-a-moment-before-the-update-and-remove-buttons-do)
-  - [An unused X-sign style is left in jobLook.ts](#an-unused-x-sign-style-is-left-in-joblookts)
-  - [A kept half answer could end with a stray mark, such as a lone bold mark](#a-kept-half-answer-could-end-with-a-stray-mark-such-as-a-lone-bold-mark)
-  - [Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all](#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all)
 - [Bundles of older notes moved from roadmap-details.md, 2026-12-19 (plan 112 step 2)](#bundles-of-older-notes-moved-from-roadmap-detailsmd-2026-12-19-plan-112-step-2)
 - [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
 - [Roadmap entry notes moved out 2026-12-20 (plan 112 step 2, third pass)](#roadmap-entry-notes-moved-out-2026-12-20-plan-112-step-2-third-pass)
-  - [After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box (plan 112, third pass)](#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box-plan-112-third-pass)
-  - [Some back-end tests failed once for reasons that are not bugs in the plugin (plan 112, third pass)](#some-back-end-tests-failed-once-for-reasons-that-are-not-bugs-in-the-plugin-plan-112-third-pass)
   - [A notice after a Steam screenshot: "Ask about this screenshot" (plan 112, third pass)](#a-notice-after-a-steam-screenshot-ask-about-this-screenshot-plan-112-third-pass)
   - [Auto mode: bonsAI picks the mode and the model for you (plan 112, third pass)](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you-plan-112-third-pass)
-  - [On the About tab, the "Follow system" dropdown is drawn white among dark controls (plan 112, third pass)](#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls-plan-112-third-pass)
-  - [On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first (plan 112, third pass)](#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away-with-a-long-session-list-the-ring-walks-all-of-it-first-plan-112-third-pass)
-  - [Code nothing uses: a colour function, one focus name, two leftover props, unused imports, and an old branch (plan 112, third pass)](#code-nothing-uses-a-colour-function-one-focus-name-two-leftover-props-unused-imports-and-an-old-branch-plan-112-third-pass)
   - [A spoiler-chance rating for the chat's own summary (plan 112, third pass)](#a-spoiler-chance-rating-for-the-chats-own-summary-plan-112-third-pass)
   - [Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second (plan 112, third pass)](#maintainers-ask-the-readme-clips-look-choppy-and-blotchy-refilm-them-at-60-to-90-frames-a-second-plan-112-third-pass)
   - [A question asked while a heavy game runs can use all the Deck's memory and freeze it (plan 112, third pass)](#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it-plan-112-third-pass)
   - [The memory bar shows what is using the memory (plan 112, third pass)](#the-memory-bar-shows-what-is-using-the-memory-plan-112-third-pass)
   - [A Strategy answer can show "No response text." although the log says the model wrote text (plan 112, third pass)](#a-strategy-answer-can-show-no-response-text-although-the-log-says-the-model-wrote-text-plan-112-third-pass)
-  - [While an answer is being written, the page jitters and flickers as it scrolls (plan 112, third pass)](#while-an-answer-is-being-written-the-page-jitters-and-flickers-as-it-scrolls-plan-112-third-pass)
-  - [Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all (plan 112, third pass)](#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all-plan-112-third-pass)
   - [On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns (plan 112, third pass)](#on-the-developer-tab-with-every-section-open-walking-down-the-page-drifts-about-7-to-8-points-by-itself-after-some-page-turns-plan-112-third-pass)
-  - [In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel (plan 112, third pass)](#in-every-are-you-sure-box-the-ring-starts-for-a-moment-on-the-button-that-wipes-before-it-moves-to-cancel-plan-112-third-pass)
   - [SteamOS Share path: the screenshot you just took is offered by the question box (plan 112, third pass)](#steamos-share-path-the-screenshot-you-just-took-is-offered-by-the-question-box-plan-112-third-pass)
-  - [The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine) (plan 112, third pass)](#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine-plan-112-third-pass)
   - [Smoother D-pad scrolling: the page slides to its new place instead of jumping (plan 112, third pass)](#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping-plan-112-third-pass)
   - [After a question sent with Enter, the first Down reaches Stop (plan 112, third pass)](#after-a-question-sent-with-enter-the-first-down-reaches-stop-plan-112-third-pass)
-  - [On Search, Permissions and About, the D-pad could not reach the download bar's Cancel (plan 112, third pass)](#on-search-permissions-and-about-the-d-pad-could-not-reach-the-download-bars-cancel-plan-112-third-pass)
   - [Developer option: sections open and close by themselves as the D-pad walks through them (plan 112, third pass)](#developer-option-sections-open-and-close-by-themselves-as-the-d-pad-walks-through-them-plan-112-third-pass)
   - [In Browse models, "Type a model name by hand": the D-pad cannot reach the text field (plan 112, third pass)](#in-browse-models-type-a-model-name-by-hand-the-d-pad-cannot-reach-the-text-field-plan-112-third-pass)
 - [Entry notes moved out of the parked-work file 2026-12-20 (plan 112 step 2, third pass)](#entry-notes-moved-out-of-the-parked-work-file-2026-12-20-plan-112-step-2-third-pass)
@@ -66,82 +41,45 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
   - [The characters document does not cover the small character pictures (plan 112, third pass)](#the-characters-document-does-not-cover-the-small-character-pictures-plan-112-third-pass)
   - [Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed (plan 112, third pass)](#search-packs-imported-in-versions-046-to-049-can-no-longer-be-removed-plan-112-third-pass)
   - [Web permission (plan 112, third pass)](#web-permission-plan-112-third-pass)
-  - [Possible faults the new D-pad tests point at, none seen (plan 113)](#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113)
 - [Change bonsAI's own settings by asking (filed 2026-12-24)](#change-bonsais-own-settings-by-asking-filed-2026-12-24)
-- [On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)](#on-hades-story-detail-shows-as-plain-text-while-an-answer-is-being-written-moved-by-plan-114-sweep-6)
 - [While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)](#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6)
 - [Asked in the same chat, the small AI gives an older answer again (moved by plan 117)](#asked-in-the-same-chat-the-small-ai-gives-an-older-answer-again-moved-by-plan-117)
 - [One control for answers (entry as it stood before plan 117 third sweep)](#one-control-for-answers-entry-as-it-stood-before-plan-117-third-sweep)
 - [The word "Tier" still shows where a player reads it (entry as it stood before plan 117 third sweep)](#the-word-tier-still-shows-where-a-player-reads-it-entry-as-it-stood-before-plan-117-third-sweep)
+- [Verify entries as they stood on 27 December 2026 (plan 118)](#verify-entries-as-they-stood-on-27-december-2026-plan-118)
+- [Feature entries as they stood on 27 December 2026, moved to make room (plan 118)](#feature-entries-as-they-stood-on-27-december-2026-moved-to-make-room-plan-118)
+  - [The stand-in PC draws an error screen (moved by plan 118)](#the-stand-in-pc-draws-an-error-screen-moved-by-plan-118)
+  - [Remove one answer from a chat (moved by plan 118)](#remove-one-answer-from-a-chat-moved-by-plan-118)
+  - [The reasoning line in the character's voice (moved by plan 118)](#the-reasoning-line-in-the-characters-voice-moved-by-plan-118)
+  - [Spoilers said aloud (moved by plan 118)](#spoilers-said-aloud-moved-by-plan-118)
+  - [Four words after a spoken answer (moved by plan 118)](#four-words-after-a-spoken-answer-moved-by-plan-118)
+  - [The speed of each model (moved by plan 118)](#the-speed-of-each-model-moved-by-plan-118)
+  - [The cost to a running game (moved by plan 118)](#the-cost-to-a-running-game-moved-by-plan-118)
+  - [An icon of its own in the menu (moved by plan 118)](#an-icon-of-its-own-in-the-menu-moved-by-plan-118)
+  - [The Spy pretends to be somebody else (moved by plan 118)](#the-spy-pretends-to-be-somebody-else-moved-by-plan-118)
+  - [One switch for a headset (moved by plan 118)](#one-switch-for-a-headset-moved-by-plan-118)
+  - [Fix it for me when an ask fails (moved by plan 118)](#fix-it-for-me-when-an-ask-fails-moved-by-plan-118)
+  - [Your notes and the session strip (moved by plan 118)](#your-notes-and-the-session-strip-moved-by-plan-118)
+  - [The llama.cpp research (moved by plan 118)](#the-llamacpp-research-moved-by-plan-118)
+  - [An answer pinned in the room (moved by plan 118)](#an-answer-pinned-in-the-room-moved-by-plan-118)
+  - [A panel on the wrist (moved by plan 118)](#a-panel-on-the-wrist-moved-by-plan-118)
+  - [Timing models on the Deck (moved by plan 118)](#timing-models-on-the-deck-moved-by-plan-118)
+  - [The panel over a VR game (moved by plan 118)](#the-panel-over-a-vr-game-moved-by-plan-118)
+  - [Four pretend Decks (moved by plan 118)](#four-pretend-decks-moved-by-plan-118)
+  - [A second way to run bonsAI (moved by plan 118)](#a-second-way-to-run-bonsai-moved-by-plan-118)
+  - [Reading an answer inside a game (moved by plan 118)](#reading-an-answer-inside-a-game-moved-by-plan-118)
+  - [The one D-pad helper (moved by plan 118)](#the-one-d-pad-helper-moved-by-plan-118)
+  - [Pulling a model on another computer (moved by plan 118)](#pulling-a-model-on-another-computer-moved-by-plan-118)
+  - [Waiting times for each mode (moved by plan 118)](#waiting-times-for-each-mode-moved-by-plan-118)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
-
-### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel
-
-Entry: **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel**
-
-**Deck 2026-12-16 (block V2, build `ca27b38b6218`): could not run** (moondream came down in 17 seconds, too short to walk Search or reopen; a model of 3 GB or more is needed; `workshop:test-evidence/plan111-P107-X2-CANCEL-ROUTES-01-v2.json`).
-
-### The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring
-
-Entry: **The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring**
-
-**Deck 2026-12-01 (plan 109 block C): row P107-TWO-JOBS-CHIP-01 PASS** (the chip reads "2 jobs"; the ring went to the bar's Cancel right after the chip left, never null; `workshop:test-evidence/plan109-P107-TWO-JOBS-CHIP-01.json`); the Cancel's half-second wait is tests only.
-
-### "Ask anyway" shows no sign it was pressed until the question starts
-
-Entry: **"Ask anyway" shows no sign it was pressed until the question starts**
-
-**Deck's own screen 2026-12-01 (plan 109 block B2): UNCLEAR:** one ask was made and a second A did nothing (PASS), but "Asking…" was not caught (the ring left the page at the press; `workshop:test-evidence/plan109-P107-A1-ASKING-01.json`). **Deck's own screen 2026-12-15 (plan 111 block 1Ba): "Asking…" PASS** (24.5 ms after a real press, one ask made); its place against the button UNCLEAR (the box was gone by the first read; `workshop:test-evidence/plan111-P107-A1-ASKING-01-1Ba.json`).
-
-### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first
-
-Entry: **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first**
-
-**Deck 2026-12-15:** the list itself passes; the seven-press line could not hold, because a chat that has summed itself up has a "What the AI remembers" card that takes 6 presses first, and whether that stop is wanted is the maintainer's call ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3); `workshop:test-evidence/plan111-P111-SD-SESSION-LIST-01.json`).
-
-### On the About tab, the "Follow system" dropdown is drawn white among dark controls
-
-Entry: **On the About tab, the "Follow system" dropdown is drawn white among dark controls**
-
-**Deck 2026-12-15:** ring on, the dropdown is dark with the line whole (pass); with the list open the button could not be read, and after B the ring went to the tab strip, not back to the dropdown (both unclear); on the outside screen with the new Steam, 2026-12-19, the open list is dark with light words, readable, and after B the ring again lands on the tab strip (the same as 2026-12-15, so not new; `workshop:test-evidence/plan111-O-NEW-STEAM-MENUS-O2.json`); your eye is the last word on the look ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
-
-### The PC address box has no name a screen reader can read
-
-Entry: **The PC address box has no name a screen reader can read**
-
-**Deck 2026-12-15 (block S2):** on the Ollama tab the ring is on the box and its name reads exactly "PC address" (`workshop:test-evidence/plan111-P111-PC-ADDRESS-LABEL-s2.json`).
-
-### The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)
-
-Entry: **The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)**
-
-**Deck 2026-12-16 (plan 111 blocks Wb2 and Wc2, build `4e0f28664942`):** the popup read "about 6.9 GB in all", then 6.6 GB with the note-search model unticked, grey OK started nothing, and the press counts were 12 to OK and 13 to the card (`workshop:test-evidence/plan111-P111-W25-FIRST-RUN-STEPS.json`).
-
-### After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box
-
-Entry: **After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box**
-
-**Deck 2026-12-15 (plan 111 block 1Aa): round 1 PASS** (no loop, 12 of 12 landings visible, never on Retry; `workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-1Aa.json`). **Blocks S1 and S3, later the same day:** rounds 2, 4, 5 and 6 PASS (no loop, never on Retry, every landing visible). **Round 3 is UNCLEAR in the file:** one landing, "Answer part 1", was 94 percent visible, clipped by a box, and the S3 run did not repeat it (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-S1.json`, `workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-s3.json`). **Deck 2026-12-16 (block V1, build `ca27b38b6218`): round 3 once more, no loop, UNCLEAR:** Down reached the question box in 7 presses, never on Retry, and the "Stopped - partial answer kept." line sat above the answer. "Answer part 1" is 375 points, taller than the pane, so it showed 67 and 79 percent on two landings and took two presses; a clean reading cannot be had for a part taller than the pane, and the file leaves it to the owner (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-v1.json`).
-
-### The AI models box: four looks picked on board 11, for the Deck's own screen
-
-Entry: **The AI models box: four looks picked on board 11, for the Deck's own screen**
-
-**Passed on the Deck 2026-12-15** (`workshop:test-evidence/plan111-P111-BX-B-FOLDS.json` and the files beside it): tab 2, B folds the words first and a second B closes the box (**P111-BX-B-FOLDS**); tab 3, at Large text five whole rows (**P111-BX-LARGE-LINES**); tab 4, the PC line at Normal and Large (**P111-BX-PC-LINE**, read as card A; the maintainer can say otherwise); and the full star follows the model the next question will use (**P111-BX-STAR-AFTER-REMOVE**). **Deck 2026-12-16 (block Wb2, build `4e0f28664942`), tab 1 passed** (**P111-BX-STARTER-OUT**): with no AI model on the Deck the words "No AI model is installed yet. This downloads one that can chat, read screenshots and plan." and the button "Install the starter set" showed once, the second Down from the opening landed on the button, and five whole model rows lay below it (`workshop:test-evidence/plan111-P111-BX-STARTER-OUT.json`; B was not pressed, so closing the box was not read).
 
 ### On the Deck's own screen, the AI models box shows one model row at a time under its filters
 
 Entry: **On the Deck's own screen, the AI models box shows one model row at a time under its filters**
 
 **Passed on the Deck's own screen 2026-12-15, your bar ("Yes, that bar"):** five whole names at open and at least four at every step of a ten-row walk, AI on the Deck and on this PC. **Below the bar:** with the word list open, and with the ring on Done and the closing lines showing, 3 whole rows. **Outside screen 2026-12-19 (plan 111 block O1, build `ca27b38b6218`): passed.** 12 whole rows at the opening and at each of ten presses at Normal, 12 at Tiny and at Large, and 10 with the word list open (`workshop:test-evidence/plan111-MR-MODELS-IN-VIEW-01-O.json`).
-
-### In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel
-
-Entry: **In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel**
-
-**Deck 2026-12-16 (block Z):** one A on Delete after more than a second's rest deleted the own test chat (`workshop:test-evidence/plan111-P111-CONFIRM-GAP-z.json`).
 
 ### A question asked while a heavy game runs can use all the Deck's memory and freeze it
 
@@ -168,12 +106,6 @@ Entry: **A spoiler-chance rating for the chat's own summary**
 Entry: **SteamOS Share path: the screenshot you just took is offered by the question box**
 
 **Outside screen 2026-12-19 (plan 111 block O2, build `ca27b38b6218`):** the offer stood in the chips' place, Up from the question box reached it, every stop was visible and the look check found nothing; B on the offer did not remove it (it moved the ring to the tab strip, and the offer was still there 31 seconds later; it is meant to leave by itself after two minutes, call f2) (`workshop:test-evidence/plan111-P108F-OFFER-O.json`).
-
-### "Ask anyway" sits inside the warning's own bubble
-
-Entry: **"Ask anyway" sits inside the warning's own bubble**
-
-**Deck's own screen 2026-12-01 (plan 109 block B2): UNCLEAR:** the place inside the bubble, the ring routes, B and three Lefts, and the reloaded warning PASS; the two other character colours COULD NOT RUN (the Character row is hidden while "AI voice & personality" is off; `workshop:test-evidence/plan109-P107-L1-ASK-ANYWAY-LOOK-01.json`). **Deck's own screen 2026-12-15 (plan 111 block 1Ba): the place PASS** (button 255.6 to 287.6 inside the bubble 150.6 to 295.6, the same after leaving the chat) **and the reloaded look PASS** (`workshop:test-evidence/plan111-P107-L1-ASK-ANYWAY-LOOK-01-1Ba.json`); the two other character colours cannot run as written (the Character row opens a catalogue of characters, not three colours).
 
 ### Smoother D-pad scrolling: the page slides to its new place instead of jumping
 
@@ -204,30 +136,6 @@ Entry: **Auto mode: bonsAI picks the mode and the model for you**
 Entry: **Reading the focus ring from a picture**
 
 A script looked for the D-pad ring in a screenshot of each stop. It found the ring at 34 of 64 stops, 53 percent against the 95 needed; it never called a ring where there was none (56 of 56) and two runs agreed on every stop. It sees only a bright white ring, and on some tabs the ring is grey or sits on a white control. Nothing was built; the script stays in the workshop (`archive/research/plan108e-ring-reader/`) for a later try. Evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; row **P108E-RING-READ** in [testing-plan-108e.md](testing-plan-108e.md).
-
-### After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do
-
-Entry: **After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do**
-
-**Deck 2026-12-16 (plan 111 block V3, build `ca27b38b6218`): the same-frame half is UNCLEAR, the download half PASSES.** A recorder on the page saw one frame with "Removing", "Download knowledge base" and "Not installed" and no Update or Remove, and the "Removing" line went 34 ms later, so the line did not leave first. When Update and Remove left cannot be seen, because Quick Access is not drawn while the box is up. The download gave 2026.11.10, 38 games, the same fingerprint as before, settings unchanged (`workshop:test-evidence/plan111-P107-D2-LIBRARY-REMOVE-01-v3.json`).
-
-### An unused X-sign style is left in jobLook.ts
-
-Entry: **An unused X-sign style is left in `jobLook.ts`**
-
-**Deck 2026-12-15 (plan 111 block 2a, `workshop:test-evidence/plan111-P109-X1-DEAD-STYLE-01.json`):** the numbers pass (card 110 high, bar 56, the word Cancel on both).
-
-### A kept half answer could end with a stray mark, such as a lone bold mark
-
-Entry: **A kept half answer could end with a stray mark, such as a lone bold mark**
-
-**Deck 2026-12-16 (block V1, build `ca27b38b6218`): the result is clean but UNCLEAR as proof.** After one real Stop in the middle of a bold item, the kept text on screen and in the saved chat ended "* [Charm Name 7", with no lone mark and no word lost. The raw text before the cut is not logged, so the cut inside a mark is inferred from the line above, not seen (`workshop:test-evidence/plan111-P111-PARTIAL-STRAY-MARK-v1.json`).
-
-### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all
-
-Entry: **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all**
-
-**Deck 2026-12-15 (plan 111 block 1Ab): row CANCEL1118-PULL-EARLY could not run, a third night** (the plugin restarts a frozen Ollama after about 17 seconds, so the waiting steps cannot be stretched; `workshop:test-evidence/plan111-CANCEL1118-PULL-EARLY-1Ab.json`). It is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no).
 
 ## Bundles of older notes moved from roadmap-details.md, 2026-12-19 (plan 112 step 2)
 
@@ -317,22 +225,6 @@ Moved word for word by the plan 108 bookkeeper (round 1 close), to make room in 
 
 Moved by the bookkeeper to make room in the roadmap. Each block is the whole body of the entry named, word for word as it stood below the entry's title line. The entry keeps its title line, its first sentences and a link here. Nothing reworded.
 
-### After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box (plan 112, third pass)
-
-Entry: **After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box**
-
-Down from a stopped answer now goes on to the chips and the question box, never back up to Retry; the three small gaps that followed (Up from the chips, Down from Copy, Left from Copy on a warning) were fixed and passed on the Deck 2026-12-02 (plan 109 lane FA, row P109-FA-STOPPED-GAPS-01, `workshop:test-evidence/plan109-P109-FA-STOPPED-GAPS-01.json`). Row **P107-FL-STOPPED-DOWN-01** in [the plan 107 test list](testing-plan-107.md): passed on the Deck 2026-11-20 by the session's reading, with the driver's "unclear" note kept. [Long notes](roadmap-details-2.md#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box).
-
-[Dated notes](roadmap-details-3.md#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box). **Deck 2026-12-16 (block V1, build `ca27b38b6218`): round 3 once more, no loop, UNCLEAR:** Down reached the question box in 7 presses, never on Retry, and the "Stopped - partial answer kept." line sat above the answer. "Answer part 1" is 375 points, taller than the pane, so it showed 67 and 79 percent on two landings and took two presses; a clean reading cannot be had for a part taller than the pane, and the file leaves it to the owner (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-v1.json`). **Still owed:** a clean round 3 reading. The session's list counts six passes, the files count five passes and one unclear. On the checks page for your yes or no (2026-12-16). **Deck 2026-12-01 (plan 109 block A2): UNCLEAR overall** (five of six rounds passed; [long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
-
-### Some back-end tests failed once for reasons that are not bugs in the plugin (plan 112, third pass)
-
-Entry: **Some back-end tests failed once for reasons that are not bugs in the plugin**
-
-**2026-12-22:** (1) is fixed (`d30d46f83`) and so is (4) (`6bbdfc8da`). Still open: (2), (3), (5) and (6).
-
-(1) In `FreshScreenshotChip.ownCapture.test.tsx` ("a press between two tries stops the move") the test really waits 120 ms (line 200) and failed once on a busy PC: use the test's own clock. (2) A settings-file test (the retired Steam key in `test_settings_service`, and `test_delete_model_cleans_routing_orders`, which runs through `tests/plugin_settings_file_harness.py`) failed once on Windows with "Access is denied" while `settings.json.tmp` was renamed under load (`settings_service.py`, lines 551 to 556 and 599 to 604). (3) `test_ollama_ask_service.py` and `test_ollama_memory_guard.py`, run as a pair, give two errors about a missing Decky setting; each passes alone and the whole set passes. (4) `MainTabChatTranscript.coveredEndingChoice.test.tsx` fails in some shuffled orders. (5) `test_ollama_deaf_steps_cancel.py`, "a stop during the systemd wake up ends the run as cancelled": wants the run to end within 2.5 seconds of real time (line 125) and took 3.0 on a busy PC, with two full checks running side by side (2026-12-20 05:36). Fix: a stand-in clock, or compare with the wait it must cut short. (6) `test_voice_engine_hardening.py`, "a real folder this user owns is put back as before": `old_engine()` runs twice in the one test (once for `before`, once inside `crash_with_the_old_engine_aside`), and each run writes the time to the second into the engine's record. When the clock ticks over in between, the two differ (05:42:56 against 05:42:57). Fix: take `before` from the one engine that is really set aside, or hold the clock still.
-
 ### A notice after a Steam screenshot: "Ask about this screenshot" (plan 112, third pass)
 
 Entry: **A notice after a Steam screenshot: "Ask about this screenshot"**
@@ -352,24 +244,6 @@ Auto is the first line of the mode menu. A question asked as Auto runs in Speed,
 [Dated notes](roadmap-details-3.md#auto-mode-bonsai-picks-the-mode-and-the-model-for-you). **Still owed:** your hand checks P110B-HAND-01 and P110B-TOUCH-01 (the Auto line). The older hidden Strategy list is fixed and passed (see Done). Rows P110B-* in [testing-plan-110.md](testing-plan-110.md); the known misses and what version one leaves out: [long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3).
 
 [Full notes and the starting ideas](roadmap-details.md#auto-mode-bonsai-picks-the-mode-and-the-model-for-you) · [the direction set 2026-11-24](roadmap-details.md#the-direction-the-maintainer-set-2026-11-24): fourth mode or separate setting is settled (a fourth line, call b1); models and modes come apart if it works.
-
-### On the About tab, the "Follow system" dropdown is drawn white among dark controls (plan 112, third pass)
-
-Entry: **On the About tab, the "Follow system" dropdown is drawn white among dark controls**
-
-Measured on the Deck 2026-12-14: the white fill is Steam's own look for a button with the ring on it, not bonsAI's code (`workshop:test-evidence/plan111-P111-M9-ABOUT-DROPDOWN-PAINT.json`). Your pick (board 10, tab 6, A): dark like the controls around it, with the ring drawn outside the edge like the link buttons'. It overrides Steam's colour on Steam's own control, so a Steam update can undo it. **Owed:** two Deck pictures, ring on and off, row **P111-LK-DROPDOWN-01**, and the look check **QA-LOOK-01** in [testing-manual.md](testing-manual.md). **Deck 2026-12-15:** ring on, the dropdown is dark with the line whole (pass); with the list open the button could not be read, and after B the ring went to the tab strip, not back to the dropdown (both unclear); on the outside screen with the new Steam, 2026-12-19, the open list is dark with light words, readable, and after B the ring again lands on the tab strip (the same as 2026-12-15, so not new; `workshop:test-evidence/plan111-O-NEW-STEAM-MENUS-O2.json`); your eye is the last word on the look ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). [Dated notes](roadmap-details-3.md#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls).
-
-### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first (plan 112, third pass)
-
-Entry: **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first**
-
-The Session box now lists the newest five questions and a line "Show all 25"; A on it shows every question with the ring on the first one that was hidden. The note between "Hide details" and the chips stays a stop (D148, board 10, tab 1: Today; nothing built for it). Before: about 29 Downs for a 25-row list (`workshop:test-evidence/plan110-P110B-PICK-01-b5.json`). **Deck 2026-12-15:** the list itself passes; the seven-press line could not hold, because a chat that has summed itself up has a "What the AI remembers" card that takes 6 presses first, and whether that stop is wanted is the maintainer's call ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3); `workshop:test-evidence/plan111-P111-SD-SESSION-LIST-01.json`). Owes row **P111-SD-SESSION-LIST-01** (the Deck): fewer than 29 presses from the Session chip to the question box. Earlier notes: [Long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k1). [Dated notes](roadmap-details-3.md#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away-with-a-long-session-list-the-ring-walks-all-of-it-first). On the checks page for your yes or no (2026-12-16).
-
-### Code nothing uses: a colour function, one focus name, two leftover props, unused imports, and an old branch (plan 112, third pass)
-
-Entry: **Code nothing uses: a colour function, one focus name, two leftover props, unused imports, and an old branch**
-
-`tierBackground` (`contextChipsFromSnapshot.ts`, line 122) is called only by its own test. The focus name `session-context-strip` is taken in `liveTurnFocusGraph.ts` (line 553) but nothing registers it, so that Steam hand-over never runs. `onApplyTier2MultimodalPolicy` is handed to the where-the-AI-runs section, which never reads it. `onMoveDownFromRemove` (`KnowledgeBaseSection.tsx`, line 209) says itself it is unused. Unused imports in `main.py` (`base64`, `Tuple` and six more) and `game_ai_request.py`. The `DECKY_SANDBOX_ROOT` branch in `power/tdp_service.py` (line 32) is used only by `tests/test_tdp_service.py`. The style rule `.bonsai-save-chat-desktop-row` (`src/styles/sections/section-6.ts`, line 493) is drawn by nothing any more; two tests check that it is absent (`MainTabChatTranscript.turnHeaders.test.tsx`). `DeckFocusSlider.tsx` keeps the props `thumbFocusedExternal` and `thumbEditingExternal` (lines 258 and 259) and header words about a focus "bridge" above the slider; no caller passes the props (searched 2026-12-20), so check the header against how the sliders are wired now. Fix: remove each, then run all gates.
 
 ### A spoiler-chance rating for the chat's own summary (plan 112, third pass)
 
@@ -411,18 +285,6 @@ Entry: **A Strategy answer can show "No response text." although the log says th
 
 Two shapes ended in "No response text." although the AI wrote text: a choice block that does not parse, and a status mark that is never closed or is broken (the sentences after it were thrown away). Now the answer keeps its sentences, the status words go with their broken mark, and a broken opener no longer shows raw while the answer streams. A log line "answer shape" records any answer that still ends empty. **Row P111-NR-NO-RESPONSE-TEXT-01 cannot be produced by hand:** the log line is watched in every later block. **Left:** the two cases that need new words were picked 2026-12-15 (D150, board 11, tab 6; entry in Bugs, lane NW); the streaming half is its own entry in Bugs. A broken status mark on the same line as a cover no longer uncovers its words (`e82ef836c`, `837de6a01`; see the Stop entry in Done). Before: [Long notes](roadmap-details-2.md#a-strategy-answer-can-show-no-response-text-although-the-model-wrote-text).
 
-### While an answer is being written, the page jitters and flickers as it scrolls (plan 112, third pass)
-
-Entry: **While an answer is being written, the page jitters and flickers as it scrolls**
-
-The page now follows a writing answer line by line instead of in hops every 0.4 seconds, and no longer pulls back when the answer gets shorter for a moment. On the Deck 2026-12-11 (build `928f0c438`), over 150 samples in 15 seconds the page never stepped back, and the longest pause between steps was about 0.43 seconds (row **P110-JITTER-AFTER**, `workshop:test-evidence/plan110-P110-JITTER-AFTER.json`). **Block 5 (no game):** 0 step-backs in 31 steps ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). **Still owed: your eyes on the film.** It also shows two jumps outside the writing: the page goes back 615 px when you press Enter, and settles 360 px up when the answer ends. Related: the finish-of-answer flicker fixed in plan 93 ([closed entry](archive/roadmap-bugs-fixed.md#when-an-answer-finishes-streaming-the-screen-flickers-and-then-jumps-to-the-end-closed-2026-10-14)).
-
-### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all (plan 112, third pass)
-
-Entry: **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all**
-
-Now a watcher ends a download whether or not it prints, and waking Ollama and the keys warm-up hear a Cancel; two slow steps are left uninterrupted on purpose. A Cancel part way and an early Cancel both passed on the Deck. **Deck 2026-12-15 (plan 111 block 1Ab): row CANCEL1118-PULL-EARLY could not run, a third night** (the plugin restarts a frozen Ollama after about 17 seconds, so the waiting steps cannot be stretched; `workshop:test-evidence/plan111-CANCEL1118-PULL-EARLY-1Ab.json`). It is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). [Dated notes](roadmap-details-3.md#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all). [Long notes](roadmap-details-2.md#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all).
-
 ### On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns (plan 112, third pass)
 
 Entry: **On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns**
@@ -431,23 +293,11 @@ On some page turns the page goes 8 points too far and eases back within 52 ms; w
 
 **A narrow fix is known, and lane DR is not built.** The second opinion advised not to build it. **The maintainer's call:** watch that page turn with Reduce Motion on, then park the entry or keep it open. The test numbers for the fix are in the long notes and in row **P109-DR-DEV-DRIFT-01** ([testing-plan-109.md](testing-plan-109.md)). **D148 call 3 holds: parked; plan 111 films one page turn with Reduce Motion on first.** Earlier notes: [Long notes](roadmap-details-2.md#on-the-developer-tab-with-every-section-open-walking-down-the-page-drifts-about-7-to-8-points-by-itself-after-some-page-turns).
 
-### In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel (plan 112, third pass)
-
-Entry: **In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel**
-
-Nothing was cleared or deleted in any run: three fast As 80 and 100 ms apart, and A held for 2 seconds, on "Clear cache..." and on "Delete chat" of an own empty chat (`workshop:test-evidence/plan111-P111-CONFIRM-GAP-s4.json`). **The file says FAIL** against the step list's line "the box stays open": the second fast A lands on Cancel, which reacts at once by the maintainer's rule, so the line was wrong. [Dated notes](roadmap-details-3.md#in-every-are-you-sure-box-the-ring-starts-for-a-moment-on-the-button-that-wipes-before-it-moves-to-cancel). **Still owed:** no press was shown landing inside the half second, and the rig cannot make one. It is on the maintainer's yes-or-no list ([testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no)). Row **P111-CONFIRM-GAP**. [Earlier detail](archive/roadmap-bugs-fixed.md#sweep-k6-closes)
-
 ### SteamOS Share path: the screenshot you just took is offered by the question box (plan 112, third pass)
 
 Entry: **SteamOS Share path: the screenshot you just took is offered by the question box**
 
 Right after you take a screenshot, bonsAI offers it in the row above the question box, in the suggestion chips' place: Up, then A attaches it. The offer stays for two minutes, shows only with "Read game & screenshot context" on, and is not offered twice. bonsAI's own screenshot is offered the same way. Passed on the Deck 2026-11-29 and 2026-11-30 ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). [Dated notes](roadmap-details-3.md#steamos-share-path-the-screenshot-you-just-took-is-offered-by-the-question-box). **Still owed:** your hand checks P108F-HAND-01 and P108F-KIDS-01. Picker speed was fast, so lane B (small copies for the picker) is kept on branch refactor/p108f-b, not landed. Rows in [testing-plan-108f.md](testing-plan-108f.md) · [Plan](planning/108f-steamos-share-path.md) section 10.
-
-### The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine) (plan 112, third pass)
-
-Entry: **The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)**
-
-The popup now gives the real totals. The whole first-time setup passed on the Deck 2026-11-20; row **P105-FIRST-RUN-STEPS-01** passed again on 2026-12-02 (plan 109 block W2) and keeps only the second language owed. [Dated notes](roadmap-details-3.md#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine). **Still owed:** the second language. It has not been made: reading the code shows no translated words for this popup, and the Deck's language was never switched (`workshop:test-evidence/plan111-P111-W25-SECOND-LANGUAGE.json`). On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-2.md#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine).
 
 ### Smoother D-pad scrolling: the page slides to its new place instead of jumping (plan 112, third pass)
 
@@ -466,12 +316,6 @@ Entry: **After a question sent with Enter, the first Down reaches Stop**
 A question sent with Enter now leaves the ring on the question box, as the Ask button does, so one Down reaches "Stop generation". On the Deck 2026-12-11 (build `928f0c438`) 3 of 3 Enter tries passed and the Ask-button control too (row **P110E-BG3-ENTER-RING-01**, `workshop:test-evidence/plan110-P110E-BG3-ENTER-RING-01.json`). The first read came 1 to 2 seconds after Enter, and when the answer ended the ring moved to the Voice input button. Before the fix the first Down stayed on the box (`workshop:test-evidence/plan110-P110-BG3-SEEN.json`).
 
 **Still owed:** **P110E-BG3-HAND-01**, the maintainer's check: type a question with Steam's own keyboard, press its Enter; the keyboard closes and one Down reaches Stop (the rig types without the keyboard). Rows in [testing-plan-110.md](testing-plan-110.md).
-
-### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel (plan 112, third pass)
-
-Entry: **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel**
-
-Down from the last control lands on a whole Cancel and Up returns: on Permissions, on Search in one shape, and on About from the last link and from the QR code (`workshop:test-evidence/plan111-P107-X2-CANCEL-ROUTES-01-second-half-2b.json`). A close and reopen with the job running kept the card and a drawn ring (block P11b). [Dated notes](roadmap-details-3.md#on-search-permissions-and-about-the-d-pad-could-not-reach-the-download-bars-cancel). **Still owed:** Search with no match and with a note open, and a reopening with the ring on Cancel (it did not go back to Cancel by itself). Unproven, for the maintainer: Permissions under parental controls. Row **P107-X2-CANCEL-ROUTES-01** in [testing-plan-107.md](testing-plan-107.md). [Earlier detail](archive/roadmap-bugs-fixed.md#sweep-k5-closes)
 
 ### Developer option: sections open and close by themselves as the D-pad walks through them (plan 112, third pass)
 
@@ -531,17 +375,6 @@ Entry: **Web permission**
 
 An opt-in so Ask can fetch live answers about patches and news. Nothing was built; the finished plan is kept: [plan 110a](planning/110a-web-permission.md). It needs the person's own search key or their own search server. [Discovery](planning/web-permission-discovery.md) · [Detail](roadmap-details.md#permissions--safety-items-as-filed).
 
-### Possible faults the new D-pad tests point at, none seen (plan 113)
-
-Entry: **Possible faults the new D-pad tests point at, none seen**
-
-Noted 2026-12-22 by plan 113's test helpers. None has been seen, and none is fixed.
-
-- (a) After yes on "Update Ollama?" the rebuilt tab may show Update for up to about 1.5 seconds, and an A then would open the box again.
-- (b) A Search row that moves up the list could give a dead press if Steam fills a navigation node only once.
-- (c) A screenshot finishing while the paperclip's menu is open may pull the highlight to the first row.
-- (d) An answer replaced while the panel has lost focus could put the highlight on Retry instead of the question's text.
-
 ## Change bonsAI's own settings by asking (filed 2026-12-24)
 
 Entry: **Change bonsAI's own settings by asking**. Asked for by the maintainer on 2026-12-24. Nothing is built. The findings below come from reading the code; nothing was tried on the Deck.
@@ -578,14 +411,9 @@ Entry: **Change bonsAI's own settings by asking**. Asked for by the maintainer o
 
 **Order:** after [plan 115](planning/115-the-simpler-app.md). It merges Mode, Reply style and Thinking into one control, renames rows and adds the permission card in the chat, so a list written before it would be written twice.
 
-## On Hades, story detail shows as plain text while an answer is being written (moved by plan 114, sweep 6)
+**The entry's words before 26 December 2026,** when the pick on board 25 changed them:
 
-The reply streamed as plain text with no cover at any point. It was only in the hand-testing pages: row
-**HADES-UNNAMED-STREAM-01** in [testing-manual.md](testing-manual.md);
-`workshop:test-evidence/plan61-HADES-UNNAMED-STREAM-01-retry2.json`.
-
-**Measured again 2026-12-23:** the file says UNCLEAR, the auditor reads 2 of 2 as good; nothing to fix then. Three more
-questions were owed before it could close (`workshop:test-evidence/plan114-B1-HADES.json`).
+> Type or say "make the text bigger" or "hide more spoilers" and bonsAI offers the change on a small card under the question: the setting, what it is now, what it would become. Nothing changes until you press yes, and Undo puts it back.
 
 ## While a game runs, suggested questions name late bosses and areas (moved by plan 114, sweep 6)
 
@@ -609,3 +437,208 @@ Look at what of the chat goes along when the running game changes. Nothing on sc
 
 - ★ `[ui]` **The word "Tier" still shows where a player reads it** — **PARTIAL, to draw, plan 117; found 2026-12-23.**
   The AI models box is clear of it (`workshop:test-evidence/plan114-B7F-NB-UNKNOWN.json`), sixth test build `12ed9a046bbb`. A suggestion still asks about "model policy tiers" (`workshop:test-evidence/plan114-B7F-NB-UNKNOWN-2.json`), and the box before a model with other terms says "Tier 2" (picked: plain words, [board 21](demos/mockup-board-21/README.md)).
+
+## Verify entries as they stood on 27 December 2026 (plan 118)
+
+#### Remove on the library
+
+- ★ `[KB]` **Remove on the knowledge library showed nothing until the answer was back** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round).**
+  Now "Removing the library…" shows at once and a second Remove is ignored. On the Deck 2026-11-20 the first half was unclear and the second could not run. Still owed: **CANCEL1118-LIB-REMOVE, by hand** (it removes the library). [Long notes](roadmap-details-2.md#remove-on-the-knowledge-library-showed-nothing-until-the-answer-was-back).
+  **2026-12-23:** the second press opens no box: passed (`workshop:test-evidence/plan114-B46-LIBRARY-REMOVE.json`). The "at once" reading is **still owed**.
+
+#### First Down reaches Stop after Enter
+
+- ★ `[focus]` **After a question sent with Enter, the first Down reaches Stop** — **VERIFY, fixed 2026-12-11 (plan 110, lane BG3, `945d448f1`); passed on the Deck with the rig; the maintainer's Steam-keyboard check is owed.**
+  A question sent with Enter now leaves the ring on the question box, as the Ask button does, so one Down reaches "Stop generation". On the Deck 2026-12-11 (build `928f0c438`) 3 of 3 Enter tries passed and the Ask-button control too (row **P110E-BG3-ENTER-RING-01**, `workshop:test-evidence/plan110-P110E-BG3-ENTER-RING-01.json`). **Still owed:** **P110E-BG3-HAND-01**, the maintainer's check: type a question with Steam's own keyboard, press its Enter; the keyboard closes and one Down reaches Stop (the rig types without the keyboard). [Long notes](roadmap-details-3.md#after-a-question-sent-with-enter-the-first-down-reaches-stop-plan-112-third-pass)
+
+#### A box that never opens
+
+- ★ `[focus]` **A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind** — **VERIFY, fixed for all buttons 2026-09-29 (plan 77).**
+  A press that opens no box no longer leaves a note that throws the ring back later. The box half passed on the Deck 2026-09-29. Still owed: the parental-lock half, which needs a child account with a PIN (row **P77-OLLAMA-NOBOX-NOTE** in [testing.md](testing.md)). [Long notes](roadmap-details-2.md#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind).
+
+#### Community copies count as unknown
+
+- ★ `[ollama]` **The model licence rule now counts community copies as "unknown" under "Open source only"** — **VERIFY, built 2026-11-20 (plan 107).**
+  A model name with a slash can now be typed from a few named sites; such a model is tagged "Community copy", asks first, and is never used at "Open source only". **For the maintainer, not changed:** a copy counts as a known family when its name only starts like one. Unit-tested only. Owes row **P107-M1-COMMUNITY-COPY-01** in [the plan 107 test list](testing-plan-107.md), by a person's hand (the rig cannot type into the name box). [Long notes](roadmap-details-2.md#the-model-licence-rule-now-counts-community-copies-as-unknown-under-open-source-only).
+  **2026-12-23:** a copy is tagged, never asked at "Open source only" and asked at the middle level (`workshop:test-evidence/plan114-B46-COMMUNITY-COPY.json`). Typing a name by hand is **still owed**.
+
+#### Search tab filter chips at the edge
+
+- ★ `[ui]` **On the Search tab, the game filter chips touch the edge of the panel** — **VERIFY, fixed 2026-12-01 (plan 109 lane G2, `5d0373da8`, test `1b0ead435`; the maintainer's pick, board 8 tab 2, A); was OPEN, found 2026-11-20 on the Deck (plan 107 block A1a).**
+  A soft fade shows at the right edge while more chips wait that way; it goes at the end of the row, never shows when every chip fits, and takes no ring or press. Proven by tests only. The two Deck looks of 2026-12-01 and 2026-12-02 are in [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0): the fade passed, one-or-two games closed on tests only (the maintainer's word of 2026-12-01), and the look probe still flags the row. **Still owed:** that, row **P109-G2-SEARCH-FADE-01** in [testing-plan-109.md](testing-plan-109.md). On the checks page for your yes or no (2026-12-16).
+
+#### Screenshot switch under the Kids lock
+
+- ★ `[ui]` **Under the Kids lock, the new Settings switch "Offer to ask about new screenshots" still looks usable** — **VERIFY, fixed 2026-12-14 (plan 111 lane KL, `e169a289b`, `0cdb9cae4`); was OPEN, noted 2026-12-11 (plan 110).**
+  With the lock on, the switch is greyed and shows off, with the line "Parental controls keep screenshot notices off." under it, and A on it changes nothing; the saved choice comes back when the lock ends. The back end has heard the lock from load since 2026-12-12 (`8beee6fd0`, `fb3116cfe`). Tests only: **only your Kids-lock account can show it**, row **P111-KL-KIDS-SWITCH-01**.
+
+#### The word Tier
+
+- ★ `[ui]` **The word "Tier" still showed where a player reads it** — **VERIFY, fixed 2026-12-24 (`40ae61230`, `4baecc8bb`, `6957c7a44`); not yet tried.**
+  The box now asks "Allow this model?", and no suggestion names tiers. Owes row **P117-NAMES-LOOK** in [testing-plan-117.md](testing-plan-117.md). [Long notes](roadmap-details-3.md#the-word-tier-still-shows-where-a-player-reads-it-entry-as-it-stood-before-plan-117-third-sweep)
+  **2026-12-25:** the box says "Allow this model?" on the Deck (`workshop:test-evidence/plan117-C6-NAMES-LOOK-MODEL-BOX.json`); the row is still open for cut words.
+
+#### Down stuck in a very long answer
+
+- ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111 lane XF, `c14f015d7`, `0facc51af`; tests only); seen once on the Deck 2026-12-14 (plan 111 block M, the test chat of M7).**
+  **Still owed:** the half with the page's focus lost cannot be made by the rig; it is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). Row **P111-XD-LONG-ANSWER-TRAP**. [Long notes](roadmap-details-2.md#down-can-get-stuck-inside-a-very-long-answer-and-frees-only-after-quick-access-is-closed-and-reopened-moved-by-plan-114)
+
+#### Typing a model name by hand
+
+- ★★ `[ollama]` `[ui]` **In Browse models, "Type a model name by hand": the D-pad cannot reach the text field** — **VERIFY, fixed 2026-11-19 (plan 107).**
+  Now Left from the close X steps to Pull and then to the field; the walk passed on the Deck 2026-11-20. Up or Down out of the field and back now lands on the field (plan 109 lane PB; passed on the Deck 2026-12-02, row P109-PB-MODELS-BOX-01, `workshop:test-evidence/plan109-P109-PB-MODELS-BOX-01.json`). The typed-name halves (typing a name and pulling it) have not run, so row **P107-P1-TYPED-NAME-01** stays open for them. [Long notes](roadmap-details-3.md#in-browse-models-type-a-model-name-by-hand-the-d-pad-cannot-reach-the-text-field-plan-112-third-pass)
+
+#### One model row on the Deck's own screen
+
+- ★★ `[ollama]` `[ui]` **On the Deck's own screen, the AI models box shows one model row at a time under its filters** — **VERIFY, fixed 2026-12-15 (plan 111 lane MR, `34575111f`, `2b7489d66`, `15c045ccd`); was OPEN, found 2026-12-14 on board 10 (the maintainer's comment on tab 4); looked like this since at least 2026-12-01.**
+  **Still owed (own screen):** Tiny with the AI on the Deck and most of the Large walk with it ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). Row **P111-MR-MODELS-IN-VIEW-01** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-2.md#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters-moved-by-plan-114)
+
+#### Suggested questions name late bosses
+
+- ★★ `[chips]` **While a game runs, suggested questions name late bosses and areas** — **VERIFY, fixed 2026-12-23 (plan 114, `df40c9a6e`, `a9889b38b`, `ddece7714`, `c3f64cfbc`, `edf039769`); was found 2026-12-23 (plan 114, Deck).**
+  **2026-12-24:** the button list passed with no game running (`workshop:test-evidence/plan114-B6B-PN-MARKS.json`), on screen beside a game could not run.
+  [Buttons that give a boss away](https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ). [What was seen](roadmap-details-3.md#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6).
+  Built as picked on board 18, no names until you say one (D153). Owes row **P114-PN** in [testing-plan-114.md](testing-plan-114.md). The Hades button naming "Heat and the Pact of Punishment" (seen 24 December) is marked late only in the new library. The Deck's 2026.11.10 lacks the mark, so it closes after a library is published, and so does the on-screen look.
+
+#### A heavy game and a freeze
+
+- ★★★ `[ask]` `[ollama]` **A question asked while a heavy game runs can use all the Deck's memory and freeze it** — **VERIFY, a warning now stands in front of a load into too little memory (plan 104); this is not proof the freeze is fixed.**
+  With God of War running on 2026-11-20, the warning showed and the ring part passed; asking anyway waited three minutes and ended with "Ollama did not finish" (no answer, no freeze). On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-2.md#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it-moved-by-plan-114)
+  **2026-12-24:** number 24 passed, no freeze, answer in 45 s (`workshop:test-evidence/plan114-BG-P107-ASK-ANYWAY-HEAVY-01-try2.json`, ninth test build `e946aaea47a7`). Its limit: God of War stood at its main menu, no save loaded. Not shown for real play.
+
+#### Ghost of the tab bar
+
+- ★★★ `[tabs]` **A faded ghost of the tab bar is left drawn over the chip row after touching the screen** — **VERIFY as a guard only, built 2026-10-22 (plan 97).**
+  Not a root fix: a watcher hides Steam's own tab row if it ever shows, and writes one log line when it does. The cause is not known. **Still owed: the maintainer's touch check** (row **TAB-BAR-GHOST-01** in [testing-manual.md](testing-manual.md), now a one-minute check). [Long notes](roadmap-details-2.md#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen).
+
+#### Say what the wait is for
+
+- ★★ `[ask]` **Say what the wait is for** — **VERIFY, built 2026-12-24 (plan 117, `6275d9805` "While you wait, one line names the step and how long is left"); on the first test build.**
+  One line under the question: the step, then about how many seconds are left, from this Deck's own last waits. Picked on [board 22](demos/mockup-board-22/README.md).
+  No line at all while a PC does not answer. **P117-WAIT-STAGES**, **-TIME**, **-LATE** and **-MOTION** passed on the Deck (`workshop:test-evidence/plan117-B3-WAIT-STAGES.json` and its neighbours); **-FRAMES** is still owed.
+
+## Feature entries as they stood on 27 December 2026, moved to make room (plan 118)
+
+Each block is the whole entry, word for word. The roadmap keeps its first line and one link here.
+
+### The stand-in PC draws an error screen (moved by plan 118)
+
+- ★ `[QA]` `[platform]` **The stand-in PC: a deploy makes Decky draw an error screen, and afterwards Steam no longer acts on the rig's Guide button** — **OPEN, seen 2026-11-19 (plan 107). Controller rig and stand-in.**
+  Putting a build on the stand-in PC makes Decky show an error screen for every plugin until Steam restarts, and after that restart Steam ignores the pretend controller's Guide button. So the stand-in block of plan 107 could not run; it is still owed. See also "Finish the controller test rig" and "Stand-in Decks on the maintainer's PC" below. [Long notes](roadmap-details-2.md#the-stand-in-pc-a-deploy-makes-decky-draw-an-error-screen-and-afterwards-steam-no-longer-acts-on-the-rigs-guide-button).
+
+### Remove one answer from a chat (moved by plan 118)
+
+- ★★ `[ask]` **Remove one answer from a chat, or keep it out of what the AI remembers** — **OPEN, an idea, filed 2026-12-01 from the maintainer's note on board 7, tab 8 ([plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md)); not started.**
+  The maintainer asked how to delete a spoiler answer or keep it out of the chat's summary; today a chat has no way to remove one answer and no setting to stop summing up ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
+  It is related to plan 108c's call c4 (b), treating "spoilers are okay" answers like hidden notes, which was not picked for now, and to the idea right above. It changes what is seen and pressed, so it gets a mock-up before any build (the house rule of 2026-11-19).
+
+### The reasoning line in the character's voice (moved by plan 118)
+
+- ★★ `[reply]` **The folded reasoning line in the character's own voice** — **OPEN, optional, filed 2026-09-16 ([D106](audit/maintainer-decisions-locked.md#d106--locked-2026-09-16--after-the-fourth-feature-session-the-plain-reasoning-fold-first-the-session-as-a-tab-the-cards-six-rows-a-read-aloud-button-and-one-call-left-open)).**
+  The plain folded line has shipped (Reasoning display, closed 2026-09-18), so this can be picked up. The mockup showed the line written in a character's voice, for example "See the booyakasha · 41 s" for Ali G.
+  Not decided: a fixed phrase per character, or the model asked once each time. It must fall back to the plain line when the character is off or the phrase is missing. [Mockup page](https://claude.ai/artifact/2De58qirE34754PEZVPmdb).
+
+### Spoilers said aloud (moved by plan 118)
+
+- ★★ `[voice]` **Spoilers by voice** — **OPEN, filed 2026-09-08; waits on Voice follow-ups.**
+  When a spoken answer reaches a hidden spoiler it says so and waits; "go on" unhides and reads it, anything else skips it. It needed the spoken answers of Read aloud, which were removed on 2026-10-16, so it waits for a call on whether it stands. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Long notes](roadmap-details-2.md#spoilers-by-voice).
+
+### Four words after a spoken answer (moved by plan 118)
+
+- ★★ `[voice]` **Voice follow-ups** — **OPEN, filed 2026-09-08; Read answers aloud shipped 2026-09-12.**
+  For a few seconds after a spoken answer ends, the mic listens for four words: again, go on, stop, next. Read aloud and the setting this hung off were removed on 2026-10-16, so it waits for a call on a new home or a retirement. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Second look § 3](../../bonsAI-workshop/planning/52-frame-features-second-look.md#3-voice-follow-ups-a-sound-a-short-listen-a-few-words) · [Long notes](roadmap-details-2.md#voice-follow-ups).
+
+### The speed of each model (moved by plan 118)
+
+- ★★★ `[ollama]` **How fast is this model on this Deck** — **OPEN, planned 2026-09-06, six calls open ([D75](audit/maintainer-decisions-locked.md#d75--open-raised-2026-09-06--the-model-speed-readout-six-calls-before-anything-is-built)).**
+  Next to each installed model: how fast it answered on this Deck last time, and a button to time it now with one fixed question. A last-ten record per model, a badge in the picker, a plain line under Show details; nothing is reordered. [Plan](../../bonsAI-workshop/planning/43-model-speed-readout.md).
+
+### The cost to a running game (moved by plan 118)
+
+- ★★★ `[ollama]` **What bonsAI costs a running game** — **OPEN, asked for and measured 2026-09-20.**
+  Writing an answer takes about a third of the frame rate in God of War, and the answer itself slows to about a third of its speed. Memory is the other half: an idle AI beside a light game left 1,476 MB free on 2026-11-23, and starting a game now lets the AI go. The real questions: what to reserve, and whether to say plainly what a question costs. Pairs with keep-alive. [Long notes](roadmap-details-2.md#what-bonsai-costs-a-running-game).
+  **2026-12-25:** beside God of War the Deck's swap space went down to 55 MB of 8.4 GB while the AI answered; nothing froze (`workshop:test-evidence/plan117-C6-HEAVY.json`).
+
+### An icon of its own in the menu (moved by plan 118)
+
+- ★★★ `[platform]` **bonsAI's own icon in the Quick Access Menu** — **OPEN, re-planned 2026-09-23, was ★★★★★★.**
+  The free plugin Quick Tab already pins any Decky plugin as its own menu icon, so the wait on Decky's team is over. Left: a Deck test, then small fixes.
+  Read from the code, not yet seen: in its own tab the reply-ready notice pops up while you look at the answer, and tapping it opens Decky instead. [Plan 66](planning/66-quick-tab-own-menu-icon.md).
+
+### The Spy pretends to be somebody else (moved by plan 118)
+
+- ★★★ `[reply]` **The Spy opens as somebody else** — **OPEN, split off 2026-09-15 ([D105](audit/maintainer-decisions-locked.md#d105--locked-2026-09-15--the-fourth-feature-session-two-features-drawn-instead-of-built-the-spys-reveal-the-lighter-clear-and-the-wipe)).**
+  On a random chance his first message introduces him as a different character from the list and he keeps it up. A character has no first message today, so this needs a greeting feature first.
+  Decide before building: how often, whether the picker still shows Spy, and how the reveal reads.
+
+### One switch for a headset (moved by plan 118)
+
+- ★★★ `[voice]` **Headset mode** — **OPEN, filed 2026-09-08; waits on Wake-word listening and the Frame.**
+  One switch turns on the wake word, reads every new answer aloud, and asks the model to answer for the ear. Read aloud was removed on 2026-10-16, so it waits for a call on whether it stands; no headset is being bought for now. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Long notes](roadmap-details-2.md#headset-mode).
+
+### Fix it for me when an ask fails (moved by plan 118)
+
+- ★★★★ `[ask]` **Connection doctor** — **OPEN, planned 2026-09-05, calls locked; the look picked on the mock-up board 2026-10-11.**
+  When an Ask fails, the answer says what went wrong in one plain line and offers **Fix it for me**: a sheet runs the checks, lists each step it takes with a Stop button, then asks again. It also holds **Save a report**, a read-only report of the setup written to the Desktop. **Pass condition for every Deck check:** Stop must end the run at any step and change nothing after it. [Plan](../../bonsAI-workshop/planning/39-connection-doctor.md) · [Long notes](roadmap-details-2.md#connection-doctor).
+
+### Your notes and the session strip (moved by plan 118)
+
+- ★★★★ `[ask]` **Session context and user stash** — **PARTIAL; the notes half is BUILT 2026-10-12 (phase 1 complete): [plan 90](../../bonsAI-workshop/planning/90-search-tab-and-your-notes.md), built under [plan 92](../../bonsAI-workshop/planning/92-feature-night-search-notes-models-tabs.md). The live half (phase 2, the session bundle) stays on the backlog.**
+  Short notes in your own words that Ask reads, like "I'm on a Steel Soul run", kept from a small card under an answer or by typing "remember …"; every note lives on the Search tab. An answer that read your notes says so in one line. The live half today is the Session context strip, with a turn count and a Clear button. [Long notes](roadmap-details-2.md#session-context-and-user-stash).
+
+### The llama.cpp research (moved by plan 118)
+
+- ★★★★ `[platform]` **Llama.cpp provider spike** — **OPEN, research only; stays closed ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip) call 1).**
+  A go or no-go on running models through llama.cpp instead of Ollama on the Deck. Prior study: [llama-cpp-provider.md](../../bonsAI-workshop/archive/spikes/llama-cpp-provider.md) · [Detail](roadmap-details.md#platform--upstream-items-as-filed).
+
+### An answer pinned in the room (moved by plan 118)
+
+- ★★★★ `[reply]` **A note pinned in space** — **OPEN, filed 2026-09-08; needs the floating panel first.**
+  In a headset, park the answer on a wall or table so it stays there while you play. The pretend headset can show it fixed in the room; a real headset judges whether it reads. No headset is being bought for now ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3); this waits for the Frame. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+
+### A panel on the wrist (moved by plan 118)
+
+- ★★★★ `[reply]` **A wrist panel** — **OPEN, filed 2026-09-08; needs the floating panel first.**
+  In a headset, a small panel rides on one controller: turn your wrist, read, drop your hand and it is gone. Only testable with a real headset and tracked controllers. This waits for the Frame ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3). [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+
+### Timing models on the Deck (moved by plan 118)
+
+- ★★★★★ `[ollama]` **On-Deck model benchmark** — **OPEN, cut down on 2026-09-06; the call to retire it is open.**
+  The idea: rank installed models by measured speed and offer that as the try order. If timings do not hold still it shrinks to a one-time readout, which is now its own three-star entry, [plan 43](../../bonsAI-workshop/planning/43-model-speed-readout.md). Desk study of this quarter's models: [plan 41](../../bonsAI-workshop/planning/41-deck-model-survey.md). [Long notes](roadmap-details-2.md#on-deck-model-benchmark).
+
+### The panel over a VR game (moved by plan 118)
+
+- ★★★★★ `[platform]` **The floating panel inside SteamVR** — **OPEN, filed 2026-09-08; the bench works, nothing is built.**
+  bonsAI's panel floating over any VR game, drawn by a small PC program, not a Decky plugin. **Locked rule:** it goes only through SteamVR's own panel door and never touches the game, to avoid an anti-cheat ban. On the bench a sample answer appeared in the headset view; pointing at it needs a real headset. [Findings](../../bonsAI-workshop/planning/53-steamvr-bench-findings.md) · [Long notes](roadmap-details-2.md#the-floating-panel-inside-steamvr).
+
+### Four pretend Decks (moved by plan 118)
+
+- ★★★★★ `[QA]` `[platform]` **Stand-in Decks on the maintainer's PC** — **PARTIAL, planned 2026-09-23: one stand-in works, the rest is not built.**
+  Up to four virtual Decks so several AI sessions can test at once instead of queuing for the one Deck. One stand-in works (this PC, since 2026-10-10); a stand-in's result never counts as a Deck pass. The rest comes after the controller test rig. [Plan 67](planning/67-stand-in-decks.md) · [Long notes](roadmap-details-2.md#stand-in-decks-on-the-maintainers-pc).
+
+### A second way to run bonsAI (moved by plan 118)
+
+- ★★★★★★ `[platform]` **One decision for three items: the SteamVR panel, leaving Decky, and reopening llama.cpp** — **OPEN, filed 2026-09-08. Not yet (2026-09-12): nothing is built until the maintainer says.**
+  The question: does bonsAI grow a second way to run? Today the Python side has no network door, so a PC panel would have a screen and no brain. The Python side already runs on a Windows PC; still missing: a starter program and a way for a panel to reach it. [Long notes](roadmap-details-2.md#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp).
+
+### Reading an answer inside a game (moved by plan 118)
+
+- ★★★★★★ `[reply]` **In-game answer surface** — **OPEN, research only.** Read an answer without leaving the game. The full overlay waits on Valve's side.
+  The toast slice has shipped (the answer's first lines in the popup, passed on the Deck 2026-09-28, [archive](archive/roadmap-completed.md#the-answers-first-lines-in-the-reply-ready-toast-closed-2026-09-28)).
+  The same surface in a headset is **The floating panel inside SteamVR**; see [plan 49](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+
+### The one D-pad helper (moved by plan 118)
+
+- ★★★ `[repo]` `[focus]` **One D-pad helper, and a main screen that hands down less** — **OPEN; the tests came first and are done 2026-12-22 (plan 113), the rebuild is not started.**
+  A player notices nothing. Many files remember D-pad stops in their own way, and the main screen hands 201 things to its tabs. Best done just before the next big D-pad change: it costs about six Deck rounds. [Plan 113](planning/113-one-dpad-helper-and-a-lighter-main-screen.md).
+
+### Pulling a model on another computer (moved by plan 118)
+
+- ★★★★ `[ollama]` **LAN custom model pull** — **OPEN, blocked on a choice among four ways to pull a model onto another computer on your network. No decision recorded.**
+  The picker for typing a custom model name on the Deck itself already shipped. This is the same for a remote Ollama host. The four ways are written out in [the long notes](roadmap-details.md#ask--reply-items-with-short-entries-as-filed).
+
+### Waiting times for each mode (moved by plan 118)
+
+- ★★★ `[ollama]` **Per-mode latency timeouts** — **OPEN, weighed and deliberately not built 2026-09-05.** Separate warning and
+  give-up values per Ask mode. Dropped on purpose: the two values already run through sixteen files each and going per mode
+  triples them, and it changes when a warning shows rather than what the plugin can do.

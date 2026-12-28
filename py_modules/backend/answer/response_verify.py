@@ -21,7 +21,8 @@ How it works: The file holds three separate jobs, each a set of plain functions.
      `cover_thinking_text()`, which does the same for the model's thinking, but swaps the
      sentence for a short placeholder because thinking is shown as plain text. While a reply is
      still arriving, a last sentence that might be growing into a protected name is held back
-     instead of shown.
+     instead of shown. Whether a sentence names one is answered in protected_name_matching.py:
+     letter for letter, and as a person reads it (marks off, over a line break).
 """
 
 from __future__ import annotations
@@ -38,7 +39,14 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 from backend.strategy.branch_menu_example_guard import (  # noqa: F401
     drop_branch_menu_copying_the_worked_example,
 )
-from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
+from backend.spoilers.protected_name_matching import (
+    could_be_growing_into_a_protected_name,
+    letters_of_a_forming_name,
+    named_units,
+    unit_mentions_protected_name,
+)
+from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
+from backend.spoilers.thinking_covers import hide_covers_in_thinking, hide_marked_pairs
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
     partial_fence_tail_match,
@@ -48,11 +56,25 @@ from backend.spoilers.strategy_spoiler_policy import (
 
 
 class LiveSpoilerCover(NamedTuple):
-    """The pair of live-cover functions ``build_live_spoiler_cover`` hands back for one turn --
-    ``answer`` for the markdown-rendered reply, ``thinking`` for the plain-text thinking line."""
+    """The live-cover functions ``build_live_spoiler_cover`` hands back for one turn -- ``answer`` for
+    the markdown-rendered reply, ``thinking`` for the plain-text thinking line, ``status`` for the short
+    line the AI writes about what it is doing."""
 
     answer: Callable[[str, bool], str]
     thinking: Callable[[Optional[str], bool], Optional[str]]
+    status: Callable[[Optional[str]], Optional[str]]
+
+    def for_an_ending(self) -> "LiveSpoilerCover":
+        """The same for a question about how a story ends: its whole answer is one cover, and nothing beside
+        it may tell what the cover hides."""
+        return self._replace(
+            thinking=lambda text, done: HIDDEN_WORDS if text else text,
+            status=lambda text: HIDDEN_WORDS if text else text,
+        )
+
+
+# The status line is cut at this length (bonsai_stream_tags), which can leave half a name at its end.
+_STATUS_LINE_CHARS = 240
 
 
 _MAX_VERIFY_EXCERPT_CHARS = 1500
@@ -189,22 +211,6 @@ def run_verifier_second_pass(
 # names something the caller says is protected, and fence it, leaving anything already fenced
 # (a real cover, a doubled block, the strategy-branches
 # menu) completely alone.
-_PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
-
-
-def _protected_name_pattern(name: str) -> "re.Pattern[str]":
-    pat = _PROTECTED_NAME_RE_CACHE.get(name)
-    if pat is None:
-        pat = re.compile(rf"(?<![a-z0-9]){re.escape(name.lower())}s?(?![a-z0-9])")
-        _PROTECTED_NAME_RE_CACHE[name] = pat
-    return pat
-
-
-def _unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
-    low = unit.lower()
-    return any(_protected_name_pattern(n).search(low) for n in names)
-
-
 # Fences are read the way the panel reads them (src/features/answer/markdown/markdownFenceReader.ts, ``stepFence``):
 # a line starting with three or more backticks OR tildes opens one; only a line holding nothing
 # but the same mark, at least as long as the opener, closes it (indent in front of a closer is
@@ -317,12 +323,15 @@ def _split_sentence_units(text: str) -> list[str]:
     return units
 
 
-def _cover_sentences_in_text(text: str, names: Sequence[str]) -> str:
+def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
     Consecutive protected sentences share a single fence rather than one each -- two fences
     back to back, wrapping the same reply, is exactly the doubled-block shape (a block
     whose markers are written twice); this is what keeps this checker from ever producing that shape itself.
+
+    ``held_back``: letters at the end that are not handed on yet. Which sentences name something is read off the whole
+    text first, so holding back the rest of a name never leaves its first half in view.
     """
     units = _split_sentence_units(text)
     out: list[str] = []
@@ -337,44 +346,18 @@ def _cover_sentences_in_text(text: str, names: Sequence[str]) -> str:
             return
         out.append(f"\n```bonsai-spoiler\n{body}\n```\n")
 
-    for unit in units:
-        if _unit_mentions_protected_name(unit, names):
+    left = len(text) - held_back
+    for unit, named in zip(units, named_units(units, names)):
+        if left <= 0:
+            break
+        left -= len(unit)
+        if named:
             buffer.append(unit)
         else:
             _flush()
             out.append(unit)
     _flush()
     return "".join(out)
-
-
-_WORD_START_RE = re.compile(r"\b\w")
-
-
-def _could_be_growing_into_a_protected_name(unit: str, names: Sequence[str]) -> bool:
-    """True when the still-being-typed tail of ``unit`` could still turn into a protected name
-    once more characters arrive -- "Soul Ma" does not yet match ``_unit_mentions_protected_name``
-    against "Soul Master", so without this check it would show on screen, uncovered, for exactly
-    as long as it takes the rest of the word to arrive.
-
-    Tries every word-boundary-starting suffix of ``unit`` (not just its last single word, so a
-    name's *second* word forming -- "Soul Ma" against "Soul Master" -- is caught too) against
-    being a prefix of a protected name; a suffix already as long as the full name is skipped,
-    since a real match there would already have been caught above.
-    """
-    low = re.sub(r"\s+", " ", unit.strip().lower())
-    if not low:
-        return False
-    for name in names:
-        name_low = re.sub(r"\s+", " ", (name or "").strip().lower())
-        if not name_low:
-            continue
-        for wm in _WORD_START_RE.finditer(low):
-            suffix = low[wm.start() :]
-            if len(suffix) >= len(name_low):
-                continue
-            if name_low.startswith(suffix):
-                return True
-    return False
 
 
 def _trailing_unit_is_terminated(unit: str) -> bool:
@@ -386,6 +369,7 @@ def cover_named_spoilers(
     protected_names: Sequence[str],
     *,
     hold_back_incomplete_trailing: bool = False,
+    answer_is_whole: bool = True,
 ) -> str:
     """Wrap the whole sentence(s) naming a protected thing in a ```bonsai-spoiler``` fence.
 
@@ -416,7 +400,8 @@ def cover_named_spoilers(
     names = [n.strip() for n in protected_names if (n or "").strip()]
     if not names:
         return response_text
-    response_text = move_midline_fence_openers_to_line_start(response_text)
+    whole = answer_is_whole and not hold_back_incomplete_trailing
+    response_text = move_midline_fence_openers_to_line_start(response_text, answer_is_whole=whole, two_covers=True)
     segments = _split_fenced_segments(response_text)
     if not segments:
         return response_text
@@ -445,10 +430,12 @@ def cover_named_spoilers(
                     last_unit = trailing_units[-1]
                     if (
                         not _trailing_unit_is_terminated(last_unit)
-                        and not _unit_mentions_protected_name(last_unit, names)
-                        and _could_be_growing_into_a_protected_name(last_unit, names)
+                        and not named_units(trailing_units, names)[-1]
+                        and could_be_growing_into_a_protected_name(last_unit, names)
                     ):
                         hold_back_len = len(last_unit)
+            # The same as a person reads it, over line breaks and through half-typed marks.
+            hold_back_len = max(hold_back_len, letters_of_a_forming_name(_split_sentence_units(last_chunk), names))
     out: list[str] = []
     last_index = len(segments) - 1
     for i, (kind, chunk) in enumerate(segments):
@@ -462,10 +449,7 @@ def cover_named_spoilers(
                 continue
             out.append(chunk)
             continue
-        text = chunk
-        if hold_back_len and i == last_index:
-            text = chunk[: len(chunk) - hold_back_len]
-        out.append(_cover_sentences_in_text(text, names))
+        out.append(_cover_sentences_in_text(chunk, names, hold_back_len if i == last_index else 0))
     return "".join(out)
 
 
@@ -476,7 +460,11 @@ def cover_named_spoilers(
 # tag, on sight.
 _RAW_FENCE_MARKER_RE = re.compile(r"```[a-zA-Z0-9_-]*")
 
-_THINKING_REDACTION = "[hidden]"
+HIDDEN_WORDS = "[hidden]"
+
+
+def _bare_of_marks(unit: str) -> str:
+    return _RAW_FENCE_MARKER_RE.sub("", unit)
 
 
 def cover_thinking_text(
@@ -497,33 +485,38 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    text = _RAW_FENCE_MARKER_RE.sub("", text)
-    if not protected_names:
-        return text
-    names = [n.strip() for n in protected_names if (n or "").strip()]
-    if not names:
-        return text
+    names = [n.strip() for n in protected_names or () if (n or "").strip()]
+    if names:
+        text = _hide_named_sentences(text, names, hold_back_incomplete_trailing)
+    # The covers last, so a cover never takes away the name its sentence was hidden for.
+    return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
+
+
+def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
+    """Every sentence naming a protected thing swapped for the placeholder. Its fence marks stay, for the covers."""
     units = _split_sentence_units(text)
-    if not units:
-        return text
-    hold_back_len = 0
+    named = named_units(units, names, _bare_of_marks)
+    left = len(text)
     if hold_back_incomplete_trailing:
-        last_unit = units[-1]
+        hold_back_len = letters_of_a_forming_name(units, names, _bare_of_marks)
+        last_unit = _bare_of_marks(units[-1]) if units else ""
         if (
             not _trailing_unit_is_terminated(last_unit)
-            and not _unit_mentions_protected_name(last_unit, names)
-            and _could_be_growing_into_a_protected_name(last_unit, names)
+            and not named[-1]
+            and could_be_growing_into_a_protected_name(last_unit, names)
         ):
-            hold_back_len = len(last_unit)
+            hold_back_len = max(hold_back_len, len(units[-1]))
+        left -= hold_back_len
     out: list[str] = []
-    last_index = len(units) - 1
-    for i, unit in enumerate(units):
-        if hold_back_len and i == last_index:
-            continue
-        if _unit_mentions_protected_name(unit, names):
+    for unit, is_named in zip(units, named):
+        if left <= 0:
+            break
+        left -= len(unit)
+        if is_named:
             stripped = unit.rstrip()
             trailing_ws = unit[len(stripped) :]
-            out.append(f"{_THINKING_REDACTION}{trailing_ws}" if stripped else unit)
+            marks = "".join(re.findall(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?", unit))
+            out.append(f"{marks}{HIDDEN_WORDS}{trailing_ws}" if stripped else unit)
         else:
             out.append(unit)
     return "".join(out)
@@ -541,22 +534,22 @@ def build_live_spoiler_cover(
     names_to_cover: Sequence[str] = (),
 ) -> LiveSpoilerCover:
     """One call, at turn setup, folding the whole spoiler-cover policy lookup (was a cover promised
-    this turn, and on which names) plus the two coverers themselves behind a pair of functions
-    the caller runs every flushed chunk through -- so ``ollama_ask_service.py``'s own `_on_delta`
-    needs only this call plus one line per flush for the answer and one for the thinking, not
-    the policy lookup inlined there too.
+    this turn, and on which names) plus the coverers themselves behind functions the caller runs
+    every flushed chunk through -- so ``ollama_ask_service.py``'s own `_on_delta` needs only this
+    call plus one line per flush for each of them, not the policy lookup inlined there too.
 
     ``names_to_cover``: the names the finished answer will be covered by, worked out from the notes
     found. They count beside the names in ``system_content``, since notes held back from the AI are
     not in there and the AI can still name their boss from its own knowledge.
     """
-    cover_needed = spoiler_cover_required(
-        consent,
-        strategy_domain=strategy_domain,
-        app_id=app_id,
-        app_name=app_name,
-        title_profile=title_profile,
-    )
+    def _covers_asked_for(strategy: bool) -> bool:
+        return spoiler_cover_required(
+            consent, strategy_domain=strategy, app_id=app_id, app_name=app_name, title_profile=title_profile
+        )
+
+    cover_needed = _covers_asked_for(strategy_domain)
+    # A cover the AI draws unasked counts in every mode: the thinking is plain text, so its words are swapped out.
+    covers_stay_shut = _covers_asked_for(True)
     names = protected_spoiler_names(question, boss_like_card_names(system_content)) if cover_needed else []
     names += [name for name in names_to_cover if name not in names]
     cover_needed = cover_needed or bool(names)
@@ -564,14 +557,22 @@ def build_live_spoiler_cover(
     def _answer(text: str, done: bool) -> str:
         if not cover_needed or not text:
             return text
-        return cover_named_spoilers(text, names, hold_back_incomplete_trailing=not done)
+        # Never read as whole here: a cut answer also ends ``done``, and the finished reply is read again.
+        return cover_named_spoilers(text, names, hold_back_incomplete_trailing=not done, answer_is_whole=False)
 
     def _thinking(text: Optional[str], done: bool) -> Optional[str]:
-        if text is None or not cover_needed or not text:
+        if not text or not (cover_needed or covers_stay_shut and has_cover_mark(text)):
             return text
         return cover_thinking_text(text, names, hold_back_incomplete_trailing=not done)
 
-    return LiveSpoilerCover(answer=_answer, thinking=_thinking)
+    def _status(text: Optional[str]) -> Optional[str]:
+        # Plain text like the thinking, so covered like it. The AI only ever hands over a whole line.
+        if not text or not (cover_needed or covers_stay_shut):
+            return text
+        covered = cover_thinking_text(text, names, hold_back_incomplete_trailing=len(text) >= _STATUS_LINE_CHARS)
+        return hide_marked_pairs(covered, HIDDEN_WORDS) or HIDDEN_WORDS
+
+    return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status)
 
 
 def maybe_append_verifier_notice(response_text: str, verify_result: dict[str, Any]) -> str:

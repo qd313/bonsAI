@@ -64,10 +64,10 @@ describe("each box keeps the chip's full wording under its title", () => {
   it("shows the full wording in grey under the open chip's title, chip by chip", () => {
     const { open, box, fullLine } = draw();
     expect(box().textContent).toContain("Reasoning");
-    expect(fullLine()).toBe("Thinking: Balanced · 16 s · ~445 tokens");
+    expect(fullLine()).toBe("Thinking: Balanced · 16 s · ~445 word pieces");
     open(1);
     expect(box().textContent).toContain("Model source policy");
-    expect(fullLine()).toBe("Routed gemma4:e2b-it-qat");
+    expect(fullLine()).toBe("Model: gemma4:e2b-it-qat");
     open(2);
     expect(box().textContent).toContain("Power context");
     expect(fullLine()).toBe("Read current TDP");

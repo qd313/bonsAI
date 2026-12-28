@@ -181,7 +181,7 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
 
   it("running: the name in the title, the numbers in the line, and Cancel named for the download", () => {
     onOtherTab();
-    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus(RUN, "ready"));
     expect(bar()!.textContent).toContain(`Downloading ${TAG}`);
     expect(bar()!.textContent).toContain(FAR);
     expect(bar()!.textContent).not.toContain("Updating");
@@ -190,18 +190,18 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
 
   it("finished, cancelled and failed: the new words on the bar", () => {
     onOtherTab();
-    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus(RUN, "ready"));
     act(() => noteOllamaSetupStatus({ ...END, phase: "done", result_line: "Ollama 0.40.22 is ready. Downloaded 1 model." }));
     expect(bar()!.textContent).toContain(`${TAG} is ready`);
     expect(bar()!.textContent).toContain("You can use it now.");
     expect(bar()!.textContent).not.toContain("Update finished");
 
-    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus(RUN, "ready"));
     act(() => noteOllamaSetupStatus({ ...END, phase: "cancelled", error: "Cancelled.", still_installed: [] }));
     expect(bar()!.textContent).toContain("Download cancelled");
     expect(bar()!.textContent).toContain(`${TAG} was not kept.`);
 
-    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus(RUN, "ready"));
     act(() => noteOllamaSetupStatus({ ...END, phase: "failed", error: BAD_CONNECTION, error_plain: "No connection to the download site. Try again." }));
     expect(bar()!.textContent).toContain(`Could not download ${TAG}`);
     expect(bar()!.textContent).toContain("No connection to the download site. Try again.");
@@ -210,7 +210,7 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
 
   it("a cancel with the model still installed says only that the download was cancelled", () => {
     onOtherTab();
-    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus(RUN, "ready"));
     act(() => noteOllamaSetupStatus({ ...END, phase: "cancelled", error: "Cancelled.", still_installed: [TAG] }));
     expect(bar()!.textContent).toBe("✕Download cancelled");
   });
@@ -218,7 +218,7 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
   it("the meaning-search model finishes as just \"is ready\": nobody uses it by hand", () => {
     onOtherTab();
     const embed = { ...RUN, pull_tags: ["nomic-embed-text"], current_tag: "nomic-embed-text" };
-    act(() => noteOllamaSetupStatus(embed, true));
+    act(() => noteOllamaSetupStatus(embed, "ready"));
     expect(bar()!.textContent).toContain("Downloading nomic-embed-text");
     act(() => noteOllamaSetupStatus({ ...END, pull_tags: ["nomic-embed-text"], phase: "done", result_line: "Ollama 0.40.22 is ready. Downloaded 1 model." }));
     expect(bar()!.textContent).toBe("✓nomic-embed-text is ready");
@@ -226,7 +226,7 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
 
   it("two ticked: 2 models, on the way and at the end", () => {
     onOtherTab();
-    act(() => noteOllamaSetupStatus(RUN_TWO, true));
+    act(() => noteOllamaSetupStatus(RUN_TWO, "ready"));
     expect(bar()!.textContent).toContain("Downloading 2 models");
     act(() => noteOllamaSetupStatus({ ...END, pull_tags: [TAG, "gemma4:e2b"], phase: "done", result_line: "Ollama 0.40.22 is ready. Downloaded 2 models." }));
     expect(bar()!.textContent).toContain("2 models are ready");
@@ -234,13 +234,13 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
   });
 
   it("Cancel on a download says it is stopping the download, not the update", () => {
-    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus(RUN, "ready"));
     expect(runningJob(OLLAMA_SETUP_JOB)?.face.stoppingTitle).toBe("Stopping the download");
   });
 
   it("an update and a first-time setup keep their words on the bar", () => {
     onOtherTab();
-    act(() => noteOllamaSetupStatus({ phase: "running", stage: "check", profile: "update_installed", done: false }, true));
+    act(() => noteOllamaSetupStatus({ phase: "running", stage: "check", profile: "update_installed", done: false }, "ready"));
     expect(bar()!.textContent).toContain("Updating the AI");
     act(() => noteOllamaSetupStatus({ phase: "done", stage: "complete", profile: "update_installed", done: true, result_line: "Ollama 0.40.22 is up to date." }));
     expect(bar()!.textContent).toContain("Update finished");

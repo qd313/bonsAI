@@ -2268,3 +2268,10 @@ Closed on 2026-12-25; the results are under Done in [roadmap.md](../roadmap.md#d
   The release was published, but nobody has yet installed it from the address the README gives and used it from a clean start. For the maintainer's hands, or a Deck block that may wipe nothing. [Plan 99](planning/99-merge-to-main-and-the-0-6-0-release.md) stays in `docs/planning` until it is done.
 - ★ `[platform]` **Two small build-setup tidy-ups left, deferred on purpose in 2026-08** — **VERIFY, built 2026-12-24 (plan 117, `15614ee27` "GitHub now builds with one pnpm and one Node", `3aa12a417` the release robot makes a draft); owes one run on GitHub.**
   Nothing a person would notice. Carried from plan 24. If the zip run fails, `15614ee27` alone is taken back. [Plan § 5](../../bonsAI-workshop/archive/24-track-a-ci-baseline.md) · [Long notes](roadmap-details-2.md#two-small-build-setup-tidy-ups-left-deferred-on-purpose-in-2026-08).
+
+## Closed by plan 118's test build 1 on the Deck, moved 2026-12-27
+
+- ★ `[ui]` **"Sum up this chat" keeps the menu open and the button says how it goes** — **VERIFY, built 2026-12-26 (`011c3e1e2`).**
+  The chat does not move (picked on board 25). Row **T1-SUM-UP**.
+
+**Closed 2026-12-26 (plan 118):** passed on the Deck, test build 1 (`e2f5579e9`), row T1-SUM-UP, `workshop:test-evidence/plan118-T1-SUM-UP.json`.

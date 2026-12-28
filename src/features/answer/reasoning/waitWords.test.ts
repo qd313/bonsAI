@@ -11,8 +11,9 @@
 import { describe, expect, it } from "vitest";
 import { timeLeftWords, waitLineWords } from "./waitWords";
 
-const words = (stage: "notes" | "log" | "waking" | "reading", expected: number | null, elapsed: number, notes = true) => {
-  const line = waitLineWords({ stage, expected_ms: expected, elapsed_ms: elapsed }, elapsed, notes);
+type Stage = "notes" | "log" | "waking" | "reading";
+const words = (stage: Stage, expected: number | null, elapsed: number, notes = true, firstEver = false) => {
+  const line = waitLineWords({ stage, expected_ms: expected, elapsed_ms: elapsed, first_ever: firstEver }, elapsed, notes);
   return line.after === null ? line.stage : `${line.stage} · ${line.after}`;
 };
 
@@ -28,8 +29,10 @@ describe("the words of the wait", () => {
     expect(words("reading", 20000, 3000, false)).toBe("Reading your question · about 17 s left");
   });
 
-  it("says the first time takes a minute or two, only while waking with nothing to go by", () => {
-    expect(words("waking", null, 3000)).toBe("Waking the AI · the first time takes a minute or two");
+  it("says the first time takes a minute or two, only while waking with nothing at all on file", () => {
+    expect(words("waking", null, 3000, true, true)).toBe("Waking the AI · the first time takes a minute or two");
+    expect(words("waking", null, 3000)).toBe("Waking the AI"); // a new game, not a first time
+    expect(words("reading", null, 3000, true, true)).toBe("Reading the notes");
   });
 
   it("shows the stage alone with nothing to go by", () => {

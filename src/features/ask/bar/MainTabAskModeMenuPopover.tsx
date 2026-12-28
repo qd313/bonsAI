@@ -31,30 +31,14 @@
  * forward Up and Down, and Steam's own transfer moves the ring even while the panel's page
  * lacks the browser's focus (docs/focus-graph.md, rules 3 and 21).
  */
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React from "react";
 import { Focusable } from "@decky/ui";
 import { ASK_LABEL_COLOR_50, DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG } from "../../../shared/constants";
 import { ANSWER_CONTROL_OPTIONS, type AnswerControl } from "../../settings/bonsaiSettingsSchema";
 import { ANSWER_CONTROL_LABELS, ANSWER_CONTROL_SAYS } from "./answerControlLook";
 import { textPx } from "../../../styles/textPx";
-import { takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
-import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
-
-/** One row as the D-pad moves need it: `focus()` is Steam's transfer onto the row, a plain focus only if Steam has no node yet. */
-export type MenuRow = { focus: () => void };
-
-function makeRow() {
-  const nav: NavRefHolder = { current: null };
-  const row = {
-    nav,
-    el: null as HTMLElement | null,
-    focus: () => {
-      if (!takeHolderFocus(nav)) row.el?.focus();
-    },
-  };
-  return row;
-}
+import { useMenuUnderButton, type MenuRow } from "../../../shared/dpad/useMenuUnderButton";
 
 export type MainTabAskModeMenuPopoverProps = {
   open: boolean;
@@ -113,12 +97,6 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
     onFocusModeChip,
   } = props;
 
-  const [rows] = useState(() => ANSWER_CONTROL_OPTIONS.map(makeRow));
-  const currentRow = rows[ANSWER_CONTROL_OPTIONS.indexOf(selectedId)] ?? rows[0]!;
-  currentRowRef.current = currentRow;
-  const surfaceRef = useRef<HTMLDivElement | null>(null);
-  const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
-
   /** Up from the first row and B both close the menu and give the ring back to the mode chip. */
   const handRingBack = () => {
     onRequestClose();
@@ -129,70 +107,30 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
     onSelect(choice);
   };
 
-  useLayoutEffect(() => {
-    if (!open) {
-      setMenuPos(null);
-      return;
-    }
-    /**
-     * Absolute within the unified-input host (portal-to-body did not render inside the QAM
-     * overlay). left/top are host-relative; the host gets overflow:visible while open.
-     */
-    const measure = (): boolean => {
-      const anchor = anchorRef.current;
-      const host = hostRef.current;
-      const surface = surfaceRef.current;
-      if (!anchor || !host) return false;
-      const a = anchor.getBoundingClientRect();
-      const h = host.getBoundingClientRect();
-      const menuW = surface?.offsetWidth ?? 0;
-      const menuH = surface?.offsetHeight ?? 0;
-      /* Stay hidden until the surface has a height, otherwise the first paint lands at the wrong top for one frame. */
-      if (menuH === 0) return false;
-      const nextPos: MenuPosition = {
-        left: Math.max(0, a.right - h.left - menuW),
-        /*
-         * No lower clamp: the menu opens ABOVE the chip, i.e. above the host top → negative
-         * host-relative top. A Math.max(0, …) clamp would pin a 108px menu inside a ~70px
-         * host, overlapping the text area and sliding under the Ask row (shown by a geometry log).
-         */
-        top: a.top - h.top - menuH - DECK_MENU_GAP_PX,
-      };
-      setMenuPos(nextPos);
-      return true;
+  /**
+   * Absolute within the unified-input host (portal-to-body did not render inside the QAM
+   * overlay). left/top are host-relative; the host gets overflow:visible while open.
+   */
+  const place = (surface: HTMLElement): MenuPosition | null => {
+    const a = anchorRef.current?.getBoundingClientRect();
+    const h = hostRef.current?.getBoundingClientRect();
+    const menuH = surface.offsetHeight;
+    if (!a || !h || menuH === 0) return null;
+    return {
+      left: Math.max(0, a.right - h.left - surface.offsetWidth),
+      /*
+       * No lower clamp: the menu opens ABOVE the chip, i.e. above the host top → negative
+       * host-relative top. A Math.max(0, …) clamp would pin a 108px menu inside a ~70px
+       * host, overlapping the text area and sliding under the Ask row (shown by a geometry log).
+       */
+      top: a.top - h.top - menuH - DECK_MENU_GAP_PX,
     };
-    /* Measured once more after the first frame, and then every frame until there is a height. */
-    let id = 0;
-    const measureNextFrame = () => {
-      id = requestAnimationFrame(() => {
-        if (!measure()) measureNextFrame();
-      });
-    };
-    measure();
-    measureNextFrame();
-    return () => cancelAnimationFrame(id);
-  }, [open, anchorRef, hostRef]);
-
-  /* The ring goes to the chosen row only once the menu is placed: a browser ignores focus() on a hidden row. */
-  const placed = open && menuPos !== null;
-  useLayoutEffect(() => {
-    if (!placed) return;
-    const id = requestAnimationFrame(() => currentRowRef.current?.focus());
-    return () => cancelAnimationFrame(id);
-  }, [placed, currentRowRef]);
-
-  useLayoutEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onRequestClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onRequestClose]);
+  };
+  const startRow = Math.max(0, ANSWER_CONTROL_OPTIONS.indexOf(selectedId));
+  const { rows, surfaceRef, position: menuPos } = useMenuUnderButton({
+    open, rowCount: ANSWER_CONTROL_OPTIONS.length, startRow, place, onRequestClose,
+  });
+  currentRowRef.current = rows[startRow]!;
 
   if (!open) return null;
 

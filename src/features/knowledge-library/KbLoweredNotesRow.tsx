@@ -25,6 +25,7 @@ import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../s
 import { SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { clearLoweredNotes } from "./demoteNoteApi";
+import { onceThePanelIsBack } from "../../shared/onceThePanelIsBack";
 
 /** The same fixed height as the Update / Remove row above it, so the two buttons line up. */
 const ROW_BUTTON_HEIGHT = 44;
@@ -75,7 +76,7 @@ export function openClearLoweredNotesBox(a: {
         a.onCompleteDeckyModalClose(() => handle.Close());
         void clearLoweredNotes().then((res) => {
           if (res.ok) a.onCleared();
-          else toaster.toast({ title: "Clear failed", body: "The lowered notes were kept.", duration: 5000 });
+          else onceThePanelIsBack(() => toaster.toast({ title: "Clear failed", body: "The lowered notes were kept.", duration: 5000 }));
           clearedListeners.forEach((reRead) => reRead());
         });
       }}
@@ -98,7 +99,8 @@ export function KbLoweredNotesRow(p: {
       <Focusable
         flow-children="horizontal"
         className="bonsai-settings-bleed bonsai-kb-lowered-row"
-        style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, width: "100%" }}
+        /* 4 above and below, as on the Update row: the highlight stands that far outside its button. */
+        style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, width: "100%", paddingTop: 4, paddingBottom: 4 }}
       >
         <span style={{ flex: "1.6 1 0", minWidth: 0, fontSize: textPx(12), color: "#cdd9e6" }}>
           Lowered notes: {p.count}

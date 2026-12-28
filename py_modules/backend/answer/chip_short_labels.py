@@ -23,11 +23,6 @@ def _count(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
 
-def journal_short_label(count: int) -> str:
-    """The Proton journal chip: ``2 earlier tries``; none when nothing was tried before."""
-    return _count(count, "earlier try", "earlier tries") if count > 0 else ""
-
-
 def screenshot_short_label(count: int) -> str:
     """The screenshot chip: ``1 screenshot``."""
     return _count(count, "screenshot", "screenshots") if count > 0 else ""

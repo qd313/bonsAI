@@ -82,7 +82,7 @@ from backend.characters.ai_character_service import (
     sanitize_ai_character_preset_id,
     sanitize_ai_character_random,
 )
-from backend.core.capabilities import legacy_grandfather_capabilities, sanitize_capabilities
+from backend.core.capabilities import kids_lock_active, legacy_grandfather_capabilities, sanitize_capabilities
 from backend.ollama.model_policy import reconcile_model_policy_tier
 from backend.prompts.reply_language_service import sanitize_reply_language
 from backend.settings.plain_switches import PLAIN_SWITCHES
@@ -627,6 +627,11 @@ def load_settings(path: str, sanitize_func: Callable[[Any], dict], logger: Any) 
         return sanitize_func({})
 
 
+# What the two model switches stand for ("Open source only", "Use models bonsAI does not know"). Under Steam's
+# parental lock the screen greys them, and a save does not change them either.
+_KIDS_LOCKED_KEYS = ("model_policy_tier", "model_policy_non_foss_unlocked")
+
+
 def save_settings(
     path: str,
     settings_dir: str,
@@ -637,6 +642,8 @@ def save_settings(
 ) -> dict:
     """Persist merged settings and return the sanitized payload that was written."""
     payload = incoming if isinstance(incoming, dict) else {}
+    if kids_lock_active():
+        payload = {key: value for key, value in payload.items() if key not in _KIDS_LOCKED_KEYS}
     merged = {**current, **payload}
     sanitized = sanitize_func(merged)
     try:

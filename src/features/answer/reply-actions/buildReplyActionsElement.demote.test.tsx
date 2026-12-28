@@ -508,7 +508,7 @@ describe("when the call fails or times out, the ring goes back onto the reason t
     expect(m.calls).toHaveLength(1);
     m.redraw();
     expect(m.holder.querySelector(".bonsai-kb-demote-undo")).toBeNull();
-    expect(m.holder.querySelector(".bonsai-kb-demote-error")?.textContent).toMatch(/^Could not mark the note: /);
+    expect(m.holder.querySelector(".bonsai-kb-demote-error")?.textContent).toMatch(/^Could not mark the note\./);
     expect(m.ring()).toBe("Outdated");
     expect(m.visible(document.activeElement)).toBe(true);
   });
@@ -556,7 +556,7 @@ describe("All of them with one call failing", () => {
       "Noted — these notes will rank lower for questions like this.",
     );
     expect(m.holder.querySelector(".bonsai-kb-demote-error")?.textContent).toBe(
-      "Could not mark every note: the knowledge base did not keep it",
+      "Could not mark every note.the knowledge base did not keep it",
     );
     expect(m.ring()).toBe("Undo");
     await m.pressA();

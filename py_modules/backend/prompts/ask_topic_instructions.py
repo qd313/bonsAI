@@ -29,6 +29,7 @@ from backend.power.tdp_intent import (
     question_asks_about_watts,
     question_asks_power_sweet_spot,
     question_is_about_power_or_performance,
+    without_game_power,
     without_game_senses,
 )
 from backend.core.constants import DEFAULT_OLLAMA_BASE_URL
@@ -57,7 +58,7 @@ _POWER_TUNING_ASK_RE = re.compile(
 )
 
 
-def _user_asks_sweet_spot_tuning(question: str) -> bool:
+def _user_asks_sweet_spot_tuning(question: str, game: str = "") -> bool:
     """True when the user asks for power / battery tuning or an efficiency sweet spot.
 
     These all want the same answer: exact Quick Access values (TDP in watts, a frame cap, the
@@ -69,7 +70,7 @@ def _user_asks_sweet_spot_tuning(question: str) -> bool:
         return False
     if question_asks_power_sweet_spot(s) or question_asks_about_watts(s):
         return True
-    return bool(_POWER_TUNING_ASK_RE.search(without_game_senses(s)))
+    return bool(_POWER_TUNING_ASK_RE.search(without_game_power(without_game_senses(s), game)))
 
 
 SWEET_SPOT_QAM_LINE = (
@@ -236,6 +237,8 @@ def _user_asks_model_policy_tiers_explainer(question: str) -> bool:
     if "model policy tier" in s:
         return True
     if "what does my model policy" in s:
+        return True
+    if "open source only" in s:  # the switch in the AI models box, and the suggestion button that asks about it
         return True
     if "model policy" in s and (
         "tier" in s

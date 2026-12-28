@@ -95,7 +95,11 @@ export const fakeChatSlotsApi = {
     chats = chats.filter((c) => c.id !== id);
     return had;
   },
-  renameChatSlot: async () => null,
+  renameChatSlot: async (id: string, label: string): Promise<ChatSlot | null> => {
+    await wait(FAKE_CHAT_WAIT.get);
+    chats = chats.map((c) => (c.id === id ? { ...c, label } : c));
+    return chats.find((c) => c.id === id) ?? null;
+  },
   keepChatTitle: async () => true,
   sumUpChatSlot: async () => ({ ok: false }),
 };

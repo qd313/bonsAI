@@ -37,7 +37,6 @@ describe("presets", () => {
     expect(detectPromptCategory("What should I do if Ask times out?")).toBe("ollama");
     expect(detectPromptCategory("How do I use Find LAN to reach Ollama?")).toBe("ollama");
     expect(detectPromptCategory("How do I bind a BonsAI quick-launch chord?")).toBe("controls");
-    expect(detectPromptCategory("How do I enable token streaming?")).toBe("general");
     expect(detectPromptCategory("What should I expect while answers stream in?")).toBe("general");
   });
 
@@ -47,7 +46,6 @@ describe("presets", () => {
     // the exact match ever stopped firing (e.g. a wording change added a "for ..." clause, which
     // detectPromptCategory strips before comparing), these would silently reclassify as
     // "strategy" instead of failing loudly. This test is the tripwire for that.
-    expect(detectPromptCategory("How do I make it think before it answers?")).toBe("general");
     expect(detectPromptCategory("What does Kids master lock do?")).toBe("general");
     expect(detectPromptCategory("How do I get Caveman to answer me?")).toBe("general");
     expect(detectPromptCategory("Where do your game tips come from?")).toBe("general");
@@ -221,7 +219,6 @@ describe("suggestion chip pool", () => {
 // them back.
 describe("unfinished chips stay hidden", () => {
   const HIDDEN = [
-    "How do I enable token streaming?",
     "What should I expect while answers stream in?",
     "Can you set a quiet fan profile?",
     "What does my Proton log say about the last crash?",
@@ -260,4 +257,10 @@ describe("unfinished chips stay hidden", () => {
   it("still knows their category, so a typed question matching one routes the same", () => {
     expect(detectPromptCategory("Open Steam Input config")).toBe("controls");
   });
+});
+
+// There is no token streaming switch, so no suggestion may ask how to turn one on, shown or kept for later.
+it("the list holds no suggestion about enabling token streaming", () => {
+  const list = readFileSync(resolve(repoRoot(), "src", "features", "preset-carousel", "presets.ts"), "utf-8");
+  expect(list).not.toContain("How do I enable token streaming?");
 });

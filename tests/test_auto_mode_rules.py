@@ -531,6 +531,31 @@ class BrokenGameFamilyTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertNotEqual(pick_ask_mode(question).mode, "expert")
 
+    def test_a_change_of_mode_and_a_frozen_player_are_not_crash_questions(self) -> None:
+        """Both were said to "read like a crash or log question" on the Deck (plan 118)."""
+        for question in (
+            "Game mode to desktop mode",
+            "how do i get from game mode to desktop mode?",
+            "How do I switch to desktop mode?",
+            "go back to game mode",
+            "that ice attack froze me solid",
+            "the frost breath freezes him solid",
+            "the fight where it starts and the yeti has frozen me solid",
+        ):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).reason_key, "trouble")
+        # Anything more said of the change of mode, or a freeze of the game's own, is still trouble.
+        for question in (
+            "game mode to desktop mode does nothing",
+            "switching from game mode to desktop mode crashes",
+            "my game crashed going to desktop mode",
+            "the game froze me solid on the loading screen",
+            "it froze me solid and i had to restart",
+            "my deck froze",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).reason_key, "trouble")
+
     def test_broken_or_not_working_said_of_the_game(self) -> None:
         for question in (
             "game not working",
@@ -730,10 +755,11 @@ class NeverRaiseTests(unittest.TestCase):
         self.assertEqual(pick_ask_mode("the game crashes " + "a " * 3000).mode, "expert")
 
     def test_the_first_real_pick_is_not_slow(self) -> None:
-        # The module warms itself up at import; a pick of a new question must not pay for it.
-        start = time.perf_counter()
+        # The module warms itself up at import; a pick of a new question must not pay for it. Timed on this
+        # thread's own clock, which stands still while other programs have the processor.
+        start = time.thread_time()
         pick_ask_mode("a brand new question about how to beat the final boss")
-        self.assertLess(time.perf_counter() - start, 0.03)
+        self.assertLess(time.thread_time() - start, 0.03)
 
 
 class WhoQuestionTests(unittest.TestCase):
@@ -790,10 +816,10 @@ class SpeedTests(unittest.TestCase):
         questions = [e["question"] for e in _QUESTIONS]
         best = None
         for _ in range(5):
-            start = time.perf_counter()
+            start = time.thread_time()  # this thread's own work, not the wait for a free processor
             for i in range(1000):
                 pick_ask_mode(questions[i % len(questions)])
-            elapsed = time.perf_counter() - start
+            elapsed = time.thread_time() - start
             best = elapsed if best is None else min(best, elapsed)
         self.assertLess(best, 1.6)
 

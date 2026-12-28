@@ -75,6 +75,22 @@ describe("the models list fills its popup instead of measuring the screen", () =
   });
 });
 
+describe("a long model name", () => {
+  const css = buildPullModelsStylesheet();
+  const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf("}", css.indexOf(`${selector} {`)));
+
+  it("takes a second line inside the row's 24 points, and is not cut at the first", () => {
+    const name = rule("\n        .bonsai-scope .bonsai-pullmodels-tag-name-text");
+    expect(name).toContain("-webkit-line-clamp: 2");
+    expect(name).not.toContain("nowrap");
+    expect(2 * Number(/line-height: ([\d.]+)px/.exec(name)![1]) - 2).toBeLessThanOrEqual(24);
+  });
+
+  it("keeps to one line where a reason stands under it", () => {
+    expect(rule(".bonsai-pullmodels-name-two .bonsai-pullmodels-tag-name-text")).toContain("-webkit-line-clamp: 1");
+  });
+});
+
 describe("no scrolling area in the plugin sizes itself against the screen", () => {
   /**
    * Selectors allowed to measure the screen, each with the reason. A screen-relative height is

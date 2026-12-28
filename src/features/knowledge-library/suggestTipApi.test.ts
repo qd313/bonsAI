@@ -48,7 +48,7 @@ describe("suggestRagCorpusTip", () => {
     callDeckyWithTimeout.mockRejectedValueOnce(new Error("RPC timeout after 15000ms: suggest_rag_corpus_tip"));
     await expect(suggestRagCorpusTip(REQ)).resolves.toEqual({
       ok: false,
-      error: "Could not save the tip: RPC timeout after 15000ms: suggest_rag_corpus_tip",
+      error: "Could not save the tip.\n\nRPC timeout after 15000ms: suggest_rag_corpus_tip",
     });
   });
 });

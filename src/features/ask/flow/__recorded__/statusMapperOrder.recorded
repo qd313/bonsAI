@@ -182,7 +182,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 112
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -218,7 +219,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 7001
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -283,7 +285,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 115
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -314,7 +317,8 @@ step 2: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure {"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"}
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 116
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -347,7 +351,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 117
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>","way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -376,7 +381,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 118
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>","way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -406,7 +412,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 119
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -441,7 +448,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 120
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -499,6 +507,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 122
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
   set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"I'm stuck — what should I try next?","category":"strategy","wantsAuto":true},{"text":"How well does this game run on Deck?","category":"general","comesThird":true}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"what the player typed","answer":"Keep your distance.","originalQuestion":"what the player typed","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>","way":"<undefined>"}
@@ -552,7 +561,8 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 124
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
   ref useBonsaiAskOrchestration.ts:strategyGuideBranchesOwnerSlotIdRef = "slot-b"
@@ -623,6 +633,7 @@ step 1: status cancelled
   set useBonsaiAskOrchestration.ts:setAskStopped true
   set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","rest_missing":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
   set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
   set useBonsaiAskOrchestration.ts:setOllamaResponse "Keep your distance and"
   set useSuggestedPromptChips.ts:setLastApplied null
@@ -648,6 +659,7 @@ step 1: status cancelled
   set useBonsaiAskOrchestration.ts:setAskStopped true
   set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","rest_missing":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
   set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
   set useBonsaiAskOrchestration.ts:setOllamaResponse ""
   set useSuggestedPromptChips.ts:setLastApplied null
@@ -673,6 +685,7 @@ step 1: status cancelled
   set useBonsaiAskOrchestration.ts:setAskStopped true
   set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","rest_missing":"lost"}
   set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
   set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
   set useBonsaiAskOrchestration.ts:setOllamaResponse "The first part."
   set useSuggestedPromptChips.ts:setLastApplied null
@@ -711,6 +724,22 @@ step 1: status cancelled
   call onSlotTurnsChanged []
   screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":130,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"","strategyChecklist":null}
 
+## cancelled by Stop, in a chat that is not on screen
+step 1: status cancelled
+  ref useBonsaiAskOrchestration.ts:stopRequestedRef = false
+  set useBonsaiAskOrchestration.ts:setThinkingSummary null
+  set useBonsaiAskOrchestration.ts:setLiveReasoning null
+  set useBonsaiAskOrchestration.ts:setIsStreamSettling false
+  set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
+  set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
+  ref useBonsaiAskOrchestration.ts:pendingArchiveTurnRef = null
+  ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
+  rpc get_input_transparency
+  call onGeneratingSlotChange [null]
+  call onSlotTurnsChanged []
+  screen after: {"ollamaResponse":"","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":null,"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":null,"lastRequestId":null,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2"},"askThreadDisplayQuestion":"","strategyChecklist":null}
+
 ## after Stop, a late finished and a late pending are ignored and the cancelled one lands
 step 1: press Stop
   rpc abort_background_game_ai
@@ -744,6 +773,7 @@ step 4: status cancelled
   set useBonsaiAskOrchestration.ts:setAskStopped true
   set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","rest_missing":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
   set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
   set useBonsaiAskOrchestration.ts:setOllamaResponse "Keep your"
   set useSuggestedPromptChips.ts:setLastApplied null
@@ -789,14 +819,15 @@ step 2: status completed
   set useSuggestedPromptChips.ts:setLastApplied null
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 12
   set useBonsaiAskOrchestration.ts:setIsStreamSettling true
-  set useBonsaiAskOrchestration.ts:setLastRequestId 135
-  call receiveStatusOffer {"request_id":135,"note_offer":{"text":"Keep as a note?","app_id":"570","game_title":"Dota 2"}}
+  set useBonsaiAskOrchestration.ts:setLastRequestId 136
+  call receiveStatusOffer {"request_id":136,"note_offer":{"text":"Keep as a note?","app_id":"570","game_title":"Dota 2"}}
   set useBonsaiAskOrchestration.ts:setAskThreadDisplayQuestion fn("how do I get past the exploders") => "how do I get past the exploders"
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure {"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"}
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
-  ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 135
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 136
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -807,7 +838,7 @@ step 2: status completed
   set useStrategyChecklistSession.ts:setStrategyChecklistRaw {"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"Keep your distance.","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":{"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"},"strategyGuideBranches":{"question":"Where are you?","options":[{"id":"a","label":"Early"},{"id":"b","label":"Late"}]},"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":"deck","lastApplied":null,"elapsedSeconds":12,"lastRequestId":135,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":{"available_mb":3000,"needed_mb":5000,"left_mb":-2000,"limit_mb":8000}},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
+  screen after: {"ollamaResponse":"Keep your distance.","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":{"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21},"way":"<undefined>"},"strategyGuideBranches":{"question":"Where are you?","options":[{"id":"a","label":"Early"},{"id":"b","label":"Late"}]},"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":"deck","lastApplied":null,"elapsedSeconds":12,"lastRequestId":136,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":{"available_mb":3000,"needed_mb":5000,"left_mb":-2000,"limit_mb":8000}},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
 
 ## streaming, then failed
 step 1: status pending
@@ -839,8 +870,8 @@ step 2: status failed
   set useSuggestedPromptChips.ts:setLastApplied null
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 0
   set useBonsaiAskOrchestration.ts:setIsStreamSettling true
-  set useBonsaiAskOrchestration.ts:setLastRequestId 137
-  call receiveStatusOffer {"request_id":137,"note_offer":"<undefined>"}
+  set useBonsaiAskOrchestration.ts:setLastRequestId 138
+  call receiveStatusOffer {"request_id":138,"note_offer":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setLastExchange null
   set useBonsaiAskOrchestration.ts:setStrategyGuideBranches null
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
@@ -849,7 +880,7 @@ step 2: status failed
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"Lost it.","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":137,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":null}
+  screen after: {"ollamaResponse":"Lost it.","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":null,"liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":null,"presetCarouselInject":null,"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":0,"lastRequestId":138,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":null}
 
 ## streaming, then finished in a chat that is not on screen
 step 1: status pending
@@ -881,13 +912,14 @@ step 2: status completed
   set useBonsaiAskOrchestration.ts:setElapsedSeconds 12
   set useBonsaiAskOrchestration.ts:setIsStreamingPreview false
   set useBonsaiAskOrchestration.ts:setIsStreamSettling false
-  set useBonsaiAskOrchestration.ts:setLastRequestId 139
-  call receiveStatusOffer {"request_id":139,"note_offer":{"text":"Keep as a note?","app_id":"570","game_title":"Dota 2"}}
+  set useBonsaiAskOrchestration.ts:setLastRequestId 140
+  call receiveStatusOffer {"request_id":140,"note_offer":{"text":"Keep as a note?","app_id":"570","game_title":"Dota 2"}}
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure {"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"}
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
-  ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 139
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When is Quick better than Auto?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 140
+  ref useSuggestedPromptChips.ts:ragCandidatesCacheRef = {"appId":"570","candidates":[]}
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"Turn on the knowledge base for better tips","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
   ref useBonsaiAskOrchestration.ts:strategyGuideBranchesOwnerSlotIdRef = "slot-b"
@@ -897,7 +929,7 @@ step 2: status completed
   set useStrategyChecklistSession.ts:setStrategyChecklistRaw {"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}
   rpc get_input_transparency
   call onSlotTurnsChanged []
-  screen after: {"ollamaResponse":"Keep your distance and","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":"Looking at the fight.","liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":139,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
+  screen after: {"ollamaResponse":"Keep your distance and","isAsking":false,"askStopped":false,"isForeignPendingAsk":false,"isStreamingPreview":false,"isStreamSettling":false,"thinkingSummary":"Looking at the fight.","liveReasoning":null,"kbAttachedNotes":[{"name":"Wheatley","kind":"boss","card":"Three phases.","trust_tier":"tier1","source_host":"example.org","source_license":"CC-BY","domain":"game","game_title":"Portal 2"}],"lastExchange":null,"strategyGuideBranches":null,"modelPolicyDisclosure":{"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"},"presetCarouselInject":{"text":"Try the other door"},"shortcutSetupVariant":null,"lastApplied":null,"elapsedSeconds":12,"lastRequestId":140,"ollamaContext":{"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"Wheatley","low_memory":"<undefined>"},"askThreadDisplayQuestion":"how do I get past the exploders","strategyChecklist":{"title":"Dealing with Exploders","items":[{"id":"1","label":"Keep your distance"},{"id":"2","label":"Kite them"}],"checkedIds":[],"revealedIds":[],"appId":"570","appName":"Dota 2"}}
 
 ## streaming, then cancelled
 step 1: status pending
@@ -927,6 +959,7 @@ step 2: status cancelled
   set useBonsaiAskOrchestration.ts:setAskStopped true
   set useBonsaiAskOrchestration.ts:setOllamaContext {"app_id":"570","app_context":"active","app_name":"Dota 2","asked_entity":"","rest_missing":"<undefined>"}
   set useBonsaiAskOrchestration.ts:setIsAsking false
+  set useBonsaiAskOrchestration.ts:setIsForeignPendingAsk false
   set useBonsaiAskOrchestration.ts:setShortcutSetupVariant null
   set useBonsaiAskOrchestration.ts:setOllamaResponse "Keep your distance and"
   set useSuggestedPromptChips.ts:setLastApplied null

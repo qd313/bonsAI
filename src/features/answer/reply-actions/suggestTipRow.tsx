@@ -37,6 +37,7 @@ import { replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { textPx } from "../../../styles/textPx";
 import { suggestTipLine, type ReplySuggestTipView } from "./useReplySuggestTip";
+import { FailureLines } from "../../../shared/failureWords";
 
 export type SuggestTipRowArgs = {
   view: ReplySuggestTipView;
@@ -55,6 +56,7 @@ export type SuggestTipRowArgs = {
 export function renderSuggestTipRow(a: SuggestTipRowArgs): React.ReactElement {
   const { view, disabled, up, down } = a;
   const line = suggestTipLine(view.state);
+  const greyed = disabled || view.state.phase === "saving";
   return (
     <React.Fragment key="suggest-tip">
       <Focusable
@@ -70,7 +72,8 @@ export function renderSuggestTipRow(a: SuggestTipRowArgs): React.ReactElement {
         } as Record<string, unknown>)}
       >
         <BonsaiChatSecondaryButton
-          disabled={disabled || view.state.phase === "saving"}
+          disabled={greyed}
+          {...{ "data-bonsai-greyed": greyed || undefined }}
           onClick={view.onSuggest}
           aria-label="Suggest as a tip"
           replyStop="suggest-tip"
@@ -90,7 +93,7 @@ export function renderSuggestTipRow(a: SuggestTipRowArgs): React.ReactElement {
             overflowWrap: "anywhere",
           }}
         >
-          {line}
+          <FailureLines text={line} />
         </div>
       ) : null}
     </React.Fragment>

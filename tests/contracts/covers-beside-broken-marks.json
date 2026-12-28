@@ -164,6 +164,25 @@
   ],
   "cover_in_a_list": [
     {
+      "name": "a cover on step 10, its end mark where the step's words start",
+      "written": "Go left.\n\n10. ```bonsai-spoiler\n    The boss is your father.\n    ```\n11. Heal first.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Heal first."
+      ]
+    },
+    {
+      "name": "a cover on a bullet inside a bullet, its end mark where the words start",
+      "written": "Go left.\n\n- Look:\n  - ```bonsai-spoiler\n    The boss is your father.\n    ```\n- Heal first.\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench.",
+        "Look:",
+        "Heal first."
+      ]
+    },
+    {
       "name": "a cover on a bullet, its words not indented",
       "written": "Go left.\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [
@@ -338,6 +357,48 @@
       ]
     }
   ],
+  "a_tag_above_a_cover": [
+    {
+      "name": "a break tag alone above a cover",
+      "written": "Go left.\n\n<br>\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a closing tag the AI made up alone above a cover",
+      "written": "Go left.\n\n</stats>\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a closing tag of the cover's name alone above a cover",
+      "written": "Go left.\n\n</bonsai-spoiler>\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a closing tag of the Spy's mark alone above a cover",
+      "written": "Go left.\n\n</bonsai-spy-lies>\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a comment mark that is never closed alone above a cover",
+      "written": "Go left.\n\n<!--\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    }
+  ],
   "stays_covered": [
     {
       "name": "a sentence beside a second mark, hidden words, and a sentence beside the closing mark",
@@ -419,5 +480,137 @@
         "Go left."
       ]
     }
-  ]
+  ],
+  "glued_tildes": [
+    {"name": "a cover of tildes glued to the end of a sentence", "written": "Go left. ~~~bonsai-spoiler\nThe boss is your father.\n~~~\n\nThen rest at the bench.", "shown": ["Go left.", "Then rest at the bench."]}
+  ],
+  "loose_mark_after_a_cover": {
+    "about": "Answers with a cover whose marks went wrong, on a turn with no name to protect (the first two seen on the Deck with a Quick answer): an extra mark that opened a plain code box with words in it, or a cover's mark that Markdown reads as words. The back end hands the text on as written, so the screen covers from there on and the words in 'hidden' are never readable there. Where 'named' is given, the back end with that name in play covers them too. Read by the same two test files as the answers above.",
+    "cases": [
+      {
+        "name": "seen on the Deck: a cover on a bullet, its closing mark four spaces in, then a loose mark",
+        "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\n    ```\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father.",
+        "named": "father"
+      },
+      {
+        "name": "seen on the Deck: a closing mark stuck to a word, then two loose marks",
+        "written": "Go left.\n\n```bonsai-spoiler\nPress A.```\n```\n```\nThen Alduin wakes the dragons.\n",
+        "hidden": "Then Alduin wakes the dragons.",
+        "named": "Alduin"
+      },
+      {
+        "name": "the same on a numbered line, the closing mark six spaces in",
+        "written": "Go left.\n\n1. ```bonsai-spoiler\n   Press A.\n      ```\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father.",
+        "named": "father"
+      },
+      {
+        "name": "in a quote, a cover closed and then a loose mark",
+        "written": "Go left.\n\n> ```bonsai-spoiler\n> Press A.\n> ```\n> ```\n> The boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a cover on a bullet, closed, then a loose mark at the edge",
+        "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\n  ```\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a closed cover, an empty line, then a loose mark",
+        "written": "Go left.\n\n```bonsai-spoiler\nPress A.\n```\n\n```\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a cover of tildes with a second closing mark",
+        "written": "Go left.\n\n~~~bonsai-spoiler\nPress A.\n~~~\n~~~\nThe boss is your father.\n\nThen rest at the bench.",
+        "hidden": "The boss is your father."
+      },
+      {
+        "name": "a cover on a numbered line that Markdown reads as words",
+        "written": "Go left.\n10. ```bonsai-spoiler\n    The boss is your father.\n    ```\n\nThen rest at the bench.",
+        "hidden": "The boss is your father.",
+        "named": "father"
+      }
+    ]
+  },
+  "plugin_lines": {
+    "about": "The plugin's own lines at the end of an answer, word for word, as the screen must know them (src/features/answer/markdown/pluginLines.ts): under an answer whose cover marks went wrong they stay readable. 'swapped_in' lines are put there by the card on screen, 'earlier' ones only stand in chats saved by older versions. The back end builds each of the others in tests/test_covers_beside_broken_marks.py.",
+    "cases": [
+      {
+        "name": "the safety line",
+        "line": "**bonsAI safety check:** Back up your saves and files before you delete or reset anything, because you may not get them back."
+      },
+      {
+        "name": "the line about Proton folders",
+        "line": "**bonsAI safety check:** Each game has its own folder in steamapps/compatdata, named with the game's Steam number. The number is in the game's Properties, under Updates. For a game you added yourself, do not guess. Never delete all of compatdata. Saves can be inside the folder, so copy it somewhere else first."
+      },
+      {
+        "name": "the looked-up folder",
+        "line": "**bonsAI safety check:** The Proton data for Portal 2 is in `~/.local/share/Steam/steamapps/compatdata/620`. If you delete it, delete only that folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first.",
+        "swapped_in": true
+      },
+      {
+        "name": "no folder found",
+        "line": "**bonsAI safety check:** I found no Proton folder for Portal 2 on this Deck. Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+        "swapped_in": true
+      },
+      {
+        "name": "the looked-up folder on the SD card, with an older one elsewhere",
+        "line": "**bonsAI safety check:** The Proton data for Portal 2 is in `steamapps/compatdata/620` on the SD card. If you delete it, delete only that folder, never all of compatdata. Saves can be inside it, so copy it somewhere else first. An older one lies in another Steam library, and the game does not use it now.",
+        "swapped_in": true
+      },
+      {
+        "name": "no folder in use, one left over",
+        "line": "**bonsAI safety check:** I found no Proton folder in use for Portal 2 on this Deck. A folder with its Steam number is there, but Proton's own files are not in it. Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+        "swapped_in": true
+      },
+      {
+        "name": "gone from Steam's list",
+        "line": "**bonsAI safety check:** Portal 2 is no longer in Steam's list of installed games, so I name no folder for it. Its Proton folder may still be there. Do not delete another game's folder in its place, and never all of compatdata. Copy your saves somewhere else before you delete anything.",
+        "swapped_in": true
+      },
+      {
+        "name": "not in my notes",
+        "line": "*Not in my notes — this answer is from the model's own knowledge.*"
+      },
+      {
+        "name": "not in my notes, an achievement",
+        "line": "*Not in my notes. What it asks for comes from Steam. How to get it is from the model's own knowledge.*"
+      },
+      {
+        "name": "no close match",
+        "line": "*No close match in my notes, this answer leans on the model's own knowledge.*"
+      },
+      {
+        "name": "no notes for this game",
+        "line": "*No notes for this game — this answer is from the model's own knowledge.*"
+      },
+      {
+        "name": "the safety line of an earlier version",
+        "line": "**bonsAI safety check:** this reply describes deleting save data, a Wine/Proton prefix, or compatdata, without a clear backup step. That is permanent unless the game uses Steam Cloud for saves -- back up the folder before deleting anything.",
+        "earlier": true
+      },
+      {
+        "name": "no close match, as an earlier version wrote it",
+        "line": "*No close match in my notes — this answer leans on the model's own knowledge.*",
+        "earlier": true
+      },
+      {
+        "name": "no tip, a line an earlier version had",
+        "line": "*No tip for this — this answer is from the model's own knowledge.*",
+        "earlier": true
+      }
+    ]
+  },
+  "picture_lines": {
+    "about": "What an answer says at its end when a picture could not be read: no dash over it, after a blank line, several sentences in one paragraph. The screen keeps that paragraph out of a cover too (pluginLines.ts). The back end writes each in tests/test_covers_beside_broken_marks.py; the number and the file ending differ from file to file.",
+    "cases": [
+      { "name": "no path", "line": "Attachment path is empty." },
+      { "name": "file gone", "line": "The picture could not be found, so it was not sent." },
+      { "name": "a kind that cannot be read", "line": "Unsupported image type '.bmp'." },
+      { "name": "too large", "line": "Image is too large (4 bytes)." },
+      { "name": "could not be made smaller", "line": "This picture is too big to send and could not be made smaller." },
+      { "name": "no reason given", "line": "Failed to prepare attachment." }
+    ]
+  }
 }

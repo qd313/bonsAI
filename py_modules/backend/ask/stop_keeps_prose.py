@@ -24,14 +24,16 @@ Does not: Decide what is a spoiler (the caller covers the text the same way it c
 from __future__ import annotations
 
 import re
-from typing import Optional
+from typing import Callable, Optional
 
 from backend.answer.bonsai_stream_tags import extract_final_bonsai_status
 from backend.answer.destructive_advice_guard import append_destructive_advice_notice, check_destructive_advice
 from backend.answer.response_verify import _fence_chunk_is_closed, _fence_opener, _split_fenced_segments
 from backend.answer.terse_bare_menu import hide_bare_branch_menu
 from backend.characters.spy_confession_service import parse_spy_lies_tag
+from backend.power.tdp_block import hide_power_block_while_writing
 from backend.spoilers.ending_question_cover import cover_whole_answer
+from backend.spoilers.fence_marks_on_own_line import has_cover_mark
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
 
 # The snapshot key `_cancelled_response_text` reads; written by `keep_text_for_stop`.
@@ -126,7 +128,9 @@ def with_safety_notice(kept: str) -> str:
     deleting saves or a prefix with no backup step: same check, same words, same place (under the text).
 
     ``kept`` has been tidied already, so no hidden block is open at its end; an ordinary code block cut open
-    is closed first, or the warning would sit inside it. Not stored anywhere: every read works it out again from
+    is closed first, or the warning would sit inside it. Not one with no language's name after a hidden block: an
+    extra mark may have opened it, with hidden words in it. Closed, it would read as a finished code box and stand
+    in plain view; left open, the screen covers it and puts the warning below. Not stored anywhere: every read works it out again from
     the kept words, so it shows once. A quick string check, and nothing changes when it does not fire.
     """
     check = check_destructive_advice(kept)
@@ -134,8 +138,9 @@ def with_safety_notice(kept: str) -> str:
         return kept
     segments = _split_fenced_segments(kept + "\n")
     if segments and segments[-1][0] == "fence" and not _fence_chunk_is_closed(segments[-1][1]):
-        mark, length, _info = _fence_opener(segments[-1][1].split("\n", 1)[0]) or ("`", 3, "")
-        kept = kept.rstrip() + "\n" + mark * length
+        mark, length, info = _fence_opener(segments[-1][1].split("\n", 1)[0]) or ("`", 3, "")
+        if info.strip() or not has_cover_mark(kept):
+            kept = kept.rstrip() + "\n" + mark * length
     return append_destructive_advice_notice(kept, check)
 
 
@@ -173,7 +178,7 @@ def text_kept_after_stop(
         return None
     # A stopped answer has no Show details to put the Spy's lies in, so they only go.
     kept = hide_incomplete_strategy_branch_fence(parse_spy_lies_tag(ended or "")[0])
-    return hide_bare_branch_menu(kept) if hide_bare_menu else kept
+    return hide_power_block_while_writing(hide_bare_branch_menu(kept) if hide_bare_menu else kept)
 
 
 def _set_in_snapshot(plugin, request_id: int, key: str, value) -> None:
@@ -205,14 +210,14 @@ def catch_up_live_text(plugin, request_id) -> None:
 
 def keep_text_for_stop(
     plugin, request_id: int, raw_text: Optional[str], done: bool, live_cover, ending_cover: bool, hide_bare_menu: bool,
-    stopped: bool = False,
+    stopped: bool = False, *, tidy: Callable[[str], str] = str,
 ) -> None:
     """Write what Stop would keep into the live snapshot of this request, beside ``partial_response``.
 
     Called on every flush with ``raw_text`` (the answer as written so far). The text goes through the
     same covers as the live answer (``live_cover`` and, for an ending question, the whole-answer cover),
-    so a protected name never shows. ``stopped`` is the call a Stop in a later piece makes: the text is kept
-    even with no broken mark. A done flush (the answer finished) clears it. A flush with no
+    so a protected name never shows; ``tidy`` is the live view's last cut. ``stopped`` is the call a Stop
+    in a later piece makes: the text is kept even with no broken mark. A done flush (the answer finished) clears it. A flush with no
     words at all (the cue clear after a Stop on the first piece) changes nothing, and a snapshot that
     belongs to another request is left alone.
     """
@@ -220,5 +225,5 @@ def keep_text_for_stop(
         return
     kept = None if done else text_kept_after_stop(raw_text, hide_bare_menu=hide_bare_menu, always=stopped)
     if kept is not None:
-        kept = live_cover.answer(cover_whole_answer(kept, done=False) if ending_cover else kept, False)
+        kept = tidy(live_cover.answer(cover_whole_answer(kept, done=False) if ending_cover else kept, False))
     _set_in_snapshot(plugin, request_id, STOPPED_TEXT_KEY, kept)

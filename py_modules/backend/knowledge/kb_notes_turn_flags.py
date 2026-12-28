@@ -64,9 +64,10 @@ def prompt_turn_flags(
     A thank-you or off-topic turn searched no notes, so it is never flagged (the footer step
     leaves such a reply untouched too).
 
-    In Speed mode the footer never shows, so by default no Speed turn is flagged. With
+    By default no Speed turn is flagged: the AI is told nothing and keeps its notes, also when the
+    footer step ends the reply with "No close match" for a named thing. With
     ``ollama_prompts.HONEST_UNKNOWN_IN_SPEED_ON`` set, a Speed turn is read by the Strategy rules
-    (the footer step is not changed and still writes nothing in Speed).
+    (the footer step is not changed by that switch).
 
     ``carried_hold_back`` (kb_followup_memory.held_back_carries_on): a bare
     follow-up after a held-back turn. It gets both facts, as that turn did, whatever its own search
@@ -76,7 +77,9 @@ def prompt_turn_flags(
         return frozenset()
     if carried_hold_back:
         return frozenset({TURN_FLAG_NOTES_DO_NOT_COVER, TURN_FLAG_NAMED_THING_NOT_IN_NOTES})
-    if ollama_prompts.HONEST_UNKNOWN_IN_SPEED_ON and (ask_mode or "").strip().lower() == "speed":
+    if (ask_mode or "").strip().lower() == "speed":
+        if not ollama_prompts.HONEST_UNKNOWN_IN_SPEED_ON:
+            return frozenset()
         ask_mode = "strategy"
     attached = bool(kb_transparency.get("kb_attached"))
     kb_notes = str(kb_transparency.get("kb_notes") or "")

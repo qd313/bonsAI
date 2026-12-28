@@ -17,6 +17,7 @@
  * Does not: draw anything. "Update the AI", the first-time setup and "Installing Ollama" keep their words (they are
  * other profiles). A very long name is cut at the end with "…" by the card's and the bar's own style (jobLook.ts).
  */
+import { splitFailure } from "../../shared/failureWords";
 import type { JobResult } from "../downloads/runningJobs";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 
@@ -71,7 +72,7 @@ export function pullResultWords(st: LocalOllamaSetupStatus | null | undefined): 
   }
   if (st.phase === "failed" || st.phase === "done") {
     const which = many ? st.current_tag || name : name;
-    return { tone: "bad", title: `Could not download ${which ?? "the model"}`, sentence: plainWords(st.error_plain ?? "") || error || "The download did not finish. Try again." };
+    return { tone: "bad", title: `Could not download ${which ?? "the model"}`, sentence: plainWords(st.error_plain ?? "") || splitFailure(error).plain || "The download did not finish. Try again." };
   }
   return undefined;
 }

@@ -33,6 +33,7 @@ import { MainTabPresetAnimatedChips } from "./MainTabPresetAnimatedChips";
 import { prefersReducedMotion } from "./presetChipShared";
 import { useChipsHeldUnderRing } from "./useChipsHeldUnderRing";
 import { DetailsSlot } from "../answer/details/DetailsSlot";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import { PRESET_CHIP_HEIGHT_PX, PRESET_VISIBLE_SLOTS, type SuggestionCount } from "./presetRowLayout";
 import { chipRowExitUp } from "./presetRowFocusNav";
 import { SuggestionPairChips, type SuggestionPair } from "./SuggestionPairChips";
@@ -321,7 +322,7 @@ export function MainTabPresetRow({
             className="bonsai-preset-glass bonsai-pyro-inject-chip"
             focusable
             onClick={() => {
-              setUnifiedInput(joinPresetWithRunningGame(injectText));
+              fillQuestionBox(setUnifiedInput, joinPresetWithRunningGame(injectText));
             }}
             style={{
               width: "100%",

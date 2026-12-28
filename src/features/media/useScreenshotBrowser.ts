@@ -31,6 +31,8 @@ import {
   startOwnCaptureReopening,
   useOwnCaptureReopening,
 } from "./ownCaptureReopening";
+import { toastFailure } from "../../shared/failureToast";
+import { failureText } from "../../shared/failureWords";
 
 type RecentScreenshotsResponse = {
   success: boolean;
@@ -160,7 +162,7 @@ export function useScreenshotBrowser({
       }
     } catch (e: unknown) {
       setRecentScreenshots([]);
-      setMediaError(formatDeckyRpcError(e));
+      setMediaError(failureText("The screenshots could not be listed.", formatDeckyRpcError(e)));
     } finally {
       setIsLoadingRecentScreenshots(false);
     }
@@ -214,13 +216,8 @@ export function useScreenshotBrowser({
       await loadRecentScreenshots(24);
     } catch (e: unknown) {
       endOwnCaptureReopening();
-      const errMsg = formatDeckyRpcError(e);
-      setMediaError(errMsg);
-      toaster.toast({
-        title: "Screenshot not saved",
-        body: errMsg,
-        duration: 5500,
-      });
+      setMediaError(failureText("The screenshot was not saved.", formatDeckyRpcError(e)));
+      toastFailure("The screenshot was not saved", e, 5500);
     } finally {
       setIsCapturingScreenshot(false);
     }

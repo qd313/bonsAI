@@ -2,7 +2,7 @@
  * Title: The room bar's numbers and look, from the warning's own words (plan 110c, lane MC)
  * Purpose: Pin the brief's worked numbers and the states the drawing does not show: the Deck's own warning (6,601 free,
  *          5,872 needed, 729 left, 2,000 kept) gives an outline 78.4 percent of the line, a red stretch of 21.6 percent
- *          and "Too big by 1.2 GB: needs 5.7, room for 4.5."; room 0 gives an 8-point stub and all of the AI's bar red;
+ *          and "Too big by 1.4 GB: needs 5.8, room for 4.4."; room 0 gives an 8-point stub and all of the AI's bar red;
  *          words without numbers, or numbers that do not hold together, give no bar and no line. The four numbers the back
  *          end sends with the warning (plan 111, lane RN) give the very same bar as the sentence does, with any words or
  *          none; a wrong marker is dropped.
@@ -36,15 +36,25 @@ describe("the room bar's numbers", () => {
     expect(bar.roomPct).toBeCloseTo(78.35, 1); // 4,601 / 5,872
     expect(bar.overPct).toBeCloseTo(21.65, 1); // 1,271 / 5,872
     expect(bar.roomPct + bar.overPct).toBeCloseTo(100, 6);
-    expect([bar.over, bar.need, bar.room]).toEqual(["1.2", "5.7", "4.5"]);
+    expect([bar.over, bar.need, bar.room]).toEqual(["1.4", "5.8", "4.4"]); // 5.73 rounds up, 4.49 down
   });
 
-  it("the line always adds up: the overflow is the rounded need minus the rounded room", () => {
-    // 5,940 MB is 5.8 GB and 4,660 MB is 4.6 GB; the true overflow, 1,280 MB, would round to 1.3 on its own.
+  it("the line always adds up: the overflow is the rounded-up need minus the rounded-down room", () => {
+    // 5,940 MB is 5.8008 GB (written 5.9) and 4,660 MB is 4.55 GB (written 4.5).
     const bar = readRoomBar(warning(6660, 5940, 2000))!;
-    expect([bar.over, bar.need, bar.room]).toEqual(["1.2", "5.8", "4.6"]);
+    expect([bar.over, bar.need, bar.room]).toEqual(["1.4", "5.9", "4.5"]);
     const { container } = render(<LowMemoryRoomBar text={warning(6660, 5940, 2000)} />);
-    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 1.2 GB: needs 5.8, room for 4.6.");
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 1.4 GB: needs 5.9, room for 4.5.");
+  });
+
+  it("never writes the same need and room beside an overflow", () => {
+    const { container } = render(<LowMemoryRoomBar text={warning(6090, 4100, 2000)} />); // 4.004 and 3.994 GB
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 0.2 GB: needs 4.1, room for 3.9.");
+  });
+
+  it("a size that is exactly a tenth is not rounded away from itself", () => {
+    const bar = readRoomBar(warning(5072, 5120, 2000))!; // needs 5.0 GB, room 3,072 MB = 3.0 GB
+    expect([bar.over, bar.need, bar.room]).toEqual(["2.0", "5.0", "3.0"]);
   });
 
   it("room 0 (free at or under what is kept back): no outline share, all red, room for 0", () => {
@@ -52,7 +62,7 @@ describe("the room bar's numbers", () => {
       const bar = readRoomBar(warning(free, 5872, 2000))!;
       expect(bar.roomPct).toBe(0);
       expect(bar.overPct).toBe(100);
-      expect([bar.over, bar.need, bar.room]).toEqual(["5.7", "5.7", "0"]);
+      expect([bar.over, bar.need, bar.room]).toEqual(["5.8", "5.8", "0"]);
     }
   });
 
@@ -68,12 +78,12 @@ describe("the room bar's numbers", () => {
   it("a room that rounds to 0.0 GB is room 0: no outline share, all red, room for 0", () => {
     const bar = readRoomBar(warning(2040, 5872, 2000))!; // 40 MB of room
     expect([bar.roomPct, bar.overPct]).toEqual([0, 100]);
-    expect([bar.over, bar.need, bar.room]).toEqual(["5.7", "5.7", "0"]);
+    expect([bar.over, bar.need, bar.room]).toEqual(["5.8", "5.8", "0"]);
   });
 
-  it("an overflow that rounds to 0.0 is written 0.1, never 0.0, with the need and the room as they round", () => {
+  it("an overflow of 20 MB is never written 0.0: the need rounds up and the room down", () => {
     const bar = readRoomBar(warning(6700, 4720, 2000))!; // 20 MB over: 4.6 needed, 4.6 of room
-    expect([bar.over, bar.need, bar.room]).toEqual(["0.1", "4.6", "4.6"]);
+    expect([bar.over, bar.need, bar.room]).toEqual(["0.2", "4.7", "4.5"]);
     expect(bar.overPct).toBeGreaterThan(0);
   });
 
@@ -103,7 +113,7 @@ describe("the room bar as drawn", () => {
     expect(part(container, "over")!.style.right).toBe("0px");
     expect(parseFloat(room.style.width) + parseFloat(part(container, "over")!.style.width)).toBeCloseTo(100, 6);
     expect(part(container, "over")!.style.background).toContain("248, 113, 113"); // #f87171
-    expect(part(container, "line")!.textContent).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+    expect(part(container, "line")!.textContent).toBe("Too big by 1.4 GB: needs 5.8, room for 4.4.");
     expect(container.querySelector("button, [tabindex]"), "the bar is not a D-pad stop").toBeNull();
   });
 
@@ -112,20 +122,20 @@ describe("the room bar as drawn", () => {
     expect(part(container, "room")!.style.width).toBe("8px");
     expect(part(container, "ai")).toBeNull();
     expect(part(container, "over")!.style.width).toBe("calc(100% - 3px)");
-    expect(part(container, "line")!.textContent).toBe("Too big by 5.7 GB: needs 5.7, room for 0.");
+    expect(part(container, "line")!.textContent).toBe("Too big by 5.8 GB: needs 5.8, room for 0.");
   });
 
-  it("a tiny overflow still shows: the red is at least 3 points and the line says 0.1", () => {
+  it("a tiny overflow still shows: the red is at least 3 points and the line says 0.2", () => {
     const { container } = render(<LowMemoryRoomBar text={warning(6700, 4720, 2000)} />);
     expect(part(container, "over")!.style.minWidth).toBe("3px");
-    expect(part(container, "line")!.textContent).toBe("Too big by 0.1 GB: needs 4.6, room for 4.6.");
+    expect(part(container, "line")!.textContent).toBe("Too big by 0.2 GB: needs 4.7, room for 4.5.");
   });
 
   it("a room that rounds to 0.0 is drawn as the 8-point stub, all red", () => {
     const { container } = render(<LowMemoryRoomBar text={warning(2040, 5872, 2000)} />);
     expect(part(container, "room")!.style.width).toBe("8px");
     expect(part(container, "ai")).toBeNull();
-    expect(part(container, "line")!.textContent).toBe("Too big by 5.7 GB: needs 5.7, room for 0.");
+    expect(part(container, "line")!.textContent).toBe("Too big by 5.8 GB: needs 5.8, room for 0.");
   });
 
   it("lines up with the warning's words: indented by each section's marker border and padding, as drawn", () => {
@@ -149,7 +159,7 @@ describe("a warning whose numbers are the graphics memory's (kept back 1,300, no
     const sent = marker(6303, 5700, 1300); // 1,889 of 8,192 in use beside a light game; the AI needs 5,700
     expect(normalizeLowMemory(sent)).toEqual(sent);
     const { container } = render(<LowMemoryRoomBar text={TODAY} marker={sent} />);
-    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 0.7 GB: needs 5.6, room for 4.9.");
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 0.8 GB: needs 5.6, room for 4.8.");
   });
 });
 
@@ -185,7 +195,7 @@ describe("the room bar from the marker's four numbers", () => {
 
   it("draws the bar and its line from the marker alone", () => {
     const { container } = render(<LowMemoryRoomBar text="Too little room." marker={marker(6601, 5872, 2000)} />);
-    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 1.4 GB: needs 5.8, room for 4.4.");
   });
 
   it.each(BAD_MARKERS)("drops a wrong marker (%s): no bar under words without numbers, the sentence's own bar under the Deck's words", (_what, bad) => {

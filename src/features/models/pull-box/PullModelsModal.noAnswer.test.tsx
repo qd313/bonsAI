@@ -148,6 +148,28 @@ describe("the AI models box when the Deck's AI does not answer", () => {
     expect(c.textContent).not.toContain("No AI model is installed yet");
   });
 
+  it("shows the real error in small letters under the plain words, also a call that ran out of time", async () => {
+    const real = "URLError: [Errno 111] Connection refused";
+    setRpcHandler("test_ollama_connection", () => ({ ...SILENT, failure: "refused", real_error: real }));
+    const c = drawHub(DECK);
+    await waitFor(() => expect(c.querySelector(".bonsai-real-error")?.textContent).toBe(real));
+    expect(row(c).textContent).toBe(`Try again${SILENT_WORDS}${real}`);
+    setRpcHandler("test_ollama_connection", () => {
+      throw new Error("RPC timeout after 52000ms: test_ollama_connection");
+    });
+    await act(async () => void fireEvent.click(button(c, "Try again")!));
+    await waitFor(() => expect(row(c).textContent).toBe(`Try again${SILENT_WORDS}RPC timeout after 52000ms: test_ollama_connection`));
+  });
+
+  it("an AI that answers with an error is called broken, not silent", async () => {
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "x", failure: "error", real_error: "HTTP 500: model runner stopped" }));
+    const c = drawHub(DECK);
+    await waitFor(() => expect(countLine(c)).toBe("Installed: error"));
+    await waitFor(() => expect(row(c).textContent).toBe("Try againThe AI on this Deck answers with an error.HTTP 500: model runner stopped"));
+    fireEvent.click(slots(c)[0]!);
+    expect(toasts().at(-1)).toMatchObject({ body: "The AI has an error. Not known if installed." });
+  });
+
   it("a model with a question mark cannot be ticked or removed, and A says why", async () => {
     const c = await openSilent();
     const slot = slots(c)[0]!;
@@ -155,7 +177,7 @@ describe("the AI models box when the Deck's AI does not answer", () => {
     pressA();
     fireEvent.click(slot);
     expect(toasts()).toHaveLength(2);
-    expect(toasts()[0]).toMatchObject({ title: "gemma4:e2b-it-qat", body: "The AI on this Deck did not answer, so bonsAI cannot tell if this model is installed." });
+    expect(toasts()[0]).toMatchObject({ title: "gemma4:e2b-it-qat", body: "The AI did not answer. Not known if installed." });
     expect(slot.textContent).toBe("?");
     expect(button(c, "Done")).not.toBeNull();
     expect(c.textContent).toContain("Queue 0");

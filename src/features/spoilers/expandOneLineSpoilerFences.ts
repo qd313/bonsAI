@@ -69,7 +69,7 @@ function openOut(line: string): string {
 const OPENER_ANYWHERE_RE = /^(.*?)(`{3,})bonsai-spoiler/gm;
 
 /** What may stand before an opening marker on its own line: indent, quote marks, list markers. */
-const LINE_START_ONLY_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$/;
+const LINE_START_ONLY_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$/;
 
 /** One token per backtick run that matters when telling whether a line is inside a hidden block:
  *  the empty-label mark, an ordinary opener, or a bare fence mark. The streaming form also takes a
@@ -144,11 +144,21 @@ function closeBoldBeforeBlock(line: string): string {
   return `${before}\n${rest.slice(0, end)}${after}`;
 }
 
-/** A cover's name with a colon stuck to it, which makes it another name to Markdown. */
-const NAME_WITH_COLON_RE = /((?:`{3,}|~{3,})[ \t]*bonsai-spoiler):/gi;
+/** A cover's opening mark in any spelling that is taken for one (tests/contracts/cover-name-spellings.json), a tail
+ *  on the name included, and a colon stuck to it. The back end does the same in spell_cover_names. */
+const COVER_NAME_RE = /(`{3,}|~{3,})[ \t]*bonsai[-_]spoiler[\p{L}\p{N}_-]*(:?)/giu;
+
+/** The mark and the one name. Anything else stuck to the name would still make it another name to Markdown, so a
+ *  space goes in between: a colon goes, other marks stay as words. */
+function spelled(all: string, mark: string, colon: string, at: number, whole: string): string {
+  const after = whole.charAt(at + all.length);
+  // A cover of tildes glued to a sentence gets its own line; the backticks get theirs further down.
+  const glued = mark[0] === "~" && !LINE_START_ONLY_RE.test(whole.slice(0, at).split("\n").pop() ?? "");
+  return `${glued ? "\n" : ""}${mark}bonsai-spoiler${colon || !/^[ \t\r\n`~]?$/.test(after) ? " " : ""}`;
+}
 
 export function expandOneLineSpoilerFences(written: string): string {
-  const text = written.replace(NAME_WITH_COLON_RE, "$1 ");
+  const text = written.replace(COVER_NAME_RE, spelled);
   if (!text.includes("```bonsai-spoiler")) return setCoversApart(text);
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   const ownLines = repairEmptyLabelMarks(closed)

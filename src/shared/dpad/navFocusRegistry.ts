@@ -66,6 +66,8 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   | "ask-primary" | "ask-strip-clear"
   /** The paperclip and the mode button in the same strip: Left and Right from the question box. */
   | "ask-paperclip" | "ask-mode"
+  /** The character picture at the question box's left end, while a character answers: Up from the paperclip. */
+  | "ask-character"
   /** The running game's name in the same strip, while it is a button (AskStripGameTag.tsx): the strip's own Left and
    *  Right, and the way back from the list of missing achievements. */
   | "ask-game"
@@ -76,6 +78,8 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   /** The card at the end of the chat (ChatEndSlot.tsx), in the place of an old hint about troubleshooting — see
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"
+  /** The same card entered from below (Up from the chips): on its last button when it is a list. */
+  | "chat-end-card-from-below"
   /** The same row's node while it holds the button under a refusal (ChatTranscriptHintRows.tsx): "Ask anyway" under
    *  the low-memory warning, or "Open the AI tab" under "The AI is not set up". The question box's Up asks for
    *  it before the chips, so that button is one press away. */

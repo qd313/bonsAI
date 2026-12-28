@@ -20,6 +20,7 @@
 import React from "react";
 import { TextField } from "@decky/ui";
 
+import { FailureLines, RealError } from "../../../shared/failureWords";
 import { textPx } from "../../../styles/textPx";
 import type { SearchStopProps } from "../../search-tab/useSearchNav";
 import { isHttpsOllamaAddress, OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE } from "../ollamaAddress";
@@ -85,7 +86,7 @@ export function FirstRunPcScreen(p: FirstRunPcScreenProps): React.ReactElement {
         {". "}
         {FIRST_RUN_PC_WORDS.pcNeeds}
       </div>
-      {p.mdnsMessage ? <div style={FIRST_RUN_HELP_STYLE}>{p.mdnsMessage}</div> : null}
+      {p.mdnsMessage ? <div style={FIRST_RUN_HELP_STYLE}><FailureLines text={p.mdnsMessage} style={{ WebkitLineClamp: 2 }} /></div> : null}
       <TestResultLine status={p.connection} hidden={p.connection?.error === OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE && isHttpsOllamaAddress(p.ip)} />
       <div style={{ display: "flex", flexDirection: "row", gap: 8, marginTop: 4 }}>
         <PopupButton
@@ -141,6 +142,7 @@ function TestResultLine({ status, hidden }: { status: ConnectionStatus | null; h
   return (
     <div style={{ fontSize: textPx(12), color: "tomato" }} aria-live="polite">
       Unreachable — {status.error}
+      <RealError text={status.real_error ?? ""} style={{ WebkitLineClamp: 2 }} />
     </div>
   );
 }

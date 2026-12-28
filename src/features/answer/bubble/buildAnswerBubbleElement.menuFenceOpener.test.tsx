@@ -112,6 +112,30 @@ describe.each([
   });
 });
 
+describe("a cover's mark still being typed behind words on the same line", () => {
+  /* "``` Look: ````bonsai-sp" is the line whose scrap stood on the Deck for 0.2 s (plan117-C5-CV-COVERS.json). */
+  it.each([
+    ["Look: ", ["`", "``", "```", "```b", "```bonsai-sp", "```bonsai-spoiler", "~~~bonsai-sp"]],
+    ["Type `noclip` first. Look: ", ["```b", "```bonsai-sp", "``` bonsai-spoiler"]],
+    ["``` Look: ", ["````b", "````bonsai-sp", "````bonsai-spoile"]],
+  ])("draws no scrap of it after %j", (line, marks) => {
+    const { container, rerender } = render(bubble(`${ANSWER}\n\n${line}`, SCRAMBLE_OFF));
+    const before = drawn(container);
+    for (const mark of marks) {
+      act(() => rerender(bubble(`${ANSWER}\n\n${line}${mark}`, SCRAMBLE_OFF)));
+      expect({ mark, ...drawn(container) }).toEqual({ mark, ...before });
+    }
+  });
+
+  it("leaves code in a sentence and other words alone", () => {
+    for (const line of ["Type `noclip`", "Type ```noclip```", "Type ```noclip", "Type `b", "Type `bonsai-"]) {
+      const { container, unmount } = render(bubble(line, SCRAMBLE_OFF));
+      expect(drawn(container).words.replace(/`/g, "")).toBe(line.replace(/`/g, ""));
+      unmount();
+    }
+  });
+});
+
 describe("a real code block still shows its box while it streams", () => {
   it.each([
     ["a named fence", "\n\n```python\nprint('hi')"],

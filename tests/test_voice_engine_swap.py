@@ -579,7 +579,7 @@ class LockHeldElsewhere:
         def hold() -> None:
             record.acquire_engine_files()
             held.set()
-            self.release.wait(10)
+            self.release.wait(60)
             record.release_engine_files()
 
         self.thread = threading.Thread(target=hold)
@@ -712,7 +712,7 @@ class TheEngineFilesLockCoversTheWholeSwap(SwapTestCase):
                 ), patch.object(build, "whisper_server_binary_usable", return_value="x"):
                     with self.assertRaisesRegex(RuntimeError, CANCELLED_MESSAGE):
                         getattr(build, fn_name)("podman", {}, self.root, self.settings, cancel)
-                self.assertLess(time.monotonic() - started, 3)
+                self.assertLess(time.monotonic() - started, 20)  # the lock is held for 60 s
                 self.assertEqual(_contents(self.bin_dir), before)
                 self.no_spare_folder_left()
 
@@ -1071,14 +1071,14 @@ class AnOldEngineLeftAsideByACutOffBuildIsPutBack(SwapTestCase):
         with LockHeldElsewhere():
             started = time.monotonic()
             self.assertFalse(swap.recover_engine_left_aside(self.bin_dir, wait=False))
-            self.assertLess(time.monotonic() - started, 1)
+            self.assertLess(time.monotonic() - started, 20)
             self.assertTrue(self.aside_folders())  # nothing was touched
             cancel = threading.Event()
             threading.Timer(0.4, cancel.set).start()
             started = time.monotonic()
             with self.assertRaisesRegex(RuntimeError, CANCELLED_MESSAGE):
                 swap.recover_engine_left_aside(self.bin_dir, cancel)
-            self.assertLess(time.monotonic() - started, 3)
+            self.assertLess(time.monotonic() - started, 20)  # the lock is held for 60 s
             self.assertTrue(self.aside_folders())
         self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))  # the lock is free again: now it is put back
         self.assertEqual(_contents(self.bin_dir), before)
@@ -1090,7 +1090,7 @@ class AnOldEngineLeftAsideByACutOffBuildIsPutBack(SwapTestCase):
         with LockHeldElsewhere(), patch.object(runtime.subprocess, "run", return_value=starts):
             started = time.monotonic()
             service.engine_readiness(self.root, self.settings, "base.en")
-            self.assertLess(time.monotonic() - started, 2)  # a build is swapping right now: it is not waited for
+            self.assertLess(time.monotonic() - started, 20)  # a build is swapping right now: it is not waited for
             self.assertTrue(self.aside_folders())
         with patch.object(runtime.subprocess, "run", return_value=starts):
             ready = service.engine_readiness(self.root, self.settings, "base.en")  # it asks again

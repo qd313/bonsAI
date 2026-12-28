@@ -3602,3 +3602,53 @@ Checks are split between the 0.7.0 session and plan 118 so none is run twice. Mo
 **The maintainer's words,** 25 December, 22:46: "Yes go ahead".
 
 It was the yes to two things: their chats and own notes set aside on the Deck while the pictures are taken and put back after, and the new notes library (the 2026.12.25 trial build) tried under 0.6.0 for ten minutes.
+
+### D162 — LOCKED 2026-12-26 (raised 2026-12-26) — Plan 118 goes, helpers think one step harder, errors are shown as they are, and the picks of boards 24 and 25
+
+**The maintainer's words,** 26 December, 16:40, in the planning chat: "go, start plan 118 in a new chat. Spawn the first set of workers immediately". The session reads it as yes to everything in section 4 of [plan 118](../planning/118-bugs-first-and-settings-by-asking.md), nothing struck:
+
+1. Light games and God of War once, while nobody plays on the maintainer's account. Pictures taken for a test are deleted again.
+2. Stand-ins for the AI on the Deck. The real AI is not touched.
+3. After the first half, a version 0.7.1: changes listed and tested, a draft page waits. The maintainer pushes and presses Publish.
+4. The six packages that change what the AI is told go in only if they pass their test.
+5. Up to fifteen helpers at once.
+6. Ten README clips at the end, on the finished build, with chats and notes set aside and put back and friends set to Offline. The maintainer sees every clip before it goes in.
+
+Not in it: publishing the notes library, any wipe, anything on GitHub without the maintainer's hand.
+
+**The trial,** in their words: "Bump the sub agents up an extra level, just as a trial. We'll see if that yields better results." Every helper runs one effort step above the usual table, for this session only (plan 118, section 5).
+
+**Errors,** 25 December, their words: "When it fails, give the error message. Sugar coating it can be annoying for advanced users. We will cater to both." It holds for every failure: plain words and the real error.
+
+**The picks on [board 24](../demos/mockup-board-24/README.md)** (25 December):
+
+- Tab 1: B, the library is called "Knowledge base" again (in 0.7.0, see D158).
+- Tab 2: "Open Permissions" is gray, not always white. Build it.
+- Tab 3: after "Show thinking" the highlight stands on the chosen level. Build it.
+- Tab 4: the chosen Speech model is gray, not blue-green. Build it.
+- Tab 5: "Open source only" loses "(recommended)", which moves to a new help line. Build it.
+- Tab 6: "ready 5 min" goes to a second line when it has no room. Build it. In chat: "yes, move ready 5 min to a second line".
+
+**The picks on [board 25](../demos/mockup-board-25/README.md)** (25 and 26 December):
+
+- Tab 1, a1: B, a change you ask for happens at once.
+- Tab 1, b1: A, asking where something is brings a card that takes you there.
+- Tab 1, c1: B, after "Undo" only the line, no "Ask the AI instead".
+- Tab 2, a2: A, while the AI is silent the button says "Repair the AI".
+- Tab 2, b2: "today" was picked, then in chat came the words about errors above.
+- Tab 2, c2: A, plain words on top and the real error below.
+- Tab 3, a3: A, the "?" pop-up gets shorter words that fit.
+- Tab 3, b3: A, a community copy on the PC gets the same mark as on the Deck.
+- Tab 3, c3: A, a long model name goes on two lines, letters stay the same size.
+- Tab 4, a4: A, a small picture sign. Their note: "We should put the screenshot logo elsewhere in the prompt block".
+- Tab 4, b4: B, the sign sits on the corner.
+- Tab 5, a5: A, after you name somebody the button says "What should I know about ...?".
+- Tab 5, b5: B, the AI is asked first whether a question is about how the story turns out.
+- Tab 6, a6: A, a question about another game gets that game, and a line says there are no notes for it.
+- Tab 6, b6: B, no new line when the notes are off.
+- Tab 6, c6: A, under an achievement answer the line says which half is which.
+- Tab 7, a7: A, bonsAI asks first, then names the exact Proton folder.
+- Tab 8, a8: A, under the Kids lock both model switches are gray and a line says why.
+- Tab 9, a9: B, after "Sum up this chat" the button says it, and the chat does not move.
+
+**The last pick, 26 December, 17:56:** tab 6, d6: A, the button under an Auto answer in "Show details" reads "How it read your question", with the old name in the box. All drawings of board 25 are picked.

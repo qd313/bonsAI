@@ -3,7 +3,8 @@
  *
  * Purpose: The row that can sit under the chat's turns, "No game detected". Also the one button a
  * refusal carries: "Open the AI tab" in the "AI is not set up" answer and the
- * no-usable-model answers, and "Ask anyway" in the low-memory warning (one button, two kinds). Kept
+ * no-usable-model answers, "Ask anyway" in the low-memory warning and "Ask again" where no answer arrived (one
+ * button, three kinds). Kept
  * out of MainTabChatTranscript.tsx so that file has room under its size limit.
  *
  * Used for: MainTabChatTranscript.tsx draws the rows in the place they always sat and tells them which
@@ -26,8 +27,9 @@ import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { PanelSectionRow, Button, Focusable } from "@decky/ui";
 import { takeAnswerFoldButton } from "../fold/answerFoldButton";
-import { isLowMemoryAnswer, useAskAnywayPressed } from "./lowMemoryNotice";
+import { askAgain, isLowMemoryAnswer, useAskAnywayPressed } from "./lowMemoryNotice";
 import { offersOllamaTab } from "./noAiSetUpNotice";
+import { splitNoAnswer } from "./noAnswerNotice";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../../styles/textPx";
@@ -57,6 +59,7 @@ export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
   // unmounted Decky button loses the ring). A second press is ignored by askAnyway itself.
   // The button sits inside the message's own bubble (AnswerFootButton, in this file): this only says which
   // kind shows and what the press does. Before paint, so the bubble never draws a frame without it.
+  const reask = props.onAskAnyway;
   const footKind: AnswerFootKind | null = isAsking
     ? null
     : props.showNoAiRow
@@ -65,8 +68,14 @@ export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
         : null
       : props.showLowMemoryRow && props.onAskAnyway
         ? "low-memory"
-        : null;
-  const footPressHandler = props.showNoAiRow ? props.onNavigateToOllama : props.onAskAnyway;
+        : reask // on any other answer the bubble looks for itself whether it is the one that never came
+          ? "no-answer"
+          : null;
+  const footPressHandler = props.showNoAiRow
+    ? props.onNavigateToOllama
+    : footKind === "no-answer" && reask
+      ? () => askAgain(reask)
+      : reask;
   useLayoutEffect(() => setAnswerFoot(footKind, footPressHandler));
   useLayoutEffect(() => () => setAnswerFoot(null, undefined), []);
   return (
@@ -93,8 +102,9 @@ export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
 
 /* ---------- The button inside the message's own bubble ---------- */
 
-/** Which message carries a button: the low-memory warning ("Ask anyway") or one sending a person to the AI tab. */
-export type AnswerFootKind = "low-memory" | "no-ai";
+/** Which message carries a button: the low-memory warning ("Ask anyway"), one sending a person to the AI tab, or an
+ *  answer that never came ("Ask again"). */
+export type AnswerFootKind = "low-memory" | "no-ai" | "no-answer";
 
 /* Set by ChatTranscriptHintRows, read by the bubble: the kind redraws the foot when it changes; the press is read at the press. */
 let footKind: AnswerFootKind | null = null;
@@ -161,14 +171,18 @@ export function AnswerFootButton(props: AnswerFootButtonProps) {
   const pressed = useAskAnywayPressed();
   const navRef = useRef<NavRefHolder["current"]>(null);
   const mine =
-    kind !== null && (kind === "no-ai" ? offersOllamaTab(props.answerText) : isLowMemoryAnswer(props.answerText));
+    kind === "no-ai"
+      ? offersOllamaTab(props.answerText)
+      : kind === "low-memory"
+        ? isLowMemoryAnswer(props.answerText)
+        : kind === "no-answer" && splitNoAnswer(props.answerText) !== null;
   useEffect(() => {
     if (!mine) return undefined;
     registerNavFocus("answer-row-button", navRef);
     return () => unregisterNavFocus("answer-row-button", navRef);
   }, [mine]);
   if (!mine) return null;
-  const asking = kind === "low-memory" && pressed;
+  const asking = kind !== "no-ai" && pressed;
   return (
     <Focusable
       className="bonsai-answer-foot"
@@ -190,7 +204,7 @@ export function AnswerFootButton(props: AnswerFootButtonProps) {
         onClick={() => footPress?.()}
       >
         {asking ? <span className="bonsai-answer-foot__spin" aria-hidden="true" /> : null}
-        {kind === "no-ai" ? "Open the AI tab" : asking ? "Asking…" : "Ask anyway"}
+        {kind === "no-ai" ? "Open the AI tab" : asking ? "Asking…" : kind === "no-answer" ? "Ask again" : "Ask anyway"}
       </Button>
     </Focusable>
   );

@@ -26,7 +26,7 @@ const setOf = (list: string): Set<string> => new Set(list.split(/\s+/));
 /** Said after a name, and no part of it. */
 const NOT_LAST = setOf(
   `early late fast faster quick quickly easily easy first again now here there safely solo alone properly cheaply
-   reliably please better best myself`
+   reliably please better best myself then anyway`
 );
 const ARTICLES = setOf("the a an this that these those my your his her its their");
 
@@ -54,7 +54,7 @@ const ORDINARY = setOf(
    north south east west puzzle puzzles quest quests mission missions chapter chapters act story game games mode
    modes class classes weapon weapons sword swords bow gun guns shield armor armour item items key keys chest
    chests skill skills ability abilities power powers attack attacks move moves trick tricks health damage heal
-   healing money coin coins point points build builds upgrade upgrades clock record score day night
+   healing boss bosses enemy enemies fight fights money coin coins point points build builds upgrade upgrades clock record score day night
    how what where when why who which do does did can could should would get got go going make use beat kill
    defeat survive find play run walk help tip tips guide advice strategy problem error crash lag fps frame frames
    of and or no not dying death die dead in at on with without from near after before while if so because unless until

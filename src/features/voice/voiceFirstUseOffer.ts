@@ -25,6 +25,7 @@ import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from 
 import { confirmDownload } from "../downloads/downloadNotice";
 import { voiceEngineNotices } from "../downloads/downloadSites";
 import { markVoiceInstallStarted, takeVoiceInstallMarker } from "./voiceInstallBusyStore";
+import { errorLine } from "../../shared/failureWords";
 
 /** The back end's answers to a microphone press that mean a download is missing (voice_rpc.py). */
 export const VOICE_DOWNLOAD_MISSING_CODES: readonly string[] = ["engine_missing", "model_missing"];
@@ -54,7 +55,7 @@ export async function offerVoiceDownloads(): Promise<boolean> {
   );
   if (!out?.accepted) {
     takeVoiceInstallMarker();
-    toaster.toast({ title: "Voice input is not set up", body: out?.reason ?? "The download did not start.", duration: 5000 });
+    toaster.toast({ title: "Voice input is not set up", body: errorLine(out?.reason ?? "The download did not start."), duration: 5000 });
     return false;
   }
   toaster.toast({

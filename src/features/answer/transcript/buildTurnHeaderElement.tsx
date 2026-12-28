@@ -1,7 +1,7 @@
 /**
  * Title: Turn header element builder
- * Purpose: Build the question bubble for a turn — its text, the Retry icon in its corner, and an older
- *   question's small game or day tag in the "N earlier" list.
+ * Purpose: Build the question bubble for a turn — its text, the Retry icon in its corner, the picture sign on a
+ *   question sent with a screenshot, and an older question's small game or day tag in the "N earlier" list.
  * Used for: MainTabChatTranscript history and live turn slot rendering.
  * Solves: Consistent header focus behavior and expand/collapse activation on Deck.
  * Does not: Render answer body — see buildAnswerBubbleElement. Does not decide what Retry re-asks
@@ -23,6 +23,7 @@ import {
   isUpDeckButtonEvent,
 } from "../../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { noteLostFocusHop, panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import {
   focusDeckOwner,
@@ -33,10 +34,13 @@ import {
   queryTurnSlot,
   turnDrawsAnAnswer,
 } from "../../../shared/dpad/liveTurnFocusGraph";
+import { takeQuestionBoxAfterPress } from "../../ask/bar/questionBoxFastPress";
+import { buildPictureBadge } from "./pictureBadge";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
-import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import { noteQuestionPressed, questionIsPlacing } from "./openedQuestion";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
 /** Steam's node round Retry, the way onto it while the page's focus is gone. Only the newest turn draws Retry. */
 const retryNav: NavRefHolder = { current: null };
@@ -50,6 +54,8 @@ export type BuildTurnHeaderElementArgs = {
    * day shows every game, or its day in the "N earlier" list grouped by game. Left out, the bubble has no tag.
    */
   tag?: string;
+  /** How many screenshots went with the question. From one up the bubble carries the picture sign; never a stop. */
+  pictures?: number;
   variant?: "history" | "live";
   isStreaming?: boolean;
   onActivate: () => void;
@@ -154,6 +160,10 @@ export function focusAboveMissingAnswer(turnId: string): boolean {
   );
 }
 
+/* Steam places its own frame once, on a layer above the panel, and A then moves the row (the question above
+   folds): the frame stayed where the row had been. Each stop draws its own (questionBubble.ts). */
+const OWN_FRAME: Record<string, unknown> = { noFocusRing: true };
+
 /** Plain function — header Focusable is a child of the turn-slot Focusable group. */
 export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.ReactElement {
   const {
@@ -161,6 +171,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
     title,
     expanded,
     tag,
+    pictures = 0,
     variant = "history",
     isStreaming = false,
     onActivate,
@@ -183,6 +194,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
     expanded ? "bonsai-chat-turn-row-header--expanded" : "bonsai-chat-turn-row-header--collapsed",
     isStreaming ? "bonsai-chat-turn-row-header--streaming" : "",
     tag ? "bonsai-chat-turn-row-header--tagged" : "",
+    pictures ? "bonsai-chat-turn-row-header--pictured" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -308,19 +320,33 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    * the bubble itself.
    */
   if (!onRetry) {
+    /* Opening may give the row Retry, and the row is no stop then: openedQuestion.ts moves the highlight to the words. */
+    const press = () => {
+      if (!expanded) noteQuestionPressed(turnId);
+      onActivate();
+    };
     return (
       <Focusable
         key={`turn-header-${turnId}`}
         className={headerClass}
         ref={outerRef}
-        onActivate={onActivate}
+        onActivate={press}
         aria-expanded={expanded}
         aria-label={QUESTION_ROW_LABEL}
         data-bonsai-turn-id={turnId}
         {...headerNavHandlers}
         {...cutCueHandlers}
+        {...OWN_FRAME}
       >
-        {titleSpan}
+        {/* A second child only when there is a sign to draw: every other question is built as before. */}
+        {pictures ? (
+          <>
+            {titleSpan}
+            {buildPictureBadge(pictures)}
+          </>
+        ) : (
+          titleSpan
+        )}
       </Focusable>
     );
   }
@@ -342,7 +368,6 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
   /* With the page's focus gone a plain focus() onto Retry moves nothing but claims the press, so Steam's own
      transfer goes first then, and a refused one leaves the press to Steam. */
   const leftIntoRetry = () => {
-    if (retryDisabled) return false;
     if (panelLacksFocus()) {
       const node = retryNav.current;
       if (!node?.TakeFocus || node.TakeFocus(true) === false) return false;
@@ -352,10 +377,11 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
   };
 
   /* The send drops the page's focus and greys Retry, so nothing held the highlight afterwards. It goes to the question
-     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. */
+     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. A fast
+     second A does nothing there. */
   const retryPress = () => {
     onRetry();
-    takeNavFocus("unified-input");
+    takeQuestionBoxAfterPress();
   };
 
   return (
@@ -400,17 +426,20 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         aria-label={QUESTION_ROW_LABEL}
         data-bonsai-turn-id={turnId}
         {...({
+          ...OWN_FRAME,
           navRef: questionTextNav(turnId),
+          fnScrollIntoViewHandler: () => questionIsPlacing(turnId), // Steam scrolls to it as ever, but for the opening
           /*
            * Left is the one way onto Retry: Up and Down never land on it. An unclaimed Up is Steam's,
            * and Steam picks Retry, the nearest stop in this row (measured on the Deck), so the text
            * claims Up and hands it to whatever sits above the row. Retry and the text are siblings in this row, so Left's plain focus is
-           * the right move; a greyed Retry declines.
+           * the right move. A greyed Retry (an answer is on its way) makes this a dead end: two Lefts hold and the third
+           * goes to Steam's menu. Only the move counts them, for Steam tells `onButtonDown` of the same press.
            */
           onMoveUp: () => onMoveUpOut?.() ?? false,
-          onMoveLeft: () => leftIntoRetry(),
+          onMoveLeft: (evt: unknown) => (retryDisabled ? leftAtEdge("question-text", evt) : leftIntoRetry()),
           onButtonDown: (button: unknown) => {
-            if (isDeckDirectionLeftEvent(button)) return leftIntoRetry();
+            if (isDeckDirectionLeftEvent(button)) return !retryDisabled && leftIntoRetry();
             if (isUpDeckButtonEvent(button)) return onMoveUpOut?.() ?? false;
             return false;
           },
@@ -418,6 +447,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
       >
         {titleSpan}
       </Focusable>
+      {buildPictureBadge(pictures)}
     </Focusable>
   );
 }

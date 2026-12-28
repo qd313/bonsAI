@@ -33,6 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from backend.ask.auto_mode_play_shapes import BOSS_ON_ME, PLACE_TO_PLACE
 from backend.knowledge.compat_topic_router import question_targets_compat_corpus
 from backend.knowledge.kb_followup_memory import is_courtesy_or_junk_phrase, looks_like_followup
 from backend.prompts.ask_topic_instructions import (
@@ -219,6 +220,12 @@ def _repeats(tokens: list[str], i: int) -> bool:
     return nxt in _REPEAT_WORDS or (nxt in ("every", "each") and after in _REPEAT_NOUNS)
 
 
+def _froze_somebody_solid(tokens: list[str], i: int) -> bool:
+    """"That ice attack froze me solid": a thing in the game did it to the player. "It froze me solid" may be the game."""
+    nxt, after = tokens[i + 1:i + 2], tokens[i + 2:i + 3]
+    return after == ["solid"] and nxt[0] in ("me", "us", "him", "her", "them") and not _any_before(tokens, i, _GAMETHING)
+
+
 def _token_is_trouble(tokens: list[str], i: int) -> bool:
     """True when word `i` starts a trouble family, read against the few words around it.
 
@@ -234,6 +241,8 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     happening = _near(tokens, i, _HAPPENING, 2)
     rest = tokens[i + 1:i + 6]
 
+    if t.startswith(("freez", "froz")) and _froze_somebody_solid(tokens, i):
+        return False
     if t in _CRASH_WORDS:
         # "the boss crashes into me" is a boss moving; "crashes into the desktop" and
         # "crashes to desktop" are the game falling over.
@@ -341,6 +350,13 @@ _NAME_MASK = re.compile(
     re.IGNORECASE,
 )
 
+# A question that only asks how to change between game mode and desktop mode. The compatibility tips hold a note on
+# that, so the notes search still finds it there, but nothing broke: it is no crash or log question.
+_MODE_SWITCH_ONLY = re.compile(
+    r"^(?:how (?:(?:do|can|should) (?:i|you)|to) )?(?:(?:get|go|switch|change|swap|move|return)(?: back)? )?"
+    r"(?:(?:from )?(?:game|gaming|desktop) mode )?(?:back )?(?:to|into) (?:the )?(?:game|gaming|desktop) mode\W*$"
+)
+
 # A common typo of a trouble word ("crashign", "crahses", "crsh", "lanuch") is read as the word:
 # one letter off, and only against crash, launch, freeze and froze. Real words that sit one letter
 # away (clash, cash, crush, lunch, free, freezer) are never read as typos.
@@ -418,6 +434,7 @@ _STRATEGY_KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bboss(?:es)?\b|\bbeat(?:ing)?\b|\bencounter\b|\bkeep dying\b|\bdying to\b"
             r"|\bwaves?\b|\bstages?\b|\b(?:defeat|defeating|slay|slaying)\b"
             r"|\b(?:kill|killing|take down|taking down)\s+(?:the|a|an|this|that|him|her|it|them)\b"
+            r"|" + BOSS_ON_ME
         ),
     ),
     (
@@ -447,6 +464,7 @@ _STRATEGY_KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\bpuzzles?\b|\bwhere do i go\b|\bwhat'?s ahead\b|\bwhat is ahead\b"
             r"|\bahead\b.*\bspoilers?\b|\btips? for\b"
             r"|\bwhere (?:should|do|can|to) (?:i )?(?:go|head|look)(?: next)?\b|\bwhere next\b"
+            r"|" + PLACE_TO_PLACE
         ),
     ),
 )
@@ -634,7 +652,7 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
         or _has_trouble_words(repaired.split())
         or question_matches_troubleshooting_log_context(borrowed)
         or user_asks_ollama_bonsai_host_or_latency(borrowed)
-        or question_targets_compat_corpus(borrowed, game_in_context=game_in_context)
+        or (question_targets_compat_corpus(borrowed, game_in_context=game_in_context) and not _MODE_SWITCH_ONLY.search(text))
     ):
         return _pick(MODE_EXPERT, "trouble")
     if _DETAIL_PATTERN.search(text):

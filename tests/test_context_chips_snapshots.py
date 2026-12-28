@@ -59,20 +59,6 @@ CASES: dict[str, tuple[dict, list[str] | None]] = {
         {"proton_log_notes": "no log found", "spoiler_risk_signals": _SIGNALS},
         None,
     ),
-    "journal_attached": (
-        {
-            "proton_journal_entry_count": 3,
-            "proton_journal_attached": True,
-            "proton_journal_notes": "latest first",
-            "spoiler_risk_signals": _SIGNALS,
-        },
-        None,
-    ),
-    "journal_present_not_injected": (
-        {"proton_journal_entry_count": 1, "spoiler_risk_signals": _SIGNALS},
-        None,
-    ),
-    "journal_notes_only": ({"proton_journal_notes": "empty so far", "spoiler_risk_signals": _SIGNALS}, None),
     "screenshot_by_count": ({"user_image_count": 2, "spoiler_risk_signals": _SIGNALS}, None),
     "screenshot_by_paths": (
         {"attachment_paths": ["/x/one.png", "", "/x/two.png"], "spoiler_risk_signals": _SIGNALS},
@@ -231,8 +217,6 @@ CASES: dict[str, tuple[dict, list[str] | None]] = {
             "auto_pick": _PICK,
             "proton_log_excerpt_attached": True,
             "proton_log_sources": [{"path": "/p/log"}],
-            "proton_journal_entry_count": 2,
-            "proton_journal_attached": True,
             "user_image_count": 1,
             "attachment_paths": ["/s/shot.png"],
             "user_notes_attached": [{"text": "A note"}],
@@ -264,7 +248,7 @@ CASES: dict[str, tuple[dict, list[str] | None]] = {
 }
 
 EVERY_CHIP = [
-    "auto", "local_command", "proton_logs", "journal", "screenshot", "user_notes", "kb", "kb_coverage",
+    "auto", "local_command", "proton_logs", "screenshot", "user_notes", "kb", "kb_coverage",
     "tdp", "reply_verbosity", "reasoning", "spoiler_risk", "model", "spy", "developer",
 ]
 

@@ -5,7 +5,7 @@
  * buttons, Allow and Not now. Under them stands where to change it later.
  *
  * Used for: useLogQuestionCard.tsx (under a crash question in the chat), useMicAllowCard.tsx, useScreenshotAllowCard.tsx
- * and AllowSaveBox.tsx.
+ * and AllowSaveBox.tsx. useProtonFolderCard.tsx uses it with words of its own, to ask before a game's folder is named.
  *
  * Solves: Sending the person to another tab to flip a switch, and back to ask again.
  *
@@ -42,6 +42,15 @@ export type AllowCardProps = {
   title: string;
   /** What the permission is good for, in one line. */
   text: string;
+  /** A line over the title, for a title that is only a name. */
+  lead?: string;
+  /** The two buttons' words. Left out: Allow and Not now. */
+  allowLabel?: string;
+  notNowLabel?: string;
+  /** The small line under the buttons. Null: none. */
+  foot?: string | null;
+  /** A class of the caller's own, beside the card's. */
+  className?: string;
   onAllow: () => void;
   onNotNow: () => void;
   /** B. Left out: B stays Steam's own. */
@@ -55,7 +64,19 @@ export type AllowCardProps = {
  * Out: the card.
  * What can go wrong: nothing of its own; a move between the buttons that Steam refuses is declined, not swallowed.
  */
-export function AllowCard({ title, text, onAllow, onNotNow, onBack, entryNav }: AllowCardProps) {
+export function AllowCard({
+  title,
+  text,
+  lead,
+  allowLabel = "Allow",
+  notNowLabel = "Not now",
+  foot = "You can change this any time under Permissions.",
+  className,
+  onAllow,
+  onNotNow,
+  onBack,
+  entryNav,
+}: AllowCardProps) {
   /* Shown whole above the dock, not only the button holding the ring. */
   const wholeRef = useShownWholeRef();
   const allowNav = useRef<NavRefHolder["current"]>(null);
@@ -72,7 +93,8 @@ export function AllowCard({ title, text, onAllow, onNotNow, onBack, entryNav }: 
     },
   };
   return (
-    <div ref={wholeRef} className="bonsai-note-card bonsai-allow-card">
+    <div ref={wholeRef} className={`bonsai-note-card bonsai-allow-card${className ? ` ${className}` : ""}`}>
+      {lead ? <div className="bonsai-allow-card__text">{lead}</div> : null}
       <div className="bonsai-allow-card__title">{title}</div>
       <div className="bonsai-allow-card__text">{text}</div>
       <div className="bonsai-note-card__buttons">
@@ -90,7 +112,7 @@ export function AllowCard({ title, text, onAllow, onNotNow, onBack, entryNav }: 
             onTouchStart: press,
           } as Record<string, unknown>)}
         >
-          Allow
+          {allowLabel}
         </Focusable>
         <Focusable
           className="bonsai-note-card__btn"
@@ -104,10 +126,10 @@ export function AllowCard({ title, text, onAllow, onNotNow, onBack, entryNav }: 
             onMoveLeft: () => hop(allowNav, allowEl.current),
           } as Record<string, unknown>)}
         >
-          Not now
+          {notNowLabel}
         </Focusable>
       </div>
-      <div className="bonsai-allow-card__foot">You can change this any time under Permissions.</div>
+      {foot ? <div className="bonsai-allow-card__foot">{foot}</div> : null}
     </div>
   );
 }

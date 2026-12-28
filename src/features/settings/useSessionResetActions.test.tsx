@@ -29,6 +29,7 @@ import {
   useHeldLogQuestion,
   useQuestionBoxForHeldQuestion,
 } from "../ask/flow/heldLogQuestion";
+import { fillQuestionBox } from "../ask/flow/questionBox";
 import { useSessionResetActions, type UseSessionResetActionsArgs } from "./useSessionResetActions";
 
 function makeArgs(): UseSessionResetActionsArgs {
@@ -101,12 +102,13 @@ describe("useSessionResetActions notices", () => {
 
 describe("a crash question that still waits on its card", () => {
   /** The question box and the clear buttons, as index.tsx holds them. */
+  const setPicture = vi.fn();
   function useBoxAndClear() {
     const [box, setBox] = useState("");
     const [shows, setShows] = useState(true);
-    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture: vi.fn() }, true, shows);
+    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, picture: null, setPicture }, true, shows);
     const [args] = useState(() => ({ ...makeArgs(), setUnifiedInput: setBox }));
-    return { box, setShows, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
+    return { box, setBox, setShows, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
   }
   beforeEach(() => {
     resetHeldLogQuestionForTests();
@@ -123,6 +125,14 @@ describe("a crash question that still waits on its card", () => {
     expect(result.current).toMatchObject({ box: "Why did my game crash?", waits: false });
   });
 
+  it("typed words that a button wrote over go with Clear session, as words in the box do", () => {
+    const { result } = renderHook(useBoxAndClear);
+    act(() => result.current.setBox("is there a shorter way"));
+    act(() => fillQuestionBox(result.current.setBox, "How do I save battery?"));
+    act(() => result.current.resetPluginSession());
+    expect(result.current.box).toBe("");
+  });
+
   it.each([true, false])("goes with everything else after Clear all plugin data (panel open: %s)", async (open) => {
     const { result } = renderHook(useBoxAndClear);
     act(() => holdLogQuestion({ question: "Why did my game crash?", picture: null }));
@@ -130,5 +140,24 @@ describe("a crash question that still waits on its card", () => {
     await act(async () => void (await result.current.onClearAllPluginData()));
     act(() => result.current.setShows(true));
     expect(result.current).toMatchObject({ box: "", waits: false });
+  });
+});
+
+describe.each([
+  ["RPC timeout after 15000ms: load_settings\n  at /home/deck/x", "RPC timeout after 15000ms: load_settings at ~/x"],
+  ["Traceback (most recent call last):\n  File y\nOSError: gone at /home/deck/x", "OSError: gone at ~/x"],
+])("Clear all data that fails", (error, shown) => {
+  it("puts the real error under the title on one line, with no home folder", async () => {
+    setRpcHandler("clear_plugin_data", () => {
+      throw new Error(error);
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(toaster.toast).mockClear();
+    const { result } = renderHook(() => useSessionResetActions(makeArgs()));
+    await act(async () => {
+      await result.current.onClearAllPluginData();
+    });
+    expect(vi.mocked(toaster.toast).mock.calls.map((c) => c[0])).toEqual([expect.objectContaining({ body: shown })]);
+    vi.restoreAllMocks();
   });
 });

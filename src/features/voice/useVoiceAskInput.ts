@@ -25,12 +25,13 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { call, toaster } from "@decky/api";
 
-import { formatDeckyRpcError } from "../../shared/deckyCall";
+import { whenAButtonFillsTheBox } from "../ask/flow/questionBox";
 import { kidsLocked } from "../permissions/pressedAllow";
 import { offerVoiceDownloads, VOICE_DOWNLOAD_MISSING_CODES } from "./voiceFirstUseOffer";
 import { useVoiceTranscription, type VoiceStopOutcome } from "./useVoiceTranscription";
 import type { UiStringVars } from "../../shared/i18n/catalog";
 import type { UiStringKey } from "../../shared/i18n/keys";
+import { toastFailure } from "../../shared/failureToast";
 
 export type UseVoiceAskInputArgs = {
   /** Transcribed text is written straight into the unified Ask field. */
@@ -131,11 +132,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     (e: unknown) => {
       setVoiceRecording(false);
       setVoiceFinishing(false);
-      toaster.toast({
-        title: a.uiT("toast.voiceInputError.title"),
-        body: formatDeckyRpcError(e),
-        duration: 5000,
-      });
+      toastFailure(a.uiT("toast.voiceInputError.title"), e);
     },
     [a.uiT],
   );
@@ -184,6 +181,22 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     const outcome = await (stopInFlightRef.current ?? beginStop());
     return outcome?.boxText ?? null;
   }, [beginStop]);
+
+  /*
+   * A button wrote into the question box (a suggestion, "Too long"): the recording ends, as for a button that asks. The
+   * listening loop would write the words heard over it on its next tick. Pressed while the microphone still starts, it
+   * ends as soon as it has started.
+   */
+  const endAsItStartsRef = useRef(false);
+  useEffect(
+    () =>
+      whenAButtonFillsTheBox((words) => {
+        boxRef.current = words;
+        endAsItStartsRef.current = voiceStarting;
+        if (voiceRecording) void beginStop();
+      }),
+    [voiceStarting, voiceRecording, beginStop],
+  );
 
   // Revoking mic access mid-recording must stop the session, not just hide the button.
   useEffect(() => {
@@ -286,11 +299,15 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
        emptied by hand or script after a dictation: the first press stopped itself 94 ms later). */
     setLastVoiceText("");
     boxShownFilledRef.current = false;
+    endAsItStartsRef.current = false;
     setVoiceStarting(true);
     void startVoiceTranscription(a.unifiedInput)
       .then(() => {
         setVoiceStarting(false);
-        setVoiceRecording(true);
+        if (endAsItStartsRef.current) {
+          endAsItStartsRef.current = false;
+          void beginStop();
+        } else setVoiceRecording(true);
       })
       .catch((e: unknown) => {
         setVoiceStarting(false);
@@ -300,11 +317,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
           void offerVoiceDownloads();
           return;
         }
-        toaster.toast({
-          title: "Voice input unavailable",
-          body: e instanceof Error ? e.message : formatDeckyRpcError(e),
-          duration: 5500,
-        });
+        toastFailure("Voice input did not start", e, 5500);
       });
   }, [
     a.isAsking,

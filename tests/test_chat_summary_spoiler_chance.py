@@ -128,6 +128,11 @@ class NamesAHiddenBossTests(unittest.TestCase):
     def test_the_name_in_plain_case_and_plural_still_counts(self):
         self.assertIn("names_a_hidden_boss", _rate(self._chat(), "soul masters were mentioned")["reasons"])
 
+    def test_the_name_written_another_way_still_counts(self):
+        for text in ("Stuck on the **Soul** Master.", "Stuck on Soul-Master.", "Stuck on the Soul\u00a0Master."):
+            with self.subTest(text=text):
+                self.assertIn("names_a_hidden_boss", _rate(self._chat(), text)["reasons"])
+
     def test_a_summary_that_does_not_name_it_is_low(self):
         self.assertEqual(_rate(self._chat(), "They talked about a floating boss.")["reasons"], [])
 

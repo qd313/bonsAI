@@ -7,7 +7,7 @@
  * pressed, and the box is read as a person would see it: the one real question, which names the starter
  * model and its size and opens with the ring on "Not now". Choosing the models runs one setup (profile
  * tier1_essentials: the engine, then the models); declining runs the engine-only setup
- * (update_installed) as before. With models already installed the box is "Update Ollama?" (plan 107 lane X1; its words
+ * (update_installed) as before. With models already installed the box is "Update the AI?" (plan 107 lane X1; its words
  * are pinned in OllamaWhereAiRunsSection.updateAsksFirst.test.tsx) and the update runs in place after its yes.
  *
  * Does not: prove the ring on the device (jsdom has no Steam ring); that is the Deck row's job.
@@ -82,7 +82,7 @@ beforeEach(() => {
 
 describe("Install Ollama with no models installed", () => {
   it("asks about the starter models with Cancel and the install button only, naming the size", async () => {
-    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true }));
     drawOnDeck();
     await pressInstall("Install Ollama");
     expect(hoisted.modals).toHaveLength(1);
@@ -110,7 +110,7 @@ describe("Install Ollama with no models installed", () => {
   });
 
   it("choosing the models runs one setup that installs the engine and then the models", async () => {
-    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true }));
     drawOnDeck();
     await pressInstall("Install Ollama");
     (hoisted.modals[0].props.onAction as () => void)();
@@ -119,7 +119,7 @@ describe("Install Ollama with no models installed", () => {
   });
 
   it("declining the models installs the engine only, as before", async () => {
-    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true }));
     drawOnDeck();
     await pressInstall("Install Ollama");
     (hoisted.modals[0].props.onCancel as () => void)();
@@ -135,13 +135,13 @@ describe("Install Ollama with no models installed", () => {
     expect(hoisted.modals[0].props.title).toBe("Also install the starter models?");
   });
 
-  it("with models already installed the box is \"Update Ollama?\", nothing starts until its yes, then the update runs", async () => {
+  it("with models already installed the box is \"Update the AI?\", nothing starts until its yes, then the update runs", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] }));
     drawOnDeck();
     await screen.findByText("Installed: 1");
     await pressInstall("Update the AI");
     expect(hoisted.modals).toHaveLength(1);
-    expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
+    expect(hoisted.modals[0].props.title).toBe("Update the AI?");
     expect(setupProfiles()).toEqual([]);
     (hoisted.modals[0].props.onAction as () => void)();
     await settle();
@@ -160,26 +160,29 @@ describe("Install pressed before the quiet connection check has answered (plan 1
   it("waits for the check, then offers the starter models on a Deck with none; it never starts the engine-only update", async () => {
     const reply = slowCheck();
     drawOnDeck();
-    await pressInstall("Install Ollama");
+    await pressInstall("Checking…");
     expect(setupProfiles()).toEqual([]);
     expect(hoisted.modals).toHaveLength(0);
-    expect(screen.getByLabelText("Install Ollama on this Deck").textContent).toBe("Checking…");
-    await reply({ reachable: false, error: "unreachable" });
+    expect(screen.getByLabelText("Checking the AI on this Deck").textContent).toBe("Checking…");
+    await reply({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true });
     await settle();
     expect(hoisted.modals).toHaveLength(1);
     expect(hoisted.modals[0].props.title).toBe("Also install the starter models?");
     expect(setupProfiles()).toEqual([]);
   });
 
-  it("a second press while it waits starts nothing more; with models found one \"Update Ollama?\" box opens and its yes runs the update once", async () => {
+  it("a second press while it waits starts nothing more; with models found no box opens, and the next press asks \"Update the AI?\" once", async () => {
     const reply = slowCheck();
     drawOnDeck();
-    await pressInstall("Install Ollama");
+    await pressInstall("Checking…");
     await pressInstall("Checking…");
     await reply({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] });
     await settle();
+    expect(hoisted.modals).toHaveLength(0);
+    expect(setupProfiles()).toEqual([]);
+    await pressInstall("Update the AI");
     expect(hoisted.modals).toHaveLength(1);
-    expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
+    expect(hoisted.modals[0].props.title).toBe("Update the AI?");
     expect(setupProfiles()).toEqual([]);
     (hoisted.modals[0].props.onAction as () => void)();
     await settle();
@@ -190,7 +193,7 @@ describe("Install pressed before the quiet connection check has answered (plan 1
 describe("Install Ollama after the first-time setup left something out (plan 105, lane D3)", () => {
   it("the box and the run leave out the same pieces, and the box says so", async () => {
     window.localStorage.setItem(STARTER_LEFT_OUT_STORAGE_KEY, JSON.stringify(["note_search"]));
-    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "unreachable" }));
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "Ollama is not set up on this Deck yet.", not_installed: true }));
     drawOnDeck();
     await pressInstall("Install Ollama");
     const text = textOf(hoisted.modals[0]);

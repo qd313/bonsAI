@@ -10,7 +10,8 @@
  * Does not: Send anything or guard against a second press (the caller does), or take the highlight: the caller hands it
  * to the place, which gives it to `entryNav`.
  *
- * Focus graph. One stop per button, top to bottom, and `entryNav` is on the first:
+ * Focus graph. One stop per button, top to bottom. `entryNav` is on the first and `lastNav` on the last, where Up from
+ * below comes in:
  *
  *   [ step 1 ]
  *      | Down   ^ Up      ... every button to the next one, by transfer
@@ -30,20 +31,23 @@ type Props = {
   steps: StuckStep[];
   onPick: (step: StuckStep) => void;
   onBack: () => void;
-  /** The nav node of the first button: where the highlight enters. */
+  /** The nav node of the first button: where the highlight enters from above, and when the card comes. */
   entryNav: NavRefHolder;
+  /** The last button's: where it enters from below. Not filled when the card has one button. */
+  lastNav: NavRefHolder;
 };
 
 /*
- * In: the steps in order, what a press does, and the holder Steam fills with the first button's node.
+ * In: the steps in order, what a press does, and the holders Steam fills with the first and the last button's node.
  * Out: the card.
  * What can go wrong: nothing of its own; a move that Steam refuses is declined, and Steam then moves by the list's order.
  */
-export function WhichStepCard({ steps, onPick, onBack, entryNav }: Props) {
+export function WhichStepCard({ steps, onPick, onBack, entryNav, lastNav }: Props) {
   /* Shown whole above the dock, its start first when it is taller than the room. */
   const wholeRef = useShownWholeRef();
   const later = useRef<NavRefHolder[]>([]);
-  const navOf = (i: number): NavRefHolder => (i === 0 ? entryNav : (later.current[i] ??= { current: null }));
+  const navOf = (i: number): NavRefHolder =>
+    i === 0 ? entryNav : i === steps.length - 1 ? lastNav : (later.current[i] ??= { current: null });
   return (
     <div ref={wholeRef} className="bonsai-note-card bonsai-allow-card">
       <div className="bonsai-allow-card__title">Which step goes wrong?</div>
@@ -65,7 +69,7 @@ export function WhichStepCard({ steps, onPick, onBack, entryNav }: Props) {
               onMoveDown: () => i < steps.length - 1 && takeHolderFocus(navOf(i + 1)),
             } as Record<string, unknown>)}
           >
-            {step.words}
+            <span className="bonsai-which-step__words">{step.words}</span>
           </Focusable>
         ))}
       </Focusable>

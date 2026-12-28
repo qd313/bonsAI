@@ -17,7 +17,7 @@
  * Used for: OllamaTab.tsx, OllamaWhereAiRunsSection.tsx, OllamaLocalSetupBlock.tsx, OllamaModelsButton.tsx,
  *           useOllamaTabFocus.ts, ollamaTabFolds.ts.
  *
- * Does not: open a real Steam box (the harness's showModal draws nothing); "Update Ollama?" is pinned by
+ * Does not: open a real Steam box (the harness's showModal draws nothing); "Update the AI?" is pinned by
  *           OllamaWhereAiRunsSection.updateAsksFirst.test.tsx.
  */
 import { act, cleanup, fireEvent } from "@testing-library/react";
@@ -85,7 +85,7 @@ const DECK_PANE = 430;
 const RULES: SteamFocusScroll[] = ["nearest", "centerIfHidden", "center"];
 const TAIL = 120;
 const MODELS = "AI models";
-const LEVEL = "Open source only (recommended)";
+const LEVEL = "Open source only";
 /* Every section, by id, whichever list the tab has: the store closes or opens them all. */
 const ALL = ["where", "kb", "reply", "tuning", "models"];
 
@@ -187,7 +187,7 @@ describe("the Ollama tab's sections", () => {
   it("the button follows the chosen licence", () => {
     setAllSections(OLLAMA_FOLD_TAB, ALL, true);
     const w = walk("nearest", { modelPolicyTier: "open_weight" });
-    expect(modelsButtons(w.container)[0]!.textContent).toBe(`${MODELS}Also try open-weight models›`);
+    expect(modelsButtons(w.container)[0]!.textContent).toBe(`${MODELS}Also open-weight models›`);
     w.unmount();
   });
 });
@@ -208,8 +208,8 @@ describe("the Ollama tab walked with the D-pad", () => {
         expect(at, order.join(" | ")).toBeLessThan(kbLine);
         expect(order.filter((n) => n === MODELS)).toHaveLength(1);
         if (s.over.ollamaLocalOnDeck) {
-          /* In Browse models' place: under Update (Install, with nothing answering yet), above the connection line. */
-          expect(order[at - 1]).toBe("Install Ollama on this Deck");
+          /* In Browse models' place: under the setup button ("Checking…", with nothing answering yet), above the connection line. */
+          expect(order[at - 1]).toBe("Checking the AI on this Deck");
           expect(at + 2).toBe(kbLine);
         } else {
           /* After the connection row, the section's last stop. */

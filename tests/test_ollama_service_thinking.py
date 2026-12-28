@@ -282,7 +282,7 @@ class OllamaServiceThinkingAndPaceTests(OllamaServiceHelpers, unittest.TestCase)
             on_delta=None,
         )
         self.assertFalse(out.get("success"))
-        self.assertIn("before completion", str(out.get("response") or ""))
+        self.assertIn("before the answer was complete", str(out.get("response") or ""))
 
 
 if __name__ == "__main__":

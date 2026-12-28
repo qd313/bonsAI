@@ -7,7 +7,11 @@ Solves: The whole decision -- bad address, unreachable host, not installed here,
         running but not at this address, started it and it worked, started it and it
         still failed -- in one place that can be tested without a running Ollama and
         without the plugin object.
-Does not: Log anything, or touch plugin state. It returns what happened; main.py logs it.
+Does not: Touch plugin state. It returns what happened; main.py logs it.
+
+A check that failed says it twice, by the rule of core/failure_words.py: plain words for everybody, and the real
+error. ``failure`` tells refused, too slow, lost, an unreadable reply and the AI's own error apart, so the screen can
+call an AI that answers with an error broken, and not silent.
 """
 
 from __future__ import annotations
@@ -15,9 +19,24 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+import urllib.error
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
+from backend.core.failure_words import (
+    AI_ERROR,
+    BAD_REPLY,
+    LOST,
+    OWN_ERROR,
+    REFUSED,
+    TIMED_OUT,
+    address_of,
+    how_it_failed,
+    http_error_words,
+    real_error,
+    what_happened,
+)
+from backend.ollama.ollama_reply_limits import read_error_body
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address, normalize_ollama_base
 from backend.ollama.local_ollama_setup_service import (
     DEFAULT_BASE,
@@ -43,17 +62,22 @@ RECOVERY_GRACE_SECONDS = 35.0
 
 NO_IP_ERROR = "No PC IP provided."
 NOT_INSTALLED_ERROR = "Ollama is not set up on this Deck yet. Tap Install Ollama."
-UNREACHABLE_ERROR = (
-    "Could not reach Ollama. Check PC IP, firewall, and that Ollama is running on the host."
-)
-COULD_NOT_START_ERROR = (
-    "Could not start or reach Ollama on this device. Try Starter setup in Connection, "
-    "or run ``ollama serve`` from Desktop Konsole."
-)
-STARTED_BUT_STILL_FAILING_ERROR = (
-    "Ollama was started but the health check still failed. Retry the test or check "
-    "~/.ollama and disk space."
-)
+# On this Deck there is no address to check: the button above the line repairs the AI, whatever is wrong with it.
+COULD_NOT_START_ERROR = "bonsAI could not start the AI on this Deck."
+DECK_WORDS = {
+    REFUSED: "The AI on this Deck did not answer.",
+    TIMED_OUT: "The AI on this Deck took too long to answer.",
+    LOST: "The AI on this Deck closed the connection.",
+    BAD_REPLY: "The AI on this Deck sent a reply that bonsAI cannot read.",
+    AI_ERROR: "The AI on this Deck answers with an error.",
+}
+PC_WORDS = {
+    REFUSED: "Could not reach Ollama. Check PC IP, firewall, and that Ollama is running on the host.",
+    TIMED_OUT: "Your PC took too long to answer. Check PC IP and that Ollama is running on the host.",
+    LOST: "Your PC closed the connection. Check that Ollama is running on the host.",
+    BAD_REPLY: "Something answered at this address, but not Ollama. Check PC IP and the port.",
+    AI_ERROR: "Ollama on your PC answers with an error.",
+}
 
 
 @dataclass(frozen=True)
@@ -121,6 +145,17 @@ def _not_installed(extra: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     return out
 
 
+def _failed(error: BaseException, base: str, on_deck: bool, words: str = "", **more: Any) -> dict[str, Any]:
+    """A check that failed: ``error`` the plain words, ``real_error`` the small line under them, ``failure`` how."""
+    how = how_it_failed(error)
+    small: Any = error
+    if isinstance(error, urllib.error.HTTPError):
+        small = http_error_words(error.code, read_error_body(error))
+    plain = words or (DECK_WORDS if on_deck else PC_WORDS).get(how) or what_happened(OWN_ERROR, on_deck)
+    small_line = real_error(small, "" if on_deck else address_of(base))
+    return {"reachable": False, "error": plain, "real_error": small_line, "failure": how, **more}
+
+
 async def run_ollama_connection_test(
     pc_ip: str = "",
     timeout_seconds: int = 10,
@@ -163,10 +198,10 @@ async def run_ollama_connection_test(
             asyncio.to_thread(probe_once),
             timeout=float(safe_timeout_seconds) + PROBE_GRACE_SECONDS,
         )
-    except Exception:
+    except Exception as first:
         if not loopback:
             logger.exception("test_ollama_connection failed (non-loopback)")
-            return outcome({"reachable": False, "error": UNREACHABLE_ERROR})
+            return outcome(_failed(first, base, False))
 
         if not tools.installed_here():
             return outcome(_not_installed())
@@ -194,32 +229,21 @@ async def run_ollama_connection_test(
             recovery_succeeded_before_retry = bool(recovered)
 
             if not recovered:
-                return outcome(
-                    {
-                        "reachable": False,
-                        "recovery_attempted": recovery_attempted,
-                        "recovery_succeeded_before_retry": False,
-                        "error": COULD_NOT_START_ERROR,
-                    }
-                )
+                logger.warning("test_ollama_connection: the AI could not be started: %s: %s", type(first).__name__, first)
+                return outcome(_failed(
+                    first, base, True, "" if how_it_failed(first) == AI_ERROR else COULD_NOT_START_ERROR,
+                    recovery_attempted=True, recovery_succeeded_before_retry=False,
+                ))
 
         try:
             tested = await asyncio.wait_for(
                 asyncio.to_thread(probe_once),
                 timeout=float(safe_timeout_seconds) + PROBE_GRACE_SECONDS,
             )
-        except Exception:
+        except Exception as second:
             logger.exception("test_ollama_connection failed on the second try (loopback)")
-            if not recovery_attempted:
-                return outcome({"reachable": False, "error": UNREACHABLE_ERROR})
-            return outcome(
-                {
-                    "reachable": False,
-                    "recovery_attempted": recovery_attempted,
-                    "recovery_succeeded_before_retry": True,
-                    "error": STARTED_BUT_STILL_FAILING_ERROR,
-                }
-            )
+            started = {"recovery_attempted": True, "recovery_succeeded_before_retry": True} if recovery_attempted else {}
+            return outcome(_failed(second, base, True, **started))
 
     version = str(tested.get("version", "unknown"))
     models = list(tested.get("models", []))

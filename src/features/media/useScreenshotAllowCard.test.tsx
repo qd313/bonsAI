@@ -20,7 +20,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@decky/ui", async () => (await import("../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
-import { isGreyedDeckyButton } from "../../test-harness/fakeDeckyUi";
 import { MainTabHarness, newMainTabCalls } from "../../test-harness/chatTitleTestFixtures";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { mountPanelPage, type MoveKey, type PanelNavEl, type PanelPage } from "../../test-harness/lostFocusPanel";
@@ -35,6 +34,7 @@ import { useScreenshotBrowser } from "./useScreenshotBrowser";
 const TITLE = "May bonsAI see your screenshots and game logs?";
 const WHY = "Then you can add a picture to your question.";
 const NONE = "No pictures. Paste clipboard still works.";
+const isGreyed = (row: Element) => row.getAttribute("aria-disabled") === "true";
 const LOCKED_LINE = "Paste clipboard into Ask, or enable Screenshots and game logs in Settings, under Permissions, to attach screenshots.";
 
 const lock = { on: false };
@@ -84,7 +84,7 @@ const saves = () => getRpcCallLog().filter((c) => c.method === "save_settings");
 const lists = () => methods().filter((m) => m === "list_recent_screenshots").length;
 const text = () => page.host.textContent ?? "";
 const button = (name: string) =>
-  Array.from(page.host.querySelectorAll<HTMLElement>("button, .bonsai-note-card__btn")).find(
+  Array.from(page.host.querySelectorAll<HTMLElement>("button, [role=menuitem], .bonsai-note-card__btn")).find(
     (b) => (b.getAttribute("aria-label") ?? b.textContent ?? "").trim() === name,
   )!;
 const ring = () => {
@@ -328,14 +328,14 @@ describe("the paperclip menu with screenshots off", () => {
 
   it("opens the list, so the card can be reached; taking a screenshot stays off", async () => {
     const opened = await menuRow(false);
-    expect(isGreyedDeckyButton(button("Close menu & take screenshot"))).toBe(true);
-    expect(isGreyedDeckyButton(button("Attach recent screenshot"))).toBe(false);
+    expect(isGreyed(button("Close menu & take screenshot"))).toBe(true);
+    expect(isGreyed(button("Attach recent screenshot"))).toBe(false);
     await click("Attach recent screenshot");
     expect(opened).toHaveBeenCalledTimes(1);
   });
 
   it("stays greyed under the Kids lock", async () => {
     await menuRow(true);
-    expect(isGreyedDeckyButton(button("Attach recent screenshot"))).toBe(true);
+    expect(isGreyed(button("Attach recent screenshot"))).toBe(true);
   });
 });

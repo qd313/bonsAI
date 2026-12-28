@@ -87,6 +87,6 @@ describe("the microphone with Voice input's downloads missing", () => {
   it("any other refusal still shows its own line and opens no box", async () => {
     await pressMic({ error: "model_downloading", reason: "The speech model is still downloading." });
     expect(hoisted.boxes).toHaveLength(0);
-    expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Voice input unavailable", body: "The speech model is still downloading." }));
+    expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Voice input did not start", body: "The speech model is still downloading." }));
   });
 });

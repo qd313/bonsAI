@@ -48,7 +48,7 @@ Gotchas:
  - "final boss" alone is NOT on the list: "how do I beat the final boss" is a strategy question. Only the
    asking-who forms ("who is the final boss") match.
  - The screen opens a cover by itself in three cases (consent, a game on the no-story list, a boss the
-   person named in the question). Those rules are the screen's own and are left as they are.
+   person named in the question). The first two hold here too. The third does not: ``ASKED_FOR_THE_ENDING``.
 """
 
 from __future__ import annotations
@@ -67,6 +67,12 @@ from backend.spoilers.strategy_spoiler_policy import (
     partial_fence_tail_match,
     user_consents_strategy_spoilers,
 )
+
+# Stands in for the asked-about name on a turn whose whole answer is covered. The screen opens a cover that names
+# what the person asked about, and "What happens to Hornet at the end?" names Hornet: a typed name must never open
+# the cover over an ending. An empty name would not do, because the screen then reads a name out of the question.
+# The same words stand in src/features/spoilers/unwrapAskedEntitySpoilerFences.ts.
+ASKED_FOR_THE_ENDING = "*the ending*"
 
 # Typos seen often enough to matter, each put right before anything is matched.
 _TYPOS = {
@@ -212,6 +218,13 @@ _HOW_DOES_END_RE = re.compile(
     r"(?<![a-z0-9])how\s+(?:does|did|will)\s+(?:[^\s?!.,;]+\s+){0,5}?"
     r"(?:ends?|finish|conclude|wrap\s+up|turn\s+out)(?=\s*(?:[?!.,;]|$))"
 )
+# "how does it end this time?", "how does the story end for real": where it can only be the story, words may follow.
+# "how does it end up costing so much" is another thing.
+_HOW_DOES_THE_STORY_END_RE = re.compile(
+    r"(?<![a-z0-9])how\s+(?:does|did|will)\s+"
+    r"(?:it|this|that|(?:the|this)\s+(?:whole\s+)?(?:story|game|plot|tale|campaign))\s+"
+    r"(?:(?:all|really|actually|even|finally)\s+)*(?:ends?|finish|conclude|wrap\s+up|turn\s+out)\b(?!\s+up\b)"
+)
 
 # Things a game has that are never somebody: "does stamina come back", "what happens to ammo".
 _GAME_THINGS = (
@@ -275,7 +288,7 @@ def question_asks_for_the_ending(question: str) -> bool:
     low = " ".join(re.sub(r"[a-z]+", lambda m: _TYPOS.get(m[0], m[0]), low).split())
     if not low:
         return False
-    if any(rule.search(low) for rule in (_PHRASES_RE, _HOW_DOES_END_RE, _REVEAL_RE, _FATE_RE)):
+    if any(rule.search(low) for rule in (_PHRASES_RE, _HOW_DOES_END_RE, _HOW_DOES_THE_STORY_END_RE, _REVEAL_RE, _FATE_RE)):
         return True
     return bool(_LATE_STORY_RE.search(low)) and not _OWN_DOING_RE.search(low)
 
@@ -311,6 +324,19 @@ def _inner_fence_lines(chunk: str, opener_info: str) -> list[str]:
     return out
 
 
+# A line that starts with a run of backticks, behind any indent, quote or list marks.
+_LINE_STARTS_WITH_TICKS = re.compile(r"^([ \t>*+-]*)(`{3,})(.*)$", re.MULTILINE)
+
+
+def _tame_line_start_ticks(line: "re.Match[str]") -> str:
+    """The same line with nothing in it that could end the outer cover: code in a sentence keeps its words
+    between single backticks, and a fence mark becomes tildes."""
+    before, ticks, rest = line.groups()
+    if ticks in rest:
+        return before + "`" + rest.replace(ticks, "`")
+    return before + "~" * len(ticks) + rest
+
+
 def cover_whole_answer(text: str, *, done: bool) -> str:
     """Put ``text`` (the whole answer so far) inside one ```bonsai-spoiler``` cover.
 
@@ -335,6 +361,8 @@ def cover_whole_answer(text: str, *, done: bool) -> str:
         tail = partial_fence_tail_match(body)
         if tail:
             body = body[: tail.start()]
+    # Marks inside a cover the model drew with tildes came through the loop as they were.
+    body = _LINE_STARTS_WITH_TICKS.sub(_tame_line_start_ticks, body)
     body = (body.rstrip() if done else body).strip("\n")
     if not body.strip():
         return text

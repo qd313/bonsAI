@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from unittest import mock
 
 from backend.chats.chat_slot_service import (
     MAX_CHAT_SLOTS,
@@ -13,6 +14,7 @@ from backend.chats.chat_slot_service import (
     heuristic_slot_label,
     list_slot_summaries,
     load_slot,
+    save_index,
     save_slot,
     save_slot_subject,
     save_slot_summary,
@@ -787,6 +789,18 @@ class ChatSlotServiceTests(unittest.TestCase):
             seconds=4.5, model="qwen2.5:7b", **extra,
         )
 
+    def test_the_games_a_summary_covers_survive_save_and_load(self):
+        sid = create_slot(self.settings_dir, label="games of a summary")["id"]
+        for games in (["Hades", "Hollow Knight"], []):
+            summary = self._summary_with(games=games)
+            self.assertEqual(save_slot_summary(self.settings_dir, sid, summary)["summary"], summary)
+            self.assertEqual(load_slot(self.settings_dir, sid)["summary"]["games"], games)
+        # Anything but a list of names is as good as not said, like in a summary saved before games were.
+        saved = save_slot_summary(self.settings_dir, sid, self._summary_with(games="Hades"))
+        self.assertNotIn("games", saved["summary"])
+        saved = save_slot_summary(self.settings_dir, sid, self._summary_with(games=[None, " Hades ", 7, "x" * 900]))
+        self.assertEqual(saved["summary"]["games"], ["Hades", "x" * 120])
+
     def test_a_valid_spoiler_chance_survives_save_and_load(self):
         slot = create_slot(self.settings_dir, label="rated summary")
         sid = slot["id"]
@@ -925,6 +939,23 @@ class ChatSlotServiceTests(unittest.TestCase):
             )
             assert saved is not None
             self.assertNotIn("outcome", saved["turns"][-1])
+
+
+    def test_what_a_person_can_read_when_a_chat_cannot_be_saved_says_chat(self):
+        with self.assertRaises(ValueError) as bad:
+            save_slot(self.settings_dir, {"label": "no id"})
+        self.assertEqual(str(bad.exception), "Invalid chat.")
+        with self.assertRaises(ValueError) as bad_id:
+            load_slot(self.settings_dir, "../elsewhere")
+        self.assertEqual(str(bad_id.exception), "Invalid chat id.")
+        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(RuntimeError) as full:
+                create_slot(self.settings_dir, first_question="hello")
+        self.assertEqual(str(full.exception), "Failed to save the chat: disk full")
+        with mock.patch("backend.chats.chat_slot_service.os.replace", side_effect=OSError("disk full")):
+            with self.assertRaises(RuntimeError) as index:
+                save_index(self.settings_dir, {"slots": []})
+        self.assertEqual(str(index.exception), "Failed to save the chat list: disk full")
 
 
 if __name__ == "__main__":

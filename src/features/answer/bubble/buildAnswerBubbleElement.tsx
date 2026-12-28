@@ -34,7 +34,7 @@
  *    rather than the reader.
  * 2. Spoilers. If the person asked about the very thing being hidden, or has
  *    said yes to spoilers, the covers come off: `unwrapAskedEntitySpoilerFences()`
- *    for text that has finished arriving, and `shouldUnwrapSpoilerFence()` for a
+ *    for text that has finished arriving, and `shouldShowOpenSpoilerFence()` for a
  *    cover still open mid-stream. Both are asked the same question on purpose, so
  *    a spoiler is never masked while it arrives and then revealed the instant it
  *    finishes — which looks like a flicker and gives the answer away anyway.
@@ -66,7 +66,7 @@ import { buildAnswerCorners } from "./buildAnswerCornerSlots";
 import {
   getRegisteredAnswerBubble,
   registerAnswerBubbleEl,
-  registerAnswerBubbleNav,
+  answerBubbleNav,
   resolveFocusedAnswerBubble,
 } from "../../../shared/dpad/answerBubbleElRegistry";
 import {
@@ -82,6 +82,8 @@ import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTransc
 import { FoldableAnswer } from "../fold/FoldableAnswer";
 import { isLowMemoryAnswer } from "../transcript/lowMemoryNotice";
 import { offersOllamaTab } from "../transcript/noAiSetUpNotice";
+import { splitNoAnswer } from "../transcript/noAnswerNotice";
+import { RealError } from "../../../shared/failureWords";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
 import { showRestMissingLine } from "../transcript/restMissingLine";
@@ -105,9 +107,11 @@ import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineA
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
 import {
-  shouldUnwrapSpoilerFence,
+  shouldShowOpenSpoilerFence,
   unwrapAskedEntitySpoilerFences,
+  withLeftOpenBlocksShut,
 } from "../../spoilers/unwrapAskedEntitySpoilerFences";
+import { linesBelowAnOpenBox } from "../../spoilers/shutLeftOpenBlocks";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
@@ -291,19 +295,26 @@ export function buildAnswerBubbleElement(
   const checklistAlone = isChecklistAloneAnswer(body, streaming);
   if (checklistAlone && (checklistDrawn || streaming)) return null;
   /* With the list not drawn (an older question, another mode, its game closed) the answer says it was a checklist. */
-  const savedBody = checklistAlone ? CHECKLIST_ALONE_SHOWN : expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
+  /* Nothing of an answer arrived: the plain words are the answer's one part, the real error stands small below them. */
+  const noAnswer = streaming ? null : splitNoAnswer(body);
+  const written = expandOneLineSpoilerFences(stripAssistantDisplayTags(noAnswer?.plain ?? body, streaming));
+  const savedBody = checklistAlone
+    ? CHECKLIST_ALONE_SHOWN
+    : withLeftOpenBlocksShut(written, spoilerUnwrapOpts, spoilerMaskingEnabled, streaming);
   let displayBody = savedBody;
   if (spoilerUnwrapEligible) {
-    displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);
+    displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts, streaming);
   }
+  /* A box the AI left open must not hold the safety line or a notes line the plugin put below its words. */
+  if (!streaming) displayBody = linesBelowAnOpenBox(displayBody);
   /* The plugin's notes line stands above a closed cover only; with the cover opened by itself it goes to the foot. */
   displayBody = notesLineToFootWhenUncovered(displayBody, savedBody, spoilerMaskingEnabled);
   if (!displayBody.trim()) return null;
 
-  /* Same eligibility as the closed-fence unwrap above, so a turn that streams a spoiler fence
-     never masks it only to unmask an identical fence once the stream closes. */
+  /* A cover that opens whatever it names (a yes, a game with no story) shows from its first word, never masked for a
+     moment first. One the asked-about name opens waits for its own end: nobody knows yet what else stands in it. */
   const unwrapOpenSpoilerFence = spoilerUnwrapEligible
-    ? (openFenceText: string) => shouldUnwrapSpoilerFence(openFenceText, spoilerUnwrapOpts)
+    ? (openFenceText: string) => shouldShowOpenSpoilerFence(openFenceText, spoilerUnwrapOpts)
     : undefined;
 
   /* The same sections live and finished (buildAnswerSections.tsx): only the last one is still
@@ -311,7 +322,7 @@ export function buildAnswerBubbleElement(
   const bodies = answerSectionBodies(displayBody, streaming, unwrapOpenSpoilerFence);
   const chunkTotal = bodies.length;
   const lastBody = bodies[bodies.length - 1];
-  const fenceWaitActive = lastBody?.kind === "wait" && lastBody.waitKind === "fence";
+  const fenceWaitActive = lastBody?.wait?.kind === "fence";
 
   const moveDown = () => {
     const bubble = captureBubble(answerKey);
@@ -427,14 +438,10 @@ export function buildAnswerBubbleElement(
 
   /*
    * Steam's nav node for this bubble, so the reply-actions row below can hand the ring in (Up onto
-   * a glossary chip). A plain per-render holder like buildReplyActionsElement's utilityNavRef —
-   * this is a plain function, so there are no hooks to use; re-registering each render replaces the
-   * previous holder under the same key, matching registerAnswerBubbleEl's semantics.
+   * a glossary chip). One lasting holder per answer, kept by the registry: this is a plain function,
+   * so there are no hooks to use.
    */
-  const bubbleNavRef: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null } = {
-    current: null,
-  };
-  registerAnswerBubbleNav(answerKey, bubbleNavRef);
+  const bubbleNavRef = answerBubbleNav(answerKey);
 
   /* Same direction wiring as stopNavProps, for the same measured reason. */
   const navHandlers = {
@@ -525,7 +532,7 @@ export function buildAnswerBubbleElement(
         <FoldableAnswer
           answerKey={answerKey}
           /* A warning carries a button of its own at the foot, so it never folds. */
-          finishedText={streaming || isLowMemoryAnswer(body) || offersOllamaTab(body) ? null : displayBody}
+          finishedText={streaming || noAnswer || isLowMemoryAnswer(body) || offersOllamaTab(body) ? null : displayBody}
           onMoveDown={() => moveDownPastBubble()}
           onMoveRight={() => rightIntoCorner()}
           onTellMore={streaming ? undefined : onTellMore}
@@ -533,10 +540,12 @@ export function buildAnswerBubbleElement(
         >
           {drawParts(bodies)}
         </FoldableAnswer>
+        {/* Not a stop. An older one has no button under it, so its last line keeps clear of the Copy icon. */}
+        <RealError text={noAnswer?.error ?? ""} style={{ marginTop: 4, paddingRight: isNewestAnswer ? 0 : 24 }} />
         {/* The room bar under the low-memory warning's words; not a stop. */}
         {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
         {worked ? <div className="bonsai-worked">✓ Worked for you</div> : null}
-        {/* "Ask anyway" / "Open the AI tab", inside the warning's own bubble; nothing on any other answer. */}
+        {/* "Ask anyway" / "Open the AI tab" / "Ask again", inside the warning's own bubble; nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}
           onMoveUp={() => focusLastAnswerChunk(answerKey)}

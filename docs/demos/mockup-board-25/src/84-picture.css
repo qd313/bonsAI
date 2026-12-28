@@ -1,0 +1,19 @@
+<style>
+/* Board 25, tab 4. Every name starts with s4. The older questions' numbers are questionBubble.ts and section-6.ts (.bonsai-chat-turn-row-tag). */
+.s4-sign { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; vertical-align: -2px; color: #9ce7ff; }
+.s4-sign i, .v-q .s4-sign i { display: block; width: 14px; height: 14px; color: inherit; }
+.s4-sign u { text-decoration: none; font-size: 10.5px; font-weight: 700; line-height: 1; }
+.v .s4-words { display: block; margin-top: 3px; font-size: 10px; line-height: 1.3; font-weight: 500; text-align: right; color: #8fa8c4; }
+.s4-day { display: flex; align-items: center; gap: 8px; margin: 0 5px; } .s4-day span { padding: 3px 10px 4px; border-radius: 999px; border: 1px solid rgba(120,155,198,.2); font-size: 10px; font-weight: 600; color: #a9bdd4; } .s4-day::after { content: ""; flex: 1; height: 1px; background: rgba(120,155,198,.14); }
+.s4-olds { display: grid; gap: 7px; justify-items: end; margin-right: 5px; padding-bottom: 6px; }
+.s4-old { max-width: 267px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(110,140,176,.22); background: linear-gradient(180deg, rgba(22,34,48,.78), rgba(14,22,34,.82)); color: #8fa8c4; font-size: 11px; font-weight: 600; line-height: 1.3; }
+.s4-old > div { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+.s4-line { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s4-old em { flex: none; padding: 0 4px; border-radius: 3px; border: 1px solid rgba(255,255,255,.12); font-style: normal; font-size: 8.5px; color: #6b7c90; }
+.s4-old .s4-sign { color: #7fc4dc; vertical-align: -3px; } .s4-old .s4-words { color: #76899d; }
+/* round two: three places */
+.s4-at .s4-sign { margin: 0; } .s4-at.end > span > .s4-sign { margin-left: 7px; } .s4-at.end .s4-line + .s4-sign, .s4-at.arrow .s4-line + .s4-sign { margin-left: 1px; }
+.s4-left { flex: none; display: flex; align-items: center; gap: 7px; } .s4-left.tall { flex-direction: column; gap: 5px; } .s4-left .s4-sign { vertical-align: 0; }
+.s4-at { position: relative; } .s4-badge { position: absolute; top: -8px; right: -4px; display: grid; place-items: center; min-width: 22px; height: 18px; padding: 0 3px; border-radius: 9px; border: 1px solid rgba(104,150,204,.7); background: #14202d; } .s4-badge .s4-sign { vertical-align: 0; }
+.v-q.s4-at.corner { margin-top: 6px; }
+</style>

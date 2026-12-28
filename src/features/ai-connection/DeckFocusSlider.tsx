@@ -52,6 +52,7 @@
  */
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
+import { highlightCalls } from "../../shared/dpad/highlightCalls";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
 import { leftActedInPlace, leftAtEdge } from "../../shared/dpad/leftEdge";
@@ -107,7 +108,8 @@ export type DeckFocusSliderThumbProps = {
   focused: boolean;
   editing: boolean;
   onFocus: () => void;
-  onBlur: (ev: React.FocusEvent) => void;
+  /** Gets the page's blur, or nothing when it is Steam that says the highlight has left. */
+  onBlur: (ev?: React.FocusEvent) => void;
   onActivate?: () => void;
   nav: DeckFocusSliderThumbNavProps;
   /** Filled with the knob's Steam node, for a transfer onto it. */
@@ -214,8 +216,8 @@ export function DeckFocusSliderThumb(props: DeckFocusSliderThumbProps) {
         {...thumbNav}
         {...(navRef ? ({ navRef } as Record<string, unknown>) : null)}
         onActivate={onActivate}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        /* The knob draws its own frame, so it has to hear of the highlight also when the page's focus is lost. */
+        {...highlightCalls(() => wrapRef.current, onFocus, onBlur)}
         style={{
           width: "100%",
           height: "100%",
@@ -365,10 +367,9 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
     [dragging],
   );
 
-  const onThumbBlur = useCallback((ev: React.FocusEvent) => {
-    const rt = ev.relatedTarget as Node | null;
-    if (rt && thumbWrapRef.current?.contains(rt)) return;
-    if (!rt) return;
+  const onThumbBlur = useCallback((ev?: React.FocusEvent) => {
+    const rt = ev?.relatedTarget as Node | null;
+    if (ev && (!rt || thumbWrapRef.current?.contains(rt))) return;
     setFocused(false);
     setEditing(false);
   }, []);

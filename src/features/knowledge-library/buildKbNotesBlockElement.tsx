@@ -19,13 +19,18 @@
  * A note the person marked as wrong under an earlier answer (Not really, then Wrong tip,
  * Outdated or Wrong edition) carries "↓ ranked lower by you" after its name in the open block, so a
  * later answer that still used it says why it may sit lower. The back end sets `demoted` on it.
+ *
+ * An open block taller than the screen is read a screen a press, the way the opened thinking is (reasoningBlockReading.ts):
+ * Down and Up leave it only once its end, or its start, is in the readable part. Without that Down went straight past
+ * the lower part of a 461-point note (workshop:test-evidence/plan118-T5-TABS.json).
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { focusPerTurnRow, registerRowNav } from "../../shared/dpad/focusPerTurnRow";
-import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../shared/dpad/focusNavigation";
+import { highlightCalls } from "../../shared/dpad/highlightCalls";
+import { isDownDeckButtonEvent, isUpDeckButtonEvent } from "../../shared/dpad/focusNavigation";
 import { focusUpFromBelowContextChipLadder, queryLiveTurnSlot } from "../../shared/dpad/liveTurnFocusGraph";
 import { getReplyStop } from "../../shared/dpad/replyStopRegistry";
 import { setLineRidingUnder } from "../../shared/dpad/useDockClearanceOnFocus";
@@ -33,8 +38,10 @@ import type { ChatSlotTurnTransparency, KbAttachedNote, TransparencySnapshot } f
 import { anySpoilerFenceOpen } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
 import { answerKeepsAShutCover, spoilerOptsFromFacts, type TurnSpoilerFacts } from "../spoilers/unwrapAskedEntitySpoilerFences";
 import { kbNotesUsedByAnswer } from "./kbNoteUsedByAnswer";
+import { tipProperName } from "./tipProperNames";
 import { BONSAI_CHAT_AI_MAX_WIDTH_CSS } from "../../shared/constants";
 import { CREDITS_SHOWN, type CreditsView } from "../answer/details/contextChipsFromSnapshot";
+import { placedByItself, placeReasoningBlockOnLanding, stepReasoningBlock } from "../answer/reasoning/reasoningBlockReading";
 import { textPx } from "../../styles/textPx";
 
 /**
@@ -94,7 +101,10 @@ export function kbNoteDisplayName(note: KbAttachedNote, open = false): string {
   if (note.spoiler_protected && !open) return kbNoteNeutralTitle(note);
   const raw = note.name.trim();
   if (!raw) return "Note";
-  return raw.charAt(0).toUpperCase() + raw.slice(1);
+  // A tip's name is its topic word, so it can carry underscores; a game note's name is a title already.
+  const tip = note.domain === "compat";
+  const words = tip ? (tipProperName(raw) ?? raw.replace(/_/g, " ")) : raw;
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**
@@ -181,6 +191,9 @@ function kbNoteDemotedTag(note: KbAttachedNote, markedNow?: readonly KbAttachedN
   );
 }
 
+/** A turn's question and answer; `arriving` while the answer is still being written. */
+type TurnAnswer = { question?: string | null; answer?: string | null; arriving?: boolean };
+
 /**
  * Whether this reply's own spoiler cover has to be closed before the block could safely show
  * anything — a note's own words can be exactly the spoiler-relevant fact the fence exists to
@@ -196,12 +209,12 @@ function kbNoteDemotedTag(note: KbAttachedNote, markedNow?: readonly KbAttachedN
  * per turn.
  */
 function kbNotesBlockedBySpoiler(
-  answerText: string | null | undefined,
+  turn: TurnAnswer,
   maskingEnabled: boolean | undefined,
   facts: TurnSpoilerFacts
 ): boolean {
   if (maskingEnabled === false) return false;
-  if (!answerKeepsAShutCover(answerText ?? "", true, spoilerOptsFromFacts(facts))) return false;
+  if (!answerKeepsAShutCover(turn.answer ?? "", true, spoilerOptsFromFacts(facts), turn.arriving === true)) return false;
   return !anySpoilerFenceOpen();
 }
 
@@ -213,12 +226,12 @@ function kbNotesBlockedBySpoiler(
  * that was attached.
  */
 export function kbNotesToShow(
-  turn: { question?: string | null; answer?: string | null },
+  turn: TurnAnswer,
   maskingEnabled: boolean | undefined,
   notes: KbAttachedNote[],
   facts: TurnSpoilerFacts
 ): KbAttachedNote[] {
-  if (kbNotesBlockedBySpoiler(turn.answer, maskingEnabled, facts)) return [];
+  if (kbNotesBlockedBySpoiler(turn, maskingEnabled, facts)) return [];
   const used = kbNotesUsedByAnswer(notes, turn.answer, turn.question);
   /* Covers switched off: the person reads spoilers in plain text everywhere, names included. */
   return maskingEnabled === false ? used.map(({ spoiler_protected: _p, ...rest }) => rest) : used;
@@ -229,12 +242,12 @@ export function kbNotesToShow(
  * note and a shut cover is still drawn (kbNotesToShow would show nothing). Drives the caption below.
  */
 export function kbNotesAreCovered(
-  turn: { question?: string | null; answer?: string | null },
+  turn: TurnAnswer,
   maskingEnabled: boolean | undefined,
   notes: KbAttachedNote[],
   facts: TurnSpoilerFacts
 ): boolean {
-  if (!kbNotesBlockedBySpoiler(turn.answer, maskingEnabled, facts)) return false;
+  if (!kbNotesBlockedBySpoiler(turn, maskingEnabled, facts)) return false;
   return kbNotesUsedByAnswer(notes, turn.answer, turn.question).length > 0;
 }
 
@@ -416,28 +429,43 @@ export function buildKbNotesBlockElement(args: {
   if (!notes.length) return covered ? buildKbNotesCoveredCaption(turnKey) : null;
   const headerLabel = kbNotesHeaderLabel(notes, open);
   const extra = notes.length - 1;
+  const blockEl = () => kbNotesBlockEls.get(turnKey) ?? null;
+  /* Open, a press first reads on in the block; a note that fits has nothing to read on to and the press leaves it. */
+  const moveUp = () => (open && stepReasoningBlock(blockEl(), "up")) || onMoveUp();
+  const moveDown = () => (open && stepReasoningBlock(blockEl(), "down")) || onMoveDown();
   return (
     <div key={`kb-notes-block-${turnKey}`} className="bonsai-kb-notes-block-wrap">
     <Focusable
       className="bonsai-kb-notes-block"
       ref={(el: HTMLElement | null) => registerKbNotesBlockEl(turnKey, el)}
+      /* Open, it stands with its start under the header coming down, and with its end over the bottom bar coming up. */
+      {...highlightCalls(blockEl, () => {
+        const el = blockEl();
+        if (open && el) placeReasoningBlockOnLanding(el);
+      })}
       onOKButton={onToggle}
       onClick={onToggle}
       aria-expanded={open}
       aria-label={open ? `${headerLabel}, hide` : `${headerLabel}, show`}
       {...({
         navRef: kbNotesBlockNav(turnKey),
-        onMoveUp: () => onMoveUp(),
-        onMoveDown: () => onMoveDown(),
+        /* Steam draws its frame at the size the block had when the highlight came, so an opened one kept a small frame
+           that then went off with its start. The block draws its own (answerBubble.ts). */
+        noFocusRing: true,
+        ...(open ? placedByItself : {}),
+        onMoveUp: () => moveUp(),
+        onMoveDown: () => moveDown(),
         /* Left and Right are held: with no handler Steam's own Left carries the ring out of the plugin.
            The first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("notes-block", evt),
         onMoveRight: () => true,
+        /* Named presses only (tests, a desktop keyboard). Steam sends one press here first and to the moves above after,
+           whatever this answers: acting on both read the note on and left it in the same press. */
         onButtonDown: (evt: unknown) => {
-          const el = kbNotesBlockEls.get(turnKey);
+          const el = blockEl();
           if (el && !elementHasGamepadFocus(el)) return false;
-          if (isDeckDirectionUpEvent(evt)) return onMoveUp();
-          if (isDeckDirectionDownEvent(evt)) return onMoveDown();
+          if (isUpDeckButtonEvent(evt)) return moveUp();
+          if (isDownDeckButtonEvent(evt)) return moveDown();
           return false;
         },
         ...(onCancel

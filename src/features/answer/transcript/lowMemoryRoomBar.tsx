@@ -40,7 +40,6 @@
 import React from "react";
 
 import { textPx } from "../../../styles/textPx";
-import { memoryBarGb } from "../../ai-connection/useOllamaMemoryBar";
 import { isLowMemoryAnswer } from "./lowMemoryNotice";
 import { MAX_MB, normalizeLowMemory } from "./lowMemoryMarker";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
@@ -68,10 +67,11 @@ export type RoomBar = {
   room: string;
 };
 
-const MIB = 1024 * 1024;
-const gb = (mb: number): string => memoryBarGb(mb * MIB).replace(/ GB$/, "");
-/** A size in tenths of a GB, as the line writes it (5.7 GB is 57). */
-const tenths = (mb: number): number => Math.round(parseFloat(gb(mb)) * 10);
+/** A size in tenths of a GB (5.7 GB is 57). "Needs" is rounded up and "room" down, so the line never reads as
+    fitting when the AI does not fit. */
+const tenthsUp = (mb: number): number => Math.ceil((mb * 10) / 1024);
+const tenthsDown = (mb: number): number => Math.floor((mb * 10) / 1024);
+const written = (tenths: number): string => (tenths / 10).toFixed(1);
 const whole = (s: string | undefined): number | null => (s === undefined ? null : Number(s.replace(/,/g, "")));
 const share = (part: number, of: number): number => Math.max(0, Math.min(100, (part / of) * 100));
 
@@ -96,17 +96,17 @@ function barFrom(free: number | null, need: number | null, left: number | null, 
   const room = Math.max(0, free - kept);
   const over = need - room;
   if (need <= 0 || over <= 0) return null;
-  /* The line's overflow is the rounded need minus the rounded room, so its three numbers always add up; it never
-     reads 0.0 (the AI does run over), so at least 0.1. A room that rounds to 0.0 is drawn and written as room 0. */
-  const roomTenths = tenths(room);
-  const overTenths = Math.max(1, tenths(need) - roomTenths);
+  /* The line's overflow is the written need minus the written room, so its three numbers always add up, and it is
+     never 0.0: need is over room, so rounding them apart leaves at least 0.1. A room under 0.1 GB is room 0. */
+  const needTenths = tenthsUp(need);
+  const roomTenths = tenthsDown(room);
   const roomZero = roomTenths === 0;
   return {
     roomPct: roomZero ? 0 : share(room, need),
     overPct: roomZero ? 100 : share(over, need),
-    over: (overTenths / 10).toFixed(1),
-    need: gb(need),
-    room: roomZero ? "0" : gb(room),
+    over: written(needTenths - roomTenths),
+    need: written(needTenths),
+    room: roomZero ? "0" : written(roomTenths),
   };
 }
 

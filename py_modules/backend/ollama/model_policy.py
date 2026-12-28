@@ -198,7 +198,7 @@ def classify_ollama_model_name(name: str) -> ModelSourceClass:
     # "someone/mistral:7b", and it is not the model the list was checked against.
     # ("library/mistral:7b" is the same thing written out in full, so that one prefix is allowed.)
     # A community copy of a family on the list below is not "open source" either, but it is not "unknown":
-    # it is used from the middle level ("Also try open-weight models") up, as a copy of an open-weight family
+    # it is used from the middle level ("Also open-weight models") up, as a copy of an open-weight family
     # already is.
     own_library = "/" not in (name or "").strip().lower().removeprefix("library/")
 
@@ -263,12 +263,12 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
     if tier == "open_source_only":
         return base + (
             "“Open source only” allows only models with an open-source licence, such as Qwen 3, Gemma 4, Granite and gpt-oss. "
-            "“Also try open-weight models” adds models with their maker’s own licence, such as Llama, Gemma 3 and older, "
+            "“Also open-weight models” adds models with their maker’s own licence, such as Llama, Gemma 3 and older, "
             "the Qwen sizes under Qwen’s own licence, and community copies, which bonsAI cannot check."
         )
     if tier == "open_weight":
         return base + (
-            "“Also try open-weight models” allows open-source and open-weight models, and community copies of them. "
+            "“Also open-weight models” allows open-source and open-weight models, and community copies of them. "
             "To use other models too, turn on “Use models bonsAI does not know” in AI models, under Advanced."
         )
     if not non_foss_unlocked:

@@ -92,7 +92,8 @@ export type StrategyGuideBranchesPayload = {
 /** Parsed from Strategy follow-up replies (`bonsai-strategy-checklist` fence). */
 export type StrategyChecklistPayload = {
   title: string;
-  items: { id: string; label: string }[];
+  /** `before`: a step's own words, only when a boss's name was taken out of `label`. Compared, never shown. */
+  items: { id: string; label: string; before?: string }[];
   /** The saved chat and the answer in it the list came with. Both or neither; neither on an older saved list. */
   chatSlotId?: string;
   turnId?: string;
@@ -192,6 +193,12 @@ export type AskThreadCollapsedTurn = {
    * still parse.
    */
   appName?: string;
+  /**
+   * `appId` or `appName` is a guess: none was saved with the question, so it is the game the chat was started beside.
+   * Read by whatever must not act on a guess (the Proton folder card).
+   */
+  appIdGuessed?: boolean;
+  appNameGuessed?: boolean;
   /**
    * The thing the backend worked out this question named — a card title such as "Wheatley" or
    * "Dreadnought Twins". Unlike `spoilerConsentEffective`, this is persisted: it

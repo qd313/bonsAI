@@ -39,9 +39,21 @@ export type MdNode = {
   position?: { start: { offset?: number }; end: { offset?: number } };
 };
 
+type MarkdownData = { micromarkExtensions?: unknown[] };
+
+/** The reader takes a line that starts with a tag ("<br>", "</stats>") as the start of page markup, which runs to the
+ *  next empty line and is printed as it stands, a hidden block's words with it. An answer is never page markup. */
+function tagsAreWords(this: { data: () => unknown }): void {
+  const data = this.data() as MarkdownData;
+  (data.micromarkExtensions ??= []).push({ disable: { null: ["htmlFlow", "htmlText"] } });
+}
+
+/** The reading steps the panel draws every answer with. Whatever else reads an answer as the panel does uses them. */
+export const PANEL_REMARK_PLUGINS = [tagsAreWords] as unknown as NonNullable<Options["remarkPlugins"]>;
+
 /**
- * Read the text with the markdown reader the panel draws answers with (react-markdown, with no
- * extra reading plugins, as MainTabBonsaiAiMarkdownChunk uses it), so a line is inside a fence
+ * Read the text with the markdown reader the panel draws answers with (react-markdown, with the
+ * panel's own reading steps, as MainTabBonsaiAiMarkdownChunk uses it), so a line is inside a fence
  * here exactly when the panel draws it inside one: ``` or ~~~ fences, four-backtick fences, a
  * closer glued onto a sentence that does not close anything. The step below keeps the parsed
  * tree and hands the renderer an empty one, so nothing is drawn.
@@ -52,7 +64,8 @@ export function parseLikeThePanel(text: string): MdNode {
     tree = parsed;
     return { type: "root", children: [] };
   };
-  ReactMarkdown({ children: text, remarkPlugins: [keepTree] as unknown as Options["remarkPlugins"] });
+  const plugins = [...PANEL_REMARK_PLUGINS, keepTree] as unknown as Options["remarkPlugins"];
+  ReactMarkdown({ children: text, remarkPlugins: plugins });
   return tree;
 }
 
@@ -79,7 +92,7 @@ function collectSpoilerSpans(node: MdNode, out: SpoilerSpan[]): void {
 
 /** The old finder: a backtick fence labelled bonsai-spoiler, up to the next run of three. Kept
  *  only as a safety net for what the reading below leaves behind. */
-const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler\s*\n([\s\S]*?)```/gi;
+const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler(?: shut)?\s*\n([\s\S]*?)```/gi;
 
 /**
  * Replace every hidden block the panel would draw with `hiddenText`, or, when `hiddenText` is

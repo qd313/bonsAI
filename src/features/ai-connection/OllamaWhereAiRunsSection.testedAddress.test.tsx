@@ -239,8 +239,7 @@ describe('the result line and "Run the AI on this Deck"', () => {
     setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
     view.rerender(element(GOOD, true));
     await waitFor(() => expect(screen.getByText("Checking the connection")).toBeTruthy());
-    expect(screen.queryByLabelText("Install Ollama on this Deck")).toBeTruthy();
-    expect(screen.queryByText("Update the AI")).toBeNull();
+    expect(screen.queryByText("Connected to this Deck's AI")).toBeNull();
     expect(screen.queryByText("Installed: 3")).toBeNull();
   });
 });

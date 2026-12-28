@@ -1,7 +1,8 @@
 /**
  * Title: Start a new chat, asking which chat to drop at the limit
  *
- * Purpose: The one rule for "start a new chat". Below ten chats it makes one at once. At ten it opens
+ * Purpose: The one rule for "start a new chat" (the chats menu's and the + save nothing: their create call
+ * only shows an unsaved one; the held Ask's saves it). Below ten chats it does so at once. At ten it opens
  * the "You have 10 chats" picker (ChatSlotPickerModal.tsx); picking a chat opens the usual Delete chat?
  * box for it (Delete on the left, Cancel on the right); Delete removes that chat and then makes the new chat, which becomes the
  * open one; Cancel and B, in the picker or the box, change nothing. Nothing is ever deleted without the
@@ -21,18 +22,17 @@
  * (modalReturnFocusRegistry.ts, under the id the chat boxes always used) keeps them outside React.
  */
 import { useCallback } from "react";
-import { toaster } from "@decky/api";
 import { showModal } from "@decky/ui";
 
 import { ChatSlotPickerModal, type ChatPickRow } from "./ChatSlotPickerModal";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
 import { useChatSlotDeleteConfirm } from "./useChatSlotDeleteConfirm";
-import { formatDeckyRpcError } from "../../../shared/deckyCall";
 import {
   rememberModalReturnFocus,
   registerModalReturnFocusOwner,
   type ModalReturnTransfer,
 } from "../../../shared/dpad/modalReturnFocusRegistry";
+import { toastFailure } from "../../../shared/failureToast";
 
 /*
  * The create that is on its way, if any. Kept outside the hook on purpose: the chats menu, the + beside
@@ -45,7 +45,7 @@ let createInFlight: Promise<void> | null = null;
 export type UseStartNewChatArgs = {
   /** Every saved chat, newest first (the Main tab's list; the chat title store's `chats`). */
   chats: ReadonlyArray<ChatPickRow>;
-  /** Makes the chat and opens it (useChatSlots' `createSlot`). */
+  /** Starts the new chat: useChatSlots' `openNewChat`, which saves nothing (a held question saves it). */
   createSlot: () => Promise<unknown>;
   deleteSlot: (slotId: string) => Promise<boolean>;
   /** Leaves the new-chat spot, if the caller has one, once a chat is really being made. */
@@ -59,8 +59,8 @@ export type UseStartNewChatArgs = {
  * `returnFocusEl` is where the ring goes when the picker or the box closes and `returnTransfer` is
  * Steam's transfer onto it when it sits outside the plugin's own box (the chat's name).
  *
- * 1. Fewer than ten chats: make the chat now; "made" is what comes back. A press while a create is already
- *    on its way does nothing more; a create that fails says so in a toast.
+ * 1. Fewer than ten chats: start the new chat now; "made" is what comes back. A press while one is already
+ *    on its way does nothing more; one that fails says so in a toast.
  * 2. Ten: open the picker and hand back "asking". The rest happens in the boxes.
  */
 export function useStartNewChat({
@@ -86,7 +86,7 @@ export function useStartNewChat({
           try {
             await createSlot();
           } catch (e) {
-            toaster.toast({ title: "Could not start a new chat", body: formatDeckyRpcError(e), duration: 4000 });
+            toastFailure("The new chat could not be made", e, 4000);
           } finally {
             createInFlight = null;
           }

@@ -135,6 +135,7 @@ class TheMessageSentToTheModel(unittest.IsolatedAsyncioTestCase):
             patch("backend.ask.ollama_ask_service.post_ollama_chat") as post,
             patch("backend.ask.ollama_ask_service.list_installed_ollama_tags", return_value=["gemma4:e2b-it-qat"]),
             patch("backend.ask.ollama_ask_service.probe_ollama_http_ok", return_value=True),
+            patch("backend.chats.chat_memory_step.choose_window_tokens", return_value=16384),
         ):
             if not shape:
                 os.environ.pop(PICTURE_SHAPE_ENV, None)

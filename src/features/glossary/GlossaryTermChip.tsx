@@ -25,6 +25,14 @@
  *   goes straight to the full definition, and a second A asks the AI to
  *   explain further. See the note on the touch path below for why they are
  *   split this way.
+ * - A is `onOKButton`, never `onActivate`: Steam calls `onActivate` for a finger's tap too, so one
+ *   tap ran the tap step and then A's, which opened the full box at once, and a second tap asked the AI
+ *   (workshop:test-evidence/plan118-T2-WORDS.json). By finger only "Explain further" asks.
+ * - A finger's click may never reach the word. The tap gives the word the page's focus, Steam then
+ *   jumps the page so the word stands clear of its edges, and only after that is the click handed out:
+ *   to whatever is under the finger by then. So the short peek's clock starts when the highlight
+ *   arrives under a finger, not at the click (3 of 3 peeks stayed for good,
+ *   workshop:test-evidence/plan118-T4-WORDS.json).
  * - Closing the popup with B has to use `onCancelButton`, not the ordinary
  *   button handler — a plain handler let the press close the popup and
  *   still back the D-pad out of the whole reply at the same time.
@@ -48,6 +56,7 @@ import {
 } from "../../shared/dpad/focusNavigation";
 import { registerDrgGlossaryTermChip } from "../../shared/dpad/glossaryTermRegistry";
 import { registerRowNav } from "../../shared/dpad/focusPerTurnRow";
+import { highlightCalls } from "../../shared/dpad/highlightCalls";
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { findTabContentsScroll, readableBottomOf } from "../../shared/dpad/chatPanelScroll";
 import {
@@ -79,6 +88,9 @@ const TOOLTIP_SETTLE_PASS_DELAYS_MS = [100, 300, 900];
  */
 export const TAP_PEEK_DISMISS_MS = 4000;
 export const TAP_FULL_DISMISS_MS = 10000;
+
+/** A highlight that arrives this soon after a finger went down on the word was brought by that finger (a tap is far shorter). */
+const FINGER_BRINGS_HIGHLIGHT_MS = 1000;
 
 function isAnyDirectionEvent(evt: unknown): boolean {
   return (
@@ -232,7 +244,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
    */
   const activate = () => {
     if (state === "full") {
-      // Steam can call both onButtonDown and onActivate for one A: only the call that sent hands the ring on.
+      // Steam can call both onButtonDown and onOKButton for one A: only the call that sent hands the ring on.
       const sends = !explainFiredRef.current && Boolean(onExplainFurther);
       explainFurther();
       if (sends) handRingOnAfterSend();
@@ -272,6 +284,8 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
    * would make every first tap read "peek" and jump straight to full.
    */
   const tapStateRef = useRef<ChipState | null>(null);
+  /** When a finger last went down on the word; null once the highlight has left it. */
+  const fingerDownAtRef = useRef<number | null>(null);
   const onTermTap = () => {
     const from = tapStateRef.current ?? state;
     tapStateRef.current = null;
@@ -288,14 +302,27 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
         registerDrgGlossaryTermChip(idRef.current, el);
         registerRowNav(el, navRef);
       }}
-      {...({ navRef } as Record<string, unknown>)}
-      onFocus={() => {
-        // Gamepad arrival takes over any tap-opened popup: kill its timer, keep what is showing.
-        clearDismissTimer();
-        setState((s) => (s === "idle" ? "peek" : s));
-      }}
-      onBlur={() => setChipState("idle")}
-      onActivate={activate}
+      {...({ navRef, onOKButton: activate } as Record<string, unknown>)}
+      /* Steam's call and the page's event are one arrival: the page is silent without its focus, and a second
+         arrival after a tap would stop the timer that closes the tap's hint. */
+      {...highlightCalls(
+        () => chipElRef.current,
+        () => {
+          const fingerDownAt = fingerDownAtRef.current;
+          if (fingerDownAt !== null && Date.now() - fingerDownAt < FINGER_BRINGS_HIGHLIGHT_MS) {
+            /* The tap's own peek, clock and all: its click may land beside the word (see the Gotchas). */
+            if (state === "idle") setChipState("peek", TAP_PEEK_DISMISS_MS);
+            return;
+          }
+          // Gamepad arrival takes over any tap-opened popup: kill its timer, keep what is showing.
+          clearDismissTimer();
+          setState((s) => (s === "idle" ? "peek" : s));
+        },
+        () => {
+          fingerDownAtRef.current = null;
+          setChipState("idle");
+        },
+      )}
       {...(state !== "idle"
         ? ({
             /*
@@ -343,6 +370,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
         className="bonsai-drg-glossary-term-text"
         onPointerDown={() => {
           tapStateRef.current = state;
+          fingerDownAtRef.current = Date.now();
         }}
         onClick={onTermTap}
         style={{
@@ -405,7 +433,26 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
                * but no A or B ever reached it on the Deck and the ring was stuck until a reload
                * (workshop:test-evidence/plan96-P96-F6-EXPLAIN.json). A on the word asks instead, and the hint line says so.
                */}
-              <span className="bonsai-drg-glossary-explain-stop" style={{ display: "inline-block", marginTop: 8 }}
+              {/*
+               * The button and its line stay at the box's lower edge: in a box too short for its words the
+               * button was scrolled out of sight (the Deck: "Charms"). The negative margin and the padding
+               * cancel, so the box's own height, which places it, is the same as without them. A press here must
+               * not take the focus off the word, or the box shuts before the click arrives.
+               */}
+              <span
+                className="bonsai-drg-glossary-foot"
+                onMouseDown={(e) => e.preventDefault()}
+                style={{
+                  display: "block",
+                  position: "sticky",
+                  bottom: -8,
+                  marginBottom: -8,
+                  paddingBottom: 8,
+                  paddingTop: 8,
+                  background: "rgb(24, 40, 58)",
+                }}
+              >
+              <span className="bonsai-drg-glossary-explain-stop" style={{ display: "inline-block" }}
               >
                 <button
                   type="button"
@@ -432,6 +479,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
               <div className="bonsai-drg-glossary-hint" style={{ marginTop: 6, fontSize: textPx(9.5), color: "rgba(180, 200, 220, 0.75)" }}>
                 A again: ask the AI to explain further. B: close.
               </div>
+              </span>
             </>
           )}
           </span>,

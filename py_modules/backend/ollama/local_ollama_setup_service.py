@@ -63,6 +63,8 @@ How it works:
    one until it is restarted, so the "restart" stage (`restart_server_onto_new_binary()`, in
    ollama_server_restart.py) stops it and starts it again, and the run ends by writing the
    version now answering and one plain result sentence into the status for the tab to show.
+   "Repair the AI" (profile "repair") is the program only: it is downloaded and put in place anew, the running
+   server is stopped and started whatever version it says (`replace_every_server()`), and no model is touched.
 5. Cancelling is checked constantly throughout every stage (including once more before the restart), and anything that goes wrong, or gets
    cancelled, is caught by one wrapping try/except and turned into a plain status a person can
    read on the tab, rather than an unhandled error. After a person's Cancel, once that status is
@@ -107,14 +109,14 @@ from backend.ollama import ollama_pull_resume_service
 from backend.ollama.ollama_pull_cancel_watch import CancelWatch
 from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
-from backend.ollama.ollama_pull_failure_words import note_plain_pull_end
+from backend.ollama.ollama_pull_failure_words import AI_DID_NOT_START, KEYS_NOT_MADE, NOT_INSTALLED, install_failed, note_plain_pull_end
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
 from backend.ollama.ollama_catalog_service import keep_own_library_for_update
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
-    restart_server_onto_new_binary,
+    replace_every_server, restart_server_onto_new_binary, stop_stuck_server,
     try_restart_ollama_user_service,
 )
 
@@ -475,7 +477,7 @@ def recover_loopback_ollama_listening(
     _prepend_home_local_bin_to_environ(shell_log)
     ollama_bin = resolve_ollama_executable()
     if not ollama_bin:
-        shell_log("[bonsAI] ``ollama`` not found on PATH — use Starter setup to install.")
+        shell_log("[bonsAI] ``ollama`` not found on PATH — press Install Ollama on the AI tab.")
         return False
 
     return ensure_ollama_server_listening_before_pull(
@@ -526,8 +528,8 @@ def list_installed_ollama_tags(base_http: str, timeout_seconds: float = 5.0) -> 
         models = data.get("models") if isinstance(data, dict) else None
         models = models if isinstance(models, list) else []
         return [n for m in models if isinstance(m, dict) and (n := str(m.get("name") or "").strip())]
-    except Exception:
-        return failed_read()
+    except Exception as exc:
+        return failed_read(exc)
 
 
 def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0) -> dict[str, int]:
@@ -720,7 +722,7 @@ def run_official_linux_install(
     except InstallStopped:
         return False, "Cancelled."
     except subprocess.TimeoutExpired:
-        return False, "Installation timed out (try installing Ollama from Desktop Konsole)."
+        return False, "The installer did not finish in 10 minutes."
     except Exception as exc:
         return False, str(exc)
 
@@ -792,13 +794,7 @@ async def _install_or_update_ollama_binary(
     if cancelled():
         raise RuntimeError("Cancelled.")
     if not ok:
-        raise RuntimeError(
-            "Could not install Ollama automatically. "
-            "Open Desktop mode → Konsole — on immutable SteamOS use the user install from README if needed:\n"
-            f'curl -fsSL "{OLLAMA_OFFICIAL_INSTALL_SH}" | sh\n'
-            "Then switch back here and retry. "
-            + (f" Details: {err}" if err else "")
-        )
+        raise RuntimeError(install_failed(err))
 
     _prepend_home_local_bin_to_environ(log)
     ollama_bin = resolve_ollama_executable()
@@ -881,12 +877,13 @@ async def run_local_setup(
         state["profile"] = profile
         await emit_stage("check")
         is_update_installed = prof == "update_installed"
+        is_repair = prof == "repair"  # the program only: no model is downloaded, updated or removed
         is_custom = prof == "custom"
         if is_custom:
             tags = [str(t).strip() for t in (state.get("pull_tags") or []) if str(t).strip()]
             if not tags:
                 raise RuntimeError("Custom pull profile requires pull_tags.")
-        elif is_update_installed:
+        elif is_update_installed or is_repair:
             tags = []
         else:
             tags = setup_recommended_pull_tags(prof)
@@ -904,6 +901,8 @@ async def run_local_setup(
         log(f"[bonsAI] Model blobs store: {models_dir} (override with OLLAMA_MODELS).")
         if is_update_installed:
             log("[bonsAI] Profile 'update_installed': refresh Ollama binary, then re-pull each locally installed tag.")
+        elif is_repair:
+            log("[bonsAI] Profile 'repair': download the Ollama program again and start it. No model is touched.")
         elif is_custom:
             log(f"[bonsAI] Profile 'custom': {len(tags)} selected pull(s).")
         else:
@@ -916,15 +915,13 @@ async def run_local_setup(
             _prepend_home_local_bin_to_environ(log)
             ollama_bin = resolve_ollama_executable()
             if not ollama_bin:
-                raise RuntimeError(
-                    "``ollama`` not found on PATH. Use Local Ollama setup or install from Desktop Konsole first."
-                )
+                raise RuntimeError(NOT_INSTALLED)
         else:
             ollama_bin = await _install_or_update_ollama_binary(
                 state=state,
                 log=log,
                 cancelled=cancelled,
-                force_reinstall=is_update_installed,
+                force_reinstall=is_update_installed or is_repair,
             )
             mark_piece(state, "ollama", "done")
         installed_now = state.get("stage") == "install"
@@ -935,13 +932,16 @@ async def run_local_setup(
         # The new program file does nothing until the server that is already running is replaced
         # (seen on the Deck: file 0.40.2, server still 0.34.1 after three days).
         restart_info: dict[str, Any] = {}
-        if installed_now and probe_ollama_http_ok(DEFAULT_BASE):
+        if is_repair or (installed_now and probe_ollama_http_ok(DEFAULT_BASE)):
             state["stage"] = "restart"
             await emit_stage("restart")
-            restart_info = await asyncio.to_thread(lambda: restart_server_onto_new_binary(log, ollama_bin, _serve_control(log, ollama_bin)))
+            control = _serve_control(log, ollama_bin)
+            restart_info = await asyncio.to_thread(lambda: replace_every_server(log, control) if is_repair else restart_server_onto_new_binary(log, ollama_bin, control))
 
         state["stage"] = "service"
         await emit_stage("service")
+        if is_update_installed:
+            await asyncio.to_thread(lambda: stop_stuck_server(log, _serve_control(log, ollama_bin)))
         if not probe_ollama_http_ok(DEFAULT_BASE):
             log("[bonsAI] Ollama not responding on localhost:11434; trying user systemd unit…")
             await asyncio.to_thread(lambda: try_restart_ollama_user_service(log, cancelled))
@@ -953,19 +953,13 @@ async def run_local_setup(
         if not ok_listen and cancelled():  # a Stop is a Stop, not a failure to start
             raise RuntimeError("Cancelled.")
         if not ok_listen:
-            raise RuntimeError(
-                "Ollama server is not running on localhost:11434 — ``ollama pull`` needs the API. "
-                "Opening Desktop Konsole and running ``ollama serve`` once fixes this."
-            )
+            raise RuntimeError(AI_DID_NOT_START)
 
         ok_home = await asyncio.to_thread(lambda: ensure_ollama_cli_home_ready(log, ollama_bin, cancelled))
         if not ok_home and cancelled():  # a Stop is a Stop, not a failure to start
             raise RuntimeError("Cancelled.")
         if not ok_home:
-            raise RuntimeError(
-                "Ollama home directory could not be initialized (~/.ollama/id_ed25519 missing). "
-                "Tap Install Ollama on the AI tab or run ``ollama serve`` once in Konsole."
-            )
+            raise RuntimeError(KEYS_NOT_MADE)
 
         skipped_copies = 0
         if is_update_installed:
@@ -975,16 +969,18 @@ async def run_local_setup(
             state["total_pull_steps"] = len(tags)
             if not tags:
                 log("[bonsAI] No models from Ollama's own library to update. Use AI models (on the AI tab), or the starter set there, to install one.")
-                state["stage"] = "complete"
-                state["phase"] = "done"
-                state["done"] = True
-                state["current_tag"] = ""
-                record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
-                log("[bonsAI] Local Ollama update finished (binary refresh only).")
-                await emit_stage("complete")
-                return
+            else:
+                log(f"[bonsAI] Re-pulling {len(tags)} installed tag(s) for updates…")
 
-            log(f"[bonsAI] Re-pulling {len(tags)} installed tag(s) for updates…")
+        if is_repair or (is_update_installed and not tags):  # the program was the whole job
+            state["stage"] = "complete"
+            state["phase"] = "done"
+            state["done"] = True
+            state["current_tag"] = ""
+            record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
+            log(f"[bonsAI] Local Ollama {'repair' if is_repair else 'update'} finished (program only).")
+            await emit_stage("complete")
+            return
 
         state["stage"] = "pull"
         await emit_stage("pull", {"pull_steps": len(tags)})

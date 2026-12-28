@@ -59,6 +59,11 @@ export type KbAttachedNote = {
    * (never false) on every other note.
    */
   spoiler_protected?: boolean;
+  /** Beside `spoiler_protected`, on a note titled by a name and a place ("Hornet in Greenpath"): the name
+   * alone, which is what an answer writes. */
+  spoiler_short_name?: string;
+  /** A held-back note's protected name and nothing else: for the covers, never drawn. */
+  names_only?: boolean;
 };
 
 /** One credit line: a licensed source, plus the cards from it that reached the model. */
@@ -124,9 +129,6 @@ export type TransparencySnapshot = {
   proton_log_excerpt_attached?: boolean;
   proton_log_sources?: { path: string; bytes_read: number }[];
   proton_log_notes?: string;
-  proton_journal_attached?: boolean;
-  proton_journal_entry_count?: number;
-  proton_journal_notes?: string;
   kb_attached?: boolean;
   kb_trust_tier?: string;
   kb_sources?: string[];

@@ -4,7 +4,8 @@
  * Purpose: Draws the sections of one answer (cutAnswerSections decides where they are) as D-pad
  * stops. While the answer writes, every section but the last is closed and drawn exactly as a
  * finished section; only the last one is live. At the finish the live one closes too, and nothing
- * else is drawn again.
+ * else is drawn again. The live one shows every word and cover in it that is finished, and under them
+ * the words still arriving or the waiting box of an open block, all in the one stop.
  *
  * Used for: buildAnswerBubbleElement.tsx, for both a streaming answer and a finished one.
  *
@@ -22,7 +23,7 @@ import { ScrambledAnswerText } from "../stream/ScrambledAnswerText";
 import type { DrgGlossaryTerm } from "../../glossary/glossaryStore";
 import { appendGlossaryBefore } from "../../glossary/glossaryFirstUse";
 import { StreamFenceWaitChip } from "../stream/StreamFenceWaitChip";
-import { registerAnswerStop } from "../../../shared/dpad/answerStopRegistry";
+import { handRingToLastStopWhenGone, registerAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { prepareStreamMarkdown } from "../stream/streamMarkdownPrepare";
 import { withoutUndecidedFenceOpener } from "../stream/undecidedFenceOpener";
@@ -61,10 +62,13 @@ function stableHandlers(slotKey: string, handlers: Handlers): Handlers {
   return standIn;
 }
 
-/** What draws inside one section: finished text, live text, or a half-written block's chip. */
-type SectionBody =
-  | { kind: "text"; text: string; raw?: string; live: boolean }
-  | { kind: "wait"; label: string; waitKind: "fence" | "spoiler" };
+/** What draws inside one section: its text ("" for none), and under it the box of a half-written block. */
+type SectionBody = {
+  text: string;
+  raw?: string;
+  live: boolean;
+  wait?: { label: string; kind: "fence" | "spoiler" } | null;
+};
 
 type AnswerSectionProps = {
   answerKey: string;
@@ -81,9 +85,13 @@ type AnswerSectionProps = {
 
 /** True when two section bodies draw the same thing, so a closed section's fresh body object is no change. */
 function sameBody(a: SectionBody, b: SectionBody): boolean {
-  if (a.kind === "text" && b.kind === "text") return a.text === b.text && a.raw === b.raw && a.live === b.live;
-  if (a.kind === "wait" && b.kind === "wait") return a.label === b.label && a.waitKind === b.waitKind;
-  return false;
+  return (
+    a.text === b.text &&
+    a.raw === b.raw &&
+    a.live === b.live &&
+    a.wait?.label === b.wait?.label &&
+    a.wait?.kind === b.wait?.kind
+  );
 }
 
 const AnswerSection = memo(
@@ -91,17 +99,22 @@ const AnswerSection = memo(
     const { answerKey, index, body } = p;
     /* The section's own Steam nav node: the walk's way onto it while the panel's page lacks focus. */
     const navRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
+    const shownRef = useRef<HTMLElement | null>(null);
     const register = useCallback(
       (el: HTMLElement | null) => {
+        /* A part can go while the ring is on it: the finish may cover it together with the parts above. */
+        if (!el) handRingToLastStopWhenGone(answerKey, shownRef.current);
+        shownRef.current = el;
         registerAnswerStop(answerKey, index, el);
         registerRowNav(el, navRef);
       },
       [answerKey, index],
     );
-    const live = body.kind === "text" && body.live;
+    /* The end cursor stands at the words still arriving; under a waiting box there are none. */
+    const live = body.live && !body.wait;
     return (
       <Focusable
-        className={body.kind === "wait" ? `${STOP_CLASS} bonsai-ai-response-chunk--stream-wait` : STOP_CLASS}
+        className={body.wait ? `${STOP_CLASS} bonsai-ai-response-chunk--stream-wait` : STOP_CLASS}
         ref={register}
         {...({
           ...p.nav,
@@ -115,9 +128,7 @@ const AnswerSection = memo(
           ...(live ? { "data-bonsai-stream-preview": "true" } : {}),
         } as Record<string, unknown>)}
       >
-        {body.kind === "wait" ? (
-          <StreamFenceWaitChip label={body.label} kind={body.waitKind} />
-        ) : (
+        {body.text ? (
           <ScrambledAnswerText
             plain={body.text}
             raw={body.raw ?? body.text}
@@ -128,7 +139,8 @@ const AnswerSection = memo(
             onDrgGlossaryExplainFurther={p.onDrgGlossaryExplainFurther}
             glossaryBefore={p.glossaryBefore}
           />
-        )}
+        ) : null}
+        {body.wait ? <StreamFenceWaitChip label={body.wait.label} kind={body.wait.kind} /> : null}
       </Focusable>
     );
   },
@@ -146,7 +158,7 @@ const AnswerSection = memo(
 
 /** `sections`, cut from `text`, as finished section bodies. Each is drawn on its own, so a "1." list that crosses a cut is counted on. */
 export const closedSectionBodies = (text: string, sections: string[]): SectionBody[] =>
-  continueListNumbers(text, sections).map((s) => ({ kind: "text", text: s, live: false }));
+  continueListNumbers(text, sections).map((s) => ({ text: s, live: false }));
 
 /** The section bodies of `text`: every section closed when finished, the last one live while not. */
 export function answerSectionBodies(
@@ -160,19 +172,14 @@ export function answerSectionBodies(
   const shown = streaming ? withoutUndecidedFenceOpener(text) : text;
   const bodies = closedSectionBodies(shown, cutAnswerSections(shown, !streaming));
   const growing = bodies[bodies.length - 1];
-  if (!streaming || growing?.kind !== "text") return bodies;
-  /* The last section is still filling: a half-written block waits behind its chip, and open bold or
-     code marks are closed for drawing (streamMarkdownPrepare), exactly as the live tail always was. */
+  if (!streaming || !growing) return bodies;
+  /* The last section is still filling: what is finished in it stays in view, a half-written
+     block waits behind its box, and open bold or code marks are closed for drawing (streamMarkdownPrepare). */
   const last = prepareStreamMarkdown(growing.text, { unwrapOpenSpoilerFence });
-  const tail: SectionBody | null = last.waitChip
-    ? { kind: "wait", label: last.waitChip.label, waitKind: last.waitChip.kind }
-    : last.liveTail
-      ? { kind: "text", text: last.liveTail, raw: last.liveTailRaw ?? last.liveTail, live: true }
-      : last.closedBlocks[0]
-        ? { kind: "text", text: last.closedBlocks[0], live: false }
-        : null;
   bodies.pop();
-  if (tail) bodies.push(tail);
+  if (last.shown || last.waitChip) {
+    bodies.push({ text: last.shown, raw: last.shownRaw, live: true, wait: last.waitChip });
+  }
   return bodies;
 }
 
@@ -196,11 +203,11 @@ export type AnswerSectionsArgs = {
 export function buildAnswerSections(a: AnswerSectionsArgs): React.ReactNode[] {
   const shared = stableHandlers(a.answerKey, a.nav);
   const lastNav = a.lastNav ? stableHandlers(`${a.answerKey}#last`, a.lastNav) : shared;
-  /* Each section is told the text of the sections before it (a waiting chip has none). */
+  /* Each section is told the text of the sections before it. */
   let before: string | undefined;
   return a.bodies.map((body, i) => {
     const glossaryBefore = before;
-    if (body.kind === "text") before = appendGlossaryBefore(before, body.text);
+    if (body.text) before = appendGlossaryBefore(before, body.text);
     return (
       <AnswerSection
         key={`stop-${i}`}

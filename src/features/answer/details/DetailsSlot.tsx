@@ -49,6 +49,9 @@
  *    at a swap; a ring that reaches the copy while it is already hidden (Steam's own step reads no CSS)
  *    would stay on a stop nobody could see. Every measure, the regular tick too, and also when there is no
  *    live line to stand in for, hands such a ring to the chips, else to the question box.
+ *    The same the other way round: a ring that reaches a chip while the line hides the chips goes to the line. Steam
+ *    does that when the Main tab comes back after a round of the tabs. There it must be quick: the browser takes the
+ *    focus off a hidden control some 50 ms later, and then nothing at all has the ring.
  *
  * 9. With the suggestions off the slot has no chips: the line, drawn or hidden, keeps the slot's height, so the dock
  *    stays as it is while a person scrolls. Wherever a point above hands the ring to the chips, it goes to the
@@ -87,6 +90,9 @@ const DETAILS_SLOT_TICK_MS = 300;
 
 /** Steam brings a stop on screen, and the plugin's pins settle, within this long of the ring landing. */
 const RING_GLIDE_MS = 1200;
+
+/** Steam's mark can follow the focus a moment late: look once more then, in time for point 8's 50 ms. */
+const LATE_MARK_MS = 25;
 
 type SlotFace = { showLine: boolean; open: boolean };
 
@@ -186,6 +192,12 @@ function moveRingOffHiddenCopy(host: HTMLElement | null): void {
   takeChipsOrBox();
 }
 
+/** Point 8 the other way round: with the chips hidden (already drawn so, as above), a ring on one goes to the line. */
+function moveRingOffHiddenChips(host: HTMLElement | null): void {
+  const chips = uiGamepadFocusElement()?.closest<HTMLElement>(".bonsai-details-slot__chips--away");
+  if (chips && host?.contains(chips)) takeNavFocus("details-slot-line");
+}
+
 /** Steam's transfer onto the chips, else (the suggestions are off) onto the question box under them. */
 function takeChipsOrBox(): void {
   if (!takeNavFocus("preset-carousel")) takeNavFocus("unified-input");
@@ -221,15 +233,19 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>, pairSh
       setSlotShowsLine(next.showLine);
       heldRef.current = markRealLine(heldRef.current, next.showLine);
       setFace((prev) => (prev.showLine === next.showLine && prev.open === next.open ? prev : next));
-      if (!next.showLine) moveRingOffHiddenCopy(hostRef.current);
+      if (next.showLine) moveRingOffHiddenChips(hostRef.current);
+      else moveRingOffHiddenCopy(hostRef.current);
     };
     const soon = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
     let lastRingMoveAt = 0;
+    let lateLook = 0;
     const onFocusIn = () => {
       lastRingMoveAt = Date.now();
       soon();
+      window.clearTimeout(lateLook);
+      lateLook = window.setTimeout(measure, LATE_MARK_MS);
     };
     /* A scroll long after the ring last moved is a finger or a stick, not Steam bringing the ring's stop on
        screen: what the walk remembered no longer describes this view, so the next measure decides afresh. */
@@ -257,6 +273,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>, pairSh
       clearLineForcedOnRing();
       unsubscribe();
       window.clearInterval(tick);
+      window.clearTimeout(lateLook);
       if (frame) cancelAnimationFrame(frame);
       setSlotShowsLine(false);
     };

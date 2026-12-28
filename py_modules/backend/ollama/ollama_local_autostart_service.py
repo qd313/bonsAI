@@ -36,6 +36,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from backend.core.failure_words import file_error, pair
 from backend.ollama.local_ollama_setup_service import (
     DEFAULT_BASE,
     OLLAMA_MAX_LOADED_MODELS_DEFAULT,
@@ -159,7 +160,7 @@ def _link_unit_into_default_target(home: Path) -> str:
         if link.is_symlink() or link.exists():
             link.unlink()
     except OSError as exc:
-        return "Could not switch the startup entry on: %s" % exc
+        return pair("Could not switch the startup entry on.", file_error(exc))
 
     unit_path = _unit_path(home)
     try:
@@ -172,7 +173,7 @@ def _link_unit_into_default_target(home: Path) -> str:
         try:
             link.write_text(unit_path.read_text(encoding="utf-8"), encoding="utf-8")
         except OSError as exc:
-            return "Could not switch the startup entry on: %s" % exc
+            return pair("Could not switch the startup entry on.", file_error(exc))
     if not _unit_enabled(home):
         return "The startup entry was written but did not switch on, so it would not start with the Deck."
     return ""
@@ -246,7 +247,7 @@ def _remove_autostart(home: Path) -> dict[str, Any]:
     try:
         unit_path.unlink()
     except OSError as exc:
-        return {"ok": False, "changed": False, "reason": f"Could not remove the startup entry: {exc}"}
+        return {"ok": False, "changed": False, "reason": "Could not remove the startup entry.", "error": file_error(exc)}
     if _systemctl_available():
         try:
             _run_systemctl(["daemon-reload"])
@@ -297,8 +298,9 @@ def _install_autostart(home: Path) -> dict[str, Any]:
         return {"ok": False, "changed": False, "reason": "Refused: the startup folder is not under the home folder."}
     try:
         systemd_dir.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        return {"ok": False, "changed": False, "reason": "The Deck's startup folder can't be written to."}
+    except OSError as exc:
+        reason = "The Deck's startup folder can't be written to."
+        return {"ok": False, "changed": False, "reason": reason, "error": file_error(exc)}
     if not _dir_writable(systemd_dir):
         return {"ok": False, "changed": False, "reason": "The Deck's startup folder can't be written to."}
 
@@ -306,7 +308,7 @@ def _install_autostart(home: Path) -> dict[str, Any]:
     try:
         unit_path.write_text(_unit_file_contents(ollama_bin), encoding="utf-8")
     except OSError as exc:
-        return {"ok": False, "changed": False, "reason": f"Could not write the startup entry: {exc}"}
+        return {"ok": False, "changed": False, "reason": "Could not write the startup entry.", "error": file_error(exc)}
 
     # An enable through systemctl can fail without this code noticing (its return code was
     # not read), leaving the file written with no start-at-login link beside it, so the entry
@@ -314,7 +316,8 @@ def _install_autostart(home: Path) -> dict[str, Any]:
     # reported is what is on disk.
     link_problem = _link_unit_into_default_target(home)
     if link_problem:
-        return {"ok": False, "changed": True, "reason": link_problem}
+        reason, _, error = link_problem.partition("\n\n")
+        return {"ok": False, "changed": True, "reason": reason, "error": error}
     if _systemctl_available():
         # Best effort only: this cannot reach the user bus from here and nothing above
         # depends on it. It is here so a session that DOES have the bus notices the new

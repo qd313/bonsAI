@@ -31,13 +31,14 @@ class FinishedStatusNamesTheAskModeTests(unittest.IsolatedAsyncioTestCase):
 
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    async def _ask_to_completion(self, payload: dict) -> dict:
+    async def _ask_to_completion(self, payload: dict, **answered: object) -> dict:
         async def fast_execute(*_args, **_kwargs):
             return {
                 "success": True,
                 "response": "Keep your distance.",
                 "elapsed_seconds": 0.01,
                 "strategy_checklist": {"title": "T", "items": [{"id": "1", "label": "x"}]},
+                **answered,
             }
 
         with patch.object(Plugin, "_execute_game_ai_request", side_effect=fast_execute):
@@ -67,6 +68,16 @@ class FinishedStatusNamesTheAskModeTests(unittest.IsolatedAsyncioTestCase):
             {"question": "where is the key", "PcIp": "127.0.0.1:11434"}
         )
         self.assertEqual(seen["done"]["ask_mode"], "speed")
+
+    async def test_a_finished_answer_keeps_the_seconds_it_thought(self) -> None:
+        # Without them the screen wrote "Show reasoning · 1 s" until the saved chat was read back.
+        seen = await self._ask_to_completion(
+            {"question": "where is the key", "PcIp": "127.0.0.1:11434"},
+            reasoning_text="The key is under the stairs.", reasoning_seconds=22,
+        )
+        self.assertEqual(seen["done"]["status"], "completed")
+        self.assertEqual(seen["done"]["reasoning_text"], "The key is under the stairs.")
+        self.assertEqual(seen["done"]["reasoning_seconds"], 22)
 
 
 if __name__ == "__main__":

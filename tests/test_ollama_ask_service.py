@@ -16,6 +16,7 @@ install_pwd_stub()
 
 from backend.characters.ai_character_service import build_roleplay_system_suffix_meta  # noqa: E402
 from backend.ask.ollama_ask_service import run_ask_ollama  # noqa: E402
+from no_ai_here import stand_in_for_side_questions  # noqa: E402
 
 
 class _FakePlugin:
@@ -102,6 +103,9 @@ class _SpoilerFakePlugin(_FakePlugin):
 
 class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
     """Ask model fallback advances when the first tag is missing locally."""
+    def setUp(self) -> None:
+        stand_in_for_side_questions(self)
+
 
     async def test_ask_model_fallback_skips_missing_model(self) -> None:
         plugin = _FakePlugin()
@@ -861,6 +865,9 @@ class ChatMemoryReachesTheModelTests(unittest.IsolatedAsyncioTestCase):
     the model: a new question carried the subject of a very recent Strategy or Expert answer and
     nothing else, so a follow-up meant repeating yourself.
     """
+    def setUp(self) -> None:
+        stand_in_for_side_questions(self)
+
 
     async def _ask_with_chat(self, chat_turns):
         from backend.ollama.token_accounting_service import reset_token_accounting
@@ -930,6 +937,9 @@ class ChatMemoryReachesTheModelTests(unittest.IsolatedAsyncioTestCase):
 class GlossaryReachesThePromptTests(unittest.IsolatedAsyncioTestCase):
     """Plan 86 step 3: the running game's tap-to-define words are read from the knowledge library
     and handed to the prompt builder, so the AI is told about them only when there are some."""
+    def setUp(self) -> None:
+        stand_in_for_side_questions(self)
+
 
     async def _words_handed_to_the_prompt(self, found: tuple[str, list[str]]) -> dict[str, Any]:
         handed: dict[str, Any] = {}
@@ -966,6 +976,7 @@ class ChatSummaryWiringTests(unittest.IsolatedAsyncioTestCase):
     """
 
     def setUp(self) -> None:
+        stand_in_for_side_questions(self)
         import tempfile
 
         from backend.chats.chat_slot_service import append_turn, create_slot, load_slot

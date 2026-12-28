@@ -47,7 +47,7 @@ function draw() {
   function Screen() {
     const [words, setWords] = useState("");
     box = words;
-    useQuestionBoxForHeldQuestion({ words, setWords, setPicture: vi.fn() }, true, true);
+    useQuestionBoxForHeldQuestion({ words, setWords, picture: null, setPicture: vi.fn() }, true, true);
     return <MainTabChatTranscript {...chatProps({ chatEndCards: { heldQuestion: useLogQuestionCard(ask) } }, [turn("a", "a"), turn("b", "b")], "b")} />;
   }
   const s = panel.draw(<Screen />, STAMP, names);

@@ -25,6 +25,7 @@ import {
   type PresetPrompt,
 } from "./presets";
 import { fetchSessionRagChipCandidates } from "./sessionRagChipCandidates";
+import { takeChipTurn, useChipReaskTriggers } from "./useChipReaskTriggers";
 import type { BonsaiSessionSurvivalSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
 import type { AppliedResult } from "../../types/bonsaiUi";
 
@@ -57,8 +58,9 @@ export interface SuggestedPromptChips {
 /**
  * Own the three chips and re-roll them when something makes them stale.
  *
- * Five things cause a re-roll, and they are not interchangeable: the first open once
+ * Seven things cause a re-roll, and they are not interchangeable: the first open once
  * settings have loaded, the running game changing, a spoiler setting changing, the developer override being flipped,
+ * the game notes being switched back on or another chat being opened (both in useChipReaskTriggers.ts),
  * and the Ask code asking for a contextual set after a reply. Each has its own guard,
  * because overlapping guards would keep chips drawn from the
  * knowledge base from ever appearing.
@@ -101,6 +103,7 @@ export function useSuggestedPromptChips(
       appId: string,
       appName: string,
       forceRefresh = false,
+      isNewest: () => boolean = () => true,
     ): Promise<SessionRagChipCandidate[]> => {
       if (!a.useLocalKnowledgeBase) {
         ragCandidatesCacheRef.current = { appId, candidates: [] };
@@ -128,6 +131,9 @@ export function useSuggestedPromptChips(
         appId,
         appName,
       });
+      if (!isNewest()) {
+        return candidates; // overtaken (another chat or game): neither kept nor published
+      }
       ragCandidatesCacheRef.current = {
         appId,
         candidates: candidates.map(({ closest: _spent, ...rest }) => rest),
@@ -168,12 +174,17 @@ export function useSuggestedPromptChips(
         mode === "contextual" && category
           ? getContextualPresets(category, 3, { ...samplerOptions, gameRunning: appId !== "" })
           : getRandomPresets(3, samplerOptions);
+      const isNewest = takeChipTurn();
       if (!a.useLocalKnowledgeBase) {
+        // Empties the kept and published note buttons, so another game's cannot come back with the notes.
+        void loadSessionRagCandidates(appId, appName);
         setSuggestedPrompts(staticSeeds);
         return;
       }
-      const candidates = await loadSessionRagCandidates(appId, appName, forceRefresh);
-      applyComposedSuggestedPrompts(staticSeeds, candidates);
+      const candidates = await loadSessionRagCandidates(appId, appName, forceRefresh, isNewest);
+      if (isNewest()) {
+        applyComposedSuggestedPrompts(staticSeeds, candidates);
+      }
     },
     [a.useLocalKnowledgeBase, applyComposedSuggestedPrompts, loadSessionRagCandidates],
   );
@@ -257,6 +268,13 @@ export function useSuggestedPromptChips(
     }
     void Promise.resolve(saveSettingsNow?.()).then(() => reseedSuggestedPrompts("random", undefined, true));
   }, [spoilerSetting, saveSettingsNow, settingsLoaded, reseedSuggestedPrompts]);
+
+  useChipReaskTriggers({
+    notesOn: a.useLocalKnowledgeBase === true,
+    settingsLoaded,
+    saveSettingsNow,
+    reask: () => void reseedSuggestedPrompts("random", undefined, true),
+  });
 
   return {
     lastApplied,

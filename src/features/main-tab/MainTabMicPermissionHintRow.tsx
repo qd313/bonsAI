@@ -31,7 +31,12 @@ import {
   type NavRefHolder,
 } from "../../shared/dpad/navFocusRegistry";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
-import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
+import {
+  FOCUS_RING_BTN_CLASS,
+  FOCUS_RING_INSET_CLASS,
+  FOCUS_RING_WRAP_CLASS,
+  SETTINGS_GLASS_BTN,
+} from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
 type Props = {
@@ -120,6 +125,14 @@ export function MainTabMicPermissionHintRow({ fullBleedRowStyle, onNavigateToPer
     onMoveRight: i === 0 ? stepTo(1) : () => true,
   });
 
+  /*
+   * The frame is drawn inside each edge: this row is the panel's last and starts at its left edge, so a
+   * frame drawn outside a button was cut at the left and at the bottom (seen on the Deck under the Kids lock).
+   */
+  const wrapClass = `bonsai-mic-perm-hint-btn-wrap ${FOCUS_RING_WRAP_CLASS}`;
+  const buttonClass = `${FOCUS_RING_BTN_CLASS} ${FOCUS_RING_INSET_CLASS}`;
+  const buttonStyle = { ...SETTINGS_GLASS_BTN, width: "fit-content" };
+
   return (
     <Focusable
       className="bonsai-mic-perm-hint-row"
@@ -140,25 +153,25 @@ export function MainTabMicPermissionHintRow({ fullBleedRowStyle, onNavigateToPer
       >
         <div>{PERMISSION_DENY_MESSAGES.microphone_access}</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Focusable className="bonsai-mic-perm-hint-btn-wrap" {...(wrapNav(0) as Record<string, unknown>)}>
+          <Focusable className={wrapClass} {...(wrapNav(0) as Record<string, unknown>)}>
             <Button
               focusable
               ref={buttonRefs[0]}
-              className={FOCUS_RING_BTN_CLASS}
+              className={buttonClass}
               onClick={() => onNavigateToPermissions("microphone_access")}
-              style={{ fontSize: textPx(11), padding: "4px 10px", minHeight: 34 }}
+              style={buttonStyle}
             >
               Open Permissions
             </Button>
           </Focusable>
           {onDismiss ? (
-            <Focusable className="bonsai-mic-perm-hint-btn-wrap" {...(wrapNav(1) as Record<string, unknown>)}>
+            <Focusable className={wrapClass} {...(wrapNav(1) as Record<string, unknown>)}>
               <Button
                 focusable
                 ref={buttonRefs[1]}
-                className={FOCUS_RING_BTN_CLASS}
+                className={buttonClass}
                 onClick={() => dismissMicHintKeepingRing(buttonEls, onDismiss)}
-                style={{ fontSize: textPx(11), padding: "4px 10px", minHeight: 34 }}
+                style={buttonStyle}
               >
                 Dismiss
               </Button>

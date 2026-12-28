@@ -26,13 +26,15 @@ import { toaster } from "@decky/api";
 import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { formatSizeGb, type PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
-import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
+import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../../shared/deckyCall";
+import { toastFailure } from "../../../shared/failureToast";
 import { loadSavedIp } from "../../plugin-shell/pluginStorage";
 import { findUnavailableRegistryTags } from "./pullModelFilters";
 import type { CatalogMetadataResponse } from "./PullModelsModal.types";
 import { confirmDownload } from "../../downloads/downloadNotice";
 import { modelPullNotice } from "../../downloads/downloadSites";
 import { textPx } from "../../../styles/textPx";
+import { kidsLocked } from "../../permissions/pressedAllow";
 
 /** "about N GB" from the bundled catalog, or null when any of the models has no size there. */
 function catalogSizeText(tags: readonly string[], catalog: readonly PullModelEntry[]): string | null {
@@ -136,13 +138,14 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
           });
         }
       } catch (e) {
-        toaster.toast({ title: "Pull failed", body: formatDeckyRpcError(e), duration: 5000 });
+        toastFailure("The download did not start", e);
       } finally {
         setPullBusy(false);
       }
     };
 
-    if (modelPolicyTier === "open_source_only") {
+    /* Under the parental lock no box offers to turn "Open source only" off; runPull is refused by the download box. */
+    if (modelPolicyTier === "open_source_only" && !kidsLocked()) {
       const openWeightTags = [...selectedTags].filter((tag) => {
         const entry = mergedCatalog.find((e) => e.tag === tag);
         return entry?.licenseClass === "open_weight";

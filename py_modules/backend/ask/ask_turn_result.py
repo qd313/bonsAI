@@ -2,8 +2,8 @@
 
 Purpose: Every Ask question ends by handing back one dictionary the screen reads: the reply, which
 game it was about, the "Show details" facts and the fields for the answer's side panels. When the
-whole question function fails in the middle, a person still gets a normal-shaped reply (a plain
-"something went wrong" message) with its own "Show details" record, instead of an error the screen
+whole question function fails in the middle, a person still gets a normal-shaped reply (plain
+words and the real error, no_models_reply.py) with its own "Show details" record, instead of an error the screen
 has to guard against. This file builds that failure reply.
 
 Used for: Called by ``run_game_ai_request`` in game_ai_request.py from its error handler.
@@ -17,12 +17,14 @@ went wrong.
 
 from __future__ import annotations
 
+import sys
 from typing import Any, Optional
 
 from backend.answer.transparency_service import (
     build_error_route_snapshot,
     transparency_snapshot_for_chat_slot,
 )
+from backend.ask.no_models_reply import own_error_message
 
 
 async def error_result(
@@ -42,12 +44,10 @@ async def error_result(
     Needs the facts known at the moment of failure (the game and its context may be the originals or
     the ones a named story game replaced them with) and the seconds since the question arrived.
     """
+    words = own_error_message(sys.exc_info()[1])  # called from the failure's own except block
     error_route_snapshot = build_error_route_snapshot(
         raw_question=question,
-        final_response=(
-            "Something went wrong while processing your Ask. "
-            "If this repeats, check the plugin log on the Deck."
-        ),
+        final_response=words,
         app_id=app_id,
         app_name=app_name,
         pc_ip=pc_ip,
@@ -56,10 +56,7 @@ async def error_result(
     await plugin._persist_input_transparency(error_route_snapshot)
     return {
         "success": False,
-        "response": (
-            "Something went wrong while processing your Ask. "
-            "If this repeats, check the plugin log on the Deck."
-        ),
+        "response": words,
         "app_id": app_id,
         "app_name": app_name,
         "app_context": app_context,

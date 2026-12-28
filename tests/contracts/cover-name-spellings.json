@@ -1,0 +1,20 @@
+{
+  "about": "Every spelling of a cover's opening mark that is taken for one, a name with a tail among them, by the back end (spell_cover_names, tests/test_covers_beside_broken_marks.py) and by the screen (spellCoverNames, src/features/spoilers/coversBesideBrokenMarks.test.tsx).",
+  "openers": [
+    "```bonsai_spoiler",
+    "``` bonsai-spoiler",
+    "``` bonsai_spoiler",
+    "```\tbonsai_spoiler",
+    "```BONSAI_SPOILER",
+    "```Bonsai-Spoiler",
+    "````bonsai_spoiler",
+    "~~~bonsai_spoiler",
+    "``` bonsai_spoiler:",
+    "```bonsai_spoilers",
+    "```bonsai-spoiler-1",
+    "```bonsai-spoiler2",
+    "``` BONSAI_SPOILERS:",
+    "~~~bonsai_spoiler_2",
+    "````bonsai-spoilers"
+  ]
+}

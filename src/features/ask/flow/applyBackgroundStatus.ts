@@ -22,7 +22,7 @@
  *
  * How it works: One pass down the status.
  * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn. With
- *    no chat open, a status that names a chat is refused. A status for a chat other than the one on screen
+ *    no chat open, a status that names a chat no longer saved is refused. A status for a chat other than the one on screen
  *    is never painted: while it is pending the quiet values are written instead, and when it finishes the
  *    answer text, the stream and the finished-answer row are left alone and the Strategy Guide picker it
  *    carries is tagged with the chat that asked it. The status's `wait` goes to the line that draws it
@@ -90,6 +90,7 @@ import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkin
 import { readAnswerWay } from "./answerWay";
 import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
+import { isListedChat } from "../../chats/slots/keptChatList";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -102,7 +103,18 @@ export type LastAskContext = {
   shownAs: string;
   /** Auto or Quick when it was picked for this question alone; absent when the saved choice went along. */
   control?: AnswerWay["control"];
+  /** The chat it was asked in; null while none is open. */
+  slotId: string | null;
+  /** Stop or X was pressed for it. */
+  stopped?: boolean;
 };
+
+export const NOTHING_ASKED: LastAskContext = { attachments: null, askMode: null, rawQuestion: "", shownAs: "", slotId: null };
+
+/** The last question, for the chat that is open: another chat's is not looked at, the same words or not. */
+export function lastAskIn(last: LastAskContext, slotId: string | null | undefined): LastAskContext {
+  return last.slotId === (slotId ?? null) ? last : NOTHING_ASKED;
+}
 
 /**
  * What the two desktop-note switches were when the hook last looked, and a finished answer that is waiting
@@ -267,17 +279,16 @@ export function applyBackgroundStatus(
   const payloadSlotId = typeof status.chat_slot_id === "string" ? status.chat_slot_id : null;
   const activeSlotIdNow = args.activeSlotIdRef?.current ?? null;
   /*
-   * With no chat open at all, an answer that names a chat is nobody's on screen: the chat it came
-   * from was deleted or is not the one remembered. The panel is rebuilt as the Delete chat box
-   * closes and this read runs on every start, so the answer the back end still held came back
-   * under a blank question, drawn as "..." (the last chat deleted). The safer
-   * rule is to refuse it, finished or pending: a chat to put the answer in always exists before a
-   * question is sent (`ensureActiveSlotForAsk`), and an answer asked with no chat carries no
-   * `chat_slot_id`, so it is not refused. Only when the hook was given the chat pointer at all.
+   * With no chat open, an answer that names a chat no longer saved is nobody's: the panel is rebuilt as the
+   * Delete chat box closes and this read runs on every start, so the answer the back end still held came
+   * back under a blank question, drawn as "..." (the last chat deleted). Refused, finished or pending. One
+   * that names a saved chat means the person is on a new chat (the +) while that chat's answer is written:
+   * it is another chat's, as below. An answer asked with no chat carries no `chat_slot_id`, so it is not
+   * refused. Only when the hook was given the chat pointer at all.
    */
-  if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow) return;
+  if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow && !isListedChat(payloadSlotId)) return;
   const paintsForeignSlot = Boolean(
-    payloadSlotId && activeSlotIdNow && payloadSlotId !== activeSlotIdNow,
+    payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );
   receiveAnswerWait(status.wait);
 
@@ -403,20 +414,27 @@ export function applyBackgroundStatus(
     const cancelledBody = isStopNoticeResponse(cancelledText) ? "" : cancelledText;
     setIsStreamSettling(false);
     setIsStreamingPreview(false);
-    setAskStopped(true);
-    setOllamaContext({
-      ...statusGame,
-      asked_entity: status.strategy_spoiler_asked_entity ?? "",
-      rest_missing: restMissing,
-      ...linesAboveAnswer(status),
-    });
+    /* The stop and the kept words are the asking chat's, and it has them saved. Another chat on screen gets no line, none
+       of the words, and keeps its own newest answer. */
+    if (!paintsForeignSlot) {
+      setAskStopped(true);
+      setOllamaContext({
+        ...statusGame,
+        asked_entity: status.strategy_spoiler_asked_entity ?? "",
+        rest_missing: restMissing,
+        ...linesAboveAnswer(status),
+      });
+    }
     setIsAsking(false);
-    setShortcutSetupVariant(null);
-    setOllamaResponse(cancelledBody);
-    setLastApplied(null);
-    setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
-    setLastExchange(null);
-    clearAnswerExtras();
+    setIsForeignPendingAsk(false);
+    if (!paintsForeignSlot) {
+      setShortcutSetupVariant(null);
+      setOllamaResponse(cancelledBody);
+      setLastApplied(null);
+      setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
+      setLastExchange(null);
+      clearAnswerExtras();
+    }
     pendingArchiveTurnRef.current = null;
     pendingThreadQuestionDisplayRef.current = null;
     void refreshInputTransparency();
@@ -541,7 +559,7 @@ export function applyBackgroundStatus(
               disc && typeof disc === "object" && typeof (disc as ModelPolicyDisclosurePayload).model === "string"
                 ? (disc as ModelPolicyDisclosurePayload).model
                 : null,
-            attachments: lastAskContextRef.current.attachments ?? undefined,
+            attachments: lastAskIn(lastAskContextRef.current, args.activeSlotIdRef?.current).attachments ?? undefined,
             spoilerConsentEffective: status.strategy_spoiler_consent_effective ?? false,
             askMode: requestAskMode,
             appName: status.app_name ?? "",

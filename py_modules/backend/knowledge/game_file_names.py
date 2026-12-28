@@ -32,13 +32,30 @@ _TAG = (
 _TRAILING_FILE_TAG = re.compile(rf"\s*(?:\((?:{_TAG})\)|\[(?:{_TAG}|!|[abfo]\d*)\])\s*$", re.IGNORECASE)
 
 
+# Three plain names that another game shares, and only the region tells the two apart: the US
+# "Final Fantasy III" and "II" are later games renumbered, and the Japanese "Super Mario Bros. 2" is not
+# the one sold elsewhere. These keep their tag, so a note kept under the plain name never reaches them.
+_TAG_MEANS_ANOTHER_GAME = {
+    "final fantasy iii": frozenset({"usa", "us", "u"}),
+    "final fantasy ii": frozenset({"usa", "us", "u"}),
+    "super mario bros. 2": frozenset({"japan", "jp", "j"}),
+    "super mario bros 2": frozenset({"japan", "jp", "j"}),
+}
+
+
 def without_file_tags(name: str) -> str:
-    """``name`` with the file tags at its end removed, one after another."""
+    """``name`` with the file tags at its end removed, one after another. The three names whose tag
+    says which game it is come back as they were given."""
+    bare = name
     while True:
-        cut = _TRAILING_FILE_TAG.sub("", name)
-        if cut == name:
-            return name
-        name = cut
+        cut = _TRAILING_FILE_TAG.sub("", bare)
+        if cut == bare:
+            break
+        bare = cut
+    telling = _TAG_MEANS_ANOTHER_GAME.get(bare.strip().lower())
+    if telling and telling.intersection(re.split(r"[^a-z0-9]+", name[len(bare):].lower())):
+        return name
+    return bare
 
 
 # "Legend of Zelda, The - Ocarina of Time": the article sits after the first part of the name,

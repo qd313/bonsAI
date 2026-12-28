@@ -1,0 +1,43 @@
+<style>
+/* Board 25, tab 3. Every name starts with s3. All numbers are the plugin's own (pullModelsStylesheet.ts), the pop-up's are measured on a Deck picture. */
+.v.s3 { padding: 6px 4px 8px; background: #0e141b; position: relative; overflow: hidden; }
+.v.s3.bare { padding: 0; border: 0; background: none; }
+.v.s3.fade::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 26px; background: linear-gradient(90deg, rgba(14,20,27,0), #0e141b); pointer-events: none; }
+.v.s3.list { height: 211px; padding: 0 0 0 1px; }
+.s3-title { display: flex; align-items: center; gap: 13px; padding: 2px 4px 7px; white-space: nowrap; }
+.s3-title b { font-size: 20px; font-weight: 700; color: #fff; } .s3-title span { font-size: 11px; line-height: 15px; color: #b8cce0; } .s3-title em { font-style: normal; font-weight: 700; color: #fbbf24; }
+.s3-again { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; padding: 0 0 5px; font-size: 10px; color: #9fb7d5; white-space: nowrap; }
+.s3-again span { padding: 5px 8px 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); font-size: 9px; color: #dce8f4; }
+.s3-row { display: grid; gap: 4px; align-items: center; padding: 5px 4px; min-height: 34.7px; border-bottom: 1px solid rgba(72,98,124,.22); border-left: 2px solid transparent; }
+.s3-row.tv { width: 420px; grid-template-columns: 26px 155px 92px 120px; } .s3-row.own { width: 440px; grid-template-columns: 26px 177px 92px 120px; }
+.s3-row.pc { grid-template-columns: 26px minmax(0, 1fr) 64px; }
+.s3-row.here { border-left-color: rgba(156,231,255,.45); }
+.s3-head { min-height: 26px; font-size: calc(10px * var(--s)); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8fa8c4; border-bottom-color: rgba(72,98,124,.45); }
+.s3-head > :first-child { letter-spacing: min(.05em, calc(.5px - 3px * (var(--s) - 1))); white-space: nowrap; justify-self: center; }
+.s3-pull { display: grid; place-items: center; font-size: 10px; color: #6b7c90; }
+.s3-check { width: 24px; height: 24px; border-radius: 3px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.28); }
+.s3-star { font-size: 14px; color: #fcd34d; } .s3-none { font-size: 14px; font-weight: 700; color: #9ce7ff; }
+.s3-q { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 3px; background: none; color: #fbbf24 !important; font-size: 14px !important; font-weight: 700 !important; cursor: pointer; position: relative; }
+.s3-q::after { content: ""; position: absolute; inset: -5px -9px; }
+.s3-model { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; min-width: 0; }
+.s3-name { font-size: calc(10px * var(--s)); line-height: 1.3; font-weight: 700; color: #f0f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s3-slot { width: 48px; display: flex; } .s3-slot i { font-style: normal; font-size: calc(9px * var(--s)); line-height: 1.2; min-height: 21px; padding: 3px 6px; border-radius: 4px; border: 1px solid rgba(74,222,128,.45); background: rgba(255,255,255,.06); color: #bbf7d0; }
+.s3-slot i.amber { width: min-content; min-width: 42px; min-height: 0; padding: 1px; font-size: calc(8px * var(--s)); line-height: 1.1; text-align: center; border-color: rgba(251,191,36,.55); color: #fde68a; }
+.s3-size { font-size: calc(9px * var(--s)); color: #9fb7d5; } .s3-good { font-size: calc(9.5px * var(--s)); line-height: 1.15; color: #9fb7d5; }
+.s3-row.dim .s3-name, .s3-row.dim .s3-size, .s3-row.dim .s3-good { opacity: .5; }
+.s3-try { display: flex; align-items: center; gap: 3px; } .s3-try b { width: 14px; text-align: center; font-size: 11px; color: #fcd34d; }
+.s3-try i { width: 22px; height: 22px; display: grid; place-items: center; font-style: normal; font-size: 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #dce8f4; }
+.v .s3-group { margin: 2px 0 1px 4px; font-size: calc(10px * var(--s)); line-height: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8fa8c4; white-space: nowrap; }
+.v .s3-note { padding: 8px 6px 2px; font-size: 10px; line-height: 1.35; color: #fbbf24; }
+.s3-switch { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 4px 2px; padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); font-size: 11px; color: #dce8f4; }
+.s3-switch u { width: 27px; height: 14px; border-radius: 7px; background: #1a9fff; position: relative; } .s3-switch u::after { content: ""; position: absolute; right: 1px; top: 1px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+/* A: two lines lean a point into the row's own space above and below, as the words of "Good for" do today */
+.s3.two .s3-name { white-space: normal; overflow-wrap: anywhere; line-height: 12.5px; margin: -1px 0; }
+/* B: the size at which the longest name fits on a TV */
+.s3.tiny .s3-name { font-size: 8.5px; }
+.s3-pop { padding: 6px 14px 8px; border-top: 1px solid #1c232c; background: #121920; display: grid; gap: 2px; }
+.s3-pop b { font-size: 11px; font-weight: 700; color: #fff; } .s3-pop span { max-width: 274px; font-size: 11.7px; line-height: 1.3; color: #b4bcc4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s3-pop.in { animation: s3-in .35s ease-out; }
+@keyframes s3-in { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s3-pop.in { animation: none; } }
+</style>

@@ -52,6 +52,7 @@ def append_kb_notes_footers(
     notes_held_back: bool = False,
     carried_hold_back: bool = False,
     whole_answer_covered: bool = False,
+    asks_from_steam: bool = False,
 ) -> str:
     """``response_text`` with whichever of the three notes footers this turn earns appended.
 
@@ -73,6 +74,9 @@ def append_kb_notes_footers(
     ``whole_answer_covered``: the caller has just put the whole answer inside an ending question's
     cover. The line then stands above the cover and nothing is added under it. An answer that came back empty
     was not covered, so the text must also open with the cover. A cover the model wrote itself is not this one.
+
+    ``asks_from_steam``: an achievement question whose ask Steam's own words told. "Not in my notes" then
+    says so (board 25, tab 6).
 
     A checklist alone gets no line: no answer bubble is drawn to put it in.
     """
@@ -128,7 +132,7 @@ def append_kb_notes_footers(
     if whole_answer_covered and response_text.startswith("```bonsai-spoiler\n"):
         return put_notes_line_above_cover(
             response_text, not_in_notes=show_not_in_notes, no_close_match=show_no_close_match,
-            no_notes_for_game=show_no_notes_for_game)
-    response_text = append_not_in_notes_notice(response_text, show_not_in_notes)
+            no_notes_for_game=show_no_notes_for_game, asks_from_steam=asks_from_steam)
+    response_text = append_not_in_notes_notice(response_text, show_not_in_notes, asks_from_steam=asks_from_steam)
     response_text = append_no_close_match_notice(response_text, show_no_close_match)
     return append_no_notes_for_game_notice(response_text, show_no_notes_for_game)

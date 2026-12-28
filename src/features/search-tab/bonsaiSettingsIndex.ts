@@ -33,8 +33,10 @@ export type BonsaiSettingEntry = {
   /** The folded section's id in that tab's fold table. */
   section: string;
   /**
-   * The row inside the section. A row whose control registers itself with bonsaiSettingRowNav (bonsaiSettingJump.ts)
-   * gets the ring; any other row gets it on its section's line. For a permission this is the switch's focus id.
+   * The row inside the section. The row's control must register itself with bonsaiSettingRowNav (bonsaiSettingJump.ts
+   * sends the ring there; SearchTab.bonsaiRows.test.tsx fails for a row that does not). "permissions-line" and
+   * "about-line" name no control on purpose: the ring goes onto the section's line. A row that is not drawn just now
+   * (Find LAN with the AI on this Deck) gets the line too. For a permission this is the switch's focus id.
    */
   row: string;
 };
@@ -62,14 +64,14 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: PERMISSION_TOGGLE_LABELS.microphone_access, words: ["voice input (microphone)", "mic", "speech", "permission"], ...PERMISSIONS_PLACE, row: "microphone_access" },
   { label: PERMISSION_TOGGLE_LABELS.internet_downloads, words: ["internet", "download", "downloads", "online", "permission"], ...PERMISSIONS_PLACE, row: "internet_downloads" },
   { label: "Show Developer tab", words: ["developer", "dev", "logs", "advanced", "export", "tuning"], tab: "settings", section: "data", row: "developer-tab" },
-  { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-cache" },
+  { label: "Clear session", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-cache" },
   { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-all-data" },
   { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
   { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },
 
   { label: "Run the AI on this Deck", words: ["run ai on this deck", "ai & models", "ai and models", "ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
   { label: "Start the AI with the Deck", words: ["autostart", "startup", "boot", "launch", "start the ai", "ollama"], tab: "ollama", section: "where", row: "autostart" },
-  { label: "Install Ollama", words: ["install", "update", "setup", "set up", "engine", "update ai", "update ai & models", "update the ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
+  { label: "Install Ollama", words: ["install", "update", "repair", "setup", "set up", "engine", "update ai", "update ai & models", "update the ai", "ollama"], tab: "ollama", section: "where", row: "install-ollama" },
   { label: "Test connection to Ollama", words: ["test", "connection", "reachable", "ping", "ollama"], tab: "ollama", section: "where", row: "test-connection" },
   { label: "Find Ollama on your network", words: ["find", "lan", "network", "mdns", "discover", "address", "host", "home pc", "wifi", "ollama"], tab: "ollama", section: "where", row: "find-on-lan" },
   { label: "Use the knowledge base", words: ["use local knowledge base", "knowledge base (offline)", "download knowledge base", "update knowledge base", "use the game notes", "game notes", "notes library", "knowledge library", "knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },

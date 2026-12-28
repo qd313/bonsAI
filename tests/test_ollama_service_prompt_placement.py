@@ -135,6 +135,20 @@ class OllamaServicePromptPlacementTests(OllamaServiceHelpers, unittest.TestCase)
         i_mode = prompt.index("STRATEGY GUIDE MODE (active")
         self.assertLess(i_mode, i_kb)
 
+    def test_the_open_source_only_suggestion_gets_the_licence_facts(self):
+        """The suggestion's words are the switch's name, so the facts must come with them."""
+        prompt = build_system_prompt(
+            question="What does “Open source only” allow?",
+            app_id="",
+            app_name="",
+            normalized_attachments=[],
+            prepared_images=[],
+            lookup_app_name=lambda _app_id: "",
+            lookup_screenshot_vdf_metadata=lambda _path: {},
+            ask_mode="speed",
+        )
+        self.assertIn("MODEL LICENCES (bonsAI)", prompt)
+
     def test_build_system_prompt_includes_model_policy_tiers_explainer(self):
         """Chip / paraphrases about Model policy get tier + FOSS vs open-weight vs proprietary guidance."""
 

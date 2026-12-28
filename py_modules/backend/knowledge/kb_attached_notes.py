@@ -40,6 +40,7 @@ from backend.knowledge.knowledge_base_service import (
 )
 from backend.knowledge.knowledge_base_cards import _omitted_note
 from backend.spoilers.name_in_place_titles import names_inside
+from backend.spoilers.ordinary_word_names import OrdinaryWordName
 
 # Matches one card's own header line the way knowledge_base_service.py's `_card_lines` writes it:
 # either "\n[Tip: Name] (trust: tier)\n" for a troubleshooting tip, or
@@ -215,8 +216,13 @@ def names_only_notes(protected_names: list[str]) -> list[dict[str, Any]]:
 
     The screen lists no note on such a turn, so it had no names either and opened a cover that named the thing
     asked about together with a hidden boss. It draws nothing for these (kbNoteUsedByAnswer.ts), and a saved
-    chat keeps them (chat_slot_service.py)."""
-    notes = [{"name": name, "kind": "", "card": "", "names_only": True} for name in protected_names]
+    chat keeps them (chat_slot_service.py). ``everyday_word`` marks a name that is here only because the game has a
+    boss by that everyday word: a later follow-up does not take him for what the chat was about."""
+    notes = [
+        {"name": name, "kind": "", "card": "", "names_only": True,
+         **({"everyday_word": True} if isinstance(name, OrdinaryWordName) else {})}
+        for name in protected_names
+    ]
     mark_spoiler_protected_notes(notes, list(protected_names))
     return notes
 

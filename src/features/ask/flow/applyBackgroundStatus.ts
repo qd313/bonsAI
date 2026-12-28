@@ -21,7 +21,9 @@
  *           and refs it is given. It never decides what a question may say; that happens on the back end.
  *
  * How it works: One pass down the status.
- * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn. With
+ * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn, or
+ *    one that says the answer was over before the Stop reached it: `completed` for the chat on screen,
+ *    `completed` or `failed` for another. With
  *    no chat open, a status that names a chat no longer saved is refused. A status for a chat other than the one on screen
  *    is never painted: while it is pending the quiet values are written instead, and when it finishes the
  *    answer text, the stream and the finished-answer row are left alone and the Strategy Guide picker it
@@ -260,16 +262,6 @@ export function applyBackgroundStatus(
   );
 
   /*
-   * After Stop, only `cancelled` may still touch this turn. The poll is left running on purpose
-   * so the kept draft can arrive, but a `completed`/`failed` result that was already in flight
-   * must not resurrect the answer the user just stopped — and a `pending` one must not put the
-   * spinner back. The loop re-arms only while pending, so terminal statuses end it either way.
-   */
-  if (stopRequestedRef.current && status.status !== "cancelled") {
-    return;
-  }
-
-  /*
    * Which slot these tokens belong to. Until the backend started sending `chat_slot_id`
    * the frontend could not tell, so cycling slots mid-stream painted slot A's answer into
    * slot B. When it is foreign we actively write the quiet values rather than merely
@@ -290,6 +282,27 @@ export function applyBackgroundStatus(
   const paintsForeignSlot = Boolean(
     payloadSlotId && args.activeSlotIdRef && payloadSlotId !== activeSlotIdNow,
   );
+
+  /*
+   * After Stop, only `cancelled` may still touch this turn. The poll is left running on purpose
+   * so the kept draft can arrive, but a `failed` result that was already in flight must not
+   * replace the answer the user just stopped — and a `pending` one must not put the spinner back.
+   * The loop re-arms only while pending, so terminal statuses end it either way.
+   *
+   * `completed` is the exception. The back end never writes it once it has stopped a question, so
+   * it means the answer was finished, and saved whole in its chat, before the Stop got there. The
+   * words may still have been typing out. Ignored, "Stopped — partial answer kept." stood over the
+   * whole answer with nothing to press under it, until the panel was opened again.
+   *
+   * For another chat than the one on screen a `failed` one gets through too: nothing of it is drawn
+   * here, and ignored, that chat went on counting as being written, with no "new answer" mark.
+   */
+  if (stopRequestedRef.current && status.status !== "cancelled") {
+    const overElsewhere = paintsForeignSlot && status.status === "failed";
+    if (status.status !== "completed" && !overElsewhere) return;
+    stopRequestedRef.current = false;
+    if (!paintsForeignSlot) setAskStopped(false);
+  }
   receiveAnswerWait(status.wait);
 
   if (status.status === "pending") {
@@ -319,7 +332,9 @@ export function applyBackgroundStatus(
       setIsStreamSettling(false);
       setLastApplied(null);
       setElapsedSeconds(null);
-      clearAnswerExtras();
+      /* Not clearAnswerExtras(): the choice buttons are this chat's own, and stay. */
+      setModelPolicyDisclosure(null);
+      setPresetCarouselInject(null);
       return;
     }
     /*
@@ -568,21 +583,19 @@ export function applyBackgroundStatus(
             way: readAnswerWay(status.answer_plan),
           });
         }
-        lastStrategyAskQuestionRef.current = q;
         /*
-         * Tag the payload with the slot that asked it, whether or not that is the slot on
-         * screen right now: a Strategy branch block from slot A's poll would otherwise paint
-         * straight into the shared state and show up in slot B, because this write (unlike
-         * `setLastExchange` just above) never checks `paintsForeignSlot`.
-         * The exposed value below hides it again the moment the owner and the active slot
-         * disagree, so it reappears correctly if the user switches back to slot A instead
-         * of leaking into whichever slot happens to be on screen when the poll lands.
+         * The choice buttons, and the question a press on one quotes, are the chat on screen's. Another
+         * chat's answer writes neither: its own are saved with it and read back when it is opened. The
+         * slot that asked is noted with them, so a chat changed to without a reload hides them.
          */
-        const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
-        if (branchesForThisSlot) {
-          strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
+        if (!paintsForeignSlot) {
+          lastStrategyAskQuestionRef.current = q;
+          const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
+          if (branchesForThisSlot) {
+            strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
+          }
+          setStrategyGuideBranches(branchesForThisSlot);
         }
-        setStrategyGuideBranches(branchesForThisSlot);
         const checklistPayload = normalizeStrategyChecklist(status.strategy_checklist, status);
         /*
          * The mode the REQUEST ran under, not the mode the panel is showing now.
@@ -632,15 +645,20 @@ export function applyBackgroundStatus(
           }
         }
       } else {
-        setLastExchange(null);
-        setStrategyGuideBranches(null);
-        pendingArchiveTurnRef.current = null;
+        /* The answer on screen, its rating row and its choice buttons are this chat's: another chat's takes none. */
+        if (!paintsForeignSlot) {
+          setLastExchange(null);
+          setStrategyGuideBranches(null);
+          pendingArchiveTurnRef.current = null;
+        }
         pendingThreadQuestionDisplayRef.current = null;
       }
     } else {
-      setLastExchange(null);
-      clearAnswerExtras();
-      pendingArchiveTurnRef.current = null;
+      if (!paintsForeignSlot) {
+        setLastExchange(null);
+        clearAnswerExtras();
+        pendingArchiveTurnRef.current = null;
+      }
       pendingThreadQuestionDisplayRef.current = null;
     }
     void refreshInputTransparency();

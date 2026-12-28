@@ -545,9 +545,17 @@ export function useBonsaiAskOrchestration(
     setExpandedTurnKey((prev) => (prev === key ? null : key));
   }, []);
 
-  const onBackgroundPollError = useCallback((e: unknown) => {
+  const onBackgroundPollError = useCallback((e: unknown, askedIn: string | null) => {
+    /* The failure is the asking chat's. With another chat on screen nothing is painted here: the checks go on, and it
+       is said once that chat is open again. */
+    if (askedIn && args.activeSlotIdRef && askedIn !== args.activeSlotIdRef.current) {
+      setIsForeignPendingAsk(true);
+      return true;
+    }
     const msg = formatDeckyRpcError(e);
     args.onExternalFailure?.("background_poll", msg);
+    args.onGeneratingSlotChange?.(null);
+    setIsForeignPendingAsk(false);
     setIsAsking(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
@@ -561,6 +569,7 @@ export function useBonsaiAskOrchestration(
     setShortcutSetupVariant(null);
     pendingArchiveTurnRef.current = null;
     pendingThreadQuestionDisplayRef.current = null;
+    return false;
   }, [args, syncOllamaContextFromRunningApp]);
 
   // --- Background status polling (useBackgroundGameAi) ---
@@ -614,6 +623,15 @@ export function useBonsaiAskOrchestration(
     return callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => undefined);
   };
   const clearUnifiedInput = useCallback(() => {
+    /* Words typed in another chat than the one being answered: the X clears the box and nothing else. Stop, beside it,
+       still ends that answer. With nothing typed there is no X on screen. */
+    if (isAsking && isForeignPendingAsk && args.unifiedInput.trim()) {
+      cancelAskOnItsWay();
+      args.setUnifiedInput("");
+      args.setNavigationMessage("");
+      args.setSelectedAttachment(null);
+      return;
+    }
     if (isAsking) {
       /* Ask-bar ✕ while a request is in flight: abort the backend too (it only reset UI state
          before, so Ollama kept generating — the "x doesn't stop it" regression). */
@@ -696,7 +714,7 @@ export function useBonsaiAskOrchestration(
     setLastApplied(null);
     setElapsedSeconds(null);
     setShowSlowWarning(false);
-    clearAnswerExtras();
+    if (!isForeignPendingAsk) clearAnswerExtras(); // else they are this chat's own choice buttons
     setShortcutSetupVariant(null);
   }, [args, invalidateRequests, isForeignPendingAsk, syncOllamaContextFromRunningApp]);
 
@@ -1166,7 +1184,7 @@ export function useBonsaiAskOrchestration(
         if (ip.trim().length > 0) {
           args.saveIp(ip);
         }
-        startBackgroundStatusPolling(seq, q);
+        startBackgroundStatusPolling(seq, q, thisAsk.slotId);
       } catch (e: unknown) {
         if (!isRequestActive(seq)) return;
         const msg = formatDeckyRpcError(e);

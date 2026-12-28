@@ -46,6 +46,7 @@ import { buildQuestionBubbleSection } from "../../features/answer/transcript/que
 import { buildAnswerBubbleSection } from "../../features/answer/bubble/answerBubble";
 import { buildChatDetailsTextSection } from "../../features/answer/details/chatDetailsText";
 import { buildReplyRatingChoicesSection } from "../../features/answer/reply-actions/replyRatingChoices";
+import { buildGreyedChoiceSection } from "../../features/strategy/greyedChoiceStyle";
 import { textPx } from "../textPx";
 
 /*
@@ -300,6 +301,7 @@ ${buildChatDetailsTextSection()}
           opacity: 0.45 !important;
           cursor: default !important;
         }
+${buildGreyedChoiceSection()}
         .bonsai-scope button.bonsai-chat-secondary-btn--selected {
           border-color: var(--bonsai-chat-ai-bubble-border, rgba(46, 135, 83, 0.55)) !important;
           color: #dce8f4 !important;

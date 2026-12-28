@@ -872,7 +872,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   /* The boss of the newest answer is beaten ("I beat ..."): its steps and choices are closed, and it is not rated again. */
   const newestWorked = !showLiveTurn && newestArchivedTurn?.worked === true;
   const strategyBranchesReady =
-    !isAsking &&
+    (!isAsking || isForeignPendingAsk) && /* another chat's answer takes nothing from this one */
     !newestWorked &&
     Boolean(strategyGuideBranches?.options.length) &&
     Boolean(onStrategyBranchPick);
@@ -1083,7 +1083,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
             <BonsaiChatSecondaryButton
               key={`sg-branch-${opt.id}-${idx}`}
               className="bonsai-strategy-branch-btn"
-              onClick={() => onStrategyBranchPick(opt)}
+              /* Greyed while another chat is answered, as Retry is: a press would ask the AI. Still a stop. */
+              disabled={isAsking}
+              {...(isAsking ? { "data-bonsai-greyed": true } : {})}
+              onClick={() => (isAsking ? undefined : onStrategyBranchPick(opt))}
               style={{
                 width: "100%",
                 minHeight: 36,

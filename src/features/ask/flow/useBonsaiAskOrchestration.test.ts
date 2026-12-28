@@ -1139,17 +1139,18 @@ describe("useBonsaiAskOrchestration", () => {
     it("stops applying poll results after cancelling", async () => {
       vi.useFakeTimers();
       setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 5 }));
-      // Completes only *after* Stop, which is the case this guards: a terminal result already in
-      // flight when the user pressed Stop must not land on the turn they ended.
+      // Fails only *after* Stop, which is the case this guards: a result already in flight when the
+      // user pressed Stop must not land on the turn they ended. A finished answer is the exception
+      // (useBonsaiAskOrchestration.stopAtTheEnd.test.tsx): it was whole before the Stop got there.
       let stopped = false;
       setRpcHandler("get_background_game_ai_status", () =>
         stopped
           ? {
               ...idleBackgroundStatusFixture(),
-              status: "completed",
+              status: "failed",
               question: "q",
               request_id: 5,
-              success: true,
+              success: false,
               response: "answer that arrived too late",
             }
           : { ...idleBackgroundStatusFixture(), status: "pending", question: "q", request_id: 5 }
@@ -1179,7 +1180,7 @@ describe("useBonsaiAskOrchestration", () => {
         await vi.advanceTimersByTimeAsync(5000);
       });
 
-      // A completed result already in flight must not resurrect the answer the user stopped.
+      // A failed result already in flight must not replace the answer the user stopped.
       expect(result.current.ollamaResponse).not.toContain("arrived too late");
       expect(result.current.askStopped).toBe(true);
       vi.useRealTimers();
@@ -2277,9 +2278,21 @@ describe("strategyGuideBranches stays with the slot that asked (CHAT-SLOTS-V3-05
 
     expect(result.current.strategyGuideBranches).toBeNull();
 
-    // Switching back to slot A brings its own branch block back — it was never lost, just
-    // not slot B's to show.
-    activeSlotIdRef.current = "slot-a";
+    // Back on slot A its block comes from its saved chat, as a chat change reads it (the live answer
+    // is blanked, then the saved newest one is handed in). Nothing of A's was written over B's screen.
+    const branches = {
+      question: "Where are you at in Ravenholm?",
+      options: [{ id: "a", label: "Just starting in the town area" }],
+    };
+    act(() => {
+      activeSlotIdRef.current = "slot-a";
+      result.current.resetLiveAskPresentation();
+      result.current.restoreLastExchangeFromSavedChat({
+        question: "where am i in ravenholm",
+        answer: "You're past the church.",
+        strategyGuideBranches: branches,
+      });
+    });
     rerender();
 
     expect(result.current.strategyGuideBranches?.question).toBe("Where are you at in Ravenholm?");

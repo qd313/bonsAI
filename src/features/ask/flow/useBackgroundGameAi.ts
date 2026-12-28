@@ -6,7 +6,9 @@
  * checks in on it, about once a second (faster, several times a second,
  * while the answer's text is actively streaming in), until it is finished
  * or has failed. Each check hands what it learned to a function the caller
- * supplies, which turns it into what the screen actually shows.
+ * supplies, which turns it into what the screen actually shows. A check that
+ * itself fails is handed over too, with the chat that asked; the caller says
+ * whether to go on checking.
  *
  * Used for: useBonsaiAskOrchestration, right after it hands a question to
  * the back end.
@@ -39,7 +41,8 @@ export const BACKGROUND_STREAM_POLL_MS = 150;
  */
 export function useBackgroundGameAi(
   applyBackgroundStatusToUi: (status: BackgroundRequestStatus, fallbackQuestion?: string) => void,
-  onPollError: (error: unknown) => void,
+  /** True back: go on checking. The chat that asked is not on screen, and the failure waits until it is. */
+  onPollError: (error: unknown, askedIn: string | null) => boolean | void,
   streamPollMs?: () => number,
 ) {
   const streamPollMsRef = useRef(streamPollMs);
@@ -70,8 +73,14 @@ export function useBackgroundGameAi(
   }, [clearBackgroundPollTimer]);
 
   const startBackgroundStatusPolling = useCallback(
-    (seq: number, fallbackQuestion: string = "") => {
+    (seq: number, fallbackQuestion: string = "", chatSlotId: string | null = null) => {
       clearBackgroundPollTimer();
+      /* The chat the question was asked in, and what failed at a check that nothing has answered since. */
+      let askedIn = chatSlotId;
+      let failure: unknown = null;
+      const checkAgainIn = (delayMs: number) => {
+        backgroundPollTimerRef.current = window.setTimeout(() => void pollOnce(), delayMs);
+      };
 
       const pollOnce = async () => {
         if (!isRequestActive(seq)) return;
@@ -81,6 +90,10 @@ export function useBackgroundGameAi(
             []
           );
           if (!isRequestActive(seq)) return;
+          /* Checks failed, and now there is no question to ask after (the back end started over): that failure stands. */
+          if (failure !== null && status.status === "idle") throw failure;
+          failure = null;
+          askedIn = status.chat_slot_id || askedIn;
           applyBackgroundStatusToUi(status, fallbackQuestion);
 
           if (status.status === "pending") {
@@ -94,13 +107,12 @@ export function useBackgroundGameAi(
               status.streaming === true
                 ? (streamPollMsRef.current?.() ?? BACKGROUND_STREAM_POLL_MS)
                 : BACKGROUND_STATUS_POLL_MS;
-            backgroundPollTimerRef.current = window.setTimeout(() => {
-              void pollOnce();
-            }, delayMs);
+            checkAgainIn(delayMs);
           }
         } catch (e: unknown) {
           if (!isRequestActive(seq)) return;
-          onPollError(e);
+          failure = e;
+          if (onPollError(e, askedIn)) checkAgainIn(BACKGROUND_STATUS_POLL_MS);
         }
       };
 

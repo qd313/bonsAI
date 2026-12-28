@@ -287,10 +287,10 @@ const SCENARIOS: Scenario[] = [
   { name: "cancelled, a later part failed in a chat that is not on screen", chat: "slot-a", steps: [{ apply: status({ status: "cancelled", success: false, response: "The first part.", rest_missing: "lost", low_memory: LOW_MEMORY, chat_slot_id: "slot-b" }) }] },
   { name: "cancelled by Stop, in a chat that is not on screen", chat: "slot-a", steps: [{ apply: status({ status: "cancelled", success: false, response: "Keep your", chat_slot_id: "slot-b" }) }] },
   {
-    name: "after Stop, a late finished and a late pending are ignored and the cancelled one lands",
+    name: "after Stop, a late failed and a late pending are ignored and the cancelled one lands",
     steps: [
       { press: "stop" },
-      { apply: finished() },
+      { apply: status({ status: "failed", success: false, response: "Could not reach the AI." }) },
       { apply: pending() },
       { apply: status({ status: "cancelled", success: false, partial_response: "Keep your", response: "Keep your" }) },
     ],
@@ -299,6 +299,11 @@ const SCENARIOS: Scenario[] = [
   { name: "streaming, then failed", steps: [{ apply: streaming() }, { apply: status({ status: "failed", success: false, response: "Lost it." }) }] },
   { name: "streaming, then finished in a chat that is not on screen", chat: "slot-a", steps: [{ apply: streaming({ chat_slot_id: "slot-a" }) }, { apply: everything({ chat_slot_id: "slot-b" }) }] },
   { name: "streaming, then cancelled", steps: [{ apply: streaming() }, { apply: status({ status: "cancelled", success: false, partial_response: "Keep your distance and", response: "Keep your distance and" }) }] },
+  /* New scenarios go at the end: each status takes the next request number as this list is built. */
+  { name: "after Stop, an answer that had already finished lands as finished", steps: [{ press: "stop" }, { apply: finished() }] },
+  { name: "after Stop, a finished answer of another chat is counted as finished there", chat: "slot-a", steps: [{ press: "stop" }, { apply: finished({ chat_slot_id: "slot-b" }) }] },
+  { name: "completed, no question text anywhere, in a chat that is not on screen", chat: "slot-a", steps: [{ apply: finished({ question: "", chat_slot_id: "slot-b" }) }] },
+  { name: "after Stop, a failed answer of another chat ends its waiting", chat: "slot-a", steps: [{ press: "stop" }, { apply: status({ status: "failed", success: false, response: "Could not reach the AI.", chat_slot_id: "slot-b" }) }] },
 ];
 
 function makeArgs(over: Partial<UseBonsaiAskOrchestrationArgs>): UseBonsaiAskOrchestrationArgs {

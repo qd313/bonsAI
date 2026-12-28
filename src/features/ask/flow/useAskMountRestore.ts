@@ -30,7 +30,7 @@ export type UseAskMountRestoreArgs = {
     fromMountRead?: boolean,
   ) => void;
   isRequestActive: (seq: number) => boolean;
-  startBackgroundStatusPolling: (seq: number, question: string) => void;
+  startBackgroundStatusPolling: (seq: number, question: string, chatSlotId?: string | null) => void;
   startNextRequest: () => number;
 };
 
@@ -52,7 +52,7 @@ export function useAskMountRestore(a: UseAskMountRestoreArgs): void {
         // `true`: this read describes a question that may be long over, so the game line takes Steam's word.
         f.applyBackgroundStatusToUi(status, "", true);
         if (status.status === "pending") {
-          f.startBackgroundStatusPolling(seq, status.question ?? "");
+          f.startBackgroundStatusPolling(seq, status.question ?? "", status.chat_slot_id);
           startAskCompletionWatch();
         }
       })

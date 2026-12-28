@@ -51,9 +51,12 @@ export function useSearchIndex({ active, isAsking }: { active: boolean; isAsking
     };
   }, []);
 
+  /* The newest read's number: an older read that answers after it is thrown away. */
+  const newest = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++newest.current;
     const [chats, kept] = await Promise.all([listChatSlotQuestions(), listUserNotes()]);
-    if (!alive.current) return;
+    if (!alive.current || mine !== newest.current) return;
     setQuestions(flattenQuestions(chats));
     setNotes(kept);
     setChatsLoaded(true);

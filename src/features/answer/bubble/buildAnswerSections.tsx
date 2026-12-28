@@ -29,6 +29,7 @@ import { prepareStreamMarkdown } from "../stream/streamMarkdownPrepare";
 import { withoutUndecidedFenceOpener } from "../stream/undecidedFenceOpener";
 import { cutAnswerSections } from "../markdown/splitResponseIntoChunks";
 import { continueListNumbers } from "../markdown/continueListNumbers";
+import { drawsNothing } from "../../spoilers/emptyCovers";
 
 const STOP_CLASS = "bonsai-ai-response-chunk bonsai-ai-response-chunk--in-bubble bonsai-answer-stop";
 
@@ -160,6 +161,10 @@ const AnswerSection = memo(
 export const closedSectionBodies = (text: string, sections: string[]): SectionBody[] =>
   continueListNumbers(text, sections).map((s) => ({ text: s, live: false }));
 
+/** The same for a finished answer: a section that holds nothing but an empty cover is no stop (emptyCovers.ts). */
+export const finishedSectionBodies = (text: string, sections: string[]): SectionBody[] =>
+  closedSectionBodies(text, sections).filter((body) => !drawsNothing(body.text));
+
 /** The section bodies of `text`: every section closed when finished, the last one live while not. */
 export function answerSectionBodies(
   text: string,
@@ -170,9 +175,10 @@ export function answerSectionBodies(
      the Strategy choice menu only once its opener names it, and the box drawn for it before then
      makes the answer jump 48.6 px taller near the end (undecidedFenceOpener.ts). */
   const shown = streaming ? withoutUndecidedFenceOpener(text) : text;
-  const bodies = closedSectionBodies(shown, cutAnswerSections(shown, !streaming));
+  if (!streaming) return finishedSectionBodies(shown, cutAnswerSections(shown));
+  const bodies = closedSectionBodies(shown, cutAnswerSections(shown, false));
   const growing = bodies[bodies.length - 1];
-  if (!streaming || !growing) return bodies;
+  if (!growing) return bodies;
   /* The last section is still filling: what is finished in it stays in view, a half-written
      block waits behind its box, and open bold or code marks are closed for drawing (streamMarkdownPrepare). */
   const last = prepareStreamMarkdown(growing.text, { unwrapOpenSpoilerFence });

@@ -77,7 +77,7 @@ import { SCRAMBLE_SLOT_MARK } from "../stream/streamScrambleMath";
 import { protonPathCode } from "../../proton-folder/protonPathCode";
 import { textPx } from "../../../styles/textPx";
 import { keepSentencesBesideMarks } from "../../spoilers/keepSentencesBesideMarks";
-import { PANEL_REMARK_PLUGINS } from "./markdownFenceReader";
+import { coverHasNoWords, PANEL_REMARK_PLUGINS } from "./markdownFenceReader";
 
 /** Per-mount counter for spoiler fence ids; only needs to be unique among mounted fences. */
 let spoilerFenceSeq = 0;
@@ -315,7 +315,7 @@ function buildMdComponents(args: MdArgs): Components {
         depth === 0 &&
         typeof onlyClassName === "string" &&
         onlyClassName.split(/\s+/).includes("language-bonsai-spoiler") &&
-        !fenceBodyText((only as { props: { children?: ReactNode } }).props.children).trim();
+        coverHasNoWords(fenceBodyText((only as { props: { children?: ReactNode } }).props.children));
       if (emptySpoilerBlock) return null;
       if (wrapsMaskedSpoiler) {
         return <>{children}</>;
@@ -327,7 +327,7 @@ function buildMdComponents(args: MdArgs): Components {
         typeof className === "string" && className.split(/\s+/).includes("language-bonsai-spoiler");
       if (isSpoiler && depth === 0 && !spoilerMaskingEnabled) {
         const raw = keepSentencesBesideMarks(fenceBodyText(children));
-        if (!raw.trim()) return null;
+        if (coverHasNoWords(raw)) return null;
         return (
           <ReactMarkdown
             remarkPlugins={PANEL_REMARK_PLUGINS}
@@ -340,7 +340,7 @@ function buildMdComponents(args: MdArgs): Components {
       }
       if (isSpoiler && depth === 0 && spoilerMaskingEnabled) {
         const raw = keepSentencesBesideMarks(fenceBodyText(children));
-        if (!raw.trim()) return null;
+        if (coverHasNoWords(raw)) return null;
         return (
           <BonsaiSpoilerFence
             body={raw}

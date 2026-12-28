@@ -7,7 +7,8 @@ then carries the block's opening marker twice. This drops that repeated opening 
 next piece simply continues the block it was cut off inside. When the limit fell while the marker
 itself was being typed ("```bons"), the next piece's whole marker finishes the half one instead.
 A cut-off answer that is not carried on (Stop pressed, or the last allowed piece cut) is tidied by
-``end_cut_answer_cleanly``: no bare opening marker or half-typed one at its end.
+``end_cut_answer_cleanly``: no bare opening marker or half-typed one at its end. That call also takes out any hidden
+block without words from an answer that is finished (spoilers/empty_covers.py).
 Used for: ollama_chat_stream._stream_ollama_chat_once, on each later piece of a soft continue: both
 what the screen is shown while it streams and the words it hands back, which
 ollama_service.post_ollama_chat stitches into the answer that is saved.
@@ -32,6 +33,7 @@ from backend.answer.response_verify import (
     _fence_opener_is_spoiler,
     _split_fenced_segments,
 )
+from backend.spoilers.empty_covers import drop_empty_covers
 from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start, spell_cover_names
 
 # The piece's first words: optional blank space and status lines, then a hidden block's opening
@@ -100,6 +102,12 @@ def drop_repeated_spoiler_opener(prefix: str, piece: str) -> str:
 
 
 def end_cut_answer_cleanly(text: str, answer_is_whole: bool = False) -> str:
+    """``text``, an answer no more of which will arrive, without a stray marker at its end or a hidden block that
+    holds no word, wherever it stands (empty_covers.py)."""
+    return drop_empty_covers(_end_the_last_block(text, answer_is_whole))
+
+
+def _end_the_last_block(text: str, answer_is_whole: bool) -> str:
     """``text``, a cut-off answer, without a stray marker at its end.
 
     Used on a stopped answer and on a finished one whose last allowed piece was cut. Two shapes:

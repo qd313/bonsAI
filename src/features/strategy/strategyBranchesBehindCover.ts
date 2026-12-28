@@ -40,6 +40,7 @@ import { anySpoilerFenceOpen } from "../answer/markdown/MainTabBonsaiAiMarkdownC
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import { expandOneLineSpoilerFences } from "../spoilers/expandOneLineSpoilerFences";
 import { withoutNotesLineAboveCover } from "../knowledge-library/notesLineAboveCover";
+import { withoutLeadingEmptyCovers } from "../spoilers/emptyCovers";
 import {
   answerKeepsAShutCover,
   spoilerOptsFromFacts,
@@ -61,7 +62,8 @@ export function strategyBranchesCoverState(
   facts: TurnSpoilerFacts,
 ): "none" | "shut" | "open" {
   if (maskingEnabled === false) return "none";
-  const text = withoutNotesLineAboveCover(expandOneLineSpoilerFences(stripAssistantDisplayTags(answer ?? ""))).trimStart();
+  const written = withoutNotesLineAboveCover(expandOneLineSpoilerFences(stripAssistantDisplayTags(answer ?? "")));
+  const text = withoutLeadingEmptyCovers(written.trimStart());
   if (!/^```bonsai-spoiler/i.test(text)) return "none";
   const cover = LEADING_COVER_RE.exec(text)?.[0] ?? text;
   if (!answerKeepsAShutCover(cover, true, spoilerOptsFromFacts(facts))) return "none";

@@ -25,6 +25,7 @@
  */
 import { parseLikeThePanel, type MdNode } from "../markdown/markdownFenceReader";
 import { sentenceEndNear } from "../markdown/splitResponseIntoChunks";
+import { drawsNothing } from "../../spoilers/emptyCovers";
 
 /** About how many letters the start holds. */
 const START_LETTERS = 300;
@@ -80,6 +81,7 @@ export function whereAnswerFolds(text: string): AnswerFold | null {
     end = upTo;
     if (upTo < to) break;
   }
-  if (!end || !text.slice(end, footAt).trim()) return null;
+  const behind = text.slice(end, footAt).trim();
+  if (!end || !behind || drawsNothing(behind)) return null;
   return { start: text.slice(0, end).trim(), rest: text.slice(end).trim(), foot: text.slice(footAt).trim() };
 }

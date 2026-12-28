@@ -90,6 +90,22 @@ function collectSpoilerSpans(node: MdNode, out: SpoilerSpan[]): void {
   }
 }
 
+/**
+ * Whether a cover's words hold nothing to read: only blank lines, bare marks or a stray closing tag. Such a cover is
+ * treated as not there once an answer is finished (spoilers/emptyCovers.ts).
+ */
+export const coverHasNoWords = (body: string): boolean =>
+  /^(?:\s|`{3,}|~{3,}|<\/bonsai[-_]spoiler[^>\n]*>)*$/i.test(body);
+
+/** `head`, the text so far, with a cover that holds nothing left out: with the list or quote mark it stood behind and
+ *  the gap it leaves. `rest` is what follows the cover. Gives the new text and how much of `rest` is used up. */
+function leaveOut(head: string, rest: string): { head: string; used: number } {
+  const used = /^\n*/.exec(rest)![0].length;
+  const alone = !/^\n*[ \t]+\S/.test(rest);
+  const words = (alone ? head.replace(/(^|\n)[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?$/, "$1") : head).trimEnd();
+  return { head: words && rest.slice(used).trim() ? `${words}\n\n` : words, used };
+}
+
 /** The old finder: a backtick fence labelled bonsai-spoiler, up to the next run of three. Kept
  *  only as a safety net for what the reading below leaves behind. */
 const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler(?: shut)?\s*\n([\s\S]*?)```/gi;
@@ -97,6 +113,7 @@ const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler(?: shut)?\s*\n([\s\S]*?)```
 /**
  * Replace every hidden block the panel would draw with `hiddenText`, or, when `hiddenText` is
  * null (spoiler hiding is off, so the panel draws the words inline), with the words themselves.
+ * A cover that holds no words leaves nothing behind: the screen draws none.
  *
  * The blocks are found with the panel's own markdown reader, so a `~~~` block, a longer fence, a
  * block with a blank line inside, and a block whose closing mark is glued onto a sentence (it then
@@ -119,14 +136,21 @@ export function replaceSpoilerFences(text: string, hiddenText: string | null): s
       let at = 0;
       for (const span of spans) {
         if (span.from < at) continue;
-        result += text.slice(at, span.from) + (hiddenText ?? span.body.replace(/\n$/, ""));
+        const before = result + text.slice(at, span.from);
+        if (coverHasNoWords(span.body)) {
+          const { head, used } = leaveOut(before, text.slice(span.to));
+          result = head;
+          at = span.to + used;
+          continue;
+        }
+        result = before + (hiddenText ?? span.body.replace(/\n$/, ""));
         at = span.to;
       }
       out = result + text.slice(at);
     }
   }
   return out.replace(LEFTOVER_SPOILER_FENCE_RE, (_full, body: string) =>
-    hiddenText ?? String(body).replace(/\n$/, "")
+    coverHasNoWords(body) ? "" : (hiddenText ?? String(body).replace(/\n$/, ""))
   );
 }
 

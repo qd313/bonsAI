@@ -27,7 +27,8 @@ import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
 import { leftFromPart } from "../bubble/answerBubbleReturn";
 import { focusLastAnswerWords } from "../bubble/answerBubbleNavigation";
-import { closedSectionBodies } from "../bubble/buildAnswerSections";
+import { closedSectionBodies, finishedSectionBodies } from "../bubble/buildAnswerSections";
+import { drawsNothing } from "../../spoilers/emptyCovers";
 import { cutAnswerSections } from "../markdown/splitResponseIntoChunks";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
 import { registerAnswerFoldButton } from "./answerFoldButton";
@@ -57,7 +58,7 @@ export function FoldableAnswer(p: FoldableAnswerProps) {
   const navRef = useRef<NavRefHolder["current"]>(null);
   const fold = useMemo(() => (p.finishedText === null ? null : whereAnswerFolds(p.finishedText)), [p.finishedText]);
   const start = fold ? cutAnswerSections(fold.start) : [];
-  const { state, press } = useAnswerFold({ answerKey: p.answerKey, canFold: fold !== null, words, button, restAt: start.length });
+  const { state, press } = useAnswerFold({ answerKey: p.answerKey, canFold: fold !== null, words, button, restAt: start.filter((s) => !drawsNothing(s)).length });
   const drawn = fold && state !== "whole" ? fold : null;
   const open = state === "open";
 
@@ -72,7 +73,7 @@ export function FoldableAnswer(p: FoldableAnswerProps) {
   return (
     <>
       <div ref={words} className="bonsai-ai-response-stack bonsai-ai-response-stack--in-bubble">
-        {drawn ? p.drawParts(closedSectionBodies(p.finishedText!, parts)) : p.children}
+        {drawn ? p.drawParts(finishedSectionBodies(p.finishedText!, parts)) : p.children}
       </div>
       {hasButton ? (
         <Focusable

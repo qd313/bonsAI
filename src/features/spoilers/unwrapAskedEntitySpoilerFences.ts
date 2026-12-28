@@ -9,6 +9,7 @@
 import { turnProfileIsLowNarrative } from "./spoilerTitleProfiles";
 import { coverNamesWhatWasAsked } from "./askedNameInCover";
 import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
+import { keepsNoCover } from "./emptyCovers";
 import { isKeptShutCover, shutLeftOpenBlocks } from "./shutLeftOpenBlocks";
 import { readsAsAName } from "./readNamesAsSeen";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
@@ -239,7 +240,8 @@ export function spoilerOptsFromFacts(facts: TurnSpoilerFacts): UnwrapSpoilerOpts
  * clean-up, the same eligibility, the same unwrap, and for a fence still arriving the same open-fence
  * rule), so the notes line waits for a cover only when one is really drawn -- a fence the screen
  * opened by itself (a no-story game, the person's consent) leaves nothing to tap. `arriving`: the
- * answer is still being written. A finished one never opens a cover with no closing mark.
+ * answer is still being written. A finished one never opens a cover with no closing mark, and one that holds no words
+ * is not there (emptyCovers.ts); while the answer writes, its words may still be on the way.
  */
 export function answerKeepsAShutCover(
   body: string,
@@ -253,7 +255,7 @@ export function answerKeepsAShutCover(
     Boolean((opts.question || "").trim() || opts.appId || opts.appName || opts.askedEntity);
   let text = withLeftOpenBlocksShut(expandOneLineSpoilerFences(stripAssistantDisplayTags(body || "", arriving)), opts, true);
   if (eligible) text = unwrapAskedEntitySpoilerFences(text, opts, arriving);
-  if (!/```bonsai-spoiler/i.test(text)) return false;
+  if (!/```bonsai-spoiler/i.test(text) || (!arriving && keepsNoCover(text))) return false;
   /* A fence that is closed and still here is a cover; one still arriving follows the open-fence rule. */
   if (new RegExp(SPOILER_FENCE_RE.source, "i").test(text)) return true;
   const openAt = text.search(/```bonsai-spoiler/i);

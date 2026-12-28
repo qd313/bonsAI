@@ -320,6 +320,7 @@ export function buildAnswerBubbleElement(
   /* The same sections live and finished (buildAnswerSections.tsx): only the last one is still
      filling while the answer writes, so the finish changes nothing above it. */
   const bodies = answerSectionBodies(displayBody, streaming, unwrapOpenSpoilerFence);
+  if (!streaming && !bodies.length) return null; // nothing but an empty cover
   const chunkTotal = bodies.length;
   const lastBody = bodies[bodies.length - 1];
   const fenceWaitActive = lastBody?.wait?.kind === "fence";

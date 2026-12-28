@@ -40,6 +40,7 @@ from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss 
 from backend.knowledge.boss_names_of_game import boss_titles_of_game  # noqa: E402
 from backend.spoilers import unfound_boss_names  # noqa: E402
 from backend.spoilers.strategy_spoiler_policy import protected_spoiler_names  # noqa: E402
+from backend.spoilers.ordinary_word_names import OrdinaryWordName  # noqa: E402
 from backend.spoilers.unfound_boss_names import UnfoundBossName  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -216,14 +217,14 @@ class AnUnfoundBossIsNeverReadable(
 
     async def test_no_hidden_word_shows_while_a_word_might_become_a_name(self) -> None:
         """"so" can grow into "Soul Master": that keeps the word back and does nothing else to the answer."""
-        answer = ("Grimthak is big.\n```bonsai-spoiler\nThe knight falls.\n```\n\nHe wakes again.\n\n"
+        answer = ("Grimthak is big.\n```bonsai-spoiler\nThe knight falls.```\n\nHe wakes again.\n\n"
                   "```bonsai-spoiler\nHe dies.\n```\nTake the gold so you can heal.")
 
         polls, result = await self._ask("How do I beat Grimthak?", HK, answer=answer, step=1)
 
         self.assertFalse(any(frame.endswith("gold so") for frame in _frames(polls)), "the word is kept back")
         for text in [result["response"], *_frames(polls)]:
-            self.assertEqual([w for w in ("knight", "dies") if w in _readable(text)], [], text)
+            self.assertEqual([w for w in ("knight", "wakes", "dies") if w in _readable(text)], [], text)
 
     async def test_a_mark_stuck_to_words_does_not_end_a_cover_for_an_unfound_name(self) -> None:
         """With no found boss the screen keeps everything below such a mark hidden; a name from the library's
@@ -425,46 +426,91 @@ class WithAFoundNameTheMarkIsReadAsBefore(unittest.TestCase):
         self.assertIn("he wakes again.", _readable(cover_named_spoilers(answer, ["Hornet"])))
 
 
-class BesideUnusualMarksAnUnfoundNameChangesNothing(unittest.TestCase):
-    """Covering by a name writes the AI's marks anew. Beside a tab, a mark stuck to a word or a block of tildes that
-    showed words the screen had kept shut, so there the library's names cover only what stands above the marks."""
+class BesideUnusualMarksHeIsStillCovered(unittest.TestCase):
+    """A sub-bullet, code in ticks, a tag or a code box anywhere in the answer changes nothing for his name, and a
+    cover once shown is never taken off."""
 
     F = "`" * 3
-    UNFOUND = [UnfoundBossName("Pale Warden"), UnfoundBossName("Bear")]
+    UNFOUND = [UnfoundBossName("Pale Warden")]
+    HIDDEN = f"{F}bonsai-spoiler\nHe falls.\n{F}"
 
-    def _both_ways(self, written: str, names: list) -> None:
-        for end in range(1, len(written) + 1):
-            live = end < len(written)
-            yield written[:end], cover_named_spoilers(
-                written[:end], names, hold_back_incomplete_trailing=live, answer_is_whole=not live
+    def _shapes(self) -> dict:
+        f, h = self.F, self.HIDDEN
+        return {
+            "plain": f"{h}\nThe Pale Warden waits.",
+            "a sub-bullet four blanks in, below": f"{h}\nThe Pale Warden waits.\n- Tip:\n    * Heal.",
+            "a sub-bullet four blanks in, above": f"- Tip:\n    * Heal.\n\n{h}\nThe Pale Warden waits.",
+            "he is in the sub-bullet": f"{h}\n- Next:\n    * Pale Warden",
+            "a tilde in words": f"Drops to ~30 FPS.\n{h}\nThe Pale Warden waits.",
+            "code in ticks below": f"{h}\nThe Pale Warden waits. Press `X`.",
+            "a code box below": f"{h}\nThe Pale Warden waits.\n{f}\nls\n{f}",
+            "a cover in a list": f"- {f}bonsai-spoiler\n  He falls.\n  {f}\nThe Pale Warden waits.",
+            "above the mark": f"The Pale Warden waits.\n{h}\n- Tip:\n    * Heal.",
+            "the end mark forgotten": f"{f}bonsai-spoiler\nHe falls.\n\nThe Pale Warden waits.",
+            "a stuck end mark": f"{f}bonsai-spoiler\nHe falls.{f}\nThe Pale Warden waits.",
+            "a tag": f"{h}\nThe Pale Warden <b>waits</b>.",
+            "a longer end mark": f"{f}bonsai-spoiler\nHe falls.\n{f}`\nThe Pale Warden waits.",
+            "a sentence beside the end mark": f"{f}bonsai-spoiler\nHe falls.\n{f} Heal.\nThe Pale Warden waits.",
+            "two lines of him": f"The Pale Warden is weak.\n{h}\nHeal.\n- Tip:\n    * Heal.\nThe Pale Warden waits.",
+        }
+
+    def test_after_any_letter_and_when_finished(self) -> None:
+        for names in (self.UNFOUND, ["Vesk", *self.UNFOUND]):
+            for shape, written in self._shapes().items():
+                for end in range(1, len(written) + 1):
+                    live = end < len(written)
+                    shown = cover_named_spoilers(
+                        written[:end], names, hold_back_incomplete_trailing=live, answer_is_whole=not live
+                    )
+                    with self.subTest(shape=shape, names=names, sofar=written[:end][-20:]):
+                        self.assertNotIn("pale warden", _readable(shown), shown)
+                        self.assertNotIn("he falls", _readable(shown), shown)
+
+
+class CoveringHisNameNeverOpensAHiddenPart(unittest.TestCase):
+    """Marks behind a tab end no cover until covering writes them anew. Then the whole answer goes under one."""
+
+    F = "`" * 3
+    UNFOUND = [UnfoundBossName("Pale Warden")]
+
+    def test_the_whole_answer_goes_under_one_shut_cover(self) -> None:
+        f = self.F
+        written = f"\t{f}bonsai-spoiler\n\tHe falls.\n\t{f}\n\tGo left.\nThe Pale Warden waits."
+
+        shown = cover_named_spoilers(written, self.UNFOUND)
+
+        self.assertTrue(shown.startswith(f"{f}bonsai-spoiler shut\n"), shown)
+        self.assertTrue(shown.endswith(f"\n{f}"), shown)
+        self.assertEqual(shown.count(f), 2, shown)
+        for end in range(1, len(written)):
+            live = cover_named_spoilers(
+                written[:end], self.UNFOUND, hold_back_incomplete_trailing=True, answer_is_whole=False
             )
+            with self.subTest(written[:end]):
+                self.assertNotIn("Pale Warden", _readable(live).title())
 
-    def test_the_answer_is_left_as_it_was(self) -> None:
+    def test_the_plugins_own_line_stays_below_it(self) -> None:
         f = self.F
-        for written in (
-            f"\t{f}bonsai-spoiler\n\tHe falls.\n\t{f}\n\tGo left.\nThe Pale Warden waits.",
-            f"\t{f}bonsai-spoiler\n\tHe falls.{f}\n\t{f}\n\tGo left.\nThe Pale Warden waits.",
-            f"\t{f}bonsai-spoiler\n\tHe falls.{f} The Pale Warden waits.\n\t{f}\n\t- Go left.",
-        ):
-            with self.subTest(written):
-                self.assertEqual(cover_named_spoilers(written, self.UNFOUND), written)
-                for so_far, shown in self._both_ways(written, self.UNFOUND):
-                    self.assertNotIn(f"\n{f}bonsai-spoiler", shown, so_far)
+        line = "**bonsAI safety check:** Back up your saves and files before you delete or reset anything."
+        written = f"\t{f}bonsai-spoiler\n\tHe falls.\n\t{f}\n\tGo left.\nThe Pale Warden waits."
 
-    def test_the_lines_above_the_marks_are_still_covered(self) -> None:
-        f = self.F
-        below = f"{f}bonsai-spoiler\nThe knight falls.{f}\nHe wakes again."
+        shown = cover_named_spoilers(f"{written}\n\n\u2014\n{line}", self.UNFOUND)
 
-        shown = cover_named_spoilers(f"The Pale Warden waits.\n{below}", self.UNFOUND)
+        self.assertTrue(shown.endswith(f"\n{f}\n\n\u2014\n{line}"), shown)
 
-        self.assertEqual(shown, f"\n{f}bonsai-spoiler\nThe Pale Warden waits.\n{f}\n{below}")
 
-    def test_a_line_above_a_mark_that_stands_far_in_is_left_too(self) -> None:
-        """Under a number the mark below belongs to the list item. A cover put round that line would end the list,
-        and the hidden words would be a plain code box."""
-        written = f"10. The Pale Warden waits.\n\n    {self.F}bonsai-spoiler\n    He falls.\n    {self.F}"
+class ALineHeldBackStillSaysTheWordIsAName(unittest.TestCase):
+    """While only the line being typed would open something, it is kept back. That "Bear" is used as a name there
+    must still cover the lines above."""
 
-        self.assertEqual(cover_named_spoilers(written, self.UNFOUND), written)
+    def test_an_everyday_word_boss_above_the_held_line(self) -> None:
+        f = "`" * 3
+        written = f"Bear waits there.\n\n# {f}bonsai-spoiler `x` He dies.{f}{f}Then run from Bear"
+
+        shown = cover_named_spoilers(written, [OrdinaryWordName("Bear")], hold_back_incomplete_trailing=True,
+                                     answer_is_whole=False)
+
+        self.assertNotIn("Bear", _readable(shown).title(), shown)
 
 
 class TheNamesReadFromTheLibrary(_SmallLibrary, unittest.TestCase):
@@ -506,19 +552,11 @@ class WhatTheThirdReaderFound(unittest.TestCase):
         """What stands outside every cover, a cover behind a list mark too."""
         return re.sub(r"(?ms)^[ \t>*+\-\d.)]*([`~]{3,})bonsai-spoiler.*?\1[ \t]*$", "", text)
 
-    def test_a_cover_on_one_line_below_a_closed_one_does_not_leave_the_name_in_view(self) -> None:
-        written = f"{self.F}bonsai-spoiler\nHe dies.\n{self.F}\n\n{self.F}bonsai-spoiler She falls.{self.F}\n\nThen Gruz Mother rams you."
-
-        shown = cover_named_spoilers(written, self.UNFOUND)
-
-        self.assertRegex(shown, rf"{self.F}bonsai-spoiler\nThen Gruz Mother rams you\.\n{self.F}")
-
-    def test_below_a_cover_left_open_the_answer_is_left_as_it_was(self) -> None:
-        """Where the first cover ends cannot be told. A cover of the plugin's own there could end it."""
+    def test_a_cover_on_one_line_below_one_left_open_does_not_leave_the_name_in_view(self) -> None:
         for end in ("\n", self.F + "\n"):
             written = f"{self.F}bonsai-spoiler\nHe dies.{end}\n{self.F}bonsai-spoiler She falls.{self.F}\n\nThen Gruz Mother rams you."
-
-            self.assertEqual(cover_named_spoilers(written, self.UNFOUND), written)
+            shown = cover_named_spoilers(written, self.UNFOUND)
+            self.assertRegex(shown, rf"{self.F}bonsai-spoiler\nThen Gruz Mother rams you\.\n{self.F}", written)
 
     def test_no_half_of_a_name_shows_in_code_ticks(self) -> None:
         for tick in ("`", "``"):
@@ -527,8 +565,8 @@ class WhatTheThirdReaderFound(unittest.TestCase):
                 shown = cover_named_spoilers(written[:end], self.UNFOUND, hold_back_incomplete_trailing=True, answer_is_whole=False)
                 self.assertNotRegex(self._outside(shown), "Gruz", written[:end])
 
-    def test_a_one_line_cover_of_tildes_in_a_list_leaves_no_found_name_below_it_in_view(self) -> None:
-        for names in (["Gruz Mother"],):
+    def test_a_one_line_cover_of_tildes_in_a_list_leaves_no_name_below_it_in_view(self) -> None:
+        for names in (self.UNFOUND, ["Gruz Mother"]):
             for words in ("He dies.", "He dies.\n  She falls."):
                 written = f"- {self.T}bonsai-spoiler {words}{self.T}\n\nThen Gruz Mother rams you."
                 for text in (written, written.replace(f"{self.T}\n\nThen", f"{self.T}\n  {self.T}\n\nThen")):

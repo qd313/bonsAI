@@ -58,7 +58,8 @@ from backend.spoilers.strategy_spoiler_policy import (
     spoiler_cover_required,
 )
 from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
-from backend.spoilers.unfound_boss_names import UnfoundBossName, names_that_count, reach_of_unfound_names, waiting_letters
+from backend.spoilers.opens_nothing import cover_opening_nothing
+from backend.spoilers.unfound_boss_names import UnfoundBossName, names_that_count, waiting_letters
 
 
 class LiveSpoilerCover(NamedTuple):
@@ -380,13 +381,17 @@ def cover_named_spoilers(
     if not response_text or not protected_names:
         return response_text
     if any(isinstance(name, UnfoundBossName) for name in protected_names):
-        reach = reach_of_unfound_names(response_text, hold_back_incomplete_trailing)
-        if reach < len(response_text):  # beside unusual marks: the lines above them, then the found names alone
-            above = cover_named_spoilers(response_text[:reach], protected_names, answer_is_whole=answer_is_whole)
-            return cover_named_spoilers(
-                above + response_text[reach:], [n for n in protected_names if not isinstance(n, UnfoundBossName)],
-                hold_back_incomplete_trailing=hold_back_incomplete_trailing, answer_is_whole=answer_is_whole,
-            )
+        def _covering(text: str, names: Sequence[str], writing: bool) -> str:
+            return _cover_by_names(text, names, writing, answer_is_whole) if text and names else text
+
+        return cover_opening_nothing(response_text, protected_names, _covering, hold_back_incomplete_trailing)
+    return _cover_by_names(response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole)
+
+
+def _cover_by_names(
+    response_text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, answer_is_whole: bool
+) -> str:
+    """``cover_named_spoilers``, sentence by sentence."""
     if hold_back_incomplete_trailing:
         response_text = cut_before_an_untold_word(response_text, protected_names)
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).

@@ -3,7 +3,7 @@
 Purpose: A step that lets words out of a cover, or puts a cover of its own into an answer, can open a hidden part when
 the AI's marks are unusual. This says whether an answer is plain enough for such a step to be safe.
 Used for: finished_cover_ends.py (words behind a cover written on one line) and response_verify.cover_named_spoilers
-(the bosses of the game that no note of the question brought).
+(the bosses of the game that no note of the question brought, through opens_nothing.py).
 Solves: Hidden words in view after a tag, a box of tildes, a mark that ends nothing or a tab changed how the lines
 below were read.
 Does not: Mend anything, or try to read an unusual answer. In doubt the answer is not tidy, and nothing new is done.

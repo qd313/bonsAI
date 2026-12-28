@@ -10,7 +10,7 @@ Solves: One place for the question "does this name stand here", so the cover, th
 
 Does not: Decide which names are protected (strategy_spoiler_policy.py), or cut the answer into sentences and put the
 covers in (response_verify.py). The choice buttons and the step list swap a name out instead of covering it
-(strategy_spoiler_policy.words_without_protected_names, which ends with ``swap_names_as_read()``).
+(button_names.words_without_protected_names, which ends with ``swap_names_as_read()``).
 
 How it works: a name is found two ways, and either is enough. As written: a whole word or phrase, letter for letter,
 with or without one more "s". As a person reads it (name_reading.py): marks off, and over a line break, so a name can

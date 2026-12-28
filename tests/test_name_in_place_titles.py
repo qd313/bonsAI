@@ -17,11 +17,11 @@ from backend.chats.chat_slot_service import _normalize_kb_attached_note, _normal
 from backend.knowledge.kb_achievement_notes import with_left_out_names
 from backend.knowledge.kb_attached_notes import mark_spoiler_protected_notes
 from backend.prompts.ollama_prompts import extract_strategy_asked_entity
+from backend.spoilers.button_names import words_without_protected_names
 from backend.spoilers.name_in_place_titles import name_groups
 from backend.spoilers.strategy_spoiler_policy import (
     name_appears_in_text,
     protected_spoiler_names,
-    words_without_protected_names,
 )
 
 KB = Path(__file__).resolve().parents[1] / "data" / "kb"

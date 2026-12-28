@@ -26,6 +26,7 @@ vi.mock("../../shared/deckyCall", () => ({
 import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
 import { rememberFinishedStatus, rememberNotesWhileWriting, resetScreenReadingForTests } from "../answer/reply-actions/screenReading";
+import { CHECKLIST_ALONE_TEXT } from "../answer/transcript/noWordsAnswer";
 import { saveReplyToDesktopNote } from "../developer/saveReplyToDesktopNote";
 import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
@@ -203,6 +204,26 @@ describe("what the screen shows open or covered", () => {
     const own = `${answer}\n\n—\n${SAFETY}`;
     onScreen(answer, { askQuestion: "how do I beat Gohma" });
     expect(await saved(own)).toBe(`Watch out.\n\nGohma falls when you hit the eye.\n\nThen rest.\n\n—\n${SAFETY}`);
+  });
+});
+
+describe("a checklist-only answer with covered steps", () => {
+  const list: StrategyChecklistState = {
+    title: "Reach the City of Tears",
+    items: ["Take the lift down", "Cross the Fungal Wastes", "Meet the hidden king", "Ring the bell"].map((label, i) => ({ id: `${i + 1}`, label })),
+    checkedIds: ["1"],
+    revealedIds: [],
+  };
+  const note =
+    "Reach the City of Tears\n\n1. [x] Take the lift down\n2. [ ] Cross the Fungal Wastes\n" +
+    `3. [ ]\n\n${framed("Meet the hidden king")}\n\n4. [ ]\n\n${framed("Ring the bell")}`;
+
+  it("writes a covered step's words in a frame below its number", async () => {
+    expect(await saved(CHECKLIST_ALONE_TEXT, list)).toBe(note);
+  });
+
+  it("frames a step the person pressed open, too", async () => {
+    expect(await saved(CHECKLIST_ALONE_TEXT, { ...list, revealedIds: ["3", "4"] })).toBe(note);
   });
 });
 

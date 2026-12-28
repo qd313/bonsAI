@@ -8,7 +8,6 @@
  *   or the plugin's own checklist mark, brackets and all.
  * Does not: decide what is hidden. That is Copy's reading of the answer (buildAnswerCopyText), which follows the
  *   screen's, with the facts the screen drew it by (screenReading.ts).
- *   A step the screen still covers is saved as "Covered", so a note cannot spoil one.
  * Gotcha: a cover is framed wherever it stands, and a part the person pressed open is framed too: the file may be
  *   read by somebody else. With spoiler covers switched off the words stand plain, as Copy gives them.
  */
@@ -86,9 +85,13 @@ function withHiddenPartsFramed(answer: string): string {
 export function desktopNoteAnswer(answer: string, checklist?: StrategyChecklistState | null): string {
   if (!isChecklistAloneAnswer(answer)) return withHiddenPartsFramed(answer);
   if (!checklist?.items.length) return CHECKLIST_ALONE_SHOWN;
-  const covered = strategyRouteCoveredIds(checklist, checklist.revealedIds ?? []);
-  const steps = checklist.items.map(
-    (step, i) => `${i + 1}. [${checklist.checkedIds.includes(step.id) ? "x" : " "}] ${covered.has(step.id) ? "Covered" : step.label}`,
-  );
-  return `${checklist.title}\n\n${steps.join("\n")}`;
+  /* No step counts as pressed open: its words are framed whether or not it was. */
+  const covered = strategyRouteCoveredIds(checklist, []);
+  let steps = "";
+  checklist.items.forEach((step, i) => {
+    const gap = i === 0 ? "" : covered.has(checklist.items[i - 1]!.id) ? "\n\n" : "\n";
+    const box = `${i + 1}. [${checklist.checkedIds.includes(step.id) ? "x" : " "}]`;
+    steps += gap + (covered.has(step.id) ? `${box}\n\n${framed(step.label)}` : `${box} ${step.label}`);
+  });
+  return `${checklist.title}\n\n${steps}`;
 }

@@ -38,7 +38,8 @@ import { ASK_SETTINGS, askSetting } from "./askSettingsList";
 import { setSettingLine } from "./askSettingLineStore";
 import { DEFAULT_CAPABILITIES, OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP } from "./bonsaiSettingsSchema";
 import { useSettingLineCard } from "./useSettingLineCard";
-import { settingWayWords, useSettingWayCard } from "./useSettingWayCard";
+import { settingWayWords } from "./settingWayWords";
+import { useSettingWayCard } from "./useSettingWayCard";
 
 vi.mock("@decky/ui", async () => (await import("../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 

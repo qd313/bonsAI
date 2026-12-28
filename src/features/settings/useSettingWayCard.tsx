@@ -13,51 +13,14 @@
  */
 import { useRef } from "react";
 
-import { ignoreFastA } from "../../shared/dpad/ignoreFastA";
-import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
-import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
-import { setupButtonNameNow } from "../ai-connection/deckAiState";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
 import { giveBackLogQuestion, useHeldSettingWords, type HeldQuestion } from "../ask/flow/heldLogQuestion";
 import { useHeldCard } from "../permissions/useHeldCard";
-import { ringOnto, showPlace, startSettingJump } from "../search-tab/bonsaiSettingJump";
-import { BONSAI_SETTINGS_INDEX, bonsaiSectionTitle } from "../search-tab/bonsaiSettingsIndex";
-import { askSetting } from "./askSettingsList";
 import { setSettingLine } from "./askSettingLineStore";
+import { goToSetting } from "./goToSetting";
 import { SettingWayCard } from "./SettingWayCard";
-
-/* The names on the screen that stand for more than one thing. */
-const SEVERAL = /^(?:Suggestion chips|Spoilers|Characters|Permissions|Screenshots and game logs|Internet downloads|AI models)$/;
-
-const rowOf = (setting: string) => BONSAI_SETTINGS_INDEX.find((entry) => entry.row === askSetting(setting).row) ?? null;
-
-/** Where a setting is, in one sentence. A section that is all about it is named alone. Null: it has no row on a tab. */
-export function settingWayWords(setting: string): string | null {
-  /* One button of the AI tab changes its name with what the last check found. */
-  const name = (setting === "installAi" && setupButtonNameNow()) || askSetting(setting).name;
-  const entry = rowOf(setting);
-  if (!entry) return null;
-  const section = bonsaiSectionTitle(entry);
-  const what = entry.label === section ? section : name;
-  const tab = entry.tab === "settings" ? "Settings tab" : "AI tab";
-  return `${what} ${SEVERAL.test(what) ? "are" : "is"} on the ${tab}${what === section ? "" : `, under ${section}`}.`;
-}
-
-/* B on the setting's row: the Ask tab again, with the highlight on the question box. */
-function backToTheQuestionBox(): boolean {
-  showPlace({ tab: "main", section: null }, "settings");
-  ringOnto({ tab: "main", section: null, takeRow: () => takeNavFocus("unified-input") });
-  return true;
-}
-
-/* The second A of a quick hand must not press the switch that the first one led to. */
-function letAFastAPassBy(): void {
-  const card = uiGamepadFocusElement();
-  ignoreFastA(() => {
-    const now = uiGamepadFocusElement();
-    return now === card ? null : now;
-  });
-}
+import { settingWayWords } from "./settingWayWords";
 
 /*
  * In: the Ask function.
@@ -73,14 +36,13 @@ export function useSettingWayCard(ask: (question: string) => unknown): ChatEndCa
   const last = useRef<HeldQuestion | null>(null);
   if (held) last.current = held;
   const way = last.current?.wayTo;
-  const place = drawn && way ? rowOf(way.setting) : null;
-  if (!place || !way) return null;
+  const whereItIs = drawn && way ? settingWayWords(way.setting) : null;
+  if (!whereItIs || !way) return null;
 
   const go = () => {
     const words = take();
     if (!words) return;
-    letAFastAPassBy();
-    if (!startSettingJump(place, { from: "main", goBack: backToTheQuestionBox })) giveBackLogQuestion(words, true);
+    if (!goToSetting(way.setting)) giveBackLogQuestion(words, true);
   };
   const leave = () => {
     const words = take();
@@ -100,7 +62,7 @@ export function useSettingWayCard(ask: (question: string) => unknown): ChatEndCa
       <>
         {held ? <div className="bonsai-held-question">{held.question}</div> : null}
         <SettingWayCard
-          title={way.showsMore ? "You show spoilers yourself, on the Settings tab." : settingWayWords(way.setting)!}
+          title={way.showsMore ? "You show spoilers yourself, on the Settings tab." : whereItIs}
           onGo={go}
           onLeave={way.showsMore ? leave : undefined}
           onAskAi={askAi}

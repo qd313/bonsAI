@@ -545,7 +545,7 @@ In Settings, under **Reset and developer**, there are two buttons:
   - removes the installed knowledge base,
   - clears the browser keys that start with `bonsai`,
   - removes `~/.bonsai/cache/` and `~/.bonsai/proton_experiment_journal.json`,
-  - when **Run the AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), the Ollama program under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
+  - when **Run the AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), Ollama itself under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
   - and shows the first-time setup screen and the permission prompts again.
 
 It does **not** delete anything under `~/Desktop/bonsAI_logs/`.

@@ -44,14 +44,14 @@ AI_DID_NOT_START = pair(
 KEYS_NOT_MADE = pair(KEYS_MISSING, "Its key file id_ed25519 was not made.")
 INSTALLED_NOT_FOUND = pair(
     "The AI was installed but could not be found. Restart the Deck and try again.",
-    "The installer finished, but the ollama program was not found on PATH.",
+    "The installer finished, but Ollama was not found on PATH.",
 )
 
 # Two more ends before a download: the install itself failed, or a download was asked for with no AI on the Deck.
 INSTALL_FAILED = "The AI could not be installed on this Deck. Check the internet connection, then try again."
 NOT_INSTALLED = pair(
     "The AI is not installed on this Deck. Press Install Ollama on the AI tab, then try again.",
-    "The ollama program was not found.",
+    "Ollama was not found.",
 )
 
 
@@ -79,7 +79,7 @@ _OWN_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 
 def _own_server_words() -> tuple[str, ...]:
-    """The Deck's own AI program by address and port ("127.0.0.1:11434"): a stop of it mid download is not the network.
+    """The Deck's own Ollama by address and port ("127.0.0.1:11434"): a stop of it mid download is not the network.
     The bare address is not enough: a name-lookup time-out prints "127.0.0.1" too, and that is a lost connection."""
     return tuple(f"{h}:{DEFAULT_OLLAMA_PORT}" for h in _OWN_HOSTS)
 

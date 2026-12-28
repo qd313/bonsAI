@@ -1,4 +1,4 @@
-"""Title: "Repair the AI" downloads the AI program and starts it, and touches no model
+"""Title: "Repair the AI" downloads Ollama and starts it, and touches no model
 
 Purpose: Run the setup the way the Repair button starts it, against the small fake Deck of
 test_ollama_update_restart.py, and check what a person is owed by the box's words: "Downloads the AI

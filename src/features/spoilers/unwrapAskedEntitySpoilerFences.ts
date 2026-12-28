@@ -220,6 +220,13 @@ function wordsThatMayOpen(body: string, below: string, arriving: boolean): strin
   return body.trimStart().split(/\n[ \t]*\n/, 1)[0]!;
 }
 
+/** `body`, all its lines moved out together until none of its words need stand further in than `markStandsIn`. */
+function withoutExtraBlanks(body: string, markStandsIn: number): string {
+  const rows = body.split("\n");
+  const shared = Math.min(...rows.filter((row) => row.trim()).map((row) => /^ */.exec(row)![0].length));
+  return rows.map((row) => row.slice(Math.max(0, shared - markStandsIn))).join("\n");
+}
+
 /** The turn's facts under the names the unwrap rules read them by. */
 export function spoilerOptsFromFacts(facts: TurnSpoilerFacts): UnwrapSpoilerOpts {
   const { askQuestion, ...rest } = facts;
@@ -276,9 +283,10 @@ export function unwrapAskedEntitySpoilerFences(
     if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(wordsThatMayOpen(body, below, arriving), opts)) {
       /* Its words are a paragraph now. Markdown starts no list at "2." right under one, nor under a code box: the next
          step's cover was then read as plain words, hidden ones and all. An empty line keeps apart what the marks kept
-         apart, and the first word stands where the mark stood: four blanks in (step 10) it would open a code box. */
+         apart, and the words stand no further in than the mark did: four blanks in (step 10) they would open a code box. */
       const wordsBelow = /^`*[ \t]*\n[ \t]*\S/.test(below);
-      return body.replace(/\n$/, "").replace(/^[ \t]+/, "") + (wordsBelow ? "\n" : "");
+      const markStandsIn = at - (text.lastIndexOf("\n", at - 1) + 1);
+      return withoutExtraBlanks(body.replace(/\n$/, ""), markStandsIn).replace(/^[ \t]+/, "") + (wordsBelow ? "\n" : "");
     }
     return full;
   });

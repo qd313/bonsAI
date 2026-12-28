@@ -758,6 +758,7 @@ describe("answer bubble section stops", () => {
       `2. Beat him:\n\n${f}bonsai-spoiler\nGrimthak jumps twice.\n${f}\n3. ${f}bonsai-spoiler\n   She falls.\n   ${f}\n4. Heal.`,
       `${f}bonsai-spoiler\nGrimthak jumps twice.\n${f}\n10. ${f}bonsai-spoiler\n    She falls.\n    ${f}`,
       `Here is how:\n9. Go in.\n\n10. ${f}bonsai-spoiler\n    Grimthak jumps twice.\n${f}\n\n11. ${f}bonsai-spoiler\n    She falls.\n${f}`,
+      `10. ${f}bonsai-spoiler\n    Grimthak jumps twice.\n\n    Then he rests.\n${f}\n11. ${f}bonsai-spoiler\n    She falls.\n    ${f}\n12. Heal.`,
     ];
     for (const written of shapes) {
       for (let end = written.indexOf("Grimthak"); end <= written.length; end++) {

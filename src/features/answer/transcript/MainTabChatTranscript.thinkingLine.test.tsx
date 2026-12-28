@@ -45,7 +45,7 @@ const row = (container: HTMLElement) => container.querySelector<HTMLElement>(".b
 /** The words a person reads on the line: nothing while it only holds its place. */
 const words = (container: HTMLElement) => {
   const line = row(container);
-  return line && line.style.visibility !== "hidden" ? line.textContent : "";
+  return line?.textContent ?? "";
 };
 
 describe("the newest line of the thinking", () => {
@@ -92,10 +92,10 @@ describe("the newest line of the thinking", () => {
     expect(words(container)).toBe("[hidden] They are near the station.");
   });
 
-  it("holds its place, without words, before the first whole line and for an ending question", () => {
+  it("says only that the AI is thinking before the first whole line and for an ending question", () => {
     const { container } = render(<MainTabChatTranscript {...props(thinking("", "[hidden]"))} />);
     expect(row(container)).not.toBeNull();
-    expect(words(container)).toBe("");
+    expect(words(container)).toBe("Thinking");
   });
 
   it("goes as soon as the AI writes a heading, and the headings show", () => {

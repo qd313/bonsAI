@@ -221,6 +221,8 @@ def new_partial_stream_snapshot(request_id: Optional[int]) -> dict[str, Any]:
         # so it stops changing once the fold appears. Both stay null on a turn with no thinking.
         "reasoning_partial": None,
         "reasoning_seconds": None,
+        # The newest whole lines of that thinking, covered (thinking_newest_lines.py).
+        "reasoning_newest": None,
         # Same idea as `asked_entity` above -- published before the model call
         # runs so the "From the notes" block can render on the live streaming bubble from the
         # first word, not only once the reply finishes. See game_ai_request.py's note on why the

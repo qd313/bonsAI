@@ -4,7 +4,8 @@ Purpose: Build the one callback the model call hands every flush of the answer t
     the AI has stopped connecting and started writing (once), keeps the AI's power block (and, on a
     question not about power, copied power limits) off the screen,
     covers protected words in the answer and the thinking, writes both into the live snapshot the screen
-    polls, and keeps what a Stop would keep (see backend.ask.stop_keeps_prose).
+    polls, with the thinking's newest whole lines (thinking_newest_lines.py), and keeps what a Stop would
+    keep (see backend.ask.stop_keeps_prose).
 Used for: backend.ask.ollama_ask_service, once per Ask that streams (`token_stream_request_id` given).
 Solves: The callback grew inside `run_ask_ollama` until that file passed the code-size guard; it
     closes over a dozen values, so it is built here from the few it really needs.
@@ -18,6 +19,7 @@ from typing import Any, Callable, Optional
 
 from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE, strip_soft_continue_cue
 from backend.ask.stop_keeps_prose import hold_catch_up, keep_text_for_stop, store_next_at_once
+from backend.ask.thinking_newest_lines import NewestThinkingLines
 from backend.power.copied_range import cut_copied_power_range, earlier_questions
 from backend.power.tdp_block import hide_power_block_while_writing, take_out_power_block
 from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING, cover_whole_answer
@@ -61,6 +63,7 @@ def make_delta_publisher(
     chat_for = getattr(plugin, "chat_for_request", None)
     before = earlier_questions(chat_for(stream_rid).get("turns") if chat_for else None)
     cut_copies = partial(cut_copied_power_range, question=question, before=before)
+    newest_thinking = NewestThinkingLines(cover_live_spoilers.thinking, cover_ending)
 
     def _on_delta(
         text: str,
@@ -99,6 +102,7 @@ def make_delta_publisher(
             cover_live_spoilers.status(thinking_summary),
             reasoning_partial=covered_reasoning,
             reasoning_seconds=reasoning_seconds,
+            **newest_thinking.field(),
         )
         # What Stop keeps when a broken status mark hid the words after it (covered like the live answer).
         keep_text_for_stop(
@@ -108,6 +112,7 @@ def make_delta_publisher(
 
     # For the stream's feed (backend.ask.live_answer_feed): hand Stop its catch-up call, and let a text
     # that must not be lost past the store's limit on how often it takes a new one.
+    _on_delta.note_thinking = newest_thinking.note  # the stream's whole thinking, before each flush
     _on_delta.hold_for_stop = partial(hold_catch_up, plugin, stream_rid)
     _on_delta.store_at_once = partial(store_next_at_once, plugin, stream_rid)
     return _on_delta

@@ -385,6 +385,10 @@ replace it with a specific issue when one exists.
   [Long notes](roadmap-details-2.md#swap-boss-names-the-player-never-typed-out-of-a-chat-before-it-is-summed-up-moved-by-plan-114)
 - ★★ `[ask]` **Remove one answer from a chat, or keep it out of what the AI remembers** — **OPEN, an idea, filed 2026-12-01 from the maintainer's note on board 7, tab 8 ([plan 108c](planning/108c-spoiler-chance-for-the-chat-summary.md)); not started.**
   [Long notes](roadmap-details-3.md#remove-one-answer-from-a-chat-moved-by-plan-118)
+- ★★ `[chat]` **A setting that renames a chat by itself when it is summed up** — **OPEN, an idea of the maintainer, filed 2026-12-28; not started.**
+  The summary already suggests a fresh name, never for a chat you named by hand; today you take it with **Rename** on the card. The setting would take it without the press.
+  Decide and draw first: its name and place on the Settings tab, whether it starts off (suggested: off), and how you see the rename and get the old name back.
+  A name typed by hand is never replaced. A name that would show a boss you have not met is still not used.
 - ★★ `[chat]` **First-run ghost "New chat" label at the create position** — **OPEN, parked by decision.** The create position is the
   literal `[+]` (re-confirmed on board 8f; no decision heading of its own). Reopen that decision before building it.
   [Detail](roadmap-details.md#first-run-ghost-new-chat-label).

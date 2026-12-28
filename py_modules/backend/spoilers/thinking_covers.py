@@ -3,7 +3,7 @@
 Purpose: The thinking is drawn as plain text, so no cover can be drawn there. The words of one are swapped for a
 short placeholder instead, under every spelling of the cover's name. The same for the pair the AI is told to write
 round a word in its short status line ([[spoiler]]...[[/spoiler]]).
-Used for: response_verify.cover_thinking_text, on the live thinking line and the saved reasoning, and
+Used for: answer/thinking_cover.cover_thinking_text, on the live thinking line and the saved reasoning, and
 build_live_spoiler_cover's status line.
 Solves: The marks were taken off and the words that were to be hidden stood there in plain text.
 Does not: Decide what is a spoiler, or hide a sentence that only speaks of the mark ("in ```bonsai-spoiler fences").

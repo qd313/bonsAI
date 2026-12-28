@@ -18,7 +18,7 @@ How it works: The file holds three separate jobs, each a set of plain functions.
      turn and hands back two functions. One is `cover_named_spoilers()`, which cuts the reply
      into fenced and unfenced pieces, splits the unfenced text into sentences and wraps each
      sentence that names a protected thing in a spoiler fence. The other is
-     `cover_thinking_text()`, which does the same for the model's thinking, but swaps the
+     `cover_thinking_text()` (thinking_cover.py), which does the same for the model's thinking, but swaps the
      sentence for a short placeholder because thinking is shown as plain text. While a reply is
      still arriving, a last sentence that might be growing into a protected name is held back
      instead of shown. Whether a sentence names one is answered in protected_name_matching.py:
@@ -34,6 +34,8 @@ import urllib.request
 from functools import partial
 from typing import Any, Callable, NamedTuple, Optional, Sequence
 
+from backend.answer.sentence_units import _split_sentence_units, _trailing_unit_is_terminated
+from backend.answer.thinking_cover import HIDDEN_WORDS, cover_thinking_text
 from backend.ollama.ollama_reply_limits import read_json_capped
 # Moved to its own file to keep this one a manageable size; imported back so callers and tests
 # that reach it through this module keep working unchanged.
@@ -48,7 +50,7 @@ from backend.spoilers.protected_name_matching import (
 )
 from backend.spoilers.fence_marks_on_own_line import has_cover_mark, move_midline_fence_openers_to_line_start
 from backend.spoilers.tilde_cover_in_list import cover_around_tilde_covers, cover_outside_tilde_covers
-from backend.spoilers.thinking_covers import hide_covers_in_thinking, hide_marked_pairs
+from backend.spoilers.thinking_covers import hide_marked_pairs
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
     partial_fence_tail_match,
@@ -304,30 +306,6 @@ def _split_fenced_segments(text: str) -> list[tuple[str, str]]:
     return segments
 
 
-# Sentences are found one line at a time first -- a bulleted tactic list rarely ends a line in
-# a full stop -- then each line is split further on a sentence-ending mark followed by
-# whitespace. Every piece keeps its own trailing whitespace, so joining them back together
-# reproduces the original text exactly.
-_SENTENCE_TAIL_RE = re.compile(r"(?<=[.!?])(\s+)")
-
-
-def _split_sentence_units(text: str) -> list[str]:
-    units: list[str] = []
-    for line in text.splitlines(keepends=True):
-        parts = _SENTENCE_TAIL_RE.split(line)
-        i = 0
-        while i < len(parts):
-            piece = parts[i]
-            if i + 1 < len(parts):
-                piece += parts[i + 1]
-                i += 2
-            else:
-                i += 1
-            if piece:
-                units.append(piece)
-    return units
-
-
 def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0, waiting: int = 0) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
@@ -366,10 +344,6 @@ def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0
             out.append(unit)
     _flush()
     return "".join(out)
-
-
-def _trailing_unit_is_terminated(unit: str) -> bool:
-    return bool(re.search(r"[.!?]\s*$", unit)) or unit.endswith("\n")
 
 
 def cover_named_spoilers(
@@ -485,95 +459,6 @@ def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomp
 
     # Running words only: a cover of tildes behind a list or quote mark is no block to the reader above.
     return "".join(cover_outside_tilde_covers(response_text, segments, _words))
-
-
-# The model's thinking is drawn as plain text, never markdown (reasoningDisplay.ts's own words:
-# "drawn as ordinary text") -- a ```bonsai-spoiler``` fence would not hide anything there, only
-# add backtick noise, and the model's own thinking sometimes quotes that exact fence syntax back
-# at itself (it is reading its own instructions). Strip any ``` run, with or without a language
-# tag, on sight.
-_RAW_FENCE_MARKER_RE = re.compile(r"```[a-zA-Z0-9_-]*")
-
-HIDDEN_WORDS = "[hidden]"
-
-
-def _bare_of_marks(unit: str) -> str:
-    return _RAW_FENCE_MARKER_RE.sub("", unit)
-
-
-def cover_thinking_text(
-    text: str,
-    protected_names: Sequence[str],
-    *,
-    hold_back_incomplete_trailing: bool = False,
-) -> str:
-    """The spoiler cover applied to the model's own thinking, not just its answer.
-
-    Measured on the Deck: the live thinking line and the saved reasoning
-    shown in the fold afterwards both named a protected boss/enemy in plain words in 4 of 6
-    tries, plus raw ```bonsai-spoiler``` marker text twice. Sentence-finding and the
-    still-forming-name holdback are shared with ``cover_named_spoilers``; the only
-    difference is what happens to a sentence that names a protected thing -- there is no
-    markdown fence to hide it behind here, so it is replaced with a short placeholder instead of
-    wrapped.
-    """
-    if not text:
-        return text
-    if any(isinstance(name, UnfoundBossName) for name in protected_names or ()):
-        # The library's names are taken out of what would be shown anyway. Taken out first, a sentence of theirs
-        # changed the marks left behind, and the words of a cover the AI had written came into view.
-        found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
-        shown = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
-        return _without_the_names(shown, protected_names, hold_back_incomplete_trailing)
-    # The covers last, so a cover never takes away the name its sentence was hidden for.
-    text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing)
-    return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
-
-
-def _without_the_names(text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
-    """``cover_thinking_text`` for the names alone."""
-    if not text:
-        return text  # all of it held back already
-    if hold_back_incomplete_trailing:
-        text = cut_before_an_untold_word(text, protected_names)
-    counted = names_that_count(protected_names, _split_sentence_units(text), hold_back_incomplete_trailing)
-    names = [kept(n) for n in counted.names if (n or "").strip()]
-    if not names:
-        return text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
-    return _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
-
-
-def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, holding, waiting) -> str:
-    """Every sentence naming a protected thing swapped for the placeholder. Its fence marks stay, for the covers."""
-    units = _split_sentence_units(text)
-    named = named_units(units, names, _bare_of_marks)
-    left = len(text)
-    if hold_back_incomplete_trailing:
-        hold_back_len = letters_of_a_forming_name(units, holding, _bare_of_marks)
-        last_unit = _bare_of_marks(units[-1]) if units else ""
-        if (
-            not _trailing_unit_is_terminated(last_unit)
-            and not named[-1]
-            and could_be_growing_into_a_protected_name(last_unit, holding)
-        ):
-            hold_back_len = max(hold_back_len, len(units[-1]))
-        left -= hold_back_len
-    handed_on = text[: max(left, 0)]
-    room = len(handed_on) - waiting_letters(handed_on, waiting, _split_sentence_units)
-    out: list[str] = []
-    for unit, is_named in zip(units, named):
-        if left <= 0 or room <= 0:
-            break
-        left -= len(unit)
-        unit, room = unit[:room], room - len(unit)
-        if is_named:
-            stripped = unit.rstrip()
-            trailing_ws = unit[len(stripped) :]
-            marks = "".join(re.findall(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?", unit))
-            out.append(f"{marks}{HIDDEN_WORDS}{trailing_ws}" if stripped else unit)
-        else:
-            out.append(unit)
-    return "".join(out)
 
 
 def build_live_spoiler_cover(

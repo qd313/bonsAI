@@ -64,6 +64,25 @@ class SentencesOfAListAnswer(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertNotIn("hornet", self._shows(sentence))
 
+    def test_a_story_sentence_that_only_points_at_him_is_covered(self) -> None:
+        for text in (
+            "False Knight waits. He is your SECRET father. Hornet jumps.", "- Hornet\nShe dies, SECRET.",
+            "- Hornet\n\nLater she is killed by SECRET.", "- Hornet\nSoon his daughter is SECRET.",
+            "- Hornet\nThe boss is your SECRET mother.", "- Hornet\nIn truth it was SECRET all along.",
+            f"- Hornet\n{_hidden('x')}\nShe dies, SECRET.",
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn("secret", self._shows(text))
+                self.assertIn("hornet", self._shows(text))
+                for end in range(1, len(text) + 1):
+                    live = cover_named_spoilers(text[:end], NAMES, hold_back_incomplete_trailing=True)
+                    self.assertNotIn("secret", _readable(live), text[:end])
+                    self.assertNotIn("daughter", _readable(live), text[:end])
+
+    def test_a_plain_sentence_that_points_at_him_stays(self) -> None:
+        self.assertIn("she is very fast.", self._shows("- Hornet\nShe is very fast."))
+        self.assertIn("it is your father's game.", self._shows("It is your father's game.\n- Hornet"))
+
     def test_a_boss_a_list_may_not_show_takes_his_sentence_with_him(self) -> None:
         shown = self._shows("Hornet guards The Radiance.\n- False Knight")
         self.assertNotIn("radiance", shown)

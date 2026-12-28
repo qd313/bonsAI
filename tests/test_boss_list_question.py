@@ -40,6 +40,13 @@ ASKS = (
     "whos the next boss after Hornte",
     "give me the boss names",
     "which bosses are optional",
+    "which are the bosses",
+    "what are the main bosses",
+    "list the bosses in order",
+    "what's the order of the bosses",
+    "who are all of Hollow Knight's bosses",
+    "i need a list of every boss",
+    "after hornet which boss is next",
 )
 
 DOES_NOT = (
@@ -65,6 +72,8 @@ DOES_NOT = (
     "list all enemies",
     "who is the first",
     "who is Hornet",
+    "what order should I beat the bosses in",
+    "after the king dies which boss is next",
     "",
 )
 

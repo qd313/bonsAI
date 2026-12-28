@@ -10,7 +10,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { noteOllamaSetupStatus, OLLAMA_SETUP_JOB, ollamaSetupFace, resetOllamaSetupJobForTests } from "./ollamaSetupJob";
+import { noteOllamaSetupStatus, OLLAMA_SETUP_JOB, ollamaSetupFace, resetOllamaSetupJobForTests, setupFinishedTitle } from "./ollamaSetupJob";
 import { runningJob } from "../downloads/runningJobs";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
@@ -91,6 +91,13 @@ describe("the job", () => {
     expect(runningJob(OLLAMA_SETUP_JOB)?.face.title).toBe("Installing Ollama");
     noteOllamaSetupStatus({ phase: "cancelled", stage: "", profile: "update_installed", error: "Cancelled." });
     expect(runningJob(OLLAMA_SETUP_JOB)).toBeNull();
+  });
+
+  it("Ollama only is an install whatever the last check said: its title, the program's sites alone, \"Install finished\"", () => {
+    const at = { phase: "running", stage: "install", profile: "ollama_only" };
+    noteOllamaSetupStatus(at, "ready");
+    expect(runningJob(OLLAMA_SETUP_JOB)?.face).toMatchObject({ title: "Installing Ollama", sites: "From ollama.com, github.com and 1 more" });
+    expect(setupFinishedTitle("ollama_only")).toBe("Install finished");
   });
 
   it("with no Ollama tab reading the run, it reads the status itself and ends when the run ends", async () => {

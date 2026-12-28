@@ -4,7 +4,7 @@
  * Purpose: Pin the box of mock-up board 28, tab 1, way C, as picked on 2026-12-28, on the real Ollama tab. Two rows:
  * Ollama, ticked and fixed, and Starter models, with a tick that can be changed. "Install" and "Cancel". The sum on the
  * right follows the tick. Cancel and B stop everything: no setup is started and nothing is saved, and the tab is as it
- * was. Install with the second row unticked runs the Ollama-only setup (update_installed); ticked, the starter set
+ * was. Install with the second row unticked runs the Ollama-only setup (ollama_only); ticked, the starter set
  * (tier1_essentials). "Update the AI" with no model opens the same box. With models installed the box stays "Update
  * the AI?" (its words are pinned in OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). The box for Internet downloads
  * being off is pinned in OllamaWhereAiRunsSection.installWords.test.tsx.
@@ -183,7 +183,8 @@ describe("the box after Install Ollama", () => {
     expect(box.text()).not.toContain("The voice engine downloads");
     expect(box.text()).toContain("Keep the Deck awake and online. It takes a while.");
     await box.install();
-    expect(starts()).toEqual([{ profile: "update_installed" }]);
+    // A run of its own: Ollama and nothing else, whatever models are still on the disk.
+    expect(starts()).toEqual([{ profile: "ollama_only" }]);
   });
 
   it("ticking it again brings the sum and the starter set back", async () => {

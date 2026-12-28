@@ -41,6 +41,7 @@ import {
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
   LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
+  LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY,
 } from "./OllamaWhereAiRunsSection.constants";
 import { startLocalOllamaSetup, starterSetBox, starterSetNotices } from "../models/localOllamaStarterSet";
 import { readStarterLeftOut, type StarterLeftOut } from "../models/starterSetLeftOut";
@@ -197,10 +198,9 @@ export function useLocalOllamaSetupFlow({
             })
           );
           if (!go) return;
-          if (withStarter) {
-            chosen = LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS;
-            leaveOut = leftOut;
-          }
+          // Unticked is Ollama and nothing else: the update run would also fetch newer copies of models still on the disk.
+          chosen = withStarter ? LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS : LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY;
+          if (withStarter) leaveOut = leftOut;
         }
         setRefusal("");
         setupAutoTestRanRef.current = false;

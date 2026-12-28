@@ -132,7 +132,8 @@ export function linesBelowAnOpenBox(text: string): string {
   if (!before.held) return text;
   /* What may leave the covers: these lines and their dashes, and not one letter of the answer's own words. */
   const mayLeave = before.ownCovered + (rows.length - own.length);
-  for (const mark of ["```", "````", "`````", "~~~", "~~~~"]) {
+  /* The words' own longer marks too: a block opened with six is ended by six, and by none of the short ones. */
+  for (const mark of ["```", "````", "`````", "~~~", "~~~~", ...(words.match(/`{6,}|~{5,}/g) ?? [])]) {
     const out = `${words.trimEnd()}\n${mark}${lines}`;
     const after = readInParts(out, own);
     if (!after.held && after.covered >= before.covered - mayLeave) return out;

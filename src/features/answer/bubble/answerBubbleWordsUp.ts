@@ -48,7 +48,7 @@ import {
 import { takeAnswerBubbleNavFocus } from "../../../shared/dpad/answerBubbleElRegistry";
 import { forgetAnswerPartLeft } from "../../../shared/dpad/answerPartLeft";
 import { takeRowNav } from "../../../shared/dpad/focusPerTurnRow";
-import { focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
+import { findLastSpoilerFenceIn, focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { handRingToBox, landOnBox } from "./answerBubbleBoxLanding";
 import { hideLineInPlaceOfBox } from "./answerBubbleHideLineUp";
@@ -62,6 +62,13 @@ let upWalk: { section: HTMLElement; from: HTMLElement | null; boxLanded: boolean
 
 export function forgetUpWalk(): void {
   upWalk = null;
+}
+
+const comesBefore = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+/** A shut cover of `section` drawn below `stop`, a stop inside it: Up has been on it, or the way up skips it. */
+export function shutCoverBelow(section: HTMLElement, stop: HTMLElement): boolean {
+  return Boolean(findLastSpoilerFenceIn(section, (cover) => comesBefore(stop, cover)));
 }
 
 /** The last word of `section` on screen and before `from` (or `from` itself, with `andFrom`), or null. */
@@ -112,7 +119,12 @@ export function wordStepUp(
   }
   const from = afterDown ?? (ring === section ? upWalk!.from : ring);
   const word = lastWordGoingUp(bubble, section, from, scroll, Boolean(afterDown));
-  if (word && focusDrgGlossaryTermChip(word)) {
+  /* On a stop inside the section, a shut cover between that word and the ring is the nearer stop and comes first: by the
+     caller's step onto a cover, after the box when the box is the stop under it (below). */
+  const coverFirst = Boolean(
+    ring && ring !== section && findLastSpoilerFenceIn(section, (c) => comesBefore(c, ring) && !(word && comesBefore(c, word))),
+  );
+  if (word && !coverFirst && focusDrgGlossaryTermChip(word)) {
     upWalk = { section, from: word, boxLanded: upWalk?.boxLanded ?? false };
     showWordWholly(word, scroll);
     return true;
@@ -129,12 +141,19 @@ export function wordStepUp(
     upWalk = null;
     return true;
   }
-  /* On the section's first word: its box, the first stop Down made there, once its top is no more than a
-     screen above (until then the press reads the section upward; the landing brings the top under the
-     header), and not when Up already landed on it coming in. */
+  /*
+   * On the section's first word: its box, the first stop Down made there, once its top is no more than a
+   * screen above (until then the press reads the section upward; the landing brings the top under the
+   * header), and not when Up already landed on it coming in. The same on a word right under a shut cover: Down
+   * went cover, box, word.
+   *
+   * Never with a shut cover below the word. That cover lies behind the walk, and from the box Up goes to the section's
+   * covers, all of them: the ring went box, cover, word, box for ever and never left the answer
+   * (workshop:test-evidence/plan118-T7-UP-LOOP.png). From such a word the walk goes on up out of the section.
+   */
   const topNear = section.getBoundingClientRect().top >= scroll.getBoundingClientRect().top - bandHeightOf(scroll);
-  const firstWord = !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", ring);
-  if (!onWord || !firstWord || upWalk?.boxLanded || !topNear) return false;
+  const firstWord = coverFirst || !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", ring);
+  if (!onWord || !firstWord || upWalk?.boxLanded || !topNear || shutCoverBelow(section, ring!)) return false;
   const toBox = handRingToBox(section, ring);
   if (toBox === "no") return false;
   upWalk = null;

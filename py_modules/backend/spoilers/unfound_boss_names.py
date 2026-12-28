@@ -2,8 +2,9 @@
 
 Purpose: The game's other bosses are covered too, not only those of the notes found (knowledge/
 boss_names_of_game.py). They are covered the way the found ones are, sentence by sentence, and count only where
-the answer writes one. Where no found name counts beside them, the AI's own marks are read as the screen draws
-them.
+the answer writes one. Where no found name counts beside them, a cover written on one line ends at its second mark,
+as the screen draws it. They reach into the whole answer only when it holds no hidden part at all or is tidy
+(tidy_answer.py); in any other answer they cover the lines above the first mark and nothing else.
 
 Used for: spoilers/strategy_spoiler_policy.py marks such a name, and answer/response_verify.py
 (cover_named_spoilers) asks here how to take the names for the answer in hand, while it is written and when
@@ -30,6 +31,7 @@ from backend.spoilers.ordinary_word_names import (
     as_this_answer_uses_them,
 )
 from backend.spoilers.protected_name_matching import named_units
+from backend.spoilers.tidy_answer import holds_no_cover, is_marked, is_tidy
 
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
 # Marks still being typed, or just typed, at the very end.
@@ -64,6 +66,20 @@ class NamesForTheAnswer(NamedTuple):
     holding: Sequence[str]
     waiting: Sequence[str] = ()
     as_drawn: bool = False
+
+
+def reach_of_unfound_names(text: str, while_written: bool) -> int:
+    """How many letters of ``text``, from the start, the library's names may cover. All of them, unless the answer
+    holds a hidden part and something unusual: then the lines above the first mark, where a cover put round a sentence
+    changes nothing below. None when that mark stands in from the edge: it may belong to a list item above it."""
+    if holds_no_cover(text) or is_tidy(text, while_written):
+        return len(text)
+    at = 0
+    for line in text.split("\n"):
+        if is_marked(line):
+            return 0 if line[:1] in (" ", "\t") else at
+        at += len(line) + 1
+    return len(text)
 
 
 def names_that_count(names: Sequence[str], units: Sequence[str], while_written: bool) -> NamesForTheAnswer:

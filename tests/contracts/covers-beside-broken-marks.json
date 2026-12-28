@@ -373,6 +373,15 @@
   ],
   "code_inside_a_cover": [
     {
+      "name": "a cover on one line that starts with code in ticks",
+      "written": "Go left.\n\n```bonsai-spoiler `noclip` The boss is your father.```\n\nThen rest at the bench.",
+      "finished": "Go left.\n\n```bonsai-spoiler `noclip` The boss is your father.```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
       "name": "code in a line of the hidden words",
       "written": "Go left.\n\n```bonsai-spoiler\nUse ```noclip```\nThe boss is your father.\n```\n\nThen rest at the bench.",
       "shown": [

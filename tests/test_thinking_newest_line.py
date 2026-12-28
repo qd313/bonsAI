@@ -40,7 +40,7 @@ def every_letter(thinking: str, *, names=(), question="where do I go next?", con
     )
     if ending:
         cover = cover.for_an_ending()
-    lines = NewestThinkingLines(cover.thinking, ending)
+    lines = NewestThinkingLines(cover.thinking, ending, cover.covers_on)
     frames = []
     for end in range(1, len(thinking) + 1):
         lines.note(thinking[:end])
@@ -117,9 +117,72 @@ class NothingTheCoversHideIsEverInTheLine(unittest.TestCase):
         self.assertEqual(set(frames), {""})
 
 
+class ATwistToldWithoutANameOrAMarkIsNotShown(unittest.TestCase):
+    """No cover can know such words. A line in which the AI speaks of hiding something is not shown, nor the line
+    right after it: the line before it stays."""
+
+    def test_the_line_and_the_one_after_it_are_left_out(self) -> None:
+        frames = every_letter(
+            "I plan the answer.\nThe twist is that he is your father, I must hide that.\n"
+            "He built the city for her.\nRest at the bench.\n"
+        )
+
+        for frame in frames:
+            for never in ("twist", "father", "built"):
+                self.assertNotIn(never, frame)
+        self.assertEqual(frames[-1].split("\n"), ["I plan the answer.", "Rest at the bench."])
+
+    def test_a_sentence_before_the_telling_one_on_the_same_line_is_never_shown(self) -> None:
+        frames = every_letter("I plan the answer.\nHe is your father. That is the big secret.\n")
+
+        for frame in frames:
+            self.assertNotIn("father", frame)
+        self.assertEqual(frames[-1], "I plan the answer.")
+
+    def test_each_way_of_speaking_about_it(self) -> None:
+        for told in (
+            "No spoilers, so keep him out.", "I should hide what he does.", "This is hidden from the player.",
+            "A major reveal waits there.", "That is a secret.", "Do not reveal it.", "The ending is grim.",
+            "Who dies here matters.", "I must not mention the father.", "Avoid saying who he is.",
+            "I will not give it away.", "How the story ends is grim.", "There is a plot twist.",
+            "Keep this to myself.", "The queen dies in the epilogue.",
+        ):
+            with self.subTest(told):
+                frames = every_letter(f"{told}\nHe is your father.\nRest now.\n")
+
+                for frame in frames:
+                    self.assertNotIn("father", frame)
+                    self.assertNotIn(told[:12], frame)
+                self.assertEqual(frames[-1], "Rest now.")
+
+    def test_a_blank_line_between_does_not_let_the_next_line_through(self) -> None:
+        frames = every_letter("That is the twist.\n\n```\nHe is your father.\nRest now.\n")
+
+        for frame in frames:
+            self.assertNotIn("father", frame)
+
+    def test_with_nothing_before_it_there_is_no_line(self) -> None:
+        frames = every_letter("That is the twist.\nHe is your father.\n")
+
+        self.assertEqual(set(frames), {""})
+
+    def test_where_the_person_allowed_spoilers_every_line_shows(self) -> None:
+        frames = every_letter("I plan. The twist is that he is your father.\n", consent=True)
+
+        self.assertIn("father", frames[-1])
+        self.assertIn("I plan.", frames)
+
+
 class TheLineIsWholeAndOnlyForThinkingWithoutHeadings(unittest.TestCase):
-    def test_only_whole_lines_and_sentences_are_handed_over(self) -> None:
+    def test_while_covers_are_on_only_whole_lines_are_handed_over(self) -> None:
+        """A later sentence of a line may say the one before it was to be hidden."""
         frames = every_letter("Money stays where you fell. Go back for it.\nThen rest at the bench")
+
+        seen = [frame for i, frame in enumerate(frames) if i == 0 or frame != frames[i - 1]]
+        self.assertEqual(seen, ["", "Money stays where you fell. Go back for it."])
+
+    def test_with_spoilers_allowed_whole_sentences_are_handed_over_too(self) -> None:
+        frames = every_letter("Money stays where you fell. Go back for it.\nThen rest at the bench", consent=True)
 
         seen = [frame for i, frame in enumerate(frames) if i == 0 or frame != frames[i - 1]]
         self.assertEqual(seen, [

@@ -297,7 +297,7 @@ export function buildAnswerBubbleElement(
   /* With the list not drawn (an older question, another mode, its game closed) the answer says it was a checklist. */
   /* Nothing of an answer arrived: the plain words are the answer's one part, the real error stands small below them. */
   const noAnswer = streaming ? null : splitNoAnswer(body);
-  const written = expandOneLineSpoilerFences(stripAssistantDisplayTags(noAnswer?.plain ?? body, streaming));
+  const written = expandOneLineSpoilerFences(stripAssistantDisplayTags(noAnswer?.plain ?? body, streaming), streaming);
   const savedBody = checklistAlone
     ? CHECKLIST_ALONE_SHOWN
     : withLeftOpenBlocksShut(written, spoilerUnwrapOpts, spoilerMaskingEnabled, streaming);

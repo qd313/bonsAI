@@ -75,3 +75,25 @@ describe("a hidden block written on one line", () => {
     }
   });
 });
+
+describe("a last hidden part whose words start with code in ticks", () => {
+  const seven = "`".repeat(7);
+  const codeFirst = `${seven}bonsai-spoiler \`noclip\` He falls.${seven}`;
+
+  it("gets lines of its own, and stays open while the answer is written", () => {
+    const text = `Go.\n${codeFirst}\n\nThen walk.`;
+
+    expect(expandOneLineSpoilerFences(text)).toContain(`He falls.\n${seven}`);
+    expect(expandOneLineSpoilerFences(text, true)).not.toContain(`He falls.\n${seven}`);
+  });
+
+  it.each([
+    ["a part never ended", "```bonsai-spoiler\nShe falls."],
+    ["a code box", "```\nls\n```"],
+    ["a list number on its own line", "Words.\n10. "],
+  ])("is left as written below %s", (_name, above) => {
+    const text = above.endsWith(". ") ? above + codeFirst : `${above}\n\n${codeFirst}\n\nThe boss is your father.`;
+
+    expect(expandOneLineSpoilerFences(text)).toContain(codeFirst);
+  });
+});

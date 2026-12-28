@@ -193,6 +193,7 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         **({"spoiler_protected": True} if raw.get("spoiler_protected") is True else {}),
         **({"spoiler_short_name": str(raw["spoiler_short_name"])[:80]} if raw.get("spoiler_short_name") else {}),
         **({"names_only": True} if names_only else {}),
+        **({"everyday_word": True} if names_only and raw.get("everyday_word") is True else {}),
     }
 
 

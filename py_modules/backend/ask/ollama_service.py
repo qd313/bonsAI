@@ -641,7 +641,7 @@ def post_ollama_chat(
         if text == NO_RESPONSE_TEXT or not end_cut_answer_cleanly(text).strip():
             text = UNREAD_CHOICES_TEXT  # only a list was written: "No response text." would be untrue
     if ended_whole:
-        text = end_covers_of_a_finished_answer(text)
+        text = end_covers_of_a_finished_answer(text, assistant_raw)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.
     text = end_cut_answer_cleanly(text, answer_is_whole=ended_whole) or NO_RESPONSE_TEXT  # only an empty part
     text = format_ai_response(

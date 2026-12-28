@@ -41,6 +41,9 @@ BLACK_MESA = {"appId": "362890", "appName": "Black Mesa"}
 HALF_LIFE_2 = {"appId": "220", "appName": "Half-Life 2"}
 PORTAL_2 = {"appId": "620", "appName": "Portal 2"}
 DRG = {"appId": "2321470", "appName": "Deep Rock Galactic: Survivor"}
+RDR2 = {"appId": "1174180", "appName": "Red Dead Redemption 2"}
+#: "Bear" is Red Dead Redemption 2's one boss, and an everyday word.
+BEAR_IN_MIND = "Bear in mind that it is dark."
 
 #: (game, the boss asked about, the first question)
 STORY_GAMES = (
@@ -68,11 +71,11 @@ class _Chat(WholeAskHarness):
         kb_followup_memory.forget()
         self.addCleanup(kb_followup_memory.forget)
 
-    async def first_question(self, question: str, game: dict, boss: str, *, control: str = "quick") -> str:
+    async def first_question(self, question: str, game: dict, boss: str, *, control: str = "quick", **how: Any) -> str:
         """A new chat with one answered boss question in it."""
         chat = self.new_chat()
         self.answer = f"Strike the {boss} after each jump."
-        await self.ask(question, chat=chat, game=game, answer_control=control)
+        await self.ask(question, chat=chat, game=game, **{"answer_control": control, **how})
         return chat
 
     async def follow_up(self, question: str, game: dict, chat: str, answer: str, **payload: Any) -> dict[str, Any]:
@@ -245,6 +248,41 @@ class TheBossStaysCovered(_Chat):
         got = await self.follow_up("and in the second phase?", HOLLOW_KNIGHT, chat, broken)
 
         self.assertTrue(got["done"]["response"].startswith(broken), got["done"]["response"])
+
+
+class ABossNamedByAnEverydayWord(_Chat):
+    """Such a name is covered only where it is written as a name, unless the chat was about that boss: then it is
+    covered like any other, also in a list that holds it already and on a Strategy turn."""
+
+    async def test_the_chats_boss_is_covered_wherever_he_is_written(self) -> None:
+        for how in ({"answer_control": "quick"}, {"answer_control": "auto"}, {"ask_mode": "strategy"}):
+            with self.subTest(**how):
+                kb_followup_memory.forget()
+                chat = await self.first_question("how do i beat the bear", RDR2, "Bear")
+
+                got = await self.follow_up("how do i craft better ammo", RDR2, chat, BEAR_IN_MIND, **how)
+
+                self.assert_never_readable("Bear", got["done"])
+
+    async def test_he_stays_covered_through_a_second_follow_up(self) -> None:
+        chat = await self.first_question("how do i beat the bear", RDR2, "Bear")
+        await self.follow_up("how do i craft better ammo", RDR2, chat, "Buy it in town.")
+        kb_followup_memory.forget()
+
+        got = await self.follow_up("and in the second phase?", RDR2, chat, BEAR_IN_MIND)
+
+        self.assert_never_readable("Bear", got["done"])
+
+    async def test_a_chat_about_something_else_leaves_the_everyday_word_alone(self) -> None:
+        for how in ({"answer_control": "quick"}, {"ask_mode": "strategy"}):
+            with self.subTest(**how):
+                kb_followup_memory.forget()
+                chat = await self.first_question("how do i hunt legendary animals", RDR2, "cougar", **how)
+
+                for question in ("and in the second phase?", "in the second phase too?"):
+                    got = await self.follow_up(question, RDR2, chat, BEAR_IN_MIND, **how)
+
+                    self.assert_no_cover("Bear", got["done"])
 
 
 class NothingElseIsCovered(_Chat):

@@ -63,7 +63,9 @@ def make_delta_publisher(
     chat_for = getattr(plugin, "chat_for_request", None)
     before = earlier_questions(chat_for(stream_rid).get("turns") if chat_for else None)
     cut_copies = partial(cut_copied_power_range, question=question, before=before)
-    newest_thinking = NewestThinkingLines(cover_live_spoilers.thinking, cover_ending)
+    newest_thinking = NewestThinkingLines(
+        cover_live_spoilers.thinking, cover_ending, covers_on=getattr(cover_live_spoilers, "covers_on", True)
+    )
 
     def _on_delta(
         text: str,

@@ -56,7 +56,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     spoiler_cover_required,
 )
 from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
-from backend.spoilers.unfound_boss_names import names_that_count, waiting_letters
+from backend.spoilers.unfound_boss_names import UnfoundBossName, names_that_count, reach_of_unfound_names, waiting_letters
 
 
 class LiveSpoilerCover(NamedTuple):
@@ -67,6 +67,7 @@ class LiveSpoilerCover(NamedTuple):
     answer: Callable[[str, bool], str]
     thinking: Callable[[Optional[str], bool], Optional[str]]
     status: Callable[[Optional[str]], Optional[str]]
+    covers_on: bool = True  # this Ask hides spoilers
 
     def for_an_ending(self) -> "LiveSpoilerCover":
         """The same for a question about how a story ends: its whole answer is one cover, and nothing beside
@@ -404,6 +405,14 @@ def cover_named_spoilers(
     """
     if not response_text or not protected_names:
         return response_text
+    if any(isinstance(name, UnfoundBossName) for name in protected_names):
+        reach = reach_of_unfound_names(response_text, hold_back_incomplete_trailing)
+        if reach < len(response_text):  # beside unusual marks: the lines above them, then the found names alone
+            above = cover_named_spoilers(response_text[:reach], protected_names, answer_is_whole=answer_is_whole)
+            return cover_named_spoilers(
+                above + response_text[reach:], [n for n in protected_names if not isinstance(n, UnfoundBossName)],
+                hold_back_incomplete_trailing=hold_back_incomplete_trailing, answer_is_whole=answer_is_whole,
+            )
     if hold_back_incomplete_trailing:
         response_text = cut_before_an_untold_word(response_text, protected_names)
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
@@ -413,7 +422,8 @@ def cover_named_spoilers(
         return response_text[: len(response_text) - waiting_letters(response_text, counted.waiting, _split_sentence_units)]
     whole = answer_is_whole and not hold_back_incomplete_trailing
     response_text = move_midline_fence_openers_to_line_start(
-        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn, two_covers=True
+        response_text, answer_is_whole=whole, as_drawn=counted.as_drawn, two_covers=True,
+        arriving=hold_back_incomplete_trailing,
     )
     held = hold_back_incomplete_trailing
     cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, holding=counted.holding, waiting=counted.waiting)
@@ -509,16 +519,28 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    if hold_back_incomplete_trailing:
-        text = cut_before_an_untold_word(text, protected_names or ())
-    counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
-    names = [kept(n) for n in counted.names if (n or "").strip()]
-    if names:
-        text = _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
-    else:
-        text = text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
+    if any(isinstance(name, UnfoundBossName) for name in protected_names or ()):
+        # The library's names are taken out of what would be shown anyway. Taken out first, a sentence of theirs
+        # changed the marks left behind, and the words of a cover the AI had written came into view.
+        found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
+        shown = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
+        return _without_the_names(shown, protected_names, hold_back_incomplete_trailing)
     # The covers last, so a cover never takes away the name its sentence was hidden for.
+    text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing)
     return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
+
+
+def _without_the_names(text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
+    """``cover_thinking_text`` for the names alone."""
+    if not text:
+        return text  # all of it held back already
+    if hold_back_incomplete_trailing:
+        text = cut_before_an_untold_word(text, protected_names)
+    counted = names_that_count(protected_names, _split_sentence_units(text), hold_back_incomplete_trailing)
+    names = [kept(n) for n in counted.names if (n or "").strip()]
+    if not names:
+        return text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
+    return _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
 
 
 def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, holding, waiting) -> str:
@@ -604,7 +626,7 @@ def build_live_spoiler_cover(
         covered = cover_thinking_text(text, names, hold_back_incomplete_trailing=len(text) >= _STATUS_LINE_CHARS)
         return hide_marked_pairs(covered, HIDDEN_WORDS) or HIDDEN_WORDS
 
-    return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status)
+    return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status, covers_on=cover_needed or covers_stay_shut)
 
 
 def maybe_append_verifier_notice(response_text: str, verify_result: dict[str, Any]) -> str:

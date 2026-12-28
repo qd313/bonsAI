@@ -278,6 +278,12 @@ _LATE_STORY_RE = re.compile("|".join(_phrase_pattern(p) for p in LATE_STORY_PHRA
 _ACHIEVEMENT_NAME_RE = re.compile(r"^(How do I get )“.+”\?")
 
 
+def speaks_of_an_ending(words: str) -> bool:
+    """True when ``words``, any sentence, not only a question, speaks of an ending or a late part of a story."""
+    low = words.lower().replace("’", "'")
+    return bool(_PHRASES_RE.search(low) or _LATE_STORY_RE.search(low))
+
+
 def question_asks_for_the_ending(question: str) -> bool:
     """True when the question asks how a story ends, how things turn out for somebody in it, or for a
     major story reveal.

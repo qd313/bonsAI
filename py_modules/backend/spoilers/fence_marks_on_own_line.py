@@ -16,6 +16,7 @@ from backend.spoilers.code_in_a_sentence import code_marks
 from backend.spoilers.set_covers_apart import set_covers_apart
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.spoilers.stuck_closing_mark import mark_leaves_cover_open
+from backend.spoilers.tidy_answer import ONE_LINE_COVER_RE
 
 # The model sometimes glues a fence
 # marker to the end of running prose ("The```bonsai-spoiler"), which neither this checker's own
@@ -43,6 +44,38 @@ def has_cover_mark(text: str) -> bool:
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 # A cover's opening mark with its first words beside it.
 _COVER_WITH_WORDS_RE = re.compile(r"(`{3,}bonsai-spoiler)[ \t]+([^`\s][^\n]*)", re.IGNORECASE)
+# The same where the words start with code in ticks, and no mark stands below but the one that ends this cover.
+_LAST_COVER_STARTS_WITH_CODE_RE = re.compile(
+    r"(?<!`)(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))"
+    r"(?=(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*\Z)",
+    re.IGNORECASE,
+)
+# A whole cover written on one line with nothing behind it. With words behind it, this file reads it as still open.
+_ONE_LINE_COVER_ALONE_RE = re.compile(rf"(?:{ONE_LINE_COVER_RE.pattern})(?=[ \t]*(?:\n|\Z))", re.IGNORECASE)
+# A list number in front of the mark. Read as it stands, such a line can be what keeps the screen's words below shut.
+_NUMBERED_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*\d+[.)][ \t]+")
+
+
+def _open_out_code_first(text: str, arriving: bool) -> str:
+    """``text`` with its last cover's words, when they start with code in ticks, on a line of their own: written
+    beside the mark they were no cover at all. Only the last one, and only with no mark above it but those of whole
+    one-line covers with nothing behind them: anywhere else the cover made could end a cover or a box kept shut. ``arriving``: the
+    answer is still being written. Then its closing mark stays where it is, so nothing below comes into view yet.
+    The screen does the same in expandOneLineSpoilerFences.ts."""
+    found = _LAST_COVER_STARTS_WITH_CODE_RE.search(text)
+    if not found:
+        return text
+    before = text[: found.start()]
+    above = _ONE_LINE_COVER_ALONE_RE.sub(" ", before)
+    if _NUMBERED_RE.fullmatch(before[before.rfind("\n") + 1 :]) or "```" in above or "~~~" in above:
+        return text
+    stop = text.find("\n", found.end())
+    stop = len(text) if stop < 0 else stop
+    words = text[found.end() : stop]
+    closer = words.find(found.group(1))
+    if closer >= 0 and not arriving:
+        words = words[:closer] + "\n" + words[closer:]
+    return before + found.group(1) + "bonsai-spoiler\n" + words + text[stop:]
 
 
 def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
@@ -97,7 +130,7 @@ def _part(out: list[str], parts: "list[tuple[int, str]] | None") -> "list[tuple[
 
 def move_midline_fence_openers_to_line_start(
     text: str, answer_is_whole: bool = False, every_mark_ends: bool = False, as_drawn: bool = False,
-    two_covers: bool = False,
+    two_covers: bool = False, arriving: bool = False,
 ) -> str:
     """Give every ``` a line of its own, wherever the model glued one to running prose.
 
@@ -121,11 +154,8 @@ def move_midline_fence_openers_to_line_start(
     cover, so the rest of the answer stays hidden. ``every_mark_ends`` leaves both rules out, for a reader that asks
     what stood closed. After a mark that went, one at the very end of a live answer waits: it may start the next cover.
 
-    ``as_drawn``: a cover's marks read as the screen draws an answer nobody has tidied (unfound_boss_names.py). A
-    mark stuck to a word under a cover opened on an earlier line stays where it is, as the cover's own text, so
-    nothing below is counted differently for it. So does one under a code box once a cover has stood above it: the
-    screen shuts such a box, and the mark on its own line would show what it holds. A cover written on one line ends at its second mark, the words
-    after it starting a line of their own.
+    ``as_drawn``: a cover written on one line ends at its second mark, the words after it starting a line of their own,
+    as the screen draws an answer nobody has tidied (unfound_boss_names.py).
 
     ``two_covers``, for the text the screen draws: where a mark of an open cover goes, that cover ends and a second one
     holds the words below. They stay hidden, but may be the answer's own and name the thing asked about, and the screen
@@ -135,12 +165,13 @@ def move_midline_fence_openers_to_line_start(
     text = spell_cover_names(text)
     if "```" not in text:
         return set_covers_apart(text)
-    text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, repair_empty_label_marks(text))
+    text = _open_out_code_first(repair_empty_label_marks(text), arriving)
+    text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, text)
     code = code_marks(text)
     out: list[str] = []
     pos = 0
     open_length = 0
-    in_cover = cover_seen = False
+    in_cover = False
     named_at = 0  # where the last mark with a cover's name stands
     open_indent = 0
     words_at = 0  # where the words of the list item start that holds the open cover, when four blanks in or more
@@ -186,16 +217,12 @@ def move_midline_fence_openers_to_line_start(
             open_length = 0  # a cover ends the code block it stands in
         in_cover = named or (in_cover and open_length > 0)
         named_at = start if named else named_at
-        cover_seen = cover_seen or in_cover
-        if as_drawn and cover_seen and length >= open_length > 0 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
-            if in_cover and "\n" not in text[named_at:start]:  # a cover on one line ends here, what follows starts a line
-                out.append(("" if text[start - 1] == "\n" else "\n") + m.group(0) + "\n" * bool(rest_of_line.strip()))
-                open_length, in_cover, pos = 0, False, m.end()
-                parts = _part(out, parts)
-                continue
-            if before.strip() and not _LIST_OR_QUOTE_RE.match(before) and not rest_of_line.strip():
-                pos = start  # stuck to a word: the screen reads it as the cover's own text, and counts it no further
-                continue
+        one_line = in_cover and length >= open_length > 0 and "\n" not in text[named_at:start]
+        if as_drawn and one_line and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            out.append(("" if text[start - 1] == "\n" else "\n") + m.group(0) + "\n" * bool(rest_of_line.strip()))
+            open_length, in_cover, pos = 0, False, m.end()
+            parts = _part(out, parts)
+            continue
         if in_cover and open_length and length >= open_length and not rest_of_line.strip():
             stuck = before.strip() and not _LIST_OR_QUOTE_RE.match(before)
             cover = (opened_at, open_indent, open_length)

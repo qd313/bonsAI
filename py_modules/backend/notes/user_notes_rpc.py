@@ -18,9 +18,10 @@ Does not: Own the file's shape or the rules for what a note may be -- that is
 import asyncio
 from typing import Any
 
-from backend.core.failure_words import file_error
+from backend.core.failure_words import file_error, real_error
 from backend.notes.user_notes_service import (
     UserNoteError,
+    UserNotesUnreadable,
     delete_note,
     load_notes,
     save_note,
@@ -35,19 +36,27 @@ SAVE_FAILED = "That note could not be saved."
 REMOVE_FAILED = "That note could not be removed."
 
 
+def _why(cause: BaseException) -> str:
+    """The real error for the screen. A disk error's own text holds the folder path, so only its words go."""
+    return file_error(cause) if isinstance(cause, OSError) else real_error(cause)
+
+
 def _refusal(exc: UserNoteError, failed: str = SAVE_FAILED) -> dict[str, Any]:
-    """A refusal as the screen reads it. When the disk was the reason, the plain words name what did not
-    happen (``failed``) and ``real_error`` says why: the file's writer keeps the disk's error as the cause."""
-    if isinstance(exc.__cause__, OSError):
-        return {"ok": False, "error": failed, "code": exc.code, "real_error": file_error(exc.__cause__)}
+    """A refusal as the screen reads it. When the file was the reason, the plain words name what did not
+    happen (``failed``) and ``real_error`` says why: the reader and the writer keep the error as the cause."""
+    if exc.__cause__ is not None:
+        return {"ok": False, "error": failed, "code": exc.code, "real_error": _why(exc.__cause__)}
     return {"ok": False, "error": str(exc), "code": exc.code}
 
 
 async def list_user_notes(self):
     """Every note, newest first."""
     settings_dir = self._chat_slots_settings_dir()
-    async with self._chat_slots_store_lock:
-        notes = await asyncio.to_thread(load_notes, settings_dir, logger)
+    try:
+        async with self._chat_slots_store_lock:
+            notes = await asyncio.to_thread(load_notes, settings_dir, logger)
+    except UserNotesUnreadable as exc:
+        return {"ok": False, "error": str(exc), "code": exc.code, "real_error": _why(exc.__cause__)}
     return {"ok": True, "notes": notes}
 
 

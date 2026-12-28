@@ -30,6 +30,7 @@ import re
 import sqlite3
 from typing import Any
 
+from backend.core.failure_words import file_error, real_error
 from backend.knowledge.knowledge_base_cards import _get_connection, close_connection, read_in_own_thread
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id
 from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
@@ -159,6 +160,9 @@ async def search_rag_corpus_notes(self, word: str = "", game_title: str = ""):
         if fault != _last_fault:
             logger.warning("search_rag_corpus_notes failed (%s)", fault)
         _last_fault = fault
-        return _answer(ok=False, installed=True, reason=FAILED_REASON)
+        out = _answer(ok=False, installed=True, reason=FAILED_REASON)
+        # What the Search tab shows under its plain sentence. A file error's own text holds the folder path.
+        out["real_error"] = file_error(exc) if isinstance(exc, OSError) else real_error(exc)
+        return out
     _last_fault = ""
     return out

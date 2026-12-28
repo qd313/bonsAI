@@ -53,6 +53,29 @@ class UserNoteCallTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.plugin.delete_user_note(note["id"]), {"ok": True})
         self.assertEqual(await self.plugin.list_user_notes(), {"ok": True, "notes": []})
 
+    async def test_a_broken_file_reaches_the_screen_as_an_error_with_the_real_one(self):
+        with open(notes_path(self.dir), "w", encoding="utf-8") as fh:
+            fh.write("{ broken")
+        listed = await self.plugin.list_user_notes()
+        self.assertEqual((listed["ok"], listed["error"]), (False, "Your notes could not be read."))
+        self.assertTrue(listed["real_error"].startswith("JSONDecodeError: "), listed["real_error"])
+        self.assertNotIn("notes", listed)
+
+        switched = await self.plugin.save_user_note({"id": "n-1", "on": False})
+        self.assertEqual((switched["ok"], switched["error"]), (False, "That note could not be saved."))
+        self.assertTrue(switched["real_error"].startswith("JSONDecodeError: "))
+        removed = await self.plugin.delete_user_note("n-1")
+        self.assertEqual((removed["ok"], removed["error"]), (False, "That note could not be removed."))
+        self.assertTrue(removed["real_error"].startswith("JSONDecodeError: "))
+
+    async def test_a_file_that_may_not_be_read_gives_no_folder_path(self):
+        denied = PermissionError(13, "Permission denied", "/home/deck/homebrew/settings/bonsAI/user_notes.json")
+        with open(notes_path(self.dir), "w", encoding="utf-8") as fh:
+            fh.write('{"notes": []}')
+        with patch("backend.notes.user_notes_service.json.load", side_effect=denied):
+            listed = await self.plugin.list_user_notes()
+        self.assertEqual(listed["real_error"], "PermissionError: Permission denied")
+
     async def test_refusals_come_back_in_the_house_shape_with_plain_words(self):
         empty = await self.plugin.save_user_note({"id": "", "text": ""})
         self.assertEqual(empty, {"ok": False, "error": "A note needs some words.", "code": "empty"})

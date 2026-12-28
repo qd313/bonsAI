@@ -13,11 +13,14 @@
  * Solves: Lets a person add their own search words without the plugin
  * needing to ship a matching update.
  *
+ * When the list cannot be read, the screen says nothing (settings are still
+ * found by their own names) and the real error goes to the log.
+ *
  * Does not: Decide how the extra words are matched against what someone
  * types — that search logic lives in `intentPackSearch`.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { callDeckyWithTimeout } from "../../shared/deckyCall";
+import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import {
   buildIntentPackSearchIndex,
   type IntentPack,
@@ -93,6 +96,7 @@ export function useIntentPacks(): IntentPacksState {
       const data = await callDeckyWithTimeout<[], GetIntentPacksResponse>("get_intent_packs", []);
       applyResponse(setPacks, setSummaries, data);
     } catch (e) {
+      console.error("[bonsAI] The extra search words for settings could not be read", formatDeckyRpcError(e));
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);

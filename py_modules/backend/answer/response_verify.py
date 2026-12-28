@@ -519,16 +519,28 @@ def cover_thinking_text(
     """
     if not text:
         return text
-    if hold_back_incomplete_trailing:
-        text = cut_before_an_untold_word(text, protected_names or ())
-    counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
-    names = [kept(n) for n in counted.names if (n or "").strip()]
-    if names:
-        text = _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
-    else:
-        text = text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
+    if any(isinstance(name, UnfoundBossName) for name in protected_names or ()):
+        # The library's names are taken out of what would be shown anyway. Taken out first, a sentence of theirs
+        # changed the marks left behind, and the words of a cover the AI had written came into view.
+        found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
+        shown = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
+        return _without_the_names(shown, protected_names, hold_back_incomplete_trailing)
     # The covers last, so a cover never takes away the name its sentence was hidden for.
+    text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing)
     return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
+
+
+def _without_the_names(text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool) -> str:
+    """``cover_thinking_text`` for the names alone."""
+    if not text:
+        return text  # all of it held back already
+    if hold_back_incomplete_trailing:
+        text = cut_before_an_untold_word(text, protected_names)
+    counted = names_that_count(protected_names, _split_sentence_units(text), hold_back_incomplete_trailing)
+    names = [kept(n) for n in counted.names if (n or "").strip()]
+    if not names:
+        return text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
+    return _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
 
 
 def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, holding, waiting) -> str:

@@ -331,6 +331,25 @@ class TheThinkingKeepsBackOneWordOnly(unittest.TestCase):
         self.assertEqual(shown, "I will look. Walk left and ")
 
 
+class AnUnfoundNameNeverOpensAHiddenPartOfTheThinking(unittest.TestCase):
+    def test_taking_his_sentence_out_does_not_let_the_hidden_words_below_show(self) -> None:
+        """The end mark is shorter than the opening one, so the hidden part runs on to the end."""
+        thinking = f"I plan. So then {'`' * 8}bonsai-spoiler The Pale Warden falls.{'`' * 3} Go.\nHe dies.\nHis father lies."
+
+        for end in range(1, len(thinking) + 1):
+            shown = cover_thinking_text(thinking[:end], [UnfoundBossName("Pale Warden")],
+                                        hold_back_incomplete_trailing=end < len(thinking))
+            for never in ("dies", "father", "Warden"):
+                self.assertNotIn(never, shown, thinking[:end])
+
+
+class AThinkingHeldBackWholeIsNoError(unittest.TestCase):
+    def test_when_the_found_name_holds_everything_back(self) -> None:
+        names = ["Hornet", UnfoundBossName("Pale Warden")]
+
+        self.assertEqual(cover_thinking_text("Hor", names, hold_back_incomplete_trailing=True), "")
+
+
 class AWaitingWordNeverHidesAFoundNameFromItsOwnCover(unittest.TestCase):
     def test_what_the_found_name_holds_back_stays_held(self) -> None:
         """"Ho" may become the unfound "Hornet" and the found "Hollow Knight": the found name keeps its whole

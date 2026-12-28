@@ -8,8 +8,8 @@
  * words of the box that asks before downloading it (about 80 words, a short box), the call that starts the
  * download, and the one-press "ask first, then start" used by the Browse models screen.
  *
- * Used for: useLocalOllamaSetupFlow (the box a first "Install Ollama" shows on a Deck with no
- * models) and PullModelsStarterSetChip (the "Install the starter set" button on Browse models).
+ * Used for: useLocalOllamaSetupFlow and InstallAiBox.tsx (the box a first "Install Ollama" shows on a Deck with no
+ * models; the box words here are what it asks while Internet downloads are off) and PullModelsStarterSetChip (the "Install the starter set" button on Browse models).
  *
  * Solves: Both places must say the same size, ask the same way and start the same setup run, so they share this instead of each copying it.
  *
@@ -67,6 +67,15 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
   return [...program, models, ...voice];
 }
 
+/** The sizes of the starter set's pieces, without Ollama and without anything that was left out. */
+export function starterSetParts(leftOut: readonly StarterLeftOut[] = []): DownloadSize[] {
+  return [
+    ANSWER_MODEL_DOWNLOAD_SIZE,
+    ...(leftOut.includes("note_search") ? [] : [NOTE_SEARCH_MODEL_DOWNLOAD_SIZE]),
+    ...(leftOut.includes("voice") ? [] : [SPEECH_MODELS_DOWNLOAD_SIZE, VOICE_ENGINE_DOWNLOAD_SIZE]),
+  ];
+}
+
 /**
  * The box's size sentence: the total of every piece it downloads, Ollama included when the box installs it too
  * (a total of the models alone would be about 1.5 GB short), and nothing that was left out.
@@ -74,12 +83,7 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
  * under it say what comes from where.
  */
 export function starterSetSizeLine(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []): string {
-  const parts: DownloadSize[] = [
-    ...(withOllama ? [OLLAMA_DOWNLOAD_SIZE] : []),
-    ANSWER_MODEL_DOWNLOAD_SIZE,
-    ...(leftOut.includes("note_search") ? [] : [NOTE_SEARCH_MODEL_DOWNLOAD_SIZE]),
-    ...(leftOut.includes("voice") ? [] : [SPEECH_MODELS_DOWNLOAD_SIZE, VOICE_ENGINE_DOWNLOAD_SIZE]),
-  ];
+  const parts = [...(withOllama ? [OLLAMA_DOWNLOAD_SIZE] : []), ...starterSetParts(leftOut)];
   return `${totalDownloadSize(parts).replace(/^about/, "About")} in all:`;
 }
 
@@ -89,17 +93,17 @@ const BRIGHT = { color: "#c5d4e3" };
  * The words of the short box (about 80 words, nothing to scroll), in two parts around
  * the site lines the download notice prints (`DownloadBoxOptions.compact`). `lead` is the size; `after` is the line saying the
  * voice engine downloads with the microphone permission off, what the person left out on the first-time setup, and the one
- * line on time with what Cancel does when the box also installs Ollama. `engineAlreadyAsked` is true for the follow-up box of
- * Install Ollama; `downloadsOff` makes its Cancel sentence say nothing is installed.
+ * line on time. `withOllama` is true for the box after Install Ollama: it counts Ollama too, and it is only drawn while
+ * Internet downloads are off (with them on, InstallAiBox.tsx is drawn), so its Cancel installs nothing and says so.
  * Left out on purpose: the models' exact names, "a model you already have is not downloaded again", "one
  * failed download does not stop the others", the model folder, "plug in if you can".
  */
-export function starterSetBoxWords(engineAlreadyAsked: boolean, downloadsOff = false, leftOut: readonly StarterLeftOut[] = []) {
+export function starterSetBoxWords(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []) {
   const voice = !leftOut.includes("voice");
   const leftOutLine = starterLeftOutLine(leftOut);
-  const cancel = engineAlreadyAsked ? (downloadsOff ? " Cancel or B installs nothing." : " Cancel or B installs Ollama only.") : "";
+  const cancel = withOllama ? " Cancel or B installs nothing." : "";
   return {
-    lead: <div style={{ marginBottom: 4 }}>{starterSetSizeLine(engineAlreadyAsked, leftOut)}</div>,
+    lead: <div style={{ marginBottom: 4 }}>{starterSetSizeLine(withOllama, leftOut)}</div>,
     after: (
       <>
         {voice ? <div style={{ ...BRIGHT, marginBottom: 8 }}>The voice engine downloads even with microphone permission off.</div> : null}
@@ -111,15 +115,15 @@ export function starterSetBoxWords(engineAlreadyAsked: boolean, downloadsOff = f
 }
 
 /**
- * The whole box, as `confirmDownload` takes it: the title and button the two places that open it use (the follow-up box of
+ * The whole box, as `confirmDownload` takes it: the title and button the two places that open it use (the box after
  * Install Ollama, and Browse models' "Install the starter set"), always shown, in the short shape.
  */
-export function starterSetBox(engineAlreadyAsked: boolean, downloadsOff = false, leftOut: readonly StarterLeftOut[] = []): DownloadBoxOptions {
+export function starterSetBox(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []): DownloadBoxOptions {
   return {
     always: true,
-    title: engineAlreadyAsked ? "Also install the starter models?" : "Install the starter set?",
-    actionLabel: engineAlreadyAsked ? "Install Ollama and the starter models" : STARTER_SET_BUTTON_LABEL,
-    compact: starterSetBoxWords(engineAlreadyAsked, downloadsOff, leftOut),
+    title: withOllama ? "Install the AI on this Deck?" : "Install the starter set?",
+    actionLabel: withOllama ? "Install" : STARTER_SET_BUTTON_LABEL,
+    compact: starterSetBoxWords(withOllama, leftOut),
   };
 }
 
@@ -201,7 +205,7 @@ export function startLocalOllamaSetup(
  */
 export async function askThenInstallStarterSet(hooks?: { onAccepted?: () => void; onAnswered?: () => void }): Promise<boolean> {
   const leftOut = readStarterLeftOut();
-  const go = await confirmDownload(starterSetNotices({ leftOut }), starterSetBox(false, false, leftOut));
+  const go = await confirmDownload(starterSetNotices({ leftOut }), starterSetBox(false, leftOut));
   if (!go) return false;
   hooks?.onAccepted?.();
   startLocalOllamaSetup(LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS, undefined, undefined, leftOut, hooks?.onAnswered);

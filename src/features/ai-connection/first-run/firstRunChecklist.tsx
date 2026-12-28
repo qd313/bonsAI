@@ -8,7 +8,8 @@
  * note-search model can be unticked; the speech models and the voice engine tick together, since Voice input needs
  * both. A left-out piece is offered again by its own feature (starterSetLeftOut.ts).
  *
- * Used for: FirstRunWhereAiRunsModal.tsx.
+ * Used for: FirstRunWhereAiRunsModal.tsx. The tick box and the row's looks also draw the two rows of "Install the AI
+ * on this Deck?" (InstallAiBox.tsx).
  *
  * Solves: A checklist of everything the setup installs and from what site, with the sizes known (Ollama's
  * included) and working tick boxes. The voice engine's row also says
@@ -100,7 +101,7 @@ export function leftOutFromTicks(ticks: ChecklistTicks): StarterLeftOut[] {
 
 const BOX_PATH = <rect x="3.5" y="3.5" width="17" height="17" rx="3" />;
 /** The tick box, ticked or empty. */
-function TickBox({ on, locked }: { on: boolean; locked: boolean }): React.ReactElement {
+export function TickBox({ on, locked }: { on: boolean; locked: boolean }): React.ReactElement {
   const color = locked ? "#6f8aa5" : on ? "#7ee2a8" : "#8b929a";
   return (
     <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ justifySelf: "center" }}>
@@ -110,7 +111,7 @@ function TickBox({ on, locked }: { on: boolean; locked: boolean }): React.ReactE
   );
 }
 
-const ROW_STYLE: CSSProperties = {
+export const ROW_STYLE: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "30px minmax(0, 1fr) auto",
   columnGap: 10,
@@ -128,9 +129,9 @@ const ROW_STYLE: CSSProperties = {
   color: "inherit",
   textAlign: "left",
 };
-const NAME_STYLE: CSSProperties = { fontSize: textPx(13), color: "#ffffff", lineHeight: 1.2, fontWeight: 600, minWidth: 0 };
-const SMALL_STYLE: CSSProperties = { display: "block", fontSize: textPx(10.5), fontWeight: 400, color: "#9fb7d5", marginTop: 1 };
-const TAG_STYLE: CSSProperties = {
+export const NAME_STYLE: CSSProperties = { fontSize: textPx(13), color: "#ffffff", lineHeight: 1.2, fontWeight: 600, minWidth: 0 };
+export const SMALL_STYLE: CSSProperties = { display: "block", fontSize: textPx(10.5), fontWeight: 400, color: "#9fb7d5", marginTop: 1 };
+export const TAG_STYLE: CSSProperties = {
   fontSize: textPx(10.5),
   lineHeight: 1,
   padding: "4px 8px",

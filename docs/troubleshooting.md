@@ -218,7 +218,7 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 ## Models
 
 ### Starter set: Install the starter set
-**What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models, or any time from the **AI** tab: under **AI and models**, press **AI models**, then **Install the starter set**.
+**What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models (the **Starter models** tick, on to begin with; **Cancel** there downloads nothing), or any time from the **AI** tab: under **AI and models**, press **AI models**, then **Install the starter set**.
 - The answer model `gemma4:e2b-it-qat`. It reads text and pictures and is under Apache 2.0, so it counts as open source.
 - The note-search model `nomic-embed-text`.
 - The speech models `tiny.en` and `base.en`, and the voice engine.

@@ -162,7 +162,8 @@ describe("before the first check of this Deck's AI has answered", () => {
     expect(boxes()).toEqual([]);
     expect(runs()).toEqual([]);
     await press();
-    expect(boxes()).toEqual(["Also install the starter models?"]);
+    expect(hoisted.modals).toHaveLength(1);
+    expect(render(hoisted.modals[0] as unknown as React.ReactElement).baseElement.textContent).toContain("Install the AI on this Deck?");
   });
 
   it("does not stay on Checking… when the check itself breaks", async () => {

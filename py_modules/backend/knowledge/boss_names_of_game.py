@@ -8,6 +8,9 @@ Used for: ask/ask_spoiler_rules.py, once per turn, and only on a turn that cover
 Solves: The names to cover came from the found notes alone. Asked about a boss no note knows, the AI named a
 third one from its own memory and he stood in plain view (seen on the Deck).
 
+A title of one word that the library also writes in small letters ("Bear") comes marked as an ordinary word: it
+counts only where it is written as a name (spoilers/ordinary_word_names.py).
+
 Does not: Decide whether covers are on, or which of these names the question typed (spoilers/
 strategy_spoiler_policy.py does both). Read enemy notes: covering every kind of enemy would shut half of every
 answer. Search the notes, send anything to the AI or reach the network.
@@ -15,11 +18,26 @@ answer. Search the notes, send anything to the AI or reach the network.
 
 from __future__ import annotations
 
+import re
 import sqlite3
 
 from backend.knowledge.knowledge_base_cards import _get_connection
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id
 from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
+from backend.spoilers.ordinary_word_names import OrdinaryWordTitle
+
+_ONE_WORD_RE = re.compile(r"[A-Za-z]+")
+
+
+def _written_small(conn: sqlite3.Connection, title: str) -> bool:
+    """True when some note of the library writes ``title`` in small letters: "a bear", "gladiators"."""
+    word = title.lower()
+    written = re.compile(rf"(?<![A-Za-z0-9]){word}s?(?![A-Za-z0-9])")
+    try:
+        cards = conn.execute("SELECT card FROM sections WHERE instr(card, ?) > 0", (word,))
+        return any(written.search(str(card)) for (card,) in cards)
+    except sqlite3.Error:
+        return False  # not told: the name counts everywhere, as any other
 
 
 def boss_titles_of_game(
@@ -52,6 +70,9 @@ def boss_titles_of_game(
             "SELECT name FROM sections WHERE game_id = ? AND section_type = 'boss' ORDER BY section_id",
             (game_id,),
         ).fetchall()
+        return [
+            OrdinaryWordTitle(name) if _ONE_WORD_RE.fullmatch(name) and _written_small(conn, name) else name
+            for name in (str(row[0]) for row in rows)
+        ]
     except sqlite3.Error:
         return []  # a damaged library: the found notes' names still count
-    return [str(row[0]) for row in rows]

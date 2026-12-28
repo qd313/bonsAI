@@ -55,6 +55,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     protected_spoiler_names,
     spoiler_cover_required,
 )
+from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
 from backend.spoilers.unfound_boss_names import names_that_count, waiting_letters
 
 
@@ -403,9 +404,11 @@ def cover_named_spoilers(
     """
     if not response_text or not protected_names:
         return response_text
+    if hold_back_incomplete_trailing:
+        response_text = cut_before_an_untold_word(response_text, protected_names)
     # Bosses no note of the turn brought count only where the answer writes one (spoilers/unfound_boss_names.py).
     counted = names_that_count(protected_names, _split_sentence_units(response_text), hold_back_incomplete_trailing)
-    names = [n.strip() for n in counted.names if (n or "").strip()]
+    names = [kept(n) for n in counted.names if (n or "").strip()]
     if not names:
         return response_text[: len(response_text) - waiting_letters(response_text, counted.waiting, _split_sentence_units)]
     whole = answer_is_whole and not hold_back_incomplete_trailing
@@ -506,8 +509,10 @@ def cover_thinking_text(
     """
     if not text:
         return text
+    if hold_back_incomplete_trailing:
+        text = cut_before_an_untold_word(text, protected_names or ())
     counted = names_that_count(protected_names or (), _split_sentence_units(text), hold_back_incomplete_trailing)
-    names = [n.strip() for n in counted.names if (n or "").strip()]
+    names = [kept(n) for n in counted.names if (n or "").strip()]
     if names:
         text = _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
     else:

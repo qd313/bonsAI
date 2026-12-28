@@ -23,6 +23,12 @@ import re
 from typing import Callable, Iterable, NamedTuple, Sequence
 
 from backend.spoilers.name_reading import growing_from
+from backend.spoilers.ordinary_word_names import (
+    OrdinaryWordName,
+    OrdinaryWordTitle,
+    UnfoundBossName,
+    as_this_answer_uses_them,
+)
 from backend.spoilers.protected_name_matching import named_units
 
 _SENTENCE_ENDED_RE = re.compile(r"(?:[.!?]\s*|\n)$")
@@ -34,20 +40,19 @@ _CODE_MARK_RE = re.compile(r"(?<![`~])[`~]{1,2}\Z")
 _WORD_START_RE = re.compile(r"\b\w")
 
 
-class UnfoundBossName(str):
-    """A protected name this turn has from the library's list of the game's bosses, and from no found note."""
-
-
 def names_with_unfound(
     question: str,
     noted: Sequence[str],
     library: Iterable[str],
     protect: Callable[[str, Iterable[str]], list[str]],
 ) -> list[str]:
-    """``protect`` of the found notes' titles, then, marked, what the library's titles add to it."""
+    """``protect`` of the found notes' titles, then, marked, what the library's titles add to it: a title that is an
+    ordinary word as such (ordinary_word_names.py)."""
+    titles = list(library)
+    words = {title.strip() for title in titles if isinstance(title, OrdinaryWordTitle)}
     found = protect(question, noted)
-    every = protect(question, [*noted, *library])
-    return [*found, *(UnfoundBossName(name) for name in every if name not in found)]
+    every = protect(question, [*noted, *titles])
+    return [*found, *((OrdinaryWordName if name in words else UnfoundBossName)(name) for name in every if name not in found)]
 
 
 class NamesForTheAnswer(NamedTuple):
@@ -69,7 +74,7 @@ def names_that_count(names: Sequence[str], units: Sequence[str], while_written: 
     if not any(isinstance(name, UnfoundBossName) for name in names):
         return NamesForTheAnswer(names, names)
     found = [name for name in names if not isinstance(name, UnfoundBossName)]
-    unfound = [name for name in names if isinstance(name, UnfoundBossName)]
+    unfound = as_this_answer_uses_them("".join(units), [name for name in names if isinstance(name, UnfoundBossName)])
     if not any(named_units(units, unfound)):
         return NamesForTheAnswer(found, found, unfound if while_written else [])
     # Asked by the letters only: asked one by one as they are read, 29 names took most of the time of a step. A name

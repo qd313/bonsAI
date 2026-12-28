@@ -23,6 +23,7 @@ from functools import lru_cache
 from typing import Callable, Sequence
 
 from backend.spoilers.name_reading import forget_read_text, growing_from, mentions_as_read
+from backend.spoilers.ordinary_word_names import OrdinaryWordName, word_mentions
 
 _PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
 _CLOSING_MARKS_RE = re.compile(r"(?:[*_~`]|\](?:\([^()\n]*\))?)*")
@@ -85,7 +86,12 @@ def could_be_growing_into_a_protected_name(unit: str, names: Sequence[str]) -> b
 def named_units(units: Sequence[str], names: Sequence[str], bare: Callable[[str], str] = str) -> list[bool]:
     """For each sentence unit, whether it names a protected thing. ``units`` join back to the text they were cut
     from; ``bare`` takes off a unit what the as-written test should not see."""
-    found = sorted(mentions_as_read("".join(units), names))
+    text = "".join(units)
+    # A boss whose name is an ordinary word counts only where it is written as a name (ordinary_word_names.py).
+    words = [name for name in names if isinstance(name, OrdinaryWordName)]
+    if words:
+        names = [name for name in names if not isinstance(name, OrdinaryWordName)]
+    found = sorted([*mentions_as_read(text, names), *word_mentions(text, words)])
     named: list[bool] = []
     start = reached = 0  # reached: the furthest end of a name that began before this unit ends
     next_one = 0

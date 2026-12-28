@@ -5,7 +5,8 @@ Purpose: The choice buttons and the step list are drawn as they are, never read 
 Used for: game_ai_request.py (the choice menu) and step_list_names.py (the step list).
 Solves: A boss named in plain view on a button, on a question that never named him.
 Does not: Decide which names are protected (strategy_spoiler_policy.py), or cover anything: a cover's marks would
-show as text on a button.
+show as text on a button. A boss whose name is an ordinary word is swapped only where it has a capital, so "use bear
+spray" keeps its bear (ordinary_word_names.py).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import re
 from typing import Any, Optional, Sequence
 
+from backend.spoilers.ordinary_word_names import OrdinaryWordName, kept
 from backend.spoilers.protected_name_matching import swap_names_as_read
 
 # A third way a name leaks: the branch
@@ -52,11 +54,16 @@ def words_without_protected_names(text: str, protected_names: Sequence[str]) -> 
         article = (m.group(1) or "").lower()
         return "the boss" if article == "the" else _NEUTRAL_BOSS_PHRASE
 
+    def _replace_capital(m: "re.Match[str]") -> str:  # "use bear spray" keeps its bear
+        return _replace(m) if m.group(0)[len(m.group(1) or "") :].lstrip()[:1].isupper() else m.group(0)
+
     # The longest first: "this boss 2.0" would show that there is a rematch.
-    names = sorted((name.strip() for name in protected_names if name.strip()), key=len, reverse=True)
+    names = sorted((kept(name) for name in protected_names if name.strip()), key=len, reverse=True)
     for name in names:
-        text = _neutralizing_pattern(name).sub(_replace, text)
-    return swap_names_as_read(text, names, "the boss", _NEUTRAL_BOSS_PHRASE)
+        replace = _replace_capital if isinstance(name, OrdinaryWordName) else _replace
+        text = _neutralizing_pattern(name).sub(replace, text)
+    plain = [name for name in names if not isinstance(name, OrdinaryWordName)]
+    return swap_names_as_read(text, plain, "the boss", _NEUTRAL_BOSS_PHRASE)
 
 
 def neutralize_protected_names_in_branch_menu(
@@ -68,7 +75,7 @@ def neutralize_protected_names_in_branch_menu(
     """
     if not branches or not protected_names:
         return branches
-    names = [n.strip() for n in protected_names if (n or "").strip()]
+    names = [kept(n) for n in protected_names if (n or "").strip()]
     if not names:
         return branches
 

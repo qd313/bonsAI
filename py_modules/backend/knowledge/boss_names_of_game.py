@@ -75,6 +75,33 @@ def library_title_of_game(
     return titles[0] if titles else ""
 
 
+def other_names_of_game(settings: dict, **where: str) -> list[str]:
+    """What else the library calls the turn's game ("hk"), worked out the same way."""
+    return _column_for_game("SELECT alias_normalized FROM aliases WHERE game_id = ?", settings, **_asked(where))
+
+
+# A place as a note writes one: "in the City of Tears", "at the Lake of Unn", "of Greenpath".
+_PLACE_RE = re.compile(
+    r"\b(?:in|at|near|of)(?: the)? ((?:[A-Z][\w'\u2019]+)(?: (?:of (?:the )?)?[A-Z][\w'\u2019]+)*)"
+)
+
+
+def place_names_of_game(settings: dict, **where: str) -> list[str]:
+    """Places of the turn's game: the titles of its area notes and the places its boss notes write."""
+    areas = _column_for_game(
+        "SELECT name FROM sections WHERE game_id = ? AND section_type = 'area'", settings, **_asked(where)
+    )
+    cards = _column_for_game(
+        "SELECT card FROM sections WHERE game_id = ? AND section_type = 'boss'", settings, **_asked(where)
+    )
+    return sorted({*areas, *(place for card in cards for place in _PLACE_RE.findall(card))})
+
+
+def _asked(where: dict) -> dict:
+    """The game of a turn, with every part it may leave out."""
+    return {"app_id": "", "app_name": "", "shortcut_name": "", "text_resolved_title": "", **where}
+
+
 def _column_for_game(
     query: str,
     settings: dict,

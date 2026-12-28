@@ -105,7 +105,7 @@ class TheListOfBosses(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
     async def test_no_hidden_word_is_ever_readable(self) -> None:
         frames, result = await self._ask("which bosses are there", ANSWER, HK)
 
-        self.assertGreater(len(set(frames)), 100, "every letter is a frame of its own")
+        self.assertGreater(len(set(frames)), 40, "a letter a step; a named line arrives whole")
         for text in [result["response"], *frames]:
             self.assertNotIn("secret", _readable(text), text)
             self.assertNotIn("turns out", _readable(text), text)

@@ -126,6 +126,7 @@ from backend.ask.ask_turn_facts import (
     shortcut_name_from_pictures,
 )
 from backend.ask.ask_game_logs import collect_game_logs
+from backend.ask.ask_boss_list import names_for_a_boss_list
 from backend.ask.ask_answer_cleanup import (
     check_the_finished_answer,
     take_out_power_suggestion_and_cover_ending,
@@ -668,6 +669,11 @@ async def run_game_ai_request(
             consent=bool(spoiler_consent) or user_consents_strategy_spoilers(question_for_retrieval),
             title_profile=strategy_title_profile,
         )
+        # Asked which bosses there are, this one answer may name them.
+        spoiler_protected_names_for_turn = names_for_a_boss_list(
+            spoiler_protected_names_for_turn, effective_display_question, settings=settings,
+            game=GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), shortcut_name=shortcut_name,
+        )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         if notes_for_ai.held_back:  # no note of such a turn is listed, and the screen still needs the names
             notes_for_ai.attached_notes.extend(names_only_notes(spoiler_protected_names_for_turn))
@@ -814,7 +820,9 @@ async def run_game_ai_request(
             # got covered. The names were decided before the model call (see there).
             if spoiler_protected_names_for_turn:
                 response_text = cover_named_spoilers(
-                    response_text, spoiler_protected_names_for_turn
+                    # An ending's whole answer is one cover, which no list opens.
+                    response_text,
+                    list(spoiler_protected_names_for_turn) if ending_covered else spoiler_protected_names_for_turn,
                 )
 
             # Now that this turn's own answer is finished -- and covered, just above, so what is

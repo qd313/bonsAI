@@ -576,6 +576,7 @@ class ACodeBoxWithALanguageNameNeverPutsTheAnswerUnderOneCover(unittest.TestCase
             f"{f}ini\nfps 60\n{f}\nThe Pale Warden waits.\nHeal.",
             f"{f}bash\nls\n{f}\n\nThe Pale Warden waits. Then rest.",
             f"- {f}sh\n  ls\n  {f}\nThe Pale Warden waits. Heal.",
+            f"The Pale Warden waits.\n\n1. {f}text\n   set x\n   {f}\nHeal.",
         ):
             written = f"{hidden}\n\n{below}"
             for names in (self.UNFOUND, ["Vesk", *self.UNFOUND]):

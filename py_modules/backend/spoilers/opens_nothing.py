@@ -80,6 +80,7 @@ def _readable(text: str, any_indent: bool) -> Counter:
             boxed, box = [], ""  # a cover's mark ends the box, and nothing says the box was ever drawn
         if covered and not _OPENER_RE.search(line) and (opened := _BOX_RE.fullmatch(line)):
             box = opened.group(1) or opened.group(2)
+            shown.append(line[: opened.start(1 if opened.group(1) else 2)])  # a list's number in front is still drawn
             continue
         at = 0
         while found := _OPENER_RE.search(line, at):

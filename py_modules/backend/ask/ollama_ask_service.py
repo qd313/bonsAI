@@ -270,7 +270,7 @@ async def run_ask_ollama(
         consent=strategy_spoiler_consent, app_id=app_id, app_name=app_name,
         strategy_domain=strategy_domain_guidance or ask_mode == "strategy",
         title_profile=strategy_title_profile, question=display_question, system_content=system_content,
-        names_to_cover=tuple(names_to_cover),
+        names_to_cover=names_to_cover,  # as handed in: it may carry what a list of bosses may show
     )
 
     # An ending question ("How does Hollow Knight end?") gets its WHOLE answer inside one

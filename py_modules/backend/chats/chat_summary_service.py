@@ -68,7 +68,11 @@ from backend.chats.chat_summary_plan import (  # noqa: F401 -- re-exported for t
     plan_summary,
 )
 from backend.chats.chat_summary_failure import REASON_TIMED_OUT, explain_failed_call, failed_mark
-from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance, title_names_a_hidden_boss
+from backend.chats.chat_summary_spoiler_chance import (
+    rate_summary_spoiler_chance,
+    title_names_a_hidden_boss,
+    turns_without_listed_names,
+)
 from backend.chats.chat_summary_tidy import known_games_of_chat, tidy_summary_text
 from backend.chats.chat_summary_title import (
     clean_suggested_title,
@@ -174,7 +178,8 @@ def _summary_request_messages(
 
     ``title_offer_for`` (the chat's current title, blank when it may not be second-guessed) adds
     the title question to the instruction and the player's newest questions to the request."""
-    lines, *_rest = build_memory_lines(plan.covered_turns, 10**9, model_name)
+    told = turns_without_listed_names([*plan.covered_turns, *plan.kept_turns])[: len(plan.covered_turns)]
+    lines, *_rest = build_memory_lines(told, 10**9, model_name)
     body = "\n".join(lines)
     previous_text = str((plan.previous or {}).get("text") or "").strip()
     system = SUMMARY_INSTRUCTION

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter, OrderedDict
+from functools import partial
 from typing import Callable, Sequence
 
 from backend.spoilers.fence_marks_on_own_line import spell_cover_names
@@ -96,11 +97,14 @@ def _would_open(with_all: str, without: str) -> bool:
 _asked: "OrderedDict[tuple, bool]" = OrderedDict()
 
 
-def _opens_at(text: str, names: Sequence[str], found: Sequence[str], cover: Cover, writing: bool) -> bool:
-    """``_would_open`` for ``text``, the answer or its first lines. Kept, since each new line asks about them all."""
+def _opens_at(
+    text: str, names: Sequence[str], *, found: Sequence[str], cover: Cover, writing: bool, listed: frozenset
+) -> bool:
+    """``_would_open`` for ``text``, the answer or its first lines. Kept, since each new line asks about them all.
+    ``listed``: the names a list of bosses leaves readable, which the covering depends on too."""
     if holds_no_cover(text) or is_tidy(text, writing):
         return False  # nothing hidden, or marks that covering leaves alone
-    key = (text, writing, tuple((type(n).__name__, str(n), getattr(n, "as_a_name", False)) for n in names))
+    key = (text, writing, listed, tuple((type(n).__name__, str(n), getattr(n, "as_a_name", False)) for n in names))
     if key not in _asked:
         _asked[key] = _would_open(cover(text, names, writing), cover(text, found, writing))
         while len(_asked) > 2048:
@@ -119,19 +123,22 @@ def _all_under_one_cover(text: str, writing: bool) -> str:
     return f"```bonsai-spoiler shut\n{body.rstrip()}\n```{lines}"
 
 
-def cover_opening_nothing(text: str, names: Sequence[str], cover: Cover, writing: bool) -> str:
+def cover_opening_nothing(
+    text: str, names: Sequence[str], cover: Cover, writing: bool, listed: frozenset = frozenset()
+) -> str:
     """``cover(text, names, writing)``, or the whole answer under one cover where that would open a hidden word."""
     found = [name for name in names if not isinstance(name, UnfoundBossName)]
     ends = [at.end() for at in re.finditer("\n", text)]
-    if any(_opens_at(text[:end], names, found, cover, True) for end in ends):
+    opens = partial(_opens_at, found=found, cover=cover, listed=listed)
+    if any(opens(text[:end], names, writing=True) for end in ends):
         return _all_under_one_cover(text, writing)
     if not writing:
-        return _all_under_one_cover(text, False) if _opens_at(text, names, found, cover, False) else cover(text, names, False)
-    if not text.endswith("\n") and _opens_at(text, names, found, cover, True):
+        return _all_under_one_cover(text, False) if opens(text, names, writing=False) else cover(text, names, False)
+    if not text.endswith("\n") and opens(text, names, writing=True):
         # Only the line being typed does it: keep that line back, so no cover is put up that may come down again.
         # A word it uses as a name still counts as one above it.
         above, marked = text[: ends[-1]] if ends else "", as_this_answer_uses_them(text, names)
-        if _opens_at(above, marked, found, cover, True):
+        if opens(above, marked, writing=True):
             return _all_under_one_cover(text, writing)
         return cover(above, marked, True)
     return cover(text, names, True)

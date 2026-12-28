@@ -57,6 +57,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     protected_spoiler_names,
     spoiler_cover_required,
 )
+from backend.spoilers.boss_list_cover import BossList, for_a_list_answer, still_covered
 from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
 from backend.spoilers.opens_nothing import cover_opening_nothing
 from backend.spoilers.unfound_boss_names import UnfoundBossName, names_that_count, waiting_letters
@@ -307,7 +308,9 @@ def _split_fenced_segments(text: str) -> list[tuple[str, str]]:
     return segments
 
 
-def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0, waiting: int = 0) -> str:
+def _cover_sentences_in_text(
+    text: str, names: Sequence[str], held_back: int = 0, waiting: int = 0, boss_list: Optional[BossList] = None
+) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
     Consecutive protected sentences share a single fence rather than one each -- two fences
@@ -333,7 +336,10 @@ def _cover_sentences_in_text(text: str, names: Sequence[str], held_back: int = 0
 
     left = len(text) - held_back
     room = len(text) - waiting
-    for unit, named in zip(units, named_units(units, names)):
+    covered = named_units(units, names)
+    if boss_list:
+        covered = still_covered(units, covered, names, boss_list)
+    for unit, named in zip(units, covered):
         if left <= 0 or room <= 0:
             break
         left -= len(unit)
@@ -353,6 +359,7 @@ def cover_named_spoilers(
     *,
     hold_back_incomplete_trailing: bool = False,
     answer_is_whole: bool = True,
+    boss_list: Optional[BossList] = None,
 ) -> str:
     """Wrap the whole sentence(s) naming a protected thing in a ```bonsai-spoiler``` fence.
 
@@ -377,19 +384,30 @@ def cover_named_spoilers(
     closing ``` yet (its body held back entirely rather than shown while it forms) -- measured
     on the Deck: a name inside one of these read plain for 4.7 s before the
     finished-reply cover caught up.
+
+    ``boss_list``: set on a turn whose question asked for the list of bosses (also carried by ``protected_names``
+    as a ``TurnNames``). The listed names then stay readable (spoilers/boss_list_cover.py).
     """
     if not response_text or not protected_names:
         return response_text
+    boss_list = boss_list or getattr(protected_names, "boss_list", None)
+    response_text, boss_list = for_a_list_answer(
+        response_text, protected_names, boss_list, hold_back_incomplete_trailing
+    )
     if any(isinstance(name, UnfoundBossName) for name in protected_names):
         def _covering(text: str, names: Sequence[str], writing: bool) -> str:
-            return _cover_by_names(text, names, writing, answer_is_whole) if text and names else text
+            return _cover_by_names(text, names, writing, answer_is_whole, boss_list) if text and names else text
 
-        return cover_opening_nothing(response_text, protected_names, _covering, hold_back_incomplete_trailing)
-    return _cover_by_names(response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole)
+        return cover_opening_nothing(
+            response_text, protected_names, _covering, hold_back_incomplete_trailing,
+            listed=boss_list.listed if boss_list else frozenset(),
+        )
+    return _cover_by_names(response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list)
 
 
 def _cover_by_names(
-    response_text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, answer_is_whole: bool
+    response_text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, answer_is_whole: bool,
+    boss_list: Optional[BossList],
 ) -> str:
     """``cover_named_spoilers``, sentence by sentence."""
     if hold_back_incomplete_trailing:
@@ -405,11 +423,16 @@ def _cover_by_names(
         arriving=hold_back_incomplete_trailing,
     )
     held = hold_back_incomplete_trailing
-    cover = partial(_cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, holding=counted.holding, waiting=counted.waiting)
+    cover = partial(
+        _cover_outside_blocks, names=names, hold_back_incomplete_trailing=held, holding=counted.holding,
+        waiting=counted.waiting, boss_list=boss_list,
+    )
     return cover_around_tilde_covers(response_text, cover, held)
 
 
-def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomplete_trailing: bool, holding, waiting) -> str:
+def _cover_outside_blocks(
+    response_text: str, names: list[str], hold_back_incomplete_trailing: bool, holding, waiting, boss_list=None
+) -> str:
     """``cover_named_spoilers`` once every mark has its line: the sentences outside every block that name one."""
     segments = _split_fenced_segments(response_text)
     if not segments:
@@ -445,9 +468,17 @@ def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomp
                         hold_back_len = len(last_unit)
             # The same as a person reads it, over line breaks and through half-typed marks.
             hold_back_len = max(hold_back_len, letters_of_a_forming_name(_split_sentence_units(last_chunk), holding))
+            # A listed name's sentence waits for its end: it may still go on to tell something.
+            trailing_units = _split_sentence_units(last_chunk)
+            if boss_list and trailing_units and not _trailing_unit_is_terminated(trailing_units[-1]):
+                if named_units(trailing_units, names)[-1]:
+                    hold_back_len = max(hold_back_len, len(trailing_units[-1]))
         # What may become an unfound name waits too, cut off what is handed on: the names above see all of it first.
         if last_kind != "fence" or not _fence_chunk_is_closed(last_chunk):
             handed_on = last_chunk[: len(last_chunk) - hold_back_len]
+            # A finished line that names a listed boss stays on screen, though a longer title begins the same way.
+            if boss_list and _trailing_unit_is_terminated(handed_on):
+                waiting = [name for name in waiting if name not in boss_list.listed]
             if cut := waiting_letters(handed_on, waiting, _split_sentence_units):
                 waiting_len = cut + hold_back_len
     last_kind, last_chunk = segments[-1]
@@ -460,7 +491,8 @@ def _cover_outside_blocks(response_text: str, names: list[str], hold_back_incomp
         segments[-1] = ("fence", last_chunk[: len(last_chunk) - waiting_len])
 
     def _words(piece: str, last: bool) -> str:
-        return _cover_sentences_in_text(piece, names, hold_back_len if last else 0, waiting_len if last else 0)
+        held, unfinished = (hold_back_len, waiting_len) if last else (0, 0)
+        return _cover_sentences_in_text(piece, names, held, unfinished, boss_list)
 
     # Running words only: a cover of tildes behind a list or quote mark is no block to the reader above.
     return "".join(cover_outside_tilde_covers(response_text, segments, _words))
@@ -497,12 +529,15 @@ def build_live_spoiler_cover(
     names = protected_spoiler_names(question, boss_like_card_names(system_content)) if cover_needed else []
     names += [name for name in names_to_cover if name not in names]
     cover_needed = cover_needed or bool(names)
+    boss_list = getattr(names_to_cover, "boss_list", None)
 
     def _answer(text: str, done: bool) -> str:
         if not cover_needed or not text:
             return text
         # Never read as whole here: a cut answer also ends ``done``, and the finished reply is read again.
-        return cover_named_spoilers(text, names, hold_back_incomplete_trailing=not done, answer_is_whole=False)
+        return cover_named_spoilers(
+            text, names, hold_back_incomplete_trailing=not done, answer_is_whole=False, boss_list=boss_list
+        )
 
     def _thinking(text: Optional[str], done: bool) -> Optional[str]:
         if not text or not (cover_needed or covers_stay_shut and has_cover_mark(text)):

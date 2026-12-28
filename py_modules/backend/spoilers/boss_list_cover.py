@@ -30,12 +30,13 @@ class BossList(NamedTuple):
     """``listed``: the names a list may show. ``speaks_of_an_ending``: ending_question_cover's own test, handed in
     because that module reads the answer through response_verify.py, which imports this one. ``places``: places of
     the game, which may stand beside a name in a hidden list. ``games``: what the game is called, never read as
-    story words."""
+    story words. ``hidden``: last and secret bosses with no note (boss_list_unnoted.py), covered in this answer."""
 
     listed: frozenset[str]
     speaks_of_an_ending: Callable[[str], bool]
     places: Sequence[str] = ()
     games: Sequence[str] = ()
+    hidden: Sequence[str] = ()
 
 
 class TurnNames(list):
@@ -44,6 +45,10 @@ class TurnNames(list):
     def __init__(self, names: Iterable[str], boss_list: BossList) -> None:
         super().__init__(names)
         self.boss_list = boss_list
+
+    def __bool__(self) -> bool:
+        """A game with no boss note has no names of its own to cover, and may still have names here."""
+        return len(self) > 0 or bool(self.boss_list.hidden)
 
 
 # What could say who somebody is, or what becomes of him.

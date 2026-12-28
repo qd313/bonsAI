@@ -58,6 +58,7 @@ from backend.spoilers.strategy_spoiler_policy import (
     spoiler_cover_required,
 )
 from backend.spoilers.boss_list_cover import BossList, for_a_list_answer, still_covered, waits_for_its_end
+from backend.spoilers.boss_list_unnoted import cover_unnoted
 from backend.spoilers.ordinary_word_names import cut_before_an_untold_word, kept
 from backend.spoilers.opens_nothing import cover_opening_nothing
 from backend.spoilers.unfound_boss_names import UnfoundBossName, names_that_count, waiting_letters
@@ -387,11 +388,28 @@ def cover_named_spoilers(
     finished-reply cover caught up.
 
     ``boss_list``: set on a turn whose question asked for the list of bosses (also carried by ``protected_names``
-    as a ``TurnNames``). The listed names then stay readable (spoilers/boss_list_cover.py).
+    as a ``TurnNames``). The listed names then stay readable (spoilers/boss_list_cover.py), and the last and secret
+    bosses with no note are covered on top (spoilers/boss_list_unnoted.py).
     """
+    boss_list = boss_list or getattr(protected_names, "boss_list", None)
+    covered = _cover_for_the_turn(
+        response_text, protected_names, hold_back_incomplete_trailing, answer_is_whole, boss_list
+    )
+    if boss_list and boss_list.hidden and response_text:
+        covered = cover_unnoted(
+            covered, boss_list.hidden, boss_list.listed, boss_list.games, hold_back_incomplete_trailing,
+            partial(cover_named_spoilers, answer_is_whole=answer_is_whole),
+        )
+    return covered
+
+
+def _cover_for_the_turn(
+    response_text: str, protected_names: Sequence[str], hold_back_incomplete_trailing: bool, answer_is_whole: bool,
+    boss_list: Optional[BossList],
+) -> str:
+    """``cover_named_spoilers`` for the turn's own names."""
     if not response_text or not protected_names:
         return response_text
-    boss_list = boss_list or getattr(protected_names, "boss_list", None)
     response_text, boss_list = for_a_list_answer(
         response_text, protected_names, boss_list, hold_back_incomplete_trailing
     )
@@ -534,7 +552,7 @@ def build_live_spoiler_cover(
     boss_list = getattr(names_to_cover, "boss_list", None)
 
     def _answer(text: str, done: bool) -> str:
-        if not cover_needed or not text:
+        if not (cover_needed or boss_list and boss_list.hidden) or not text:
             return text
         # Never read as whole here: a cut answer also ends ``done``, and the finished reply is read again.
         return cover_named_spoilers(

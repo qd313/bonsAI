@@ -11,4 +11,4 @@ src/features/settings/plainSwitches.ts text eol=lf
 # Git Bash cannot run a script with CRLF line endings.
 scripts/land_checks.sh text eol=lf
 # Recorded terminal output of `ollama pull`, read byte for byte by the tests: no line-ending conversion.
-tests/fixtures/ollama_pull_*.txt -text
+tests/fixtures/ollama_pull_*.ansi -text

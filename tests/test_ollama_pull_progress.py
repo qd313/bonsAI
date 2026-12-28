@@ -8,8 +8,8 @@ Used for: ollama_pull_progress.py through run_local_setup and run_ollama_pull in
 Solves: The bar showed whichever part was printed last, so a small part that was as good as done stood there as
 "991 MB of 991 MB, about 0s left" while the download ran on.
 
-Does not: Download anything. The two recordings in tests/fixtures (ollama_pull_two_parts.txt and
-ollama_pull_failed.txt) are the bytes `ollama pull` 0.40.26 wrote to a pipe on Windows while a stand-in server on
+Does not: Download anything. The two recordings in tests/fixtures (ollama_pull_two_parts.ansi and
+ollama_pull_failed.ansi) are the bytes `ollama pull` 0.40.26 wrote to a pipe on Windows while a stand-in server on
 this PC answered /api/pull with the stream of Ollama's API: "pulling manifest", one status per part with "digest",
 "total" and "completed" (one part first without "completed", one already on disk), "verifying sha256 digest",
 "writing manifest", "success". The failed one ends with the server's {"error": ...} line.
@@ -114,7 +114,7 @@ def _bytes(number: str, unit: str) -> float:
 class TheBarSpeaksOfTheWholeModel(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.seen = run_setup("ollama_pull_two_parts.txt")[0]
+        cls.seen = run_setup("ollama_pull_two_parts.ansi")[0]
         cls.numbers = [SHOWN.match(t) for t in cls.seen if t.startswith("Downloading")]
 
     def test_every_line_names_the_size_of_the_whole_model(self):
@@ -156,7 +156,7 @@ class TheLogGetsAHandfulOfLines(unittest.TestCase):
         return [line.split("local_ollama_setup: ", 1)[1] for line in logged if "local_ollama_setup: " in line], state
 
     def test_start_each_tenth_and_end_and_no_redrawn_lines(self):
-        lines, _state = self._lines("ollama_pull_two_parts.txt")
+        lines, _state = self._lines("ollama_pull_two_parts.ansi")
         self.assertLess(len(lines), 25, lines)
         self.assertFalse([line for line in lines if "\x1b" in line])
         tenths = [line for line in lines if line.startswith("[bonsAI] Download ")]
@@ -167,7 +167,7 @@ class TheLogGetsAHandfulOfLines(unittest.TestCase):
             self.assertEqual(lines.count(once), 1, once)
 
     def test_an_error_keeps_its_real_text(self):
-        lines, state = self._lines("ollama_pull_failed.txt")
+        lines, state = self._lines("ollama_pull_failed.ansi")
         self.assertEqual(state["phase"], "failed")
         self.assertIn("Error: max retries exceeded: unexpected EOF", lines)
 
@@ -182,7 +182,7 @@ class TheLogGetsAHandfulOfLines(unittest.TestCase):
 
 class WithoutTheRegistry(unittest.TestCase):
     def test_no_total_and_no_time_are_claimed(self):
-        seen = run_setup("ollama_pull_two_parts.txt", registry=_no_registry)[0]
+        seen = run_setup("ollama_pull_two_parts.ansi", registry=_no_registry)[0]
         shown = [t for t in seen if t and t != "Checking the download"]
         self.assertTrue(shown)
         for text in shown:
@@ -191,7 +191,7 @@ class WithoutTheRegistry(unittest.TestCase):
 
 class ASetOfTwoModels(unittest.TestCase):
     def test_the_second_model_starts_from_its_own_numbers(self):
-        seen, _logged, state = run_setup("ollama_pull_two_parts.txt", tags=("big:4b", "other:4b"))
+        seen, _logged, state = run_setup("ollama_pull_two_parts.ansi", tags=("big:4b", "other:4b"))
         self.assertEqual(state["phase"], "done")
         lines = len(seen) // 2
         self.assertEqual(seen[:lines], seen[lines:])

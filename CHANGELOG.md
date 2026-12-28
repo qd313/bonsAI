@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
-- [\[0.7.1\] - 2026-12-27](#071---2026-12-27)
+- [\[0.7.1\] - 2026-12-28](#071---2026-12-28)
   - [What you will notice first](#what-you-will-notice-first)
   - [If you update](#if-you-update)
   - [Added](#added)
@@ -78,7 +78,7 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-## [0.7.1] - 2026-12-27
+## [0.7.1] - 2026-12-28
 
 ### What you will notice first
 
@@ -116,10 +116,10 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 
 - Hidden words stay hidden in many more oddly written answers, also quick ones, in the AI's thinking, after a code box the AI forgot to close and in the Spy's list of lies. Raw cover marks no longer flash while an answer is written. A hidden part on step 10 of a list, or in a bullet inside a bullet, ends where it should. One whose end the AI forgot or stuck to a word no longer opens because the answer names your boss further down.
 - A boss you have not met stays hidden when the answer writes the name partly in bold, with a hyphen, over two lines or with a curly apostrophe, also in the short line the AI writes while it works, in a suggested chat name and in the summed-up card's warning.
-- Asking about a place no longer gives away the boss who lives there, and a boss you have not named is hidden in the step list too.
+- A boss you have not named is hidden also when the search did not pick his note, and in the step list too. Asking about a place no longer gives away the boss who lives there.
 - bonsAI now looks for a boss by his own name when his note's title says more, such as "Doopliss (Chapter 4 boss)", and for King K. Rool and the Waterwraith when "Hide more" is on. Name one of two bosses who fight together, and only that one shows.
 - A question about how a story ends is answered under a cover, even if you name somebody in it. The line that says what the AI is doing, its thinking and the Spy's list no longer tell that ending beside the cover. An opened cover no longer opens the next one or drops a sentence. After you open the panel again, no cover opens by itself before bonsAI knows which names to hide, and "Suggest as a tip" leaves out what is hidden.
-- The back-up warning stays when an answer only tells you to copy a command or new files. It, and the note about a picture that could not be read, are now kept outside a cover.
+- The back-up warning stays when an answer only tells you to copy a command or new files. It, and the note about a picture that could not be read, never stand under a cover, also in chats you saved earlier.
 
 **Answers**
 
@@ -175,7 +175,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 ### Known limits
 
 - When the AI writes a hidden part and goes on right behind it on the same line, the rest of that answer stays hidden with it. One press shows it.
-- bonsAI knows a boss by the notes it found for your question. When it finds none, a name is hidden only if the AI hides it itself. The same goes for a question about a story's ending that is asked in a way bonsAI does not recognise.
+- bonsAI can hide a boss by name only when its knowledge base has a note on him. When a question finds no note at all and gets a quick answer, a name is hidden only if the AI hides it itself. That happens most with a short follow-up such as "and in the second phase?". The same goes for a question about a story's ending that is asked in a way bonsAI does not recognise.
 - "Cancel" in the box "Also install the starter models?" still downloads the AI program. The small print there says so.
 - The small AI on the Deck still makes things up now and then, or names a move you asked it to leave out.
 

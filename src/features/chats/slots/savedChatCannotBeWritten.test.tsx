@@ -4,7 +4,7 @@
  *          lost what the file did not hold. The status now says why it could not be written; the screen says it once
  *          and keeps its own words. The real Ask hook, chat list hook and transcript run together
  *          (test-harness/unsavedChatPanel.tsx).
- * Used for: chatNotSaved.tsx, useChatSlots.ts (the reload, and the panel coming back to its chat).
+ * Used for: chatNotSaved.ts, useChatSlots.ts (the reload, and the panel coming back to its chat).
  * Does not: Prove the file is written later (tests/test_chat_not_saved.py does).
  */
 import { act, cleanup } from "@testing-library/react";
@@ -20,7 +20,7 @@ import { resetUnsavedChatForTests } from "./chatNotSaved";
 const QUESTION = "How do I turn the screen brightness down?";
 const ANSWER = "Hold the Steam button and push the left stick down.";
 const FULL = { save_error: "OSError: No space left on device" };
-const TOLD = { title: "This chat could not be saved", body: "The answer stays here until you leave it. OSError: No space left on device" };
+const TOLD = { title: "Not saved. The answer stays for now", body: "OSError: No space left on device" };
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -155,7 +155,7 @@ describe("a saved chat whose file cannot be written", () => {
     expect(panel.words()).toContain("Other answer.");
     expect(panel.words()).not.toContain(ANSWER);
     expect(popUpWords()).toEqual([
-      { title: "A chat could not be saved", body: "Its newest answer is not in it. OSError: No space left on device" },
+      { title: "A chat's newest answer was not saved", body: "OSError: No space left on device" },
     ]);
   });
 });

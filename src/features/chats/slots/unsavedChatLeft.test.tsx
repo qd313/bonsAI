@@ -3,7 +3,7 @@
  * Purpose: A new chat that could not be saved has no id, so its answer was painted into whatever chat was on screen:
  *          a saved chat picked while it was written, a second new chat, under a second question. The real Ask hook,
  *          chat list hook and transcript run together (test-harness/unsavedChatPanel.tsx).
- * Used for: chatNotSaved.tsx (`followUnsavedChat`) and applyBackgroundStatus.ts.
+ * Used for: chatNotSaved.ts (`followUnsavedChat`) and applyBackgroundStatus.ts.
  * Does not: Cover a chat that has a file (useBonsaiAskOrchestration.test.ts does).
  */
 import { act, cleanup } from "@testing-library/react";

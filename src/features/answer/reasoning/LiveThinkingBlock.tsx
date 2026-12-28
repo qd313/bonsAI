@@ -14,8 +14,8 @@
  * only words.
  *
  * How it works: the newest line the older clean-up lets through (newestThinkingLine). When that leaves every
- * new line out, the line on screen stays. The line's height is fixed and it keeps its place while there are no
- * words for it yet (before the first whole line, and for a question about a story's ending), so nothing jumps.
+ * new line out, the line on screen stays. While there are no words for it (before the first whole line, and all
+ * through a question about a story's ending) it says "Thinking": on the Deck nothing at all stood there for 19 seconds.
  */
 import React, { useRef } from "react";
 import { ThinkingSpinnerIcon } from "../../../shared/icons/icons";
@@ -23,6 +23,8 @@ import { textPx } from "../../../styles/textPx";
 import { prefersReducedMotion } from "../../preset-carousel/presetChipShared";
 import { buildLiveReasoningSteps } from "./buildReasoningFoldElement";
 import { newestThinkingLine, type LiveStepLine } from "./reasoningDisplay";
+
+const NO_LINE_YET = "Thinking";
 
 export function LiveThinkingBlock(props: {
   steps: readonly LiveStepLine[];
@@ -53,11 +55,10 @@ export function LiveThinkingBlock(props: {
         lineHeight: 1.35,
         fontStyle: "italic",
         color: "rgba(180,198,217,.62)",
-        visibility: line ? "visible" : "hidden",
       }}
     >
       <ThinkingSpinnerIcon size={14} className={prefersReducedMotion() ? undefined : "bonsai-thinking-spinner"} />
-      <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{line}</span>
+      <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{line || NO_LINE_YET}</span>
     </div>
   );
 }

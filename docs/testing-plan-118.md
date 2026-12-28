@@ -347,7 +347,7 @@ Build `69eba242a` (fingerprint `ddb6fc6c3d09fbdf`), on the Deck 28 December sinc
 | Row | What it must show | Status |
 |-----|-------------------|--------|
 | T8-SEARCH | A search that cannot load says so, with the real error and Try again. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
-| T8-NOTES-FILE | A notes file that cannot be read is reported. | NOT RUN |
+| T8-NOTES-FILE | A notes file that cannot be read is reported. | Run 28 December on build 14; **not marked**: its evidence is not in the workshop yet. |
 | T8-INSTALL | The install box asks first; Cancel downloads nothing. | NOT RUN |
 | T8-CHAT-ERROR | A chat that cannot be saved keeps its words. | NOT RUN |
 | T8-THREE-LEFTS | Three Lefts, a reading. | NOT RUN |

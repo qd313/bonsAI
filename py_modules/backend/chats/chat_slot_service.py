@@ -194,6 +194,8 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         **({"spoiler_short_name": str(raw["spoiler_short_name"])[:80]} if raw.get("spoiler_short_name") else {}),
         **({"names_only": True} if names_only else {}),
         **({"everyday_word": True} if names_only and raw.get("everyday_word") is True else {}),
+        # A boss an answer to "which bosses are there" may show: the chat's summary is not told him.
+        **({"in_a_list": True} if raw.get("in_a_list") is True else {}),
     }
 
 

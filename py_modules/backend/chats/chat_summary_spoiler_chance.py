@@ -4,8 +4,8 @@ Purpose: Given the older turns a summary covers, the summary's own words and the
 replaced, work out a low / medium / high chance that reading the summary spoils the game, plus the
 short codes that say why. Also holds the one cleaner for a saved rating, so whoever saves or reads
 one keeps only a level and known codes.
-Used for: the summary writer (chat_summary_service.write_chat_summary) rates each new summary
-with it and asks it before offering a new name for the chat, and the saved-chat cleaner (chat_slot_service._normalize_summary) keeps a saved rating
+Used for: the summary writer (chat_summary_service.write_chat_summary) takes the names of a list of bosses out of
+what it reads, rates each new summary with it and asks it before offering a new name for the chat, and the saved-chat cleaner (chat_slot_service._normalize_summary) keeps a saved rating
 only through clean_spoiler_chance.
 Solves: A summary is written from answers whose spoilers were covered, but its own words are not
 covered, so nothing tells a person (or the plugin) that a summary may hold a story ending or a
@@ -34,6 +34,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from backend.chats.chat_memory_service import CANCELLED_ANSWER_TEXT, strip_fenced_blocks
+from backend.spoilers.button_names import words_without_protected_names
 from backend.spoilers.ending_question_cover import question_asks_for_the_ending
 from backend.spoilers.name_reading import reads_as_name
 from backend.spoilers.spoiler_risk_service import spoiler_band_from_chip_label
@@ -145,6 +146,26 @@ def _names_a_hidden_boss(answers: list, summary_text: str, chat_turns: Any, cove
     whole_chat = chat_turns if isinstance(chat_turns, list) and chat_turns else covered_turns
     theirs = _typed_by_the_person(names, whole_chat)
     return any(name not in theirs and reads_as_name(summary_text, name) for name in names)
+
+
+def turns_without_listed_names(turns: list) -> list:
+    """``turns`` for the summary to be written from: in an answer to "which bosses are there", a boss the person
+    never typed reads "this boss" again. Such an answer shows him, and a summary is drawn where nothing covers it."""
+    typed_in = [turn for turn in turns if isinstance(turn, dict) and turn.get("role") == "user"]
+    out: list = []
+    for turn in turns:
+        transparency = turn.get("transparency") if isinstance(turn, dict) else None
+        notes = transparency.get("kb_attached_notes") if isinstance(transparency, dict) else None
+        names = [
+            _words(note.get("name"))
+            for note in (notes if isinstance(notes, list) else [])
+            if isinstance(note, dict) and note.get("in_a_list") is True
+        ]
+        theirs = _typed_by_the_person(names, typed_in)
+        if hidden := [name for name in names if name and name not in theirs]:
+            turn = {**turn, "text": words_without_protected_names(_words(turn.get("text")), hidden)}
+        out.append(turn)
+    return out
 
 
 def title_names_a_hidden_boss(title: str, turns: Any) -> bool:

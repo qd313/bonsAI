@@ -92,6 +92,16 @@ class WordsBehindAOneLineCover(unittest.TestCase):
             with self.subTest(written=written):
                 self.assertNotIn("your father", _outside_covers(written))
 
+    def test_below_a_hidden_part_left_open_such_a_part_is_not_opened_out(self) -> None:
+        """Given lines of its own, its end mark would end the part above it and show what stands below."""
+        seven = "`" * 7
+        code_first = f"{seven}bonsai-spoiler `noclip` He falls.{seven}"
+        for above in (f"{F}bonsai-spoiler\nShe falls.", f"{SHUT} and then heal."):
+            written = f"{above}\n\n{code_first}\n\n{SECRET}"
+            with self.subTest(written=written):
+                read = move_midline_fence_openers_to_line_start(written, answer_is_whole=True)
+                self.assertIn("bonsai-spoiler `noclip` He falls.", read)
+
     def test_a_cover_about_something_else_below_is_still_followed(self) -> None:
         written = f"Look: {SHUT} Then heal. {F}bonsai-spoiler He dies\nat the end.\n{F}\nRest here."
         said = ask_with_fake_pieces(written)["response"]

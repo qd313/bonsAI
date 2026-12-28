@@ -41,9 +41,12 @@ const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/;
 
 /** The same where the words start with code in ticks, and no marker stands below but the one that ends this block. */
 const LAST_BLOCK_STARTS_WITH_CODE_RE =
-  /(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))(?=(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*$)/;
+  /(?<!`)(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))(?=(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*$)/;
 /** A list number in front of the marker. Read as it stands, such a line can be what keeps the words below shut. */
 const NUMBERED_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*\d+[.)][ \t]+$/;
+/** A whole block written on one line. */
+const ONE_LINE_BLOCK_RE =
+  /(?<!`)(`{3,})[ \t]*bonsai[-_]spoiler[\w-]*:?[ \t]+[^`~<\t\n]*\w[^`~<\t\n]*(?<!`)\1(?!`)/gi;
 
 /**
  * Where the hidden words that start `rest` end on their line: at the first marker with no partner of the same length
@@ -71,13 +74,15 @@ function openOut(line: string): string {
   return `${start}${rest.slice(0, closer.at)}\n${opener[1]}\n${openOut(rest.slice(closer.at + closer.length))}`;
 }
 
-/** The last block's words, when they start with code in ticks, moved to lines of their own. Only there: a block made of
- *  it further up could let out words that are kept shut as it stands. While the answer is written its closing marker
+/** The last block's words, when they start with code in ticks, moved to lines of their own. Only there, and with no
+ *  marker above but those of whole one-line blocks: a block made anywhere else could end one that is kept shut. While the answer is written its closing marker
  *  stays where it is, so nothing below it comes into view yet; once finished, it gets its own line. The back end does
  *  the same (fence_marks_on_own_line.py). */
 function openOutCodeFirst(text: string, arriving: boolean): string {
   const found = LAST_BLOCK_STARTS_WITH_CODE_RE.exec(text);
-  if (!found || NUMBERED_RE.test(text.slice(0, found.index).split("\n").pop()!)) return text;
+  if (!found) return text;
+  const before = text.slice(0, found.index);
+  if (NUMBERED_RE.test(before.split("\n").pop()!) || /```|~~~/.test(before.replace(ONE_LINE_BLOCK_RE, " "))) return text;
   const marks = found[1]!;
   const from = found.index + found[0].length;
   const stop = text.indexOf("\n", from);

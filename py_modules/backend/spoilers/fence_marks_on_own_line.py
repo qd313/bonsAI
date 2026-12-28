@@ -11,12 +11,12 @@ src/features/spoilers/expandOneLineSpoilerFences.ts.
 from __future__ import annotations
 
 import re
-from functools import partial
 
 from backend.spoilers.code_in_a_sentence import code_marks
 from backend.spoilers.set_covers_apart import set_covers_apart
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.spoilers.stuck_closing_mark import mark_leaves_cover_open
+from backend.spoilers.tidy_answer import ONE_LINE_COVER_RE
 
 # The model sometimes glues a fence
 # marker to the end of running prose ("The```bonsai-spoiler"), which neither this checker's own
@@ -43,36 +43,45 @@ def has_cover_mark(text: str) -> bool:
 # A bullet or a quote mark, and nothing else.
 _LIST_OR_QUOTE_RE = re.compile(r"^(?=.*[^ \t])[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*$")
 # A cover's opening mark with its first words beside it.
-_COVER_WITH_WORDS_RE = re.compile(r"(`{3,}bonsai-spoiler)[ \t]+((?!```)\S[^\n]*)", re.IGNORECASE)
+_COVER_WITH_WORDS_RE = re.compile(r"(`{3,}bonsai-spoiler)[ \t]+([^`\s][^\n]*)", re.IGNORECASE)
 # The same where the words start with code in ticks, and no mark stands below but the one that ends this cover.
 _LAST_COVER_STARTS_WITH_CODE_RE = re.compile(
-    r"(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*\Z",
+    r"(?<!`)(`{3,})bonsai-spoiler[ \t]+(?=`(?!``))"
+    r"(?=(?:(?!```|~~~)[^\n])*(?:(?<!`)\1(?!`))?(?:(?!```|~~~)[\s\S])*\Z)",
     re.IGNORECASE,
 )
+# A whole cover written on one line with nothing behind it. With words behind it, this file reads it as still open.
+_ONE_LINE_COVER_ALONE_RE = re.compile(rf"(?:{ONE_LINE_COVER_RE.pattern})(?=[ \t]*(?:\n|\Z))", re.IGNORECASE)
 # A list number in front of the mark. Read as it stands, such a line can be what keeps the screen's words below shut.
 _NUMBERED_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t][ \t>]*)*\d+[.)][ \t]+")
 
 
-def _code_first_cover_may_open(found: "re.Match[str]") -> bool:
-    """True when a cover whose words start with code may be given its own lines. Anywhere but last in the answer, a
-    cover made of it could let out words below that the screen keeps shut as it stands."""
-    before = found.string[found.string.rfind("\n", 0, found.start()) + 1 : found.start()]
-    return not _NUMBERED_RE.fullmatch(before) and bool(
-        _LAST_COVER_STARTS_WITH_CODE_RE.match(found.string, found.start())
-    )
+def _open_out_code_first(text: str, arriving: bool) -> str:
+    """``text`` with its last cover's words, when they start with code in ticks, on a line of their own: written
+    beside the mark they were no cover at all. Only the last one, and only with no mark above it but those of whole
+    one-line covers with nothing behind them: anywhere else the cover made could end a cover or a box kept shut. ``arriving``: the
+    answer is still being written. Then its closing mark stays where it is, so nothing below comes into view yet.
+    The screen does the same in expandOneLineSpoilerFences.ts."""
+    found = _LAST_COVER_STARTS_WITH_CODE_RE.search(text)
+    if not found:
+        return text
+    before = text[: found.start()]
+    above = _ONE_LINE_COVER_ALONE_RE.sub(" ", before)
+    if _NUMBERED_RE.fullmatch(before[before.rfind("\n") + 1 :]) or "```" in above or "~~~" in above:
+        return text
+    stop = text.find("\n", found.end())
+    stop = len(text) if stop < 0 else stop
+    words = text[found.end() : stop]
+    closer = words.find(found.group(1))
+    if closer >= 0 and not arriving:
+        words = words[:closer] + "\n" + words[closer:]
+    return before + found.group(1) + "bonsai-spoiler\n" + words + text[stop:]
 
 
-def _words_with_code_off_the_opening_line(found: "re.Match[str]", arriving: bool) -> str:
+def _words_with_code_off_the_opening_line(found: "re.Match[str]") -> str:
     """The cover's words on a line of their own when they hold code: Markdown opens no block with backticks beside
-    its mark. A closing mark among them gets its line too, so it is not taken for a mark stuck to a word.
-    ``arriving``: the answer is still being written. Then words that start with code get their own line but their
-    closing mark does not, so the cover stays open and nothing below it comes into view yet."""
+    its mark. A closing mark among them gets its line too, so it is not taken for a mark stuck to a word."""
     words = found.group(2)
-    if words.startswith("`"):
-        if not _code_first_cover_may_open(found):
-            return found.group(0)
-        if arriving:
-            return found.group(1) + "\n" + words
     code = code_marks(words)
     closer = next((m.start() for m in _ANY_FENCE_MARKER_RE.finditer(words) if m.start() not in code), len(words))
     if "`" not in words[:closer]:
@@ -156,8 +165,8 @@ def move_midline_fence_openers_to_line_start(
     text = spell_cover_names(text)
     if "```" not in text:
         return set_covers_apart(text)
-    words_down = partial(_words_with_code_off_the_opening_line, arriving=arriving)
-    text = _COVER_WITH_WORDS_RE.sub(words_down, repair_empty_label_marks(text))
+    text = _open_out_code_first(repair_empty_label_marks(text), arriving)
+    text = _COVER_WITH_WORDS_RE.sub(_words_with_code_off_the_opening_line, text)
     code = code_marks(text)
     out: list[str] = []
     pos = 0

@@ -531,7 +531,7 @@ When you ask about frame rate or battery life, bonsAI may suggest a power limit,
 | `~/homebrew/data/bonsAI/` | Runtime cache (for example screenshot captures) |
 | `~/homebrew/logs/bonsAI/` | The plugin's log files |
 | `~/.bonsai/rag/` (or `.bonsai/rag` on an SD card) | The knowledge base |
-| `~/.ollama`, and Ollama under `~/.local/bin` and `~/.local/lib` | The AI models and the engine, when bonsAI installed them on the Deck |
+| `~/.ollama`, and Ollama under `~/.local/bin` and `~/.local/lib` | The AI models and Ollama, when bonsAI installed them on the Deck |
 | Browser keys that start with `bonsai` | The PC address you typed, first-run popup answers, "already warned" flags |
 | `~/Desktop/bonsAI_logs/` | Notes and logs you saved. **Not** removed by Clear all data |
 | `~/.bonsai/cache/` | Left over from older versions (a downloaded model list). Safe to delete |

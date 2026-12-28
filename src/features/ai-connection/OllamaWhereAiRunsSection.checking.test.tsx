@@ -145,7 +145,7 @@ describe("before the first check of this Deck's AI has answered", () => {
     expect(runs()).toEqual([]);
     expect(button()).toBe(before);
     expect(before.textContent).toBe("Update the AI");
-    expect(before.getAttribute("aria-label")).toBe("Update AI engine and installed models");
+    expect(before.getAttribute("aria-label")).toBe("Update Ollama and installed models");
     expect(document.activeElement).toBe(ring);
     expect(ring).toBe(focused ? before : document.body);
     await press();

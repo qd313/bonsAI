@@ -3,7 +3,7 @@
  *
  * Purpose: The top of the popup's first screen: five rows, one per download, each with
  * a tick box, its name, its size with what it is for, and the site it comes from, and the total at the top right,
- * which follows the ticks (about 6.9 GB with all, about 5.8 GB with the least). The AI engine (Ollama) and the
+ * which follows the ticks (about 6.9 GB with all, about 5.8 GB with the least). Ollama and the
  * answer model are locked on: without them nothing answers, so they are drawn ticked and are not stops. The
  * note-search model can be unticked; the speech models and the voice engine tick together, since Voice input needs
  * both. A left-out piece is offered again by its own feature (starterSetLeftOut.ts).
@@ -60,7 +60,7 @@ type ChecklistItem = {
 
 /** The five downloads. Sizes are named constants with their source and date (downloadSizes.ts). */
 const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
-  { name: "AI engine (Ollama)", size: OLLAMA_DOWNLOAD_SIZE, site: OLLAMA_PROGRAM_SITES, why: "needed", tick: null, row: null },
+  { name: "Ollama", size: OLLAMA_DOWNLOAD_SIZE, site: OLLAMA_PROGRAM_SITES, why: "needed", tick: null, row: null },
   { name: `Answer model ${TIER1_ESSENTIALS_TAG}`, size: ANSWER_MODEL_DOWNLOAD_SIZE, site: OLLAMA_REGISTRY_SITES, stacked: true, why: "needed", tick: null, row: null },
   {
     name: `Note-search model ${STARTER_NOTE_SEARCH_TAG}`,

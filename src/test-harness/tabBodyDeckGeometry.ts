@@ -30,7 +30,7 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "developer", TabGeomet
     stops: [
       [40, 22, "Run the AI on this Deck"],
       [120, 22, "Start the AI with the Deck"],
-      [285, 36, "Update AI engine and installed mod"],
+      [285, 36, "Update Ollama and installed models"],
       [329, 36, "Browse and pull Ollama models"],
       [425, 38, "Test connection to Ollama"],
       [570, 22, "Use the knowledge base"],

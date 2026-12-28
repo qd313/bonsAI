@@ -112,7 +112,9 @@ describe("a word that is one of bonsAI's own settings", () => {
     const own = rowTitles(container, "bonsai").length;
     const steam = rowTitles(container, "settings").length;
     expect(own).toBeGreaterThanOrEqual(2);
-    expect(container.querySelector(".bonsai-search__count-text")?.textContent).toBe(`${own + steam} matches for “mic”`);
+    await waitFor(() =>
+      expect(container.querySelector(".bonsai-search__count-text")?.textContent).toBe(`${own + steam} matches for “mic”`),
+    );
   });
 
   it("stays out of the way of a chat match for the same word", async () => {

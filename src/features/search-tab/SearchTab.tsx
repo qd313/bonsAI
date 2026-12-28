@@ -33,6 +33,7 @@ import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 import { GameNoteSheet } from "./GameNoteSheet";
 import { SearchFindBox } from "./SearchFindBox";
 import { SearchGameRow } from "./SearchGameRow";
+import { LOADING_LINE } from "./searchLines";
 import { SearchNotesList } from "./SearchNotesList";
 import { SearchResults, type ResultGroup } from "./SearchResults";
 import {
@@ -238,6 +239,9 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
     return out;
   }, [searching, word, narrowedQuestions, notes, toggleNote, game, intentPackIndex, onSettingClick, gameNotes, jumpTo]);
 
+  /* Something that is searched has not answered yet: nothing may be called empty. */
+  const busy = !index.chatsLoaded || (searching && gameNotes === null);
+
   const shownNotes = useMemo(() => narrowNotes(notes, game), [notes, game]);
   const resultRowNames = groups.flatMap((g) => g.rows.map((r) => r.rowName));
   const rowOrder = useMemo(() => {
@@ -341,13 +345,17 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
             words={words}
           />
           {searching ? (
-            <SearchResults nav={nav} word={word} groups={groups} onClear={clear} />
+            <SearchResults nav={nav} word={word} groups={groups} busy={busy} onClear={clear} />
           ) : (
             <>
               <p className="bonsai-search__hint">
                 One box for your chats, the settings bonsAI can open, your own notes and the knowledge base. Pick a word, or a game first.
               </p>
-              <SearchNotesList nav={nav} notes={shownNotes} onCount={notes.filter((n) => n.on).length} onToggle={toggleNote} />
+              {busy ? (
+                <p className="bonsai-search__hint">{LOADING_LINE}</p>
+              ) : (
+                <SearchNotesList nav={nav} notes={shownNotes} onCount={notes.filter((n) => n.on).length} onToggle={toggleNote} />
+              )}
             </>
           )}
         </>

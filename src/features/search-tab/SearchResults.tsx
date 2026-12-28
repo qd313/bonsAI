@@ -17,6 +17,7 @@ import React from "react";
 import { FiBook, FiBookmark, FiMessageSquare, FiSettings, FiSliders } from "react-icons/fi";
 
 import { highlightParts, matchCountLine } from "./searchModel";
+import { searchingLine } from "./searchLines";
 import { SearchStop } from "./SearchStop";
 import type { SearchNav } from "./useSearchNav";
 
@@ -59,15 +60,17 @@ export type SearchResultsProps = {
   nav: SearchNav;
   word: string;
   groups: readonly ResultGroup[];
+  /** True while something that is searched has not answered yet. */
+  busy: boolean;
   onClear: () => void;
 };
 
-export function SearchResults({ nav, word, groups, onClear }: SearchResultsProps): React.ReactElement {
+export function SearchResults({ nav, word, groups, busy, onClear }: SearchResultsProps): React.ReactElement {
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   return (
     <div className="bonsai-search__results" data-bonsai-search-results="true">
       <div className="bonsai-search__count">
-        <span className="bonsai-search__count-text">{matchCountLine(total, word)}</span>
+        <span className="bonsai-search__count-text">{busy ? searchingLine(total) : matchCountLine(total, word)}</span>
         <SearchStop stop={nav.stop("clear", 0)} className="bonsai-search__stop bonsai-search__clear" label="Clear the search" onPress={onClear}>
           Clear
         </SearchStop>

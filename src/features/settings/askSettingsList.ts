@@ -203,7 +203,7 @@ export const ASK_SETTINGS: readonly AskSettingEntry[] = [
   show("permMicrophone", PERMISSION_TOGGLE_LABELS.microphone_access, "microphone_access", "capabilities", ON_OFF),
   show("permDownloads", PERMISSION_TOGGLE_LABELS.internet_downloads, "internet_downloads", "capabilities", ON_OFF),
   show("developerTab", "Show Developer tab", "developer-tab", "show_developer_tab", ON_OFF),
-  show("clearCache", "Clear cache", "clear-cache", null),
+  show("clearCache", "Clear session", "clear-cache", null),
   show("clearAllData", "Clear all data", "clear-all-data", null),
   show("runOnDeck", "Run the AI on this Deck", "run-on-deck", "ollama_local_on_deck", ON_OFF),
   show("autostart", "Start the AI with the Deck", "autostart", "ollama_local_autostart", ON_OFF),

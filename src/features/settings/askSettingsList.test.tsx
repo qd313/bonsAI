@@ -45,7 +45,7 @@ const NOT_A_ROW = [
   "Auto or Quick",
   "Answer language",
   "Permissions",
-  "Clear cache",
+  "Clear session",
   "Clear all data",
   "Test connection to Ollama",
   "PC address",
@@ -155,6 +155,17 @@ describe("the list and the rows the tabs draw", () => {
     for (const s of ASK_SETTINGS) {
       if (NOT_A_ROW.includes(s.name)) continue;
       expect(drawn.has(s.name), `"${s.name}" is drawn on no tab`).toBe(true);
+    }
+  });
+
+  it("calls the two clearing buttons what they read, as Search does", () => {
+    openAllSettingsSections();
+    const view = render(<SettingsTab {...settingsProps()} />);
+    const read = Array.from(view.container.querySelectorAll("button")).map((b) => b.textContent);
+    for (const id of ["clearCache", "clearAllData"]) {
+      const { name, row } = askSetting(id);
+      expect(read, id).toContain(`${name}...`);
+      expect(BONSAI_SETTINGS_INDEX.find((e) => e.row === row)!.label).toBe(name);
     }
   });
 

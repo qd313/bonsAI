@@ -137,7 +137,7 @@ describe("the words", () => {
         "character": "Characters are on the Settings tab.",
         "characterPick": "Character is on the Settings tab, under Characters.",
         "clearAllData": "Clear all data is on the Settings tab, under Reset and developer.",
-        "clearCache": "Clear cache is on the Settings tab, under Reset and developer.",
+        "clearCache": "Clear session is on the Settings tab, under Reset and developer.",
         "developerTab": "Show Developer tab is on the Settings tab, under Reset and developer.",
         "hideSpoilers": "Spoilers are on the Settings tab.",
         "installAi": "Install Ollama is on the AI tab, under AI and models.",

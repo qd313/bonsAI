@@ -25,6 +25,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
+import { useQuickAccessVisible } from "@decky/api";
 
 import { AchievementsView, type AchievementAsk } from "../achievements/AchievementsView";
 import { backFromAchievements, useOpenAchievements } from "../achievements/achievementsStore";
@@ -342,6 +343,18 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
     index.retry();
     library.retry();
   };
+
+  /* The tab can stay built while Quick Access is closed or another tab shows: coming back to a failed read asks
+     again, so no old error stays. (On the tab's own return the lists are read anyway, by useSearchIndex.) */
+  const shown = useQuickAccessVisible();
+  const before = useRef({ active, shown });
+  useEffect(() => {
+    const opened = shown && !before.current.shown;
+    const returned = active && !before.current.active;
+    before.current = { active, shown };
+    if (opened && active) tryAgain();
+    else if (returned) library.retry();
+  });
   const closeNote = useCallback(() => {
     const back = readSearchSaved().returnKey;
     writeSearchSaved({ openNote: null, returnKey: null });

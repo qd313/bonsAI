@@ -3,7 +3,8 @@
  * Purpose: The panel Decky loads, with an answer on screen. Each of the eight settings is changed by typing and pressing
  *          Ask: the line says what it is now, the setting reaches the disk under its own name, "Undo" puts back exactly
  *          what was there, and nothing goes to the AI or into a chat. The same with no AI address and with ten chats
- *          saved and none open. A sentence about a game is asked as always, and takes the line away.
+ *          saved and none open. A sentence about a game is asked as always, and takes the line away. "Where is ..." brings
+ *          the card, which opens the setting's own tab, or sends the words to the AI after all.
  * Used for: `npx vitest run src/index.settingsAtOnce.test.tsx`.
  * Solves: Every piece has its own test, and none says that index.tsx, the settings and the Ask code meet.
  * Does not: Say which sentences count (askSettingsMatch.test.ts) or walk the D-pad (useSettingLineCard.walk.test.tsx).
@@ -120,6 +121,27 @@ it("a question about a game goes to the AI, and the line goes with it", async ()
   expect((calls("start_background_game_ai")[0].args[0] as { question: string }).question).toBe("turn off the lights in the reactor");
   expect(panel.line()).toBeNull();
   await waitFor(() => expect(disk.chat_text_size).toBe("large"));
+});
+
+it("where a setting is: the card opens its tab and section, or the AI gets the question after all", async () => {
+  const panel = await openPanel();
+  const press = async (label: string) => {
+    const button = Array.from(document.querySelectorAll<HTMLElement>(".bonsai-chat-end-card .bonsai-note-card__btn, .bonsai-chat-end-card .bonsai-note-card__for"));
+    await act(async () => void fireEvent.click(button.find((b) => b.textContent === label)!));
+  };
+  await panel.ask("where is the microphone?");
+  expect(document.querySelector(".bonsai-chat-end-card")!.textContent).toContain("Voice input is on the Settings tab.");
+  expect(askedTheAi()).toEqual([]);
+  await press("Ask the AI instead");
+  await waitFor(() => expect(calls("start_background_game_ai")).toHaveLength(1));
+  expect((calls("start_background_game_ai")[0].args[0] as { question: string }).question).toBe("where is the microphone?");
+  cleanup();
+
+  const again = await openPanel();
+  await again.ask("where is the microphone?");
+  await press("Take me there");
+  await wait(300);
+  expect(document.querySelector('[data-bonsai-fold-section="voiceinput"]')?.textContent).toContain("Speech model");
 });
 
 it("says so when the setting stands there already, and changes nothing", async () => {

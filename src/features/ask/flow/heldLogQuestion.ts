@@ -1,12 +1,13 @@
 /**
- * Title: The crash question that waits for an answer about the game's logs
+ * Title: The question that waits on a card before it is sent
  *
  * Purpose: Before a crash question is sent, a small card may ask whether bonsAI may read the game's log. The question
  * waits here meanwhile: its words, everything it was asked with, and its picture. It leaves in one of two ways. It is
  * taken, once, and sent. Or it goes back into the question box, and nothing is sent.
+ * Words about one of bonsAI's own settings wait here in the same way, under the card that shows where it is (`wayTo`).
  *
  * Used for: useBonsaiAskOrchestration.ts (asks, and holds the question), useLogQuestionCard.tsx (the card's answers),
- * index.tsx (says which question box is on screen), and what leaves a chat: useAskSessionSnapshotActions.ts,
+ * askSettingsAnswer.ts and useSettingWayCard.tsx (the same for the settings), index.tsx (says which question box is on screen), and what leaves a chat: useAskSessionSnapshotActions.ts,
  * useSessionResetActions.tsx, MainTab.tsx.
  *
  * Solves: The question must never go out twice, nor without an answer from the person. It is taken away before it is
@@ -36,6 +37,8 @@ export type HeldQuestion = {
   question: string;
   opts?: AskOllamaOpts;
   picture: AskAttachment | null;
+  /** Set for words about a setting: which one, and whether they asked to see more spoilers. */
+  wayTo?: { setting: string; showsMore: boolean };
 };
 
 /** How long the back end has to say whether to ask. No answer by then: the question is just sent. */
@@ -50,8 +53,8 @@ function setHeld(next: HeldQuestion | null): void {
   listeners.forEach((fn) => fn());
 }
 
-/** The question that waits, or null; redraws the caller when that changes. */
-export function useHeldLogQuestion(): HeldQuestion | null {
+/** What waits, or null; redraws the caller when that changes. */
+function useHeld(): HeldQuestion | null {
   return useSyncExternalStore(
     (fn) => {
       listeners.add(fn);
@@ -59,6 +62,18 @@ export function useHeldLogQuestion(): HeldQuestion | null {
     },
     () => held,
   );
+}
+
+/** The crash question that waits, or null. */
+export function useHeldLogQuestion(): HeldQuestion | null {
+  const waits = useHeld();
+  return waits?.wayTo ? null : waits;
+}
+
+/** The words about a setting that wait, or null. */
+export function useHeldSettingWords(): HeldQuestion | null {
+  const waits = useHeld();
+  return waits?.wayTo ? waits : null;
 }
 
 /** The picture attached in the question box, in the shape a question carries it. */
@@ -146,7 +161,7 @@ export function leaveHeldLogQuestion(): void {
  * Typed words that a button wrote over come back too (questionBox.ts), but not while a question waits: it goes first.
  */
 export function useQuestionBoxForHeldQuestion(now: QuestionBox, ready: boolean, panelShows: boolean): void {
-  const waits = useHeldLogQuestion() !== null;
+  const waits = useHeld() !== null;
   const mine = useRef(now);
   mine.current = now;
   useEffect(() => {

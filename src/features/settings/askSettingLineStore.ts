@@ -16,16 +16,17 @@ import { useSyncExternalStore } from "react";
 
 import type { AskSettingValue } from "./askSettingsList";
 
-/** `done`: changed, with Undo. `undone`: put back. `already`: it stood so before anybody asked. */
+/** `done`: changed, with Undo. `undone`: put back. `already`: it stood so before anybody asked. `left`: "Leave it". */
 export type SettingLine = {
   /** The words that were typed. */
   question: string;
-  setting: string;
-  /** What the setting is now. */
-  value: AskSettingValue;
   /** The chat it stands in, null for one that is not saved yet; set when it is first drawn. */
   chat?: string | null;
-} & ({ kind: "done"; from: AskSettingValue; undo: () => boolean } | { kind: "undone" | "already" });
+} & (
+  | { kind: "left" }
+  /* `value`: what the setting is now. */
+  | ({ setting: string; value: AskSettingValue } & ({ kind: "done"; from: AskSettingValue; undo: () => boolean } | { kind: "undone" | "already" }))
+);
 
 let line: SettingLine | null = null;
 const listeners = new Set<() => void>();

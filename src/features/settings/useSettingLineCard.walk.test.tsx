@@ -10,6 +10,7 @@
  *
  * Does not: Say which words change what, or save anything (index.settingsAtOnce.test.tsx).
  */
+import { useState } from "react";
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -43,9 +44,14 @@ const NOW = {
 const setChatTextSize = vi.fn();
 
 let chat = "one";
+/** Opens "Which step goes wrong?", as "Still stuck" does. */
+let stillStuck = () => {};
 function draw(others: { protonFolder?: ChatEndCard } = {}) {
   function Screen() {
-    return <MainTabChatTranscript {...chatProps({ chatEndCards: { setting: useSettingLineCard(chat), ...others } }, [turn("a", "a"), turn("b", "b")], "b")} />;
+    const [open, setOpen] = useState(false);
+    stillStuck = () => setOpen(true);
+    const whichStep = open ? { element: <div>Which step goes wrong?</div> } : null;
+    return <MainTabChatTranscript {...chatProps({ chatEndCards: { setting: useSettingLineCard(chat, open), whichStep, ...others } }, [turn("a", "a"), turn("b", "b")], "b")} />;
   }
   const s = panel.draw(<Screen />, STAMP, names);
   drawDockUnder(page(), s, chipRowExitUp);
@@ -165,6 +171,15 @@ describe("where and how long it stands", () => {
     s.put("suggestion chips");
     await s.press("onMoveUp");
     expect(ring(s)).toBe("Undo");
+  });
+
+  it("gives the place to \"Which step goes wrong?\" when that is opened, and takes it for an order typed then", async () => {
+    await lineComes(true);
+    act(() => stillStuck());
+    expect(words()).toBeNull();
+    expect(page().host.textContent).toContain("Which step goes wrong?");
+    ask("make the text smaller");
+    expect(words()).toBe("Text size is now Normal.");
   });
 
   it("is still there, Undo too, when the tab is drawn again, and in no other chat", async () => {

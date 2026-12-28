@@ -80,6 +80,7 @@ import { leaveHeldLogQuestion } from "../ask/flow/heldLogQuestion";
 import { useDidItWork } from "../strategy/useDidItWork";
 import { settingsAsk } from "../settings/askSettingsAnswer";
 import { useSettingLineCard } from "../settings/useSettingLineCard";
+import { useSettingWayCard } from "../settings/useSettingWayCard";
 import { useUserNotesBridge } from "../user-notes/useUserNotesBridge";
 
 export type MainTabProps = {
@@ -389,13 +390,14 @@ export function MainTab(props: MainTabProps) {
     rate: props.onReplyFeedback,
   });
 
-  /* What became of words about a setting. The new-chat spot and a chat not saved yet are one place: an empty chat. */
-  const settingLine = useSettingLineCard(atNewChatSpot ? null : props.activeChatSlotId ?? null);
+  /* Words about a setting: the card that shows the way, and the line that says what became of them. The new-chat spot and a chat not saved yet are one place: an empty chat. */
+  const settingWayCard = useSettingWayCard(onAskOllama);
+  const settingLine = useSettingLineCard(atNewChatSpot ? null : props.activeChatSlotId ?? null, howItWent.whichStep !== null);
 
   /* "Look up the folder of <game>?", after an answer about a game's Proton data. */
   const protonFolder = useProtonFolderCard(
     howItWent.turns,
-    props.isAsking || sumUpOnly || atNewChatSpot || Boolean(mic.card ?? logQuestionCard ?? settingLine ?? howItWent.whichStep),
+    props.isAsking || sumUpOnly || atNewChatSpot || Boolean(mic.card ?? logQuestionCard ?? settingWayCard ?? settingLine ?? howItWent.whichStep),
   );
 
   const gameRunning = gameIsRunning(props.ollamaContext);
@@ -421,7 +423,7 @@ export function MainTab(props: MainTabProps) {
             showEmptySlotPreview={atNewChatSpot}
             chatSumUp={chatSumUp}
             chatEndCards={{
-              heldQuestion: mic.card ?? logQuestionCard,
+              heldQuestion: mic.card ?? logQuestionCard ?? settingWayCard,
               setting: settingLine,
               whichStep: howItWent.whichStep,
               protonFolder: protonFolder.card,

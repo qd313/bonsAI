@@ -99,8 +99,12 @@ export function bonsaiSectionIds(tab: BonsaiSettingTab): string[] {
   return SECTIONS_OF[tab].map((s) => s.id);
 }
 
+/** The title of the folded section the setting is in. */
+export function bonsaiSectionTitle(entry: BonsaiSettingEntry): string {
+  return SECTIONS_OF[entry.tab].find((s) => s.id === entry.section)?.title ?? "";
+}
+
 /** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", "AI tab > Knowledge base". */
 export function bonsaiSettingCrumb(entry: BonsaiSettingEntry): string {
-  const title = SECTIONS_OF[entry.tab].find((s) => s.id === entry.section)?.title;
-  return `${TAB_NAME[entry.tab]} > ${title}`;
+  return `${TAB_NAME[entry.tab]} > ${bonsaiSectionTitle(entry)}`;
 }

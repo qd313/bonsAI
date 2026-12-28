@@ -697,6 +697,15 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   stop. With more than one button Left and Right move between them by transfer. Owner: `AskSettingLine.tsx` and
   `useSettingLineCard.tsx`. Pinned by `useSettingLineCard.walk.test.tsx` (three scroll rules, the page's focus present and
   gone, a slow Deck).
+- **The card that shows the way to a setting** ("Answer language is on the Settings tab, under About.", in the place above,
+  after "where is ..." and the like). Stops: Take me there, Leave it beside it only where the words asked to see more
+  spoilers, and Ask the AI instead under them. When it comes, the plugin hands the ring to Leave it, else to Take me there,
+  once. Leave it goes first because the other one leads to the very switch that opens every cover. Left and Right move
+  between the two, Down from either goes to Ask the AI instead, and Up from there to Take me there, by transfer. Up from below
+  comes in on Ask the AI instead. The rest are the place's own. After Leave it, Ask the AI instead and B the ring is on the
+  question box. After Take me there it is on the setting's row, where A does nothing for half a second (rule 24), and B
+  comes back to the question box. Owner: `SettingWayCard.tsx` and `useSettingWayCard.tsx`. Pinned by
+  `useSettingWayCard.test.tsx` (three scroll rules, the page's focus present and gone).
 - **"Look up the folder of ...?"** (two stops, Look it up and Another game, in the place above, under an answer with the
   plugin's Proton folder line). When it comes, the plugin hands the ring to Another game, once, but only if the ring is on
   nothing or in the dock: somebody reading the answer is left there, and meets the card by Down, on Another game. Left goes

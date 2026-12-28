@@ -2,7 +2,7 @@
  * Title: What stands at the end of the chat after words about one of bonsAI's settings
  *
  * Purpose: Draws the typed words and the line under them: "Text size is now Large." with "Undo", and after "Undo" only
- * "Text size is Normal again.".
+ * "Text size is Normal again.". "Nothing was changed." after "Leave it" on the card that shows the way.
  *
  * Used for: MainTab.tsx, which hands it to the end of the chat (ChatEndSlot.tsx).
  *
@@ -14,7 +14,7 @@
  * says: changed on its tab since, the line is gone. After "Undo" the letters change at once. The button stays, deaf,
  * until the highlight has left it for the question box, which lets the second A of a quick hand pass by.
  */
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { ChatEndCard } from "../answer/transcript/ChatEndSlot";
@@ -28,6 +28,7 @@ import { setSettingLine, useSettingLine, type SettingLine } from "./askSettingLi
 const UNTIL_NEXT = " It counts from your next question.";
 
 function wordsOf(line: SettingLine) {
+  if (line.kind === "left") return <>Nothing was changed.</>;
   if (line.kind === "already") return <>{settingAndValue(line.setting, "is already", line.value)}.</>;
   if (line.kind === "undone") return <>{settingAndValue(line.setting, "is", line.value)} again.</>;
   const entry = askSetting(line.setting);
@@ -42,17 +43,22 @@ function wordsOf(line: SettingLine) {
 let cameUp: SettingLine | null = null;
 
 /*
- * In: the chat on screen, null for one that is not saved yet.
+ * In: the chat on screen, null for one that is not saved yet, and whether "Which step goes wrong?" is open. It comes only
+ * after a press, so it takes the place from a line that stood there: hidden behind the line, that press would do nothing.
  * Out: the words with their line, or null.
  */
-export function useSettingLineCard(chat: string | null): ChatEndCard | null {
+export function useSettingLineCard(chat: string | null, whichStepOpen = false): ChatEndCard | null {
   const line = useSettingLine();
   const now = useSettingsForAsking();
   const undoNav = useRef<NavRefHolder["current"]>(null);
   /* A ref, not state: the button must still be drawn in the very redraw that "Undo" causes. */
   const leaving = useRef(false);
   const [, redraw] = useState(0);
-  const stands = line !== null && (line.chat === undefined || line.chat === chat) && askSettingValueNow(line.setting, now) === line.value;
+  const stillTrue = line !== null && (line.kind === "left" || askSettingValueNow(line.setting, now) === line.value);
+  const stands = stillTrue && (line.chat === undefined || line.chat === chat);
+  useEffect(() => {
+    if (whichStepOpen) setSettingLine(null);
+  }, [whichStepOpen]);
   useLayoutEffect(() => {
     if (!line || !stands) return;
     line.chat = chat;

@@ -222,7 +222,9 @@ class AMisspelledClosingMarkGoesToo(unittest.TestCase):
         cover = f"{'`' * 3}bonsai-spoiler\nThe boss is your father\n{'`' * 3}"
         for answer in (f"{cover}</bonsai-statuss>\n{PROSE}", f"{PROSE}</bonsai-statuss> `x`"):
             with self.subTest(answer):
-                self.assertTrue(_ask(answer)["response"].startswith(answer))  # an open box is closed after it
+                # An open box is closed after it, its first line of words then alone (soft_continue_spoiler_join.py).
+                shown = _ask(answer)["response"].replace("\n\n", "\n")
+                self.assertTrue(shown.startswith(answer.replace("\n\n", "\n")), shown)
 
     def test_a_long_one_alone_above_a_cover_is_not_left_to_swallow_it(self) -> None:
         # Whole and alone on its line, a tag is raw markup to the panel, and the cover under it is read as part of

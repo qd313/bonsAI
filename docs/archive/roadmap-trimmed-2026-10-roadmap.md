@@ -1078,3 +1078,12 @@ The lines closed on 25 December, moved out of [roadmap.md](../roadmap.md) to mak
 - ★ `[focus]` **A on the chat's closed newest question lost the highlight, and its frame was cut** — **DONE 2026-12-27** (plan 118, `ef6fb2627`, `9f67db066`, `1d9c26b94`; row T6-NEWEST-2, `workshop:test-evidence/plan118-T6-NEWEST-2.json`).
 - ★ `[focus]` **An opened note longer than the screen could not be read to its end** — **DONE 2026-12-27** (plan 118, `81b9dabeb`, `d853959aa`; row T6-NOTE-2, `workshop:test-evidence/plan118-T6-NOTE-2.json`).
 - ★ `[reply]` **A hidden part in step 10 or later, closed four blanks in, can hide the rest of the answer** — **DONE 2026-12-27** (plan 118, `4d5d9b0bd`; row T6-DEEP-LIST, `workshop:test-evidence/plan118-T6-DEEP-LIST.json`). A mark further in than the words of its step still hides the lines below, on purpose.
+
+## Done lines moved out 2026-12-28 (plan 118, eighth sweep)
+
+- ★ `[ask]` **A how-to about a setting is called a crash or log question** — **DONE 2026-12-27** (plan 118, `ef5bf69f0`; row T7-TIP-WORDS, `workshop:test-evidence/plan118-T7-TIP-WORDS.json`).
+- ★ `[chat]` **A finished chat has no "Was this helpful?" while another chat is being answered** — **DONE 2026-12-27** (plan 118, `ebc6297cc`; row T7-RATE, `workshop:test-evidence/plan118-T7-RATE.json`).
+- ★ `[ui]` **The notes list in Settings still hides the real error** — **DONE 2026-12-27** (plan 118, `3576b814a`; row T7-NOTE-ERROR, `workshop:test-evidence/plan118-T7-NOTE-ERROR.json`).
+- ★★ `[reply]` **With a hidden part in a list, the words after it can show only when the answer ends** — **DONE 2026-12-27** (plan 118, `67ab3518d`; row T7-LIST, `workshop:test-evidence/plan118-T7-LIST.json`).
+- ★ `[chat]` **"Sum up this chat" could run for ever if something unexpected breaks** — **CLOSED 2026-12-28, cannot happen** (plan 118). Read from the code by the builder of the small fixes; its proof is `.scratch/p118/54/proof1.py`. No change made.
+- ★ `[QA]` **One command to check that a change to the covers opened nothing** — **DONE 2026-12-27** (plan 118, `f2c33a889`, `7469f0c29`, `7881e7ad5`). A tool in the repo, nothing a player sees.

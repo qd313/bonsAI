@@ -68,8 +68,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   **Left:** "the first boss" still counts as a name.
 - ★ `[ask]` **Two small leftovers of the second opinion on the answer plan and saved answers** — **OPEN, found 2026-12-24 (plan 117).**
   Auto keeps one mode and kind for each chat. Strategy and Expert hand over the last reply by a second path. For the builders, what a player would see is not written down.
-- ★ `[ask]` **"launcher" is read as "launches"** — **OPEN, found 2026-12-26 (plan 118); a fix is built, not joined.**
-  The typo mender does it, in Auto too. The mend sits in the wider crash rule that stayed out.
 - ★ `[ask]` **"How do I survive the Submerged Castle?" names the Waterwraith** — **PARTIAL, found 2026-12-26 (plan 118); what you see is fixed 2026-12-27 (`e1c2708f0`, tests only).**
   An answer that names it gets a cover, with "Hide more" (the game counts as having no story).
   **Left:** the AI is still told the whole title, for this and for bosses such as Cortez.
@@ -127,8 +125,9 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   **27 December:** the rig's reload changed the remembered tab by itself (`workshop:test-evidence/plan118-T2-ROUND.json`).
 - ★ `[ui]` **A switched-off character's description is erased when an old Caveman style becomes the character** — **OPEN, found 2026-12-25 (plan 117).**
   After going back to 0.6.0, that version does not know Caveman.
-- ★ `[reply]` **Asked how to change the language or where the microphone is, bonsAI sends you to Steam's settings** — **OPEN, found 2026-12-25 (plan 117).**
-  The AI knows nothing of bonsAI's own pages. Settings by asking would cure it; its word rules missed twice (see Features).
+- ★ `[reply]` **Asked how to change the language or where the microphone is, bonsAI sends you to Steam's settings** — **PARTIAL, found 2026-12-25 (plan 117); the microphone fixed 2026-12-28 (`4500d9b53`, row T8-SET-WHERE).**
+  "Where is the microphone?" now brings a card that takes you there. **Left:** "How do I change the language?"
+  still goes to the AI, on purpose, as it may mean the game's language. The AI knows nothing of bonsAI's own pages.
 - ★ `[reply]` **The heading over the notes the AI reads still says "Local knowledge base"** — **OPEN, found 2026-12-25 (plan 117); a new heading was tried and stayed out (2026-12-26).**
   One answer repeated it. The screen calls it "Knowledge base".
   With the new heading the AI quoted the new words instead: 8 of 60 answers spoke of their source, 4 before (`8c6da7d1c`, not in).
@@ -139,11 +138,8 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[focus]` **While an answer is written the page steps back once or twice** — **OPEN, found 2026-12-25 (plan 117).**
   15 to 34 points (`workshop:test-evidence/plan117-C6-FO-RETRY.json`).
   **2026-12-26:** the builder reads the small steps as Steam's own doing (by elimination, not traced). Nothing changed for them.
-- ★ `[reply]` **A question about another game is answered with the running game's boss** — **PARTIAL, found 2026-12-25 (plan 117); two tries on 2026-12-26 stayed out.**
-  "How do I beat the first troll in God of War?" beside Hollow Knight gave the False Knight, with no word about it (`workshop:test-evidence/plan117-C6-COVER-OPEN.json`).
-  Tries: none of 15 noticed, then 8 of 30 wrong (bar 1). People write "bg3", "fo4", "arthur morgan". The look on board 25 is not built.
-  God of War is now a game known by name (`7d69208e6`); row **T2-TROLL** asks it beside Hollow Knight.
-  **27 December:** the God of War question passed, row T2-TROLL (`workshop:test-evidence/plan118-T2-TROLL.json`). Games not named by the words are still open.
+- ★ `[reply]` **A question about another game is answered with the running game's boss** — **PARTIAL, found 2026-12-25 (plan 117); two tries stayed out.**
+  The God of War question passed, row T2-TROLL (`workshop:test-evidence/plan118-T2-TROLL.json`). Games not named by the words are still open. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★ `[reply]` **A kept note is read and the answer ignores it** — **OPEN, found 2026-12-25 (plan 117).**
   "nail only, never spells" was read, and the answer still says to use the spell (`workshop:test-evidence/plan117-C6-SUMMED-JUMP-NOTE.json`).
   **27 December:** still so: three spells named although the note was read (`workshop:test-evidence/plan118-T2-REMEMBER.json`).
@@ -166,8 +162,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   **Left:** the question bubble's width and the "seen" mark of a download.
 - ★ `[platform]` **The plugin page's own size watcher does nothing on the Deck** — **OPEN, found 2026-12-26 (plan 117).**
   Nothing a person would notice. A tidy-up for after 0.7.0.
-- ★ `[platform]` **A game's log in a Proton folder on the SD card is never read** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`75b8a08f0`, on `refactor/p118-after`).
-  Logs are read from the main Steam folder alone. The folder card does look on the card.
 - ★ `[reply]` **"A mod broke my game" gets no tips at all** — **OPEN, found 2026-12-25 (plan 118); part of the same rule for mods, which stayed out.**
   "Why does my modded Skyrim crash?" gets crash tips and no mod tips. Tried on this PC.
 - ★ `[reply]` **A few harmless words can be read for under a second before their cover comes** — **OPEN, found 2026-12-25 (plan 117).**
@@ -183,23 +177,14 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   As in 0.7.0: "where do I go" counts as a place question, "where do I start" does not (`workshop:test-evidence/plan118-T2-LISTS.json`). Your call.
 - ★ `[ask]` **X pressed after words have come wipes the part you had read** — **OPEN, found 2026-12-27 (plan 118).**
   The question stands bare until the chat is read again; the saved chat keeps the words. Read from the code.
-- ★ `[ask]` **X that clears typed words in another chat also ends the first chat's answer** — **OPEN, found 2026-12-27 (plan 118).**
-  Chat A is being answered, you type in chat B and press X there.
 - ★ `[chat]` **"What else can I try?" typed beside another game goes to the running game** — **OPEN, waits for your call (plan 118).**
   Your rule of 30 September says a typed question naming no game goes to the running one. A start to change that is on `refactor/p118-10b`.
 - ★ `[chat]` **A hidden note written with a space after the backticks may stay in a chat summary** — **OPEN, found 2026-12-26 (plan 118).**
   Read from the code, not tested (`chat_summary_service.py:117`).
 - ★ `[chat]` **A question from an emulator can be filed under another game** — **OPEN, found 2026-12-27 (plan 118).**
   It has a game name but no Steam number, so it borrows the number of the chat's starting game (`chatSlotTurns.ts:74`).
-- ★ `[chat]` **A chat that cannot be saved can show a file path in its error** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`022e34c09`, on `refactor/p118-after`).
-  Only the home folder is shortened. Read from the code (`chat_slot_service.py`).
-- ★ `[chat]` **"Sum up this chat" could run for ever if something unexpected breaks** — **OPEN, found 2026-12-27 (plan 118).**
-  Only a cancel is caught (`chat_sum_up_job.py`). Read from the code.
-  **27 December:** the builder of the next version's small fixes found that it cannot happen.
 - ★ `[chips]` **"How do I get through X?" can still give something away** — **OPEN, found 2026-12-26 (plan 118).**
   In a story game, after "who is X" (`knowledge_base_chips.py:292`). Read from the code.
-- ★ `[focus]` **Right on a question row of the Session panel is not held** — **OPEN, found 2026-12-26 (plan 118).**
-  Only Left was (`dec5d4cbc`). Read from the code.
 - ★ `[focus]` **After a pick in the paperclip's menu, nothing in the menu hands the highlight back** — **OPEN, found 2026-12-26 (plan 118).**
   Not checked for "take a screenshot", with the focus lost (`MainTabAttachMenuPopover.tsx`).
 - ★ `[focus]` **Up from the question box goes back to "Show details" after you walked the answer** — **OPEN, waits for your call (plan 118).**
@@ -212,10 +197,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   About 23 points, with the focus kept, by reading the code. Row **T5-LONG-PART** takes a reading.
 - ★ `[focus]` **Quick Access may scroll the whole page to its start or end by itself** — **OPEN, found 2026-12-27 (plan 118).**
   When a press finds nothing further that way. Read from Steam's code; not seen on the Deck for certain.
-- ★ `[ollama]` **Cancel on "Also install the starter models?" still downloads the AI program** — **OPEN, waits for your call (plan 118).**
-  Only when the AI runs with no models. It goes against your rule that Cancel stops at once. A drawing and your call come first (board 28).
-- ★ `[ollama]` **Two setup messages still speak of a shell and a key file** — **OPEN, found 2026-12-27 (plan 118).**
-  "Try opening a new shell or reboot" and "Ollama home is missing" (`local_ollama_setup_service.py`).
 - ★ `[reply]` **"How do I get from game mode to desktop mode" is not answered** — **OPEN, found 2026-12-26 (plan 118).**
   No way to do it, and a warning about deleting compatdata nobody asked for (`workshop:test-evidence/plan118-T1-AUTO.json`).
 - ★ `[reply]` **An achievement in a game the library does not hold says nothing about Steam's half** — **OPEN, found 2026-12-26 (plan 118).**
@@ -239,36 +220,16 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   "Open this boss.lua`". Seen in the tests.
 - ★ `[reply]` **A reply's "10." list number is lost, and words after a cover can end up inside it** — **OPEN, found 2026-12-27 (plan 118).**
   The second half is the known price of keeping a badly written cover shut (`workshop:test-evidence/plan118-T3-ALDUIN.json`, `workshop:test-evidence/plan118-T3-TEN.json`).
-- ★ `[reply]` **An external drive with a long name can be called "the SD card" on the Proton line** — **OPEN, found 2026-12-27 (plan 118).**
-  The two cannot be told apart from the folder's path.
-- ★ `[reply]` **No line shows while the AI thinks without headings, for up to 22 s** — **OPEN, found 2026-12-27 (plan 118).**
-  Only the question, Stop and a dot (`workshop:test-evidence/plan118-T3-THINK.json`). A drawing and your call come first (board 28).
 - ★ `[reply]` **A harmless last sentence can be hidden along with a badly closed cover** — **OPEN, found 2026-12-27 (plan 118).**
   The cover is moved onto its own line and closed at the very end. Nothing leaks. Auto and Quick answers start the same way.
-- ★ `[reply]` **A box "Code block incoming..." flashes where a hidden part is coming** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`708bcbd7f`, on `refactor/p118-after`).
-  About 0.15 s (`workshop:test-evidence/plan118-T4-MARKS.json`).
 - ★ `[reply]` **A cover mark inside the Spy's list leaves three stray backticks after the answer** — **OPEN, found 2026-12-27 (plan 118).**
   Seen only with a made-up answer (`ollama_service.py:644`).
-- ★ `[reply]` **Stars round bold words can show for a moment while an answer is written** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`0bfc37ca5`, on `refactor/p118-after`).
-  About 0.1 s (`workshop:test-evidence/plan118-T2-WATTS.json`).
-- ★ `[ui]` **A failed word search on the Search tab shows nothing** — **OPEN, found 2026-12-26 (plan 118).**
-  A new line there is a new thing on screen: a drawing and your call first. Loading your own search words too.
 - ★ `[ui]` **With two Steam accounts, a picture taken in a game may be saved under the other one** — **OPEN, found 2026-12-26 (plan 118).**
   Read from the code (`screenshot_listing.py:171`).
 - ★ `[ui]` **The closed notes list names only the first note, so a protected second note gives no sign** — **OPEN, found 2026-12-27 (plan 118).**
   It reads like "Iron key (+1 more)" before you open it. The protected name is not shown.
-- ★ `[ui]` **The notes list in Settings still hides the real error** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`3576b814a`, on `refactor/p118-after`).
-  When a switch or Remove fails there (`useUserNotes.ts`).
 - ★ `[ui]` **The model policy page opens behind the "AI models" box** — **OPEN, found 2026-12-27 (plan 118).**
   It shows only after B (`workshop:test-evidence/plan118-T2-GRAY.json`).
-- ★ `[ask]` **A how-to about a setting is called a crash or log question** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`ef5bf69f0`, on `refactor/p118-after`).
-  "How do I turn the gyro on in Steam Input?" reads "Auto · crash or log" under Show details (`workshop:test-evidence/plan118-T2-DETAILS.json`).
-- ★ `[ask]` **A DOOM Eternal question about saving a freeze grenade is taken for a crash question** — **OPEN, found 2026-12-27 (plan 118).**
-  "Which demons is it worth saving my freeze grenade for..."
-- ★ `[chat]` **A finished chat has no "Was this helpful?" while another chat is being answered** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`ebc6297cc`, on `refactor/p118-after`).
-  The row comes back when that answer ends or is stopped (`workshop:test-evidence/plan118-T5-STOP-ELSEWHERE.json`).
-- ★ `[chat]` **Another chat's failed answer can take the rating row away** — **OPEN, found 2026-12-27 (plan 118).**
-  Read from the code (`applyBackgroundStatus.ts:635`).
 - ★ `[focus]` **With the panel's focus lost, one Down once went past the whole opened thinking** — **OPEN, found 2026-12-27 (plan 118).**
   Right after Quick Access was opened again; two later tries were right (`workshop:test-evidence/plan118-T5-REASONING.json`).
 - ★ `[platform]` **A copy to the Deck can break off and nothing says so** — **OPEN, found 2026-12-27 (plan 118).**
@@ -277,10 +238,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Windows was holding the file just written (`tests/test_answer_wait_times.py`).
 - ★ `[reply]` **"Answered without the log." stays hidden behind the "Show details" line** — **OPEN, found 2026-12-27 (plan 118).**
   On the ordinary way down, after "Not now"; it comes free after walking up and down (`workshop:test-evidence/plan118-T2-LOG-LINE.json`).
-- ★ `[reply]` **The shortcut answer sends the player to a file they do not have** — **OPEN, found 2026-12-27 (plan 118).**
-  "docs/troubleshooting.md - section 5" (`workshop:test-evidence/plan118-T5-GRAY.json`).
-- ★ `[reply]` **With several game logs, the newest is cut first** — **OPEN, found 2026-12-27 (plan 118).**
-  Read from the code (`proton_troubleshooting_logs.py`).
 - ★ `[reply]` **One saved answer said the same words twice** — **OPEN, found 2026-12-27 (plan 118).**
   "is the only healing during a stage". Seen once on the Deck.
 - ★ `[reply]` **A list of steps the AI never closes is lost with the words after it** — **OPEN, found 2026-12-27 (plan 118).**
@@ -289,44 +246,63 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   They open with a press. Found while mending the covers of old answers.
 - ★ `[reply]` **Does the notes block under an old answer show another question's notes?** — **OPEN, found 2026-12-27 (plan 118).**
   Not checked. The covers no longer go by them (`196fb76a4`).
-- ★ `[reply]` **The opened thinking shut by itself as the answer finished** — **OPEN, found 2026-12-27 (plan 118).**
-  Seen in a run with made-up thinking (`workshop:test-evidence/plan118-T5-ENDING.json`).
 - ★ `[ui]` **Note names under "Show details" are cut and then look the same** — **OPEN, found 2026-12-27 (plan 118).**
   "Paper Mario: The Thousan..." several times over (`workshop:test-evidence/plan118-T5-DOOPLISS-NAMED.json`).
-- ★ `[ui]` **Words are cut short in three places** — **OPEN, found 2026-12-27 (plan 118).**
-  Questions in the Session list break mid word; a game chip on Search and its frame fade out; the Steam message
-  about Steam Input ends in dots (`workshop:test-evidence/plan118-T5-TABS.json`).
-- ★ `[ui]` **"Show details" prints the game's genres as a raw list** — **OPEN, found 2026-12-27 (plan 118).**
-  `Genres: ["bullet-heaven", ...]`, with the brackets and quote marks (`workshop:test-evidence/plan118-T5-TABS.json`).
+- ★ `[ui]` **Words are cut short in three places** — **PARTIAL, found 2026-12-27 (plan 118); the Session list fixed (`ace77dcc2`), Deck look owed.**
+  **Left:** a game chip on Search and its frame fade out; the Steam message about Steam Input ends in dots
+  (`workshop:test-evidence/plan118-T5-TABS.json`).
 - ★ `[ui]` **A on the connection line of the AI tab shows nothing** — **OPEN, found 2026-12-27 (plan 118).**
   "Checking the connection" stands for 0.03 s (`workshop:test-evidence/plan118-T5-TABS.json`).
-- ★ `[ui]` **Two lines on the screen use hard words** — **OPEN, found 2026-12-27 (plan 118).**
-  "Install the official daemon, restart the service..." and "Plugin UI may stay partly English" (`workshop:test-evidence/plan118-T5-TABS.json`).
-- ★ `[ui]` **The model box says the model twice and is headed "Model source policy"** — **OPEN, found 2026-12-27 (plan 118).**
-  `workshop:test-evidence/plan118-T5-MODEL-WORDS.json`.
-- ★ `[ask]` **Stop pressed just as the AI has finished says "partial answer kept" over a whole answer** — **OPEN, found 2026-12-27 (plan 118).**
-  The buttons under it are gone until the panel is opened again. Seen once; old, read from the code (`workshop:test-evidence/plan118-T6-ONCE-MORE.json`).
-- ★ `[focus]` **Three Lefts in a row may never leave at three places** — **OPEN, found 2026-12-27 (plan 118).**
-  "Rename" where a new name is offered, the choices after "Not really", and the note card. One press may be
-  handled twice there. Read from the code; three Lefts on the Deck would settle it.
 - ★ `[reply]` **Ending a list of steps can call off a save of another game's list** — **OPEN, found 2026-12-27 (plan 118).**
   When that save is still waiting (`strategyChecklistPersistence.ts`). Found by the other chat working on the answer code.
 - ★ `[reply]` **The mode row on the Developer tab deletes the running game's list of steps** — **OPEN, found 2026-12-27 (plan 118).**
   Whichever chat has it. Found by the other chat working on the answer code.
 - ★ `[reply]` **A tip whose whole answer is hidden should be turned away** — **OPEN, found 2026-12-27 (plan 118).**
   "Suggest as a tip" takes it, though it has no words to send. An empty one is already refused.
-- ★★ `[reply]` **Words behind a one-line hidden part go under it when the answer is done** — **OPEN, found 2026-12-27 (plan 118); first in the next version.**
-  "Look: [hidden] Then heal up." on one line. 0.7.0 left them open. 2 of 140 saved answers with a hidden part. `end_cut_answer_cleanly` takes it as never ended.
 - ★ `[reply]` **"How do I beat X in GAME?" takes "X in GAME" for the boss's name** — **OPEN, found 2026-12-27 (plan 118).**
   A hidden part that names only X then stays shut. For a game the library does not know. An opened step also loses its "10." (`workshop:test-evidence/plan118-T6-STEPS.json`).
-- ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **OPEN, found 2026-12-27 (plan 118).**
-  Copy and "Suggest as a tip" leave them out. It may be meant so: the note is the player's own. The maintainer's call (`workshop:test-evidence/plan118-T6-NOTICE.json`).
 - ★ `[reply]` **A word above a hidden part in an inner bullet is drawn as a heading** — **OPEN, found 2026-12-27 (plan 118).**
   The hidden part's mark moves to a line of its own, and the emptied bullet reads as an underline (`workshop:test-evidence/plan118-T6-DEEP-LIST.json`).
-- ★ `[reply]` **The answer's box can be gone for a tenth of a second while it is written** — **OPEN, found 2026-12-27 (plan 118).**
-  Read in the page with a scripted AI, a few times in one answer, also on earlier test builds. Not filmed, not looked into.
 - ★ `[repo]` **What a cover goes by wants a file of its own** — **OPEN, found 2026-12-27 (plan 118).**
   Tidying, nothing a player sees. From the other chat working on the answer code.
+- ★ `[ask]` **A failed library download points to a file players do not have** — **OPEN, found 2026-12-27 (plan 118).**
+  It names docs/troubleshooting.md (`rag_corpus_download_service.py`).
+- ★ `[reply]` **The AI is told to point players to that same file** — **OPEN, found 2026-12-27 (plan 118).**
+  For slow or failing AI questions (`ask_topic_instructions.py`). Changing it needs a measured test.
+- ★ `[ollama]` **A failed download of a picked model shows no real error** — **OPEN, found 2026-12-27 (plan 118).**
+  Only the plain words (`OllamaSetupStatusLine.tsx`).
+- ★ `[ask]` **A game with no genres counts as having some** — **OPEN, found 2026-12-27 (plan 118).**
+  Read from the code (`spoiler_risk_service.py`).
+- ★ `[ui]` **Right after Ask, the game button can read "AppID 367520" for a moment** — **OPEN, found 2026-12-27 (plan 118).**
+  Seen on the Deck by a driver, no evidence file.
+- ★ `[ask]` **Stop pressed late on a failing answer still reads as stopped** — **OPEN, found 2026-12-27 (plan 118).**
+  Until the chat is opened again.
+- ★ `[ask]` **A question that fails to start writes its error into whatever chat is open** — **OPEN, found 2026-12-27 (plan 118).**
+  Read from the code (`useBonsaiAskOrchestration.ts`).
+- ★ `[chat]` **The "new answer" dot lights on a chat whose answer could not be saved** — **OPEN, found 2026-12-27 (plan 118).**
+  A reply to a typed command also still shows an error in such a chat.
+- ★ `[focus]` **With the panel's focus lost and another chat being answered, Down from "Helpful" does nothing** — **OPEN, found 2026-12-27 (plan 118).**
+  Seen in the test stand-in only.
+- ★ `[ask]` **Some freezes inside a game still read as a crash question** — **OPEN, found 2026-12-27 (plan 118).**
+  "The lich keeps freezing my party" (tried on this PC).
+- ★ `[reply]` **The opened thinking holds only its newest 600 letters while written** — **OPEN, found 2026-12-27 (plan 118).**
+  So long thinking jumps when the answer is done.
+- ★ `[reply]` **The finished thinking and its headings can tell a twist** — **OPEN, found 2026-12-28 (plan 118).**
+  One told without a name and without a mark. The word list is English only.
+- ★ `[reply]` **Two small shapes of an answer's lists** — **OPEN, found 2026-12-28 (plan 118).**
+  A list written "1)" is not counted on, and an empty bullet can stay where an empty hidden part sat.
+- ★ `[ask]` **"How many bosses are there" does not count as asking for the list** — **OPEN, found 2026-12-28 (plan 118).**
+  German and other languages do not either.
+- ★ `[ollama]` **The setup's "recent log lines" list is never filled** — **OPEN, found 2026-12-28 (plan 118).**
+  Read from the code.
+- ★ `[ollama]` **Ollama's output is read in the system's own text encoding** — **OPEN, found 2026-12-28 (plan 118).**
+  Odd letters could show on some systems.
+- ★ `[platform]` **A finished answer's status carries an empty list of notes** — **OPEN, found 2026-12-28 (plan 118).**
+  Nothing a player is known to see (`background_ask_rpc.py`).
+- ★ `[QA]` **One screen test fails when 30 ms pass after each press** — **OPEN, found 2026-12-28 (plan 118).**
+  The "Show details open, top glide" test of the summed-up card. A test only; the panel places the chip a frame later.
+- ★ `[QA]` **Two missing-AI tests fail when 104 back-end test files run together** — **OPEN, found 2026-12-27 (plan 118).**
+  Found by a builder; the full check is green.
 - ★★ `[reply]` **Boss and place questions often come without "Where are you at?"** — **PARTIAL, found 2026-12-26 (plan 117); the way from one place to another is fixed, see Verify.**
   On the Deck 1 of 3: "I keep dying to Hornet" came without choices. On this PC all 30 "I keep dying" answers had them.
   2 of 54 answers lost them to a missing bracket: fixed 26 December (`787380237`, under Verify). The 1 of 3 on the Deck is not looked at.
@@ -334,22 +310,16 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Today's clips were filmed at the recorder's default setting (at most 45 frames a second, smeared colours), and the GIFs are cut further. Refilm with the full-quality setting and the AI on the PC; animated WebP looked best. Still owed: the missing films, and the maintainer's yes to replace the old clips. [Long notes](roadmap-details-3.md#maintainers-ask-the-readme-clips-look-choppy-and-blotchy-refilm-them-at-60-to-90-frames-a-second-plan-112-third-pass)
 - ★★ `[platform]` **Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it** — **OPEN, one try of the released 0.6.0 left; found 2026-12-19 (plan 111 block O).**
   Left: try the released 0.6.0 once on the new Steam and Loader (plan 114's wipe block). Row **P111-O-STEAM-UPDATE** in [testing-plan-111.md](testing-plan-111.md). [Long notes](roadmap-details-2.md#players-whose-steam-has-the-december-2026-update-need-decky-loader-400-and-nothing-tells-them-the-released-060-has-not-been-tried-on-it-moved-by-plan-114)
-- ★★ `[reply]` **A question about how a story turns out can still get the answer in plain view** — **PARTIAL, the list of phrases widened 2026-12-24 (plan 114, `59a5ab260`, `6174dac15`).**
-  On 25 fresh ways of asking, 1 was caught before and 11 are now. 2 of 38 ordinary questions are covered for nothing, one of them before too. A list of phrases catches about half of what people think of.
-  On the Deck two story questions were covered from the first words (`workshop:test-evidence/plan114-B7J-EC-HADES-3.json`, eleventh test build `35e537e3b6f6`).
-  **2026-12-26:** asking the AI first (board 25) missed twice: 39 of 50 endings covered (bar 40), 6 of 100 others for nothing (bar 4). Asked whether to take it anyway.
+- ★★ `[reply]` **A question about how a story turns out can still get the answer in plain view** — **PARTIAL, the list of phrases widened 2026-12-24.**
+  A list of phrases catches about half. Asking the AI first missed twice on 26 December (39 of 50, bar 40). Asked whether to take it anyway. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★ `[reply]` **A cover on a bullet ends at a mark four spaces in, on answers with no protected name** — **OPEN, found 2026-12-26 (plan 118).**
   The screen reads it as the end; names are covered. Found building the cover marks.
 - ★★ `[reply]` **A name written with dots, such as "T.T.", is covered alone and the rest of its sentence shows** — **OPEN, found 2026-12-27 (plan 118).**
   The sentence is cut after the last dot (tried on this PC).
 - ★★ `[ask]` **A follow-up asked with no game running can be answered as about no game** — **OPEN, found 2026-12-27 (plan 118).**
   "What about their second phase" after closing Hollow Knight got "which game?" (`workshop:test-evidence/plan118-T5-NO-GAME.json`).
-  The notes are searched for the right game, but the AI is not told it. 0.7.0 is no different. Meant for the next version.
-- ★★ `[reply]` **With a hidden part in a list, the words after it can show only when the answer ends** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`67ab3518d`, on `refactor/p118-after`).
-  When no name is being protected. 18 of 306 saved answers have the shape; seen in the screen code, not on the Deck.
-- ★★ `[reply]` **A wavy-marked cover in a list, or a box closed too far in, can leave a protected name readable** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`8a06917a2`, `9ccd56db1`, `38e5833ca`, on `refactor/p118-after`).
-  Seen with made-up answers only.
-  A second reader found three rare holes in this change; they are mended on the same branch (`8b6e906cb`).
+  The notes are searched for the right game, but the AI is not told it. 0.7.0 is no different.
+  **27 December:** telling it the game was tried, 37 to 39 of 72 follow-ups stayed with it, 39 before; the line was 43. Not in.
 - ★★ `[reply]` **A few answers with several broken code boxes can still open a name** — **OPEN, found 2026-12-27 (plan 118).**
   5 of 17,000 made-up answers, found by a second reader.
 - ★★ `[reply]` **A list of steps or choices can be missed in answers from the notes, Speed or Expert** — **OPEN, found 2026-12-27 (plan 118).**
@@ -358,10 +328,6 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Found by the other chat working on the answer code.
 - ★★ `[reply]` **After a voice recording or a refused question, the newest answer can lose its notes' record** — **OPEN, found 2026-12-27 (plan 118).**
   Then a cover can open by itself after the panel is opened again. Read from the code.
-- ★★★ `[reply]` `[KB]` **When no note is found for a question, a boss's name is only covered if the AI covers it itself** — **OPEN, found 2026-12-27 (plan 118).**
-  The names to hide come from the notes that reached the AI for that question. None, or a failed search, means no names.
-  With no note attached "Soul Master" stood open (`workshop:test-evidence/plan118-T4-NAMES.json`). Taking names from the whole library needs measuring first.
-  On the Deck with notes found too: "Soul Master", held by none of them, stood open (`workshop:test-evidence/plan118-T2-NO-NOTES.json`). Meant for the next version.
 
 ---
 
@@ -375,8 +341,6 @@ replace it with a specific issue when one exists.
   [Long notes](roadmap-details-3.md#the-stand-in-pc-draws-an-error-screen-moved-by-plan-118)
 - ★ `[chips]` **A suggestion made from a note's title can join a boss with the place** — **OPEN, an idea, filed 2026-12-27 (plan 118).**
   "How do I beat Hornet in Greenpath?" after she was typed by name (`workshop:test-evidence/plan118-T2-HORNET.json`).
-- ★ `[QA]` **One command to check that a change to the covers opened nothing** — **BUILT, not in 0.7.1** (`f2c33a889`, `7469f0c29`, on `refactor/p118-after`).
-  It runs made-up and saved answers through the code before and after. It found a fault of 0.7.1 before the release.
 - ★ `[reply]` **Send the protected names with the finished answer, so no cover waits shut for them** — **OPEN, an idea, filed 2026-12-27 (plan 118).**
   From the other chat working on the answer code.
 - ★★ `[reply]` **Titles inside long answers, folded one by one** — **OPEN, kept here by you 2026-12-26.**
@@ -397,9 +361,8 @@ replace it with a specific issue when one exists.
 - ★★ `[platform]` **Mods for games launched through Heroic** (GOG, Epic, Amazon) — **OPEN, filed 2026-10-27; built and tested in plan 101 beside the Steam look.** Heroic keeps its own list of installed games and their folders; the look reads it to find the game, since on the Deck such a game runs as a Steam shortcut with a made-up number. Marked "suspected" until seen on a real machine. [Plan 101](planning/101-deep-mod-ai-hints.md).
 - ★★ `[platform]` **Mods for games launched through Lutris** — **OPEN, filed 2026-10-27; built and tested in plan 101 beside the Steam look.** Lutris keeps a small database of its games and their folders; the look reads it the same way. Marked "suspected" until seen on a real machine. [Plan 101](planning/101-deep-mod-ai-hints.md).
 - ★★ `[platform]` **Mods for games from Windows launchers** (GOG Galaxy, the Epic Games Launcher) — **OPEN, filed 2026-10-27; plan 101 attempts it on the maintainer's Windows PC if one of them is installed there, else it stays open.** Each keeps its own list of installed games and their folders. [Plan 101](planning/101-deep-mod-ai-hints.md).
-- ★★ `[reply]` **Headline first: every answer opens with one line that stands alone** — **PARTIAL: built 2026-11-17 (plan 105) then switched ON as the house style the same day (the maintainer's call). Filed 2026-09-08.**
-  The model opens each answer with one short sentence that carries the point and gives nothing away. With it on, more than twice as many first sentences stood alone, but on ending questions the opening line sometimes gave a little away. On the Deck 2026-11-17 two questions passed and the ending question was unclear. Row **P105-HEADLINE-01** in [testing.md](testing.md) stays open. [Long notes](roadmap-details-2.md#headline-first-every-answer-opens-with-one-line-that-stands-alone).
-  **2026-12-24:** the answer passed 3 of 3, the pop-up is unclear: one opening line of 129 letters was cut before its point (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`, ninth test build `e946aaea47a7`). The first line on an ending question, under its cover, is accepted (the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026); the pop-up is **still owed**.
+- ★★ `[reply]` **Headline first: every answer opens with one line that stands alone** — **PARTIAL: built and switched on 2026-11-17, your call.**
+  Row **P105-HEADLINE-01** stays open, the pop-up is **still owed** (`workshop:test-evidence/plan114-BG-P105-HEADLINE-01.json`). [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★ `[reply]` **The folded reasoning line in the character's own voice** — **OPEN, optional, filed 2026-09-16 ([D106](audit/maintainer-decisions-locked.md#d106--locked-2026-09-16--after-the-fourth-feature-session-the-plain-reasoning-fold-first-the-session-as-a-tab-the-cards-six-rows-a-read-aloud-button-and-one-call-left-open)).**
   [Long notes](roadmap-details-3.md#the-reasoning-line-in-the-characters-voice-moved-by-plan-118)
 - ★★ `[voice]` **Spoilers by voice** — **OPEN, filed 2026-09-08; waits on Voice follow-ups.**
@@ -422,24 +385,20 @@ replace it with a specific issue when one exists.
   [Detail](roadmap-details.md#focus--deck-ui-items-with-short-entries-as-filed).
 - ★★★ `[voice]` **Headset mode** — **OPEN, filed 2026-09-08; waits on Wake-word listening and the Frame.**
   [Long notes](roadmap-details-3.md#one-switch-for-a-headset-moved-by-plan-118)
-- ★★★★ `[ask]` **Change bonsAI's own settings by asking** — **OPEN, maintainer's ask 2026-12-24; nothing a player sees is built.**
-  Type or say "make the text bigger" and it changes at once, a line says what it is now, and Undo puts it back (picked 26 December, D162, instead of a card that asks first).
-  An umbrella entry in three steps: common wordings with no AI (★★★), any wording with the AI's help (★★★★), then advice that ends in an offer (★★★★). Permissions, wiping, downloads and the Kids lock stay out of its reach. Best built after [plan 115](planning/115-the-simpler-app.md), which renames and merges many settings.
-  Word rules missed twice on 26 December (0 of 55, then 5 of 60 requests worked, bar 30). [Board 27](demos/mockup-board-27/README.md) asks you how to go on. [Long notes](roadmap-details-3.md#change-bonsais-own-settings-by-asking-filed-2026-12-24)
 - ★★★★ `[ask]` **Connection doctor** — **OPEN, planned 2026-09-05, calls locked; the look picked on the mock-up board 2026-10-11.**
   [Long notes](roadmap-details-3.md#fix-it-for-me-when-an-ask-fails-moved-by-plan-118)
 - ★★★★ `[ask]` **Session context and user stash** — **PARTIAL; the notes half is BUILT 2026-10-12 (phase 1 complete): [plan 90](../../bonsAI-workshop/planning/90-search-tab-and-your-notes.md), built under [plan 92](../../bonsAI-workshop/planning/92-feature-night-search-notes-models-tabs.md). The live half (phase 2, the session bundle) stays on the backlog.**
   [Long notes](roadmap-details-3.md#your-notes-and-the-session-strip-moved-by-plan-118)
-- ★★★★ `[layout]` `[tabs]` **Give the reclaimed height to the transcript** — **PARTIAL, steps 2 to 7 built and checked on the Deck's own screen 2026-10-09 ([plan 84](../../bonsAI-workshop/planning/84-more-room-for-the-answer.md)).**
-  On the Deck's own screen the answer now has 295 points of height instead of 204. Still owed: the touch check of the tab bar (failed by hand 2026-10-18, row **P84-TABS-02**), the chats menu's New chat, Save to Desktop, Sum up and unread dots (Rename passed by hand 2026-10-18; Delete passed 2026-12-16, `workshop:test-evidence/plan111-P111-CONFIRM-GAP-z.json`) and a reduced-motion look on the Deck, every row on the TV, and step 9 (reading mode, its own short plan). Rows: [testing-manual.md](testing-manual.md#plan-84--more-room-for-the-answer-plan-84). [Long notes](roadmap-details-2.md#give-the-reclaimed-height-to-the-transcript).
+- ★★★★ `[layout]` `[tabs]` **Give the reclaimed height to the transcript** — **PARTIAL, steps 2 to 7 built and checked on the Deck's own screen 2026-10-09.**
+  295 points of height, 204 before. **Still owed:** **P84-TABS-02** by touch, parts of the chats menu, the TV, step 9. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★★★ `[ollama]` **LAN custom model pull** — **OPEN, blocked on a choice among four ways to pull a model onto another computer on your network. No decision recorded.**
   [Long notes](roadmap-details-3.md#pulling-a-model-on-another-computer-moved-by-plan-118)
 - ★★★★ `[platform]` **Llama.cpp provider spike** — **OPEN, research only; stays closed ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip) call 1).**
   [Long notes](roadmap-details-3.md#the-llamacpp-research-moved-by-plan-118)
 - ★★★★ `[platform]` **Steam Input layout parse** — **OPEN, planned 2026-11-19, [Plan 108d](planning/108d-steam-input-layout-parse.md).** Read the controller layout files so Ask knows what each button does in the running game.
   Not in scope: writing or changing controller layouts.
-- ★★★★ `[QA]` `[platform]` **Finish the controller test rig** — **PRIORITY 1 (maintainer, 2026-09-24). PARTIAL: built and driving every Deck session; the rest planned 2026-11-19, [Plan 108e](planning/108e-finish-the-controller-test-rig.md).**
-  Left: a second evening of the night run (the first passed 2026-11-23; row **OVERNIGHT-RUN-01** stays open), the maintainer's cold read of the morning page and the safety-stop check by hand, posting the drafted asks, the heavier night steps (each with a backup and a checked put-back), and the scheduled start after ten good nights. The ring read from a picture is parked ([shelved](roadmap-shelved.md)). [Plan 19](planning/19-controller-macro-test-rig.md) · [Program](../../bonsAI-workshop/planning/21-ai-owned-testing-program.md) · [Long notes](roadmap-details-2.md#finish-the-controller-test-rig).
+- ★★★★ `[QA]` `[platform]` **Finish the controller test rig** — **PRIORITY 1 (maintainer, 2026-09-24). PARTIAL: built and driving every Deck session.**
+  Left: a second evening of the night run (**OVERNIGHT-RUN-01**) and the rest of [Plan 108e](planning/108e-finish-the-controller-test-rig.md). [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★★★ `[repo]` `[focus]` **One D-pad helper, and a main screen that hands down less** — **OPEN; the tests came first and are done 2026-12-22 (plan 113), the rebuild is not started.**
   [Long notes](roadmap-details-3.md#the-one-d-pad-helper-moved-by-plan-118)
 - ★★★★ `[reply]` **A note pinned in space** — **OPEN, filed 2026-09-08; needs the floating panel first.**
@@ -505,7 +464,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 to 9 have results there; builds 11 and 12 too.
+**Fixed after 0.7.1 (27 and 28 December), not in it:** the entries as first filed are in the [long notes](roadmap-details-3.md#plan-118-entries-moved-to-verify-as-filed-2026-12-28).
+**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 to 12 have results there; build 14 as its evidence is filed.
 
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
   "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the
@@ -588,10 +548,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[focus]` **The hand-over to a whole answer can silently do nothing after some redraws** — **VERIFY, fixed 2026-12-26 (`3d30c487c`); found 2026-12-24 (plan 114).**
   Seen in tests only.
   No Deck row: tests on the PC.
-- ★ `[focus]` **A second fast press after the round arrow or "Tell me more" may open the keyboard** — **VERIFY, fixed 2026-12-26 (`6028c3ccf`, `d189dd0a3`, `98e783302`); found 2026-12-25 (plan 117).**
-  Before: Also at "Still stuck", and a second fast press after a Stop (`workshop:test-evidence/plan117-C4-MORE.json`, `workshop:test-evidence/plan117-C5-WORK-STUCK.json`).
-  Rows **T2-DOUBLE**, **T2-STILL-STUCK**.
-  **27 December:** T2-DOUBLE passed (`workshop:test-evidence/plan118-T2-DOUBLE.json`). **Still owed:** **T2-STILL-STUCK**, which could not run (`workshop:test-evidence/plan118-T2-STILL-STUCK.json`).
+- ★ `[focus]` **A second fast press after the round arrow or "Tell me more" may open the keyboard** — **VERIFY, fixed 2026-12-26.**
+  T2-DOUBLE passed (`workshop:test-evidence/plan118-T2-DOUBLE.json`). **Still owed:** **T2-STILL-STUCK**, which could not run (`workshop:test-evidence/plan118-T2-STILL-STUCK.json`). [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★ `[focus]` **Coming back to the Main tab draws the answer's start, then its end, then the right place** — **VERIFY, fixed 2026-12-26 (`19f1ac7fe`); found 2026-12-25 (plan 117).**
   Rows **T2-COME-BACK**, **T2-FINGER**.
   **27 December:** T2-FINGER passed, T2-COME-BACK unclear (`workshop:test-evidence/plan118-T2-FINGER.json`, `workshop:test-evidence/plan118-T2-COME-BACK.json`). **Still owed.**
@@ -623,10 +581,9 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   Was `workshop:test-evidence/plan117-B4-ACH-ASK.json`, third test build.
   **27 December:** row **T2-ACHIEVEMENT** passed with the Deck's own AI (`workshop:test-evidence/plan118-T2-ACHIEVEMENT.json`).
   **Still owed:** the answer test with the AI.
-- ★ `[reply]` **Advice about a game's Proton folder does not name the folder** — **VERIFY, fixed 2026-12-26 (`05d79670e`, `d9b8684e6`, `c2485d503`, `9bb8447e8`); found 2026-12-25 (plan 117).**
-  A card now asks which game first (board 25), then the line names that exact folder.
-  Rows **T2-FOLDER**, **T2-FOLDER-THIS**, **T2-FOLDER-NONE**, **T2-FOLDER-ADDED**.
-  **27 December:** T3-FOLDER, -OLDER, -LEFT and T2-FOLDER-NONE passed (`workshop:test-evidence/plan118-T3-FOLDER.json`, `workshop:test-evidence/plan118-T2-FOLDER-NONE.json`). **Still owed:** **-THIS** and **-ADDED**.
+- ★ `[reply]` **Advice about a game's Proton folder does not name the folder** — **VERIFY, fixed 2026-12-26.**
+  T3-FOLDER, -OLDER, -LEFT and T2-FOLDER-NONE passed (`workshop:test-evidence/plan118-T3-FOLDER.json`, `workshop:test-evidence/plan118-T2-FOLDER-NONE.json`).
+  **Still owed:** **T2-FOLDER-THIS** and **-ADDED**. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★ `[ui]` **With the AI on a PC, the hint "Close your game" likely does not help** — **VERIFY, fixed 2026-12-26 (`a002ce9bc`); found 2026-12-23 (plan 114, lane WD).**
   Before: The AI is not using the Deck's memory then.
   No Deck row: tests on the PC.
@@ -647,11 +604,9 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[ui]` **The memory warning can contradict itself by rounding** — **VERIFY, fixed 2026-12-26 (`da2ba06ba`); found 2026-12-24 (plan 114).**
   Before: It can read "Too big by 0.1 GB: needs 4.0, room for 4.0." (`workshop:test-evidence/plan114-B7J-AA-PICTURE-HEAVY.json`, eleventh test build `35e537e3b6f6`).
   No Deck row: tests on the PC.
-- ★ `[ui]` **Two more lines are cut short outside the AI tab** — **VERIFY, fixed 2026-12-26 (`f97a4ec86`, `e33e78e56`); found 2026-12-25 (plan 117).**
-  Before: "Well done." is half hidden behind the suggestions (`workshop:test-evidence/plan117-C5-WORK-BEAT.json`); the crash card's first step ends in dots (`workshop:test-evidence/plan117-N-CARD-SMALL.json`).
-  Rows **T2-WELL-DONE**, **T2-STEP-LARGE**.
-  **27 December:** T2-WELL-DONE passed, and the error half of T2-STEP-LARGE (`workshop:test-evidence/plan118-T2-WELL-DONE.json`, `workshop:test-evidence/plan118-T2-STEP-LARGE.json`).
-  **Still owed:** the step card's half of **T2-STEP-LARGE**, which could not run.
+- ★ `[ui]` **Two more lines are cut short outside the AI tab** — **VERIFY, fixed 2026-12-26.**
+  T2-WELL-DONE and the error half of T2-STEP-LARGE passed (`workshop:test-evidence/plan118-T2-WELL-DONE.json`, `workshop:test-evidence/plan118-T2-STEP-LARGE.json`).
+  **Still owed:** the step card's half of **T2-STEP-LARGE**, which could not run. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 - ★ `[ui]` **The button "Clear cache..." opens a box titled "Clear this session?"** — **VERIFY, fixed 2026-12-26 (`b913e773a`); found 2026-12-25 (plan 117).**
   The button is "Clear session..." now.
   Row **T2-LARGE**.
@@ -670,6 +625,39 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   Plain words now, the real error below: knowledge base, setup, voice, screenshots, tips, ratings, reset and more. Rows **T2-NOTE**, **T2-LARGE**;
   the ones that need Wi-Fi off are by hand.
   **27 December:** T2-NOTE passed (`workshop:test-evidence/plan118-T2-NOTE.json`). **Still owed:** **T2-LARGE** and the by-hand ones.
+- ★ `[ask]` **"launcher" is read as "launches"** — **VERIFY, fixed 2026-12-27 (`84cee7588`).** A look on the Deck is still owed.
+- ★ `[platform]` **A game's log in a Proton folder on the SD card is never read** — **VERIFY, fixed 2026-12-27 (`75b8a08f0`).**
+  T7-SD-LOG could not run, no log file was there (`workshop:test-evidence/plan118-T7-SD-LOG.json`). **Still owed.**
+- ★ `[chat]` **A chat that cannot be saved can show a file path in its error** — **VERIFY, fixed 2026-12-27 (`022e34c09`).** Still owed: a look on the Deck.
+- ★ `[reply]` **A box "Code block incoming..." flashes where a hidden part is coming** — **VERIFY, fixed 2026-12-27 (`708bcbd7f`).** Tests on the PC; no Deck row of its own.
+- ★ `[reply]` **Stars round bold words can show for a moment while an answer is written** — **VERIFY, fixed 2026-12-27 (`0bfc37ca5`).** Tests on the PC; no Deck row.
+- ★ `[ask]` **A DOOM Eternal question about saving a freeze grenade is taken for a crash question** — **VERIFY, fixed 2026-12-27 (`505d0ec5d`).** A look on the Deck is still owed.
+- ★ `[chat]` **Another chat's failed answer can take the rating row away** — **VERIFY, fixed 2026-12-27 (`1f17a3d86`).** A look on the Deck is still owed.
+- ★ `[ask]` **X that clears typed words in another chat also ends the first chat's answer** — **VERIFY, fixed 2026-12-27 (`24ecd371f`).** A look on the Deck is still owed.
+- ★ `[ask]` **Stop pressed just as the AI has finished says "partial answer kept" over a whole answer** — **VERIFY, fixed 2026-12-27 (`9bead8232`).** A look on the Deck is still owed.
+- ★ `[focus]` **Three Lefts in a row may never leave at three places** — **VERIFY, fixed 2026-12-27 (`1470e07c3`, `2be9adad8`).**
+  T7-THREE-LEFTS failed before the fix (`workshop:test-evidence/plan118-T7-THREE-LEFTS.json`). **Still owed:** **T8-THREE-LEFTS**.
+  Also to read then: three Lefts on "Helpful", and coming down to "Wrong game or topic" with the focus lost.
+- ★ `[focus]` **Right on a question row of the Session panel is not held** — **VERIFY, fixed 2026-12-27 (`1ca79077b`).** A look on the Deck is still owed.
+- ★ `[ollama]` **Two setup messages still speak of a shell and a key file** — **VERIFY, fixed 2026-12-27 (`8329fcb8e`).** Tests on the PC; it needs a broken setup.
+- ★ `[reply]` **The shortcut answer sends the player to a file they do not have** — **VERIFY, fixed 2026-12-27 (`52fd3c53a`).** A look on the Deck is still owed.
+- ★ `[reply]` **With several game logs, the newest is cut first** — **VERIFY, fixed 2026-12-27 (`7cd28a871`).** A look on the Deck is still owed.
+- ★ `[reply]` **An external drive with a long name can be called "the SD card" on the Proton line** — **VERIFY, fixed 2026-12-27 (`0984eccea`).** A look on the Deck is still owed.
+- ★ `[ui]` **"Show details" prints the game's genres as a raw list** — **VERIFY, fixed 2026-12-27 (`69cd55733`).** A look on the Deck is still owed.
+- ★ `[ui]` **Two lines on the screen use hard words** — **VERIFY, fixed 2026-12-27 (`bd9667c33`).** A look on the Deck is still owed.
+- ★ `[ui]` **The model box says the model twice and is headed "Model source policy"** — **VERIFY, fixed 2026-12-27 (`8e83f5b1c`).** A look on the Deck is still owed.
+- ★ `[reply]` **The opened thinking shut by itself as the answer finished** — **VERIFY, fixed 2026-12-27 (`99f5c7587`).** A look on the Deck is still owed.
+- ★ `[reply]` **The answer's box can be gone for a tenth of a second while it is written** — **VERIFY, fixed 2026-12-27 (`4d4308d51`).** A look on the Deck is still owed.
+- ★ `[ollama]` **Cancel on "Also install the starter models?" still downloads the AI program** — **VERIFY, fixed 2026-12-28 (`b2ae49871`, `9198786d2`), board 28.**
+  The box now asks what to install, and Cancel downloads nothing. Row **T8-INSTALL**: **still owed**.
+- ★ `[reply]` **No line shows while the AI thinks without headings, for up to 22 s** — **VERIFY, fixed 2026-12-28 (`481f2af47`), board 28.**
+  Its newest line stands under your question. **Still owed:** **T8-THINK**, **-THINK-END**, **-THINK-HEAD**.
+- ★ `[ui]` **A failed word search on the Search tab shows nothing** — **VERIFY, fixed 2026-12-28 (`9baac0528`), board 28.**
+  Plain words, the real error and Try again. Row **T8-SEARCH**: **still owed**.
+- ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **VERIFY, fixed 2026-12-28 (`ba8037ebc`, `bf4cfa05f`), your pick.**
+  Hidden parts stand between two SPOILER lines. Row **T8-DESKTOP**: **still owed**.
+- ★ `[ollama]` **A model download said "991 MB of 991 MB" while much was still to come** — **VERIFY, fixed 2026-12-28 (`8d52722fc`, `6e8592003`); found by another chat.**
+  The bar counts the whole model now, and the log is no longer flooded. Still owed: a real download on the Deck.
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **VERIFY, fixed 2026-12-24 (`21c981349` "bonsAI reads the game's log for an everyday crash question", `4e38d9613`); on the first test build; was found 2026-12-22.**
   A new crash check, its own list of questions first. Questions that are not about a crash no longer have a log read. Owes row **P117-LOGS-ASKED** in [testing-plan-117.md](testing-plan-117.md).
 - ★★ `[focus]` **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened** — **VERIFY, fixed 2026-12-15 (plan 111; tests only).**
@@ -683,14 +671,20 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★★ `[chips]` **While a game runs, suggested questions name late bosses and areas** — **VERIFY, fixed 2026-12-23 (plan 114).**
   Owes row **P114-PN** in [testing-plan-114.md](testing-plan-114.md); the on-screen look closes after a library is published. [Long notes](roadmap-details-3.md#suggested-questions-name-late-bosses)
 - ★★ `[reply]` **Hidden words could still be read in a few more shapes** — **VERIFY, fixed 2026-12-26; found by the builders (plan 118).**
-  In the AI's thinking (`6666b895c`, `99f34960d`), wavy marks (`c993383a9`, `349d90ce6`), a name in an ending question (`6c480b6de`), loose marks
-  (`0c1e33cf1`), memory (`6b077e325`), held-back names (`6997337aa`). Rows **T2-THINK**, **T2-ENDING**, **T2-NO-NOTES**.
-  **27 December:** T2-THINK and T2-ENDING passed (`workshop:test-evidence/plan118-T2-THINK.json`, `workshop:test-evidence/plan118-T2-ENDING.json`). The held-back half of **T2-NO-NOTES** passed;
-  the row missed on a name no found note held, its own entry (`workshop:test-evidence/plan118-T2-NO-NOTES.json`). **Still owed:** **T2-NO-NOTES**.
+  T2-THINK and T2-ENDING passed (`workshop:test-evidence/plan118-T2-THINK.json`, `workshop:test-evidence/plan118-T2-ENDING.json`). **Still owed:** **T2-NO-NOTES**. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
+- ★★ `[reply]` **Words behind a one-line hidden part go under it when the answer is done** — **VERIFY, fixed 2026-12-28 (`acf56fe48`, `869a2e33b`).**
+  Only when the rest of the answer is tidy; else they stay hidden. Row **T8-BEHIND**: **still owed**.
+- ★★ `[reply]` **A wavy-marked cover in a list, or a box closed too far in, can leave a protected name readable** — **VERIFY, fixed 2026-12-27 (`8a06917a2`, `9ccd56db1`, `38e5833ca`, `8b6e906cb`).**
+  The wavy half passed, row T7-TILDE (`workshop:test-evidence/plan118-T7-TILDE.json`). **Still owed:** the box closed too far in, tests only.
+- ★★ `[chat]` **A chat that cannot be saved lost your question and answer** — **VERIFY, fixed 2026-12-27 (`4c9976c83` to `3b05116a2`); found on the Deck.**
+  T7-CHAT-ERROR failed, 2 of 2 (`workshop:test-evidence/plan118-T7-CHAT-ERROR.json`). Old, in 0.7.0 and 0.7.1 too. **Still owed:** **T8-CHAT-ERROR**.
 - ★★★ `[ask]` `[ollama]` **A question asked while a heavy game runs can use all the Deck's memory and freeze it** — **VERIFY, a warning now stands in front of a load into too little memory (plan 104); this is not proof the freeze is fixed.**
   Passed 2026-12-24 with God of War at its main menu (`workshop:test-evidence/plan114-BG-P107-ASK-ANYWAY-HEAVY-01-try2.json`). Not shown for real play. [Long notes](roadmap-details-3.md#a-heavy-game-and-a-freeze)
 - ★★★ `[tabs]` **A faded ghost of the tab bar is left drawn over the chip row after touching the screen** — **VERIFY as a guard only, built 2026-10-22 (plan 97).**
   **Still owed: the maintainer's touch check** (row **TAB-BAR-GHOST-01** in [testing-manual.md](testing-manual.md)). The cause is not known. [Long notes](roadmap-details-3.md#ghost-of-the-tab-bar)
+- ★★★ `[reply]` `[KB]` **When no note is found for a question, a boss's name is only covered if the AI covers it itself** — **VERIFY, fixed 2026-12-27 and 28 (`cfd524bfa`, `e5e03ed1b`).**
+  T7-UNFOUND, -UNFOUND-SO, -UNFOUND-SAFE and T7-NAMED passed (`workshop:test-evidence/plan118-T7-UNFOUND.json`, `workshop:test-evidence/plan118-T7-NAMED.json`).
+  A boss the library does not know is hidden only if the AI hides him. **Still owed:** T8-NO-BLINK, -UNFOUND-QUIT, -NO-STORY.
 - ★★★★ `[ollama]` **An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it** — **VERIFY, built 2026-12-15 (plan 111 lane GM, `7707a2541`, `159a3c2dc`, `94fe2f962`, `b899c090a`); was OPEN, found 2026-12-10 by plan 110's Deck test.**
   [Long notes](roadmap-details-2.md#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it-moved-by-plan-114)
 - ★ `[reply]` **In Quick, an answer about the Tank was backwards** — **VERIFY, fixed in the new notes library (`57068a9bf`); not yet published or tried on the Deck.**
@@ -753,16 +747,22 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   **Still owed:** a Steam game with no list (could not be run). [Long notes](roadmap-details.md#achievement-helper)
 - ★★★ `[perms]` **Kids master lock** — **VERIFY.** Shipped 2026-08-09.
   Still owed, needs a child account: **KIDS-LOCK-01**, **KIDS-FOCUS-01**, **KIDS-LOCK-02** and the live Steam check. [Long notes](roadmap-details.md#kids-master-lock)
+- ★★★ `[reply]` **Asked "Which bosses are there?", the answer names them** — **VERIFY, built 2026-12-28 (`ed4b47066`, `7a1fb0cf0`), your yes.**
+  Also "who is the first boss" and "the next boss after ...". The last or secret boss stays hidden. **Still owed:** **T8-LIST-Q**, **-LIST-NOT**.
+  **Left, found by a second reader:** a last boss with no note can show; "He is your father" can show after a listed boss;
+  a code box marked with a language name can make the whole answer vanish at the end; Lord Crump and Khan Maykr stay covered.
 - ★★★★ `[ask]` `[ollama]` **Auto mode: bonsAI picks the mode and the model for you** — **VERIFY, version one built 2026-12-11 (plan 110b); the small-model half was dropped 2026-12-10 ([D147](audit/maintainer-decisions-locked.md), section 2b).**
   **Still owed:** your hand checks P110B-HAND-01 and P110B-TOUCH-01 (the Auto line). [Long notes](roadmap-details.md#auto-mode)
-- ★★★★ `[tabs]` **Fewer tabs and plainer names** — **VERIFY, built 2026-12-24 (plan 117, `bcee0a0cf`, `b4c971b19`, `767c26dc1`); on the second test build.**
-  Four tabs: Search, bonsAI, AI and Settings (Developer last, when on). Permissions and About are sections of Settings. Picked on [board 22](demos/mockup-board-22/README.md).
-  **P117-NAMES-SEARCH** and **-TABS-JUMP** passed (`workshop:test-evidence/plan117-B4-NAMES-SEARCH.json`, `workshop:test-evidence/plan117-B4-TABS-JUMP.json`). The other **P117-TABS-*** and **-NAMES-LOOK** are still owed in [testing-plan-117.md](testing-plan-117.md).
-  **2026-12-25:** **-TABS-WALK**, **-OLD**, **-LANGUAGE** and **-KIDS** (pretend lock) passed; only **-NAMES-LOOK** is still owed (`workshop:test-evidence/plan117-C5-TABS-WALK.json`).
-- ★★★★ `[chat]` `[tabs]` **Search in bonsAI: a Search tab that also holds your notes** — **BUILT 2026-10-12, passed on the Deck except the checks listed as owed: [plan 90](../../bonsAI-workshop/planning/90-search-tab-and-your-notes.md), built under [plan 92](../../bonsAI-workshop/planning/92-feature-night-search-notes-models-tabs.md).**
-  A Search tab left of Main finds words in your chats, the settings bonsAI can open, your notes and the game notes, with word buttons so the D-pad needs no typing. Before a word is picked it lists every note you have kept, with on and off switches. What plan 92 built and which checks passed are linked from the long notes. [Long notes](roadmap-details-2.md#search-in-bonsai-a-search-tab-that-also-holds-your-notes).
+- ★★★★ `[tabs]` **Fewer tabs and plainer names** — **VERIFY, built 2026-12-24 (plan 117).**
+  Four tabs. **2026-12-25:** only **P117-NAMES-LOOK** is still owed (`workshop:test-evidence/plan117-C5-TABS-WALK.json`). [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
+- ★★★★ `[chat]` `[tabs]` **Search in bonsAI: a Search tab that also holds your notes** — **BUILT 2026-10-12, passed on the Deck except the checks listed as owed.**
+  Finds words in your chats, settings, notes and game notes. [Long notes](roadmap-details-2.md#plan-118-long-notes-moved-2026-12-28)
 
 ---
+- ★★★★ `[ask]` **Change bonsAI's own settings by asking** — **VERIFY, built 2026-12-28 (boards 27 and 28); English only.**
+  A short order is done at once with "Undo"; "where is ..." takes you there; other words get an offer under the answer.
+  Rows **T8-SET-***, **-OFFER*** and **-WISH-GAME** in [testing-plan-118.md](testing-plan-118.md): **still owed** until their evidence is filed.
+  **T8-SET-ONCE** also needs a second look: its highlight miss is mended (`beb82286f`).
 
 ## Knowledge base and RAG
 
@@ -784,7 +784,7 @@ Parked work and watched sightings: [roadmap-shelved.md](roadmap-shelved.md).
 Everything closed since v0.6.0 shipped (2026-10-24), one line each, newest first. When this section grows past the
 size limit, its older blocks move to an archive file the way the v0.6.0 ones did.
 
-**Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep), [27 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-third-sweep), [27 December, second](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fourth-sweep), [27 December, third](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fifth-sweep), [27 December, fourth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-sixth-sweep), [27 December, fifth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-seventh-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
+**Older lines moved out** to the trim file: [24 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-24-plan-117), [25 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118), [26 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-26-plan-118-second-sweep), [27 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-third-sweep), [27 December, second](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fourth-sweep), [27 December, third](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-fifth-sweep), [27 December, fourth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-sixth-sweep), [27 December, fifth](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-27-plan-118-seventh-sweep), [28 December](archive/roadmap-trimmed-2026-10-roadmap.md#done-lines-moved-out-2026-12-28-plan-118-eighth-sweep). Every closed line before those is in [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-12-23-plan-114-bookkeeping-size-trim), with links to the earlier moves. The next close is added above this line, newest first.
 
 ## Done for v0.6.0
 

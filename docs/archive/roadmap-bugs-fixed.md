@@ -5646,3 +5646,36 @@ Found and closed in the same round, so it never stood in the open lists:
   Numbered steps, each with a hidden part. 0.7.0 does the same in most of them.
 
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 12 (`fe5ba3d2d`), row T6-STEPS, `workshop:test-evidence/plan118-T6-STEPS.json`.
+
+## Closed by plan 118's build 10 on the Deck and by reading, moved 2026-12-28
+
+- ★ `[ask]` **A how-to about a setting is called a crash or log question** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`ef5bf69f0`, on `refactor/p118-after`).
+  "How do I turn the gyro on in Steam Input?" reads "Auto · crash or log" under Show details (`workshop:test-evidence/plan118-T2-DETAILS.json`).
+
+**Closed:** **DONE 2026-12-27** (plan 118, `ef5bf69f0`; row T7-TIP-WORDS, `workshop:test-evidence/plan118-T7-TIP-WORDS.json`).
+
+- ★ `[chat]` **A finished chat has no "Was this helpful?" while another chat is being answered** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`ebc6297cc`, on `refactor/p118-after`).
+  The row comes back when that answer ends or is stopped (`workshop:test-evidence/plan118-T5-STOP-ELSEWHERE.json`).
+
+**Closed:** **DONE 2026-12-27** (plan 118, `ebc6297cc`; row T7-RATE, `workshop:test-evidence/plan118-T7-RATE.json`).
+
+- ★ `[ui]` **The notes list in Settings still hides the real error** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`3576b814a`, on `refactor/p118-after`).
+  When a switch or Remove fails there (`useUserNotes.ts`).
+
+**Closed:** **DONE 2026-12-27** (plan 118, `3576b814a`; row T7-NOTE-ERROR, `workshop:test-evidence/plan118-T7-NOTE-ERROR.json`).
+
+- ★★ `[reply]` **With a hidden part in a list, the words after it can show only when the answer ends** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`67ab3518d`, on `refactor/p118-after`).
+  When no name is being protected. 18 of 306 saved answers have the shape; seen in the screen code, not on the Deck.
+
+**Closed:** **DONE 2026-12-27** (plan 118, `67ab3518d`; row T7-LIST, `workshop:test-evidence/plan118-T7-LIST.json`).
+
+- ★ `[chat]` **"Sum up this chat" could run for ever if something unexpected breaks** — **OPEN, found 2026-12-27 (plan 118).**
+  Only a cancel is caught (`chat_sum_up_job.py`). Read from the code.
+  **27 December:** the builder of the next version's small fixes found that it cannot happen.
+
+**Closed:** **CLOSED 2026-12-28, cannot happen** (plan 118). Read from the code by the builder of the small fixes; its proof is `.scratch/p118/54/proof1.py`. No change made.
+
+- ★ `[QA]` **One command to check that a change to the covers opened nothing** — **BUILT, not in 0.7.1** (`f2c33a889`, `7469f0c29`, on `refactor/p118-after`).
+  It runs made-up and saved answers through the code before and after. It found a fault of 0.7.1 before the release.
+
+**Closed:** **DONE 2026-12-27** (plan 118, `f2c33a889`, `7469f0c29`, `7881e7ad5`). A tool in the repo, nothing a player sees.

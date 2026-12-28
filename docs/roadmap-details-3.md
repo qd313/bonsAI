@@ -71,6 +71,7 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
   - [The one D-pad helper (moved by plan 118)](#the-one-d-pad-helper-moved-by-plan-118)
   - [Pulling a model on another computer (moved by plan 118)](#pulling-a-model-on-another-computer-moved-by-plan-118)
   - [Waiting times for each mode (moved by plan 118)](#waiting-times-for-each-mode-moved-by-plan-118)
+- [Plan 118 entries moved to Verify, as filed (2026-12-28)](#plan-118-entries-moved-to-verify-as-filed-2026-12-28)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -642,3 +643,70 @@ Each block is the whole entry, word for word. The roadmap keeps its first line a
 - ★★★ `[ollama]` **Per-mode latency timeouts** — **OPEN, weighed and deliberately not built 2026-09-05.** Separate warning and
   give-up values per Ask mode. Dropped on purpose: the two values already run through sixteen files each and going per mode
   triples them, and it changes when a warning shows rather than what the plugin can do.
+
+## Plan 118 entries moved to Verify, as filed (2026-12-28)
+
+Each as it stood in the roadmap before the fix was written up there.
+
+- ★ `[ask]` **"launcher" is read as "launches"** — **OPEN, found 2026-12-26 (plan 118); a fix is built, not joined.**
+  The typo mender does it, in Auto too. The mend sits in the wider crash rule that stayed out.
+- ★ `[platform]` **A game's log in a Proton folder on the SD card is never read** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`75b8a08f0`, on `refactor/p118-after`).
+  Logs are read from the main Steam folder alone. The folder card does look on the card.
+- ★ `[chat]` **A chat that cannot be saved can show a file path in its error** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`022e34c09`, on `refactor/p118-after`).
+  Only the home folder is shortened. Read from the code (`chat_slot_service.py`).
+- ★ `[reply]` **A box "Code block incoming..." flashes where a hidden part is coming** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`708bcbd7f`, on `refactor/p118-after`).
+  About 0.15 s (`workshop:test-evidence/plan118-T4-MARKS.json`).
+- ★ `[reply]` **Stars round bold words can show for a moment while an answer is written** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`0bfc37ca5`, on `refactor/p118-after`).
+  About 0.1 s (`workshop:test-evidence/plan118-T2-WATTS.json`).
+- ★ `[ask]` **A DOOM Eternal question about saving a freeze grenade is taken for a crash question** — **OPEN, found 2026-12-27 (plan 118).**
+  "Which demons is it worth saving my freeze grenade for..."
+- ★ `[chat]` **Another chat's failed answer can take the rating row away** — **OPEN, found 2026-12-27 (plan 118).**
+  Read from the code (`applyBackgroundStatus.ts:635`).
+- ★★ `[reply]` **Words behind a one-line hidden part go under it when the answer is done** — **OPEN, found 2026-12-27 (plan 118); first in the next version.**
+  "Look: [hidden] Then heal up." on one line. 0.7.0 left them open. 2 of 140 saved answers with a hidden part. `end_cut_answer_cleanly` takes it as never ended.
+- ★★ `[reply]` **A wavy-marked cover in a list, or a box closed too far in, can leave a protected name readable** — **OPEN, found 2026-12-27 (plan 118); built, not in 0.7.1** (`8a06917a2`, `9ccd56db1`, `38e5833ca`, on `refactor/p118-after`).
+  Seen with made-up answers only.
+  A second reader found three rare holes in this change; they are mended on the same branch (`8b6e906cb`).
+- ★★★ `[reply]` `[KB]` **When no note is found for a question, a boss's name is only covered if the AI covers it itself** — **OPEN, found 2026-12-27 (plan 118).**
+  The names to hide come from the notes that reached the AI for that question. None, or a failed search, means no names.
+  With no note attached "Soul Master" stood open (`workshop:test-evidence/plan118-T4-NAMES.json`). Taking names from the whole library needs measuring first.
+  On the Deck with notes found too: "Soul Master", held by none of them, stood open (`workshop:test-evidence/plan118-T2-NO-NOTES.json`). Meant for the next version.
+- ★ `[ask]` **X that clears typed words in another chat also ends the first chat's answer** — **OPEN, found 2026-12-27 (plan 118).**
+  Chat A is being answered, you type in chat B and press X there.
+- ★ `[ask]` **Stop pressed just as the AI has finished says "partial answer kept" over a whole answer** — **OPEN, found 2026-12-27 (plan 118).**
+  The buttons under it are gone until the panel is opened again. Seen once; old, read from the code (`workshop:test-evidence/plan118-T6-ONCE-MORE.json`).
+- ★ `[focus]` **Three Lefts in a row may never leave at three places** — **OPEN, found 2026-12-27 (plan 118).**
+  "Rename" where a new name is offered, the choices after "Not really", and the note card. One press may be
+  handled twice there. Read from the code; three Lefts on the Deck would settle it.
+- ★ `[focus]` **Right on a question row of the Session panel is not held** — **OPEN, found 2026-12-26 (plan 118).**
+  Only Left was (`dec5d4cbc`). Read from the code.
+- ★ `[ollama]` **Two setup messages still speak of a shell and a key file** — **OPEN, found 2026-12-27 (plan 118).**
+  "Try opening a new shell or reboot" and "Ollama home is missing" (`local_ollama_setup_service.py`).
+- ★ `[reply]` **The shortcut answer sends the player to a file they do not have** — **OPEN, found 2026-12-27 (plan 118).**
+  "docs/troubleshooting.md - section 5" (`workshop:test-evidence/plan118-T5-GRAY.json`).
+- ★ `[reply]` **With several game logs, the newest is cut first** — **OPEN, found 2026-12-27 (plan 118).**
+  Read from the code (`proton_troubleshooting_logs.py`).
+- ★ `[reply]` **An external drive with a long name can be called "the SD card" on the Proton line** — **OPEN, found 2026-12-27 (plan 118).**
+  The two cannot be told apart from the folder's path.
+- ★ `[ui]` **"Show details" prints the game's genres as a raw list** — **OPEN, found 2026-12-27 (plan 118).**
+  `Genres: ["bullet-heaven", ...]`, with the brackets and quote marks (`workshop:test-evidence/plan118-T5-TABS.json`).
+- ★ `[ui]` **Two lines on the screen use hard words** — **OPEN, found 2026-12-27 (plan 118).**
+  "Install the official daemon, restart the service..." and "Plugin UI may stay partly English" (`workshop:test-evidence/plan118-T5-TABS.json`).
+- ★ `[ui]` **The model box says the model twice and is headed "Model source policy"** — **OPEN, found 2026-12-27 (plan 118).**
+  `workshop:test-evidence/plan118-T5-MODEL-WORDS.json`.
+- ★ `[reply]` **The opened thinking shut by itself as the answer finished** — **OPEN, found 2026-12-27 (plan 118).**
+  Seen in a run with made-up thinking (`workshop:test-evidence/plan118-T5-ENDING.json`).
+- ★ `[reply]` **The answer's box can be gone for a tenth of a second while it is written** — **OPEN, found 2026-12-27 (plan 118).**
+  Read in the page with a scripted AI, a few times in one answer, also on earlier test builds. Not filmed, not looked into.
+- ★ `[ollama]` **Cancel on "Also install the starter models?" still downloads the AI program** — **OPEN, waits for your call (plan 118).**
+  Only when the AI runs with no models. It goes against your rule that Cancel stops at once. A drawing and your call come first (board 28).
+- ★ `[reply]` **No line shows while the AI thinks without headings, for up to 22 s** — **OPEN, found 2026-12-27 (plan 118).**
+  Only the question, Stop and a dot (`workshop:test-evidence/plan118-T3-THINK.json`). A drawing and your call come first (board 28).
+- ★ `[ui]` **A failed word search on the Search tab shows nothing** — **OPEN, found 2026-12-26 (plan 118).**
+  A new line there is a new thing on screen: a drawing and your call first. Loading your own search words too.
+- ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **OPEN, found 2026-12-27 (plan 118).**
+  Copy and "Suggest as a tip" leave them out. It may be meant so: the note is the player's own. The maintainer's call (`workshop:test-evidence/plan118-T6-NOTICE.json`).
+- ★★★★ `[ask]` **Change bonsAI's own settings by asking** — **OPEN, maintainer's ask 2026-12-24; nothing a player sees is built.**
+  Type or say "make the text bigger" and it changes at once, a line says what it is now, and Undo puts it back (picked 26 December, D162, instead of a card that asks first).
+  An umbrella entry in three steps: common wordings with no AI (★★★), any wording with the AI's help (★★★★), then advice that ends in an offer (★★★★). Permissions, wiping, downloads and the Kids lock stay out of its reach. Best built after [plan 115](planning/115-the-simpler-app.md), which renames and merges many settings.
+  Word rules missed twice on 26 December (0 of 55, then 5 of 60 requests worked, bar 30). [Board 27](demos/mockup-board-27/README.md) asks you how to go on. [Long notes](roadmap-details-3.md#change-bonsais-own-settings-by-asking-filed-2026-12-24)

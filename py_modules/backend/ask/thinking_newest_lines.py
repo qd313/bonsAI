@@ -8,8 +8,8 @@ Solves: The live thinking the screen already gets is the newest 600 letters, cov
 a hidden block opened before them is not seen. It also ends wherever the AI happens to be typing.
 Does not: Choose the one line or draw it (the screen does, after its own clean-up: LiveThinkingBlock.tsx), or
 decide what is a spoiler (the covers it is given do). Where covers are on, one thing is its own: a line in which the
-AI speaks of hiding something is left out, and the line after it, since a twist told with no name and no mark
-has nothing a cover could know it by.
+AI speaks of hiding something is left out, and the lines before and after it, since a twist told with no name and no
+mark has nothing a cover could know it by. So a line shows only once the next one is whole.
 
 How it works: only up to the last whole line, or the last whole sentence of the line being written, is read, so a
 half-written name waits. That much is covered whole, from the first letter of the thinking, and its last lines are
@@ -68,19 +68,17 @@ def _words_of(line: str) -> str:
     return " ".join(_ANY_MARK_RE.sub(" ", line).split())
 
 
-def _held_back_lines(lines: list[str]) -> list[bool]:
-    """For each line of the thinking: it speaks of keeping something back, or the line before it with words did."""
-    out: list[bool] = []
-    after = False
-    for line in lines:
-        words = _words_of(line)
-        if not words:
-            out.append(after)  # an empty line or a bare mark does not shield the line below it
-            continue
-        speaks = _speaks_of_keeping_back(words)
-        out.append(speaks or after)
-        after = speaks
-    return out
+def _held_back_lines(lines: list[str]) -> "tuple[list[bool], list[bool]]":
+    """For each line of the thinking: whether it may not be shown, because it speaks of keeping something back or
+    stands beside a line with words that does; and whether it waits, no line with words below it yet being whole. What
+    is hidden is often said first and called a secret only in the next line."""
+    worded = [n for n, line in enumerate(lines) if _words_of(line)]
+    speaks = [_speaks_of_keeping_back(_words_of(lines[n])) for n in worded]
+    held, waits = [False] * len(lines), [False] * len(lines)
+    for at, n in enumerate(worded):
+        held[n] = any(speaks[max(0, at - 1) : at + 2])
+        waits[n] = at + 1 == len(worded)
+    return held, waits
 
 
 def _whole_part(text: str) -> str:
@@ -135,10 +133,10 @@ class NewestThinkingLines:
         held: list[str] = []
         if self._covers_on:
             lines = part.split("\n")
-            back = _held_back_lines(lines)
+            back, waits = _held_back_lines(lines)
             held = [_words_of(line) for line, is_held in zip(lines, back) if is_held]
             # Cut off the end, so none of it can be the newest line, under a cover's placeholder either.
-            while lines and (back[len(lines) - 1] or not _words_of(lines[-1])):
+            while lines and (back[len(lines) - 1] or waits[len(lines) - 1] or not _words_of(lines[-1])):
                 lines.pop()
             part = "".join(line + "\n" for line in lines)
         covered = hide_marked_pairs(self._cover(part, False) or "", HIDDEN_WORDS)

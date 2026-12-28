@@ -55,7 +55,7 @@ def newest(frame: str) -> str:
 class NothingTheCoversHideIsEverInTheLine(unittest.TestCase):
     def test_a_found_boss_is_never_readable_not_even_half_written(self) -> None:
         frames = every_letter(
-            "The area is Greenpath.\nThe False Knight guards the door. Jump over him.\nRest at the bench.\n",
+            "The area is Greenpath.\nThe False Knight guards the door. Jump over him.\nRest at the bench.\nWalk on.\n",
             names=("False Knight",),
         )
 
@@ -77,7 +77,7 @@ class NothingTheCoversHideIsEverInTheLine(unittest.TestCase):
         self.assertIn("[hidden] Heal first.", frames[-1])
 
     def test_a_name_with_a_full_stop_in_it_waits_as_a_whole(self) -> None:
-        frames = every_letter("Look for Mr. Mushroom in the caves. Then go.\n", names=("Mr. Mushroom",))
+        frames = every_letter("Look for Mr. Mushroom in the caves. Then go.\nWalk on.\n", names=("Mr. Mushroom",))
 
         for frame in frames:
             for never in ("Mr", "Mush"):
@@ -85,7 +85,7 @@ class NothingTheCoversHideIsEverInTheLine(unittest.TestCase):
         self.assertEqual(frames[-1], "[hidden] [hidden] Then go.")  # the full stop makes it two sentences
 
     def test_a_name_cut_in_two_by_a_line_break_never_shows_its_first_half(self) -> None:
-        frames = every_letter("Beware of the False\nKnight by the door.\nRest first.\n", names=("False Knight",))
+        frames = every_letter("Beware of the False\nKnight by the door.\nRest first.\nWalk on.\n", names=("False Knight",))
 
         for frame in frames:
             self.assertNotIn("False", frame)
@@ -94,7 +94,7 @@ class NothingTheCoversHideIsEverInTheLine(unittest.TestCase):
     def test_a_hidden_block_and_a_marked_word_inside_the_thinking_read_hidden(self) -> None:
         frames = every_letter(
             f"I plan the answer.\n{FENCE}bonsai-spoiler\nThe boss is your father.\n{FENCE}\n"
-            "[[spoiler]]The queen[[/spoiler]] comes later. So rest.\n"
+            "[[spoiler]]The queen[[/spoiler]] comes later. So rest.\nWalk on.\n"
         )
 
         for frame in frames:
@@ -123,8 +123,8 @@ class ATwistToldWithoutANameOrAMarkIsNotShown(unittest.TestCase):
 
     def test_the_line_and_the_one_after_it_are_left_out(self) -> None:
         frames = every_letter(
-            "I plan the answer.\nThe twist is that he is your father, I must hide that.\n"
-            "He built the city for her.\nRest at the bench.\n"
+            "I plan the answer.\nThen look.\nThe twist is that he is your father, I must hide that.\n"
+            "He built the city for her.\nRest at the bench.\nWalk on.\n"
         )
 
         for frame in frames:
@@ -133,7 +133,7 @@ class ATwistToldWithoutANameOrAMarkIsNotShown(unittest.TestCase):
         self.assertEqual(frames[-1].split("\n"), ["I plan the answer.", "Rest at the bench."])
 
     def test_a_sentence_before_the_telling_one_on_the_same_line_is_never_shown(self) -> None:
-        frames = every_letter("I plan the answer.\nHe is your father. That is the big secret.\n")
+        frames = every_letter("I plan the answer.\nThen look.\nHe is your father. That is the big secret.\n")
 
         for frame in frames:
             self.assertNotIn("father", frame)
@@ -148,7 +148,7 @@ class ATwistToldWithoutANameOrAMarkIsNotShown(unittest.TestCase):
             "Keep this to myself.", "The queen dies in the epilogue.",
         ):
             with self.subTest(told):
-                frames = every_letter(f"{told}\nHe is your father.\nRest now.\n")
+                frames = every_letter(f"{told}\nHe is your father.\nRest now.\nWalk on.\n")
 
                 for frame in frames:
                     self.assertNotIn("father", frame)
@@ -173,10 +173,28 @@ class ATwistToldWithoutANameOrAMarkIsNotShown(unittest.TestCase):
         self.assertIn("I plan.", frames)
 
 
+class ALineShowsOnlyOnceTheNextOneIsWhole(unittest.TestCase):
+    """What is hidden is often said first and named a secret only in the line after it."""
+
+    def test_the_line_before_the_telling_one_is_never_shown(self) -> None:
+        frames = every_letter("I plan the answer.\nHe is your father.\nI must hide that.\nRest now.\nWalk on.\n")
+
+        for frame in frames:
+            self.assertNotIn("father", frame)
+
+    def test_the_newest_line_waits_for_the_one_after_it(self) -> None:
+        self.assertEqual(set(every_letter("He is your father.\n")), {""})
+        self.assertEqual(every_letter("Walk on.\nHe is your father.\n")[-1], "Walk on.")
+        self.assertEqual(set(every_letter("Walk on.\nHe is your father")), {""})
+
+    def test_with_spoilers_allowed_nothing_waits(self) -> None:
+        self.assertEqual(every_letter("He is your father.\n", consent=True)[-1], "He is your father.")
+
+
 class TheLineIsWholeAndOnlyForThinkingWithoutHeadings(unittest.TestCase):
     def test_while_covers_are_on_only_whole_lines_are_handed_over(self) -> None:
         """A later sentence of a line may say the one before it was to be hidden."""
-        frames = every_letter("Money stays where you fell. Go back for it.\nThen rest at the bench")
+        frames = every_letter("Money stays where you fell. Go back for it.\nThen rest at the bench.\nThen walk")
 
         seen = [frame for i, frame in enumerate(frames) if i == 0 or frame != frames[i - 1]]
         self.assertEqual(seen, ["", "Money stays where you fell. Go back for it."])
@@ -194,13 +212,13 @@ class TheLineIsWholeAndOnlyForThinkingWithoutHeadings(unittest.TestCase):
     def test_once_a_heading_is_written_there_is_no_line(self) -> None:
         for heading in ("1.  **Analyze the Request:**", "2.  Consult Local Knowledge Base:"):
             with self.subTest(heading):
-                frames = every_letter(f"Here is how I will work.\n{heading}\n    *   The bench is near.\n")
+                frames = every_letter(f"Here is how I will work.\nFirst I look.\n{heading}\n    *   The bench is near.\n")
 
                 self.assertIn("Here is how I will work.", frames)
                 self.assertEqual(frames[-1], "")
 
     def test_an_indented_number_and_a_half_written_number_are_no_heading(self) -> None:
-        frames = every_letter("The ways are these.\n    1. walk\n    2. jump over\n3. ")
+        frames = every_letter("The ways are these.\n    1. walk\n    2. jump over\n    3. rest\n4. ")
 
         self.assertEqual(newest(frames[-1]), "2. jump over")
 
@@ -212,7 +230,7 @@ class TheLineIsWholeAndOnlyForThinkingWithoutHeadings(unittest.TestCase):
 
     def test_a_long_thinking_hands_over_only_its_newest_lines(self) -> None:
         lines = NewestThinkingLines(lambda text, done: text, False)
-        lines.note("".join(f"Line number {n} of the plan.\n" for n in range(100)) + "x" * 1000 + " end. \n")
+        lines.note("".join(f"Line number {n} of the plan.\n" for n in range(100)) + "x" * 1000 + " end. \nWalk on.\n")
 
         handed = lines.field()["reasoning_newest"].split("\n")
         self.assertEqual(len(handed), 12)
@@ -223,7 +241,7 @@ class TheLineIsWholeAndOnlyForThinkingWithoutHeadings(unittest.TestCase):
 class ThroughThePluginsOwnAsk(StandInAsk, unittest.IsolatedAsyncioTestCase):
     THINKING = (
         f"Money stays where you fell.\n{FENCE}bonsai-spoiler\nThe boss is your father.\n{FENCE}\n"
-        "Rest at the bench. Then walk east.\n"
+        "Rest at the bench. Then walk east.\nThen stop there.\n"
     )
 
     async def _lines(self, question: str) -> tuple[list[str], dict]:
@@ -272,7 +290,7 @@ class TheScreensPollCarriesTheLine(PluginSettingsFileMixin, SmallLibraryAskSetup
         self.plugin._reset_partial_stream_snapshot(self.RID)
 
     async def test_the_boss_is_never_readable_in_a_polled_line(self) -> None:
-        thinking = "Grimthak is unknown.\nMaybe the Soul Master is meant.\nI answer in general.\n"
+        thinking = "Grimthak is unknown.\nMaybe the Soul Master is meant.\nI answer in general.\nThen I stop.\n"
         polls: list[dict] = []
 
         def speaks(*args: Any, **kw: Any) -> dict[str, Any]:

@@ -280,6 +280,9 @@ export function unwrapAskedEntitySpoilerFences(
   if (!consent && !lowNarrativeTitle && !entity) return text;
   return text.replace(SPOILER_FENCE_RE, (full: string, body: string, at: number) => {
     const below = text.slice(at + full.length);
+    /* Taking away marks Markdown does not end the cover with changes how the marks below pair up, and the next
+       cover's words stood in a code box: a mark longer than three, or one stuck to a word with more marks below. */
+    if (text[at - 1] === "`" || below.startsWith("`") || (!/\n[ \t>]*$/.test(body) && /```|~~~/.test(below))) return full;
     if (opensWhateverItNames(full, opts) ?? namesWhatWasAsked(wordsThatMayOpen(body, below, arriving), opts)) {
       /* Its words are a paragraph now. Markdown starts no list at "2." right under one, nor under a code box: the next
          step's cover was then read as plain words, hidden ones and all. An empty line keeps apart what the marks kept

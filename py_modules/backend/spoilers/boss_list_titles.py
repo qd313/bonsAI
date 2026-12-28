@@ -63,7 +63,6 @@ SHOWN = frozenset({
     # DOOM Eternal
     "Doom Hunter",
     "Gladiator",
-    "Khan Maykr",
     # Super Mario 64
     "King Bob-omb and the Whomp King",
     "Eyerok, the Big Bully and the Wiggler",
@@ -72,7 +71,6 @@ SHOWN = frozenset({
     "Rawk Hawk, Magnus von Grapple and Cortez",
     "Magnus von Grapple (Chapter 2 boss)",
     "Cortez (Chapter 5 boss)",
-    "Lord Crump (third fight)",
     "Smorg (Chapter 6 boss)",
     "Gloomtail (Palace of Shadow boss)",
     # Pikmin 2
@@ -134,6 +132,7 @@ COVERED = frozenset({
     # Black Mesa
     "Nihilanth",
     # DOOM Eternal
+    "Khan Maykr",
     "Icon of Sin",
     # Doom 64
     "Mother Demon",
@@ -141,6 +140,7 @@ COVERED = frozenset({
     "Bowser: the three fights",
     # Paper Mario: The Thousand-Year Door
     "The final battle: hands, patterns and the charge tell",
+    "Lord Crump (third fight)",
     "Doopliss (Chapter 4 boss)",
     "Magnus von Grapple 2.0 (Chapter 7 boss)",
     "Grodus (Palace of Shadow boss)",

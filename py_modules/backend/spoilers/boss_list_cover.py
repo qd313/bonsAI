@@ -30,12 +30,13 @@ class BossList(NamedTuple):
     """``listed``: the names a list may show. ``speaks_of_an_ending``: ending_question_cover's own test, handed in
     because that module reads the answer through response_verify.py, which imports this one. ``places``: places of
     the game, which may stand beside a name in a hidden list. ``games``: what the game is called, never read as
-    story words."""
+    story words. ``hidden``: last and secret bosses with no note (boss_list_unnoted.py), covered in this answer."""
 
     listed: frozenset[str]
     speaks_of_an_ending: Callable[[str], bool]
     places: Sequence[str] = ()
     games: Sequence[str] = ()
+    hidden: Sequence[str] = ()
 
 
 class TurnNames(list):
@@ -44,6 +45,10 @@ class TurnNames(list):
     def __init__(self, names: Iterable[str], boss_list: BossList) -> None:
         super().__init__(names)
         self.boss_list = boss_list
+
+    def __bool__(self) -> bool:
+        """A game with no boss note has no names of its own to cover, and may still have names here."""
+        return len(self) > 0 or bool(self.boss_list.hidden)
 
 
 # What could say who somebody is, or what becomes of him.
@@ -69,6 +74,12 @@ _ONCE_BEATEN_RE = re.compile(
     re.IGNORECASE,
 )
 _GOES_ON_RE = re.compile(r"\b(?:next|face|fight|meet|encounter)\b", re.IGNORECASE)
+# A word that can only speak of somebody named above.
+_SOMEBODY_RE = re.compile(
+    r"\b(?:he|she|they|him|her|hers|his|their|them|it|its)\b|^[\W_]*(?:this|that|these|those)\b|"
+    r"\b(?:the|this|that) (?:boss|fighter|one)\b",
+    re.IGNORECASE,
+)
 # A sentence that only points at somebody: what it says is told by the sentence above.
 _POINTS_BACK_RE = re.compile(r"[\W_]*(?:it|its|it's|he|she|they|that|that's|this is)\b", re.IGNORECASE)
 
@@ -119,18 +130,37 @@ def _says_who(line: str, names: Sequence[str], boss_list: BossList) -> bool:
     return bool(_WHO_RE.search(_without_own_words(line, names, boss_list)))
 
 
-def still_covered(units: Sequence[str], named: list[bool], names: Sequence[str], boss_list: BossList) -> list[bool]:
-    """Of the sentences ``named`` marks, those that stay covered in a list answer."""
+def _names_one(text: str, names: Sequence[str]) -> bool:
+    return bool(text) and named_units([text], names)[0]
+
+
+def still_covered(
+    units: Sequence[str], named: list[bool], names: Sequence[str], boss_list: BossList, above: str = ""
+) -> list[bool]:
+    """Which sentences a list answer covers: of those ``named`` marks, and of those that only point at somebody
+    named higher up ("She dies."). ``above``: the answer in front of these sentences."""
     others = named_units(units, [name for name in names if name not in boss_list.listed])
     out: list[bool] = []
     before = ""
+    somebody = _names_one(above, names)
     for unit, is_named, by_another in zip(units, named, others):
-        told = unit if not _POINTS_BACK_RE.match(unit) else before + unit
-        words = _without_own_words(told, names, boss_list)
-        out.append(is_named and (by_another or tells_of_a_story(words, boss_list.speaks_of_an_ending)))
+        told = unit if not (is_named and _POINTS_BACK_RE.match(unit)) else before + unit
+        story = tells_of_a_story(_without_own_words(told, names, boss_list), boss_list.speaks_of_an_ending)
+        if is_named:
+            out.append(by_another or story)
+            somebody = True
+        else:
+            out.append(somebody and story and bool(_SOMEBODY_RE.search(unit)))
         if unit.strip():
             before = unit
     return out
+
+
+def waits_for_its_end(units: Sequence[str], names: Sequence[str], above: str = "") -> bool:
+    """True when the last sentence, still being written, names somebody or points at somebody named above: it may
+    go on to tell something."""
+    named = named_units(units, names)
+    return named[-1] or bool(_SOMEBODY_RE.search(units[-1])) and (any(named) or _names_one(above, names))
 
 
 def _is_the_list_alone(words: str, names: Sequence[str], boss_list: BossList) -> bool:

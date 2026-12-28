@@ -22,6 +22,8 @@ import io
 import json
 import re
 import sys
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -187,6 +189,24 @@ class WithoutTheRegistry(unittest.TestCase):
         self.assertTrue(shown)
         for text in shown:
             self.assertRegex(text, r"^Downloaded [\d.]+ \w+ so far$")
+
+
+class WhileTheSizesAreLookedUp(unittest.TestCase):
+    def test_cancel_does_not_wait_for_a_registry_that_hangs(self):
+        hang = threading.Event()
+        self.addCleanup(hang.set)
+        meter = PullProgress(lambda: hang.wait(20) and {} or {}, lambda _line: None, cancelled=lambda: True)
+        began = time.monotonic()
+        self.assertEqual("Downloaded 1.0 GB so far", meter.feed("pulling 6e4c38e1172f: 31% 1.0 GB/3.2 GB 25 MB/s 1m28s"))
+        self.assertLess(time.monotonic() - began, 1.0)
+
+    def test_a_slow_registry_is_still_waited_for(self):
+        def slow():
+            time.sleep(0.3)
+            return {"6e4c38e1172f": 3_200_000_000}
+
+        meter = PullProgress(slow, lambda _line: None, cancelled=lambda: False)
+        self.assertIn("/3.2 GB", meter.feed("pulling 6e4c38e1172f: 31% 1.0 GB/3.2 GB 25 MB/s 1m28s"))
 
 
 class ASetOfTwoModels(unittest.TestCase):

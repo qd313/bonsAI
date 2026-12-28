@@ -21,6 +21,7 @@ gives a speed.
 from __future__ import annotations
 
 import re
+import threading
 from typing import Callable
 
 # The same words the screen looks for (firstRunSetupProgress.ts) and the program install already uses.
@@ -61,11 +62,23 @@ def _time_words(seconds: int) -> str:
     return f"{minutes}m{secs}s" if minutes else f"{secs}s"
 
 
+def _unless_cancelled(ask: Callable[[], dict[str, int]], cancelled: Callable[[], bool]) -> dict[str, int]:
+    """What `ask` gives, or {} at once when Cancel is pressed: the registry may hang, and Cancel never waits for it."""
+    answer: list[dict[str, int]] = []
+    asking = threading.Thread(target=lambda: answer.append(ask()), name="ollama-part-sizes", daemon=True)
+    asking.start()
+    while asking.is_alive() and not cancelled():
+        asking.join(0.1)
+    return answer[0] if answer else {}
+
+
 class PullProgress:
     """One model's download. `part_sizes` gives the model's parts as {12-letter name: bytes}, or {} when unknown."""
 
-    def __init__(self, part_sizes: Callable[[], dict[str, int]], log: Callable[[str], None]) -> None:
-        self._ask_sizes = part_sizes
+    def __init__(
+        self, part_sizes: Callable[[], dict[str, int]], log: Callable[[str], None], cancelled: Callable[[], bool] = lambda: False
+    ) -> None:
+        self._ask_sizes = lambda: _unless_cancelled(part_sizes, cancelled)
         self._log = log
         self._sizes: dict[str, int] | None = None  # asked once, when the first part shows up
         self._done: dict[str, int] = {}

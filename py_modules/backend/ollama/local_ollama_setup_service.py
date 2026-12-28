@@ -745,7 +745,7 @@ def run_ollama_pull(
         return False, KEYS_NOT_MADE
     tail_lines: list[str] = []
     report = getattr(shell_log, "on_progress", None)  # given by the setup run: where the whole model's progress goes
-    meter = PullProgress(lambda: manifest_layer_sizes(tag) if report else {}, shell_log)
+    meter = PullProgress(lambda: manifest_layer_sizes(tag) if report else {}, shell_log, cancelled)
     try:
         proc = subprocess.Popen(
             [ollama_bin, "pull", tag],

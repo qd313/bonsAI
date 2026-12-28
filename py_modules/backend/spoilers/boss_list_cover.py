@@ -58,10 +58,16 @@ _WHO = (
 _WHO_RE = re.compile(rf"\b(?:{_WHO})\b", re.IGNORECASE)
 # The same, and what else makes a sentence one of the story.
 _STORY_RE = re.compile(
-    rf"\b(?:{_WHO}|reveal\w*|secret\w*|truth|twist\w*|story|plot|endings?|corrupt\w*|resurrect\w*|reborn|curse[sd]?|"
-    r"(?:after|once|when) (?:you|i|we)(?:'ve| have)? (?:beat|defeat|kill)\w*|after (?:beating|defeating|killing))\b",
+    rf"\b(?:{_WHO}|reveal\w*|secret\w*|truth|twist\w*|(?<!main )story(?![ -](?:boss|fight))|plot|endings?|corrupt\w*|"
+    r"resurrect\w*|reborn|curse[sd]?)\b",
     re.IGNORECASE,
 )
+# What becomes of the game once a fight is over, unless the sentence goes on to the next fight.
+_ONCE_BEATEN_RE = re.compile(
+    r"\b(?:(?:after|once|when) (?:you|i|we)(?:'ve|'ll| have)? (?:beat|defeat|kill)\w*|after (?:beating|defeating|killing))\b",
+    re.IGNORECASE,
+)
+_GOES_ON_RE = re.compile(r"\b(?:next|face|fight|meet|encounter)\b", re.IGNORECASE)
 # A sentence that only points at somebody: what it says is told by the sentence above.
 _POINTS_BACK_RE = re.compile(r"[\W_]*(?:it|its|it's|he|she|they|that|that's|this is)\b", re.IGNORECASE)
 
@@ -103,6 +109,9 @@ def _without_own_words(text: str, names: Sequence[str], boss_list: BossList) -> 
 
 def tells_of_a_story(words: str, speaks_of_an_ending: Callable[[str], bool]) -> bool:
     """True when ``words`` speak of a death, a family, a betrayal, an ending or the like."""
+    once = _ONCE_BEATEN_RE.search(words)
+    if once and not _GOES_ON_RE.search(words, once.end()):
+        return True
     return bool(_STORY_RE.search(words)) or speaks_of_an_ending(words)
 
 

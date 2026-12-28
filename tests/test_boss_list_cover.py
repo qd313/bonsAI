@@ -43,11 +43,21 @@ class SentencesOfAListAnswer(unittest.TestCase):
         for name in ("false knight", "gruz mother", "hornet"):
             self.assertIn(name, shown)
 
+    def test_the_order_of_the_fights_is_not_a_story(self) -> None:
+        for sentence in (
+            "After beating Hornet, the next boss is the Gruz Mother.", "Once you defeat Hornet you face False Knight.",
+            "Hornet is a story boss.", "Hornet is one of the main story fights.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertIn("hornet", self._shows(sentence))
+
     def test_a_story_sentence_stays_covered(self) -> None:
         for sentence in (
             "Hornet is your sister.", "Hornet dies there.", "Hornet turns out to be SECRET.",
             "Once you beat Hornet the city floods.", "Hornet is secretly SECRET.", "Hornet betrays you.",
             "Hornet is the final boss.", "The traitor is someone you trust.\nIt is Hornet.",
+            "After beating Hornet, you get the SECRET.", "Once you beat Hornet you face your father.",
+            "Hornet knows the story of the king.",
         ):
             with self.subTest(sentence=sentence):
                 self.assertNotIn("hornet", self._shows(sentence))

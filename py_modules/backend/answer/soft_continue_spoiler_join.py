@@ -129,4 +129,19 @@ def end_cut_answer_cleanly(text: str, answer_is_whole: bool = False) -> str:
     written = _SPOILER_OPENER_AT_START_RE.sub("", block, count=1)
     if not written.strip():
         return before.rstrip()
-    return before + block.rstrip() + "\n" + "`" * 3
+    return before + _first_line_alone(block.rstrip()) + "\n" + "`" * 3
+
+
+def _first_line_alone(block: str) -> str:
+    """``block``, a hidden block the AI never ended, with an empty line below its first line of words.
+
+    Nobody knows where it should have ended: the answer's own words may stand in it, and name the thing asked about.
+    The screen opens a cover that does so in its first paragraph (unwrapAskedEntitySpoilerFences.ts), and the hidden
+    words above would come open with it.
+    """
+    lines = block.split("\n")
+    beside = _SPOILER_OPENER_AT_START_RE.sub("", lines[0], count=1).strip()
+    first = 0 if beside else next((n for n, line in enumerate(lines[1:], 1) if line.strip()), 0)
+    if first + 1 < len(lines) and lines[first + 1].strip():
+        lines.insert(first + 1, "")
+    return "\n".join(lines)

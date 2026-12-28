@@ -207,15 +207,17 @@ function opensWhateverItNames(fenceText: string, opts: UnwrapSpoilerOpts): boole
 }
 
 /**
- * Of a closed cover's words, those whose names may open it, "" for none. `below` is what follows the three backticks
- * it ends at. With more on that line they are the start of another block, and this cover ran on over the answer's own
- * words. While the answer is written, that line must be over first. Not longer: the back end takes the words below away
- * again while they may become a name, and the cover would shut once more. And a name below an empty line may stand in the
- * answer's own words too: it waits for the end of the answer.
+ * Of a closed cover's words, those whose names may open it: its first paragraph, or "" for none. Where the AI forgot the
+ * end, the plugin wrote one below the whole answer (end_cut_answer_cleanly), so a name further down may stand in the
+ * answer's own words. Of 663 hidden parts of saved answers one names the thing asked about only further down.
+ *
+ * `below` is what follows the three backticks it ends at. With more on that line they are the start of another block, and
+ * this cover ran on over the answer's own words. While the answer is written, that line must be over first. Not longer:
+ * the back end takes the words below away again while they may become a name, and the cover would shut once more.
  */
 function wordsThatMayOpen(body: string, below: string, arriving: boolean): string {
   if (!(arriving ? /^`*[ \t]*\n/ : /^`*[ \t]*(?:\n|$)/).test(below)) return "";
-  return arriving ? body.split(/\n[ \t]*\n/, 1)[0]! : body;
+  return body.trimStart().split(/\n[ \t]*\n/, 1)[0]!;
 }
 
 /** The turn's facts under the names the unwrap rules read them by. */

@@ -468,10 +468,13 @@ describe("a cover opens for the name of the thing asked about, never for an ordi
     expect(unwrapAskedEntitySpoilerFences(`${cover}\n`, opts, true)).toBe("Go.\n\nGrimthak is quick.\n");
     expect(unwrapAskedEntitySpoilerFences(`${cover}\n\nHeal`, opts, true)).toBe("Go.\n\nGrimthak is quick.\n\nHeal");
     expect(unwrapAskedEntitySpoilerFences(cover, opts)).toBe("Go.\n\nGrimthak is quick.");
-    /* Named below an empty line only: when the answer is done. */
+    /* Named below an empty line only: never by itself. Where the AI forgot the end, that is the answer's own text. */
     const later = "```bonsai-spoiler\nHe is quick.\n\nGrimthak jumps.\n```\n\nHeal.";
     expect(unwrapAskedEntitySpoilerFences(later, opts, true)).toBe(later);
-    expect(unwrapAskedEntitySpoilerFences(later, opts)).toBe("He is quick.\n\nGrimthak jumps.\n\nHeal.");
+    expect(unwrapAskedEntitySpoilerFences(later, opts)).toBe(later);
+    /* Empty lines in front of its first words do not count. */
+    expect(unwrapAskedEntitySpoilerFences("```bonsai-spoiler\n\n\nGrimthak jumps.\n\nTwice.\n```", opts)).toContain("Grimthak jumps.\n\nTwice.");
+    expect(unwrapAskedEntitySpoilerFences("```bonsai-spoiler\n\n\nGrimthak jumps.\n\nTwice.\n```", opts)).not.toContain("```");
   });
 
   it("shows from its first word, end or no end, with the person's yes and in a game with no story", () => {

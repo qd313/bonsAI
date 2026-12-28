@@ -948,6 +948,7 @@ export function useBonsaiAskOrchestration(
         fromBox: overrideQuestion === undefined,
         button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
         pictures: followUpPending?.attachments?.length ? [] : attachments,
+        pcIp: ip,
       });
 
       if (followUpPending) {

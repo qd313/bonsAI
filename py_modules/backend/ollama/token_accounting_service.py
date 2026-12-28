@@ -143,6 +143,15 @@ def _read_loaded_windows(base_http: str, timeout_seconds: float = 4.0) -> dict[s
     return found
 
 
+def loaded_window_tokens(base_http: str, model_name: str) -> int:
+    """The room this model is loaded with right now; 0 when it is not loaded or the server does not say. Blocking.
+
+    For a caller that may use the AI only as it stands: asking for a different room makes the server load it again."""
+    name = str(model_name or "").strip()
+    loaded = _read_loaded_windows(str(base_http or "").strip().rstrip("/"))
+    return loaded.get(name) or loaded.get(f"{name}:latest") or 0
+
+
 def window_is_known(base_http: str, model_name: str) -> bool:
     """True only when a real answer has been read back from the server for this model.
 

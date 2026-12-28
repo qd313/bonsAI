@@ -14,8 +14,10 @@ comes next decides. Any other mark further down may be the cover's real end, so 
 Another cover, or no mark at all, says the cover had ended. A list ends its cover only when the first hidden words
 stood inside the list.
 
-A cover on one line counts as ended when exactly one mark follows its opener there, before the next cover. More marks
-are code in the hidden words ("Use ```noclip```, since ..."), and then nothing is changed.
+A cover on one line counts as ended when exactly one mark follows its opener there, before the next cover, and it is
+as long as the opener. More marks are code in the hidden words ("Use ```noclip```, since ..."), and then nothing is
+changed. Nor for a longer mark: the screen opens a cover by the name asked about up to three backticks, and the rest
+of the mark would start a code box with the next cover's words in it.
 """
 from __future__ import annotations
 
@@ -53,7 +55,7 @@ def _behind_covers_on_one_line(line: str, below: list[str]) -> list[str]:
         stop = openers[n + 1].start() if n + 1 < len(openers) else len(line)
         marks = list(_MARK_RE.finditer(line, opener.end(), stop))
         mark = opener.group(1)
-        if len(marks) != 1 or not marks[0].group().startswith(mark):
+        if len(marks) != 1 or marks[0].group() != mark:
             break
         if not re.search(r"\w", line[opener.end() : marks[0].start()]):
             break

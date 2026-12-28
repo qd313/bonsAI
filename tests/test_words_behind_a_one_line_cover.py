@@ -32,6 +32,10 @@ UNCLEAR = [
     ("no full stop beside the mark", f"Look: {SHUT} Then heal"),
     ("no space beside the mark", f"Look: {SHUT}Then heal."),
     ("a shorter mark than the cover's", f"Look: ````bonsai-spoiler {HIDDEN}{F} Then heal."),
+    # The screen opens a cover by the name asked about up to the first three backticks. The rest of a longer mark
+    # then starts a code box, and the next cover's words stood in it in view.
+    ("a longer mark than the cover's", f"Look: {F}bonsai-spoiler {HIDDEN}{F}{F} Then heal."),
+    ("a longer mark, another cover below", f"{F}bonsai-spoiler Grimthak falls.{F}{F} Then heal.\n\n{F}bonsai-spoiler\nHe dies.\n{F}"),
     ("a mark alone further down may be the end", f"Look: {SHUT} Then heal.\n\nMore.\n{F}\nRest."),
     ("a cover with no words yet", f"Look: {F}bonsai-spoiler {F} Then heal.\nHe dies."),
 ]

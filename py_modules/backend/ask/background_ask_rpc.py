@@ -68,6 +68,7 @@ from backend.chats import chat_turn_recorder
 from backend.commands.ask_local_commands import detect_local_ask_commands
 from backend.core.failure_words import file_error
 from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
+from backend.settings.settings_wish_rpc import stop_settings_wish
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address
 
 logger = decky.logger
@@ -109,6 +110,7 @@ async def get_background_game_ai_status(self):
 
 async def abort_background_game_ai(self, spawn_ollama_stop_thread):
     """Frontend Stop: unblock in-flight urllib read(s); Ollama may stop once the TCP session closes."""
+    stop_settings_wish()
     note_model_at_stop(self)
     evt = getattr(self, "_abort_current_ollama_chat", None)
     if isinstance(evt, threading.Event):
@@ -348,6 +350,7 @@ async def run_background_request(
 async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
     """Feature: Background Ask submit. Input: question payload + PcIp. Output: start ack or busy/error."""
 
+    stop_settings_wish()  # before anything: this question must not wait behind the check on the last one
     logger.info("start_background_game_ai: RPC entry (arg type=%s)", type(question).__name__)
     (
         parsed_question,

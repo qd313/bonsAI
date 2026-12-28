@@ -10,7 +10,7 @@
  */
 import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineAboveCover";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
-import { linesBelowAnOpenBox } from "../../spoilers/shutLeftOpenBlocks";
+import { linesBelowAnOpenBox, withPluginLinesShown } from "../../spoilers/shutLeftOpenBlocks";
 import { mayHoldFence, replaceSpoilerFences } from "../markdown/markdownFenceReader";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { splitResponseIntoChunks } from "../markdown/splitResponseIntoChunks";
@@ -72,7 +72,7 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
    * Only this shape: every other answer keeps its own
    * breaks, and with no fence there is nothing for the spoiler steps below to change.
    */
-  if (!text.includes("\n") && !mayHoldFence(text)) {
+  if (!text.includes("\n") && !mayHoldFence(text) && !/bonsai-spoiler/i.test(text)) {
     return splitResponseIntoChunks(text).join("\n\n");
   }
 
@@ -97,7 +97,7 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
    * are all covered. With masking off every block renders inline as plain prose, so copy does too;
    * otherwise whatever the unwrap above left behind is still a masked, collapsed block on screen.
    */
-  text = replaceSpoilerFences(text, spoilerMaskingEnabled ? SPOILER_HIDDEN_COPY_PLACEHOLDER : null);
+  const read = (words: string) => replaceSpoilerFences(words, spoilerMaskingEnabled ? SPOILER_HIDDEN_COPY_PLACEHOLDER : null);
 
-  return text.trim();
+  return withPluginLinesShown(read(text), text, read).trim();
 }

@@ -7,7 +7,8 @@
  * the mark is read as words and so are the hidden ones. From either place on, the answer is one cover.
  *
  * Used for: withLeftOpenBlocksShut (unwrapAskedEntitySpoilerFences.ts), for the bubble and Copy, on turns that keep
- * covers shut, and toastAnswerPreview.ts, for the pop-up, always.
+ * covers shut, and toastAnswerPreview.ts, for the pop-up, always. Copy also asks which of the plugin's lines the
+ * screen shows (withPluginLinesShown).
  *
  * Solves: Seen on the Deck with a Quick answer, where no name is protected and so nothing else covered those words.
  *
@@ -116,6 +117,21 @@ function readInParts(text: string, own: string[]): { held: number; ownCovered: n
   };
 }
 
+/** The lines of `lines` (splitPluginLines) that are words: a picture's sentence stands with no dash over it. */
+const worded = (lines: string): string[] => lines.split("\n").filter((each) => each !== "" && each !== "\u2014");
+
+/**
+ * `copied`, what Copy made of `text` by reading it in one piece, with the plugin's lines the screen shows. The screen
+ * reads `text` in parts, and can show those lines under no cover where the one-piece reading left them inside one. Then
+ * the AI's words go through `read` as before and the lines follow, so no word of the AI's is added.
+ */
+export function withPluginLinesShown(copied: string, text: string, read: (words: string) => string): string {
+  const { words, lines } = splitPluginLines(text);
+  const own = worded(lines);
+  if (own.every((line) => copied.includes(line)) || readInParts(text, own).ownCovered) return copied;
+  return `${read(words).trimEnd()}${lines}`;
+}
+
 /**
  * `text` with the plugin's lines at its end outside a code box the words above left open: the box is closed above
  * them, with the first mark that does it for both readers. Asked last, once every cover that opens by itself has lost
@@ -124,9 +140,8 @@ function readInParts(text: string, own: string[]): { held: number; ownCovered: n
  */
 export function linesBelowAnOpenBox(text: string): string {
   const { words, lines } = splitPluginLines(text);
-  /* Every line that is words: a picture's sentence stands with no dash over it, the others with one. */
   const rows = lines.split("\n").filter((each) => each !== "");
-  const own = rows.filter((each) => each !== "\u2014");
+  const own = worded(lines);
   if (!own.length || !/`{3}|~{3}/.test(words)) return text;
   const before = readInParts(text, own);
   if (!before.held) return text;

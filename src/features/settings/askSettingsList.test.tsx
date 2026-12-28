@@ -14,6 +14,7 @@ vi.mock("@decky/ui", async () =>
   (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing({ toggleField: true }),
 );
 
+import { setupButtonWords, type DeckAiState } from "../ai-connection/deckAiState";
 import { OllamaTab } from "../ai-connection/OllamaTab";
 import { OLLAMA_FOLD_TAB, OLLAMA_SECTIONS } from "../ai-connection/ollamaTabFolds";
 import { resetFoldedTabsForTests, setAllSections } from "../folded-tabs/foldedTabsStore";
@@ -32,6 +33,12 @@ const LINES_ONLY = ["about-line"];
 
 /** Drawn rows whose label is a status line that changes with what happened, not a setting's name. */
 const STATUS_ROWS = ["Not tested yet: A tests it"];
+
+/** One button of the AI tab is named after what the last check found. The list knows it by one of those names. */
+const SETUP_BUTTON = "Install Ollama";
+const SETUP_BUTTON_NAMES = (["unchecked", "ready", "missing", "silent", "broken"] satisfies DeckAiState[]).map(
+  (state) => setupButtonWords(state).name,
+);
 
 /** Names in the list that are not drawn as a one-line row: buttons, a drop-down, a box, a menu by the microphone. */
 const NOT_A_ROW = [
@@ -74,6 +81,7 @@ function everyDrawnRow(): Array<{ place: string; label: string }> {
     rows.push(...drawnRows(ai.container, "ollama"));
     cleanup();
   }
+  for (const row of rows) if (SETUP_BUTTON_NAMES.includes(row.label)) row.label = SETUP_BUTTON;
   return rows;
 }
 
@@ -128,6 +136,11 @@ describe("the list and Search's index of settings", () => {
 });
 
 describe("the list and the rows the tabs draw", () => {
+  it("calls the button that installs, updates or repairs the AI by a name it really has", () => {
+    expect(SETUP_BUTTON_NAMES).toContain(askSetting("installAi").name);
+    expect(askSetting("installAi").name).toBe(SETUP_BUTTON);
+  });
+
   it("knows every drawn row by its drawn name, in the section it is drawn in", () => {
     for (const { place, label } of everyDrawnRow()) {
       if (STATUS_ROWS.includes(label)) continue;

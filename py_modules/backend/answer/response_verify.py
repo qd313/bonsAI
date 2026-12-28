@@ -67,6 +67,7 @@ class LiveSpoilerCover(NamedTuple):
     answer: Callable[[str, bool], str]
     thinking: Callable[[Optional[str], bool], Optional[str]]
     status: Callable[[Optional[str]], Optional[str]]
+    covers_on: bool = True  # this Ask hides spoilers
 
     def for_an_ending(self) -> "LiveSpoilerCover":
         """The same for a question about how a story ends: its whole answer is one cover, and nothing beside
@@ -613,7 +614,7 @@ def build_live_spoiler_cover(
         covered = cover_thinking_text(text, names, hold_back_incomplete_trailing=len(text) >= _STATUS_LINE_CHARS)
         return hide_marked_pairs(covered, HIDDEN_WORDS) or HIDDEN_WORDS
 
-    return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status)
+    return LiveSpoilerCover(answer=_answer, thinking=_thinking, status=_status, covers_on=cover_needed or covers_stay_shut)
 
 
 def maybe_append_verifier_notice(response_text: str, verify_result: dict[str, Any]) -> str:

@@ -1,6 +1,6 @@
 # Mock-up board 27: settings by asking, how should it go on?
 
-Made on 2026-12-26 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. One page, one question. **Not picked yet.** The page: https://claude.ai/artifact/HnfXQemANwCbDLstQwB5Dc (private).
+Made on 2026-12-26 for [plan 118](../../planning/118-bugs-first-and-settings-by-asking.md), to be read on a phone. One page, one question. **Picked on 2026-12-28: C, both.** The page: https://claude.ai/artifact/HnfXQemANwCbDLstQwB5Dc (private).
 Board 26 belongs to another chat.
 
 The look was picked on [board 25](../mockup-board-25/README.md), tab 1: it changes at once, a line says what changed and has "Undo", and after "Undo" only the line stays. A test then showed how much of what people type is understood.

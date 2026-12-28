@@ -71,8 +71,8 @@ async def record_user_turn(
     app_name: str,
     display_question: str = "",
 ) -> None:
-    sid = str(slot_id or "").strip()
-    if not sid or not str(question or "").strip():
+    sid = str(slot_id or "").strip()  # "" for a new chat that could not be made: held, not written
+    if not str(question or "").strip():
         return
     settings_dir = self._chat_slots_settings_dir()
     refs = [
@@ -145,10 +145,10 @@ async def record_assistant_turn(
     rest_missing: Optional[str] = None,
 ) -> str:
     """Save an answer into its chat and give back the answer's id there. "" when it is not in the saved
-    chat: an empty answer, no chat, or a chat that is gone. A write that fails raises."""
+    chat: an empty answer, no chat (held, as its question is), or a chat that is gone. A write that fails raises."""
     sid = str(slot_id or "").strip()
     body = str(response_text or "").strip()
-    if not sid or not body:
+    if not body:
         return ""
     settings_dir = self._chat_slots_settings_dir()
 
@@ -184,12 +184,13 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
     cancelled.", with what "Show details" holds for those words. Call it under ``_background_lock`` *before* the clear resets the waiting state:
     once that state is idle, neither Stop's own save nor the answer task's save runs, and the chat
     on disk ends on a question with no answer. ``None`` when nothing is waiting in a chat."""
+    unsaved_turns.drop_new_chat(plugin)  # Clear empties the screen, so a new chat with no file is left
     state = plugin._background_state
     rid = state.get("request_id")
     if state.get("status") != "pending" or not isinstance(rid, int):
         return None
     slot_id = plugin._chat_slot_by_request.pop(rid, None)
-    if slot_id is None:
+    if not slot_id:
         return None
     note_model_at_stop(plugin)  # the clear stops the AI only after this, so the model is still named
     words = plugin._cancelled_response_text(rid, "")

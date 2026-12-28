@@ -534,21 +534,20 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         # actually sends) -- read once here and handed to the background task too, so the
         # live progress line and Show details agree with what got saved.
         display_question_text = chat_turn_recorder.parse_chat_slot_display_question(question)
-        if chat_slot_id:
-            try:
-                await chat_turn_recorder.record_user_turn(
-                    self,
-                    slot_id=chat_slot_id,
-                    question=parsed_question,
-                    request_id=request_id,
-                    attachments=attachments,
-                    app_id=app_id,
-                    app_name=app_name,
-                    display_question=display_question_text,
-                )
-            except Exception as exc:  # asked all the same; the screen says it is not saved
-                _note_not_saved(self, request_id, exc)
-            self._chat_slot_by_request[request_id] = chat_slot_id
+        try:  # with no chat ("", a new chat that could not be made) the question is held for the one made later
+            await chat_turn_recorder.record_user_turn(
+                self,
+                slot_id=chat_slot_id,
+                question=parsed_question,
+                request_id=request_id,
+                attachments=attachments,
+                app_id=app_id,
+                app_name=app_name,
+                display_question=display_question_text,
+            )
+        except Exception as exc:  # asked all the same; the screen says it is not saved
+            _note_not_saved(self, request_id, exc)
+        self._chat_slot_by_request[request_id] = chat_slot_id
         self._background_task = asyncio.create_task(
             self._run_background_request(
                 request_id,

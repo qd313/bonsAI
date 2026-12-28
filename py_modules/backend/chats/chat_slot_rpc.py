@@ -39,6 +39,7 @@ from backend.chats.chat_slot_service import (
     update_slot_label as chat_update_slot_label,
 )
 from backend.chats.chat_sum_up_job import chat_can_sum_up
+from backend.chats import unsaved_turns
 
 import decky
 
@@ -147,14 +148,21 @@ async def get_chat_slot(self, slot_id: str = ""):
 
 
 async def create_chat_slot(self, payload: Any = None):
-    """Create a new empty chat slot. At the limit nothing is made and nothing is deleted: the answer
-    is ``{"ok": False, "error": "chat_limit", "limit": 10}``, and the screen's picker takes it from there."""
+    """Create a new chat slot. At the limit nothing is made and nothing is deleted: the answer
+    is ``{"ok": False, "error": "chat_limit", "limit": 10}``, and the screen's picker takes it from there.
+
+    ``keep_unsaved``: the screen still shows questions of a new chat that could not be made. They go into this one,
+    which takes its name from the first. Without it, anything held from such a chat is forgotten."""
     body = payload if isinstance(payload, dict) else {}
     settings_dir = self._chat_slots_settings_dir()
     origin_app_id = str(body.get("origin_app_id") or body.get("originAppId") or "").strip()
     first_question = str(body.get("first_question") or body.get("firstQuestion") or "").strip()
     app_name = str(body.get("app_name") or body.get("appName") or "").strip()
     label = str(body.get("label") or "").strip()
+    if body.get("keep_unsaved") is not True:
+        unsaved_turns.drop_new_chat(self)
+    elif unsaved_turns.has_new_chat(self):
+        label, first_question = "New chat", ""  # the first question written into it names it
 
     def _run():
         return chat_create_slot(
@@ -171,6 +179,8 @@ async def create_chat_slot(self, payload: Any = None):
             slot = await asyncio.to_thread(_run)
         except ChatLimitReached:
             return {"ok": False, "error": "chat_limit", "limit": MAX_CHAT_SLOTS}
+    if unsaved_turns.has_new_chat(self):
+        await unsaved_turns.write_new_chat_into(self, slot["id"])
     return {"ok": True, "slot": _payload_with_can_sum_up(slot)}
 
 

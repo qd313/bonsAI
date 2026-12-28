@@ -101,6 +101,34 @@ describe("a new chat that cannot be saved", () => {
     expect(popUpWords()).toEqual([TOLD, TOLD]);
   });
 
+  it("asks for what is on screen to go into the chat, once one can be made again", async () => {
+    const panel = await openAskPanel();
+    await panel.send(QUESTION);
+    finished(ANSWER);
+    await pass(2000);
+    expect(backEnd.lastCreate).not.toHaveProperty("keep_unsaved");
+
+    backEnd.createError = "";
+    await panel.send("And then?");
+    expect(backEnd.lastCreate).toMatchObject({ keep_unsaved: true });
+    expect(panel.openChat()).not.toBeNull();
+    expect(panel.ask().askThreadCollapsed.map((t) => [t.question, t.answer])).toEqual([[QUESTION, ANSWER]]);
+    expect(popUpWords()).toEqual([TOLD]);
+  });
+
+  it("asks for nothing of a new chat that was left to go into the next one", async () => {
+    const panel = await openAskPanel();
+    await panel.send(QUESTION);
+    finished(ANSWER);
+    await pass(2000);
+    void panel.chats().openNewChat();
+    await pass();
+
+    backEnd.createError = "";
+    await panel.send("Another question");
+    expect(backEnd.lastCreate).not.toHaveProperty("keep_unsaved");
+  });
+
   it("keeps the unfound boss covered, the same as in a chat that is saved", async () => {
     const HIDDEN = "Old Hob wakes up when Grimthak plays dead.";
     const cover = `Keep your distance.\n\n\`\`\`bonsai-spoiler\n${HIDDEN}\n\`\`\``;

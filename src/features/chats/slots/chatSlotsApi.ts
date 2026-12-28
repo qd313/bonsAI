@@ -189,13 +189,16 @@ export async function createChatSlot(args: {
   appName?: string;
   firstQuestion?: string;
   label?: string;
+  /** The screen still shows questions of a new chat that could not be made: they go into this one. */
+  keepUnsaved?: boolean;
 }): Promise<ChatSlot | null> {
-  const res = await callDeckyWithTimeout<[Record<string, string>], CreateSlotRpc>("create_chat_slot", [
+  const res = await callDeckyWithTimeout<[Record<string, string | boolean>], CreateSlotRpc>("create_chat_slot", [
     {
       origin_app_id: args.originAppId ?? "",
       app_name: args.appName ?? "",
       first_question: args.firstQuestion ?? "",
       label: args.label ?? "",
+      ...(args.keepUnsaved && { keep_unsaved: true }),
     },
   ]);
   return res?.slot ?? null;

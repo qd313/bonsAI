@@ -165,5 +165,44 @@ class SavedChatThatCannotBeWrittenTests(ChatFolderTests):
         self.assertEqual([text for _role, text in self.saved()], ["where is it", "Behind the mill.", "and then", "Go north."])
 
 
+class NewChatSavedLaterTests(ChatFolderTests):
+    """The new chat could not be made at all; its screen still holds the question and the answer."""
+
+    def make_a_chat(self, keep_unsaved: bool) -> str:
+        made = self._run(self.plugin.create_chat_slot(
+            {"first_question": "and then", **({"keep_unsaved": True} if keep_unsaved else {})}))
+        return made["slot"]["id"]
+
+    def texts(self, chat_id: str) -> list:
+        return [turn["text"] for turn in chat_slot_service.load_slot(self.dir, chat_id)["turns"]]
+
+    def ask_while_no_chat_can_be_made(self) -> None:
+        blocked = self.block_the_chat_list()
+        with self.assertRaises(RuntimeError):
+            self.make_a_chat(keep_unsaved=False)
+        status = self._run(self.ask_in("", "where is it", "Behind the mill."))
+        self.assertEqual((status["status"], status["kept_in_chat"]), ("completed", False))
+        os.rmdir(blocked)
+
+    def test_what_is_on_screen_goes_into_the_chat_made_for_the_next_question(self) -> None:
+        self.ask_while_no_chat_can_be_made()
+        chat = self.make_a_chat(keep_unsaved=True)
+        self.assertEqual(self.texts(chat), ["where is it", "Behind the mill."])
+        self.assertEqual(chat_slot_service.list_slot_summaries(self.dir)[0]["label"], "where is it")
+        self._run(self.ask_in(chat, "and then", "Go north."))
+        self.assertEqual(self.texts(chat), ["where is it", "Behind the mill.", "and then", "Go north."])
+
+    def test_a_new_chat_left_behind_goes_into_no_other(self) -> None:
+        self.ask_while_no_chat_can_be_made()
+        chat = self.make_a_chat(keep_unsaved=False)
+        self.assertEqual(self.texts(chat), [])
+        self.assertEqual(self.texts(self.make_a_chat(keep_unsaved=True)), [])
+
+    def test_clear_session_forgets_it(self) -> None:
+        self.ask_while_no_chat_can_be_made()
+        self._run(self.plugin.forget_background_game_ai())
+        self.assertEqual(self.texts(self.make_a_chat(keep_unsaved=True)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

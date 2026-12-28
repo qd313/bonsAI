@@ -572,6 +572,7 @@ export function useChatSlots({
           originAppId: running?.appid?.toString() ?? "",
           appName: running?.display_name ?? "",
           firstQuestion: question,
+          keepUnsaved: screenHoldsUnsaved(null) || undefined,
         });
       } catch (e) {
         /* Storage full, chat folder locked: the question is still asked, and the person is told. */

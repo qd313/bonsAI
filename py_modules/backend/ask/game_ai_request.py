@@ -126,7 +126,7 @@ from backend.ask.ask_turn_facts import (
     shortcut_name_from_pictures,
 )
 from backend.ask.ask_game_logs import collect_game_logs
-from backend.ask.ask_boss_list import names_for_a_boss_list
+from backend.ask.ask_boss_list import mark_listed_notes, names_for_a_boss_list
 from backend.ask.ask_answer_cleanup import (
     check_the_finished_answer,
     take_out_power_suggestion_and_cover_ending,
@@ -680,6 +680,7 @@ async def run_game_ai_request(
         else:  # a protected name with no listed note of its own: a note left out, or a second name in a title
             notes_for_ai = replace(notes_for_ai, attached_notes=with_left_out_names(
                 notes_for_ai.attached_notes, spoiler_protected_names_for_turn))
+        mark_listed_notes(notes_for_ai.attached_notes, spoiler_protected_names_for_turn)
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)
 
         spoiler_risk_signals = build_spoiler_risk_signals(

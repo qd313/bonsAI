@@ -9,8 +9,8 @@ live cover reads the same names, so a word is treated the same while written and
 Solves: Every boss of a story game was covered unless the question typed his name, also when the names were what was
 asked for.
 
-Does not: Take a name out of the turn's list: the thinking, the choice buttons, the step list, the notes and the
-chat's suggested name cover as always. Change what is sent to the AI. Carry over to the next question, which asks
+Does not: Take a name out of the turn's list: the thinking, the choice buttons, the step list, the notes, the
+chat's summary and its suggested name cover as always. Change what is sent to the AI. Carry over to the next question, which asks
 for itself.
 """
 
@@ -65,3 +65,12 @@ def names_for_a_boss_list(
         if place.lower() not in hidden and not tells_of_a_story(place, speaks_of_an_ending)
     ]
     return TurnNames(names, BossList(listed, speaks_of_an_ending, places, tuple(one for one in called if one)))
+
+
+def mark_listed_notes(notes: list[dict[str, Any]], names: list[str]) -> None:
+    """Mark the notes whose names this answer may show, so that the chat's summary is not told them later
+    (chats/chat_summary_spoiler_chance.py). An older version drops the mark when it reads the chat."""
+    boss_list = getattr(names, "boss_list", None)
+    for note in notes if boss_list else []:
+        if note.get("spoiler_protected") and note.get("name") in boss_list.listed:
+            note["in_a_list"] = True

@@ -18,6 +18,7 @@ import shutil
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 
@@ -30,6 +31,8 @@ from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
 from test_unfound_boss_is_covered import _in_a_closed_cover, _readable  # noqa: E402
 
+from backend.chats.chat_slot_service import _normalize_turn_transparency  # noqa: E402
+from backend.chats.chat_summary_service import _summary_request_messages  # noqa: E402
 from backend.chats.chat_summary_spoiler_chance import title_names_a_hidden_boss  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
 from backend.knowledge.knowledge_base_service import close_connection, resolve_corpus_db_path  # noqa: E402
@@ -119,6 +122,27 @@ class TheListOfBosses(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
         self.assertTrue(title_names_a_hidden_boss("Hornet and friends", turns))
         marked = {n["name"] for n in result["kb_attached_notes"] if n.get("spoiler_protected")}
         self.assertLessEqual({"False Knight", "Hornet", "Soul Master"}, marked)
+
+    async def test_a_summary_of_the_chat_is_not_told_the_names(self) -> None:
+        """A summary is drawn in plain view and nothing covers its words, so it must not get them from here."""
+        _frames, result = await self._ask("which bosses are there", ANSWER, HK, step=4)
+        saved = _normalize_turn_transparency(result["transparency"])
+        turns = [
+            {"role": "user", "text": "which bosses are there"},
+            {"role": "assistant", "text": result["response"], "transparency": saved},
+        ]
+        plan = SimpleNamespace(previous=None, covered_turns=turns, kept_turns=[])
+
+        asked = _summary_request_messages(plan, "gemma4:e2b-it-qat", "english")[1]["content"]
+
+        for name in LISTED:
+            self.assertNotIn(name, asked, asked)
+        self.assertIn("these are the bosses", asked.lower())
+        self.assertIn("False Knight", turns[1]["text"], "the saved answer itself is left alone")
+
+        turns[0]["text"] = "which bosses are there, and where is Hornet"
+        asked = _summary_request_messages(plan, "gemma4:e2b-it-qat", "english")[1]["content"]
+        self.assertIn("Hornet", asked, "a typed name goes to the summary as it always has")
 
     async def test_any_other_question_covers_as_before(self) -> None:
         for question in ("which boss drops the sword", "how do I beat the bosses faster", "how many charms are there"):

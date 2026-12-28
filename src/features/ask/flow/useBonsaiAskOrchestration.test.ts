@@ -826,6 +826,7 @@ describe("useBonsaiAskOrchestration", () => {
         request_id: 12,
         reasoning_partial: "The armour is on the front. So flank it.",
         reasoning_seconds: 4,
+        reasoning_newest: "The armour is on the front.",
       }));
 
       const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
@@ -836,6 +837,7 @@ describe("useBonsaiAskOrchestration", () => {
 
       expect(result.current.liveReasoning?.partial).toBe("The armour is on the front. So flank it.");
       expect(result.current.liveReasoning?.seconds).toBe(4);
+      expect(result.current.liveReasoning?.newest).toBe("The armour is on the front.");
       vi.useRealTimers();
     });
 

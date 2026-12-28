@@ -561,6 +561,31 @@ class WhatTheRandomRunsFoundBesideHisName(unittest.TestCase):
         self.assertEqual(shown, written)
 
 
+class ACodeBoxWithALanguageNameNeverPutsTheAnswerUnderOneCover(unittest.TestCase):
+    """The end mark of such a box was read as the start of a new one, so the whole finished answer went under
+    one cover: it was there while written and gone when done."""
+
+    F = "`" * 3
+    UNFOUND = [UnfoundBossName("Pale Warden")]
+
+    def test_the_answer_stays_and_his_sentence_is_covered(self) -> None:
+        f = self.F
+        hidden = f"{f}bonsai-spoiler\nHe falls.\n{f}"
+        for below in (
+            f"{f}bash\nls\n{f}\nThe Pale Warden waits. Heal.",
+            f"{f}ini\nfps 60\n{f}\nThe Pale Warden waits.\nHeal.",
+            f"{f}bash\nls\n{f}\n\nThe Pale Warden waits. Then rest.",
+            f"- {f}sh\n  ls\n  {f}\nThe Pale Warden waits. Heal.",
+        ):
+            written = f"{hidden}\n\n{below}"
+            for names in (self.UNFOUND, ["Vesk", *self.UNFOUND]):
+                shown = cover_named_spoilers(written, names)
+                with self.subTest(below=below, names=len(names)):
+                    self.assertNotIn("spoiler shut", shown)
+                    self.assertNotIn("pale warden", _readable(shown), shown)
+                    self.assertNotIn("he falls", _readable(shown), shown)
+
+
 class TheNamesReadFromTheLibrary(_SmallLibrary, unittest.TestCase):
     def test_boss_notes_only_of_the_turns_game(self) -> None:
         found = boss_titles_of_game(self.settings, **HK)

@@ -35,8 +35,9 @@ _CANNOT_BE_TOLD_RE = re.compile(
     r"(?:`{3,}|~{3,})[ \t]*bonsai[-_]spoiler[\w-]*:?[ \t]*`|`{6,}(?![ \t]*bonsai[-_])", re.IGNORECASE
 )
 _BLOCK_MARK_RE = re.compile(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[-_]spoiler[\w-]*:?)?", re.IGNORECASE)
-# A mark alone on its line, behind a list or quote mark or not: it opens a plain code box.
-_BOX_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*(`{3,}|~{3,})[ \t]*")
+# A mark that starts its line, behind a list or quote mark or not, alone or with a language name: it opens a code box,
+# as Markdown reads it. Backticks further on make backticks code inside a sentence.
+_BOX_RE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*(?:(`{3,})[^`]*|(~{3,}).*)")
 # What the plugin puts at the end of an answer: its lines under a dash, and what it says about a picture.
 _PLUGINS_OWN_RE = re.compile(
     r"(?:\n\n(?:Attachment path is empty\.|The picture could not be found|Unsupported image type '|Image is too large \("
@@ -77,8 +78,8 @@ def _readable(text: str, any_indent: bool) -> Counter:
                 boxed.append(line)
                 continue
             boxed, box = [], ""  # a cover's mark ends the box, and nothing says the box was ever drawn
-        if covered and (opened := _BOX_RE.fullmatch(line)):
-            box = opened.group(1)
+        if covered and not _OPENER_RE.search(line) and (opened := _BOX_RE.fullmatch(line)):
+            box = opened.group(1) or opened.group(2)
             continue
         at = 0
         while found := _OPENER_RE.search(line, at):

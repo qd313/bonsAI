@@ -126,6 +126,18 @@ class HiddenPartsTheAiDrew(unittest.TestCase):
                 plain = cover_named_spoilers(text, list(NAMES))
                 self.assertEqual(cover_named_spoilers(text, NAMES), plain)
 
+    def test_a_menu_with_words_after_it_is_no_menu_at_the_end(self) -> None:
+        """Left out of the look for unusual marks, only what stands at the very end of the answer."""
+        menu = f'{F}bonsai-strategy-branches\n{{"question":"Where?"}}\n{F}'
+        for text in (
+            f"{menu} and\n<spoiler>Gruz Mother SECRET</spoiler>",
+            f"{menu}\n<spoiler>Gruz Mother SECRET</spoiler>",
+            f"{F}bonsai-strategy-branches\n<spoiler>Gruz Mother SECRET</spoiler>",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(cover_named_spoilers(text, NAMES), cover_named_spoilers(text, list(NAMES)))
+        self.assertNotIn("hornet", _readable(cover_named_spoilers("Spoiler: Hornet is there.", NAMES)))
+
     def test_a_choice_menu_below_changes_nothing(self) -> None:
         menu = f'{F}bonsai-strategy-branches\n{{"question":"Where?"}}\n{F}'
         for tail in (menu, menu[:14], menu[:30]):

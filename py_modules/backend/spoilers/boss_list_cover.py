@@ -59,7 +59,7 @@ _WHO = (
 _WHO_RE = re.compile(rf"\b(?:{_WHO})\b", re.IGNORECASE)
 # The same, and what else makes a sentence one of the story.
 _STORY_RE = re.compile(
-    rf"\b(?:{_WHO}|reveal\w*|secret\w*|truth|twist\w*|(?<!main )story(?![ -](?:boss|fight))|plot|endings?|corrupt\w*|"
+    rf"\b(?:{_WHO}|spoiler(?=s?\s*:| alert)|reveal\w*|secret\w*|truth|twist\w*|(?<!main )story(?![ -](?:boss|fight))|plot|endings?|corrupt\w*|"
     r"resurrect\w*|reborn|curse[sd]?)\b",
     re.IGNORECASE,
 )
@@ -77,22 +77,16 @@ _LINE_MARKS_RE = re.compile(r"^[ \t>]*(?:(?:[-*+\u2022]|\d{1,3}[.)]|#{1,6})[ \t]
 _SAYS_NOTHING_RE = re.compile(r"\b(?:optional|and|boss|bosses)\b", re.IGNORECASE)
 _LEFT_OVER_RE = re.compile("[^\x01\\d\\s\\-\u2013\u2014:,.;()\\[\\]&/|+#]")
 
-_MENU_RE = re.compile(r"(?m)^ {0,3}```bonsai-st")
-_MARK_ALONE_RE = re.compile(r"\n {0,3}```[ \t]*(?=\n|$)")
+# The choice menu or step list at the very end of an answer, whole or still arriving: no line of it holds another
+# mark or speaks of a spoiler, and nothing stands after it.
+_MENU_AT_THE_END_RE = re.compile(
+    r"(?m)^ {0,3}```bonsai-st[a-z-]*[ \t]*(?:\n(?![^\n]*(?:```|spoiler))[^\n]*)*(?:\n {0,3}```[ \t]*)?\s*\Z"
+)
 _HIDDEN_PART_RE = re.compile(r"(?m)^ {0,3}(```)bonsai-spoiler[ \t]*\n((?:(?!```).*\n)*?) {0,3}\1[ \t]*(?=\n|$)")
 
 
-def _without_menu(text: str) -> str:
-    """``text`` without the choice menu or step list at its end, which the screen draws as buttons."""
-    menu = _MENU_RE.search(text)
-    if not menu:
-        return text
-    closed = _MARK_ALONE_RE.search(text, menu.start())
-    return text if closed and text[closed.end() :].strip() else text[: menu.start()]
-
-
 def _plain_enough(text: str, writing: bool) -> bool:
-    words = _without_menu(text)
+    words = _MENU_AT_THE_END_RE.sub("", text)  # the screen draws it as buttons
     if holds_no_cover(words) and "```" not in words and "~~~" not in words:
         return True
     return is_tidy(words, writing)

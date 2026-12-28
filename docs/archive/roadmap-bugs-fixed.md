@@ -5613,3 +5613,10 @@ Found and closed in the same round, so it never stood in the open lists:
 - ★★ `[reply]` **Tidy hidden words could stand open in a finished answer** — **fixed 2026-12-27 (`4d5d9b0bd`, `50e7f1caa`); found by a second reader (plan 118).**
   A hidden part on step 10 or in a bullet inside a bullet lost its end mark and ran on to the next one. With the name asked about between them the screen opened it all. 0.7.0 does the same.
 **Closed 2026-12-27 (plan 118):** passed on the Deck, test build 9 (`50e7f1caa`), row T6-DEEP-LIST, `workshop:test-evidence/plan118-T6-DEEP-LIST.json`.
+
+## Closed by the last cover mends of 0.7.1, moved 2026-12-27
+
+- ★ `[reply]` **A hidden part in step 10 or later, closed four blanks in, can hide the rest of the answer** — **OPEN, found 2026-12-27 (plan 118).**
+  Found while building the next version's cover changes, where 8,000 blanks also cost 25 ms a piece.
+
+**Closed 2026-12-27 (plan 118):** mended in `4d5d9b0bd`, held by a test (`tests/test_covers_beside_broken_marks.py`, "a cover deep in a list ends at its own mark") and passed on the Deck, test build 9 (`50e7f1caa`), row T6-DEEP-LIST with steps 10 and 11, `workshop:test-evidence/plan118-T6-DEEP-LIST.json`. A mark further in than the words of its step still hides the lines below, on purpose.

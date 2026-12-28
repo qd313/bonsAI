@@ -124,8 +124,9 @@ function leaveOut(head: string, rest: string): { head: string; used: number } {
 const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler(?: shut)?\s*\n([\s\S]*?)```/gi;
 
 /**
- * Replace every hidden block the panel would draw with `hiddenText`, or, when `hiddenText` is
- * null (spoiler hiding is off, so the panel draws the words inline), with the words themselves.
+ * Replace every hidden block the panel would draw with `hiddenText` (a sentence, or what a function makes of the
+ * block's words), or, when `hiddenText` is null (spoiler hiding is off, so the panel draws the words inline), with the
+ * words themselves.
  * A cover that holds no words leaves nothing behind: the screen draws none.
  *
  * The blocks are found with the panel's own markdown reader, so a `~~~` block, a longer fence, a
@@ -135,7 +136,11 @@ const LEFTOVER_SPOILER_FENCE_RE = /```bonsai-spoiler(?: shut)?\s*\n([\s\S]*?)```
  * draws as ordinary code) is then caught by the older, stricter pairing, so this is never looser
  * than what it replaced.
  */
-export function replaceSpoilerFences(text: string, hiddenText: string | null): string {
+export function replaceSpoilerFences(text: string, hiddenText: string | ((words: string) => string) | null): string {
+  const put = (body: string): string => {
+    const words = body.replace(/\n$/, "");
+    return typeof hiddenText === "function" ? hiddenText(words) : (hiddenText ?? words);
+  };
   let out = text;
   if (/bonsai-spoiler/i.test(text)) {
     const spans: SpoilerSpan[] = [];
@@ -156,14 +161,14 @@ export function replaceSpoilerFences(text: string, hiddenText: string | null): s
           at = span.to + used;
           continue;
         }
-        result = before + (hiddenText ?? span.body.replace(/\n$/, ""));
+        result = before + put(span.body);
         at = span.to;
       }
       out = result + text.slice(at);
     }
   }
   return out.replace(LEFTOVER_SPOILER_FENCE_RE, (_full, body: string) =>
-    coverHasNoWords(body) ? "" : (hiddenText ?? String(body).replace(/\n$/, ""))
+    coverHasNoWords(body) ? "" : put(String(body))
   );
 }
 

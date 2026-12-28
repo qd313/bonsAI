@@ -7,8 +7,9 @@
  * the panel is reopened and the answer had already finished, that answer is painted straight away,
  * before the settings arrive. These tests open the hook in exactly that order and check the one
  * thing a developer would see: whether the save call for the note is made for that answer, once.
+ * The last tests read what that call holds when the answer has a hidden part.
  */
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   useBonsaiAskOrchestration,
@@ -16,6 +17,7 @@ import {
 } from "./useBonsaiAskOrchestration";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
+import { rememberScreenReading, resetScreenReadingForTests } from "../../answer/reply-actions/screenReading";
 
 type Switches = { autoSave: boolean; fsWrite: boolean; loaded: boolean };
 
@@ -147,5 +149,57 @@ describe("Clear on the question box after a finished answer (plan 107, lane A2)"
     await settle();
 
     expect(hook.result.current.lastExchange?.answer).toContain("Keep your distance");
+  });
+});
+
+describe("a hidden part in the note the auto-save writes (plan 118)", () => {
+  beforeEach(() => {
+    resetFakeDeckyRpc();
+    resetScreenReadingForTests();
+    try {
+      sessionStorage.clear();
+    } catch {}
+  });
+
+  const F = "`".repeat(3);
+  const framed = "----------- SPOILER ↓↓↓-----------\nGohma falls when you hit the eye.\n----------- SPOILER ↑↑↑-----------";
+
+  /** One check finds the question still running, with these notes; the next finds the answer. */
+  async function noteAfterARunningCheck(requestId: number, notes: object[]) {
+    let checks = 0;
+    const running = {
+      ...idleBackgroundStatusFixture(),
+      request_id: requestId,
+      question: "how do i beat Gohma",
+      app_id: "570",
+      app_name: "Dota 2",
+      kb_attached_notes: notes,
+    };
+    setRpcHandler("get_background_game_ai_status", () =>
+      checks++ === 0
+        ? { ...running, status: "pending" }
+        : {
+            ...running,
+            status: "completed",
+            success: true,
+            response: `Watch out.\n\n${F}bonsai-spoiler\nGohma falls when you hit the eye.\n${F}`,
+            kb_attached_notes: [],
+          },
+    );
+    setRpcHandler("append_desktop_chat_event", () => ({ success: true }));
+    renderHook(() => useBonsaiAskOrchestration(makeArgs(ON)));
+    await waitFor(() => expect(noteSavesForAnswers()).toHaveLength(1), { timeout: 5000 });
+    return (noteSavesForAnswers()[0]!.args[0] as { response_text: string }).response_text;
+  }
+
+  it("is left open when the question names that boss, as the screen will draw it", async () => {
+    /* The covers setting and "How much to hide" as the panel last drew them. */
+    rememberScreenReading(null, { spoilerMaskingEnabled: true, spoilerTier: "default" });
+    expect(await noteAfterARunningCheck(51, [])).toBe("Watch out.\n\nGohma falls when you hit the eye.");
+  });
+
+  it("is framed when a note from the running check marks that boss as protected", async () => {
+    rememberScreenReading(null, { spoilerMaskingEnabled: true, spoilerTier: "default" });
+    expect(await noteAfterARunningCheck(52, [{ name: "Gohma", spoiler_protected: true }])).toBe(`Watch out.\n\n${framed}`);
   });
 });

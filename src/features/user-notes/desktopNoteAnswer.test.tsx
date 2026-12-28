@@ -56,7 +56,8 @@ beforeEach(() => {
 describe("a checklist-only answer in a Desktop note", () => {
   it("saves the steps as the person sees them, a covered one without its words", async () => {
     expect(await savedByHand(CHECKLIST_ALONE_TEXT, LIST)).toBe(
-      "Reach the City of Tears\n\n1. [x] Take the lift down\n2. [ ] Cross the Fungal Wastes\n3. [ ] Covered",
+      "Reach the City of Tears\n\n1. [x] Take the lift down\n2. [ ] Cross the Fungal Wastes\n3. [ ]\n\n" +
+      "----------- SPOILER ↓↓↓-----------\nMeet the hidden king\n----------- SPOILER ↑↑↑-----------",
     );
   });
 

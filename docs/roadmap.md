@@ -315,6 +315,10 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Whichever chat has it. Found by the other chat working on the answer code.
 - ★ `[reply]` **A tip whose whole answer is hidden should be turned away** — **OPEN, found 2026-12-27 (plan 118).**
   "Suggest as a tip" takes it, though it has no words to send. An empty one is already refused.
+- ★★ `[reply]` **Words behind a one-line hidden part go under it when the answer is done** — **OPEN, found 2026-12-27 (plan 118); first in the next version.**
+  "Look: [hidden] Then heal up." on one line. 0.7.0 left them open. 2 of 140 saved answers with a hidden part. `end_cut_answer_cleanly` takes it as never ended.
+- ★ `[reply]` **"How do I beat X in GAME?" takes "X in GAME" for the boss's name** — **OPEN, found 2026-12-27 (plan 118).**
+  A hidden part that names only X then stays shut. For a game the library does not know. An opened step also loses its "10." (`workshop:test-evidence/plan118-T6-STEPS.json`).
 - ★ `[reply]` **"Save to Desktop" writes the words of a hidden part into the note as plain text** — **OPEN, found 2026-12-27 (plan 118).**
   Copy and "Suggest as a tip" leave them out. It may be meant so: the note is the player's own. The maintainer's call (`workshop:test-evidence/plan118-T6-NOTICE.json`).
 - ★ `[reply]` **A word above a hidden part in an inner bullet is drawn as a heading** — **OPEN, found 2026-12-27 (plan 118).**
@@ -497,7 +501,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 **Plan 117 fixes (24 to 26 December):** Deck results of test builds 2 to 12 are written in [testing-plan-117.md](testing-plan-117.md), rows saying what passed and what is owed. The last fixes (the panel's height and the power line) are on `experimental` since 26 December.
 
 ### Bugs that need verification
-**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 to 9 have results there; build 11's rows have none yet.
+**Plan 118 (26 and 27 December):** rows starting **T1-** to **T6-** or **P118-** are in [testing-plan-118.md](testing-plan-118.md). Builds 1 to 5 and 7 to 9 have results there; builds 11 and 12 too.
 
 - ★ `[chat]` **"What else can I try?" about a game that is not running lost that exchange** — **VERIFY, fixed 2026-12-26 (`3b6cb3a3d`).**
   "Why?" and "go on" too, in English. **Still owed:** row **T1-HOT**'s second half was written wrong (a typed question naming no game goes to the
@@ -709,18 +713,6 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   Only answers saved before 0.6.0, or stopped before 0.7.0. No Deck row: tests on the PC.
 - ★★ `[reply]` **The back-up warning could stay hidden under a cover the AI left open** — **VERIFY, fixed 2026-12-27 (`474a1037d`); found by a second reader.**
   Only with a second line of the plugin's own below it. Seen with made-up answers only; old. No Deck row: tests on the PC.
-- ★★ `[reply]` **While an answer was written, hidden words could show for the boss you had asked about** — **VERIFY, fixed 2026-12-27 (`6bacaf60a`, `a1821bdbb`); found by a third reader.**
-  A forgotten or stuck end mark put the answer's own words under the cover, and they named him. 0.7.0 does the same.
-  **Still owed:** row **T6-RAN-ON**.
-- ★★ `[reply]` **A stuck end mark could open a hidden part in the finished answer** — **VERIFY, fixed 2026-12-27 (`8e969d4be`, `6bacaf60a`); found by a third reader.**
-  Only in the new version, never released: 0.7.0 kept it shut. The words below named the boss asked about.
-  **Still owed:** row **T6-RAN-ON**.
-- ★★ `[reply]` **A forgotten end mark could open a hidden part in the finished answer** — **VERIFY, fixed 2026-12-27 (`bcfb74301`); found by the comparison.**
-  The same as 0.7.0. A hidden part now opens for that name only when its first paragraph holds it, so one real cover
-  of 13 that name the boss needs a tap. **Still owed:** row **T6-RAN-ON**.
-- ★★ `[focus]` **Up went round in a circle in an answer with an underlined word above a hidden part** — **VERIFY, fixed 2026-12-27 (`d2463b51c`); found on the Deck.**
-  The question, the chat's name and the tabs could not be reached going up. 0.7.0 does the same.
-  **Still owed:** row **T6-UP-LOOP**.
 
 ### Features that need verification
 

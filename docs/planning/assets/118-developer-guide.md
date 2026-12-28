@@ -186,14 +186,14 @@ numbers and skip where there is none.
 - **The hidden-words comparison** ran on the joined code, not only on each piece.
 - **Changes to what the AI is told** were measured on the PC, on questions the builder had not seen, judged blind,
   with the pass line written beforehand.
-- **The full check** grew from 10,243 to 11,860 screen tests and from 6,163 to 6,564 back-end tests, all passing on the
-  final build (`201cd7d62`).
-- **The Deck.** Nine test builds of this version went on it, with stand-in AIs for scripted answers.
+- **The full check** grew from 10,243 to 11,862 screen tests and from 6,163 to 6,564 back-end tests, all passing on the
+  final build (`fe5ba3d2d`).
+- **The Deck.** Ten test builds of this version went on it, with stand-in AIs for scripted answers.
 - **Test build 5:** of 27 rows, 22 passed, one ran half, four failed: a lost highlight with an unreadable long note, a
   hidden pop-up, a cut frame (all mended) and a follow-up after the game is closed (next version).
 - **After it:** build 7 missed two highlight rows, both passed on build 8.
-- **Late readers.** In what had been called finished, rounds of independent readers found four faults with hidden
-  words, and the comparison a fifth once it could ask about a boss. Four were in 0.7.0 too. The Deck found Up going in a
+- **Late readers.** In what had been called finished, rounds of independent readers found five faults with hidden
+  words, and the comparison a sixth once it could ask about a boss. Five were in 0.7.0 too. The Deck found Up going in a
   circle. Next time: readers before the first "finished", and a comparison that knows what was asked.
 
 ## 4. What a next person should know

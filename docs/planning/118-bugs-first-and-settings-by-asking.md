@@ -207,9 +207,9 @@ Written 27 December 2026, for you.
 - The D-pad works again in many places after you close and reopen Quick Access.
 - Asked about a game's Proton data, bonsAI names the folder that game really uses.
 
-It is built and every test on the PC passes: 11,860 for the screen and 6,564 behind it. Nine test builds of this version went on the Deck. Test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. Two highlight checks missed later, were mended and have passed. The last build's look has no result written here yet. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
+It is built and every test on the PC passes: 11,862 for the screen and 6,564 behind it. Ten test builds of this version went on the Deck. Test build 5 passed 22 of its 27 rows. One row ran only half. Four missed: three are mended since, one waits for the next version. Two highlight checks missed later, were mended and have passed. The look at the last cover mends passed too, frame by frame. One small find stays: Stop pressed in the very last instant can call a whole answer partial. Nothing is pushed yet.
 
-**The afternoon, honestly.** In what had been called finished, independent readers and then the comparison found five faults with hidden words. Four were also in 0.7.0. One was new and was never released. The comparison had not seen them because it never asked about a boss by name. It does now. The Deck also found Up going round in a circle in one kind of answer. All are mended. What I would do differently: bring the readers in before the first "finished", and make the comparison know what was asked.
+**The afternoon, honestly.** In what had been called finished, independent readers and then the comparison found six faults with hidden words. Five were also in 0.7.0. One was new and was never released. The comparison had not seen them because it never asked about a boss by name. It does now. The Deck also found Up going round in a circle in one kind of answer. All are mended. What I would do differently: bring the readers in before the first "finished", and make the comparison know what was asked.
 
 **What did not get in, and why**
 

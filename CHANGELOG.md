@@ -174,6 +174,7 @@ Nothing has to be set up again. Your chats, notes and settings stay as they are.
 
 ### Known limits
 
+- When the AI writes a hidden part and goes on right behind it on the same line, the rest of that answer stays hidden with it. One press shows it.
 - bonsAI knows a boss by the notes it found for your question. When it finds none, a name is hidden only if the AI hides it itself. The same goes for a question about a story's ending that is asked in a way bonsAI does not recognise.
 - "Cancel" in the box "Also install the starter models?" still downloads the AI program. The small print there says so.
 - The small AI on the Deck still makes things up now and then, or names a move you asked it to leave out.

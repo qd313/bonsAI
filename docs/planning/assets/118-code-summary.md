@@ -3,7 +3,7 @@
 Written 27 December 2026. The plain version is [the developer guide](118-developer-guide.md). A "package" is one job
 given to one helper. There were about fifty, numbered as in [the briefs](118-lane-briefs.md) and past them. Since 0.7.0
 that is over 300 commits, about 9,400 code lines added and 2,300 removed (tests and documents not counted). Version
-0.7.1 (`201cd7d62`), 27 December 2026.
+0.7.1 (`fe5ba3d2d`), 27 December 2026.
 
 `…/` stands for `py_modules/backend/`.
 

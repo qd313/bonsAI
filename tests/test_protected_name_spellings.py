@@ -11,7 +11,7 @@ from pathlib import Path
 from backend.answer.response_verify import cover_named_spoilers, cover_thinking_text
 from backend.spoilers.name_reading import reads_as_name
 from backend.spoilers.step_list_names import step_list_without_protected_names
-from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
+from backend.spoilers.button_names import neutralize_protected_names_in_branch_menu
 
 TABLE = json.loads((Path(__file__).parent / "contracts" / "protected-name-spellings.json").read_text(encoding="utf-8"))
 SEEN = re.compile(r"[\u00ad\u200b-\u200f]|&#?\w+;|[*~`_\[\]\\]")

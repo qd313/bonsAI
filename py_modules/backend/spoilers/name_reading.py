@@ -4,7 +4,7 @@ Purpose: Find a protected name in a text as it looks on screen, however it was t
 struck out, code or links in or around it, with any kind of apostrophe or space, over a line break inside a
 paragraph, or with a hyphen or an underscore between its words.
 
-Used for: protected_name_matching.py (the covers of the answer and the thinking) and strategy_spoiler_policy.py (the
+Used for: protected_name_matching.py (the covers of the answer and the thinking) and button_names.py (the
 choice buttons and the step list). The screen has the same reading in src/features/spoilers/readNamesAsSeen.ts, and
 both run the cases in tests/contracts/protected-name-spellings.json.
 

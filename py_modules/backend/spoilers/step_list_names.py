@@ -15,7 +15,7 @@ compared (strategyChecklist.ts) and saved with the list, never drawn and never s
 
 from typing import Any, Optional, Sequence
 
-from backend.spoilers.strategy_spoiler_policy import words_without_protected_names
+from backend.spoilers.button_names import words_without_protected_names
 
 
 def step_list_without_protected_names(

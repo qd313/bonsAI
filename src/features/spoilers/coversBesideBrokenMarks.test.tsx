@@ -34,7 +34,8 @@ const SPELLED: Case[] = openers.map((opener) => ({
   written: `Go left.\n\n${opener}\n${contract.hidden as string}\n${opener[0]!.repeat(opener.search(/[^`~]/))}\n\nThen rest at the bench.`,
   shown: ["Go left.", "Then rest at the bench."],
 }));
-const CASES = [...(Object.values(contract).filter(Array.isArray).flat() as Case[]), ...SPELLED];
+const TWO_ON_A_LINE = (contract.words_behind_two_covers_on_one_line as { cases: Case[] }).cases;
+const CASES = [...(Object.values(contract).filter(Array.isArray).flat() as Case[]), ...TWO_ON_A_LINE, ...SPELLED];
 const F = "`".repeat(3);
 const HIDDEN_START = "The boss";
 
@@ -81,6 +82,16 @@ describe("a cover beside a broken mark", () => {
       expect(buildAnswerCopyText({ body: c.finished ?? c.written })).not.toContain(HIDDEN_START);
     });
   }
+
+  it("opens a one-line cover about the boss asked about, with the words behind it in plain view", () => {
+    const turn = { spoilerMaskingEnabled: true, maxWidthCss: "100%", answerKey: "asked", streaming: false } as const;
+    const open = (body: string) => render(buildAnswerBubbleElement({ ...turn, body, askQuestion: "how do i beat Gohma" })!).container;
+    expect(open(`Look: ${F}bonsai-spoiler Gohma falls.${F}\nThen heal up.`).textContent).toContain("Gohma falls.");
+    cleanup();
+    const other = open(`Look: ${F}bonsai-spoiler She falls.${F}\nThen heal up, Gohma is slow.`);
+    expect(other.textContent).not.toContain("She falls.");
+    expect(other.textContent).toContain("Then heal up, Gohma is slow.");
+  });
 
   it("ends a code block in a list or a quote where it stands, and drops one with nothing in it", () => {
     const cover = `${F}bonsai-spoiler\nx\n${F}`;

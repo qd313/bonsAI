@@ -149,7 +149,7 @@ from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.strategy.strategy_guide_parse import is_strategy_followup_question
 from backend.spoilers.ending_question_cover import ASKED_FOR_THE_ENDING
 from backend.spoilers.step_list_names import step_list_without_protected_names
-from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
+from backend.spoilers.button_names import neutralize_protected_names_in_branch_menu
 from backend.knowledge.knowledge_base_service import (
     kb_coverage_to_transparency,
     resolve_title_from_question,

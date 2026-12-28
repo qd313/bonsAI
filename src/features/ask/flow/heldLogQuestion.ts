@@ -21,6 +21,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 import type { AskAttachmentSnapshot } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
+import { dropSettingsWish } from "../../settings/settingsWish";
 import type { AskOllamaOpts } from "./askOrchestration";
 import {
   dropKeptWords,
@@ -73,6 +74,7 @@ export function picturesInTheBox(picture: AskAttachment | null): AskAttachmentSn
  * begun, or the person has left the chat (`leaveHeldLogQuestion`) or emptied the box (`cancelAskOnItsWay`).
  */
 export function beginAsk(): () => boolean {
+  dropSettingsWish(); // the look behind the last answer must not be in this question's way
   const mine = ++newestAsk;
   return () => mine === newestAsk;
 }

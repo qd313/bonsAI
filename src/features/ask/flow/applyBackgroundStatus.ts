@@ -17,8 +17,9 @@
  *         everything it touches named in `BackgroundStatusParts`, it can be read from top to bottom and
  *         tested by handing it stand-ins.
  *
- * Does not: Call React, run any request, or keep anything between calls. All memory lives in the state
- *           and refs it is given. It never decides what a question may say; that happens on the back end.
+ * Does not: Call React or keep anything between calls. All memory lives in the state and refs it is given,
+ *           and the one request it sets off (the look behind a finished answer) is settingsWish.ts's own. It
+ *           never decides what a question may say; that happens on the back end.
  *
  * How it works: One pass down the status.
  * 1. A Sum up job's status is skipped. After Stop only a `cancelled` status may still touch the turn, or
@@ -94,6 +95,7 @@ import { gameFieldsFromStatus } from "./askOrchestrationRestore";
 import { receiveStatusOffer } from "../../user-notes/userNotesStore";
 import { isListedChat } from "../../chats/slots/keptChatList";
 import { followUnsavedChat } from "../../chats/slots/chatNotSaved";
+import { checkSettingsWishAfter } from "../../settings/settingsWish";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -585,6 +587,8 @@ export function applyBackgroundStatus(
             reasoning: finishedReasoning,
             way: readAnswerWay(status.answer_plan),
           });
+          /* Behind the finished answer: did the question ask for a setting? (settingsWish.ts) */
+          checkSettingsWishAfter(status.request_id, q, payloadSlotId ?? activeSlotIdNow);
         }
         /*
          * The choice buttons, and the question a press on one quotes, are the chat on screen's. Another

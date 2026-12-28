@@ -18,7 +18,9 @@
  */
 import type { AskAttachmentSnapshot, ReplyFollowUpPending } from "../../../types/backgroundAsk";
 import type { AskAttachment } from "../../../types/bonsaiUi";
+import { noteWishQuestion } from "../../settings/settingsWish";
 import { composeChipAutofillPrefix, replyMicroActionById } from "../../answer/reply-actions/replyMicroActions";
+import { wereAButtonsWords } from "./questionBox";
 import { noteQuestionPictures } from "./questionPictures";
 
 /** The last question sent, when it was a button's: the whole of it and the words shown for it. Else null. */
@@ -43,8 +45,13 @@ export function noteQuestionSent(ask: {
   fromBox: boolean;
   button: boolean;
   pictures: AskAttachmentSnapshot[];
+  /** The address the question goes to, for the look behind its answer. */
+  pcIp: string;
 }): void {
-  const { sent, shown, fromBox, button, pictures } = ask;
+  const { sent, shown, fromBox, button, pictures, pcIp } = ask;
+  /* Only the person's own words, without a picture, may be a wish about a setting (settingsWish.ts). */
+  const own = fromBox && !button && pictures.length === 0 && shown === sent && !wereAButtonsWords(sent);
+  noteWishQuestion(own ? sent : null, pcIp);
   noteQuestionPictures(pictures.length, sent, shown);
   const first = (pictures[0] as AskAttachment | undefined) ?? null;
   ownQuestion = { sent, shown, picture: first && first.path === inTheBox?.path ? inTheBox : first };

@@ -72,7 +72,7 @@ export const SHOWN_COMMANDS: readonly AskWording[] = [
   ]),
   ...open("permDownloads", allow("internet downloads(?: permission| access)?")),
   ...open("developerTab", [...onOff("developer tab"), "(?:show|hide|enable|disable) {the}developer tab"]),
-  ...open("clearCache", ["clear (?:bonsais |the bonsai )?cache"]),
+  ...open("clearCache", ["clear (?:bonsais |the bonsai )?(?:cache|session)"]),
   ...open("clearAllData", [
     "clear all data",
     "(?:clear|delete|wipe|erase) (?:all )?(?:(?:of )?(?:bonsais|bonsai|plugin) )data",
@@ -131,7 +131,7 @@ export const NOUNS: ReadonlyArray<readonly [setting: string, noun: string]> = [
   ["permMicrophone", "(?:microphone|mic) (?:permission|access)"],
   ["permDownloads", "internet downloads(?: permission)?"],
   ["developerTab", "developer tab"],
-  ["clearCache", "clear cache(?: button)?"],
+  ["clearCache", "clear (?:cache|session)(?: button)?"],
   ["clearAllData", "clear all data(?: button)?"],
   ["runOnDeck", "run the ai on this deck"],
   ["autostart", "start the ai with the deck"],

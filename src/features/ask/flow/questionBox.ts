@@ -104,6 +104,11 @@ export function replaceKeptWords(was: string, now: string): void {
   if (heard) heard.words = now;
 }
 
+/** Whether these words are what a button wrote into the box, as it is or with more after it. */
+export function wereAButtonsWords(words: string): boolean {
+  return filledWith !== "" && words.trim().startsWith(filledWith);
+}
+
 /** A button writes `words` into the box. Typed words there are kept aside first, with their picture. */
 export function fillQuestionBox(setWords: (words: string) => void, words: string): void {
   keepTypedWords(words);

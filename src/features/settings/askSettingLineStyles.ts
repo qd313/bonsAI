@@ -38,6 +38,13 @@ export function buildAskSettingLineSection(): string {
         .bonsai-scope .bonsai-setting-line .bonsai-note-card__btn {
           padding: 4px 11px;
         }
+        /* Under an answer the reply row gives the width. */
+        .bonsai-scope .bonsai-chat-under-answer-line {
+          align-self: stretch;
+        }
+        .bonsai-scope .bonsai-chat-under-answer-line .bonsai-setting-line {
+          margin: 0;
+        }
         .bonsai-scope .bonsai-setting-way__ai {
           min-height: 22px;
           padding: 3px 9px 4px;

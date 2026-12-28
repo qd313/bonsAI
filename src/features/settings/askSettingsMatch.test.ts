@@ -122,12 +122,12 @@ describe("a question or a setting that is never changed takes you there", () => 
     ["where do I change the text size", go("textSize", "where")],
     ["how do I turn off suggestions?", go("suggestionChips", "where")],
     ["can I make the text bigger?", go("textSize", "where")],
-    ["where are the spoiler settings", go("hideSpoilers", "where")],
-    ["take me to the spoiler settings", go("hideSpoilers", "where")],
+    ["where are your spoiler settings", go("hideSpoilers", "where")],
+    ["take me to the spoiler settings in bonsai", go("hideSpoilers", "where")],
     ["where is the knowledge base", go("knowledgeBase", "where")],
     ["turn on internet downloads", go("permDownloads", "only-shown")],
     ["give bonsai microphone access", go("permMicrophone", "only-shown")],
-    ["clear all data", go("clearAllData", "only-shown")],
+    ["clear all bonsai data", go("clearAllData", "only-shown")],
     ["change the PC address", go("pcAddress", "only-shown")],
     ["use the more accurate speech model", go("speechModel", "only-shown")],
     ["turn on the knowledge base", go("knowledgeBase", "only-shown")],
@@ -166,6 +166,43 @@ describe("anything about a game, or two things at once, gives nothing", () => {
     "where is quick mode", "how do I turn on quick mode", "quick mode", "stop role playing",
   ])("%j", (words) => {
     expect(ask(words)).toBeNull();
+  });
+});
+
+describe("a name that games use too needs a word that points to bonsAI", () => {
+  it.each([
+    "turn off the chips", "where are the chips", "show me the chips",
+    "where are the character settings", "how do i change my character settings", "where are the character options",
+    "choose your character", "change your character", "where is the character picker",
+    "where is the spoiler button", "where is the spoiler option", "where are the spoiler settings", "set the spoiler level to hide more",
+    "two question buttons", "where are the question buttons", "those question buttons are in my way, get rid of them",
+    "clear cache", "clear the cache", "how do i clear the cache", "where is the clear cache button", "clear session",
+    "clear all data", "where is the clear all data button",
+    "where is test connection", "where is the accent slider",
+  ])("%j goes to the AI", (words) => {
+    expect(ask(words)).toBeNull();
+  });
+
+  it.each<[string, object]>([
+    ["suggestion chips off", change("suggestionChips", "two", "off")],
+    ["turn off your chips", change("suggestionChips", "two", "off")],
+    ["turn off the chips in bonsai", change("suggestionChips", "two", "off")],
+    ["turn off the chips above the box", change("suggestionChips", "two", "off")],
+    ["only one of your question buttons", change("suggestionChips", "two", "one")],
+    ["hide spoilers", change("spoilerTier", "default", "strict")],
+    ["answer as a character", change("character", false, true)],
+    ["where are your chips", go("suggestionChips", "where")],
+    ["where are your character settings", go("character", "where")],
+    ["change bonsai's character", go("characterPick", "only-shown")],
+    ["where is your spoiler button", go("hideSpoilers", "where")],
+    ["where is the spoiler option in bonsai", go("hideSpoilers", "where")],
+    ["clear bonsai's cache", go("clearCache", "only-shown")],
+    ["clear your cache", go("clearCache", "only-shown")],
+    ["clear the cache in the plugin", go("clearCache", "only-shown")],
+    ["where is your clear cache button", go("clearCache", "where")],
+    ["clear all data in bonsai", go("clearAllData", "only-shown")],
+  ])("%s stays", (words, wanted) => {
+    expect(ask(words)).toEqual(wanted);
   });
 });
 

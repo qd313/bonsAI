@@ -15,7 +15,10 @@
  * How it works: Each line of `CHANGE_COMMANDS` is the setting's id in the list, what is asked of it, and a pattern.
  * In a pattern a name in braces is one of `PIECES`: `{the}` is an optional "the", "your" or "my"; `{self}` is text
  * that is plainly bonsAI's ("your writing"); `{named}` is any name of the chat's text; `{sugg}` is the suggestion
- * chips by any of their names. Left out on purpose, because a game sentence could say it: "change the language",
+ * chips by any of their names. A name that games use too (chips, question buttons, a character, a spoiler's
+ * button, the cache) has `{own}` or `{app}` in front of it: it counts only with a word that points to bonsAI
+ * ("your" or "bonsai's"; for picking a character only bonsAI's name), or when the part ends "in bonsai". Then
+ * `writeOut()` is told the part is `pointed`, and any small word will do. Left out on purpose, because a game sentence could say it: "change the language",
  * "turn on the microphone", "turn off spoilers", "switch to auto mode", "best picture quality", "save memory",
  * "make it smaller", "use smaller words", "give me more suggestions". "Spoilers are okay" and the like are left out
  * too: the back end already reads them as permission for that one answer.
@@ -34,12 +37,14 @@ export type AskAct =
 export type AskWording = { setting: string; act: AskAct; say: string };
 
 const SUGG_NOUNS =
-  "suggestions|suggestion chips|suggestion buttons|suggested questions|question (?:buttons|suggestions|chips)|" +
+  "suggestions|suggestion chips|suggestion buttons|suggested questions|" +
   "(?:premade|pre made|ready made|readymade|canned|example|sample|starter) (?:questions|question buttons|question chips|prompts|suggestions)|" +
   "(?:things|questions) (?:that )?i (?:could|can|might) ask";
+/** The suggestion chips' names that a game could mean too. "Above the box" points to them as well as "your". */
+const CHIPS_IN_GAMES_TOO = "(?:question (?:buttons|suggestions|chips)|chips)";
+const ABOVE = "(?: (?:above|over|on top of|under|below|by) (?:the|my) (?:box|text box|question box|typing (?:box|bit)))";
 const SUGG =
-  `(?:(?:those|these|that) )?(?:${SUGG_NOUNS})` +
-  "(?: (?:above|over|on top of|under|below|by) (?:the|my) (?:box|text box|question box|typing (?:box|bit)))?";
+  `(?:(?:those|these|that) )?(?:(?:${SUGG_NOUNS})${ABOVE}?|{own}${CHIPS_IN_GAMES_TOO}${ABOVE}?|{the}${CHIPS_IN_GAMES_TOO}${ABOVE})`;
 
 const PIECES: Record<string, string> = {
   the: "(?:(?:the|your|my|bonsais) )?",
@@ -53,7 +58,6 @@ const PIECES: Record<string, string> = {
   large: "(?:large|huge|massive|enormous|giant|as (?:big|large|huge) as (?:you can|possible|it goes|it gets|they go))",
   tiny: "(?:tiny|teeny|teeny tiny|as (?:small|tiny|little) as (?:you can|possible|it goes|it gets|they go))",
   sugg: SUGG,
-  chips: `(?:${SUGG}|chips)`,
   typed:
     "(?:what (?:i|i have) (?:type|typed)(?: in(?:to)? (?:the|that) box)?|what (?:i|i have) (?:write|wrote|written) in(?:to)? (?:the|that) box|" +
     "what i was typing|my typing|" +
@@ -64,13 +68,22 @@ const PIECES: Record<string, string> = {
   covers: "(?:spoiler covers?|spoiler hiding|hide spoilers until i tap)",
   spoil: "(?:(?:(?:the|your|my) )?spoilers|(?:(?:the|any) )?(?:story|plot|ending) (?:stuff|bits|things|details|parts|spoilers|twists))",
   howmuch:
-    "(?:how much (?:to hide|you (?:hide|cover)(?: up)?)|(?:the )?amount you (?:hide|cover)(?: up)?|spoiler (?:level|tier|setting))",
+    "(?:how much (?:to hide|you (?:hide|cover)(?: up)?)|(?:the )?amount you (?:hide|cover)(?: up)?|" +
+    "{own}spoiler (?:level|tier|setting)|spoilers (?:level|setting))",
 };
 PIECES.named = `(?:(?:${PIECES.the}(?:chat )?(?:text|font|letters|lettering))|${PIECES.self})(?: size)?`;
 
-/** A pattern with its `{pieces}` written out. */
-export function writeOut(pattern: string): string {
-  return pattern.replace(/\{(\w+)\}/g, (_all, name: string) => PIECES[name]);
+/** A word that points to bonsAI; where the part already does ("... in bonsai"), any small word or none. */
+const POINTS: Record<string, [string, string]> = {
+  own: ["(?:(?:your|bonsais|the bonsai) )", "(?:(?:your|bonsais|the bonsai|the|my) )?"],
+  app: ["(?:(?:bonsais|the bonsai) )", "(?:(?:bonsais|the bonsai|your|the|my) )?"],
+};
+
+/** A pattern with its `{pieces}` written out, a piece's own pieces too. */
+export function writeOut(pattern: string, pointed = false): string {
+  return pattern.replace(/\{(\w+)\}/g, (_all, name: string) =>
+    POINTS[name] ? POINTS[name][pointed ? 1 : 0] : writeOut(PIECES[name], pointed),
+  );
 }
 
 export const lines = (setting: string, act: AskAct, says: string[]): AskWording[] => says.map((say) => ({ setting, act, say }));
@@ -123,13 +136,13 @@ const textSize: AskWording[] = [
 
 /* --- Suggestion chips ------------------------------------------------------------------------------------------ */
 
-const ONE = "(?:suggestion (?:chip|button)|example question|question button|suggested question)";
-const TWO = "(?:suggestion (?:chips|buttons)|example questions|question buttons|suggested questions)";
+const ONE = "(?:suggestion (?:chip|button)|example question|suggested question|(?:of )?{own}question buttons?)";
+const TWO = "(?:suggestion (?:chips|buttons)|example questions|suggested questions|(?:of )?{own}question buttons)";
 
 const chips: AskWording[] = [
   ...lines("suggestionChips", { set: "off" }, [
-    "{off} {the}{chips}",
-    "(?:turn|switch) {the}{chips} off",
+    "{off} {the}{sugg}",
+    "(?:turn|switch) {the}{sugg} off",
     "{change} {the}{sugg} (?:to )?off",
     "(?:disable|hide|remove|get rid of|bin|lose|ditch|kill) {the}{sugg}",
     "(?:stop|quit) (?:showing|giving) (?:me )?(?:any |the |your )?{sugg}",
@@ -142,9 +155,9 @@ const chips: AskWording[] = [
     "stop suggesting (?:things|stuff|questions)",
   ]),
   ...lines("suggestionChips", "on", [
-    "{on} {the}{chips}",
-    "(?:turn|switch) {the}{chips} (?:back )?on",
-    "(?:turn|switch) back on {the}{chips}",
+    "{on} {the}{sugg}",
+    "(?:turn|switch) {the}{sugg} (?:back )?on",
+    "(?:turn|switch) back on {the}{sugg}",
     "(?:enable|show|bring back|put back|restore) {the}{sugg}(?: back)?",
     "(?:bring|put) {the}{sugg} back",
     "{sugg} (?:back )?on",

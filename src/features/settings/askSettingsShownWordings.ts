@@ -12,7 +12,8 @@
  *
  * How it works: `SHOWN_COMMANDS` is a list like the one in askSettingsWordings.ts, with "open" as what is asked.
  * `NOUNS` holds the names a question may use. Left out on purpose: "where is the language" and "turn on the
- * microphone" alone, which are a game's.
+ * microphone" alone, which are a game's. A name that games use too (picking a character, clearing the cache or all
+ * data) needs a word that points to bonsAI: `{own}` or `{app}` (askSettingsWordings.ts).
  */
 import { lines, type AskWording } from "./askSettingsWordings";
 
@@ -36,7 +37,7 @@ export const SHOWN_COMMANDS: readonly AskWording[] = [
     "(?:dont|do not|stop) (?:remember|remembering|keep|keeping) what i typ(?:e|ed)",
   ]),
   ...open("characterPick", [
-    "(?:change|pick|choose|switch|select) (?:your|bonsais|the bonsai) character",
+    "(?:change|pick|choose|switch|select) {app}character",
     "(?:pick|choose) a bonsai character",
     "{on} caveman(?: mode)?",
   ]),
@@ -72,9 +73,9 @@ export const SHOWN_COMMANDS: readonly AskWording[] = [
   ]),
   ...open("permDownloads", allow("internet downloads(?: permission| access)?")),
   ...open("developerTab", [...onOff("developer tab"), "(?:show|hide|enable|disable) {the}developer tab"]),
-  ...open("clearCache", ["clear (?:bonsais |the bonsai )?(?:cache|session)"]),
+  ...open("clearCache", ["clear {own}(?:cache|session)"]),
   ...open("clearAllData", [
-    "clear all data",
+    "clear all {own}data",
     "(?:clear|delete|wipe|erase) (?:all )?(?:(?:of )?(?:bonsais|bonsai|plugin) )data",
     "reset (?:all )?bonsai settings",
   ]),
@@ -106,20 +107,20 @@ export const NOUNS: ReadonlyArray<readonly [setting: string, noun: string]> = [
   ["textSize", "(?:your|chat) (?:writing|letter) size"],
   ["suggestionChips", "suggestions?(?: chips?| buttons?)?"],
   ["suggestionChips", "{sugg}"],
-  ["hideSpoilers", "spoiler (?:settings?|options?|switch|toggle|button|covers?)"],
+  ["hideSpoilers", "{own}spoiler (?:settings?|options?|switch|toggle|button)|spoiler covers?|spoilers (?:settings?|options?)"],
   ["hideSpoilers", "hide spoilers(?: until i tap)?"],
   ["hideSpoilers", "(?:thing|option|setting|switch) that (?:blurs|covers|hides)(?: up)? (?:the )?(?:story|plot) (?:bits|stuff|things)"],
   ["spoilerTier", "how much (?:you|to) (?:hide|cover)(?: up)?"],
   ["character", "answer as a character"],
   ["character", "(?:option|setting|switch) for (?:talking|answering) like (?:a )?(?:game )?(?:person|character)"],
-  ["character", "character (?:settings?|options?)"],
-  ["accentIntensity", "accent (?:intensity|setting|slider|strength)"],
+  ["character", "{own}character (?:settings?|options?)"],
+  ["accentIntensity", "accent intensity|{own}accent (?:setting|slider|strength)"],
   ["pictureQuality", "screenshot quality"],
   ["answerLanguage", "(?:answer|reply|response) language(?: settings?)?"],
   ["answerLanguage", "(?:your|bonsais) language(?: settings?)?"],
   ["answerLanguage", "language you (?:answer|reply)(?: to me)?(?: in)?"],
   ["rememberTyped", "remember what i typed"],
-  ["characterPick", "character picker"],
+  ["characterPick", "{own}character picker"],
   ["screenshotNotice", "screenshot (?:pop ?up|notice|offer|prompt)"],
   ["screenshotNotice", "offer to ask about new screenshots"],
   ["speechModel", "(?:microphone|mic)(?: settings?)?"],
@@ -131,11 +132,11 @@ export const NOUNS: ReadonlyArray<readonly [setting: string, noun: string]> = [
   ["permMicrophone", "(?:microphone|mic) (?:permission|access)"],
   ["permDownloads", "internet downloads(?: permission)?"],
   ["developerTab", "developer tab"],
-  ["clearCache", "clear (?:cache|session)(?: button)?"],
-  ["clearAllData", "clear all data(?: button)?"],
+  ["clearCache", "clear {own}(?:cache|session)(?: button)?|{own}clear (?:cache|session)(?: button)?"],
+  ["clearAllData", "clear all {own}data(?: button)?|{own}clear all data(?: button)?"],
   ["runOnDeck", "run the ai on this deck"],
   ["autostart", "start the ai with the deck"],
-  ["testConnection", "test connection(?: button)?"],
+  ["testConnection", "{own}test connection(?: button)?"],
   ["pcAddress", "(?:pc|ai|ollama) (?:ip )?address"],
   ["aiModels", "ai models?"],
   ["knowledgeBase", "knowledge base"],

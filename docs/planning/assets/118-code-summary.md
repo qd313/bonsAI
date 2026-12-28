@@ -3,7 +3,7 @@
 Written 27 December 2026. The plain version is [the developer guide](118-developer-guide.md). A "package" is one job
 given to one helper. There were about fifty, numbered as in [the briefs](118-lane-briefs.md) and past them. Since 0.7.0
 that is over 300 commits, about 9,400 code lines added and 2,300 removed (tests and documents not counted). Version
-0.7.1 (`50e7f1caa`), 27 December 2026.
+0.7.1 (`201cd7d62`), 27 December 2026.
 
 `…/` stands for `py_modules/backend/`.
 
@@ -102,6 +102,8 @@ Package 28 (notes) is **not** joined. It is on branch `refactor/p118-28-notes`.
 | Pop-ups wait for the panel, the policy button's frame | `src/shared/onceThePanelIsBack.ts`, `src/styles/gamepadFocusRing.ts` | `a943cb691`, `f4c6c4d31` |
 | The last mends: one press read once, closing with the focus lost, the back-up warning | `src/features/knowledge-library/buildKbNotesBlockElement.tsx`, `src/features/answer/transcript/openedQuestion.ts`, `src/features/spoilers/shutLeftOpenBlocks.ts` | `d853959aa`, `1d9c26b94`, `474a1037d` |
 | A hidden part deep in a list ends at its own mark; one that ran on never opens by a name | `…/spoilers/fence_marks_on_own_line.py`, `src/features/spoilers/unwrapAskedEntitySpoilerFences.ts` | `4d5d9b0bd`, `50e7f1caa` |
+| A hidden part opens for the boss asked about only from its own first paragraph, once its own end has come | `src/features/spoilers/unwrapAskedEntitySpoilerFences.ts`, `…/spoilers/fence_marks_on_own_line.py`, `…/answer/soft_continue_spoiler_join.py` | `6bacaf60a`, `8e969d4be`, `a1821bdbb`, `bcfb74301` |
+| Up no longer goes round in a circle in an answer | `src/features/answer/bubble/answerBubbleWordsUp.ts` | `d2463b51c` |
 
 **Built, not in 0.7.1** (branch `refactor/p118-after`): words after a cover in a list, six small finds, and the
 hidden-words comparison as a tool (`scripts/hidden_words/compare.py`).
@@ -141,10 +143,13 @@ hidden-words comparison as a tool (`scripts/hidden_words/compare.py`).
     fingerprint showed it.
 14. **A pop-up made as a box closes is covered by Quick Access** after a tenth of a second (`a943cb691`).
 15. **The comparison tool found a fault of 0.7.1 that 0.7.0 did not have:** a name left in a code box (`9e73247ad`).
+16. **The comparison never asked about a boss by name,** so it could not see five faults with hidden words, four of them
+    in 0.7.0 too. Readers found four and the comparison, once taught, the fifth. The tool that does this is on
+    `refactor/p118-after`.
 
 ## The trial: helpers think one step harder
 
-Counted 27 December, about 15:40. The table of runs is in
+Counted 27 December, about 15:40; later work is not in these numbers. The table of runs is in
 [the model plan](../33-model-routing.md), section 4b.
 
 | Number | 0.7.0 session | Plan 118 | Worth keeping if |

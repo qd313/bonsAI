@@ -26,6 +26,11 @@ from backend.spoilers.spoiler_risk_service import spoiler_risk_detail_bullets
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# The list the AI alone reads to tell a wish about a setting from a question. Its wording is the measured one, no
+# answer repeats it, and what the AI replies is turned into the setting's own id, so these names never reach a person.
+ONLY_THE_AI_READS = ("py_modules/backend/settings/settings_wish.py",)
+
+
 def switch_names() -> dict[str, str]:
     """Each permission switch's name as the screen draws it, keyed by the screen's own id."""
     ts = (ROOT / "src" / "features" / "permissions" / "permissionDeepLink.ts").read_text(encoding="utf-8")
@@ -52,7 +57,12 @@ def back_end_strings() -> list[tuple[str, str]]:
 
 class NoOldPlaceNames(unittest.TestCase):
     def assert_no_sentence_says(self, *old: str) -> None:
-        found = [f"{where}: {text!r}" for where, text in back_end_strings() if any(o in text for o in old)]
+        found = [
+            f"{where}: {text!r}"
+            for where, text in back_end_strings()
+            if any(o in text for o in old)
+            and not any(file in where and "Use the game notes" in text for file in ONLY_THE_AI_READS)
+        ]
         self.assertEqual(found, [])
 
     def test_permissions_is_a_part_of_settings_and_not_a_tab(self) -> None:

@@ -15,11 +15,11 @@
  *
  * How it works: the panel's own markdown reader says which covers there are and what stands in each.
  */
-import { coverHasNoWords, parseLikeThePanel, type MdNode } from "../answer/markdown/markdownFenceReader";
+import { coverHasNoWords, coverWords, parseLikeThePanel, type MdNode } from "../answer/markdown/markdownFenceReader";
 import { cutAnswerSections } from "../answer/markdown/splitResponseIntoChunks";
 
 const isCover = (node: MdNode): boolean => node.type === "code" && node.lang?.toLowerCase() === "bonsai-spoiler";
-const isEmpty = (cover: MdNode): boolean => coverHasNoWords(cover.value ?? "");
+const isEmpty = (cover: MdNode): boolean => coverHasNoWords(coverWords(cover.meta, cover.value ?? ""));
 
 /** What only holds other pieces: with nothing in them, a bare bullet or quote bar is all there is to see. */
 const HOLDERS = new Set(["root", "list", "listItem", "blockquote"]);

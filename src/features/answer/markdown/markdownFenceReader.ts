@@ -31,6 +31,8 @@ export type MdNode = {
   type: string;
   value?: string;
   lang?: string | null;
+  /** A code block's: what stands beside its opening mark after the language's name. */
+  meta?: string | null;
   alt?: string | null;
   /** A list's: whether it is numbered, and the number it starts at. */
   ordered?: boolean | null;
@@ -83,11 +85,22 @@ function collectSpoilerSpans(node: MdNode, out: SpoilerSpan[]): void {
       from != null &&
       to != null
     ) {
-      out.push({ from, to, body: child.value ?? "" });
+      out.push({ from, to, body: coverWords(child.meta, child.value ?? "") });
       continue;
     }
     collectSpoilerSpans(child, out);
   }
+}
+
+/**
+ * A cover's words: those beside its opening mark, then those below it. Markdown takes the ones beside a mark of tildes
+ * for the block's label and draws them nowhere. A closing mark at their end goes. "shut" alone is the screen's own word
+ * (shutLeftOpenBlocks.ts); words beside a mark of backticks have their own line by then.
+ */
+export function coverWords(meta: unknown, body: string): string {
+  const beside = typeof meta === "string" ? meta.replace(/(?:`{3,}|~{3,})\s*$/, "").trim() : "";
+  if (!beside || beside === "shut") return body;
+  return body ? `${beside}\n${body}` : beside;
 }
 
 /**

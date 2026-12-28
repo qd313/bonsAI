@@ -49,9 +49,8 @@
  *    Install/Update button already knows whether Ollama is reachable
  *    before anyone presses Test.
  * 2. openLocalSetupConfirm() asks first, then starts the install/update run.
- *    With no models installed it then asks a second question, whether to add
- *    the starter models; yes runs the engine-then-models setup, no installs
- *    the engine only.
+ *    With no models installed the box is "Install the AI on this Deck?": Ollama,
+ *    with or without the starter models, and a Cancel that starts nothing.
  * 3. While a local setup runs, a poll every 1.5 seconds reads its status
  *    and the job card shows it in plain words (ollamaSetupJob.ts); once it
  *    reports done with no error, a separate effect runs the connection test

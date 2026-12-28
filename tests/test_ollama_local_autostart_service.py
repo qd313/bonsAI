@@ -96,7 +96,7 @@ class ApplyRefusalTests(unittest.TestCase):
                     with patch(f"{_MODULE}._path_within_home", return_value=False):
                         out = apply_ollama_local_autostart(True)
             self.assertFalse(out["ok"])
-            self.assertIn("Refused", out["reason"])
+            self.assertEqual(out["reason"], "Refused: Ollama is not under the home folder.")
             self.assertFalse(_unit_path(home).exists())
 
 

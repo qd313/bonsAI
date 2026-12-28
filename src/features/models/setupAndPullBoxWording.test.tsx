@@ -13,12 +13,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PullModelEntry } from "./pullModelCatalog";
 import { starterSetBoxWords } from "./localOllamaStarterSet";
+import { InstallAiBox } from "./InstallAiBox";
 
 const hoisted = vi.hoisted(() => ({
   opts: null as Record<string, unknown> | null,
   pullBox: null as { body?: ReactNode; title?: string } | null,
 }));
-vi.mock("../downloads/downloadNotice", () => ({
+vi.mock("../downloads/downloadNotice", async (original) => ({
+  ...(await original<object>()),
   confirmDownload: async (_n: unknown, opts?: Record<string, unknown>) => {
     hoisted.opts = opts ?? null;
     return false;
@@ -65,8 +67,13 @@ describe("wording of the install and pull boxes", () => {
     expect(container.textContent).toContain("About 6.9 GB in all:");
     expect(container.textContent).not.toMatch(/FOSS/);
     // Cancel is how a person declines (the "Not now" button is gone); the sentence says what it does.
-    expect(container.textContent).toContain("Cancel or B installs Ollama only.");
+    expect(container.textContent).toContain("Cancel or B installs nothing.");
     expect(container.textContent).not.toContain("Not now");
+    // With downloads on, the box is the one with the row to tick.
+    const own = render(<InstallAiBox leftOut={[]} onCancel={() => {}} onInstall={() => {}} />);
+    const read = own.container.querySelector(".bonsai-prose")!.textContent;
+    expect(read).toContain("Starter models");
+    expect(read).not.toMatch(/FOSS/);
   });
 
   it("the pull box that turns “Open source only” off names the switch, not a tier", async () => {

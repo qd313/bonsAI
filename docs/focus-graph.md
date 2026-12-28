@@ -316,6 +316,26 @@ words ...
   found on Cancel, Right holds, Left reaches the action, Up and Down hold, A and B. jsdom cannot show where Steam's own
   first focus lands or what the blue looks like, so the Deck row (P96-CANCEL-RIGHT) is the real check.
 
+### "Install the AI on this Deck?" (plan 118, mock-up board 28, tab 1, way C)
+
+The two-button box above with one stop of its own over the buttons (`InstallAiBox.tsx`, the box's `stopAbove`). It
+opens after **Install Ollama**, or **Update the AI**, on a Deck with no model, while Internet downloads are on.
+
+```
+What Install downloads                  about 6.9 GB in all
+[x] Ollama              (fixed, not a stop)
+[x] Starter models      <- a stop; A or a tap ticks and unticks it
+[ Install ]   [ Cancel ]                <- the ring opens on Cancel
+```
+
+- **Up** from Install or from Cancel goes to the Starter models row. **Down** from the row goes to Install.
+- **Left and Right** step between the two buttons. Every other direction holds. All moves are transfers onto nav
+  nodes, so they work with the page's focus gone.
+- **The words never scroll** here (Up and Down move the ring), so the box has to fit as it is: the gaps are drawn
+  closer when the "Left out" line is in it. **Cancel and B start nothing**, and nothing is saved.
+- **Pinned by** `InstallAiBox.walk.test.tsx` (focus there and lost), `InstallAiBox.fit.test.tsx` and
+  `OllamaWhereAiRunsSection.starterOffer.test.tsx`.
+
 ## 3. Where the ring starts
 
 ### Where the ring starts when the plugin opens

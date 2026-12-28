@@ -35,7 +35,7 @@ import { setDownloadPermissionBridge } from "../downloads/downloadNotice";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 import { putSteamRingOn, steamRingHolder } from "../../test-harness/steamRing";
 
-const UPDATE = "Update AI engine and installed models";
+const UPDATE = "Update Ollama and installed models";
 const FAILED_LINE = "Failed (check the Internet downloads permission?)";
 const SITES = ["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai"];
 

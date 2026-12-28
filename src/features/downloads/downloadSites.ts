@@ -100,7 +100,7 @@ export function updateOllamaBox(installed: readonly string[], downloadsOff: bool
 }
 
 /** The button's help line and its box say the same thing. */
-export const REPAIR_WORDS = `Downloads the AI program again, ${OLLAMA_DOWNLOAD_SIZE.label}, and starts it. Your models stay.`;
+export const REPAIR_WORDS = `Downloads Ollama again, ${OLLAMA_DOWNLOAD_SIZE.label}, and starts it. Your models stay.`;
 
 /**
  * The box A on "Repair the AI" opens (mock-up board 25, tab 2), for an AI that is installed and does not answer. The run is

@@ -23,6 +23,8 @@ const LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS = "tier1_essentials";
 const LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED = "update_installed";
 /* "Repair the AI": the program only, no model is touched. */
 const LOCAL_OLLAMA_SETUP_PROFILE_REPAIR = "repair";
+/* "Install" with the starter models unticked: Ollama only, models still on the disk are not touched. */
+const LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY = "ollama_only";
 
 export {
   TEST_CONNECTION_TIMEOUT_SECONDS,
@@ -32,4 +34,5 @@ export {
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
   LOCAL_OLLAMA_SETUP_PROFILE_REPAIR,
+  LOCAL_OLLAMA_SETUP_PROFILE_OLLAMA_ONLY,
 };

@@ -68,7 +68,7 @@ describe("the first screen, as drawn", () => {
     await open();
     expect(text()).toContain(FIRST_RUN_POPUP_WORDS.title);
     for (const words of [
-      "AI engine (Ollama)about 1.5 GB · neededollama.com, github.com, githubusercontent.com",
+      "Ollamaabout 1.5 GB · neededollama.com, github.com, githubusercontent.com",
       "Answer model gemma4:e2b-it-qatabout 4.3 GB · neededregistry.ollama.ai, cloudflarestorage.com",
       `${NOTE}about 270 MB · for the knowledge baseregistry.ollama.ai, cloudflarestorage.com`,
       `${SPEECH}about 230 MB · for voice input, ticks with the row belowhuggingface.co`,
@@ -88,7 +88,7 @@ describe("the first screen, as drawn", () => {
   it("the two locked rows are not stops; the three others are, and the speech models and the voice engine tick together", async () => {
     permissionBridge(false);
     await open();
-    expect(screen.queryByRole("switch", { name: "AI engine (Ollama)" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Ollama" })).toBeNull();
     expect(screen.queryByRole("switch", { name: "Answer model gemma4:e2b-it-qat" })).toBeNull();
     expect([await step("onMoveUp"), await step("onMoveUp")]).toEqual([SWITCH, VOICE]);
     await step("onOKButton");

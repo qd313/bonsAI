@@ -18,7 +18,7 @@ describe("the hint under the Install and Update buttons, before any run", () => 
   it("says what the button does in everyday words, with no daemon, service or pull", () => {
     const { container } = render(<OllamaSetupStatusLine status={null} busy={false} />);
     const hint = Array.from(container.querySelectorAll(".bonsai-prose"))[0]!.textContent ?? "";
-    expect(hint).toBe("Gets the official AI program, restarts it if needed, then downloads models. Use steady Wi\u2011Fi.");
+    expect(hint).toBe("Gets the official Ollama, restarts it if needed, then downloads models. Use steady Wi\u2011Fi.");
     expect(container.textContent).not.toMatch(/daemon|service|pull models/i);
   });
 });

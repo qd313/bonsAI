@@ -52,7 +52,7 @@
  * press fail with "check the Internet downloads permission" right after the person had
  * turned it on.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { showModal } from "@decky/ui";
 import { toaster } from "@decky/api";
 import { CONFIRM_BOX_PINNED_STYLE, TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
@@ -170,7 +170,7 @@ export function downloadNoticeLine(n: DownloadNotice): string {
 }
 
 /** The short box's line for one site: "registry.ollama.ai, cloudflarestorage.com · the models · about 4.6 GB". */
-function shortNoticeLine(n: DownloadNotice): string {
+export function shortNoticeLine(n: DownloadNotice): string {
   const sites = n.short?.sites ?? n.site.replace(/^https:\/\//, "");
   return `${sites} · ${n.short?.what ?? n.what} · ${n.size ?? SIZE_NOT_KNOWN}`;
 }
@@ -252,6 +252,12 @@ export type DownloadBoxOptions = {
    * `after`. Each is a list of blocks the caller spaces itself; `after`'s last block has no bottom margin. Replaces `body`.
    */
   compact?: { lead: ReactNode; after: ReactNode };
+  /**
+   * The caller's own box, drawn while downloads are on in place of the two-button one (Install's, with its row to
+   * tick). It is handed what Cancel and the download button do. While downloads are off the question box is drawn
+   * as ever.
+   */
+  ownBox?: (onCancel: () => void, onAction: () => void) => ReactElement;
 };
 
 /** No plugin root mounted (a single screen under test): treated as on, and nothing to hook. */
@@ -300,8 +306,25 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
       resolve(go);
     };
     b.onBeforeDeckyModal();
+    const onCancel = () => {
+      b.onCompleteDeckyModalClose(() => handle.Close());
+      finish(false);
+    };
+    const onAction = () => {
+      markSitesSeen(sites);
+      b.onCompleteDeckyModalClose(() => handle.Close());
+      if (asking) {
+        void savePermission({ internet_downloads: true }).then((saved) => {
+          if (!saved) onceThePanelIsBack(() => toaster.toast(DOWNLOADS_NOT_SAVED_TOAST));
+          finish(saved);
+        });
+      } else {
+        finish(true);
+      }
+    };
+    const own = asking ? undefined : opts.ownBox;
     const handle = showModal(
-      <TwoButtonConfirmModal
+      own ? own(onCancel, onAction) : <TwoButtonConfirmModal
         title={asking ? "Turn on internet downloads?" : (opts.title ?? "Download from the internet?")}
         body={
           <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45, textAlign: "left" }}>
@@ -333,22 +356,8 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
           </div>
         }
         actionLabel={asking ? "Turn on and download" : (opts.actionLabel ?? "Download")}
-        onCancel={() => {
-          b.onCompleteDeckyModalClose(() => handle.Close());
-          finish(false);
-        }}
-        onAction={() => {
-          markSitesSeen(sites);
-          b.onCompleteDeckyModalClose(() => handle.Close());
-          if (asking) {
-            void savePermission({ internet_downloads: true }).then((saved) => {
-              if (!saved) onceThePanelIsBack(() => toaster.toast(DOWNLOADS_NOT_SAVED_TOAST));
-              finish(saved);
-            });
-          } else {
-            finish(true);
-          }
-        }}
+        onCancel={onCancel}
+        onAction={onAction}
       />
     );
   });

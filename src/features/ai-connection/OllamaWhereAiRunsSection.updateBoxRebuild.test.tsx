@@ -47,7 +47,7 @@ import { clearOllamaTabLocalSurvival } from "./ollamaTabLocalSurvival";
 import { peekModalReturnFocus, resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocusRegistry";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
-const UPDATE = "Update AI engine and installed models";
+const UPDATE = "Update Ollama and installed models";
 const CANCEL = "Cancel local Ollama setup";
 const TAB_BAR = "the tab bar";
 const RUNNING = { phase: "running", stage: "install", profile: "update_installed", done: false, accepted: true };

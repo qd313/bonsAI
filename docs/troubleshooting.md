@@ -218,7 +218,7 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 ## Models
 
 ### Starter set: Install the starter set
-**What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models, or any time from the **AI** tab: under **AI and models**, press **AI models**, then **Install the starter set**.
+**What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models (the **Starter models** tick, on to begin with; **Cancel** there downloads nothing), or any time from the **AI** tab: under **AI and models**, press **AI models**, then **Install the starter set**.
 - The answer model `gemma4:e2b-it-qat`. It reads text and pictures and is under Apache 2.0, so it counts as open source.
 - The note-search model `nomic-embed-text`.
 - The speech models `tiny.en` and `base.en`, and the voice engine.
@@ -531,7 +531,7 @@ When you ask about frame rate or battery life, bonsAI may suggest a power limit,
 | `~/homebrew/data/bonsAI/` | Runtime cache (for example screenshot captures) |
 | `~/homebrew/logs/bonsAI/` | The plugin's log files |
 | `~/.bonsai/rag/` (or `.bonsai/rag` on an SD card) | The knowledge base |
-| `~/.ollama`, and Ollama under `~/.local/bin` and `~/.local/lib` | The AI models and the engine, when bonsAI installed them on the Deck |
+| `~/.ollama`, and Ollama under `~/.local/bin` and `~/.local/lib` | The AI models and Ollama, when bonsAI installed them on the Deck |
 | Browser keys that start with `bonsai` | The PC address you typed, first-run popup answers, "already warned" flags |
 | `~/Desktop/bonsAI_logs/` | Notes and logs you saved. **Not** removed by Clear all data |
 | `~/.bonsai/cache/` | Left over from older versions (a downloaded model list). Safe to delete |
@@ -545,7 +545,7 @@ In Settings, under **Reset and developer**, there are two buttons:
   - removes the installed knowledge base,
   - clears the browser keys that start with `bonsai`,
   - removes `~/.bonsai/cache/` and `~/.bonsai/proton_experiment_journal.json`,
-  - when **Run the AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), the Ollama program under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
+  - when **Run the AI on this Deck** was on, or a local Ollama is found on the Deck: stops it, removes its models (`~/.ollama`), Ollama itself under `~/.local`, and any old copy a failed update kept. An Ollama on another PC is never touched. A system-wide Ollama under `/usr` is never removed,
   - and shows the first-time setup screen and the permission prompts again.
 
 It does **not** delete anything under `~/Desktop/bonsAI_logs/`.

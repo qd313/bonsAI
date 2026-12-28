@@ -145,7 +145,7 @@ describe("before the first check of this Deck's AI has answered", () => {
     expect(runs()).toEqual([]);
     expect(button()).toBe(before);
     expect(before.textContent).toBe("Update the AI");
-    expect(before.getAttribute("aria-label")).toBe("Update AI engine and installed models");
+    expect(before.getAttribute("aria-label")).toBe("Update Ollama and installed models");
     expect(document.activeElement).toBe(ring);
     expect(ring).toBe(focused ? before : document.body);
     await press();
@@ -162,7 +162,8 @@ describe("before the first check of this Deck's AI has answered", () => {
     expect(boxes()).toEqual([]);
     expect(runs()).toEqual([]);
     await press();
-    expect(boxes()).toEqual(["Also install the starter models?"]);
+    expect(hoisted.modals).toHaveLength(1);
+    expect(render(hoisted.modals[0] as unknown as React.ReactElement).baseElement.textContent).toContain("Install the AI on this Deck?");
   });
 
   it("does not stay on Checking… when the check itself breaks", async () => {

@@ -2,7 +2,7 @@
  * Title: While this Deck's AI is silent or broken the button reads "Repair the AI"
  *
  * Purpose: Draw the real section with an AI that is installed and does not work, and check what a person reads and what
- * the press does: one box that says the models stay, then the repair run (the AI program only), and never the starter
+ * the press does: one box that says the models stay, then the repair run (Ollama only), and never the starter
  * models. The box, the running card and the line after a failure name only the sites the program comes from, never the
  * model library. Mock-up board 25, tab 2. Also the line's amber while the run starts the AI again (board 21, tab 4).
  *
@@ -32,7 +32,7 @@ import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocu
 import { setDownloadPermissionBridge } from "../downloads/downloadNotice";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 
-const WORDS = "Downloads the AI program again, about 1.5 GB, and starts it. Your models stay.";
+const WORDS = "Downloads Ollama again, about 1.5 GB, and starts it. Your models stay.";
 const SILENT = { reachable: false, error: "The AI on this Deck did not answer.", failure: "refused", real_error: "URLError: [Errno 111] Connection refused" };
 const PROGRAM_SITES = "ollama.com, github.com, githubusercontent.com";
 const MODEL_SITES = /ollama\.ai|cloudflarestorage|models you have installed/;
@@ -94,7 +94,7 @@ describe.each([
     expect(screen.getByText(title)).toBeTruthy();
     const line = container.querySelector("[data-bonsai-connection-line]")!.closest("[data-bonsai-help]")!;
     expect(line.getAttribute("data-bonsai-help")).toBe(`${why} ${check.real_error}`);
-    expect(screen.queryByText(/Gets the official AI program/)).toBeNull();
+    expect(screen.queryByText(/Gets the official Ollama/)).toBeNull();
     expect(screen.queryByText(/Starter setup|PC IP/)).toBeNull();
   });
 

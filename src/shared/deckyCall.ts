@@ -51,6 +51,22 @@ export async function callDeckyWithTimeout<Args extends unknown[], Result>(
   }
 }
 
+/*
+ * What the back end threw, out of the traceback Decky hands on. Decky 4 gives such an error an empty message and the
+ * name "Python Exception" (read on the Deck, 2026-12-28), so its words stand only at the traceback's end, after
+ * "Exception: ". "" when there are none.
+ */
+function wordsOfThePythonError(e: Error): string {
+  const { pythonTraceback } = e as Error & { pythonTraceback?: unknown };
+  if (typeof pythonTraceback !== "string") return "";
+  const lines = pythonTraceback.trimEnd().split("\n");
+  /* The frames are set in; the first line below them that is not says what was thrown. */
+  const lastFrame = lines.reduce((at, line, i) => (/^ {2}File "/.test(line) ? i : at), -1);
+  const at = lines.findIndex((line, i) => i > lastFrame && /^\S/.test(line));
+  if (lastFrame < 0 || at < 0) return "";
+  return lines.slice(at).join(" ").replace(/\s+/g, " ").replace(/^Exception(?:: ?|$)/, "").trim();
+}
+
 /** Normalize inconsistent Decky RPC error payloads into user-facing message strings. */
 export function formatDeckyRpcError(e: unknown): string {
   const logTraceback = (base: string, tb: string) => {
@@ -60,7 +76,7 @@ export function formatDeckyRpcError(e: unknown): string {
   };
   if (e instanceof Error) {
     const traceback = (e as Error & { traceback?: string }).traceback;
-    const base = e.message || String(e);
+    const base = e.message || wordsOfThePythonError(e) || String(e);
     if (typeof traceback === "string" && traceback.trim()) {
       logTraceback(base, traceback);
     }

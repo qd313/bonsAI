@@ -191,7 +191,7 @@ export async function openAskPanel(open: string | null = null): Promise<AskPanel
 
 /** Every pop-up about saving so far (not "Reply ready"), each as its title and the words of its body. */
 export function popUpWords(): { title: string; body: string }[] {
-  const aboutSaving = (call: unknown[]) => String((call[0] as { title?: unknown }).title).includes("could not be saved");
+  const aboutSaving = (call: unknown[]) => String((call[0] as { title?: unknown }).title).match(/could not be saved|not saved/i) !== null;
   return vi.mocked(toaster.toast).mock.calls.filter(aboutSaving).map((call) => {
     const data = call[0] as { title?: React.ReactNode; body?: React.ReactNode };
     const text = (node: React.ReactNode): string => {

@@ -97,7 +97,7 @@ export function useIntentPacks(): IntentPacksState {
       applyResponse(setPacks, setSummaries, data);
     } catch (e) {
       console.error("[bonsAI] The extra search words for settings could not be read", formatDeckyRpcError(e));
-      setError(e instanceof Error ? e.message : String(e));
+      setError(formatDeckyRpcError(e));
     } finally {
       setLoading(false);
     }

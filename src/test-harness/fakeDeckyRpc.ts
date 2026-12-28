@@ -294,13 +294,28 @@ export function getRpcCallLog(): ReadonlyArray<{ method: string; args: unknown[]
   return callLog;
 }
 
+/**
+ * What the screen catches when the back end throws `said`. Read off Decky 4.0.0 on the Deck, 2026-12-28: the message is
+ * empty, and the words stand only at the end of the Python traceback.
+ */
+export function deckyThrows(said: string): Error {
+  const error = new Error("") as Error & { pythonTraceback: string };
+  error.name = "Python Exception";
+  error.pythonTraceback = `Traceback (most recent call last):\n  File "decky_loader/plugin/messages.py", line 44, in wait_for_result\nException: ${said}\n`;
+  return error;
+}
+
 export async function dispatchFakeRpc(method: string, args: unknown[]): Promise<unknown> {
   callLog.push({ method, args: [...args] });
   const handler = handlers[method];
   if (!handler) {
     throw new Error(`[fakeDeckyRpc] unhandled method: ${method}`);
   }
-  return await handler(...args);
+  try {
+    return await handler(...args);
+  } catch (e) {
+    throw e instanceof Error && e.message ? deckyThrows(e.message) : e;
+  }
 }
 
 export function assertAllFrontendRpcMethodsRegistered(): void {

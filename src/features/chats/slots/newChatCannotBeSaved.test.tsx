@@ -3,7 +3,7 @@
  * Purpose: Pin what the Deck showed (plan 118, 2026-12-27): with the chat list unwritable, a question typed into a
  *          new chat was answered on screen and then both vanished, leaving an empty "New chat", with no word why.
  *          The real Ask hook, chat list hook and transcript run together (test-harness/unsavedChatPanel.tsx).
- * Used for: chatNotSaved.tsx, useChatSlots.ts (`ensureActiveSlotForAsk`, the reload with no chat open).
+ * Used for: chatNotSaved.ts, useChatSlots.ts (`ensureActiveSlotForAsk`, the reload with no chat open).
  * Does not: Prove how the pop-up is drawn on the Deck, or what the back end writes (tests/test_chat_not_saved.py).
  */
 import { act, cleanup } from "@testing-library/react";
@@ -18,10 +18,8 @@ import { resetUnsavedChatForTests } from "./chatNotSaved";
 const QUESTION = "How do I turn the screen brightness down?";
 const ANSWER = "Hold the Steam button and push the left stick down.";
 const LIST_ERROR = "Failed to save the chat list: IsADirectoryError: Is a directory";
-const TOLD = {
-  title: "This chat could not be saved",
-  body: "The answer stays here until you leave it. IsADirectoryError: Is a directory",
-};
+/* Steam's pop-up shows the title and one line below it: the second line is the real error's. */
+const TOLD = { title: "Not saved. The answer stays for now", body: "IsADirectoryError: Is a directory" };
 
 beforeEach(() => {
   vi.useFakeTimers();

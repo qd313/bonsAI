@@ -31,6 +31,8 @@ _RAW_FENCE_MARKER_RE = re.compile(r"```[a-zA-Z0-9_-]*")
 
 HIDDEN_WORDS = "[hidden]"
 
+_MARKS_RE = re.compile(r"(?:`{3,}|~{3,})(?:[ \t]*bonsai[\w-]*)?")
+
 
 def _bare_of_marks(unit: str) -> str:
     return _RAW_FENCE_MARKER_RE.sub("", unit)
@@ -59,7 +61,8 @@ def cover_thinking_text(
         # changed the marks left behind, and the words of a cover the AI had written came into view.
         found = [name for name in protected_names if not isinstance(name, UnfoundBossName)]
         shown = cover_thinking_text(text, found, hold_back_incomplete_trailing=hold_back_incomplete_trailing)
-        return _without_the_names(shown, protected_names, hold_back_incomplete_trailing)
+        shown = _without_the_names(shown, protected_names, hold_back_incomplete_trailing)
+        return _without_named_sentences(shown, text, protected_names)
     # The covers last, so a cover never takes away the name its sentence was hidden for.
     text = _without_the_names(text, protected_names or (), hold_back_incomplete_trailing)
     return _bare_of_marks(hide_covers_in_thinking(text, HIDDEN_WORDS))
@@ -76,6 +79,19 @@ def _without_the_names(text: str, protected_names: Sequence[str], hold_back_inco
     if not names:
         return text[: len(text) - waiting_letters(text, counted.waiting, _split_sentence_units)]
     return _hide_named_sentences(text, names, hold_back_incomplete_trailing, counted.holding, counted.waiting)
+
+
+def _without_named_sentences(shown: str, text: str, protected_names: Sequence[str]) -> str:
+    """``shown`` without what is left of a sentence of ``text`` that names anyone, all names read together: a name
+    hidden first can take its sentence away and leave the other half of a second name standing."""
+    units = _split_sentence_units(text)
+    names = [kept(n) for n in names_that_count(protected_names, units, False).names if (n or "").strip()]
+    for unit, named in zip(units, named_units(units, names, _bare_of_marks) if names else []):
+        for piece in _MARKS_RE.split(unit) if named else []:
+            words = piece.strip()
+            if re.search(r"\w", words):  # only ever takes words out of what is shown
+                shown = re.sub(rf"(?<!\w){re.escape(words)}(?!\w)", lambda _found: HIDDEN_WORDS, shown)
+    return shown
 
 
 def _hide_named_sentences(text: str, names: Sequence[str], hold_back_incomplete_trailing: bool, holding, waiting) -> str:

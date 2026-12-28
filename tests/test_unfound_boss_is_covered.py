@@ -344,6 +344,22 @@ class AnUnfoundNameNeverOpensAHiddenPartOfTheThinking(unittest.TestCase):
                 self.assertNotIn(never, shown, thinking[:end])
 
 
+class HalfAnotherNameNeverStaysInTheThinking(unittest.TestCase):
+    """The found names were hidden first, sentence by sentence, and a second name lost the half that was found by."""
+
+    def test_after_any_letter_and_when_finished(self) -> None:
+        for thinking, names, never in (
+            ("Vesk and the Pale\nWarden wait there.", ["Vesk", UnfoundBossName("Pale Warden")], "Warden"),
+            ("Vesk meets King K. Rool!", ["Vesk", UnfoundBossName("King K. Rool")], "Rool"),
+            ("Ask Vesk about Mr. Mushroom. Rest.", ["Vesk", UnfoundBossName("Mr. Mushroom")], "Mushroom"),
+        ):
+            for end in range(1, len(thinking) + 1):
+                shown = cover_thinking_text(thinking[:end], names, hold_back_incomplete_trailing=end < len(thinking))
+                with self.subTest(thinking[:end]):
+                    self.assertNotIn(never, shown)
+                    self.assertNotIn("Vesk", shown)
+
+
 class AThinkingHeldBackWholeIsNoError(unittest.TestCase):
     def test_when_the_found_name_holds_everything_back(self) -> None:
         names = ["Hornet", UnfoundBossName("Pale Warden")]

@@ -35,6 +35,7 @@ install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
 from backend.ollama import local_ollama_setup_service as setup  # noqa: E402
+from backend.ollama.ollama_pull_progress import PullProgress  # noqa: E402
 
 S = setup.__name__
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -147,6 +148,36 @@ class TheBarSpeaksOfTheWholeModel(unittest.TestCase):
     def test_after_the_last_byte_it_says_the_download_is_being_checked_and_stays_there(self):
         at = self.seen.index("Checking the download")
         self.assertEqual(set(self.seen[at:]), {"Checking the download"})
+
+
+class TheLogGetsAHandfulOfLines(unittest.TestCase):
+    def _lines(self, recording: str, **kw):
+        _seen, logged, state = run_setup(recording, **kw)
+        return [line.split("local_ollama_setup: ", 1)[1] for line in logged if "local_ollama_setup: " in line], state
+
+    def test_start_each_tenth_and_end_and_no_redrawn_lines(self):
+        lines, _state = self._lines("ollama_pull_two_parts.txt")
+        self.assertLess(len(lines), 25, lines)
+        self.assertFalse([line for line in lines if "\x1b" in line])
+        tenths = [line for line in lines if line.startswith("[bonsAI] Download ")]
+        self.assertGreaterEqual(len(tenths), 5, lines)
+        self.assertEqual(len(tenths), len(set(tenths)))
+        self.assertIn("6.1 GB", tenths[-1])
+        for once in ("pulling manifest", "verifying sha256 digest", "writing manifest", "success"):
+            self.assertEqual(lines.count(once), 1, once)
+
+    def test_an_error_keeps_its_real_text(self):
+        lines, state = self._lines("ollama_pull_failed.txt")
+        self.assertEqual(state["phase"], "failed")
+        self.assertIn("Error: max retries exceeded: unexpected EOF", lines)
+
+    def test_an_error_on_the_same_line_as_a_redraw_is_kept_every_time(self):
+        written: list[str] = []
+        meter = PullProgress(dict, written.append)
+        line = "\x1b[1Gpulling aaaaaaaaaaaa:  24% \u2595\u258f 1.2 GB/5.1 GB\x1b[K Error: write: no space left on device"
+        for _ in range(3):
+            meter.feed(line)
+        self.assertEqual(written.count("Error: write: no space left on device"), 3, written)
 
 
 class WithoutTheRegistry(unittest.TestCase):

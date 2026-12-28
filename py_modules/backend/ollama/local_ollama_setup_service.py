@@ -745,7 +745,7 @@ def run_ollama_pull(
         return False, KEYS_NOT_MADE
     tail_lines: list[str] = []
     report = getattr(shell_log, "on_progress", None)  # given by the setup run: where the whole model's progress goes
-    meter = PullProgress(lambda: manifest_layer_sizes(tag))
+    meter = PullProgress(lambda: manifest_layer_sizes(tag) if report else {}, shell_log)
     try:
         proc = subprocess.Popen(
             [ollama_bin, "pull", tag],
@@ -760,9 +760,9 @@ def run_ollama_pull(
             for line in proc.stdout:
                 line = line.rstrip("\n")
                 if line:
-                    shell_log(line)
                     tail_lines.append(line)
-                    if report and (progress := meter.feed(line)):
+                    progress = meter.feed(line)  # it logs what is worth logging: the line itself is redrawn all the time
+                    if report and progress:
                         report(progress)
             code = proc.wait()
         if cancelled():

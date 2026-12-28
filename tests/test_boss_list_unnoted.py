@@ -12,7 +12,6 @@ from __future__ import annotations
 import shutil
 import sqlite3
 import tempfile
-import time
 import unittest
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
@@ -21,14 +20,11 @@ install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
 from kb_real_library_support import build_real_library  # noqa: E402
-from no_ai_here import stand_in_for_side_questions  # noqa: E402
-from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
-from test_held_back_notes_cover_the_live_answer import RID, ask_piece_by_piece  # noqa: E402
+from boss_list_asking import AsksTheLibrary  # noqa: E402
 from test_unfound_boss_is_covered import _readable  # noqa: E402
 
 from backend.answer.response_verify import cover_named_spoilers  # noqa: E402
-from backend.knowledge import kb_followup_memory  # noqa: E402
-from backend.knowledge.knowledge_base_service import close_connection, resolve_corpus_db_path  # noqa: E402
+from backend.knowledge.knowledge_base_service import resolve_corpus_db_path  # noqa: E402
 from backend.spoilers.boss_list_cover import BossList, TurnNames  # noqa: E402
 from backend.spoilers.boss_list_unnoted import UNNOTED, set_aside  # noqa: E402
 from backend.spoilers.ending_question_cover import speaks_of_an_ending  # noqa: E402
@@ -41,35 +37,7 @@ ZELDA = {"app_id": "", "app_name": "The Legend of Zelda: Ocarina of Time"}
 NOTELESS = {"app_id": "22380", "app_name": "Fallout: New Vegas"}
 
 
-class AnUnnotedLastBossStaysCovered(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.root = tempfile.mkdtemp(prefix="unnoted-")
-        cls.library = build_real_library(cls.root)
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        close_connection(resolve_corpus_db_path(cls.library))
-        shutil.rmtree(cls.root, ignore_errors=True)
-
-    def setUp(self) -> None:
-        stand_in_for_side_questions(self)
-        self.addCleanup(kb_followup_memory.forget)
-        kb_followup_memory.forget()
-
-    async def _ask(self, question: str, answer: str, game: dict, mode_step: int = 1, **ask):
-        self.start_plugin_with_settings_file()
-        self._write_settings({
-            "latency_timeouts_custom_enabled": False, "input_sanitizer_user_disabled": False, "capabilities": {},
-            **self.library,
-        })
-        self.plugin._background_state = {"status": "pending", "request_id": RID, "started_at": time.time()}
-        self.plugin._reset_partial_stream_snapshot(RID)
-        polls, result, _sent = await ask_piece_by_piece(
-            self.plugin, question, answer, "I list them.", step=mode_step, **game, **ask
-        )
-        return [str(poll.get("partial_response") or "") for poll in polls], result
-
+class AnUnnotedLastBossStaysCovered(AsksTheLibrary):
     async def _never_readable(self, question: str, answer: str, game: dict, *names: str) -> str:
         frames, result = await self._ask(question, answer, game)
         for text in [result["response"], *frames]:
@@ -111,23 +79,23 @@ class AnUnnotedLastBossStaysCovered(PluginSettingsFileMixin, unittest.IsolatedAs
 
     async def test_the_screen_is_told_no_typed_name_opens_it(self) -> None:
         answer = "After Hornet comes the Radiance.\n```bonsai-spoiler\nHornet, then the Radiance.\n```\n"
-        _frames, result = await self._ask("who is the next boss after Hornet", answer, HK, mode_step=4)
+        _frames, result = await self._ask("who is the next boss after Hornet", answer, HK, step=4)
 
         self.assertNotIn("bonsai-spoiler\n", result["response"])
         self.assertEqual(result["response"].count("bonsai-spoiler shut\n"), 2, result["response"])
 
     async def test_a_typed_name_shows_and_so_does_any_other_question(self) -> None:
         answer = "The Radiance is above.\n"
-        _frames, result = await self._ask("who is the next boss after The Radiance", answer, HK, mode_step=4)
+        _frames, result = await self._ask("who is the next boss after The Radiance", answer, HK, step=4)
         self.assertIn("radiance", _readable(result["response"]))
 
-        _frames, result = await self._ask("how do I get to the dream", answer, HK, mode_step=4)
+        _frames, result = await self._ask("how do I get to the dream", answer, HK, step=4)
         self.assertNotIn("shut", result["response"])
         self.assertIn("radiance", _readable(result["response"]))
 
     async def test_a_yes_to_spoilers_covers_nothing(self) -> None:
         _frames, result = await self._ask(
-            "which bosses are there", "- The Radiance\n", HK, mode_step=4, spoiler_consent=True
+            "which bosses are there", "- The Radiance\n", HK, step=4, ask={"spoiler_consent": True}
         )
         self.assertIn("radiance", _readable(result["response"]))
 

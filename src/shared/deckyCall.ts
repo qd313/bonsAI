@@ -64,7 +64,9 @@ function wordsOfThePythonError(e: Error): string {
   const lastFrame = lines.reduce((at, line, i) => (/^ {2}File "/.test(line) ? i : at), -1);
   const at = lines.findIndex((line, i) => i > lastFrame && /^\S/.test(line));
   if (lastFrame < 0 || at < 0) return "";
-  return lines.slice(at).join(" ").replace(/\s+/g, " ").replace(/^Exception(?:: ?|$)/, "").trim();
+  const words = lines.slice(at).join("\n").replace(/^Exception(?:: ?|$)/, "");
+  /* Words that hold a traceback of their own say it all in their last line. */
+  return (words.includes("Traceback (most recent call last)") ? (lines[lines.length - 1] ?? "") : words).replace(/\s+/g, " ").trim();
 }
 
 /** Normalize inconsistent Decky RPC error payloads into user-facing message strings. */

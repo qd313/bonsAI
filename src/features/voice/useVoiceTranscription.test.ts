@@ -13,6 +13,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { formatDeckyRpcError } from "../../shared/deckyCall";
 import { useVoiceTranscription } from "./useVoiceTranscription";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 
@@ -68,7 +69,7 @@ describe("a failed status check on the screen", () => {
 
     expect(calls("stop_voice_transcription")).toBe(1);
     expect(onError).toHaveBeenCalledTimes(1);
-    expect(onError.mock.calls[0]?.[0]).toBe(failure);
+    expect(formatDeckyRpcError(onError.mock.calls[0]?.[0])).toBe(failure.message);
     expect(result.current.isVoiceRecording()).toBe(false);
   });
 
@@ -91,7 +92,7 @@ describe("a failed status check on the screen", () => {
 
     expect(calls("stop_voice_transcription")).toBe(1);
     expect(onError).toHaveBeenCalledTimes(1);
-    expect(onError.mock.calls[0]?.[0]).toBe(failure);
+    expect(formatDeckyRpcError(onError.mock.calls[0]?.[0])).toBe(failure.message);
   });
 
   it("does not stop anything when the check fails after the person already stopped", async () => {

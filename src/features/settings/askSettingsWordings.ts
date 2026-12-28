@@ -16,7 +16,7 @@
  * In a pattern a name in braces is one of `PIECES`: `{the}` is an optional "the", "your" or "my"; `{self}` is text
  * that is plainly bonsAI's ("your writing"); `{named}` is any name of the chat's text; `{sugg}` is the suggestion
  * chips by any of their names. A name that games use too (chips, question buttons, a character, a spoiler's
- * button, the cache) has `{own}` or `{app}` in front of it: it counts only with a word that points to bonsAI
+ * button or option, the cache) has `{own}` or `{app}` in front of it: it counts only with a word that points to bonsAI
  * ("your" or "bonsai's"; for picking a character only bonsAI's name), or when the part ends "in bonsai". Then
  * `writeOut()` is told the part is `pointed`, and any small word will do. Left out on purpose, because a game sentence could say it: "change the language",
  * "turn on the microphone", "turn off spoilers", "switch to auto mode", "best picture quality", "save memory",
@@ -68,8 +68,7 @@ const PIECES: Record<string, string> = {
   covers: "(?:spoiler covers?|spoiler hiding|hide spoilers until i tap)",
   spoil: "(?:(?:(?:the|your|my) )?spoilers|(?:(?:the|any) )?(?:story|plot|ending) (?:stuff|bits|things|details|parts|spoilers|twists))",
   howmuch:
-    "(?:how much (?:to hide|you (?:hide|cover)(?: up)?)|(?:the )?amount you (?:hide|cover)(?: up)?|" +
-    "{own}spoiler (?:level|tier|setting)|spoilers (?:level|setting))",
+    "(?:how much (?:to hide|you (?:hide|cover)(?: up)?)|(?:the )?amount you (?:hide|cover)(?: up)?|spoiler (?:level|tier|setting))",
 };
 PIECES.named = `(?:(?:${PIECES.the}(?:chat )?(?:text|font|letters|lettering))|${PIECES.self})(?: size)?`;
 

@@ -107,7 +107,8 @@ export const NOUNS: ReadonlyArray<readonly [setting: string, noun: string]> = [
   ["textSize", "(?:your|chat) (?:writing|letter) size"],
   ["suggestionChips", "suggestions?(?: chips?| buttons?)?"],
   ["suggestionChips", "{sugg}"],
-  ["hideSpoilers", "{own}spoiler (?:settings?|options?|switch|toggle|button)|spoiler covers?|spoilers (?:settings?|options?)"],
+  /* A button, an option or a switch can be a car's; its "settings" are bonsAI's. */
+  ["hideSpoilers", "spoiler (?:settings?|covers?)|{own}spoiler (?:options?|switch|toggle|button)"],
   ["hideSpoilers", "hide spoilers(?: until i tap)?"],
   ["hideSpoilers", "(?:thing|option|setting|switch) that (?:blurs|covers|hides)(?: up)? (?:the )?(?:story|plot) (?:bits|stuff|things)"],
   ["spoilerTier", "how much (?:you|to) (?:hide|cover)(?: up)?"],
